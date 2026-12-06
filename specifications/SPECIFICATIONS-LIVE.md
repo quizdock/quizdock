@@ -273,7 +273,8 @@ The wireframes (UI §3–§5) give the *look*; this matrix gives the *binding*.
   projections and their copies. Sent to the participants too, filling a room of N was
   O(N²) messages.
 - A **participant** gets the roster once, on joining or coming back (`game:roster`: their
-  own avatar and presence), and from then on the count: `lobby:count { ready, total }`, at
+  own avatar and presence), again only when they change their own avatar (the screens get
+  that roster too), and from then on the count: `lobby:count { ready, total }`, at
   most every 100 ms per room (media §5.4), in **every** state as devices come and go. In the lobby, `total` is the
   game's connected players; elsewhere, and in a lobby with no quiz picked, whoever is
   connected, and `ready` is 0. The lobby's count and `{players}` in a slide or a question

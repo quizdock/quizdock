@@ -372,7 +372,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
   ): Promise<void> {
     const me = playerOf(socket, payload.pin);
     if (!me) return;
-    await this.engine.setAvatar(me.pin, me.playerId, payload.avatar);
+    await this.engine.setAvatar(socket, me.pin, me.playerId, payload.avatar);
   }
 
   /** `player:screen`: the phone shows the big screen (#104), or the answers again. */
