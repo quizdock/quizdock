@@ -389,16 +389,24 @@ describe('GameEngine (characterization)', () => {
       await expect(engine.setRoomName(pin, HOST, 'x')).rejects.toThrow('session.already_started');
     });
 
-    it('player:avatar sends the new roster to the room, only in the lobby', async () => {
+    it('player:avatar sends the new roster to the screens and its player, only in the lobby', async () => {
       await seed(snapshotOf([question()]), {}, { p1: player('Ann') });
-      await engine.setAvatar(pin, 'p1', 'seed-42');
+      const ann = join('p1');
+      const to = jest.spyOn(
+        (engine as unknown as { server: { to(r: string): unknown } }).server,
+        'to',
+      );
+      await engine.setAvatar(ann, pin, 'p1', 'seed-42');
+      expect(to.mock.calls).toEqual([[`${pin}:screens`]]);
       expect(roomOf<{ players: { avatar: string }[] }>('game:roster').at(-1)?.players).toEqual([
         expect.objectContaining({ playerId: 'p1', avatar: 'seed-42', presence: 'room' }),
       ]);
+      expect(ann.of('game:roster')).toEqual([roomOf('game:roster').at(-1)]);
       await engine.start(pin, HOST);
       room.length = 0;
-      await engine.setAvatar(pin, 'p1', 'other');
+      await engine.setAvatar(ann, pin, 'p1', 'other');
       expect(roomOf('game:roster')).toHaveLength(0);
+      expect(ann.of('game:roster')).toHaveLength(1);
     });
 
     it('player:ready is kept per game, in the lobby, for its players only', async () => {

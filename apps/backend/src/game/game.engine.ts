@@ -1510,13 +1510,15 @@ export class GameEngine {
 
   /**
    * `player:avatar` : change la graine d'avatar d'un joueur (cosmétique) avant le
-   * démarrage, puis re-diffuse le roster pour que l'hôte et l'écran projeté
-   * reflètent le nouvel avatar immédiatement.
+   * démarrage, puis renvoie le roster aux écrans et au seul joueur qui a changé.
    */
-  async setAvatar(pin: string, playerId: string, avatar: string): Promise<void> {
+  async setAvatar(socket: Emitter, pin: string, playerId: string, avatar: string): Promise<void> {
     const record = await this.game.setAvatar(pin, playerId, avatar);
     if (!record) return; // partie démarrée / joueur inconnu
-    this.server.to(pin).emit('game:roster', { players: await this.connectedRoster(pin) });
+    // The screens show every avatar; a phone only its own, read from its own list (#291).
+    const roster = { players: await this.connectedRoster(pin) };
+    this.server.to(screensRoom(pin)).emit('game:roster', roster);
+    socket.emit('game:roster', roster);
   }
 
   /**
