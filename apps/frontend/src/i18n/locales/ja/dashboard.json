@@ -18,6 +18,7 @@
   "empty": "クイズはまだありません。作成してみましょう！",
   "questionCount_one": "{{count}}問",
   "questionCount_other": "{{count}}問",
+  "edit": "編集",
   "present": "出題",
   "presentWithoutResults": "結果を残さずに\n出題",
   "running_one": "{{count}}件のルームが開いています",

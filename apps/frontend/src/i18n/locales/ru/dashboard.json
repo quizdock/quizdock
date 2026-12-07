@@ -24,6 +24,7 @@
   "questionCount_few": "{{count}} вопроса",
   "questionCount_many": "{{count}} вопросов",
   "questionCount_other": "{{count}} вопроса",
+  "edit": "Изменить",
   "present": "Показать",
   "presentWithoutResults": "Показать\nбез сохранения результатов",
   "running_one": "{{count}} комната открыта",

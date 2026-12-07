@@ -13,6 +13,7 @@ import {
   ChevronDown,
   ListChecks,
   Lock,
+  Pencil,
   Play,
   Plus,
   Search,
@@ -27,7 +28,7 @@ import { isString, isStrings, useSessionState } from '@/lib/use-session-state';
 import { useTranslation } from 'react-i18next';
 import { QuizStatusBadge } from '@/components/quiz-status-badge';
 import { cn } from '@/lib/utils';
-import { Button, twoLineButton } from '@/components/ui/button';
+import { Button, buttonVariants, twoLineButton } from '@/components/ui/button';
 import { ArchiveQuizDialog } from '@/components/archive-quiz-dialog';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { MenuItem, MenuSeparator } from '@/components/ui/menu-item';
@@ -542,6 +543,18 @@ export function DashboardPage() {
                 </Button>
               ) : null}
               {main}
+              {/* Its editor, said in so many words: the card's own click is not obvious.
+                  Always just left of the ⋮, which every card has: found in the same place. */}
+              {!readOnly && !managerOnly ? (
+                <Link
+                  to="/quizzes/$quizId"
+                  params={{ quizId: quiz.id }}
+                  className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                >
+                  <Pencil className="size-4" />
+                  {t('edit')}
+                </Link>
+              ) : null}
               <QuizMenu
                 quiz={quiz}
                 own={!readOnly && !managerOnly}
