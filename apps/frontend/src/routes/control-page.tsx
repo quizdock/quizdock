@@ -20,6 +20,7 @@ import {
   type HostScoreRow,
   type MediaReadinessPayload,
   type OutlineQuestion,
+  type OutlineMedia,
   type OutlineSlide,
   slideSoundMedia,
 } from '@quiz-dock/contracts';
@@ -35,6 +36,7 @@ import {
   Lock,
   LockOpen,
   Eye,
+  Cast,
   ExternalLink,
   House,
   MonitorPlay,
@@ -53,6 +55,10 @@ import {
   Wifi,
   Trash2,
   ChartColumn,
+  Image as ImageIcon,
+  type LucideIcon,
+  Music,
+  Video,
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useSessionState } from '@/lib/use-session-state';
@@ -62,8 +68,8 @@ import { Markdown } from '@/components/markdown';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Notice } from '@/components/ui/notice';
-import { Disclosure } from '@/components/ui/disclosure';
-import { formatPercent } from '@/lib/format';
+import { Tabs } from '@/components/ui/tabs';
+import { QuestionTypeIcon } from '@/lib/question-type-icon';
 import { PageTitle, SectionTitle } from '@/components/ui/page-title';
 import { MenuItem } from '@/components/ui/menu-item';
 import { Popover } from '@/components/ui/popover';
@@ -277,7 +283,8 @@ function HostConsole({
             aria-expanded={open}
             aria-label={t('control.screenElsewhere')}
           >
-            <Share2 className="size-4" />
+            {/* Sending to another screen, not sharing: the cast icon. */}
+            <Cast className="size-4" />
           </Button>
         )}
       >
@@ -417,7 +424,8 @@ function HostConsole({
 
   const invite = (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-4">
+      {/* On a narrow screen the PIN's column goes under the QR rather than past the edge. */}
+      <div className="flex flex-wrap items-center gap-4">
         <Tooltip label={t('control.shareScreenTooltip')} side="bottom">
           <div className="rounded-md border bg-white p-2">
             <QRCodeSVG
@@ -427,14 +435,14 @@ function HostConsole({
             />
           </div>
         </Tooltip>
-        <div className="flex flex-col gap-1">
+        <div className="flex min-w-0 flex-col gap-1">
           <span className="text-muted-foreground text-xs">{t('control.invite')}</span>
           {/* The address, a link to the players' join page in a new tab. */}
           <a
             href={joinUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1 font-semibold hover:underline"
+            className="flex items-center gap-1 font-semibold break-all hover:underline"
           >
             {joinHostLabel(view)}
             <ExternalLink className="text-muted-foreground size-3.5" aria-hidden />
@@ -675,7 +683,9 @@ function HostConsole({
             steps={steps}
             live={live}
             looked={reviewing ? here : null}
+            paused={view.paused}
             onPick={canLookBack ? (step) => review(step) : undefined}
+            onBackToLive={reviewing ? () => emit('host:next') : undefined}
           />
         ) : (
           <ParticipantsList
@@ -778,121 +788,122 @@ function HostConsole({
           {/* Two tabs rather than one long list (no scroll before starting): what the
               session keeps of the participants and how they get in; what the room's
               screens show and play. */}
-          {/* As the Quizzes space's tabs: a line under them, the open one underlined. */}
-          <div role="tablist" className="flex flex-wrap border-b">
-            {(['data', 'screens'] as const).map((id) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={settingsTab === id}
-                onClick={() => setSettingsTab(id)}
-                className={cn(
-                  '-mb-px border-b-2 px-3 py-2 text-sm',
-                  settingsTab === id
-                    ? 'border-primary text-foreground font-medium'
-                    : 'text-muted-foreground hover:text-foreground border-transparent',
-                )}
-              >
-                {t(`control.settingsTabs.${id}`)}
-              </button>
-            ))}
-          </div>
-          {settingsTab === 'data' ? (
-            <div role="tabpanel" className="flex flex-col gap-3">
-              <div className="grid gap-3 md:grid-cols-2">
-                {/* Another host's shared quiz: nothing of it is kept, whatever the room chose. */}
-                <SettingSwitch
-                  checked={view.fullCapture}
-                  disabled={!view.keepResults}
-                  onChange={(checked) => (checked ? setConfirmCapture(true) : setCapture(false))}
-                  label={t('control.captureLabel')}
-                  hint={view.keepResults ? t('control.captureHint') : t('control.keepsNothingHint')}
-                />
-                <SettingSwitch
-                  checked={view.personalTracking}
-                  disabled={openAccess || !view.keepResults}
-                  onChange={(personalTracking) => setOptions({ personalTracking })}
-                  label={t('control.trackingLabel')}
-                  hint={
-                    !view.keepResults
-                      ? t('control.keepsNothingHint')
-                      : openAccess
-                        ? t('control.trackingOpenAccessHint')
-                        : t('control.trackingHint')
-                  }
-                />
-                {/* Nom affiché (RG-15) : n'a de sens que si les participants ont un compte. */}
-                {authMode === 'oidc' && !openAccess ? (
-                  <SettingSwitch
-                    checked={view.pickOwnName}
-                    onChange={(pickOwnName) => setOptions({ pickOwnName })}
-                    label={t('control.ownNameLabel')}
-                    hint={t('control.ownNameHint')}
-                  />
-                ) : null}
-              </div>
-              {/* How participants get in (#57), and the media sent ahead (media brief §5.3). */}
-              {authMode === 'oidc' ? (
-                <p className="text-muted-foreground flex items-start gap-2 text-sm">
-                  {openAccess ? (
-                    <LockOpen className="mt-0.5 size-4 shrink-0" />
-                  ) : (
-                    <UserCheck className="mt-0.5 size-4 shrink-0" />
-                  )}
-                  {openAccess ? t('control.accessOpen') : t('control.accessAccount')}
-                </p>
-              ) : null}
-            </div>
-          ) : (
-            <div role="tabpanel" className="flex flex-col gap-3">
-              <div className="grid gap-3 md:grid-cols-2">
-                {/* Who hears the sound, for this game — only when the quiz has something to hear. */}
-                {view.quizHasSound && view.gameAudioTarget ? (
-                  <label className="flex flex-col gap-2 rounded-lg border p-3 text-[1em]">
-                    <span className="font-medium">{t('control.audioTargetLabel')}</span>
-                    <Select
-                      className="h-8 w-auto"
-                      value={view.gameAudioTarget}
-                      aria-label={t('control.audioTargetLabel')}
-                      onChange={(e) => setOptions({ audioTarget: e.target.value as AudioTarget })}
-                    >
-                      {AUDIO_TARGETS.map((target) => (
-                        <option key={target} value={target}>
-                          {t(`control.audioTarget.${target}`)}
-                        </option>
-                      ))}
-                    </Select>
-                    <span className="text-muted-foreground">{t('control.audioTargetHint')}</span>
-                  </label>
-                ) : null}
-                {/* The audience's screens (#209): the quiz's language, or one for the whole room. */}
-                <label className="flex flex-col gap-2 rounded-lg border p-3 text-[1em]">
-                  <span className="font-medium">{t('control.audienceLanguageLabel')}</span>
-                  <Select
-                    className="h-8 w-auto"
-                    value={view.roomLanguage}
-                    aria-label={t('control.audienceLanguageLabel')}
-                    onChange={(e) => setOptions({ audienceLanguage: e.target.value })}
-                  >
-                    <option value="">{t('control.audienceLanguageQuiz')}</option>
-                    {supportedLngs.map((lang) => (
-                      <option key={lang} value={lang}>
-                        {languageName(lang, i18n.language)}
-                      </option>
-                    ))}
-                  </Select>
-                  <span className="text-muted-foreground">{t('control.audienceLanguageHint')}</span>
-                </label>
-              </div>
-              {view.quizHasMedia ? (
-                <p className="text-muted-foreground flex items-start gap-2 text-sm">
-                  <Info className="mt-0.5 size-4 shrink-0" />
-                  {t('control.preloadNotice')}
-                </p>
-              ) : null}
-            </div>
-          )}
+          <Tabs
+            label={t('control.beforeStarting')}
+            items={(['data', 'screens'] as const).map((id) => ({
+              id,
+              label: t(`control.settingsTabs.${id}`),
+            }))}
+            value={settingsTab}
+            onChange={setSettingsTab}
+            panel={(id) =>
+              id === 'data' ? (
+                <>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                    {/* Another host's shared quiz: nothing of it is kept, whatever the room chose. */}
+                    <SettingSwitch
+                      checked={view.fullCapture}
+                      disabled={!view.keepResults}
+                      onChange={(checked) =>
+                        checked ? setConfirmCapture(true) : setCapture(false)
+                      }
+                      label={t('control.captureLabel')}
+                      hint={
+                        view.keepResults ? t('control.captureHint') : t('control.keepsNothingHint')
+                      }
+                    />
+                    <SettingSwitch
+                      checked={view.personalTracking}
+                      disabled={openAccess || !view.keepResults}
+                      onChange={(personalTracking) => setOptions({ personalTracking })}
+                      label={t('control.trackingLabel')}
+                      hint={
+                        !view.keepResults
+                          ? t('control.keepsNothingHint')
+                          : openAccess
+                            ? t('control.trackingOpenAccessHint')
+                            : t('control.trackingHint')
+                      }
+                    />
+                    {/* Nom affiché (RG-15) : n'a de sens que si les participants ont un compte. */}
+                    {authMode === 'oidc' && !openAccess ? (
+                      <SettingSwitch
+                        checked={view.pickOwnName}
+                        onChange={(pickOwnName) => setOptions({ pickOwnName })}
+                        label={t('control.ownNameLabel')}
+                        hint={t('control.ownNameHint')}
+                      />
+                    ) : null}
+                  </div>
+                  {/* How participants get in (#57), and the media sent ahead (media brief §5.3). */}
+                  {authMode === 'oidc' ? (
+                    <p className="text-muted-foreground flex items-start gap-2 text-sm">
+                      {openAccess ? (
+                        <LockOpen className="mt-0.5 size-4 shrink-0" />
+                      ) : (
+                        <UserCheck className="mt-0.5 size-4 shrink-0" />
+                      )}
+                      {openAccess ? t('control.accessOpen') : t('control.accessAccount')}
+                    </p>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                    {/* Who hears the sound, for this game — only when the quiz has something to hear. */}
+                    {view.quizHasSound && view.gameAudioTarget ? (
+                      <label className="flex flex-col gap-2 rounded-lg border p-3 text-[1em]">
+                        <span className="font-medium">{t('control.audioTargetLabel')}</span>
+                        <Select
+                          className="h-8 w-auto max-w-full min-w-0"
+                          value={view.gameAudioTarget}
+                          aria-label={t('control.audioTargetLabel')}
+                          onChange={(e) =>
+                            setOptions({ audioTarget: e.target.value as AudioTarget })
+                          }
+                        >
+                          {AUDIO_TARGETS.map((target) => (
+                            <option key={target} value={target}>
+                              {t(`control.audioTarget.${target}`)}
+                            </option>
+                          ))}
+                        </Select>
+                        <span className="text-muted-foreground">
+                          {t('control.audioTargetHint')}
+                        </span>
+                      </label>
+                    ) : null}
+                    {/* The audience's screens (#209): the quiz's language, or one for the whole room. */}
+                    <label className="flex flex-col gap-2 rounded-lg border p-3 text-[1em]">
+                      <span className="font-medium">{t('control.audienceLanguageLabel')}</span>
+                      <Select
+                        className="h-8 w-auto max-w-full min-w-0"
+                        value={view.roomLanguage}
+                        aria-label={t('control.audienceLanguageLabel')}
+                        onChange={(e) => setOptions({ audienceLanguage: e.target.value })}
+                      >
+                        <option value="">{t('control.audienceLanguageQuiz')}</option>
+                        {supportedLngs.map((lang) => (
+                          <option key={lang} value={lang}>
+                            {languageName(lang, i18n.language)}
+                          </option>
+                        ))}
+                      </Select>
+                      <span className="text-muted-foreground">
+                        {t('control.audienceLanguageHint')}
+                      </span>
+                    </label>
+                  </div>
+                  {view.quizHasMedia ? (
+                    <p className="text-muted-foreground flex items-start gap-2 text-sm">
+                      <Info className="mt-0.5 size-4 shrink-0" />
+                      {t('control.preloadNotice')}
+                    </p>
+                  ) : null}
+                </>
+              )
+            }
+          />
         </section>
       </>
     );
@@ -1320,6 +1331,12 @@ type PhaseKey =
 type SideTab = 'outline' | 'players';
 
 /** A step of the quiz, as the outline lists it: slides among the questions. */
+const OUTLINE_MEDIA_ICON: Record<OutlineMedia, LucideIcon> = {
+  image: ImageIcon,
+  video: Video,
+  audio: Music,
+};
+
 type OutlineStep =
   | { kind: 'slide'; slide: OutlineSlide }
   | { kind: 'question'; question: OutlineQuestion };
@@ -1357,17 +1374,23 @@ function OutlineList({
   steps,
   live,
   looked,
+  paused = false,
   onPick,
+  onBackToLive,
 }: {
   steps: OutlineStep[];
   live: number | null;
   looked: number | null;
+  /** The game stands still: the live step says so, and stops moving. */
+  paused?: boolean;
   onPick?: (step: GameStep) => void;
+  /** While the host looks back: the live step, clicked, brings the game back to it. */
+  onBackToLive?: () => void;
 }) {
   const { t } = useTranslation('live');
   if (steps.length === 0) return null;
   return (
-    <ol className="flex flex-col gap-0.5">
+    <ol className="flex flex-col gap-1">
       {steps.map((s, i) => {
         const lookedAt = i === looked;
         // The live step stays marked while the host looks back at another one.
@@ -1408,12 +1431,42 @@ function OutlineList({
               >
                 {label}
               </Markdown>
-              <span className="text-muted-foreground block text-xs">{meta}</span>
+              {/* A question says its type by its icon too, as in the editor. */}
+              <span className="text-muted-foreground flex min-w-0 items-center gap-1 text-xs">
+                {s.kind === 'question' ? (
+                  <QuestionTypeIcon
+                    type={s.question.type}
+                    className="size-3.5 shrink-0"
+                    aria-hidden
+                  />
+                ) : null}
+                <span className="min-w-0 truncate">{meta}</span>
+                {/* Its media, at the end of the line, so the host sees a video or a sound coming. */}
+                <span className="ml-auto flex shrink-0 gap-1 pl-1">
+                  {(s.kind === 'slide' ? s.slide.media : s.question.media)?.map((m) => {
+                    const Media = OUTLINE_MEDIA_ICON[m];
+                    return (
+                      <Media
+                        key={m}
+                        className="size-3.5 shrink-0"
+                        role="img"
+                        aria-label={t(`control.media.${m}`)}
+                      />
+                    );
+                  })}
+                </span>
+              </span>
             </span>
             {lookedAt ? (
               <Eye
                 className="text-warning-text size-4 shrink-0"
                 aria-label={t('control.phase.review')}
+              />
+            ) : current && paused ? (
+              // Paused: a pause in the live icon's place, blinking slowly.
+              <Pause
+                className="paused-blink text-primary size-4 shrink-0"
+                aria-label={t('control.pause')}
               />
             ) : current ? (
               <Radio
@@ -1421,16 +1474,34 @@ function OutlineList({
                 aria-label={t('control.questionCurrent')}
               />
             ) : played ? (
-              <Check
-                className="text-muted-foreground size-4 shrink-0"
-                aria-label={t('control.questionDone')}
-              />
+              <>
+                <Check
+                  className={cn(
+                    'text-muted-foreground size-4 shrink-0',
+                    clickable && 'group-hover:hidden group-focus-visible:hidden',
+                  )}
+                  aria-label={t('control.questionDone')}
+                />
+                {/* Pointed at, a step that can be looked back at says so: the eye of review. */}
+                {clickable ? (
+                  <Eye
+                    className="text-foreground hidden size-4 shrink-0 group-hover:block group-focus-visible:block"
+                    aria-hidden
+                  />
+                ) : null}
+              </>
             ) : null}
           </>
         );
         const row = cn(
-          'flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm',
+          // A faint ground marks each step off; the current and reviewed ones colour it. Under a
+          // 1080 px high screen the rows tighten, so more of the quiz shows.
+          'bg-foreground/[0.04] flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm [@media(max-height:1079px)]:py-1',
           current && 'bg-primary/10',
+          // Running, its row breathes; paused, it stands framed, its pause icon blinking slowly
+          // (both still for a reduced motion).
+          current &&
+            (paused ? 'bg-primary/15 ring-primary/60 ring-1 ring-inset' : 'live-step-breathe'),
           lookedAt && 'bg-warning/20',
         );
         return (
@@ -1438,12 +1509,21 @@ function OutlineList({
             key={s.kind === 'slide' ? `s${s.slide.slideIndex}` : `q${s.question.index}`}
             aria-current={current ? 'step' : undefined}
           >
-            {clickable ? (
+            {current && onBackToLive ? (
+              <button
+                type="button"
+                title={t('control.backToLive')}
+                onClick={onBackToLive}
+                className={cn(row, 'hover:bg-primary/20 cursor-pointer')}
+              >
+                {body}
+              </button>
+            ) : clickable ? (
               <button
                 type="button"
                 title={t('control.reviewHint')}
                 onClick={() => onPick?.(target)}
-                className={cn(row, 'hover:bg-accent cursor-pointer')}
+                className={cn(row, 'group hover:bg-accent cursor-pointer')}
               >
                 {body}
               </button>
@@ -2228,8 +2308,12 @@ function ViewSwitch({ tab, onTab }: { tab: HostTab; onTab: (t: HostTab) => void 
 
 /**
  * What the room sees and hears, set once a session (the lobby's sounds, the animations):
- * behind a gear, in one dialog. A muted lobby says so on the gear.
+ * behind a gear, in one dialog, one tab a kind. A muted lobby says so on the gear.
  */
+const ROOM_TABS = ['audio', 'effects', 'motion'] as const;
+type RoomTab = (typeof ROOM_TABS)[number];
+const isRoomTab = (v: unknown): v is RoomTab => ROOM_TABS.includes(v as RoomTab);
+
 function RoomSettingsButton({
   sounds,
   theme,
@@ -2246,6 +2330,9 @@ function RoomSettingsButton({
 }) {
   const { t } = useTranslation('live');
   const [open, setOpen] = useState(false);
+  // The tab open stays for the tab's visit; without sounds, only the motion is there.
+  const [tab, setTab] = useSessionState('quizdock.console.roomSettingsTab', 'audio', isRoomTab);
+  const shown = sounds ? tab : 'motion';
   return (
     <>
       <Tooltip label={t('control.roomSettings')}>
@@ -2262,51 +2349,56 @@ function RoomSettingsButton({
         </Button>
       </Tooltip>
       <SimpleDialog open={open} title={t('control.roomSettings')} onClose={() => setOpen(false)}>
-        {/* Each group folded, its setting on its line: the one to change is found at a glance. */}
-        <div className="flex flex-col gap-4">
-          <Disclosure
-            title={t('control.motion')}
-            value={motion ? t('control.motionOn') : t('control.motionOff')}
-          >
-            <label className="flex items-center gap-3">
-              <Switch
-                checked={motion}
-                onCheckedChange={onMotion}
-                aria-label={t('control.motion')}
-              />
-              <span className="text-muted-foreground text-xs">
-                {motion ? t('control.motionOnTooltip') : t('control.motionOffTooltip')}
-              </span>
-            </label>
-          </Disclosure>
-          {sounds ? (
-            <Disclosure
-              title={t('control.sounds.title')}
-              value={
-                sounds.muted
-                  ? t('control.sounds.roomMuted')
-                  : (
-                      [
-                        ['media', sounds.mediaLevel, sounds.mediaMuted],
-                        ['music', sounds.musicLevel, sounds.musicMuted],
-                        ['effects', sounds.sfxLevel, sounds.sfxMuted],
-                      ] as const
-                    ).map(([bus, level, muted]) => (
-                      <span key={bus} className="flex items-center gap-1">
-                        {t(`control.sounds.${bus}`)}
-                        {muted ? (
-                          <VolumeX className="text-destructive size-3.5" aria-hidden />
-                        ) : (
-                          <span className="tabular-nums">{formatPercent(level)}</span>
-                        )}
-                      </span>
-                    ))
-              }
-            >
-              <GameSoundsControls sounds={sounds} theme={theme} onChange={onSounds} />
-            </Disclosure>
-          ) : null}
-        </div>
+        {/* One tab a kind of setting: what the projection plays, its effects, its motion.
+            A muted room says so on its tab. */}
+        <Tabs
+          label={t('control.roomSettings')}
+          items={[
+            ...(sounds
+              ? [
+                  {
+                    id: 'audio' as const,
+                    label: (
+                      <>
+                        {t('control.roomTabs.audio')}
+                        {sounds.muted ? (
+                          <VolumeX
+                            className="text-destructive size-3.5"
+                            aria-label={t('control.sounds.roomMuted')}
+                          />
+                        ) : null}
+                      </>
+                    ),
+                  },
+                  { id: 'effects' as const, label: t('control.roomTabs.effects') },
+                ]
+              : []),
+            { id: 'motion' as const, label: t('control.roomTabs.motion') },
+          ]}
+          value={shown}
+          onChange={setTab}
+          // The tallest tab sets the height, capped: the tabs never move.
+          panelClassName="max-h-[60dvh] overflow-y-auto"
+          panel={(id) =>
+            id === 'motion' ? (
+              <label className="flex items-center gap-3 rounded-md border px-3 py-2">
+                <Switch
+                  checked={motion}
+                  onCheckedChange={onMotion}
+                  aria-label={t('control.motion')}
+                />
+                <span className="flex flex-col">
+                  <span className="text-sm font-semibold">{t('control.motion')}</span>
+                  <span className="text-muted-foreground text-xs">
+                    {motion ? t('control.motionOnTooltip') : t('control.motionOffTooltip')}
+                  </span>
+                </span>
+              </label>
+            ) : sounds ? (
+              <GameSoundsControls sounds={sounds} theme={theme} onChange={onSounds} part={id} />
+            ) : null
+          }
+        />
       </SimpleDialog>
     </>
   );

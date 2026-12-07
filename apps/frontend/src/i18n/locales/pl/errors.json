@@ -155,7 +155,11 @@
     "taken": "Miejsce prowadzącego jest już zajęte.",
     "manager_forbidden": "Administrator nie zajmuje miejsca prowadzącego.",
     "local_only": "Miejsce prowadzącego istnieje tylko w trybie lokalnym.",
-    "already_host": "Już jesteś prowadzącym: nie ma miejsca do zajęcia."
+    "already_host": "Już jesteś prowadzącym: nie ma miejsca do zajęcia.",
+    "locked": "Miejsce prowadzącego jest zablokowane: podaj ponownie jego hasło na tym urządzeniu.",
+    "not_holder": "To imię nie zajmuje miejsca: wrócić może tylko jego posiadacz.",
+    "wrong_passphrase": "Błędne hasło.",
+    "too_many_attempts": "Zbyt wiele błędnych haseł: spróbuj ponownie za 15 minut."
   },
   "store": {
     "demo_disabled": "Na instancji demonstracyjnej nie można proponować szablonów.",

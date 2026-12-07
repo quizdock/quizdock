@@ -16,6 +16,7 @@ export async function seatStatus(out: Output, seat: HostSeatService): Promise<vo
       subject: details.user.oidcSubject,
       claimedAt: details.claimedAt,
       expiresAt: details.expiresAt ?? 'never',
+      locked: details.passphraseHash !== null,
     },
   ]);
 }

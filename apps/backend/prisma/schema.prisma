@@ -196,6 +196,8 @@ model HostSeat {
   userId    String    @unique @map("user_id") @db.Char(26)
   claimedAt DateTime  @default(now()) @map("claimed_at") @db.Timestamptz(6)
   expiresAt DateTime? @map("expires_at") @db.Timestamptz(6)
+  /// The passphrase that locks the holder's name, hashed (scrypt); null = not locked.
+  passphraseHash String? @map("passphrase_hash")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

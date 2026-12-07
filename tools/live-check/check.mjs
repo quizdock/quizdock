@@ -321,7 +321,7 @@ async function main() {
   // The lobby's settings come in two tabs: the screens' language in the second.
   await consolePage.getByRole('tab', { name: 'Screens and audio' }).click();
   check(
-    await consolePage.getByLabel('Language of the screens').isVisible(),
+    await consolePage.getByLabel('Interface language').isVisible(),
     'console: the audience language option in the lobby',
   );
   check((await consolePage.getByRole('timer').count()) === 0, 'first lobby: no countdown');
@@ -480,13 +480,13 @@ async function main() {
 
   // ── 5. The room's choice of language for the audience's screens.
   await consolePage.getByRole('tab', { name: 'Screens and audio' }).click();
-  await consolePage.getByLabel('Language of the screens').selectOption('fr');
+  await consolePage.getByLabel('Interface language').selectOption('fr');
   await sleep(1500);
   const lang2 = await screen.evaluate(() => document.documentElement.lang);
   check(lang2 === 'fr', `room language fr → projection html lang ${lang2}`);
   await shot(screen, 'projection-room-language-fr');
   await shot(phone, 'phone-room-language-fr');
-  await consolePage.getByLabel('Language of the screens').selectOption('');
+  await consolePage.getByLabel('Interface language').selectOption('');
 
   // ── 6. The host's own language, from the profile.
   await api('PATCH', '/me/preferences', { language: 'fr' });

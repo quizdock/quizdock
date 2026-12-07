@@ -280,7 +280,17 @@
     "columnRank": "Rank",
     "seeResults": "See the results",
     "stopMenu": "More ways to stop",
-    "roomSettings": "Lobby settings"
+    "roomSettings": "Lobby settings",
+    "roomTabs": {
+      "audio": "Audio",
+      "effects": "Sound effects",
+      "motion": "Transitions"
+    },
+    "media": {
+      "image": "Picture",
+      "video": "Video",
+      "audio": "Sound"
+    }
   },
   "screen": {
     "sessionUnavailable": "Lobby unavailable.",

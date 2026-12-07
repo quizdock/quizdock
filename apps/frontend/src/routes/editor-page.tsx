@@ -73,6 +73,7 @@ import { validationText } from '../api/error-text';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
+import { QuestionTypeIcon } from '@/lib/question-type-icon';
 import { useLaunchSession } from '../game/use-launch-session';
 import { downloadFile } from '../api/download';
 import { apiErrorText } from '../api/http';
@@ -1393,7 +1394,15 @@ function ItemRow({
                 {t('questions.unfinished')} ·
               </span>
             ) : null}
-            {meta}
+            {/* A question says its type at a glance, by its icon (the timeline's), before its name. */}
+            {isSlide ? null : (
+              <QuestionTypeIcon
+                type={item.question.type}
+                className="size-3.5 shrink-0"
+                aria-hidden
+              />
+            )}
+            <span className="min-w-0 truncate">{meta}</span>
           </span>
         </span>
       </button>

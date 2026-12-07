@@ -40,10 +40,10 @@ export function StepLivePreview({
   const url = useMediaUrl();
   const [device, setDevice] = useState<'projection' | 'phone'>('projection');
   const [answer, setAnswer] = useState(false);
-  // Pinned, it stays at the top while the form scrolls, from one step to the next.
+  // Open and pinned at first. Pinned, it stays at the top while the form scrolls, from one step to the next.
   const [pinned, setPinned] = useSessionState(
     'editor:preview-pinned',
-    false,
+    true,
     (v): v is boolean => typeof v === 'boolean',
   );
   // In the quiz's theme, as the room will see it.
@@ -56,6 +56,7 @@ export function StepLivePreview({
       title={t('preview.title')}
       value={t(`preview.${device}`)}
       rememberAs="question-preview"
+      defaultOpen
       className={cn(pinned && 'bg-background sticky top-0 z-20 shadow-md')}
     >
       <div className="flex flex-col gap-3">

@@ -290,7 +290,17 @@
     "columnRank": "Miejsce",
     "seeResults": "Zobacz wyniki",
     "stopMenu": "Inne sposoby zatrzymania",
-    "roomSettings": "Ustawienia poczekalni"
+    "roomSettings": "Ustawienia poczekalni",
+    "roomTabs": {
+      "audio": "Dźwięk",
+      "effects": "Efekty dźwiękowe",
+      "motion": "Przejścia"
+    },
+    "media": {
+      "image": "Obraz",
+      "video": "Wideo",
+      "audio": "Dźwięk"
+    }
   },
   "screen": {
     "sessionUnavailable": "Pokój niedostępny.",

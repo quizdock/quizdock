@@ -290,7 +290,17 @@
     "columnRank": "Место",
     "seeResults": "Посмотреть результаты",
     "stopMenu": "Другие способы остановки",
-    "roomSettings": "Настройки лобби"
+    "roomSettings": "Настройки лобби",
+    "roomTabs": {
+      "audio": "Звук",
+      "effects": "Звуковые эффекты",
+      "motion": "Переходы"
+    },
+    "media": {
+      "image": "Изображение",
+      "video": "Видео",
+      "audio": "Звук"
+    }
   },
   "screen": {
     "sessionUnavailable": "Комната недоступна.",

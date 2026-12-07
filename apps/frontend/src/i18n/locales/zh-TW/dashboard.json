@@ -18,6 +18,7 @@
   "empty": "還沒有測驗。創建一個吧！",
   "questionCount_one": "{{count}} 道題",
   "questionCount_other": "{{count}} 道題",
+  "edit": "編輯",
   "present": "示範",
   "presentWithoutResults": "不保留結果地\n示範",
   "running_one": "{{count}} 個房間開放中",

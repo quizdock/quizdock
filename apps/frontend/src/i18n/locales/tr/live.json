@@ -280,7 +280,17 @@
     "columnRank": "Sıra",
     "seeResults": "Sonuçları gör",
     "stopMenu": "Diğer durdurma seçenekleri",
-    "roomSettings": "Lobi ayarları"
+    "roomSettings": "Lobi ayarları",
+    "roomTabs": {
+      "audio": "Ses",
+      "effects": "Ses efektleri",
+      "motion": "Geçişler"
+    },
+    "media": {
+      "image": "Görsel",
+      "video": "Video",
+      "audio": "Ses"
+    }
   },
   "screen": {
     "sessionUnavailable": "Oda kullanılamıyor.",

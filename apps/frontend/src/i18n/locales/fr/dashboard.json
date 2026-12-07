@@ -21,6 +21,7 @@
   "questionCount_one": "{{count}} question",
   "questionCount_many": "{{count}} questions",
   "questionCount_other": "{{count}} questions",
+  "edit": "Modifier",
   "present": "Présenter",
   "presentWithoutResults": "Présenter\nsans garder les résultats",
   "running_one": "{{count}} salon ouvert",

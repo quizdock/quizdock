@@ -2,7 +2,9 @@ import { ConflictException, ForbiddenException } from '@nestjs/common';
 import type { User } from '@prisma/client';
 import type { AuthPrincipal } from '../auth/auth-provider';
 import type { PrismaService } from '../prisma/prisma.service';
-import { HostSeatService } from './host-seat.service';
+import type { RedisService } from '../redis/redis.service';
+import { fakeRedis } from '../admin/testing/fake-redis';
+import { HostSeatService, SEAT_UNLOCK_FAILURES_MAX } from './host-seat.service';
 
 const alice = {
   id: 'u-alice',
@@ -70,7 +72,11 @@ function makeService(seat: Seat | null, knownUsers: User[] = [alice, bob]) {
       update: jest.fn().mockResolvedValue(undefined),
     },
   } as unknown as PrismaService;
-  return { service: new HostSeatService(prisma), tx, prisma };
+  return {
+    service: new HostSeatService(prisma, fakeRedis() as unknown as RedisService),
+    tx,
+    prisma,
+  };
 }
 
 const future = new Date(Date.now() + 3_600_000);
@@ -118,7 +124,7 @@ describe('HostSeatService.claim', () => {
 
   it('takes a free seat under the advisory lock, with expiry,', async () => {
     const { service, tx } = makeService(null);
-    const state = await service.claim(alice, 60);
+    const { state } = await service.claim(alice, 60);
     expect(tx.$executeRaw).toHaveBeenCalled();
     expect(tx.hostSeat.upsert).toHaveBeenCalledWith(
       expect.objectContaining({ create: expect.objectContaining({ userId: alice.id }) }),
@@ -133,7 +139,7 @@ describe('HostSeatService.claim', () => {
 
   it('claims without expiry when expiresInMinutes is null', async () => {
     const { service } = makeService(null);
-    expect((await service.claim(alice, null)).expiresAt).toBeNull();
+    expect((await service.claim(alice, null)).state.expiresAt).toBeNull();
   });
 
   it('on a demo instance the seat has no expiry, whatever was asked', async () => {
@@ -141,7 +147,7 @@ describe('HostSeatService.claim', () => {
     process.env = { ...env, DEMO_MODE: 'true' };
     try {
       const { service } = makeService(null);
-      expect((await service.claim(alice, 30)).expiresAt).toBeNull();
+      expect((await service.claim(alice, 30)).state.expiresAt).toBeNull();
     } finally {
       process.env = env;
     }
@@ -186,7 +192,7 @@ describe('HostSeatService.claim', () => {
 
   it('lets the holder renew their own seat', async () => {
     const { service, tx } = makeService({ id: 1, userId: alice.id, expiresAt: future });
-    await expect(service.claim(alice, 120)).resolves.toMatchObject({ holder: 'Alice' });
+    await expect(service.claim(alice, 120)).resolves.toMatchObject({ state: { holder: 'Alice' } });
     expect(tx.hostSeat.upsert).toHaveBeenCalled();
   });
 });
@@ -213,6 +219,7 @@ describe('HostSeatService.state / release', () => {
       holder: null,
       expiresAt: null,
       claimedAt: null,
+      locked: false,
     });
   });
 
@@ -231,5 +238,112 @@ describe('HostSeatService.state / release', () => {
       data: { roles: ['host'] },
     });
     await expect(service.release({ ...bob, oidcSubject: 'oidc-123' } as User)).resolves.toBe(false);
+  });
+});
+
+describe('HostSeatService — a seat locked by a passphrase', () => {
+  const PASS = 'correct horse battery';
+
+  /** A seat row that claims and releases really change, over a fake Redis. */
+  function locked() {
+    let row: Record<string, unknown> | null = null;
+    const redis = fakeRedis();
+    const seatRow = () => Promise.resolve(row ? { ...row, user: { displayName: 'Alice' } } : null);
+    const tx = {
+      $executeRaw: jest.fn().mockResolvedValue(0),
+      hostSeat: {
+        findUnique: jest.fn(seatRow),
+        upsert: jest.fn(async ({ create }: { create: Record<string, unknown> }) => {
+          row = { ...create };
+        }),
+      },
+      user: {
+        findUnique: jest.fn().mockResolvedValue({ assignedRoles: [] }),
+        update: jest.fn().mockResolvedValue(undefined),
+      },
+    };
+    const prisma = {
+      $transaction: jest.fn((fn: (t: typeof tx) => unknown) => fn(tx)),
+      hostSeat: {
+        findUnique: jest.fn(seatRow),
+        deleteMany: jest.fn(async ({ where }: { where: { userId: string } }) => {
+          const hit = row?.userId === where.userId;
+          if (hit) row = null;
+          return { count: hit ? 1 : 0 };
+        }),
+      },
+      user: {
+        findUnique: jest.fn(async () => ({ id: alice.id, assignedRoles: [] })),
+        upsert: jest.fn(async ({ create }: { create: Record<string, unknown> }) => ({
+          id: alice.id,
+          ...create,
+        })),
+        update: jest.fn().mockResolvedValue(undefined),
+      },
+    } as unknown as PrismaService;
+    const service = new HostSeatService(prisma, redis as unknown as RedisService);
+    const as = (seatSession: string | null) => ({ ...principal(alice), seatSession });
+    return { service, redis, as, row: () => row };
+  }
+
+  it('the passphrase locks the seat and opens a session; the name alone is a participant', async () => {
+    const { service, as, row } = locked();
+    const { state, session } = await service.claim(alice, null, { passphrase: PASS });
+    expect(state.locked).toBe(true);
+    expect(String(row()?.passphraseHash)).not.toContain(PASS);
+    expect(session).toMatch(/^[\w-]{20,}$/);
+    expect((await service.provision(as(session))).roles).toContain('host');
+    expect((await service.provision(as(null))).roles).not.toContain('host');
+    expect((await service.provision(as('forged-forged-forged-forged'))).roles).not.toContain(
+      'host',
+    );
+    expect((await service.state()).locked).toBe(true);
+  });
+
+  it('the passphrase opens a session on another browser; a wrong one is refused, then waits', async () => {
+    const { service, as } = locked();
+    await service.claim(alice, null, { passphrase: PASS });
+    const other = await service.unlock(alice, PASS, '10.0.0.2');
+    expect((await service.provision(as(other))).roles).toContain('host');
+    await expect(service.unlock(bob, PASS, '10.0.0.2')).rejects.toThrow(ForbiddenException);
+    for (let i = 0; i < SEAT_UNLOCK_FAILURES_MAX; i++) {
+      await expect(service.unlock(alice, 'nope nope nope', '10.0.0.3')).rejects.toThrow(
+        ForbiddenException,
+      );
+    }
+    await expect(service.unlock(alice, PASS, '10.0.0.3')).rejects.toMatchObject({ status: 429 });
+    await expect(service.unlock(alice, PASS, '10.0.0.4')).resolves.toMatch(/^[\w-]{20,}$/);
+  });
+
+  it('a renewal needs the session and keeps the lock; a new passphrase ends the old sessions', async () => {
+    const { service, as } = locked();
+    const { session } = await service.claim(alice, null, { passphrase: PASS });
+    await expect(service.claim(alice, 60)).rejects.toThrow(ForbiddenException);
+    await expect(service.claim(alice, 60, { passphrase: 'taken over, sorry' })).rejects.toThrow(
+      ForbiddenException,
+    );
+    const renewed = await service.claim(alice, 60, { session });
+    expect(renewed.state.locked).toBe(true);
+    expect(renewed.session).toBeNull();
+    const replaced = await service.claim(alice, 60, { session, passphrase: 'another passphrase' });
+    expect((await service.provision(as(session))).roles).not.toContain('host');
+    expect((await service.provision(as(replaced.session))).roles).toContain('host');
+  });
+
+  it('only a proven browser releases a locked seat; the lock ends with it', async () => {
+    const { service, redis } = locked();
+    const { session } = await service.claim(alice, null, { passphrase: PASS });
+    await expect(service.release(alice, null)).resolves.toBe(false);
+    await expect(service.release(alice, session)).resolves.toBe(true);
+    expect([...redis.values.keys()].some((k) => k.startsWith('seat-session:'))).toBe(false);
+    expect((await service.state()).locked).toBe(false);
+  });
+
+  it('without a passphrase, nothing changes: the name is enough', async () => {
+    const { service, as } = locked();
+    const { state, session } = await service.claim(alice, null);
+    expect(state.locked).toBe(false);
+    expect(session).toBeNull();
+    expect((await service.provision(as(null))).roles).toContain('host');
   });
 });

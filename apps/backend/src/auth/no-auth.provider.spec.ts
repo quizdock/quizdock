@@ -28,7 +28,15 @@ describe('NoAuthProvider', () => {
       displayName: 'Marc',
       email: null,
       roles: [],
+      seatSession: null,
     });
+  });
+
+  it('porte la session du siège verrouillé (cookie qd_seat, préfixé ou non)', async () => {
+    for (const cookie of ['qd_seat=abc', '__Host-qd_seat=abc; other=1']) {
+      const principal = await provider.authenticate(reqWith({ 'x-local-user': 'Marc', cookie }));
+      expect(principal?.seatSession).toBe('abc');
+    }
   });
 
   it('renvoie null sans en-tête (anonyme : aucun provisionnement par effet de bord)', async () => {

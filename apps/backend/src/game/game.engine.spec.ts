@@ -757,8 +757,14 @@ describe('GameEngine (characterization)', () => {
   });
 
   describe('hints (SPECIFICATIONS-HINTS)', () => {
+    // Fixed points: the answers' speed (real time, a few ms apart) never blurs the hint's share.
     const hinted = (afterS: number) =>
-      snapshotOf([question({ hint: { text: 'Choisie en 1923', afterS, penaltyPct: 25 } })]);
+      snapshotOf([
+        question({
+          pointsMode: PointsMode.Fixed,
+          hint: { text: 'Choisie en 1923', afterS, penaltyPct: 25 },
+        }),
+      ]);
 
     it('comes at its time; the answers after it lose its share, not those before', async () => {
       const t0 = await startedAt(hinted(0), {
@@ -778,7 +784,7 @@ describe('GameEngine (characterization)', () => {
       expect(hint).toMatchObject({ text: 'Choisie en 1923', shown: true });
       await engine.submit(pin, 'p2', 0, right, hint.revealedAt + 1);
       const answers = await game.answers(gameId, 0);
-      // Same speed for both (instant): the one after the hint gets 75 %.
+      // The one after the hint gets 75 % of the same points.
       expect(answers.get('p1')!.hinted).toBeUndefined();
       expect(answers.get('p2')).toMatchObject({ hinted: true });
       expect(answers.get('p2')!.pointsAwarded).toBe(

@@ -3,6 +3,7 @@ import { createContext, type ReactNode, useCallback, useContext, useMemo, useSta
 import {
   hostSeatControllerClaim,
   hostSeatControllerRelease,
+  hostSeatControllerUnlock,
   oidcSessionControllerCallback,
   oidcSessionControllerLogin,
   oidcSessionControllerLogout,
@@ -239,8 +240,13 @@ interface AuthState {
    * L'identité reste posée ; la page décide (prise du siège ou `dropLocal`).
    */
   loginLocal: (name: string) => Promise<UserRole | null>;
-  /** Prise **intentionnelle** du siège d'hôte (mode local), après confirmation. */
-  claimHostSeat: (expiresInMinutes: number | null) => Promise<void>;
+  /**
+   * Prise **intentionnelle** du siège d'hôte (mode local), après confirmation ;
+   * une phrase secrète le verrouille (ce navigateur en garde la session, en cookie).
+   */
+  claimHostSeat: (expiresInMinutes: number | null, passphrase?: string | null) => Promise<void>;
+  /** Siège verrouillé, ce nom sur un autre navigateur : la phrase secrète l'y ramène. */
+  unlockHostSeat: (passphrase: string) => Promise<void>;
   /** Abandonne l'identité locale sans passer par le backend (siège refusé / annulé). */
   dropLocal: () => void;
   /** Connexion mode OIDC (redirection vers le fournisseur, préparée par le backend). */
@@ -285,8 +291,16 @@ export function AuthProvider({
   );
 
   const claimHostSeat = useCallback(
-    async (expiresInMinutes: number | null) => {
-      await hostSeatControllerClaim({ expiresInMinutes });
+    async (expiresInMinutes: number | null, passphrase?: string | null) => {
+      await hostSeatControllerClaim({ expiresInMinutes, passphrase: passphrase || null });
+      forgetReads();
+    },
+    [forgetReads],
+  );
+
+  const unlockHostSeat = useCallback(
+    async (passphrase: string) => {
+      await hostSeatControllerUnlock({ passphrase });
       forgetReads();
     },
     [forgetReads],
@@ -364,12 +378,23 @@ export function AuthProvider({
       user,
       loginLocal,
       claimHostSeat,
+      unlockHostSeat,
       dropLocal,
       loginOidc,
       completeOidcLogin,
       logout,
     }),
-    [mode, user, loginLocal, claimHostSeat, dropLocal, loginOidc, completeOidcLogin, logout],
+    [
+      mode,
+      user,
+      loginLocal,
+      claimHostSeat,
+      unlockHostSeat,
+      dropLocal,
+      loginOidc,
+      completeOidcLogin,
+      logout,
+    ],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

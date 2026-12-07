@@ -183,8 +183,8 @@ describe('SlideForm — media and display time', () => {
   it('as a question’s (SPECIFICATIONS-STEP-EDITOR): Cmd+S saves it, it stays open, its preview pins', async () => {
     const fetchMock = mockApi([{ method: 'PUT', path: '/slides/s1', status: 200, body: {} }]);
     renderSlide(slideWith({ displayDelayS: 12 }));
-    // The room's screen, projection or phone, pinnable at the top.
-    expect(screen.getByRole('button', { name: 'Épingler' })).toBeInTheDocument();
+    // The room's screen, projection or phone, pinned at the top from the start.
+    expect(screen.getByRole('button', { name: 'Désépingler' })).toBeInTheDocument();
     expect(screen.queryByRole('switch', { name: 'Montrer la réponse' })).toBeNull();
     openTimeSettings();
     fireEvent.change(screen.getByLabelText('Durée (s)'), { target: { value: '13' } });

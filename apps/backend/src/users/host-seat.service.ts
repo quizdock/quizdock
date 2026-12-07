@@ -1,20 +1,47 @@
-import { ConflictException, ForbiddenException, Injectable, Logger } from '@nestjs/common';
+import { randomBytes } from 'node:crypto';
+import {
+  ConflictException,
+  ForbiddenException,
+  HttpException,
+  HttpStatus,
+  Injectable,
+  Logger,
+} from '@nestjs/common';
 import { type HostSeat, type User, UserRole } from '@prisma/client';
 import { type AuthPrincipal, LOCAL_SUB_PREFIX } from '../auth/auth-provider';
 import { effectiveRoles, isManager, isHost } from '../auth/roles';
 import { isDemoMode } from '../demo/demo.config';
 import { PrismaService } from '../prisma/prisma.service';
+import { RedisService } from '../redis/redis.service';
+import { hashPassphrase, lockStamp, verifyPassphrase } from './seat-passphrase';
 import { saveUser } from './save-user';
 
 /** Arbitrary app-wide advisory lock id serialising concurrent seat claims. */
 const SEAT_LOCK_ID = 714_001;
 const SEAT_ID = 1;
 
+const SESSION = 'seat-session:';
+/** A seat session outlives no seat: it is checked against the live seat on every request. */
+export const SEAT_SESSION_TTL_S = 30 * 24 * 60 * 60;
+/** Wrong passphrases one address may give before it waits; from every address together. */
+export const SEAT_UNLOCK_FAILURES_MAX = 10;
+export const SEAT_UNLOCK_FAILURES_GLOBAL_MAX = 100;
+export const SEAT_UNLOCK_WINDOW_S = 15 * 60;
+const UNLOCK = 'seat-unlock:';
+
 export interface HostSeatState {
   holder: string | null;
   expiresAt: Date | null;
   /** When the current holder took (or renewed) the seat; null when free. */
   claimedAt: Date | null;
+  /** Locked by a passphrase: the holder's name alone does not bring them back. */
+  locked: boolean;
+}
+
+/** A claim, and the seat session it opened when it set a passphrase. */
+export interface SeatClaim {
+  state: HostSeatState;
+  session: string | null;
 }
 
 /**
@@ -24,16 +51,22 @@ export interface HostSeatState {
  * local identity is provisioned as `player` (may only join sessions). The seat is
  * freed on release (log out) or lazily once `expiresAt` is past — no scheduler.
  *
- * Not a security boundary: a local identity is a self-declared name, so whoever
- * types the holder's name shares their seat. Meant for trusted networks. A public
- * demo (`DEMO_MODE`) turns that into the rule: everyone is the demo account, which
- * holds the seat for good.
+ * A local identity is a self-declared name, so whoever types the holder's name
+ * shares their seat — fine on a trusted network. Reached from the internet, the
+ * holder locks the seat with a **passphrase** when taking it: the name then counts
+ * as the holder only with a seat session (cookie `qd_seat`) that the passphrase
+ * opened, on as many devices as they give it on. The lock ends with the seat. A
+ * public demo (`DEMO_MODE`) has none: everyone is the demo account, which holds
+ * the seat for good.
  */
 @Injectable()
 export class HostSeatService {
   private readonly log = new Logger(HostSeatService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly redis: RedisService,
+  ) {}
 
   static isLocal(sub: string): boolean {
     return sub.startsWith(LOCAL_SUB_PREFIX);
@@ -50,8 +83,34 @@ export class HostSeatService {
       where: { id: SEAT_ID },
       include: { user: { select: { displayName: true } } },
     });
-    if (!HostSeatService.isLive(seat)) return { holder: null, expiresAt: null, claimedAt: null };
-    return { holder: seat.user.displayName, expiresAt: seat.expiresAt, claimedAt: seat.claimedAt };
+    if (!HostSeatService.isLive(seat)) {
+      return { holder: null, expiresAt: null, claimedAt: null, locked: false };
+    }
+    return {
+      holder: seat.user.displayName,
+      expiresAt: seat.expiresAt,
+      claimedAt: seat.claimedAt,
+      locked: !!seat.passphraseHash,
+    };
+  }
+
+  /** Whether a request may act as the seat's holder: always on an unlocked seat. */
+  private async proven(seat: HostSeat, session: string | null | undefined): Promise<boolean> {
+    if (!seat.passphraseHash) return true;
+    if (!session || !/^[\w-]{20,64}$/.test(session)) return false;
+    const bound = await this.redis.get(`${SESSION}${session}`);
+    return bound === `${seat.userId}:${lockStamp(seat.passphraseHash)}`;
+  }
+
+  private async openSession(seat: { userId: string; passphraseHash: string }): Promise<string> {
+    const session = randomBytes(24).toString('base64url');
+    await this.redis.set(
+      `${SESSION}${session}`,
+      `${seat.userId}:${lockStamp(seat.passphraseHash)}`,
+      'EX',
+      SEAT_SESSION_TTL_S,
+    );
+    return session;
   }
 
   /**
@@ -65,7 +124,11 @@ export class HostSeatService {
       this.prisma.user.findUnique({ where: { oidcSubject: principal.sub } }),
       this.prisma.hostSeat.findUnique({ where: { id: SEAT_ID } }),
     ]);
-    const isHolder = !!existing && HostSeatService.isLive(seat) && seat.userId === existing.id;
+    const isHolder =
+      !!existing &&
+      HostSeatService.isLive(seat) &&
+      seat.userId === existing.id &&
+      (await this.proven(seat, principal.seatSession));
     // Le siège dérive `host` ; l'octroi de l'opérateur s'y ajoute, il ne s'efface pas.
     const roles = effectiveRoles(existing?.assignedRoles ?? [], isHolder ? [UserRole.host] : []);
     return saveUser(this.prisma, principal, roles, existing);
@@ -74,10 +137,17 @@ export class HostSeatService {
   /**
    * Takes the seat for `user` (or renews its expiry when already held by them).
    * Serialised by a transaction-scoped advisory lock; refused (409) while another
-   * user holds a live seat. On a demo instance the requested expiry is ignored:
-   * the shared account holds the seat without expiry.
+   * user holds a live seat, and (403) a locked seat's renewal without its session.
+   * A passphrase locks the seat (a new one replaces the lock, ending the sessions
+   * opened before) and opens this browser's session; a renewal without one keeps
+   * the lock. On a demo instance the requested expiry and passphrase are ignored:
+   * the shared account holds the seat without expiry, unlocked.
    */
-  async claim(user: User, requestedMinutes: number | null): Promise<HostSeatState> {
+  async claim(
+    user: User,
+    requestedMinutes: number | null,
+    lock: { passphrase?: string | null; session?: string | null } = {},
+  ): Promise<SeatClaim> {
     // The seat is local mode's: an account signed in through the provider has the
     // roles its provider gives (or the CLI grants), never this one.
     if (!HostSeatService.isLocal(user.oidcSubject)) {
@@ -92,6 +162,8 @@ export class HostSeatService {
       );
     }
     const expiresInMinutes = isDemoMode() ? null : requestedMinutes;
+    const fresh = lock.passphrase && !isDemoMode() ? await hashPassphrase(lock.passphrase) : null;
+    let passphraseHash: string | null = fresh;
     const claimedAt = new Date();
     const expiresAt = expiresInMinutes
       ? new Date(claimedAt.getTime() + expiresInMinutes * 60_000)
@@ -101,6 +173,12 @@ export class HostSeatService {
       const seat = await tx.hostSeat.findUnique({ where: { id: SEAT_ID } });
       if (HostSeatService.isLive(seat) && seat.userId !== user.id) {
         throw new ConflictException('host_seat.taken');
+      }
+      if (HostSeatService.isLive(seat)) {
+        // A renewal: only the holder's proven browser, and the lock stays unless replaced.
+        if (!(await this.proven(seat, lock.session)))
+          throw new ForbiddenException('host_seat.locked');
+        passphraseHash = fresh ?? seat.passphraseHash ?? null;
       }
       if (seat && seat.userId !== user.id) {
         // Expired seat left by someone else: demote them before taking over — back
@@ -116,8 +194,8 @@ export class HostSeatService {
       }
       await tx.hostSeat.upsert({
         where: { id: SEAT_ID },
-        create: { id: SEAT_ID, userId: user.id, claimedAt, expiresAt },
-        update: { userId: user.id, claimedAt, expiresAt },
+        create: { id: SEAT_ID, userId: user.id, claimedAt, expiresAt, passphraseHash },
+        update: { userId: user.id, claimedAt, expiresAt, passphraseHash },
       });
       await tx.user.update({
         where: { id: user.id },
@@ -125,9 +203,48 @@ export class HostSeatService {
       });
     });
     this.log.log(
-      `Host seat claimed by "${user.displayName}" (${user.oidcSubject}), expires ${expiresAt?.toISOString() ?? 'never'}`,
+      `Host seat claimed by "${user.displayName}" (${user.oidcSubject}), expires ${expiresAt?.toISOString() ?? 'never'}${passphraseHash ? ', locked' : ''}`,
     );
-    return { holder: user.displayName, expiresAt, claimedAt };
+    return {
+      state: { holder: user.displayName, expiresAt, claimedAt, locked: passphraseHash !== null },
+      session: fresh ? await this.openSession({ userId: user.id, passphraseHash: fresh }) : null,
+    };
+  }
+
+  /**
+   * The holder's name on another browser (or after its session ended): the
+   * passphrase opens a seat session there. Wrong passphrases are counted per
+   * address and from every address together; past either, the next ones wait.
+   */
+  async unlock(user: User, passphrase: string, address: string): Promise<string> {
+    const mine = `${UNLOCK}${address}`;
+    const all = `${UNLOCK}*`;
+    const [here, everywhere] = await Promise.all([this.redis.get(mine), this.redis.get(all)]);
+    if (
+      Number(here ?? 0) >= SEAT_UNLOCK_FAILURES_MAX ||
+      Number(everywhere ?? 0) >= SEAT_UNLOCK_FAILURES_GLOBAL_MAX
+    ) {
+      throw new HttpException(
+        { code: 'host_seat.too_many_attempts' },
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+    const seat = await this.prisma.hostSeat.findUnique({ where: { id: SEAT_ID } });
+    if (!HostSeatService.isLive(seat) || seat.userId !== user.id || !seat.passphraseHash) {
+      throw new ForbiddenException('host_seat.not_holder');
+    }
+    if (!(await verifyPassphrase(passphrase, seat.passphraseHash))) {
+      await this.redis
+        .multi()
+        .set(mine, '0', 'EX', SEAT_UNLOCK_WINDOW_S, 'NX')
+        .incr(mine)
+        .set(all, '0', 'EX', SEAT_UNLOCK_WINDOW_S, 'NX')
+        .incr(all)
+        .exec();
+      this.log.warn(`A wrong host seat passphrase for ${user.oidcSubject}`);
+      throw new ForbiddenException('host_seat.wrong_passphrase');
+    }
+    return this.openSession({ userId: seat.userId, passphraseHash: seat.passphraseHash });
   }
 
   /** Full seat row with its holder (operator tooling), or `null` when no row. */
@@ -156,11 +273,19 @@ export class HostSeatService {
     return true;
   }
 
-  /** Releases the seat if `user` holds it. Returns whether anything changed. */
-  async release(user: User): Promise<boolean> {
+  /**
+   * Releases the seat if `user` holds it — on a locked seat, from a proven browser
+   * only: a name typed elsewhere logs out without freeing it. Returns whether
+   * anything changed; the browser's seat session ends either way.
+   */
+  async release(user: User, session?: string | null): Promise<boolean> {
     // On a demo the seat is the shared account's for good: a visitor logging out
     // must not demote everyone else.
     if (isDemoMode() || !HostSeatService.isLocal(user.oidcSubject)) return false;
+    const seat = await this.prisma.hostSeat.findUnique({ where: { id: SEAT_ID } });
+    const proven = !seat || (await this.proven(seat, session));
+    if (session) await this.redis.del(`${SESSION}${session}`);
+    if (!proven) return false;
     const res = await this.prisma.hostSeat.deleteMany({ where: { id: SEAT_ID, userId: user.id } });
     if (res.count > 0) {
       await this.prisma.user.update({

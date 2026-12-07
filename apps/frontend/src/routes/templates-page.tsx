@@ -1,4 +1,9 @@
-import type { SlideBackground, SlideBlock } from '@quiz-dock/contracts';
+import {
+  type SlideBackground,
+  type SlideBlock,
+  fillVariables,
+  quizVariables,
+} from '@quiz-dock/contracts';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import {
@@ -23,6 +28,7 @@ import { hasCommunityStore } from '../config';
 import { fold } from '@/lib/text';
 import { useStoredView } from '@/lib/use-stored-view';
 import { cn } from '@/lib/utils';
+import { VariablesContext } from '@/lib/variables';
 import type { StoreEntryDto } from '../api/generated/model';
 import { useStoreControllerList, useStoreControllerTake } from '../api/generated/store/store';
 import { getQuizzesControllerListQueryKey } from '../api/generated/quizzes/quizzes';
@@ -284,7 +290,7 @@ function TemplateThumb({ entry }: { entry: StoreEntryDto }) {
   const slide = entry.first?.slide;
   if (!entry.coverUrl && slide) {
     // The stage is a picture here: the whole card is the link.
-    return <TemplateSlide slide={slide} />;
+    return <TemplateSlide slide={slide} entry={entry} />;
   }
   const image = entry.coverUrl ?? entry.first?.media ?? null;
   const gradient = entry.first?.gradient;
@@ -302,7 +308,7 @@ function TemplateThumb({ entry }: { entry: StoreEntryDto }) {
         <span
           className={`line-clamp-3 text-center text-sm font-medium ${gradient ? 'text-white drop-shadow' : ''}`}
         >
-          {entry.first.text}
+          {fillVariables(entry.first.text, variablesOf(entry))}
         </span>
       ) : (
         <span className="text-muted-foreground text-3xl font-semibold">
@@ -311,6 +317,11 @@ function TemplateThumb({ entry }: { entry: StoreEntryDto }) {
       )}
     </span>
   );
+}
+
+/** What a template's variables (`{title}`…) read: the quiz's; the room's stay as written. */
+function variablesOf(entry: StoreEntryDto) {
+  return quizVariables({ ...entry, author: entry.author.name });
 }
 
 /** A slide of the catalogue, as the catalogue serves it. */
@@ -325,20 +336,30 @@ export interface ServedSlide {
  * A slide of a template drawn as on the big screen — the same miniature as the
  * quiz preview. A picture, not a control: hidden from assistive tech, no clicks.
  */
-export function TemplateSlide({ slide, className }: { slide: ServedSlide; className?: string }) {
+export function TemplateSlide({
+  slide,
+  entry,
+  className,
+}: {
+  slide: ServedSlide;
+  entry: StoreEntryDto;
+  className?: string;
+}) {
   return (
     <span aria-hidden="true" className={cn('pointer-events-none block', className)}>
-      <SlideStage
-        slide={{
-          slideIndex: 0,
-          questionIndex: 0,
-          blocks: slide.blocks as SlideBlock[],
-          background: slide.background,
-          textTone: slide.textTone,
-          textOutline: slide.textOutline,
-          displayDelayS: null,
-        }}
-      />
+      <VariablesContext.Provider value={variablesOf(entry)}>
+        <SlideStage
+          slide={{
+            slideIndex: 0,
+            questionIndex: 0,
+            blocks: slide.blocks as SlideBlock[],
+            background: slide.background,
+            textTone: slide.textTone,
+            textOutline: slide.textOutline,
+            displayDelayS: null,
+          }}
+        />
+      </VariablesContext.Provider>
     </span>
   );
 }

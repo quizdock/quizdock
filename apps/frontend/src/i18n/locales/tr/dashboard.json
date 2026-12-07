@@ -18,6 +18,7 @@
   "empty": "Henüz quiz yok. Bir tane oluşturun!",
   "questionCount_one": "{{count}} soru",
   "questionCount_other": "{{count}} soru",
+  "edit": "Düzenle",
   "present": "Sun",
   "presentWithoutResults": "Sonuçları saklamadan\nsun",
   "running_one": "{{count}} oda açık",

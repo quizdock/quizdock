@@ -24,6 +24,7 @@
   "questionCount_few": "{{count}} pytania",
   "questionCount_many": "{{count}} pytań",
   "questionCount_other": "{{count}} pytania",
+  "edit": "Edytuj",
   "present": "Prezentuj",
   "presentWithoutResults": "Prezentuj\nbez zachowywania wyników",
   "running_one": "{{count}} otwarty pokój",

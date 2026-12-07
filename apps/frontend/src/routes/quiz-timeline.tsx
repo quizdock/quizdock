@@ -20,8 +20,14 @@ const MARK_ICON: Record<StepMark, LucideIcon> = {
   explanation: MessageCircle,
 };
 
-/** Where a mark sits on its block: the media on top, what helps the players below. */
-const MEDIA_MARKS = new Set<StepMark>(['image', 'video', 'audio']);
+/** Each element's colour, as on a step's own timeline: what shows, what sounds, what helps. */
+const ELEMENT_COLOR: Record<StepMark, string> = {
+  image: 'var(--timeline-visual)',
+  video: 'var(--timeline-visual)',
+  audio: 'var(--timeline-audio)',
+  hint: 'var(--warning)',
+  explanation: 'var(--success)',
+};
 
 /** A question type's colour (index.css), on its icon and, faint, over its block. */
 const typeColor = (type: string) => `var(--question-${type.replaceAll('_', '-')})`;
@@ -124,7 +130,7 @@ export function QuizTimeline({
           ))}
         </div>
       ) : null}
-      <ol className="flex h-12 gap-0.5">
+      <ol className="flex h-16 gap-0.5">
         {steps.map((step, i) => {
           const { number, name } = labels[i];
           const tip =
@@ -169,24 +175,35 @@ export function QuizTimeline({
                         ) : null}
                       </>
                     ) : null}
-                    {(['top', 'bottom'] as const).map((at) => {
-                      const here = step.marks.filter((m) => MEDIA_MARKS.has(m) === (at === 'top'));
-                      return here.length ? (
-                        <span
-                          key={at}
-                          className={cn(
-                            'absolute right-1 flex gap-0.5 opacity-80 [&_svg]:size-2.5',
-                            at === 'top' ? 'top-0.5' : 'bottom-2.5',
-                          )}
-                        >
-                          {here.map((m) => {
-                            const Mark = MARK_ICON[m];
-                            return <Mark key={m} aria-hidden />;
-                          })}
-                        </span>
-                      ) : null;
-                    })}
                   </span>
+                  {/* What the step shows, then what it sounds, placed in its time. */}
+                  {(['visual', 'audio'] as const).map((row) => (
+                    <span key={row} className="relative h-2.5 w-full" aria-hidden>
+                      {step.elements
+                        .filter((e) => e.row === row)
+                        .map((e, j) => {
+                          const Mark = MARK_ICON[e.kind];
+                          const point = e.kind === 'hint' || e.kind === 'explanation';
+                          return (
+                            <span
+                              key={j}
+                              className={cn(
+                                'absolute inset-y-px flex items-center overflow-hidden rounded-sm [&_svg]:size-2 [&_svg]:shrink-0',
+                                point && 'justify-start pl-px',
+                              )}
+                              style={{
+                                left: `${(e.from / step.totalS) * 100}%`,
+                                width: `${(Math.max(e.to - e.from, 0) / step.totalS) * 100}%`,
+                                background: mix(ELEMENT_COLOR[e.kind], point ? 45 : 70),
+                                color: 'var(--card)',
+                              }}
+                            >
+                              <Mark aria-hidden />
+                            </span>
+                          );
+                        })}
+                    </span>
+                  ))}
                   <span className="flex h-2 w-full" aria-hidden>
                     {step.phases.map((p, j) => (
                       <span key={j} style={{ flex: p.s, background: PHASE_FILL[p.kind] }} />

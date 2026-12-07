@@ -18,6 +18,7 @@
   "empty": "Noch keine Quizze. Erstellen Sie eins!",
   "questionCount_one": "{{count}} Frage",
   "questionCount_other": "{{count}} Fragen",
+  "edit": "Bearbeiten",
   "present": "Präsentieren",
   "presentWithoutResults": "Präsentieren,\nohne Ergebnisse zu behalten",
   "running_one": "{{count}} Raum offen",

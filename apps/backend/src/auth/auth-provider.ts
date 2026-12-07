@@ -14,6 +14,12 @@ export interface AuthPrincipal {
   email: string | null;
   /** Rôles realm (`host`, `player`, `admin`). */
   roles: string[];
+  /**
+   * Local mode: the seat session the browser carries (cookie `qd_seat`), given
+   * the passphrase of a locked host seat. Without it, a locked holder's name is
+   * only a participant.
+   */
+  seatSession?: string | null;
 }
 
 /**

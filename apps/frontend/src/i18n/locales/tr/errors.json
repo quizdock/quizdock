@@ -153,7 +153,11 @@
     "taken": "Sunucu yetkisi zaten alınmış.",
     "manager_forbidden": "Yönetici sunucu yetkisini alamaz.",
     "local_only": "Sunucu yetkisi yalnızca yerel modda vardır.",
-    "already_host": "Zaten sunucusunuz: alınacak yetki yok."
+    "already_host": "Zaten sunucusunuz: alınacak yetki yok.",
+    "locked": "Sunucu yetkisi kilitli: bu cihazda parolasını yeniden girin.",
+    "not_holder": "Bu ad yetkiye sahip değil: yalnızca sahibi yeniden oturum açabilir.",
+    "wrong_passphrase": "Yanlış parola.",
+    "too_many_attempts": "Çok fazla yanlış parola: 15 dakika sonra yeniden deneyin."
   },
   "store": {
     "demo_disabled": "Demo örneğinde şablon sunulamaz.",

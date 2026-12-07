@@ -18,6 +18,7 @@
   "empty": "अभी कोई क्विज़ नहीं। एक बनाइए!",
   "questionCount_one": "{{count}} प्रश्न",
   "questionCount_other": "{{count}} प्रश्न",
+  "edit": "संपादित करें",
   "present": "प्रस्तुत करें",
   "presentWithoutResults": "नतीजे रखे बिना\nप्रस्तुत करें",
   "running_one": "{{count}} रूम खुला है",

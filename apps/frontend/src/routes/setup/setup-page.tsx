@@ -11,6 +11,7 @@ import { LoadFailed, Spinner } from '@/components/ui/loading';
 import { Notice } from '@/components/ui/notice';
 import { PageTitle } from '@/components/ui/page-title';
 import { Textarea } from '@/components/ui/textarea';
+import { isLocalHostname } from '@/lib/local-address';
 import { cn } from '@/lib/utils';
 import {
   setupControllerRun,
@@ -339,10 +340,21 @@ function HealthStep({
   );
 }
 
+/** Reached from the internet (a hosted trial, a public server): no local network to set. */
+const reachedFromInternet = () => !isLocalHostname(window.location.hostname);
+
 function AddressStep({ data }: { data: SettingsList }) {
+  const { t } = useTranslation('admin');
+  const internet = reachedFromInternet();
   return (
     <div className="flex flex-col gap-4">
-      <Settings data={data} keys={['APP_PUBLIC_URL', 'HOST_LAN_IPS']} />
+      {internet ? (
+        <Notice tone="info">{t('setup.public.address', { origin: window.location.origin })}</Notice>
+      ) : null}
+      <Settings
+        data={data}
+        keys={internet ? ['APP_PUBLIC_URL'] : ['APP_PUBLIC_URL', 'HOST_LAN_IPS']}
+      />
       <PhoneTests data={data} />
     </div>
   );
@@ -364,7 +376,15 @@ function AccessStep({ data, authMode }: { data: SettingsList; authMode: 'none' |
           <Notice tone="info">{t('setup.access.oidcAdmin')}</Notice>
         </>
       ) : (
-        <FirstAdmin />
+        <>
+          {reachedFromInternet() ? (
+            <Notice>
+              {t('setup.public.access')}{' '}
+              {data.access.tokenSet ? t('setup.public.tokenSet') : t('setup.public.tokenUnset')}
+            </Notice>
+          ) : null}
+          <FirstAdmin />
+        </>
       )}
     </div>
   );

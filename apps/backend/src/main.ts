@@ -9,6 +9,7 @@ import { AppModule } from './app.module';
 import { UNPREFIXED_ROUTES } from './common/unprefixed';
 import { isOidcMode } from './auth/auth-mode';
 import { sameOriginMiddleware } from './auth/oidc/same-origin.middleware';
+import { SEAT_COOKIE } from './auth/oidc/session-cookie';
 import { baseHeadersMiddleware, cspMiddleware } from './common/csp';
 import { HttpExceptionFilter } from './common/http-exception.filter';
 import { trustProxy } from './common/trust-proxy';
@@ -41,7 +42,7 @@ async function bootstrap(): Promise<void> {
   // Nothing tells which server answers.
   app.disable('x-powered-by');
   // The browser session is a cookie: what changes something comes from our own pages.
-  if (isOidcMode()) app.use(sameOriginMiddleware());
+  app.use(isOidcMode() ? sameOriginMiddleware() : sameOriginMiddleware(SEAT_COOKIE));
   // Served at the root, where they are asked for; the rest is the API.
   app.setGlobalPrefix('api/v1', { exclude: UNPREFIXED_ROUTES });
   // Validation runtime des DTO Zod (createZodDto) sur toutes les routes.

@@ -13,11 +13,12 @@ import {
   ChevronDown,
   ListChecks,
   Lock,
+  Pencil,
   Play,
   Plus,
   Search,
   SearchX,
-  Send,
+  CircleCheckBig,
   Sparkles,
   Trash2,
   Upload,
@@ -27,7 +28,7 @@ import { isString, isStrings, useSessionState } from '@/lib/use-session-state';
 import { useTranslation } from 'react-i18next';
 import { QuizStatusBadge } from '@/components/quiz-status-badge';
 import { cn } from '@/lib/utils';
-import { Button, twoLineButton } from '@/components/ui/button';
+import { Button, buttonVariants, twoLineButton } from '@/components/ui/button';
 import { ArchiveQuizDialog } from '@/components/archive-quiz-dialog';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { MenuItem, MenuSeparator } from '@/components/ui/menu-item';
@@ -458,6 +459,9 @@ export function DashboardPage() {
         {visible.map((quiz) => {
           // Someone else's: shared with the instance (or a manager's overview) — read, copied.
           const readOnly = quiz.editable === false;
+          // Narrow, a card's buttons keep only their icon: the label stays for assistive tech,
+          // and in the tooltip. The card's own width decides (a container), list or grid.
+          const label = view === 'grid' ? '@max-sm:sr-only' : '@max-2xl:sr-only';
           const lock = readOnly ? (
             <Lock className="text-muted-foreground size-3.5 shrink-0" aria-label={t('readOnly')} />
           ) : null;
@@ -471,6 +475,7 @@ export function DashboardPage() {
             quiz.shared ? (
               <>
                 <Button
+                  title={t('createFrom')}
                   type="button"
                   size="sm"
                   variant="outline"
@@ -479,10 +484,11 @@ export function DashboardPage() {
                   onClick={() => copy(quiz.id)}
                 >
                   <CopyPlus className="size-4 shrink-0" />
-                  {t('createFrom')}
+                  <span className={label}>{t('createFrom')}</span>
                 </Button>
                 {presentShared ? (
                   <Button
+                    title={t('presentWithoutResults')}
                     type="button"
                     size="sm"
                     variant="main-action"
@@ -491,13 +497,14 @@ export function DashboardPage() {
                     onClick={() => void launch(quiz.id)}
                   >
                     <Play className="size-4 shrink-0" />
-                    {t('presentWithoutResults')}
+                    <span className={label}>{t('presentWithoutResults')}</span>
                   </Button>
                 ) : null}
               </>
             ) : null
           ) : quiz.status === 'ready' ? (
             <Button
+              title={t('present')}
               type="button"
               size="sm"
               variant="main-action"
@@ -505,10 +512,11 @@ export function DashboardPage() {
               onClick={() => void launch(quiz.id)}
             >
               <Play className="size-4" />
-              {t('present')}
+              <span className={label}>{t('present')}</span>
             </Button>
           ) : quiz.status === 'draft' ? (
             <Button
+              title={t('publishToPresent')}
               type="button"
               size="sm"
               onClick={() =>
@@ -519,8 +527,8 @@ export function DashboardPage() {
                 })
               }
             >
-              <Send className="size-4" />
-              {t('publishToPresent')}
+              <CircleCheckBig className="size-4" />
+              <span className={label}>{t('publishToPresent')}</span>
             </Button>
           ) : null;
           const actions = (
@@ -530,6 +538,7 @@ export function DashboardPage() {
               {/* Its results, once played: part of a teacher's way, not hidden in the menu. */}
               {quiz.sessionCount ? (
                 <Button
+                  title={t('results')}
                   type="button"
                   size="sm"
                   variant="outline"
@@ -538,10 +547,23 @@ export function DashboardPage() {
                   }
                 >
                   <ChartColumn className="size-4" />
-                  {t('results')}
+                  <span className={label}>{t('results')}</span>
                 </Button>
               ) : null}
               {main}
+              {/* Its editor, said in so many words: the card's own click is not obvious.
+                  Always just left of the ⋮, which every card has: found in the same place. */}
+              {!readOnly && !managerOnly ? (
+                <Link
+                  title={t('edit')}
+                  to="/quizzes/$quizId"
+                  params={{ quizId: quiz.id }}
+                  className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                >
+                  <Pencil className="size-4" />
+                  <span className={label}>{t('edit')}</span>
+                </Link>
+              ) : null}
               <QuizMenu
                 quiz={quiz}
                 own={!readOnly && !managerOnly}
@@ -566,7 +588,7 @@ export function DashboardPage() {
           return view === 'grid' ? (
             <li
               key={quiz.id}
-              className="hover:bg-accent/60 relative flex flex-col overflow-hidden rounded-lg border transition-colors"
+              className="hover:bg-accent/60 @container relative flex flex-col overflow-hidden rounded-lg border transition-colors"
             >
               <QuizFirstStep
                 quizId={quiz.id}
@@ -593,7 +615,7 @@ export function DashboardPage() {
           ) : (
             <li
               key={quiz.id}
-              className="hover:bg-accent/60 relative flex flex-col gap-3 rounded-lg border p-3 transition-colors sm:flex-row sm:items-center sm:gap-4"
+              className="hover:bg-accent/60 @container relative flex flex-col gap-3 rounded-lg border p-3 transition-colors sm:flex-row sm:items-center sm:gap-4"
             >
               {/* Its first step, as the grid shows it, small. */}
               <QuizFirstStep

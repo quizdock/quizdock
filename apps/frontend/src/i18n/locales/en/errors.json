@@ -153,7 +153,11 @@
     "taken": "The host seat is already taken.",
     "manager_forbidden": "An administrator does not take the host seat.",
     "local_only": "Only local mode has a host seat.",
-    "already_host": "You are a host already: no seat to take."
+    "already_host": "You are a host already: no seat to take.",
+    "locked": "The host seat is locked: give its passphrase again on this device.",
+    "not_holder": "This name does not hold the seat: only its holder signs back in.",
+    "wrong_passphrase": "Wrong passphrase.",
+    "too_many_attempts": "Too many wrong passphrases: try again in 15 minutes."
   },
   "store": {
     "demo_disabled": "Templates cannot be offered on a demo instance.",

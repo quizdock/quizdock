@@ -285,7 +285,17 @@
     "columnRank": "Rang",
     "seeResults": "Voir les résultats",
     "stopMenu": "Autres façons d’arrêter",
-    "roomSettings": "Réglages du salon"
+    "roomSettings": "Réglages du salon",
+    "roomTabs": {
+      "audio": "Audio",
+      "effects": "Effets sonores",
+      "motion": "Transitions"
+    },
+    "media": {
+      "image": "Image",
+      "video": "Vidéo",
+      "audio": "Son"
+    }
   },
   "screen": {
     "sessionUnavailable": "Salon indisponible.",

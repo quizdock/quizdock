@@ -3,6 +3,7 @@ import { ShowcaseBackdrop } from '@/components/showcase-backdrop';
 import { type FormEvent, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { CheckboxField } from '@/components/ui/checkbox-field';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
@@ -17,11 +18,13 @@ import { claimSilentLogin, peekAfterLogin, useAuth } from '../auth/auth-context'
 
 import { SEAT_DEFAULT_EXPIRY, SEAT_EXPIRY_OPTIONS } from '../auth/seat-options';
 import { getDemo } from '../config';
+import { isLocalHostname } from '@/lib/local-address';
+import { SEAT_PASSPHRASE_MIN } from '../auth/seat-options';
 
 /** Connexion animateur : mode local (nom) ou redirection OIDC selon `AUTH_MODE`. */
 export function LoginPage() {
   const { t, i18n } = useTranslation(['auth', 'common']);
-  const { mode, user, loginLocal, claimHostSeat, dropLocal, loginOidc } = useAuth();
+  const { mode, user, loginLocal, claimHostSeat, unlockHostSeat, dropLocal, loginOidc } = useAuth();
   const navigate = useNavigate();
   const [name, setName] = useState('');
   const [seatTaken, setSeatTaken] = useState(false);
@@ -35,6 +38,9 @@ export function LoginPage() {
   const [claiming, setClaiming] = useState(false);
   const [claimError, setClaimError] = useState<string | null>(null);
   const [expiry, setExpiry] = useState<number>(SEAT_DEFAULT_EXPIRY);
+  // Reached from the internet, anyone may type a name: the lock is offered checked.
+  const [lock, setLock] = useState(() => !isLocalHostname(window.location.hostname));
+  const [passphrase, setPassphrase] = useState('');
   const demo = getDemo();
   // A participant sent here by the join guard (RG-15): the page is the host area,
   // the reason they are looking at it is not.
@@ -43,8 +49,11 @@ export function LoginPage() {
   // de saisir un nom, pour expliquer le verrou.
   const seatQuery = useHostSeatControllerState({ query: { enabled: mode === 'none' } });
   const holder = seatQuery.data?.data.holder ?? null;
-  // The seat is this browser's own: nothing to take, only to go back to.
-  const mine = !!holder && user === holder;
+  const locked = seatQuery.data?.data.locked ?? false;
+  // The seat is this browser's own: nothing to take, only to go back to. A locked
+  // seat's name may have been typed here by someone else: it signs back in instead.
+  const mine = !!holder && user === holder && !locked;
+  const tooShort = !holder && lock && passphrase.length < SEAT_PASSPHRASE_MIN;
   const expiresAt = seatQuery.data?.data.expiresAt ?? null;
 
   const formatUntil = (iso: string) =>
@@ -60,7 +69,7 @@ export function LoginPage() {
   // that already holds the seat simply comes back; a seat taken meanwhile is said.
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || claiming) return;
+    if (!name.trim() || claiming || tooShort) return;
     setSeatTaken(false);
     setClaimError(null);
     setClaiming(true);
@@ -73,14 +82,26 @@ export function LoginPage() {
       }
       const state = await hostSeatControllerState().catch(() => null);
       if (state?.data.holder) {
-        refuse();
+        // A locked seat: its holder's name comes back with the passphrase.
+        if (!state.data.locked || !passphrase) {
+          refuse();
+          return;
+        }
+        await unlockHostSeat(passphrase);
+        void navigate({ to: '/quizzes' });
         return;
       }
-      await claimHostSeat(expiry === 0 ? null : expiry);
+      await claimHostSeat(expiry === 0 ? null : expiry, lock ? passphrase : null);
       void navigate({ to: '/quizzes' });
     } catch (err) {
-      if (err instanceof ApiError && err.status === 409) refuse();
-      else setClaimError(apiErrorText(err));
+      const code = err instanceof ApiError ? (err.data as { code?: unknown } | null)?.code : null;
+      if (err instanceof ApiError && (err.status === 409 || code === 'host_seat.not_holder')) {
+        refuse();
+      } else {
+        // A wrong passphrase: the name is not kept, the form stays as typed.
+        if (code === 'host_seat.wrong_passphrase') dropLocal();
+        setClaimError(apiErrorText(err));
+      }
     } finally {
       setClaiming(false);
     }
@@ -166,7 +187,9 @@ export function LoginPage() {
                     {t('login.joinAsParticipant')}
                   </Link>
                   <p className="text-muted-foreground border-t pt-3 text-sm">
-                    {t('login.itsMe', { name: holder })}
+                    {locked
+                      ? t('login.itsMeLocked', { name: holder })
+                      : t('login.itsMe', { name: holder })}
                   </p>
                 </div>
               ) : null}
@@ -182,6 +205,48 @@ export function LoginPage() {
                       autoFocus={!holder}
                     />
                   </Label>
+                  {holder && locked ? (
+                    <Label htmlFor="seat-passphrase">
+                      {t('login.passphrase')}
+                      <Input
+                        id="seat-passphrase"
+                        type="password"
+                        autoComplete="current-password"
+                        value={passphrase}
+                        onChange={(e) => setPassphrase(e.target.value)}
+                      />
+                    </Label>
+                  ) : null}
+                  {holder ? null : (
+                    <div className="flex flex-col gap-2">
+                      <CheckboxField
+                        checked={lock}
+                        onChange={setLock}
+                        label={t('login.lock')}
+                        hint={t('login.lockHint')}
+                      />
+                      {lock ? (
+                        <Label htmlFor="seat-passphrase">
+                          {t('login.passphrase')}
+                          <Input
+                            id="seat-passphrase"
+                            type="password"
+                            autoComplete="new-password"
+                            minLength={SEAT_PASSPHRASE_MIN}
+                            value={passphrase}
+                            onChange={(e) => setPassphrase(e.target.value)}
+                            aria-describedby="seat-passphrase-rule"
+                          />
+                          <span
+                            id="seat-passphrase-rule"
+                            className="text-muted-foreground text-xs font-normal"
+                          >
+                            {t('login.passphraseRule', { min: SEAT_PASSPHRASE_MIN })}
+                          </span>
+                        </Label>
+                      ) : null}
+                    </div>
+                  )}
                   {holder ? null : (
                     <Label htmlFor="seat-expiry">
                       {t('login.keepSeat')}
@@ -204,7 +269,7 @@ export function LoginPage() {
                     type="submit"
                     size={holder ? 'default' : 'lg'}
                     variant={holder ? 'outline' : 'default'}
-                    disabled={!name.trim() || claiming}
+                    disabled={!name.trim() || claiming || tooShort}
                   >
                     {claiming ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
                     {holder ? t('login.signBack') : t('login.takeSeat')}
@@ -221,7 +286,10 @@ export function LoginPage() {
                   ) : null}
                 </>
               )}
-              <p className="text-muted-foreground text-xs">{t('claim.ruleName')}</p>
+              {/* The name as a key holds only while no passphrase locks the seat. */}
+              {(holder ? locked : lock) ? null : (
+                <p className="text-muted-foreground text-xs">{t('claim.ruleName')}</p>
+              )}
               <small className="text-muted-foreground">{t('login.localHint')}</small>
             </form>
           )}

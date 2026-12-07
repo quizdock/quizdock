@@ -458,6 +458,7 @@ export * from './themesControllerImportThemeBody';
 export * from './themesControllerUploadAssetBody';
 export * from './transitionQuizDto';
 export * from './transitionQuizDtoStatus';
+export * from './unlockHostSeatDto';
 export * from './updatePreferencesDto';
 export * from './updatePreferencesDtoParticipantAccess';
 export * from './updatePreferencesDtoStepView';

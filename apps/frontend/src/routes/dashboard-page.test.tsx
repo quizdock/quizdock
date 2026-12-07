@@ -37,6 +37,31 @@ describe('DashboardPage', () => {
     expect(await screen.findByText('Histoire')).toBeInTheDocument();
   });
 
+  it('an own quiz says « Modifier » on its card, to its editor; someone else’s does not', async () => {
+    mockApi([
+      {
+        method: 'GET',
+        path: '/quizzes',
+        body: [
+          quiz({ id: 'mine', title: 'Le mien' }),
+          quiz({
+            id: 'theirs',
+            title: 'Le leur',
+            editable: false,
+            shared: true,
+            ownerName: 'Alice',
+          }),
+        ],
+      },
+    ]);
+    everyone();
+    renderApp('/quizzes');
+    await screen.findByText('Le leur');
+    const edits = screen.getAllByRole('link', { name: 'Modifier' });
+    expect(edits).toHaveLength(1);
+    expect(edits[0]).toHaveAttribute('href', '/quizzes/mine');
+  });
+
   it('a quiz played: its results one click away on its card; not played, no button', async () => {
     mockApi([
       {

@@ -18,6 +18,7 @@
   "empty": "No quizzes yet. Create one!",
   "questionCount_one": "{{count}} question",
   "questionCount_other": "{{count}} questions",
+  "edit": "Edit",
   "present": "Present",
   "presentWithoutResults": "Present\nwithout keeping results",
   "running_one": "{{count}} lobby open",

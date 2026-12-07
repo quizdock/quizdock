@@ -8,6 +8,8 @@
 /* Light inside a dark page: the live screens and their previews, a light sample. */
 .light {
   color-scheme: light;
+  /* The browser's own scrollbars, also for a light box inside a dark page. */
+  scrollbar-color: auto;
   /* The instance's look (lib/look.ts) when it sets one; override.css still wins. */
   --radius: var(--look-radius, 0.625rem);
   --background: oklch(1 0 0);
@@ -92,6 +94,9 @@
 
 .dark {
   color-scheme: dark;
+  /* The browser's dark scrollbars barely show on this background: a thumb drawn from the
+     text colour, on a faint track. Inherited, so every scrolling box takes it. */
+  scrollbar-color: oklch(1 0 0 / 40%) oklch(1 0 0 / 6%);
   /* The accent lightened until it reads at 7:1 (lib/look.ts). */
   --link: var(--link-dark, oklch(0.72 0.15 260));
   --background: oklch(0.145 0 0);
@@ -143,6 +148,7 @@
  */
 [data-scheme='dark'] {
   color-scheme: dark;
+  scrollbar-color: oklch(1 0 0 / 40%) oklch(1 0 0 / 6%);
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.2 0 0 / 0.84);
@@ -161,6 +167,8 @@
 }
 [data-scheme='light'] {
   color-scheme: light;
+  /* Light inside a dark page: back to the browser's own. */
+  scrollbar-color: auto;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0 / 0.86);
@@ -416,6 +424,34 @@
     box-shadow: 0 0 0 0.6rem transparent;
   }
 }
+/* The console outline's live step while the game runs: its row breathes. Not a qd-* hook. */
+.live-step-breathe {
+  animation: live-step-breathe 2s ease-in-out infinite;
+}
+@keyframes live-step-breathe {
+  0%,
+  100% {
+    background-color: color-mix(in oklab, var(--primary) 6%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 15%, transparent);
+  }
+  50% {
+    background-color: color-mix(in oklab, var(--primary) 35%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 80%, transparent);
+  }
+}
+/* Paused, a calmer variant: its pause icon blinks slowly. Not a qd-* branding hook. */
+.paused-blink {
+  animation: paused-blink 1.6s ease-in-out infinite;
+}
+@keyframes paused-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
 /* The reading window, before the answers open: stripes that run, the time not yet counted. */
 .qd-reading {
   background-image: repeating-linear-gradient(
@@ -434,6 +470,8 @@
 @media (prefers-reduced-motion: reduce) {
   .qd-reading,
   .qd-breathe,
+  .live-step-breathe,
+  .paused-blink,
   .qd-pop,
   .qd-mark,
   .qd-mark-ring,
