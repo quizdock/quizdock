@@ -1428,7 +1428,7 @@ function OutlineList({
             ) : current && paused ? (
               // Paused: a pause in the live icon's place, blinking slowly.
               <Pause
-                className="qd-paused-blink text-primary size-4 shrink-0"
+                className="paused-blink text-primary size-4 shrink-0"
                 aria-label={t('control.pause')}
               />
             ) : current ? (
@@ -1461,7 +1461,8 @@ function OutlineList({
           current && 'bg-primary/10',
           // Running, its row breathes; paused, it stands framed, its pause icon blinking slowly
           // (both still for a reduced motion).
-          current && (paused ? 'qd-live-step-paused' : 'qd-live-step'),
+          current &&
+            (paused ? 'bg-primary/15 ring-primary/60 ring-1 ring-inset' : 'live-step-breathe'),
           lookedAt && 'bg-warning/20',
         );
         return (
