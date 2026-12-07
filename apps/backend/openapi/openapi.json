@@ -185,8 +185,50 @@
               }
             }
           },
+          "403": {
+            "description": "host_seat.locked — a locked seat's renewal from a browser without its session."
+          },
           "409": {
             "description": "host_seat.taken — another local user holds the seat."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/host-seat/unlock": {
+      "post": {
+        "operationId": "HostSeatController_unlock",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnlockHostSeatDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HostSeatDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "host_seat.not_holder — this name does not hold a locked seat; host_seat.wrong_passphrase."
           }
         },
         "security": [
@@ -3724,12 +3766,17 @@
             "description": "When the holder took or renewed the seat (lets a client renew for the same duration); null when free.",
             "nullable": true,
             "format": "date-time"
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "Locked by a passphrase: the holder's name signs back in only with it (false when free)."
           }
         },
         "required": [
           "holder",
           "expiresAt",
-          "claimedAt"
+          "claimedAt",
+          "locked"
         ]
       },
       "ClaimHostSeatDto": {
@@ -3740,8 +3787,27 @@
             "minimum": 5,
             "maximum": 10080,
             "nullable": true
+          },
+          "passphrase": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 200,
+            "nullable": true
           }
         }
+      },
+      "UnlockHostSeatDto": {
+        "type": "object",
+        "properties": {
+          "passphrase": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "passphrase"
+        ]
       },
       "HostSeatReleaseDto": {
         "type": "object",

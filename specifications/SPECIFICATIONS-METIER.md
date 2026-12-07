@@ -228,7 +228,7 @@ Three roles, three scopes:
 | Role | Scope | How it is granted |
 |---|---|---|
 | `player` | The floor: reach the service and take part in sessions. | Every account has it. |
-| `host` | **Their own** bank: create, edit and present quizzes; run sessions; share templates. Sees what they manage, and nothing else. | **Assigned** — by the operator (CLI) or by the identity provider (a claim). In local mode the host seat also grants it to the first comer, as a zero-configuration convenience. |
+| `host` | **Their own** bank: create, edit and present quizzes; run sessions; share templates. Sees what they manage, and nothing else. | **Assigned** — by the operator (CLI) or by the identity provider (a claim). In local mode the host seat also grants it to the first comer, as a zero-configuration convenience; a passphrase may lock the seat, so that the holder's name alone no longer brings anyone back as host. |
 | `admin` | **The instance, in read**: every host's quizzes, every running session, every shared template — plus the administration (roles, withdrawing a template, purges). A **manager**, not a host. | Assigned by the operator only. |
 
 An account holds a **set** of roles, and the empty set is a participant. On its

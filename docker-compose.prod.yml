@@ -229,6 +229,7 @@ services:
       ADMIN_LOCK: ${ADMIN_LOCK:-}
       ADMIN_TOKEN: ${ADMIN_TOKEN:-}
       ADMIN_OVERRIDES: ${ADMIN_OVERRIDES:-apply}
+      SETUP_WIZARD: ${SETUP_WIZARD:-offer}
       CLIENT_DIR: /app/client
       # Auth OIDC (si AUTH_MODE=oidc).
       OIDC_ISSUER: ${OIDC_ISSUER:-}

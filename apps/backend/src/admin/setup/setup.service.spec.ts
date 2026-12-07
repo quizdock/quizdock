@@ -1,6 +1,7 @@
 import type { PrismaService } from '../../prisma/prisma.service';
 import type { RedisService } from '../../redis/redis.service';
 import type { OverridesService } from '../settings/overrides.service';
+import { settingsFrom } from '../settings/settings.service';
 import { MemoryAuditRepository } from '../audit/audit.repository';
 import { fakeRedis, memoryFlags } from '../testing/fake-redis';
 import {
@@ -11,7 +12,9 @@ import {
   SetupService,
 } from './setup.service';
 
-function setup(accounts = 0) {
+const ADMIN = 'an-admin-token-long-enough-for-local-mode';
+
+function setup(accounts = 0, env: Record<string, string> = {}) {
   const flags = memoryFlags();
   const redis = fakeRedis();
   const audit = new MemoryAuditRepository();
@@ -21,6 +24,7 @@ function setup(accounts = 0) {
     redis as unknown as RedisService,
     prisma as unknown as PrismaService,
     audit,
+    settingsFrom(env),
   );
   return { service, flags, redis, audit };
 }
@@ -126,6 +130,34 @@ describe('SetupService (§3.8)', () => {
     expect((await service.phoneTest(id))?.reached?.agent).toBe('Mozilla/5.0 (iPhone)');
     expect(await service.testedAddresses()).toEqual(['http://192.168.1.10:18080']);
     expect(await service.reached('unknown-unknown', 'x')).toBe(false);
+  });
+
+  it('the ADMIN_TOKEN opens the wizard too, while the setup is open; the setup token still works', async () => {
+    const { service } = setup(0, { ADMIN_TOKEN: ADMIN });
+    const token = await service.newToken(actor);
+    expect(await service.session((await service.open(ADMIN, 'a'))!)).toBe(true);
+    expect(await service.open(ADMIN, 'a')).toMatch(/^[\w-]{20,}$/);
+    expect(await service.open(token, 'a')).toMatch(/^[\w-]{20,}$/);
+    expect(await service.open(`${ADMIN}x`, 'a')).toBeNull();
+    await service.complete(actor);
+    expect(await service.open(ADMIN, 'a')).toBeNull();
+  });
+
+  it('without an ADMIN_TOKEN, an empty token opens nothing', async () => {
+    const { service } = setup();
+    await service.newToken(actor);
+    expect(await service.open('', 'a')).toBeNull();
+  });
+
+  it('SETUP_WIZARD=skip: a fresh instance starts set up, no token; reopened from a shell', async () => {
+    const { service, flags } = setup(0, { SETUP_WIZARD: 'skip' });
+    await service.announce();
+    expect(await service.completed()).toBe(true);
+    expect(flags.flags.has('token')).toBe(false);
+    await service.reopen(actor);
+    await service.announce(); // a restart keeps the reopened wizard open, with a new token
+    expect(await service.completed()).toBe(false);
+    expect(flags.flags.has('token')).toBe(true);
   });
 
   it('a fresh instance announces a token; one already in use is set up', async () => {

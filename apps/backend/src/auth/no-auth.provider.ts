@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 import { DEMO_USER, isDemoMode } from '../demo/demo.config';
 import { type AuthPrincipal, type AuthProvider, LOCAL_SUB_PREFIX } from './auth-provider';
+import { readOurCookie, SEAT_COOKIE } from './oidc/session-cookie';
 
 /** Slug déterministe (minuscule, sans accent, alphanumérique + tirets). */
 export function localSlug(name: string): string {
@@ -21,6 +22,10 @@ export function localSlug(name: string): string {
  * provisionnement par le **siège d'hôte** (`HostSeatService`) — qui l'a pris
  * (« Prendre le siège », `POST /auth/host-seat/claim`) = `host`, les autres = `player`.
  *
+ * Un siège verrouillé par une phrase secrète ne se reconnaît qu'avec la session
+ * (cookie `qd_seat`) que cette phrase a ouverte : le nom seul n'est plus qu'un
+ * participant.
+ *
  * Sur une démo publique (`DEMO_MODE`), tout nom devient `DEMO_USER` : un seul
  * compte hôte, partagé par tous les visiteurs.
  */
@@ -34,7 +39,11 @@ export class NoAuthProvider implements AuthProvider {
     if (!displayName) {
       return null;
     }
-    return localPrincipal(isDemoMode() ? DEMO_USER : displayName);
+    if (isDemoMode()) return localPrincipal(DEMO_USER);
+    return {
+      ...localPrincipal(displayName),
+      seatSession: readOurCookie(req.headers.cookie, SEAT_COOKIE),
+    };
   }
 }
 

@@ -484,9 +484,15 @@
     "finishedHelp": "La procedura guidata è chiusa definitivamente. Tutto ciò che è stato impostato qui potrà essere modificato in seguito dall’amministrazione, nei limiti di ADMIN_WEB_SCOPE.",
     "token": {
       "title": "Token di configurazione",
-      "help": "Chi raggiunge un’istanza nuova non deve possederla: fornisci il token di configurazione scritto nei log dell’istanza all’avvio (o fornito da `qd setup.token` nel container). Funziona una sola volta e scade 24 ore dopo la sua creazione.",
+      "help": "Chi raggiunge un'istanza nuova non deve poterla fare propria: inserisci il token di configurazione scritto nei log dell'istanza all'avvio (o fornito da `qd setup.token` nel container), oppure l'ADMIN_TOKEN dell'istanza se ne ha uno (su Render: la scheda Environment del servizio). Il token di configurazione funziona una sola volta e scade 24 ore dopo la creazione.",
       "label": "Token",
       "open": "Inizia"
+    },
+    "public": {
+      "address": "Questa istanza è raggiunta da internet, all'indirizzo {{origin}}: non c'è una rete locale da impostare. Prova questo indirizzo da un telefono con dati mobili, poi rendilo l'indirizzo di invito.",
+      "access": "Raggiungibile da internet in modalità locale: chiunque abbia il suo indirizzo può prendere la postazione del conduttore e presentare quiz. Bloccala con una passphrase quando la prendi. Non tenerci nulla di privato; gli account richiedono un provider di identità (AUTH_MODE=oidc).",
+      "tokenSet": "ADMIN_TOKEN è impostato: l'amministrazione web resta chiusa a chi non lo possiede.",
+      "tokenUnset": "Senza ADMIN_TOKEN, l'amministrazione web non modifica più nulla una volta terminata la configurazione."
     },
     "step": {
       "usage": {

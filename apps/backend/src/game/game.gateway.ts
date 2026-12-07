@@ -34,7 +34,12 @@ import { screensRoom } from './game.keys';
 import { GameService } from './game.service';
 import { LISTING_WATCHERS } from './lobby-listing';
 import { noticeOf } from './game.types';
-import { isCrossOrigin, readOurCookie, SESSION_COOKIE } from '../auth/oidc/session-cookie';
+import {
+  isCrossOrigin,
+  readOurCookie,
+  SEAT_COOKIE,
+  SESSION_COOKIE,
+} from '../auth/oidc/session-cookie';
 import { clientIp } from '../common/trust-proxy';
 import { PinAttempts } from './pin-attempts';
 import { WsExceptionFilter } from './ws-exception.filter';
@@ -865,13 +870,18 @@ function handshakeAsRequest(socket: GameSocket): Request {
 }
 
 /**
- * The browser's session cookie (`AUTH_MODE=oidc`), when the handshake comes from
- * the application's own pages: another origin's page opening a socket here
- * (cross-site WebSocket hijacking) stays a guest.
+ * The browser's session cookie (`AUTH_MODE=oidc`; local mode, the locked host
+ * seat's), when the handshake comes from the application's own pages: another
+ * origin's page opening a socket here (cross-site WebSocket hijacking) stays a guest.
  */
 function sessionCookieOf(socket: GameSocket): string | undefined {
   const { headers } = socket.handshake;
-  if (!readOurCookie(headers.cookie, SESSION_COOKIE)) return undefined;
+  if (
+    !readOurCookie(headers.cookie, SESSION_COOKIE) &&
+    !readOurCookie(headers.cookie, SEAT_COOKIE)
+  ) {
+    return undefined;
+  }
   return isCrossOrigin(headers, headers.host) ? undefined : headers.cookie;
 }
 

@@ -481,9 +481,15 @@
     "finishedHelp": "Sihirbaz kalıcı olarak kapandı. Burada ayarlanan her şey daha sonra, ADMIN_WEB_SCOPE izin verdiği ölçüde yönetim ekranından değiştirilebilir.",
     "token": {
       "title": "Kurulum belirteci",
-      "help": "Yeni bir kuruluma erişen herkes onun sahibi olmamalı: kurulumun başlangıçta günlüklerine yazdığı kurulum belirtecini girin (veya konteynerde `qd setup.token` ile alın). Yalnızca bir kez kullanılabilir ve oluşturulduktan 24 saat sonra geçerliliğini yitirir.",
+      "help": "Yeni bir örneğe ulaşan kişi onu sahiplenememeli: örneğin başlangıçta günlüklerine yazdığı kurulum anahtarını (veya kapsayıcıda `qd setup.token` komutunun verdiğini) ya da varsa örneğin ADMIN_TOKEN değerini girin (Render'da: hizmetin Environment sekmesi). Kurulum anahtarı yalnızca bir kez çalışır ve oluşturulduktan 24 saat sonra geçersiz olur.",
       "label": "Belirteç",
       "open": "Başla"
+    },
+    "public": {
+      "address": "Bu örneğe internetten, {{origin}} adresinden ulaşılıyor: ayarlanacak yerel ağ yok. Bu adresi mobil veriye bağlı bir telefondan test edin, ardından davet adresi yapın.",
+      "access": "Yerel modda internetten erişilebilir: adresini bilen herkes sunucu yetkisini alıp quiz sunabilir. Alırken bir parolayla kilitleyin. Üzerinde özel hiçbir şey tutmayın; hesaplar için bir kimlik sağlayıcı gerekir (AUTH_MODE=oidc).",
+      "tokenSet": "ADMIN_TOKEN ayarlı: web yönetimi ona sahip olmayan herkese kapalı kalır.",
+      "tokenUnset": "ADMIN_TOKEN olmadan, kurulum bittikten sonra web yönetimi hiçbir şeyi değiştirmez."
     },
     "step": {
       "usage": {

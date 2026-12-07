@@ -103,7 +103,7 @@ The live screens (projection, phones) move between steps; the rest of the app do
 ## 4. Lot 3 — entry, account, phone, back office
 
 - **Join**: one component on the home page and `/join`; six digit boxes, numeric keypad; the PIN is checked as soon as the 6th digit is in (the room's name shows, or the error under the boxes). A signed-in host sees "Continue to my quizzes →".
-- **Sign in**: local mode in one step (seat state, name, how long to keep it, *Take the host seat*; seat taken: *Join a room as a participant*); OIDC button with a loading state; the callback's error offers *Try again* and *Back to home*.
+- **Sign in**: local mode in one step (seat state, name, how long to keep it, an optional passphrase that locks the seat — offered checked when the page is reached from the internet —, *Take the host seat*; seat taken: *Join a room as a participant*, and on a locked seat its holder's name signs back in with the passphrase); OIDC button with a loading state; the callback's error offers *Try again* and *Back to home*.
 - **Phone, before the game**: "Joining Claire's room" on the nickname form, a 20-character counter; the lobby shows who I am, then *I'm ready* as the primary action at the bottom, sound and *Share the projection* as secondary actions.
 - **Phone, ends**: removed → *Join another room*; host gone → an indicator and *Waiting for the host…*; end → feedback then *Join another room*.
 - **Account and menus**: the profile in plain language (technical details folded), an error state; the user menu and the burger carry the same entries (including *Instance media*); the burger stays open while the seat is adjusted; *Release the seat* offers *Undo*.

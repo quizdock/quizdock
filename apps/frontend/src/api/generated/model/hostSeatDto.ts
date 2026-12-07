@@ -22,4 +22,6 @@ export interface HostSeatDto {
      * @nullable
      */
   claimedAt: string | null;
+  /** Locked by a passphrase: the holder's name signs back in only with it (false when free). */
+  locked: boolean;
 }

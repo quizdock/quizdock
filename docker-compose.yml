@@ -104,6 +104,7 @@ services:
       ADMIN_LOCK: ${ADMIN_LOCK:-}
       ADMIN_TOKEN: ${ADMIN_TOKEN:-}
       ADMIN_OVERRIDES: ${ADMIN_OVERRIDES:-apply}
+      SETUP_WIZARD: ${SETUP_WIZARD:-offer}
       # Auth OIDC (utilisé seulement si AUTH_MODE=oidc). En Docker, l'issuer (host
       # vu par le navigateur) diffère de l'URI JWKS (host interne) — d'où deux
       # variables. Les défauts ciblent l'IdP d'exemple du profil `keycloak`.

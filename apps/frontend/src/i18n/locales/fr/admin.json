@@ -484,9 +484,15 @@
     "finishedHelp": "L’assistant est fermé pour de bon. Tout ce qui a été réglé ici pourra être modifié plus tard depuis l’administration, dans la limite d’ADMIN_WEB_SCOPE.",
     "token": {
       "title": "Jeton de mise en service",
-      "help": "Qui atteint une instance neuve ne doit pas pouvoir se l’approprier : donnez le jeton de mise en service écrit dans les journaux de l’instance au démarrage (ou fourni par `qd setup.token` dans le conteneur). Il ne sert qu’une fois et expire 24 heures après sa création.",
+      "help": "Qui atteint une instance neuve ne doit pas pouvoir se l’approprier : donnez le jeton de mise en service écrit dans les journaux de l’instance au démarrage (ou fourni par `qd setup.token` dans le conteneur), ou l’ADMIN_TOKEN de l’instance si elle en a un (sur Render : l’onglet Environment du service). Le jeton de mise en service ne sert qu’une fois et expire 24 heures après sa création.",
       "label": "Jeton",
       "open": "Commencer"
+    },
+    "public": {
+      "address": "Cette instance est atteinte depuis internet, à l’adresse {{origin}} : aucun réseau local à régler. Testez cette adresse depuis un téléphone en données mobiles, puis faites-en l’adresse d’invitation.",
+      "access": "Atteinte depuis internet en mode local : quiconque a son adresse peut prendre le siège d’animateur et présenter des quiz. Verrouillez-le par une phrase secrète en le prenant. N’y gardez rien de privé ; des comptes demandent un fournisseur d’identité (AUTH_MODE=oidc).",
+      "tokenSet": "ADMIN_TOKEN est défini : l’administration web reste fermée à qui ne l’a pas.",
+      "tokenUnset": "Sans ADMIN_TOKEN, l’administration web ne change plus rien une fois la mise en service terminée."
     },
     "step": {
       "usage": {

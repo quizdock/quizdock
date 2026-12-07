@@ -154,7 +154,11 @@
     "taken": "La postazione del conduttore è già occupata.",
     "manager_forbidden": "Un amministratore non prende la postazione del conduttore.",
     "local_only": "Solo la modalità locale ha una postazione del conduttore.",
-    "already_host": "Sei già un conduttore: nessuna postazione da prendere."
+    "already_host": "Sei già un conduttore: nessuna postazione da prendere.",
+    "locked": "La postazione del conduttore è bloccata: inserisci di nuovo la sua passphrase su questo dispositivo.",
+    "not_holder": "Questo nome non occupa la postazione: rientra solo chi la occupa.",
+    "wrong_passphrase": "Passphrase errata.",
+    "too_many_attempts": "Troppe passphrase errate: riprova tra 15 minuti."
   },
   "store": {
     "demo_disabled": "Su un’istanza demo non si possono proporre modelli.",
