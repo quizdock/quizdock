@@ -805,6 +805,34 @@ describe('ControlPage (console hôte)', () => {
     expect(fakeSocket.emit).toHaveBeenCalledWith('host:motion', { pin: '482913', on: false });
   });
 
+  it('the outline’s live step breathes while it runs, and stands still, a pause on it, when paused', async () => {
+    localStorage.setItem('live.localUser', 'Animateur');
+    const outline = [
+      { index: 0, type: 'single', prompt: 'Capitale ?', timeLimitS: 20, correctOptionIds: [] },
+      { index: 1, type: 'single', prompt: 'Fleuve ?', timeLimitS: 20, correctOptionIds: [] },
+    ] as never;
+    const running = view({
+      state: GameState.Answering,
+      questionIndex: 0,
+      totalQuestions: 2,
+      question: { prompt: 'Capitale ?' } as never,
+      answerCount: { answered: 0, total: 1 },
+      outline,
+    });
+    hookState.value = running;
+    const first = renderApp('/session/482913/console');
+
+    const live = await screen.findByLabelText('en cours');
+    expect(live).toHaveClass('motion-safe:animate-pulse');
+    first.unmount();
+
+    hookState.value = { ...running, paused: true };
+    renderApp('/session/482913/console');
+    const still = await screen.findByLabelText('Pause');
+    expect(still.closest('li')).toHaveAttribute('aria-current', 'step');
+    expect(screen.queryByLabelText('en cours')).toBeNull();
+  });
+
   it('the room settings are in tabs: audio, effects, transitions; a muted room says so on its tab', async () => {
     localStorage.setItem('live.localUser', 'Animateur');
     sessionStorage.clear();

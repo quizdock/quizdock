@@ -676,6 +676,7 @@ function HostConsole({
             steps={steps}
             live={live}
             looked={reviewing ? here : null}
+            paused={view.paused}
             onPick={canLookBack ? (step) => review(step) : undefined}
           />
         ) : (
@@ -1359,11 +1360,14 @@ function OutlineList({
   steps,
   live,
   looked,
+  paused = false,
   onPick,
 }: {
   steps: OutlineStep[];
   live: number | null;
   looked: number | null;
+  /** The game stands still: the live step says so, and stops moving. */
+  paused?: boolean;
   onPick?: (step: GameStep) => void;
 }) {
   const { t } = useTranslation('live');
@@ -1417,9 +1421,13 @@ function OutlineList({
                 className="text-warning-text size-4 shrink-0"
                 aria-label={t('control.phase.review')}
               />
+            ) : current && paused ? (
+              // Paused: the same place, still.
+              <Pause className="text-primary size-4 shrink-0" aria-label={t('control.pause')} />
             ) : current ? (
+              // Running: it breathes, lightly (none for a reduced motion).
               <Radio
-                className="text-primary size-4 shrink-0"
+                className="text-primary size-4 shrink-0 motion-safe:animate-pulse"
                 aria-label={t('control.questionCurrent')}
               />
             ) : played ? (
