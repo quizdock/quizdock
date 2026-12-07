@@ -1422,12 +1422,11 @@ function OutlineList({
                 aria-label={t('control.phase.review')}
               />
             ) : current && paused ? (
-              // Paused: the same place, still.
+              // Paused: a pause in the live icon's place.
               <Pause className="text-primary size-4 shrink-0" aria-label={t('control.pause')} />
             ) : current ? (
-              // Running: it breathes, lightly (none for a reduced motion).
               <Radio
-                className="text-primary size-4 shrink-0 motion-safe:animate-pulse"
+                className="text-primary size-4 shrink-0"
                 aria-label={t('control.questionCurrent')}
               />
             ) : played ? (
@@ -1441,6 +1440,8 @@ function OutlineList({
         const row = cn(
           'flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm',
           current && 'bg-primary/10',
+          // Running, its row breathes, lightly (still for a reduced motion); paused, it stands.
+          current && !paused && 'qd-live-step',
           lookedAt && 'bg-warning/20',
         );
         return (

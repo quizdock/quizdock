@@ -823,13 +823,14 @@ describe('ControlPage (console hôte)', () => {
     const first = renderApp('/session/482913/console');
 
     const live = await screen.findByLabelText('en cours');
-    expect(live).toHaveClass('motion-safe:animate-pulse');
+    expect(live.closest('li')?.firstElementChild).toHaveClass('qd-live-step');
     first.unmount();
 
     hookState.value = { ...running, paused: true };
     renderApp('/session/482913/console');
     const still = await screen.findByLabelText('Pause');
     expect(still.closest('li')).toHaveAttribute('aria-current', 'step');
+    expect(still.closest('li')?.firstElementChild).not.toHaveClass('qd-live-step');
     expect(screen.queryByLabelText('en cours')).toBeNull();
   });
 

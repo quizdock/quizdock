@@ -416,6 +416,19 @@
     box-shadow: 0 0 0 0.6rem transparent;
   }
 }
+/* The console outline's live step while the game runs: its row breathes, lightly. */
+.qd-live-step {
+  animation: qd-live-step 2.4s ease-in-out infinite;
+}
+@keyframes qd-live-step {
+  0%,
+  100% {
+    background-color: color-mix(in oklab, var(--primary) 8%, transparent);
+  }
+  50% {
+    background-color: color-mix(in oklab, var(--primary) 24%, transparent);
+  }
+}
 /* The reading window, before the answers open: stripes that run, the time not yet counted. */
 .qd-reading {
   background-image: repeating-linear-gradient(
@@ -434,6 +447,7 @@
 @media (prefers-reduced-motion: reduce) {
   .qd-reading,
   .qd-breathe,
+  .qd-live-step,
   .qd-pop,
   .qd-mark,
   .qd-mark-ring,
