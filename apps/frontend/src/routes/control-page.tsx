@@ -678,6 +678,7 @@ function HostConsole({
             looked={reviewing ? here : null}
             paused={view.paused}
             onPick={canLookBack ? (step) => review(step) : undefined}
+            onBackToLive={reviewing ? () => emit('host:next') : undefined}
           />
         ) : (
           <ParticipantsList
@@ -1362,6 +1363,7 @@ function OutlineList({
   looked,
   paused = false,
   onPick,
+  onBackToLive,
 }: {
   steps: OutlineStep[];
   live: number | null;
@@ -1369,6 +1371,8 @@ function OutlineList({
   /** The game stands still: the live step says so, and stops moving. */
   paused?: boolean;
   onPick?: (step: GameStep) => void;
+  /** While the host looks back: the live step, clicked, brings the game back to it. */
+  onBackToLive?: () => void;
 }) {
   const { t } = useTranslation('live');
   if (steps.length === 0) return null;
@@ -1422,26 +1426,42 @@ function OutlineList({
                 aria-label={t('control.phase.review')}
               />
             ) : current && paused ? (
-              // Paused: a pause in the live icon's place.
-              <Pause className="text-primary size-4 shrink-0" aria-label={t('control.pause')} />
+              // Paused: a pause in the live icon's place, blinking slowly.
+              <Pause
+                className="qd-paused-blink text-primary size-4 shrink-0"
+                aria-label={t('control.pause')}
+              />
             ) : current ? (
               <Radio
                 className="text-primary size-4 shrink-0"
                 aria-label={t('control.questionCurrent')}
               />
             ) : played ? (
-              <Check
-                className="text-muted-foreground size-4 shrink-0"
-                aria-label={t('control.questionDone')}
-              />
+              <>
+                <Check
+                  className={cn(
+                    'text-muted-foreground size-4 shrink-0',
+                    clickable && 'group-hover:hidden group-focus-visible:hidden',
+                  )}
+                  aria-label={t('control.questionDone')}
+                />
+                {/* Pointed at, a step that can be looked back at says so: the eye of review. */}
+                {clickable ? (
+                  <Eye
+                    className="text-foreground hidden size-4 shrink-0 group-hover:block group-focus-visible:block"
+                    aria-hidden
+                  />
+                ) : null}
+              </>
             ) : null}
           </>
         );
         const row = cn(
           'flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm',
           current && 'bg-primary/10',
-          // Running, its row breathes, lightly (still for a reduced motion); paused, it stands.
-          current && !paused && 'qd-live-step',
+          // Running, its row breathes; paused, it stands framed, its pause icon blinking slowly
+          // (both still for a reduced motion).
+          current && (paused ? 'qd-live-step-paused' : 'qd-live-step'),
           lookedAt && 'bg-warning/20',
         );
         return (
@@ -1449,12 +1469,21 @@ function OutlineList({
             key={s.kind === 'slide' ? `s${s.slide.slideIndex}` : `q${s.question.index}`}
             aria-current={current ? 'step' : undefined}
           >
-            {clickable ? (
+            {current && onBackToLive ? (
+              <button
+                type="button"
+                title={t('control.backToLive')}
+                onClick={onBackToLive}
+                className={cn(row, 'hover:bg-primary/20 cursor-pointer')}
+              >
+                {body}
+              </button>
+            ) : clickable ? (
               <button
                 type="button"
                 title={t('control.reviewHint')}
                 onClick={() => onPick?.(target)}
-                className={cn(row, 'hover:bg-accent cursor-pointer')}
+                className={cn(row, 'group hover:bg-accent cursor-pointer')}
               >
                 {body}
               </button>

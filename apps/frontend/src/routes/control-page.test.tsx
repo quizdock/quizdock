@@ -805,7 +805,7 @@ describe('ControlPage (console hôte)', () => {
     expect(fakeSocket.emit).toHaveBeenCalledWith('host:motion', { pin: '482913', on: false });
   });
 
-  it('the outline’s live step breathes while it runs, and stands still, a pause on it, when paused', async () => {
+  it('the outline’s live step breathes while it runs; paused, it stands framed, its pause icon blinking', async () => {
     localStorage.setItem('live.localUser', 'Animateur');
     const outline = [
       { index: 0, type: 'single', prompt: 'Capitale ?', timeLimitS: 20, correctOptionIds: [] },
@@ -830,7 +830,8 @@ describe('ControlPage (console hôte)', () => {
     renderApp('/session/482913/console');
     const still = await screen.findByLabelText('Pause');
     expect(still.closest('li')).toHaveAttribute('aria-current', 'step');
-    expect(still.closest('li')?.firstElementChild).not.toHaveClass('qd-live-step');
+    expect(still.closest('li')?.firstElementChild).toHaveClass('qd-live-step-paused');
+    expect(still).toHaveClass('qd-paused-blink');
     expect(screen.queryByLabelText('en cours')).toBeNull();
   });
 
