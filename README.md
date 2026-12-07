@@ -25,6 +25,10 @@
 </p>
 
 <p align="center">
+  <a href="https://render.com/deploy?repo=https://github.com/quizdock/quizdock"><img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render" /></a>
+</p>
+
+<p align="center">
   <img src="https://raw.githubusercontent.com/quizdock/quizdock/main/docs/screenshots/demo.gif" width="800" alt="The host's console, the big screen and a player's phone: players join by PIN, Léa answers first and right, the reveal, the standings, her podium" />
 </p>
 
