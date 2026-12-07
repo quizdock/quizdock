@@ -843,17 +843,15 @@ describe('ControlPage (console hôte)', () => {
     const audio = within(dialog).getByRole('tab', { name: /Audio/ });
     expect(audio).toHaveAttribute('aria-selected', 'true');
     expect(within(audio).getByLabelText('Salon muet')).toBeInTheDocument();
-    expect(
-      within(dialog).getByRole('switch', { name: 'Audio de la projection' }),
-    ).toBeInTheDocument();
+    // Every tab is laid out (the tallest sets the height); the open one is the panel.
+    const panel = () => within(within(dialog).getByRole('tabpanel'));
+    expect(panel().getByRole('switch', { name: 'Audio de la projection' })).toBeInTheDocument();
     // The effects have their own tab, out of the audio one.
-    expect(within(dialog).queryByRole('switch', { name: 'Un effet à chaque réponse' })).toBeNull();
+    expect(panel().queryByRole('switch', { name: 'Un effet à chaque réponse' })).toBeNull();
     act(() => within(dialog).getByRole('tab', { name: 'Effets sonores' }).click());
-    expect(
-      within(dialog).getByRole('switch', { name: 'Un effet à chaque réponse' }),
-    ).toBeInTheDocument();
+    expect(panel().getByRole('switch', { name: 'Un effet à chaque réponse' })).toBeInTheDocument();
     act(() => within(dialog).getByRole('tab', { name: 'Transitions' }).click());
-    expect(within(dialog).getByRole('switch', { name: 'Transitions animées' })).toBeInTheDocument();
+    expect(panel().getByRole('switch', { name: 'Transitions animées' })).toBeInTheDocument();
   });
 
   it('ANSWERING: beside the PIN, the host takes the lobby off the home page, or back (LOBBY_LISTING)', async () => {

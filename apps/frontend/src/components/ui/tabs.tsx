@@ -8,9 +8,11 @@ export interface TabItem<T extends string> {
 
 /**
  * Tabs over a panel, as the Quizzes space draws them: a line under them, the open
- * one underlined. Only the open tab's panel is shown. The arrow keys, Home and End
- * move between the tabs (WAI-ARIA tabs pattern, activated on focus); Tab goes on
- * into the panel.
+ * one underlined. Only the open tab's panel is shown, but every panel is laid out
+ * in the same place: the panel is as tall as the tallest, so nothing under or around
+ * the tabs moves from one to the next (`panelClassName` can cap it, the rest
+ * scrolling). The arrow keys, Home and End move between the tabs (WAI-ARIA tabs
+ * pattern, activated on focus); Tab goes on into the panel.
  */
 export function Tabs<T extends string>({
   label,
@@ -18,7 +20,8 @@ export function Tabs<T extends string>({
   value,
   onChange,
   className,
-  children,
+  panelClassName,
+  panel,
 }: {
   /** What the tabs choose between, for assistive tech. */
   label: string;
@@ -26,8 +29,10 @@ export function Tabs<T extends string>({
   value: T;
   onChange: (id: T) => void;
   className?: string;
-  /** The open tab's panel. */
-  children: ReactNode;
+  /** Around the panels, e.g. a height cap with its scroll. */
+  panelClassName?: string;
+  /** Each tab's panel. */
+  panel: (id: T) => ReactNode;
 }) {
   const base = useId();
   const list = useRef<HTMLDivElement>(null);
@@ -83,13 +88,24 @@ export function Tabs<T extends string>({
           );
         })}
       </div>
-      <div
-        id={panelId}
-        role="tabpanel"
-        aria-labelledby={tabId(value)}
-        className="flex flex-col gap-3"
-      >
-        {children}
+      <div className={cn('grid', panelClassName)}>
+        {items.map((item) => {
+          const open = item.id === value;
+          return (
+            // Stacked in one cell: the cell takes the tallest. The others are laid out
+            // but invisible and inert: not seen, not focused, not read.
+            <div
+              key={item.id}
+              id={open ? panelId : undefined}
+              role={open ? 'tabpanel' : undefined}
+              aria-labelledby={open ? tabId(item.id) : undefined}
+              inert={!open}
+              className={cn('col-start-1 row-start-1 flex flex-col gap-3', !open && 'invisible')}
+            >
+              {panel(item.id)}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

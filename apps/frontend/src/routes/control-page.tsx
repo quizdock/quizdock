@@ -787,107 +787,114 @@ function HostConsole({
             }))}
             value={settingsTab}
             onChange={setSettingsTab}
-          >
-            {settingsTab === 'data' ? (
-              <>
-                <div className="grid gap-3 md:grid-cols-2">
-                  {/* Another host's shared quiz: nothing of it is kept, whatever the room chose. */}
-                  <SettingSwitch
-                    checked={view.fullCapture}
-                    disabled={!view.keepResults}
-                    onChange={(checked) => (checked ? setConfirmCapture(true) : setCapture(false))}
-                    label={t('control.captureLabel')}
-                    hint={
-                      view.keepResults ? t('control.captureHint') : t('control.keepsNothingHint')
-                    }
-                  />
-                  <SettingSwitch
-                    checked={view.personalTracking}
-                    disabled={openAccess || !view.keepResults}
-                    onChange={(personalTracking) => setOptions({ personalTracking })}
-                    label={t('control.trackingLabel')}
-                    hint={
-                      !view.keepResults
-                        ? t('control.keepsNothingHint')
-                        : openAccess
-                          ? t('control.trackingOpenAccessHint')
-                          : t('control.trackingHint')
-                    }
-                  />
-                  {/* Nom affiché (RG-15) : n'a de sens que si les participants ont un compte. */}
-                  {authMode === 'oidc' && !openAccess ? (
+            panel={(id) =>
+              id === 'data' ? (
+                <>
+                  <div className="grid gap-3 md:grid-cols-2">
+                    {/* Another host's shared quiz: nothing of it is kept, whatever the room chose. */}
                     <SettingSwitch
-                      checked={view.pickOwnName}
-                      onChange={(pickOwnName) => setOptions({ pickOwnName })}
-                      label={t('control.ownNameLabel')}
-                      hint={t('control.ownNameHint')}
+                      checked={view.fullCapture}
+                      disabled={!view.keepResults}
+                      onChange={(checked) =>
+                        checked ? setConfirmCapture(true) : setCapture(false)
+                      }
+                      label={t('control.captureLabel')}
+                      hint={
+                        view.keepResults ? t('control.captureHint') : t('control.keepsNothingHint')
+                      }
                     />
+                    <SettingSwitch
+                      checked={view.personalTracking}
+                      disabled={openAccess || !view.keepResults}
+                      onChange={(personalTracking) => setOptions({ personalTracking })}
+                      label={t('control.trackingLabel')}
+                      hint={
+                        !view.keepResults
+                          ? t('control.keepsNothingHint')
+                          : openAccess
+                            ? t('control.trackingOpenAccessHint')
+                            : t('control.trackingHint')
+                      }
+                    />
+                    {/* Nom affiché (RG-15) : n'a de sens que si les participants ont un compte. */}
+                    {authMode === 'oidc' && !openAccess ? (
+                      <SettingSwitch
+                        checked={view.pickOwnName}
+                        onChange={(pickOwnName) => setOptions({ pickOwnName })}
+                        label={t('control.ownNameLabel')}
+                        hint={t('control.ownNameHint')}
+                      />
+                    ) : null}
+                  </div>
+                  {/* How participants get in (#57), and the media sent ahead (media brief §5.3). */}
+                  {authMode === 'oidc' ? (
+                    <p className="text-muted-foreground flex items-start gap-2 text-sm">
+                      {openAccess ? (
+                        <LockOpen className="mt-0.5 size-4 shrink-0" />
+                      ) : (
+                        <UserCheck className="mt-0.5 size-4 shrink-0" />
+                      )}
+                      {openAccess ? t('control.accessOpen') : t('control.accessAccount')}
+                    </p>
                   ) : null}
-                </div>
-                {/* How participants get in (#57), and the media sent ahead (media brief §5.3). */}
-                {authMode === 'oidc' ? (
-                  <p className="text-muted-foreground flex items-start gap-2 text-sm">
-                    {openAccess ? (
-                      <LockOpen className="mt-0.5 size-4 shrink-0" />
-                    ) : (
-                      <UserCheck className="mt-0.5 size-4 shrink-0" />
-                    )}
-                    {openAccess ? t('control.accessOpen') : t('control.accessAccount')}
-                  </p>
-                ) : null}
-              </>
-            ) : (
-              <>
-                <div className="grid gap-3 md:grid-cols-2">
-                  {/* Who hears the sound, for this game — only when the quiz has something to hear. */}
-                  {view.quizHasSound && view.gameAudioTarget ? (
+                </>
+              ) : (
+                <>
+                  <div className="grid gap-3 md:grid-cols-2">
+                    {/* Who hears the sound, for this game — only when the quiz has something to hear. */}
+                    {view.quizHasSound && view.gameAudioTarget ? (
+                      <label className="flex flex-col gap-2 rounded-lg border p-3 text-[1em]">
+                        <span className="font-medium">{t('control.audioTargetLabel')}</span>
+                        <Select
+                          className="h-8 w-auto"
+                          value={view.gameAudioTarget}
+                          aria-label={t('control.audioTargetLabel')}
+                          onChange={(e) =>
+                            setOptions({ audioTarget: e.target.value as AudioTarget })
+                          }
+                        >
+                          {AUDIO_TARGETS.map((target) => (
+                            <option key={target} value={target}>
+                              {t(`control.audioTarget.${target}`)}
+                            </option>
+                          ))}
+                        </Select>
+                        <span className="text-muted-foreground">
+                          {t('control.audioTargetHint')}
+                        </span>
+                      </label>
+                    ) : null}
+                    {/* The audience's screens (#209): the quiz's language, or one for the whole room. */}
                     <label className="flex flex-col gap-2 rounded-lg border p-3 text-[1em]">
-                      <span className="font-medium">{t('control.audioTargetLabel')}</span>
+                      <span className="font-medium">{t('control.audienceLanguageLabel')}</span>
                       <Select
                         className="h-8 w-auto"
-                        value={view.gameAudioTarget}
-                        aria-label={t('control.audioTargetLabel')}
-                        onChange={(e) => setOptions({ audioTarget: e.target.value as AudioTarget })}
+                        value={view.roomLanguage}
+                        aria-label={t('control.audienceLanguageLabel')}
+                        onChange={(e) => setOptions({ audienceLanguage: e.target.value })}
                       >
-                        {AUDIO_TARGETS.map((target) => (
-                          <option key={target} value={target}>
-                            {t(`control.audioTarget.${target}`)}
+                        <option value="">{t('control.audienceLanguageQuiz')}</option>
+                        {supportedLngs.map((lang) => (
+                          <option key={lang} value={lang}>
+                            {languageName(lang, i18n.language)}
                           </option>
                         ))}
                       </Select>
-                      <span className="text-muted-foreground">{t('control.audioTargetHint')}</span>
+                      <span className="text-muted-foreground">
+                        {t('control.audienceLanguageHint')}
+                      </span>
                     </label>
+                  </div>
+                  {view.quizHasMedia ? (
+                    <p className="text-muted-foreground flex items-start gap-2 text-sm">
+                      <Info className="mt-0.5 size-4 shrink-0" />
+                      {t('control.preloadNotice')}
+                    </p>
                   ) : null}
-                  {/* The audience's screens (#209): the quiz's language, or one for the whole room. */}
-                  <label className="flex flex-col gap-2 rounded-lg border p-3 text-[1em]">
-                    <span className="font-medium">{t('control.audienceLanguageLabel')}</span>
-                    <Select
-                      className="h-8 w-auto"
-                      value={view.roomLanguage}
-                      aria-label={t('control.audienceLanguageLabel')}
-                      onChange={(e) => setOptions({ audienceLanguage: e.target.value })}
-                    >
-                      <option value="">{t('control.audienceLanguageQuiz')}</option>
-                      {supportedLngs.map((lang) => (
-                        <option key={lang} value={lang}>
-                          {languageName(lang, i18n.language)}
-                        </option>
-                      ))}
-                    </Select>
-                    <span className="text-muted-foreground">
-                      {t('control.audienceLanguageHint')}
-                    </span>
-                  </label>
-                </div>
-                {view.quizHasMedia ? (
-                  <p className="text-muted-foreground flex items-start gap-2 text-sm">
-                    <Info className="mt-0.5 size-4 shrink-0" />
-                    {t('control.preloadNotice')}
-                  </p>
-                ) : null}
-              </>
-            )}
-          </Tabs>
+                </>
+              )
+            }
+          />
         </section>
       </>
     );
@@ -2292,25 +2299,28 @@ function RoomSettingsButton({
           ]}
           value={shown}
           onChange={setTab}
-        >
-          {shown === 'motion' ? (
-            <label className="flex items-center gap-3 rounded-md border px-3 py-2">
-              <Switch
-                checked={motion}
-                onCheckedChange={onMotion}
-                aria-label={t('control.motion')}
-              />
-              <span className="flex flex-col">
-                <span className="text-sm font-semibold">{t('control.motion')}</span>
-                <span className="text-muted-foreground text-xs">
-                  {motion ? t('control.motionOnTooltip') : t('control.motionOffTooltip')}
+          // The tallest tab sets the height, capped: the tabs never move.
+          panelClassName="max-h-[60dvh] overflow-y-auto"
+          panel={(id) =>
+            id === 'motion' ? (
+              <label className="flex items-center gap-3 rounded-md border px-3 py-2">
+                <Switch
+                  checked={motion}
+                  onCheckedChange={onMotion}
+                  aria-label={t('control.motion')}
+                />
+                <span className="flex flex-col">
+                  <span className="text-sm font-semibold">{t('control.motion')}</span>
+                  <span className="text-muted-foreground text-xs">
+                    {motion ? t('control.motionOnTooltip') : t('control.motionOffTooltip')}
+                  </span>
                 </span>
-              </span>
-            </label>
-          ) : sounds ? (
-            <GameSoundsControls sounds={sounds} theme={theme} onChange={onSounds} part={shown} />
-          ) : null}
-        </Tabs>
+              </label>
+            ) : sounds ? (
+              <GameSoundsControls sounds={sounds} theme={theme} onChange={onSounds} part={id} />
+            ) : null
+          }
+        />
       </SimpleDialog>
     </>
   );
