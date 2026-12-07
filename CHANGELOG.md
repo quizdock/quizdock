@@ -4,6 +4,37 @@ All notable changes to QuizDock are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com); versions follow
 [Semantic Versioning](https://semver.org). Generated from conventional commits.
 
+## [0.18.1] - 2026-12-07
+
+### Bug Fixes
+
+- A missing sample stops the run with its name, not on an undefined *(live-check)*
+
+### Build
+
+- Bump i18next from 26.3.1 to 26.3.4 (#296) *(deps)*
+- Bump the actions group across 1 directory with 3 updates *(deps)*
+
+### Documentation
+
+- The one-click Render button under the links *(readme)*
+
+### Performance
+
+- An avatar change sends the roster to the screens and its player only *(game)*
+- Who comes and goes to the screens only, the count to the phones *(game)*
+
+### Security
+
+- Terser 5.51.4, past the sourcesContent leak of input sourcemaps *(security)*
+- Engine.io 6.6.13, ws 8.23 and cross-spawn 7.1, past their DoS and Windows injections *(security)*
+
+### Contributors
+
+- Francois Chaussin
+- dependabot[bot]
+- lutfullahkabalak
+
 ## [0.18.0] - 2026-11-23
 
 ### Bug Fixes
