@@ -1,6 +1,16 @@
 import { SaveAsSelectionButton } from '../game/room-components';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { ArrowLeft, Check, Download, History, Layers, Play, Radio, Send, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  Check,
+  Download,
+  History,
+  Layers,
+  Play,
+  Radio,
+  X,
+  CircleCheckBig,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Markdown } from '@/components/markdown';
@@ -204,7 +214,7 @@ function NoSessionYet({ quizId }: { quizId: string }) {
                 })
               }
             >
-              <Send className="size-4" />
+              <CircleCheckBig className="size-4" />
               {t('dashboard:publishToPresent')}
             </Button>
           ) : null}
