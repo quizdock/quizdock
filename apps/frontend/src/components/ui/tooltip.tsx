@@ -1,5 +1,9 @@
-import { type CSSProperties, type ReactNode, useRef, useState } from 'react';
+import { type CSSProperties, type ReactNode, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
+
+/** Room kept between the bubble and the window's edges (px). */
+const EDGE = 8;
 
 /**
  * Infobulle légère (sans dépendance Radix), pensée pour de courts libellés d'action.
@@ -7,7 +11,9 @@ import { cn } from '@/lib/utils';
  * - apparition au survol après un court délai (anti-clignotement) ;
  * - apparition au focus **clavier uniquement** (`:focus-visible`), pas au clic ;
  * - disparition au `pointerdown` → ne reste pas « collée » après un clic ;
- * - fondu d'opacité, et masquée de l'arbre d'accessibilité quand fermée.
+ * - fondu d'opacité.
+ * The bubble exists only while open, fixed on the page's root and kept inside the
+ * window: a closed one near an edge never widens the page (no stray horizontal scroll).
  */
 export function Tooltip({
   label,
@@ -24,7 +30,10 @@ export function Tooltip({
   style?: CSSProperties;
 }) {
   const [open, setOpen] = useState(false);
+  const [place, setPlace] = useState<{ left: number; top: number } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const anchor = useRef<HTMLSpanElement>(null);
+  const bubble = useRef<HTMLSpanElement>(null);
 
   const clear = () => {
     if (timer.current) clearTimeout(timer.current);
@@ -37,10 +46,24 @@ export function Tooltip({
   const hide = () => {
     clear();
     setOpen(false);
+    setPlace(null);
   };
+
+  // Centred on its element, above or below it, then moved back inside the window.
+  useLayoutEffect(() => {
+    if (!open || !anchor.current || !bubble.current) return;
+    const a = anchor.current.getBoundingClientRect();
+    const b = bubble.current.getBoundingClientRect();
+    const max = document.documentElement.clientWidth - EDGE - b.width;
+    const left = Math.max(EDGE, Math.min(a.left + a.width / 2 - b.width / 2, max));
+    let top = side === 'top' ? a.top - 6 - b.height : a.bottom + 6;
+    if (top < EDGE) top = a.bottom + 6;
+    setPlace({ left, top });
+  }, [open, side, label]);
 
   return (
     <span
+      ref={anchor}
       className={cn('relative inline-flex', className)}
       style={style}
       onMouseEnter={show}
@@ -53,17 +76,22 @@ export function Tooltip({
       onBlurCapture={hide}
     >
       {children}
-      <span
-        role="tooltip"
-        aria-hidden={!open}
-        className={cn(
-          'bg-foreground text-background pointer-events-none absolute left-1/2 z-50 w-max max-w-[15rem] -translate-x-1/2 rounded-md px-2 py-1 text-center text-xs font-medium shadow-md transition-opacity duration-150',
-          side === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5',
-          open ? 'opacity-100' : 'invisible opacity-0',
-        )}
-      >
-        {label}
-      </span>
+      {open
+        ? createPortal(
+            <span
+              ref={bubble}
+              role="tooltip"
+              className={cn(
+                'bg-foreground text-background pointer-events-none fixed top-0 left-0 z-[100] w-max max-w-[15rem] rounded-md px-2 py-1 text-center text-xs font-medium shadow-md transition-opacity duration-150',
+                place ? 'opacity-100' : 'opacity-0',
+              )}
+              style={place ?? undefined}
+            >
+              {label}
+            </span>,
+            document.body,
+          )
+        : null}
     </span>
   );
 }
