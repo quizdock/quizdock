@@ -285,6 +285,11 @@
       "audio": "Audio",
       "effects": "Sound effects",
       "motion": "Transitions"
+    },
+    "media": {
+      "image": "Picture",
+      "video": "Video",
+      "audio": "Sound"
     }
   },
   "screen": {

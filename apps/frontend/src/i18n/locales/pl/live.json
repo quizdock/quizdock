@@ -295,6 +295,11 @@
       "audio": "Dźwięk",
       "effects": "Efekty dźwiękowe",
       "motion": "Przejścia"
+    },
+    "media": {
+      "image": "Obraz",
+      "video": "Wideo",
+      "audio": "Dźwięk"
     }
   },
   "screen": {

@@ -20,6 +20,7 @@ import {
   type HostScoreRow,
   type MediaReadinessPayload,
   type OutlineQuestion,
+  type OutlineMedia,
   type OutlineSlide,
   slideSoundMedia,
 } from '@quiz-dock/contracts';
@@ -54,6 +55,10 @@ import {
   Wifi,
   Trash2,
   ChartColumn,
+  Image as ImageIcon,
+  type LucideIcon,
+  Music,
+  Video,
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useSessionState } from '@/lib/use-session-state';
@@ -419,7 +424,8 @@ function HostConsole({
 
   const invite = (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-4">
+      {/* On a narrow screen the PIN's column goes under the QR rather than past the edge. */}
+      <div className="flex flex-wrap items-center gap-4">
         <Tooltip label={t('control.shareScreenTooltip')} side="bottom">
           <div className="rounded-md border bg-white p-2">
             <QRCodeSVG
@@ -429,14 +435,14 @@ function HostConsole({
             />
           </div>
         </Tooltip>
-        <div className="flex flex-col gap-1">
+        <div className="flex min-w-0 flex-col gap-1">
           <span className="text-muted-foreground text-xs">{t('control.invite')}</span>
           {/* The address, a link to the players' join page in a new tab. */}
           <a
             href={joinUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1 font-semibold hover:underline"
+            className="flex items-center gap-1 font-semibold break-all hover:underline"
           >
             {joinHostLabel(view)}
             <ExternalLink className="text-muted-foreground size-3.5" aria-hidden />
@@ -793,7 +799,7 @@ function HostConsole({
             panel={(id) =>
               id === 'data' ? (
                 <>
-                  <div className="grid gap-3 md:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     {/* Another host's shared quiz: nothing of it is kept, whatever the room chose. */}
                     <SettingSwitch
                       checked={view.fullCapture}
@@ -843,13 +849,13 @@ function HostConsole({
                 </>
               ) : (
                 <>
-                  <div className="grid gap-3 md:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     {/* Who hears the sound, for this game — only when the quiz has something to hear. */}
                     {view.quizHasSound && view.gameAudioTarget ? (
                       <label className="flex flex-col gap-2 rounded-lg border p-3 text-[1em]">
                         <span className="font-medium">{t('control.audioTargetLabel')}</span>
                         <Select
-                          className="h-8 w-auto"
+                          className="h-8 w-auto max-w-full min-w-0"
                           value={view.gameAudioTarget}
                           aria-label={t('control.audioTargetLabel')}
                           onChange={(e) =>
@@ -871,7 +877,7 @@ function HostConsole({
                     <label className="flex flex-col gap-2 rounded-lg border p-3 text-[1em]">
                       <span className="font-medium">{t('control.audienceLanguageLabel')}</span>
                       <Select
-                        className="h-8 w-auto"
+                        className="h-8 w-auto max-w-full min-w-0"
                         value={view.roomLanguage}
                         aria-label={t('control.audienceLanguageLabel')}
                         onChange={(e) => setOptions({ audienceLanguage: e.target.value })}
@@ -1325,6 +1331,12 @@ type PhaseKey =
 type SideTab = 'outline' | 'players';
 
 /** A step of the quiz, as the outline lists it: slides among the questions. */
+const OUTLINE_MEDIA_ICON: Record<OutlineMedia, LucideIcon> = {
+  image: ImageIcon,
+  video: Video,
+  audio: Music,
+};
+
 type OutlineStep =
   | { kind: 'slide'; slide: OutlineSlide }
   | { kind: 'question'; question: OutlineQuestion };
@@ -1378,7 +1390,7 @@ function OutlineList({
   const { t } = useTranslation('live');
   if (steps.length === 0) return null;
   return (
-    <ol className="flex flex-col gap-0.5">
+    <ol className="flex flex-col gap-1">
       {steps.map((s, i) => {
         const lookedAt = i === looked;
         // The live step stays marked while the host looks back at another one.
@@ -1429,6 +1441,20 @@ function OutlineList({
                   />
                 ) : null}
                 <span className="min-w-0 truncate">{meta}</span>
+                {/* Its media, at the end of the line, so the host sees a video or a sound coming. */}
+                <span className="ml-auto flex shrink-0 gap-1 pl-1">
+                  {(s.kind === 'slide' ? s.slide.media : s.question.media)?.map((m) => {
+                    const Media = OUTLINE_MEDIA_ICON[m];
+                    return (
+                      <Media
+                        key={m}
+                        className="size-3.5 shrink-0"
+                        role="img"
+                        aria-label={t(`control.media.${m}`)}
+                      />
+                    );
+                  })}
+                </span>
               </span>
             </span>
             {lookedAt ? (
@@ -1468,7 +1494,9 @@ function OutlineList({
           </>
         );
         const row = cn(
-          'flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm',
+          // A faint ground marks each step off; the current and reviewed ones colour it. Under a
+          // 1080 px high screen the rows tighten, so more of the quiz shows.
+          'bg-foreground/[0.04] flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm [@media(max-height:1079px)]:py-1',
           current && 'bg-primary/10',
           // Running, its row breathes; paused, it stands framed, its pause icon blinking slowly
           // (both still for a reduced motion).

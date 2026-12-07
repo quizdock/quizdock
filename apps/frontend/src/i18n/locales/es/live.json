@@ -290,6 +290,11 @@
       "audio": "Audio",
       "effects": "Efectos de sonido",
       "motion": "Transiciones"
+    },
+    "media": {
+      "image": "Imagen",
+      "video": "Vídeo",
+      "audio": "Sonido"
     }
   },
   "screen": {
