@@ -228,6 +228,13 @@ async function main() {
     ] = { id: quiz.id, language: quiz.language, title: quiz.title };
   }
   log('quizzes', JSON.stringify(quizzes));
+  // A sample withdrawn from the catalogue is never seeded again: say so rather than fail later.
+  const missing = ['france', 'turkiye'].filter((key) => !quizzes[key]);
+  if (missing.length) {
+    throw new Error(
+      `the catalogue lacks the sample(s) ${missing.join(', ')}: a withdrawn sample is not seeded again, share it back or start from an empty store`,
+    );
+  }
   await api('PATCH', '/me/preferences', { language: RUN_LANGUAGE });
 
   await consolePage.goto(`${URL}/quizzes/${quizzes.france.id}`);

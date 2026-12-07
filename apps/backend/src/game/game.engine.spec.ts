@@ -389,16 +389,24 @@ describe('GameEngine (characterization)', () => {
       await expect(engine.setRoomName(pin, HOST, 'x')).rejects.toThrow('session.already_started');
     });
 
-    it('player:avatar sends the new roster to the room, only in the lobby', async () => {
+    it('player:avatar sends the new roster to the screens and its player, only in the lobby', async () => {
       await seed(snapshotOf([question()]), {}, { p1: player('Ann') });
-      await engine.setAvatar(pin, 'p1', 'seed-42');
+      const ann = join('p1');
+      const to = jest.spyOn(
+        (engine as unknown as { server: { to(r: string): unknown } }).server,
+        'to',
+      );
+      await engine.setAvatar(ann, pin, 'p1', 'seed-42');
+      expect(to.mock.calls).toEqual([[`${pin}:screens`]]);
       expect(roomOf<{ players: { avatar: string }[] }>('game:roster').at(-1)?.players).toEqual([
         expect.objectContaining({ playerId: 'p1', avatar: 'seed-42', presence: 'room' }),
       ]);
+      expect(ann.of('game:roster')).toEqual([roomOf('game:roster').at(-1)]);
       await engine.start(pin, HOST);
       room.length = 0;
-      await engine.setAvatar(pin, 'p1', 'other');
+      await engine.setAvatar(ann, pin, 'p1', 'other');
       expect(roomOf('game:roster')).toHaveLength(0);
+      expect(ann.of('game:roster')).toHaveLength(1);
     });
 
     it('player:ready is kept per game, in the lobby, for its players only', async () => {
@@ -1603,6 +1611,24 @@ describe('GameEngine (characterization)', () => {
       expect(counts().length - before).toBeLessThanOrEqual(2);
       expect(counts().at(-1)).toEqual({ ready: 4, total: 4 });
       expect(console.of('media:readiness').at(-1)).toMatchObject({ ready: 4, total: 4 });
+    });
+
+    it('the participants hear how many are here in a quiz without media too', async () => {
+      const ann = join('p1');
+      const console = join();
+      await startedAt(snapshotOf([question()]), { p1: player('Ann'), p2: player('Bob') });
+      await engine.handlePlayerDisconnect(pin, 'p2');
+      await eventually(async () => ann.of<{ total: number }>('lobby:count').at(-1)?.total === 1);
+      expect(ann.of('lobby:count').at(-1)).toEqual({ ready: 0, total: 1 });
+      expect(console.of('lobby:count')).toEqual([]);
+    });
+
+    it('a player thrown out leaves the count', async () => {
+      const ann = join('p1');
+      await seed(snapshotOf([question()]), {}, { p1: player('Ann'), p2: player('Bob') });
+      await engine.banPlayer(pin, HOST, 'p2', 5);
+      await eventually(async () => ann.of<{ total: number }>('lobby:count').at(-1)?.total === 1);
+      expect(ann.of('lobby:count').at(-1)).toEqual({ ready: 0, total: 1 });
     });
 
     it('a lobby count still waiting when the game starts never goes out after it', async () => {

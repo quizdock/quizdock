@@ -19,8 +19,8 @@
     "interface": "Interface"
   },
   "token": {
-    "unset": "Mode local : rien ne peut être changé depuis le web tant qu’ADMIN_TOKEN n’est pas défini dans .env (32 caractères ou plus), puis l’instance redémarrée.",
-    "ask": "Mode local : saisissez le jeton d’administration (ADMIN_TOKEN) pour modifier quoi que ce soit. Il n’est gardé que dans cet onglet.",
+    "unset": "Mode local : rien ne peut être changé depuis le web tant qu’ADMIN_TOKEN n’est pas défini dans .env (32 caractères ou plus), puis l’instance redémarrée.",
+    "ask": "Mode local : saisissez le jeton d’administration (ADMIN_TOKEN) pour modifier quoi que ce soit. Il n’est gardé que dans cet onglet.",
     "use": "Utiliser",
     "given": "Jeton d’administration fourni pour cet onglet.",
     "forget": "L’oublier"
