@@ -280,7 +280,12 @@
     "columnRank": "順位",
     "seeResults": "結果を見る",
     "stopMenu": "その他の停止方法",
-    "roomSettings": "ロビーの設定"
+    "roomSettings": "ロビーの設定",
+    "roomTabs": {
+      "audio": "オーディオ",
+      "effects": "効果音",
+      "motion": "切り替え"
+    }
   },
   "screen": {
     "sessionUnavailable": "ルームを利用できません。",

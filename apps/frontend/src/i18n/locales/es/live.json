@@ -285,7 +285,12 @@
     "columnRank": "Posición",
     "seeResults": "Ver los resultados",
     "stopMenu": "Otras formas de detener",
-    "roomSettings": "Ajustes de la sala"
+    "roomSettings": "Ajustes de la sala",
+    "roomTabs": {
+      "audio": "Audio",
+      "effects": "Efectos de sonido",
+      "motion": "Transiciones"
+    }
   },
   "screen": {
     "sessionUnavailable": "Sala no disponible.",

@@ -805,6 +805,57 @@ describe('ControlPage (console hôte)', () => {
     expect(fakeSocket.emit).toHaveBeenCalledWith('host:motion', { pin: '482913', on: false });
   });
 
+  it('the room settings are in tabs: audio, effects, transitions; a muted room says so on its tab', async () => {
+    localStorage.setItem('live.localUser', 'Animateur');
+    sessionStorage.clear();
+    mockApi([{ method: 'GET', path: /\/media/, body: [] }]);
+    hookState.value = view({
+      state: GameState.Answering,
+      questionIndex: 0,
+      totalQuestions: 3,
+      question: { prompt: 'Capitale ?' } as never,
+      answerCount: { answered: 0, total: 1 },
+      motion: true,
+      sounds: {
+        tick: true,
+        gong: true,
+        countdown: true,
+        ding: true,
+        tickUrl: null,
+        gongUrl: null,
+        dingUrl: null,
+        countdownUrl: null,
+        musicUrl: null,
+        musicLevel: 0.5,
+        sfxLevel: 0.8,
+        musicMuted: false,
+        sfxMuted: false,
+        mediaLevel: 1,
+        mediaMuted: false,
+        muted: true,
+      },
+    });
+    renderApp('/session/482913/console');
+
+    const gear = await screen.findByRole('button', { name: 'Réglages du salon' });
+    act(() => gear.click());
+    const dialog = await screen.findByRole('dialog');
+    const audio = within(dialog).getByRole('tab', { name: /Audio/ });
+    expect(audio).toHaveAttribute('aria-selected', 'true');
+    expect(within(audio).getByLabelText('Salon muet')).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole('switch', { name: 'Audio de la projection' }),
+    ).toBeInTheDocument();
+    // The effects have their own tab, out of the audio one.
+    expect(within(dialog).queryByRole('switch', { name: 'Un effet à chaque réponse' })).toBeNull();
+    act(() => within(dialog).getByRole('tab', { name: 'Effets sonores' }).click());
+    expect(
+      within(dialog).getByRole('switch', { name: 'Un effet à chaque réponse' }),
+    ).toBeInTheDocument();
+    act(() => within(dialog).getByRole('tab', { name: 'Transitions' }).click());
+    expect(within(dialog).getByRole('switch', { name: 'Transitions animées' })).toBeInTheDocument();
+  });
+
   it('ANSWERING: beside the PIN, the host takes the lobby off the home page, or back (LOBBY_LISTING)', async () => {
     localStorage.setItem('live.localUser', 'Animateur');
     hookState.value = view({

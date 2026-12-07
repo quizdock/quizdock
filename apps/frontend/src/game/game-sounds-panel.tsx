@@ -114,10 +114,13 @@ export function GameSoundsControls({
   sounds,
   theme = null,
   onChange,
+  part = 'all',
 }: {
   sounds: RoomSoundsPayload;
   theme?: ThemeValues | null;
   onChange: (patch: RoomSoundsSettings) => void;
+  /** One tab's share of it: the projection's sound and its channels, or the effects. */
+  part?: 'all' | 'audio' | 'effects';
 }) {
   const { t } = useTranslation('live');
   const mine = useMediaControllerList({ kind: 'audio' }).data?.data ?? [];
@@ -219,93 +222,108 @@ export function GameSoundsControls({
     </h3>
   );
 
+  const audio = part !== 'effects';
+  const withEffects = part !== 'audio';
   return (
     <div className="flex flex-col gap-4 text-sm">
-      <p className="text-muted-foreground text-xs">{t('control.sounds.hint')}</p>
+      {audio ? (
+        <>
+          <p className="text-muted-foreground text-xs">{t('control.sounds.hint')}</p>
 
-      {/* All of the projection's sound at once (#150): each channel keeps its setting. */}
-      <label className="flex items-center gap-3 rounded-md border px-3 py-2">
-        <Switch
-          checked={!sounds.muted}
-          onCheckedChange={(on) => onChange({ muted: !on })}
-          aria-label={t('control.sounds.roomSound')}
-        />
-        <span className="flex flex-col">
-          <span className="font-semibold">{t('control.sounds.roomSound')}</span>
-          <span className="text-muted-foreground text-xs">
-            {sounds.muted ? t('control.sounds.roomMutedHint') : t('control.sounds.roomSoundHint')}
-          </span>
-        </span>
-      </label>
-
-      <section className="flex flex-col gap-2" aria-labelledby="room-media">
-        <div className="flex items-center gap-3">
-          {heading('room-media', t('control.sounds.media'))}
-          {level(t('control.sounds.mediaLevel'), sounds.mediaLevel, 'mediaLevel', 'mediaMuted')}
-        </div>
-        <p className="text-muted-foreground -mt-1 text-xs">{t('control.sounds.mediaWhen')}</p>
-      </section>
-
-      <section className="flex flex-col gap-2 border-t pt-3" aria-labelledby="room-music">
-        <div className="flex items-center gap-3">
-          {heading('room-music', t('control.sounds.music'))}
-          {level(t('control.sounds.musicLevel'), sounds.musicLevel, 'musicLevel', 'musicMuted')}
-        </div>
-        <p className="text-muted-foreground -mt-1 text-xs">{t('control.sounds.musicWhen')}</p>
-        {picker(
-          t('control.sounds.musicLabel'),
-          sounds.musicUrl,
-          t('control.sounds.noMusic'),
-          'musicId',
-        )}
-      </section>
-      <section className="flex flex-col gap-2 border-t pt-3" aria-labelledby="room-sfx">
-        <div className="flex items-center gap-3">
-          {heading('room-sfx', t('control.sounds.effects'))}
-          {level(t('control.sounds.sfxLevel'), sounds.sfxLevel, 'sfxLevel', 'sfxMuted')}
-        </div>
-        {/* One line an effect, in the order the game plays them, when it plays under it;
-            its sound stays in place while it is off (greyed), so nothing jumps. */}
-        <div className="grid grid-cols-[auto_7.5rem_auto_minmax(0,1fr)] items-start gap-x-2 gap-y-2">
-          {effects.map((e) => (
-            <Fragment key={e.on}>
-              <Switch
-                className="mt-1.5"
-                checked={sounds[e.on]}
-                onCheckedChange={(v) => onChange({ [e.on]: v })}
-                aria-label={t(`control.sounds.${e.on}Label`)}
-              />
-              <span className={cn('pt-1.5 font-medium', !sounds[e.on] && 'text-muted-foreground')}>
-                {t(`control.sounds.${e.on}`)}
+          {/* All of the projection's sound at once (#150): each channel keeps its setting. */}
+          <label className="flex items-center gap-3 rounded-md border px-3 py-2">
+            <Switch
+              checked={!sounds.muted}
+              onCheckedChange={(on) => onChange({ muted: !on })}
+              aria-label={t('control.sounds.roomSound')}
+            />
+            <span className="flex flex-col">
+              <span className="font-semibold">{t('control.sounds.roomSound')}</span>
+              <span className="text-muted-foreground text-xs">
+                {sounds.muted
+                  ? t('control.sounds.roomMutedHint')
+                  : t('control.sounds.roomSoundHint')}
               </span>
-              {/* Heard here only: the room does not. */}
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-8"
-                aria-label={t('control.sounds.preview', { name: t(`control.sounds.${e.on}`) })}
-                title={t('control.sounds.preview', { name: t(`control.sounds.${e.on}`) })}
-                onClick={() => void previewEffect(e.on, withThemeSounds(sounds, theme) ?? sounds)}
-              >
-                <Play className="size-4" />
-              </Button>
-              {picker(
-                t(`control.sounds.${e.on}Label`),
-                e.url,
-                // Without a sound of the room's own: the quiz theme's, else the built-in one.
-                theme?.sounds[e.on] ? t('control.sounds.fromTheme') : t('control.sounds.synth'),
-                e.id,
-                !sounds[e.on],
-              )}
-              {/* When it plays, under its line: what the host needs to choose it. */}
-              <p className="text-muted-foreground col-span-3 col-start-2 -mt-1 text-xs">
-                {t(`control.sounds.${e.on}When`)}
-              </p>
-            </Fragment>
-          ))}
-        </div>
-      </section>
+            </span>
+          </label>
+
+          <section className="flex flex-col gap-2" aria-labelledby="room-media">
+            <div className="flex items-center gap-3">
+              {heading('room-media', t('control.sounds.media'))}
+              {level(t('control.sounds.mediaLevel'), sounds.mediaLevel, 'mediaLevel', 'mediaMuted')}
+            </div>
+            <p className="text-muted-foreground -mt-1 text-xs">{t('control.sounds.mediaWhen')}</p>
+          </section>
+
+          <section className="flex flex-col gap-2 border-t pt-3" aria-labelledby="room-music">
+            <div className="flex items-center gap-3">
+              {heading('room-music', t('control.sounds.music'))}
+              {level(t('control.sounds.musicLevel'), sounds.musicLevel, 'musicLevel', 'musicMuted')}
+            </div>
+            <p className="text-muted-foreground -mt-1 text-xs">{t('control.sounds.musicWhen')}</p>
+            {picker(
+              t('control.sounds.musicLabel'),
+              sounds.musicUrl,
+              t('control.sounds.noMusic'),
+              'musicId',
+            )}
+          </section>
+        </>
+      ) : null}
+      {withEffects ? (
+        <section
+          className={cn('flex flex-col gap-2', audio && 'border-t pt-3')}
+          aria-labelledby="room-sfx"
+        >
+          <div className="flex items-center gap-3">
+            {heading('room-sfx', t('control.sounds.effects'))}
+            {level(t('control.sounds.sfxLevel'), sounds.sfxLevel, 'sfxLevel', 'sfxMuted')}
+          </div>
+          {/* One line an effect, in the order the game plays them, when it plays under it;
+            its sound stays in place while it is off (greyed), so nothing jumps. */}
+          <div className="grid grid-cols-[auto_7.5rem_auto_minmax(0,1fr)] items-start gap-x-2 gap-y-2">
+            {effects.map((e) => (
+              <Fragment key={e.on}>
+                <Switch
+                  className="mt-1.5"
+                  checked={sounds[e.on]}
+                  onCheckedChange={(v) => onChange({ [e.on]: v })}
+                  aria-label={t(`control.sounds.${e.on}Label`)}
+                />
+                <span
+                  className={cn('pt-1.5 font-medium', !sounds[e.on] && 'text-muted-foreground')}
+                >
+                  {t(`control.sounds.${e.on}`)}
+                </span>
+                {/* Heard here only: the room does not. */}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="size-8"
+                  aria-label={t('control.sounds.preview', { name: t(`control.sounds.${e.on}`) })}
+                  title={t('control.sounds.preview', { name: t(`control.sounds.${e.on}`) })}
+                  onClick={() => void previewEffect(e.on, withThemeSounds(sounds, theme) ?? sounds)}
+                >
+                  <Play className="size-4" />
+                </Button>
+                {picker(
+                  t(`control.sounds.${e.on}Label`),
+                  e.url,
+                  // Without a sound of the room's own: the quiz theme's, else the built-in one.
+                  theme?.sounds[e.on] ? t('control.sounds.fromTheme') : t('control.sounds.synth'),
+                  e.id,
+                  !sounds[e.on],
+                )}
+                {/* When it plays, under its line: what the host needs to choose it. */}
+                <p className="text-muted-foreground col-span-3 col-start-2 -mt-1 text-xs">
+                  {t(`control.sounds.${e.on}When`)}
+                </p>
+              </Fragment>
+            ))}
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }
