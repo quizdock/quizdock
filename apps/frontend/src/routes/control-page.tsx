@@ -64,6 +64,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Notice } from '@/components/ui/notice';
 import { Tabs } from '@/components/ui/tabs';
+import { QuestionTypeIcon } from '@/lib/question-type-icon';
 import { PageTitle, SectionTitle } from '@/components/ui/page-title';
 import { MenuItem } from '@/components/ui/menu-item';
 import { Popover } from '@/components/ui/popover';
@@ -1418,7 +1419,17 @@ function OutlineList({
               >
                 {label}
               </Markdown>
-              <span className="text-muted-foreground block text-xs">{meta}</span>
+              {/* A question says its type by its icon too, as in the editor. */}
+              <span className="text-muted-foreground flex min-w-0 items-center gap-1 text-xs">
+                {s.kind === 'question' ? (
+                  <QuestionTypeIcon
+                    type={s.question.type}
+                    className="size-3.5 shrink-0"
+                    aria-hidden
+                  />
+                ) : null}
+                <span className="min-w-0 truncate">{meta}</span>
+              </span>
             </span>
             {lookedAt ? (
               <Eye
