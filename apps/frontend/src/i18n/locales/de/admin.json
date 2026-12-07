@@ -481,9 +481,15 @@
     "finishedHelp": "Der Assistent ist endgültig geschlossen. Alles, was hier festgelegt wurde, lässt sich später in der Administration ändern, soweit ADMIN_WEB_SCOPE es erlaubt.",
     "token": {
       "title": "Einrichtungstoken",
-      "help": "Wer eine frische Instanz erreicht, darf sie nicht in Besitz nehmen: Geben Sie das Einrichtungstoken an, das beim Start in die Protokolle der Instanz geschrieben wird (oder das `qd setup.token` im Container ausgibt). Es funktioniert nur einmal und läuft 24 Stunden nach seiner Erstellung ab.",
+      "help": "Wer eine frische Instanz erreicht, darf sie nicht in Besitz nehmen: Geben Sie das Einrichtungstoken an, das beim Start in die Protokolle der Instanz geschrieben wird (oder das `qd setup.token` im Container ausgibt), oder das ADMIN_TOKEN der Instanz, falls sie eines hat (bei Render: unter Environment des Dienstes). Das Einrichtungstoken funktioniert nur einmal und läuft 24 Stunden nach seiner Erstellung ab.",
       "label": "Token",
       "open": "Starten"
+    },
+    "public": {
+      "address": "Diese Instanz wird aus dem Internet erreicht, unter {{origin}}: Es gibt kein lokales Netz einzustellen. Testen Sie diese Adresse von einem Handy über mobile Daten und machen Sie sie dann zur Einladungsadresse.",
+      "access": "Im lokalen Modus aus dem Internet erreichbar: Wer ihre Adresse kennt, kann den Leitungsplatz übernehmen und Quizze präsentieren. Bewahren Sie dort nichts Privates auf; Konten erfordern einen Identitätsanbieter (AUTH_MODE=oidc).",
+      "tokenSet": "ADMIN_TOKEN ist gesetzt: Die Web-Administration bleibt allen verschlossen, die es nicht haben.",
+      "tokenUnset": "Ohne ADMIN_TOKEN ändert die Web-Administration nach Abschluss der Einrichtung nichts mehr."
     },
     "step": {
       "usage": {

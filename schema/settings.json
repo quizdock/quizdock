@@ -447,7 +447,7 @@
           "key": "ADMIN_TOKEN",
           "default": "—",
           "level": "C1",
-          "description": "Local mode (`AUTH_MODE=none`) has no accounts, so whoever reaches the instance could administer it: the web administration changes nothing there — the media library aside — unless this token is set, and asks for it before any change. At least 32 characters: a shorter one is ignored, as if unset.",
+          "description": "Local mode (`AUTH_MODE=none`) has no accounts, so whoever reaches the instance could administer it: the web administration changes nothing there — the media library aside — unless this token is set, and asks for it before any change. While the instance is not set up, it opens the setup wizard too, in place of the setup token. At least 32 characters: a shorter one is ignored, as if unset.",
           "accepts": "text, 32 characters or more",
           "applies": "restart",
           "administration": false

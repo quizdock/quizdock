@@ -487,9 +487,15 @@
     "finishedHelp": "Kreator jest zamknięty na dobre. Wszystko, co tu ustawiono, można później zmienić z poziomu administracji, w granicach ADMIN_WEB_SCOPE.",
     "token": {
       "title": "Token konfiguracji",
-      "help": "Ten, kto dotrze do świeżej instancji, nie może jej przejąć: podaj token konfiguracji zapisany w logach instancji przy starcie (albo wydany przez `qd setup.token` w kontenerze). Działa tylko raz i wygasa 24 godziny po utworzeniu.",
+      "help": "Kto dotrze do nowej instancji, nie może jej przejąć: podaj token konfiguracji zapisany w logach instancji przy starcie (lub zwrócony przez `qd setup.token` w kontenerze) albo ADMIN_TOKEN instancji, jeśli go ma (w Render: zakładka Environment usługi). Token konfiguracji działa tylko raz i wygasa 24 godziny po utworzeniu.",
       "label": "Token",
       "open": "Rozpocznij"
+    },
+    "public": {
+      "address": "Ta instancja jest osiągalna z internetu pod adresem {{origin}}: nie ma sieci lokalnej do ustawienia. Przetestuj ten adres z telefonu na danych komórkowych, a potem ustaw go jako adres zaproszenia.",
+      "access": "Osiągalna z internetu w trybie lokalnym: każdy, kto zna jej adres, może zająć miejsce prowadzącego i prezentować quizy. Nie trzymaj na niej nic prywatnego; konta wymagają dostawcy tożsamości (AUTH_MODE=oidc).",
+      "tokenSet": "ADMIN_TOKEN jest ustawiony: administracja przez przeglądarkę pozostaje zamknięta dla każdego, kto go nie ma.",
+      "tokenUnset": "Bez ADMIN_TOKEN administracja przez przeglądarkę niczego nie zmienia po zakończeniu konfiguracji."
     },
     "step": {
       "usage": {

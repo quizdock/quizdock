@@ -945,7 +945,7 @@ export const SETTINGS = {
   ADMIN_TOKEN: define({
     key: 'ADMIN_TOKEN',
     description:
-      'Local mode (`AUTH_MODE=none`) has no accounts, so whoever reaches the instance could administer it: the web administration changes nothing there — the media library aside — unless this token is set, and asks for it before any change. At least 32 characters: a shorter one is ignored, as if unset.',
+      'Local mode (`AUTH_MODE=none`) has no accounts, so whoever reaches the instance could administer it: the web administration changes nothing there — the media library aside — unless this token is set, and asks for it before any change. While the instance is not set up, it opens the setup wizard too, in place of the setup token. At least 32 characters: a shorter one is ignored, as if unset.',
     category: 'admin',
     criticality: 'C1',
     // Strict, not a warning: a short token is guessable, and it is local mode's only lock.

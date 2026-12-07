@@ -65,6 +65,7 @@ describe('the setup wizard API (§3.8)', () => {
       fakeRedis() as unknown as RedisService,
       { user: { count: () => Promise.resolve(0) } } as never,
       new MemoryAuditRepository(),
+      settingsFrom({}),
     );
     const runner = new OperationRunner(
       ops,

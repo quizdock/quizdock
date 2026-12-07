@@ -1,10 +1,12 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import { SETTINGS } from '@quiz-dock/contracts';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../../redis/redis.service';
 import { AUDIT_REPOSITORY } from '../admin.tokens';
 import type { AuditRepository } from '../audit/audit.repository';
 import { OverridesService } from '../settings/overrides.service';
+import { SettingsService } from '../settings/settings.service';
 import { isDemoMode } from '../../demo/demo.config';
 
 /** How long a setup token stays valid, unused (§3.10). */
@@ -41,7 +43,9 @@ export interface PhoneTest {
  * The first start of an instance (§3.8): the setup token — generated while the
  * setup is open, shown in the logs and by `qd setup.token`, single use, valid a
  * day —, the wizard's session it opens, the flag that closes the setup for good,
- * and the phone test of the invitation addresses.
+ * and the phone test of the invitation addresses. `ADMIN_TOKEN`, when set, opens
+ * the wizard too: whoever holds it administers the instance anyway, and a host
+ * that generates it (Render's blueprint) shows it where the logs are hard to read.
  */
 @Injectable()
 export class SetupService {
@@ -52,6 +56,7 @@ export class SetupService {
     private readonly redis: RedisService,
     private readonly prisma: PrismaService,
     @Inject(AUDIT_REPOSITORY) private readonly audit: AuditRepository,
+    private readonly settings: SettingsService,
   ) {}
 
   async completed(): Promise<boolean> {
@@ -92,8 +97,9 @@ export class SetupService {
       return;
     }
     const token = await this.newToken({ name: 'start' });
+    const admin = this.settings.get(SETTINGS.ADMIN_TOKEN) ? ', or the ADMIN_TOKEN' : '';
     this.log.warn(
-      `This instance is not set up yet. Open it in a browser and give the setup token ${token} ` +
+      `This instance is not set up yet. Open it in a browser and give the setup token ${token}${admin} ` +
         '(valid 24 h, single use; `qd setup.token` gives a new one, `qd setup.complete` skips the wizard).',
     );
   }
@@ -113,6 +119,7 @@ export class SetupService {
       ? (JSON.parse(stored) as { hash: string; until: number })
       : { hash: '', until: 0 };
     const given = Buffer.from(hash(token));
+    if (this.isAdminToken(given) && !(await this.completed())) return this.newSession();
     const ok =
       !!expected &&
       until > Date.now() &&
@@ -145,6 +152,16 @@ export class SetupService {
       return null;
     }
     if (!stored || !(await this.overrides.takeFlag('token', stored))) return null;
+    return this.newSession();
+  }
+
+  /** The given token's hash is the `ADMIN_TOKEN`'s: compared as hashes, in constant time. */
+  private isAdminToken(given: Buffer): boolean {
+    const admin = this.settings.get(SETTINGS.ADMIN_TOKEN);
+    return admin !== '' && timingSafeEqual(given, Buffer.from(hash(admin)));
+  }
+
+  private async newSession(): Promise<string> {
     const session = randomBytes(24).toString('base64url');
     await this.redis.set(`${SESSION}${session}`, '1', 'EX', SETUP_SESSION_TTL_S);
     return session;

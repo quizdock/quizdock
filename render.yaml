@@ -1,6 +1,10 @@
 # The "Deploy to Render" button of https://quizdock.github.io/docs/try/: a trial
 # instance of the all-in-one image, on Render's free plan. No disk on that plan:
 # everything is lost when the service sleeps or restarts.
+#
+# Reached from the internet in local mode (AUTH_MODE=none): ADMIN_TOKEN, generated
+# by Render and shown in the service's Environment, keeps the web administration
+# closed to strangers and opens the setup wizard in place of the logs' token.
 services:
   - type: web
     name: quizdock
@@ -12,3 +16,5 @@ services:
     envVars:
       - key: PORT
         value: '3000'
+      - key: ADMIN_TOKEN
+        generateValue: true
