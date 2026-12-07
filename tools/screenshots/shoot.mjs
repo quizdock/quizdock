@@ -236,6 +236,9 @@ async function authoring(browser, quizzes) {
     (token) => sessionStorage.setItem('qd-admin-token', token),
     ADMIN_TOKEN,
   );
+  // The editor's preview opens pinned: unpinned here, it scrolls away and leaves each
+  // shot's field (timeline, hint…) in view rather than under it.
+  await context.addInitScript(() => sessionStorage.setItem('editor:preview-pinned', 'false'));
   const page = await context.newPage();
 
   await page.goto(`${URL}/quizzes`);
