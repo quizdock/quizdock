@@ -35,6 +35,7 @@ import {
   Lock,
   LockOpen,
   Eye,
+  Cast,
   ExternalLink,
   House,
   MonitorPlay,
@@ -277,7 +278,8 @@ function HostConsole({
             aria-expanded={open}
             aria-label={t('control.screenElsewhere')}
           >
-            <Share2 className="size-4" />
+            {/* Sending to another screen, not sharing: the cast icon. */}
+            <Cast className="size-4" />
           </Button>
         )}
       >
