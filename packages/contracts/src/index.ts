@@ -424,7 +424,12 @@ export interface OutlineQuestion {
   prompt: string;
   timeLimitS: number;
   correctOptionIds: string[];
+  /** What it shows and plays, so the host sees a video or a sound coming. */
+  media?: OutlineMedia[];
 }
+
+/** A step's media in the host's outline. */
+export type OutlineMedia = 'image' | 'video' | 'audio';
 
 /** A slide in the host's outline, placed before the question it leads to. */
 export interface OutlineSlide {
@@ -436,6 +441,8 @@ export interface OutlineSlide {
   title: string;
   /** Seconds it stays in auto mode; null = the default duration. */
   displayDelayS: number | null;
+  /** What it shows and plays, as a question's. */
+  media?: OutlineMedia[];
 }
 
 /** Sommaire du quiz pour la console hôte (récap + carrousel d'avancement). */

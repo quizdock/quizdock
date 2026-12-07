@@ -285,6 +285,11 @@
       "audio": "Ses",
       "effects": "Ses efektleri",
       "motion": "Geçişler"
+    },
+    "media": {
+      "image": "Görsel",
+      "video": "Video",
+      "audio": "Ses"
     }
   },
   "screen": {

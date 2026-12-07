@@ -285,6 +285,11 @@
       "audio": "オーディオ",
       "effects": "効果音",
       "motion": "切り替え"
+    },
+    "media": {
+      "image": "画像",
+      "video": "動画",
+      "audio": "音声"
     }
   },
   "screen": {

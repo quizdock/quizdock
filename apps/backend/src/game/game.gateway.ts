@@ -250,12 +250,26 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
         timeLimitS: q.timeLimitS,
         // Clé de correction — n'est jamais envoyée qu'à la console hôte (ce socket).
         correctOptionIds: q.options.filter((o) => o.isCorrect).map((o) => o.id),
+        media: [
+          ...(q.media.visual ? [q.media.visual.kind] : []),
+          ...(q.media.audio ? (['audio'] as const) : []),
+        ],
       })),
       slides: snapshot.slides.map((s, slideIndex) => ({
         slideIndex,
         beforeQuestionIndex: s.beforeQuestionIndex,
         title: slideTitle(s.blocks),
         displayDelayS: s.displayDelayS,
+        media: [
+          ...(s.image ||
+          s.blocks
+            .flatMap((b) => (b.type === 'columns' ? b.columns.flat() : [b]))
+            .some((b) => b.type === 'image')
+            ? (['image'] as const)
+            : []),
+          ...(s.video ? (['video'] as const) : []),
+          ...(s.audio ? (['audio'] as const) : []),
+        ],
       })),
     });
   }

@@ -20,6 +20,7 @@ import {
   type HostScoreRow,
   type MediaReadinessPayload,
   type OutlineQuestion,
+  type OutlineMedia,
   type OutlineSlide,
   slideSoundMedia,
 } from '@quiz-dock/contracts';
@@ -54,6 +55,10 @@ import {
   Wifi,
   Trash2,
   ChartColumn,
+  Image as ImageIcon,
+  type LucideIcon,
+  Music,
+  Video,
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useSessionState } from '@/lib/use-session-state';
@@ -1325,6 +1330,12 @@ type PhaseKey =
 type SideTab = 'outline' | 'players';
 
 /** A step of the quiz, as the outline lists it: slides among the questions. */
+const OUTLINE_MEDIA_ICON: Record<OutlineMedia, LucideIcon> = {
+  image: ImageIcon,
+  video: Video,
+  audio: Music,
+};
+
 type OutlineStep =
   | { kind: 'slide'; slide: OutlineSlide }
   | { kind: 'question'; question: OutlineQuestion };
@@ -1429,6 +1440,20 @@ function OutlineList({
                   />
                 ) : null}
                 <span className="min-w-0 truncate">{meta}</span>
+                {/* Its media, at the end of the line, so the host sees a video or a sound coming. */}
+                <span className="ml-auto flex shrink-0 gap-1 pl-1">
+                  {(s.kind === 'slide' ? s.slide.media : s.question.media)?.map((m) => {
+                    const Media = OUTLINE_MEDIA_ICON[m];
+                    return (
+                      <Media
+                        key={m}
+                        className="size-3.5 shrink-0"
+                        role="img"
+                        aria-label={t(`control.media.${m}`)}
+                      />
+                    );
+                  })}
+                </span>
               </span>
             </span>
             {lookedAt ? (

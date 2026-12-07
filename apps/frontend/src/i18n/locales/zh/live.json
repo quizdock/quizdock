@@ -285,6 +285,11 @@
       "audio": "音频",
       "effects": "音效",
       "motion": "过渡"
+    },
+    "media": {
+      "image": "图片",
+      "video": "视频",
+      "audio": "声音"
     }
   },
   "screen": {
