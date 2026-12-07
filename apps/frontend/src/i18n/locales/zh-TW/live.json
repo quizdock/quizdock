@@ -280,7 +280,12 @@
     "columnRank": "排名",
     "seeResults": "查看結果",
     "stopMenu": "其他停止方式",
-    "roomSettings": "大廳設定"
+    "roomSettings": "大廳設定",
+    "roomTabs": {
+      "audio": "音訊",
+      "effects": "音效",
+      "motion": "轉場"
+    }
   },
   "screen": {
     "sessionUnavailable": "房間無法使用。",

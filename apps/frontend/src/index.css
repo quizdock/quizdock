@@ -416,6 +416,38 @@
     box-shadow: 0 0 0 0.6rem transparent;
   }
 }
+/* The console outline's live step while the game runs: its row breathes, lightly. */
+.qd-live-step {
+  animation: qd-live-step 2s ease-in-out infinite;
+}
+@keyframes qd-live-step {
+  0%,
+  100% {
+    background-color: color-mix(in oklab, var(--primary) 6%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 15%, transparent);
+  }
+  50% {
+    background-color: color-mix(in oklab, var(--primary) 35%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 80%, transparent);
+  }
+}
+/* Paused, a calmer variant: the row stands, framed; its pause icon blinks slowly. */
+.qd-live-step-paused {
+  background-color: color-mix(in oklab, var(--primary) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 60%, transparent);
+}
+.qd-paused-blink {
+  animation: qd-paused-blink 1.6s ease-in-out infinite;
+}
+@keyframes qd-paused-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
 /* The reading window, before the answers open: stripes that run, the time not yet counted. */
 .qd-reading {
   background-image: repeating-linear-gradient(
@@ -434,6 +466,8 @@
 @media (prefers-reduced-motion: reduce) {
   .qd-reading,
   .qd-breathe,
+  .qd-live-step,
+  .qd-paused-blink,
   .qd-pop,
   .qd-mark,
   .qd-mark-ring,

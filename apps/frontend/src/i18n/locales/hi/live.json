@@ -280,7 +280,12 @@
     "columnRank": "रैंक",
     "seeResults": "नतीजे देखें",
     "stopMenu": "रोकने के और तरीके",
-    "roomSettings": "लॉबी सेटिंग्स"
+    "roomSettings": "लॉबी सेटिंग्स",
+    "roomTabs": {
+      "audio": "ऑडियो",
+      "effects": "साउंड इफ़ेक्ट्स",
+      "motion": "ट्रांज़िशन"
+    }
   },
   "screen": {
     "sessionUnavailable": "रूम उपलब्ध नहीं है।",
