@@ -89,6 +89,40 @@ describe('TemplatesPage (galerie)', () => {
     localStorage.clear();
   });
 
+  it('fills the slide variables with the template’s own values, as the editor does', async () => {
+    localStorage.setItem('live.localUser', 'Marc');
+    const entry = {
+      ...ENTRY,
+      first: {
+        kind: 'slide',
+        text: 'Welcome to {title}',
+        media: null,
+        gradient: null,
+        slide: {
+          blocks: [
+            { type: 'heading', id: 'h', text: 'Welcome to {title}', level: 1, align: 'center' },
+            {
+              type: 'text',
+              id: 't',
+              md: '{questions} questions, join with {pin}',
+              align: 'center',
+            },
+          ],
+          background: null,
+          textTone: 'dark',
+          textOutline: false,
+        },
+      },
+    };
+    mockApi([{ method: 'GET', path: '/store', body: [entry] }]);
+    renderApp('/templates');
+
+    expect(await screen.findByText('Welcome to Ports du monde')).toBeInTheDocument();
+    // The room's variables have no value off a live screen: they stay as written.
+    expect(screen.getByText('10 questions, join with {pin}')).toBeInTheDocument();
+    localStorage.clear();
+  });
+
   it('dit qu’aucun modèle n’est proposé, et mène aux quiz d’où l’on en propose un', async () => {
     localStorage.setItem('live.localUser', 'Marc');
     mockApi([{ method: 'GET', path: '/store', body: [] }]);
