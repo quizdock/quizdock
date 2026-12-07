@@ -149,6 +149,17 @@ describe('SetupService (§3.8)', () => {
     expect(await service.open('', 'a')).toBeNull();
   });
 
+  it('SETUP_WIZARD=skip: a fresh instance starts set up, no token; reopened from a shell', async () => {
+    const { service, flags } = setup(0, { SETUP_WIZARD: 'skip' });
+    await service.announce();
+    expect(await service.completed()).toBe(true);
+    expect(flags.flags.has('token')).toBe(false);
+    await service.reopen(actor);
+    await service.announce(); // a restart keeps the reopened wizard open, with a new token
+    expect(await service.completed()).toBe(false);
+    expect(flags.flags.has('token')).toBe(true);
+  });
+
   it('a fresh instance announces a token; one already in use is set up', async () => {
     const fresh = setup(0);
     await fresh.service.announce();

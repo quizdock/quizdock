@@ -956,6 +956,18 @@ export const SETTINGS = {
     overridable: false,
     secret: true,
   }),
+  SETUP_WIZARD: define({
+    key: 'SETUP_WIZARD',
+    description:
+      '`skip` = a fresh instance starts set up: no setup token in the logs, no wizard, nothing to give before hosting — for a throwaway trial, such as the one-click Render deploy. `qd setup.reopen` still opens the wizard.',
+    category: 'admin',
+    criticality: 'C2',
+    schema: oneOf(['offer', 'skip'] as const),
+    accepts: '`offer` · `skip`',
+    default: 'offer' as 'offer' | 'skip',
+    applies: 'restart',
+    overridable: false,
+  }),
   ADMIN_OVERRIDES: define({
     key: 'ADMIN_OVERRIDES',
     description:

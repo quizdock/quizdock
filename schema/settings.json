@@ -453,6 +453,15 @@
           "administration": false
         },
         {
+          "key": "SETUP_WIZARD",
+          "default": "`offer`",
+          "level": "C2",
+          "description": "`skip` = a fresh instance starts set up: no setup token in the logs, no wizard, nothing to give before hosting — for a throwaway trial, such as the one-click Render deploy. `qd setup.reopen` still opens the wizard.",
+          "accepts": "`offer` · `skip`",
+          "applies": "restart",
+          "administration": false
+        },
+        {
           "key": "ADMIN_OVERRIDES",
           "default": "`apply`",
           "level": "C1",

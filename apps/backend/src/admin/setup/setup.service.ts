@@ -96,6 +96,14 @@ export class SetupService {
       this.log.log('Instance already in use: the setup wizard is not offered.');
       return;
     }
+    // A throwaway trial (Render's one-click deploy) starts set up: nothing to give first.
+    // A wizard reopened from a shell has begun: it stays open across restarts.
+    const begun = (await this.overrides.flag('started')) !== null;
+    if (this.settings.get(SETTINGS.SETUP_WIZARD) === 'skip' && !begun) {
+      await this.complete({ name: 'SETUP_WIZARD=skip' });
+      this.log.log('SETUP_WIZARD=skip: the instance starts set up, without the wizard.');
+      return;
+    }
     const token = await this.newToken({ name: 'start' });
     const admin = this.settings.get(SETTINGS.ADMIN_TOKEN) ? ', or the ADMIN_TOKEN' : '';
     this.log.warn(
