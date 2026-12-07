@@ -1390,7 +1390,7 @@ function OutlineList({
   const { t } = useTranslation('live');
   if (steps.length === 0) return null;
   return (
-    <ol className="flex flex-col gap-0.5">
+    <ol className="flex flex-col gap-1">
       {steps.map((s, i) => {
         const lookedAt = i === looked;
         // The live step stays marked while the host looks back at another one.
@@ -1494,7 +1494,9 @@ function OutlineList({
           </>
         );
         const row = cn(
-          'flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm',
+          // A faint ground marks each step off; the current and reviewed ones colour it. Under a
+          // 1080 px high screen the rows tighten, so more of the quiz shows.
+          'bg-foreground/[0.04] flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm [@media(max-height:1079px)]:py-1',
           current && 'bg-primary/10',
           // Running, its row breathes; paused, it stands framed, its pause icon blinking slowly
           // (both still for a reduced motion).
