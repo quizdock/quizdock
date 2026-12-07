@@ -88,7 +88,7 @@ export function Tabs<T extends string>({
           );
         })}
       </div>
-      <div className={cn('grid', panelClassName)}>
+      <div className={cn('grid grid-cols-[minmax(0,1fr)]', panelClassName)}>
         {items.map((item) => {
           const open = item.id === value;
           return (
@@ -100,7 +100,10 @@ export function Tabs<T extends string>({
               role={open ? 'tabpanel' : undefined}
               aria-labelledby={open ? tabId(item.id) : undefined}
               inert={!open}
-              className={cn('col-start-1 row-start-1 flex flex-col gap-3', !open && 'invisible')}
+              className={cn(
+                'col-start-1 row-start-1 flex min-w-0 flex-col gap-3',
+                !open && 'invisible',
+              )}
             >
               {panel(item.id)}
             </div>

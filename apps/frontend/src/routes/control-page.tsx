@@ -424,7 +424,8 @@ function HostConsole({
 
   const invite = (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-4">
+      {/* On a narrow screen the PIN's column goes under the QR rather than past the edge. */}
+      <div className="flex flex-wrap items-center gap-4">
         <Tooltip label={t('control.shareScreenTooltip')} side="bottom">
           <div className="rounded-md border bg-white p-2">
             <QRCodeSVG
@@ -434,14 +435,14 @@ function HostConsole({
             />
           </div>
         </Tooltip>
-        <div className="flex flex-col gap-1">
+        <div className="flex min-w-0 flex-col gap-1">
           <span className="text-muted-foreground text-xs">{t('control.invite')}</span>
           {/* The address, a link to the players' join page in a new tab. */}
           <a
             href={joinUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1 font-semibold hover:underline"
+            className="flex items-center gap-1 font-semibold break-all hover:underline"
           >
             {joinHostLabel(view)}
             <ExternalLink className="text-muted-foreground size-3.5" aria-hidden />
@@ -798,7 +799,7 @@ function HostConsole({
             panel={(id) =>
               id === 'data' ? (
                 <>
-                  <div className="grid gap-3 md:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     {/* Another host's shared quiz: nothing of it is kept, whatever the room chose. */}
                     <SettingSwitch
                       checked={view.fullCapture}
@@ -848,13 +849,13 @@ function HostConsole({
                 </>
               ) : (
                 <>
-                  <div className="grid gap-3 md:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     {/* Who hears the sound, for this game — only when the quiz has something to hear. */}
                     {view.quizHasSound && view.gameAudioTarget ? (
                       <label className="flex flex-col gap-2 rounded-lg border p-3 text-[1em]">
                         <span className="font-medium">{t('control.audioTargetLabel')}</span>
                         <Select
-                          className="h-8 w-auto"
+                          className="h-8 w-auto max-w-full min-w-0"
                           value={view.gameAudioTarget}
                           aria-label={t('control.audioTargetLabel')}
                           onChange={(e) =>
@@ -876,7 +877,7 @@ function HostConsole({
                     <label className="flex flex-col gap-2 rounded-lg border p-3 text-[1em]">
                       <span className="font-medium">{t('control.audienceLanguageLabel')}</span>
                       <Select
-                        className="h-8 w-auto"
+                        className="h-8 w-auto max-w-full min-w-0"
                         value={view.roomLanguage}
                         aria-label={t('control.audienceLanguageLabel')}
                         onChange={(e) => setOptions({ audienceLanguage: e.target.value })}
