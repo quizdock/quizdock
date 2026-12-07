@@ -152,7 +152,11 @@
     "taken": "主持人席位已被占用。",
     "manager_forbidden": "管理员不会占用主持席位。",
     "local_only": "只有本地模式才有主持人席位。",
-    "already_host": "你已经是主持人：无需占用席位。"
+    "already_host": "你已经是主持人：无需占用席位。",
+    "locked": "主持席位已锁定：请在此设备上再次输入口令。",
+    "not_holder": "此名字未占用席位：只有占用者才能重新登录。",
+    "wrong_passphrase": "口令错误。",
+    "too_many_attempts": "口令错误次数过多：请 15 分钟后再试。"
   },
   "store": {
     "demo_disabled": "演示实例上无法提供模板。",

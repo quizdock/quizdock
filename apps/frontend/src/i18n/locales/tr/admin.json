@@ -487,7 +487,7 @@
     },
     "public": {
       "address": "Bu örneğe internetten, {{origin}} adresinden ulaşılıyor: ayarlanacak yerel ağ yok. Bu adresi mobil veriye bağlı bir telefondan test edin, ardından davet adresi yapın.",
-      "access": "Yerel modda internetten erişilebilir: adresini bilen herkes sunucu yetkisini alıp quiz sunabilir. Üzerinde özel hiçbir şey tutmayın; hesaplar için bir kimlik sağlayıcı gerekir (AUTH_MODE=oidc).",
+      "access": "Yerel modda internetten erişilebilir: adresini bilen herkes sunucu yetkisini alıp quiz sunabilir. Alırken bir parolayla kilitleyin. Üzerinde özel hiçbir şey tutmayın; hesaplar için bir kimlik sağlayıcı gerekir (AUTH_MODE=oidc).",
       "tokenSet": "ADMIN_TOKEN ayarlı: web yönetimi ona sahip olmayan herkese kapalı kalır.",
       "tokenUnset": "ADMIN_TOKEN olmadan, kurulum bittikten sonra web yönetimi hiçbir şeyi değiştirmez."
     },

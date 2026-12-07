@@ -32,7 +32,8 @@ import type {
   HostSeatReleaseDto,
   OidcCallbackDto,
   OidcSessionControllerLoginParams,
-  OidcSignedInDto
+  OidcSignedInDto,
+  UnlockHostSeatDto
 } from '../model';
 
 import { customFetch } from '../../http';
@@ -274,6 +275,11 @@ export type hostSeatControllerClaimResponse200 = {
   status: 200
 }
 
+export type hostSeatControllerClaimResponse403 = {
+  data: void
+  status: 403
+}
+
 export type hostSeatControllerClaimResponse409 = {
   data: void
   status: 409
@@ -282,7 +288,7 @@ export type hostSeatControllerClaimResponse409 = {
 export type hostSeatControllerClaimResponseSuccess = (hostSeatControllerClaimResponse200) & {
   headers: Headers;
 };
-export type hostSeatControllerClaimResponseError = (hostSeatControllerClaimResponse409) & {
+export type hostSeatControllerClaimResponseError = (hostSeatControllerClaimResponse403 | hostSeatControllerClaimResponse409) & {
   headers: Headers;
 };
 
@@ -368,6 +374,106 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getHostSeatControllerClaimMutationOptions(options), queryClient);
+    }
+    export type hostSeatControllerUnlockResponse200 = {
+  data: HostSeatDto
+  status: 200
+}
+
+export type hostSeatControllerUnlockResponse403 = {
+  data: void
+  status: 403
+}
+
+export type hostSeatControllerUnlockResponseSuccess = (hostSeatControllerUnlockResponse200) & {
+  headers: Headers;
+};
+export type hostSeatControllerUnlockResponseError = (hostSeatControllerUnlockResponse403) & {
+  headers: Headers;
+};
+
+export type hostSeatControllerUnlockResponse = (hostSeatControllerUnlockResponseSuccess | hostSeatControllerUnlockResponseError)
+
+export const getHostSeatControllerUnlockUrl = () => {
+
+
+
+
+  return `/api/v1/auth/host-seat/unlock`
+}
+
+export const hostSeatControllerUnlock = async (unlockHostSeatDto: UnlockHostSeatDto, options?: Parameters<typeof customFetch>[1]): Promise<hostSeatControllerUnlockResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<hostSeatControllerUnlockResponse>(getHostSeatControllerUnlockUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(unlockHostSeatDto)
+  }
+);}
+
+
+
+
+
+export const getHostSeatControllerUnlockMutationKey = () => ['hostSeatControllerUnlock'] as const;
+
+export const getHostSeatControllerUnlockMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof hostSeatControllerUnlock>>, TError,HostSeatControllerUnlockMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof hostSeatControllerUnlock>>, TError,HostSeatControllerUnlockMutationVariables, TContext> => {
+
+const mutationKey = getHostSeatControllerUnlockMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof hostSeatControllerUnlock>>, HostSeatControllerUnlockMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  hostSeatControllerUnlock(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type HostSeatControllerUnlockMutationResult = NonNullable<Awaited<ReturnType<typeof hostSeatControllerUnlock>>>
+    export type HostSeatControllerUnlockMutationBody = UnlockHostSeatDto
+    export type HostSeatControllerUnlockMutationError = void
+    export type HostSeatControllerUnlockMutationVariables = {data: UnlockHostSeatDto}
+
+    export const useHostSeatControllerUnlock = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof hostSeatControllerUnlock>>, TError,HostSeatControllerUnlockMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof hostSeatControllerUnlock>>,
+        TError,
+        HostSeatControllerUnlockMutationVariables,
+        TContext
+      > => {
+      return useMutation(getHostSeatControllerUnlockMutationOptions(options), queryClient);
     }
     export type hostSeatControllerReleaseResponse200 = {
   data: HostSeatReleaseDto

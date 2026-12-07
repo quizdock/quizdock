@@ -79,7 +79,76 @@ describe('LoginPage', () => {
       ).toBeDefined(),
     );
     const claim = fetchMock.mock.calls.find(([u]) => String(u).includes('/claim'))!;
-    expect(JSON.parse(String(claim[1]?.body))).toEqual({ expiresInMinutes: null });
+    expect(JSON.parse(String(claim[1]?.body))).toEqual({
+      expiresInMinutes: null,
+      passphrase: null,
+    });
+    expect(await screen.findByRole('heading', { name: 'Quiz' })).toBeInTheDocument();
+  });
+
+  it('free seat: a passphrase locks it, long enough before the seat is taken', async () => {
+    const fetchMock = mockApi([
+      { method: 'GET', path: '/auth/host-seat', body: { holder: null, expiresAt: null } },
+      {
+        method: 'GET',
+        path: '/me',
+        body: { id: 'u1', displayName: 'Marie', email: null, role: 'player' },
+      },
+      { method: 'POST', path: '/auth/host-seat/claim', body: { holder: 'Marie', locked: true } },
+      { method: 'GET', path: '/quizzes', body: [] },
+    ]);
+    renderApp('/login');
+
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Siège libre'));
+    fireEvent.change(await screen.findByLabelText('Votre nom'), { target: { value: 'Marie' } });
+    // On localhost the lock is offered unchecked; the name as a key is said.
+    expect(screen.getByText(/Votre nom est votre clé/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('checkbox', { name: /Verrouiller le siège/ }));
+    expect(screen.queryByText(/Votre nom est votre clé/)).not.toBeInTheDocument();
+    const take = screen.getByRole('button', { name: 'Prendre le siège d’animateur' });
+    fireEvent.change(screen.getByLabelText(/Phrase secrète/), { target: { value: 'short' } });
+    expect(take).toBeDisabled();
+    fireEvent.change(screen.getByLabelText(/Phrase secrète/), {
+      target: { value: 'correct horse battery' },
+    });
+    fireEvent.click(take);
+
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.find(([u]) => String(u).includes('/claim'))).toBeDefined(),
+    );
+    const claim = fetchMock.mock.calls.find(([u]) => String(u).includes('/claim'))!;
+    expect(JSON.parse(String(claim[1]?.body))).toMatchObject({
+      passphrase: 'correct horse battery',
+    });
+    expect(await screen.findByRole('heading', { name: 'Quiz' })).toBeInTheDocument();
+  });
+
+  it("locked seat: the holder's name signs back in with the passphrase", async () => {
+    const fetchMock = mockApi([
+      { method: 'GET', path: '/auth/host-seat', body: { holder: 'Alice', locked: true } },
+      {
+        method: 'GET',
+        path: '/me',
+        body: { id: 'u1', displayName: 'Alice', email: null, role: 'player' },
+      },
+      { method: 'POST', path: '/auth/host-seat/unlock', body: { holder: 'Alice', locked: true } },
+      { method: 'GET', path: '/quizzes', body: [] },
+    ]);
+    renderApp('/login');
+
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Tenu par Alice'));
+    expect(screen.getByText(/la phrase secrète du siège vous ramènent/)).toBeInTheDocument();
+    fireEvent.change(await screen.findByLabelText('Votre nom'), { target: { value: 'Alice' } });
+    fireEvent.change(screen.getByLabelText(/Phrase secrète/), {
+      target: { value: 'correct horse battery' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Revenir' }));
+
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.find(([u]) => String(u).includes('/unlock'))).toBeDefined(),
+    );
+    const unlock = fetchMock.mock.calls.find(([u]) => String(u).includes('/unlock'))!;
+    expect(JSON.parse(String(unlock[1]?.body))).toEqual({ passphrase: 'correct horse battery' });
     expect(await screen.findByRole('heading', { name: 'Quiz' })).toBeInTheDocument();
   });
 

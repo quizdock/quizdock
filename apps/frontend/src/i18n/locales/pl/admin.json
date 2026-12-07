@@ -493,7 +493,7 @@
     },
     "public": {
       "address": "Ta instancja jest osiągalna z internetu pod adresem {{origin}}: nie ma sieci lokalnej do ustawienia. Przetestuj ten adres z telefonu na danych komórkowych, a potem ustaw go jako adres zaproszenia.",
-      "access": "Osiągalna z internetu w trybie lokalnym: każdy, kto zna jej adres, może zająć miejsce prowadzącego i prezentować quizy. Nie trzymaj na niej nic prywatnego; konta wymagają dostawcy tożsamości (AUTH_MODE=oidc).",
+      "access": "Osiągalna z internetu w trybie lokalnym: każdy, kto zna jej adres, może zająć miejsce prowadzącego i prezentować quizy. Zablokuj je hasłem, gdy je zajmujesz. Nie trzymaj na niej nic prywatnego; konta wymagają dostawcy tożsamości (AUTH_MODE=oidc).",
       "tokenSet": "ADMIN_TOKEN jest ustawiony: administracja przez przeglądarkę pozostaje zamknięta dla każdego, kto go nie ma.",
       "tokenUnset": "Bez ADMIN_TOKEN administracja przez przeglądarkę niczego nie zmienia po zakończeniu konfiguracji."
     },

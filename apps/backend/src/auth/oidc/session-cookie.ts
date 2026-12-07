@@ -2,6 +2,8 @@ import type { IncomingHttpHeaders } from 'node:http';
 
 /** The session cookie: a random id, unreadable by scripts (`httpOnly`). */
 export const SESSION_COOKIE = 'qd_session';
+/** Local mode: proves that a browser was given the passphrase of the locked host seat. */
+export const SEAT_COOKIE = 'qd_seat';
 /** Ties a sign-in's return to the browser that started it (login CSRF). */
 export const LOGIN_COOKIE = 'qd_login';
 /** The login cookie only travels to the auth endpoints. */

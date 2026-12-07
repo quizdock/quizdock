@@ -153,7 +153,11 @@
     "taken": "Der Leitungsplatz ist bereits belegt.",
     "manager_forbidden": "Die Administration übernimmt nicht den Leitungsplatz.",
     "local_only": "Nur der lokale Modus hat einen Leitungsplatz.",
-    "already_host": "Sie sind bereits Quizleitung: kein Platz zu übernehmen."
+    "already_host": "Sie sind bereits Quizleitung: kein Platz zu übernehmen.",
+    "locked": "Der Leitungsplatz ist gesperrt: Geben Sie seine Passphrase auf diesem Gerät erneut ein.",
+    "not_holder": "Dieser Name hat den Platz nicht inne: Nur wer ihn hält, meldet sich wieder an.",
+    "wrong_passphrase": "Falsche Passphrase.",
+    "too_many_attempts": "Zu viele falsche Passphrasen: Versuchen Sie es in 15 Minuten erneut."
   },
   "store": {
     "demo_disabled": "Auf einer Demo-Instanz können keine Vorlagen angeboten werden.",

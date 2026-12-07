@@ -490,7 +490,7 @@
     },
     "public": {
       "address": "Esta instancia se alcanza desde internet, en {{origin}}: no hay red local que configurar. Prueba esta dirección desde un móvil con datos móviles y luego conviértela en la dirección de invitación.",
-      "access": "Accesible desde internet en modo local: quien tenga su dirección puede tomar el asiento de anfitrión y presentar cuestionarios. No guardes nada privado en ella; las cuentas requieren un proveedor de identidad (AUTH_MODE=oidc).",
+      "access": "Accesible desde internet en modo local: quien tenga su dirección puede tomar el asiento de anfitrión y presentar cuestionarios. Bloquéalo con una frase de contraseña al tomarlo. No guardes nada privado en ella; las cuentas requieren un proveedor de identidad (AUTH_MODE=oidc).",
       "tokenSet": "ADMIN_TOKEN está definido: la administración web sigue cerrada para quien no lo tenga.",
       "tokenUnset": "Sin ADMIN_TOKEN, la administración web no cambia nada una vez terminada la configuración."
     },

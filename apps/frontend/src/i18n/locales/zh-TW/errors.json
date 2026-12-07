@@ -152,7 +152,11 @@
     "taken": "主持人席位已被佔用。",
     "manager_forbidden": "管理員不會占用主持席位。",
     "local_only": "只有本機模式才有主持人席位。",
-    "already_host": "你已經是主持人：無需佔用席位。"
+    "already_host": "你已經是主持人：無需佔用席位。",
+    "locked": "主持席位已鎖定：請在此裝置上再次輸入通行密語。",
+    "not_holder": "此名字未佔用席位：只有佔用者才能重新登入。",
+    "wrong_passphrase": "通行密語錯誤。",
+    "too_many_attempts": "通行密語錯誤次數過多：請 15 分鐘後再試。"
   },
   "store": {
     "demo_disabled": "示範執行個體上無法提供範本。",

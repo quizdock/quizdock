@@ -490,7 +490,7 @@
     },
     "public": {
       "address": "Cette instance est atteinte depuis internet, à l’adresse {{origin}} : aucun réseau local à régler. Testez cette adresse depuis un téléphone en données mobiles, puis faites-en l’adresse d’invitation.",
-      "access": "Atteinte depuis internet en mode local : quiconque a son adresse peut prendre le siège d’animateur et présenter des quiz. N’y gardez rien de privé ; des comptes demandent un fournisseur d’identité (AUTH_MODE=oidc).",
+      "access": "Atteinte depuis internet en mode local : quiconque a son adresse peut prendre le siège d’animateur et présenter des quiz. Verrouillez-le par une phrase secrète en le prenant. N’y gardez rien de privé ; des comptes demandent un fournisseur d’identité (AUTH_MODE=oidc).",
       "tokenSet": "ADMIN_TOKEN est défini : l’administration web reste fermée à qui ne l’a pas.",
       "tokenUnset": "Sans ADMIN_TOKEN, l’administration web ne change plus rien une fois la mise en service terminée."
     },

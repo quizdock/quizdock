@@ -13,4 +13,10 @@ export interface ClaimHostSeatDto {
      * @nullable
      */
   expiresInMinutes?: number | null;
+  /**
+     * @minLength 8
+     * @maxLength 200
+     * @nullable
+     */
+  passphrase?: string | null;
 }

@@ -487,7 +487,7 @@
     },
     "public": {
       "address": "Diese Instanz wird aus dem Internet erreicht, unter {{origin}}: Es gibt kein lokales Netz einzustellen. Testen Sie diese Adresse von einem Handy über mobile Daten und machen Sie sie dann zur Einladungsadresse.",
-      "access": "Im lokalen Modus aus dem Internet erreichbar: Wer ihre Adresse kennt, kann den Leitungsplatz übernehmen und Quizze präsentieren. Bewahren Sie dort nichts Privates auf; Konten erfordern einen Identitätsanbieter (AUTH_MODE=oidc).",
+      "access": "Im lokalen Modus aus dem Internet erreichbar: Wer ihre Adresse kennt, kann den Leitungsplatz übernehmen und Quizze präsentieren. Sperren Sie ihn beim Übernehmen mit einer Passphrase. Bewahren Sie dort nichts Privates auf; Konten erfordern einen Identitätsanbieter (AUTH_MODE=oidc).",
       "tokenSet": "ADMIN_TOKEN ist gesetzt: Die Web-Administration bleibt allen verschlossen, die es nicht haben.",
       "tokenUnset": "Ohne ADMIN_TOKEN ändert die Web-Administration nach Abschluss der Einrichtung nichts mehr."
     },

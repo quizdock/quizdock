@@ -154,7 +154,11 @@
     "taken": "Le siège d’animateur est déjà pris.",
     "manager_forbidden": "Un administrateur ne prend pas le siège d’animateur.",
     "local_only": "Seul le mode local a un siège d’animateur.",
-    "already_host": "Vous êtes déjà animateur : aucun siège à prendre."
+    "already_host": "Vous êtes déjà animateur : aucun siège à prendre.",
+    "locked": "Le siège d’animateur est verrouillé : redonnez sa phrase secrète sur cet appareil.",
+    "not_holder": "Ce nom ne tient pas le siège : seul son titulaire se reconnecte.",
+    "wrong_passphrase": "Phrase secrète incorrecte.",
+    "too_many_attempts": "Trop de phrases secrètes incorrectes : réessayez dans 15 minutes."
   },
   "store": {
     "demo_disabled": "Les modèles ne peuvent pas être proposés sur une instance de démonstration.",

@@ -487,7 +487,7 @@
     },
     "public": {
       "address": "This instance is reached from the internet, at {{origin}}: there is no local network to set. Test this address from a phone on mobile data, then make it the invitation address.",
-      "access": "Reached from the internet in local mode: whoever has its address can take the host seat and present quizzes. Keep nothing private on it; accounts need an identity provider (AUTH_MODE=oidc).",
+      "access": "Reached from the internet in local mode: whoever has its address can take the host seat and present quizzes. Lock it with a passphrase when you take it. Keep nothing private on it; accounts need an identity provider (AUTH_MODE=oidc).",
       "tokenSet": "ADMIN_TOKEN is set: the web administration stays closed to whoever does not have it.",
       "tokenUnset": "Without ADMIN_TOKEN, the web administration changes nothing once the setup is finished."
     },
