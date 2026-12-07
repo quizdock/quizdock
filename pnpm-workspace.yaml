@@ -26,7 +26,7 @@ overrides:
   terser@<5.51.3: '>=5.51.3 <6'
   # Fixed only in the next major, whose API these tools' calls do not change.
   glob@>=9.0.0 <14.0.2: '>=14.0.2 <15'
-  minimatch@>=7.0.0 <11.0.1: '>=11.0.1 <12'
+  minimatch@>=7.0.0 <11.0.10: '>=11.0.10 <12'
 allowBuilds:
   '@prisma/engines': true
   '@scarf/scarf': false
