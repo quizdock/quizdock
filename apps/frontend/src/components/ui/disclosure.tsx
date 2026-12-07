@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 /**
  * A secondary group of settings, folded behind its title. The summary line says
  * what the group is set to, so folding never hides a choice that differs from
- * the norm. Every panel starts folded; its fields stay mounted (native `<details>`).
+ * the norm. A panel starts folded unless `defaultOpen`; its fields stay mounted (native `<details>`).
  * With `rememberAs`, opened or folded it stays so from one form to the next (this tab).
  */
 export function Disclosure({
@@ -13,6 +13,7 @@ export function Disclosure({
   value,
   flush = false,
   rememberAs,
+  defaultOpen = false,
   className,
   children,
 }: {
@@ -23,6 +24,8 @@ export function Disclosure({
   flush?: boolean;
   /** A key: the panel is opened or folded as it was last, in this tab. */
   rememberAs?: string;
+  /** Opened at first, until folded (then remembered with `rememberAs`). */
+  defaultOpen?: boolean;
   className?: string;
   children: ReactNode;
 }) {
@@ -32,9 +35,10 @@ export function Disclosure({
     if (!el || !rememberAs) return;
     const key = `disclosure:${rememberAs}`;
     try {
-      el.open = sessionStorage.getItem(key) === 'open';
+      const kept = sessionStorage.getItem(key);
+      el.open = kept ? kept === 'open' : defaultOpen;
     } catch {
-      // No storage (a private window): it starts folded, as any other.
+      // No storage (a private window): it starts as it would the first time.
     }
     const save = () => {
       try {
@@ -45,7 +49,7 @@ export function Disclosure({
     };
     el.addEventListener('toggle', save);
     return () => el.removeEventListener('toggle', save);
-  }, [rememberAs]);
+  }, [rememberAs, defaultOpen]);
   // A field that refuses the submit must be seen: the browser cannot focus it
   // in a closed panel and would drop the submit without a word.
   useEffect(() => {
@@ -58,7 +62,11 @@ export function Disclosure({
     return () => el.removeEventListener('invalid', open, true);
   }, []);
   return (
-    <details ref={ref} className={cn('group', !flush && 'rounded-lg border', className)}>
+    <details
+      ref={ref}
+      open={rememberAs ? undefined : defaultOpen || undefined}
+      className={cn('group', !flush && 'rounded-lg border', className)}
+    >
       <summary
         className={cn(
           'flex cursor-pointer items-center gap-2 text-sm font-medium select-none',
