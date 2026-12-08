@@ -3,7 +3,7 @@ import { useEffect, useMemo } from 'react';
 import type { GameSocket } from '../game-client';
 import type { GameView } from '../use-game-session';
 import { anchorOf } from './followed';
-import { useGameSounds } from './game-sounds';
+import { slideOwnSound, useGameSounds } from './game-sounds';
 import { clearRoomPositions } from './media-position';
 import { preloadMedia, waitedFor } from './media-pool';
 
@@ -46,6 +46,15 @@ export function useRoomMedia(
     () => withThemeSounds(view.sounds, view.theme),
     [view.sounds, view.theme],
   );
+  // The slide on screen: the track makes way for its own sound, not for a muted video.
+  const slide = view.state === 'SLIDE_SHOW' ? view.slide : null;
+  const slideAnchor = slide
+    ? anchorOf(view, { questionIndex: slide.questionIndex, slideIndex: slide.slideIndex })
+    : null;
+  const slideSound = useMemo(
+    () => (slide ? slideOwnSound(slide, slideAnchor) : null),
+    [slide, slideAnchor],
+  );
   useGameSounds(
     roomSounds,
     {
@@ -58,6 +67,7 @@ export function useRoomMedia(
       endsAt: view.question?.endsAt ?? null,
       startedAt: view.question?.startedAt ?? null,
       anchor: view.question && anchorOf(view, { questionIndex: view.question.questionIndex }),
+      slide: slideSound,
     },
     sounds,
     room,

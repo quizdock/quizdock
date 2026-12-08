@@ -1,6 +1,7 @@
 import type {
   MediaPosition,
   MediaStyle,
+  MusicMode,
   QuestionHint,
   AnswerValue,
   AudioTarget,
@@ -209,6 +210,7 @@ export interface RoomSounds {
   dingUrl: string | null;
   countdownUrl: string | null;
   musicUrl: string | null;
+  musicMode: MusicMode;
   musicLevel: number;
   sfxLevel: number;
   musicMuted: boolean;
@@ -237,6 +239,7 @@ export const DEFAULT_ROOM_SOUNDS: RoomSounds = {
   dingUrl: null,
   countdownUrl: null,
   musicUrl: null,
+  musicMode: 'answering',
   musicLevel: 0.5,
   sfxLevel: 0.8,
   musicMuted: false,

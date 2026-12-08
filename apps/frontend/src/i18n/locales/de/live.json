@@ -180,7 +180,13 @@
       "synth": "Eingebaut (synthetisiert)",
       "fromLibrary": "Eine Audiodatei aus der Mediathek…",
       "addSound": "Effekt hinzufügen",
-      "musicLabel": "Hintergrundmusik, während die Teilnehmenden antworten",
+      "musicLabel": "Audiodatei",
+      "musicMode": "Wann sie läuft",
+      "musicModes": {
+        "answering": "Während der Antworten",
+        "duck": "Ganzes Spiel, leiser außerhalb der Antworten",
+        "continuous": "Ganzes Spiel"
+      },
       "noMusic": "Keine",
       "musicLevel": "Musik",
       "sfxLevel": "Effekte",
@@ -193,6 +199,8 @@
       "countdownWhen": "Über die letzten fünf Sekunden der Zeit: Tic auf der Sekunde, Tac auf der halben; das letzte Tac entfällt und der Gong fällt auf null. Stoppt, wenn alle geantwortet haben.",
       "gongWhen": "Wenn die Frage endet: bei null oder sobald alle geantwortet haben.",
       "musicWhen": "Läuft in Schleife, während die Teilnehmenden antworten, ab dem Moment, in dem sich die Antworten öffnen. Sie setzt aus, während eine Frage ihr eigenes Audio oder ihr eigenes Video abspielt, und zwischen den Fragen, und macht dann dort weiter, wo sie war.",
+      "musicWhenDuck": "Läuft in Schleife von der Lobby bis zum Podium: in voller Lautstärke, während die Teilnehmenden antworten, sonst leiser. Sie setzt aus, während eine Frage oder eine Folie ihr eigenes Audio oder Video abspielt, und während einer Pause, und macht dann dort weiter, wo sie war.",
+      "musicWhenContinuous": "Läuft in Schleife von der Lobby bis zum Podium, in voller Lautstärke. Sie setzt aus, während eine Frage oder eine Folie ihr eigenes Audio oder Video abspielt, und während einer Pause, und macht dann dort weiter, wo sie war.",
       "roomSound": "Audio der Projektion",
       "roomSoundHint": "Ein: Die Projektion spielt Quiz, Musik und Effekte mit den Pegeln unten ab.",
       "roomMutedHint": "Aus: Die Projektion ist stumm. Die Pegel unten bleiben für später erhalten.",

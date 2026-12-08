@@ -184,7 +184,13 @@
       "synth": "Intégré (synthétisé)",
       "fromLibrary": "Un audio de la médiathèque…",
       "addSound": "Ajouter un effet",
-      "musicLabel": "Musique de fond pendant les réponses",
+      "musicLabel": "Fichier audio",
+      "musicMode": "Quand elle joue",
+      "musicModes": {
+        "answering": "Pendant les réponses",
+        "duck": "Toute la partie, plus bas hors réponses",
+        "continuous": "Toute la partie"
+      },
       "noMusic": "Aucune",
       "musicLevel": "Musique",
       "sfxLevel": "Effets",
@@ -197,6 +203,8 @@
       "countdownWhen": "Sur les 5 dernières secondes du chrono : tic à la seconde, tac à la demie ; le dernier tac est omis et le gong tombe à zéro. S’arrête si tout le monde a répondu.",
       "gongWhen": "À la fin de la question : à zéro, ou dès que tout le monde a répondu.",
       "musicWhen": "Tourne en boucle pendant les réponses, dès qu’elles s’ouvrent. Elle se retire pendant l’audio ou la vidéo d’une question, et entre les questions, puis reprend là où elle en était.",
+      "musicWhenDuck": "Tourne en boucle du salon au podium : à son niveau pendant les réponses, plus bas le reste du temps. Elle se retire pendant l’audio ou la vidéo d’une question ou d’une diapositive, et pendant une pause, puis reprend là où elle en était.",
+      "musicWhenContinuous": "Tourne en boucle du salon au podium, à son niveau. Elle se retire pendant l’audio ou la vidéo d’une question ou d’une diapositive, et pendant une pause, puis reprend là où elle en était.",
       "roomSound": "Audio de la projection",
       "roomSoundHint": "Activé : la projection joue le quiz, la musique et les effets aux niveaux ci-dessous.",
       "roomMutedHint": "Coupé : la projection est muette. Les niveaux ci-dessous sont gardés pour son retour.",

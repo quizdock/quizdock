@@ -342,6 +342,7 @@ export function roomTests(ctx: GameContext): void {
         dingUrl: null,
         countdownUrl: null,
         musicUrl: null,
+        musicMode: 'answering',
         musicLevel: 0.5,
         sfxLevel: 0.8,
         musicMuted: false,
@@ -367,6 +368,13 @@ export function roomTests(ctx: GameContext): void {
       const master = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
       host.emit('host:sounds', { pin, muted: true, mediaLevel: 0.4, mediaMuted: true });
       expect(await master).toMatchObject({ muted: true, mediaLevel: 0.4, mediaMuted: true });
+      // When the track plays: one of the modes, anything else ignored.
+      const mode = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
+      host.emit('host:sounds', { pin, musicMode: 'continuous' });
+      expect(await mode).toMatchObject({ musicMode: 'continuous' });
+      const unknownMode = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
+      host.emit('host:sounds', { pin, musicMode: 'loud' });
+      expect(await unknownMode).toMatchObject({ musicMode: 'continuous' });
       const refused = nextEvent<{ code: string }>(host, 'error');
       host.emit('host:sounds', { pin, gongId: theirs.id });
       expect((await refused).code).toBe('media.not_found');

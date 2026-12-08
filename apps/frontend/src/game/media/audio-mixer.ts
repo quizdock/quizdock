@@ -79,10 +79,13 @@ export function setBusLevel(bus: Bus, value: number): void {
   if (m) ramp(m.strips[bus].level.gain, m.ctx, clamp(value));
 }
 
-/** Steps a bus aside (`true`) or back (`false`): the music while a question plays its own sound. */
-export function setBusDucked(bus: Bus, ducked: boolean): void {
+/**
+ * Lowers a bus to `level` (0..1) of its own, or back to it (1): the music under
+ * the game's other moments. `rampS`: the ramp's time constant, the quick one when omitted.
+ */
+export function setBusDuck(bus: Bus, level: number, rampS = RAMP_S): void {
   const m = getMixer();
-  if (m) ramp(m.strips[bus].duck.gain, m.ctx, ducked ? 0 : 1);
+  if (m) m.strips[bus].duck.gain.setTargetAtTime(clamp(level), m.ctx.currentTime, rampS);
 }
 
 /**
@@ -366,20 +369,21 @@ export function loopTrack(
   buffer: AudioBuffer,
   bus: Bus,
   { fadeInS = FADE_IN_S, fadeOutS = FADE_OUT_S }: { fadeInS?: number; fadeOutS?: number } = {},
-): { play: () => void; hold: () => void } {
+): { play: () => void; hold: (fadeS?: number) => void } {
   let source: AudioBufferSourceNode | null = null;
   let own: GainNode | null = null;
   let startedAt = 0;
   let offset = 0;
-  const hold = () => {
+  /** `fadeS`: a fade of its own (shorter, to make way for a sound at once), else `fadeOutS`. */
+  const hold = (fadeS = fadeOutS) => {
     const m = mixer;
     if (!m || !source || !own) return;
     const now = m.ctx.currentTime;
     offset = (offset + (now - startedAt)) % buffer.duration;
     own.gain.cancelScheduledValues(now);
     own.gain.setValueAtTime(own.gain.value, now);
-    own.gain.linearRampToValueAtTime(0, now + fadeOutS);
-    source.stop(now + fadeOutS + 0.02);
+    own.gain.linearRampToValueAtTime(0, now + fadeS);
+    source.stop(now + fadeS + 0.02);
     source = null;
     own = null;
   };

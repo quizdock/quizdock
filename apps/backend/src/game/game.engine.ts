@@ -2811,6 +2811,7 @@ function soundsPayload(s: RoomSounds): RoomSoundsPayload {
     dingUrl: s.dingUrl,
     countdownUrl: s.countdownUrl,
     musicUrl: s.musicUrl,
+    musicMode: s.musicMode,
     musicLevel: s.musicLevel,
     sfxLevel: s.sfxLevel,
     musicMuted: s.musicMuted,
