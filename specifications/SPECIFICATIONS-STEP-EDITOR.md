@@ -18,6 +18,8 @@ saves with Cmd+S nor stays open once saved.
 ## 2. Decisions taken (2026-11-19)
 
 - **The data stay apart** (`question` and `slide` tables): only the editor and the media model are shared.
+  Replaced on 2026-12-09: a slide is a step without answers, one model for both
+  ([SPECIFICATIONS-STEP-MODEL.md](./SPECIFICATIONS-STEP-MODEL.md)).
 - **One frame** for both kinds: the action bar (title, issues, Save), the restored-draft notice, the media edits saved
   with the step, the move-to-draft question of a published quiz, Cmd+S, saving before switching step, staying open once
   saved (#195).

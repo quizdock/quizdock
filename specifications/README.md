@@ -36,6 +36,7 @@ Read them in this order to discover the project:
 | 20 | **[SPECIFICATIONS-STEP-EDITOR.md](./SPECIFICATIONS-STEP-EDITOR.md)** | One editor for every step (delivered on `dev`): questions and slides share the frame, the preview, the timeline and the media model; the data stay apart; three lots | Product, frontend |
 | 21 | **[SPECIFICATIONS-ROLLBACK.md](./SPECIFICATIONS-ROLLBACK.md)** | Version rollback (draft, groundwork on `dev`): a `down.sql` per migration leaving ghosts, three minors back, restore points as fallback, release checks; the admin says and gives the command, the server runs it | DevOps, backend, product |
 | 22 | **[SPECIFICATIONS-SLIDE-LAYOUTS.md](./SPECIFICATIONS-SLIDE-LAYOUTS.md)** | Slide layouts (built on a branch): the media set on the timeline as a question's, a Media block placing it among the blocks, ready-made layouts, no migration | Product, frontend |
+| 23 | **[SPECIFICATIONS-STEP-MODEL.md](./SPECIFICATIONS-STEP-MODEL.md)** | The step model (draft): questions and slides as steps of one model, step types, elements and layouts described once in registries, capabilities, dependencies and anchors in time, open to third-party extensions, the blocks kept as a legacy fallback until v1.0, six lots | Backend, frontend, product |
 
 > The documents refer to one another (for instance `technique §5`, `RG-13`, `données §2.10`). Any change of behaviour must update **the document it concerns, in the same commit** (see the "test & document" policy, technique §18).
 

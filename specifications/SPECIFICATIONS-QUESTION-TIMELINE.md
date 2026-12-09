@@ -4,7 +4,8 @@
 > unfolds, drawn to scale. It comes first, for the media that exist today; the hints
 > ([SPECIFICATIONS-HINTS.md](./SPECIFICATIONS-HINTS.md)) are a new element laid on it afterwards.
 
-Status: **delivered on `dev`** (2026-11-19), not released yet; the open questions (§5) stay open.
+Status: **delivered on `dev`** (2026-11-19), not released yet; the open questions (§5) stay open. The element
+kinds and their dependencies are described in [SPECIFICATIONS-STEP-MODEL.md](./SPECIFICATIONS-STEP-MODEL.md).
 
 ---
 
