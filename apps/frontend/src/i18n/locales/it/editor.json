@@ -675,7 +675,12 @@
         "mine": "I miei media",
         "instance": "Media globali"
       },
-      "instanceEmpty": "Gli amministratori non hanno ancora messo a disposizione media globali di questo tipo."
+      "instanceEmpty": "Gli amministratori non hanno ancora messo a disposizione media globali di questo tipo.",
+      "preview": {
+        "audio": "Ascolta {{name}}",
+        "video": "Riproduci {{name}}"
+      },
+      "stopPreview": "Ferma"
     },
     "creditLabel": "Crediti",
     "creditPlaceholder": "es. Foto: Lin Wei, CC BY 4.0, openverse.org",

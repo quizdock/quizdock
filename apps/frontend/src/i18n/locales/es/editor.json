@@ -674,7 +674,12 @@
         "mine": "Mis medios",
         "instance": "Medios globales"
       },
-      "instanceEmpty": "Los administradores aún no han proporcionado medios globales de este tipo."
+      "instanceEmpty": "Los administradores aún no han proporcionado medios globales de este tipo.",
+      "preview": {
+        "audio": "Escuchar {{name}}",
+        "video": "Reproducir {{name}}"
+      },
+      "stopPreview": "Detener"
     },
     "creditLabel": "Crédito",
     "creditPlaceholder": "p. ej. Foto: Lin Wei, CC BY 4.0, openverse.org",

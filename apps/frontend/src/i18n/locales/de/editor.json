@@ -669,7 +669,12 @@
         "mine": "Meine Medien",
         "instance": "Globale Medien"
       },
-      "instanceEmpty": "Die Administration hat noch keine globalen Medien dieser Art bereitgestellt."
+      "instanceEmpty": "Die Administration hat noch keine globalen Medien dieser Art bereitgestellt.",
+      "preview": {
+        "audio": "{{name}} anhören",
+        "video": "{{name}} abspielen"
+      },
+      "stopPreview": "Stoppen"
     },
     "creditLabel": "Nachweis",
     "creditPlaceholder": "z. B. Foto: Lin Wei, CC BY 4.0, openverse.org",

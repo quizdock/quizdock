@@ -679,7 +679,12 @@
         "mine": "Moje multimedia",
         "instance": "Multimedia globalne"
       },
-      "instanceEmpty": "Administratorzy nie udostępnili jeszcze żadnych multimediów globalnych tego rodzaju."
+      "instanceEmpty": "Administratorzy nie udostępnili jeszcze żadnych multimediów globalnych tego rodzaju.",
+      "preview": {
+        "audio": "Odsłuchaj {{name}}",
+        "video": "Odtwórz {{name}}"
+      },
+      "stopPreview": "Zatrzymaj"
     },
     "creditLabel": "Autorstwo",
     "creditPlaceholder": "np. Zdjęcie: Lin Wei, CC BY 4.0, openverse.org",

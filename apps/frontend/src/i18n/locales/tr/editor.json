@@ -667,7 +667,12 @@
         "mine": "Medyam",
         "instance": "Ortak medya"
       },
-      "instanceEmpty": "Yöneticiler henüz bu türde ortak medya eklemedi."
+      "instanceEmpty": "Yöneticiler henüz bu türde ortak medya eklemedi.",
+      "preview": {
+        "audio": "{{name}} dinle",
+        "video": "{{name}} oynat"
+      },
+      "stopPreview": "Durdur"
     },
     "creditLabel": "Kaynak bilgisi",
     "creditPlaceholder": "örneğin Fotoğraf: Lin Wei, CC BY 4.0, openverse.org",

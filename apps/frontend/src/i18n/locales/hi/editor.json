@@ -670,7 +670,12 @@
         "mine": "मेरा मीडिया",
         "instance": "ग्लोबल मीडिया"
       },
-      "instanceEmpty": "एडमिनिस्ट्रेटर ने अभी तक इस प्रकार का कोई ग्लोबल मीडिया नहीं दिया है।"
+      "instanceEmpty": "एडमिनिस्ट्रेटर ने अभी तक इस प्रकार का कोई ग्लोबल मीडिया नहीं दिया है।",
+      "preview": {
+        "audio": "{{name}} सुनें",
+        "video": "{{name}} चलाएँ"
+      },
+      "stopPreview": "रोकें"
     },
     "creditLabel": "श्रेय",
     "creditPlaceholder": "जैसे: फ़ोटो: लिन वेई, CC BY 4.0, openverse.org",

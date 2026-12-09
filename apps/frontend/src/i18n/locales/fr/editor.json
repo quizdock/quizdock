@@ -674,7 +674,12 @@
         "mine": "Mes médias",
         "instance": "Médias globaux"
       },
-      "instanceEmpty": "Les administrateurs n’ont encore fourni aucun média global de ce type."
+      "instanceEmpty": "Les administrateurs n’ont encore fourni aucun média global de ce type.",
+      "preview": {
+        "audio": "Écouter {{name}}",
+        "video": "Lire {{name}}"
+      },
+      "stopPreview": "Arrêter"
     },
     "creditLabel": "Crédit",
     "creditPlaceholder": "ex. Photo : Lin Wei, CC BY 4.0, openverse.org",

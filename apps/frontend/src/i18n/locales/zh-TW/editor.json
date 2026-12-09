@@ -669,7 +669,12 @@
         "mine": "我的媒體",
         "instance": "全域媒體"
       },
-      "instanceEmpty": "管理員尚未提供這類全域媒體。"
+      "instanceEmpty": "管理員尚未提供這類全域媒體。",
+      "preview": {
+        "audio": "試聽 {{name}}",
+        "video": "播放 {{name}}"
+      },
+      "stopPreview": "停止"
     },
     "creditLabel": "出處",
     "creditPlaceholder": "例如 照片：林偉，CC BY 4.0，openverse.org",

@@ -669,7 +669,12 @@
         "mine": "マイメディア",
         "instance": "グローバルメディア"
       },
-      "instanceEmpty": "管理者はまだこの種類のグローバルメディアを提供していません。"
+      "instanceEmpty": "管理者はまだこの種類のグローバルメディアを提供していません。",
+      "preview": {
+        "audio": "{{name}}を試聴",
+        "video": "{{name}}を再生"
+      },
+      "stopPreview": "停止"
     },
     "creditLabel": "クレジット",
     "creditPlaceholder": "例：写真：Lin Wei、CC BY 4.0、openverse.org",
