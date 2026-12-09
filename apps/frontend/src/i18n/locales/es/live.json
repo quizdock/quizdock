@@ -236,8 +236,8 @@
       "musicUnderStep": "Bajo el sonido propio de una pregunta o diapositiva",
       "musicUnderStepOff": "apagada",
       "musicUnderStepHint": "A 0, la música se retira: nada tapa un blind test.",
-      "musicAddSound": "Añadir una música",
-      "musicLikePlain": "Como {{period}}"
+      "musicLikePlain": "Como {{period}}",
+      "addAudio": "Añadir un audio"
     },
     "slideVideoMuted": "El vídeo de la diapositiva se reproduce sin sonido.",
     "phase": {

@@ -333,7 +333,7 @@ export function GameSoundsControls({
                   none={t('control.sounds.noMusic')}
                   mediaId={idOf(musicSound?.url ?? null) || null}
                   chosen={!!musicSound}
-                  addLabel={t('control.sounds.musicAddSound')}
+                  addLabel={t('control.sounds.addAudio')}
                   onChange={(id) => onChange({ music: { preset, soundId: id ?? '' } })}
                 />
               </div>

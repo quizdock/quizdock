@@ -232,8 +232,8 @@
       "musicUnderStep": "Unter dem eigenen Sound einer Frage oder Folie",
       "musicUnderStepOff": "aus",
       "musicUnderStepHint": "Bei 0 tritt die Musik zurück: Nichts überdeckt ein Blind-Test.",
-      "musicAddSound": "Musik hinzufügen",
-      "musicLikePlain": "Wie {{period}}"
+      "musicLikePlain": "Wie {{period}}",
+      "addAudio": "Audio hinzufügen"
     },
     "slideVideoMuted": "Das Video der Folie läuft stumm.",
     "phase": {

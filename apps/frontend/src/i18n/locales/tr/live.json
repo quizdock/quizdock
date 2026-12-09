@@ -232,8 +232,8 @@
       "musicUnderStep": "Bir sorunun veya slaytın kendi sesinin altında",
       "musicUnderStepOff": "kapalı",
       "musicUnderStepHint": "0’da müzik çekilir: hiçbir şey bir kör testi örtmez.",
-      "musicAddSound": "Müzik ekle",
-      "musicLikePlain": "{{period}} gibi"
+      "musicLikePlain": "{{period}} gibi",
+      "addAudio": "Ses ekle"
     },
     "slideVideoMuted": "Slaydın videosu sessiz oynatılır.",
     "phase": {

@@ -232,8 +232,8 @@
       "musicUnderStep": "問題やスライド自体のサウンドの下",
       "musicUnderStepOff": "オフ",
       "musicUnderStepHint": "0 では音楽が消えます。イントロクイズを邪魔しません。",
-      "musicAddSound": "音楽を追加",
-      "musicLikePlain": "{{period}}と同じ"
+      "musicLikePlain": "{{period}}と同じ",
+      "addAudio": "音声を追加"
     },
     "slideVideoMuted": "スライドの動画はミュートで再生されます。",
     "phase": {

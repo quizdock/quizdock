@@ -232,8 +232,8 @@
       "musicUnderStep": "在题目或幻灯片自带声音之下",
       "musicUnderStepOff": "关闭",
       "musicUnderStepHint": "为 0 时音乐退出：不会盖住听歌识曲。",
-      "musicAddSound": "添加音乐",
-      "musicLikePlain": "与{{period}}相同"
+      "musicLikePlain": "与{{period}}相同",
+      "addAudio": "添加音频"
     },
     "slideVideoMuted": "幻灯片的视频静音播放。",
     "phase": {

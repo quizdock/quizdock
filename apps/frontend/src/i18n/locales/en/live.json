@@ -232,8 +232,8 @@
       "musicUnderStep": "Under a question’s or a slide’s own sound",
       "musicUnderStepOff": "off",
       "musicUnderStepHint": "At 0 the music steps out: nothing covers a blind test.",
-      "musicAddSound": "Add a music",
-      "musicLikePlain": "Like {{period}}"
+      "musicLikePlain": "Like {{period}}",
+      "addAudio": "Add audio"
     },
     "slideVideoMuted": "The slide’s video plays muted.",
     "phase": {

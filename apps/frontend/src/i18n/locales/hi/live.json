@@ -232,8 +232,8 @@
       "musicUnderStep": "किसी प्रश्न या स्लाइड की अपनी ध्वनि के नीचे",
       "musicUnderStepOff": "बंद",
       "musicUnderStepHint": "0 पर संगीत हट जाता है: ब्लाइंड टेस्ट को कुछ नहीं ढकता।",
-      "musicAddSound": "संगीत जोड़ें",
-      "musicLikePlain": "{{period}} जैसा"
+      "musicLikePlain": "{{period}} जैसा",
+      "addAudio": "ऑडियो जोड़ें"
     },
     "slideVideoMuted": "स्लाइड का वीडियो बिना आवाज़ के चलता है।",
     "phase": {

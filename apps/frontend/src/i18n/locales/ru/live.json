@@ -240,8 +240,8 @@
       "musicUnderStep": "Под собственным звуком вопроса или слайда",
       "musicUnderStepOff": "выкл.",
       "musicUnderStepHint": "На 0 музыка уходит: ничто не заглушит блайнд-тест.",
-      "musicAddSound": "Добавить музыку",
-      "musicLikePlain": "Как {{period}}"
+      "musicLikePlain": "Как {{period}}",
+      "addAudio": "Добавить аудио"
     },
     "slideVideoMuted": "Видео слайда воспроизводится без звука.",
     "phase": {

@@ -240,8 +240,8 @@
       "musicUnderStep": "Pod własnym dźwiękiem pytania lub slajdu",
       "musicUnderStepOff": "wył.",
       "musicUnderStepHint": "Przy 0 muzyka ustępuje: nic nie zagłusza blind testu.",
-      "musicAddSound": "Dodaj muzykę",
-      "musicLikePlain": "Jak {{period}}"
+      "musicLikePlain": "Jak {{period}}",
+      "addAudio": "Dodaj nagranie"
     },
     "slideVideoMuted": "Film slajdu jest odtwarzany bez dźwięku.",
     "phase": {

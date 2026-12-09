@@ -131,7 +131,7 @@ export function MusicPeriodsControls({
                   kind="audio"
                   value={source.kind === 'sound' ? idOf(source.url) || null : null}
                   withDetails={false}
-                  label={t('control.sounds.musicAddSound')}
+                  label={t('control.sounds.addAudio')}
                   onChange={(id) => {
                     setPicking(id ? null : p);
                     if (id) send(p, { kind: 'sound', soundId: id });

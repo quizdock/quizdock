@@ -236,8 +236,8 @@
       "musicUnderStep": "Sous le son d’une question ou d’une diapositive",
       "musicUnderStepOff": "coupée",
       "musicUnderStepHint": "À 0, la musique s’efface : rien ne couvre un blind test.",
-      "musicAddSound": "Ajouter une musique",
-      "musicLikePlain": "Comme {{period}}"
+      "musicLikePlain": "Comme {{period}}",
+      "addAudio": "Ajouter un audio"
     },
     "slideVideoMuted": "La vidéo de la slide joue sans le son.",
     "phase": {

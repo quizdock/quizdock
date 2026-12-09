@@ -232,8 +232,8 @@
       "musicUnderStep": "在題目或投影片自帶聲音之下",
       "musicUnderStepOff": "關閉",
       "musicUnderStepHint": "為 0 時音樂退出：不會蓋住聽歌猜曲。",
-      "musicAddSound": "新增音樂",
-      "musicLikePlain": "與{{period}}相同"
+      "musicLikePlain": "與{{period}}相同",
+      "addAudio": "新增音訊"
     },
     "slideVideoMuted": "簡報的影片以靜音播放。",
     "phase": {
