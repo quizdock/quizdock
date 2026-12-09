@@ -1,4 +1,10 @@
-import { AUDIO_TARGETS, type AudioTarget } from '@quiz-dock/contracts';
+import {
+  AUDIO_TARGETS,
+  type AudioTarget,
+  applyMusicPreset,
+  isMusicPeriod,
+  silentMusic,
+} from '@quiz-dock/contracts';
 import type { GameId } from './game.keys';
 import { liveMotionDefault } from './live-motion';
 import { DEFAULT_ROOM_SOUNDS, type GameFields, type RoomMeta, type RoomSounds } from './game.types';
@@ -55,9 +61,7 @@ export function deserializeRoom(raw: Record<string, string>): RoomMeta {
     openedAt: Number(raw.openedAt),
     name: raw.name ?? '',
     hostName: raw.hostName ?? '',
-    sounds: raw.sounds
-      ? { ...DEFAULT_ROOM_SOUNDS, ...(JSON.parse(raw.sounds) as Partial<RoomSounds>) }
-      : DEFAULT_ROOM_SOUNDS,
+    sounds: raw.sounds ? readSounds(raw.sounds) : DEFAULT_ROOM_SOUNDS,
     // A room opened before the setting existed follows the instance.
     motion: raw.motion === undefined ? liveMotionDefault() : raw.motion === '1',
     audienceLanguage: raw.audienceLanguage ?? '',
@@ -90,6 +94,7 @@ export function deserializeGame(raw: Record<string, string>): GameFields {
     clockFrozen: raw.clockFrozen === '1',
     autoNextAt: raw.autoNextAt ? Number(raw.autoNextAt) : 0,
     autoNextMs: raw.autoNextMs ? Number(raw.autoNextMs) : 0,
+    autoNextPeriod: isMusicPeriod(raw.autoNextPeriod) ? raw.autoNextPeriod : '',
     hintsOff: raw.hintsOff === '1',
     hintRevealedAt: raw.hintRevealedAt ? Number(raw.hintRevealedAt) : 0,
     hintHidden: raw.hintHidden === '1',
@@ -103,5 +108,34 @@ export function deserializeGame(raw: Record<string, string>): GameFields {
     reviewStep: raw.reviewStep ?? '',
     // Written by every game opened since it exists; an older game keeps its results.
     keepResults: raw.keepResults !== '0',
+  };
+}
+
+/** A room's sounds as kept before the music by period (#93, #305): one track and its level. */
+interface LegacySounds {
+  musicId?: string;
+  musicUrl?: string | null;
+  musicLevel?: number;
+  musicMode?: 'answering' | 'duck' | 'continuous';
+}
+
+/**
+ * A room's sounds from its hash. A room opened before the music by period keeps what
+ * it played: its track on the Answers period at its level, or the preset its mode was.
+ */
+export function readSounds(raw: string): RoomSounds {
+  const parsed = JSON.parse(raw) as Partial<RoomSounds> & LegacySounds;
+  const { musicId, musicUrl, musicLevel, musicMode, ...rest } = parsed;
+  const sounds: RoomSounds = { ...DEFAULT_ROOM_SOUNDS, ...rest };
+  if (parsed.music) return sounds;
+  const volume =
+    typeof musicLevel === 'number' ? musicLevel : DEFAULT_ROOM_SOUNDS.music.answers.volume;
+  const sound = musicUrl ? { id: musicId ?? '', url: musicUrl } : null;
+  const preset =
+    musicMode === 'continuous' ? 'allGame' : musicMode === 'duck' ? 'allGameQuieter' : 'answers';
+  return {
+    ...sounds,
+    music: applyMusicPreset(preset, sound, silentMusic(volume)),
+    musicPreset: preset,
   };
 }

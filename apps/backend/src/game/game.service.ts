@@ -13,8 +13,14 @@ import {
 import {
   type GameMode,
   GameState,
-  MUSIC_MODES,
-  type MusicMode,
+  MUSIC_PERIODS,
+  type MusicPeriods,
+  type MusicSettings,
+  applyMusicPreset,
+  isMusicPeriod,
+  isMusicPreset,
+  presetSound,
+  settleMusicPointers,
   type ParticipantAccess,
   NICKNAME_MAX,
   NICKNAME_MIN,
@@ -830,10 +836,9 @@ export class GameService {
     if (typeof patch.sfxMuted === 'boolean') next.sfxMuted = patch.sfxMuted;
     if (typeof patch.mediaMuted === 'boolean') next.mediaMuted = patch.mediaMuted;
     if (typeof patch.muted === 'boolean') next.muted = patch.muted;
-    if (MUSIC_MODES.includes(patch.musicMode as MusicMode)) next.musicMode = patch.musicMode!;
     const level = (v: unknown, fallback: number) =>
       typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : fallback;
-    next.musicLevel = level(patch.musicLevel, next.musicLevel);
+    next.musicUnderStep = level(patch.musicUnderStep, next.musicUnderStep);
     next.sfxLevel = level(patch.sfxLevel, next.sfxLevel);
     next.mediaLevel = level(patch.mediaLevel, next.mediaLevel);
     for (const [idKey, urlKey] of [
@@ -841,7 +846,6 @@ export class GameService {
       ['gongId', 'gongUrl'],
       ['dingId', 'dingUrl'],
       ['countdownId', 'countdownUrl'],
-      ['musicId', 'musicUrl'],
     ] as const) {
       const id = patch[idKey];
       if (id === undefined) continue;
@@ -850,16 +854,86 @@ export class GameService {
         next[urlKey] = null;
         continue;
       }
-      const asset = await this.prisma.mediaAsset.findFirst({
-        where: { id, kind: 'audio', OR: [{ ownerId: hostUserId }, { instance: true }] },
-        select: { url: true },
-      });
-      if (!asset) throw new BadRequestException('media.not_found');
       next[idKey] = id;
-      next[urlKey] = asset.url;
+      next[urlKey] = await this.soundUrl(id, hostUserId);
+    }
+    if (patch.music) {
+      const music = await this.applyMusic(next, patch.music, hostUserId);
+      next.music = music.periods;
+      next.musicPreset = music.preset;
     }
     await this.redis.hset(gameKeys.room(pin), roomHash({ sounds: next }));
     return next;
+  }
+
+  /** A sound of the host's or of the instance: its URL, or `media.not_found`. */
+  private async soundUrl(id: string, hostUserId: string): Promise<string> {
+    const asset = await this.prisma.mediaAsset.findFirst({
+      where: { id, kind: 'audio', OR: [{ ownerId: hostUserId }, { instance: true }] },
+      select: { url: true },
+    });
+    if (!asset) throw new BadRequestException('media.not_found');
+    return asset.url;
+  }
+
+  /**
+   * The music by period changed by the host (SPECIFICATIONS-MEDIA §9.3): a preset and
+   * its sound fill every period; a row changed by hand turns the preset into `custom`.
+   * A *like* may only point to a period with a sound of its own, or the row keeps its
+   * source; a period that lost its own sound takes those pointing to it to none.
+   */
+  private async applyMusic(
+    sounds: RoomSounds,
+    patch: MusicSettings,
+    hostUserId: string,
+  ): Promise<{ periods: MusicPeriods; preset: RoomSounds['musicPreset'] }> {
+    let periods: MusicPeriods = sounds.music;
+    let preset = sounds.musicPreset;
+    if (patch.preset && isMusicPreset(patch.preset) && (patch.preset as string) !== 'custom') {
+      const sound =
+        patch.soundId === undefined
+          ? presetSound(periods)
+          : patch.soundId === ''
+            ? null
+            : { id: patch.soundId, url: await this.soundUrl(patch.soundId, hostUserId) };
+      periods = applyMusicPreset(patch.preset, sound, periods);
+      preset = patch.preset;
+    }
+    const rows = patch.periods ?? {};
+    const level = (v: unknown, fallback: number) =>
+      typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : fallback;
+    const next = { ...periods };
+    let changed = false;
+    // Own sounds first: a *like* is checked against them.
+    for (const p of MUSIC_PERIODS) {
+      const row = rows[p];
+      if (!row) continue;
+      const cur = next[p];
+      let source = cur.source;
+      if (row.kind === 'none') source = { kind: 'none' };
+      else if (row.kind === 'sound' && row.soundId) {
+        source = {
+          kind: 'sound',
+          id: row.soundId,
+          url: await this.soundUrl(row.soundId, hostUserId),
+        };
+      }
+      next[p] = {
+        source,
+        volume: level(row.volume, cur.volume),
+        restart: typeof row.restart === 'boolean' ? row.restart : cur.restart,
+        fadeOut: typeof row.fadeOut === 'boolean' ? row.fadeOut : cur.fadeOut,
+      };
+      changed = true;
+    }
+    for (const p of MUSIC_PERIODS) {
+      const row = rows[p];
+      if (row?.kind !== 'like' || !isMusicPeriod(row.like) || row.like === p) continue;
+      if (next[row.like].source.kind !== 'sound') continue; // refused: the row keeps its source
+      next[p] = { ...next[p], source: { kind: 'like', period: row.like } };
+    }
+    if (changed) preset = 'custom';
+    return { periods: settleMusicPointers(next).periods, preset };
   }
 
   /** A player's score in a game (null when they do not play it). */

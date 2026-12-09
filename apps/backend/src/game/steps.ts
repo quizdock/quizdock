@@ -3,6 +3,7 @@ import {
   QuestionType,
   type GameStatePayload,
   type GameStep,
+  type MusicPeriod,
 } from '@quiz-dock/contracts';
 import type { GameMeta, QuizSnapshot } from './game.types';
 import type { PreloadStep } from './preload';
@@ -112,4 +113,28 @@ export function navFor(
     next: next ? parseStepKey(next) : null,
     review,
   };
+}
+
+/**
+ * The music period the step after this one plays (SPECIFICATIONS-MEDIA §9.3), as
+ * `next` would go: a slide, the standings (still the reveal's period), a question's
+ * reading, or the podium. '' when the step cannot be said.
+ */
+export function nextMusicPeriod(meta: GameMeta, snapshot: QuizSnapshot): MusicPeriod | '' {
+  const stepAt = (index: number): MusicPeriod => {
+    if (snapshot.slides.some((s) => s.beforeQuestionIndex === index)) return 'slide';
+    return index >= snapshot.questions.length ? 'podium' : 'reading';
+  };
+  if (meta.state === GameState.SlideShow) {
+    const following = snapshot.slides[(meta.slideIndex ?? 0) + 1];
+    if (following && following.beforeQuestionIndex === meta.currentIndex) return 'slide';
+    return meta.currentIndex >= meta.totalQuestions ? 'podium' : 'reading';
+  }
+  if (meta.state === GameState.Reveal && standingsFollow(snapshot, meta.currentIndex)) {
+    return 'reveal';
+  }
+  if (meta.state === GameState.Reveal || meta.state === GameState.Leaderboard) {
+    return stepAt(meta.currentIndex + 1);
+  }
+  return '';
 }

@@ -32,6 +32,7 @@ import type {
   SessionNotice,
   SlideShowPayload,
   ThemeValues,
+  MusicPeriod,
 } from '@quiz-dock/contracts';
 import i18next from 'i18next';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -116,6 +117,8 @@ export interface GameView {
   autoNextAt: number | null;
   /** Durée totale (ms) de l'attente d'enchaînement auto, pour la barre. */
   autoNextMs: number | null;
+  /** The music period auto-next leads to (SPECIFICATIONS-MEDIA §9.3), `null` without one. */
+  autoNextPeriod: MusicPeriod | null;
   /** Titre du quiz (récap console hôte), `null` tant que le sommaire n'est pas reçu. */
   quizTitle: string | null;
   quizId: string | null;
@@ -222,6 +225,7 @@ export const INITIAL_VIEW: GameView = {
   pausedRemainingMs: null,
   autoNextAt: null,
   autoNextMs: null,
+  autoNextPeriod: null,
   quizTitle: null,
   quizId: null,
   quizDescription: null,
@@ -433,6 +437,7 @@ export function useGameSession(pin: string, role: LiveRole, opts: { follow?: boo
         pausedRemainingMs: p.remainingMs ?? null,
         autoNextAt: p.autoNextAt ?? null,
         autoNextMs: p.autoNextMs ?? null,
+        autoNextPeriod: p.autoNextPeriod ?? null,
       });
     const onOutline = (p: GameOutlinePayload) =>
       patch({

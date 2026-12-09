@@ -1,4 +1,4 @@
-import { BUILTIN_THEME_VALUES, GameState } from '@quiz-dock/contracts';
+import { BUILTIN_THEME_VALUES, GameState, silentMusic } from '@quiz-dock/contracts';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { GameView } from '../game/use-game-session';
@@ -52,6 +52,7 @@ const view = (partial: Partial<GameView>): GameView => ({
   pausedRemainingMs: null,
   autoNextAt: null,
   autoNextMs: null,
+  autoNextPeriod: null,
   quizTitle: null,
   quizId: null,
   quizDescription: null,
@@ -855,9 +856,9 @@ describe('ControlPage (console hôte)', () => {
         gongUrl: null,
         dingUrl: null,
         countdownUrl: null,
-        musicUrl: null,
-        musicMode: 'answering',
-        musicLevel: 0.5,
+        music: silentMusic(),
+        musicPreset: 'answers',
+        musicUnderStep: 0,
         sfxLevel: 0.8,
         musicMuted: false,
         sfxMuted: false,

@@ -1,5 +1,5 @@
 import type { GameMeta, QuizSnapshot } from './game.types';
-import { navFor, parseStepKey, playedSteps, stepKey, waitedStep } from './steps';
+import { navFor, nextMusicPeriod, parseStepKey, playedSteps, stepKey, waitedStep } from './steps';
 
 /** Two questions; slides before the first (s0), before the second (s1), after the last (s2). */
 const snapshot = {
@@ -54,5 +54,33 @@ describe('steps', () => {
       // At the podium: back to the last step played.
       expect(navFor(at('PODIUM', 2), snapshot).prev).toEqual({ slideIndex: 2 });
     });
+  });
+});
+
+describe('the music period auto-next leads to (SPECIFICATIONS-MEDIA §9.3)', () => {
+  const scored = { type: 'single_choice', basePoints: 1000 };
+  const quiz = {
+    questions: [scored, scored, scored],
+    slides: [{ beforeQuestionIndex: 1 }, { beforeQuestionIndex: 1 }],
+  } as unknown as QuizSnapshot;
+  const meta = (state: string, currentIndex: number, slideIndex = -1) =>
+    ({ state, currentIndex, slideIndex, totalQuestions: 3 }) as GameMeta;
+
+  it('a reveal followed by standings stays in its period', () => {
+    expect(nextMusicPeriod(meta('REVEAL', 0), quiz)).toBe('reveal');
+  });
+  it('the standings lead to the next step: a slide, a reading or the podium', () => {
+    expect(nextMusicPeriod(meta('LEADERBOARD', 0), quiz)).toBe('slide');
+    expect(nextMusicPeriod(meta('LEADERBOARD', 1), quiz)).toBe('reading');
+  });
+  it('the last reveal leads to the podium (no standings after the last question)', () => {
+    expect(nextMusicPeriod(meta('REVEAL', 2), quiz)).toBe('podium');
+  });
+  it('a slide leads to the next slide of its place, else to its question', () => {
+    expect(nextMusicPeriod(meta('SLIDE_SHOW', 1, 0), quiz)).toBe('slide');
+    expect(nextMusicPeriod(meta('SLIDE_SHOW', 1, 1), quiz)).toBe('reading');
+  });
+  it('says nothing elsewhere', () => {
+    expect(nextMusicPeriod(meta('ANSWERING', 0), quiz)).toBe('');
   });
 });

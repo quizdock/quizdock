@@ -369,7 +369,7 @@ export function loopTrack(
   buffer: AudioBuffer,
   bus: Bus,
   { fadeInS = FADE_IN_S, fadeOutS = FADE_OUT_S }: { fadeInS?: number; fadeOutS?: number } = {},
-): { play: () => void; hold: (fadeS?: number) => void } {
+): { play: () => void; hold: (fadeS?: number) => void; rewind: () => void } {
   let source: AudioBufferSourceNode | null = null;
   let own: GainNode | null = null;
   let startedAt = 0;
@@ -401,7 +401,11 @@ export function loopTrack(
     source.start(now, offset);
     startedAt = now;
   };
-  return { play, hold };
+  /** Back to its beginning, for its next play (a period that restarts its music). */
+  const rewind = () => {
+    if (!source) offset = 0;
+  };
+  return { play, hold, rewind };
 }
 
 /** For the tests: forget the mixer and this device's choices. */

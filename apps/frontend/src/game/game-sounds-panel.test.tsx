@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { silentMusic } from '@quiz-dock/contracts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../i18n';
 import { mockApi } from '../test/harness';
@@ -31,9 +32,9 @@ const SOUNDS = {
   gongUrl: null,
   dingUrl: null,
   countdownUrl: null,
-  musicUrl: null,
-  musicMode: 'answering' as const,
-  musicLevel: 0.5,
+  music: silentMusic(),
+  musicPreset: 'answers' as const,
+  musicUnderStep: 0,
   sfxLevel: 0.8,
   musicMuted: false,
   sfxMuted: false,
@@ -64,7 +65,7 @@ describe("the room's sound controls (#93)", () => {
     expect(await screen.findByText('Ajouter un effet')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Mes audios/ })).toBeInTheDocument();
     fireEvent.change(track, { target: { value: '' } });
-    expect(onChange).toHaveBeenCalledWith({ musicId: '' });
+    expect(onChange).toHaveBeenCalledWith({ music: { preset: 'answers', soundId: '' } });
 
     fireEvent.click(screen.getByRole('switch', { name: 'Un effet à chaque réponse' }));
     expect(onChange).toHaveBeenCalledWith({ tick: false });
@@ -90,7 +91,16 @@ describe("the room's sound controls (#93)", () => {
     render(
       <QueryClientProvider client={new QueryClient()}>
         <GameSoundsControls
-          sounds={{ ...SOUNDS, musicUrl: '/api/v1/media/m1' }}
+          sounds={{
+            ...SOUNDS,
+            music: {
+              ...SOUNDS.music,
+              answers: {
+                ...SOUNDS.music.answers,
+                source: { kind: 'sound', url: '/api/v1/media/m1' },
+              },
+            },
+          }}
           onChange={onChange}
         />
       </QueryClientProvider>,
@@ -98,31 +108,24 @@ describe("the room's sound controls (#93)", () => {
     const track = screen.getByRole('combobox', { name: 'Fichier audio' });
     expect(track).toHaveValue('library');
     fireEvent.click(await screen.findByRole('button', { name: /Retirer/ }));
-    expect(onChange).toHaveBeenCalledWith({ musicId: '' });
+    expect(onChange).toHaveBeenCalledWith({ music: { preset: 'answers', soundId: '' } });
   });
 
-  it('chooses when the track plays, and says what each choice does', () => {
+  it('chooses a preset of the music by period (SPECIFICATIONS-MEDIA §9.3)', () => {
     mockApi([
       { method: 'GET', path: /\/media\/instance/, body: [] },
       { method: 'GET', path: /\/media\?/, body: [] },
     ]);
     const onChange = vi.fn();
-    const { rerender } = render(
+    render(
       <QueryClientProvider client={new QueryClient()}>
         <GameSoundsControls sounds={SOUNDS} onChange={onChange} />
       </QueryClientProvider>,
     );
-    const mode = screen.getByRole('combobox', { name: 'Quand elle joue' });
-    expect(mode).toHaveValue('answering');
-    expect(screen.getByText(/dès qu’elles s’ouvrent/)).toBeInTheDocument();
-    fireEvent.change(mode, { target: { value: 'continuous' } });
-    expect(onChange).toHaveBeenCalledWith({ musicMode: 'continuous' });
-    rerender(
-      <QueryClientProvider client={new QueryClient()}>
-        <GameSoundsControls sounds={{ ...SOUNDS, musicMode: 'duck' }} onChange={onChange} />
-      </QueryClientProvider>,
-    );
-    expect(screen.getByText(/plus bas le reste du temps/)).toBeInTheDocument();
+    const preset = screen.getByRole('combobox', { name: 'Quand elle joue' });
+    expect(preset).toHaveValue('answers');
+    fireEvent.change(preset, { target: { value: 'allGame' } });
+    expect(onChange).toHaveBeenCalledWith({ music: { preset: 'allGame' } });
   });
 
   it('the room muted shows in the control bar, and the mixer turns it back on (#150)', () => {

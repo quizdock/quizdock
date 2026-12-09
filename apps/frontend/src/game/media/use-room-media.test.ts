@@ -1,4 +1,4 @@
-import { GameState } from '@quiz-dock/contracts';
+import { GameState, silentMusic } from '@quiz-dock/contracts';
 import { renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { GameSocket } from '../game-client';
@@ -56,7 +56,12 @@ describe('useRoomMedia: what a device of the room does with the game’s media (
 
   it('knows a room with no game sound', () => {
     expect(hasGameSounds(null)).toBe(false);
-    expect(hasGameSounds({ tick: false, gong: false, musicUrl: null } as never)).toBe(false);
-    expect(hasGameSounds({ tick: false, gong: true, musicUrl: null } as never)).toBe(true);
+    const music = silentMusic();
+    expect(hasGameSounds({ tick: false, gong: false, music } as never)).toBe(false);
+    expect(hasGameSounds({ tick: false, gong: true, music } as never)).toBe(true);
+    const lobby = { ...music.lobby, source: { kind: 'sound' as const, url: '/m.mp3' } };
+    expect(hasGameSounds({ tick: false, gong: false, music: { ...music, lobby } } as never)).toBe(
+      true,
+    );
   });
 });

@@ -99,6 +99,7 @@ import {
   liveStepKey,
   mediaStepKey,
   navFor,
+  nextMusicPeriod,
   parseStepKey,
   playedSteps,
   slideStep,
@@ -2451,6 +2452,7 @@ export class GameEngine {
         ? {
             autoNextAt: meta.autoNextAt,
             autoNextMs: meta.autoNextMs || defaultAutoAdvanceMs(),
+            ...(meta.autoNextPeriod ? { autoNextPeriod: meta.autoNextPeriod } : {}),
           }
         : {}),
     };
@@ -2562,9 +2564,15 @@ export class GameEngine {
     this.timers.cancel('autoNext', pin);
     // Deadline diffusée à la console (compte à rebours + barre de progression).
     const autoNextAt = Date.now() + delay;
+    // Where it leads, for the music to fade out ahead only when the next period changes it.
+    const autoNextPeriod = snapshot ? nextMusicPeriod(m, snapshot) : '';
     m.autoNextAt = autoNextAt;
     m.autoNextMs = delay;
-    await this.redis.hset(gameKeys.game(ref.id), gameHash({ autoNextAt, autoNextMs: delay }));
+    m.autoNextPeriod = autoNextPeriod;
+    await this.redis.hset(
+      gameKeys.game(ref.id),
+      gameHash({ autoNextAt, autoNextMs: delay, autoNextPeriod }),
+    );
     const hostUserId = m.hostUserId;
     // The timer only fires for the exact step it was armed on (question or slide).
     const step =
@@ -2810,9 +2818,17 @@ function soundsPayload(s: RoomSounds): RoomSoundsPayload {
     gongUrl: s.gongUrl,
     dingUrl: s.dingUrl,
     countdownUrl: s.countdownUrl,
-    musicUrl: s.musicUrl,
-    musicMode: s.musicMode,
-    musicLevel: s.musicLevel,
+    // The sounds' URLs only, never their media ids.
+    music: Object.fromEntries(
+      Object.entries(s.music).map(([p, row]) => [
+        p,
+        row.source.kind === 'sound'
+          ? { ...row, source: { kind: 'sound', url: row.source.url } }
+          : row,
+      ]),
+    ) as RoomSoundsPayload['music'],
+    musicPreset: s.musicPreset,
+    musicUnderStep: s.musicUnderStep,
     sfxLevel: s.sfxLevel,
     musicMuted: s.musicMuted,
     sfxMuted: s.sfxMuted,

@@ -100,6 +100,7 @@ const view = (partial: Partial<GameView>): GameView => ({
   pausedRemainingMs: null,
   autoNextAt: null,
   autoNextMs: null,
+  autoNextPeriod: null,
   quizTitle: null,
   quizId: null,
   quizDescription: null,

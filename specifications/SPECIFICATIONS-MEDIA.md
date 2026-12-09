@@ -253,20 +253,8 @@ interface sounds (to come) ───────────────► UI  
 - **The synthesised gong**: eight inharmonic sine partials (105–890 Hz, slightly detuned), the low ones louder, under a
   low-pass darkening from 7 kHz to 500 Hz over 2.5 s; no mallet noise — after a countdown it reads as one click
   too many.
-- **The background track** plays as the host chose (`musicMode`, 2026-12-08), in a room's console (*Lobby settings ›
-  Audio › Music*); a new room starts on the first:
-  - `answering` — while players answer only, from the moment the answers open, never over the reading (or the
-    listening) of the question;
-  - `duck` — from the lobby to the podium (the questions, their reveal, the standings, the slides, the wait for a
-    media), never on a closed room's screen; at its level while players answer, lowered by 10 dB the rest of the time;
-  - `continuous` — the same moments, at its level all along.
-  Whatever the mode, it is out while the game is paused (or its host gone), and it makes way for a question's or a
-  slide's own sound or video while that plays (§9): a slide's audio, its video with its sound (looped: the whole
-  slide) — not a muted video. In the last two modes a question's own sound keeps it out while the question is up only
-  (its reveal is the track's again), and it leaves quicker (~0.5 s) as that question or slide comes up, so as not to
-  lie over the media's start. Held, it fades out and **keeps its place**, then comes back where it was — never from
-  the top at each question. A device unlocked while it should play (the lobby) starts it then. The music by
-  period (§9.3, decided, not built) replaces these modes.
+- **The background music** plays by period (§9.3): each period of the game its music, none, or another period's,
+  at its own volume. It replaced the single track while players answer (#93) and the three modes of #305.
 - **Kept by the room** (`room:{pin}` `sounds`) from one quiz to the next, set from the console's lobby
   (`host:sounds`), sent to every screen as URLs and levels (`room:sounds`). A sample or a track must be a sound of the
   host's or of the instance's; the hourly media sweep keeps what an open room plays.
@@ -290,8 +278,8 @@ interface sounds (to come) ───────────────► UI  
 
 ### 9.3 The music by period (#93, #305)
 
-Status: **decided on 2026-12-09, not built**. It replaces the background track's modes of §9.1 (`musicMode`,
-#305); until it is built, §9.1 describes what plays.
+Status: **decided on 2026-12-09**; the server and the playing are built on `feat/music-periods`, the console offers
+the preset and its sound, *Customize* waits for its mock. It replaces the single track of #93 and the modes of #305.
 
 #### Why
 
@@ -451,9 +439,8 @@ image, columns).
 - A slide plays **one sound at most**: a video with its sound excludes the Sound, as a question's video does. A
   muted video and a sound go together. The builder greys the one out as the question does; the server refuses a
   slide breaking it (`slide.two_sounds`).
-- The room's background track plays on a slide only in the `duck` and `continuous` modes, and makes way for its own
-  sound: its audio, or its video with its sound (§9.1). The music by period (§9.3,
-  decided, not built) replaces this rule.
+- A slide plays its period's music (§9.3), which makes way for the slide's own sound: its audio, or its video
+  with its sound.
 
 ### 10.3 Timing
 

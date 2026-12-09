@@ -183,9 +183,9 @@
       "musicLabel": "Audio file",
       "musicMode": "When it plays",
       "musicModes": {
-        "answering": "While players answer",
-        "duck": "All game, quieter between answers",
-        "continuous": "All game"
+        "answers": "While players answer",
+        "allGameQuieter": "All game, quieter between answers",
+        "allGame": "All game"
       },
       "noMusic": "None",
       "musicLevel": "Music",

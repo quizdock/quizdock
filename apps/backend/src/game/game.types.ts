@@ -1,7 +1,9 @@
 import type {
   MediaPosition,
   MediaStyle,
-  MusicMode,
+  MusicPeriod,
+  MusicPeriods,
+  MusicPreset,
   QuestionHint,
   AnswerValue,
   AudioTarget,
@@ -22,6 +24,7 @@ import type {
   SlideTextTone,
   ThemeValues,
 } from '@quiz-dock/contracts';
+import { silentMusic } from '@quiz-dock/contracts';
 import type { GameId } from './game.keys';
 
 /**
@@ -204,14 +207,14 @@ export interface RoomSounds {
   gongId: string;
   dingId: string;
   countdownId: string;
-  musicId: string;
   tickUrl: string | null;
   gongUrl: string | null;
   dingUrl: string | null;
   countdownUrl: string | null;
-  musicUrl: string | null;
-  musicMode: MusicMode;
-  musicLevel: number;
+  /** The music of each period (SPECIFICATIONS-MEDIA §9.3), its sounds with their media ids. */
+  music: MusicPeriods;
+  musicPreset: MusicPreset;
+  musicUnderStep: number;
   sfxLevel: number;
   musicMuted: boolean;
   sfxMuted: boolean;
@@ -233,14 +236,15 @@ export const DEFAULT_ROOM_SOUNDS: RoomSounds = {
   gongId: '',
   dingId: '',
   countdownId: '',
-  musicId: '',
   tickUrl: null,
   gongUrl: null,
   dingUrl: null,
   countdownUrl: null,
-  musicUrl: null,
-  musicMode: 'answering',
-  musicLevel: 0.5,
+  // No music until the host picks a sound: then it plays while players answer (#93).
+  music: silentMusic(),
+  musicPreset: 'answers',
+  // Under a step's own sound the music makes way (§9: never two sounds laid over each other).
+  musicUnderStep: 0,
   sfxLevel: 0.8,
   musicMuted: false,
   sfxMuted: false,
@@ -356,6 +360,8 @@ export interface GameMeta {
   slidePausedAt?: number;
   /** Duration (ms) of the auto-next countdown armed at `autoNextAt` (#6). */
   autoNextMs?: number;
+  /** The music period the armed auto-next leads to (SPECIFICATIONS-MEDIA §9.3), '' when none is armed. */
+  autoNextPeriod?: MusicPeriod | '';
   /** The host turned the game's hints off (SPECIFICATIONS-HINTS); on by default. */
   hintsOff?: boolean;
   /** When the current question's hint was revealed (ms epoch), 0 while it is not. */

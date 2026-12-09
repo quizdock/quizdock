@@ -183,9 +183,9 @@
       "musicLabel": "音频文件",
       "musicMode": "播放时机",
       "musicModes": {
-        "answering": "仅作答时",
-        "duck": "整场游戏，作答外调低",
-        "continuous": "整场游戏"
+        "answers": "仅作答时",
+        "allGameQuieter": "整场游戏，作答外调低",
+        "allGame": "整场游戏"
       },
       "noMusic": "无",
       "musicLevel": "音乐",

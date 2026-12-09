@@ -187,9 +187,9 @@
       "musicLabel": "File audio",
       "musicMode": "Quando suona",
       "musicModes": {
-        "answering": "Mentre i partecipanti rispondono",
-        "duck": "Tutta la partita, più bassa fuori dalle risposte",
-        "continuous": "Tutta la partita"
+        "answers": "Mentre i partecipanti rispondono",
+        "allGameQuieter": "Tutta la partita, più bassa fuori dalle risposte",
+        "allGame": "Tutta la partita"
       },
       "noMusic": "Nessuna",
       "musicLevel": "Musica",

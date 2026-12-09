@@ -191,9 +191,9 @@
       "musicLabel": "Plik audio",
       "musicMode": "Kiedy gra",
       "musicModes": {
-        "answering": "Gdy uczestnicy odpowiadają",
-        "duck": "Cała gra, ciszej poza odpowiedziami",
-        "continuous": "Cała gra"
+        "answers": "Gdy uczestnicy odpowiadają",
+        "allGameQuieter": "Cała gra, ciszej poza odpowiedziami",
+        "allGame": "Cała gra"
       },
       "noMusic": "Brak",
       "musicLevel": "Muzyka",

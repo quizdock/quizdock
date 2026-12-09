@@ -1,17 +1,22 @@
 import {
-  GameState,
+  MUSIC_FADE_KNOWN_END_S,
+  MUSIC_FADE_UNFORESEEN_S,
+  MUSIC_PERIODS,
   type LiveQuestionMedia,
   type MediaAnchor,
-  type MusicMode,
+  type MusicPeriod,
   type RoomSoundsPayload,
   type SlideShowPayload,
   mediaDurationMs,
+  resolveMusic,
   slideSoundMedia,
 } from '@quiz-dock/contracts';
 import { serverNow } from '../clock';
 import { unlockAudio } from './audio-unlock';
 import { useEffect, useRef, useState } from 'react';
+import { fadesBeforeEnd, knownEnd, musicPeriodOf } from './music-periods';
 import {
+  FADE_OUT_S,
   TRACK_FADE_S,
   busInput,
   getMixer,
@@ -23,7 +28,7 @@ import {
 
 /**
  * The game's sounds (#93, SPECIFICATIONS-MEDIA §9): a tick at each answer, a
- * gong when a question ends, a background track while players answer. The
+ * gong when a question ends, a music per period (§9.3). The
  * effects are synthesised here unless the room gave a sample; everything plays
  * into the SFX and MUSIC buses, never straight to the speakers.
  */
@@ -320,6 +325,9 @@ export interface GameSoundsState {
   startedAt?: number | null;
   /** The slide on screen (`SLIDE_SHOW`): its own sound, as {@link slideOwnSound} gives it. */
   slide?: StepSound | null;
+  /** When auto mode moves on (server ms), and the music period it leads to (§9.3). */
+  autoNextAt?: number | null;
+  autoNextPeriod?: MusicPeriod | null;
 }
 
 /** A step's own sound, when it starts and where the host put it: what the track makes way for. */
@@ -351,19 +359,8 @@ export function slideOwnSound(slide: SlideShowPayload, anchor: MediaAnchor | nul
   };
 }
 
-/**
- * Where the track never plays outside the answering (`duck`, `continuous`): no game yet,
- * a host gone, a closed room. Everywhere else it does, from the lobby to the podium — a
- * pause holds it on its own.
- */
-const NO_MUSIC = new Set<string | null>([null, GameState.HostDisconnected, GameState.Ended]);
-
-/** The track lowered outside the answering (`duck`): −10 dB, about a third of its gain. */
-export const DUCK_LEVEL = 0.32;
-/** How fast it goes down or back up (the ramp's time constant, s): a second or so. */
-const DUCK_RAMP_S = 0.4;
 /** Its fade out when a step's own sound comes up: quick, not to lie over its start (s). */
-export const MAKE_WAY_FADE_S = 0.5;
+export const MAKE_WAY_FADE_S = MUSIC_FADE_UNFORESEEN_S;
 
 /**
  * Whether the page's audio runs, followed: unlocked later, the track starts then. Only
@@ -419,7 +416,6 @@ export function useGameSounds(
     // A bus the host switched off plays at 0; its level comes back with it — and the
     // console's master mute silences the projection's all at once.
     const silent = room && sounds.muted;
-    setRoomLevel('music', silent || sounds.musicMuted ? 0 : sounds.musicLevel);
     setRoomLevel('sfx', silent || sounds.sfxMuted ? 0 : sounds.sfxLevel);
   }, [on, sounds, room]);
   // The quiz's own sound (a question's, a slide's, a video's): the MEDIA bus, on the
@@ -530,36 +526,14 @@ export function useGameSounds(
     };
   }, [on, sounds, game.state, game.paused, game.endsAt, game.questionIndex]);
 
-  // The track: looped while players answer — or all along the game, at its level or
-  // lowered outside the answering (`musicMode`). Never under a question's or a slide's
-  // own sound or video — two sounds are never laid over each other: it fades out as that
-  // step comes up and comes back once its media is over (from its start, or where the
-  // host put it). Held, during a pause or out of its moments, it keeps its place: never
-  // from the top at each question. Its fades are long: a bed, not an event.
-  const trackUrl = on ? (sounds?.musicUrl ?? null) : null;
-  const mode: MusicMode = sounds?.musicMode ?? 'answering';
-  // The step on screen whose own sound the track makes way for: the slide, or the
-  // question while it is up (its reveal and standings are the track's again).
-  const onSlide = game.state === 'SLIDE_SHOW';
-  const step = onSlide
-    ? (game.slide ?? null)
-    : mode === 'answering' || game.state === 'ANSWERING' || game.state === 'QUESTION_SHOW'
-      ? { media: game.media, mediaStartAt: game.mediaStartAt, anchor: game.anchor }
-      : null;
-  const ownSound = questionHasOwnSound(step?.media);
-  const endsAt = ownSound ? mediaEndsAt(step?.media, step?.mediaStartAt, step?.anchor) : null;
-  const [mediaOver, setMediaOver] = useState(false);
-  useEffect(() => {
-    setMediaOver(false);
-    if (endsAt === null) return;
-    const left = endsAt - serverNow();
-    if (left <= 0) {
-      setMediaOver(true);
-      return;
-    }
-    const timer = setTimeout(() => setMediaOver(true), left);
-    return () => clearTimeout(timer);
-  }, [endsAt]);
+  // The music by period (SPECIFICATIONS-MEDIA §9.3): each period of the game plays its
+  // music, none, or another period's, at its own volume. The same music goes on from one
+  // period to the next; another one never crosses it: the first fades out before its
+  // period ends (3 s, when the end is known ahead) or as it ends unforeseen (0.5 s), then
+  // the next starts. A music held keeps its place, and comes back where it was unless
+  // its period restarts it. Under a step's own sound it makes way (§9), or plays at the
+  // room's level for it.
+  const periods = on ? (sounds?.music ?? null) : null;
   // The answers open: not before the reading of the question (nor its listening).
   const [answersOpen, setAnswersOpen] = useState(false);
   useEffect(() => {
@@ -574,44 +548,166 @@ export function useGameSounds(
     const timer = setTimeout(() => setAnswersOpen(true), left);
     return () => clearTimeout(timer);
   }, [game.startedAt]);
-  const answering = game.state === 'ANSWERING' && answersOpen;
-  const makingWay = ownSound && !mediaOver;
-  const plays =
-    !!trackUrl &&
-    !game.paused &&
-    !makingWay &&
-    (mode === 'answering' ? answering : !NO_MUSIC.has(game.state));
-  const lowered = mode === 'duck' && !answering;
-  const [track, setTrack] = useState<ReturnType<typeof loopTrack> | null>(null);
+  // The step on screen whose own sound the music makes way for: the slide, or the
+  // question while it is up (its reveal and standings take their period's music back).
+  const step =
+    game.state === 'SLIDE_SHOW'
+      ? (game.slide ?? null)
+      : game.state === 'ANSWERING' || game.state === 'QUESTION_SHOW'
+        ? { media: game.media, mediaStartAt: game.mediaStartAt, anchor: game.anchor }
+        : null;
+  const ownSound = questionHasOwnSound(step?.media);
+  const mediaEnd = ownSound ? mediaEndsAt(step?.media, step?.mediaStartAt, step?.anchor) : null;
+  const [mediaOver, setMediaOver] = useState(false);
   useEffect(() => {
-    if (!trackUrl) return;
+    setMediaOver(false);
+    if (mediaEnd === null) return;
+    const left = mediaEnd - serverNow();
+    if (left <= 0) {
+      setMediaOver(true);
+      return;
+    }
+    const timer = setTimeout(() => setMediaOver(true), left);
+    return () => clearTimeout(timer);
+  }, [mediaEnd]);
+  const makingWay = ownSound && !mediaOver;
+  const underStep = sounds?.musicUnderStep ?? 0;
+  const outForStep = makingWay && underStep === 0;
+
+  // The period: waiting for a media carries the one before it on.
+  const raw = musicPeriodOf(game.state, answersOpen, game.paused);
+  const carried = useRef<MusicPeriod | 'silent'>('silent');
+  const period = raw === 'carry' ? carried.current : raw;
+  useEffect(() => {
+    if (raw !== 'carry') carried.current = raw;
+  }, [raw]);
+  const target = periods && period !== 'silent' ? resolveMusic(periods, period) : null;
+
+  // Every music a period plays, loaded once and kept: each keeps its own place.
+  const urls = periods
+    ? [...new Set(MUSIC_PERIODS.map((p) => resolveMusic(periods, p)?.url).filter(Boolean))]
+    : [];
+  const urlsKey = urls.join('\n');
+  const tracks = useRef(new Map<string, ReturnType<typeof loopTrack>>());
+  const [loaded, setLoaded] = useState(0);
+  useEffect(() => {
     let cancelled = false;
-    let loaded: ReturnType<typeof loopTrack> | null = null;
-    void loadSound(trackUrl).then((buffer) => {
-      if (cancelled || !buffer) return;
-      loaded = loopTrack(buffer, 'music', { fadeInS: TRACK_FADE_S, fadeOutS: TRACK_FADE_S });
-      setTrack(loaded);
-    });
+    for (const url of urlsKey ? urlsKey.split('\n') : []) {
+      if (tracks.current.has(url)) continue;
+      void loadSound(url).then((buffer) => {
+        if (cancelled || !buffer || tracks.current.has(url)) return;
+        tracks.current.set(
+          url,
+          loopTrack(buffer, 'music', { fadeInS: TRACK_FADE_S, fadeOutS: TRACK_FADE_S }),
+        );
+        setLoaded((n) => n + 1);
+      });
+    }
     return () => {
       cancelled = true;
-      loaded?.hold();
-      setTrack(null);
     };
-  }, [trackUrl]);
-  // Sound unlocked while the track should already play (the lobby): it starts then.
-  const contextRunning = useContextRunning(!!trackUrl);
+  }, [urlsKey]);
   useEffect(() => {
-    if (!track) return;
-    if (plays && contextRunning) track.play();
-    // Making way for a sound that starts now: out quicker than a bed's fade.
-    else track.hold(makingWay ? MAKE_WAY_FADE_S : undefined);
-  }, [track, plays, contextRunning, makingWay]);
-  // Lowered outside the answering (`duck`); back to its level otherwise, and when it is
-  // over here — the bus is the page's.
+    const all = tracks.current;
+    return () => {
+      all.forEach((t) => t.hold());
+      all.clear();
+    };
+  }, []);
+  // Sound unlocked while the music should already play (the lobby): it starts then.
+  const contextRunning = useContextRunning(urls.length > 0);
+
+  // What plays now, and until when a fade-out ahead of a known end lasts (server ms).
+  const playing = useRef<{ url: string; period: MusicPeriod; fadeOut: boolean } | null>(null);
+  const fadedUntil = useRef(0);
+  const volume = useRef(0);
+  const mute = !!sounds && ((room && sounds.muted) || sounds.musicMuted);
+  const applyVolume = (v: number) => {
+    volume.current = v;
+    setRoomLevel('music', mute ? 0 : v);
+  };
+  useEffect(() => {
+    setRoomLevel('music', mute ? 0 : volume.current);
+  }, [mute]);
+
+  const want = target && !outForStep && contextRunning && period !== 'silent' ? target : null;
+  useEffect(() => {
+    const cur = playing.current;
+    const changed = !!cur && cur.period !== period;
+    if (want && cur && cur.url === want.url && !(changed && want.restart)) {
+      // The same music goes on: only its volume moves.
+      tracks.current.get(want.url)?.play();
+      playing.current = { url: want.url, period: period as MusicPeriod, fadeOut: want.fadeOut };
+      applyVolume(want.volume);
+      return;
+    }
+    let delayS = 0;
+    if (cur) {
+      const ahead = (fadedUntil.current - serverNow()) / 1000;
+      if (ahead > 0) {
+        // Already fading out before a known end: the next waits for it, not longer than
+        // an unforeseen end would.
+        delayS = Math.min(ahead, MUSIC_FADE_UNFORESEEN_S);
+      } else if (fadedUntil.current === 0) {
+        delayS = outForStep || cur.fadeOut ? MUSIC_FADE_UNFORESEEN_S : FADE_OUT_S;
+        tracks.current.get(cur.url)?.hold(delayS);
+      }
+      playing.current = null;
+    }
+    fadedUntil.current = 0;
+    if (!want || !period || period === 'silent') return;
+    const track = tracks.current.get(want.url);
+    if (!track) return; // still loading: this runs again once it is
+    const start = () => {
+      if (want.restart && cur?.period !== period) track.rewind();
+      applyVolume(want.volume);
+      track.play();
+    };
+    playing.current = { url: want.url, period, fadeOut: want.fadeOut };
+    if (delayS <= 0) {
+      start();
+      return;
+    }
+    const timer = setTimeout(start, delayS * 1000);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `want` is read through its fields
+  }, [want?.url, want?.restart, want?.fadeOut, want?.volume, period, outForStep, loaded]);
+
+  // A period's end known ahead, the next playing another music: fade out to end on it.
+  const end =
+    periods && period !== 'silent'
+      ? knownEnd(period, {
+          startedAt: game.startedAt,
+          endsAt: game.endsAt,
+          autoNextAt: game.autoNextAt,
+          autoNextPeriod: game.autoNextPeriod,
+        })
+      : null;
+  const fadeAhead = !!end && !!periods && fadesBeforeEnd(periods, period as MusicPeriod, end.next);
+  useEffect(() => {
+    if (!end || !fadeAhead) return;
+    const go = () => {
+      const cur = playing.current;
+      if (!cur) return;
+      const leftS = Math.max((end.at - serverNow()) / 1000, FADE_OUT_S);
+      tracks.current.get(cur.url)?.hold(Math.min(MUSIC_FADE_KNOWN_END_S, leftS));
+      fadedUntil.current = serverNow() + Math.min(MUSIC_FADE_KNOWN_END_S, leftS) * 1000;
+    };
+    const wait = end.at - MUSIC_FADE_KNOWN_END_S * 1000 - serverNow();
+    if (wait <= 0) {
+      go();
+      return;
+    }
+    const timer = setTimeout(go, wait);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `end` is read through its fields
+  }, [end?.at, end?.next, fadeAhead, period, loaded]);
+
+  // Under a step's own sound at the room's level for it, when the host raised it (§9.3).
   useEffect(() => {
     if (!on) return;
-    setBusDuck('music', lowered ? DUCK_LEVEL : 1, DUCK_RAMP_S);
-  }, [on, lowered]);
+    setBusDuck('music', makingWay && underStep > 0 ? underStep : 1);
+  }, [on, makingWay, underStep]);
   useEffect(() => {
     if (!on) return;
     return () => setBusDuck('music', 1);

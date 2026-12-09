@@ -17,6 +17,7 @@ export * from './question-media';
 export * from './question-content';
 export * from './quiz-terms';
 export * from './quiz-duration';
+export * from './room-music';
 export * from './slide-content';
 export * from './slide-media';
 export * from './admin/settings';
@@ -25,6 +26,7 @@ export * from './admin/results';
 import type { ParticipantAccess } from './preferences';
 import type { ThemeValues } from './theme';
 import type { BackgroundStyle } from './background';
+import type { MusicPeriod, MusicPeriods, MusicPreset, MusicSettings } from './room-music';
 import type {
   AudioTarget,
   LiveAudio,
@@ -401,6 +403,8 @@ export interface GameModePayload {
   remainingMs?: number;
   autoNextAt?: number;
   autoNextMs?: number;
+  /** The music period that auto-next leads to (SPECIFICATIONS-MEDIA §9.3). */
+  autoNextPeriod?: MusicPeriod;
 }
 
 /** Nouveau timing serveur autoritatif de la question courante (ajustement chrono). */
@@ -513,19 +517,8 @@ export interface LeaderboardPayload {
  * a player who left stays ranked. `you` is the player's own, on their socket only.
  */
 /**
- * When the room's background track plays (SPECIFICATIONS-MEDIA §9.1):
- * - `answering` — only while players answer (the default);
- * - `duck` — all along the game, lowered outside the answering;
- * - `continuous` — all along the game at its level.
- * Whatever the mode, it steps aside while a question or a slide plays its own
- * sound or video, and during a pause.
- */
-export const MUSIC_MODES = ['answering', 'duck', 'continuous'] as const;
-export type MusicMode = (typeof MUSIC_MODES)[number];
-
-/**
  * The room's game sounds (#93, SPECIFICATIONS-MEDIA §9): a tick at each answer,
- * a gong when a question ends, a background track (when: `musicMode`). The
+ * a gong when a question ends, a music per period (§9.3). The
  * effects are synthesised unless a sample replaces them; the levels are the
  * MUSIC and SFX buses'. Played by the projection and remote participants only.
  */
@@ -542,12 +535,13 @@ export interface RoomSoundsPayload {
   dingUrl: string | null;
   /** The countdown's sample: its tic, and its tac played lower. */
   countdownUrl: string | null;
-  /** The background track, looped; null = none. */
-  musicUrl: string | null;
-  /** When the track plays: only while players answer, or all along the game. */
-  musicMode: MusicMode;
-  /** Levels of the MUSIC and SFX buses, 0..1. */
-  musicLevel: number;
+  /** The music of each period of the game (SPECIFICATIONS-MEDIA §9.3). */
+  music: MusicPeriods;
+  /** The preset the periods were filled from, or `custom`. */
+  musicPreset: MusicPreset;
+  /** The MUSIC bus's level under a question's or a slide's own sound, 0..1 (0: out). */
+  musicUnderStep: number;
+  /** The SFX bus's level, 0..1. */
   sfxLevel: number;
   /** A bus the host switched off for the room, its level kept for when it is back. */
   musicMuted: boolean;
@@ -565,14 +559,13 @@ export interface RoomSoundsSettings {
   gong?: boolean;
   countdown?: boolean;
   ding?: boolean;
-  /** A media id of the library ('' = back to the synthesised effect / no track). */
+  /** A media id of the library ('' = back to the synthesised effect). */
   tickId?: string;
   gongId?: string;
   dingId?: string;
   countdownId?: string;
-  musicId?: string;
-  musicMode?: MusicMode;
-  musicLevel?: number;
+  music?: MusicSettings;
+  musicUnderStep?: number;
   sfxLevel?: number;
   musicMuted?: boolean;
   sfxMuted?: boolean;

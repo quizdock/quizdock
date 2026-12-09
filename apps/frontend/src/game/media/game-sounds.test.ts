@@ -33,7 +33,9 @@ const { mixer, oscillators, clicks, played, track, ducked, holdFades, levels } =
       start: () => oscillators.push('osc'),
       stop: () => undefined,
     }),
-    decodeAudioData: () => Promise.resolve({ duration: 30 }),
+    // The buffer tells which file it came from: each period's music is its own track.
+    decodeAudioData: (bytes: ArrayBuffer) =>
+      Promise.resolve({ duration: 30, url: new TextDecoder().decode(bytes) }),
   };
   return {
     mixer: { ctx },
@@ -56,23 +58,34 @@ vi.mock('./audio-mixer', () => ({
     return () => undefined;
   },
   setBusDuck: (_bus: string, level: number) => ducked.push(level),
-  loopTrack: () => ({
-    play: () => track.push('play'),
-    hold: (fadeS?: number) => {
-      track.push('hold');
-      holdFades.push(fadeS);
-    },
-  }),
+  FADE_OUT_S: 0.12,
+  loopTrack: (buffer: { url: string }) => {
+    let on = false;
+    return {
+      play: () => {
+        if (on) return;
+        on = true;
+        track.push(`play ${buffer.url}`);
+      },
+      hold: (fadeS?: number) => {
+        if (!on) return;
+        on = false;
+        track.push(`hold ${buffer.url}`);
+        holdFades.push(fadeS);
+      },
+      rewind: () => track.push(`rewind ${buffer.url}`),
+    };
+  },
   setRoomLevel: (bus: string, v: number) => levels.push([bus, v]),
 }));
 
 import {
-  DUCK_LEVEL,
-  MAKE_WAY_FADE_S,
-  slideOwnSound,
-  tickPitch,
-  useGameSounds,
-} from './game-sounds';
+  MUSIC_FADE_UNFORESEEN_S,
+  applyMusicPreset,
+  silentMusic,
+  type MusicPeriods,
+} from '@quiz-dock/contracts';
+import { MAKE_WAY_FADE_S, slideOwnSound, tickPitch, useGameSounds } from './game-sounds';
 
 const SOUNDS: RoomSoundsPayload = {
   tick: true,
@@ -83,9 +96,9 @@ const SOUNDS: RoomSoundsPayload = {
   gongUrl: null,
   dingUrl: null,
   countdownUrl: null,
-  musicUrl: null,
-  musicMode: 'answering',
-  musicLevel: 0.4,
+  music: silentMusic(0.4),
+  musicPreset: 'answers',
+  musicUnderStep: 0,
   sfxLevel: 0.7,
   musicMuted: false,
   sfxMuted: false,
@@ -113,7 +126,7 @@ describe('game sounds (#93)', () => {
     levels.length = 0;
     vi.stubGlobal(
       'fetch',
-      vi.fn(() => Promise.resolve(new Response(new ArrayBuffer(8)))),
+      vi.fn((url: string) => Promise.resolve(new Response(new TextEncoder().encode(url)))),
     );
   });
   afterEach(() => vi.unstubAllGlobals());
@@ -137,7 +150,6 @@ describe('game sounds (#93)', () => {
   it("elsewhere (a remote participant), the room's mute and media bus do not apply", () => {
     renderHook(() => useGameSounds({ ...SOUNDS, muted: true, mediaLevel: 0.2 }, game(), true));
     expect(levels.some(([bus]) => bus === 'quiz')).toBe(false);
-    expect(levels).toContainEqual(['music', 0.4]);
     expect(levels).toContainEqual(['sfx', 0.7]);
   });
 
@@ -145,10 +157,7 @@ describe('game sounds (#93)', () => {
     const { rerender } = renderHook(({ g }) => useGameSounds(SOUNDS, g, true), {
       initialProps: { g: game() },
     });
-    expect(levels).toEqual([
-      ['music', 0.4],
-      ['sfx', 0.7],
-    ]);
+    expect(levels).toContainEqual(['sfx', 0.7]);
     rerender({ g: game({ answered: 1 }) });
     expect(oscillators).toHaveLength(1); // the tick
     rerender({ g: game({ answered: 1 }) });
@@ -273,119 +282,195 @@ describe('game sounds (#93)', () => {
     expect(oscillators).toHaveLength(0);
   });
 
-  it('plays the track while players answer, holds it anywhere else, never from the top again', async () => {
-    const withTrack = { ...SOUNDS, musicUrl: '/api/v1/media/track' };
+  describe('the music by period (SPECIFICATIONS-MEDIA §9.3)', () => {
     const ownSound = { visual: null, audio: { url: '/a.m4a', durationMs: 60_000 } } as never;
-    const { rerender } = renderHook(({ g }) => useGameSounds(withTrack, g, true), {
-      // A question whose own sound plays now: no track over it.
-      initialProps: { g: game({ media: ownSound, mediaStartAt: Date.now() }) },
+    /** The room's sounds with these periods. */
+    const withMusic = (music: MusicPeriods, over: Partial<RoomSoundsPayload> = {}) => ({
+      ...SOUNDS,
+      music,
+      ...over,
     });
-    await vi.waitFor(() => expect(fetch).toHaveBeenCalled());
-    await Promise.resolve();
-    expect(track).toEqual([]);
-    rerender({ g: game({ questionIndex: 1 }) });
-    await vi.waitFor(() => expect(track).toEqual(['play']));
-    rerender({ g: game({ questionIndex: 1, state: 'REVEAL' }) });
-    rerender({ g: game({ questionIndex: 2 }) });
-    rerender({ g: game({ questionIndex: 2, paused: true }) });
-    rerender({ g: game({ questionIndex: 2 }) });
-    // One track, held and played again (it keeps its place): never a new one per question.
-    expect(track).toEqual(['play', 'hold', 'play', 'hold', 'play']);
-    expect(played).toEqual([]);
-  });
-
-  it('waits for the answers to open: never over the reading of the question', async () => {
-    const withTrack = { ...SOUNDS, musicUrl: '/api/v1/media/track-3' };
-    const reading = game({ startedAt: Date.now() + 300 });
-    renderHook(() => useGameSounds(withTrack, reading, true));
-    await vi.waitFor(() => expect(fetch).toHaveBeenCalled());
-    await Promise.resolve();
-    expect(track).not.toContain('play'); // still reading
-    await vi.waitFor(() => expect(track.at(-1)).toBe('play'), { timeout: 2000 });
-  });
-
-  it('comes back once the question’s own sound is over, not while the host holds it', async () => {
-    const withTrack = { ...SOUNDS, musicUrl: '/api/v1/media/track-2' };
-    const ownSound = { visual: null, audio: { url: '/a.m4a', durationMs: 2000 } } as never;
-    const { rerender } = renderHook(({ g }) => useGameSounds(withTrack, g, true), {
-      // Held by the host at 0:01: not over, the track stays out.
-      initialProps: {
-        g: game({
-          media: ownSound,
-          mediaStartAt: Date.now() - 10_000,
-          anchor: { t: 1, at: Date.now(), playing: false },
-        }),
-      },
-    });
-    await vi.waitFor(() => expect(fetch).toHaveBeenCalled());
-    await Promise.resolve();
-    expect(track).toEqual([]);
-    // Played to its end (started 10 s ago, 2 s long): the track comes back.
-    rerender({ g: game({ media: ownSound, mediaStartAt: Date.now() - 10_000 }) });
-    await vi.waitFor(() => expect(track).toEqual(['play']));
-  });
-
-  describe('when the track plays (musicMode)', () => {
-    const ownSound = { visual: null, audio: { url: '/a.m4a', durationMs: 60_000 } } as never;
-    /** Renders the track in `mode`, waits for it to be loaded and playing in `first`. */
-    async function withMode(
-      mode: 'answering' | 'duck' | 'continuous',
-      url: string,
-      first: ReturnType<typeof game>,
-    ) {
-      const sounds = { ...SOUNDS, musicUrl: url, musicMode: mode };
-      const hook = renderHook(({ g }) => useGameSounds(sounds, g, true), {
-        initialProps: { g: first },
+    const preset = (name: 'answers' | 'allGame' | 'allGameQuieter', url: string) =>
+      applyMusicPreset(name, { url }, silentMusic(0.6));
+    /** Renders the music, waits for its files to be fetched. */
+    async function play(sounds: RoomSoundsPayload, first: ReturnType<typeof game>) {
+      const hook = renderHook(({ g, s }) => useGameSounds(s, g, true), {
+        initialProps: { g: first, s: sounds },
       });
       await vi.waitFor(() => expect(fetch).toHaveBeenCalled());
       return hook;
     }
 
-    it('answering (the default): the lobby stays silent', async () => {
-      const { rerender } = await withMode('answering', '/t/a1', game({ state: 'LOBBY' }));
-      rerender({ g: game({ state: 'LOBBY', answered: 0 }) });
-      await new Promise((r) => setTimeout(r, 20));
-      expect(track).not.toContain('play');
-      expect(ducked.every((l) => l === 1)).toBe(true);
+    it('While players answer (#93): held anywhere else, never from the top again', async () => {
+      const sounds = withMusic(preset('answers', '/m/a1'));
+      const { rerender } = await play(sounds, game({ media: ownSound, mediaStartAt: Date.now() }));
+      await Promise.resolve();
+      // A question whose own sound plays now: no music over it.
+      expect(track).toEqual([]);
+      rerender({ g: game({ questionIndex: 1 }), s: sounds });
+      await vi.waitFor(() => expect(track).toEqual(['play /m/a1']));
+      rerender({ g: game({ questionIndex: 1, state: 'REVEAL' }), s: sounds });
+      rerender({ g: game({ questionIndex: 2 }), s: sounds });
+      await vi.waitFor(() => expect(track).toHaveLength(3));
+      // One track, held and played again (it keeps its place): never a new one per question.
+      expect(track).toEqual(['play /m/a1', 'hold /m/a1', 'play /m/a1']);
+      expect(played).toEqual([]);
     });
 
-    it('continuous: from the lobby to the podium at its level, never during a pause', async () => {
-      const { rerender } = await withMode('continuous', '/t/c1', game({ state: 'LOBBY' }));
-      await vi.waitFor(() => expect(track).toEqual(['play']));
-      for (const state of ['ANSWERING', 'REVEAL', 'LEADERBOARD', 'MEDIA_LOADING', 'PODIUM']) {
-        rerender({ g: game({ state }) });
-      }
-      expect(track).toEqual(['play']); // never held between them
-      rerender({ g: game({ state: 'LEADERBOARD', paused: true }) });
-      expect(track).toEqual(['play', 'hold']);
-      rerender({ g: game({ state: 'LEADERBOARD' }) });
-      rerender({ g: game({ state: 'HOST_DISCONNECTED' }) });
-      expect(track).toEqual(['play', 'hold', 'play', 'hold']);
-      // A closed room: its screen stays silent.
-      rerender({ g: game({ state: 'PODIUM' }) });
-      rerender({ g: game({ state: 'ENDED' }) });
-      expect(track).toEqual(['play', 'hold', 'play', 'hold', 'play', 'hold']);
-      expect(ducked.every((l) => l === 1)).toBe(true);
+    it('waits for the answers to open: never over the reading of the question', async () => {
+      const sounds = withMusic(preset('answers', '/m/a2'));
+      await play(sounds, game({ startedAt: Date.now() + 300 }));
+      await Promise.resolve();
+      expect(track).toEqual([]); // still reading
+      await vi.waitFor(() => expect(track).toEqual(['play /m/a2']), { timeout: 2000 });
     });
 
-    it('continuous: over the reading too, but out quickly for a question’s own sound', async () => {
-      const { rerender } = await withMode(
-        'continuous',
-        '/t/c2',
-        game({ startedAt: Date.now() + 60_000 }), // still reading
+    it('comes back once the question’s own sound is over, not while the host holds it', async () => {
+      const sounds = withMusic(preset('answers', '/m/a3'));
+      const short = { visual: null, audio: { url: '/a.m4a', durationMs: 2000 } } as never;
+      const { rerender } = await play(
+        sounds,
+        // Held by the host at 0:01: not over, the music stays out.
+        game({
+          media: short,
+          mediaStartAt: Date.now() - 10_000,
+          anchor: { t: 1, at: Date.now(), playing: false },
+        }),
       );
-      await vi.waitFor(() => expect(track).toEqual(['play']));
+      await Promise.resolve();
+      expect(track).toEqual([]);
+      // Played to its end (started 10 s ago, 2 s long): the music comes back.
+      rerender({ g: game({ media: short, mediaStartAt: Date.now() - 10_000 }), s: sounds });
+      await vi.waitFor(() => expect(track).toEqual(['play /m/a3']));
+    });
+
+    it('All game: one music from the lobby to the podium, never held between periods', async () => {
+      const sounds = withMusic(preset('allGame', '/m/g1'));
+      const { rerender } = await play(sounds, game({ state: 'LOBBY' }));
+      await vi.waitFor(() => expect(track).toEqual(['play /m/g1']));
+      for (const state of ['QUESTION_SHOW', 'ANSWERING', 'REVEAL', 'LEADERBOARD', 'PODIUM']) {
+        rerender({ g: game({ state }), s: sounds });
+      }
+      expect(track).toEqual(['play /m/g1']);
+    });
+
+    it('silent during a pause, once the host is gone, and in a closed room', async () => {
+      const sounds = withMusic(preset('allGame', '/m/g2'));
+      const { rerender } = await play(sounds, game({ state: 'LEADERBOARD' }));
+      await vi.waitFor(() => expect(track).toEqual(['play /m/g2']));
+      rerender({ g: game({ state: 'LEADERBOARD', paused: true }), s: sounds });
+      expect(track.at(-1)).toBe('hold /m/g2');
+      rerender({ g: game({ state: 'LEADERBOARD' }), s: sounds });
+      await vi.waitFor(() => expect(track.at(-1)).toBe('play /m/g2'), { timeout: 2000 });
+      rerender({ g: game({ state: 'HOST_DISCONNECTED' }), s: sounds });
+      expect(track.at(-1)).toBe('hold /m/g2');
+      rerender({ g: game({ state: 'ENDED' }), s: sounds });
+      expect(track.at(-1)).toBe('hold /m/g2');
+    });
+
+    it('waiting for a media carries the period before it on', async () => {
+      const music = preset('answers', '/m/c1');
+      music.reveal = { ...music.reveal, source: { kind: 'like', period: 'answers' } };
+      const sounds = withMusic(music);
+      const { rerender } = await play(sounds, game({ state: 'LEADERBOARD' }));
+      await vi.waitFor(() => expect(track).toEqual(['play /m/c1']));
+      rerender({ g: game({ state: 'MEDIA_LOADING' }), s: sounds });
+      expect(track).toEqual(['play /m/c1']);
+    });
+
+    it('each period at its own volume, under the room’s mute', async () => {
+      const sounds = withMusic(preset('allGameQuieter', '/m/v1'));
+      const { rerender } = await play(sounds, game({ state: 'LOBBY' }));
+      await vi.waitFor(() => expect(track).toEqual(['play /m/v1']));
+      expect(levels.filter(([bus]) => bus === 'music').at(-1)?.[1]).toBeCloseTo(0.6 * 0.7);
+      rerender({ g: game({ state: 'ANSWERING' }), s: sounds });
+      expect(levels.filter(([bus]) => bus === 'music').at(-1)?.[1]).toBe(0.6);
+      rerender({ g: game({ state: 'ANSWERING' }), s: { ...sounds, musicMuted: true } });
+      expect(levels.filter(([bus]) => bus === 'music').at(-1)?.[1]).toBe(0);
+    });
+
+    it('another music: the first fades out as its period ends unforeseen, then the next', async () => {
+      const music = preset('answers', '/m/x1');
+      music.lobby = { ...music.lobby, source: { kind: 'sound', url: '/m/x2' } };
+      const sounds = withMusic(music);
+      const { rerender } = await play(sounds, game({ state: 'LOBBY' }));
+      await vi.waitFor(() => expect(track).toEqual(['play /m/x2']));
+      // The host starts the quiz: no fade-out ahead, a short one now; never crossed.
+      rerender({ g: game({ state: 'ANSWERING' }), s: sounds });
+      await vi.waitFor(() => expect(track).toHaveLength(2));
+      expect(track).toEqual(['play /m/x2', 'hold /m/x2']);
+      expect(holdFades.at(-1)).toBe(MUSIC_FADE_UNFORESEEN_S);
+      await vi.waitFor(() => expect(track).toEqual(['play /m/x2', 'hold /m/x2', 'play /m/x1']), {
+        timeout: 2000,
+      });
+    });
+
+    it('a known end: fades out ahead to end on it, and the next starts on the change', async () => {
+      const music = preset('answers', '/m/k1');
+      music.reveal = { ...music.reveal, source: { kind: 'sound', url: '/m/k2' } };
+      const sounds = withMusic(music);
+      const endsAt = Date.now() + 1000; // shorter than the fade: it fades from now
+      const { rerender } = await play(sounds, game({ endsAt }));
+      await vi.waitFor(() => expect(track).toContain('hold /m/k1'));
+      expect(holdFades.at(-1)).toBeLessThanOrEqual(1);
+      rerender({ g: game({ state: 'REVEAL', endsAt }), s: sounds });
+      await vi.waitFor(() => expect(track.at(-1)).toBe('play /m/k2'), { timeout: 2000 });
+      expect(track.filter((e) => e.startsWith('hold'))).toEqual(['hold /m/k1']);
+    });
+
+    it('the same music in the next period is never faded ahead', async () => {
+      const sounds = withMusic(preset('allGame', '/m/k3'));
+      await play(sounds, game({ endsAt: Date.now() + 500 }));
+      await vi.waitFor(() => expect(track).toEqual(['play /m/k3']));
+      await new Promise((r) => setTimeout(r, 600));
+      expect(track).toEqual(['play /m/k3']);
+    });
+
+    it('Fade out at the end off: plays up to the end, then the click-free stop', async () => {
+      const music = preset('answers', '/m/f1');
+      music.lobby = { ...music.lobby, source: { kind: 'sound', url: '/m/f2' }, fadeOut: false };
+      const sounds = withMusic(music);
+      const { rerender } = await play(sounds, game({ state: 'LOBBY' }));
+      await vi.waitFor(() => expect(track).toEqual(['play /m/f2']));
+      rerender({ g: game({ state: 'ANSWERING' }), s: sounds });
+      expect(holdFades.at(-1)).toBe(0.12);
+    });
+
+    it('Restart from the beginning: the music starts from its top each time', async () => {
+      const music = preset('answers', '/m/r1');
+      music.answers = { ...music.answers, restart: true };
+      const sounds = withMusic(music);
+      const { rerender } = await play(sounds, game({ state: 'REVEAL' }));
+      rerender({ g: game({ questionIndex: 1 }), s: sounds });
+      await vi.waitFor(() => expect(track).toContain('play /m/r1'));
+      expect(track).toContain('rewind /m/r1');
+    });
+
+    it('under a step’s own sound: out by default, at the room’s level when raised', async () => {
+      const music = preset('allGame', '/m/u1');
+      const sounds = withMusic(music);
+      const { rerender } = await play(sounds, game({ startedAt: Date.now() + 60_000 }));
+      await vi.waitFor(() => expect(track).toEqual(['play /m/u1']));
       rerender({
         g: game({ questionIndex: 1, media: ownSound, mediaStartAt: Date.now() + 200 }),
+        s: sounds,
       });
-      expect(track).toEqual(['play', 'hold']);
+      expect(track).toEqual(['play /m/u1', 'hold /m/u1']);
       expect(holdFades.at(-1)).toBe(MAKE_WAY_FADE_S);
-      // Its reveal is the track's again, whatever the media's length.
-      rerender({ g: game({ questionIndex: 1, state: 'REVEAL', media: ownSound }) });
-      expect(track).toEqual(['play', 'hold', 'play']);
+      // Its reveal takes its period's music back, whatever the media's length.
+      rerender({ g: game({ questionIndex: 1, state: 'REVEAL', media: ownSound }), s: sounds });
+      await vi.waitFor(() => expect(track.at(-1)).toBe('play /m/u1'), { timeout: 2000 });
+      // Raised by the host: it plays on, lowered to that level.
+      const raised = { ...sounds, musicUnderStep: 0.3 };
+      rerender({
+        g: game({ questionIndex: 2, media: ownSound, mediaStartAt: Date.now() }),
+        s: raised,
+      });
+      expect(track.at(-1)).toBe('play /m/u1');
+      expect(ducked.at(-1)).toBe(0.3);
     });
 
-    it('continuous: on a slide, out for its own sound, on under a muted video', async () => {
+    it('on a slide: out for its own sound, on under a muted video', async () => {
       const slide = {
         slideIndex: 0,
         questionIndex: 0,
@@ -399,17 +484,14 @@ describe('game sounds (#93)', () => {
       const video = { url: '/v.mp4', loop: false, gainDb: 0, durationMs: 60_000 };
       const muted = slideOwnSound({ ...slide, video: { ...video, sound: false } }, null);
       const sounding = slideOwnSound({ ...slide, video: { ...video, sound: true } }, null);
-      const { rerender } = await withMode(
-        'continuous',
-        '/t/c3',
-        game({ state: 'SLIDE_SHOW', slide: muted }),
-      );
-      await vi.waitFor(() => expect(track).toEqual(['play']));
-      rerender({ g: game({ state: 'SLIDE_SHOW', slide: sounding }) });
-      expect(track).toEqual(['play', 'hold']);
+      const sounds = withMusic(preset('allGame', '/m/s1'));
+      const { rerender } = await play(sounds, game({ state: 'SLIDE_SHOW', slide: muted }));
+      await vi.waitFor(() => expect(track).toEqual(['play /m/s1']));
+      rerender({ g: game({ state: 'SLIDE_SHOW', slide: sounding }), s: sounds });
+      expect(track).toEqual(['play /m/s1', 'hold /m/s1']);
     });
 
-    it('a slide’s looped video with its sound has no end: the track stays out all the slide', () => {
+    it('a slide’s looped video with its sound has no end: the music stays out all the slide', () => {
       const slide = { mediaStartAt: 1 } as never as Parameters<typeof slideOwnSound>[0];
       const video = { url: '/v.mp4', gainDb: 0, durationMs: 5000, sound: true };
       const looped = slideOwnSound({ ...slide, video: { ...video, loop: true } }, null);
@@ -424,17 +506,6 @@ describe('game sounds (#93)', () => {
       expect(
         slideOwnSound({ ...slide, video: { ...video, sound: false, loop: true } }, null).media,
       ).toBeNull();
-    });
-
-    it('duck: all along, lowered outside the answering, at its level while players answer', async () => {
-      const { rerender } = await withMode('duck', '/t/d1', game({ state: 'LOBBY' }));
-      await vi.waitFor(() => expect(track).toEqual(['play']));
-      expect(ducked.at(-1)).toBe(DUCK_LEVEL);
-      rerender({ g: game({ state: 'ANSWERING' }) });
-      expect(ducked.at(-1)).toBe(1);
-      rerender({ g: game({ state: 'REVEAL' }) });
-      expect(ducked.at(-1)).toBe(DUCK_LEVEL);
-      expect(track).toEqual(['play']);
     });
   });
 });

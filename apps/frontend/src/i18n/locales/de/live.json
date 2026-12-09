@@ -183,9 +183,9 @@
       "musicLabel": "Audiodatei",
       "musicMode": "Wann sie läuft",
       "musicModes": {
-        "answering": "Während der Antworten",
-        "duck": "Ganzes Spiel, leiser außerhalb der Antworten",
-        "continuous": "Ganzes Spiel"
+        "answers": "Während der Antworten",
+        "allGameQuieter": "Ganzes Spiel, leiser außerhalb der Antworten",
+        "allGame": "Ganzes Spiel"
       },
       "noMusic": "Keine",
       "musicLevel": "Musik",

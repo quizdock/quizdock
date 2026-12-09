@@ -191,9 +191,9 @@
       "musicLabel": "Аудиофайл",
       "musicMode": "Когда играет",
       "musicModes": {
-        "answering": "Пока участники отвечают",
-        "duck": "Вся игра, тише вне ответов",
-        "continuous": "Вся игра"
+        "answers": "Пока участники отвечают",
+        "allGameQuieter": "Вся игра, тише вне ответов",
+        "allGame": "Вся игра"
       },
       "noMusic": "Нет",
       "musicLevel": "Музыка",

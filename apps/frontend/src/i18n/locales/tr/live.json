@@ -183,9 +183,9 @@
       "musicLabel": "Ses dosyası",
       "musicMode": "Ne zaman çalar",
       "musicModes": {
-        "answering": "Katılımcılar cevap verirken",
-        "duck": "Tüm oyun, cevaplar dışında daha kısık",
-        "continuous": "Tüm oyun"
+        "answers": "Katılımcılar cevap verirken",
+        "allGameQuieter": "Tüm oyun, cevaplar dışında daha kısık",
+        "allGame": "Tüm oyun"
       },
       "noMusic": "Yok",
       "musicLevel": "Müzik",

@@ -183,9 +183,9 @@
       "musicLabel": "音声ファイル",
       "musicMode": "再生するタイミング",
       "musicModes": {
-        "answering": "回答中のみ",
-        "duck": "ゲーム全体（回答時以外は小さく）",
-        "continuous": "ゲーム全体"
+        "answers": "回答中のみ",
+        "allGameQuieter": "ゲーム全体（回答時以外は小さく）",
+        "allGame": "ゲーム全体"
       },
       "noMusic": "なし",
       "musicLevel": "音楽",

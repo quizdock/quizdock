@@ -341,9 +341,15 @@ export function roomTests(ctx: GameContext): void {
         gongUrl: null,
         dingUrl: null,
         countdownUrl: null,
-        musicUrl: null,
-        musicMode: 'answering',
-        musicLevel: 0.5,
+        // No music in any period until the host picks a sound (SPECIFICATIONS-MEDIA §9.3).
+        music: Object.fromEntries(
+          ['lobby', 'reading', 'answers', 'reveal', 'slide', 'podium'].map((p) => [
+            p,
+            { source: { kind: 'none' }, volume: 0.5, restart: false, fadeOut: true },
+          ]),
+        ),
+        musicPreset: 'answers',
+        musicUnderStep: 0,
         sfxLevel: 0.8,
         musicMuted: false,
         sfxMuted: false,
@@ -353,33 +359,71 @@ export function roomTests(ctx: GameContext): void {
         muted: false,
       });
 
+      type Music = Record<string, { source: Record<string, unknown>; volume: number }>;
+      const track = { kind: 'sound', url: '/api/v1/media/room-track' };
+      // A preset and its sound: the track while players answer, nothing elsewhere (#93).
       const changed = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
-      host.emit('host:sounds', { pin, tick: true, musicId: mine.id, musicLevel: 2 });
-      expect(await changed).toMatchObject({
-        tick: true,
-        musicUrl: '/api/v1/media/room-track',
-        musicLevel: 1, // clamped
+      host.emit('host:sounds', { pin, tick: true, music: { preset: 'answers', soundId: mine.id } });
+      const preset = await changed;
+      expect(preset).toMatchObject({ tick: true, musicPreset: 'answers' });
+      // The screens get the sound's URL, never its media id.
+      expect((preset.music as Music).answers.source).toEqual(track);
+      expect((preset.music as Music).lobby.source).toEqual({ kind: 'none' });
+      // All game, quieter between answers: every other period like the Answers, lower.
+      const quieter = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
+      host.emit('host:sounds', { pin, music: { preset: 'allGameQuieter' } });
+      const q = (await quieter).music as Music;
+      expect(q.answers.source).toEqual(track);
+      expect(q.reveal.source).toEqual({ kind: 'like', period: 'answers' });
+      expect(q.reveal.volume).toBeLessThan(q.answers.volume);
+      // A row changed by hand: the preset is custom; a level is clamped.
+      const row = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
+      host.emit('host:sounds', {
+        pin,
+        music: { periods: { podium: { kind: 'none' }, answers: { volume: 2, restart: true } } },
       });
-      // A channel off for the whole room, its level kept for when it is back.
+      const custom = await row;
+      expect(custom.musicPreset).toBe('custom');
+      expect((custom.music as Music).podium.source).toEqual({ kind: 'none' });
+      expect((custom.music as Music).answers).toMatchObject({ volume: 1, restart: true });
+      // A *like* to a period without its own sound is refused: the row keeps its source.
+      const refusedLike = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
+      host.emit('host:sounds', {
+        pin,
+        music: { periods: { slide: { kind: 'like', like: 'podium' } } },
+      });
+      expect(((await refusedLike).music as Music).slide.source).toEqual({
+        kind: 'like',
+        period: 'answers',
+      });
+      // The Answers lose their sound: the periods pointing to them go to none.
+      const lost = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
+      host.emit('host:sounds', { pin, music: { periods: { answers: { kind: 'none' } } } });
+      const none = (await lost).music as Music;
+      expect(Object.values(none).every((p) => p.source.kind === 'none')).toBe(true);
+      // Back to a preset for the sweep below.
+      const back = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
+      host.emit('host:sounds', { pin, music: { preset: 'allGame', soundId: mine.id } });
+      await back;
+      // A channel off for the whole room.
       const muted = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
-      host.emit('host:sounds', { pin, musicMuted: true, sfxMuted: 'yes' });
-      expect(await muted).toMatchObject({ musicMuted: true, sfxMuted: false, musicLevel: 1 });
+      host.emit('host:sounds', { pin, musicMuted: true, sfxMuted: 'yes', musicUnderStep: 2 });
+      expect(await muted).toMatchObject({ musicMuted: true, sfxMuted: false, musicUnderStep: 1 });
       // The console controls all of the projection's sound: its media bus and a master mute.
       const master = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
       host.emit('host:sounds', { pin, muted: true, mediaLevel: 0.4, mediaMuted: true });
       expect(await master).toMatchObject({ muted: true, mediaLevel: 0.4, mediaMuted: true });
-      // When the track plays: one of the modes, anything else ignored.
-      const mode = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
-      host.emit('host:sounds', { pin, musicMode: 'continuous' });
-      expect(await mode).toMatchObject({ musicMode: 'continuous' });
-      const unknownMode = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
-      host.emit('host:sounds', { pin, musicMode: 'loud' });
-      expect(await unknownMode).toMatchObject({ musicMode: 'continuous' });
+      const refusedSound = nextEvent<{ code: string }>(host, 'error');
+      host.emit('host:sounds', {
+        pin,
+        music: { periods: { lobby: { kind: 'sound', soundId: theirs.id } } },
+      });
+      expect((await refusedSound).code).toBe('media.not_found');
       const refused = nextEvent<{ code: string }>(host, 'error');
       host.emit('host:sounds', { pin, gongId: theirs.id });
       expect((await refused).code).toBe('media.not_found');
 
-      // The hourly sweep keeps a track an open room plays, used by no quiz.
+      // The hourly sweep keeps a track an open room's periods play, used by no quiz.
       await ctx.h.app.get(MediaService).sweepOrphans(0);
       expect(await prisma.mediaAsset.findUnique({ where: { id: mine.id } })).not.toBeNull();
     } finally {

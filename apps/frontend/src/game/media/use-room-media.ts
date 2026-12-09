@@ -7,9 +7,14 @@ import { slideOwnSound, useGameSounds } from './game-sounds';
 import { clearRoomPositions } from './media-position';
 import { preloadMedia, waitedFor } from './media-pool';
 
-/** Whether the room plays any game sound (#93): a tick, a gong or a music track. */
+/** Whether the room plays any game sound (#93): a tick, a gong or a period's music. */
 export function hasGameSounds(sounds: RoomSoundsPayload | null): boolean {
-  return !!sounds && (sounds.tick || sounds.gong || !!sounds.musicUrl);
+  return (
+    !!sounds &&
+    (sounds.tick ||
+      sounds.gong ||
+      Object.values(sounds.music).some((p) => p.source.kind === 'sound'))
+  );
 }
 
 /**
@@ -68,6 +73,8 @@ export function useRoomMedia(
       startedAt: view.question?.startedAt ?? null,
       anchor: view.question && anchorOf(view, { questionIndex: view.question.questionIndex }),
       slide: slideSound,
+      autoNextAt: view.autoNextAt,
+      autoNextPeriod: view.autoNextPeriod,
     },
     sounds,
     room,
