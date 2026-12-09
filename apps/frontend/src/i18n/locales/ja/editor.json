@@ -608,6 +608,13 @@
     "projection": "投影画面",
     "phone": "スマートフォン",
     "showAnswer": "正解を表示",
+    "moment": "問題の場面",
+    "moments": {
+      "reading": "読み上げ",
+      "answers": "解答",
+      "hint": "ヒント",
+      "answer": "正解"
+    },
     "title": "プレビュー",
     "pin": "固定",
     "unpin": "固定を解除"

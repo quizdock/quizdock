@@ -365,7 +365,6 @@ export function SlideForm({
       // The room's projection or phone, pinnable, as for a question (SPECIFICATIONS-STEP-EDITOR).
       preview={
         <StepLivePreview
-          canReveal={false}
           deps={[stage]}
           viewOf={({ theme }) => slidePreviewView({ ...stage, questionIndex: 0 }, theme)}
         />

@@ -616,6 +616,13 @@
     "projection": "Projekcja",
     "phone": "Telefon",
     "showAnswer": "Pokaż odpowiedź",
+    "moment": "Moment pytania",
+    "moments": {
+      "reading": "Czytanie",
+      "answers": "Odpowiedzi",
+      "hint": "Podpowiedź",
+      "answer": "Poprawna odpowiedź"
+    },
     "title": "Podgląd",
     "pin": "Przypnij",
     "unpin": "Odepnij"

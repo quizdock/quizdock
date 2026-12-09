@@ -110,6 +110,11 @@ export interface GameView {
   paused: boolean;
   /** Drawn with no game (a preview): the clock stands at its full time, nothing plays. */
   still: boolean;
+  /**
+   * Still, the moment it stands on, in seconds from the answers' opening: before it
+   * (negative) the reading. Absent, the answers' whole time.
+   */
+  stillAtS?: number;
   /** Restant figé (ms) quand le chrono est gelé, sinon `null`. */
   pausedRemainingMs: number | null;
   /** Deadline (ms epoch) de l'enchaînement auto en cours, sinon `null`. */

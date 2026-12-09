@@ -3,6 +3,7 @@ import {
   GameState,
   type LiveQuestionMedia,
   type PublicOption,
+  type QuestionHintPayload,
   type QuestionMedia,
   type QuestionRevealPayload,
   type QuestionStartPayload,
@@ -18,19 +19,40 @@ import type { MediaResolver } from '@/lib/media-url';
 import { stepBackground } from '@/lib/step-background';
 import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 import { type GameView, INITIAL_VIEW } from '../game/use-game-session';
+import { READ_DELAY_DEFAULT_MS } from './question-form-model';
 import { type StepQuiz, slideQuizFieldsOf, slideShowOf } from './quiz-stage-preview';
+
+/**
+ * A moment of a question the preview stands on: its reading (or listening), its answers
+ * open, its hint out, its answer shown.
+ */
+export type PreviewStep = 'reading' | 'answers' | 'hint' | 'answer';
+
+/** The moments a question goes through, in order: the hint's only when it has one. */
+export function previewSteps(q: Pick<QuizDetailDtoQuestionsItem, 'hint'>): PreviewStep[] {
+  // A hint out from the start: the answers open with it.
+  if (!q.hint) return ['reading', 'answers', 'answer'];
+  return q.hint.afterS > 0
+    ? ['reading', 'answers', 'hint', 'answer']
+    : ['reading', 'hint', 'answer'];
+}
 
 /**
  * A quiz's step as the live screens would receive it, with no game: the preview
  * draws the real projection and the real phone from it (UI system §3). A question
- * shows as it opens (`QUESTION_SHOW`), or with its answer (`REVEAL`).
+ * shows as it opens (`QUESTION_SHOW`), or with its answer (`REVEAL`); `step` stands it on
+ * one of its moments instead.
  */
 export function stepView(
   items: QuizItem[],
   index: number,
   quiz: StepQuiz,
   url: MediaResolver,
-  { reveal = false, theme = null }: { reveal?: boolean; theme?: ThemeValues | null } = {},
+  {
+    reveal = false,
+    theme = null,
+    step,
+  }: { reveal?: boolean; theme?: ThemeValues | null; step?: PreviewStep } = {},
 ): GameView {
   const item = items[index];
   const questionIndex = items.slice(0, index).filter((i) => i.kind === 'question').length;
@@ -53,9 +75,47 @@ export function stepView(
     return { ...base, state: GameState.SlideShow, slide: { ...slide, questionIndex } };
   }
   const question = liveQuestion(item.question, questionIndex, url);
-  return reveal
-    ? { ...base, state: GameState.Reveal, question, reveal: revealOf(item.question, question) }
-    : { ...base, state: GameState.QuestionShow, question };
+  if (step === 'answer' || (!step && reveal))
+    return {
+      ...base,
+      state: GameState.Reveal,
+      question,
+      reveal: revealOf(item.question, question),
+    };
+  if (!step) return { ...base, state: GameState.QuestionShow, question };
+  const hint = item.question.hint;
+  return {
+    ...base,
+    state: GameState.QuestionShow,
+    question,
+    stillAtS:
+      step === 'reading' ? -readingS(item.question) : step === 'hint' ? (hint?.afterS ?? 0) : 0,
+    hint: step === 'hint' && hint ? liveHint(hint, questionIndex, url) : null,
+  };
+}
+
+/** How long before the answers open: the media's length when they wait for it, else the reading. */
+function readingS(q: QuizDetailDtoQuestionsItem): number {
+  const media = q.media as QuestionMedia | null;
+  const ms = q.timerAfterMedia ? media?.audio?.durationMs : null;
+  return Math.ceil((ms ?? READ_DELAY_DEFAULT_MS) / 1000);
+}
+
+/** The hint as `question:hint` carries it, shown on the projection; it plays nothing here. */
+function liveHint(
+  hint: NonNullable<QuizDetailDtoQuestionsItem['hint']>,
+  questionIndex: number,
+  url: MediaResolver,
+): QuestionHintPayload {
+  return {
+    questionIndex,
+    text: hint.text ?? '',
+    ...(hint.imageMediaId ? { image: { url: url(hint.imageMediaId) } } : {}),
+    ...(hint.videoMediaId ? { video: { url: url(hint.videoMediaId), gainDb: 0 } } : {}),
+    penaltyPct: hint.penaltyPct,
+    revealedAt: Date.now(),
+    shown: true,
+  };
 }
 
 /**

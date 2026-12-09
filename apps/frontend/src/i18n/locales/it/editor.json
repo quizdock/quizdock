@@ -613,6 +613,13 @@
     "projection": "Proiezione",
     "phone": "Telefono",
     "showAnswer": "Mostra la risposta",
+    "moment": "Momento della domanda",
+    "moments": {
+      "reading": "Lettura",
+      "answers": "Risposte",
+      "hint": "Indizio",
+      "answer": "Risposta corretta"
+    },
     "title": "Anteprima",
     "pin": "Fissa",
     "unpin": "Sgancia"

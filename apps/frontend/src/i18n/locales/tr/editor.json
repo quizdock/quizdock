@@ -606,6 +606,13 @@
     "projection": "Yansıtma ekranı",
     "phone": "Telefon",
     "showAnswer": "Yanıtı göster",
+    "moment": "Sorunun anı",
+    "moments": {
+      "reading": "Okuma",
+      "answers": "Cevaplar",
+      "hint": "İpucu",
+      "answer": "Doğru cevap"
+    },
     "title": "Önizleme",
     "pin": "Sabitle",
     "unpin": "Sabitlemeyi kaldır"
