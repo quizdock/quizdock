@@ -42,7 +42,12 @@ function setup(music: MusicPeriods, underStep = 0) {
   const onChange = vi.fn();
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <MusicPeriodsControls sounds={sounds(music, underStep)} idOf={() => ''} onChange={onChange} />
+      <MusicPeriodsControls
+        sounds={sounds(music, underStep)}
+        idOf={() => ''}
+        nameOf={() => 'jingle.mp3'}
+        onChange={onChange}
+      />
     </QueryClientProvider>,
   );
   return onChange;

@@ -62,7 +62,7 @@ describe("the room's sound controls (#93)", () => {
     expect(screen.queryByRole('option', { name: 'My jingle' })).toBeNull();
     fireEvent.change(track, { target: { value: 'library' } });
     // The editor's picker: upload a sound, or take one of *My sounds* (and the instance's).
-    expect(await screen.findByText('Ajouter un effet')).toBeInTheDocument();
+    expect(await screen.findByText('Ajouter une musique')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Mes audios/ })).toBeInTheDocument();
     fireEvent.change(track, { target: { value: '' } });
     expect(onChange).toHaveBeenCalledWith({ music: { preset: 'answers', soundId: '' } });

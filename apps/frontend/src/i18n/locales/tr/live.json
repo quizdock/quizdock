@@ -223,7 +223,7 @@
       "musicOf": "{{period}} müziği",
       "musicLikeGroup": "Kendi sesi olan bir bölüm gibi",
       "musicLike": "{{period}} gibi ({{file}})",
-      "musicClearWarning": "{{periods}}, {{period}} müziğini çalıyor. O olmadan “Yok” olacaklar.",
+      "musicClearWarning": "{{period}} müziğini kaldırmak, onu izleyen bölümleri de “Yok” yapar: {{periods}}.",
       "musicClearCancel": "İptal",
       "musicClearConfirm": "Yine de kaldır",
       "musicVolumeOf": "{{period}} ses düzeyi",
@@ -231,7 +231,9 @@
       "musicFadeOut": "Sonda sesi azalt",
       "musicUnderStep": "Bir sorunun veya slaytın kendi sesinin altında",
       "musicUnderStepOff": "kapalı",
-      "musicUnderStepHint": "0’da müzik çekilir: hiçbir şey bir kör testi örtmez."
+      "musicUnderStepHint": "0’da müzik çekilir: hiçbir şey bir kör testi örtmez.",
+      "musicAddSound": "Müzik ekle",
+      "musicLikePlain": "{{period}} gibi"
     },
     "slideVideoMuted": "Slaydın videosu sessiz oynatılır.",
     "phase": {

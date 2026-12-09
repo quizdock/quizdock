@@ -227,7 +227,7 @@
       "musicOf": "Musica di {{period}}",
       "musicLikeGroup": "Come una fase con un suono proprio",
       "musicLike": "Come {{period}} ({{file}})",
-      "musicClearWarning": "{{periods}} riproducono la musica di {{period}}. Senza di essa, passeranno a «Nessuna».",
+      "musicClearWarning": "Rimuovere la musica di {{period}} porta a «Nessuna» anche le fasi che la seguono: {{periods}}.",
       "musicClearCancel": "Annulla",
       "musicClearConfirm": "Rimuovi comunque",
       "musicVolumeOf": "Volume di {{period}}",
@@ -235,7 +235,9 @@
       "musicFadeOut": "Dissolvenza alla fine",
       "musicUnderStep": "Sotto il suono di una domanda o diapositiva",
       "musicUnderStepOff": "spenta",
-      "musicUnderStepHint": "A 0 la musica si ritira: nulla copre un blind test."
+      "musicUnderStepHint": "A 0 la musica si ritira: nulla copre un blind test.",
+      "musicAddSound": "Aggiungi una musica",
+      "musicLikePlain": "Come {{period}}"
     },
     "slideVideoMuted": "Il video della slide viene riprodotto senza audio.",
     "phase": {

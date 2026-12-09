@@ -231,7 +231,7 @@
       "musicOf": "Музыка: {{period}}",
       "musicLikeGroup": "Как этап со своим звуком",
       "musicLike": "Как {{period}} ({{file}})",
-      "musicClearWarning": "{{periods}} играют музыку этапа «{{period}}». Без неё они перейдут на «Нет».",
+      "musicClearWarning": "Если убрать музыку этапа «{{period}}», этапы, которые её повторяют, тоже перейдут на «Нет»: {{periods}}.",
       "musicClearCancel": "Отмена",
       "musicClearConfirm": "Всё равно убрать",
       "musicVolumeOf": "Громкость: {{period}}",
@@ -239,7 +239,9 @@
       "musicFadeOut": "Затухание в конце",
       "musicUnderStep": "Под собственным звуком вопроса или слайда",
       "musicUnderStepOff": "выкл.",
-      "musicUnderStepHint": "На 0 музыка уходит: ничто не заглушит блайнд-тест."
+      "musicUnderStepHint": "На 0 музыка уходит: ничто не заглушит блайнд-тест.",
+      "musicAddSound": "Добавить музыку",
+      "musicLikePlain": "Как {{period}}"
     },
     "slideVideoMuted": "Видео слайда воспроизводится без звука.",
     "phase": {

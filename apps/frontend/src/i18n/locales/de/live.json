@@ -223,7 +223,7 @@
       "musicOf": "Musik für {{period}}",
       "musicLikeGroup": "Wie eine Phase mit eigenem Sound",
       "musicLike": "Wie {{period}} ({{file}})",
-      "musicClearWarning": "{{periods}} spielen die Musik von {{period}}. Ohne sie wechseln sie zu „Keine“.",
+      "musicClearWarning": "Wenn die Musik von {{period}} entfernt wird, wechseln auch die Phasen, die ihr folgen, zu „Keine“: {{periods}}.",
       "musicClearCancel": "Abbrechen",
       "musicClearConfirm": "Trotzdem entfernen",
       "musicVolumeOf": "Lautstärke für {{period}}",
@@ -231,7 +231,9 @@
       "musicFadeOut": "Am Ende ausblenden",
       "musicUnderStep": "Unter dem eigenen Sound einer Frage oder Folie",
       "musicUnderStepOff": "aus",
-      "musicUnderStepHint": "Bei 0 tritt die Musik zurück: Nichts überdeckt ein Blind-Test."
+      "musicUnderStepHint": "Bei 0 tritt die Musik zurück: Nichts überdeckt ein Blind-Test.",
+      "musicAddSound": "Musik hinzufügen",
+      "musicLikePlain": "Wie {{period}}"
     },
     "slideVideoMuted": "Das Video der Folie läuft stumm.",
     "phase": {

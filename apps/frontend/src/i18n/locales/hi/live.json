@@ -223,7 +223,7 @@
       "musicOf": "{{period}} का संगीत",
       "musicLikeGroup": "अपनी ध्वनि वाले चरण जैसा",
       "musicLike": "{{period}} जैसा ({{file}})",
-      "musicClearWarning": "{{periods}} {{period}} का संगीत बजाते हैं। उसके बिना वे “कोई नहीं” पर चले जाएँगे।",
+      "musicClearWarning": "{{period}} का संगीत हटाने पर उसका अनुसरण करने वाले चरण भी “कोई नहीं” हो जाएँगे: {{periods}}।",
       "musicClearCancel": "रद्द करें",
       "musicClearConfirm": "फिर भी हटाएँ",
       "musicVolumeOf": "{{period}} का वॉल्यूम",
@@ -231,7 +231,9 @@
       "musicFadeOut": "अंत में धीमा करें",
       "musicUnderStep": "किसी प्रश्न या स्लाइड की अपनी ध्वनि के नीचे",
       "musicUnderStepOff": "बंद",
-      "musicUnderStepHint": "0 पर संगीत हट जाता है: ब्लाइंड टेस्ट को कुछ नहीं ढकता।"
+      "musicUnderStepHint": "0 पर संगीत हट जाता है: ब्लाइंड टेस्ट को कुछ नहीं ढकता।",
+      "musicAddSound": "संगीत जोड़ें",
+      "musicLikePlain": "{{period}} जैसा"
     },
     "slideVideoMuted": "स्लाइड का वीडियो बिना आवाज़ के चलता है।",
     "phase": {

@@ -223,7 +223,7 @@
       "musicOf": "Music of {{period}}",
       "musicLikeGroup": "Like a period with its own sound",
       "musicLike": "Like {{period}} ({{file}})",
-      "musicClearWarning": "{{periods}} play the music of {{period}}. Without it, they will go to none.",
+      "musicClearWarning": "Removing the music of {{period}} also sets to none the periods that follow it: {{periods}}.",
       "musicClearCancel": "Cancel",
       "musicClearConfirm": "Remove anyway",
       "musicVolumeOf": "Volume of {{period}}",
@@ -231,7 +231,9 @@
       "musicFadeOut": "Fade out at the end",
       "musicUnderStep": "Under a question’s or a slide’s own sound",
       "musicUnderStepOff": "off",
-      "musicUnderStepHint": "At 0 the music steps out: nothing covers a blind test."
+      "musicUnderStepHint": "At 0 the music steps out: nothing covers a blind test.",
+      "musicAddSound": "Add a music",
+      "musicLikePlain": "Like {{period}}"
     },
     "slideVideoMuted": "The slide’s video plays muted.",
     "phase": {

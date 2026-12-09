@@ -231,7 +231,7 @@
       "musicOf": "Muzyka: {{period}}",
       "musicLikeGroup": "Jak etap z własnym dźwiękiem",
       "musicLike": "Jak {{period}} ({{file}})",
-      "musicClearWarning": "{{periods}} odtwarzają muzykę etapu {{period}}. Bez niej przejdą na „Brak”.",
+      "musicClearWarning": "Usunięcie muzyki etapu {{period}} ustawi też na „Brak” etapy, które za nią podążają: {{periods}}.",
       "musicClearCancel": "Anuluj",
       "musicClearConfirm": "Usuń mimo to",
       "musicVolumeOf": "Głośność: {{period}}",
@@ -239,7 +239,9 @@
       "musicFadeOut": "Wyciszenie na końcu",
       "musicUnderStep": "Pod własnym dźwiękiem pytania lub slajdu",
       "musicUnderStepOff": "wył.",
-      "musicUnderStepHint": "Przy 0 muzyka ustępuje: nic nie zagłusza blind testu."
+      "musicUnderStepHint": "Przy 0 muzyka ustępuje: nic nie zagłusza blind testu.",
+      "musicAddSound": "Dodaj muzykę",
+      "musicLikePlain": "Jak {{period}}"
     },
     "slideVideoMuted": "Film slajdu jest odtwarzany bez dźwięku.",
     "phase": {

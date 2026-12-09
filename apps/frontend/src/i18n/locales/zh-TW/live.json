@@ -223,7 +223,7 @@
       "musicOf": "{{period}}的音樂",
       "musicLikeGroup": "與有自己聲音的階段相同",
       "musicLike": "與{{period}}相同（{{file}}）",
-      "musicClearWarning": "{{periods}}播放{{period}}的音樂。沒有它，它們將變為「無」。",
+      "musicClearWarning": "移除{{period}}的音樂後，跟隨它的階段也將變為「無」：{{periods}}。",
       "musicClearCancel": "取消",
       "musicClearConfirm": "仍要移除",
       "musicVolumeOf": "{{period}}的音量",
@@ -231,7 +231,9 @@
       "musicFadeOut": "結尾淡出",
       "musicUnderStep": "在題目或投影片自帶聲音之下",
       "musicUnderStepOff": "關閉",
-      "musicUnderStepHint": "為 0 時音樂退出：不會蓋住聽歌猜曲。"
+      "musicUnderStepHint": "為 0 時音樂退出：不會蓋住聽歌猜曲。",
+      "musicAddSound": "新增音樂",
+      "musicLikePlain": "與{{period}}相同"
     },
     "slideVideoMuted": "簡報的影片以靜音播放。",
     "phase": {

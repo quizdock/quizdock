@@ -29,8 +29,6 @@ export function followersOf(periods: MusicPeriods, period: MusicPeriod): MusicPe
 const ownSound = (periods: MusicPeriods) =>
   MUSIC_PERIODS.filter((p) => periods[p].source.kind === 'sound');
 
-const fileName = (url: string) => decodeURIComponent(url.split('/').pop() ?? url);
-
 /**
  * *Customize by period* (SPECIFICATIONS-MEDIA §9.3): a row per period (its music, its
  * volume, its two boxes), then the music's level under a step's own sound. Taking its
@@ -39,11 +37,14 @@ const fileName = (url: string) => decodeURIComponent(url.split('/').pop() ?? url
 export function MusicPeriodsControls({
   sounds,
   idOf,
+  nameOf,
   onChange,
 }: {
   sounds: RoomSoundsPayload;
   /** The library's media id of a sound the room plays, found back by its URL. */
   idOf: (url: string | null) => string;
+  /** Its name in the library, once the list holds it. */
+  nameOf: (url: string) => string | null;
   onChange: (patch: RoomSoundsSettings) => void;
 }) {
   const { t } = useTranslation('live');
@@ -86,9 +87,9 @@ export function MusicPeriodsControls({
           return (
             <div key={p} className="flex flex-col gap-1.5 border-b px-3 py-2.5 last:border-b-0">
               <div className="flex items-center gap-2">
-                <span className="min-w-0 flex-1 text-[13px] font-semibold">{name(p)}</span>
+                <span className="w-32 shrink-0 text-[13px] font-semibold">{name(p)}</span>
                 <Select
-                  className="h-8 w-52 text-[13px]"
+                  className="h-8 min-w-0 flex-1 text-[13px]"
                   aria-label={t('control.sounds.musicOf', { period: name(p) })}
                   value={value}
                   onChange={(e) => {
@@ -112,12 +113,12 @@ export function MusicPeriodsControls({
                     <optgroup label={t('control.sounds.musicLikeGroup')}>
                       {targets.map((o) => {
                         const s = periods[o].source;
+                        const file = s.kind === 'sound' ? nameOf(s.url) : null;
                         return (
                           <option key={o} value={`like:${o}`}>
-                            {t('control.sounds.musicLike', {
-                              period: name(o),
-                              file: s.kind === 'sound' ? fileName(s.url) : '',
-                            })}
+                            {file
+                              ? t('control.sounds.musicLike', { period: name(o), file })
+                              : t('control.sounds.musicLikePlain', { period: name(o) })}
                           </option>
                         );
                       })}
@@ -130,7 +131,7 @@ export function MusicPeriodsControls({
                   kind="audio"
                   value={source.kind === 'sound' ? idOf(source.url) || null : null}
                   withDetails={false}
-                  label={t('control.sounds.addSound')}
+                  label={t('control.sounds.musicAddSound')}
                   onChange={(id) => {
                     setPicking(id ? null : p);
                     if (id) send(p, { kind: 'sound', soundId: id });

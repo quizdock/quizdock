@@ -19,6 +19,7 @@ import { type RoomEffect, previewEffect } from './media/game-sounds';
 import { withThemeSounds } from './media/use-room-media';
 import { SimpleDialog } from './media/sound-button';
 import { formatPercent } from '@/lib/format';
+import { MEDIA_PATH } from '@/lib/media-url';
 import { MusicPeriodsControls } from './music-periods-panel';
 
 /**
@@ -85,9 +86,12 @@ export function SoundSlot({
   chosen,
   onChange,
   disabled = false,
+  addLabel,
 }: {
   /** Read by screen readers; the row around it says it on screen. */
   label: string;
+  /** The add button's text: an effect by default. */
+  addLabel?: string;
   none: string;
   mediaId: string | null;
   chosen: boolean;
@@ -117,7 +121,7 @@ export function SoundSlot({
           kind="audio"
           value={mediaId}
           withDetails={false}
-          label={t('control.sounds.addSound')}
+          label={addLabel ?? t('control.sounds.addSound')}
           onChange={(id) => onChange(id)}
         />
       ) : null}
@@ -148,8 +152,12 @@ export function GameSoundsControls({
       label: t('control.sounds.instanceMedia', { name: m.name || m.id }),
     })),
   ];
-  // The choice is kept as a URL on the screens' side: find its media back by it.
-  const idOf = (url: string | null) => options.find((o) => o.url === url)?.id ?? '';
+  // The choice is kept as a URL on the screens' side: find its media back by it. A sound
+  // just picked is a new use of its file (a new id) the list has not fetched yet: a
+  // library address holds its id.
+  const idOf = (url: string | null) =>
+    options.find((o) => o.url === url)?.id ??
+    (url?.startsWith(MEDIA_PATH) ? url.slice(MEDIA_PATH.length) : '');
   const picker = (
     label: string,
     url: string | null,
@@ -325,12 +333,18 @@ export function GameSoundsControls({
                   none={t('control.sounds.noMusic')}
                   mediaId={idOf(musicSound?.url ?? null) || null}
                   chosen={!!musicSound}
+                  addLabel={t('control.sounds.musicAddSound')}
                   onChange={(id) => onChange({ music: { preset, soundId: id ?? '' } })}
                 />
               </div>
             )}
             <p className="text-muted-foreground -mt-1 text-xs">{t(MUSIC_WHEN[preset])}</p>
-            <MusicPeriodsControls sounds={sounds} idOf={idOf} onChange={onChange} />
+            <MusicPeriodsControls
+              sounds={sounds}
+              idOf={idOf}
+              nameOf={(url) => options.find((o) => o.url === url)?.label ?? null}
+              onChange={onChange}
+            />
           </section>
         </>
       ) : null}

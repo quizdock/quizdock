@@ -223,7 +223,7 @@
       "musicOf": "{{period}}的音乐",
       "musicLikeGroup": "与有自己声音的阶段相同",
       "musicLike": "与{{period}}相同（{{file}}）",
-      "musicClearWarning": "{{periods}}播放{{period}}的音乐。没有它，它们将变为“无”。",
+      "musicClearWarning": "移除{{period}}的音乐后，跟随它的阶段也将变为“无”：{{periods}}。",
       "musicClearCancel": "取消",
       "musicClearConfirm": "仍然移除",
       "musicVolumeOf": "{{period}}的音量",
@@ -231,7 +231,9 @@
       "musicFadeOut": "结尾淡出",
       "musicUnderStep": "在题目或幻灯片自带声音之下",
       "musicUnderStepOff": "关闭",
-      "musicUnderStepHint": "为 0 时音乐退出：不会盖住听歌识曲。"
+      "musicUnderStepHint": "为 0 时音乐退出：不会盖住听歌识曲。",
+      "musicAddSound": "添加音乐",
+      "musicLikePlain": "与{{period}}相同"
     },
     "slideVideoMuted": "幻灯片的视频静音播放。",
     "phase": {
