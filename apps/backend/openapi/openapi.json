@@ -5033,6 +5033,26 @@
                   ],
                   "nullable": true
                 },
+                "fifty": {
+                  "type": "object",
+                  "properties": {
+                    "afterS": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 240
+                    },
+                    "penaltyPct": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    }
+                  },
+                  "required": [
+                    "afterS",
+                    "penaltyPct"
+                  ],
+                  "nullable": true
+                },
                 "timerAfterMedia": {
                   "type": "boolean"
                 },
@@ -5124,6 +5144,9 @@
                         "minimum": -9007199254740991,
                         "maximum": 9007199254740991,
                         "nullable": true
+                      },
+                      "struck": {
+                        "type": "boolean"
                       }
                     },
                     "required": [
@@ -5135,7 +5158,8 @@
                       "color",
                       "shape",
                       "isCorrect",
-                      "correctOrderIndex"
+                      "correctOrderIndex",
+                      "struck"
                     ]
                   }
                 },
@@ -5182,6 +5206,7 @@
                 "mediaPosition",
                 "mediaStyle",
                 "hint",
+                "fifty",
                 "timerAfterMedia",
                 "pointsMode",
                 "scoring",
@@ -6064,6 +6089,64 @@
                 "avgResponseMs": {
                   "type": "number",
                   "nullable": true
+                },
+                "hint": {
+                  "type": "object",
+                  "properties": {
+                    "atMs": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "after": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "lost": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "atMs",
+                    "after",
+                    "lost"
+                  ],
+                  "nullable": true
+                },
+                "fifty": {
+                  "type": "object",
+                  "properties": {
+                    "atMs": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "after": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "lost": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "struck": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "atMs",
+                    "after",
+                    "lost",
+                    "struck"
+                  ],
+                  "nullable": true
                 }
               },
               "required": [
@@ -6074,7 +6157,9 @@
                 "answerCount",
                 "correctCount",
                 "successRate",
-                "avgResponseMs"
+                "avgResponseMs",
+                "hint",
+                "fifty"
               ]
             }
           },
@@ -9741,6 +9826,26 @@
                   ],
                   "nullable": true
                 },
+                "fifty": {
+                  "type": "object",
+                  "properties": {
+                    "afterS": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 240
+                    },
+                    "penaltyPct": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    }
+                  },
+                  "required": [
+                    "afterS",
+                    "penaltyPct"
+                  ],
+                  "nullable": true
+                },
                 "timerAfterMedia": {
                   "type": "boolean"
                 },
@@ -9832,6 +9937,9 @@
                         "minimum": -9007199254740991,
                         "maximum": 9007199254740991,
                         "nullable": true
+                      },
+                      "struck": {
+                        "type": "boolean"
                       }
                     },
                     "required": [
@@ -9843,7 +9951,8 @@
                       "color",
                       "shape",
                       "isCorrect",
-                      "correctOrderIndex"
+                      "correctOrderIndex",
+                      "struck"
                     ]
                   }
                 },
@@ -9890,6 +9999,7 @@
                 "mediaPosition",
                 "mediaStyle",
                 "hint",
+                "fifty",
                 "timerAfterMedia",
                 "pointsMode",
                 "scoring",
@@ -11084,6 +11194,26 @@
                   ],
                   "nullable": true
                 },
+                "fifty": {
+                  "type": "object",
+                  "properties": {
+                    "afterS": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 240
+                    },
+                    "penaltyPct": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    }
+                  },
+                  "required": [
+                    "afterS",
+                    "penaltyPct"
+                  ],
+                  "nullable": true
+                },
                 "timerAfterMedia": {
                   "type": "boolean"
                 },
@@ -11175,6 +11305,9 @@
                         "minimum": -9007199254740991,
                         "maximum": 9007199254740991,
                         "nullable": true
+                      },
+                      "struck": {
+                        "type": "boolean"
                       }
                     },
                     "required": [
@@ -11186,7 +11319,8 @@
                       "color",
                       "shape",
                       "isCorrect",
-                      "correctOrderIndex"
+                      "correctOrderIndex",
+                      "struck"
                     ]
                   }
                 },
@@ -11233,6 +11367,7 @@
                 "mediaPosition",
                 "mediaStyle",
                 "hint",
+                "fifty",
                 "timerAfterMedia",
                 "pointsMode",
                 "scoring",
@@ -12260,6 +12395,26 @@
             ],
             "nullable": true
           },
+          "fifty": {
+            "type": "object",
+            "properties": {
+              "afterS": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 240
+              },
+              "penaltyPct": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "afterS",
+              "penaltyPct"
+            ],
+            "nullable": true
+          },
           "timeLimitS": {
             "default": 20,
             "type": "integer",
@@ -12381,6 +12536,9 @@
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 9007199254740991
+                },
+                "struck": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -12802,6 +12960,26 @@
             ],
             "nullable": true
           },
+          "fifty": {
+            "type": "object",
+            "properties": {
+              "afterS": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 240
+              },
+              "penaltyPct": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "afterS",
+              "penaltyPct"
+            ],
+            "nullable": true
+          },
           "timerAfterMedia": {
             "type": "boolean"
           },
@@ -12893,6 +13071,9 @@
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991,
                   "nullable": true
+                },
+                "struck": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -12904,7 +13085,8 @@
                 "color",
                 "shape",
                 "isCorrect",
-                "correctOrderIndex"
+                "correctOrderIndex",
+                "struck"
               ]
             }
           },
@@ -12951,6 +13133,7 @@
           "mediaPosition",
           "mediaStyle",
           "hint",
+          "fifty",
           "timerAfterMedia",
           "pointsMode",
           "scoring",
@@ -13347,6 +13530,26 @@
             ],
             "nullable": true
           },
+          "fifty": {
+            "type": "object",
+            "properties": {
+              "afterS": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 240
+              },
+              "penaltyPct": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "afterS",
+              "penaltyPct"
+            ],
+            "nullable": true
+          },
           "timeLimitS": {
             "default": 20,
             "type": "integer",
@@ -13468,6 +13671,9 @@
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 9007199254740991
+                },
+                "struck": {
+                  "type": "boolean"
                 }
               },
               "required": [

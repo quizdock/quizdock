@@ -143,7 +143,14 @@
     },
     "hint_empty": "提示需要文字或圖片。",
     "hint_two_visuals": "提示只能顯示圖片或影片，不能兩者都有。",
-    "hint_two_sounds": "提示的影片自帶聲音：不能再加其他音訊。"
+    "hint_two_sounds": "提示的影片自帶聲音：不能再加其他音訊。",
+    "fifty": {
+      "not_allowed": "50:50 只能刪去單選、多選或圖片選擇題的選項。",
+      "struck_without": "只有 50:50 能刪去選項。",
+      "struck_correct": "50:50 永遠不會刪去正確選項。",
+      "none_struck": "50:50 還沒有刪去任何選項。",
+      "one_wrong_stays": "50:50 至少保留一個錯誤選項。"
+    }
   },
   "validation": "部分欄位無效。",
   "internal": "內部錯誤。",

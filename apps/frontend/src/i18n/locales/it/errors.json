@@ -145,7 +145,14 @@
     },
     "hint_empty": "Un indizio ha bisogno di un testo o di un'immagine.",
     "hint_two_visuals": "Un indizio mostra un'immagine o un video, non entrambi.",
-    "hint_two_sounds": "Il video di un indizio ha il suo suono: nessun altro audio con esso."
+    "hint_two_sounds": "Il video di un indizio ha il suo suono: nessun altro audio con esso.",
+    "fifty": {
+      "not_allowed": "Un 50:50 cancella solo risposte di una scelta singola, multipla o per immagini.",
+      "struck_without": "Solo un 50:50 cancella risposte.",
+      "struck_correct": "Un 50:50 non cancella mai una risposta corretta.",
+      "none_struck": "Il 50:50 non cancella ancora nessuna risposta.",
+      "one_wrong_stays": "Un 50:50 lascia almeno una risposta sbagliata."
+    }
   },
   "validation": "Alcuni campi non sono validi.",
   "internal": "Errore interno.",

@@ -145,7 +145,14 @@
     },
     "hint_empty": "Un indice a besoin d’un texte ou d’une image.",
     "hint_two_visuals": "Un indice montre une image ou une vidéo, pas les deux.",
-    "hint_two_sounds": "La vidéo d’un indice a son propre son : pas d’autre audio avec elle."
+    "hint_two_sounds": "La vidéo d’un indice a son propre son : pas d’autre audio avec elle.",
+    "fifty": {
+      "not_allowed": "Un 50:50 ne raye que des réponses d’un choix simple, multiple ou d’images.",
+      "struck_without": "Seul un 50:50 raye des réponses.",
+      "struck_correct": "Un 50:50 ne raye jamais une bonne réponse.",
+      "none_struck": "Le 50:50 ne raye encore aucune réponse.",
+      "one_wrong_stays": "Un 50:50 laisse au moins une mauvaise réponse."
+    }
   },
   "validation": "Certains champs sont invalides.",
   "internal": "Erreur interne.",

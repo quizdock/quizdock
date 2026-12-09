@@ -296,6 +296,9 @@ model Question {
   mediaStyle         Json?           @map("media_style")
   /// Its hint (QuestionHint in @quiz-dock/contracts): text, start after the answers open, penalty; null = none.
   hint               Json?
+  /// Its 50:50 (QuestionFifty in @quiz-dock/contracts): start after the answers open, penalty;
+  /// the answers it strikes are its options marked `struck`. Null = none.
+  fifty              Json?
   /// The timer starts when the media ends (listen first, then answer); needs a known duration.
   timerAfterMedia    Boolean         @default(false) @map("timer_after_media")
   pointsMode         PointsMode      @default(standard) @map("points_mode")
@@ -336,6 +339,8 @@ model AnswerOption {
   shape             OptionShape
   isCorrect         Boolean     @default(false) @map("is_correct")
   correctOrderIndex Int?        @map("correct_order_index")
+  /// Struck by the question's 50:50: a wrong answer the author chose.
+  struck            Boolean     @default(false)
 
   question Question    @relation(fields: [questionId], references: [id], onDelete: Cascade)
   media    MediaAsset? @relation("OptionMedia", fields: [mediaId], references: [id])
@@ -571,6 +576,9 @@ model QuestionResultStat {
   successRate   Decimal @default(0) @map("success_rate")
   avgResponseMs Int?    @map("avg_response_ms")
   distribution  Json    @default("{}")
+  /// What its hint and its 50:50 cost (QuestionHintStats in the game): when each came, how
+  /// many answers came after it, the points they lost; null = neither was revealed.
+  hints         Json?
 
   sessionLog GameSessionLog @relation(fields: [sessionLogId], references: [id], onDelete: Cascade)
   question   Question?      @relation(fields: [questionId], references: [id], onDelete: SetNull)

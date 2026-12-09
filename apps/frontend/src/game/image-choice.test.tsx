@@ -87,3 +87,15 @@ describe('a picture answer elsewhere', () => {
     ]);
   });
 });
+
+describe('ImageChoiceGrid — a 50:50 out', () => {
+  it('a struck picture is said so and not picked', () => {
+    const onPick = vi.fn();
+    render(<ImageChoiceGrid options={pictures(3)} onPick={onPick} struckIds={['o0']} />);
+    const struck = screen.getByRole('button', { name: 'Picture 0 (rayée)' });
+    fireEvent.click(struck);
+    expect(onPick).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Picture 2' }));
+    expect(onPick).toHaveBeenCalledWith('o2');
+  });
+});

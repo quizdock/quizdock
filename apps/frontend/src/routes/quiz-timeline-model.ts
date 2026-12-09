@@ -1,5 +1,7 @@
 import {
+  FIFTY_TYPES,
   type QuestionMedia,
+  type QuestionTypeName,
   type QuizPace,
   type SlideBlock,
   questionDurationS,
@@ -9,7 +11,7 @@ import {
 import type { QuizItem } from '@/lib/quiz-items';
 
 /** What a step carries, drawn as icons on its block. */
-export type StepMark = 'image' | 'video' | 'audio' | 'hint' | 'explanation';
+export type StepMark = 'image' | 'video' | 'audio' | 'hint' | 'fifty' | 'explanation';
 
 /** One step of the quiz on its timeline, its length as the auto mode plays it. */
 export interface QuizTimelineStep {
@@ -91,6 +93,10 @@ export function quizTimeline(items: QuizItem[], pace: QuizPace): QuizTimelineSte
         }
       | null
       | undefined;
+    // A 50:50 plays only on a type it strikes answers of.
+    const fifty = FIFTY_TYPES.includes(q.type as QuestionTypeName)
+      ? (q.fifty as { afterS?: number } | null | undefined)
+      : null;
     return {
       id: item.id,
       kind: 'question',
@@ -108,6 +114,7 @@ export function quizTimeline(items: QuizItem[], pace: QuizPace): QuizTimelineSte
         ...(hint?.text || hint?.imageMediaId || hint?.videoMediaId || hint?.audioMediaId
           ? (['hint'] as const)
           : []),
+        ...(fifty ? (['fifty'] as const) : []),
         ...(q.type !== 'poll' && q.answerExplanation?.trim() ? (['explanation'] as const) : []),
       ],
       elements: questionElements(
@@ -116,6 +123,7 @@ export function quizTimeline(items: QuizItem[], pace: QuizPace): QuizTimelineSte
         hint?.text || hint?.imageMediaId || hint?.videoMediaId || hint?.audioMediaId ? hint : null,
         !!q.answerExplanation?.trim(),
         p,
+        fifty,
       ),
     };
   });
@@ -132,6 +140,7 @@ function questionElements(
   hint: { afterS?: number } | null | undefined,
   explains: boolean,
   p: ReturnType<typeof questionPhasesS>,
+  fifty?: { afterS?: number } | null,
 ): QuizTimelineStep['elements'] {
   const open = p.readingS;
   const closed = open + p.answersS + p.stretchS;
@@ -150,6 +159,10 @@ function questionElements(
   if (hint && typeof hint.afterS === 'number') {
     const at = Math.min(open + hint.afterS, closed);
     out.push({ kind: 'hint', row: 'visual', from: at, to: closed });
+  }
+  if (fifty && typeof fifty.afterS === 'number') {
+    const at = Math.min(open + fifty.afterS, closed);
+    out.push({ kind: 'fifty', row: 'visual', from: at, to: closed });
   }
   if (type !== 'poll' && explains && p.shownS > 0) {
     out.push({ kind: 'explanation', row: 'visual', from: closed, to: end });

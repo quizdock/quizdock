@@ -9,6 +9,7 @@ import type { QuestionDtoAcceptedAnswersItem } from './questionDtoAcceptedAnswer
 import type { QuestionDtoAudioTarget } from './questionDtoAudioTarget';
 import type { QuestionDtoBackgroundGradient } from './questionDtoBackgroundGradient';
 import type { QuestionDtoBackgroundStyle } from './questionDtoBackgroundStyle';
+import type { QuestionDtoFifty } from './questionDtoFifty';
 import type { QuestionDtoHint } from './questionDtoHint';
 import type { QuestionDtoMedia } from './questionDtoMedia';
 import type { QuestionDtoMediaPosition } from './questionDtoMediaPosition';
@@ -60,6 +61,8 @@ export interface QuestionDto {
   mediaStyle: QuestionDtoMediaStyle;
   /** @nullable */
   hint: QuestionDtoHint;
+  /** @nullable */
+  fifty: QuestionDtoFifty;
   timerAfterMedia: boolean;
   pointsMode: QuestionDtoPointsMode;
   scoring: QuestionDtoScoring;

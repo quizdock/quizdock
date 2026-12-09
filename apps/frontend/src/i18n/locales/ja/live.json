@@ -561,5 +561,15 @@
     "penaltyApplied": "ヒント：−{{penalty}} %（{{lost}} 点減点）",
     "imageAlt": "ヒントの画像",
     "replay": "もう一度再生"
+  },
+  "fifty": {
+    "struck_one": "50:50 — {{count}} 個の選択肢を消去",
+    "struck_other": "50:50 — {{count}} 個の選択肢を消去",
+    "struckLabel": "{{answer}}（消去）",
+    "costs": "今からの回答はこの問題の得点が {{penalty}} % 減ります",
+    "planned": "50:50 {{seconds}} 秒 · −{{penalty}} %",
+    "revealed_one": "50:50 公開 · {{count}} 個消去 · −{{penalty}} %",
+    "revealed_other": "50:50 公開 · {{count}} 個消去 · −{{penalty}} %",
+    "penaltyApplied": "50:50：−{{penalty}} %（{{lost}} 点減点）"
   }
 }

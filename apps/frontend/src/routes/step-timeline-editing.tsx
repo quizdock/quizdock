@@ -1,6 +1,7 @@
 import {
   MessageCircle,
   Image as ImageIcon,
+  CircleSlash2,
   Lightbulb,
   type LucideIcon,
   Music,
@@ -33,6 +34,7 @@ export const KIND_ICON: Record<AddableKind, LucideIcon> = {
   reveal: Sparkles,
   explanation: MessageCircle,
   hint: Lightbulb,
+  fifty: CircleSlash2,
 };
 
 /** Each kind its own colour, so the list reads at a glance: the channel's for the media. */
@@ -43,6 +45,7 @@ const KIND_COLOR: Record<AddableKind, string> = {
   reveal: 'var(--timeline-time)',
   explanation: 'var(--answer-pink)',
   hint: 'var(--warning)',
+  fifty: 'var(--warning)',
 };
 
 /**

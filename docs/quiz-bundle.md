@@ -6,7 +6,7 @@ is what a Quiz Store repository holds.
 
 **JSON Schema.** The manifest is published as a JSON Schema (draft 2020-12),
 one file per manifest version, in [`schema/`](../schema/) — currently
-[`quiz-bundle.v9.json`](../schema/quiz-bundle.v9.json). It is generated from the
+[`quiz-bundle.v10.json`](../schema/quiz-bundle.v10.json). It is generated from the
 importer's own schema and a test keeps the two in step, so a tool outside
 QuizDock (a community store, a CI check) validates exactly what an import
 accepts. A published version is never rewritten: a change to the format comes
@@ -175,6 +175,9 @@ Contributors changing the bundle schema or a content schema run
   never with an `audio`), one of them at least, `afterS` (seconds after the
   answers open) and `penaltyPct` (the share of the question's points an answer
   given after it loses, 0 to 100).
+- `fifty` (version 10): a question's 50:50 — `afterS` and `penaltyPct`, as a
+  hint's; single, multiple and picture choices only. The answers it strikes carry
+  `struck: true`: wrong ones, at least one, never every wrong one.
 - A step's `background` (version 8): its background as one object — `image` (a
   media path) or `gradient`, `textTone`, and how it is laid: `mode` (`watermark`
   centred, `cover` filling the screen, `contain` whole on its `color`, `pattern`
@@ -233,7 +236,7 @@ at `null`. An imported bundle keeps whatever it carried, except its identity
 
 | Field | Type | Meaning |
 |---|---|---|
-| `version` (top level) | integer | Manifest schema version, up to `9`. An export stamps the **lowest version it needs** — `3`, `4` once a waveform is `hidden`, `5` once a slide carries a video or an audio, `6` once a question is an image choice, `7` once a question's picture or video sits above or beside its text (`mediaPosition`), `8` once the quiz carries a theme or a step a laid-out `background`, `9` once a question's picture or video sits behind its text or alone (`mediaPosition` `behind`, `alone`) or is framed (`mediaStyle`), a question has a `hint`, or a slide has its own `image`, `mediaPosition` or `mediaStyle` — so an instance whose importer stops at an older version still takes a quiz that uses nothing newer. Absent in the earliest bundles: read as `0`, same layout. A bundle from a newer schema is refused. |
+| `version` (top level) | integer | Manifest schema version, up to `10`. An export stamps the **lowest version it needs** — `3`, `4` once a waveform is `hidden`, `5` once a slide carries a video or an audio, `6` once a question is an image choice, `7` once a question's picture or video sits above or beside its text (`mediaPosition`), `8` once the quiz carries a theme or a step a laid-out `background`, `9` once a question's picture or video sits behind its text or alone (`mediaPosition` `behind`, `alone`) or is framed (`mediaStyle`), a question has a `hint`, or a slide has its own `image`, `mediaPosition` or `mediaStyle`, `10` once a question has a `fifty` — so an instance whose importer stops at an older version still takes a quiz that uses nothing newer. Absent in the earliest bundles: read as `0`, same layout. A bundle from a newer schema is refused. |
 | `media` (top level) | object | What each media file carries beyond its bytes, keyed by the same path the items reference: an `alt`, the description read aloud by screen readers (version 2); for an audio or a video, what the editor measured (version 3) — `durationMs`, `peaks` (200 values in 0–1, the waveform the screens draw), `origin` (`upload` or `recording`), `loudnessLufs` and `peakDbfs` (the playback gain). An audio needs `durationMs` and `peaks`. Absent in a version 1 bundle, and an image with no alternative text simply has no entry. |
 | `slug` | `^[a-z0-9]+(-[a-z0-9]+)*$`, ≤ 60 | The identity that travels — never an internal id. Fixed by the owner's first export (derived from the title); the zip is named after it. Ignored on import: a copy carries nothing of its origin and gets its own slug at its first export. |
 | `namespace` | string or `null` | Reserved for a Store submission (`<username>/<slug>`); `null` on a local export. Ignored on import. |

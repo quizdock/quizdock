@@ -441,14 +441,16 @@
       "unknown": "時長尚未知",
       "reveal": "逐步顯現：{{seconds}} 秒",
       "explanation": "解析，與正確答案一同顯示",
-      "hint": "提示，從 {{seconds}} 秒起"
+      "hint": "提示，從 {{seconds}} 秒起",
+      "fifty": "50:50，從 {{seconds}} 秒起"
     },
     "label": {
       "image": "圖片",
       "video": "影片",
       "reveal": "顯現",
       "explanation": "解析",
-      "hint": "提示"
+      "hint": "提示",
+      "fifty": "50:50"
     },
     "add": "新增元素",
     "clear": "移除所有媒體",
@@ -468,7 +470,9 @@
       "explanation": "解析",
       "explanationHint": "與正確答案一同顯示",
       "hint": "提示",
-      "hintHint": "作答過程中的線索，代價是本題部分分數"
+      "hintHint": "作答過程中的線索，代價是本題部分分數",
+      "fifty": "50:50",
+      "fiftyHint": "在答題過程中刪去錯誤選項，代價是本題的部分分數"
     },
     "refused": {
       "imageChoice": "圖片選擇題不能有自己的圖片或影片。",
@@ -483,7 +487,10 @@
       "pollExplanation": "投票沒有需要解析的正確答案。",
       "oneExplanation": "每題一個解析。",
       "oneHint": "每題一個提示。",
-      "oneSlideVisual": "簡報只能顯示圖片或影片，不能兩者都有。"
+      "oneSlideVisual": "簡報只能顯示圖片或影片，不能兩者都有。",
+      "oneFifty": "每題一個 50:50。",
+      "fiftyType": "50:50 只刪去單選、多選或圖片選擇題的選項。",
+      "fiftyOneWrong": "50:50 需要至少兩個錯誤選項：總會留下一個。"
     },
     "clearConfirm": {
       "title": "移除所有媒體？",
@@ -585,7 +592,17 @@
       "alone": "只有圖片或影片，取代區塊。"
     },
     "conflicts": "衝突：{{n}}",
-    "conflictTip": "提示的聲音蓋過了題目的聲音：遊戲中以提示為準。"
+    "conflictTip": "提示的聲音蓋過了題目的聲音：遊戲中以提示為準。",
+    "fifty": {
+      "answers": "要刪去的選項",
+      "answer": "選項 {{n}}",
+      "strike": "刪去",
+      "struck": "已刪去",
+      "stays": "保留",
+      "count_one": "{{wrong}} 個錯誤選項中已刪去 {{count}} 個：從 50:50 起在螢幕上變灰並打叉。",
+      "count_other": "{{wrong}} 個錯誤選項中已刪去 {{count}} 個：從 50:50 起在螢幕上變灰並打叉。",
+      "rule": "在 50:50 之後作答，除提示外還將失去本題 {{penalty}}% 的分數；連對獎勵不受影響。主持人的提示開關也會關閉它。"
+    }
   },
   "preview": {
     "view": "預覽（玩家視角）",

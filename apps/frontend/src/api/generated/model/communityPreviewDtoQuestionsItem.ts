@@ -9,6 +9,7 @@ import type { CommunityPreviewDtoQuestionsItemAcceptedAnswersItem } from './comm
 import type { CommunityPreviewDtoQuestionsItemAudioTarget } from './communityPreviewDtoQuestionsItemAudioTarget';
 import type { CommunityPreviewDtoQuestionsItemBackgroundGradient } from './communityPreviewDtoQuestionsItemBackgroundGradient';
 import type { CommunityPreviewDtoQuestionsItemBackgroundStyle } from './communityPreviewDtoQuestionsItemBackgroundStyle';
+import type { CommunityPreviewDtoQuestionsItemFifty } from './communityPreviewDtoQuestionsItemFifty';
 import type { CommunityPreviewDtoQuestionsItemHint } from './communityPreviewDtoQuestionsItemHint';
 import type { CommunityPreviewDtoQuestionsItemMedia } from './communityPreviewDtoQuestionsItemMedia';
 import type { CommunityPreviewDtoQuestionsItemMediaPosition } from './communityPreviewDtoQuestionsItemMediaPosition';
@@ -60,6 +61,8 @@ export type CommunityPreviewDtoQuestionsItem = {
   mediaStyle: CommunityPreviewDtoQuestionsItemMediaStyle;
   /** @nullable */
   hint: CommunityPreviewDtoQuestionsItemHint;
+  /** @nullable */
+  fifty: CommunityPreviewDtoQuestionsItemFifty;
   timerAfterMedia: boolean;
   pointsMode: CommunityPreviewDtoQuestionsItemPointsMode;
   scoring: CommunityPreviewDtoQuestionsItemScoring;

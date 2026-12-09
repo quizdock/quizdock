@@ -449,14 +449,16 @@
       "unknown": "Długość jeszcze nieznana",
       "reveal": "Stopniowe odsłanianie: {{seconds}} s",
       "explanation": "Wyjaśnienie, pokazane z poprawną odpowiedzią",
-      "hint": "Podpowiedź, od {{seconds}} s"
+      "hint": "Podpowiedź, od {{seconds}} s",
+      "fifty": "50:50, od {{seconds}} s"
     },
     "label": {
       "image": "Obraz",
       "video": "Wideo",
       "reveal": "Odsłanianie",
       "explanation": "Wyjaśnienie",
-      "hint": "Podpowiedź"
+      "hint": "Podpowiedź",
+      "fifty": "50:50"
     },
     "add": "Dodaj element",
     "clear": "Usuń wszystkie media",
@@ -476,7 +478,9 @@
       "explanation": "Wyjaśnienie",
       "explanationHint": "Pokazane z poprawną odpowiedzią",
       "hint": "Podpowiedź",
-      "hintHint": "Pomoc w trakcie pytania w zamian za część punktów"
+      "hintHint": "Pomoc w trakcie pytania w zamian za część punktów",
+      "fifty": "50:50",
+      "fiftyHint": "Skreśla błędne odpowiedzi w trakcie pytania, kosztem części jego punktów"
     },
     "refused": {
       "imageChoice": "Wybór obrazów nie ma własnego obrazu ani wideo.",
@@ -491,7 +495,10 @@
       "pollExplanation": "Ankieta nie ma poprawnej odpowiedzi do wyjaśnienia.",
       "oneExplanation": "Jedno wyjaśnienie na pytanie.",
       "oneHint": "Jedna podpowiedź na pytanie.",
-      "oneSlideVisual": "Slajd pokazuje obraz albo wideo, nie oba naraz."
+      "oneSlideVisual": "Slajd pokazuje obraz albo wideo, nie oba naraz.",
+      "oneFifty": "Jedno 50:50 na pytanie.",
+      "fiftyType": "50:50 skreśla odpowiedzi w pytaniu jednokrotnego, wielokrotnego wyboru lub z obrazami.",
+      "fiftyOneWrong": "50:50 wymaga co najmniej dwóch błędnych odpowiedzi: jedna zawsze zostaje."
     },
     "clearConfirm": {
       "title": "Usunąć wszystkie media?",
@@ -593,7 +600,19 @@
       "alone": "Sam obraz lub wideo, zamiast bloków."
     },
     "conflicts": "Konflikty: {{n}}",
-    "conflictTip": "Dźwięk podpowiedzi zagłusza dźwięk pytania: w grze pierwszeństwo ma podpowiedź."
+    "conflictTip": "Dźwięk podpowiedzi zagłusza dźwięk pytania: w grze pierwszeństwo ma podpowiedź.",
+    "fifty": {
+      "answers": "Odpowiedzi do skreślenia",
+      "answer": "Odpowiedź {{n}}",
+      "strike": "Skreśl",
+      "struck": "Skreślona",
+      "stays": "Zostaje",
+      "count_one": "Skreślono {{count}} z {{wrong}} błędnych odpowiedzi: od 50:50 szara i przekreślona na ekranach.",
+      "count_few": "Skreślono {{count}} z {{wrong}} błędnych odpowiedzi: od 50:50 szare i przekreślone na ekranach.",
+      "count_many": "Skreślono {{count}} z {{wrong}} błędnych odpowiedzi: od 50:50 szare i przekreślone na ekranach.",
+      "count_other": "Skreślono {{count}} z {{wrong}} błędnych odpowiedzi: od 50:50 szare i przekreślone na ekranach.",
+      "rule": "Odpowiedzi udzielone po 50:50 tracą {{penalty}} % punktów za pytanie, oprócz podpowiedzi; seria pozostaje nietknięta. Przełącznik podpowiedzi prowadzącego wyłącza je również."
+    }
   },
   "preview": {
     "view": "Podgląd (widok uczestnika)",

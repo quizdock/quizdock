@@ -4,7 +4,7 @@
 > [discussion #288](https://github.com/orgs/quizdock/discussions/288). Hints are a track on the question timeline
 > ([SPECIFICATIONS-QUESTION-TIMELINE.md](./SPECIFICATIONS-QUESTION-TIMELINE.md)), which comes first.
 
-Status: **lot 1 delivered on `dev`** (2026-11-19), with hints holding a picture, a sound or a video (2026-11-20); not released yet. Lot 2 waits for the answers asked in discussion #288.
+Status: **lot 1 delivered** (2026-11-19), with hints holding a picture, a sound or a video (2026-11-20). Lot 2's 50:50 and report built on a branch (2026-12-08); the room vote and the random 50:50 wait.
 
 ---
 
@@ -35,6 +35,9 @@ Status: **lot 1 delivered on `dev`** (2026-11-19), with hints holding a picture,
   host's switch is on. Turned on later, it reveals at once.
 - **The 50:50 strikes the answers the author chose** (2026-11-18); a random mode, drawn by the server, may come
   later. Either way the server sends only the struck options, never the right answer before the reveal.
+- **The 50:50 is its own element** (2026-12-08), beside the hint: its own start and penalty; an answer given after
+  both loses the two shares added up, 100 % at most. The author picks the struck answers and changes them at will;
+  a right answer is never struck, and one wrong answer always stays. Struck answers are greyed and crossed out.
 - **The author decides, the engine does not arbitrate.** The timeline flags overlaps on the hint itself (QUESTION-TIMELINE §3).
   In play, **the hint wins**: its sound takes over the question's.
 - **The host's switch**: hints can be turned on and off live from the console. When the current question carries a

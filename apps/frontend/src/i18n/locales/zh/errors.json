@@ -143,7 +143,14 @@
     },
     "hint_empty": "提示需要文字或图片。",
     "hint_two_visuals": "提示只能显示图片或视频，不能两者都有。",
-    "hint_two_sounds": "提示的视频自带声音：不能再加其他音频。"
+    "hint_two_sounds": "提示的视频自带声音：不能再加其他音频。",
+    "fifty": {
+      "not_allowed": "50:50 只能划掉单选、多选或图片选择题的选项。",
+      "struck_without": "只有 50:50 能划掉选项。",
+      "struck_correct": "50:50 永远不会划掉正确选项。",
+      "none_struck": "50:50 还没有划掉任何选项。",
+      "one_wrong_stays": "50:50 至少保留一个错误选项。"
+    }
   },
   "validation": "部分字段无效。",
   "internal": "内部错误。",

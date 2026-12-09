@@ -226,6 +226,27 @@ export interface ScoreInput {
   isLate?: boolean;
   /** Given after the question's hint: this share (%) of its question points goes (SPECIFICATIONS-HINTS). */
   hintPenaltyPct?: number;
+  /** Given after the question's 50:50: this share (%) goes too, on top of the hint's. */
+  fiftyPenaltyPct?: number;
+}
+
+/**
+ * What the hint and the 50:50 took of a share of the points: their total, split between
+ * them by their penalties (the 50:50 takes the rounding).
+ */
+function lostTo(
+  full: number,
+  timed: number,
+  share: number,
+  hintPct: number,
+  fiftyPct: number,
+): { hintLost?: number; fiftyLost?: number } {
+  const total = Math.round(full * share) - Math.round(timed * share);
+  const hintLost = hintPct > 0 ? Math.round((total * hintPct) / (hintPct + fiftyPct)) : 0;
+  return {
+    ...(hintPct > 0 ? { hintLost } : {}),
+    ...(fiftyPct > 0 ? { fiftyLost: total - hintLost } : {}),
+  };
 }
 
 /**
@@ -236,7 +257,15 @@ export interface ScoreInput {
  * - Sinon, réponse incorrecte OU hors délai : 0 point et série remise à 0.
  */
 export function scoreAnswer(input: ScoreInput): ScoreResult {
-  const { question, answer, tMs, prevStreak, isLate = false, hintPenaltyPct = 0 } = input;
+  const {
+    question,
+    answer,
+    tMs,
+    prevStreak,
+    isLate = false,
+    hintPenaltyPct = 0,
+    fiftyPenaltyPct = 0,
+  } = input;
   const credit = isLate ? 0 : creditFor(question, answer);
   const correct = credit === 1;
 
@@ -256,10 +285,10 @@ export function scoreAnswer(input: ScoreInput): ScoreResult {
     question.pointsMode === PointsMode.Fixed
       ? question.basePoints
       : timePoints(question.basePoints, tMs / 1000, question.timeLimitS);
-  // The hint takes its share of the question's points, never of the streak bonus.
-  const timed = withHint(full, hintPenaltyPct);
-  const lost = (share: number) =>
-    hintPenaltyPct > 0 ? { hintLost: Math.round(full * share) - Math.round(timed * share) } : {};
+  // The hint and the 50:50 take their shares of the question's points, never of the
+  // streak bonus; together, never more than all of them.
+  const timed = withHint(full, hintPenaltyPct + fiftyPenaltyPct);
+  const lost = (share: number) => lostTo(full, timed, share, hintPenaltyPct, fiftyPenaltyPct);
   if (!correct) {
     // Partial credit: a share of the points; the streak neither grows nor breaks.
     return {

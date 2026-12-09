@@ -46,6 +46,10 @@ given after the hint still grows the streak. A wrong answer stays at 0. A hint n
 revealed (hints switched off, or its time not reached) costs nothing. What the hint
 took is kept with the answer (`hintLost`).
 
+A question's 50:50 has its own `penaltyPct`, taken the same way from an answer given
+after it. An answer given after both loses the two shares added up, 100 % at most;
+the loss is split between them by their shares (`hintLost`, `fiftyLost`).
+
 ## Ranking (`apps/backend/src/game/results.ts`, `rankPlayers`)
 
 A quiz's leaderboard, podium and archived `finalRank` order players by score,

@@ -44,8 +44,9 @@ export const BUNDLE_FORMAT = 'quizdock/quiz';
  * Version 9: a question's picture or video may sit behind its text, or alone in its place
  * (`mediaPosition` `behind`, `alone`), and be framed and revealed (`mediaStyle`); a question's
  * hint (`hint`).
+ * Version 10: a question's 50:50 (`fifty`), striking the answers marked `struck`.
  */
-export const BUNDLE_VERSION = 9;
+export const BUNDLE_VERSION = 10;
 
 /** Whether a slide item uses what version 5 brought: a video, a sound (#125). */
 function slideUsesMedia(it: SlideBundleItem): boolean {
@@ -58,6 +59,7 @@ function slideUsesMedia(it: SlideBundleItem): boolean {
  * that uses nothing newer.
  */
 export function bundleVersionOf(items: QuizBundle['items'], theme?: QuizBundle['theme']): number {
+  if (items.some((it) => it.kind === 'question' && !!it.fifty)) return 10;
   if (
     items.some(
       (it) =>
@@ -196,6 +198,8 @@ const optionBundleSchema = z.object({
   shape: z.string(),
   isCorrect: z.boolean().optional(),
   correctOrderIndex: z.number().int().optional(),
+  /** Struck by the question's 50:50 (version 10); absent = no. */
+  struck: z.boolean().optional(),
 });
 
 export const questionBundleSchema = z.object({
@@ -227,6 +231,13 @@ export const questionBundleSchema = z.object({
       video: mediaPathSchema.optional(),
       /** A sound, alone or with a text or a picture. */
       audio: mediaPathSchema.optional(),
+      afterS: z.number().int().min(0).max(240),
+      penaltyPct: z.number().int().min(0).max(100),
+    })
+    .optional(),
+  /** Its 50:50 (version 10): its start after the answers open, its penalty; it strikes the options marked `struck`. */
+  fifty: z
+    .object({
       afterS: z.number().int().min(0).max(240),
       penaltyPct: z.number().int().min(0).max(100),
     })

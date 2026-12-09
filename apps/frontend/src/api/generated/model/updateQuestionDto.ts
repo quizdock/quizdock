@@ -9,6 +9,7 @@ import type { UpdateQuestionDtoAcceptedAnswersItem } from './updateQuestionDtoAc
 import type { UpdateQuestionDtoAudioTarget } from './updateQuestionDtoAudioTarget';
 import type { UpdateQuestionDtoBackgroundGradient } from './updateQuestionDtoBackgroundGradient';
 import type { UpdateQuestionDtoBackgroundStyle } from './updateQuestionDtoBackgroundStyle';
+import type { UpdateQuestionDtoFifty } from './updateQuestionDtoFifty';
 import type { UpdateQuestionDtoHint } from './updateQuestionDtoHint';
 import type { UpdateQuestionDtoMedia } from './updateQuestionDtoMedia';
 import type { UpdateQuestionDtoMediaPosition } from './updateQuestionDtoMediaPosition';
@@ -47,6 +48,8 @@ export interface UpdateQuestionDto {
   mediaStyle?: UpdateQuestionDtoMediaStyle;
   /** @nullable */
   hint?: UpdateQuestionDtoHint;
+  /** @nullable */
+  fifty?: UpdateQuestionDtoFifty;
   /**
      * @minimum 5
      * @maximum 240

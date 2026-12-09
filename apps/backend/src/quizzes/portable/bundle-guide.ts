@@ -89,13 +89,14 @@ export const GUIDE_FIELDS = {
       'mediaPosition',
       'mediaStyle',
       'hint',
+      'fifty',
       'timerAfterMedia',
       'multiSelect',
     ],
   },
   option: {
     described: ['text', 'color', 'shape', 'isCorrect', 'correctOrderIndex'],
-    left: ['media', 'alt'],
+    left: ['media', 'alt', 'struck'],
   },
   slide: {
     described: ['kind', 'blocks'],

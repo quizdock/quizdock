@@ -3,6 +3,7 @@ import {
   AUDIO_TARGETS,
   MEDIA_POSITIONS,
   mediaStyleSchema,
+  questionFiftySchema,
   questionHintSchema,
   WAVEFORM_SIZES,
   questionMediaSchema,
@@ -25,6 +26,8 @@ export const answerOptionSchema = z.object({
   shape: z.enum(['triangle', 'diamond', 'circle', 'square', 'star', 'hexagon', 'heart', 'cross']),
   isCorrect: z.boolean(),
   correctOrderIndex: z.number().int().nullable(),
+  /** Struck by the question's 50:50. */
+  struck: z.boolean(),
 });
 
 export const acceptedAnswerSchema = z.object({
@@ -63,6 +66,8 @@ export const questionSchema = z.object({
   mediaStyle: mediaStyleSchema.nullable(),
   /** Its hint; null = none. */
   hint: questionHintSchema.nullable(),
+  /** Its 50:50; null = none. */
+  fifty: questionFiftySchema.nullable(),
   /** The timer starts when the media ends. */
   timerAfterMedia: z.boolean(),
   pointsMode: z.enum(['standard', 'double', 'none', 'fixed']),

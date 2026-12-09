@@ -13,6 +13,8 @@ import type {
 } from '@quiz-dock/contracts';
 import {
   mediaStyleSchema,
+  fiftyStruck,
+  questionFiftySchema,
   questionHintSchema,
   type AudioTarget,
   LOUDNESS_TARGET_LUFS,
@@ -32,7 +34,13 @@ import { QUESTION_MEDIA_INCLUDE, liveMediaOf } from '../questions/question-media
 import { MEDIA_LEAD_MS } from './game.keys';
 import { settings } from '../admin/settings/settings.service';
 import { basePointsFor } from './scoring';
-import type { QuizSnapshot, SnapshotHint, SnapshotQuestion, SnapshotSlide } from './game.types';
+import type {
+  QuizSnapshot,
+  SnapshotFifty,
+  SnapshotHint,
+  SnapshotQuestion,
+  SnapshotSlide,
+} from './game.types';
 import type {
   SlideBlock,
   SlideGradient,
@@ -172,6 +180,7 @@ export function buildSnapshot(
             ),
         timerAfterMedia: listensFirst,
         ...hintOf(q.hint, hintMedia, quiz.loudnessTargetLufs, quiz.mediaTailS),
+        ...fiftyOf(q.fifty, q.options),
         revealDelayS: q.revealDelayS ?? null,
         audioTarget: q.audioTarget ?? null,
         basePoints: basePointsFor(q.pointsMode as PointsMode),
@@ -402,6 +411,10 @@ export function buildQuestionStart(
     ...(question.hint
       ? { hint: { afterS: question.hint.afterS, penaltyPct: question.hint.penaltyPct } }
       : {}),
+    // So for the 50:50: the answers it strikes wait for it.
+    ...(question.fifty
+      ? { fifty: { afterS: question.fifty.afterS, penaltyPct: question.fifty.penaltyPct } }
+      : {}),
     background: question.background,
     textTone: question.textTone,
     textOutline: question.textOutline,
@@ -474,6 +487,20 @@ export function slideTitle(blocks: SlideBlock[]): string {
     return plain.length > 80 ? `${plain.slice(0, 79)}…` : plain;
   }
   return '';
+}
+
+/**
+ * A stored 50:50 as the game plays it: the options it strikes, by id. None when it strikes
+ * nothing it may (a right answer, or every wrong one): then it is not played.
+ */
+function fiftyOf(
+  stored: unknown,
+  options: readonly { id: string; isCorrect: boolean; struck: boolean }[],
+): { fifty?: SnapshotFifty } {
+  const parsed = questionFiftySchema.safeParse(stored);
+  const struck = parsed.success ? fiftyStruck(options) : null;
+  if (!parsed.success || !struck) return {};
+  return { fifty: { ...parsed.data, struck: struck.map((i) => options[i].id) } };
 }
 
 /** The ids of the media a stored hint holds: loaded with the quiz for its snapshot. */

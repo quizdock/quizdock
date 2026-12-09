@@ -4,6 +4,8 @@ import {
   MEDIA_POSITION_DEFAULT,
   type MediaPosition,
   type MediaStyle,
+  FIFTY_TYPES,
+  type QuestionFifty,
   type QuestionHint,
   NO_QUESTION_MEDIA,
   OPTION_COLORS,
@@ -45,6 +47,8 @@ export interface OptionValue {
   mediaId: string | null;
   /** Its alternative text, in the quiz's language (image choice). */
   alt: string;
+  /** Struck by the question's 50:50: a wrong answer the author chose. */
+  struck: boolean;
 }
 export interface FormValues {
   type: QType;
@@ -64,6 +68,8 @@ export interface FormValues {
   mediaStyle: MediaStyle;
   /** A clue revealed during the question, for part of its points (SPECIFICATIONS-HINTS). */
   hint: QuestionHint | null;
+  /** Wrong answers struck during the question, for part of its points; which ones, on the options. */
+  fifty: QuestionFifty | null;
   /** Listen first: the timer starts when the media ends. */
   timerAfterMedia: boolean;
   pointsMode: 'standard' | 'double' | 'none' | 'fixed';
@@ -92,6 +98,7 @@ export function newOption(i: number, text = '', isCorrect = false): OptionValue 
     correctOrderIndex: i,
     mediaId: null,
     alt: '',
+    struck: false,
   };
 }
 
@@ -110,6 +117,7 @@ export function initialValues(q?: QuizDetailDtoQuestionsItem): FormValues {
       mediaPosition: MEDIA_POSITION_DEFAULT,
       mediaStyle: {},
       hint: null,
+      fifty: null,
       timerAfterMedia: false,
       pointsMode: 'standard',
       scoring: 'standard',
@@ -139,6 +147,7 @@ export function initialValues(q?: QuizDetailDtoQuestionsItem): FormValues {
     mediaPosition: (q.mediaPosition as MediaPosition | undefined) ?? MEDIA_POSITION_DEFAULT,
     mediaStyle: (q.mediaStyle as MediaStyle | null | undefined) ?? {},
     hint: (q.hint as QuestionHint | null | undefined) ?? null,
+    fifty: (q.fifty as QuestionFifty | null | undefined) ?? null,
     timerAfterMedia: q.timerAfterMedia ?? false,
     // A poll is stored as 'none', which the menu does not offer: the poll's own
     // setting stays out of the form, so a change of type starts from 'standard'.
@@ -156,6 +165,7 @@ export function initialValues(q?: QuizDetailDtoQuestionsItem): FormValues {
       correctOrderIndex: o.correctOrderIndex ?? i,
       mediaId: o.mediaId ?? null,
       alt: o.alt ?? '',
+      struck: o.struck ?? false,
     })),
     acceptedAnswers: q.acceptedAnswers.map((a) => ({ text: a.text })),
   };
@@ -169,10 +179,12 @@ export function withDefaults(draft: FormValues): FormValues {
     // A draft from before the picture's options.
     mediaStyle: draft.mediaStyle ?? {},
     hint: draft.hint ?? null,
+    fifty: draft.fifty ?? null,
     options: draft.options.map((o) => ({
       ...o,
       mediaId: o.mediaId ?? null,
       alt: o.alt ?? '',
+      struck: o.struck ?? false,
     })),
   };
 }
@@ -224,6 +236,11 @@ export function mediaHasSound(media: QuestionMedia): boolean {
 /** The engine's default reading window before answers open (GAME_READ_DELAY_MS), for the hint. */
 export const READ_DELAY_DEFAULT_MS = 3000;
 
+/** The 50:50 worth sending: only on a type it strikes answers of. */
+const fiftyOf = (v: FormValues) => (v.fifty && FIFTY_TYPES.includes(v.type) ? v.fifty : null);
+/** An answer the 50:50 strikes: with one, and never a right answer. */
+const struckOf = (v: FormValues, o: OptionValue) => !!fiftyOf(v) && o.struck && !o.isCorrect;
+
 /** Construit le payload API en n'envoyant que les champs pertinents pour le type. */
 export function buildPayload(v: FormValues) {
   const base = {
@@ -249,6 +266,7 @@ export function buildPayload(v: FormValues) {
             audioMediaId: v.hint.audioMediaId ?? null,
           }
         : null,
+    fifty: fiftyOf(v),
     // Only with a media to wait for; the server also falls back when its length is unknown.
     timerAfterMedia: mediaHasSound(v.media) && v.timerAfterMedia,
     // 'none' is a poll's: a restored draft may still carry it after a change of type.
@@ -281,6 +299,7 @@ export function buildPayload(v: FormValues) {
         color: o.color as (typeof OPTION_COLORS)[number],
         shape: o.shape as (typeof OPTION_SHAPES)[number],
         isCorrect: o.isCorrect,
+        struck: struckOf(v, o) || undefined,
       })),
     };
   }
@@ -295,6 +314,7 @@ export function buildPayload(v: FormValues) {
         shape: o.shape as (typeof OPTION_SHAPES)[number],
         isCorrect: o.isCorrect,
         correctOrderIndex: v.type === 'ordering' ? o.correctOrderIndex : undefined,
+        struck: struckOf(v, o) || undefined,
       })),
     };
   }

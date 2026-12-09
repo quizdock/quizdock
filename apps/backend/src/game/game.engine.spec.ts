@@ -795,6 +795,55 @@ describe('GameEngine (characterization)', () => {
       );
     });
 
+    it('a 50:50 strikes its answers at its time; the answers after it lose its share too', async () => {
+      const wrong = option(false);
+      const q = question({
+        pointsMode: PointsMode.Fixed,
+        options: [option(true), wrong, option(false)],
+        hint: { text: 'Choisie en 1923', afterS: 0, penaltyPct: 25 },
+        fifty: { afterS: 0, penaltyPct: 25, struck: [wrong.id] },
+      });
+      const t0 = await startedAt(snapshotOf([q]), { p1: player('Ann'), p2: player('Bob') });
+      // When it comes and what it costs, never what it strikes, before it is out.
+      const start = roomOf<{ fifty?: unknown }>('question:start')[0];
+      expect(start.fifty).toEqual({ afterS: 0, penaltyPct: 25 });
+      expect(JSON.stringify(start)).not.toContain('struck');
+      const right = await rightOption();
+      await engine.submit(pin, 'p1', 0, right, t0);
+      await eventually(async () => roomOf('question:fifty').length > 0);
+      await eventually(async () => roomOf('question:hint').length > 0);
+      const fifty = roomOf<{ struck: string[]; revealedAt: number }>('question:fifty')[0];
+      expect(fifty).toMatchObject({ questionIndex: 0, struck: [wrong.id], penaltyPct: 25 });
+      const after = Math.max(
+        fifty.revealedAt,
+        roomOf<{ revealedAt: number }>('question:hint')[0].revealedAt,
+      );
+      await engine.submit(pin, 'p2', 0, right, after + 1);
+      const answers = await game.answers(gameId, 0);
+      // After both: half the points, each share told apart.
+      expect(answers.get('p2')).toMatchObject({ hinted: true, fiftied: true });
+      const full = answers.get('p1')!.pointsAwarded;
+      expect(answers.get('p2')!.pointsAwarded).toBe(Math.round(full * 0.5));
+      expect(answers.get('p2')!.hintLost! + answers.get('p2')!.fiftyLost!).toBe(
+        full - answers.get('p2')!.pointsAwarded,
+      );
+      // What the report keeps: when each came, after the answers opened.
+      const at = await game.hintsAt(gameId);
+      expect(at.has('h0') && at.has('f0')).toBe(true);
+    });
+
+    it('hints off: no 50:50 either', async () => {
+      const wrong = option(false);
+      const q = question({
+        options: [option(true), wrong, option(false)],
+        fifty: { afterS: 0, penaltyPct: 25, struck: [wrong.id] },
+      });
+      await startedAt(snapshotOf([q]), { p1: player('Ann') });
+      await engine.setHints(pin, HOST, false);
+      await new Promise((r) => setTimeout(r, 50));
+      expect(roomOf('question:fifty')).toHaveLength(0);
+    });
+
     it('time taken by the host moves the clock on: a hint now due comes at once', async () => {
       const t0 = await startedAt(hinted(15), { p1: player('Ann') });
       expect(roomOf('question:hint')).toHaveLength(0);

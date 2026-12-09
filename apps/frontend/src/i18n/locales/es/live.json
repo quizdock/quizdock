@@ -573,5 +573,17 @@
     "penaltyApplied": "Pista: −{{penalty}} % ({{lost}} puntos menos)",
     "imageAlt": "La imagen de la pista",
     "replay": "Repetir"
+  },
+  "fifty": {
+    "struck_one": "50:50 — {{count}} respuesta tachada",
+    "struck_other": "50:50 — {{count}} respuestas tachadas",
+    "struckLabel": "{{answer}} (tachada)",
+    "costs": "las respuestas dadas desde ahora pierden un {{penalty}} % de los puntos de la pregunta",
+    "planned": "50:50 a los {{seconds}} s · −{{penalty}} %",
+    "revealed_one": "50:50 revelado · {{count}} tachada · −{{penalty}} %",
+    "revealed_other": "50:50 revelado · {{count}} tachadas · −{{penalty}} %",
+    "penaltyApplied": "50:50: −{{penalty}} % ({{lost}} puntos menos)",
+    "struck_many": "50:50 — {{count}} respuestas tachadas",
+    "revealed_many": "50:50 revelado · {{count}} tachadas · −{{penalty}} %"
   }
 }

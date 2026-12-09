@@ -445,14 +445,16 @@
       "unknown": "Durée pas encore connue",
       "reveal": "Révélation progressive : {{seconds}} s",
       "explanation": "Explication, affichée avec la bonne réponse",
-      "hint": "Indice, à partir de {{seconds}} s"
+      "hint": "Indice, à partir de {{seconds}} s",
+      "fifty": "50:50, à partir de {{seconds}} s"
     },
     "label": {
       "image": "Image",
       "video": "Vidéo",
       "reveal": "Révélation",
       "explanation": "Explication",
-      "hint": "Indice"
+      "hint": "Indice",
+      "fifty": "50:50"
     },
     "add": "Ajouter un élément",
     "clear": "Retirer tous les médias",
@@ -472,7 +474,9 @@
       "explanation": "Explication",
       "explanationHint": "Affichée avec la bonne réponse",
       "hint": "Indice",
-      "hintHint": "Un coup de pouce pendant la question, contre une part de ses points"
+      "hintHint": "Un coup de pouce pendant la question, contre une part de ses points",
+      "fifty": "50:50",
+      "fiftyHint": "Raye des mauvaises réponses pendant la question, contre une part de ses points"
     },
     "refused": {
       "imageChoice": "Un choix d’images n’a pas d’image ni de vidéo propre.",
@@ -487,7 +491,10 @@
       "pollExplanation": "Un sondage n’a pas de bonne réponse à expliquer.",
       "oneExplanation": "Une explication par question.",
       "oneHint": "Un indice par question.",
-      "oneSlideVisual": "Une slide montre une image ou une vidéo, pas les deux."
+      "oneSlideVisual": "Une slide montre une image ou une vidéo, pas les deux.",
+      "oneFifty": "Un 50:50 par question.",
+      "fiftyType": "Un 50:50 raye des réponses d’un choix simple, multiple ou d’images.",
+      "fiftyOneWrong": "Un 50:50 demande au moins deux mauvaises réponses : l’une reste toujours."
     },
     "clearConfirm": {
       "title": "Retirer tous les médias ?",
@@ -589,7 +596,18 @@
       "alone": "L’image ou la vidéo seule, à la place des blocs."
     },
     "conflicts": "Conflits : {{n}}",
-    "conflictTip": "Le son de l’indice couvre celui de la question : en jeu, celui de l’indice passe devant."
+    "conflictTip": "Le son de l’indice couvre celui de la question : en jeu, celui de l’indice passe devant.",
+    "fifty": {
+      "answers": "Réponses à rayer",
+      "answer": "Réponse {{n}}",
+      "strike": "Rayer",
+      "struck": "Rayée",
+      "stays": "Reste",
+      "count_one": "{{count}} mauvaise réponse rayée sur {{wrong}} : grisée et barrée sur les écrans dès le 50:50.",
+      "count_other": "{{count}} mauvaises réponses rayées sur {{wrong}} : grisées et barrées sur les écrans dès le 50:50.",
+      "rule": "Les réponses données après le 50:50 perdent {{penalty}} % des points de la question, en plus de l’indice ; la série n’est pas touchée. L’interrupteur des indices de l’animateur le coupe aussi.",
+      "count_many": "{{count}} mauvaises réponses rayées sur {{wrong}} : grisées et barrées sur les écrans dès le 50:50."
+    }
   },
   "preview": {
     "view": "Aperçu (vue participant)",

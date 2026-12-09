@@ -9,6 +9,7 @@ import type { CreateQuestionDtoAcceptedAnswersItem } from './createQuestionDtoAc
 import type { CreateQuestionDtoAudioTarget } from './createQuestionDtoAudioTarget';
 import type { CreateQuestionDtoBackgroundGradient } from './createQuestionDtoBackgroundGradient';
 import type { CreateQuestionDtoBackgroundStyle } from './createQuestionDtoBackgroundStyle';
+import type { CreateQuestionDtoFifty } from './createQuestionDtoFifty';
 import type { CreateQuestionDtoHint } from './createQuestionDtoHint';
 import type { CreateQuestionDtoMedia } from './createQuestionDtoMedia';
 import type { CreateQuestionDtoMediaPosition } from './createQuestionDtoMediaPosition';
@@ -47,6 +48,8 @@ export interface CreateQuestionDto {
   mediaStyle?: CreateQuestionDtoMediaStyle;
   /** @nullable */
   hint?: CreateQuestionDtoHint;
+  /** @nullable */
+  fifty?: CreateQuestionDtoFifty;
   /**
      * @minimum 5
      * @maximum 240

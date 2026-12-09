@@ -55,6 +55,8 @@ export interface SnapshotQuestion {
   /** Listen first: the answers open when the media ends (frozen with the substance). */
   /** Its hint (SPECIFICATIONS-HINTS); absent = none. Its text never leaves before it is revealed. */
   hint?: SnapshotHint;
+  /** Its 50:50: the options it strikes, by id; absent = none. They never leave before it is revealed. */
+  fifty?: SnapshotFifty;
   timerAfterMedia?: boolean;
   /** Which devices play its sound; null (or absent, older snapshots) = the game's default. */
   audioTarget?: AudioTarget | null;
@@ -366,6 +368,8 @@ export interface GameMeta {
    * replay. Apart from `hintRevealedAt`, which the points are reckoned from.
    */
   hintMediaShiftMs?: number;
+  /** When the current question's 50:50 was revealed (ms epoch), 0 while it is not. */
+  fiftyRevealedAt?: number;
   /** État figé avant `HOST_DISCONNECTED` (pour la reprise §7.3). */
   prevState?: string;
   /** ms de question restantes, figées quand `clockFrozen` (pause ou §7.1). */
@@ -396,6 +400,19 @@ export type SnapshotHint = QuestionHint & {
   holdMs?: number;
 };
 
+/** What a question's hint and 50:50 cost in a session (`question_result_stat.hints`). */
+export interface QuestionHintStats {
+  hint?: { atMs: number; after: number; lost: number };
+  fifty?: { atMs: number; after: number; lost: number; struck: number };
+}
+
+/** A 50:50 as the game plays it: when it comes, what it costs, the options it strikes. */
+export interface SnapshotFifty {
+  afterS: number;
+  penaltyPct: number;
+  struck: string[];
+}
+
 /** Réponse gradée stockée au submit (Redis hash `:answers:{idx}`) — REVEAL la relit. */
 export interface AnswerRecord {
   answer: AnswerValue;
@@ -413,6 +430,10 @@ export interface AnswerRecord {
   hinted?: boolean;
   /** The points the hint took from it (0 when it earned none). */
   hintLost?: number;
+  /** Given after the question's 50:50 was revealed: its points lost the 50:50's share too. */
+  fiftied?: boolean;
+  /** The points the 50:50 took from it (0 when it earned none). */
+  fiftyLost?: number;
 }
 
 /** Résultat de notation d'une soumission (sortie de la fonction pure §5). */
@@ -421,6 +442,8 @@ export interface ScoreResult {
   points: number;
   /** The points the hint took (SPECIFICATIONS-HINTS); absent without one. */
   hintLost?: number;
+  /** The points the 50:50 took; absent without one. */
+  fiftyLost?: number;
   newStreak: number;
   /** Share of the credit earned, 0..1. */
   credit: number;

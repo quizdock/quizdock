@@ -29,6 +29,7 @@ import type {
   MediaPreloadPayload,
   MediaReadinessPayload,
   PlayerPresence,
+  QuestionFiftyPayload,
   QuestionHintPayload,
   QuestionRevealPayload,
   RoomSelectionPayload,
@@ -892,6 +893,7 @@ export class GameEngine {
         hintHidden: false,
         hintHiddenAt: 0,
         hintMediaShiftMs: 0,
+        fiftyRevealedAt: 0,
       }),
     );
 
@@ -957,6 +959,7 @@ export class GameEngine {
     }
     this.timers.cancel('reveal', pin);
     this.timers.cancel('hint', pin);
+    this.timers.cancel('fifty', pin);
     // A count waiting for its window goes out before the reveal: the screens then show
     // every answer the reveal counts (the lock taken above closes the answers).
     if (this.answerCounts.get(pin)?.waiting) await this.sendAnswerCount(ref, index, false);
@@ -1002,7 +1005,7 @@ export class GameEngine {
       const playerId = (socket.data as { playerId?: string }).playerId;
       socket.emit(
         'question:reveal',
-        personalReveal(common, records, ranking, playerId, question.hint?.penaltyPct),
+        personalReveal(common, records, ranking, playerId, penaltiesOf(question)),
       );
       socket.emit('leaderboard', personalLeaderboard(ranking, playerId));
     }
@@ -1269,7 +1272,7 @@ export class GameEngine {
     const playerId = socket.data.playerId;
     socket.emit(
       'question:reveal',
-      personalReveal(common, records, ranking, playerId, question.hint?.penaltyPct),
+      personalReveal(common, records, ranking, playerId, penaltiesOf(question)),
     );
     socket.emit('leaderboard', personalLeaderboard(ranking, playerId));
   }
@@ -1466,6 +1469,8 @@ export class GameEngine {
       // A hint already out, as it stands on the projection.
       const hint = snapshot ? this.hintPayload(meta, snapshot) : null;
       if (hint) socket.emit('question:hint', hint);
+      const fifty = snapshot ? this.fiftyPayload(meta, snapshot) : null;
+      if (fifty) socket.emit('question:fifty', fifty);
       // Compteur courant : sinon un (re)attache mid-question afficherait « 0/N ».
       const { answered, total } = await this.connectedProgress(ref, meta.currentIndex);
       socket.emit('answer:count', { answered, total });
@@ -1972,16 +1977,55 @@ export class GameEngine {
    */
   private async armHint(ref: GameRef, meta: GameMeta, question?: SnapshotQuestion): Promise<void> {
     this.timers.cancel('hint', ref.pin);
-    if (meta.state !== GameState.Answering || meta.clockFrozen) return;
-    if (meta.hintsOff || meta.hintRevealedAt) return;
-    const hint = (question ?? (await this.game.getSnapshot(meta.id))?.questions[meta.currentIndex])
-      ?.hint;
-    if (!hint) return;
-    const at = meta.questionStartedAt + hint.afterS * 1000;
+    this.timers.cancel('fifty', ref.pin);
+    if (meta.state !== GameState.Answering || meta.clockFrozen || meta.hintsOff) return;
+    const q = question ?? (await this.game.getSnapshot(meta.id))?.questions[meta.currentIndex];
     const index = meta.currentIndex;
-    this.timers.arm('hint', ref.pin, Math.max(0, at - Date.now()), () =>
-      this.revealHint(ref, index),
-    );
+    const delayOf = (afterS: number) =>
+      Math.max(0, meta.questionStartedAt + afterS * 1000 - Date.now());
+    if (q?.hint && !meta.hintRevealedAt) {
+      this.timers.arm('hint', ref.pin, delayOf(q.hint.afterS), () => this.revealHint(ref, index));
+    }
+    // Its 50:50 alike, on its own time.
+    if (q?.fifty && !meta.fiftyRevealedAt) {
+      this.timers.arm('fifty', ref.pin, delayOf(q.fifty.afterS), () =>
+        this.revealFifty(ref, index),
+      );
+    }
+  }
+
+  /** The 50:50 to the whole room, once: from then on, the answers lose its share too. */
+  private async revealFifty(ref: GameRef, index: number): Promise<void> {
+    const meta = await this.currentMeta(ref);
+    if (!meta || meta.state !== GameState.Answering || meta.currentIndex !== index) return;
+    if (meta.hintsOff || meta.fiftyRevealedAt) return;
+    const snapshot = await this.game.getSnapshot(meta.id);
+    if (!snapshot?.questions[index]?.fifty) return;
+    const revealedAt = Date.now();
+    await this.redis.hset(gameKeys.game(meta.id), gameHash({ fiftyRevealedAt: revealedAt }));
+    meta.fiftyRevealedAt = revealedAt;
+    await this.noteHintAt(meta, `f${index}`, revealedAt);
+    const payload = this.fiftyPayload(meta, snapshot);
+    if (payload) this.server.to(ref.pin).emit('question:fifty', payload);
+  }
+
+  /** The current question's 50:50 as `question:fifty` says it, once revealed. */
+  private fiftyPayload(meta: GameMeta, snapshot: QuizSnapshot): QuestionFiftyPayload | null {
+    const fifty = snapshot.questions[meta.currentIndex]?.fifty;
+    if (!fifty || !meta.fiftyRevealedAt || meta.state !== GameState.Answering) return null;
+    return {
+      questionIndex: meta.currentIndex,
+      struck: fifty.struck,
+      penaltyPct: fifty.penaltyPct,
+      revealedAt: meta.fiftyRevealedAt,
+    };
+  }
+
+  /** When a hint or a 50:50 came, after the answers opened: the session's report says it. */
+  private async noteHintAt(meta: GameMeta, field: string, revealedAt: number): Promise<void> {
+    const key = gameKeys.hintsAt(meta.id);
+    await this.redis.hset(key, field, String(Math.max(0, revealedAt - meta.questionStartedAt)));
+    await this.redis.expire(key, GAME_TTL_S);
   }
 
   /** The hint to the whole room, once: from then on, the answers lose its share. */
@@ -1994,6 +2038,7 @@ export class GameEngine {
     const revealedAt = Date.now();
     await this.redis.hset(gameKeys.game(meta.id), gameHash({ hintRevealedAt: revealedAt }));
     meta.hintRevealedAt = revealedAt;
+    await this.noteHintAt(meta, `h${index}`, revealedAt);
     meta.hintHidden = false;
     meta.hintMediaShiftMs = 0;
     await this.stretchForHint(ref, meta, hint);
@@ -2052,7 +2097,10 @@ export class GameEngine {
     meta.hintsOff = !enabled;
     this.server.to(pin).emit('game:hints', { enabled });
     if (enabled) await this.armHint(refOf(pin, meta), meta);
-    else this.timers.cancel('hint', pin);
+    else {
+      this.timers.cancel('hint', pin);
+      this.timers.cancel('fifty', pin);
+    }
   }
 
   /**
@@ -2472,8 +2520,9 @@ export class GameEngine {
     if (meta.clockFrozen || meta.state !== GameState.Answering) return;
     const remaining = Math.max(0, meta.questionEndsAt - Date.now());
     this.timers.cancel('reveal', pin);
-    // The hint waits with the clock.
+    // The hint and the 50:50 wait with the clock.
     this.timers.cancel('hint', pin);
+    this.timers.cancel('fifty', pin);
     await this.redis.hset(
       gameKeys.game(meta.id),
       gameHash({ clockFrozen: true, pausedRemainingMs: remaining }),
@@ -2499,6 +2548,8 @@ export class GameEngine {
     const hintRevealedAt = meta.hintRevealedAt ? meta.hintRevealedAt + moved : 0;
     // Hidden through the pause: the time hidden counts from where the clock stands.
     const hintHiddenAt = meta.hintHiddenAt ? meta.hintHiddenAt + moved : 0;
+    // A 50:50 out moves too: the answers after it are reckoned from where the clock stands.
+    const fiftyRevealedAt = meta.fiftyRevealedAt ? meta.fiftyRevealedAt + moved : 0;
     await this.redis.hset(
       gameKeys.game(meta.id),
       gameHash({
@@ -2508,8 +2559,10 @@ export class GameEngine {
         questionEndsAt: endsAt,
         hintRevealedAt,
         hintHiddenAt,
+        fiftyRevealedAt,
       }),
     );
+    meta.fiftyRevealedAt = fiftyRevealedAt;
     meta.hintRevealedAt = hintRevealedAt;
     meta.hintHiddenAt = hintHiddenAt;
     meta.clockFrozen = false;
@@ -2662,12 +2715,16 @@ export class GameEngine {
     const tMs = Math.max(0, receivedAt - meta.questionStartedAt - player.latencyMs);
     // After the hint, its share of the question's points goes (SPECIFICATIONS-HINTS).
     const hinted = !!question.hint && !!meta.hintRevealedAt && receivedAt >= meta.hintRevealedAt;
+    // And after the 50:50, its share too.
+    const fiftied =
+      !!question.fifty && !!meta.fiftyRevealedAt && receivedAt >= meta.fiftyRevealedAt;
     const score = scoreAnswer({
       question,
       answer,
       tMs,
       prevStreak: scored.streak,
       hintPenaltyPct: hinted ? (question.hint?.penaltyPct ?? 0) : 0,
+      fiftyPenaltyPct: fiftied ? (question.fifty?.penaltyPct ?? 0) : 0,
     });
     const record: AnswerRecord = {
       answer,
@@ -2677,6 +2734,7 @@ export class GameEngine {
       tMs,
       receivedAt,
       ...(hinted ? { hinted: true, hintLost: score.hintLost ?? 0 } : {}),
+      ...(fiftied ? { fiftied: true, fiftyLost: score.fiftyLost ?? 0 } : {}),
     };
 
     // Unicité : 1re réponse gagne (RG-06), tant que le reveal n'a pas commencé : il
@@ -2842,4 +2900,9 @@ function requireNumber(value: unknown): asserts value is number {
   if (typeof value !== 'number' || !Number.isFinite(value)) {
     throw new BadRequestException('validation');
   }
+}
+
+/** A question's hint and 50:50 penalties (%), as a player's result says them. */
+function penaltiesOf(question: SnapshotQuestion): { hint?: number; fifty?: number } {
+  return { hint: question.hint?.penaltyPct, fifty: question.fifty?.penaltyPct };
 }

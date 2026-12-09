@@ -1,6 +1,8 @@
 import {
   type Audio,
   effectiveTimeLimitS,
+  FIFTY_PENALTY_DEFAULT,
+  FIFTY_TYPES,
   HINT_PENALTY_DEFAULT,
   TIME_LIMIT_BY_TYPE,
   MEDIA_POSITIONS,
@@ -16,6 +18,7 @@ import { cn } from '@/lib/utils';
 import { appConfig } from '../config';
 import { MediaDetailsFields, MediaUpload, type UploadedMedia } from './media-upload';
 import { mediaHasSound, type QuestionFormApi, READ_DELAY_DEFAULT_MS } from './question-form-model';
+import { FiftyFields } from './fifty-fields';
 import { HintFields } from './hint-fields';
 import { PictureStyleFields, REVEAL_DEFAULT_S } from './picture-style-fields';
 import { AudioTargetField, WaveformSizeField } from './sound-fields';
@@ -96,6 +99,17 @@ export function QuestionTimelineSection({
   const hint = useStore(form.store, (s) => s.values.hint);
   // Its sound's length (its own, or its video's), from the library: its place on the timeline.
   const hintSoundMs = useAssetDurationMs(hint?.audioMediaId ?? hint?.videoMediaId ?? null);
+  const fifty = useStore(form.store, (s) => s.values.fifty);
+  const options = useStore(form.store, (s) => s.values.options);
+  const wrongCount = options.filter((o) => !o.isCorrect).length;
+  // Taken away, its struck answers go with it.
+  const removeFifty = () => {
+    form.setFieldValue('fifty', null);
+    form.setFieldValue(
+      'options',
+      form.state.values.options.map((o) => ({ ...o, struck: false })),
+    );
+  };
   const defaultS = TIME_LIMIT_BY_TYPE[type];
   // Already at its type's defaults: nothing to bring back.
   const atDefaults =
@@ -105,6 +119,7 @@ export function QuestionTimelineSection({
     !listenFirst &&
     revealDelayS === null &&
     !hint &&
+    !fifty &&
     Object.keys(mediaStyle).length === 0;
   const reset = () => {
     form.setFieldValue('media', { visual: null, audio: null });
@@ -113,6 +128,7 @@ export function QuestionTimelineSection({
     form.setFieldValue('timeLimitS', defaultS);
     form.setFieldValue('revealDelayS', null);
     form.setFieldValue('hint', null);
+    removeFifty();
     setSelected(null);
   };
   const clear = () => {
@@ -143,6 +159,16 @@ export function QuestionTimelineSection({
             : null,
     },
     { kind: 'hint', refused: hint ? t('timeline.refused.oneHint') : null },
+    {
+      kind: 'fifty',
+      refused: !FIFTY_TYPES.includes(type)
+        ? t('timeline.refused.fiftyType')
+        : fifty
+          ? t('timeline.refused.oneFifty')
+          : wrongCount < 2
+            ? t('timeline.refused.fiftyOneWrong')
+            : null,
+    },
     {
       kind: 'explanation',
       refused:
@@ -180,6 +206,7 @@ export function QuestionTimelineSection({
                 soundMs: hintSoundMs,
               }
             : null,
+          fifty: fifty && FIFTY_TYPES.includes(type) ? { afterS: fifty.afterS } : null,
           audio: audio ? { peaks: audio.peaks } : null,
           mediaMs,
           tailS: mediaTailS,
@@ -233,6 +260,19 @@ export function QuestionTimelineSection({
               penaltyPct: HINT_PENALTY_DEFAULT,
             });
             setSelected('hint');
+          } else if (kind === 'fifty') {
+            // Two thirds through the answers, every wrong answer struck but the last: a
+            // starting point the author changes at will.
+            const lastWrong = options.reduce((last, o, i) => (o.isCorrect ? last : i), -1);
+            form.setFieldValue('fifty', {
+              afterS: Math.floor((timeLimitS * 2) / 3),
+              penaltyPct: FIFTY_PENALTY_DEFAULT,
+            });
+            form.setFieldValue(
+              'options',
+              options.map((o, i) => ({ ...o, struck: !o.isCorrect && i !== lastWrong })),
+            );
+            setSelected('fifty');
           } else if (kind === 'reveal') {
             form.setFieldValue('mediaStyle', {
               ...mediaStyle,
@@ -263,6 +303,17 @@ export function QuestionTimelineSection({
           }}
         >
           <HintFields form={form} timeLimitS={timeLimitS} />
+        </ElementPanel>
+      ) : selected === 'fifty' && fifty ? (
+        <ElementPanel
+          title={t('timeline.choice.fifty')}
+          onClose={() => setSelected(null)}
+          onRemove={() => {
+            removeFifty();
+            setSelected(null);
+          }}
+        >
+          <FiftyFields form={form} timeLimitS={timeLimitS} />
         </ElementPanel>
       ) : selected === 'explanation' ? (
         <ElementPanel

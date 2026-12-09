@@ -148,6 +148,27 @@ export const questionHintSchema = z
   });
 export type QuestionHint = z.infer<typeof questionHintSchema>;
 
+/** The share of the question's points an answer given after the 50:50 loses, by default (%). */
+export const FIFTY_PENALTY_DEFAULT = 25;
+/** The question types a 50:50 strikes answers of: those answered by picking options. */
+export const FIFTY_TYPES: readonly QuestionTypeName[] = [
+  'single_choice',
+  'multiple_choice',
+  'image_choice',
+];
+
+/**
+ * A question's 50:50 (SPECIFICATIONS-HINTS): apart from its hint, it strikes the wrong
+ * answers the author marked (`struck` on its options) `afterS` seconds after the answers
+ * open, when the host's hints are on. The answers given after it lose `penaltyPct` % of
+ * the points they earn on the question, on top of the hint's.
+ */
+export const questionFiftySchema = z.object({
+  afterS: z.number().int().min(0).max(240),
+  penaltyPct: z.number().int().min(0).max(100),
+});
+export type QuestionFifty = z.infer<typeof questionFiftySchema>;
+
 export const POINTS_MODES = ['standard', 'double', 'none', 'fixed'] as const;
 export type PointsModeName = (typeof POINTS_MODES)[number];
 
@@ -207,6 +228,8 @@ const optionInputSchema = z.object({
   shape: z.enum(OPTION_SHAPES),
   isCorrect: z.boolean().default(false),
   correctOrderIndex: z.number().int().min(0).optional(),
+  // Struck by the question's 50:50: a wrong answer the author chose.
+  struck: z.boolean().optional(),
 });
 
 const acceptedAnswerInputSchema = z.object({
@@ -230,6 +253,8 @@ export const questionContentSchema = z
     mediaStyle: mediaStyleSchema.nullable().optional(),
     // A clue revealed during the question, for part of its points; null = none.
     hint: questionHintSchema.nullable().optional(),
+    // Wrong answers struck during the question, for part of its points; null = none.
+    fifty: questionFiftySchema.nullable().optional(),
     timeLimitS: z
       .number()
       .int()
@@ -285,6 +310,12 @@ export const questionContentSchema = z
     if (d.type === 'poll' && d.options.some((o) => o.isCorrect)) {
       add({ message: 'question.poll.no_correct', path: ['options'] });
     }
+    if (d.fifty && !FIFTY_TYPES.includes(d.type)) {
+      add({ message: 'question.fifty.not_allowed', path: ['fifty'] });
+    }
+    if (!d.fifty && d.options.some((o) => o.struck)) {
+      add({ message: 'question.fifty.struck_without', path: ['options'] });
+    }
     if (d.type === 'true_false' && d.options.length > 2) {
       add({ message: 'question.true_false.two_options', path: ['options'] });
     }
@@ -326,8 +357,22 @@ export interface QuestionCompletenessInput {
     mediaId?: string | null;
     alt?: string | null;
     isCorrect?: boolean;
+    struck?: boolean;
   }[];
   acceptedAnswers?: { text: string }[];
+  fifty?: QuestionFifty | null;
+}
+
+/**
+ * The answers a 50:50 may strike: a wrong one each, and never every wrong one. What it
+ * strikes, by index, or null when it strikes none it may (SPECIFICATIONS-HINTS).
+ */
+export function fiftyStruck(
+  options: readonly { isCorrect?: boolean; struck?: boolean }[],
+): number[] | null {
+  const wrong = options.filter((o) => !o.isCorrect).length;
+  const struck = options.flatMap((o, i) => (o.struck && !o.isCorrect ? [i] : []));
+  return struck.length > 0 && struck.length < wrong ? struck : null;
 }
 
 /**
@@ -385,6 +430,17 @@ export function questionIssues(q: QuestionCompletenessInput): QuestionIssue[] {
           miss({ code: 'question.image.alt_required', path: ['options', i, 'alt'] });
       });
       break;
+  }
+  if (q.fifty) {
+    const wrong = options.filter((o) => !o.isCorrect).length;
+    const struck = options.filter((o) => o.struck);
+    if (struck.some((o) => o.isCorrect)) {
+      miss({ code: 'question.fifty.struck_correct', path: ['options'] });
+    } else if (struck.length === 0) {
+      miss({ code: 'question.fifty.none_struck', path: ['options'] });
+    } else if (struck.length >= wrong) {
+      miss({ code: 'question.fifty.one_wrong_stays', path: ['options'] });
+    }
   }
   return issues;
 }

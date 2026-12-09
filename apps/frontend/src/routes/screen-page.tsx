@@ -40,6 +40,7 @@ import { anchorOf, followed } from '../game/media/followed';
 import { SoundUnlockOverlay } from '../game/media/sound-unlock-overlay';
 import { BACKDROP_EDGE, Surface } from '../game/surface';
 import { revealOf } from '../game/media/media-frame';
+import { FiftyNotice } from '../game/fifty-notice';
 import { HintOverlay } from '../game/hint-overlay';
 import { HintMedia, useHintSounding } from '../game/hint-media';
 import { LiveTheme, themeBackdrop } from '../game/theme';
@@ -601,6 +602,8 @@ export function ScreenSurface({
     const revealing = revealOf(view.question, !!view.paused);
     // The hint out, shown or hidden by the host: its sound, if any, takes over the question's.
     const hintOut = view.hint?.questionIndex === questionIndex ? view.hint : null;
+    // The 50:50 out: the answers it strikes turn grey, crossed out.
+    const fiftyOut = view.fifty?.questionIndex === questionIndex ? view.fifty : null;
     const stageOf = (
       media: LiveQuestionMedia | null | undefined,
       className: string,
@@ -668,6 +671,7 @@ export function ScreenSurface({
             image={hintOut.image}
             hidden={!hintOut.shown}
             penaltyPct={hintOut.penaltyPct}
+            fifty={fiftyOut}
             media={
               <HintMedia
                 hint={hintOut}
@@ -736,14 +740,19 @@ export function ScreenSurface({
         )}
         {images ? (
           // No picture of its own: the pictures are the answers, and take what is left.
-          <ImageChoiceGrid
-            fit="screen"
-            className="min-h-[8em] flex-1"
-            options={view.question.options ?? []}
-          />
+          <>
+            {fiftyOut && !hintOut?.shown ? <FiftyNotice fifty={fiftyOut} /> : null}
+            <ImageChoiceGrid
+              fit="screen"
+              className="min-h-[8em] flex-1"
+              options={view.question.options ?? []}
+              struckIds={fiftyOut?.struck}
+            />
+          </>
         ) : view.question.options?.length ? (
-          <div className="w-full shrink-0 text-[1.2em]">
-            <OptionGrid options={view.question.options} />
+          <div className="flex w-full shrink-0 flex-col items-center gap-[0.6em] text-[1.2em]">
+            {fiftyOut && !hintOut?.shown ? <FiftyNotice fifty={fiftyOut} /> : null}
+            <OptionGrid options={view.question.options} struckIds={fiftyOut?.struck} />
           </div>
         ) : (
           <p className="text-[1.8em] font-semibold">{t('screen.answerOnPhone')}</p>

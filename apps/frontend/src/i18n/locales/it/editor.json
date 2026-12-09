@@ -446,14 +446,16 @@
       "unknown": "Durata non ancora nota",
       "reveal": "Rivelazione progressiva: {{seconds}} s",
       "explanation": "Spiegazione, mostrata con la risposta giusta",
-      "hint": "Indizio, da {{seconds}} s"
+      "hint": "Indizio, da {{seconds}} s",
+      "fifty": "50:50, da {{seconds}} s"
     },
     "label": {
       "image": "Immagine",
       "video": "Video",
       "reveal": "Rivelazione",
       "explanation": "Spiegazione",
-      "hint": "Indizio"
+      "hint": "Indizio",
+      "fifty": "50:50"
     },
     "add": "Aggiungi un elemento",
     "clear": "Rimuovi tutti i media",
@@ -473,7 +475,9 @@
       "explanation": "Spiegazione",
       "explanationHint": "Mostrata con la risposta giusta",
       "hint": "Indizio",
-      "hintHint": "Un aiuto durante la domanda, in cambio di parte dei suoi punti"
+      "hintHint": "Un aiuto durante la domanda, in cambio di parte dei suoi punti",
+      "fifty": "50:50",
+      "fiftyHint": "Cancella risposte sbagliate durante la domanda, in cambio di parte dei suoi punti"
     },
     "refused": {
       "imageChoice": "Una scelta di immagini non ha un'immagine né un video propri.",
@@ -488,7 +492,10 @@
       "pollExplanation": "Un sondaggio non ha una risposta giusta da spiegare.",
       "oneExplanation": "Una spiegazione per domanda.",
       "oneHint": "Un indizio per domanda.",
-      "oneSlideVisual": "Una slide mostra un'immagine o un video, non entrambi."
+      "oneSlideVisual": "Una slide mostra un'immagine o un video, non entrambi.",
+      "oneFifty": "Un 50:50 per domanda.",
+      "fiftyType": "Un 50:50 cancella risposte di una scelta singola, multipla o per immagini.",
+      "fiftyOneWrong": "Un 50:50 richiede almeno due risposte sbagliate: una resta sempre."
     },
     "clearConfirm": {
       "title": "Rimuovere tutti i media?",
@@ -590,7 +597,18 @@
       "alone": "L'immagine o il video da solo, al posto dei blocchi."
     },
     "conflicts": "Conflitti: {{n}}",
-    "conflictTip": "Il suono dell'indizio copre quello della domanda: in gioco prevale l'indizio."
+    "conflictTip": "Il suono dell'indizio copre quello della domanda: in gioco prevale l'indizio.",
+    "fifty": {
+      "answers": "Risposte da cancellare",
+      "answer": "Risposta {{n}}",
+      "strike": "Cancella",
+      "struck": "Cancellata",
+      "stays": "Resta",
+      "count_one": "{{count}} risposta sbagliata cancellata su {{wrong}}: grigia e barrata sugli schermi dal 50:50 in poi.",
+      "count_other": "{{count}} risposte sbagliate cancellate su {{wrong}}: grigie e barrate sugli schermi dal 50:50 in poi.",
+      "rule": "Le risposte date dopo il 50:50 perdono il {{penalty}} % dei punti della domanda, oltre all'indizio; la serie non viene toccata. L'interruttore degli indizi del conduttore lo disattiva anche.",
+      "count_many": "{{count}} risposte sbagliate cancellate su {{wrong}}: grigie e barrate sugli schermi dal 50:50 in poi."
+    }
   },
   "preview": {
     "view": "Anteprima (vista del partecipante)",

@@ -71,7 +71,13 @@
     "statQuestionsPlayed_one": "{{total}} sorudan {{count}} soru oynandı",
     "statQuestionsPlayed_other": "{{total}} sorudan {{count}} soru oynandı",
     "statSuccessOf_one": "{{total}} yanıttan {{count}} doğru",
-    "statSuccessOf_other": "{{total}} yanıttan {{count}} doğru"
+    "statSuccessOf_other": "{{total}} yanıttan {{count}} doğru",
+    "thHint": "İpucu",
+    "thFifty": "50:50",
+    "hintCost_one": "{{seconds}}. sn’de · sonra {{count}} cevap · −{{lost}} puan",
+    "hintCost_other": "{{seconds}}. sn’de · sonra {{count}} cevap · −{{lost}} puan",
+    "hintStruck_one": "{{count}} elendi",
+    "hintStruck_other": "{{count}} elendi"
   },
   "player": {
     "notFound": "Katılımcı bulunamadı.",

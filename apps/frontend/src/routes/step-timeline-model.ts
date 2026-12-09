@@ -24,7 +24,7 @@ export interface TimelinePhase {
 
 /** One element, drawn once over the channels it has. */
 export interface TimelineElement {
-  kind: 'image' | 'video' | 'audio' | 'reveal' | 'explanation' | 'hint';
+  kind: 'image' | 'video' | 'audio' | 'reveal' | 'explanation' | 'hint' | 'fifty';
   from: number;
   /** Where it ends on the visual row; null when it shows nothing. */
   visualTo: number | null;
@@ -101,6 +101,8 @@ export function questionTimeline(q: {
    * something (a text, a picture, a video), and its sound's length, if it has one.
    */
   hint?: { afterS: number; visual: boolean; soundMs: number | null } | null;
+  /** A 50:50, `afterS` after the answers open: shown on the answers until they close. */
+  fifty?: { afterS: number } | null;
 }): StepTimeline {
   const sounding = q.visual === 'video' || !!q.audio;
   const mediaS = q.mediaMs === null ? null : q.mediaMs / 1000;
@@ -186,6 +188,10 @@ export function questionTimeline(q: {
       lengthS: hintSoundS || null,
       ...(soundTo && questionSoundTo > hintFrom ? { conflict: true } : {}),
     });
+  }
+  if (q.fifty) {
+    const from = Math.min(open + q.fifty.afterS, closed);
+    elements.push({ kind: 'fifty', from, visualTo: closed, audioTo: null, lengthS: null });
   }
   if (q.explanation && shown > 0) {
     elements.push({

@@ -561,5 +561,15 @@
     "penaltyApplied": "Hint: −{{penalty}} % ({{lost}} points less)",
     "imageAlt": "The hint's picture",
     "replay": "Replay"
+  },
+  "fifty": {
+    "struck_one": "50:50 — {{count}} answer struck",
+    "struck_other": "50:50 — {{count}} answers struck",
+    "struckLabel": "{{answer}} (struck)",
+    "costs": "the answers from now on lose {{penalty}} % of the question's points",
+    "planned": "50:50 at {{seconds}} s · −{{penalty}} %",
+    "revealed_one": "50:50 out · {{count}} struck · −{{penalty}} %",
+    "revealed_other": "50:50 out · {{count}} struck · −{{penalty}} %",
+    "penaltyApplied": "50:50: −{{penalty}} % ({{lost}} points less)"
   }
 }

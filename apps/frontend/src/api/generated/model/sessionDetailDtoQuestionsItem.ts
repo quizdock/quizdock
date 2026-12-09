@@ -5,6 +5,8 @@
  * API REST du builder de quiz et des restitutions
  * OpenAPI spec version: 0.1.0
  */
+import type { SessionDetailDtoQuestionsItemFifty } from './sessionDetailDtoQuestionsItemFifty';
+import type { SessionDetailDtoQuestionsItemHint } from './sessionDetailDtoQuestionsItemHint';
 
 export type SessionDetailDtoQuestionsItem = {
   /**
@@ -29,4 +31,8 @@ export type SessionDetailDtoQuestionsItem = {
   successRate: number | null;
   /** @nullable */
   avgResponseMs: number | null;
+  /** @nullable */
+  hint: SessionDetailDtoQuestionsItemHint;
+  /** @nullable */
+  fifty: SessionDetailDtoQuestionsItemFifty;
 };
