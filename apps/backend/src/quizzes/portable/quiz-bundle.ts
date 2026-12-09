@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client';
 import {
   mediaStyleSchema,
+  questionFiftySchema,
   questionHintSchema,
   AUDIO_TARGET_DEFAULT,
   type AudioTarget,
@@ -250,6 +251,8 @@ function questionOut(
       ...(audioMediaId ? { audio: pathFor(audioMediaId) } : {}),
     };
   }
+  const fifty = questionFiftySchema.safeParse(q.fifty);
+  if (fifty.success) item.fifty = fifty.data;
   if (q.timerAfterMedia) item.timerAfterMedia = true;
   if (q.numericValue !== null) item.numericValue = Number(q.numericValue);
   if (q.numericTolerance !== null) item.numericTolerance = Number(q.numericTolerance);
@@ -265,6 +268,7 @@ function questionOut(
       if (o.mediaId) out.media = pathFor(o.mediaId);
       if (o.alt) out.alt = o.alt;
       if (o.correctOrderIndex !== null) out.correctOrderIndex = o.correctOrderIndex;
+      if (o.struck) out.struck = true;
       return out;
     });
   }
@@ -593,6 +597,7 @@ export function fromBundle(
                 audioMediaId: it.hint.audio ? idFor(it.hint.audio) : null,
               }
             : null,
+          fifty: it.fifty ?? null,
           timerAfterMedia: it.timerAfterMedia,
           pointsMode: it.pointsMode,
           scoring: it.scoring,
@@ -607,6 +612,7 @@ export function fromBundle(
             shape: o.shape,
             isCorrect: o.isCorrect,
             correctOrderIndex: o.correctOrderIndex,
+            struck: !!o.struck,
           })),
           acceptedAnswers: (it.acceptedAnswers ?? []).map((text) => ({ text })),
         }),

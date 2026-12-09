@@ -92,6 +92,7 @@ export function templateSteps(
     mediaPosition: q.mediaPosition,
     mediaStyle: q.mediaStyle ?? null,
     hint: q.hint ?? null,
+    fifty: q.fifty ?? null,
     timerAfterMedia: q.timerAfterMedia,
     pointsMode: q.type === 'poll' ? 'none' : q.pointsMode,
     scoring: q.scoring,
@@ -108,6 +109,7 @@ export function templateSteps(
       shape: o.shape,
       isCorrect: o.isCorrect,
       correctOrderIndex: o.correctOrderIndex ?? null,
+      struck: o.struck ?? false,
     })),
     acceptedAnswers: q.acceptedAnswers.map((a, j) => ({
       id: `${questionId(i)}-a${j}`,

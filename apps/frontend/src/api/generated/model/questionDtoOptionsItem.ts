@@ -30,4 +30,5 @@ export type QuestionDtoOptionsItem = {
      * @nullable
      */
   correctOrderIndex: number | null;
+  struck: boolean;
 };

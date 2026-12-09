@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client';
-import type { QuestionIssue } from '@quiz-dock/contracts';
+import { questionFiftySchema, type QuestionIssue } from '@quiz-dock/contracts';
 import type { QuestionContent } from './dto/question-content.schema';
 import { normalizeAnswer, questionIssues } from './dto/question-content.schema';
 
@@ -27,6 +27,7 @@ export function questionData(dto: QuestionContent) {
     mediaPosition: dto.mediaPosition,
     mediaStyle: dto.mediaStyle ?? Prisma.JsonNull,
     hint: dto.hint ?? Prisma.JsonNull,
+    fifty: dto.fifty ?? Prisma.JsonNull,
     timerAfterMedia: dto.timerAfterMedia,
     // Un sondage ne rapporte aucun point (technique §4).
     pointsMode: dto.type === 'poll' ? 'none' : dto.pointsMode,
@@ -48,6 +49,8 @@ export function optionsData(dto: QuestionContent) {
     shape: o.shape,
     isCorrect: o.isCorrect,
     correctOrderIndex: o.correctOrderIndex,
+    // Only with a 50:50, and never a right answer.
+    struck: !!dto.fifty && !!o.struck && !o.isCorrect,
   }));
 }
 
@@ -103,11 +106,15 @@ export function storedQuestionIssues(q: {
     mediaId: string | null;
     alt: string | null;
     isCorrect: boolean;
+    struck: boolean;
   }[];
   acceptedAnswers: { text: string }[];
+  fifty: Prisma.JsonValue;
 }): QuestionIssue[] {
+  const fifty = questionFiftySchema.safeParse(q.fifty);
   return questionIssues({
     ...q,
+    fifty: fifty.success ? fifty.data : null,
     media: { visual: q.visualMediaId, audio: q.audioMediaId },
     numericValue: q.numericValue?.toNumber() ?? null,
     numericTolerance: q.numericTolerance?.toNumber() ?? null,

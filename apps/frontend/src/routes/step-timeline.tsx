@@ -6,6 +6,7 @@ import {
   GanttChart,
   Image as ImageIcon,
   LayoutTemplate,
+  CircleSlash2,
   Lightbulb,
   List,
   Music,
@@ -452,7 +453,11 @@ function Element({
   // The split between the two rows, from the element's own top.
   const split = ROW.channel + ROW.gap / 2 - top;
   const soft =
-    e.kind === 'image' || e.kind === 'reveal' || e.kind === 'explanation' || e.kind === 'hint';
+    e.kind === 'image' ||
+    e.kind === 'reveal' ||
+    e.kind === 'explanation' ||
+    e.kind === 'hint' ||
+    e.kind === 'fifty';
   const fill = (color: string) => (soft ? mix(color, 28) : color);
   const background =
     e.kind === 'reveal'
@@ -572,17 +577,21 @@ function elementText(e: TimelineElement, t: TFunction<'editor'>) {
         ? t('timeline.element.explanation')
         : e.kind === 'hint'
           ? t('timeline.element.hint', { seconds: round(e.from) })
-          : e.kind === 'reveal'
-            ? t('timeline.element.reveal', { seconds })
-            : e.kind === 'video'
-              ? e.loop
-                ? t('timeline.element.videoLoop')
+          : e.kind === 'fifty'
+            ? t('timeline.element.fifty', { seconds: round(e.from) })
+            : e.kind === 'reveal'
+              ? t('timeline.element.reveal', { seconds })
+              : e.kind === 'video'
+                ? e.loop
+                  ? t('timeline.element.videoLoop')
+                  : seconds === null
+                    ? t('timeline.element.unknown')
+                    : t(audio ? 'timeline.element.video' : 'timeline.element.videoMuted', {
+                        seconds,
+                      })
                 : seconds === null
                   ? t('timeline.element.unknown')
-                  : t(audio ? 'timeline.element.video' : 'timeline.element.videoMuted', { seconds })
-              : seconds === null
-                ? t('timeline.element.unknown')
-                : t('timeline.element.audio', { seconds });
+                  : t('timeline.element.audio', { seconds });
   const Icon =
     e.kind === 'video'
       ? Video
@@ -594,7 +603,9 @@ function elementText(e: TimelineElement, t: TFunction<'editor'>) {
             ? MessageCircle
             : e.kind === 'hint'
               ? Lightbulb
-              : ImageIcon;
+              : e.kind === 'fifty'
+                ? CircleSlash2
+                : ImageIcon;
   const label =
     e.kind === 'audio' ? (seconds === null ? '' : `${seconds} s`) : t(`timeline.label.${e.kind}`);
   return { tip, label, Icon, seconds };

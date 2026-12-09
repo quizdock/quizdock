@@ -441,14 +441,16 @@
       "unknown": "Length not known yet",
       "reveal": "Progressive reveal: {{seconds}} s",
       "explanation": "Explanation, shown with the right answer",
-      "hint": "Hint, from {{seconds}} s"
+      "hint": "Hint, from {{seconds}} s",
+      "fifty": "50:50, from {{seconds}} s"
     },
     "label": {
       "image": "Picture",
       "video": "Video",
       "reveal": "Reveal",
       "explanation": "Explanation",
-      "hint": "Hint"
+      "hint": "Hint",
+      "fifty": "50:50"
     },
     "add": "Add an element",
     "clear": "Remove every media",
@@ -468,7 +470,9 @@
       "explanation": "Explanation",
       "explanationHint": "Shown with the right answer",
       "hint": "Hint",
-      "hintHint": "A clue during the question, for part of its points"
+      "hintHint": "A clue during the question, for part of its points",
+      "fifty": "50:50",
+      "fiftyHint": "Strikes wrong answers during the question, for part of its points"
     },
     "refused": {
       "imageChoice": "An image choice has no picture or video of its own.",
@@ -483,7 +487,10 @@
       "pollExplanation": "A poll has no right answer to explain.",
       "oneExplanation": "One explanation per question.",
       "oneHint": "One hint per question.",
-      "oneSlideVisual": "A slide shows a picture or a video, not both."
+      "oneSlideVisual": "A slide shows a picture or a video, not both.",
+      "oneFifty": "One 50:50 per question.",
+      "fiftyType": "A 50:50 strikes answers of a single, multiple or picture choice.",
+      "fiftyOneWrong": "A 50:50 needs two wrong answers or more: one always stays."
     },
     "clearConfirm": {
       "title": "Remove every media?",
@@ -585,7 +592,17 @@
       "alone": "The picture or video alone, in the blocks' place."
     },
     "conflicts": "Conflicts: {{n}}",
-    "conflictTip": "The hint's sound covers the question's: in play, the hint's takes over."
+    "conflictTip": "The hint's sound covers the question's: in play, the hint's takes over.",
+    "fifty": {
+      "answers": "Answers to strike",
+      "answer": "Answer {{n}}",
+      "strike": "Strike",
+      "struck": "Struck",
+      "stays": "Stays",
+      "count_one": "{{count}} of {{wrong}} wrong answers struck: greyed and crossed out on the screens from the 50:50 on.",
+      "count_other": "{{count}} of {{wrong}} wrong answers struck: greyed and crossed out on the screens from the 50:50 on.",
+      "rule": "The answers given after the 50:50 lose {{penalty}} % of the question's points, on top of the hint's; the streak is untouched. The host's hints switch turns it off too."
+    }
   },
   "preview": {
     "view": "Preview (player view)",

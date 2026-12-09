@@ -217,6 +217,40 @@ describe('scoreAnswer', () => {
     ).toBe(0);
   });
 
+  it('after the hint and the 50:50: both shares go, each told apart, never more than all', () => {
+    const { good, q } = single();
+    const both = scoreAnswer({
+      question: q,
+      answer: good.id,
+      tMs: 0,
+      prevStreak: 0,
+      hintPenaltyPct: 25,
+      fiftyPenaltyPct: 25,
+    });
+    expect(both).toMatchObject({ points: 500, hintLost: 250, fiftyLost: 250 });
+    // The 50:50 alone takes its share, the hint none.
+    const fifty = scoreAnswer({
+      question: q,
+      answer: good.id,
+      tMs: 0,
+      prevStreak: 0,
+      fiftyPenaltyPct: 40,
+    });
+    expect(fifty).toMatchObject({ points: 600, fiftyLost: 400 });
+    expect(fifty.hintLost).toBeUndefined();
+    // Together past 100 %: nothing left, never below zero.
+    expect(
+      scoreAnswer({
+        question: q,
+        answer: good.id,
+        tMs: 0,
+        prevStreak: 0,
+        hintPenaltyPct: 80,
+        fiftyPenaltyPct: 80,
+      }),
+    ).toMatchObject({ points: 0, hintLost: 500, fiftyLost: 500 });
+  });
+
   it('bonne réponse au temps limite → P_max / 2', () => {
     const { good, q } = single();
     const r = scoreAnswer({ question: q, answer: good.id, tMs: 20_000, prevStreak: 0 });

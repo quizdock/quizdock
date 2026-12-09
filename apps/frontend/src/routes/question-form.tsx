@@ -311,15 +311,16 @@ export function QuestionForm({
   const setCorrect = (index: number, checked: boolean) => {
     setTicksCleared(false);
     setOptions(
-      options.map((o, i) => ({
-        ...o,
-        isCorrect:
+      options.map((o, i) => {
+        const isCorrect =
           SINGLE_CORRECT.includes(type) || (type === 'image_choice' && !multiSelect)
             ? i === index
             : i === index
               ? checked
-              : o.isCorrect,
-      })),
+              : o.isCorrect;
+        // A right answer is never struck by the 50:50.
+        return { ...o, isCorrect, struck: o.struck && !isCorrect };
+      }),
     );
   };
 

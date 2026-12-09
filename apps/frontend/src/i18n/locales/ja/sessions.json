@@ -71,7 +71,13 @@
     "statQuestionsPlayed_one": "{{total}}問中{{count}}問を実施",
     "statQuestionsPlayed_other": "{{total}}問中{{count}}問を実施",
     "statSuccessOf_one": "{{total}}件中{{count}}件が正解",
-    "statSuccessOf_other": "{{total}}件中{{count}}件が正解"
+    "statSuccessOf_other": "{{total}}件中{{count}}件が正解",
+    "thHint": "ヒント",
+    "thFifty": "50:50",
+    "hintCost_one": "{{seconds}} 秒 · その後の回答 {{count}} 件 · −{{lost}} 点",
+    "hintCost_other": "{{seconds}} 秒 · その後の回答 {{count}} 件 · −{{lost}} 点",
+    "hintStruck_one": "{{count}} 個消去",
+    "hintStruck_other": "{{count}} 個消去"
   },
   "player": {
     "notFound": "参加者が見つかりません。",

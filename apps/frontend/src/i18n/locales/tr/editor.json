@@ -439,14 +439,16 @@
       "unknown": "Süre henüz bilinmiyor",
       "reveal": "Kademeli gösterim: {{seconds}} sn",
       "explanation": "Açıklama, doğru cevapla gösterilir",
-      "hint": "İpucu, {{seconds}} sn’den itibaren"
+      "hint": "İpucu, {{seconds}} sn’den itibaren",
+      "fifty": "50:50, {{seconds}}. sn’den itibaren"
     },
     "label": {
       "image": "Görsel",
       "video": "Video",
       "reveal": "Gösterim",
       "explanation": "Açıklama",
-      "hint": "İpucu"
+      "hint": "İpucu",
+      "fifty": "50:50"
     },
     "add": "Öğe ekle",
     "clear": "Tüm medyaları kaldır",
@@ -466,7 +468,9 @@
       "explanation": "Açıklama",
       "explanationHint": "Doğru cevapla gösterilir",
       "hint": "İpucu",
-      "hintHint": "Soru sırasında, puanının bir kısmı karşılığında bir yardım"
+      "hintHint": "Soru sırasında, puanının bir kısmı karşılığında bir yardım",
+      "fifty": "50:50",
+      "fiftyHint": "Soru sırasında yanlış cevapları eler, puanının bir kısmı karşılığında"
     },
     "refused": {
       "imageChoice": "Görsel seçimli bir sorunun kendi resmi veya videosu olmaz.",
@@ -481,7 +485,10 @@
       "pollExplanation": "Bir ankette açıklanacak doğru cevap yoktur.",
       "oneExplanation": "Soru başına bir açıklama.",
       "oneHint": "Soru başına bir ipucu.",
-      "oneSlideVisual": "Bir slayt resim ya da video gösterir, ikisini birden değil."
+      "oneSlideVisual": "Bir slayt resim ya da video gösterir, ikisini birden değil.",
+      "oneFifty": "Soru başına bir 50:50.",
+      "fiftyType": "50:50 tek seçimli, çok seçimli veya resimli soruların cevaplarını eler.",
+      "fiftyOneWrong": "50:50 için en az iki yanlış cevap gerekir: biri her zaman kalır."
     },
     "clearConfirm": {
       "title": "Tüm medyalar kaldırılsın mı?",
@@ -583,7 +590,17 @@
       "alone": "Blokların yerine yalnızca resim ya da video."
     },
     "conflicts": "Çakışma: {{n}}",
-    "conflictTip": "İpucunun sesi sorunun sesini örtüyor: oyunda ipucunun sesi öne geçer."
+    "conflictTip": "İpucunun sesi sorunun sesini örtüyor: oyunda ipucunun sesi öne geçer.",
+    "fifty": {
+      "answers": "Elenecek cevaplar",
+      "answer": "Cevap {{n}}",
+      "strike": "Ele",
+      "struck": "Elendi",
+      "stays": "Kalır",
+      "count_one": "{{wrong}} yanlış cevaptan {{count}} tanesi elendi: 50:50’den itibaren ekranlarda gri ve üstü çizili.",
+      "count_other": "{{wrong}} yanlış cevaptan {{count}} tanesi elendi: 50:50’den itibaren ekranlarda gri ve üstü çizili.",
+      "rule": "50:50’den sonra verilen cevaplar, ipucuna ek olarak sorunun puanının %{{penalty}}’ini kaybeder; seri etkilenmez. Sunucunun ipucu anahtarı bunu da kapatır."
+    }
   },
   "preview": {
     "view": "Önizleme (katılımcı görünümü)",

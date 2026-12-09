@@ -75,7 +75,15 @@
     "statQuestionsPlayed_other": "{{count}} questions jouées sur {{total}}",
     "statSuccessOf_one": "{{count}} bonne réponse sur {{total}}",
     "statSuccessOf_many": "{{count}} bonnes réponses sur {{total}}",
-    "statSuccessOf_other": "{{count}} bonnes réponses sur {{total}}"
+    "statSuccessOf_other": "{{count}} bonnes réponses sur {{total}}",
+    "thHint": "Indice",
+    "thFifty": "50:50",
+    "hintCost_one": "à {{seconds}} s · {{count}} réponse après · −{{lost}} pts",
+    "hintCost_other": "à {{seconds}} s · {{count}} réponses après · −{{lost}} pts",
+    "hintStruck_one": "{{count}} rayée",
+    "hintStruck_other": "{{count}} rayées",
+    "hintCost_many": "à {{seconds}} s · {{count}} réponses après · −{{lost}} pts",
+    "hintStruck_many": "{{count}} rayées"
   },
   "player": {
     "notFound": "Participant introuvable.",

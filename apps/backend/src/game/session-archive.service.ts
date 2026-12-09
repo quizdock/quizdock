@@ -5,7 +5,7 @@ import { GameService } from './game.service';
 import { answerStats } from './player-stats';
 import type { RankedPlayer } from './results';
 import { buildRevealCommon } from './reveal';
-import type { AnswerRecord, GameMeta, QuizSnapshot } from './game.types';
+import type { AnswerRecord, GameMeta, QuestionHintStats, QuizSnapshot } from './game.types';
 
 /**
  * Rétention par défaut d'une session archivée (suivi individuel). Valeur de départ
@@ -80,7 +80,8 @@ export class SessionArchiveService {
       const lastShown = opts.interrupted
         ? Math.max(meta.currentIndex, 0)
         : snapshot.questions.length - 1;
-      const questionStats = this.buildQuestionStats(snapshot, answersByIndex).filter(
+      const hintsAt = await this.game.hintsAt(meta.id);
+      const questionStats = this.buildQuestionStats(snapshot, answersByIndex, hintsAt).filter(
         (s) => s.orderIndex <= lastShown,
       );
       const playerAgg = this.aggregatePlayers(ranked, snapshot, answersByIndex);
@@ -191,6 +192,7 @@ export class SessionArchiveService {
   private buildQuestionStats(
     snapshot: QuizSnapshot,
     answersByIndex: Map<number, Map<string, AnswerRecord>>,
+    hintsAt: Map<string, number> = new Map(),
   ): Omit<Prisma.QuestionResultStatUncheckedCreateInput, 'sessionLogId'>[] {
     return snapshot.questions.map((q) => {
       const recs = [...(answersByIndex.get(q.orderIndex)?.values() ?? [])];
@@ -205,6 +207,7 @@ export class SessionArchiveService {
         successRate: new Prisma.Decimal(recs.length > 0 ? correct / recs.length : 0),
         avgResponseMs: recs.length > 0 ? Math.round(totalMs / recs.length) : null,
         distribution: distribution as Prisma.InputJsonValue,
+        hints: (hintStatsOf(q, recs, hintsAt) as Prisma.InputJsonValue | null) ?? Prisma.JsonNull,
       };
     });
   }
@@ -265,4 +268,41 @@ export class SessionArchiveService {
     }
     return rows;
   }
+}
+
+/**
+ * What a question's hint and 50:50 cost (SPECIFICATIONS-HINTS), for its report: when each
+ * came (ms after the answers opened), how many answers came after it, the points they lost;
+ * and how many answers the 50:50 struck. Null when neither came.
+ */
+export function hintStatsOf(
+  q: QuizSnapshot['questions'][number],
+  recs: AnswerRecord[],
+  hintsAt: Map<string, number>,
+): QuestionHintStats | null {
+  const hintAt = hintsAt.get(`h${q.orderIndex}`);
+  const fiftyAt = hintsAt.get(`f${q.orderIndex}`);
+  const sum = (pick: (r: AnswerRecord) => number) => recs.reduce((n, r) => n + pick(r), 0);
+  const stats: QuestionHintStats = {
+    ...(q.hint && hintAt !== undefined
+      ? {
+          hint: {
+            atMs: hintAt,
+            after: recs.filter((r) => r.hinted).length,
+            lost: sum((r) => r.hintLost ?? 0),
+          },
+        }
+      : {}),
+    ...(q.fifty && fiftyAt !== undefined
+      ? {
+          fifty: {
+            atMs: fiftyAt,
+            after: recs.filter((r) => r.fiftied).length,
+            lost: sum((r) => r.fiftyLost ?? 0),
+            struck: q.fifty.struck.length,
+          },
+        }
+      : {}),
+  };
+  return stats.hint || stats.fifty ? stats : null;
 }

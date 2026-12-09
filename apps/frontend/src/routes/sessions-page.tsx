@@ -10,6 +10,9 @@ import {
   Radio,
   X,
   CircleCheckBig,
+  CircleSlash2,
+  Lightbulb,
+  type LucideIcon,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -313,6 +316,31 @@ export function SessionDetailPage() {
       meta: { align: 'right' },
       cell: ({ row }) => seconds(row.original.avgResponseMs),
     },
+    // What the hints and the 50:50s cost, when the quiz had some that came.
+    ...(s.questions.some((q) => q.hint)
+      ? [
+          {
+            id: 'hint',
+            accessorFn: (q: QuestionRow) => q.hint?.lost ?? -1,
+            header: t('detail.thHint'),
+            cell: ({ row }: { row: { original: QuestionRow } }) => (
+              <HintCost cost={row.original.hint} icon={Lightbulb} />
+            ),
+          } satisfies DataColumn<QuestionRow>,
+        ]
+      : []),
+    ...(s.questions.some((q) => q.fifty)
+      ? [
+          {
+            id: 'fifty',
+            accessorFn: (q: QuestionRow) => q.fifty?.lost ?? -1,
+            header: t('detail.thFifty'),
+            cell: ({ row }: { row: { original: QuestionRow } }) => (
+              <HintCost cost={row.original.fifty} icon={CircleSlash2} />
+            ),
+          } satisfies DataColumn<QuestionRow>,
+        ]
+      : []),
   ];
   const playerColumns: DataColumn<PlayerRow>[] = [
     { id: 'rank', accessorFn: (p) => p.finalRank, header: t('detail.thRank') },
@@ -744,5 +772,31 @@ function Stat({ label, value, note }: { label: string; value: string; note?: str
         {note ? <span className="text-muted-foreground text-xs">{note}</span> : null}
       </CardContent>
     </Card>
+  );
+}
+
+/**
+ * What a question's hint or 50:50 cost in the session (SPECIFICATIONS-HINTS): when it came,
+ * how many answers came after it, the points they lost; how many answers a 50:50 struck.
+ */
+function HintCost({
+  cost,
+  icon: Icon,
+}: {
+  cost: { atMs: number; after: number; lost: number; struck?: number } | null;
+  icon: LucideIcon;
+}) {
+  const { t } = useTranslation('sessions');
+  if (!cost) return <span className="text-muted-foreground">—</span>;
+  return (
+    <span className="text-warning-text inline-flex items-center gap-1.5 whitespace-nowrap">
+      <Icon className="size-3.5 shrink-0" aria-hidden />
+      {t('detail.hintCost', {
+        seconds: Math.round(cost.atMs / 1000),
+        count: cost.after,
+        lost: cost.lost,
+      })}
+      {cost.struck ? ` · ${t('detail.hintStruck', { count: cost.struck })}` : null}
+    </span>
   );
 }

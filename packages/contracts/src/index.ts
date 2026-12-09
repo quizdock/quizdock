@@ -174,6 +174,15 @@ export interface QuestionHintPayload {
   shown: boolean;
 }
 
+/** A revealed 50:50 (`question:fifty`): the wrong answers it strikes, by option id. */
+export interface QuestionFiftyPayload {
+  questionIndex: number;
+  struck: string[];
+  penaltyPct: number;
+  /** When it was revealed (server ms epoch): the answers after it lose `penaltyPct` %. */
+  revealedAt: number;
+}
+
 export interface QuestionStartPayload {
   questionIndex: number;
   type: QuestionType;
@@ -204,6 +213,11 @@ export interface QuestionStartPayload {
    * which goes out with `question:hint` when revealed.
    */
   hint?: { afterS: number; penaltyPct: number };
+  /**
+   * The question carries a 50:50: when it comes and what it costs, as the hint. Never the
+   * answers it strikes, which go out with `question:fifty` when revealed.
+   */
+  fifty?: { afterS: number; penaltyPct: number };
   /** Optional full-cover background (image or gradient), like a slide's. */
   background?: SlideBackground | null;
   textTone?: SlideTextTone;
@@ -468,6 +482,8 @@ export interface PersonalResult {
   distance?: number;
   /** Answered after the hint: its share (%) and the points it took (SPECIFICATIONS-HINTS). */
   hint?: { penaltyPct: number; lost: number };
+  /** Answered after the 50:50: its share (%) and the points it took. */
+  fifty?: { penaltyPct: number; lost: number };
 }
 
 /** One row of the proximity ranking of a `closest` numeric question. */
@@ -900,6 +916,8 @@ export interface ServerToClientEvents {
    * on the projection (`shown`), and on (re)attach.
    */
   'question:hint': (p: QuestionHintPayload) => void;
+  /** The current question's 50:50, revealed to the whole room: at its time, or on attach. */
+  'question:fifty': (p: QuestionFiftyPayload) => void;
   /** Whether the game's hints are on (the host's switch): on attach and when switched. */
   'game:hints': (p: { enabled: boolean }) => void;
   /** A content slide is shown (state `SLIDE_SHOW`, #7); re-sent on (re)attach. */

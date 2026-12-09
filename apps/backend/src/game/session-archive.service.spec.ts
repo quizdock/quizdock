@@ -1,10 +1,10 @@
 import { Prisma } from '@prisma/client';
 import { GameService } from './game.service';
-import { SessionArchiveService } from './session-archive.service';
+import { SessionArchiveService, hintStatsOf } from './session-archive.service';
 import { type GameId, gameKeys } from './game.keys';
 import type { PrismaService } from '../prisma/prisma.service';
 import type { RedisService } from '../redis/redis.service';
-import type { GameMeta } from './game.types';
+import type { AnswerRecord, GameMeta, SnapshotQuestion } from './game.types';
 
 /**
  * Vérifie la projection de l'état live (Redis) vers les tables durables : résumé,
@@ -434,5 +434,42 @@ describe('SessionArchiveService', () => {
   // Garde-fou Prisma.Decimal disponible (sérialisation des taux).
   it('utilise Prisma.Decimal pour les taux', () => {
     expect(Number(new Prisma.Decimal(0.5))).toBe(0.5);
+  });
+
+  it('keeps what a hint and a 50:50 cost, only for those that came', () => {
+    const q = {
+      orderIndex: 2,
+      hint: { text: 'x', afterS: 5, penaltyPct: 25 },
+      fifty: { afterS: 10, penaltyPct: 25, struck: ['a', 'b'] },
+    } as unknown as SnapshotQuestion;
+    const rec = (over: Partial<AnswerRecord>) =>
+      ({
+        answer: 'a',
+        isCorrect: true,
+        pointsAwarded: 0,
+        tMs: 0,
+        receivedAt: 0,
+        ...over,
+      }) as AnswerRecord;
+    const recs = [
+      rec({}),
+      rec({ hinted: true, hintLost: 200 }),
+      rec({ hinted: true, hintLost: 100, fiftied: true, fiftyLost: 100 }),
+    ];
+    expect(
+      hintStatsOf(
+        q,
+        recs,
+        new Map([
+          ['h2', 5000],
+          ['f2', 10_200],
+        ]),
+      ),
+    ).toEqual({
+      hint: { atMs: 5000, after: 2, lost: 300 },
+      fifty: { atMs: 10_200, after: 1, lost: 100, struck: 2 },
+    });
+    // The hints off: neither came, nothing to say.
+    expect(hintStatsOf(q, recs, new Map())).toBeNull();
   });
 });

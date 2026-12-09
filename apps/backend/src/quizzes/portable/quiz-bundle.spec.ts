@@ -378,6 +378,17 @@ describe('quiz bundle', () => {
     expect(fromBundle(bundle, idFor).questions[0]).toMatchObject({ hint });
   });
 
+  it('carries a question’s 50:50 and the answers it strikes, in version 10', () => {
+    const src = makeQuiz();
+    src.questions[0].fifty = { afterS: 12, penaltyPct: 25 };
+    Object.assign(src.questions[0].options[1], { struck: true });
+    const bundle = toBundle(src, pathFor);
+    expect(bundle.version).toBe(10);
+    const back = fromBundle(bundle, idFor).questions[0];
+    expect(back.fifty).toEqual({ afterS: 12, penaltyPct: 25 });
+    expect(back.options.map((o) => o.struck)).toEqual([false, true]);
+  });
+
   it('carries how a picture is framed and revealed, in version 9', () => {
     const src = makeQuiz();
     const style = { ratio: '3:4', fit: 'cover' as const, focus: 'top' as const, revealS: 10 };

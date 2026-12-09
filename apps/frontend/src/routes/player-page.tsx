@@ -208,6 +208,12 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
   };
 
   const question = view.question;
+  // The 50:50 out: a ticked answer it strikes is ticked no more.
+  const struckNow =
+    view.fifty?.questionIndex === question?.questionIndex ? view.fifty?.struck : null;
+  useEffect(() => {
+    if (struckNow) setSelected((prev) => prev.filter((id) => !struckNow.includes(id)));
+  }, [struckNow]);
   const isMulti =
     question?.type === 'multiple_choice' ||
     (question?.type === 'image_choice' && !!question.multiSelect);
@@ -395,6 +401,9 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
   const renderAnswerInput = () => {
     if (!question) return <p className="text-muted-foreground">{t('player.waitingQuestion')}</p>;
     const opts = question.options ?? [];
+    // Struck by the 50:50 once it is out: grey and never picked.
+    const struckIds =
+      view.fifty?.questionIndex === question.questionIndex ? view.fifty.struck : undefined;
 
     // Saisie libre : numérique (nombre) ou texte.
     if (question.type === 'numeric' || question.type === 'text_input') {
@@ -453,11 +462,26 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
           {question.type === 'image_choice' ? (
             // The pictures themselves, in the projection's order, in the room as at a
             // distance: a phone has the room for them, and they are the answers.
-            <ImageChoiceGrid options={opts} onPick={onPick} selectedIds={selected} />
+            <ImageChoiceGrid
+              options={opts}
+              onPick={onPick}
+              selectedIds={selected}
+              struckIds={struckIds}
+            />
           ) : remote ? (
-            <OptionGrid options={opts} onPick={onPick} selectedIds={selected} />
+            <OptionGrid
+              options={opts}
+              onPick={onPick}
+              selectedIds={selected}
+              struckIds={struckIds}
+            />
           ) : (
-            <OptionTiles options={opts} onPick={onPick} selectedIds={selected} />
+            <OptionTiles
+              options={opts}
+              onPick={onPick}
+              selectedIds={selected}
+              struckIds={struckIds}
+            />
           )}
           {isMulti ? (
             <Button
@@ -886,6 +910,11 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
                 {t('hint.penaltyApplied', { penalty: r.hint.penaltyPct, lost: r.hint.lost })}
               </p>
             ) : null}
+            {r.fifty ? (
+              <p className="text-warning-text text-[1em]">
+                {t('fifty.penaltyApplied', { penalty: r.fifty.penaltyPct, lost: r.fifty.lost })}
+              </p>
+            ) : null}
             {r.closestRank ? (
               <p className="text-muted-foreground text-[1em]">
                 {t('player.yourClosest', {
@@ -1035,13 +1064,21 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
           )}
         >
           {/* The hint, attached on top of the tiles: it unfolds upwards, over the question. */}
-          {view.hint?.questionIndex === question.questionIndex ? (
+          {view.hint?.questionIndex === question.questionIndex ||
+          view.fifty?.questionIndex === question.questionIndex ? (
             <PhoneHint
               key={question.questionIndex}
-              text={view.hint.text}
-              image={view.hint.image}
+              text={view.hint?.questionIndex === question.questionIndex ? view.hint.text : ''}
+              image={
+                view.hint?.questionIndex === question.questionIndex ? view.hint.image : undefined
+              }
+              struck={
+                view.fifty?.questionIndex === question.questionIndex
+                  ? view.fifty.struck.length
+                  : undefined
+              }
               media={
-                playsHere ? (
+                playsHere && view.hint?.questionIndex === question.questionIndex ? (
                   <HintMedia
                     hint={view.hint}
                     mode={view.paused ? 'pause' : 'play'}

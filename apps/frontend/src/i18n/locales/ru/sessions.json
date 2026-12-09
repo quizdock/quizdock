@@ -79,7 +79,17 @@
     "statSuccessOf_one": "{{count}} верный ответ из {{total}}",
     "statSuccessOf_few": "{{count}} верных ответа из {{total}}",
     "statSuccessOf_many": "{{count}} верных ответов из {{total}}",
-    "statSuccessOf_other": "{{count}} верного ответа из {{total}}"
+    "statSuccessOf_other": "{{count}} верного ответа из {{total}}",
+    "thHint": "Подсказка",
+    "thFifty": "50:50",
+    "hintCost_one": "на {{seconds}} с · {{count}} ответ после · −{{lost}} очк.",
+    "hintCost_few": "на {{seconds}} с · {{count}} ответа после · −{{lost}} очк.",
+    "hintCost_many": "на {{seconds}} с · {{count}} ответов после · −{{lost}} очк.",
+    "hintCost_other": "на {{seconds}} с · {{count}} ответа после · −{{lost}} очк.",
+    "hintStruck_one": "зачёркнут {{count}}",
+    "hintStruck_few": "зачёркнуто {{count}}",
+    "hintStruck_many": "зачёркнуто {{count}}",
+    "hintStruck_other": "зачёркнуто {{count}}"
   },
   "player": {
     "notFound": "Участник не найден.",

@@ -700,6 +700,12 @@ export class GameService {
     return new Map(Object.entries(raw).map(([id, json]) => [id, JSON.parse(json) as AnswerRecord]));
   }
 
+  /** When each question's hint (`h<index>`) and 50:50 (`f<index>`) came, in ms after its answers opened. */
+  async hintsAt(gameId: GameId): Promise<Map<string, number>> {
+    const raw = await this.redis.hgetall(gameKeys.hintsAt(gameId));
+    return new Map(Object.entries(raw).map(([field, ms]) => [field, Number(ms)]));
+  }
+
   /** The snapshot of the game a room plays. */
   async currentSnapshot(pin: string): Promise<QuizSnapshot | null> {
     const room = await this.getRoom(pin);

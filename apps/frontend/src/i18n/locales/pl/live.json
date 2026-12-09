@@ -585,5 +585,19 @@
     "penaltyApplied": "Podpowiedź: −{{penalty}} % ({{lost}} pkt mniej)",
     "imageAlt": "Obraz podpowiedzi",
     "replay": "Odtwórz ponownie"
+  },
+  "fifty": {
+    "struck_one": "50:50 — skreślono {{count}} odpowiedź",
+    "struck_few": "50:50 — skreślono {{count}} odpowiedzi",
+    "struck_many": "50:50 — skreślono {{count}} odpowiedzi",
+    "struck_other": "50:50 — skreślono {{count}} odpowiedzi",
+    "struckLabel": "{{answer}} (skreślona)",
+    "costs": "odpowiedzi udzielone od teraz tracą {{penalty}} % punktów za pytanie",
+    "planned": "50:50 po {{seconds}} s · −{{penalty}} %",
+    "revealed_one": "50:50 odkryte · skreślono {{count}} · −{{penalty}} %",
+    "revealed_few": "50:50 odkryte · skreślono {{count}} · −{{penalty}} %",
+    "revealed_many": "50:50 odkryte · skreślono {{count}} · −{{penalty}} %",
+    "revealed_other": "50:50 odkryte · skreślono {{count}} · −{{penalty}} %",
+    "penaltyApplied": "50:50: −{{penalty}} % ({{lost}} pkt mniej)"
   }
 }

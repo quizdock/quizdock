@@ -1119,6 +1119,11 @@ function HostConsole({
     const answeredPct = totalPlayers > 0 ? (answered / totalPlayers) * 100 : 0;
     // The answer key, for the host only (the outline carries it; never sent to players).
     const correctIds = view.outline.find((q) => q.index === view.questionIndex)?.correctOptionIds;
+    // Struck by the 50:50 once it is out, as the room sees them.
+    const fiftyStruck =
+      view.fifty && view.fifty.questionIndex === view.question?.questionIndex
+        ? view.fifty.struck
+        : undefined;
     const key = (view.question?.options ?? []).filter((o) => correctIds?.includes(o.id));
     centre = (
       <article className="flex flex-col gap-4">
@@ -1135,6 +1140,7 @@ function HostConsole({
         <HintControls
           question={view.question}
           hint={view.hint}
+          fifty={view.fifty}
           enabled={view.hintsEnabled}
           onEnabled={(enabled) => socket?.emit('host:hints', { pin, enabled })}
           onShown={(shown) => socket?.emit('host:hint-shown', { pin, shown })}
@@ -1181,10 +1187,15 @@ function HostConsole({
             <ImageChoiceGrid
               options={view.question.options ?? []}
               highlightIds={correctIds}
+              struckIds={fiftyStruck}
               className="max-w-xl"
             />
           ) : view.question?.options?.length ? (
-            <OptionGrid options={view.question.options} highlightIds={correctIds} />
+            <OptionGrid
+              options={view.question.options}
+              highlightIds={correctIds}
+              struckIds={fiftyStruck}
+            />
           ) : (
             <p className="text-muted-foreground text-sm">{t('control.freeAnswer')}</p>
           )}

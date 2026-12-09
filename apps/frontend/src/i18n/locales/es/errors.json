@@ -145,7 +145,14 @@
     },
     "hint_empty": "Una pista necesita un texto o una imagen.",
     "hint_two_visuals": "Una pista muestra una imagen o un vídeo, no ambos.",
-    "hint_two_sounds": "El vídeo de una pista trae su propio sonido: ningún otro audio con él."
+    "hint_two_sounds": "El vídeo de una pista trae su propio sonido: ningún otro audio con él.",
+    "fifty": {
+      "not_allowed": "Un 50:50 solo tacha respuestas de una opción única, múltiple o de imágenes.",
+      "struck_without": "Solo un 50:50 tacha respuestas.",
+      "struck_correct": "Un 50:50 nunca tacha una respuesta correcta.",
+      "none_struck": "El 50:50 aún no tacha ninguna respuesta.",
+      "one_wrong_stays": "Un 50:50 deja al menos una respuesta incorrecta."
+    }
   },
   "validation": "Algunos campos no son válidos.",
   "internal": "Error interno.",

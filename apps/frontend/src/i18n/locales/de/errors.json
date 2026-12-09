@@ -144,7 +144,14 @@
     },
     "hint_empty": "Ein Hinweis braucht einen Text oder ein Bild.",
     "hint_two_visuals": "Ein Hinweis zeigt ein Bild oder ein Video, nicht beides.",
-    "hint_two_sounds": "Das Video eines Hinweises hat eigenen Ton: kein anderes Audio dazu."
+    "hint_two_sounds": "Das Video eines Hinweises hat eigenen Ton: kein anderes Audio dazu.",
+    "fifty": {
+      "not_allowed": "Ein 50:50 streicht nur Antworten einer Einfach-, Mehrfach- oder Bildauswahl.",
+      "struck_without": "Nur ein 50:50 streicht Antworten.",
+      "struck_correct": "Ein 50:50 streicht nie eine richtige Antwort.",
+      "none_struck": "Das 50:50 streicht noch keine Antwort.",
+      "one_wrong_stays": "Ein 50:50 lässt mindestens eine falsche Antwort stehen."
+    }
   },
   "validation": "Einige Felder sind ungültig.",
   "internal": "Interner Fehler.",

@@ -132,6 +132,13 @@ the screens (its media paused while hidden, its start moved by that time, `revea
 unchanged), `host:hint-replay` plays its media again from the start. A screen that
 attaches gets the hint as the host left it. A phone folds and unfolds it on its own.
 
+A question's 50:50 works the same way: `question:start` carries its `afterS` and
+`penaltyPct`, and at that time `question:fifty` gives the ids of the answers it strikes
+and its `revealedAt`; never which answer is right. The screens grey and cross those
+answers out, a phone takes them out of its pick. The hints switch turns it off too.
+The session report keeps, per question, when the hint and the 50:50 came, how many
+answers were given after each and the points they cost.
+
 ## Invitation address
 
 The QR code and join link point at the base URL the host picked in the lobby

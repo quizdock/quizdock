@@ -42,6 +42,7 @@ import { VariablesContext } from '@/lib/variables';
 import { SlidePlaybackContext, SlideSound, SlideVideoLayer, showsVideo } from './media/slide-media';
 import { ShapeIcon } from '@/components/shape-icon';
 import { optionLabel } from './image-choice';
+import { StruckCross } from './struck-cross';
 import { mediaUrl } from '@/lib/media-url';
 import type { QuestionClock } from './use-countdown';
 import { formatPercent } from '@/lib/format';
@@ -88,6 +89,7 @@ export function OptionGrid({
   highlightIds,
   disabled,
   counts,
+  struckIds,
   layout = 'tiles',
 }: {
   options: PublicOption[];
@@ -108,9 +110,12 @@ export function OptionGrid({
    * the others turn a low-contrast grey — never see-through.
    */
   counts?: Record<string, number>;
+  /** Struck by the 50:50: grey, crossed out, and never picked. */
+  struckIds?: string[];
   /** `tiles`: the coloured tiles. `list` (a participant's reveal): the answers one under the other. */
   layout?: 'tiles' | 'list';
 }) {
+  const { t } = useTranslation('live');
   if (layout === 'list') {
     return (
       <OptionKey options={options} selectedIds={selectedIds} correctIds={correctIds} showPick />
@@ -126,6 +131,7 @@ export function OptionGrid({
         const isCorrect = correctIds?.includes(o.id);
         const isPicked = selectedIds?.includes(o.id) ?? false;
         const isHinted = highlightIds?.includes(o.id); // indice animateur (outline verte)
+        const struck = struckIds?.includes(o.id) ?? false;
         const dimmed = correctIds && !isCorrect; // au reveal, estompe les mauvaises
         const Tag = onPick ? 'button' : 'div';
         const n = counts?.[o.id] ?? 0;
@@ -134,9 +140,11 @@ export function OptionGrid({
           <Tag
             key={o.id}
             type={onPick ? 'button' : undefined}
-            disabled={onPick ? disabled : undefined}
+            disabled={onPick ? disabled || struck : undefined}
             onClick={onPick ? () => onPick(o.id) : undefined}
             aria-pressed={onPick ? isPicked : undefined}
+            aria-disabled={struck || undefined}
+            data-struck={struck || undefined}
             data-color={o.color}
             data-correct={correctIds ? String(!!isCorrect) : undefined}
             data-picked={isPicked || undefined}
@@ -148,16 +156,27 @@ export function OptionGrid({
               long ? 'text-[0.95em]' : many ? 'text-[1em]' : 'text-[1.125em]',
               lastOdd(i, options.length),
               COLOR_BG[o.color] ?? OPTION_BG_FALLBACK,
-              onPick && !disabled && 'hover:brightness-110 active:scale-[0.98] cursor-pointer',
+              onPick &&
+                !disabled &&
+                !struck &&
+                'hover:brightness-110 active:scale-[0.98] cursor-pointer',
+              struck && 'bg-answer-off text-answer-off-text relative font-medium shadow-none',
               // Greyed, not see-through: a faded tile would melt into a background.
               dimmed && !gauges && 'brightness-75 grayscale',
               gauges && !isCorrect && 'text-answer-off-text font-medium',
               isPicked ? PICKED_RING : BACKDROP_EDGE,
               isHinted && 'outline-success outline outline-2 outline-offset-2',
             )}
-            aria-label={gauges ? `${optionLabel(o)} · ${n}` : optionLabel(o)}
+            aria-label={
+              gauges
+                ? `${optionLabel(o)} · ${n}`
+                : struck
+                  ? t('fifty.struckLabel', { answer: optionLabel(o) })
+                  : optionLabel(o)
+            }
             style={gauges ? { background: gaugeFill(o.color, pct, !!isCorrect) } : undefined}
           >
+            {struck ? <StruckCross /> : null}
             <span aria-hidden className="shrink-0 text-[1.35em] leading-none">
               <ShapeIcon shape={o.shape} slot={o.color} index={i} />
             </span>
@@ -269,27 +288,36 @@ export function OptionTiles({
   selectedIds,
   correctIds,
   disabled,
+  struckIds,
 }: {
   options: PublicOption[];
   onPick?: (optionId: string) => void;
   selectedIds?: string[];
   correctIds?: string[];
   disabled?: boolean;
+  /** Struck by the 50:50: grey, crossed out, and never picked. */
+  struckIds?: string[];
 }) {
+  const { t } = useTranslation('live');
   const many = options.length > 4;
   return (
     <div className={cn('qd-answers', ANSWER_GRID)}>
       {options.map((o, i) => {
         const isCorrect = correctIds?.includes(o.id);
         const isPicked = selectedIds?.includes(o.id) ?? false;
+        const struck = struckIds?.includes(o.id) ?? false;
         const Tag = onPick ? 'button' : 'div';
         return (
           <Tag
             key={o.id}
             type={onPick ? 'button' : undefined}
-            disabled={onPick ? disabled : undefined}
+            disabled={onPick ? disabled || struck : undefined}
             onClick={onPick ? () => onPick(o.id) : undefined}
-            aria-label={optionLabel(o)}
+            aria-label={
+              struck ? t('fifty.struckLabel', { answer: optionLabel(o) }) : optionLabel(o)
+            }
+            aria-disabled={struck || undefined}
+            data-struck={struck || undefined}
             aria-pressed={onPick ? isPicked : undefined}
             data-color={o.color}
             data-correct={correctIds ? String(!!isCorrect) : undefined}
@@ -301,11 +329,16 @@ export function OptionTiles({
               many ? 'min-h-[2em]' : 'min-h-[2.75em]',
               lastOdd(i, options.length),
               COLOR_BG[o.color] ?? OPTION_BG_FALLBACK,
-              onPick && !disabled && 'hover:brightness-110 active:scale-[0.97] cursor-pointer',
+              onPick &&
+                !disabled &&
+                !struck &&
+                'hover:brightness-110 active:scale-[0.97] cursor-pointer',
               correctIds && !isCorrect && 'brightness-75 grayscale',
+              struck && 'bg-answer-off text-answer-off-text shadow-none',
               isPicked ? PICKED_RING : BACKDROP_EDGE,
             )}
           >
+            {struck ? <StruckCross /> : null}
             <span aria-hidden>
               <ShapeIcon shape={o.shape} slot={o.color} index={i} />
             </span>

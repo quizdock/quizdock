@@ -9,6 +9,7 @@ import type { QuizDetailDtoQuestionsItemAcceptedAnswersItem } from './quizDetail
 import type { QuizDetailDtoQuestionsItemAudioTarget } from './quizDetailDtoQuestionsItemAudioTarget';
 import type { QuizDetailDtoQuestionsItemBackgroundGradient } from './quizDetailDtoQuestionsItemBackgroundGradient';
 import type { QuizDetailDtoQuestionsItemBackgroundStyle } from './quizDetailDtoQuestionsItemBackgroundStyle';
+import type { QuizDetailDtoQuestionsItemFifty } from './quizDetailDtoQuestionsItemFifty';
 import type { QuizDetailDtoQuestionsItemHint } from './quizDetailDtoQuestionsItemHint';
 import type { QuizDetailDtoQuestionsItemMedia } from './quizDetailDtoQuestionsItemMedia';
 import type { QuizDetailDtoQuestionsItemMediaPosition } from './quizDetailDtoQuestionsItemMediaPosition';
@@ -60,6 +61,8 @@ export type QuizDetailDtoQuestionsItem = {
   mediaStyle: QuizDetailDtoQuestionsItemMediaStyle;
   /** @nullable */
   hint: QuizDetailDtoQuestionsItemHint;
+  /** @nullable */
+  fifty: QuizDetailDtoQuestionsItemFifty;
   timerAfterMedia: boolean;
   pointsMode: QuizDetailDtoQuestionsItemPointsMode;
   scoring: QuizDetailDtoQuestionsItemScoring;

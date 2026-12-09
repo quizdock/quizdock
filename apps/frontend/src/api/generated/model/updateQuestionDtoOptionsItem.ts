@@ -26,4 +26,5 @@ export type UpdateQuestionDtoOptionsItem = {
      * @maximum 9007199254740991
      */
   correctOrderIndex?: number;
+  struck?: boolean;
 };

@@ -445,14 +445,16 @@
       "unknown": "Duración aún desconocida",
       "reveal": "Revelación progresiva: {{seconds}} s",
       "explanation": "Explicación, mostrada con la respuesta correcta",
-      "hint": "Pista, desde {{seconds}} s"
+      "hint": "Pista, desde {{seconds}} s",
+      "fifty": "50:50, desde los {{seconds}} s"
     },
     "label": {
       "image": "Imagen",
       "video": "Vídeo",
       "reveal": "Revelación",
       "explanation": "Explicación",
-      "hint": "Pista"
+      "hint": "Pista",
+      "fifty": "50:50"
     },
     "add": "Añadir un elemento",
     "clear": "Quitar todos los medios",
@@ -472,7 +474,9 @@
       "explanation": "Explicación",
       "explanationHint": "Mostrada con la respuesta correcta",
       "hint": "Pista",
-      "hintHint": "Una ayuda durante la pregunta, a cambio de parte de sus puntos"
+      "hintHint": "Una ayuda durante la pregunta, a cambio de parte de sus puntos",
+      "fifty": "50:50",
+      "fiftyHint": "Tacha respuestas incorrectas durante la pregunta, a cambio de parte de sus puntos"
     },
     "refused": {
       "imageChoice": "Una elección de imágenes no tiene imagen ni vídeo propios.",
@@ -487,7 +491,10 @@
       "pollExplanation": "Una encuesta no tiene respuesta correcta que explicar.",
       "oneExplanation": "Una explicación por pregunta.",
       "oneHint": "Una pista por pregunta.",
-      "oneSlideVisual": "Una diapositiva muestra una imagen o un vídeo, no ambos."
+      "oneSlideVisual": "Una diapositiva muestra una imagen o un vídeo, no ambos.",
+      "oneFifty": "Un 50:50 por pregunta.",
+      "fiftyType": "Un 50:50 tacha respuestas de una opción única, múltiple o de imágenes.",
+      "fiftyOneWrong": "Un 50:50 necesita al menos dos respuestas incorrectas: una siempre queda."
     },
     "clearConfirm": {
       "title": "¿Quitar todos los medios?",
@@ -589,7 +596,18 @@
       "alone": "La imagen o el vídeo solo, en lugar de los bloques."
     },
     "conflicts": "Conflictos: {{n}}",
-    "conflictTip": "El sonido de la pista cubre el de la pregunta: en juego, el de la pista se impone."
+    "conflictTip": "El sonido de la pista cubre el de la pregunta: en juego, el de la pista se impone.",
+    "fifty": {
+      "answers": "Respuestas que tachar",
+      "answer": "Respuesta {{n}}",
+      "strike": "Tachar",
+      "struck": "Tachada",
+      "stays": "Queda",
+      "count_one": "{{count}} de {{wrong}} respuestas incorrectas tachada: en gris y tachada en las pantallas desde el 50:50.",
+      "count_other": "{{count}} de {{wrong}} respuestas incorrectas tachadas: en gris y tachadas en las pantallas desde el 50:50.",
+      "rule": "Las respuestas dadas tras el 50:50 pierden un {{penalty}} % de los puntos de la pregunta, además de la pista; la racha no se toca. El interruptor de pistas del presentador también lo desactiva.",
+      "count_many": "{{count}} de {{wrong}} respuestas incorrectas tachadas: en gris y tachadas en las pantallas desde el 50:50."
+    }
   },
   "preview": {
     "view": "Vista previa (vista del jugador)",

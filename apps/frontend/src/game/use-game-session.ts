@@ -21,6 +21,7 @@ import type {
   PlayerPresence,
   PodiumPayload,
   QuestionRevealPayload,
+  QuestionFiftyPayload,
   QuestionHintPayload,
   QuestionStartPayload,
   QuestionTimePayload,
@@ -159,6 +160,8 @@ export interface GameView {
   listed: { on: boolean; offered: boolean } | null;
   /** The current question's hint once revealed (SPECIFICATIONS-HINTS); null before. */
   hint: QuestionHintPayload | null;
+  /** The current question's 50:50 once revealed: the answers it strikes; null before. */
+  fifty: QuestionFiftyPayload | null;
   /** Whether the game's hints are on (the host's switch); on until told. */
   hintsEnabled: boolean;
   /** Whether this participant said they are ready in the lobby (#104). */
@@ -244,6 +247,7 @@ export const INITIAL_VIEW: GameView = {
   motion: null,
   listed: null,
   hint: null,
+  fifty: null,
   hintsEnabled: true,
   roomName: null,
   hostName: null,
@@ -264,6 +268,7 @@ export const INITIAL_VIEW: GameView = {
 const PER_QUIZ: Partial<GameView> = {
   question: null,
   hint: null,
+  fifty: null,
   slide: null,
   answerCount: null,
   reveal: null,
@@ -415,6 +420,7 @@ export function useGameSession(pin: string, role: LiveRole, opts: { follow?: boo
         question: p,
         // Another question: its hint, if any, is not out yet.
         hint: prev.hint?.questionIndex === p.questionIndex ? prev.hint : null,
+        fifty: prev.fifty?.questionIndex === p.questionIndex ? prev.fifty : null,
         answerCount:
           prev.question?.questionIndex === p.questionIndex
             ? prev.answerCount
@@ -425,6 +431,7 @@ export function useGameSession(pin: string, role: LiveRole, opts: { follow?: boo
       }));
     const onJoinUrl = (p: { baseUrl: string | null }) => patch({ joinBaseUrl: p.baseUrl });
     const onHint = (p: QuestionHintPayload) => patch({ hint: p });
+    const onFifty = (p: QuestionFiftyPayload) => patch({ fifty: p });
     const onHints = (p: { enabled: boolean }) => patch({ hintsEnabled: p.enabled });
     const onMode = (p: GameModePayload) =>
       patch({
@@ -570,6 +577,7 @@ export function useGameSession(pin: string, role: LiveRole, opts: { follow?: boo
       'player:left': onLeft,
       'question:start': onQuestion,
       'question:hint': onHint,
+      'question:fifty': onFifty,
       'game:hints': onHints,
       'game:mode': onMode,
       'game:join-url': onJoinUrl,

@@ -1,4 +1,5 @@
 import {
+  CircleSlash2,
   Image as ImageIcon,
   Lightbulb,
   MessageCircle,
@@ -17,6 +18,7 @@ const MARK_ICON: Record<StepMark, LucideIcon> = {
   video: Video,
   audio: Music,
   hint: Lightbulb,
+  fifty: CircleSlash2,
   explanation: MessageCircle,
 };
 
@@ -26,6 +28,7 @@ const ELEMENT_COLOR: Record<StepMark, string> = {
   video: 'var(--timeline-visual)',
   audio: 'var(--timeline-audio)',
   hint: 'var(--warning)',
+  fifty: 'var(--warning)',
   explanation: 'var(--success)',
 };
 
@@ -183,7 +186,8 @@ export function QuizTimeline({
                         .filter((e) => e.row === row)
                         .map((e, j) => {
                           const Mark = MARK_ICON[e.kind];
-                          const point = e.kind === 'hint' || e.kind === 'explanation';
+                          const point =
+                            e.kind === 'hint' || e.kind === 'fifty' || e.kind === 'explanation';
                           return (
                             <span
                               key={j}

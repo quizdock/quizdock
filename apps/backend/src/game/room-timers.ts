@@ -11,7 +11,8 @@ import type { Logger } from '@nestjs/common';
  * - `readiness` — the end of a window in which devices arrived or got ready, the
  *   readiness then sent;
  * - `lobbyStart` — the next quiz's lobby starting on its own (#198);
- * - `hint` — the current question's hint, revealed at its time (SPECIFICATIONS-HINTS).
+ * - `hint` — the current question's hint, revealed at its time (SPECIFICATIONS-HINTS);
+ * - `fifty` — the current question's 50:50, likewise.
  */
 export type RoomTimerKind =
   | 'reveal'
@@ -22,7 +23,8 @@ export type RoomTimerKind =
   | 'answerCount'
   | 'readiness'
   | 'lobbyStart'
-  | 'hint';
+  | 'hint'
+  | 'fifty';
 
 const KINDS: RoomTimerKind[] = [
   'reveal',
@@ -34,6 +36,7 @@ const KINDS: RoomTimerKind[] = [
   'readiness',
   'lobbyStart',
   'hint',
+  'fifty',
 ];
 
 /**

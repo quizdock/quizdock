@@ -79,7 +79,17 @@
     "statSuccessOf_one": "{{count}} poprawna odpowiedź z {{total}}",
     "statSuccessOf_few": "{{count}} poprawne odpowiedzi z {{total}}",
     "statSuccessOf_many": "{{count}} poprawnych odpowiedzi z {{total}}",
-    "statSuccessOf_other": "{{count}} poprawnej odpowiedzi z {{total}}"
+    "statSuccessOf_other": "{{count}} poprawnej odpowiedzi z {{total}}",
+    "thHint": "Podpowiedź",
+    "thFifty": "50:50",
+    "hintCost_one": "po {{seconds}} s · {{count}} odpowiedź później · −{{lost}} pkt",
+    "hintCost_few": "po {{seconds}} s · {{count}} odpowiedzi później · −{{lost}} pkt",
+    "hintCost_many": "po {{seconds}} s · {{count}} odpowiedzi później · −{{lost}} pkt",
+    "hintCost_other": "po {{seconds}} s · {{count}} odpowiedzi później · −{{lost}} pkt",
+    "hintStruck_one": "skreślono {{count}}",
+    "hintStruck_few": "skreślono {{count}}",
+    "hintStruck_many": "skreślono {{count}}",
+    "hintStruck_other": "skreślono {{count}}"
   },
   "player": {
     "notFound": "Nie znaleziono uczestnika.",

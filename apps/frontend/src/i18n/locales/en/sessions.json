@@ -71,7 +71,13 @@
     "statQuestionsPlayed_one": "{{count}} question played of {{total}}",
     "statQuestionsPlayed_other": "{{count}} questions played of {{total}}",
     "statSuccessOf_one": "{{count}} right answer of {{total}}",
-    "statSuccessOf_other": "{{count}} right answers of {{total}}"
+    "statSuccessOf_other": "{{count}} right answers of {{total}}",
+    "thHint": "Hint",
+    "thFifty": "50:50",
+    "hintCost_one": "at {{seconds}} s · {{count}} answer after · −{{lost}} pts",
+    "hintCost_other": "at {{seconds}} s · {{count}} answers after · −{{lost}} pts",
+    "hintStruck_one": "{{count}} struck",
+    "hintStruck_other": "{{count}} struck"
   },
   "player": {
     "notFound": "Player not found.",

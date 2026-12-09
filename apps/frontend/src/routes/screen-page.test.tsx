@@ -68,6 +68,7 @@ const view = (partial: Partial<GameView>): GameView => ({
   motion: null,
   listed: null,
   hint: null,
+  fifty: null,
   hintsEnabled: true,
   roomName: null,
   hostName: null,

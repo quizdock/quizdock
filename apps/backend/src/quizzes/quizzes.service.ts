@@ -17,6 +17,7 @@ import { QUESTION_INCLUDE, toQuestionOutput } from '../questions/questions.servi
 import { RedisService } from '../redis/redis.service';
 import { slideMediaIds } from '../slides/slide-media';
 import type { CreateQuizDto } from './dto/create-quiz.dto';
+import { sessionHintStatsSchema } from './dto/quiz-session.dto';
 import type { QuizFeedbackQueryDto } from './dto/quiz-feedback.dto';
 import type { TransitionQuizDto } from './dto/transition-quiz.dto';
 import type { UpdateQuizDto } from './dto/update-quiz.dto';
@@ -356,6 +357,8 @@ export class QuizzesService {
       correctCount: stat?.correctCount ?? 0,
       successRate: stat ? Number(stat.successRate) : null,
       avgResponseMs: stat?.avgResponseMs ?? null,
+      // What its hint and its 50:50 cost, when they came.
+      ...sessionHintStats(stat?.hints),
     }));
     return {
       ...toSessionSummary(row, room?.sessions.length ?? null),
@@ -499,6 +502,7 @@ export class QuizzesService {
               mediaPosition: q.mediaPosition,
               mediaStyle: q.mediaStyle ?? Prisma.JsonNull,
               hint: q.hint ?? Prisma.JsonNull,
+              fifty: q.fifty ?? Prisma.JsonNull,
               timerAfterMedia: q.timerAfterMedia,
               numericValue: q.numericValue,
               numericTolerance: q.numericTolerance,
@@ -513,6 +517,7 @@ export class QuizzesService {
                   shape: o.shape,
                   isCorrect: o.isCorrect,
                   correctOrderIndex: o.correctOrderIndex,
+                  struck: o.struck,
                 })),
               },
               acceptedAnswers: {
@@ -679,7 +684,9 @@ export class QuizzesService {
     const questions = await this.prisma.question.findMany({
       where: { quizId },
       include: {
-        options: { select: { text: true, mediaId: true, alt: true, isCorrect: true } },
+        options: {
+          select: { text: true, mediaId: true, alt: true, isCorrect: true, struck: true },
+        },
         acceptedAnswers: { select: { text: true } },
       },
     });
@@ -813,6 +820,7 @@ type QuestionStatRow = {
   correctCount: number;
   successRate: Prisma.Decimal;
   avgResponseMs: number | null;
+  hints?: Prisma.JsonValue;
 };
 
 /**
@@ -844,4 +852,11 @@ export function playedQuestions(
         orderIndex > lastAnswered;
       return { orderIndex, stat: neverShown ? null : stat };
     });
+}
+
+/** A question's hint and 50:50 costs as the session detail gives them; null when one did not come. */
+function sessionHintStats(stored: Prisma.JsonValue | undefined) {
+  const parsed = sessionHintStatsSchema.safeParse(stored ?? {});
+  const stats = parsed.success ? parsed.data : {};
+  return { hint: stats.hint ?? null, fifty: stats.fifty ?? null };
 }

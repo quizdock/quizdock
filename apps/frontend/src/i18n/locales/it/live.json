@@ -573,5 +573,17 @@
     "penaltyApplied": "Indizio: −{{penalty}} % ({{lost}} punti in meno)",
     "imageAlt": "L'immagine dell'indizio",
     "replay": "Riproduci di nuovo"
+  },
+  "fifty": {
+    "struck_one": "50:50 — {{count}} risposta cancellata",
+    "struck_other": "50:50 — {{count}} risposte cancellate",
+    "struckLabel": "{{answer}} (cancellata)",
+    "costs": "le risposte date da ora perdono il {{penalty}} % dei punti della domanda",
+    "planned": "50:50 a {{seconds}} s · −{{penalty}} %",
+    "revealed_one": "50:50 rivelato · {{count}} cancellata · −{{penalty}} %",
+    "revealed_other": "50:50 rivelato · {{count}} cancellate · −{{penalty}} %",
+    "penaltyApplied": "50:50: −{{penalty}} % ({{lost}} punti in meno)",
+    "struck_many": "50:50 — {{count}} risposte cancellate",
+    "revealed_many": "50:50 rivelato · {{count}} cancellate · −{{penalty}} %"
   }
 }

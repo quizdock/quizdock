@@ -441,14 +441,16 @@
       "unknown": "Länge noch unbekannt",
       "reveal": "Schrittweise Enthüllung: {{seconds}} s",
       "explanation": "Erklärung, mit der richtigen Antwort angezeigt",
-      "hint": "Hinweis, ab {{seconds}} s"
+      "hint": "Hinweis, ab {{seconds}} s",
+      "fifty": "50:50, ab {{seconds}} s"
     },
     "label": {
       "image": "Bild",
       "video": "Video",
       "reveal": "Enthüllung",
       "explanation": "Erklärung",
-      "hint": "Hinweis"
+      "hint": "Hinweis",
+      "fifty": "50:50"
     },
     "add": "Element hinzufügen",
     "clear": "Alle Medien entfernen",
@@ -468,7 +470,9 @@
       "explanation": "Erklärung",
       "explanationHint": "Mit der richtigen Antwort angezeigt",
       "hint": "Hinweis",
-      "hintHint": "Eine Hilfe während der Frage, gegen einen Teil ihrer Punkte"
+      "hintHint": "Eine Hilfe während der Frage, gegen einen Teil ihrer Punkte",
+      "fifty": "50:50",
+      "fiftyHint": "Streicht während der Frage falsche Antworten, gegen einen Teil ihrer Punkte"
     },
     "refused": {
       "imageChoice": "Eine Bildauswahl hat kein eigenes Bild und kein eigenes Video.",
@@ -483,7 +487,10 @@
       "pollExplanation": "Eine Umfrage hat keine richtige Antwort zu erklären.",
       "oneExplanation": "Eine Erklärung pro Frage.",
       "oneHint": "Ein Hinweis pro Frage.",
-      "oneSlideVisual": "Eine Folie zeigt ein Bild oder ein Video, nicht beides."
+      "oneSlideVisual": "Eine Folie zeigt ein Bild oder ein Video, nicht beides.",
+      "oneFifty": "Ein 50:50 pro Frage.",
+      "fiftyType": "Ein 50:50 streicht Antworten einer Einfach-, Mehrfach- oder Bildauswahl.",
+      "fiftyOneWrong": "Ein 50:50 braucht mindestens zwei falsche Antworten: eine bleibt immer."
     },
     "clearConfirm": {
       "title": "Alle Medien entfernen?",
@@ -585,7 +592,17 @@
       "alone": "Das Bild oder Video allein, anstelle der Blöcke."
     },
     "conflicts": "Konflikte: {{n}}",
-    "conflictTip": "Der Ton des Hinweises überdeckt den der Frage: Im Spiel hat der Hinweis Vorrang."
+    "conflictTip": "Der Ton des Hinweises überdeckt den der Frage: Im Spiel hat der Hinweis Vorrang.",
+    "fifty": {
+      "answers": "Zu streichende Antworten",
+      "answer": "Antwort {{n}}",
+      "strike": "Streichen",
+      "struck": "Gestrichen",
+      "stays": "Bleibt",
+      "count_one": "{{count}} von {{wrong}} falschen Antworten gestrichen: ab dem 50:50 auf den Bildschirmen ausgegraut und durchgestrichen.",
+      "count_other": "{{count}} von {{wrong}} falschen Antworten gestrichen: ab dem 50:50 auf den Bildschirmen ausgegraut und durchgestrichen.",
+      "rule": "Antworten nach dem 50:50 verlieren {{penalty}} % der Punkte der Frage, zusätzlich zum Hinweis; die Serie bleibt unberührt. Der Hinweis-Schalter der Moderation schaltet ihn ebenfalls aus."
+    }
   },
   "preview": {
     "view": "Vorschau (Ansicht der Teilnehmenden)",
