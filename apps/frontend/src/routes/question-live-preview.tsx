@@ -6,12 +6,12 @@ import {
 } from '@quiz-dock/contracts';
 import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 import { StepLivePreview } from './step-live-preview';
-import { stepView } from './step-view';
+import { previewSteps, stepView } from './step-view';
 import { type FormValues, buildPayload } from './question-form-model';
 
 /**
  * The question as the room will see it, while it is being written: the step preview
- * (StepLivePreview), its right answer shown on request.
+ * (StepLivePreview), on the moment asked for: its reading, its answers, its hint, its answer.
  */
 export function LivePreview({
   values,
@@ -20,14 +20,16 @@ export function LivePreview({
   values: FormValues;
   position?: { index: number; total: number };
 }) {
+  // As the room will play it: a hint with nothing in it is none.
+  const steps = previewSteps(previewQuestion(values));
   return (
     <StepLivePreview
-      canReveal
+      steps={steps}
       deps={[values, position.index, position.total]}
-      viewOf={({ reveal, url, theme }) => {
+      viewOf={({ step, url, theme }) => {
         const question = previewQuestion(values);
         const view = stepView([{ kind: 'question', id: question.id, question }], 0, NO_QUIZ, url, {
-          reveal,
+          step: step ?? undefined,
           theme,
         });
         // Where it stands in the quiz, as the room's band will say.
@@ -36,6 +38,7 @@ export function LivePreview({
           questionIndex: position.index,
           totalQuestions: position.total,
           question: view.question && { ...view.question, questionIndex: position.index },
+          hint: view.hint && { ...view.hint, questionIndex: position.index },
         };
       }}
     />

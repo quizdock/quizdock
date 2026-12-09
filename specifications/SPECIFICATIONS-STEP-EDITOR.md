@@ -21,7 +21,7 @@ saves with Cmd+S nor stays open once saved.
 - **One frame** for both kinds: the action bar (title, issues, Save), the restored-draft notice, the media edits saved
   with the step, the move-to-draft question of a published quiz, Cmd+S, saving before switching step, staying open once
   saved (#195).
-- **One preview**: the room's screen of the step, projection or phone, pinnable; *show the answer* for a question only.
+- **One preview**: the room's screen of the step, projection or phone, pinnable; a question stands on one of its moments (reading, answers, hint, answer).
 - **One timeline and one media model**: a slide's visual (a picture or a video) and its sound, put in by the `+`, with
   the layouts and the picture's options; a slide's video today becomes *behind the text*, what it already does.
 - **What each adds**: a question its type, prompt, answers, points, hint and explanation; a slide its blocks.

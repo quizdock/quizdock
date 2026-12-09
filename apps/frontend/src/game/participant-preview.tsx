@@ -16,6 +16,8 @@ import { LiveTheme, themeBackdrop } from './theme';
 import { RoomVariables } from './slide-variables';
 import { Surface } from './surface';
 import { ImageChoiceGrid } from './image-choice';
+import { OpeningCountdown } from './opening-countdown';
+import { PhoneHint } from './phone-hint';
 import { useQuestionClock } from './use-countdown';
 import type { GameView } from './use-game-session';
 
@@ -39,6 +41,8 @@ export function ParticipantPreview({
   // Without a background of its own, the step is drawn on the quiz theme's (docs/themes.md).
   const themed = themeBackdrop(view.theme);
   const q = view.question;
+  // A preview standing on the reading: the phone counts down to the answers, as a player's does.
+  const readingLeft = view.still && (view.stillAtS ?? 0) < 0 ? Math.ceil(-(view.stillAtS ?? 0)) : 0;
   let body: React.ReactNode;
   if (view.state === 'SLIDE_SHOW' && view.slide) {
     body = (
@@ -55,8 +59,17 @@ export function ParticipantPreview({
             {q.prompt}
           </Markdown>
         </div>
+        {view.hint?.questionIndex === q.questionIndex ? (
+          <PhoneHint key={q.questionIndex} text={view.hint.text} image={view.hint.image} />
+        ) : null}
         <AnswerRules question={q} />
-        {q.type === 'image_choice' ? (
+        {readingLeft > 0 ? (
+          <OpeningCountdown
+            remaining={readingLeft}
+            label={q.listenFirst ? t('player.listenFirst') : t('player.readQuestion')}
+            paused
+          />
+        ) : q.type === 'image_choice' ? (
           <ImageChoiceGrid options={q.options ?? []} disabled />
         ) : q.options?.length ? (
           <OptionTiles options={q.options} disabled />
