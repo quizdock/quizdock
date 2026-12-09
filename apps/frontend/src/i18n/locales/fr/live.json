@@ -189,7 +189,8 @@
       "musicModes": {
         "answers": "Pendant les réponses",
         "allGameQuieter": "Toute la partie, plus bas hors réponses",
-        "allGame": "Toute la partie"
+        "allGame": "Toute la partie",
+        "custom": "Personnalisé"
       },
       "noMusic": "Aucune",
       "musicLevel": "Musique",
@@ -212,7 +213,29 @@
       "media": "Médias",
       "mediaLevel": "Médias",
       "mediaWhen": "L’audio propre au quiz : celui d’une question, d’une diapositive, et des vidéos. Sur la projection seulement : un participant à distance entend toujours la question.",
-      "fromTheme": "Celui du thème du quiz"
+      "fromTheme": "Celui du thème du quiz",
+      "musicWhenCustom": "Chaque période de la partie joue la musique réglée pour elle ci-dessous.",
+      "musicCustomize": "Personnaliser par période",
+      "musicPeriods": {
+        "lobby": "Salon",
+        "reading": "Lecture",
+        "answers": "Réponses",
+        "reveal": "Révélation et classement",
+        "slide": "Diapositive",
+        "podium": "Podium"
+      },
+      "musicOf": "Musique de {{period}}",
+      "musicLikeGroup": "Comme une période qui a son propre son",
+      "musicLike": "Comme {{period}} ({{file}})",
+      "musicClearWarning": "{{periods}} jouent la musique de {{period}}. Sans elle, ils passeront à « Aucune ».",
+      "musicClearCancel": "Annuler",
+      "musicClearConfirm": "Retirer quand même",
+      "musicVolumeOf": "Volume de {{period}}",
+      "musicRestart": "Repartir du début",
+      "musicFadeOut": "Fondu en fin de période",
+      "musicUnderStep": "Sous le son d’une question ou d’une diapositive",
+      "musicUnderStepOff": "coupée",
+      "musicUnderStepHint": "À 0, la musique s’efface : rien ne couvre un blind test."
     },
     "slideVideoMuted": "La vidéo de la slide joue sans le son.",
     "phase": {

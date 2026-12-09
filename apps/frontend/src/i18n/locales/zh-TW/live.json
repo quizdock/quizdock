@@ -185,7 +185,8 @@
       "musicModes": {
         "answers": "僅作答時",
         "allGameQuieter": "整場遊戲，作答外調低",
-        "allGame": "整場遊戲"
+        "allGame": "整場遊戲",
+        "custom": "自訂"
       },
       "noMusic": "無",
       "musicLevel": "音樂",
@@ -208,7 +209,29 @@
       "media": "媒體",
       "mediaLevel": "媒體",
       "mediaWhen": "測驗本身的音訊：題目、投影片的音訊以及影片的音訊。僅作用於投影：遠端參與者仍能聽到題目。",
-      "fromTheme": "測驗主題的音效"
+      "fromTheme": "測驗主題的音效",
+      "musicWhenCustom": "遊戲的每個階段播放下方為其設定的音樂。",
+      "musicCustomize": "依階段自訂",
+      "musicPeriods": {
+        "lobby": "大廳",
+        "reading": "閱讀",
+        "answers": "作答",
+        "reveal": "揭曉與排名",
+        "slide": "投影片",
+        "podium": "頒獎台"
+      },
+      "musicOf": "{{period}}的音樂",
+      "musicLikeGroup": "與有自己聲音的階段相同",
+      "musicLike": "與{{period}}相同（{{file}}）",
+      "musicClearWarning": "{{periods}}播放{{period}}的音樂。沒有它，它們將變為「無」。",
+      "musicClearCancel": "取消",
+      "musicClearConfirm": "仍要移除",
+      "musicVolumeOf": "{{period}}的音量",
+      "musicRestart": "從頭開始",
+      "musicFadeOut": "結尾淡出",
+      "musicUnderStep": "在題目或投影片自帶聲音之下",
+      "musicUnderStepOff": "關閉",
+      "musicUnderStepHint": "為 0 時音樂退出：不會蓋住聽歌猜曲。"
     },
     "slideVideoMuted": "簡報的影片以靜音播放。",
     "phase": {

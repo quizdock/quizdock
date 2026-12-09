@@ -185,7 +185,8 @@
       "musicModes": {
         "answers": "Katılımcılar cevap verirken",
         "allGameQuieter": "Tüm oyun, cevaplar dışında daha kısık",
-        "allGame": "Tüm oyun"
+        "allGame": "Tüm oyun",
+        "custom": "Özel"
       },
       "noMusic": "Yok",
       "musicLevel": "Müzik",
@@ -208,7 +209,29 @@
       "media": "Medya",
       "mediaLevel": "Medya",
       "mediaWhen": "Quizin kendi sesi: soru veya slayt sesleri ve videoların sesleri. Yalnızca yansıtma ekranını etkiler: evden katılanlar sorunun sesini duymaya devam eder.",
-      "fromTheme": "Quiz temasınınki"
+      "fromTheme": "Quiz temasınınki",
+      "musicWhenCustom": "Oyunun her bölümü aşağıda kendisi için ayarlanan müziği çalar.",
+      "musicCustomize": "Bölüme göre özelleştir",
+      "musicPeriods": {
+        "lobby": "Lobi",
+        "reading": "Okuma",
+        "answers": "Yanıtlar",
+        "reveal": "Açıklama ve sıralama",
+        "slide": "Slayt",
+        "podium": "Podyum"
+      },
+      "musicOf": "{{period}} müziği",
+      "musicLikeGroup": "Kendi sesi olan bir bölüm gibi",
+      "musicLike": "{{period}} gibi ({{file}})",
+      "musicClearWarning": "{{periods}}, {{period}} müziğini çalıyor. O olmadan “Yok” olacaklar.",
+      "musicClearCancel": "İptal",
+      "musicClearConfirm": "Yine de kaldır",
+      "musicVolumeOf": "{{period}} ses düzeyi",
+      "musicRestart": "Baştan başlat",
+      "musicFadeOut": "Sonda sesi azalt",
+      "musicUnderStep": "Bir sorunun veya slaytın kendi sesinin altında",
+      "musicUnderStepOff": "kapalı",
+      "musicUnderStepHint": "0’da müzik çekilir: hiçbir şey bir kör testi örtmez."
     },
     "slideVideoMuted": "Slaydın videosu sessiz oynatılır.",
     "phase": {

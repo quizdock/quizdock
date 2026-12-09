@@ -107,7 +107,8 @@ describe("the room's sound controls (#93)", () => {
     );
     const track = screen.getByRole('combobox', { name: 'Fichier audio' });
     expect(track).toHaveValue('library');
-    fireEvent.click(await screen.findByRole('button', { name: /Retirer/ }));
+    // The preset's own slot; the Answers row of *Customize* shows the same sound.
+    fireEvent.click((await screen.findAllByRole('button', { name: /Retirer/ }))[0]);
     expect(onChange).toHaveBeenCalledWith({ music: { preset: 'answers', soundId: '' } });
   });
 

@@ -185,7 +185,8 @@
       "musicModes": {
         "answers": "प्रतिभागियों के उत्तर देते समय",
         "allGameQuieter": "पूरा खेल, उत्तरों के बाहर धीमा",
-        "allGame": "पूरा खेल"
+        "allGame": "पूरा खेल",
+        "custom": "कस्टम"
       },
       "noMusic": "कोई नहीं",
       "musicLevel": "संगीत",
@@ -208,7 +209,29 @@
       "media": "मीडिया",
       "mediaLevel": "मीडिया",
       "mediaWhen": "क्विज़ का अपना ऑडियो: किसी प्रश्न या स्लाइड का ऑडियो, और वीडियो का ऑडियो। सिर्फ़ प्रोजेक्शन पर: घर से जुड़ा प्रतिभागी फिर भी प्रश्न सुनता है।",
-      "fromTheme": "क्विज़ थीम वाली"
+      "fromTheme": "क्विज़ थीम वाली",
+      "musicWhenCustom": "खेल का हर चरण नीचे उसके लिए तय किया गया संगीत बजाता है।",
+      "musicCustomize": "चरण के अनुसार बदलें",
+      "musicPeriods": {
+        "lobby": "लॉबी",
+        "reading": "पढ़ना",
+        "answers": "उत्तर",
+        "reveal": "खुलासा और रैंकिंग",
+        "slide": "स्लाइड",
+        "podium": "पोडियम"
+      },
+      "musicOf": "{{period}} का संगीत",
+      "musicLikeGroup": "अपनी ध्वनि वाले चरण जैसा",
+      "musicLike": "{{period}} जैसा ({{file}})",
+      "musicClearWarning": "{{periods}} {{period}} का संगीत बजाते हैं। उसके बिना वे “कोई नहीं” पर चले जाएँगे।",
+      "musicClearCancel": "रद्द करें",
+      "musicClearConfirm": "फिर भी हटाएँ",
+      "musicVolumeOf": "{{period}} का वॉल्यूम",
+      "musicRestart": "शुरू से बजाएँ",
+      "musicFadeOut": "अंत में धीमा करें",
+      "musicUnderStep": "किसी प्रश्न या स्लाइड की अपनी ध्वनि के नीचे",
+      "musicUnderStepOff": "बंद",
+      "musicUnderStepHint": "0 पर संगीत हट जाता है: ब्लाइंड टेस्ट को कुछ नहीं ढकता।"
     },
     "slideVideoMuted": "स्लाइड का वीडियो बिना आवाज़ के चलता है।",
     "phase": {

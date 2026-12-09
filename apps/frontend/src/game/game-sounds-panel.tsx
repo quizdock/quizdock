@@ -19,6 +19,7 @@ import { type RoomEffect, previewEffect } from './media/game-sounds';
 import { withThemeSounds } from './media/use-room-media';
 import { SimpleDialog } from './media/sound-button';
 import { formatPercent } from '@/lib/format';
+import { MusicPeriodsControls } from './music-periods-panel';
 
 /**
  * The room's mixer (#93): the same controls, from the console's control bar,
@@ -61,6 +62,14 @@ export function RoomSoundsButton({
   );
 }
 
+/** What each preset of the music says of when it plays (SPECIFICATIONS-MEDIA §9.3). */
+const MUSIC_WHEN: Record<MusicPreset, string> = {
+  answers: 'control.sounds.musicWhen',
+  allGameQuieter: 'control.sounds.musicWhenDuck',
+  allGame: 'control.sounds.musicWhenContinuous',
+  custom: 'control.sounds.musicWhenCustom',
+};
+
 /** The controls themselves: the effects, the track, the two levels. */
 type SoundKey = 'tickId' | 'gongId' | 'dingId' | 'countdownId';
 
@@ -69,7 +78,7 @@ type SoundKey = 'tickId' | 'gongId' | 'dingId' | 'countdownId';
  * sound of the library — then the editor's own picker: upload one, take one of
  * *My sounds*, or of the instance's.
  */
-function SoundSlot({
+export function SoundSlot({
   label,
   none,
   mediaId,
@@ -232,8 +241,7 @@ export function GameSoundsControls({
   const withEffects = part !== 'audio';
   // The music by period (SPECIFICATIONS-MEDIA §9.3): a preset and its sound.
   const musicSound = presetSound(sounds.music);
-  const preset: Exclude<MusicPreset, 'custom'> =
-    sounds.musicPreset === 'custom' ? 'answers' : sounds.musicPreset;
+  const preset = sounds.musicPreset;
   return (
     <div className="flex flex-col gap-4 text-sm">
       {audio ? (
@@ -287,7 +295,7 @@ export function GameSoundsControls({
                 )}
               </Button>
             </div>
-            {/* A preset and its sound; the periods one by one come with *Customize*. */}
+            {/* A preset and its sound; the periods one by one under *Customize* (§9.3). */}
             <label className="flex flex-col gap-1.5">
               <span className="text-xs font-medium">{t('control.sounds.musicMode')}</span>
               <Select
@@ -297,6 +305,11 @@ export function GameSoundsControls({
                   onChange({ music: { preset: e.target.value as Exclude<MusicPreset, 'custom'> } })
                 }
               >
+                {preset === 'custom' ? (
+                  <option value="custom" disabled>
+                    {t('control.sounds.musicModes.custom')}
+                  </option>
+                ) : null}
                 {MUSIC_PRESETS.map((p) => (
                   <option key={p} value={p}>
                     {t(`control.sounds.musicModes.${p}`)}
@@ -304,16 +317,20 @@ export function GameSoundsControls({
                 ))}
               </Select>
             </label>
-            <div className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium">{t('control.sounds.musicLabel')}</span>
-              <SoundSlot
-                label={t('control.sounds.musicLabel')}
-                none={t('control.sounds.noMusic')}
-                mediaId={idOf(musicSound?.url ?? null) || null}
-                chosen={!!musicSound}
-                onChange={(id) => onChange({ music: { preset, soundId: id ?? '' } })}
-              />
-            </div>
+            {preset === 'custom' ? null : (
+              <div className="flex flex-col gap-1.5">
+                <span className="text-xs font-medium">{t('control.sounds.musicLabel')}</span>
+                <SoundSlot
+                  label={t('control.sounds.musicLabel')}
+                  none={t('control.sounds.noMusic')}
+                  mediaId={idOf(musicSound?.url ?? null) || null}
+                  chosen={!!musicSound}
+                  onChange={(id) => onChange({ music: { preset, soundId: id ?? '' } })}
+                />
+              </div>
+            )}
+            <p className="text-muted-foreground -mt-1 text-xs">{t(MUSIC_WHEN[preset])}</p>
+            <MusicPeriodsControls sounds={sounds} idOf={idOf} onChange={onChange} />
           </section>
         </>
       ) : null}

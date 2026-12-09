@@ -185,7 +185,8 @@
       "musicModes": {
         "answers": "While players answer",
         "allGameQuieter": "All game, quieter between answers",
-        "allGame": "All game"
+        "allGame": "All game",
+        "custom": "Custom"
       },
       "noMusic": "None",
       "musicLevel": "Music",
@@ -208,7 +209,29 @@
       "media": "Media",
       "mediaLevel": "Media",
       "mediaWhen": "The quiz's own audio: a question's or a slide's audio, and the videos'. On the projection only: a participant at home still hears the question.",
-      "fromTheme": "The quiz theme’s"
+      "fromTheme": "The quiz theme’s",
+      "musicWhenCustom": "Each period of the game plays the music set for it below.",
+      "musicCustomize": "Customize by period",
+      "musicPeriods": {
+        "lobby": "Lobby",
+        "reading": "Reading",
+        "answers": "Answers",
+        "reveal": "Reveal and standings",
+        "slide": "Slide",
+        "podium": "Podium"
+      },
+      "musicOf": "Music of {{period}}",
+      "musicLikeGroup": "Like a period with its own sound",
+      "musicLike": "Like {{period}} ({{file}})",
+      "musicClearWarning": "{{periods}} play the music of {{period}}. Without it, they will go to none.",
+      "musicClearCancel": "Cancel",
+      "musicClearConfirm": "Remove anyway",
+      "musicVolumeOf": "Volume of {{period}}",
+      "musicRestart": "Restart from the beginning",
+      "musicFadeOut": "Fade out at the end",
+      "musicUnderStep": "Under a question’s or a slide’s own sound",
+      "musicUnderStepOff": "off",
+      "musicUnderStepHint": "At 0 the music steps out: nothing covers a blind test."
     },
     "slideVideoMuted": "The slide’s video plays muted.",
     "phase": {

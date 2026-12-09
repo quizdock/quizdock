@@ -193,7 +193,8 @@
       "musicModes": {
         "answers": "Gdy uczestnicy odpowiadają",
         "allGameQuieter": "Cała gra, ciszej poza odpowiedziami",
-        "allGame": "Cała gra"
+        "allGame": "Cała gra",
+        "custom": "Własne"
       },
       "noMusic": "Brak",
       "musicLevel": "Muzyka",
@@ -216,7 +217,29 @@
       "media": "Multimedia",
       "mediaLevel": "Multimedia",
       "mediaWhen": "Własny dźwięk quizu: nagranie pytania lub slajdu oraz dźwięk filmów. Tylko na projekcji: uczestnik w domu nadal słyszy pytanie.",
-      "fromTheme": "Z motywu quizu"
+      "fromTheme": "Z motywu quizu",
+      "musicWhenCustom": "Każdy etap gry odtwarza muzykę ustawioną dla niego poniżej.",
+      "musicCustomize": "Dostosuj według etapu",
+      "musicPeriods": {
+        "lobby": "Poczekalnia",
+        "reading": "Czytanie",
+        "answers": "Odpowiedzi",
+        "reveal": "Odsłonięcie i ranking",
+        "slide": "Slajd",
+        "podium": "Podium"
+      },
+      "musicOf": "Muzyka: {{period}}",
+      "musicLikeGroup": "Jak etap z własnym dźwiękiem",
+      "musicLike": "Jak {{period}} ({{file}})",
+      "musicClearWarning": "{{periods}} odtwarzają muzykę etapu {{period}}. Bez niej przejdą na „Brak”.",
+      "musicClearCancel": "Anuluj",
+      "musicClearConfirm": "Usuń mimo to",
+      "musicVolumeOf": "Głośność: {{period}}",
+      "musicRestart": "Zacznij od początku",
+      "musicFadeOut": "Wyciszenie na końcu",
+      "musicUnderStep": "Pod własnym dźwiękiem pytania lub slajdu",
+      "musicUnderStepOff": "wył.",
+      "musicUnderStepHint": "Przy 0 muzyka ustępuje: nic nie zagłusza blind testu."
     },
     "slideVideoMuted": "Film slajdu jest odtwarzany bez dźwięku.",
     "phase": {

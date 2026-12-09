@@ -185,7 +185,8 @@
       "musicModes": {
         "answers": "仅作答时",
         "allGameQuieter": "整场游戏，作答外调低",
-        "allGame": "整场游戏"
+        "allGame": "整场游戏",
+        "custom": "自定义"
       },
       "noMusic": "无",
       "musicLevel": "音乐",
@@ -208,7 +209,29 @@
       "media": "媒体",
       "mediaLevel": "媒体",
       "mediaWhen": "测验自身的音频：题目、幻灯片的音频以及视频的音频。仅作用于投影：远程参与者仍能听到题目。",
-      "fromTheme": "测验主题的音效"
+      "fromTheme": "测验主题的音效",
+      "musicWhenCustom": "游戏的每个阶段播放下方为其设置的音乐。",
+      "musicCustomize": "按阶段自定义",
+      "musicPeriods": {
+        "lobby": "大厅",
+        "reading": "阅读",
+        "answers": "作答",
+        "reveal": "揭晓与排名",
+        "slide": "幻灯片",
+        "podium": "领奖台"
+      },
+      "musicOf": "{{period}}的音乐",
+      "musicLikeGroup": "与有自己声音的阶段相同",
+      "musicLike": "与{{period}}相同（{{file}}）",
+      "musicClearWarning": "{{periods}}播放{{period}}的音乐。没有它，它们将变为“无”。",
+      "musicClearCancel": "取消",
+      "musicClearConfirm": "仍然移除",
+      "musicVolumeOf": "{{period}}的音量",
+      "musicRestart": "从头开始",
+      "musicFadeOut": "结尾淡出",
+      "musicUnderStep": "在题目或幻灯片自带声音之下",
+      "musicUnderStepOff": "关闭",
+      "musicUnderStepHint": "为 0 时音乐退出：不会盖住听歌识曲。"
     },
     "slideVideoMuted": "幻灯片的视频静音播放。",
     "phase": {

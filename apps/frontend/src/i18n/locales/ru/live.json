@@ -193,7 +193,8 @@
       "musicModes": {
         "answers": "Пока участники отвечают",
         "allGameQuieter": "Вся игра, тише вне ответов",
-        "allGame": "Вся игра"
+        "allGame": "Вся игра",
+        "custom": "Своя настройка"
       },
       "noMusic": "Нет",
       "musicLevel": "Музыка",
@@ -216,7 +217,29 @@
       "media": "Медиафайлы",
       "mediaLevel": "Медиафайлы",
       "mediaWhen": "Собственное аудио квиза: аудио вопроса или слайда и аудиодорожки видео. Только на проекции: участник дома всё равно слышит вопрос.",
-      "fromTheme": "Из темы викторины"
+      "fromTheme": "Из темы викторины",
+      "musicWhenCustom": "Каждый этап игры играет музыку, заданную для него ниже.",
+      "musicCustomize": "Настроить по этапам",
+      "musicPeriods": {
+        "lobby": "Лобби",
+        "reading": "Чтение",
+        "answers": "Ответы",
+        "reveal": "Раскрытие и рейтинг",
+        "slide": "Слайд",
+        "podium": "Пьедестал"
+      },
+      "musicOf": "Музыка: {{period}}",
+      "musicLikeGroup": "Как этап со своим звуком",
+      "musicLike": "Как {{period}} ({{file}})",
+      "musicClearWarning": "{{periods}} играют музыку этапа «{{period}}». Без неё они перейдут на «Нет».",
+      "musicClearCancel": "Отмена",
+      "musicClearConfirm": "Всё равно убрать",
+      "musicVolumeOf": "Громкость: {{period}}",
+      "musicRestart": "Начинать сначала",
+      "musicFadeOut": "Затухание в конце",
+      "musicUnderStep": "Под собственным звуком вопроса или слайда",
+      "musicUnderStepOff": "выкл.",
+      "musicUnderStepHint": "На 0 музыка уходит: ничто не заглушит блайнд-тест."
     },
     "slideVideoMuted": "Видео слайда воспроизводится без звука.",
     "phase": {

@@ -185,7 +185,8 @@
       "musicModes": {
         "answers": "回答中のみ",
         "allGameQuieter": "ゲーム全体（回答時以外は小さく）",
-        "allGame": "ゲーム全体"
+        "allGame": "ゲーム全体",
+        "custom": "カスタム"
       },
       "noMusic": "なし",
       "musicLevel": "音楽",
@@ -208,7 +209,29 @@
       "media": "メディア",
       "mediaLevel": "メディア",
       "mediaWhen": "クイズ自体の音声：問題やスライドの音声と、動画の音声です。投影画面のみが対象で、自宅の参加者には引き続き問題の音声が聞こえます。",
-      "fromTheme": "クイズのテーマの音"
+      "fromTheme": "クイズのテーマの音",
+      "musicWhenCustom": "ゲームの各段階で、下で設定した音楽が流れます。",
+      "musicCustomize": "段階ごとにカスタマイズ",
+      "musicPeriods": {
+        "lobby": "ロビー",
+        "reading": "読み上げ",
+        "answers": "回答",
+        "reveal": "正解発表と順位",
+        "slide": "スライド",
+        "podium": "表彰台"
+      },
+      "musicOf": "{{period}}の音楽",
+      "musicLikeGroup": "独自のサウンドを持つ段階と同じ",
+      "musicLike": "{{period}}と同じ（{{file}}）",
+      "musicClearWarning": "{{periods}}は{{period}}の音楽を使っています。なくなると「なし」になります。",
+      "musicClearCancel": "キャンセル",
+      "musicClearConfirm": "それでも削除",
+      "musicVolumeOf": "{{period}}の音量",
+      "musicRestart": "最初から再生",
+      "musicFadeOut": "終わりにフェードアウト",
+      "musicUnderStep": "問題やスライド自体のサウンドの下",
+      "musicUnderStepOff": "オフ",
+      "musicUnderStepHint": "0 では音楽が消えます。イントロクイズを邪魔しません。"
     },
     "slideVideoMuted": "スライドの動画はミュートで再生されます。",
     "phase": {
