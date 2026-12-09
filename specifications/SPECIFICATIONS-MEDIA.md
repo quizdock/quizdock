@@ -265,7 +265,8 @@ interface sounds (to come) ───────────────► UI  
   slide) — not a muted video. In the last two modes a question's own sound keeps it out while the question is up only
   (its reveal is the track's again), and it leaves quicker (~0.5 s) as that question or slide comes up, so as not to
   lie over the media's start. Held, it fades out and **keeps its place**, then comes back where it was — never from
-  the top at each question. A device unlocked while it should play (the lobby) starts it then.
+  the top at each question. A device unlocked while it should play (the lobby) starts it then. The music by
+  period (§9.3, decided, not built) replaces these modes.
 - **Kept by the room** (`room:{pin}` `sounds`) from one quiz to the next, set from the console's lobby
   (`host:sounds`), sent to every screen as URLs and levels (`room:sounds`). A sample or a track must be a sound of the
   host's or of the instance's; the hourly media sweep keeps what an open room plays.
@@ -286,6 +287,142 @@ interface sounds (to come) ───────────────► UI  
 - **Declining the sound**: the *Turn sound on* overlay (and the phone's prompt) also offers *Without sound*. That click
   still unlocks the browser's audio — and readies a phone's media elements — but mutes the device; the sound button turns
   it on at once, without asking again. A device kept muted is not asked again.
+
+### 9.3 The music by period (#93, #305)
+
+Status: **decided on 2026-12-09, not built**. It replaces the background track's modes of §9.1 (`musicMode`,
+#305); until it is built, §9.1 describes what plays.
+
+#### Why
+
+- **The music paces the game.** The first request for game sounds (#93) starts from the room: *sound drives the pace
+  of the game*. The background track plays **while players answer**: when it starts, the room knows it is time to
+  answer; when it stops, the time is over. The silences of the reading, the reveal and the standings are part of the
+  signal: they make the contrast that lets a room hear it.
+- **A real need came next** (#305, 2026-12-08): a host who runs quizzes with a background track finds the room too
+  quiet between questions, *the quiz loses its sparkle*. Their pull request offers a room setting, `musicMode`, with
+  three values: `answering` (today, the default), `duck` (all the game, 10 dB lower outside the answering) and
+  `continuous` (all the game at its level).
+- **Why #305's modes are not kept as they are** (it is merged as the base of this work):
+  - it answers one host's way of playing: the music is a bed, no longer a signal;
+  - `continuous` drops the pace of #93 altogether, and `duck` keeps it barely: a fixed 10 dB step is hard to hear in
+    a noisy room, and nothing lets a host change it;
+  - −10 dB is arbitrary: one value for every track, every room, every sound system;
+  - *ducking* is a sound engineer's word, not a host's: a host sets volumes.
+- **What is kept from #305**: the need (no dead air between questions, for the hosts who want it), and what its code
+  settled well: the track comes back with the reveal once a question's own sound is over, a device unlocked while
+  the track should play starts it then (the projection in the lobby), and the track gets out quicker (0.5 s) when a
+  step's own sound starts, so it never lies over that sound's start.
+- **The answer**: a **music per period** of the game. A theme for the answers and another (or none) around them keeps
+  the pace by the change of music itself, which a room hears far better than a change of level; the hosts who want
+  one track all along set it so.
+
+#### The periods
+
+| Period | The engine's moments |
+|---|---|
+| **Lobby** | `LOBBY` |
+| **Reading** | `QUESTION_SHOW`, and `ANSWERING` before the answers open (`startedAt`): the reading, or the listening |
+| **Answers** | `ANSWERING` from the answers' opening to the reveal |
+| **Reveal and standings** | `REVEAL`, `LEADERBOARD` |
+| **Slide** | `SLIDE_SHOW` |
+| **Podium** | `PODIUM` |
+
+- **Waiting for a media** (`MEDIA_LOADING`) is not a period: it **extends the period before it**, its music going on at
+  the same volume until the question starts. The wait is the room's, not a moment of the game.
+- **No music**, whatever the settings: while the game is paused (the track keeps its place), once the host is gone
+  (`HOST_DISCONNECTED`) and once the room is closed (`ENDED`). These are the engine's, not settings.
+
+#### Each period's settings
+
+- **Its music**, one of three:
+  - **none**: silence;
+  - **a sound** of the library (the host's or the instance's, as today);
+  - **like another period**: the music of a period that has **its own sound** (*Answers: like Lobby*). A period can
+    only point to one that has a sound of its own, never to one that points elsewhere: no chains, no loops. Changing
+    that period's sound changes every period that points to it. A period that loses its own sound (none, or *like*
+    in turn) takes the periods pointing to it to none; the panel says so before the host confirms (2026-12-09).
+- **Its volume**, a fader (0–100 %, tapered as every fader, §9), **relative to the MASTER**: it is the MUSIC bus's
+  level while the period lasts, and takes the place of the room's one MUSIC level. A device's own trim on MUSIC
+  (§9.2) stays. Two periods may play the same music at two volumes.
+- **Restart from the beginning**, a box, **off by default**: when the period starts, its music starts from its
+  beginning, even if it was already playing. On for the Answers, a track becomes the countdown of every question.
+- **Fade out at the end**, a box, **on by default**: off, the period's music plays at its volume up to the period's
+  end, foreseen or not, and stops there on §9's click-free stop.
+- **There is no main theme**: no period is above the others; sharing a music is what *like another period* is for.
+
+#### Continuity
+
+- **One music, one place**: each sound keeps its own playing position in the room.
+- **The same music in the next period** goes on without a seam; only its volume moves, over the bed's fade (§9).
+- **Another music, or none**, in the next period: the music **fades out before the period ends** (unless its period's
+  *Fade out at the end* is off), then the next
+  period starts on its own music, as a track starts (§9, *Fades*). **Never a crossfade** (2026-12-09): two musics are
+  never laid over each other, and the silence between them is the punctuation that keeps the pace of #93.
+  - **An end known ahead** (the answers' `endsAt`, the reading's `startedAt`, a slide, a reveal or standings in auto
+    mode): a **3 s** fade-out, ending on the period's end; a period shorter than that fades out from its start.
+    Before the answers, the reading's music thus dies away over the opening countdown, and the answers' music starts
+    on their opening: the signal of #93.
+  - **An end that comes unforeseen** (the host's click in manual mode, every player answered before the time): a
+    **0.5 s** fade-out from that moment, then the next period's music starts.
+  - Both lengths are named constants of the code, never written inline; whether they become settings is left for
+    later.
+  - **The same rules for every period**, none of its own (2026-12-09): the host adapts to the constraints. A reading
+    of 3 s fades its music out from its start; a host who wants a new question marked gives the Reading no music, or
+    a music of its own.
+- **A music that comes back** after another period resumes where it stopped, as the track does between questions
+  today, never from the top each time; unless the period it comes back in has *Restart from the beginning*.
+- **A music that fades out keeps its place**, for when it comes back.
+
+#### Under a step's own sound
+
+- **One room setting**: the music's volume while a question's or a slide's own sound or video plays, **0 by
+  default**: the music makes way, as today (§9, *two sounds are never laid over each other*).
+- **Why 0 by default**: a lowered track still covers a sound to recognise (a blind test) and makes a video's silences
+  pump; both were tried and left (§9). A host may raise it for a quiz where the media's sound is no question to
+  answer; it is their choice, made knowingly.
+- It holds while that media plays: a question's, while the question is up (its reveal and standings take their own
+  period's music back); a slide's, as long as the slide plays it (a looped video with its sound: the whole slide); a
+  slide's muted video keeps the music.
+
+#### Defaults, and what today becomes
+
+- **A new room**: the Answers period has no sound until the host picks one (as today: no track until the host picks
+  one); every other period plays none; the volume under a step's own sound is 0. Once the host picks the Answers'
+  sound, the room plays exactly what #93 shipped.
+- **A room already open** when this is deployed: its track (`musicUrl`) becomes the Answers period's sound, at its
+  room's MUSIC level (`musicLevel`), which the period's volume replaces; every other period none.
+  Nothing changes for it.
+- **#305's three modes are settings of this model**: they become its basic presets (below).
+
+#### Where it is set, played and kept
+
+- **Set** in the console: the lobby's *Audio › Music*, and the room's mixer at any moment of a quiz (§9.2), with a
+  **progressive** form (2026-12-09): the common case in two choices, the details only for who asks.
+  - **First, a preset and a sound**: the host picks one of the basic presets and the sound it plays. That is all most
+    hosts touch.
+
+    | Preset | Answers | Every other period |
+    |---|---|---|
+    | **While players answer** (the default, #93) | the sound | none |
+    | **All game** (#305 `continuous`) | the sound | like Answers, same volume |
+    | **All game, quieter between answers** (#305 `duck`) | the sound | like Answers, a lower volume |
+
+    The lower volume a preset starts from is set by ear in the mock, as the ding was; it is only a start, the host's
+    fader moves it.
+  - **Then, *Customize***, folded by default: a row per period, filled from the preset: its music (none, a sound,
+    like a period), its fader, its *Restart* and *Fade out* boxes; then the volume under a step's own sound. The
+    periods that cannot be pointed to (none, or pointing elsewhere) are not offered in *like*.
+  - **A changed row** turns the preset into **Custom**; picking a preset again fills the rows anew, the sounds already
+    chosen kept where the preset uses them.
+  - Mocked first, validated in the app.
+- **Played** where the track plays today (§9.1): the projection, and a remote participant's phone or copy per the
+  room's audio target; on the MUSIC bus, the routing unchanged (§9).
+- **Kept by the room** with its other sounds (`room:{pin}` `sounds`, Redis), from one quiz to the next; sent in
+  `room:sounds`, set by `host:sounds`. No database change.
+- **Checked by the server**: an unknown period or value is ignored; a *like* that points to a period without its own
+  sound is refused and the period keeps its setting; a sound must be the host's or the instance's, as today; the
+  hourly media sweep keeps every sound a room's periods play.
 
 
 ## 10. Media on slides (arbitrated 2026-09-27, reframed the same day)
@@ -315,7 +452,8 @@ image, columns).
   muted video and a sound go together. The builder greys the one out as the question does; the server refuses a
   slide breaking it (`slide.two_sounds`).
 - The room's background track plays on a slide only in the `duck` and `continuous` modes, and makes way for its own
-  sound: its audio, or its video with its sound (§9.1).
+  sound: its audio, or its video with its sound (§9.1). The music by period (§9.3,
+  decided, not built) replaces this rule.
 
 ### 10.3 Timing
 
