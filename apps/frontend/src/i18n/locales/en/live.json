@@ -180,7 +180,13 @@
       "synth": "Built-in (synthesised)",
       "fromLibrary": "An audio file from the library…",
       "addSound": "Add an effect",
-      "musicLabel": "Background track while players answer",
+      "musicLabel": "Audio file",
+      "musicMode": "When it plays",
+      "musicModes": {
+        "answering": "While players answer",
+        "duck": "All game, quieter between answers",
+        "continuous": "All game"
+      },
       "noMusic": "None",
       "musicLevel": "Music",
       "sfxLevel": "Effects",
@@ -193,6 +199,8 @@
       "countdownWhen": "Over the last five seconds of the time: tic on the second, tac on the half; the last tac is left out and the gong falls on zero. Stops if everyone has answered.",
       "gongWhen": "When the question ends: on zero, or as soon as everyone has answered.",
       "musicWhen": "Loops while players answer, from the moment the answers open. It steps out while a question plays its own audio or video, and between questions, then comes back where it was.",
+      "musicWhenDuck": "Loops from the lobby to the podium: at its level while players answer, lower the rest of the time. It stops while a question or a slide plays its own audio or video, and during a pause, then comes back where it was.",
+      "musicWhenContinuous": "Loops from the lobby to the podium, at its level. It stops while a question or a slide plays its own audio or video, and during a pause, then comes back where it was.",
       "roomSound": "Projection audio",
       "roomSoundHint": "On: the projection plays the quiz, the music and the effects at the levels below.",
       "roomMutedHint": "Off: the projection is silent. The levels below are kept for when it is back.",

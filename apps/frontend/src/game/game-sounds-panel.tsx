@@ -1,5 +1,10 @@
 import type { ThemeValues } from '@quiz-dock/contracts';
-import type { RoomSoundsPayload, RoomSoundsSettings } from '@quiz-dock/contracts';
+import {
+  MUSIC_MODES,
+  type MusicMode,
+  type RoomSoundsPayload,
+  type RoomSoundsSettings,
+} from '@quiz-dock/contracts';
 import { Play, SlidersHorizontal, Volume2, VolumeX } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -54,6 +59,13 @@ export function RoomSoundsButton({
     </>
   );
 }
+
+/** What each mode of the track says of when it plays. */
+const MUSIC_WHEN: Record<MusicMode, string> = {
+  answering: 'control.sounds.musicWhen',
+  duck: 'control.sounds.musicWhenDuck',
+  continuous: 'control.sounds.musicWhenContinuous',
+};
 
 /** The controls themselves: the effects, the track, the two levels. */
 type SoundKey = 'tickId' | 'gongId' | 'dingId' | 'countdownId' | 'musicId';
@@ -224,6 +236,8 @@ export function GameSoundsControls({
 
   const audio = part !== 'effects';
   const withEffects = part !== 'audio';
+  // A backend older than the modes sends none: the track plays while players answer.
+  const musicMode: MusicMode = sounds.musicMode ?? 'answering';
   return (
     <div className="flex flex-col gap-4 text-sm">
       {audio ? (
@@ -260,13 +274,31 @@ export function GameSoundsControls({
               {heading('room-music', t('control.sounds.music'))}
               {level(t('control.sounds.musicLevel'), sounds.musicLevel, 'musicLevel', 'musicMuted')}
             </div>
-            <p className="text-muted-foreground -mt-1 text-xs">{t('control.sounds.musicWhen')}</p>
-            {picker(
-              t('control.sounds.musicLabel'),
-              sounds.musicUrl,
-              t('control.sounds.noMusic'),
-              'musicId',
-            )}
+            {/* The track first, then when it plays: only while players answer, or all along. */}
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xs font-medium">{t('control.sounds.musicLabel')}</span>
+              {picker(
+                t('control.sounds.musicLabel'),
+                sounds.musicUrl,
+                t('control.sounds.noMusic'),
+                'musicId',
+              )}
+            </div>
+            <label className="flex flex-col gap-1.5">
+              <span className="text-xs font-medium">{t('control.sounds.musicMode')}</span>
+              <Select
+                className="h-8"
+                value={musicMode}
+                onChange={(e) => onChange({ musicMode: e.target.value as MusicMode })}
+              >
+                {MUSIC_MODES.map((mode) => (
+                  <option key={mode} value={mode}>
+                    {t(`control.sounds.musicModes.${mode}`)}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            <p className="text-muted-foreground -mt-1 text-xs">{t(MUSIC_WHEN[musicMode])}</p>
           </section>
         </>
       ) : null}

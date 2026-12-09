@@ -180,7 +180,13 @@
       "synth": "Dahili (sentezlenmiş)",
       "fromLibrary": "Kütüphaneden bir ses dosyası...",
       "addSound": "Efekt ekle",
-      "musicLabel": "Katılımcılar cevap verirken arka planda parça",
+      "musicLabel": "Ses dosyası",
+      "musicMode": "Ne zaman çalar",
+      "musicModes": {
+        "answering": "Katılımcılar cevap verirken",
+        "duck": "Tüm oyun, cevaplar dışında daha kısık",
+        "continuous": "Tüm oyun"
+      },
       "noMusic": "Yok",
       "musicLevel": "Müzik",
       "sfxLevel": "Efektler",
@@ -193,6 +199,8 @@
       "countdownWhen": "Son beş saniyede geri sayım sesi çalar; süre dolduğunda gong sesi duyulur. Herkes yanıtladıysa geri sayım durur.",
       "gongWhen": "Soru süresi dolduğunda veya herkes yanıtladığında efekt çalar.",
       "musicWhen": "Yanıtlar açıldığı andan itibaren katılımcılar yanıt verirken döngüde çalar. Soru kendi sesini veya videosunu oynatırken ve sorular arasında duraklar, ardından kaldığı yerden devam eder.",
+      "musicWhenDuck": "Lobiden podyuma kadar döngüde çalar: katılımcılar cevap verirken kendi seviyesinde, geri kalan zamanda daha kısık. Bir soru veya slayt kendi sesini veya videosunu oynatırken ve duraklatma sırasında durur, ardından kaldığı yerden devam eder.",
+      "musicWhenContinuous": "Lobiden podyuma kadar kendi seviyesinde döngüde çalar. Bir soru veya slayt kendi sesini veya videosunu oynatırken ve duraklatma sırasında durur, ardından kaldığı yerden devam eder.",
       "roomSound": "Yansıtma ekranı sesi",
       "roomSoundHint": "Açık: yansıtma ekranı quizi, müziği ve efektleri aşağıdaki ses seviyelerinde oynatır.",
       "roomMutedHint": "Kapalı: yansıtma ekranı sessizdir. Aşağıdaki ses seviyeleri yeniden açıldığında kullanılmak üzere korunur.",

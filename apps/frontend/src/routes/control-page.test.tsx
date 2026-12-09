@@ -856,6 +856,7 @@ describe('ControlPage (console hôte)', () => {
         dingUrl: null,
         countdownUrl: null,
         musicUrl: null,
+        musicMode: 'answering',
         musicLevel: 0.5,
         sfxLevel: 0.8,
         musicMuted: false,

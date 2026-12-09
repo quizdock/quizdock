@@ -513,8 +513,19 @@ export interface LeaderboardPayload {
  * a player who left stays ranked. `you` is the player's own, on their socket only.
  */
 /**
+ * When the room's background track plays (SPECIFICATIONS-MEDIA §9.1):
+ * - `answering` — only while players answer (the default);
+ * - `duck` — all along the game, lowered outside the answering;
+ * - `continuous` — all along the game at its level.
+ * Whatever the mode, it steps aside while a question or a slide plays its own
+ * sound or video, and during a pause.
+ */
+export const MUSIC_MODES = ['answering', 'duck', 'continuous'] as const;
+export type MusicMode = (typeof MUSIC_MODES)[number];
+
+/**
  * The room's game sounds (#93, SPECIFICATIONS-MEDIA §9): a tick at each answer,
- * a gong when a question ends, a background track while players answer. The
+ * a gong when a question ends, a background track (when: `musicMode`). The
  * effects are synthesised unless a sample replaces them; the levels are the
  * MUSIC and SFX buses'. Played by the projection and remote participants only.
  */
@@ -531,8 +542,10 @@ export interface RoomSoundsPayload {
   dingUrl: string | null;
   /** The countdown's sample: its tic, and its tac played lower. */
   countdownUrl: string | null;
-  /** The background track, looped while players answer; null = none. */
+  /** The background track, looped; null = none. */
   musicUrl: string | null;
+  /** When the track plays: only while players answer, or all along the game. */
+  musicMode: MusicMode;
   /** Levels of the MUSIC and SFX buses, 0..1. */
   musicLevel: number;
   sfxLevel: number;
@@ -558,6 +571,7 @@ export interface RoomSoundsSettings {
   dingId?: string;
   countdownId?: string;
   musicId?: string;
+  musicMode?: MusicMode;
   musicLevel?: number;
   sfxLevel?: number;
   musicMuted?: boolean;

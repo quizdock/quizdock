@@ -188,7 +188,13 @@
       "synth": "Wbudowany (syntezowany)",
       "fromLibrary": "Nagranie z biblioteki…",
       "addSound": "Dodaj efekt",
-      "musicLabel": "Podkład muzyczny, gdy uczestnicy odpowiadają",
+      "musicLabel": "Plik audio",
+      "musicMode": "Kiedy gra",
+      "musicModes": {
+        "answering": "Gdy uczestnicy odpowiadają",
+        "duck": "Cała gra, ciszej poza odpowiedziami",
+        "continuous": "Cała gra"
+      },
       "noMusic": "Brak",
       "musicLevel": "Muzyka",
       "sfxLevel": "Efekty",
@@ -201,6 +207,8 @@
       "countdownWhen": "Przez ostatnie pięć sekund czasu: tik na pełnej sekundzie, tak na połowie; ostatnie tak jest pomijane, a gong wypada na zero. Ustaje, jeśli wszyscy odpowiedzieli.",
       "gongWhen": "Gdy pytanie się kończy: na zero albo gdy tylko wszyscy odpowiedzą.",
       "musicWhen": "Zapętla się, gdy uczestnicy odpowiadają, od chwili otwarcia odpowiedzi. Milknie, gdy pytanie odtwarza własne nagranie lub film, oraz między pytaniami, a potem wraca tam, gdzie była.",
+      "musicWhenDuck": "Zapętla się od poczekalni do podium: na swoim poziomie, gdy uczestnicy odpowiadają, ciszej przez resztę czasu. Milknie, gdy pytanie lub slajd odtwarza własne nagranie lub film, oraz podczas pauzy, a potem wraca tam, gdzie była.",
+      "musicWhenContinuous": "Zapętla się od poczekalni do podium, na swoim poziomie. Milknie, gdy pytanie lub slajd odtwarza własne nagranie lub film, oraz podczas pauzy, a potem wraca tam, gdzie była.",
       "roomSound": "Dźwięk projekcji",
       "roomSoundHint": "Włączony: projekcja odtwarza quiz, muzykę i efekty na poniższych poziomach.",
       "roomMutedHint": "Wyłączony: projekcja milczy. Poniższe poziomy są zachowane na czas, gdy dźwięk wróci.",

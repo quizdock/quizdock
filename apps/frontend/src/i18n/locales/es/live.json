@@ -184,7 +184,13 @@
       "synth": "Integrado (sintetizado)",
       "fromLibrary": "Un audio de la mediateca…",
       "addSound": "Añadir un efecto",
-      "musicLabel": "Música de fondo mientras responden",
+      "musicLabel": "Archivo de audio",
+      "musicMode": "Cuándo suena",
+      "musicModes": {
+        "answering": "Mientras responden",
+        "duck": "Toda la partida, más baja fuera de las respuestas",
+        "continuous": "Toda la partida"
+      },
       "noMusic": "Ninguna",
       "musicLevel": "Música",
       "sfxLevel": "Efectos",
@@ -197,6 +203,8 @@
       "countdownWhen": "En los 5 últimos segundos: tic en el segundo, tac en el medio; el último tac se omite y el gong cae en cero. Se detiene si todos han respondido.",
       "gongWhen": "Al terminar la pregunta: en cero, o en cuanto todos han respondido.",
       "musicWhen": "Suena en bucle mientras se responde, desde que se abren las respuestas. Se retira durante el audio o el vídeo de una pregunta, y entre preguntas, y luego vuelve donde estaba.",
+      "musicWhenDuck": "Suena en bucle desde la sala hasta el podio: a su nivel mientras se responde, más baja el resto del tiempo. Se retira durante el audio o el vídeo de una pregunta o de una diapositiva, y durante una pausa, y luego vuelve donde estaba.",
+      "musicWhenContinuous": "Suena en bucle desde la sala hasta el podio, a su nivel. Se retira durante el audio o el vídeo de una pregunta o de una diapositiva, y durante una pausa, y luego vuelve donde estaba.",
       "roomSound": "Audio de la proyección",
       "roomSoundHint": "Activado: la proyección reproduce el quiz, la música y los efectos a los niveles de abajo.",
       "roomMutedHint": "Desactivado: la proyección está en silencio. Los niveles de abajo se conservan para cuando vuelva.",

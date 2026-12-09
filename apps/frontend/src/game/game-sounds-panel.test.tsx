@@ -32,6 +32,7 @@ const SOUNDS = {
   dingUrl: null,
   countdownUrl: null,
   musicUrl: null,
+  musicMode: 'answering' as const,
   musicLevel: 0.5,
   sfxLevel: 0.8,
   musicMuted: false,
@@ -55,7 +56,7 @@ describe("the room's sound controls (#93)", () => {
         <GameSoundsControls sounds={SOUNDS} onChange={onChange} />
       </QueryClientProvider>,
     );
-    const track = screen.getByRole('combobox', { name: 'Musique de fond pendant les réponses' });
+    const track = screen.getByRole('combobox', { name: 'Fichier audio' });
     // Only the built-in choice and the way to the library: no list of every file.
     expect(screen.queryByRole('option', { name: 'My jingle' })).toBeNull();
     fireEvent.change(track, { target: { value: 'library' } });
@@ -94,10 +95,34 @@ describe("the room's sound controls (#93)", () => {
         />
       </QueryClientProvider>,
     );
-    const track = screen.getByRole('combobox', { name: 'Musique de fond pendant les réponses' });
+    const track = screen.getByRole('combobox', { name: 'Fichier audio' });
     expect(track).toHaveValue('library');
     fireEvent.click(await screen.findByRole('button', { name: /Retirer/ }));
     expect(onChange).toHaveBeenCalledWith({ musicId: '' });
+  });
+
+  it('chooses when the track plays, and says what each choice does', () => {
+    mockApi([
+      { method: 'GET', path: /\/media\/instance/, body: [] },
+      { method: 'GET', path: /\/media\?/, body: [] },
+    ]);
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <QueryClientProvider client={new QueryClient()}>
+        <GameSoundsControls sounds={SOUNDS} onChange={onChange} />
+      </QueryClientProvider>,
+    );
+    const mode = screen.getByRole('combobox', { name: 'Quand elle joue' });
+    expect(mode).toHaveValue('answering');
+    expect(screen.getByText(/dès qu’elles s’ouvrent/)).toBeInTheDocument();
+    fireEvent.change(mode, { target: { value: 'continuous' } });
+    expect(onChange).toHaveBeenCalledWith({ musicMode: 'continuous' });
+    rerender(
+      <QueryClientProvider client={new QueryClient()}>
+        <GameSoundsControls sounds={{ ...SOUNDS, musicMode: 'duck' }} onChange={onChange} />
+      </QueryClientProvider>,
+    );
+    expect(screen.getByText(/plus bas le reste du temps/)).toBeInTheDocument();
   });
 
   it('the room muted shows in the control bar, and the mixer turns it back on (#150)', () => {

@@ -13,6 +13,8 @@ import {
 import {
   type GameMode,
   GameState,
+  MUSIC_MODES,
+  type MusicMode,
   type ParticipantAccess,
   NICKNAME_MAX,
   NICKNAME_MIN,
@@ -828,6 +830,7 @@ export class GameService {
     if (typeof patch.sfxMuted === 'boolean') next.sfxMuted = patch.sfxMuted;
     if (typeof patch.mediaMuted === 'boolean') next.mediaMuted = patch.mediaMuted;
     if (typeof patch.muted === 'boolean') next.muted = patch.muted;
+    if (MUSIC_MODES.includes(patch.musicMode as MusicMode)) next.musicMode = patch.musicMode!;
     const level = (v: unknown, fallback: number) =>
       typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : fallback;
     next.musicLevel = level(patch.musicLevel, next.musicLevel);
