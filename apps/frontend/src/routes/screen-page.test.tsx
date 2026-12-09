@@ -48,6 +48,7 @@ const view = (partial: Partial<GameView>): GameView => ({
   autoNextAt: null,
   autoNextMs: null,
   autoNextPeriod: null,
+  roomAudio: null,
   quizTitle: null,
   quizId: null,
   quizDescription: null,

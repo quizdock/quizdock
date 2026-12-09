@@ -551,7 +551,22 @@ export interface RoomSoundsPayload {
   mediaMuted: boolean;
   /** Every sound of the room off at once, from the console; the buses keep their settings. */
   muted: boolean;
+  /** The room's master, 0..1, over every bus: what the console's volume button sets. */
+  masterLevel: number;
 }
+
+/**
+ * What the room hears, for the console's volume button: no projection open (`none`),
+ * one whose sound waits for its unlocking click (`locked`), one silent or playing.
+ * `level` is the projection's output on the meter's steps (0..ROOM_AUDIO_STEPS), measured there.
+ */
+export interface RoomAudioPayload {
+  state: 'none' | 'locked' | 'silent' | 'playing';
+  level: number;
+}
+
+/** The steps of the room's meter: 0 silent, 6 close to clipping. */
+export const ROOM_AUDIO_STEPS = 6;
 
 /** What the host sets (media ids, not URLs); every field optional. */
 export interface RoomSoundsSettings {
@@ -572,6 +587,7 @@ export interface RoomSoundsSettings {
   mediaLevel?: number;
   mediaMuted?: boolean;
   muted?: boolean;
+  masterLevel?: number;
 }
 
 /**
@@ -812,6 +828,8 @@ export interface ClientToServerEvents {
   'media:ready': (p: { pin: string; questionIndex: number; slideIndex?: number }) => void;
   /** The projection's playback position of the current sound (relayed to the room). */
   'media:position': (p: { pin: string } & MediaPositionPayload) => void;
+  /** The projection's sound, for the consoles' meter: unlocked or not, and its level (0..ROOM_AUDIO_STEPS). */
+  'screen:audio': (p: { pin: string; unlocked: boolean; level: number }) => void;
   ping: (p: { t0: number }) => void;
 }
 
@@ -923,6 +941,8 @@ export interface ServerToClientEvents {
   'room:info': (p: { name: string | null; hostName: string }) => void;
   /** The room's game sounds (#93): on attach, and when the host changes them. */
   'room:sounds': (p: RoomSoundsPayload) => void;
+  /** To the consoles: what the room hears, from its projection (`RoomAudioPayload`). */
+  'room:audio': (p: RoomAudioPayload) => void;
   /**
    * Whether the room's screens move between steps (UI system §1.8): on attach, and
    * when the host switches it. A new room starts from the instance's `LIVE_MOTION`.

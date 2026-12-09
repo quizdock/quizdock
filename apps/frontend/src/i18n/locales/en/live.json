@@ -323,6 +323,21 @@
       "image": "Picture",
       "video": "Video",
       "audio": "Sound"
+    },
+    "volume": {
+      "title": "Room sound",
+      "master": "Master",
+      "fromProjection": "Played by the projection window",
+      "mute": "Mute the room",
+      "unmute": "Turn the room back on",
+      "more": "All audio settings",
+      "state": {
+        "none": "No projection, no sound: the sound is played by the projection window, open it.",
+        "locked": "Sound to turn on: one click in the projection window.",
+        "muted": "Room sound muted",
+        "silent": "The projection is silent",
+        "playing": "The projection is playing"
+      }
     }
   },
   "screen": {

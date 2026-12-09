@@ -221,6 +221,8 @@ export interface RoomSounds {
   mediaLevel: number;
   mediaMuted: boolean;
   muted: boolean;
+  /** The room's master over every bus, 0..1 (the console's volume button). */
+  masterLevel: number;
 }
 
 /**
@@ -252,6 +254,7 @@ export const DEFAULT_ROOM_SOUNDS: RoomSounds = {
   mediaLevel: 1,
   mediaMuted: false,
   muted: false,
+  masterLevel: 1,
 };
 
 /** A lobby as the home page lists it (`LOBBY_LISTING`): what a passer-by needs to pick it. */

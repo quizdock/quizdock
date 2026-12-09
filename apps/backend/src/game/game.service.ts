@@ -841,6 +841,7 @@ export class GameService {
     next.musicUnderStep = level(patch.musicUnderStep, next.musicUnderStep);
     next.sfxLevel = level(patch.sfxLevel, next.sfxLevel);
     next.mediaLevel = level(patch.mediaLevel, next.mediaLevel);
+    next.masterLevel = level(patch.masterLevel, next.masterLevel);
     for (const [idKey, urlKey] of [
       ['tickId', 'tickUrl'],
       ['gongId', 'gongUrl'],

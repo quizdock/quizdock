@@ -328,6 +328,21 @@
       "image": "Image",
       "video": "Vidéo",
       "audio": "Son"
+    },
+    "volume": {
+      "title": "Son de la salle",
+      "master": "Master",
+      "fromProjection": "Joué par la fenêtre de projection",
+      "mute": "Couper le son de la salle",
+      "unmute": "Rétablir le son de la salle",
+      "more": "Tous les réglages audio",
+      "state": {
+        "none": "Pas de projection, pas de son : le son est joué par la fenêtre de projection, ouvre-la.",
+        "locked": "Son à activer : un clic dans la fenêtre de projection.",
+        "muted": "Son de la salle coupé",
+        "silent": "La projection est silencieuse",
+        "playing": "La projection joue"
+      }
     }
   },
   "screen": {

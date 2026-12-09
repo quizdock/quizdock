@@ -323,6 +323,21 @@
       "image": "Bild",
       "video": "Video",
       "audio": "Ton"
+    },
+    "volume": {
+      "title": "Raumton",
+      "master": "Master",
+      "fromProjection": "Vom Projektionsfenster abgespielt",
+      "mute": "Raumton stummschalten",
+      "unmute": "Raumton wieder einschalten",
+      "more": "Alle Audioeinstellungen",
+      "state": {
+        "none": "Keine Projektion, kein Ton: Der Ton läuft über das Projektionsfenster, öffne es.",
+        "locked": "Ton einschalten: ein Klick im Projektionsfenster.",
+        "muted": "Raumton stummgeschaltet",
+        "silent": "Die Projektion ist still",
+        "playing": "Die Projektion spielt"
+      }
     }
   },
   "screen": {

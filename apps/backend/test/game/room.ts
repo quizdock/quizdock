@@ -303,6 +303,36 @@ export function roomTests(ctx: GameContext): void {
     void ivy;
   });
 
+  it('tells the consoles what the room hears, from its projection only', async () => {
+    const host = connect({ localUser: 'Animateur' });
+    const pin = await ctx.h.createGame(host, ctx.quizId);
+    // No projection open: no sound in the room.
+    const none = nextEvent<Record<string, unknown>>(host, 'room:audio');
+    await host.emitWithAck('host:attach', { pin });
+    expect(await none).toEqual({ state: 'none', level: 0 });
+    // The host's own projection window: its sound waits for its unlocking click.
+    const screen = connect({ localUser: 'Animateur' });
+    const locked = nextEvent<Record<string, unknown>>(host, 'room:audio');
+    await screen.emitWithAck('spectator:join', { pin });
+    expect(await locked).toEqual({ state: 'locked', level: 0 });
+    // A copy (a participant's, or a screen not paired) never speaks for the room.
+    const copy = connect();
+    await copy.emitWithAck('spectator:join', { pin, follow: true });
+    copy.emit('screen:audio', { pin, unlocked: true, level: 3 });
+    // Unlocked and playing, its level kept within the meter's steps.
+    const playing = nextEvent<Record<string, unknown>>(host, 'room:audio');
+    screen.emit('screen:audio', { pin, unlocked: true, level: 9 });
+    expect(await playing).toEqual({ state: 'playing', level: 6 });
+    const silent = nextEvent<Record<string, unknown>>(host, 'room:audio');
+    screen.emit('screen:audio', { pin, unlocked: true, level: 0 });
+    expect(await silent).toEqual({ state: 'silent', level: 0 });
+    // The projection closed: no sound in the room again.
+    const gone = nextEvent<Record<string, unknown>>(host, 'room:audio');
+    screen.disconnect();
+    expect(await gone).toEqual({ state: 'none', level: 0 });
+    copy.disconnect();
+  });
+
   it('keeps the room’s game sounds: off in a new room, a track of the host’s, never someone else’s (#93)', async () => {
     const prisma = ctx.h.prisma;
     const other = await prisma.user.upsert({
@@ -357,6 +387,8 @@ export function roomTests(ctx: GameContext): void {
         mediaLevel: 1,
         mediaMuted: false,
         muted: false,
+        // The room's master over every bus, at full level until the console moves it.
+        masterLevel: 1,
       });
 
       type Music = Record<string, { source: Record<string, unknown>; volume: number }>;
@@ -413,6 +445,13 @@ export function roomTests(ctx: GameContext): void {
       const master = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
       host.emit('host:sounds', { pin, muted: true, mediaLevel: 0.4, mediaMuted: true });
       expect(await master).toMatchObject({ muted: true, mediaLevel: 0.4, mediaMuted: true });
+      // The volume button's master, kept within 0..1.
+      const louder = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
+      host.emit('host:sounds', { pin, masterLevel: 3 });
+      expect(await louder).toMatchObject({ masterLevel: 1 });
+      const softer = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
+      host.emit('host:sounds', { pin, masterLevel: 0.3 });
+      expect(await softer).toMatchObject({ masterLevel: 0.3 });
       const refusedSound = nextEvent<{ code: string }>(host, 'error');
       host.emit('host:sounds', {
         pin,

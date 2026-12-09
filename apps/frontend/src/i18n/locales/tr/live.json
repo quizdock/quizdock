@@ -323,6 +323,21 @@
       "image": "Görsel",
       "video": "Video",
       "audio": "Ses"
+    },
+    "volume": {
+      "title": "Salon sesi",
+      "master": "Ana ses",
+      "fromProjection": "Yansıtma penceresi çalar",
+      "mute": "Salonun sesini kapat",
+      "unmute": "Salonun sesini aç",
+      "more": "Tüm ses ayarları",
+      "state": {
+        "none": "Yansıtma yok, ses yok: ses yansıtma penceresinden çalar, onu açın.",
+        "locked": "Sesi açın: yansıtma penceresinde bir tıklama.",
+        "muted": "Salon sesi kapalı",
+        "silent": "Yansıtma sessiz",
+        "playing": "Yansıtma çalıyor"
+      }
     }
   },
   "screen": {

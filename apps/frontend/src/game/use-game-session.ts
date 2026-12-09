@@ -24,6 +24,7 @@ import type {
   QuestionHintPayload,
   QuestionStartPayload,
   QuestionTimePayload,
+  RoomAudioPayload,
   RoomSoundsPayload,
   RoomSelectionPayload,
   RoomStandingsPayload,
@@ -153,6 +154,8 @@ export interface GameView {
   nav: { prev: GameStep | null; next: GameStep | null; review: boolean } | null;
   /** The room's game sounds (#93); null until told. */
   sounds: RoomSoundsPayload | null;
+  /** What the room hears, from its projection (the console's volume button). */
+  roomAudio: RoomAudioPayload | null;
   /** Whether the room's screens move between steps (UI system §1.8); null until told. */
   motion: boolean | null;
   /**
@@ -245,6 +248,7 @@ export const INITIAL_VIEW: GameView = {
   youReady: false,
   lobbyCount: null,
   sounds: null,
+  roomAudio: null,
   motion: null,
   listed: null,
   hint: null,
@@ -504,6 +508,7 @@ export function useGameSession(pin: string, role: LiveRole, opts: { follow?: boo
     const onLobbyYou = (p: { ready: boolean }) => patch({ youReady: p.ready });
     const onLobbyCount = (p: { ready: number; total: number }) => patch({ lobbyCount: p });
     const onSounds = (p: RoomSoundsPayload) => patch({ sounds: p });
+    const onRoomAudio = (p: RoomAudioPayload) => patch({ roomAudio: p });
     const onMotion = (p: { on: boolean }) => patch({ motion: p.on });
     const onListed = (p: { on: boolean; offered: boolean }) => patch({ listed: p });
     // The host paired this projection window: its token keeps it so through reloads.
@@ -600,6 +605,7 @@ export function useGameSession(pin: string, role: LiveRole, opts: { follow?: boo
       'lobby:you': onLobbyYou,
       'lobby:count': onLobbyCount,
       'room:sounds': onSounds,
+      'room:audio': onRoomAudio,
       'room:motion': onMotion,
       'room:listed': onListed,
       'screen:paired': onPaired,

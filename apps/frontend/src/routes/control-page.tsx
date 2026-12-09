@@ -1,4 +1,5 @@
 import { GameSoundsControls } from '../game/game-sounds-panel';
+import { RoomVolumeButton } from '../game/room-volume-button';
 import { SimpleDialog } from '../game/media/sound-button';
 import { languageName, supportedLngs } from '../i18n/languages';
 import { appConfig } from '../config';
@@ -22,6 +23,7 @@ import {
   type OutlineQuestion,
   type OutlineMedia,
   type OutlineSlide,
+  type RoomAudioPayload,
   slideSoundMedia,
 } from '@quiz-dock/contracts';
 import { Link, useParams } from '@tanstack/react-router';
@@ -535,6 +537,7 @@ function HostConsole({
   const roomLook = (
     <RoomSettingsButton
       sounds={view.sounds}
+      roomAudio={view.roomAudio}
       theme={view.theme}
       onSounds={(patch) => socket?.emit('host:sounds', { pin, ...patch })}
       motion={view.motion ?? appConfig.liveMotion !== false}
@@ -2316,12 +2319,15 @@ const isRoomTab = (v: unknown): v is RoomTab => ROOM_TABS.includes(v as RoomTab)
 
 function RoomSettingsButton({
   sounds,
+  roomAudio,
   theme,
   onSounds,
   motion,
   onMotion,
 }: {
   sounds: React.ComponentProps<typeof GameSoundsControls>['sounds'] | null | undefined;
+  /** What the room hears, from its projection: the volume button's meter. */
+  roomAudio: RoomAudioPayload | null;
   theme: React.ComponentProps<typeof GameSoundsControls>['theme'];
   onSounds: React.ComponentProps<typeof GameSoundsControls>['onChange'];
   /** Whether the screens move between steps; a slow projector wants them still. */
@@ -2335,6 +2341,17 @@ function RoomSettingsButton({
   const shown = sounds ? tab : 'motion';
   return (
     <>
+      {sounds ? (
+        <RoomVolumeButton
+          sounds={sounds}
+          audio={roomAudio}
+          onChange={onSounds}
+          onMore={() => {
+            setTab('audio');
+            setOpen(true);
+          }}
+        />
+      ) : null}
       <Tooltip label={t('control.roomSettings')}>
         <Button
           type="button"

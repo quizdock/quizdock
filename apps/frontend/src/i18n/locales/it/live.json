@@ -328,6 +328,21 @@
       "image": "Immagine",
       "video": "Video",
       "audio": "Suono"
+    },
+    "volume": {
+      "title": "Audio della sala",
+      "master": "Master",
+      "fromProjection": "Riprodotto dalla finestra di proiezione",
+      "mute": "Silenzia la sala",
+      "unmute": "Riattiva l’audio della sala",
+      "more": "Tutte le impostazioni audio",
+      "state": {
+        "none": "Nessuna proiezione, nessun suono: l’audio passa dalla finestra di proiezione, aprila.",
+        "locked": "Audio da attivare: un clic nella finestra di proiezione.",
+        "muted": "Audio della sala disattivato",
+        "silent": "La proiezione è silenziosa",
+        "playing": "La proiezione sta suonando"
+      }
     }
   },
   "screen": {

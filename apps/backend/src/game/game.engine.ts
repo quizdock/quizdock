@@ -2835,6 +2835,7 @@ function soundsPayload(s: RoomSounds): RoomSoundsPayload {
     mediaLevel: s.mediaLevel,
     mediaMuted: s.mediaMuted,
     muted: s.muted,
+    masterLevel: s.masterLevel,
   };
 }
 

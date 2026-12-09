@@ -28,6 +28,8 @@ interface Mixer {
   ctx: AudioContext;
   strips: Record<Bus, Strip>;
   master: GainNode;
+  /** What leaves the page: the limiter's output, measured for the room's meter. */
+  out: AudioNode;
 }
 
 /** How fast a bus moves to a new level (s, the time constant of the ramp). */
@@ -56,7 +58,7 @@ export function getMixer(): Mixer | null {
     level.connect(duck).connect(master);
     strips[bus] = { level, duck };
   }
-  mixer = { ctx, strips, master };
+  mixer = { ctx, strips, master, out: limiter };
   // What this device chose before (its volume, mute and trims) holds from the start.
   master.gain.value = masterValue();
   for (const bus of BUSES) strips[bus].level.gain.value = busValue(bus);
@@ -135,7 +137,10 @@ const deviceListeners = new Set<() => void>();
  */
 export const faderGain = (position: number) => clamp(position) ** 3;
 
-const masterValue = () => (device.muted ? 0 : faderGain(device.volume));
+/** The room's master (the console's volume button), on the projection only. */
+let roomMaster = 1;
+
+const masterValue = () => (device.muted ? 0 : faderGain(device.volume) * faderGain(roomMaster));
 const busValue = (bus: Bus) =>
   device.mutes[bus] ? 0 : clamp(faderGain(roomLevels[bus]) * faderGain(device.trims[bus]));
 
@@ -153,6 +158,32 @@ function saveDevice(next: DeviceSound): void {
 export function setRoomLevel(bus: Bus, value: number): void {
   roomLevels[bus] = clamp(value);
   setBusLevel(bus, busValue(bus));
+}
+
+/** The room's master, from the console: over this device's own volume. */
+export function setRoomMaster(level: number): void {
+  roomMaster = clamp(level);
+  const m = getMixer();
+  if (m) ramp(m.master.gain, m.ctx, masterValue());
+}
+
+let analyser: AnalyserNode | null = null;
+let frame: Float32Array<ArrayBuffer> | null = null;
+
+/** The peak of what the page plays right now (0..1), for the room's meter. */
+export function outputPeak(): number {
+  const m = getMixer();
+  if (!m || m.ctx.state !== 'running') return 0;
+  if (!analyser) {
+    analyser = m.ctx.createAnalyser();
+    analyser.fftSize = 1024;
+    m.out.connect(analyser);
+    frame = new Float32Array(analyser.fftSize);
+  }
+  analyser.getFloatTimeDomainData(frame!);
+  let peak = 0;
+  for (const v of frame!) peak = Math.max(peak, Math.abs(v));
+  return peak;
 }
 
 /** This device's volume (MASTER). */

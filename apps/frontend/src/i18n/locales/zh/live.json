@@ -323,6 +323,21 @@
       "image": "图片",
       "video": "视频",
       "audio": "声音"
+    },
+    "volume": {
+      "title": "会场声音",
+      "master": "总音量",
+      "fromProjection": "由投影窗口播放",
+      "mute": "静音会场",
+      "unmute": "恢复会场声音",
+      "more": "所有音频设置",
+      "state": {
+        "none": "没有投影就没有声音：声音由投影窗口播放，请打开它。",
+        "locked": "需要开启声音：在投影窗口中点击一次。",
+        "muted": "会场声音已静音",
+        "silent": "投影静音中",
+        "playing": "投影正在播放"
+      }
     }
   },
   "screen": {

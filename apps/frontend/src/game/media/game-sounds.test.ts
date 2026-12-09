@@ -77,6 +77,7 @@ vi.mock('./audio-mixer', () => ({
     };
   },
   setRoomLevel: (bus: string, v: number) => levels.push([bus, v]),
+  setRoomMaster: (v: number) => levels.push(['master', v]),
 }));
 
 import {
@@ -105,6 +106,7 @@ const SOUNDS: RoomSoundsPayload = {
   mediaLevel: 1,
   mediaMuted: false,
   muted: false,
+  masterLevel: 1,
 };
 const game = (over: Partial<Parameters<typeof useGameSounds>[1]> = {}) => ({
   state: 'ANSWERING',
@@ -136,6 +138,10 @@ describe('game sounds (#93)', () => {
       initialProps: { s: { ...SOUNDS, mediaLevel: 0.6 } },
     });
     expect(levels).toContainEqual(['quiz', 0.6]);
+    // The room's master (the console's volume button), over every bus.
+    expect(levels).toContainEqual(['master', 1]);
+    rerender({ s: { ...SOUNDS, mediaLevel: 0.6, masterLevel: 0.5 } });
+    expect(levels).toContainEqual(['master', 0.5]);
     levels.length = 0;
     rerender({ s: { ...SOUNDS, mediaLevel: 0.6, muted: true } });
     expect(levels).toEqual(
@@ -149,7 +155,7 @@ describe('game sounds (#93)', () => {
 
   it("elsewhere (a remote participant), the room's mute and media bus do not apply", () => {
     renderHook(() => useGameSounds({ ...SOUNDS, muted: true, mediaLevel: 0.2 }, game(), true));
-    expect(levels.some(([bus]) => bus === 'quiz')).toBe(false);
+    expect(levels.some(([bus]) => bus === 'quiz' || bus === 'master')).toBe(false);
     expect(levels).toContainEqual(['sfx', 0.7]);
   });
 

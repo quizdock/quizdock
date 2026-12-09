@@ -333,6 +333,21 @@
       "image": "Obraz",
       "video": "Wideo",
       "audio": "Dźwięk"
+    },
+    "volume": {
+      "title": "Dźwięk sali",
+      "master": "Master",
+      "fromProjection": "Odtwarzany przez okno projekcji",
+      "mute": "Wycisz salę",
+      "unmute": "Przywróć dźwięk sali",
+      "more": "Wszystkie ustawienia audio",
+      "state": {
+        "none": "Brak projekcji, brak dźwięku: dźwięk odtwarza okno projekcji, otwórz je.",
+        "locked": "Dźwięk do włączenia: jedno kliknięcie w oknie projekcji.",
+        "muted": "Dźwięk sali wyciszony",
+        "silent": "Projekcja jest cicha",
+        "playing": "Projekcja odtwarza dźwięk"
+      }
     }
   },
   "screen": {

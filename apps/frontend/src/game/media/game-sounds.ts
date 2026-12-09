@@ -24,6 +24,7 @@ import {
   playBuffer,
   setBusDuck,
   setRoomLevel,
+  setRoomMaster,
 } from './audio-mixer';
 
 /**
@@ -418,6 +419,13 @@ export function useGameSounds(
     const silent = room && sounds.muted;
     setRoomLevel('sfx', silent || sounds.sfxMuted ? 0 : sounds.sfxLevel);
   }, [on, sounds, room]);
+  // The room's master (the console's volume button), on the projection only.
+  const masterLevel = sounds?.masterLevel ?? 1;
+  useEffect(() => {
+    if (!room) return;
+    setRoomMaster(masterLevel);
+    return () => setRoomMaster(1);
+  }, [room, masterLevel]);
   // The quiz's own sound (a question's, a slide's, a video's): the MEDIA bus, on the
   // projection only — a remote participant still hears the question at home.
   useEffect(() => {
