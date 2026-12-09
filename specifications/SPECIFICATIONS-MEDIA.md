@@ -279,7 +279,7 @@ interface sounds (to come) ───────────────► UI  
 ### 9.3 The music by period (#93, #305)
 
 Status: **decided on 2026-12-09**; the server and the playing are built on `feat/music-periods`, the console offers
-the preset and its sound, *Customize* waits for its mock. It replaces the single track of #93 and the modes of #305.
+the preset and its sound, and *Customize* row by row. It replaces the single track of #93 and the modes of #305.
 
 #### Why
 
