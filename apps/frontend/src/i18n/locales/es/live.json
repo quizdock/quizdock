@@ -33,8 +33,6 @@
     "locked": "Cerrada a nuevos",
     "lockTooltip": "Cerrar la sala: nadie más puede unirse, ni siquiera con el PIN",
     "unlockTooltip": "Reabrir la sala a nuevos participantes",
-    "audioTargetLabel": "Quién oye el audio en este quiz",
-    "audioTargetHint": "Sustituye el ajuste del quiz, esta vez. Las preguntas con su propio ajuste lo conservan.",
     "preloadNotice": "Para que nada tenga que esperar, los dispositivos de los participantes reciben la imagen, el audio o el vídeo de la siguiente pregunta unos segundos antes de que aparezca, nunca su texto ni sus respuestas. Un participante con conocimientos técnicos podría abrirlos antes.",
     "readiness": "Siguientes medios cargados: {{ready}} / {{total}} dispositivos",
     "readinessNoProjection": "proyección no abierta",
@@ -168,7 +166,16 @@
     "participantLoading": "Listo, cargando los medios",
     "sounds": {
       "title": "Audio de la sala",
-      "hint": "La proyección lo reproduce todo. Quienes siguen a distancia oyen también la música y los efectos; los móviles de quienes están presentes permanecen en silencio.",
+      "hint": "La proyección lo reproduce todo. «Quién oye el audio» indica qué otros dispositivos lo reproducen también.",
+      "audioTargetLabel": "Quién oye el audio",
+      "audioTargetHint": "Para toda la sala: el audio del quiz, la música y los efectos. Si se cambia durante un quiz, se aplica desde el paso siguiente.",
+      "loudnessLabel": "Nivel de sonido",
+      "loudnessHint": "Todos los sonidos de la sala se llevan a este nivel. Fuerte: más volumen, menos uniforme. Tranquilo: muy uniforme, sube el amplificador.",
+      "loudness": {
+        "14": "Fuerte (−14 LUFS, streaming)",
+        "16": "Equilibrado (−16 LUFS)",
+        "23": "Suave (−23 LUFS, televisión)"
+      },
       "effects": "Efectos",
       "tick": "Respuesta recibida",
       "ding": "Inicio de pregunta",
@@ -184,7 +191,14 @@
       "synth": "Integrado (sintetizado)",
       "fromLibrary": "Un audio de la mediateca…",
       "addSound": "Añadir un efecto",
-      "musicLabel": "Música de fondo mientras responden",
+      "musicLabel": "Archivo de audio",
+      "musicMode": "Cuándo suena",
+      "musicModes": {
+        "answers": "Mientras responden",
+        "allGameQuieter": "Toda la partida, más baja fuera de las respuestas",
+        "allGame": "Toda la partida",
+        "custom": "Personalizado"
+      },
       "noMusic": "Ninguna",
       "musicLevel": "Música",
       "sfxLevel": "Efectos",
@@ -197,14 +211,59 @@
       "countdownWhen": "En los 5 últimos segundos: tic en el segundo, tac en el medio; el último tac se omite y el gong cae en cero. Se detiene si todos han respondido.",
       "gongWhen": "Al terminar la pregunta: en cero, o en cuanto todos han respondido.",
       "musicWhen": "Suena en bucle mientras se responde, desde que se abren las respuestas. Se retira durante el audio o el vídeo de una pregunta, y entre preguntas, y luego vuelve donde estaba.",
+      "musicWhenDuck": "Suena en bucle desde la sala hasta el podio: a su nivel mientras se responde, más baja el resto del tiempo. Se retira durante el audio o el vídeo de una pregunta o de una diapositiva, y durante una pausa, y luego vuelve donde estaba.",
+      "musicWhenContinuous": "Suena en bucle desde la sala hasta el podio, a su nivel. Se retira durante el audio o el vídeo de una pregunta o de una diapositiva, y durante una pausa, y luego vuelve donde estaba.",
       "roomSound": "Audio de la proyección",
       "roomSoundHint": "Activado: la proyección reproduce el quiz, la música y los efectos a los niveles de abajo.",
       "roomMutedHint": "Desactivado: la proyección está en silencio. Los niveles de abajo se conservan para cuando vuelva.",
       "roomMuted": "Sala en silencio",
       "media": "Medios",
       "mediaLevel": "Medios",
-      "mediaWhen": "El audio propio del quiz: el de una pregunta, una diapositiva y los vídeos. Solo en la proyección: quien juega a distancia sigue oyendo la pregunta.",
-      "fromTheme": "El del tema del cuestionario"
+      "mediaWhen": "El audio propio del quiz: el de una pregunta, el de una diapositiva y el de los vídeos.",
+      "fromTheme": "El del tema del cuestionario",
+      "musicWhenCustom": "Cada fase de la partida reproduce la música configurada para ella abajo.",
+      "musicCustomize": "Personalizar por fase",
+      "musicPeriods": {
+        "lobby": "Sala",
+        "reading": "Lectura",
+        "answers": "Respuestas",
+        "reveal": "Revelación y clasificación",
+        "slide": "Diapositiva",
+        "podium": "Podio"
+      },
+      "musicOf": "Música de {{period}}",
+      "musicLikeGroup": "Como una fase con su propio sonido",
+      "musicLike": "Como {{period}} ({{file}})",
+      "musicClearWarning": "Quitar la música de {{period}} también pasa a «Ninguna» las fases que la siguen: {{periods}}.",
+      "musicClearCancel": "Cancelar",
+      "musicClearConfirm": "Quitar de todos modos",
+      "musicVolumeOf": "Volumen de {{period}}",
+      "musicRestart": "Volver a empezar",
+      "musicFadeOut": "Fundido al final",
+      "musicUnderStep": "Bajo el sonido propio de una pregunta o diapositiva",
+      "musicUnderStepOff": "apagada",
+      "musicUnderStepHint": "A 0, la música se retira: nada tapa un blind test.",
+      "musicLikePlain": "Como {{period}}",
+      "addAudio": "Añadir un audio",
+      "musicMutedState": "Música silenciada en la sala",
+      "musicSaved": {
+        "proposed": "Propuestos",
+        "mine": "Mis ajustes",
+        "save": "Guardar este ajuste…",
+        "nameLabel": "Nombre del ajuste",
+        "saveHint": "Guarda los seis periodos (sonido, volumen, reinicio, fundido) y el nivel bajo un medio. Para tu cuenta, en todas tus salas.",
+        "cancel": "Cancelar",
+        "confirm": "Guardar",
+        "taken": "«{{name}}» ya existe.",
+        "replace": "Reemplazar",
+        "update": "Actualizar «{{name}}»",
+        "saveAs": "Guardar con otro nombre…",
+        "rename": "Renombrar «{{name}}»",
+        "delete": "Eliminar «{{name}}»",
+        "deleteConfirm": "¿Eliminar «{{name}}»?",
+        "deleteHint": "La sala conserva su música; el ajuste desaparece de tus salas. Sus sonidos siguen en tu biblioteca.",
+        "deleteOk": "Eliminar"
+      }
     },
     "slideVideoMuted": "El vídeo de la diapositiva se reproduce sin sonido.",
     "phase": {
@@ -234,11 +293,7 @@
     "statusLookingBack": "Revisión · solo lectura",
     "statusQuizOver": "Quiz terminado",
     "beforeStarting": "Antes de empezar",
-    "beforeStartingHint": "Se fija al empezar el quiz.",
-    "settingsTabs": {
-      "data": "Datos",
-      "screens": "Pantallas y audio"
-    },
+    "beforeStartingHint": "Bloqueado mientras se juega un quiz; se puede cambiar de nuevo en la sala, antes del siguiente.",
     "invite": "Invitar jugadores",
     "showQuestion": "Mostrar P{{n}}",
     "showSlide": "Mostrar la diapositiva",
@@ -288,13 +343,29 @@
     "roomSettings": "Ajustes de la sala",
     "roomTabs": {
       "audio": "Audio",
+      "music": "Música",
       "effects": "Efectos de sonido",
-      "motion": "Transiciones"
+      "screens": "Pantallas"
     },
     "media": {
       "image": "Imagen",
       "video": "Vídeo",
       "audio": "Sonido"
+    },
+    "volume": {
+      "title": "Sonido de la sala",
+      "master": "Máster",
+      "fromProjection": "Lo reproduce la ventana de proyección",
+      "mute": "Silenciar la sala",
+      "unmute": "Reactivar el sonido de la sala",
+      "more": "Todos los ajustes de audio",
+      "state": {
+        "none": "Sin proyección no hay sonido: lo reproduce la ventana de proyección, ábrela.",
+        "locked": "Sonido por activar: un clic en la ventana de proyección.",
+        "muted": "Sonido de la sala silenciado",
+        "silent": "La proyección está en silencio",
+        "playing": "La proyección está sonando"
+      }
     }
   },
   "screen": {

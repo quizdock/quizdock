@@ -47,6 +47,8 @@ describe('MediaService — shared files (integration)', () => {
     dir = await mkdtemp(join(tmpdir(), 'media-blobs-'));
     process.env = { ...env, MEDIA_DIR: dir };
     service = new MediaService(prisma, redis);
+    // A save releases at once only with automatic clean-up on.
+    jest.spyOn(service, 'autoCleanup').mockResolvedValue(true);
   });
 
   afterEach(async () => {

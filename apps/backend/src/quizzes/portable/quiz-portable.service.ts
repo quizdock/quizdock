@@ -227,8 +227,6 @@ export class QuizPortableService {
           language: imported.language,
           feedbackEnabled: imported.feedbackEnabled,
           mediaTailS: imported.mediaTailS,
-          loudnessTargetLufs: imported.loudnessTargetLufs,
-          audioTarget: imported.audioTarget,
           coverMediaId: imported.coverMediaId,
           themeId: theme.ref && 'id' in theme.ref ? theme.ref.id : null,
           themeBuiltin: theme.ref && 'builtin' in theme.ref ? theme.ref.builtin : null,

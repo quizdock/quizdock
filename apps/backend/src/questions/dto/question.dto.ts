@@ -1,6 +1,5 @@
 import { createZodDto } from 'nestjs-zod';
 import {
-  AUDIO_TARGETS,
   MEDIA_POSITIONS,
   mediaStyleSchema,
   questionFiftySchema,
@@ -56,8 +55,6 @@ export const questionSchema = z.object({
   ...backgroundOutputFields,
   timeLimitS: z.number().int(),
   revealDelayS: z.number().int().nullable(),
-  /** Which devices play its sound; null = the game's default. */
-  audioTarget: z.enum(AUDIO_TARGETS).nullable(),
   /** How thick its waveform is drawn on the screens. */
   waveformSize: z.enum(WAVEFORM_SIZES),
   /** Where its picture or video sits against its text on the projection. */

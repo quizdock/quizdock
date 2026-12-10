@@ -6,7 +6,6 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export const UpdateQuizDtoLoudnessTargetLufs = {  NUMBER_MINUS_14: -14,
-  NUMBER_MINUS_16: -16,
-  NUMBER_MINUS_23: -23,
-} as const
+export interface MediaAutoCleanupDto {
+  on: boolean;
+}

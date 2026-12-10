@@ -21,7 +21,7 @@ import { mediaHasSound, type QuestionFormApi, READ_DELAY_DEFAULT_MS } from './qu
 import { FiftyFields } from './fifty-fields';
 import { HintFields } from './hint-fields';
 import { PictureStyleFields, REVEAL_DEFAULT_S } from './picture-style-fields';
-import { AudioTargetField, WaveformSizeField } from './sound-fields';
+import { WaveformSizeField } from './sound-fields';
 import { QuestionTimingFields } from './question-timing-section';
 import { StepTimeline, type TimelineSelection, useAssetDurationMs } from './step-timeline';
 import {
@@ -418,13 +418,10 @@ function hasElement(media: QuestionMedia, kind: TimelineSelection | null): boole
   return false;
 }
 
-/** How the sound plays: on which devices, and an audio's waveform, previewed at its size. */
+/** How the sound plays: an audio's waveform, previewed at its size (who hears is the room's). */
 function PlaybackFields({ form, peaks }: { form: QuestionFormApi; peaks: number[] | null }) {
   return (
     <>
-      <form.Field name="audioTarget">
-        {(field) => <AudioTargetField value={field.state.value} onChange={field.handleChange} />}
-      </form.Field>
       {peaks ? (
         <form.Field name="waveformSize">
           {(field) => (

@@ -21,33 +21,20 @@
   },
   "settings": {
     "title": "Réglages",
+    "dialogTitle": "Réglages du quiz",
     "titleLabel": "Titre",
     "descriptionLabel": "Description",
     "descriptionPlaceholder": "Description (facultative)…",
     "save": "Enregistrer",
     "soundLegend": "Audio",
-    "soundSummary": "{{lufs}} LUFS · {{target}} · pause de {{tail}} s",
+    "soundTailSummary": "pause de {{tail}} s",
     "mediaTailLabel": "Pause après un média",
     "mediaTailHelp": "Quand l’audio ou la vidéo d’une question dure plus longtemps que son chrono, la question est prolongée jusqu’à la fin du média plus cette pause : aucune lecture n’est coupée en cours.",
     "seconds": "s",
-    "loudnessLabel": "Égalisation de l’audio",
-    "loudnessHelp": "Niveau auquel chaque audio et chaque vidéo du quiz sont ramenés à la lecture, pour que le volume ne change pas d’une question à l’autre. Les fichiers ne sont pas modifiés.",
-    "loudness": {
-      "14": "Fort (−14 LUFS, streaming)",
-      "16": "Équilibré (−16 LUFS)",
-      "23": "Calme (−23 LUFS, télévision)"
-    },
-    "audioTargetLabel": "Qui entend l’audio",
-    "audioTargetHelp": "Quels appareils jouent les audios et vidéos du quiz. Les participants dans la salle voient la projection : leurs téléphones restent muets, sauf avec « Tous les appareils », qui fait écho s’ils partagent une salle. Une question peut choisir autrement, et l’animateur peut le changer pour une session.",
-    "audioTarget": {
-      "projection": "Projection seulement",
-      "projection_remote": "Projection et participants à distance",
-      "everyone": "Tous les appareils"
-    },
     "sharingLegend": "Langue et partage",
     "feedbackDescription": "Ce que les participants pensent du quiz : à la fin d’une partie, ils peuvent le noter sur 5 et laisser un commentaire.",
     "themeDescription": "L’apparence du quiz sur la projection et les téléphones des joueurs, du salon au podium.",
-    "soundDescription": "Comment l’audio et les vidéos du quiz sont joués : au même niveau d’une question à l’autre, sur les appareils choisis, avec une pause avant de passer à la suite.",
+    "soundTailDescription": "La pause gardée après l’audio ou la vidéo d’une question, avant de passer à la suite. Le niveau sonore et qui entend l’audio se règlent dans le salon.",
     "sharingDescription": "La langue dans laquelle le quiz est écrit, et qui peut le voir. Une licence et des tags permettent de le proposer comme modèle.",
     "sharingSummary_one": "{{license}} · {{count}} tag",
     "sharingSummary_many": "{{license}} · {{count}} tags",
@@ -274,9 +261,6 @@
     "revealDelayLabel": "Affichage de la réponse (s)",
     "revealDelayPlaceholder": "auto",
     "revealDelayHint": "En mode auto : combien de temps la bonne réponse reste à l’écran avant la suite. Vide = réglage de l’instance.",
-    "audioTargetLabel": "Qui entend cet audio",
-    "audioTargetHint": "Quels appareils jouent l’audio ou la vidéo de cette question. « Tous les appareils » inclut les téléphones dans la salle, qui font écho s’ils la partagent.",
-    "audioTargetDefault": "Réglage du quiz dans le salon",
     "waveformSizeLabel": "Taille de la forme d’onde",
     "waveformSizeHint": "Épaisseur de la forme d’onde de l’audio sur la projection et les téléphones.",
     "waveformPreview": "Aperçu de la forme d’onde",
@@ -692,7 +676,12 @@
         "mine": "Mes médias",
         "instance": "Médias globaux"
       },
-      "instanceEmpty": "Les administrateurs n’ont encore fourni aucun média global de ce type."
+      "instanceEmpty": "Les administrateurs n’ont encore fourni aucun média global de ce type.",
+      "preview": {
+        "audio": "Écouter {{name}}",
+        "video": "Lire {{name}}"
+      },
+      "stopPreview": "Arrêter"
     },
     "creditLabel": "Crédit",
     "creditPlaceholder": "ex. Photo : Lin Wei, CC BY 4.0, openverse.org",

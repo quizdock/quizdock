@@ -21,33 +21,20 @@
   },
   "settings": {
     "title": "设置",
+    "dialogTitle": "测验设置",
     "titleLabel": "标题",
     "descriptionLabel": "描述",
     "descriptionPlaceholder": "描述（可选）…",
     "save": "保存",
     "soundLegend": "音频",
-    "soundSummary": "{{lufs}} LUFS · {{target}} · 暂停 {{tail}} 秒",
+    "soundTailSummary": "暂停 {{tail}} 秒",
     "mediaTailLabel": "媒体播放后的停顿",
     "mediaTailHelp": "当题目的音频或视频比计时更长时，题目时间会延长到媒体结束再加上此停顿：播放不会被中途打断。",
     "seconds": "秒",
-    "loudnessLabel": "音频均衡",
-    "loudnessHelp": "播放时将测验中每个音频和视频调整到的响度，使各题之间音量一致。文件本身不会被修改。",
-    "loudness": {
-      "14": "响亮（−14 LUFS，流媒体）",
-      "16": "均衡（−16 LUFS）",
-      "23": "柔和（−23 LUFS，电视广播）"
-    },
-    "audioTargetLabel": "谁能听到音频",
-    "audioTargetHelp": "哪些设备播放测验中的音频和视频。现场参与者能看到投影：除非选择“所有设备”，否则他们的手机保持静音；若共处一室，“所有设备”会产生回声。单个题目可另行设置，主持人也可在某次会话中更改。",
-    "audioTarget": {
-      "projection": "仅投影",
-      "projection_remote": "投影和远程参与者",
-      "everyone": "所有设备"
-    },
     "sharingLegend": "语言与共享",
     "feedbackDescription": "玩家对测验的看法：每局结束时，他们可以按 5 分制打分并留言。",
     "themeDescription": "测验在投影和玩家手机上的外观，从房间到领奖台。",
-    "soundDescription": "测验的音频和视频如何播放：每道题音量一致，在所选设备上播放，继续之前留出停顿。",
+    "soundTailDescription": "题目的音频或视频结束后、继续之前保留的暂停。音量水平和谁能听到音频在房间中设置。",
     "sharingDescription": "测验使用的语言，以及谁可以看到它。添加许可证和标签后，可将其作为模板提供。",
     "sharingSummary_one": "{{license}} · {{count}} 个标签",
     "sharingSummary_other": "{{license}} · {{count}} 个标签",
@@ -270,9 +257,6 @@
     "revealDelayLabel": "答案显示时长（秒）",
     "revealDelayPlaceholder": "自动",
     "revealDelayHint": "自动模式下：正确答案在屏幕上停留多久再继续。留空 = 实例的设置。",
-    "audioTargetLabel": "谁能听到这段音频",
-    "audioTargetHint": "哪些设备播放本题的音频或视频。“所有设备”包括现场的手机，若共处一室会产生回声。",
-    "audioTargetDefault": "房间中本测验的设置",
     "waveformSizeLabel": "波形大小",
     "waveformSizeHint": "音频波形在投影和手机上显示的粗细。",
     "waveformPreview": "波形预览",
@@ -686,7 +670,12 @@
         "mine": "我的媒体",
         "instance": "全局媒体"
       },
-      "instanceEmpty": "管理员尚未提供此类全局媒体。"
+      "instanceEmpty": "管理员尚未提供此类全局媒体。",
+      "preview": {
+        "audio": "试听 {{name}}",
+        "video": "播放 {{name}}"
+      },
+      "stopPreview": "停止"
     },
     "creditLabel": "署名",
     "creditPlaceholder": "例如 照片：林伟，CC BY 4.0，openverse.org",

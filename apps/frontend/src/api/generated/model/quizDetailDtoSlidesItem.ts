@@ -5,7 +5,6 @@
  * API REST du builder de quiz et des restitutions
  * OpenAPI spec version: 0.1.0
  */
-import type { QuizDetailDtoSlidesItemAudioTarget } from './quizDetailDtoSlidesItemAudioTarget';
 import type { QuizDetailDtoSlidesItemBackgroundStyle } from './quizDetailDtoSlidesItemBackgroundStyle';
 import type { QuizDetailDtoSlidesItemBlocksItem } from './quizDetailDtoSlidesItemBlocksItem';
 import type { QuizDetailDtoSlidesItemGradient } from './quizDetailDtoSlidesItemGradient';
@@ -43,8 +42,6 @@ export type QuizDetailDtoSlidesItem = {
   /** @nullable */
   audioMediaId: string | null;
   waveformSize: QuizDetailDtoSlidesItemWaveformSize;
-  /** @nullable */
-  audioTarget: QuizDetailDtoSlidesItemAudioTarget;
   textTone: QuizDetailDtoSlidesItemTextTone;
   textOutline: boolean;
   /**

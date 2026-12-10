@@ -6,7 +6,6 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { CreateQuestionDtoAcceptedAnswersItem } from './createQuestionDtoAcceptedAnswersItem';
-import type { CreateQuestionDtoAudioTarget } from './createQuestionDtoAudioTarget';
 import type { CreateQuestionDtoBackgroundGradient } from './createQuestionDtoBackgroundGradient';
 import type { CreateQuestionDtoBackgroundStyle } from './createQuestionDtoBackgroundStyle';
 import type { CreateQuestionDtoFifty } from './createQuestionDtoFifty';
@@ -61,8 +60,6 @@ export interface CreateQuestionDto {
      * @nullable
      */
   revealDelayS?: number | null;
-  /** @nullable */
-  audioTarget?: CreateQuestionDtoAudioTarget;
   waveformSize?: CreateQuestionDtoWaveformSize;
   timerAfterMedia?: boolean;
   pointsMode?: CreateQuestionDtoPointsMode;

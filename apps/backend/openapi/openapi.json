@@ -3472,9 +3472,9 @@
         ]
       }
     },
-    "/api/v1/admin/media/sweep": {
-      "post": {
-        "operationId": "MediaAdminController_sweep",
+    "/api/v1/admin/media/cleanup": {
+      "get": {
+        "operationId": "MediaAdminController_cleanupList",
         "parameters": [],
         "responses": {
           "200": {
@@ -3482,10 +3482,73 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MediaSweepResultDto"
+                  "$ref": "#/components/schemas/MediaCleanupListDto"
                 }
               }
             }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "MediaAdminController_cleanUp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MediaCleanupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaCleanupResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/media/auto-cleanup": {
+      "put": {
+        "operationId": "MediaAdminController_autoCleanup",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MediaAutoCleanupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
           }
         },
         "security": [
@@ -3989,19 +4052,6 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
-          "loudnessTargetLufs": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "audioTarget": {
-            "type": "string",
-            "enum": [
-              "projection",
-              "projection_remote",
-              "everyone"
-            ]
-          },
           "themeId": {
             "type": "string",
             "nullable": true
@@ -4080,8 +4130,6 @@
           "language",
           "feedbackEnabled",
           "mediaTailS",
-          "loudnessTargetLufs",
-          "audioTarget",
           "themeId",
           "themeBuiltin",
           "questionCount",
@@ -4117,36 +4165,6 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 30
-          },
-          "loudnessTargetLufs": {
-            "anyOf": [
-              {
-                "type": "number",
-                "enum": [
-                  -14
-                ]
-              },
-              {
-                "type": "number",
-                "enum": [
-                  -16
-                ]
-              },
-              {
-                "type": "number",
-                "enum": [
-                  -23
-                ]
-              }
-            ]
-          },
-          "audioTarget": {
-            "type": "string",
-            "enum": [
-              "projection",
-              "projection_remote",
-              "everyone"
-            ]
           },
           "coverMediaId": {
             "type": "string",
@@ -4196,19 +4214,6 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
-          },
-          "loudnessTargetLufs": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "audioTarget": {
-            "type": "string",
-            "enum": [
-              "projection",
-              "projection_remote",
-              "everyone"
-            ]
           },
           "themeId": {
             "type": "string",
@@ -4349,8 +4354,6 @@
           "language",
           "feedbackEnabled",
           "mediaTailS",
-          "loudnessTargetLufs",
-          "audioTarget",
           "themeId",
           "themeBuiltin",
           "questionCount",
@@ -4561,19 +4564,6 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
-          },
-          "loudnessTargetLufs": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "audioTarget": {
-            "type": "string",
-            "enum": [
-              "projection",
-              "projection_remote",
-              "everyone"
-            ]
           },
           "themeId": {
             "type": "string",
@@ -4928,16 +4918,6 @@
                   "maximum": 9007199254740991,
                   "nullable": true
                 },
-                "audioTarget": {
-                  "type": "string",
-                  "enum": [
-                    "projection",
-                    "projection_remote",
-                    "everyone",
-                    null
-                  ],
-                  "nullable": true
-                },
                 "waveformSize": {
                   "type": "string",
                   "enum": [
@@ -5201,7 +5181,6 @@
                 "backgroundStyle",
                 "timeLimitS",
                 "revealDelayS",
-                "audioTarget",
                 "waveformSize",
                 "mediaPosition",
                 "mediaStyle",
@@ -5761,16 +5740,6 @@
                     "hidden"
                   ]
                 },
-                "audioTarget": {
-                  "type": "string",
-                  "enum": [
-                    "projection",
-                    "projection_remote",
-                    "everyone",
-                    null
-                  ],
-                  "nullable": true
-                },
                 "textTone": {
                   "type": "string",
                   "enum": [
@@ -5805,7 +5774,6 @@
                 "videoSound",
                 "audioMediaId",
                 "waveformSize",
-                "audioTarget",
                 "textTone",
                 "textOutline",
                 "displayDelayS"
@@ -5823,8 +5791,6 @@
           "language",
           "feedbackEnabled",
           "mediaTailS",
-          "loudnessTargetLufs",
-          "audioTarget",
           "themeId",
           "themeBuiltin",
           "questionCount",
@@ -6470,36 +6436,6 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 30
-          },
-          "loudnessTargetLufs": {
-            "anyOf": [
-              {
-                "type": "number",
-                "enum": [
-                  -14
-                ]
-              },
-              {
-                "type": "number",
-                "enum": [
-                  -16
-                ]
-              },
-              {
-                "type": "number",
-                "enum": [
-                  -23
-                ]
-              }
-            ]
-          },
-          "audioTarget": {
-            "type": "string",
-            "enum": [
-              "projection",
-              "projection_remote",
-              "everyone"
-            ]
           },
           "coverMediaId": {
             "type": "string",
@@ -9721,16 +9657,6 @@
                   "maximum": 9007199254740991,
                   "nullable": true
                 },
-                "audioTarget": {
-                  "type": "string",
-                  "enum": [
-                    "projection",
-                    "projection_remote",
-                    "everyone",
-                    null
-                  ],
-                  "nullable": true
-                },
                 "waveformSize": {
                   "type": "string",
                   "enum": [
@@ -9994,7 +9920,6 @@
                 "backgroundStyle",
                 "timeLimitS",
                 "revealDelayS",
-                "audioTarget",
                 "waveformSize",
                 "mediaPosition",
                 "mediaStyle",
@@ -10554,16 +10479,6 @@
                     "hidden"
                   ]
                 },
-                "audioTarget": {
-                  "type": "string",
-                  "enum": [
-                    "projection",
-                    "projection_remote",
-                    "everyone",
-                    null
-                  ],
-                  "nullable": true
-                },
                 "textTone": {
                   "type": "string",
                   "enum": [
@@ -10598,7 +10513,6 @@
                 "videoSound",
                 "audioMediaId",
                 "waveformSize",
-                "audioTarget",
                 "textTone",
                 "textOutline",
                 "displayDelayS"
@@ -11089,16 +11003,6 @@
                   "maximum": 9007199254740991,
                   "nullable": true
                 },
-                "audioTarget": {
-                  "type": "string",
-                  "enum": [
-                    "projection",
-                    "projection_remote",
-                    "everyone",
-                    null
-                  ],
-                  "nullable": true
-                },
                 "waveformSize": {
                   "type": "string",
                   "enum": [
@@ -11362,7 +11266,6 @@
                 "backgroundStyle",
                 "timeLimitS",
                 "revealDelayS",
-                "audioTarget",
                 "waveformSize",
                 "mediaPosition",
                 "mediaStyle",
@@ -11922,16 +11825,6 @@
                     "hidden"
                   ]
                 },
-                "audioTarget": {
-                  "type": "string",
-                  "enum": [
-                    "projection",
-                    "projection_remote",
-                    "everyone",
-                    null
-                  ],
-                  "nullable": true
-                },
                 "textTone": {
                   "type": "string",
                   "enum": [
@@ -11966,7 +11859,6 @@
                 "videoSound",
                 "audioMediaId",
                 "waveformSize",
-                "audioTarget",
                 "textTone",
                 "textOutline",
                 "displayDelayS"
@@ -12427,16 +12319,6 @@
             "maximum": 300,
             "nullable": true
           },
-          "audioTarget": {
-            "type": "string",
-            "enum": [
-              "projection",
-              "projection_remote",
-              "everyone",
-              null
-            ],
-            "nullable": true
-          },
           "waveformSize": {
             "default": "M",
             "type": "string",
@@ -12855,16 +12737,6 @@
             "maximum": 9007199254740991,
             "nullable": true
           },
-          "audioTarget": {
-            "type": "string",
-            "enum": [
-              "projection",
-              "projection_remote",
-              "everyone",
-              null
-            ],
-            "nullable": true
-          },
           "waveformSize": {
             "type": "string",
             "enum": [
@@ -13128,7 +13000,6 @@
           "backgroundStyle",
           "timeLimitS",
           "revealDelayS",
-          "audioTarget",
           "waveformSize",
           "mediaPosition",
           "mediaStyle",
@@ -13560,16 +13431,6 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 300,
-            "nullable": true
-          },
-          "audioTarget": {
-            "type": "string",
-            "enum": [
-              "projection",
-              "projection_remote",
-              "everyone",
-              null
-            ],
             "nullable": true
           },
           "waveformSize": {
@@ -14246,16 +14107,6 @@
               "hidden"
             ]
           },
-          "audioTarget": {
-            "type": "string",
-            "enum": [
-              "projection",
-              "projection_remote",
-              "everyone",
-              null
-            ],
-            "nullable": true
-          },
           "textTone": {
             "default": "light",
             "type": "string",
@@ -14817,16 +14668,6 @@
               "hidden"
             ]
           },
-          "audioTarget": {
-            "type": "string",
-            "enum": [
-              "projection",
-              "projection_remote",
-              "everyone",
-              null
-            ],
-            "nullable": true
-          },
           "textTone": {
             "type": "string",
             "enum": [
@@ -14861,7 +14702,6 @@
           "videoSound",
           "audioMediaId",
           "waveformSize",
-          "audioTarget",
           "textTone",
           "textOutline",
           "displayDelayS"
@@ -15440,16 +15280,6 @@
               "hidden"
             ]
           },
-          "audioTarget": {
-            "type": "string",
-            "enum": [
-              "projection",
-              "projection_remote",
-              "everyone",
-              null
-            ],
-            "nullable": true
-          },
           "textTone": {
             "default": "light",
             "type": "string",
@@ -15945,6 +15775,13 @@
                   },
                   "at": {
                     "type": "string"
+                  },
+                  "by": {
+                    "type": "string",
+                    "enum": [
+                      "auto",
+                      "admin"
+                    ]
                   }
                 },
                 "required": [
@@ -15955,13 +15792,17 @@
                   "at"
                 ],
                 "nullable": true
+              },
+              "auto": {
+                "type": "boolean"
               }
             },
             "required": [
               "orphans",
               "strayFiles",
               "guard",
-              "lastRun"
+              "lastRun",
+              "auto"
             ]
           }
         },
@@ -16145,7 +15986,140 @@
           "playing"
         ]
       },
-      "MediaSweepResultDto": {
+      "MediaCleanupListDto": {
+        "type": "object",
+        "properties": {
+          "media": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "image",
+                    "video",
+                    "audio",
+                    "icon",
+                    "font"
+                  ]
+                },
+                "mime": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "sizeBytes": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "owner": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string"
+                },
+                "file": {
+                  "type": "string"
+                },
+                "shared": {
+                  "type": "boolean"
+                },
+                "durationMs": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "nullable": true
+                },
+                "peaks": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "url",
+                "kind",
+                "mime",
+                "name",
+                "sizeBytes",
+                "owner",
+                "createdAt",
+                "file",
+                "shared",
+                "durationMs",
+                "peaks"
+              ]
+            }
+          },
+          "files": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "count",
+              "bytes"
+            ]
+          },
+          "guard": {
+            "type": "string",
+            "enum": [
+              "empty_database",
+              "database_older",
+              null
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "media",
+          "files",
+          "guard"
+        ]
+      },
+      "MediaCleanupDto": {
+        "type": "object",
+        "properties": {
+          "media": {
+            "maxItems": 10000,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          },
+          "files": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "media",
+          "files"
+        ]
+      },
+      "MediaCleanupResultDto": {
         "type": "object",
         "properties": {
           "ran": {
@@ -16173,13 +16147,20 @@
                 "type": "integer",
                 "minimum": -9007199254740991,
                 "maximum": 9007199254740991
+              },
+              "names": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               }
             },
             "required": [
               "adopted",
               "media",
               "blobs",
-              "files"
+              "files",
+              "names"
             ],
             "nullable": true
           }
@@ -16187,6 +16168,17 @@
         "required": [
           "ran",
           "result"
+        ]
+      },
+      "MediaAutoCleanupDto": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "on"
         ]
       },
       "SetupStatusDto": {

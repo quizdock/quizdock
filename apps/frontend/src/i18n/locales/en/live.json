@@ -33,8 +33,6 @@
     "locked": "Closed to newcomers",
     "lockTooltip": "Close the lobby: nobody else can join, even with the PIN",
     "unlockTooltip": "Reopen the lobby to new participants",
-    "audioTargetLabel": "Who hears the audio in this quiz",
-    "audioTargetHint": "Replaces the quiz's setting, this time. Questions with their own setting keep it.",
     "preloadNotice": "So that nothing waits, the participants' devices receive the next question's image, audio or video a few seconds before it appears — never its text nor its answers. A tech-savvy participant could open them early.",
     "readiness": "Next media loaded: {{ready}} / {{total}} devices",
     "readinessNoProjection": "projection not open",
@@ -164,7 +162,16 @@
     "participantLoading": "Ready, loading the media",
     "sounds": {
       "title": "Lobby audio",
-      "hint": "The projection plays all of it. Participants following from home also hear the music and the effects; phones on site stay silent.",
+      "hint": "The projection plays all of it. “Who hears the audio” says which other devices play it too.",
+      "audioTargetLabel": "Who hears the audio",
+      "audioTargetHint": "For the whole lobby: the quiz's audio, the music and the effects. Changed during a quiz, it applies from the next step.",
+      "loudnessLabel": "Sound level",
+      "loudnessHint": "Every sound of the lobby is brought to this level. Loud: more volume, less even. Calm: very even, turn the amplifier up.",
+      "loudness": {
+        "14": "Loud (−14 LUFS, streaming)",
+        "16": "Balanced (−16 LUFS)",
+        "23": "Calm (−23 LUFS, broadcast)"
+      },
       "effects": "Effects",
       "tick": "Answer received",
       "ding": "Question start",
@@ -180,7 +187,14 @@
       "synth": "Built-in (synthesised)",
       "fromLibrary": "An audio file from the library…",
       "addSound": "Add an effect",
-      "musicLabel": "Background track while players answer",
+      "musicLabel": "Audio file",
+      "musicMode": "When it plays",
+      "musicModes": {
+        "answers": "While players answer",
+        "allGameQuieter": "All game, quieter between answers",
+        "allGame": "All game",
+        "custom": "Custom"
+      },
       "noMusic": "None",
       "musicLevel": "Music",
       "sfxLevel": "Effects",
@@ -193,14 +207,59 @@
       "countdownWhen": "Over the last five seconds of the time: tic on the second, tac on the half; the last tac is left out and the gong falls on zero. Stops if everyone has answered.",
       "gongWhen": "When the question ends: on zero, or as soon as everyone has answered.",
       "musicWhen": "Loops while players answer, from the moment the answers open. It steps out while a question plays its own audio or video, and between questions, then comes back where it was.",
+      "musicWhenDuck": "Loops from the lobby to the podium: at its level while players answer, lower the rest of the time. It stops while a question or a slide plays its own audio or video, and during a pause, then comes back where it was.",
+      "musicWhenContinuous": "Loops from the lobby to the podium, at its level. It stops while a question or a slide plays its own audio or video, and during a pause, then comes back where it was.",
       "roomSound": "Projection audio",
       "roomSoundHint": "On: the projection plays the quiz, the music and the effects at the levels below.",
       "roomMutedHint": "Off: the projection is silent. The levels below are kept for when it is back.",
       "roomMuted": "Lobby muted",
       "media": "Media",
       "mediaLevel": "Media",
-      "mediaWhen": "The quiz's own audio: a question's or a slide's audio, and the videos'. On the projection only: a participant at home still hears the question.",
-      "fromTheme": "The quiz theme’s"
+      "mediaWhen": "The quiz's own audio: a question's or a slide's audio, and the videos'.",
+      "fromTheme": "The quiz theme’s",
+      "musicWhenCustom": "Each period of the game plays the music set for it below.",
+      "musicCustomize": "Customize by period",
+      "musicPeriods": {
+        "lobby": "Lobby",
+        "reading": "Reading",
+        "answers": "Answers",
+        "reveal": "Reveal and standings",
+        "slide": "Slide",
+        "podium": "Podium"
+      },
+      "musicOf": "Music of {{period}}",
+      "musicLikeGroup": "Like a period with its own sound",
+      "musicLike": "Like {{period}} ({{file}})",
+      "musicClearWarning": "Removing the music of {{period}} also sets to none the periods that follow it: {{periods}}.",
+      "musicClearCancel": "Cancel",
+      "musicClearConfirm": "Remove anyway",
+      "musicVolumeOf": "Volume of {{period}}",
+      "musicRestart": "Restart from the beginning",
+      "musicFadeOut": "Fade out at the end",
+      "musicUnderStep": "Under a question’s or a slide’s own sound",
+      "musicUnderStepOff": "off",
+      "musicUnderStepHint": "At 0 the music steps out: nothing covers a blind test.",
+      "musicLikePlain": "Like {{period}}",
+      "addAudio": "Add audio",
+      "musicMutedState": "Music muted for the room",
+      "musicSaved": {
+        "proposed": "Proposed",
+        "mine": "My settings",
+        "save": "Save this setting…",
+        "nameLabel": "Setting name",
+        "saveHint": "Keeps the six periods (sound, volume, restart, fade) and the level under a media. For your account, in all your lobbies.",
+        "cancel": "Cancel",
+        "confirm": "Save",
+        "taken": "“{{name}}” already exists.",
+        "replace": "Replace",
+        "update": "Update “{{name}}”",
+        "saveAs": "Save under another name…",
+        "rename": "Rename “{{name}}”",
+        "delete": "Delete “{{name}}”",
+        "deleteConfirm": "Delete “{{name}}”?",
+        "deleteHint": "The lobby keeps its music; the setting leaves your lobbies. Its sounds stay in your library.",
+        "deleteOk": "Delete"
+      }
     },
     "slideVideoMuted": "The slide’s video plays muted.",
     "phase": {
@@ -229,11 +288,7 @@
     "statusLookingBack": "Looking back · read-only",
     "statusQuizOver": "Quiz over",
     "beforeStarting": "Before starting",
-    "beforeStartingHint": "Fixed once the quiz starts.",
-    "settingsTabs": {
-      "data": "Data",
-      "screens": "Screens and audio"
-    },
+    "beforeStartingHint": "Locked while a quiz is played; changeable again in the lobby, before the next one.",
     "invite": "Invite players",
     "showQuestion": "Show Q{{n}}",
     "showSlide": "Show the slide",
@@ -283,13 +338,29 @@
     "roomSettings": "Lobby settings",
     "roomTabs": {
       "audio": "Audio",
+      "music": "Music",
       "effects": "Sound effects",
-      "motion": "Transitions"
+      "screens": "Screens"
     },
     "media": {
       "image": "Picture",
       "video": "Video",
       "audio": "Sound"
+    },
+    "volume": {
+      "title": "Room sound",
+      "master": "Master",
+      "fromProjection": "Played by the projection window",
+      "mute": "Mute the room",
+      "unmute": "Turn the room back on",
+      "more": "All audio settings",
+      "state": {
+        "none": "No projection, no sound: the sound is played by the projection window, open it.",
+        "locked": "Sound to turn on: one click in the projection window.",
+        "muted": "Room sound muted",
+        "silent": "The projection is silent",
+        "playing": "The projection is playing"
+      }
     }
   },
   "screen": {

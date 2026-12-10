@@ -13,6 +13,22 @@ import {
 import {
   type GameMode,
   GameState,
+  MUSIC_PERIODS,
+  type MusicPeriods,
+  type MusicSettingSummary,
+  type MusicSettings,
+  MUSIC_SETTING_NAME_MAX,
+  AUDIO_TARGETS,
+  type AudioTarget,
+  LOUDNESS_TARGETS,
+  LOUDNESS_TARGET_LUFS,
+  type LoudnessTarget,
+  playbackGainDb,
+  applyMusicPreset,
+  isMusicPeriod,
+  isMusicPreset,
+  presetSound,
+  settleMusicPointers,
   type ParticipantAccess,
   NICKNAME_MAX,
   NICKNAME_MIN,
@@ -21,7 +37,7 @@ import {
   type RoomSoundsSettings,
   themeWithUrls,
 } from '@quiz-dock/contracts';
-import { QuizStatus } from '@prisma/client';
+import { type MediaAsset, Prisma, QuizStatus } from '@prisma/client';
 import { allowsAnonymousParticipants, isOidcMode } from '../auth/auth-mode';
 import { MediaLibraryService } from '../media/media-library.service';
 import { ThemesService } from '../themes/themes.service';
@@ -33,7 +49,7 @@ import { GAME_TTL_S, type GameId, gameKeys } from './game.keys';
 import { type PlayerStats, type SeriesStats, answerStats, sumGames } from './player-stats';
 import { type RankedPlayer, rankPlayers } from './results';
 import { DEFAULT_ROOM_SOUNDS, type RoomSounds } from './game.types';
-import { isForeignKeyViolation } from './prisma-errors';
+import { isForeignKeyViolation, isUniqueViolation } from './prisma-errors';
 import {
   type SelectionLine,
   linesOf,
@@ -52,6 +68,7 @@ import type {
 } from './game.types';
 import {
   QUIZ_SNAPSHOT_INCLUDE,
+  type QuizWithContent,
   buildSnapshot,
   hintMediaIds,
   refreshSnapshotForm,
@@ -277,7 +294,7 @@ export class GameService {
     const pipe = this.redis.multi();
     pipe.hset(gameKeys.room(pin), roomHash(room));
     pipe.expire(gameKeys.room(pin), GAME_TTL_S);
-    this.writeGame(pipe, gameId, snapshot, { mode: first?.mode ?? 'manual', audioTarget: '' });
+    this.writeGame(pipe, gameId, snapshot, { mode: first?.mode ?? 'manual' });
     // Index des parties en cours de l'hôte (reprise depuis le dashboard §6.2).
     pipe.sadd(gameKeys.hostGames(hostUserId), pin);
     pipe.expire(gameKeys.hostGames(hostUserId), GAME_TTL_S);
@@ -292,7 +309,7 @@ export class GameService {
    * lobby, every player of the room at 0. The room points at it from then on;
    * the previous game's state stays under its own id until it expires, so
    * nothing it left behind (locks, answers, scores) reaches the new one. The
-   * host's pace and audio target carry over from the previous game.
+   * host's pace carries over from the previous game (the room's sounds are the room's).
    */
   async openGame(pin: string, quizId: string): Promise<GameId> {
     return this.openGameWith(pin, await this.snapshotFor(pin, quizId));
@@ -302,7 +319,7 @@ export class GameService {
   async snapshotFor(pin: string, quizId: string): Promise<QuizSnapshot> {
     const room = await this.getRoom(pin);
     if (!room) throw new NotFoundException('session.not_found');
-    return this.playableSnapshot(room.hostUserId, quizId);
+    return this.playableSnapshot(room.hostUserId, quizId, room.sounds.loudnessTargetLufs);
   }
 
   /** `openGame` with the snapshot already frozen. */
@@ -320,10 +337,7 @@ export class GameService {
     if (!previous) throw new NotFoundException('session.not_found');
     const gameId = newGameId();
     const pipe = this.redis.multi();
-    this.writeGame(pipe, gameId, snapshot, {
-      mode: mode ?? previous.mode,
-      audioTarget: previous.audioTarget ?? '',
-    });
+    this.writeGame(pipe, gameId, snapshot, { mode: mode ?? previous.mode });
     await pipe.exec();
     // Every player of the room at 0, and the room on the new game, in one step: a
     // player joining meanwhile lands in one game or the other, never in neither.
@@ -397,7 +411,12 @@ export class GameService {
    * theirs or shared by another host — then `borrowed`, and the game keeps nothing
    * (SPECIFICATIONS-SHARED-PLAY).
    */
-  private async playableSnapshot(hostUserId: string, quizId: string): Promise<QuizSnapshot> {
+  private async playableSnapshot(
+    hostUserId: string,
+    quizId: string,
+    /** The room's loudness target (SPECIFICATIONS-MEDIA §11); a new room's by default. */
+    targetLufs: number = LOUDNESS_TARGET_LUFS,
+  ): Promise<QuizSnapshot> {
     const quiz = await this.prisma.quiz.findFirst({
       where: { id: quizId, OR: [{ ownerId: hostUserId }, { shared: true }] },
       include: QUIZ_SNAPSHOT_INCLUDE,
@@ -411,17 +430,7 @@ export class GameService {
     if (quiz.questions.length < 1) {
       throw new BadRequestException('quiz.empty');
     }
-    // The media its hints hold (in the hints, not a relation): read with it.
-    const hintIds = quiz.questions.flatMap((q) => hintMediaIds(q.hint));
-    const hintMedia = new Map(
-      hintIds.length > 0
-        ? (await this.prisma.mediaAsset.findMany({ where: { id: { in: hintIds } } })).map((m) => [
-            m.id,
-            m,
-          ])
-        : [],
-    );
-    const snapshot = buildSnapshot(quiz, hintMedia);
+    const snapshot = buildSnapshot(quiz, await this.hintMediaOf(quiz), targetLufs);
     if (quiz.ownerId !== hostUserId) snapshot.borrowed = true;
     // Frozen with the rest: a licence's attribution is owed for what was played.
     const credits = (await this.mediaLibrary?.creditsOf(quiz.id)) ?? [];
@@ -439,7 +448,7 @@ export class GameService {
     pipe: ReturnType<RedisService['multi']>,
     gameId: GameId,
     snapshot: QuizSnapshot | null,
-    carried: Pick<GameFields, 'mode' | 'audioTarget'> = { mode: 'manual', audioTarget: '' },
+    carried: Pick<GameFields, 'mode'> = { mode: 'manual' },
   ): void {
     const game: GameFields = {
       // No quiz yet: '' (the host picks one in the lobby).
@@ -454,7 +463,6 @@ export class GameService {
       questionEndsAt: 0,
       // Rythme par défaut : l'hôte enchaîne les questions (§8) ; ensuite, celui du quiz précédent.
       mode: carried.mode,
-      audioTarget: carried.audioTarget,
       paused: false,
       clockFrozen: false,
       mediaWaitUntil: 0,
@@ -836,15 +844,27 @@ export class GameService {
     if (typeof patch.muted === 'boolean') next.muted = patch.muted;
     const level = (v: unknown, fallback: number) =>
       typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : fallback;
-    next.musicLevel = level(patch.musicLevel, next.musicLevel);
+    next.musicUnderStep = level(patch.musicUnderStep, next.musicUnderStep);
+    // The level under a step's sound is part of a saved setting: changed, it is no longer it.
+    if (next.musicSetting && next.musicUnderStep !== room.sounds.musicUnderStep) {
+      next.musicSetting = { ...next.musicSetting, modified: true };
+    }
     next.sfxLevel = level(patch.sfxLevel, next.sfxLevel);
+    next.musicLevel = level(patch.musicLevel, next.musicLevel);
     next.mediaLevel = level(patch.mediaLevel, next.mediaLevel);
+    next.masterLevel = level(patch.masterLevel, next.masterLevel);
+    // The room's own choices (SPECIFICATIONS-MEDIA §11): one of ours, else unchanged.
+    if ((AUDIO_TARGETS as readonly unknown[]).includes(patch.audioTarget)) {
+      next.audioTarget = patch.audioTarget as AudioTarget;
+    }
+    if ((LOUDNESS_TARGETS as readonly unknown[]).includes(patch.loudnessTargetLufs)) {
+      next.loudnessTargetLufs = patch.loudnessTargetLufs as LoudnessTarget;
+    }
     for (const [idKey, urlKey] of [
       ['tickId', 'tickUrl'],
       ['gongId', 'gongUrl'],
       ['dingId', 'dingUrl'],
       ['countdownId', 'countdownUrl'],
-      ['musicId', 'musicUrl'],
     ] as const) {
       const id = patch[idKey];
       if (id === undefined) continue;
@@ -853,16 +873,250 @@ export class GameService {
         next[urlKey] = null;
         continue;
       }
-      const asset = await this.prisma.mediaAsset.findFirst({
-        where: { id, kind: 'audio', OR: [{ ownerId: hostUserId }, { instance: true }] },
-        select: { url: true },
-      });
-      if (!asset) throw new BadRequestException('media.not_found');
       next[idKey] = id;
-      next[urlKey] = asset.url;
+      next[urlKey] = await this.soundUrl(id, hostUserId);
+    }
+    if (patch.music?.saved !== undefined) {
+      Object.assign(next, await this.pickMusicSetting(String(patch.music.saved), hostUserId));
+    } else if (patch.music) {
+      const music = await this.applyMusic(next, patch.music, hostUserId);
+      next.music = music.periods;
+      next.musicPreset = music.preset;
+      // A preset leaves the saved setting; rows changed by hand change it.
+      if (patch.music.preset && music.preset !== 'custom') next.musicSetting = null;
+      else if (next.musicSetting && music.preset === 'custom' && patch.music.periods) {
+        next.musicSetting = { ...next.musicSetting, modified: true };
+      }
     }
     await this.redis.hset(gameKeys.room(pin), roomHash({ sounds: next }));
     return next;
+  }
+
+  /** The host's saved music settings, by name. */
+  async musicSettings(ownerId: string): Promise<MusicSettingSummary[]> {
+    return this.prisma.musicSetting.findMany({
+      where: { ownerId },
+      select: { id: true, name: true },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  /**
+   * The room's music saved under a name for the host's other rooms: its periods, their
+   * sounds by media id, and the level under a step's sound. `replace` overwrites the
+   * setting of that name, else a name taken is refused. The room now comes from it.
+   */
+  async saveMusicSetting(
+    pin: string,
+    ownerId: string,
+    rawName: string,
+    replace: boolean,
+  ): Promise<RoomSounds> {
+    const name = musicSettingName(rawName);
+    const room = await this.getRoom(pin);
+    if (!room) throw new NotFoundException('session.not_found');
+    const data = {
+      periods: storedPeriods(room.sounds.music) as unknown as Prisma.InputJsonObject,
+      underStep: room.sounds.musicUnderStep,
+    };
+    let id: string;
+    try {
+      id = replace
+        ? (
+            await this.prisma.musicSetting.upsert({
+              where: { ownerId_name: { ownerId, name } },
+              create: { ownerId, name, ...data },
+              update: data,
+              select: { id: true },
+            })
+          ).id
+        : (
+            await this.prisma.musicSetting.create({
+              data: { ownerId, name, ...data },
+              select: { id: true },
+            })
+          ).id;
+    } catch (err) {
+      if (isUniqueViolation(err)) throw new ConflictException('music.name_taken');
+      throw err;
+    }
+    return this.setRoomMusicSetting(pin, room.sounds, { id, name, modified: false });
+  }
+
+  /** A saved setting renamed; the room that came from it says the new name. */
+  async renameMusicSetting(
+    pin: string,
+    ownerId: string,
+    id: string,
+    rawName: string,
+  ): Promise<RoomSounds | null> {
+    const name = musicSettingName(rawName);
+    try {
+      const { count } = await this.prisma.musicSetting.updateMany({
+        where: { id, ownerId },
+        data: { name },
+      });
+      if (count === 0) throw new NotFoundException('music.not_found');
+    } catch (err) {
+      if (isUniqueViolation(err)) throw new ConflictException('music.name_taken');
+      throw err;
+    }
+    const room = await this.getRoom(pin);
+    const current = room?.sounds.musicSetting;
+    if (!room || current?.id !== id) return null;
+    return this.setRoomMusicSetting(pin, room.sounds, { ...current, name });
+  }
+
+  /** A saved setting deleted: the room keeps the music it plays, no longer from it. */
+  async deleteMusicSetting(pin: string, ownerId: string, id: string): Promise<RoomSounds | null> {
+    await this.prisma.musicSetting.deleteMany({ where: { id, ownerId } });
+    const room = await this.getRoom(pin);
+    if (!room || room.sounds.musicSetting?.id !== id) return null;
+    return this.setRoomMusicSetting(pin, room.sounds, null);
+  }
+
+  private async setRoomMusicSetting(
+    pin: string,
+    sounds: RoomSounds,
+    musicSetting: RoomSounds['musicSetting'],
+  ): Promise<RoomSounds> {
+    const next = { ...sounds, musicSetting };
+    await this.redis.hset(gameKeys.room(pin), roomHash({ sounds: next }));
+    return next;
+  }
+
+  /**
+   * A saved setting picked: every period from it, each sound's URL read again; a sound
+   * gone from the library leaves its period, and those following it, silent.
+   */
+  private async pickMusicSetting(
+    id: string,
+    ownerId: string,
+  ): Promise<Pick<RoomSounds, 'music' | 'musicPreset' | 'musicUnderStep' | 'musicSetting'>> {
+    const saved = await this.prisma.musicSetting.findFirst({ where: { id, ownerId } });
+    if (!saved) throw new NotFoundException('music.not_found');
+    const stored = saved.periods as Partial<Record<string, StoredPeriod>>;
+    const periods = {} as MusicPeriods;
+    for (const p of MUSIC_PERIODS) {
+      const row = stored[p];
+      const source = row?.source;
+      let next: MusicPeriods[typeof p]['source'] = { kind: 'none' };
+      if (source?.kind === 'sound' && source.id) {
+        const url = await this.soundUrl(source.id, ownerId).catch(() => null);
+        if (url) next = { kind: 'sound', id: source.id, url };
+      } else if (source?.kind === 'like' && isMusicPeriod(source.period)) {
+        next = { kind: 'like', period: source.period };
+      }
+      periods[p] = {
+        source: next,
+        volume: unit(row?.volume, DEFAULT_ROOM_SOUNDS.music[p].volume),
+        restart: row?.restart === true,
+        fadeOut: row?.fadeOut !== false,
+      };
+    }
+    return {
+      music: settleMusicPointers(periods).periods,
+      musicPreset: 'custom',
+      musicUnderStep: unit(saved.underStep, 0),
+      musicSetting: { id: saved.id, name: saved.name, modified: false },
+    };
+  }
+
+  /**
+   * The loudness correction of each library sound the room plays (music and effects),
+   * by URL, toward the room's target, as a quiz's media get it: read at each send, so
+   * a room set before it, or a saved setting, needs nothing redone. Zero is left out.
+   */
+  async soundGains(sounds: RoomSounds): Promise<Record<string, number>> {
+    const urls = new Set<string>();
+    for (const url of [sounds.tickUrl, sounds.gongUrl, sounds.dingUrl, sounds.countdownUrl]) {
+      if (url) urls.add(url);
+    }
+    for (const p of MUSIC_PERIODS) {
+      const source = sounds.music[p].source;
+      if (source.kind === 'sound') urls.add(source.url);
+    }
+    if (urls.size === 0) return {};
+    const assets = await this.prisma.mediaAsset.findMany({
+      where: { url: { in: [...urls] } },
+      select: { url: true, loudnessLufs: true, peakDbfs: true },
+    });
+    const gains: Record<string, number> = {};
+    for (const a of assets) {
+      const db = playbackGainDb(a.loudnessLufs, a.peakDbfs, sounds.loudnessTargetLufs);
+      if (db !== 0) gains[a.url] = db;
+    }
+    return gains;
+  }
+
+  /** A sound of the host's or of the instance: its URL, or `media.not_found`. */
+  private async soundUrl(id: string, hostUserId: string): Promise<string> {
+    const asset = await this.prisma.mediaAsset.findFirst({
+      where: { id, kind: 'audio', OR: [{ ownerId: hostUserId }, { instance: true }] },
+      select: { url: true },
+    });
+    if (!asset) throw new BadRequestException('media.not_found');
+    return asset.url;
+  }
+
+  /**
+   * The music by period changed by the host (SPECIFICATIONS-MEDIA §9.3): a preset and
+   * its sound fill every period; a row changed by hand turns the preset into `custom`.
+   * A *like* may only point to a period with a sound of its own, or the row keeps its
+   * source; a period that lost its own sound takes those pointing to it to none.
+   */
+  private async applyMusic(
+    sounds: RoomSounds,
+    patch: MusicSettings,
+    hostUserId: string,
+  ): Promise<{ periods: MusicPeriods; preset: RoomSounds['musicPreset'] }> {
+    let periods: MusicPeriods = sounds.music;
+    let preset = sounds.musicPreset;
+    if (patch.preset && isMusicPreset(patch.preset) && (patch.preset as string) !== 'custom') {
+      const sound =
+        patch.soundId === undefined
+          ? presetSound(periods)
+          : patch.soundId === ''
+            ? null
+            : { id: patch.soundId, url: await this.soundUrl(patch.soundId, hostUserId) };
+      periods = applyMusicPreset(patch.preset, sound, periods);
+      preset = patch.preset;
+    }
+    const rows = patch.periods ?? {};
+    const level = (v: unknown, fallback: number) =>
+      typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : fallback;
+    const next = { ...periods };
+    let changed = false;
+    // Own sounds first: a *like* is checked against them.
+    for (const p of MUSIC_PERIODS) {
+      const row = rows[p];
+      if (!row) continue;
+      const cur = next[p];
+      let source = cur.source;
+      if (row.kind === 'none') source = { kind: 'none' };
+      else if (row.kind === 'sound' && row.soundId) {
+        source = {
+          kind: 'sound',
+          id: row.soundId,
+          url: await this.soundUrl(row.soundId, hostUserId),
+        };
+      }
+      next[p] = {
+        source,
+        volume: level(row.volume, cur.volume),
+        restart: typeof row.restart === 'boolean' ? row.restart : cur.restart,
+        fadeOut: typeof row.fadeOut === 'boolean' ? row.fadeOut : cur.fadeOut,
+      };
+      changed = true;
+    }
+    for (const p of MUSIC_PERIODS) {
+      const row = rows[p];
+      if (row?.kind !== 'like' || !isMusicPeriod(row.like) || row.like === p) continue;
+      if (next[row.like].source.kind !== 'sound') continue; // refused: the row keeps its source
+      next[p] = { ...next[p], source: { kind: 'like', period: row.like } };
+    }
+    if (changed) preset = 'custom';
+    return { periods: settleMusicPointers(next).periods, preset };
   }
 
   /** A player's score in a game (null when they do not play it). */
@@ -896,17 +1150,26 @@ export class GameService {
    * host's edits reach a running session without touching its substance.
    * Returns the snapshot in use (unchanged when the quiz is gone).
    */
-  async refreshSnapshot(gameId: GameId): Promise<QuizSnapshot | null> {
+  async refreshSnapshot(gameId: GameId, pin: string): Promise<QuizSnapshot | null> {
     const frozen = await this.getSnapshot(gameId);
     if (!frozen) return null;
+    const targetLufs = (await this.getRoom(pin))?.sounds.loudnessTargetLufs;
     const quiz = await this.prisma.quiz.findUnique({
       where: { id: frozen.quizId },
       include: QUIZ_SNAPSHOT_INCLUDE,
     });
     if (!quiz) return frozen;
-    const refreshed = refreshSnapshotForm(frozen, quiz);
+    const refreshed = refreshSnapshotForm(frozen, quiz, targetLufs, await this.hintMediaOf(quiz));
     await this.redis.set(gameKeys.snapshot(gameId), JSON.stringify(refreshed), 'KEEPTTL');
     return this.remember(gameId, refreshed);
+  }
+
+  /** The media a quiz's hints hold (in the hints, not a relation), by id. */
+  private async hintMediaOf(quiz: QuizWithContent): Promise<Map<string, MediaAsset>> {
+    const hintIds = quiz.questions.flatMap((q) => hintMediaIds(q.hint));
+    if (hintIds.length === 0) return new Map();
+    const media = await this.prisma.mediaAsset.findMany({ where: { id: { in: hintIds } } });
+    return new Map(media.map((m) => [m.id, m]));
   }
 
   /** Nombre de joueurs **connectés** (§8 : base de la convergence et des compteurs). */
@@ -1243,3 +1506,38 @@ function suffixNickname(base: string, n: number): string {
 function newGameId(): GameId {
   return randomBytes(16).toString('hex') as GameId;
 }
+
+/** A period as a saved music setting keeps it: its sound by media id only. */
+interface StoredPeriod {
+  source: { kind: 'none' } | { kind: 'sound'; id: string } | { kind: 'like'; period: string };
+  volume: number;
+  restart: boolean;
+  fadeOut: boolean;
+}
+
+function storedPeriods(music: MusicPeriods): Record<string, StoredPeriod> {
+  return Object.fromEntries(
+    MUSIC_PERIODS.map((p) => {
+      const row = music[p];
+      const source: StoredPeriod['source'] =
+        row.source.kind === 'sound'
+          ? { kind: 'sound', id: row.source.id ?? '' }
+          : row.source.kind === 'like'
+            ? { kind: 'like', period: row.source.period }
+            : { kind: 'none' };
+      return [p, { source, volume: row.volume, restart: row.restart, fadeOut: row.fadeOut }];
+    }),
+  );
+}
+
+/** A saved setting's name as typed, trimmed: 1 to MUSIC_SETTING_NAME_MAX characters. */
+function musicSettingName(raw: unknown): string {
+  const name = typeof raw === 'string' ? raw.trim() : '';
+  if (!name || name.length > MUSIC_SETTING_NAME_MAX) {
+    throw new BadRequestException('music.name_invalid');
+  }
+  return name;
+}
+
+const unit = (v: unknown, fallback: number) =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : fallback;

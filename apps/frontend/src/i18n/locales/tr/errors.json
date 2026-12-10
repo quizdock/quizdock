@@ -260,5 +260,10 @@
     "duplicate_quiz": "Bir quiz seçkide yalnızca bir kez yer alır.",
     "quiz_not_found": "Bu quiz eklenemez: sizin değil ve sizinle paylaşılmamış.",
     "nothing_to_save": "Bu oda, bir seçkide saklayabileceğiniz hiçbir quiz oynamadı."
+  },
+  "music": {
+    "name_invalid": "Bir ayarın adı 1 ile 60 karakter arasındadır.",
+    "name_taken": "Ayarlarınızdan biri zaten bu adı taşıyor.",
+    "not_found": "Bu müzik ayarı artık yok."
   }
 }

@@ -33,8 +33,6 @@
     "locked": "Für Neue geschlossen",
     "lockTooltip": "Raum schließen: Niemand kann mehr beitreten, auch nicht mit der PIN",
     "unlockTooltip": "Raum wieder für neue Teilnehmende öffnen",
-    "audioTargetLabel": "Wer das Audio in diesem Quiz hört",
-    "audioTargetHint": "Ersetzt diesmal die Einstellung des Quiz. Fragen mit eigener Einstellung behalten sie.",
     "preloadNotice": "Damit nichts wartet, erhalten die Geräte der Teilnehmenden Bild, Audio oder Video der nächsten Frage einige Sekunden vor dem Erscheinen — nie ihren Text oder ihre Antworten. Technisch versierte Teilnehmende könnten sie vorab öffnen.",
     "readiness": "Nächste Medien geladen: {{ready}} / {{total}} Geräte",
     "readinessNoProjection": "Projektion nicht geöffnet",
@@ -164,7 +162,16 @@
     "participantLoading": "Bereit, Medien werden geladen",
     "sounds": {
       "title": "Audio im Raum",
-      "hint": "Die Projektion spielt alles ab. Teilnehmende, die von zu Hause folgen, hören auch die Musik und die Effekte; Handys vor Ort bleiben stumm.",
+      "hint": "Die Projektion spielt alles ab. „Wer das Audio hört“ legt fest, welche anderen Geräte es ebenfalls abspielen.",
+      "audioTargetLabel": "Wer das Audio hört",
+      "audioTargetHint": "Für den ganzen Raum: das Audio des Quiz, die Musik und die Effekte. Während eines Quiz geändert, gilt es ab dem nächsten Schritt.",
+      "loudnessLabel": "Lautstärkepegel",
+      "loudnessHint": "Jeder Ton im Raum wird auf diesen Pegel gebracht. Laut: mehr Lautstärke, weniger gleichmäßig. Ruhig: sehr gleichmäßig, drehen Sie den Verstärker auf.",
+      "loudness": {
+        "14": "Laut (−14 LUFS, Streaming)",
+        "16": "Ausgewogen (−16 LUFS)",
+        "23": "Ruhig (−23 LUFS, Rundfunk)"
+      },
       "effects": "Effekte",
       "tick": "Antwort eingegangen",
       "ding": "Fragebeginn",
@@ -180,7 +187,14 @@
       "synth": "Eingebaut (synthetisiert)",
       "fromLibrary": "Eine Audiodatei aus der Mediathek…",
       "addSound": "Effekt hinzufügen",
-      "musicLabel": "Hintergrundmusik, während die Teilnehmenden antworten",
+      "musicLabel": "Audiodatei",
+      "musicMode": "Wann sie läuft",
+      "musicModes": {
+        "answers": "Während der Antworten",
+        "allGameQuieter": "Ganzes Spiel, leiser außerhalb der Antworten",
+        "allGame": "Ganzes Spiel",
+        "custom": "Benutzerdefiniert"
+      },
       "noMusic": "Keine",
       "musicLevel": "Musik",
       "sfxLevel": "Effekte",
@@ -193,14 +207,59 @@
       "countdownWhen": "Über die letzten fünf Sekunden der Zeit: Tic auf der Sekunde, Tac auf der halben; das letzte Tac entfällt und der Gong fällt auf null. Stoppt, wenn alle geantwortet haben.",
       "gongWhen": "Wenn die Frage endet: bei null oder sobald alle geantwortet haben.",
       "musicWhen": "Läuft in Schleife, während die Teilnehmenden antworten, ab dem Moment, in dem sich die Antworten öffnen. Sie setzt aus, während eine Frage ihr eigenes Audio oder ihr eigenes Video abspielt, und zwischen den Fragen, und macht dann dort weiter, wo sie war.",
+      "musicWhenDuck": "Läuft in Schleife von der Lobby bis zum Podium: in voller Lautstärke, während die Teilnehmenden antworten, sonst leiser. Sie setzt aus, während eine Frage oder eine Folie ihr eigenes Audio oder Video abspielt, und während einer Pause, und macht dann dort weiter, wo sie war.",
+      "musicWhenContinuous": "Läuft in Schleife von der Lobby bis zum Podium, in voller Lautstärke. Sie setzt aus, während eine Frage oder eine Folie ihr eigenes Audio oder Video abspielt, und während einer Pause, und macht dann dort weiter, wo sie war.",
       "roomSound": "Audio der Projektion",
       "roomSoundHint": "Ein: Die Projektion spielt Quiz, Musik und Effekte mit den Pegeln unten ab.",
       "roomMutedHint": "Aus: Die Projektion ist stumm. Die Pegel unten bleiben für später erhalten.",
       "roomMuted": "Raum stumm",
       "media": "Medien",
       "mediaLevel": "Medien",
-      "mediaWhen": "Das eigene Audio des Quiz: das Audio einer Frage oder einer Folie und das der Videos. Nur auf der Projektion: Teilnehmende zu Hause hören die Frage trotzdem.",
-      "fromTheme": "Der des Quiz-Themes"
+      "mediaWhen": "Das eigene Audio des Quiz: das Audio einer Frage oder einer Folie und das der Videos.",
+      "fromTheme": "Der des Quiz-Themes",
+      "musicWhenCustom": "Jede Spielphase spielt die unten für sie eingestellte Musik.",
+      "musicCustomize": "Pro Phase anpassen",
+      "musicPeriods": {
+        "lobby": "Lobby",
+        "reading": "Lesen",
+        "answers": "Antworten",
+        "reveal": "Auflösung und Rangliste",
+        "slide": "Folie",
+        "podium": "Podium"
+      },
+      "musicOf": "Musik für {{period}}",
+      "musicLikeGroup": "Wie eine Phase mit eigenem Sound",
+      "musicLike": "Wie {{period}} ({{file}})",
+      "musicClearWarning": "Wenn die Musik von {{period}} entfernt wird, wechseln auch die Phasen, die ihr folgen, zu „Keine“: {{periods}}.",
+      "musicClearCancel": "Abbrechen",
+      "musicClearConfirm": "Trotzdem entfernen",
+      "musicVolumeOf": "Lautstärke für {{period}}",
+      "musicRestart": "Von vorn beginnen",
+      "musicFadeOut": "Am Ende ausblenden",
+      "musicUnderStep": "Unter dem eigenen Sound einer Frage oder Folie",
+      "musicUnderStepOff": "aus",
+      "musicUnderStepHint": "Bei 0 tritt die Musik zurück: Nichts überdeckt ein Blind-Test.",
+      "musicLikePlain": "Wie {{period}}",
+      "addAudio": "Audio hinzufügen",
+      "musicMutedState": "Musik für den Raum stummgeschaltet",
+      "musicSaved": {
+        "proposed": "Vorschläge",
+        "mine": "Meine Einstellungen",
+        "save": "Diese Einstellung speichern…",
+        "nameLabel": "Name der Einstellung",
+        "saveHint": "Behält die sechs Phasen (Ton, Lautstärke, Neustart, Ausblenden) und den Pegel unter einem Medium. Für Ihr Konto, in allen Ihren Räumen.",
+        "cancel": "Abbrechen",
+        "confirm": "Speichern",
+        "taken": "„{{name}}“ gibt es schon.",
+        "replace": "Ersetzen",
+        "update": "„{{name}}“ aktualisieren",
+        "saveAs": "Unter anderem Namen speichern…",
+        "rename": "„{{name}}“ umbenennen",
+        "delete": "„{{name}}“ löschen",
+        "deleteConfirm": "„{{name}}“ löschen?",
+        "deleteHint": "Der Raum behält seine Musik; die Einstellung verschwindet aus Ihren Räumen. Ihre Töne bleiben in Ihrer Mediathek.",
+        "deleteOk": "Löschen"
+      }
     },
     "slideVideoMuted": "Das Video der Folie läuft stumm.",
     "phase": {
@@ -229,11 +288,7 @@
     "statusLookingBack": "Rückblick · schreibgeschützt",
     "statusQuizOver": "Quiz vorbei",
     "beforeStarting": "Vor dem Start",
-    "beforeStartingHint": "Festgelegt, sobald das Quiz beginnt.",
-    "settingsTabs": {
-      "data": "Daten",
-      "screens": "Bildschirme und Audio"
-    },
+    "beforeStartingHint": "Während eines Quiz gesperrt; im Raum vor dem nächsten wieder änderbar.",
     "invite": "Teilnehmende einladen",
     "showQuestion": "F{{n}} zeigen",
     "showSlide": "Folie zeigen",
@@ -283,13 +338,29 @@
     "roomSettings": "Lobby-Einstellungen",
     "roomTabs": {
       "audio": "Audio",
+      "music": "Musik",
       "effects": "Soundeffekte",
-      "motion": "Übergänge"
+      "screens": "Bildschirme"
     },
     "media": {
       "image": "Bild",
       "video": "Video",
       "audio": "Ton"
+    },
+    "volume": {
+      "title": "Raumton",
+      "master": "Master",
+      "fromProjection": "Vom Projektionsfenster abgespielt",
+      "mute": "Raumton stummschalten",
+      "unmute": "Raumton wieder einschalten",
+      "more": "Alle Audioeinstellungen",
+      "state": {
+        "none": "Keine Projektion, kein Ton: Der Ton läuft über das Projektionsfenster, öffnen Sie es.",
+        "locked": "Ton einschalten: ein Klick im Projektionsfenster.",
+        "muted": "Raumton stummgeschaltet",
+        "silent": "Die Projektion ist still",
+        "playing": "Die Projektion spielt"
+      }
     }
   },
   "screen": {

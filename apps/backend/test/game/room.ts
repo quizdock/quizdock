@@ -303,6 +303,147 @@ export function roomTests(ctx: GameContext): void {
     void ivy;
   });
 
+  it('tells the consoles what the room hears, from its projection only', async () => {
+    const host = connect({ localUser: 'Animateur' });
+    const pin = await ctx.h.createGame(host, ctx.quizId);
+    // No projection open: no sound in the room.
+    const none = nextEvent<Record<string, unknown>>(host, 'room:audio');
+    await host.emitWithAck('host:attach', { pin });
+    expect(await none).toEqual({ state: 'none', level: 0 });
+    // The host's own projection window: its sound waits for its unlocking click.
+    const screen = connect({ localUser: 'Animateur' });
+    const locked = nextEvent<Record<string, unknown>>(host, 'room:audio');
+    await screen.emitWithAck('spectator:join', { pin });
+    expect(await locked).toEqual({ state: 'locked', level: 0 });
+    // A copy (a participant's, or a screen not paired) never speaks for the room.
+    const copy = connect();
+    await copy.emitWithAck('spectator:join', { pin, follow: true });
+    copy.emit('screen:audio', { pin, unlocked: true, level: 3 });
+    // Unlocked and playing, its level kept within the meter's steps.
+    const playing = nextEvent<Record<string, unknown>>(host, 'room:audio');
+    screen.emit('screen:audio', { pin, unlocked: true, level: 9 });
+    expect(await playing).toEqual({ state: 'playing', level: 6 });
+    const silent = nextEvent<Record<string, unknown>>(host, 'room:audio');
+    screen.emit('screen:audio', { pin, unlocked: true, level: 0 });
+    expect(await silent).toEqual({ state: 'silent', level: 0 });
+    // The projection closed: no sound in the room again.
+    const gone = nextEvent<Record<string, unknown>>(host, 'room:audio');
+    screen.disconnect();
+    expect(await gone).toEqual({ state: 'none', level: 0 });
+    copy.disconnect();
+  });
+
+  it('saves the room’s music under a name, and picks it again in another room (§9.3)', async () => {
+    const prisma = ctx.h.prisma;
+    const track = await prisma.mediaAsset.create({
+      data: {
+        ownerId: ctx.h.hostUserId,
+        url: '/api/v1/media/saved-track',
+        mime: 'audio/mp4',
+        sizeBytes: 1n,
+        kind: 'audio',
+        durationMs: 30_000,
+        peaks: [],
+        // A quiet track: the room plays it louder, as a quiz's media (−22 → −16 LUFS).
+        loudnessLufs: -22,
+        peakDbfs: -12,
+        // Old enough for the clean-up, used by no quiz.
+        createdAt: new Date(Date.now() - 2 * 86_400_000),
+      },
+    });
+    await prisma.musicSetting.deleteMany({ where: { ownerId: ctx.h.hostUserId } });
+    try {
+      type Sounds = {
+        musicPreset: string;
+        musicUnderStep: number;
+        musicSetting: { id: string; name: string; modified: boolean } | null;
+        music: Record<string, { source: Record<string, unknown>; volume: number }>;
+        gains: Record<string, number>;
+        loudnessTargetLufs: number;
+      };
+      type List = { settings: { id: string; name: string }[] };
+      const host = connect({ localUser: 'Animateur' });
+      const pin = await ctx.h.createGame(host, ctx.quizId);
+      // A console attaching hears the host's saved settings: none yet.
+      const none = nextEvent<List>(host, 'room:music-settings');
+      await host.emitWithAck('host:attach', { pin });
+      expect((await none).settings).toEqual([]);
+      const set = nextEvent<Sounds>(host, 'room:sounds');
+      host.emit('host:sounds', {
+        pin,
+        music: { preset: 'allGame', soundId: track.id },
+        musicUnderStep: 0.4,
+      });
+      await set;
+
+      // Saved: the room now comes from it, the consoles list it.
+      const saved = nextEvent<Sounds>(host, 'room:sounds');
+      const listed = nextEvent<List>(host, 'room:music-settings');
+      host.emit('host:music:save', { pin, name: '  Soirée bistrot ' });
+      const id = (await listed).settings[0]?.id;
+      expect((await saved).musicSetting).toEqual({ id, name: 'Soirée bistrot', modified: false });
+      // The same name again is refused, unless replacing it.
+      const taken = nextEvent<{ code: string }>(host, 'error');
+      host.emit('host:music:save', { pin, name: 'Soirée bistrot' });
+      expect((await taken).code).toBe('music.name_taken');
+      const blank = nextEvent<{ code: string }>(host, 'error');
+      host.emit('host:music:save', { pin, name: '   ' });
+      expect((await blank).code).toBe('music.name_invalid');
+
+      // A row changed by hand: still from it, changed; a preset: no longer from it.
+      const changed = nextEvent<Sounds>(host, 'room:sounds');
+      host.emit('host:sounds', { pin, music: { periods: { podium: { kind: 'none' } } } });
+      expect((await changed).musicSetting).toMatchObject({ id, modified: true });
+      const replaced = nextEvent<Sounds>(host, 'room:sounds');
+      host.emit('host:music:save', { pin, name: 'Soirée bistrot', replace: true });
+      expect((await replaced).musicSetting).toMatchObject({ id, modified: false });
+      const preset = nextEvent<Sounds>(host, 'room:sounds');
+      host.emit('host:sounds', { pin, music: { preset: 'answers', soundId: '' } });
+      expect((await preset).musicSetting).toBeNull();
+
+      // The clean-up keeps a sound a saved setting plays.
+      await ctx.h.app.get(MediaService).sweepOrphans();
+      expect(await prisma.mediaAsset.findUnique({ where: { id: track.id } })).not.toBeNull();
+
+      // Picked in another room: every period from it, the sound's URL read again.
+      const other = connect({ localUser: 'Animateur' });
+      const pin2 = await ctx.h.createGame(other, ctx.quizId);
+      const picked = nextEvent<Sounds>(other, 'room:sounds');
+      other.emit('host:sounds', { pin: pin2, music: { saved: id } });
+      const room2 = await picked;
+      expect(room2.musicSetting).toEqual({ id, name: 'Soirée bistrot', modified: false });
+      expect(room2.musicPreset).toBe('custom');
+      expect(room2.musicUnderStep).toBe(0.4);
+      expect(room2.music.answers.source).toEqual({ kind: 'sound', url: track.url });
+      expect(room2.gains).toEqual({ [track.url]: 6 });
+      // The room's loudness target moves every correction (SPECIFICATIONS-MEDIA §11).
+      const calmer = nextEvent<Sounds>(other, 'room:sounds');
+      other.emit('host:sounds', { pin: pin2, loudnessTargetLufs: -23 });
+      expect(await calmer).toMatchObject({ loudnessTargetLufs: -23, gains: { [track.url]: -1 } });
+      expect(room2.music.lobby.source).toEqual({ kind: 'like', period: 'answers' });
+      expect(room2.music.podium.source).toEqual({ kind: 'none' });
+
+      // Renamed: the room coming from it says so; deleted: the room keeps its music.
+      const renamed = nextEvent<Sounds>(other, 'room:sounds');
+      const relisted = nextEvent<List>(other, 'room:music-settings');
+      other.emit('host:music:rename', { pin: pin2, id, name: 'Afterwork' });
+      expect((await renamed).musicSetting).toMatchObject({ name: 'Afterwork' });
+      expect((await relisted).settings).toEqual([{ id, name: 'Afterwork' }]);
+      const deleted = nextEvent<Sounds>(other, 'room:sounds');
+      const emptied = nextEvent<List>(other, 'room:music-settings');
+      other.emit('host:music:delete', { pin: pin2, id });
+      const after = await deleted;
+      expect(after.musicSetting).toBeNull();
+      expect(after.music.answers.source).toEqual({ kind: 'sound', url: track.url });
+      expect((await emptied).settings).toEqual([]);
+      host.disconnect();
+      other.disconnect();
+    } finally {
+      await prisma.musicSetting.deleteMany({ where: { ownerId: ctx.h.hostUserId } });
+      await prisma.mediaAsset.deleteMany({ where: { id: track.id } });
+    }
+  });
+
   it('keeps the room’s game sounds: off in a new room, a track of the host’s, never someone else’s (#93)', async () => {
     const prisma = ctx.h.prisma;
     const other = await prisma.user.upsert({
@@ -341,37 +482,104 @@ export function roomTests(ctx: GameContext): void {
         gongUrl: null,
         dingUrl: null,
         countdownUrl: null,
-        musicUrl: null,
-        musicLevel: 0.5,
+        // No music in any period until the host picks a sound (SPECIFICATIONS-MEDIA §9.3).
+        music: Object.fromEntries(
+          ['lobby', 'reading', 'answers', 'reveal', 'slide', 'podium'].map((p) => [
+            p,
+            { source: { kind: 'none' }, volume: 0.5, restart: false, fadeOut: true },
+          ]),
+        ),
+        musicPreset: 'answers',
+        musicUnderStep: 0,
         sfxLevel: 0.8,
+        musicLevel: 1,
         musicMuted: false,
         sfxMuted: false,
         // The quiz's own sound at full level, and the room's sound on (#150).
         mediaLevel: 1,
         mediaMuted: false,
         muted: false,
+        // The room's master over every bus, at full level until the console moves it.
+        masterLevel: 1,
+        musicSetting: null,
+        // Each library sound's loudness correction: none while the room plays none.
+        gains: {},
+        audioTarget: 'projection_remote',
+        loudnessTargetLufs: -16,
       });
 
+      type Music = Record<string, { source: Record<string, unknown>; volume: number }>;
+      const track = { kind: 'sound', url: '/api/v1/media/room-track' };
+      // A preset and its sound: the track while players answer, nothing elsewhere (#93).
       const changed = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
-      host.emit('host:sounds', { pin, tick: true, musicId: mine.id, musicLevel: 2 });
-      expect(await changed).toMatchObject({
-        tick: true,
-        musicUrl: '/api/v1/media/room-track',
-        musicLevel: 1, // clamped
+      host.emit('host:sounds', { pin, tick: true, music: { preset: 'answers', soundId: mine.id } });
+      const preset = await changed;
+      expect(preset).toMatchObject({ tick: true, musicPreset: 'answers' });
+      // The screens get the sound's URL, never its media id.
+      expect((preset.music as Music).answers.source).toEqual(track);
+      expect((preset.music as Music).lobby.source).toEqual({ kind: 'none' });
+      // All game, quieter between answers: every other period like the Answers, lower.
+      const quieter = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
+      host.emit('host:sounds', { pin, music: { preset: 'allGameQuieter' } });
+      const q = (await quieter).music as Music;
+      expect(q.answers.source).toEqual(track);
+      expect(q.reveal.source).toEqual({ kind: 'like', period: 'answers' });
+      expect(q.reveal.volume).toBeLessThan(q.answers.volume);
+      // A row changed by hand: the preset is custom; a level is clamped.
+      const row = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
+      host.emit('host:sounds', {
+        pin,
+        music: { periods: { podium: { kind: 'none' }, answers: { volume: 2, restart: true } } },
       });
-      // A channel off for the whole room, its level kept for when it is back.
+      const custom = await row;
+      expect(custom.musicPreset).toBe('custom');
+      expect((custom.music as Music).podium.source).toEqual({ kind: 'none' });
+      expect((custom.music as Music).answers).toMatchObject({ volume: 1, restart: true });
+      // A *like* to a period without its own sound is refused: the row keeps its source.
+      const refusedLike = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
+      host.emit('host:sounds', {
+        pin,
+        music: { periods: { slide: { kind: 'like', like: 'podium' } } },
+      });
+      expect(((await refusedLike).music as Music).slide.source).toEqual({
+        kind: 'like',
+        period: 'answers',
+      });
+      // The Answers lose their sound: the periods pointing to them go to none.
+      const lost = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
+      host.emit('host:sounds', { pin, music: { periods: { answers: { kind: 'none' } } } });
+      const none = (await lost).music as Music;
+      expect(Object.values(none).every((p) => p.source.kind === 'none')).toBe(true);
+      // Back to a preset for the sweep below.
+      const back = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
+      host.emit('host:sounds', { pin, music: { preset: 'allGame', soundId: mine.id } });
+      await back;
+      // A channel off for the whole room.
       const muted = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
-      host.emit('host:sounds', { pin, musicMuted: true, sfxMuted: 'yes' });
-      expect(await muted).toMatchObject({ musicMuted: true, sfxMuted: false, musicLevel: 1 });
+      host.emit('host:sounds', { pin, musicMuted: true, sfxMuted: 'yes', musicUnderStep: 2 });
+      expect(await muted).toMatchObject({ musicMuted: true, sfxMuted: false, musicUnderStep: 1 });
       // The console controls all of the projection's sound: its media bus and a master mute.
       const master = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
       host.emit('host:sounds', { pin, muted: true, mediaLevel: 0.4, mediaMuted: true });
       expect(await master).toMatchObject({ muted: true, mediaLevel: 0.4, mediaMuted: true });
+      // The volume button's master, kept within 0..1.
+      const louder = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
+      host.emit('host:sounds', { pin, masterLevel: 3 });
+      expect(await louder).toMatchObject({ masterLevel: 1 });
+      const softer = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
+      host.emit('host:sounds', { pin, masterLevel: 0.3, musicLevel: 0.6 });
+      expect(await softer).toMatchObject({ masterLevel: 0.3, musicLevel: 0.6 });
+      const refusedSound = nextEvent<{ code: string }>(host, 'error');
+      host.emit('host:sounds', {
+        pin,
+        music: { periods: { lobby: { kind: 'sound', soundId: theirs.id } } },
+      });
+      expect((await refusedSound).code).toBe('media.not_found');
       const refused = nextEvent<{ code: string }>(host, 'error');
       host.emit('host:sounds', { pin, gongId: theirs.id });
       expect((await refused).code).toBe('media.not_found');
 
-      // The hourly sweep keeps a track an open room plays, used by no quiz.
+      // The hourly sweep keeps a track an open room's periods play, used by no quiz.
       await ctx.h.app.get(MediaService).sweepOrphans(0);
       expect(await prisma.mediaAsset.findUnique({ where: { id: mine.id } })).not.toBeNull();
     } finally {

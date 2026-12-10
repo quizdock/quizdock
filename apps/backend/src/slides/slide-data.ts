@@ -19,7 +19,6 @@ export function slideData(dto: SlideContent) {
     videoSound: dto.videoSound,
     audioMediaId: dto.audioMediaId || null,
     waveformSize: dto.waveformSize,
-    audioTarget: dto.audioTarget ?? null,
     textTone: dto.textTone,
     textOutline: dto.textOutline,
     displayDelayS: dto.displayDelayS ?? null,

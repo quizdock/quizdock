@@ -71,7 +71,6 @@ function previewQuestion(v: FormValues): QuizDetailDtoQuestionsItem {
     textOutline: v.background.textOutline,
     timeLimitS: p.timeLimitS ?? TIME_LIMIT_S.default,
     revealDelayS: p.revealDelayS ?? null,
-    audioTarget: p.audioTarget ?? null,
     waveformSize: v.waveformSize,
     mediaPosition: v.mediaPosition,
     mediaStyle: p.mediaStyle ?? null,

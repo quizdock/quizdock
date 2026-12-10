@@ -33,8 +33,6 @@
     "locked": "新規参加を締め切り",
     "lockTooltip": "ルームを閉じる：PIN があっても、これ以上誰も参加できなくなります",
     "unlockTooltip": "新しい参加者に対してルームを再び開く",
-    "audioTargetLabel": "このクイズで音声が聞こえる端末",
-    "audioTargetHint": "今回に限り、クイズの設定を上書きします。個別の設定を持つ問題はその設定を維持します。",
     "preloadNotice": "待ち時間をなくすため、参加者の端末は次の問題の画像、音声、動画を表示の数秒前に受信します。問題文や選択肢は送られません。技術に詳しい参加者なら、先に開けてしまう可能性があります。",
     "readiness": "次のメディア読み込み済み：{{ready}} / {{total}} 台",
     "readinessNoProjection": "投影画面が開いていません",
@@ -164,7 +162,16 @@
     "participantLoading": "準備完了、メディアを読み込み中",
     "sounds": {
       "title": "ルームの音声",
-      "hint": "投影画面ではすべての音が再生されます。自宅から参加している人にも音楽と効果音が聞こえますが、会場内のスマートフォンは無音のままです。",
+      "hint": "投影画面がすべてを再生します。「音声を聞く人」で、ほかにどの端末でも再生するかを決めます。",
+      "audioTargetLabel": "音声を聞く人",
+      "audioTargetHint": "ルーム全体に適用：クイズの音声、音楽、効果音。クイズ中に変更すると、次のステップから反映されます。",
+      "loudnessLabel": "音量レベル",
+      "loudnessHint": "ルームのすべての音がこのレベルにそろえられます。大きめ：音量は大きいが、ばらつきが出ます。静か：とても均一、アンプの音量を上げてください。",
+      "loudness": {
+        "14": "大きめ（−14 LUFS、ストリーミング）",
+        "16": "標準（−16 LUFS）",
+        "23": "控えめ（−23 LUFS、放送）"
+      },
       "effects": "効果音",
       "tick": "回答受信",
       "ding": "問題開始",
@@ -180,7 +187,14 @@
       "synth": "内蔵（合成音）",
       "fromLibrary": "ライブラリの音声…",
       "addSound": "効果音を追加",
-      "musicLabel": "参加者の回答中に流れる BGM",
+      "musicLabel": "音声ファイル",
+      "musicMode": "再生するタイミング",
+      "musicModes": {
+        "answers": "回答中のみ",
+        "allGameQuieter": "ゲーム全体（回答時以外は小さく）",
+        "allGame": "ゲーム全体",
+        "custom": "カスタム"
+      },
       "noMusic": "なし",
       "musicLevel": "音楽",
       "sfxLevel": "効果音",
@@ -193,14 +207,59 @@
       "countdownWhen": "制限時間の最後の5秒間。1秒ごとに「チッ」、半秒ごとに「タッ」と鳴ります。最後の「タッ」は鳴らず、0でゴングが鳴ります。全員が回答すると止まります。",
       "gongWhen": "問題が終了したとき。0になったとき、または全員が回答した時点で鳴ります。",
       "musicWhen": "回答の受付が始まった時点から、参加者の回答中にループ再生されます。問題が独自の音声や動画を再生する間と問題の合間は止まり、その後は止まった位置から再開します。",
+      "musicWhenDuck": "ロビーから表彰台までループ再生されます。参加者の回答中は設定した音量で、それ以外は小さな音量で流れます。問題やスライドが独自の音声や動画を再生する間と一時停止中は止まり、その後は止まった位置から再開します。",
+      "musicWhenContinuous": "ロビーから表彰台まで、設定した音量でループ再生されます。問題やスライドが独自の音声や動画を再生する間と一時停止中は止まり、その後は止まった位置から再開します。",
       "roomSound": "投影画面の音声",
       "roomSoundHint": "オン：投影画面でクイズ、音楽、効果音を下の音量で再生します。",
       "roomMutedHint": "オフ：投影画面は無音になります。下の音量は、オンに戻したときのために保持されます。",
       "roomMuted": "ルームはミュート中",
       "media": "メディア",
       "mediaLevel": "メディア",
-      "mediaWhen": "クイズ自体の音声：問題やスライドの音声と、動画の音声です。投影画面のみが対象で、自宅の参加者には引き続き問題の音声が聞こえます。",
-      "fromTheme": "クイズのテーマの音"
+      "mediaWhen": "クイズ自体の音声：問題やスライドの音声、動画の音声。",
+      "fromTheme": "クイズのテーマの音",
+      "musicWhenCustom": "ゲームの各段階で、下で設定した音楽が流れます。",
+      "musicCustomize": "段階ごとにカスタマイズ",
+      "musicPeriods": {
+        "lobby": "ロビー",
+        "reading": "読み上げ",
+        "answers": "回答",
+        "reveal": "正解発表と順位",
+        "slide": "スライド",
+        "podium": "表彰台"
+      },
+      "musicOf": "{{period}}の音楽",
+      "musicLikeGroup": "独自のサウンドを持つ段階と同じ",
+      "musicLike": "{{period}}と同じ（{{file}}）",
+      "musicClearWarning": "{{period}}の音楽を削除すると、それに従う段階も「なし」になります：{{periods}}。",
+      "musicClearCancel": "キャンセル",
+      "musicClearConfirm": "それでも削除",
+      "musicVolumeOf": "{{period}}の音量",
+      "musicRestart": "最初から再生",
+      "musicFadeOut": "終わりにフェードアウト",
+      "musicUnderStep": "問題やスライド自体のサウンドの下",
+      "musicUnderStepOff": "オフ",
+      "musicUnderStepHint": "0 では音楽が消えます。イントロクイズを邪魔しません。",
+      "musicLikePlain": "{{period}}と同じ",
+      "addAudio": "音声を追加",
+      "musicMutedState": "会場の音楽はミュート中",
+      "musicSaved": {
+        "proposed": "おすすめ",
+        "mine": "マイ設定",
+        "save": "この設定を保存…",
+        "nameLabel": "設定の名前",
+        "saveHint": "6つの期間（音、音量、最初から再生、フェード）とメディア再生中のレベルを保存します。あなたのアカウントで、すべてのルームで使えます。",
+        "cancel": "キャンセル",
+        "confirm": "保存",
+        "taken": "「{{name}}」はすでにあります。",
+        "replace": "置き換える",
+        "update": "「{{name}}」を更新",
+        "saveAs": "別の名前で保存…",
+        "rename": "「{{name}}」の名前を変更",
+        "delete": "「{{name}}」を削除",
+        "deleteConfirm": "「{{name}}」を削除しますか？",
+        "deleteHint": "ルームの音楽はそのままです。設定はあなたのルームから消えます。音はライブラリに残ります。",
+        "deleteOk": "削除"
+      }
     },
     "slideVideoMuted": "スライドの動画はミュートで再生されます。",
     "phase": {
@@ -229,11 +288,7 @@
     "statusLookingBack": "振り返り中・読み取り専用",
     "statusQuizOver": "クイズ終了",
     "beforeStarting": "開始前の設定",
-    "beforeStartingHint": "クイズの開始後は変更できません。",
-    "settingsTabs": {
-      "data": "データ",
-      "screens": "画面と音声"
-    },
+    "beforeStartingHint": "クイズ中は固定されます。次のクイズの前に、ルームで再び変更できます。",
     "invite": "参加者を招待",
     "showQuestion": "第{{n}}問を表示",
     "showSlide": "スライドを表示",
@@ -283,13 +338,29 @@
     "roomSettings": "ロビーの設定",
     "roomTabs": {
       "audio": "オーディオ",
+      "music": "音楽",
       "effects": "効果音",
-      "motion": "切り替え"
+      "screens": "画面"
     },
     "media": {
       "image": "画像",
       "video": "動画",
       "audio": "音声"
+    },
+    "volume": {
+      "title": "会場の音",
+      "master": "マスター",
+      "fromProjection": "投影ウィンドウが再生します",
+      "mute": "会場の音をミュート",
+      "unmute": "会場の音を戻す",
+      "more": "すべてのオーディオ設定",
+      "state": {
+        "none": "投影がないと音は出ません。音は投影ウィンドウが再生するので、開いてください。",
+        "locked": "音を有効にしてください：投影ウィンドウを一度クリック。",
+        "muted": "会場の音はミュート中",
+        "silent": "投影は無音です",
+        "playing": "投影が再生中"
+      }
     }
   },
   "screen": {

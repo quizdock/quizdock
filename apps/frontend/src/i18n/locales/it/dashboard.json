@@ -105,10 +105,43 @@
         "empty_database": "Il database non contiene media ma il volume contiene file: non viene eliminato nulla. Verifica che il database e il volume dei media vadano insieme.",
         "database_older": "Alcuni media hanno perso il loro file: il database sembra più vecchio del volume dei media (ripristinato da solo?). I file archiviati vengono conservati finché non corrispondono."
       },
-      "lastRun": "Ultimo passaggio {{ago}}",
-      "neverRun": "Nessun passaggio dall’avvio del backend.",
-      "runNow": "Esegui ora",
-      "done": "Fatto: {{adopted}} spostati, {{media}} media, {{blobs}} file e {{files}} file orfani eliminati.",
+      "lastRun": {
+        "auto": "Ultima pulizia {{ago}}, automatica",
+        "admin": "Ultima pulizia {{ago}}, da un amministratore",
+        "unknown": "Ultima pulizia {{ago}}"
+      },
+      "neverRun": "Ancora nessuna pulizia.",
+      "review": "Rivedi e pulisci…",
+      "auto": {
+        "label": "Pulizia automatica",
+        "on": "Attiva: ogni ora viene eliminato ciò che nulla usa, senza chiedere.",
+        "off": "Disattivata: nulla viene eliminato finché non rivede l’elenco.",
+        "confirmTitle": "Pulire senza chiedere?",
+        "risk": "Ogni ora, i media che nulla usa da un giorno vengono eliminati senza esserle mostrati prima.",
+        "forGood": "Eliminati definitivamente: non si conserva alcuna copia, nulla li riporta indietro.",
+        "confirm": "Attiva",
+        "keepOff": "Lascia disattivata",
+        "failed": "Impossibile modificare l’impostazione."
+      },
+      "list": {
+        "title": "Media che nulla usa",
+        "hint": "Tolga la spunta a ciò che vuole tenere. Un media riutilizzato dall’apertura di questo elenco viene comunque tenuto.",
+        "summary": "{{picked}} di {{count}} · {{size}}",
+        "files": "File su disco senza media",
+        "filesSummary_one": "{{count}} file · {{size}}",
+        "filesSummary_many": "{{count}} file · {{size}}",
+        "filesSummary_other": "{{count}} file · {{size}}",
+        "empty": "Niente da pulire: ogni media è usato o ancora nel suo giorno di tolleranza.",
+        "delete_one": "Elimina {{count}} elemento · libera {{size}}",
+        "delete_many": "Elimina {{count}} elementi · libera {{size}}",
+        "delete_other": "Elimina {{count}} elementi · libera {{size}}",
+        "nothing": "Niente da eliminare",
+        "tick": "Elimina {{name}}",
+        "shared": "il file resta: un altro media lo tiene",
+        "play": "Riproduci {{name}}",
+        "pause": "Metti in pausa {{name}}"
+      },
+      "cleaned": "Eliminati: {{media}} media, {{files}} file su disco.",
       "busy": "Un passaggio è già in corso: riprova tra un momento.",
       "failed": "Impossibile eseguire la pulizia."
     },

@@ -33,8 +33,6 @@
     "locked": "Zamknięty dla nowych osób",
     "lockTooltip": "Zamknij pokój: nikt więcej nie dołączy, nawet z PIN-em",
     "unlockTooltip": "Otwórz ponownie pokój dla nowych uczestników",
-    "audioTargetLabel": "Kto słyszy dźwięk w tym quizie",
-    "audioTargetHint": "Zastępuje ustawienie quizu, tym razem. Pytania z własnym ustawieniem je zachowują.",
     "preloadNotice": "Aby nic nie czekało, urządzenia uczestników otrzymują obraz, nagranie lub film następnego pytania kilka sekund przed jego pojawieniem się — nigdy jego tekstu ani odpowiedzi. Obeznany z techniką uczestnik mógłby je otworzyć wcześniej.",
     "readiness": "Wczytano następne multimedia: {{ready}} / {{total}} urządzeń",
     "readinessNoProjection": "projekcja nieotwarta",
@@ -172,7 +170,16 @@
     "participantLoading": "Gotowy, wczytuje multimedia",
     "sounds": {
       "title": "Dźwięk pokoju",
-      "hint": "Projekcja odtwarza wszystko. Uczestnicy śledzący z domu słyszą też muzykę i efekty; telefony na sali milczą.",
+      "hint": "Projekcja odtwarza wszystko. „Kto słyszy dźwięk” określa, które inne urządzenia też go odtwarzają.",
+      "audioTargetLabel": "Kto słyszy dźwięk",
+      "audioTargetHint": "Dla całego pokoju: dźwięk quizu, muzyka i efekty. Zmiana w trakcie quizu działa od następnego kroku.",
+      "loudnessLabel": "Poziom dźwięku",
+      "loudnessHint": "Każdy dźwięk w pokoju jest sprowadzany do tego poziomu. Głośny: więcej głośności, mniej równo. Cichy: bardzo równo, podkręć wzmacniacz.",
+      "loudness": {
+        "14": "Głośno (−14 LUFS, streaming)",
+        "16": "Zrównoważenie (−16 LUFS)",
+        "23": "Cicho (−23 LUFS, nadawanie)"
+      },
       "effects": "Efekty",
       "tick": "Otrzymanie odpowiedzi",
       "ding": "Start pytania",
@@ -188,7 +195,14 @@
       "synth": "Wbudowany (syntezowany)",
       "fromLibrary": "Nagranie z biblioteki…",
       "addSound": "Dodaj efekt",
-      "musicLabel": "Podkład muzyczny, gdy uczestnicy odpowiadają",
+      "musicLabel": "Plik audio",
+      "musicMode": "Kiedy gra",
+      "musicModes": {
+        "answers": "Gdy uczestnicy odpowiadają",
+        "allGameQuieter": "Cała gra, ciszej poza odpowiedziami",
+        "allGame": "Cała gra",
+        "custom": "Własne"
+      },
       "noMusic": "Brak",
       "musicLevel": "Muzyka",
       "sfxLevel": "Efekty",
@@ -201,14 +215,59 @@
       "countdownWhen": "Przez ostatnie pięć sekund czasu: tik na pełnej sekundzie, tak na połowie; ostatnie tak jest pomijane, a gong wypada na zero. Ustaje, jeśli wszyscy odpowiedzieli.",
       "gongWhen": "Gdy pytanie się kończy: na zero albo gdy tylko wszyscy odpowiedzą.",
       "musicWhen": "Zapętla się, gdy uczestnicy odpowiadają, od chwili otwarcia odpowiedzi. Milknie, gdy pytanie odtwarza własne nagranie lub film, oraz między pytaniami, a potem wraca tam, gdzie była.",
+      "musicWhenDuck": "Zapętla się od poczekalni do podium: na swoim poziomie, gdy uczestnicy odpowiadają, ciszej przez resztę czasu. Milknie, gdy pytanie lub slajd odtwarza własne nagranie lub film, oraz podczas pauzy, a potem wraca tam, gdzie była.",
+      "musicWhenContinuous": "Zapętla się od poczekalni do podium, na swoim poziomie. Milknie, gdy pytanie lub slajd odtwarza własne nagranie lub film, oraz podczas pauzy, a potem wraca tam, gdzie była.",
       "roomSound": "Dźwięk projekcji",
       "roomSoundHint": "Włączony: projekcja odtwarza quiz, muzykę i efekty na poniższych poziomach.",
       "roomMutedHint": "Wyłączony: projekcja milczy. Poniższe poziomy są zachowane na czas, gdy dźwięk wróci.",
       "roomMuted": "Pokój wyciszony",
       "media": "Multimedia",
       "mediaLevel": "Multimedia",
-      "mediaWhen": "Własny dźwięk quizu: nagranie pytania lub slajdu oraz dźwięk filmów. Tylko na projekcji: uczestnik w domu nadal słyszy pytanie.",
-      "fromTheme": "Z motywu quizu"
+      "mediaWhen": "Własny dźwięk quizu: dźwięk pytania, slajdu i filmów.",
+      "fromTheme": "Z motywu quizu",
+      "musicWhenCustom": "Każdy etap gry odtwarza muzykę ustawioną dla niego poniżej.",
+      "musicCustomize": "Dostosuj według etapu",
+      "musicPeriods": {
+        "lobby": "Poczekalnia",
+        "reading": "Czytanie",
+        "answers": "Odpowiedzi",
+        "reveal": "Odsłonięcie i ranking",
+        "slide": "Slajd",
+        "podium": "Podium"
+      },
+      "musicOf": "Muzyka: {{period}}",
+      "musicLikeGroup": "Jak etap z własnym dźwiękiem",
+      "musicLike": "Jak {{period}} ({{file}})",
+      "musicClearWarning": "Usunięcie muzyki etapu {{period}} ustawi też na „Brak” etapy, które za nią podążają: {{periods}}.",
+      "musicClearCancel": "Anuluj",
+      "musicClearConfirm": "Usuń mimo to",
+      "musicVolumeOf": "Głośność: {{period}}",
+      "musicRestart": "Zacznij od początku",
+      "musicFadeOut": "Wyciszenie na końcu",
+      "musicUnderStep": "Pod własnym dźwiękiem pytania lub slajdu",
+      "musicUnderStepOff": "wył.",
+      "musicUnderStepHint": "Przy 0 muzyka ustępuje: nic nie zagłusza blind testu.",
+      "musicLikePlain": "Jak {{period}}",
+      "addAudio": "Dodaj nagranie",
+      "musicMutedState": "Muzyka wyciszona dla sali",
+      "musicSaved": {
+        "proposed": "Proponowane",
+        "mine": "Moje ustawienia",
+        "save": "Zapisz to ustawienie…",
+        "nameLabel": "Nazwa ustawienia",
+        "saveHint": "Zachowuje sześć okresów (dźwięk, głośność, wznowienie, wyciszanie) i poziom pod medium. Dla twojego konta, we wszystkich twoich pokojach.",
+        "cancel": "Anuluj",
+        "confirm": "Zapisz",
+        "taken": "„{{name}}” już istnieje.",
+        "replace": "Zastąp",
+        "update": "Zaktualizuj „{{name}}”",
+        "saveAs": "Zapisz pod inną nazwą…",
+        "rename": "Zmień nazwę „{{name}}”",
+        "delete": "Usuń „{{name}}”",
+        "deleteConfirm": "Usunąć „{{name}}”?",
+        "deleteHint": "Pokój zachowuje swoją muzykę; ustawienie znika z twoich pokoi. Jego dźwięki zostają w twojej bibliotece.",
+        "deleteOk": "Usuń"
+      }
     },
     "slideVideoMuted": "Film slajdu jest odtwarzany bez dźwięku.",
     "phase": {
@@ -239,11 +298,7 @@
     "statusLookingBack": "Spojrzenie wstecz · tylko do odczytu",
     "statusQuizOver": "Quiz zakończony",
     "beforeStarting": "Przed startem",
-    "beforeStartingHint": "Ustalone po rozpoczęciu quizu.",
-    "settingsTabs": {
-      "data": "Dane",
-      "screens": "Ekrany i dźwięk"
-    },
+    "beforeStartingHint": "Zablokowane podczas quizu; można zmienić ponownie w pokoju, przed następnym.",
     "invite": "Zaproś uczestników",
     "showQuestion": "Pokaż P{{n}}",
     "showSlide": "Pokaż slajd",
@@ -293,13 +348,29 @@
     "roomSettings": "Ustawienia poczekalni",
     "roomTabs": {
       "audio": "Dźwięk",
+      "music": "Muzyka",
       "effects": "Efekty dźwiękowe",
-      "motion": "Przejścia"
+      "screens": "Ekrany"
     },
     "media": {
       "image": "Obraz",
       "video": "Wideo",
       "audio": "Dźwięk"
+    },
+    "volume": {
+      "title": "Dźwięk sali",
+      "master": "Master",
+      "fromProjection": "Odtwarzany przez okno projekcji",
+      "mute": "Wycisz salę",
+      "unmute": "Przywróć dźwięk sali",
+      "more": "Wszystkie ustawienia audio",
+      "state": {
+        "none": "Brak projekcji, brak dźwięku: dźwięk odtwarza okno projekcji, otwórz je.",
+        "locked": "Dźwięk do włączenia: jedno kliknięcie w oknie projekcji.",
+        "muted": "Dźwięk sali wyciszony",
+        "silent": "Projekcja jest cicha",
+        "playing": "Projekcja odtwarza dźwięk"
+      }
     }
   },
   "screen": {

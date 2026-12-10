@@ -33,8 +33,6 @@
     "locked": "Yeni katılımcılara kapalı",
     "lockTooltip": "Odayı kapatın: PIN olsa bile başka hiç kimse katılamaz",
     "unlockTooltip": "Odayı yeni katılımcılara yeniden açın",
-    "audioTargetLabel": "Bu quizde sesi kim duyuyor?",
-    "audioTargetHint": "Bu sefer quizin ayarını değiştirir. Kendi ayarlarına sahip sorular bunu korur.",
     "preloadNotice": "Hiçbir şeyin beklememesi için katılımcıların cihazları bir sonraki sorunun görüntüsünü, sesini veya videosunu görünmeden birkaç saniye önce alır; ne metnini ne de yanıtlarını. Teknolojiden anlayan bir katılımcı bunları erken açabilir.",
     "readiness": "Yüklenen sonraki medya: {{ready}} / {{total}} cihaz",
     "readinessNoProjection": "yansıtma ekranı açık değil",
@@ -164,7 +162,16 @@
     "participantLoading": "Hazır, medya yükleniyor",
     "sounds": {
       "title": "Oda sesi",
-      "hint": "Yansıtma ekranı tüm sesleri oynatır. Evden katılanlar da müziği ve efektleri duyar; mekândaki telefonlar sessiz kalır.",
+      "hint": "Yansıtma ekranı her şeyi çalar. “Sesi kim duyar” başka hangi cihazların da çaldığını belirler.",
+      "audioTargetLabel": "Sesi kim duyar",
+      "audioTargetHint": "Tüm oda için: quizin sesi, müzik ve efektler. Quiz sırasında değiştirilirse bir sonraki adımdan itibaren geçerli olur.",
+      "loudnessLabel": "Ses düzeyi",
+      "loudnessHint": "Odadaki her ses bu düzeye getirilir. Yüksek: daha fazla ses, daha az dengeli. Sakin: çok dengeli, amfiyi açın.",
+      "loudness": {
+        "14": "Yüksek sesle (−14 LUFS, akış)",
+        "16": "Dengeli (−16 LUFS)",
+        "23": "Sakin (−23 LUFS, yayın)"
+      },
       "effects": "Efektler",
       "tick": "Yanıt alındı",
       "ding": "Soru başlangıcı",
@@ -180,7 +187,14 @@
       "synth": "Dahili (sentezlenmiş)",
       "fromLibrary": "Kütüphaneden bir ses dosyası...",
       "addSound": "Efekt ekle",
-      "musicLabel": "Katılımcılar cevap verirken arka planda parça",
+      "musicLabel": "Ses dosyası",
+      "musicMode": "Ne zaman çalar",
+      "musicModes": {
+        "answers": "Katılımcılar cevap verirken",
+        "allGameQuieter": "Tüm oyun, cevaplar dışında daha kısık",
+        "allGame": "Tüm oyun",
+        "custom": "Özel"
+      },
       "noMusic": "Yok",
       "musicLevel": "Müzik",
       "sfxLevel": "Efektler",
@@ -193,14 +207,59 @@
       "countdownWhen": "Son beş saniyede geri sayım sesi çalar; süre dolduğunda gong sesi duyulur. Herkes yanıtladıysa geri sayım durur.",
       "gongWhen": "Soru süresi dolduğunda veya herkes yanıtladığında efekt çalar.",
       "musicWhen": "Yanıtlar açıldığı andan itibaren katılımcılar yanıt verirken döngüde çalar. Soru kendi sesini veya videosunu oynatırken ve sorular arasında duraklar, ardından kaldığı yerden devam eder.",
+      "musicWhenDuck": "Lobiden podyuma kadar döngüde çalar: katılımcılar cevap verirken kendi seviyesinde, geri kalan zamanda daha kısık. Bir soru veya slayt kendi sesini veya videosunu oynatırken ve duraklatma sırasında durur, ardından kaldığı yerden devam eder.",
+      "musicWhenContinuous": "Lobiden podyuma kadar kendi seviyesinde döngüde çalar. Bir soru veya slayt kendi sesini veya videosunu oynatırken ve duraklatma sırasında durur, ardından kaldığı yerden devam eder.",
       "roomSound": "Yansıtma ekranı sesi",
       "roomSoundHint": "Açık: yansıtma ekranı quizi, müziği ve efektleri aşağıdaki ses seviyelerinde oynatır.",
       "roomMutedHint": "Kapalı: yansıtma ekranı sessizdir. Aşağıdaki ses seviyeleri yeniden açıldığında kullanılmak üzere korunur.",
       "roomMuted": "Oda sesi kapalı",
       "media": "Medya",
       "mediaLevel": "Medya",
-      "mediaWhen": "Quizin kendi sesi: soru veya slayt sesleri ve videoların sesleri. Yalnızca yansıtma ekranını etkiler: evden katılanlar sorunun sesini duymaya devam eder.",
-      "fromTheme": "Quiz temasınınki"
+      "mediaWhen": "Quizin kendi sesi: bir sorunun, bir slaytın ve videoların sesi.",
+      "fromTheme": "Quiz temasınınki",
+      "musicWhenCustom": "Oyunun her bölümü aşağıda kendisi için ayarlanan müziği çalar.",
+      "musicCustomize": "Bölüme göre özelleştir",
+      "musicPeriods": {
+        "lobby": "Lobi",
+        "reading": "Okuma",
+        "answers": "Yanıtlar",
+        "reveal": "Açıklama ve sıralama",
+        "slide": "Slayt",
+        "podium": "Podyum"
+      },
+      "musicOf": "{{period}} müziği",
+      "musicLikeGroup": "Kendi sesi olan bir bölüm gibi",
+      "musicLike": "{{period}} gibi ({{file}})",
+      "musicClearWarning": "{{period}} müziğini kaldırmak, onu izleyen bölümleri de “Yok” yapar: {{periods}}.",
+      "musicClearCancel": "İptal",
+      "musicClearConfirm": "Yine de kaldır",
+      "musicVolumeOf": "{{period}} ses düzeyi",
+      "musicRestart": "Baştan başlat",
+      "musicFadeOut": "Sonda sesi azalt",
+      "musicUnderStep": "Bir sorunun veya slaytın kendi sesinin altında",
+      "musicUnderStepOff": "kapalı",
+      "musicUnderStepHint": "0’da müzik çekilir: hiçbir şey bir kör testi örtmez.",
+      "musicLikePlain": "{{period}} gibi",
+      "addAudio": "Ses ekle",
+      "musicMutedState": "Salonda müzik kapalı",
+      "musicSaved": {
+        "proposed": "Önerilenler",
+        "mine": "Ayarlarım",
+        "save": "Bu ayarı kaydet…",
+        "nameLabel": "Ayarın adı",
+        "saveHint": "Altı dönemi (ses, düzey, baştan başlatma, kısılma) ve bir medya altındaki düzeyi saklar. Hesabınız için, tüm odalarınızda.",
+        "cancel": "İptal",
+        "confirm": "Kaydet",
+        "taken": "“{{name}}” zaten var.",
+        "replace": "Değiştir",
+        "update": "“{{name}}” ayarını güncelle",
+        "saveAs": "Başka bir adla kaydet…",
+        "rename": "“{{name}}” adını değiştir",
+        "delete": "“{{name}}” ayarını sil",
+        "deleteConfirm": "“{{name}}” silinsin mi?",
+        "deleteHint": "Oda müziğini korur; ayar odalarınızdan kalkar. Sesleri kitaplığınızda kalır.",
+        "deleteOk": "Sil"
+      }
     },
     "slideVideoMuted": "Slaydın videosu sessiz oynatılır.",
     "phase": {
@@ -229,11 +288,7 @@
     "statusLookingBack": "Önceki adımlar gösteriliyor · salt okunur",
     "statusQuizOver": "Quiz bitti",
     "beforeStarting": "Başlamadan önce",
-    "beforeStartingHint": "Quiz başladıktan sonra değiştirilemez.",
-    "settingsTabs": {
-      "data": "Veriler",
-      "screens": "Ekranlar ve ses"
-    },
+    "beforeStartingHint": "Bir quiz oynanırken kilitlidir; odada, bir sonrakinden önce yeniden değiştirilebilir.",
     "invite": "Katılımcıları davet et",
     "showQuestion": "{{n}}. soruyu göster",
     "showSlide": "Slaytı göster",
@@ -283,13 +338,29 @@
     "roomSettings": "Lobi ayarları",
     "roomTabs": {
       "audio": "Ses",
+      "music": "Müzik",
       "effects": "Ses efektleri",
-      "motion": "Geçişler"
+      "screens": "Ekranlar"
     },
     "media": {
       "image": "Görsel",
       "video": "Video",
       "audio": "Ses"
+    },
+    "volume": {
+      "title": "Salon sesi",
+      "master": "Ana ses",
+      "fromProjection": "Yansıtma penceresi çalar",
+      "mute": "Salonun sesini kapat",
+      "unmute": "Salonun sesini aç",
+      "more": "Tüm ses ayarları",
+      "state": {
+        "none": "Yansıtma yok, ses yok: ses yansıtma penceresinden çalar, onu açın.",
+        "locked": "Sesi açın: yansıtma penceresinde bir tıklama.",
+        "muted": "Salon sesi kapalı",
+        "silent": "Yansıtma sessiz",
+        "playing": "Yansıtma çalıyor"
+      }
     }
   },
   "screen": {

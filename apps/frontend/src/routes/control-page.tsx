@@ -1,4 +1,5 @@
 import { GameSoundsControls } from '../game/game-sounds-panel';
+import { RoomVolumeButton } from '../game/room-volume-button';
 import { SimpleDialog } from '../game/media/sound-button';
 import { languageName, supportedLngs } from '../i18n/languages';
 import { appConfig } from '../config';
@@ -13,8 +14,6 @@ import {
   roomLabel,
 } from '../game/room-components';
 import {
-  AUDIO_TARGETS,
-  type AudioTarget,
   type GameMode,
   type GameStep,
   type HostScoreRow,
@@ -22,6 +21,7 @@ import {
   type OutlineQuestion,
   type OutlineMedia,
   type OutlineSlide,
+  type RoomAudioPayload,
   slideSoundMedia,
 } from '@quiz-dock/contracts';
 import { Link, useParams } from '@tanstack/react-router';
@@ -160,18 +160,12 @@ function HostConsole({
   pin: string;
   session: ReturnType<typeof useGameSession>;
 }) {
-  const { t, i18n } = useTranslation(['live', 'common']);
+  const { t } = useTranslation(['live', 'common']);
   // Same explanation as in the editor before switching full capture on (GDPR, archive size).
   const [confirmCapture, setConfirmCapture] = useState(false);
   const { view, socket } = session;
   const [shareNote, setShareNote] = useState<string | null>(null);
   const [screenShareNote, setScreenShareNote] = useState<string | null>(null);
-  // The lobby's settings, in two tabs; the one open stays for the tab's visit.
-  const [settingsTab, setSettingsTab] = useSessionState(
-    'quizdock.console.settingsTab',
-    'data',
-    isSettingsTab,
-  );
   // Pairing a projection window on another computer: the code it shows, and the outcome.
   const [pairCode, setPairCode] = useState('');
   const [pairResult, setPairResult] = useState<'paired' | 'failed' | null>(null);
@@ -208,7 +202,6 @@ function HostConsole({
   const setOptions = (opts: {
     personalTracking?: boolean;
     pickOwnName?: boolean;
-    audioTarget?: AudioTarget;
     audienceLanguage?: string;
   }) => socket?.emit('host:options', { pin, ...opts });
   // Le nom affiché ne peut venir d'un compte qu'en mode OIDC (RG-15).
@@ -514,11 +507,12 @@ function HostConsole({
       >
         <Users className="size-4" />
         <span data-testid="player-count">{view.players.length}</span>
-        {/* Whether newcomers still get in; the column it opens switches it. */}
+        {/* Whether newcomers still get in (green open, red closed); the column it opens
+            switches it. */}
         {view.joinLocked ? (
-          <Lock className="text-muted-foreground size-3.5" />
+          <Lock className="text-destructive size-3.5" />
         ) : (
-          <LockOpen className="text-muted-foreground size-3.5" />
+          <LockOpen className="text-success size-3.5" />
         )}
       </button>
       {view.listed?.offered ? (
@@ -535,10 +529,19 @@ function HostConsole({
   const roomLook = (
     <RoomSettingsButton
       sounds={view.sounds}
+      roomAudio={view.roomAudio}
+      musicSettings={view.musicSettings}
+      musicActions={{
+        save: (name, replace) => socket?.emit('host:music:save', { pin, name, replace }),
+        rename: (id, name) => socket?.emit('host:music:rename', { pin, id, name }),
+        remove: (id) => socket?.emit('host:music:delete', { pin, id }),
+      }}
       theme={view.theme}
       onSounds={(patch) => socket?.emit('host:sounds', { pin, ...patch })}
       motion={view.motion ?? appConfig.liveMotion !== false}
       onMotion={(on) => socket?.emit('host:motion', { pin, on })}
+      language={view.roomLanguage}
+      onLanguage={(audienceLanguage) => socket?.emit('host:options', { pin, audienceLanguage })}
     />
   );
   // Where the game is, at the head of the bottom bar's status, by what moves it on.
@@ -769,141 +772,77 @@ function HostConsole({
         {invite}
         {view.standings ? <RoomStandingsPanel standings={view.standings} max={5} /> : null}
         {selectionBlock}
-        <section className="flex flex-col gap-3">
+        {/* The rest of the column's height, its settings scrolling under their title: the
+            invitation above stays in view, the console itself does not scroll. */}
+        <section className="flex flex-col gap-3 lg:min-h-48 lg:flex-1">
           <div>
             <SectionTitle>{t('control.beforeStarting')}</SectionTitle>
             <p className="text-muted-foreground text-sm">{t('control.beforeStartingHint')}</p>
           </div>
-          <ConfirmDialog
-            open={confirmCapture}
-            title={t('common:captureConfirm.title')}
-            description={t('common:captureConfirm.description')}
-            confirmLabel={t('common:captureConfirm.confirmLabel')}
-            onCancel={() => setConfirmCapture(false)}
-            onConfirm={() => {
-              setConfirmCapture(false);
-              setCapture(true);
-            }}
-          />
-          {/* Two tabs rather than one long list (no scroll before starting): what the
-              session keeps of the participants and how they get in; what the room's
-              screens show and play. */}
-          <Tabs
-            label={t('control.beforeStarting')}
-            items={(['data', 'screens'] as const).map((id) => ({
-              id,
-              label: t(`control.settingsTabs.${id}`),
-            }))}
-            value={settingsTab}
-            onChange={setSettingsTab}
-            panel={(id) =>
-              id === 'data' ? (
-                <>
-                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                    {/* Another host's shared quiz: nothing of it is kept, whatever the room chose. */}
-                    <SettingSwitch
-                      checked={view.fullCapture}
-                      disabled={!view.keepResults}
-                      onChange={(checked) =>
-                        checked ? setConfirmCapture(true) : setCapture(false)
-                      }
-                      label={t('control.captureLabel')}
-                      hint={
-                        view.keepResults ? t('control.captureHint') : t('control.keepsNothingHint')
-                      }
-                    />
-                    <SettingSwitch
-                      checked={view.personalTracking}
-                      disabled={openAccess || !view.keepResults}
-                      onChange={(personalTracking) => setOptions({ personalTracking })}
-                      label={t('control.trackingLabel')}
-                      hint={
-                        !view.keepResults
-                          ? t('control.keepsNothingHint')
-                          : openAccess
-                            ? t('control.trackingOpenAccessHint')
-                            : t('control.trackingHint')
-                      }
-                    />
-                    {/* Nom affiché (RG-15) : n'a de sens que si les participants ont un compte. */}
-                    {authMode === 'oidc' && !openAccess ? (
-                      <SettingSwitch
-                        checked={view.pickOwnName}
-                        onChange={(pickOwnName) => setOptions({ pickOwnName })}
-                        label={t('control.ownNameLabel')}
-                        hint={t('control.ownNameHint')}
-                      />
-                    ) : null}
-                  </div>
-                  {/* How participants get in (#57), and the media sent ahead (media brief §5.3). */}
-                  {authMode === 'oidc' ? (
-                    <p className="text-muted-foreground flex items-start gap-2 text-sm">
-                      {openAccess ? (
-                        <LockOpen className="mt-0.5 size-4 shrink-0" />
-                      ) : (
-                        <UserCheck className="mt-0.5 size-4 shrink-0" />
-                      )}
-                      {openAccess ? t('control.accessOpen') : t('control.accessAccount')}
-                    </p>
-                  ) : null}
-                </>
-              ) : (
-                <>
-                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                    {/* Who hears the sound, for this game — only when the quiz has something to hear. */}
-                    {view.quizHasSound && view.gameAudioTarget ? (
-                      <label className="flex flex-col gap-2 rounded-lg border p-3 text-[1em]">
-                        <span className="font-medium">{t('control.audioTargetLabel')}</span>
-                        <Select
-                          className="h-8 w-auto max-w-full min-w-0"
-                          value={view.gameAudioTarget}
-                          aria-label={t('control.audioTargetLabel')}
-                          onChange={(e) =>
-                            setOptions({ audioTarget: e.target.value as AudioTarget })
-                          }
-                        >
-                          {AUDIO_TARGETS.map((target) => (
-                            <option key={target} value={target}>
-                              {t(`control.audioTarget.${target}`)}
-                            </option>
-                          ))}
-                        </Select>
-                        <span className="text-muted-foreground">
-                          {t('control.audioTargetHint')}
-                        </span>
-                      </label>
-                    ) : null}
-                    {/* The audience's screens (#209): the quiz's language, or one for the whole room. */}
-                    <label className="flex flex-col gap-2 rounded-lg border p-3 text-[1em]">
-                      <span className="font-medium">{t('control.audienceLanguageLabel')}</span>
-                      <Select
-                        className="h-8 w-auto max-w-full min-w-0"
-                        value={view.roomLanguage}
-                        aria-label={t('control.audienceLanguageLabel')}
-                        onChange={(e) => setOptions({ audienceLanguage: e.target.value })}
-                      >
-                        <option value="">{t('control.audienceLanguageQuiz')}</option>
-                        {supportedLngs.map((lang) => (
-                          <option key={lang} value={lang}>
-                            {languageName(lang, i18n.language)}
-                          </option>
-                        ))}
-                      </Select>
-                      <span className="text-muted-foreground">
-                        {t('control.audienceLanguageHint')}
-                      </span>
-                    </label>
-                  </div>
-                  {view.quizHasMedia ? (
-                    <p className="text-muted-foreground flex items-start gap-2 text-sm">
-                      <Info className="mt-0.5 size-4 shrink-0" />
-                      {t('control.preloadNotice')}
-                    </p>
-                  ) : null}
-                </>
-              )
-            }
-          />
+          <div className="flex flex-col gap-3 lg:min-h-0 lg:flex-1 lg:basis-0 lg:overflow-y-auto">
+            <ConfirmDialog
+              open={confirmCapture}
+              title={t('common:captureConfirm.title')}
+              description={t('common:captureConfirm.description')}
+              confirmLabel={t('common:captureConfirm.confirmLabel')}
+              onCancel={() => setConfirmCapture(false)}
+              onConfirm={() => {
+                setConfirmCapture(false);
+                setCapture(true);
+              }}
+            />
+            {/* One list (MEDIA §11 took the sound to the lobby's settings): what the session
+              keeps of the participants, how participants get in; the screens' language is in the room's settings. */}
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {/* Another host's shared quiz: nothing of it is kept, whatever the room chose. */}
+              <SettingSwitch
+                checked={view.fullCapture}
+                disabled={!view.keepResults}
+                onChange={(checked) => (checked ? setConfirmCapture(true) : setCapture(false))}
+                label={t('control.captureLabel')}
+                hint={view.keepResults ? t('control.captureHint') : t('control.keepsNothingHint')}
+              />
+              <SettingSwitch
+                checked={view.personalTracking}
+                disabled={openAccess || !view.keepResults}
+                onChange={(personalTracking) => setOptions({ personalTracking })}
+                label={t('control.trackingLabel')}
+                hint={
+                  !view.keepResults
+                    ? t('control.keepsNothingHint')
+                    : openAccess
+                      ? t('control.trackingOpenAccessHint')
+                      : t('control.trackingHint')
+                }
+              />
+              {/* Nom affiché (RG-15) : n'a de sens que si les participants ont un compte. */}
+              {authMode === 'oidc' && !openAccess ? (
+                <SettingSwitch
+                  checked={view.pickOwnName}
+                  onChange={(pickOwnName) => setOptions({ pickOwnName })}
+                  label={t('control.ownNameLabel')}
+                  hint={t('control.ownNameHint')}
+                />
+              ) : null}
+            </div>
+            {/* How participants get in (#57), and the media sent ahead (media brief §5.3). */}
+            {authMode === 'oidc' ? (
+              <p className="text-muted-foreground flex items-start gap-2 text-sm">
+                {openAccess ? (
+                  <LockOpen className="mt-0.5 size-4 shrink-0" />
+                ) : (
+                  <UserCheck className="mt-0.5 size-4 shrink-0" />
+                )}
+                {openAccess ? t('control.accessOpen') : t('control.accessAccount')}
+              </p>
+            ) : null}
+            {view.quizHasMedia ? (
+              <p className="text-muted-foreground flex items-start gap-2 text-sm">
+                <Info className="mt-0.5 size-4 shrink-0" />
+                {t('control.preloadNotice')}
+              </p>
+            ) : null}
+          </div>
         </section>
       </>
     );
@@ -1272,7 +1211,7 @@ function HostConsole({
               <ParticipantPreview view={view} pin={pin} />
             </InAudienceLanguage>
           ) : (
-            <div className="flex min-w-0 flex-col gap-5">{centre}</div>
+            <div className="flex min-w-0 flex-col gap-5 lg:min-h-0 lg:flex-1">{centre}</div>
           )}
         </div>
         {sideColumns}
@@ -1311,13 +1250,14 @@ function ActionBar({
 }) {
   return (
     // Short of room (a narrow centre), where the room is goes on a line of its own above:
-    // the controls stay on the left, autoplay and the primary action on the right.
+    // the controls stay on the left, autoplay and the primary action on the right. Between
+    // the two, it takes the room left and wraps its status there, down to 12rem.
     <div className="bg-background/95 supports-[backdrop-filter]:bg-background/80 @container sticky bottom-0 z-10 -mx-6 mt-auto flex flex-wrap items-center gap-3 border-t px-6 py-3 backdrop-blur lg:col-start-1 lg:row-start-2 lg:mx-0 lg:px-0">
       {controls}
       {controls && (phase || status) ? (
         <span className="bg-border hidden h-6 w-px @[48rem]:block" aria-hidden />
       ) : null}
-      <div className="text-muted-foreground order-first flex min-w-0 basis-full items-center gap-3 text-sm @[48rem]:order-none @[48rem]:basis-auto @[48rem]:flex-1">
+      <div className="text-muted-foreground order-first flex min-w-0 basis-full items-center gap-3 text-sm @[48rem]:order-none @[48rem]:min-w-48 @[48rem]:flex-1 @[48rem]:basis-0">
         {phase}
         {status}
       </div>
@@ -1782,30 +1722,33 @@ function ReadinessLine({
     ) : null;
   }
   const { screens } = readiness;
-  // The lobby (#104): one count, the participants; the projection only when it loads something.
-  if (readiness.lobby) {
-    return (
-      <p className="text-muted-foreground text-sm" data-testid="readiness">
-        {t('control.readyCount', { ready: readiness.ready, count: readiness.total })}
-        {screens.total > 0
-          ? ` · ${
-              screens.ready === screens.total
-                ? t('control.readinessProjectionReady')
-                : t('control.readinessProjectionLoading')
-            }`
-          : null}
-      </p>
-    );
-  }
+  const projection =
+    screens.total === 0
+      ? // The lobby says nothing of a projection that loads nothing.
+        readiness.lobby
+        ? null
+        : t('control.readinessNoProjection')
+      : screens.ready === screens.total
+        ? t('control.readinessProjectionReady')
+        : t('control.readinessProjectionLoading');
+  // Short of room in the bar, the projection goes under the count, a size smaller.
   return (
-    <p className="text-muted-foreground text-sm" data-testid="readiness">
-      {t('control.readiness', { ready: readiness.ready, total: readiness.total })}
-      {' · '}
-      {screens.total === 0
-        ? t('control.readinessNoProjection')
-        : screens.ready === screens.total
-          ? t('control.readinessProjectionReady')
-          : t('control.readinessProjectionLoading')}
+    <p
+      className="text-muted-foreground flex min-w-0 flex-col text-xs leading-tight @[80rem]:block @[80rem]:text-sm"
+      data-testid="readiness"
+    >
+      <span>
+        {readiness.lobby
+          ? // The lobby (#104): one count, the participants.
+            t('control.readyCount', { ready: readiness.ready, count: readiness.total })
+          : t('control.readiness', { ready: readiness.ready, total: readiness.total })}
+      </span>
+      {projection ? (
+        <span>
+          <span className="hidden @[80rem]:inline"> · </span>
+          {projection}
+        </span>
+      ) : null}
     </p>
   );
 }
@@ -2191,7 +2134,12 @@ function LockButton({
         className={cn(compact && 'px-2')}
         onClick={() => onToggle(!locked)}
       >
-        {locked ? <Lock className="size-4" /> : <LockOpen className="size-4" />}
+        {/* Green while newcomers get in, red once closed to them. */}
+        {locked ? (
+          <Lock className="text-destructive size-4" />
+        ) : (
+          <LockOpen className="text-success size-4" />
+        )}
         {compact ? null : locked ? t('control.locked') : t('control.lock')}
       </Button>
     </Tooltip>
@@ -2269,9 +2217,6 @@ const NEXT_DEBOUNCE_MS = 800;
 
 type HostTab = 'control' | 'screen' | 'player';
 
-type SettingsTab = 'data' | 'screens';
-const isSettingsTab = (v: unknown): v is SettingsTab => v === 'data' || v === 'screens';
-
 /** Where a key belongs to the element that has the focus, not to the console's shortcuts. */
 const INTERACTIVE =
   'input, textarea, select, button, a, [role="tab"], [role="slider"], [role="switch"], [contenteditable="true"], dialog';
@@ -2318,34 +2263,58 @@ function ViewSwitch({ tab, onTab }: { tab: HostTab; onTab: (t: HostTab) => void 
 }
 
 /**
- * What the room sees and hears, set once a session (the lobby's sounds, the animations):
- * behind a gear, in one dialog, one tab a kind. A muted lobby says so on the gear.
+ * What the room sees and hears, set once a session (the lobby's sounds, the screens' language
+ * and animations):
+ * behind a gear, in one dialog, one tab a kind. A muted room says so on its volume button.
  */
-const ROOM_TABS = ['audio', 'effects', 'motion'] as const;
+const ROOM_TABS = ['audio', 'music', 'effects', 'screens'] as const;
 type RoomTab = (typeof ROOM_TABS)[number];
 const isRoomTab = (v: unknown): v is RoomTab => ROOM_TABS.includes(v as RoomTab);
 
 function RoomSettingsButton({
   sounds,
+  roomAudio,
+  musicSettings,
+  musicActions,
   theme,
   onSounds,
   motion,
   onMotion,
+  language,
+  onLanguage,
 }: {
   sounds: React.ComponentProps<typeof GameSoundsControls>['sounds'] | null | undefined;
+  /** What the room hears, from its projection: the volume button's meter. */
+  roomAudio: RoomAudioPayload | null;
+  musicSettings: React.ComponentProps<typeof GameSoundsControls>['musicSettings'];
+  musicActions: React.ComponentProps<typeof GameSoundsControls>['musicActions'];
   theme: React.ComponentProps<typeof GameSoundsControls>['theme'];
   onSounds: React.ComponentProps<typeof GameSoundsControls>['onChange'];
   /** Whether the screens move between steps; a slow projector wants them still. */
   motion: boolean;
   onMotion: (on: boolean) => void;
+  /** The audience's language for the whole room (#209); '' = each quiz's. */
+  language: string;
+  onLanguage: (language: string) => void;
 }) {
-  const { t } = useTranslation('live');
+  const { t, i18n } = useTranslation('live');
   const [open, setOpen] = useState(false);
-  // The tab open stays for the tab's visit; without sounds, only the motion is there.
+  // The tab open stays for the tab's visit; without sounds, only the screens are there.
   const [tab, setTab] = useSessionState('quizdock.console.roomSettingsTab', 'audio', isRoomTab);
-  const shown = sounds ? tab : 'motion';
+  const shown = sounds ? tab : 'screens';
   return (
     <>
+      {sounds ? (
+        <RoomVolumeButton
+          sounds={sounds}
+          audio={roomAudio}
+          onChange={onSounds}
+          onMore={() => {
+            setTab('audio');
+            setOpen(true);
+          }}
+        />
+      ) : null}
       <Tooltip label={t('control.roomSettings')}>
         <Button
           type="button"
@@ -2356,12 +2325,11 @@ function RoomSettingsButton({
           onClick={() => setOpen(true)}
         >
           <Settings className="size-4" />
-          {sounds?.muted ? <VolumeX className="text-muted-foreground size-4" /> : null}
         </Button>
       </Tooltip>
       <SimpleDialog open={open} title={t('control.roomSettings')} onClose={() => setOpen(false)}>
-        {/* One tab a kind of setting: what the projection plays, its effects, its motion.
-            A muted room says so on its tab. */}
+        {/* One tab a kind of setting: what the projection plays, its music, its effects,
+            its motion. A muted room, or its muted music, says so on its tab. */}
         <Tabs
           label={t('control.roomSettings')}
           items={[
@@ -2381,32 +2349,76 @@ function RoomSettingsButton({
                       </>
                     ),
                   },
+                  {
+                    id: 'music' as const,
+                    label: (
+                      <>
+                        {t('control.roomTabs.music')}
+                        {sounds.musicMuted ? (
+                          <VolumeX
+                            className="text-destructive size-3.5"
+                            aria-label={t('control.sounds.musicMutedState')}
+                          />
+                        ) : null}
+                      </>
+                    ),
+                  },
                   { id: 'effects' as const, label: t('control.roomTabs.effects') },
                 ]
               : []),
-            { id: 'motion' as const, label: t('control.roomTabs.motion') },
+            { id: 'screens' as const, label: t('control.roomTabs.screens') },
           ]}
           value={shown}
           onChange={setTab}
           // The tallest tab sets the height, capped: the tabs never move.
           panelClassName="max-h-[60dvh] overflow-y-auto"
           panel={(id) =>
-            id === 'motion' ? (
-              <label className="flex items-center gap-3 rounded-md border px-3 py-2">
-                <Switch
-                  checked={motion}
-                  onCheckedChange={onMotion}
-                  aria-label={t('control.motion')}
-                />
-                <span className="flex flex-col">
-                  <span className="text-sm font-semibold">{t('control.motion')}</span>
+            id === 'screens' ? (
+              <div className="flex flex-col gap-3">
+                {/* The audience's screens (#209): the quiz's language, or one for the whole
+                    room. Not what the session records: it changes during a quiz too. */}
+                <label className="flex flex-col gap-2 rounded-md border px-3 py-2 text-sm">
+                  <span className="font-semibold">{t('control.audienceLanguageLabel')}</span>
+                  <Select
+                    className="h-8 w-auto max-w-full min-w-0"
+                    value={language}
+                    aria-label={t('control.audienceLanguageLabel')}
+                    onChange={(e) => onLanguage(e.target.value)}
+                  >
+                    <option value="">{t('control.audienceLanguageQuiz')}</option>
+                    {supportedLngs.map((lang) => (
+                      <option key={lang} value={lang}>
+                        {languageName(lang, i18n.language)}
+                      </option>
+                    ))}
+                  </Select>
                   <span className="text-muted-foreground text-xs">
-                    {motion ? t('control.motionOnTooltip') : t('control.motionOffTooltip')}
+                    {t('control.audienceLanguageHint')}
                   </span>
-                </span>
-              </label>
+                </label>
+                <label className="flex items-center gap-3 rounded-md border px-3 py-2">
+                  <Switch
+                    checked={motion}
+                    onCheckedChange={onMotion}
+                    aria-label={t('control.motion')}
+                  />
+                  <span className="flex flex-col">
+                    <span className="text-sm font-semibold">{t('control.motion')}</span>
+                    <span className="text-muted-foreground text-xs">
+                      {motion ? t('control.motionOnTooltip') : t('control.motionOffTooltip')}
+                    </span>
+                  </span>
+                </label>
+              </div>
             ) : sounds ? (
-              <GameSoundsControls sounds={sounds} theme={theme} onChange={onSounds} part={id} />
+              <GameSoundsControls
+                sounds={sounds}
+                theme={theme}
+                onChange={onSounds}
+                part={id}
+                musicSettings={musicSettings}
+                musicActions={musicActions}
+              />
             ) : null
           }
         />

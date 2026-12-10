@@ -1,9 +1,14 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { type MediaKind, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { type LastSweep, MediaJanitor, type SweepResult } from './media-janitor.service';
+import {
+  type LastSweep,
+  MediaJanitor,
+  type Review,
+  type SweepResult,
+} from './media-janitor.service';
 import { ARCHIVED_MEDIA_REFS, QUIZ_MEDIA_REFS } from './media-usage.sql';
-import { ORPHAN_GRACE_MS, MediaService } from './media.service';
+import { AUTO_CLEANUP_KEY, ORPHAN_GRACE_MS, MediaService } from './media.service';
 
 /** What the editor stores today; anything else was stored before the converter. */
 const CURRENT_MIMES = ['image/webp', 'video/mp4', 'audio/mp4'];
@@ -61,7 +66,43 @@ export interface MediaOverview {
     /** What keeps stray files from being purged, if anything. */
     guard: 'empty_database' | 'database_older' | null;
     lastRun: LastSweep | null;
+    /** Whether the hourly pass deletes unused media without asking; off by default. */
+    auto: boolean;
   };
+}
+
+/** A media of the clean-up list: nothing uses it and its day of grace is over. */
+export interface CleanupMedia {
+  id: string;
+  url: string;
+  kind: MediaKind;
+  mime: string;
+  name: string | null;
+  sizeBytes: number;
+  owner: string;
+  createdAt: string;
+  /** The stored file: two media sharing one free it only together. */
+  file: string;
+  /** A media outside the list holds the file too (a used copy, a global one): it stays. */
+  shared: boolean;
+  /** Length of a sound or a video, for the preview. */
+  durationMs: number | null;
+  /** A sound's waveform (empty otherwise). */
+  peaks: number[];
+}
+
+/** What a clean-up would delete, for the administrator to review. */
+export interface CleanupList {
+  media: CleanupMedia[];
+  /** Files on disk nothing points to (unused blobs and stray files) past their grace. */
+  files: { count: number; bytes: number };
+  /** What keeps the stray files from being deleted, if anything. */
+  guard: 'empty_database' | 'database_older' | null;
+}
+
+export interface CleanupResult extends SweepResult {
+  /** The names of the media deleted, for the operations log. */
+  names: string[];
 }
 
 export interface MediaFileRow {
@@ -134,7 +175,7 @@ export class MediaAdminService {
       SELECT ${FILE_KEY} AS k, MIN(m.kind::text) AS kind, MIN(m.mime) AS mime,
              MAX(m.size_bytes) AS bytes
       FROM media_asset m ${scope} GROUP BY 1`;
-    const [kinds, owners, legacy, orphans, stray, lastRun] = await Promise.all([
+    const [kinds, owners, legacy, orphans, stray, lastRun, auto] = await Promise.all([
       this.prisma.$queryRaw<Array<{ kind: MediaKind; files: number; bytes: bigint }>>`
         SELECT f.kind, COUNT(*)::int AS files, COALESCE(SUM(f.bytes), 0)::bigint AS bytes
         FROM (${files}) f GROUP BY f.kind ORDER BY f.kind`,
@@ -170,6 +211,7 @@ export class MediaAdminService {
         FROM m`,
       this.media.strayFiles(),
       this.janitor.last(),
+      this.media.autoCleanup(),
     ]);
     const byKind = kinds.map((k) => ({ ...k, bytes: Number(k.bytes) }));
     return {
@@ -186,6 +228,7 @@ export class MediaAdminService {
         },
         guard: stray.guard,
         lastRun,
+        auto,
       },
     };
   }
@@ -296,9 +339,101 @@ export class MediaAdminService {
     await this.media.deleteForGood(ids);
   }
 
-  /** The clean-up pass, now. `null` when another pass is running. */
+  /** The clean-up pass, now, of everything unused. `null` when another pass is running. */
   sweepNow(): Promise<SweepResult | null> {
     return this.janitor.run(true);
+  }
+
+  /** What a clean-up would delete, newest first, for the administrator to untick. */
+  async cleanupList(): Promise<CleanupList> {
+    const ids = await this.media.unusedMedia();
+    const [rows, stray, blobs] = await Promise.all([
+      ids.length
+        ? this.prisma.mediaAsset.findMany({
+            where: { id: { in: ids } },
+            select: {
+              id: true,
+              url: true,
+              kind: true,
+              mime: true,
+              name: true,
+              sizeBytes: true,
+              createdAt: true,
+              blobSha256: true,
+              durationMs: true,
+              peaks: true,
+              owner: { select: { displayName: true } },
+            },
+            orderBy: { createdAt: 'desc' },
+          })
+        : [],
+      this.media.strayFiles(),
+      this.media.unusedBlobs(),
+    ]);
+    const cutoff = Date.now() - ORPHAN_GRACE_MS;
+    const old = stray.files.filter((f) => f.mtimeMs < cutoff);
+    // How many media hold each listed file, to tell those the list alone does not free.
+    const keys = [...new Set(rows.map((m) => m.blobSha256 ?? m.id))];
+    const holders = keys.length
+      ? await this.prisma.$queryRaw<Array<{ k: string; n: number }>>`
+          SELECT ${FILE_KEY} AS k, COUNT(*)::int AS n FROM media_asset m
+          WHERE ${FILE_KEY} = ANY (${keys}) GROUP BY 1`
+      : [];
+    const held = new Map(holders.map((h) => [h.k, h.n]));
+    const listed = new Map<string, number>();
+    for (const m of rows)
+      listed.set(m.blobSha256 ?? m.id, (listed.get(m.blobSha256 ?? m.id) ?? 0) + 1);
+    return {
+      media: rows.map((m) => ({
+        id: m.id,
+        url: m.url,
+        kind: m.kind,
+        mime: m.mime,
+        name: m.name,
+        sizeBytes: Number(m.sizeBytes),
+        owner: m.owner.displayName,
+        createdAt: m.createdAt.toISOString(),
+        file: m.blobSha256 ?? m.id,
+        shared: (held.get(m.blobSha256 ?? m.id) ?? 0) > (listed.get(m.blobSha256 ?? m.id) ?? 0),
+        durationMs: m.durationMs,
+        peaks: m.peaks,
+      })),
+      files: {
+        count: old.length + blobs.count,
+        bytes: old.reduce((n, f) => n + f.bytes, 0) + blobs.bytes,
+      },
+      guard: stray.guard,
+    };
+  }
+
+  /**
+   * Deletes what the administrator ticked, each media checked again (one used
+   * since the list was read is kept). `null` when another pass is running.
+   */
+  async cleanUp(picked: Review): Promise<CleanupResult | null> {
+    const named = await this.prisma.mediaAsset.findMany({
+      where: { id: { in: picked.media } },
+      select: { id: true, name: true, mime: true },
+    });
+    const result = await this.janitor.review(picked);
+    if (!result) return null;
+    const { deleted, ...counts } = result;
+    const gone = new Set(deleted);
+    return { ...counts, names: named.filter((m) => gone.has(m.id)).map((m) => m.name ?? m.mime) };
+  }
+
+  /** Turns automatic clean-up on or off (`AUTO_CLEANUP_KEY`). */
+  async setAutoCleanup(on: boolean, actor: { name: string; userId?: string }): Promise<void> {
+    if (!on) {
+      await this.prisma.instanceSetting.deleteMany({ where: { key: AUTO_CLEANUP_KEY } });
+      return;
+    }
+    const who = { updatedBy: actor.name, userId: actor.userId ?? null };
+    await this.prisma.instanceSetting.upsert({
+      where: { key: AUTO_CLEANUP_KEY },
+      create: { key: AUTO_CLEANUP_KEY, value: 'on', ...who },
+      update: { value: 'on', ...who },
+    });
   }
 
   /** Every media on the same file as `id`. */

@@ -94,10 +94,41 @@
         "empty_database": "Die Datenbank enthält keine Medien, das Volume aber Dateien: Es wird nichts gelöscht. Prüfen Sie, ob Datenbank und Medien-Volume zusammengehören.",
         "database_older": "Einige Medien haben ihre Datei verloren: Die Datenbank scheint älter als das Medien-Volume zu sein (allein wiederhergestellt?). Gespeicherte Dateien bleiben erhalten, bis sie übereinstimmen."
       },
-      "lastRun": "Letzter Durchlauf {{ago}}",
-      "neverRun": "Noch kein Durchlauf seit dem Start des Backends.",
-      "runNow": "Jetzt ausführen",
-      "done": "Fertig: {{adopted}} verschoben, {{media}} Medien, {{blobs}} Dateien und {{files}} verwaiste Dateien gelöscht.",
+      "lastRun": {
+        "auto": "Letzte Bereinigung {{ago}}, automatisch",
+        "admin": "Letzte Bereinigung {{ago}}, durch eine Administration",
+        "unknown": "Letzte Bereinigung {{ago}}"
+      },
+      "neverRun": "Noch keine Bereinigung.",
+      "review": "Prüfen und bereinigen…",
+      "auto": {
+        "label": "Automatische Bereinigung",
+        "on": "An: Stündlich wird gelöscht, was nichts verwendet, ohne Rückfrage.",
+        "off": "Aus: Nichts wird gelöscht, bevor Sie die Liste geprüft haben.",
+        "confirmTitle": "Ohne Rückfrage bereinigen?",
+        "risk": "Stündlich werden Medien, die seit einem Tag nichts verwendet, gelöscht, ohne Ihnen vorher gezeigt zu werden.",
+        "forGood": "Endgültig gelöscht: Es wird keine Kopie behalten, nichts bringt sie zurück.",
+        "confirm": "Einschalten",
+        "keepOff": "Ausgeschaltet lassen",
+        "failed": "Die Einstellung konnte nicht geändert werden."
+      },
+      "list": {
+        "title": "Medien, die nichts verwendet",
+        "hint": "Entfernen Sie das Häkchen bei allem, was Sie behalten. Ein Medium, das seit dem Öffnen dieser Liste wieder verwendet wird, bleibt ohnehin erhalten.",
+        "summary": "{{picked}} von {{count}} · {{size}}",
+        "files": "Dateien auf der Festplatte ohne Medium",
+        "filesSummary_one": "{{count}} Datei · {{size}}",
+        "filesSummary_other": "{{count}} Dateien · {{size}}",
+        "empty": "Nichts zu bereinigen: Jedes Medium wird verwendet oder ist noch in seinem Schonungstag.",
+        "delete_one": "{{count}} Element löschen · gibt {{size}} frei",
+        "delete_other": "{{count}} Elemente löschen · gibt {{size}} frei",
+        "nothing": "Nichts zu löschen",
+        "tick": "{{name}} löschen",
+        "shared": "die Datei bleibt: ein anderes Medium hält sie",
+        "play": "{{name}} abspielen",
+        "pause": "{{name}} pausieren"
+      },
+      "cleaned": "Gelöscht: {{media}} Medien, {{files}} Dateien auf der Festplatte.",
       "busy": "Ein Durchlauf läuft bereits: Bitte gleich erneut versuchen.",
       "failed": "Die Bereinigung konnte nicht ausgeführt werden."
     },

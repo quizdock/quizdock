@@ -33,8 +33,6 @@
     "locked": "不再接受新人",
     "lockTooltip": "关闭房间：其他人无法再加入，即使有 PIN",
     "unlockTooltip": "重新允许新的参与者加入房间",
-    "audioTargetLabel": "本测验中谁能听到音频",
-    "audioTargetHint": "本次取代测验的设置。有自己设置的题目保持不变。",
     "preloadNotice": "为避免等待，参与者的设备会在下一题出现前几秒收到其图片、音频或视频——但绝不包括题目文字和选项。精通技术的参与者可能会提前打开它们。",
     "readiness": "下一题媒体已加载：{{ready}} / {{total}} 台设备",
     "readinessNoProjection": "投影未打开",
@@ -164,7 +162,16 @@
     "participantLoading": "已就绪，媒体加载中",
     "sounds": {
       "title": "房间声音",
-      "hint": "投影会播放全部声音。远程参与者也能听到音乐和音效；现场的手机保持静音。",
+      "hint": "投影会播放全部声音。“谁能听到音频”决定还有哪些设备也会播放。",
+      "audioTargetLabel": "谁能听到音频",
+      "audioTargetHint": "适用于整个房间：测验音频、音乐和音效。测验进行中更改，从下一步开始生效。",
+      "loudnessLabel": "音量水平",
+      "loudnessHint": "房间里的所有声音都会调整到这个水平。响亮：音量更大，但不够均匀。安静：非常均匀，请调高功放音量。",
+      "loudness": {
+        "14": "响亮（−14 LUFS，流媒体）",
+        "16": "均衡（−16 LUFS）",
+        "23": "柔和（−23 LUFS，电视广播）"
+      },
       "effects": "音效",
       "tick": "收到回答",
       "ding": "题目开始",
@@ -180,7 +187,14 @@
       "synth": "内置（合成）",
       "fromLibrary": "媒体库中的音频文件…",
       "addSound": "添加音效",
-      "musicLabel": "作答时的背景音乐",
+      "musicLabel": "音频文件",
+      "musicMode": "播放时机",
+      "musicModes": {
+        "answers": "仅作答时",
+        "allGameQuieter": "整场游戏，作答外调低",
+        "allGame": "整场游戏",
+        "custom": "自定义"
+      },
       "noMusic": "无",
       "musicLevel": "音乐",
       "sfxLevel": "音效",
@@ -193,14 +207,59 @@
       "countdownWhen": "计时的最后 5 秒：整秒“滴”，半秒“答”；最后一个“答”省略，归零时敲锣。所有人都作答后停止。",
       "gongWhen": "题目结束时：计时归零，或所有人作答后立即。",
       "musicWhen": "作答期间循环播放，从作答开放时开始。题目自带音频或视频播放时以及题目之间会淡出，之后从原处继续。",
+      "musicWhenDuck": "从大厅到领奖台循环播放：作答期间保持设定音量，其余时间调低。题目或幻灯片播放自带音频或视频时以及暂停期间会淡出，之后从原处继续。",
+      "musicWhenContinuous": "从大厅到领奖台以设定音量循环播放。题目或幻灯片播放自带音频或视频时以及暂停期间会淡出，之后从原处继续。",
       "roomSound": "投影音频",
       "roomSoundHint": "开启：投影按下方音量播放测验、音乐和音效。",
       "roomMutedHint": "关闭：投影静音。下方音量会保留，待恢复时使用。",
       "roomMuted": "房间已静音",
       "media": "媒体",
       "mediaLevel": "媒体",
-      "mediaWhen": "测验自身的音频：题目、幻灯片的音频以及视频的音频。仅作用于投影：远程参与者仍能听到题目。",
-      "fromTheme": "测验主题的音效"
+      "mediaWhen": "测验自身的音频：题目、幻灯片和视频的音频。",
+      "fromTheme": "测验主题的音效",
+      "musicWhenCustom": "游戏的每个阶段播放下方为其设置的音乐。",
+      "musicCustomize": "按阶段自定义",
+      "musicPeriods": {
+        "lobby": "大厅",
+        "reading": "阅读",
+        "answers": "作答",
+        "reveal": "揭晓与排名",
+        "slide": "幻灯片",
+        "podium": "领奖台"
+      },
+      "musicOf": "{{period}}的音乐",
+      "musicLikeGroup": "与有自己声音的阶段相同",
+      "musicLike": "与{{period}}相同（{{file}}）",
+      "musicClearWarning": "移除{{period}}的音乐后，跟随它的阶段也将变为“无”：{{periods}}。",
+      "musicClearCancel": "取消",
+      "musicClearConfirm": "仍然移除",
+      "musicVolumeOf": "{{period}}的音量",
+      "musicRestart": "从头开始",
+      "musicFadeOut": "结尾淡出",
+      "musicUnderStep": "在题目或幻灯片自带声音之下",
+      "musicUnderStepOff": "关闭",
+      "musicUnderStepHint": "为 0 时音乐退出：不会盖住听歌识曲。",
+      "musicLikePlain": "与{{period}}相同",
+      "addAudio": "添加音频",
+      "musicMutedState": "会场音乐已静音",
+      "musicSaved": {
+        "proposed": "推荐",
+        "mine": "我的设置",
+        "save": "保存此设置…",
+        "nameLabel": "设置名称",
+        "saveHint": "保存六个时段（声音、音量、从头播放、淡出）以及媒体播放时的音量。适用于您的账户和您的所有房间。",
+        "cancel": "取消",
+        "confirm": "保存",
+        "taken": "“{{name}}”已存在。",
+        "replace": "替换",
+        "update": "更新“{{name}}”",
+        "saveAs": "另存为其他名称…",
+        "rename": "重命名“{{name}}”",
+        "delete": "删除“{{name}}”",
+        "deleteConfirm": "删除“{{name}}”？",
+        "deleteHint": "房间保留其音乐；该设置将从您的房间中移除。其声音仍保留在您的媒体库中。",
+        "deleteOk": "删除"
+      }
     },
     "slideVideoMuted": "幻灯片的视频静音播放。",
     "phase": {
@@ -229,11 +288,7 @@
     "statusLookingBack": "回看中 · 仅查看",
     "statusQuizOver": "测验结束",
     "beforeStarting": "开始之前",
-    "beforeStartingHint": "测验开始后即固定。",
-    "settingsTabs": {
-      "data": "数据",
-      "screens": "屏幕与声音"
-    },
+    "beforeStartingHint": "测验进行时锁定；下一场测验开始前，可在房间中再次更改。",
     "invite": "邀请玩家",
     "showQuestion": "显示第 {{n}} 题",
     "showSlide": "显示幻灯片",
@@ -283,13 +338,29 @@
     "roomSettings": "大厅设置",
     "roomTabs": {
       "audio": "音频",
+      "music": "音乐",
       "effects": "音效",
-      "motion": "过渡"
+      "screens": "屏幕"
     },
     "media": {
       "image": "图片",
       "video": "视频",
       "audio": "声音"
+    },
+    "volume": {
+      "title": "会场声音",
+      "master": "总音量",
+      "fromProjection": "由投影窗口播放",
+      "mute": "静音会场",
+      "unmute": "恢复会场声音",
+      "more": "所有音频设置",
+      "state": {
+        "none": "没有投影就没有声音：声音由投影窗口播放，请打开它。",
+        "locked": "需要开启声音：在投影窗口中点击一次。",
+        "muted": "会场声音已静音",
+        "silent": "投影静音中",
+        "playing": "投影正在播放"
+      }
     }
   },
   "screen": {

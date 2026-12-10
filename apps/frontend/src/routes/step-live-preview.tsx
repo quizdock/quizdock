@@ -1,11 +1,11 @@
 import type { ThemeValues } from '@quiz-dock/contracts';
-import { Monitor, Pin, PinOff, Smartphone } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { ChevronRight, Monitor, Pin, PinOff, Smartphone } from 'lucide-react';
+import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { Disclosure } from '@/components/ui/disclosure';
 import { Segmented } from '@/components/ui/segmented';
 import { Switch } from '@/components/ui/switch';
+import { Tooltip } from '@/components/ui/tooltip';
 import { type MediaResolver, useMediaUrl } from '@/lib/media-url';
 import { useQuizTheme } from '@/lib/quiz-theme';
 import { useSessionState } from '@/lib/use-session-state';
@@ -46,62 +46,84 @@ export function StepLivePreview({
     true,
     (v): v is boolean => typeof v === 'boolean',
   );
+  // Open at first; opened or folded, it stays so from one step to the next (this tab).
+  const [open, setOpen] = useSessionState(
+    'editor:preview-open',
+    true,
+    (v): v is boolean => typeof v === 'boolean',
+  );
+  const panelId = useId();
   // In the quiz's theme, as the room will see it.
   const theme = useQuizTheme();
   const reveal = canReveal && answer;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const view = useMemo(() => viewOf({ reveal, url, theme }), [...deps, reveal, url, theme]);
+  // Its tools on its title's line: one line less over the screen. Not a Disclosure: a
+  // <summary> cannot hold controls of its own.
   return (
-    <Disclosure
-      title={t('preview.title')}
-      value={t(`preview.${device}`)}
-      rememberAs="question-preview"
-      defaultOpen
-      className={cn(pinned && 'bg-background sticky top-0 z-20 shadow-md')}
+    <section
+      className={cn('rounded-lg border', pinned && 'bg-background sticky top-0 z-20 shadow-md')}
     >
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Segmented
-            size="sm"
-            label={t('preview.device')}
-            value={device}
-            onChange={setDevice}
-            options={[
-              {
-                value: 'projection',
-                label: t('preview.projection'),
-                icon: Monitor,
-              },
-              { value: 'phone', label: t('preview.phone'), icon: Smartphone },
-            ]}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 py-1 pr-1 pl-3">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setOpen(!open)}
+          className="flex items-center gap-2 py-1 text-sm font-medium"
+        >
+          <ChevronRight
+            className={cn(
+              'text-muted-foreground size-4 shrink-0 transition-transform',
+              open && 'rotate-90',
+            )}
           />
-          {canReveal ? (
-            <label className="flex items-center gap-2 text-sm">
-              <Switch
-                checked={answer}
-                onCheckedChange={setAnswer}
-                aria-label={t('preview.showAnswer')}
-              />
-              {t('preview.showAnswer')}
-            </label>
-          ) : null}
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="ml-auto"
-            aria-pressed={pinned}
-            onClick={() => setPinned(!pinned)}
-          >
-            {pinned ? <PinOff /> : <Pin />}
-            {pinned ? t('preview.unpin') : t('preview.pin')}
-          </Button>
-        </div>
-        {/* Pinned, it leaves the form most of the screen. */}
-        <div className={cn(pinned && 'mx-auto w-full max-w-[calc(40dvh*16/9)]')}>
-          <RoomScreen view={view} device={device} />
+          {t('preview.title')}
+        </button>
+        <Segmented
+          size="sm"
+          label={t('preview.device')}
+          value={device}
+          onChange={setDevice}
+          options={[
+            { value: 'projection', label: t('preview.projection'), icon: Monitor },
+            { value: 'phone', label: t('preview.phone'), icon: Smartphone },
+          ]}
+        />
+        {canReveal ? (
+          <label className="flex items-center gap-2 text-sm">
+            <Switch
+              checked={answer}
+              onCheckedChange={setAnswer}
+              aria-label={t('preview.showAnswer')}
+            />
+            {t('preview.showAnswer')}
+          </label>
+        ) : null}
+        <div className="ml-auto">
+          <Tooltip label={pinned ? t('preview.unpin') : t('preview.pin')}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="px-2"
+              aria-label={pinned ? t('preview.unpin') : t('preview.pin')}
+              aria-pressed={pinned}
+              onClick={() => setPinned(!pinned)}
+            >
+              {pinned ? <PinOff /> : <Pin />}
+            </Button>
+          </Tooltip>
         </div>
       </div>
-    </Disclosure>
+      {open ? (
+        <div id={panelId} className="border-t p-3">
+          {/* Pinned, it leaves the form most of the screen. */}
+          <div className={cn(pinned && 'mx-auto w-full max-w-[calc(40dvh*16/9)]')}>
+            <RoomScreen view={view} device={device} />
+          </div>
+        </div>
+      ) : null}
+    </section>
   );
 }

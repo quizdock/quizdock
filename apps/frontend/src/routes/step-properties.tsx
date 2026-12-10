@@ -30,7 +30,6 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
   const media = q.media;
   // The wrong answers greyed, when the question has right ones (not a poll, not an order).
   const markWrong = q.type !== 'ordering' && q.options.some((o) => o.isCorrect);
-  const hasSound = !!media?.audio || media?.visual?.kind === 'video';
   // The types that have a scoring variant name theirs; the others have none to show.
   const scoringLabel = t(`questionForm.scoring.${q.type}.${q.scoring}`, { defaultValue: '' });
   return (
@@ -157,15 +156,9 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
           ]
             .filter(Boolean)
             .join(' · ')}
-          {hasSound ? (
+          {media.audio ? (
             <span className="text-muted-foreground block text-xs">
-              {t('questionForm.audioTargetLabel')} :{' '}
-              {q.audioTarget
-                ? t(`settings.audioTarget.${q.audioTarget}`)
-                : t('questionForm.audioTargetDefault')}
-              {media.audio
-                ? ` · ${t('questionForm.waveformSizeLabel')} : ${t(`questionForm.waveformSize.${q.waveformSize}`)}`
-                : ''}
+              {`${t('questionForm.waveformSizeLabel')} : ${t(`questionForm.waveformSize.${q.waveformSize}`)}`}
             </span>
           ) : null}
         </Row>
@@ -195,7 +188,6 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
 /** How a slide is run, read-only: its time, its media, its background. */
 export function SlideProperties({ slide: s }: { slide: QuizDetailDtoSlidesItem }) {
   const { t } = useTranslation('editor');
-  const hasSound = (!!s.videoMediaId && s.videoSound) || !!s.audioMediaId;
   return (
     <dl className="bg-background rounded-xl border px-4">
       <Row label={t('slideForm.displayLegend')}>
@@ -221,15 +213,9 @@ export function SlideProperties({ slide: s }: { slide: QuizDetailDtoSlidesItem }
             ]
               .filter(Boolean)
               .join(' · ')}
-            {hasSound ? (
+            {s.audioMediaId ? (
               <span className="text-muted-foreground block text-xs">
-                {t('questionForm.audioTargetLabel')} :{' '}
-                {s.audioTarget
-                  ? t(`settings.audioTarget.${s.audioTarget}`)
-                  : t('questionForm.audioTargetDefault')}
-                {s.audioMediaId
-                  ? ` · ${t('questionForm.waveformSizeLabel')} : ${t(`questionForm.waveformSize.${s.waveformSize}`)}`
-                  : ''}
+                {`${t('questionForm.waveformSizeLabel')} : ${t(`questionForm.waveformSize.${s.waveformSize}`)}`}
               </span>
             ) : null}
           </>

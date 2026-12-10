@@ -261,5 +261,10 @@
     "duplicate_quiz": "Un quiz aparece una sola vez en una selección.",
     "quiz_not_found": "Este quiz no se puede añadir: no es tuyo ni está compartido contigo.",
     "nothing_to_save": "Esta sala no jugó ningún quiz que puedas guardar en una selección."
+  },
+  "music": {
+    "name_invalid": "El nombre de un ajuste tiene de 1 a 60 caracteres.",
+    "name_taken": "Uno de sus ajustes ya tiene este nombre.",
+    "not_found": "Este ajuste de música ya no existe."
   }
 }

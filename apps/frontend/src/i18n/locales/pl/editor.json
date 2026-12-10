@@ -21,33 +21,20 @@
   },
   "settings": {
     "title": "Ustawienia",
+    "dialogTitle": "Ustawienia quizu",
     "titleLabel": "Tytuł",
     "descriptionLabel": "Opis",
     "descriptionPlaceholder": "Opis (opcjonalnie)…",
     "save": "Zapisz",
     "soundLegend": "Dźwięk",
-    "soundSummary": "{{lufs}} LUFS · {{target}} · pauza {{tail}} s",
+    "soundTailSummary": "pauza {{tail}} s",
     "mediaTailLabel": "Pauza po multimediach",
     "mediaTailHelp": "Gdy nagranie lub film pytania trwa dłużej niż jego czas, pytanie zostaje wydłużone do końca odtwarzania plus tę pauzę: nic nie jest ucinane w trakcie.",
     "seconds": "s",
-    "loudnessLabel": "Wyrównanie głośności",
-    "loudnessHelp": "Poziom, do którego przy odtwarzaniu sprowadzane jest każde nagranie i każdy film quizu, aby głośność była taka sama od pytania do pytania. Pliki nie są zmieniane.",
-    "loudness": {
-      "14": "Głośno (−14 LUFS, streaming)",
-      "16": "Zrównoważenie (−16 LUFS)",
-      "23": "Cicho (−23 LUFS, nadawanie)"
-    },
-    "audioTargetLabel": "Kto słyszy dźwięk",
-    "audioTargetHelp": "Które urządzenia odtwarzają nagrania i filmy quizu. Uczestnicy na sali widzą projekcję: ich telefony milczą, chyba że wybrano „Każde urządzenie”, co daje echo, jeśli są w jednym pomieszczeniu. Pytanie może mieć inne ustawienie, a prowadzący może je zmienić na czas sesji.",
-    "audioTarget": {
-      "projection": "Tylko projekcja",
-      "projection_remote": "Projekcja i zdalni uczestnicy",
-      "everyone": "Każde urządzenie"
-    },
     "sharingLegend": "Język i udostępnianie",
     "feedbackDescription": "Co uczestnicy myślą o quizie: na koniec rozgrywki mogą ocenić go w skali do 5 i zostawić komentarz.",
     "themeDescription": "Wygląd quizu na projekcji i telefonach graczy, od pokoju po podium.",
-    "soundDescription": "Jak odtwarzane są audio i filmy quizu: na tym samym poziomie od pytania do pytania, na wybranych urządzeniach, z przerwą przed przejściem dalej.",
+    "soundTailDescription": "Pauza po dźwięku lub filmie pytania, zanim quiz pójdzie dalej. Poziom dźwięku i to, kto słyszy dźwięk, ustawia się w pokoju.",
     "sharingDescription": "Język, w którym napisano quiz, i kto może go zobaczyć. Licencja i tagi pozwalają udostępnić go jako szablon.",
     "sharingSummary_one": "{{license}} · {{count}} tag",
     "sharingSummary_few": "{{license}} · {{count}} tagi",
@@ -278,9 +265,6 @@
     "revealDelayLabel": "Wyświetlanie odpowiedzi (s)",
     "revealDelayPlaceholder": "auto",
     "revealDelayHint": "W trybie automatycznym: jak długo poprawna odpowiedź pozostaje na ekranie przed przejściem dalej. Puste = ustawienie instancji.",
-    "audioTargetLabel": "Kto słyszy ten dźwięk",
-    "audioTargetHint": "Które urządzenia odtwarzają nagranie lub film tego pytania. „Każde urządzenie” obejmuje telefony na sali, co daje echo, jeśli są w jednym pomieszczeniu.",
-    "audioTargetDefault": "Ustawienie quizu w pokoju",
     "waveformSizeLabel": "Rozmiar wykresu fali",
     "waveformSizeHint": "Jak gruby jest wykres fali nagrania na projekcji i na telefonach.",
     "waveformPreview": "Podgląd wykresu fali",
@@ -698,7 +682,12 @@
         "mine": "Moje multimedia",
         "instance": "Multimedia globalne"
       },
-      "instanceEmpty": "Administratorzy nie udostępnili jeszcze żadnych multimediów globalnych tego rodzaju."
+      "instanceEmpty": "Administratorzy nie udostępnili jeszcze żadnych multimediów globalnych tego rodzaju.",
+      "preview": {
+        "audio": "Odsłuchaj {{name}}",
+        "video": "Odtwórz {{name}}"
+      },
+      "stopPreview": "Zatrzymaj"
     },
     "creditLabel": "Autorstwo",
     "creditPlaceholder": "np. Zdjęcie: Lin Wei, CC BY 4.0, openverse.org",

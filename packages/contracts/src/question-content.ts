@@ -2,7 +2,6 @@ import { z } from 'zod';
 import { backgroundFields, noBackgroundConflict } from './background';
 import { IMAGE_CHOICE_OPTION_COUNTS, OPTION_ALT_MAX } from './image-choice';
 import {
-  AUDIO_TARGETS,
   MEDIA_POSITIONS,
   mediaStyleSchema,
   WAVEFORM_SIZES,
@@ -269,8 +268,6 @@ export const questionContentSchema = z
       .max(REVEAL_DELAY_S.max)
       .nullable()
       .optional(),
-    // Which devices play its sound; null = the game's default.
-    audioTarget: z.enum(AUDIO_TARGETS).nullable().optional(),
     // How thick its waveform is drawn on the screens.
     waveformSize: z.enum(WAVEFORM_SIZES).default('M'),
     // Listen first: the timer starts when the media ends (a known duration is needed).

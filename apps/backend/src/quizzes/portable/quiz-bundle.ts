@@ -3,10 +3,6 @@ import {
   mediaStyleSchema,
   questionFiftySchema,
   questionHintSchema,
-  AUDIO_TARGET_DEFAULT,
-  type AudioTarget,
-  LOUDNESS_TARGET_LUFS,
-  type LoudnessTarget,
   MEDIA_TAIL_DEFAULT_S,
 } from '@quiz-dock/contracts';
 import { ZodError } from 'zod';
@@ -235,7 +231,6 @@ function questionOut(
   }
   if (q.scoring !== 'standard') item.scoring = q.scoring;
   if (q.revealDelayS !== null) item.revealDelayS = q.revealDelayS;
-  if (q.audioTarget) item.audioTarget = q.audioTarget;
   if (q.waveformSize && q.waveformSize !== 'M') item.waveformSize = q.waveformSize;
   if (q.mediaPosition && q.mediaPosition !== 'bottom') item.mediaPosition = q.mediaPosition;
   const style = mediaStyleSchema.safeParse(q.mediaStyle ?? {});
@@ -317,7 +312,6 @@ function slideOut(
     if (s.waveformSize !== 'hidden') item.waveformSize = s.waveformSize;
   }
   if (s.displayDelayS !== null) item.displayDelayS = s.displayDelayS;
-  if (s.audioTarget) item.audioTarget = s.audioTarget;
   return item;
 }
 
@@ -363,8 +357,6 @@ export function toBundle(
       license: quiz.license,
       feedbackEnabled: quiz.feedbackEnabled,
       mediaTailS: quiz.mediaTailS,
-      loudnessTargetLufs: quiz.loudnessTargetLufs as LoudnessTarget,
-      audioTarget: quiz.audioTarget,
       cover: quiz.coverMediaId ? pathFor(quiz.coverMediaId) : null,
     },
     media: Object.fromEntries(
@@ -404,8 +396,6 @@ export interface ImportedQuiz {
   language: string;
   feedbackEnabled: boolean;
   mediaTailS: number;
-  loudnessTargetLufs: LoudnessTarget;
-  audioTarget: AudioTarget;
   coverMediaId: string | null;
   /** Store fields, defaulted when the bundle predates them (`docs/quiz-bundle.md`). */
   slug: string;
@@ -554,7 +544,6 @@ export function fromBundle(
             videoSound: it.videoSound,
             audioMediaId: it.audio ? idFor(it.audio) : null,
             waveformSize: it.waveformSize,
-            audioTarget: it.audioTarget ?? null,
             textTone: bg.textTone,
             textOutline: it.textOutline,
             displayDelayS: it.displayDelayS,
@@ -583,7 +572,6 @@ export function fromBundle(
           textOutline: it.textOutline,
           timeLimitS: it.timeLimitS,
           revealDelayS: it.revealDelayS,
-          audioTarget: it.audioTarget ?? null,
           waveformSize: it.waveformSize,
           mediaPosition: it.mediaPosition,
           mediaStyle: it.mediaStyle ?? null,
@@ -634,8 +622,6 @@ export function fromBundle(
     language: quiz.language ?? instanceLanguage(),
     feedbackEnabled: quiz.feedbackEnabled ?? true,
     mediaTailS: quiz.mediaTailS ?? MEDIA_TAIL_DEFAULT_S,
-    loudnessTargetLufs: quiz.loudnessTargetLufs ?? LOUDNESS_TARGET_LUFS,
-    audioTarget: quiz.audioTarget ?? AUDIO_TARGET_DEFAULT,
     coverMediaId: quiz.cover ? idFor(quiz.cover) : null,
     slug: quiz.slug ?? slugOf({ slug: null, title: quiz.title }),
     namespace: quiz.namespace ?? null,

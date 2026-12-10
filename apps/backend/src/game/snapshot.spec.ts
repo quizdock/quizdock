@@ -1,7 +1,6 @@
 import {
   buildQuestionStart,
   buildSnapshot,
-  gameAudioTarget,
   hintMediaIds,
   refreshSnapshotForm,
   slideTitle,
@@ -247,11 +246,10 @@ describe('buildSnapshot', () => {
     expect(snap.questions[1]).toMatchObject({ timeLimitS: 20, timerAfterMedia: false });
   });
 
-  it('brings sounds to the quiz’s level', () => {
+  it('brings sounds to the room’s level (SPECIFICATIONS-MEDIA §11)', () => {
     const peaks = new Array(200).fill(0.4);
     const snap = buildSnapshot(
       quiz({
-        loudnessTargetLufs: -23,
         questions: [
           {
             ...baseQuestion,
@@ -268,53 +266,47 @@ describe('buildSnapshot', () => {
           },
         ],
       } as never),
+      new Map(),
+      -23,
     );
     expect(snap.questions[0].media.audio?.gainDb).toBe(-5);
   });
 
-  it('tells who hears a question: its own target, else the host’s lobby choice, else the quiz’s', () => {
+  it('tells who hears a question with a sound: the room’s setting', () => {
     const peaks = new Array(200).fill(0.4);
     const sound = { url: '/a', kind: 'audio', durationMs: 1000, peaks };
     const snap = buildSnapshot(
       quiz({
-        audioTarget: 'projection',
         questions: [
           { ...baseQuestion, type: 'poll', pointsMode: 'none', audioMedia: sound },
-          {
-            ...baseQuestion,
-            id: 'q2',
-            type: 'poll',
-            pointsMode: 'none',
-            audioMedia: sound,
-            audioTarget: 'everyone',
-          },
           { ...baseQuestion, id: 'q3', type: 'poll', pointsMode: 'none' },
         ],
       } as never),
     );
-    const start = (i: number, lobby: 'projection_remote' | '') =>
-      buildQuestionStart(snap.questions[i], i, 0, 0, gameAudioTarget(snap, lobby), null);
-    expect(start(0, '').audioTarget).toBe('projection');
-    expect(start(0, 'projection_remote').audioTarget).toBe('projection_remote');
-    // A question's own choice wins over the host's.
-    expect(start(1, 'projection_remote').audioTarget).toBe('everyone');
+    expect(buildQuestionStart(snap.questions[0], 0, 0, 0, 'everyone', null).audioTarget).toBe(
+      'everyone',
+    );
     // Nothing to hear, nothing said.
-    expect(start(2, '')).not.toHaveProperty('audioTarget');
-    // Older snapshots, without the field: the default.
-    expect(gameAudioTarget({ ...snap, audioTarget: undefined }, '')).toBe('projection_remote');
+    expect(buildQuestionStart(snap.questions[1], 1, 0, 0, 'everyone', null)).not.toHaveProperty(
+      'audioTarget',
+    );
   });
 
-  it('follows the editor’s audio targets in a running game', () => {
-    const sound = { url: '/a', kind: 'audio', durationMs: 1000, peaks: new Array(200).fill(0) };
+  it('follows the room’s loudness target in a running game, the media frozen', () => {
+    const sound = {
+      url: '/a',
+      kind: 'audio',
+      durationMs: 1000,
+      peaks: new Array(200).fill(0),
+      loudnessLufs: -18,
+      peakDbfs: -6,
+    };
     const q = { ...baseQuestion, type: 'poll', pointsMode: 'none', audioMedia: sound };
     const frozen = buildSnapshot(quiz({ questions: [q] } as never));
-    const edited = quiz({
-      audioTarget: 'everyone',
-      questions: [{ ...q, audioTarget: 'projection' }],
-    } as never);
-    const fresh = refreshSnapshotForm(frozen, edited);
-    expect(fresh.audioTarget).toBe('everyone');
-    expect(fresh.questions[0].audioTarget).toBe('projection');
+    expect(frozen.questions[0].media.audio?.gainDb).toBe(2);
+    const fresh = refreshSnapshotForm(frozen, quiz({ questions: [q] } as never), -23);
+    expect(fresh.questions[0].media.audio?.gainDb).toBe(-5);
+    expect(fresh.questions[0].media.audio?.url).toBe('/a');
   });
 
   it('plays a video with its own gain', () => {

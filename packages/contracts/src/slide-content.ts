@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { backgroundStyleSchema, gradientSchema } from './background';
-import { AUDIO_TARGETS, MEDIA_POSITIONS, mediaStyleSchema, WAVEFORM_SIZES } from './question-media';
+import { MEDIA_POSITIONS, mediaStyleSchema, WAVEFORM_SIZES } from './question-media';
 import { SLIDE_TWO_SOUNDS, SLIDE_TWO_VISUALS } from './slide-media';
 
 const blockId = z.string().min(1).max(64);
@@ -69,8 +69,6 @@ export const slideContentSchema = z
     audioMediaId: z.string().length(26).nullable().optional(),
     /** Hidden by default: the sound plays, the console alone draws it. */
     waveformSize: z.enum(WAVEFORM_SIZES).default('hidden'),
-    /** Who hears the slide's sound; null = the game's target. */
-    audioTarget: z.enum(AUDIO_TARGETS).nullable().optional(),
     textTone: z.enum(['light', 'dark']).default('light'),
     textOutline: z.boolean().default(true),
     // Auto-mode display time: null = engine default, 0 = manual override, else seconds.

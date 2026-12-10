@@ -5,10 +5,10 @@
  * API REST du builder de quiz et des restitutions
  * OpenAPI spec version: 0.1.0
  */
-import type { MediaSweepResultDtoResult } from './mediaSweepResultDtoResult';
+import type { MediaCleanupResultDtoResult } from './mediaCleanupResultDtoResult';
 
-export interface MediaSweepResultDto {
+export interface MediaCleanupResultDto {
   ran: boolean;
   /** @nullable */
-  result: MediaSweepResultDtoResult;
+  result: MediaCleanupResultDtoResult;
 }

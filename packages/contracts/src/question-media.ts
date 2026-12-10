@@ -101,7 +101,7 @@ export const NO_QUESTION_MEDIA: QuestionMedia = { visual: null, audio: null };
 /**
  * Where every sound is brought at playback, in LUFS. Nothing is re-encoded: the
  * loudness is measured once at upload (EBU R128 / ITU-R BS.1770) and a gain is
- * applied when the sound plays, the way ReplayGain does. A quiz picks one of
+ * applied when the sound plays, the way ReplayGain does. The room picks one of
  * three levels:
  * - `-14` loud — the streaming level (music platforms, video sites);
  * - `-16` balanced — the default, voice and music alike (AES, mobile listening);
@@ -115,7 +115,7 @@ export const LOUDNESS_TARGET_LUFS: LoudnessTarget = -16;
 const HEADROOM_DBFS = -1;
 
 /**
- * Gain that brings a sound to the target (the quiz's, {@link LOUDNESS_TARGET_LUFS}
+ * Gain that brings a sound to the target (the room's, {@link LOUDNESS_TARGET_LUFS}
  * by default), never so much that
  * its peak would clip. 0 when the sound was never measured.
  */
@@ -203,22 +203,12 @@ export type MediaStyle = z.infer<typeof mediaStyleSchema>;
  *   game in one room sounds the same, a remote player hears the question);
  * - `everyone` — every device, room phones included (echo if they share a room).
  *
- * A quiz sets a default, a question may override it, the host may replace the
- * quiz default for one game from the lobby. A device not targeted shows the
- * video muted, or the image.
+ * The room's setting alone, for every step (SPECIFICATIONS-MEDIA §11). A device not
+ * targeted shows the video muted, or the image.
  */
 export const AUDIO_TARGETS = ['projection', 'projection_remote', 'everyone'] as const;
 export type AudioTarget = (typeof AUDIO_TARGETS)[number];
 export const AUDIO_TARGET_DEFAULT: AudioTarget = 'projection_remote';
-/** The target a question plays with: its own, else the game's, else the quiz's. */
-export function resolveAudioTarget(
-  question: AudioTarget | null | undefined,
-  session: AudioTarget | null | undefined,
-  quiz: AudioTarget | null | undefined,
-): AudioTarget {
-  return question ?? session ?? quiz ?? AUDIO_TARGET_DEFAULT;
-}
-
 /** Whether a device plays the sound: the projection, a remote player, a player in the room. */
 export function playsSound(target: AudioTarget, device: 'projection' | 'remote' | 'room'): boolean {
   if (device === 'projection') return true;

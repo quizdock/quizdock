@@ -260,5 +260,10 @@
     "duplicate_quiz": "A quiz appears only once in a selection.",
     "quiz_not_found": "This quiz cannot be added: it is neither yours nor shared with you.",
     "nothing_to_save": "This lobby played no quiz you can keep in a selection."
+  },
+  "music": {
+    "name_invalid": "A setting’s name takes 1 to 60 characters.",
+    "name_taken": "A setting of yours already has this name.",
+    "not_found": "This music setting no longer exists."
   }
 }

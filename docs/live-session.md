@@ -69,10 +69,14 @@ The media brief (`specifications/SPECIFICATIONS-MEDIA.md` §5) as built:
 - **Presence** — a participant joins *in the room* or *remote*
   (`player:peek` tells the join form whether the quiz plays sound; `presence`
   on `player:join`, kept on the player record).
-- **Audio target** — which devices play a question's sound: the question's own,
-  else the host's lobby choice (`host:options.audioTarget`, stored on the
-  session), else the quiz's. Resolved into `question:start` and
-  `media:preload`; the screens get the session default in `game:media`.
+- **Audio target** — which devices play the sound: the room's setting alone
+  (`host:sounds.audioTarget`, kept with the room's sounds and from one quiz to
+  the next). Read at each step into `question:start`, `slide:show` and
+  `media:preload`; every device gets it in `game:media`, again when it changes.
+- **Loudness** — every sound the room plays is brought to the room's target
+  (`host:sounds.loudnessTargetLufs`: −14, −16 by default, −23): a quiz's media
+  through the snapshot (their gains follow the target at each step), the music
+  and the effects through `room:sounds.gains`.
 - **Preload** — `media:preload` goes to every device with only what it will
   show or play (`preload.ts`): the first question from the lobby, then the next
   one with each reveal, plus the images of the slides before it. Phones load

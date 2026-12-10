@@ -25,6 +25,8 @@ import type {
   QuestionHintPayload,
   QuestionStartPayload,
   QuestionTimePayload,
+  MusicSettingSummary,
+  RoomAudioPayload,
   RoomSoundsPayload,
   RoomSelectionPayload,
   RoomStandingsPayload,
@@ -33,6 +35,7 @@ import type {
   SessionNotice,
   SlideShowPayload,
   ThemeValues,
+  MusicPeriod,
 } from '@quiz-dock/contracts';
 import i18next from 'i18next';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -117,6 +120,8 @@ export interface GameView {
   autoNextAt: number | null;
   /** Durée totale (ms) de l'attente d'enchaînement auto, pour la barre. */
   autoNextMs: number | null;
+  /** The music period auto-next leads to (SPECIFICATIONS-MEDIA §9.3), `null` without one. */
+  autoNextPeriod: MusicPeriod | null;
   /** Titre du quiz (récap console hôte), `null` tant que le sommaire n'est pas reçu. */
   quizTitle: string | null;
   quizId: string | null;
@@ -151,6 +156,10 @@ export interface GameView {
   nav: { prev: GameStep | null; next: GameStep | null; review: boolean } | null;
   /** The room's game sounds (#93); null until told. */
   sounds: RoomSoundsPayload | null;
+  /** What the room hears, from its projection (the console's volume button). */
+  roomAudio: RoomAudioPayload | null;
+  /** The host's saved music settings (their consoles only). */
+  musicSettings: MusicSettingSummary[] | null;
   /** Whether the room's screens move between steps (UI system §1.8); null until told. */
   motion: boolean | null;
   /**
@@ -225,6 +234,7 @@ export const INITIAL_VIEW: GameView = {
   pausedRemainingMs: null,
   autoNextAt: null,
   autoNextMs: null,
+  autoNextPeriod: null,
   quizTitle: null,
   quizId: null,
   quizDescription: null,
@@ -244,6 +254,8 @@ export const INITIAL_VIEW: GameView = {
   youReady: false,
   lobbyCount: null,
   sounds: null,
+  roomAudio: null,
+  musicSettings: null,
   motion: null,
   listed: null,
   hint: null,
@@ -440,6 +452,7 @@ export function useGameSession(pin: string, role: LiveRole, opts: { follow?: boo
         pausedRemainingMs: p.remainingMs ?? null,
         autoNextAt: p.autoNextAt ?? null,
         autoNextMs: p.autoNextMs ?? null,
+        autoNextPeriod: p.autoNextPeriod ?? null,
       });
     const onOutline = (p: GameOutlinePayload) =>
       patch({
@@ -506,6 +519,9 @@ export function useGameSession(pin: string, role: LiveRole, opts: { follow?: boo
     const onLobbyYou = (p: { ready: boolean }) => patch({ youReady: p.ready });
     const onLobbyCount = (p: { ready: number; total: number }) => patch({ lobbyCount: p });
     const onSounds = (p: RoomSoundsPayload) => patch({ sounds: p });
+    const onRoomAudio = (p: RoomAudioPayload) => patch({ roomAudio: p });
+    const onMusicSettings = (p: { settings: MusicSettingSummary[] }) =>
+      patch({ musicSettings: p.settings });
     const onMotion = (p: { on: boolean }) => patch({ motion: p.on });
     const onListed = (p: { on: boolean; offered: boolean }) => patch({ listed: p });
     // The host paired this projection window: its token keeps it so through reloads.
@@ -603,6 +619,8 @@ export function useGameSession(pin: string, role: LiveRole, opts: { follow?: boo
       'lobby:you': onLobbyYou,
       'lobby:count': onLobbyCount,
       'room:sounds': onSounds,
+      'room:audio': onRoomAudio,
+      'room:music-settings': onMusicSettings,
       'room:motion': onMotion,
       'room:listed': onListed,
       'screen:paired': onPaired,

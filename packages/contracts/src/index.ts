@@ -17,6 +17,7 @@ export * from './question-media';
 export * from './question-content';
 export * from './quiz-terms';
 export * from './quiz-duration';
+export * from './room-music';
 export * from './slide-content';
 export * from './slide-media';
 export * from './admin/settings';
@@ -26,7 +27,16 @@ import type { ParticipantAccess } from './preferences';
 import type { ThemeValues } from './theme';
 import type { BackgroundStyle } from './background';
 import type {
+  MusicPeriod,
+  MusicPeriods,
+  MusicPreset,
+  MusicSettingSummary,
+  MusicSettings,
+  RoomMusicSetting,
+} from './room-music';
+import type {
   AudioTarget,
+  LoudnessTarget,
   LiveAudio,
   LiveQuestionMedia,
   MediaPosition,
@@ -189,7 +199,7 @@ export interface QuestionStartPayload {
   prompt: string;
   /** Visual and sound of the question; both null when it has none. */
   media: LiveQuestionMedia;
-  /** Which devices play its sound, resolved for this game (present when it has one). */
+  /** Which devices play its sound: the room's setting (present when it has one). */
   audioTarget?: AudioTarget;
   options?: PublicOption[];
   /** image_choice: several pictures may be picked (absent = one). */
@@ -325,7 +335,7 @@ export interface SlideShowPayload {
   style?: MediaStyle;
   /** The slide's sound (#125); never with a video that plays its own. */
   audio?: LiveAudio | null;
-  /** Which devices play the slide's sound, resolved for this game (present when it has one). */
+  /** Which devices play the slide's sound: the room's setting (present when it has one). */
   audioTarget?: AudioTarget;
   /** When every device starts the slide's videos and sound (server ms epoch; present when it has some). */
   mediaStartAt?: number;
@@ -415,6 +425,8 @@ export interface GameModePayload {
   remainingMs?: number;
   autoNextAt?: number;
   autoNextMs?: number;
+  /** The music period that auto-next leads to (SPECIFICATIONS-MEDIA §9.3). */
+  autoNextPeriod?: MusicPeriod;
 }
 
 /** Nouveau timing serveur autoritatif de la question courante (ajustement chrono). */
@@ -530,7 +542,7 @@ export interface LeaderboardPayload {
  */
 /**
  * The room's game sounds (#93, SPECIFICATIONS-MEDIA §9): a tick at each answer,
- * a gong when a question ends, a background track while players answer. The
+ * a gong when a question ends, a music per period (§9.3). The
  * effects are synthesised unless a sample replaces them; the levels are the
  * MUSIC and SFX buses'. Played by the projection and remote participants only.
  */
@@ -547,11 +559,16 @@ export interface RoomSoundsPayload {
   dingUrl: string | null;
   /** The countdown's sample: its tic, and its tac played lower. */
   countdownUrl: string | null;
-  /** The background track, looped while players answer; null = none. */
-  musicUrl: string | null;
-  /** Levels of the MUSIC and SFX buses, 0..1. */
-  musicLevel: number;
+  /** The music of each period of the game (SPECIFICATIONS-MEDIA §9.3). */
+  music: MusicPeriods;
+  /** The preset the periods were filled from, or `custom`. */
+  musicPreset: MusicPreset;
+  /** The MUSIC bus's level under a question's or a slide's own sound, 0..1 (0: out). */
+  musicUnderStep: number;
+  /** The SFX bus's level, 0..1. */
   sfxLevel: number;
+  /** The MUSIC bus's level, 0..1, over each period's own volume. */
+  musicLevel: number;
   /** A bus the host switched off for the room, its level kept for when it is back. */
   musicMuted: boolean;
   sfxMuted: boolean;
@@ -560,7 +577,34 @@ export interface RoomSoundsPayload {
   mediaMuted: boolean;
   /** Every sound of the room off at once, from the console; the buses keep their settings. */
   muted: boolean;
+  /** The room's master, 0..1, over every bus: what the console's volume button sets. */
+  masterLevel: number;
+  /** The host's saved setting the music came from, null for a preset or rows set by hand. */
+  musicSetting: RoomMusicSetting | null;
+  /**
+   * Each library sound's loudness correction (dB, by URL), as a quiz's media get
+   * (`playbackGainDb`): the music and the effects all sound at the same loudness. A
+   * sound missing here plays as it is.
+   */
+  gains: Record<string, number>;
+  /** Which devices play the room's sound (SPECIFICATIONS-MEDIA §11): its setting alone. */
+  audioTarget: AudioTarget;
+  /** The level every sound of the room is brought to, LUFS (§11). */
+  loudnessTargetLufs: LoudnessTarget;
 }
+
+/**
+ * What the room hears, for the console's volume button: no projection open (`none`),
+ * one whose sound waits for its unlocking click (`locked`), one silent or playing.
+ * `level` is the projection's output on the meter's steps (0..ROOM_AUDIO_STEPS), measured there.
+ */
+export interface RoomAudioPayload {
+  state: 'none' | 'locked' | 'silent' | 'playing';
+  level: number;
+}
+
+/** The steps of the room's meter: 0 silent, 6 close to clipping. */
+export const ROOM_AUDIO_STEPS = 6;
 
 /** What the host sets (media ids, not URLs); every field optional. */
 export interface RoomSoundsSettings {
@@ -568,19 +612,23 @@ export interface RoomSoundsSettings {
   gong?: boolean;
   countdown?: boolean;
   ding?: boolean;
-  /** A media id of the library ('' = back to the synthesised effect / no track). */
+  /** A media id of the library ('' = back to the synthesised effect). */
   tickId?: string;
   gongId?: string;
   dingId?: string;
   countdownId?: string;
-  musicId?: string;
-  musicLevel?: number;
+  music?: MusicSettings;
+  musicUnderStep?: number;
   sfxLevel?: number;
+  musicLevel?: number;
   musicMuted?: boolean;
   sfxMuted?: boolean;
   mediaLevel?: number;
   mediaMuted?: boolean;
   muted?: boolean;
+  masterLevel?: number;
+  audioTarget?: AudioTarget;
+  loudnessTargetLufs?: LoudnessTarget;
 }
 
 /**
@@ -697,6 +745,14 @@ export interface ClientToServerEvents {
    */
   /** The room's game sounds (#93), at any time (a volume may move mid-quiz). */
   'host:sounds': (p: { pin: string } & RoomSoundsSettings) => void;
+  /**
+   * The room's music by period saved under a name, for the host's other rooms. `replace`
+   * overwrites a setting of that name; without it, a name taken is refused
+   * (`music.name_taken`).
+   */
+  'host:music:save': (p: { pin: string; name: string; replace?: boolean }) => void;
+  'host:music:rename': (p: { pin: string; id: string; name: string }) => void;
+  'host:music:delete': (p: { pin: string; id: string }) => void;
   /** Whether the room's screens move between steps (UI system §1.8), at any time. */
   'host:motion': (p: { pin: string; on: boolean }) => void;
   /** The room on the home page's list, or off it (`LOBBY_LISTING`), at any time. */
@@ -736,14 +792,13 @@ export interface ClientToServerEvents {
    * Règle les deux autres options de session depuis le lobby, **avant** le
    * démarrage (RG-15, RG-16) : suivi individuel et nom affiché choisi. Refusé une
    * fois la partie lancée ; les joueurs connectés voient l'avis changer (`notice`).
+   * The audience's language alone changes at any time but in an ended room.
    */
   'host:options': (p: {
     pin: string;
     personalTracking?: boolean;
     pickOwnName?: boolean;
-    /** Replaces the quiz's default audio target for this game (questions with their own keep it). */
-    audioTarget?: AudioTarget;
-    /** The language of the audience's screens for the whole room (#209); '' = each quiz's. */
+    /** The language of the audience's screens for the whole room (#209); '' = each quiz's. Live too. */
     audienceLanguage?: string;
   }) => void;
   /** Bascule le rythme manuel/auto en cours de partie (§8). */
@@ -821,6 +876,8 @@ export interface ClientToServerEvents {
   'media:ready': (p: { pin: string; questionIndex: number; slideIndex?: number }) => void;
   /** The projection's playback position of the current sound (relayed to the room). */
   'media:position': (p: { pin: string } & MediaPositionPayload) => void;
+  /** The projection's sound, for the consoles' meter: unlocked or not, and its level (0..ROOM_AUDIO_STEPS). */
+  'screen:audio': (p: { pin: string; unlocked: boolean; level: number }) => void;
   ping: (p: { t0: number }) => void;
 }
 
@@ -934,6 +991,10 @@ export interface ServerToClientEvents {
   'room:info': (p: { name: string | null; hostName: string }) => void;
   /** The room's game sounds (#93): on attach, and when the host changes them. */
   'room:sounds': (p: RoomSoundsPayload) => void;
+  /** To the consoles: what the room hears, from its projection (`RoomAudioPayload`). */
+  'room:audio': (p: RoomAudioPayload) => void;
+  /** The host's saved music settings, to their consoles: on attaching, and on each change. */
+  'room:music-settings': (p: { settings: MusicSettingSummary[] }) => void;
   /**
    * Whether the room's screens move between steps (UI system §1.8): on attach, and
    * when the host switches it. A new room starts from the instance's `LIVE_MOTION`.
@@ -1002,7 +1063,7 @@ export interface ServerToClientEvents {
     hasSound: boolean;
     /** Whether any question or slide carries a media (the lobby then says they are sent ahead). */
     hasMedia: boolean;
-    /** The game's default audio target: the host's lobby choice, else the quiz's. */
+    /** Which devices play the sound: the room's setting (SPECIFICATIONS-MEDIA §11). */
     audioTarget: AudioTarget;
     /**
      * The language of the audience's screens (#209), a BCP 47 tag: the host's choice for

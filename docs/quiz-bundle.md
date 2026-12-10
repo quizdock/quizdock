@@ -80,8 +80,6 @@ Contributors changing the bundle schema or a content schema run
     "license": "CC-BY-4.0",
     "feedbackEnabled": true,
     "mediaTailS": 3,
-    "loudnessTargetLufs": -16,
-    "audioTarget": "projection_remote",
     "cover": "media/cover.jpg"
   },
   "media": {
@@ -132,14 +130,9 @@ Contributors changing the bundle schema or a content schema run
 - `quiz.mediaTailS` (version 3, 0–30, default 1): the pause kept after a
   question's audio or video. A media longer than its question stretches the
   question to the end of the media plus this pause — nothing is cut mid-play.
-- `quiz.loudnessTargetLufs` (version 3): the level audio and videos are
-  brought to at playback — `-14` loud (streaming), `-16` balanced (default),
-  `-23` calm (broadcast). The files are never re-encoded.
-- `quiz.audioTarget` (version 3): which devices play the audio —
-  `projection`, `projection_remote` (default: the projection and the remote
-  participants) or `everyone` (phones on site included). A question may carry its
-  own `audioTarget`; omitted, it follows the quiz (or the host's choice for a
-  session).
+- `quiz.loudnessTargetLufs`, `quiz.audioTarget` and an item's `audioTarget`
+  (versions 3 and 5): read and ignored. The playback level and who hears the
+  audio are the lobby's settings; an export no longer writes them.
 - A question's `media` is its visual (an image or an MP4), `audio` its audio file
   (an MP3 or an M4A). Never both a video and an audio: the video carries its own.
 - `waveformSize` (version 3): how thick its audio's waveform is drawn — `S`,
@@ -148,7 +141,7 @@ Contributors changing the bundle schema or a content schema run
 - Slides with media (version 5), set like a question's: `video` (an MP4 filling
   the slide behind its content) with `videoLoop` and `videoSound` (both `true`
   when omitted), `audio` (an audio file) with its `waveformSize` (`hidden` when
-  omitted), and the slide's own `audioTarget`. A slide plays **one audio at
+  omitted). A slide plays **one audio at
   most**: a video with its audio and an `audio` together are refused
   (`slide.two_sounds`).
 - Image choice (version 6): a question of type `image_choice` has 2 or 4

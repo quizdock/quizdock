@@ -38,6 +38,7 @@ import { RoomVariables } from '../game/slide-variables';
 import { ReadinessMeter } from '../game/media/readiness-meter';
 import { anchorOf, followed } from '../game/media/followed';
 import { SoundUnlockOverlay } from '../game/media/sound-unlock-overlay';
+import { useReportRoomAudio } from '../game/media/room-audio';
 import { BACKDROP_EDGE, Surface } from '../game/surface';
 import { revealOf } from '../game/media/media-frame';
 import { FiftyNotice } from '../game/fifty-notice';
@@ -201,6 +202,8 @@ export function ScreenSurface({
       : null,
     !!view.paused,
   );
+  // The consoles' volume button hears from the projection what the room hears.
+  useReportRoomAudio(socket, pin, role === 'lead', soundUnlocked);
   // The game's sounds (#93): the projection, and a copy that plays the sound for a
   // remote participant when the room's sound reaches remote devices.
   const soundsOn = hasGameSounds(view.sounds);

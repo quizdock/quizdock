@@ -105,10 +105,43 @@
         "empty_database": "La base ne contient aucun média mais le volume contient des fichiers : rien n’est purgé. Vérifiez que la base et le volume médias vont ensemble.",
         "database_older": "Des médias ont perdu leur fichier : la base semble plus ancienne que le volume médias (restaurée seule ?). Les fichiers stockés sont gardés tant qu’ils ne correspondent pas."
       },
-      "lastRun": "Dernier passage {{ago}}",
-      "neverRun": "Aucun passage depuis le démarrage du backend.",
-      "runNow": "Lancer maintenant",
-      "done": "Terminé : {{adopted}} déplacés, {{media}} médias, {{blobs}} fichiers et {{files}} fichiers orphelins supprimés.",
+      "lastRun": {
+        "auto": "Dernier nettoyage {{ago}}, automatique",
+        "admin": "Dernier nettoyage {{ago}}, par un administrateur",
+        "unknown": "Dernier nettoyage {{ago}}"
+      },
+      "neverRun": "Aucun nettoyage pour l’instant.",
+      "review": "Revoir et nettoyer…",
+      "auto": {
+        "label": "Nettoyage automatique",
+        "on": "Activé : chaque heure, ce que rien n’utilise est supprimé sans demander.",
+        "off": "Désactivé : rien n’est supprimé avant que vous ayez revu la liste.",
+        "confirmTitle": "Nettoyer sans demander ?",
+        "risk": "Chaque heure, les médias que rien n’utilise depuis un jour sont supprimés sans vous être montrés avant.",
+        "forGood": "Supprimés pour de bon : aucune copie n’est gardée, rien ne les fait revenir.",
+        "confirm": "Activer",
+        "keepOff": "Laisser désactivé",
+        "failed": "Le réglage n’a pas pu être modifié."
+      },
+      "list": {
+        "title": "Médias que rien n’utilise",
+        "hint": "Décochez ce que vous gardez. Un média réutilisé depuis l’ouverture de cette liste est gardé quand même.",
+        "summary": "{{picked}} sur {{count}} · {{size}}",
+        "files": "Fichiers sur disque sans média",
+        "filesSummary_one": "{{count}} fichier · {{size}}",
+        "filesSummary_many": "{{count}} fichiers · {{size}}",
+        "filesSummary_other": "{{count}} fichiers · {{size}}",
+        "empty": "Rien à nettoyer : chaque média est utilisé, ou encore dans son jour de grâce.",
+        "delete_one": "Supprimer {{count}} élément · libère {{size}}",
+        "delete_many": "Supprimer {{count}} éléments · libère {{size}}",
+        "delete_other": "Supprimer {{count}} éléments · libère {{size}}",
+        "nothing": "Rien à supprimer",
+        "tick": "Supprimer {{name}}",
+        "shared": "son fichier reste : un autre média le tient",
+        "play": "Écouter {{name}}",
+        "pause": "Mettre {{name}} en pause"
+      },
+      "cleaned": "Supprimés : {{media}} médias, {{files}} fichiers sur disque.",
       "busy": "Un passage est déjà en cours : réessayez dans un instant.",
       "failed": "Le nettoyage n’a pas pu s’exécuter."
     },
