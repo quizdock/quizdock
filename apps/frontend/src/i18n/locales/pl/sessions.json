@@ -68,7 +68,7 @@
       "noPersonalTracking": "Brak klasyfikacji pokoju: co najmniej jedna z jego sesji nie śledziła uczestników indywidualnie.",
       "thQuizzes": "Quizy",
       "exportCsv": "Eksportuj klasyfikację (CSV)",
-      "csvFilename": "pokoj",
+      "csvFilename": "pokoj-quizu",
       "defaultName": "Pokój: {{host}}"
     },
     "notPlayed": "Nierozegrane",
