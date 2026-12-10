@@ -1309,13 +1309,14 @@ function ActionBar({
 }) {
   return (
     // Short of room (a narrow centre), where the room is goes on a line of its own above:
-    // the controls stay on the left, autoplay and the primary action on the right.
+    // the controls stay on the left, autoplay and the primary action on the right. Between
+    // the two, it takes the room left and wraps its status there, down to 12rem.
     <div className="bg-background/95 supports-[backdrop-filter]:bg-background/80 @container sticky bottom-0 z-10 -mx-6 mt-auto flex flex-wrap items-center gap-3 border-t px-6 py-3 backdrop-blur lg:col-start-1 lg:row-start-2 lg:mx-0 lg:px-0">
       {controls}
       {controls && (phase || status) ? (
         <span className="bg-border hidden h-6 w-px @[48rem]:block" aria-hidden />
       ) : null}
-      <div className="text-muted-foreground order-first flex min-w-0 basis-full items-center gap-3 text-sm @[48rem]:order-none @[48rem]:basis-auto @[48rem]:flex-1">
+      <div className="text-muted-foreground order-first flex min-w-0 basis-full items-center gap-3 text-sm @[48rem]:order-none @[48rem]:min-w-48 @[48rem]:flex-1 @[48rem]:basis-0">
         {phase}
         {status}
       </div>
@@ -1780,30 +1781,33 @@ function ReadinessLine({
     ) : null;
   }
   const { screens } = readiness;
-  // The lobby (#104): one count, the participants; the projection only when it loads something.
-  if (readiness.lobby) {
-    return (
-      <p className="text-muted-foreground text-sm" data-testid="readiness">
-        {t('control.readyCount', { ready: readiness.ready, count: readiness.total })}
-        {screens.total > 0
-          ? ` · ${
-              screens.ready === screens.total
-                ? t('control.readinessProjectionReady')
-                : t('control.readinessProjectionLoading')
-            }`
-          : null}
-      </p>
-    );
-  }
+  const projection =
+    screens.total === 0
+      ? // The lobby says nothing of a projection that loads nothing.
+        readiness.lobby
+        ? null
+        : t('control.readinessNoProjection')
+      : screens.ready === screens.total
+        ? t('control.readinessProjectionReady')
+        : t('control.readinessProjectionLoading');
+  // Short of room in the bar, the projection goes under the count, a size smaller.
   return (
-    <p className="text-muted-foreground text-sm" data-testid="readiness">
-      {t('control.readiness', { ready: readiness.ready, total: readiness.total })}
-      {' · '}
-      {screens.total === 0
-        ? t('control.readinessNoProjection')
-        : screens.ready === screens.total
-          ? t('control.readinessProjectionReady')
-          : t('control.readinessProjectionLoading')}
+    <p
+      className="text-muted-foreground flex min-w-0 flex-col text-xs leading-tight @[80rem]:block @[80rem]:text-sm"
+      data-testid="readiness"
+    >
+      <span>
+        {readiness.lobby
+          ? // The lobby (#104): one count, the participants.
+            t('control.readyCount', { ready: readiness.ready, count: readiness.total })
+          : t('control.readiness', { ready: readiness.ready, total: readiness.total })}
+      </span>
+      {projection ? (
+        <span>
+          <span className="hidden @[80rem]:inline"> · </span>
+          {projection}
+        </span>
+      ) : null}
     </p>
   );
 }
