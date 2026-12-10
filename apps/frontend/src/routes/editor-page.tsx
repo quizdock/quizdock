@@ -667,10 +667,10 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
             )}
           </div>
           {/* À droite, sous les actions, les réglages secondaires du quiz : des
-                résumés, chacun ouvrant sa modale. */}
+                résumés en grille justifiée, chacun ouvrant la même modale sur son onglet. */}
           <SettingsLine
             title={t('settings.dialogTitle')}
-            className="lg:max-w-xl lg:justify-end"
+            className="lg:w-xl"
             items={[
               {
                 key: 'feedback',
