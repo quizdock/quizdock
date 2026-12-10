@@ -1064,18 +1064,12 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
           )}
         >
           {/* The hint, attached on top of the tiles: it unfolds upwards, over the question. */}
-          {view.hint?.questionIndex === question.questionIndex ||
-          view.fifty?.questionIndex === question.questionIndex ? (
+          {view.hint?.questionIndex === question.questionIndex ? (
             <PhoneHint
               key={question.questionIndex}
               text={view.hint?.questionIndex === question.questionIndex ? view.hint.text : ''}
               image={
                 view.hint?.questionIndex === question.questionIndex ? view.hint.image : undefined
-              }
-              struck={
-                view.fifty?.questionIndex === question.questionIndex
-                  ? view.fifty.struck.length
-                  : undefined
               }
               media={
                 playsHere && view.hint?.questionIndex === question.questionIndex ? (

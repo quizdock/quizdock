@@ -634,10 +634,7 @@
     "replay": "重新播放"
   },
   "fifty": {
-    "struck_one": "50:50 — 刪去 {{count}} 個選項",
-    "struck_other": "50:50 — 刪去 {{count}} 個選項",
     "struckLabel": "{{answer}}（已刪去）",
-    "costs": "此後作答將失去本題 {{penalty}}% 的分數",
     "planned": "50:50 於 {{seconds}} 秒 · −{{penalty}}%",
     "revealed_one": "50:50 已揭示 · 刪去 {{count}} 個 · −{{penalty}}%",
     "revealed_other": "50:50 已揭示 · 刪去 {{count}} 個 · −{{penalty}}%",

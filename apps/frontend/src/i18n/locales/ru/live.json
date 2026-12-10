@@ -658,12 +658,7 @@
     "replay": "Повторить"
   },
   "fifty": {
-    "struck_one": "50:50 — зачёркнут {{count}} ответ",
-    "struck_few": "50:50 — зачёркнуто {{count}} ответа",
-    "struck_many": "50:50 — зачёркнуто {{count}} ответов",
-    "struck_other": "50:50 — зачёркнуто {{count}} ответа",
     "struckLabel": "{{answer}} (зачёркнут)",
-    "costs": "ответы с этого момента теряют {{penalty}} % очков за вопрос",
     "planned": "50:50 на {{seconds}} с · −{{penalty}} %",
     "revealed_one": "50:50 открыт · зачёркнут {{count}} · −{{penalty}} %",
     "revealed_few": "50:50 открыт · зачёркнуто {{count}} · −{{penalty}} %",

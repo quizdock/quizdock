@@ -37,7 +37,8 @@ Status: **lot 1 delivered** (2026-11-19), with hints holding a picture, a sound 
   later. Either way the server sends only the struck options, never the right answer before the reveal.
 - **The 50:50 is its own element** (2026-12-08), beside the hint: its own start and penalty; an answer given after
   both loses the two shares added up, 100 % at most. The author picks the struck answers and changes them at will;
-  a right answer is never struck, and one wrong answer always stays. Struck answers are greyed and crossed out.
+  a right answer is never struck, and one wrong answer always stays. Struck answers are greyed and crossed out, and
+  that is all the screens show of it (2026-12-10): no notice, nothing in the hint's card or bar.
 - **The author decides, the engine does not arbitrate.** The timeline flags overlaps on the hint itself (QUESTION-TIMELINE §3).
   In play, **the hint wins**: its sound takes over the question's.
 - **The host's switch**: hints can be turned on and off live from the console. When the current question carries a

@@ -41,7 +41,6 @@ import { SoundUnlockOverlay } from '../game/media/sound-unlock-overlay';
 import { useReportRoomAudio } from '../game/media/room-audio';
 import { BACKDROP_EDGE, Surface } from '../game/surface';
 import { revealOf } from '../game/media/media-frame';
-import { FiftyNotice } from '../game/fifty-notice';
 import { HintOverlay } from '../game/hint-overlay';
 import { HintMedia, useHintSounding } from '../game/hint-media';
 import { LiveTheme, themeBackdrop } from '../game/theme';
@@ -674,7 +673,6 @@ export function ScreenSurface({
             image={hintOut.image}
             hidden={!hintOut.shown}
             penaltyPct={hintOut.penaltyPct}
-            fifty={fiftyOut}
             media={
               <HintMedia
                 hint={hintOut}
@@ -744,7 +742,6 @@ export function ScreenSurface({
         {images ? (
           // No picture of its own: the pictures are the answers, and take what is left.
           <>
-            {fiftyOut && !hintOut?.shown ? <FiftyNotice fifty={fiftyOut} /> : null}
             <ImageChoiceGrid
               fit="screen"
               className="min-h-[8em] flex-1"
@@ -754,7 +751,6 @@ export function ScreenSurface({
           </>
         ) : view.question.options?.length ? (
           <div className="flex w-full shrink-0 flex-col items-center gap-[0.6em] text-[1.2em]">
-            {fiftyOut && !hintOut?.shown ? <FiftyNotice fifty={fiftyOut} /> : null}
             <OptionGrid options={view.question.options} struckIds={fiftyOut?.struck} />
           </div>
         ) : (

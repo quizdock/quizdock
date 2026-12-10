@@ -646,15 +646,11 @@
     "replay": "Rejouer"
   },
   "fifty": {
-    "struck_one": "50:50 — {{count}} réponse rayée",
-    "struck_other": "50:50 — {{count}} réponses rayées",
     "struckLabel": "{{answer}} (rayée)",
-    "costs": "les réponses données maintenant perdent {{penalty}} % des points de la question",
     "planned": "50:50 à {{seconds}} s · −{{penalty}} %",
     "revealed_one": "50:50 révélé · {{count}} rayée · −{{penalty}} %",
     "revealed_other": "50:50 révélé · {{count}} rayées · −{{penalty}} %",
     "penaltyApplied": "50:50 : −{{penalty}} % ({{lost}} points en moins)",
-    "struck_many": "50:50 — {{count}} réponses rayées",
     "revealed_many": "50:50 révélé · {{count}} rayées · −{{penalty}} %"
   }
 }
