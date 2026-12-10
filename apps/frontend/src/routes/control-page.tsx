@@ -507,11 +507,12 @@ function HostConsole({
       >
         <Users className="size-4" />
         <span data-testid="player-count">{view.players.length}</span>
-        {/* Whether newcomers still get in; the column it opens switches it. */}
+        {/* Whether newcomers still get in (green open, red closed); the column it opens
+            switches it. */}
         {view.joinLocked ? (
-          <Lock className="text-muted-foreground size-3.5" />
+          <Lock className="text-destructive size-3.5" />
         ) : (
-          <LockOpen className="text-muted-foreground size-3.5" />
+          <LockOpen className="text-success size-3.5" />
         )}
       </button>
       {view.listed?.offered ? (
@@ -2122,7 +2123,12 @@ function LockButton({
         className={cn(compact && 'px-2')}
         onClick={() => onToggle(!locked)}
       >
-        {locked ? <Lock className="size-4" /> : <LockOpen className="size-4" />}
+        {/* Green while newcomers get in, red once closed to them. */}
+        {locked ? (
+          <Lock className="text-destructive size-4" />
+        ) : (
+          <LockOpen className="text-success size-4" />
+        )}
         {compact ? null : locked ? t('control.locked') : t('control.lock')}
       </Button>
     </Tooltip>
