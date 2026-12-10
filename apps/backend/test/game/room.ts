@@ -482,6 +482,12 @@ export function roomTests(ctx: GameContext): void {
         gongUrl: null,
         dingUrl: null,
         countdownUrl: null,
+        hint: false,
+        fifty: false,
+        hintSynth: 'notes',
+        fiftySynth: 'strokes',
+        hintUrl: null,
+        fiftyUrl: null,
         // No music in any period until the host picks a sound (SPECIFICATIONS-MEDIA §9.3).
         music: Object.fromEntries(
           ['lobby', 'reading', 'answers', 'reveal', 'slide', 'podium'].map((p) => [
@@ -518,6 +524,21 @@ export function roomTests(ctx: GameContext): void {
       // The screens get the sound's URL, never its media id.
       expect((preset.music as Music).answers.source).toEqual(track);
       expect((preset.music as Music).lobby.source).toEqual({ kind: 'none' });
+      // The hint's and the 50:50's effects, each with its built-in sound; an unknown one is ignored.
+      const effects = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
+      host.emit('host:sounds', {
+        pin,
+        hint: true,
+        fifty: true,
+        hintSynth: 'pop',
+        fiftySynth: 'bang',
+      });
+      expect(await effects).toMatchObject({
+        hint: true,
+        fifty: true,
+        hintSynth: 'pop',
+        fiftySynth: 'strokes',
+      });
       // All game, quieter between answers: every other period like the Answers, lower.
       const quieter = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
       host.emit('host:sounds', { pin, music: { preset: 'allGameQuieter' } });

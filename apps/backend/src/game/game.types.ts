@@ -7,6 +7,8 @@ import type {
   QuestionHint,
   AnswerValue,
   AudioTarget,
+  FiftySynth,
+  HintSynth,
   LoudnessTarget,
   PlayerPresence,
   GameMode,
@@ -26,7 +28,13 @@ import type {
   SlideTextTone,
   ThemeValues,
 } from '@quiz-dock/contracts';
-import { AUDIO_TARGET_DEFAULT, LOUDNESS_TARGET_LUFS, silentMusic } from '@quiz-dock/contracts';
+import {
+  AUDIO_TARGET_DEFAULT,
+  FIFTY_SYNTHS,
+  HINT_SYNTHS,
+  LOUDNESS_TARGET_LUFS,
+  silentMusic,
+} from '@quiz-dock/contracts';
 import type { GameId } from './game.keys';
 
 /**
@@ -201,14 +209,22 @@ export interface RoomSounds {
   gong: boolean;
   countdown: boolean;
   ding: boolean;
+  hint: boolean;
+  fifty: boolean;
+  hintSynth: HintSynth;
+  fiftySynth: FiftySynth;
   tickId: string;
   gongId: string;
   dingId: string;
   countdownId: string;
+  hintId: string;
+  fiftyId: string;
   tickUrl: string | null;
   gongUrl: string | null;
   dingUrl: string | null;
   countdownUrl: string | null;
+  hintUrl: string | null;
+  fiftyUrl: string | null;
   /** The music of each period (SPECIFICATIONS-MEDIA §9.3), its sounds with their media ids. */
   music: MusicPeriods;
   musicPreset: MusicPreset;
@@ -239,14 +255,22 @@ export const DEFAULT_ROOM_SOUNDS: RoomSounds = {
   gong: false,
   countdown: false,
   ding: false,
+  hint: false,
+  fifty: false,
+  hintSynth: HINT_SYNTHS[0],
+  fiftySynth: FIFTY_SYNTHS[0],
   tickId: '',
   gongId: '',
   dingId: '',
   countdownId: '',
+  hintId: '',
+  fiftyId: '',
   tickUrl: null,
   gongUrl: null,
   dingUrl: null,
   countdownUrl: null,
+  hintUrl: null,
+  fiftyUrl: null,
   // No music until the host picks a sound: then it plays while players answer (#93).
   music: silentMusic(),
   musicPreset: 'answers',

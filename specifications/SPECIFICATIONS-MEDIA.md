@@ -242,7 +242,7 @@ interface sounds (to come) ───────────────► UI  
   five ticks for the answers of one count) — the last answer too, whose count
   arrives with the reveal; **the gong** when a question moves to its reveal — no event of their own. Each can take a
   sound of the library instead of the synthesised one.
-- **Off in a new room** (2026-09-27): the tick, the countdown, the ding and the gong; the host turns on the ones they
+- **Off in a new room** (2026-09-27): the tick, the countdown, the ding, the hint's and the 50:50's effects and the gong; the host turns on the ones they
   want from the console. In a large room a tick per answer is noise, and a silent room asks no device to unlock its
   sound.
 - **The countdown** (2026-09-27): tic… tac… over the last five seconds of the time, on the server's clock — a
@@ -254,6 +254,14 @@ interface sounds (to come) ───────────────► UI  
   overtones (1306, 1787 Hz), an 8 ms attack and a faint strike (a noise burst around 1.5 kHz), all through a
   low-pass far under it (300 Hz, 12 dB per octave, Q −3 dB: flat; chosen by ear in a sandbox) and +2.6 dB after it; not over a
   question with its own sound or video (`ding`).
+- **The hint's effect** (2026-12-10): as a hint comes out, once — not when the host shows it again, not on a screen
+  attaching more than 2 s after it; not over a hint with its own sound or video (`hint`). Three built-in sounds, chosen
+  by ear in a sounds lab (`hintSynth`): two rising notes in the ding's timbre, A5 then E6 110 ms later, by default; a
+  sparkle (E6, G#6, B6, 70 ms apart); a pop (a sine gliding from 420 to 980 Hz in 160 ms). Or a sound of the library.
+- **The 50:50's effect** (2026-12-10): as a 50:50 strikes its answers, under the same rules (`fifty`). Built-in
+  (`fiftySynth`): two strokes falling, one per struck answer (triangle glides 760→380 and 640→320 Hz, 140 ms apart), by
+  default; a whoosh (noise through a band-pass sweeping 2600→420 Hz); a felt pen (two dry rubs). Or a sound of the
+  library. A theme replaces neither yet.
 - **The synthesised gong**: eight inharmonic sine partials (105–890 Hz, slightly detuned), the low ones louder, under a
   low-pass darkening from 7 kHz to 500 Hz over 2.5 s; no mallet noise — after a countdown it reads as one click
   too many.

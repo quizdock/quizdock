@@ -162,7 +162,8 @@
     "participantLoading": "已就緒，媒體載入中",
     "sounds": {
       "title": "房間聲音",
-      "hint": "投影會播放全部聲音。「誰能聽到音訊」決定還有哪些裝置也會播放。",
+      "audioHint": "投影會播放全部聲音。「誰能聽到音訊」決定還有哪些裝置也會播放。",
+      "hint": "提示",
       "audioTargetLabel": "誰能聽到音訊",
       "audioTargetHint": "適用於整個房間：測驗音訊、音樂和音效。測驗進行中變更，從下一步開始生效。",
       "loudnessLabel": "音量水準",
@@ -259,6 +260,21 @@
         "deleteConfirm": "刪除「{{name}}」？",
         "deleteHint": "房間保留其音樂；該設定將從您的房間中移除。其聲音仍保留在您的媒體庫中。",
         "deleteOk": "刪除"
+      },
+      "hintLabel": "每次出現提示時播放音效",
+      "hintWhen": "題目的提示出現時——提示自帶聲音或影片時不播放。",
+      "fifty": "50:50",
+      "fiftyLabel": "50:50 劃掉答案時播放音效",
+      "fiftyWhen": "題目的 50:50 劃掉錯誤答案時。",
+      "hintSynths": {
+        "notes": "兩個上行音",
+        "sparkle": "閃爍",
+        "pop": "氣泡"
+      },
+      "fiftySynths": {
+        "strokes": "兩道劃線",
+        "whoosh": "呼嘯",
+        "pen": "麥克筆"
       }
     },
     "slideVideoMuted": "簡報的影片以靜音播放。",

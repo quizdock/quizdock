@@ -102,6 +102,12 @@ const SOUNDS: RoomSoundsPayload = {
   gongUrl: null,
   dingUrl: null,
   countdownUrl: null,
+  hint: false,
+  fifty: false,
+  hintSynth: 'notes',
+  fiftySynth: 'strokes',
+  hintUrl: null,
+  fiftyUrl: null,
   music: silentMusic(0.4),
   musicPreset: 'answers',
   musicUnderStep: 0,
@@ -259,6 +265,45 @@ describe('game sounds (#93)', () => {
       useGameSounds({ ...SOUNDS, countdown: false }, game({ endsAt: Date.now() + 5000 }), true),
     );
     expect(clicks).toHaveLength(0);
+  });
+
+  it('the hint’s and the 50:50’s effects as each comes out, once; not over the hint’s own sound', () => {
+    const on = { ...SOUNDS, tick: false, gong: false, countdown: false, hint: true, fifty: true };
+    const { rerender } = renderHook(({ g }) => useGameSounds(on, g, true), {
+      initialProps: { g: game() },
+    });
+    oscillators.length = 0;
+    const fifty = { questionIndex: 0, revealedAt: Date.now() };
+    rerender({ g: game({ fifty }) });
+    expect(oscillators).toHaveLength(2); // two strokes
+    oscillators.length = 0;
+    const hint = { questionIndex: 0, revealedAt: Date.now(), ownSound: false };
+    rerender({ g: game({ fifty, hint }) });
+    expect(oscillators).toHaveLength(6); // two notes, three partials each
+    oscillators.length = 0;
+    // Shown again by the host, the same hint: nothing more.
+    rerender({ g: game({ fifty, hint: { ...hint } }) });
+    expect(oscillators).toHaveLength(0);
+    // The next question's hint plays its own sound: no chime over it.
+    rerender({
+      g: game({
+        questionIndex: 1,
+        hint: { questionIndex: 1, revealedAt: Date.now(), ownSound: true },
+      }),
+    });
+    expect(oscillators).toHaveLength(0);
+  });
+
+  it('a hint out long before (a screen attaching) comes silently', () => {
+    const on = { ...SOUNDS, tick: false, gong: false, countdown: false, hint: true };
+    renderHook(() =>
+      useGameSounds(
+        on,
+        game({ hint: { questionIndex: 0, revealedAt: Date.now() - 10_000, ownSound: false } }),
+        true,
+      ),
+    );
+    expect(oscillators).toHaveLength(0);
   });
 
   it('a ding as a question starts, not over a question with its own sound', () => {

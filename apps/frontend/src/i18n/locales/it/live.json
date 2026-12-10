@@ -166,7 +166,8 @@
     "participantLoading": "Pronto, caricamento dei media",
     "sounds": {
       "title": "Audio della sala",
-      "hint": "La proiezione riproduce tutto. «Chi sente l’audio» indica quali altri dispositivi lo riproducono.",
+      "audioHint": "La proiezione riproduce tutto. «Chi sente l’audio» indica quali altri dispositivi lo riproducono.",
+      "hint": "Indizio",
       "audioTargetLabel": "Chi sente l’audio",
       "audioTargetHint": "Per tutta la sala: l’audio del quiz, la musica e gli effetti. Se cambiato durante un quiz, vale dal passo successivo.",
       "loudnessLabel": "Livello sonoro",
@@ -263,6 +264,21 @@
         "deleteConfirm": "Eliminare «{{name}}»?",
         "deleteHint": "La sala mantiene la sua musica; l’impostazione sparisce dalle tue sale. I suoi suoni restano nella tua libreria.",
         "deleteOk": "Elimina"
+      },
+      "hintLabel": "Un effetto all’arrivo di ogni indizio",
+      "hintWhen": "Quando appare l’indizio di una domanda — non per un indizio con un proprio suono o video.",
+      "fifty": "50:50",
+      "fiftyLabel": "Un effetto quando un 50:50 barra le risposte",
+      "fiftyWhen": "Quando il 50:50 di una domanda barra le risposte sbagliate.",
+      "hintSynths": {
+        "notes": "Due note ascendenti",
+        "sparkle": "Scintillio",
+        "pop": "Bolla"
+      },
+      "fiftySynths": {
+        "strokes": "Due tratti",
+        "whoosh": "Soffio",
+        "pen": "Pennarello"
       }
     },
     "slideVideoMuted": "Il video della slide viene riprodotto senza audio.",

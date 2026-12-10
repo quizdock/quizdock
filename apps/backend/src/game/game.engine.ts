@@ -2910,10 +2910,16 @@ function soundsPayload(s: RoomSounds, gains: Record<string, number>): RoomSounds
     gong: s.gong,
     countdown: s.countdown,
     ding: s.ding,
+    hint: s.hint,
+    fifty: s.fifty,
+    hintSynth: s.hintSynth,
+    fiftySynth: s.fiftySynth,
     tickUrl: s.tickUrl,
     gongUrl: s.gongUrl,
     dingUrl: s.dingUrl,
     countdownUrl: s.countdownUrl,
+    hintUrl: s.hintUrl,
+    fiftyUrl: s.fiftyUrl,
     // The sounds' URLs only, never their media ids.
     music: Object.fromEntries(
       Object.entries(s.music).map(([p, row]) => [

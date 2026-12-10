@@ -162,7 +162,8 @@
     "participantLoading": "Ready, loading the media",
     "sounds": {
       "title": "Lobby audio",
-      "hint": "The projection plays all of it. “Who hears the audio” says which other devices play it too.",
+      "audioHint": "The projection plays all of it. “Who hears the audio” says which other devices play it too.",
+      "hint": "Hint",
       "audioTargetLabel": "Who hears the audio",
       "audioTargetHint": "For the whole lobby: the quiz's audio, the music and the effects. Changed during a quiz, it applies from the next step.",
       "loudnessLabel": "Sound level",
@@ -259,6 +260,21 @@
         "deleteConfirm": "Delete “{{name}}”?",
         "deleteHint": "The lobby keeps its music; the setting leaves your lobbies. Its sounds stay in your library.",
         "deleteOk": "Delete"
+      },
+      "hintLabel": "An effect as each hint comes",
+      "hintWhen": "When a question's hint comes out — not for a hint that plays its own sound or video.",
+      "fifty": "50:50",
+      "fiftyLabel": "An effect as each 50:50 strikes its answers",
+      "fiftyWhen": "When a question's 50:50 strikes its wrong answers.",
+      "hintSynths": {
+        "notes": "Two rising notes",
+        "sparkle": "Sparkle",
+        "pop": "Pop"
+      },
+      "fiftySynths": {
+        "strokes": "Two strokes",
+        "whoosh": "Whoosh",
+        "pen": "Felt pen"
       }
     },
     "slideVideoMuted": "The slide’s video plays muted.",

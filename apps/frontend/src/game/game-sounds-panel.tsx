@@ -2,6 +2,10 @@ import type { ThemeValues } from '@quiz-dock/contracts';
 import {
   AUDIO_TARGETS,
   type AudioTarget,
+  FIFTY_SYNTHS,
+  type FiftySynth,
+  HINT_SYNTHS,
+  type HintSynth,
   LOUDNESS_TARGETS,
   type LoudnessTarget,
   type MusicPreset,
@@ -77,7 +81,7 @@ const MUSIC_WHEN: Record<MusicPreset, string> = {
 };
 
 /** The controls themselves: the effects, the track, the two levels. */
-type SoundKey = 'tickId' | 'gongId' | 'dingId' | 'countdownId';
+type SoundKey = 'tickId' | 'gongId' | 'dingId' | 'countdownId' | 'hintId' | 'fiftyId';
 
 /**
  * One of the room's sounds: the built-in one (or none, for the track), or a
@@ -92,9 +96,16 @@ export function SoundSlot({
   onChange,
   disabled = false,
   addLabel,
+  synths,
+  synth,
+  onSynth,
 }: {
   /** Read by screen readers; the row around it says it on screen. */
   label: string;
+  /** Built-in sounds to choose between, in `none`'s place: the hint's and the 50:50's. */
+  synths?: { value: string; label: string }[];
+  synth?: string;
+  onSynth?: (value: string) => void;
   /** The add button's text: an effect by default. */
   addLabel?: string;
   none: string;
@@ -111,14 +122,25 @@ export function SoundSlot({
         className="h-8"
         aria-label={label}
         disabled={disabled}
-        value={fromLibrary ? 'library' : ''}
+        value={fromLibrary ? 'library' : synths ? `synth:${synth}` : ''}
         onChange={(e) => {
           const library = e.target.value === 'library';
           setFromLibrary(library);
           if (!library) onChange(null);
+          if (!library && e.target.value.startsWith('synth:')) {
+            onSynth?.(e.target.value.slice('synth:'.length));
+          }
         }}
       >
-        <option value="">{none}</option>
+        {synths ? (
+          synths.map((o) => (
+            <option key={o.value} value={`synth:${o.value}`}>
+              {o.label}
+            </option>
+          ))
+        ) : (
+          <option value="">{none}</option>
+        )}
         <option value="library">{t('control.sounds.fromLibrary')}</option>
       </Select>
       {fromLibrary && !disabled ? (
@@ -175,6 +197,7 @@ export function GameSoundsControls({
     none: string,
     key: SoundKey,
     disabled = false,
+    builtIn?: Pick<Parameters<typeof SoundSlot>[0], 'synths' | 'synth' | 'onSynth'>,
   ) => (
     <SoundSlot
       key={key}
@@ -184,8 +207,24 @@ export function GameSoundsControls({
       chosen={url !== null}
       disabled={disabled}
       onChange={(id) => onChange({ [key]: id ?? '' })}
+      {...builtIn}
     />
   );
+  // The hint's and the 50:50's built-in sounds, chosen by name in place of "built-in".
+  const builtIns: Partial<
+    Record<RoomEffect, Pick<Parameters<typeof SoundSlot>[0], 'synths' | 'synth' | 'onSynth'>>
+  > = {
+    hint: {
+      synths: HINT_SYNTHS.map((v) => ({ value: v, label: t(`control.sounds.hintSynths.${v}`) })),
+      synth: sounds.hintSynth,
+      onSynth: (v) => onChange({ hintSynth: v as HintSynth }),
+    },
+    fifty: {
+      synths: FIFTY_SYNTHS.map((v) => ({ value: v, label: t(`control.sounds.fiftySynths.${v}`) })),
+      synth: sounds.fiftySynth,
+      onSynth: (v) => onChange({ fiftySynth: v as FiftySynth }),
+    },
+  };
 
   // A channel's level on its section's title line: its mute, its fader, its value.
   const level = (
@@ -246,6 +285,8 @@ export function GameSoundsControls({
   }[] = [
     { on: 'ding', id: 'dingId', url: sounds.dingUrl },
     { on: 'tick', id: 'tickId', url: sounds.tickUrl },
+    { on: 'hint', id: 'hintId', url: sounds.hintUrl },
+    { on: 'fifty', id: 'fiftyId', url: sounds.fiftyUrl },
     { on: 'countdown', id: 'countdownId', url: sounds.countdownUrl },
     { on: 'gong', id: 'gongId', url: sounds.gongUrl },
   ];
@@ -266,7 +307,7 @@ export function GameSoundsControls({
     <div className="flex flex-col gap-4 text-sm">
       {audio ? (
         <>
-          <p className="text-muted-foreground text-xs">{t('control.sounds.hint')}</p>
+          <p className="text-muted-foreground text-xs">{t('control.sounds.audioHint')}</p>
 
           {/* The room's own choices, for every sound it plays (SPECIFICATIONS-MEDIA §11). */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -431,9 +472,12 @@ export function GameSoundsControls({
                   t(`control.sounds.${e.on}Label`),
                   e.url,
                   // Without a sound of the room's own: the quiz theme's, else the built-in one.
-                  theme?.sounds[e.on] ? t('control.sounds.fromTheme') : t('control.sounds.synth'),
+                  (theme?.sounds as Partial<Record<RoomEffect, string>> | undefined)?.[e.on]
+                    ? t('control.sounds.fromTheme')
+                    : t('control.sounds.synth'),
                   e.id,
                   !sounds[e.on],
+                  builtIns[e.on],
                 )}
                 {/* When it plays, under its line: what the host needs to choose it. */}
                 <p className="text-muted-foreground col-span-3 col-start-2 -mt-1 text-xs">

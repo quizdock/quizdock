@@ -170,7 +170,8 @@
     "participantLoading": "Gotowy, wczytuje multimedia",
     "sounds": {
       "title": "Dźwięk pokoju",
-      "hint": "Projekcja odtwarza wszystko. „Kto słyszy dźwięk” określa, które inne urządzenia też go odtwarzają.",
+      "audioHint": "Projekcja odtwarza wszystko. „Kto słyszy dźwięk” określa, które inne urządzenia też go odtwarzają.",
+      "hint": "Podpowiedź",
       "audioTargetLabel": "Kto słyszy dźwięk",
       "audioTargetHint": "Dla całego pokoju: dźwięk quizu, muzyka i efekty. Zmiana w trakcie quizu działa od następnego kroku.",
       "loudnessLabel": "Poziom dźwięku",
@@ -267,6 +268,21 @@
         "deleteConfirm": "Usunąć „{{name}}”?",
         "deleteHint": "Pokój zachowuje swoją muzykę; ustawienie znika z twoich pokoi. Jego dźwięki zostają w twojej bibliotece.",
         "deleteOk": "Usuń"
+      },
+      "hintLabel": "Efekt przy każdej podpowiedzi",
+      "hintWhen": "Gdy pojawia się podpowiedź do pytania — nie dla podpowiedzi z własnym dźwiękiem lub filmem.",
+      "fifty": "50:50",
+      "fiftyLabel": "Efekt, gdy 50:50 skreśla odpowiedzi",
+      "fiftyWhen": "Gdy 50:50 pytania skreśla błędne odpowiedzi.",
+      "hintSynths": {
+        "notes": "Dwie rosnące nuty",
+        "sparkle": "Iskrzenie",
+        "pop": "Bańka"
+      },
+      "fiftySynths": {
+        "strokes": "Dwie kreski",
+        "whoosh": "Szum",
+        "pen": "Flamaster"
       }
     },
     "slideVideoMuted": "Film slajdu jest odtwarzany bez dźwięku.",

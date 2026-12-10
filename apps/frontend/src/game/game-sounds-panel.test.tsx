@@ -32,6 +32,12 @@ const SOUNDS = {
   gongUrl: null,
   dingUrl: null,
   countdownUrl: null,
+  hint: false,
+  fifty: false,
+  hintSynth: 'notes' as const,
+  fiftySynth: 'strokes' as const,
+  hintUrl: null,
+  fiftyUrl: null,
   music: silentMusic(),
   musicPreset: 'answers' as const,
   musicUnderStep: 0,
@@ -86,6 +92,35 @@ describe("the room's sound controls (#93)", () => {
     // Each channel of the room has its own mute.
     fireEvent.click(screen.getByRole('button', { name: 'Couper Musique pour le salon' }));
     expect(onChange).toHaveBeenCalledWith({ musicMuted: true });
+  });
+
+  it('the hint’s and the 50:50’s effects: off by default, each with its built-in sounds to choose', () => {
+    mockApi([
+      { method: 'GET', path: /\/media\/instance/, body: [] },
+      { method: 'GET', path: /\/media\?/, body: [] },
+    ]);
+    const onChange = vi.fn();
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <GameSoundsControls sounds={{ ...SOUNDS, hint: true }} onChange={onChange} />
+      </QueryClientProvider>,
+    );
+    expect(
+      screen.getByRole('switch', { name: 'Un effet quand un 50:50 barre ses réponses' }),
+    ).not.toBeChecked();
+    const hint = screen.getByRole('combobox', { name: 'Un effet à l’arrivée de chaque indice' });
+    expect(hint).toHaveDisplayValue('Deux notes montantes');
+    fireEvent.change(hint, { target: { value: 'synth:sparkle' } });
+    expect(onChange).toHaveBeenCalledWith({ hintId: '' });
+    expect(onChange).toHaveBeenCalledWith({ hintSynth: 'sparkle' });
+    expect(
+      screen.getByRole('combobox', { name: 'Un effet quand un 50:50 barre ses réponses' }),
+    ).toHaveDisplayValue('Deux traits');
+    for (const name of ['Indice', '50:50']) {
+      expect(
+        screen.getByRole('button', { name: `Écouter « ${name} » (ici seulement)` }),
+      ).toBeInTheDocument();
+    }
   });
 
   it('a sound of the library already chosen shows as such, ready to change or remove', async () => {

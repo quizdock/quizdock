@@ -162,7 +162,8 @@
     "participantLoading": "Hazır, medya yükleniyor",
     "sounds": {
       "title": "Oda sesi",
-      "hint": "Yansıtma ekranı her şeyi çalar. “Sesi kim duyar” başka hangi cihazların da çaldığını belirler.",
+      "audioHint": "Yansıtma ekranı her şeyi çalar. “Sesi kim duyar” başka hangi cihazların da çaldığını belirler.",
+      "hint": "İpucu",
       "audioTargetLabel": "Sesi kim duyar",
       "audioTargetHint": "Tüm oda için: quizin sesi, müzik ve efektler. Quiz sırasında değiştirilirse bir sonraki adımdan itibaren geçerli olur.",
       "loudnessLabel": "Ses düzeyi",
@@ -259,6 +260,21 @@
         "deleteConfirm": "“{{name}}” silinsin mi?",
         "deleteHint": "Oda müziğini korur; ayar odalarınızdan kalkar. Sesleri kitaplığınızda kalır.",
         "deleteOk": "Sil"
+      },
+      "hintLabel": "Her ipucu geldiğinde bir efekt",
+      "hintWhen": "Bir sorunun ipucu göründüğünde çalar; kendi sesi veya videosu olan ipuçlarında çalmaz.",
+      "fifty": "50:50",
+      "fiftyLabel": "50:50 yanıtları çizdiğinde bir efekt",
+      "fiftyWhen": "Bir sorunun 50:50'si yanlış yanıtları çizdiğinde.",
+      "hintSynths": {
+        "notes": "İki yükselen nota",
+        "sparkle": "Pırıltı",
+        "pop": "Baloncuk"
+      },
+      "fiftySynths": {
+        "strokes": "İki çizgi",
+        "whoosh": "Hışırtı",
+        "pen": "Keçeli kalem"
       }
     },
     "slideVideoMuted": "Slaydın videosu sessiz oynatılır.",

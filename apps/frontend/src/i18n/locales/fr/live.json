@@ -166,7 +166,8 @@
     "participantLoading": "Prêt, médias en chargement",
     "sounds": {
       "title": "Audio du salon",
-      "hint": "La projection joue tout. « Qui entend l’audio » dit quels autres appareils le jouent aussi.",
+      "audioHint": "La projection joue tout. « Qui entend l’audio » dit quels autres appareils le jouent aussi.",
+      "hint": "Indice",
       "audioTargetLabel": "Qui entend l’audio",
       "audioTargetHint": "Pour tout le salon : l’audio du quiz, la musique et les effets. Changé en cours de partie, il s’applique dès l’étape suivante.",
       "loudnessLabel": "Niveau sonore",
@@ -263,6 +264,21 @@
         "deleteConfirm": "Supprimer « {{name}} » ?",
         "deleteHint": "Le salon garde sa musique ; le réglage disparaît de vos salons. Ses sons restent dans votre bibliothèque.",
         "deleteOk": "Supprimer"
+      },
+      "hintLabel": "Un effet à l’arrivée de chaque indice",
+      "hintWhen": "Quand l’indice d’une question apparaît — pas pour un indice qui joue son propre son ou sa vidéo.",
+      "fifty": "50:50",
+      "fiftyLabel": "Un effet quand un 50:50 barre ses réponses",
+      "fiftyWhen": "Quand le 50:50 d’une question barre ses mauvaises réponses.",
+      "hintSynths": {
+        "notes": "Deux notes montantes",
+        "sparkle": "Scintillement",
+        "pop": "Bulle"
+      },
+      "fiftySynths": {
+        "strokes": "Deux traits",
+        "whoosh": "Souffle",
+        "pen": "Coup de feutre"
       }
     },
     "slideVideoMuted": "La vidéo de la slide joue sans le son.",

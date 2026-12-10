@@ -23,6 +23,10 @@ import {
   LOUDNESS_TARGETS,
   LOUDNESS_TARGET_LUFS,
   type LoudnessTarget,
+  FIFTY_SYNTHS,
+  type FiftySynth,
+  HINT_SYNTHS,
+  type HintSynth,
   playbackGainDb,
   applyMusicPreset,
   isMusicPeriod,
@@ -838,6 +842,14 @@ export class GameService {
     if (typeof patch.gong === 'boolean') next.gong = patch.gong;
     if (typeof patch.countdown === 'boolean') next.countdown = patch.countdown;
     if (typeof patch.ding === 'boolean') next.ding = patch.ding;
+    if (typeof patch.hint === 'boolean') next.hint = patch.hint;
+    if (typeof patch.fifty === 'boolean') next.fifty = patch.fifty;
+    if ((HINT_SYNTHS as readonly unknown[]).includes(patch.hintSynth)) {
+      next.hintSynth = patch.hintSynth as HintSynth;
+    }
+    if ((FIFTY_SYNTHS as readonly unknown[]).includes(patch.fiftySynth)) {
+      next.fiftySynth = patch.fiftySynth as FiftySynth;
+    }
     if (typeof patch.musicMuted === 'boolean') next.musicMuted = patch.musicMuted;
     if (typeof patch.sfxMuted === 'boolean') next.sfxMuted = patch.sfxMuted;
     if (typeof patch.mediaMuted === 'boolean') next.mediaMuted = patch.mediaMuted;
@@ -865,6 +877,8 @@ export class GameService {
       ['gongId', 'gongUrl'],
       ['dingId', 'dingUrl'],
       ['countdownId', 'countdownUrl'],
+      ['hintId', 'hintUrl'],
+      ['fiftyId', 'fiftyUrl'],
     ] as const) {
       const id = patch[idKey];
       if (id === undefined) continue;
@@ -1029,7 +1043,14 @@ export class GameService {
    */
   async soundGains(sounds: RoomSounds): Promise<Record<string, number>> {
     const urls = new Set<string>();
-    for (const url of [sounds.tickUrl, sounds.gongUrl, sounds.dingUrl, sounds.countdownUrl]) {
+    for (const url of [
+      sounds.tickUrl,
+      sounds.gongUrl,
+      sounds.dingUrl,
+      sounds.countdownUrl,
+      sounds.hintUrl,
+      sounds.fiftyUrl,
+    ]) {
       if (url) urls.add(url);
     }
     for (const p of MUSIC_PERIODS) {

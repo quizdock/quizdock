@@ -60,6 +60,28 @@ export function useRoomMedia(
     () => (slide ? slideOwnSound(slide, slideAnchor) : null),
     [slide, slideAnchor],
   );
+  // The hint and the 50:50 of the question on screen, as their effects need them.
+  const hintOut = view.hint && view.hint.questionIndex === view.questionIndex ? view.hint : null;
+  const hint = useMemo(
+    () =>
+      hintOut
+        ? {
+            questionIndex: hintOut.questionIndex,
+            revealedAt: hintOut.revealedAt,
+            ownSound: !!hintOut.audio || !!hintOut.video,
+          }
+        : null,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [hintOut?.questionIndex, hintOut?.revealedAt, !!hintOut?.audio, !!hintOut?.video],
+  );
+  const fiftyOut =
+    view.fifty && view.fifty.questionIndex === view.questionIndex ? view.fifty : null;
+  const fifty = useMemo(
+    () =>
+      fiftyOut ? { questionIndex: fiftyOut.questionIndex, revealedAt: fiftyOut.revealedAt } : null,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [fiftyOut?.questionIndex, fiftyOut?.revealedAt],
+  );
   useGameSounds(
     roomSounds,
     {
@@ -73,6 +95,8 @@ export function useRoomMedia(
       startedAt: view.question?.startedAt ?? null,
       anchor: view.question && anchorOf(view, { questionIndex: view.question.questionIndex }),
       slide: slideSound,
+      hint,
+      fifty,
       autoNextAt: view.autoNextAt,
       autoNextPeriod: view.autoNextPeriod,
     },

@@ -2,6 +2,8 @@ import {
   MUSIC_FADE_KNOWN_END_S,
   MUSIC_FADE_UNFORESEEN_S,
   MUSIC_PERIODS,
+  type FiftySynth,
+  type HintSynth,
   type LiveQuestionMedia,
   type MediaAnchor,
   type MusicPeriod,
@@ -229,7 +231,208 @@ export function synthClick(at: number, freq: number): () => void {
 }
 
 /** The countdown: tic on the second, tac on the half, over its last seconds. */
+/** One partial of a struck note: a sine up in `attack`, down over `decay`. */
+function partial(
+  ctx: BaseAudioContext,
+  out: AudioNode,
+  t: number,
+  freq: number,
+  level: number,
+  decay: number,
+): OscillatorNode {
+  const osc = ctx.createOscillator();
+  osc.type = 'sine';
+  osc.frequency.value = freq;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(level, t + DING_ATTACK_S);
+  g.gain.exponentialRampToValueAtTime(0.001, t + decay);
+  osc.connect(g).connect(out);
+  osc.start(t);
+  osc.stop(t + decay + 0.1);
+  return osc;
+}
+
+/** The ding's chain: its gentle low-pass and its make-up, at `level`. */
+function dingChain(ctx: BaseAudioContext, into: AudioNode, level: number): GainNode {
+  const out = ctx.createGain();
+  out.gain.value = level;
+  const soften = ctx.createBiquadFilter();
+  soften.type = 'lowpass';
+  soften.frequency.value = DING_SOFTEN_HZ;
+  soften.Q.value = DING_SOFTEN_Q;
+  const makeup = ctx.createGain();
+  makeup.gain.value = DING_MAKEUP;
+  out.connect(soften).connect(makeup).connect(into);
+  return out;
+}
+
+/** A note in the ding's timbre: its tone, its two discreet overtones, its faint strike. */
+function bellNote(
+  ctx: BaseAudioContext,
+  out: AudioNode,
+  t: number,
+  freq: number,
+  level: number,
+  decay: number,
+): AudioScheduledSourceNode[] {
+  const sources: AudioScheduledSourceNode[] = [
+    partial(ctx, out, t, freq, level, decay),
+    partial(ctx, out, t, freq * 1.484, 0.14 * level, decay * 0.5),
+    partial(ctx, out, t, freq * 2.031, 0.05 * level, decay * 0.3),
+  ];
+  const noise = ctx.createBufferSource();
+  noise.buffer = seededNoise(ctx, 0.015);
+  const band = ctx.createBiquadFilter();
+  band.type = 'bandpass';
+  band.frequency.value = 1500;
+  band.Q.value = 0.5;
+  const ng = ctx.createGain();
+  ng.gain.setValueAtTime(0.12 * level, t);
+  ng.gain.exponentialRampToValueAtTime(0.001, t + 0.015);
+  noise.connect(band).connect(ng).connect(out);
+  noise.start(t);
+  sources.push(noise);
+  return sources;
+}
+
+/** A tone gliding from `from` to `to` over `length`, struck at `level`. */
+function glide(
+  ctx: BaseAudioContext,
+  into: AudioNode,
+  t: number,
+  {
+    from,
+    to,
+    length,
+    level,
+    type = 'triangle',
+  }: {
+    from: number;
+    to: number;
+    length: number;
+    level: number;
+    type?: OscillatorType;
+  },
+): OscillatorNode {
+  const osc = ctx.createOscillator();
+  osc.type = type;
+  osc.frequency.setValueAtTime(from, t);
+  osc.frequency.exponentialRampToValueAtTime(to, t + length);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(level, t + 0.006);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + length);
+  osc.connect(g).connect(into);
+  osc.start(t);
+  osc.stop(t + length + 0.02);
+  return osc;
+}
+
+/** Noise through a band-pass sweeping from `from` to `to`: a breath, a rub. */
+function sweep(
+  ctx: BaseAudioContext,
+  into: AudioNode,
+  t: number,
+  {
+    from,
+    to,
+    length,
+    q,
+    level,
+  }: { from: number; to: number; length: number; q: number; level: number },
+): AudioBufferSourceNode {
+  const noise = ctx.createBufferSource();
+  noise.buffer = seededNoise(ctx, length + 0.05);
+  const band = ctx.createBiquadFilter();
+  band.type = 'bandpass';
+  band.Q.value = q;
+  band.frequency.setValueAtTime(from, t);
+  band.frequency.exponentialRampToValueAtTime(to, t + length);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(level, t + length * 0.35);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + length);
+  noise.connect(band).connect(g).connect(into);
+  noise.start(t);
+  noise.stop(t + length + 0.05);
+  return noise;
+}
+
+/** Plays a built-in effect into the SFX bus at `at`; its cancel stops it if it has not started. */
+function synthesise(
+  at: number | undefined,
+  build: (ctx: AudioContext, into: AudioNode, t: number) => AudioScheduledSourceNode[],
+): () => void {
+  const mixer = getMixer();
+  const into = busInput('sfx');
+  if (!mixer || !into) return noop;
+  const { ctx } = mixer;
+  const t = Math.max(at ?? 0, ctx.currentTime);
+  const sources = build(ctx, into, t);
+  return () => {
+    if (ctx.currentTime < t) sources.forEach((s) => s.stop());
+  };
+}
+
+/**
+ * The hint's effect (chosen by ear in the sounds lab, 2026-12-10): two rising notes in the
+ * ding's timbre (A5 then E6, 110 ms apart) by default; a sparkle of three quick light notes
+ * (E6, G#6, B6); or a round pop gliding up.
+ */
+export function synthHint(kind: HintSynth, at?: number): () => void {
+  return synthesise(at, (ctx, into, t) => {
+    if (kind === 'pop') {
+      const out = ctx.createGain();
+      out.gain.value = 0.9;
+      out.connect(into);
+      return [
+        glide(ctx, out, t, { from: 420, to: 980, length: 0.16, level: 0.6, type: 'sine' }),
+        glide(ctx, out, t + 0.02, { from: 840, to: 1960, length: 0.12, level: 0.08, type: 'sine' }),
+      ];
+    }
+    if (kind === 'sparkle') {
+      const out = dingChain(ctx, into, 0.55);
+      return [1318.5, 1661, 1976].flatMap((freq, i) =>
+        bellNote(ctx, out, t + i * 0.07, freq, 0.7, 0.7 + i * 0.15),
+      );
+    }
+    const out = dingChain(ctx, into, 0.6);
+    return [
+      ...bellNote(ctx, out, t, 880, 0.8, 0.8),
+      ...bellNote(ctx, out, t + 0.11, 1318.5, 0.9, 1.1),
+    ];
+  });
+}
+
+/**
+ * The 50:50's effect (the sounds lab, 2026-12-10): two strokes falling, one per struck
+ * answer, by default; a whoosh sweeping down; or two dry rubs of a felt pen.
+ */
+export function synthFifty(kind: FiftySynth, at?: number): () => void {
+  return synthesise(at, (ctx, into, t) => {
+    if (kind === 'whoosh') {
+      return [sweep(ctx, into, t, { from: 2600, to: 420, length: 0.36, q: 1.2, level: 0.9 })];
+    }
+    if (kind === 'pen') {
+      return [
+        sweep(ctx, into, t, { from: 3400, to: 2200, length: 0.12, q: 3, level: 0.7 }),
+        sweep(ctx, into, t + 0.16, { from: 3600, to: 2400, length: 0.12, q: 3, level: 0.7 }),
+      ];
+    }
+    const out = ctx.createGain();
+    out.gain.value = 0.7;
+    out.connect(into);
+    return [
+      glide(ctx, out, t, { from: 760, to: 380, length: 0.11, level: 0.55 }),
+      glide(ctx, out, t + 0.14, { from: 640, to: 320, length: 0.11, level: 0.55 }),
+    ];
+  });
+}
+
 const COUNTDOWN_S = 5;
+/** A hint or a 50:50 out longer ago than this was not heard coming: no effect for it. */
+const FRESH_MS = 2000;
 const TIC_HZ = 1800;
 const TAC_HZ = 1100;
 
@@ -288,7 +491,7 @@ function playEffect(
 }
 
 /** The room's effects, by their switch in the room's sounds. */
-export type RoomEffect = 'ding' | 'tick' | 'countdown' | 'gong';
+export type RoomEffect = 'ding' | 'tick' | 'countdown' | 'gong' | 'hint' | 'fifty';
 
 /**
  * Plays one of the room's effects here, for the host to hear it before the room
@@ -304,7 +507,10 @@ export async function previewEffect(effect: RoomEffect, sounds: RoomSoundsPayloa
   if (effect === 'ding') playEffect(sounds.dingUrl, synthDing);
   else if (effect === 'tick') playEffect(sounds.tickUrl, synthTick);
   else if (effect === 'gong') playEffect(sounds.gongUrl, synthGong);
-  else {
+  else if (effect === 'hint') playEffect(sounds.hintUrl, (at) => synthHint(sounds.hintSynth, at));
+  else if (effect === 'fifty') {
+    playEffect(sounds.fiftyUrl, (at) => synthFifty(sounds.fiftySynth, at));
+  } else {
     const t = ctx.currentTime + 0.05;
     for (const [slot, tic] of [
       [0, true],
@@ -339,6 +545,10 @@ export interface GameSoundsState {
   startedAt?: number | null;
   /** The slide on screen (`SLIDE_SHOW`): its own sound, as {@link slideOwnSound} gives it. */
   slide?: StepSound | null;
+  /** The question's hint once out: when, and whether it plays a sound of its own. */
+  hint?: { questionIndex: number; revealedAt: number; ownSound: boolean } | null;
+  /** The question's 50:50 once out: when. */
+  fifty?: { questionIndex: number; revealedAt: number } | null;
   /** When auto mode moves on (server ms), and the music period it leads to (§9.3). */
   autoNextAt?: number | null;
   autoNextPeriod?: MusicPeriod | null;
@@ -508,6 +718,32 @@ export function useGameSounds(
       playEffect(sounds.gongUrl, synthGong);
     }
   }, [on, sounds, game.state, game.questionIndex, game.answered, game.media]);
+
+  // The hint's and the 50:50's effects: as each comes out, once. One out long before
+  // (a screen attaching, a reload) comes silently; a hint with a sound of its own
+  // plays that instead.
+  const heardHint = useRef<string | null>(null);
+  const heardFifty = useRef<string | null>(null);
+  const hint = game.hint;
+  const fifty = game.fifty;
+  useEffect(() => {
+    if (!hint) return;
+    const key = `${hint.questionIndex}:${hint.revealedAt}`;
+    if (heardHint.current === key) return;
+    heardHint.current = key;
+    if (!on || !sounds?.hint || hint.ownSound || !running()) return;
+    if (serverNow() - hint.revealedAt > FRESH_MS) return;
+    playEffect(sounds.hintUrl, (at) => synthHint(sounds.hintSynth, at));
+  }, [on, sounds, hint]);
+  useEffect(() => {
+    if (!fifty) return;
+    const key = `${fifty.questionIndex}:${fifty.revealedAt}`;
+    if (heardFifty.current === key) return;
+    heardFifty.current = key;
+    if (!on || !sounds?.fifty || !running()) return;
+    if (serverNow() - fifty.revealedAt > FRESH_MS) return;
+    playEffect(sounds.fiftyUrl, (at) => synthFifty(sounds.fiftySynth, at));
+  }, [on, sounds, fifty]);
 
   // The countdown: tic… tac… over the last five seconds of the time, on the server's
   // clock, the last tac left out so a clear silence leads to the gong, struck on zero

@@ -546,6 +546,16 @@ export interface LeaderboardPayload {
  * effects are synthesised unless a sample replaces them; the levels are the
  * MUSIC and SFX buses'. Played by the projection and remote participants only.
  */
+/**
+ * The built-in sounds the hint's and the 50:50's effects choose between (SPECIFICATIONS-MEDIA
+ * §9), the first the default: two rising notes in the ding's timbre, a sparkle, a pop; two
+ * strokes falling, a whoosh, a felt pen.
+ */
+export const HINT_SYNTHS = ['notes', 'sparkle', 'pop'] as const;
+export type HintSynth = (typeof HINT_SYNTHS)[number];
+export const FIFTY_SYNTHS = ['strokes', 'whoosh', 'pen'] as const;
+export type FiftySynth = (typeof FIFTY_SYNTHS)[number];
+
 export interface RoomSoundsPayload {
   tick: boolean;
   gong: boolean;
@@ -553,10 +563,19 @@ export interface RoomSoundsPayload {
   countdown: boolean;
   /** A bright ding as a question starts (not over a question with its own sound). */
   ding: boolean;
+  /** A chime as a hint comes (not over the hint's own sound or video). */
+  hint: boolean;
+  /** Two strokes as a 50:50 strikes its answers. */
+  fifty: boolean;
+  /** Which built-in sound the hint's and the 50:50's effects play, when no sample replaces it. */
+  hintSynth: HintSynth;
+  fiftySynth: FiftySynth;
   /** A sample replacing a synthesised effect (a sound of the library), null = synthesised. */
   tickUrl: string | null;
   gongUrl: string | null;
   dingUrl: string | null;
+  hintUrl: string | null;
+  fiftyUrl: string | null;
   /** The countdown's sample: its tic, and its tac played lower. */
   countdownUrl: string | null;
   /** The music of each period of the game (SPECIFICATIONS-MEDIA §9.3). */
@@ -612,10 +631,16 @@ export interface RoomSoundsSettings {
   gong?: boolean;
   countdown?: boolean;
   ding?: boolean;
+  hint?: boolean;
+  fifty?: boolean;
+  hintSynth?: HintSynth;
+  fiftySynth?: FiftySynth;
   /** A media id of the library ('' = back to the synthesised effect). */
   tickId?: string;
   gongId?: string;
   dingId?: string;
+  hintId?: string;
+  fiftyId?: string;
   countdownId?: string;
   music?: MusicSettings;
   musicUnderStep?: number;
