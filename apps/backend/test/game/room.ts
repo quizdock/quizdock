@@ -344,6 +344,9 @@ export function roomTests(ctx: GameContext): void {
         kind: 'audio',
         durationMs: 30_000,
         peaks: [],
+        // A quiet track: the room plays it louder, as a quiz's media (−22 → −16 LUFS).
+        loudnessLufs: -22,
+        peakDbfs: -12,
         // Old enough for the clean-up, used by no quiz.
         createdAt: new Date(Date.now() - 2 * 86_400_000),
       },
@@ -355,6 +358,7 @@ export function roomTests(ctx: GameContext): void {
         musicUnderStep: number;
         musicSetting: { id: string; name: string; modified: boolean } | null;
         music: Record<string, { source: Record<string, unknown>; volume: number }>;
+        gains: Record<string, number>;
       };
       type List = { settings: { id: string; name: string }[] };
       const host = connect({ localUser: 'Animateur' });
@@ -410,6 +414,7 @@ export function roomTests(ctx: GameContext): void {
       expect(room2.musicPreset).toBe('custom');
       expect(room2.musicUnderStep).toBe(0.4);
       expect(room2.music.answers.source).toEqual({ kind: 'sound', url: track.url });
+      expect(room2.gains).toEqual({ [track.url]: 6 });
       expect(room2.music.lobby.source).toEqual({ kind: 'like', period: 'answers' });
       expect(room2.music.podium.source).toEqual({ kind: 'none' });
 
@@ -492,6 +497,8 @@ export function roomTests(ctx: GameContext): void {
         // The room's master over every bus, at full level until the console moves it.
         masterLevel: 1,
         musicSetting: null,
+        // Each library sound's loudness correction: none while the room plays none.
+        gains: {},
       });
 
       type Music = Record<string, { source: Record<string, unknown>; volume: number }>;

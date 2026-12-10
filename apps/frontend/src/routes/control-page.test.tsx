@@ -870,6 +870,7 @@ describe('ControlPage (console hôte)', () => {
         masterLevel: 1,
         musicLevel: 1,
         musicSetting: null,
+        gains: {},
       },
     });
     renderApp('/session/482913/console');

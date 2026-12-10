@@ -399,7 +399,16 @@ export function playBuffer(
 export function loopTrack(
   buffer: AudioBuffer,
   bus: Bus,
-  { fadeInS = FADE_IN_S, fadeOutS = FADE_OUT_S }: { fadeInS?: number; fadeOutS?: number } = {},
+  {
+    fadeInS = FADE_IN_S,
+    fadeOutS = FADE_OUT_S,
+    gain = 1,
+  }: {
+    fadeInS?: number;
+    fadeOutS?: number;
+    /** Its own level: its loudness correction, as a linear gain. */
+    gain?: number;
+  } = {},
 ): { play: () => void; hold: (fadeS?: number) => void; rewind: () => void } {
   let source: AudioBufferSourceNode | null = null;
   let own: GainNode | null = null;
@@ -427,7 +436,7 @@ export function loopTrack(
     own = m.ctx.createGain();
     const now = m.ctx.currentTime;
     own.gain.setValueAtTime(0, now);
-    own.gain.linearRampToValueAtTime(1, now + fadeInS);
+    own.gain.linearRampToValueAtTime(gain, now + fadeInS);
     source.connect(own).connect(m.strips[bus].level);
     source.start(now, offset);
     startedAt = now;

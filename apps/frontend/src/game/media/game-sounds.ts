@@ -233,6 +233,17 @@ const COUNTDOWN_S = 5;
 const TIC_HZ = 1800;
 const TAC_HZ = 1100;
 
+/**
+ * The room's loudness corrections (dB, by URL), from its last `room:sounds`: its music
+ * and its effects sound at the same loudness, as a quiz's media do.
+ */
+const loudness = new Map<string, number>();
+
+/** A sound's own level: its loudness correction as a linear gain (1 when none). */
+export function soundGain(url: string): number {
+  return 10 ** ((loudness.get(url) ?? 0) / 20);
+}
+
 /** Decoded samples and tracks, fetched once per URL. */
 const decoded = new Map<string, Promise<AudioBuffer | null>>();
 
@@ -266,7 +277,9 @@ function playEffect(
   void loadSound(url).then((buffer) => {
     if (cancelled) return;
     // A sample that does not load: the room still hears something.
-    cancel = buffer ? playBuffer(buffer, 'sfx', { at, rate }) : (synth(at) ?? noop);
+    cancel = buffer
+      ? playBuffer(buffer, 'sfx', { at, rate, gain: soundGain(url) })
+      : (synth(at) ?? noop);
   });
   return () => {
     cancelled = true;
@@ -411,6 +424,14 @@ export function useGameSounds(
   room = false,
 ): void {
   const on = audible && !!sounds;
+  // Each sound's loudness correction, kept for the samples and tracks it plays next.
+  const gainsKey = JSON.stringify(sounds?.gains ?? {});
+  useEffect(() => {
+    loudness.clear();
+    for (const [url, db] of Object.entries(JSON.parse(gainsKey) as Record<string, number>)) {
+      loudness.set(url, db);
+    }
+  }, [gainsKey]);
   // The levels of the two buses follow the room's settings.
   useEffect(() => {
     if (!on || !sounds) return;
@@ -606,7 +627,11 @@ export function useGameSounds(
         if (cancelled || !buffer || tracks.current.has(url)) return;
         tracks.current.set(
           url,
-          loopTrack(buffer, 'music', { fadeInS: TRACK_FADE_S, fadeOutS: TRACK_FADE_S }),
+          loopTrack(buffer, 'music', {
+            fadeInS: TRACK_FADE_S,
+            fadeOutS: TRACK_FADE_S,
+            gain: soundGain(url),
+          }),
         );
         setLoaded((n) => n + 1);
       });

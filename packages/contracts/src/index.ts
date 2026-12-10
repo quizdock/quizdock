@@ -564,6 +564,12 @@ export interface RoomSoundsPayload {
   masterLevel: number;
   /** The host's saved setting the music came from, null for a preset or rows set by hand. */
   musicSetting: RoomMusicSetting | null;
+  /**
+   * Each library sound's loudness correction (dB, by URL), as a quiz's media get
+   * (`playbackGainDb`): the music and the effects all sound at the same loudness. A
+   * sound missing here plays as it is.
+   */
+  gains: Record<string, number>;
 }
 
 /**

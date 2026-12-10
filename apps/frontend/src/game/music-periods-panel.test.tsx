@@ -38,6 +38,7 @@ const sounds = (music: MusicPeriods, musicUnderStep = 0) => ({
   masterLevel: 1,
   musicLevel: 1,
   musicSetting: null,
+  gains: {},
 });
 
 function setup(music: MusicPeriods, underStep = 0) {

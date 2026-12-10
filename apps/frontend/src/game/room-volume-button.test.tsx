@@ -26,6 +26,7 @@ const SOUNDS = {
   masterLevel: 0.8,
   musicLevel: 1,
   musicSetting: null,
+  gains: {},
 };
 
 describe('the room’s volume button', () => {

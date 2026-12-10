@@ -18,6 +18,8 @@ import {
   type MusicSettingSummary,
   type MusicSettings,
   MUSIC_SETTING_NAME_MAX,
+  LOUDNESS_TARGET_LUFS,
+  playbackGainDb,
   applyMusicPreset,
   isMusicPeriod,
   isMusicPreset,
@@ -1009,6 +1011,33 @@ export class GameService {
       musicUnderStep: unit(saved.underStep, 0),
       musicSetting: { id: saved.id, name: saved.name, modified: false },
     };
+  }
+
+  /**
+   * The loudness correction of each library sound the room plays (music and effects),
+   * by URL, toward the default target, as a quiz's media get it: read at each send, so
+   * a room set before it, or a saved setting, needs nothing redone. Zero is left out.
+   */
+  async soundGains(sounds: RoomSounds): Promise<Record<string, number>> {
+    const urls = new Set<string>();
+    for (const url of [sounds.tickUrl, sounds.gongUrl, sounds.dingUrl, sounds.countdownUrl]) {
+      if (url) urls.add(url);
+    }
+    for (const p of MUSIC_PERIODS) {
+      const source = sounds.music[p].source;
+      if (source.kind === 'sound') urls.add(source.url);
+    }
+    if (urls.size === 0) return {};
+    const assets = await this.prisma.mediaAsset.findMany({
+      where: { url: { in: [...urls] } },
+      select: { url: true, loudnessLufs: true, peakDbfs: true },
+    });
+    const gains: Record<string, number> = {};
+    for (const a of assets) {
+      const db = playbackGainDb(a.loudnessLufs, a.peakDbfs, LOUDNESS_TARGET_LUFS);
+      if (db !== 0) gains[a.url] = db;
+    }
+    return gains;
   }
 
   /** A sound of the host's or of the instance: its URL, or `media.not_found`. */

@@ -1380,7 +1380,12 @@ export class GameEngine {
     socket.emit('notice', noticeOf(meta));
     socket.emit('room:info', { name: meta.roomName || null, hostName: meta.hostName });
     const room = await this.game.getRoom(pin);
-    if (room) socket.emit('room:sounds', soundsPayload(room.sounds));
+    if (room) {
+      socket.emit(
+        'room:sounds',
+        soundsPayload(room.sounds, await this.game.soundGains(room.sounds)),
+      );
+    }
     if (room) socket.emit('room:motion', { on: room.motion });
     // Only the console switches it; the instance may list no lobby at all.
     if (room && socket.data.isHostControl) {
@@ -2134,14 +2139,15 @@ export class GameEngine {
   }
 
   /** The room's sounds to its screens, after a change made elsewhere (a saved setting's). */
-  emitSounds(pin: string, sounds: RoomSounds): void {
-    this.server.to(pin).emit('room:sounds', soundsPayload(sounds));
+  async emitSounds(pin: string, sounds: RoomSounds): Promise<void> {
+    const gains = await this.game.soundGains(sounds);
+    this.server.to(pin).emit('room:sounds', soundsPayload(sounds, gains));
   }
 
   async setSounds(pin: string, hostUserId: string, patch: RoomSoundsSettings): Promise<void> {
     await this.requireHost(pin, hostUserId);
     const sounds = await this.game.setSounds(pin, hostUserId, patch);
-    this.server.to(pin).emit('room:sounds', soundsPayload(sounds));
+    await this.emitSounds(pin, sounds);
   }
 
   // ── Mode / pause / chrono (§8) ─────────────────────────────────────────────
@@ -2813,7 +2819,7 @@ export class GameEngine {
 }
 
 /** What the screens are sent of the room's sounds: URLs and levels, never media ids. */
-function soundsPayload(s: RoomSounds): RoomSoundsPayload {
+function soundsPayload(s: RoomSounds, gains: Record<string, number>): RoomSoundsPayload {
   return {
     tick: s.tick,
     gong: s.gong,
@@ -2843,6 +2849,7 @@ function soundsPayload(s: RoomSounds): RoomSoundsPayload {
     muted: s.muted,
     masterLevel: s.masterLevel,
     musicSetting: s.musicSetting,
+    gains,
   };
 }
 

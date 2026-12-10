@@ -538,7 +538,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
       payload.name,
       payload.replace === true,
     );
-    this.engine.emitSounds(payload.pin, sounds);
+    await this.engine.emitSounds(payload.pin, sounds);
     await this.musicSettingsToConsoles(payload.pin, hostId);
   }
 
@@ -555,7 +555,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
       String(payload.id),
       payload.name,
     );
-    if (sounds) this.engine.emitSounds(payload.pin, sounds);
+    if (sounds) await this.engine.emitSounds(payload.pin, sounds);
     await this.musicSettingsToConsoles(payload.pin, hostId);
   }
 
@@ -567,7 +567,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
     const hostId = this.requireHostId(socket);
     await this.engine.requireHost(payload.pin, hostId);
     const sounds = await this.game.deleteMusicSetting(payload.pin, hostId, String(payload.id));
-    if (sounds) this.engine.emitSounds(payload.pin, sounds);
+    if (sounds) await this.engine.emitSounds(payload.pin, sounds);
     await this.musicSettingsToConsoles(payload.pin, hostId);
   }
 

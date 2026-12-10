@@ -25,6 +25,7 @@ const SOUNDS = {
   masterLevel: 1,
   musicLevel: 1,
   musicSetting: null as { id: string; name: string; modified: boolean } | null,
+  gains: {},
 };
 const SETTINGS = [
   { id: 's1', name: 'Soirée bistrot' },

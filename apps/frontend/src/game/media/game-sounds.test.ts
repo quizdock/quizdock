@@ -3,51 +3,55 @@ import type { RoomSoundsPayload } from '@quiz-dock/contracts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // A fake mixer: counts the oscillators each effect starts, records the buffers played.
-const { mixer, oscillators, clicks, played, track, ducked, holdFades, levels } = vi.hoisted(() => {
-  const oscillators: string[] = [];
-  const clicks: number[] = [];
-  const param = () => ({
-    value: 1,
-    setValueAtTime: () => undefined,
-    linearRampToValueAtTime: () => undefined,
-    exponentialRampToValueAtTime: () => undefined,
+const { mixer, oscillators, clicks, played, track, ducked, holdFades, levels, trackGains } =
+  vi.hoisted(() => {
+    const oscillators: string[] = [];
+    const clicks: number[] = [];
+    const param = () => ({
+      value: 1,
+      setValueAtTime: () => undefined,
+      linearRampToValueAtTime: () => undefined,
+      exponentialRampToValueAtTime: () => undefined,
+    });
+    const node = () => ({ connect: (n: unknown) => n, gain: param() });
+    const ctx = {
+      state: 'running',
+      currentTime: 0,
+      sampleRate: 8000,
+      createGain: node,
+      createBiquadFilter: () => ({ ...node(), type: '', frequency: param(), Q: param() }),
+      createBuffer: (_c: number, size: number) => ({
+        getChannelData: () => new Float32Array(size),
+      }),
+      createBufferSource: () => ({
+        ...node(),
+        buffer: null,
+        start: (at: number) => clicks.push(at),
+        stop: () => undefined,
+      }),
+      createOscillator: () => ({
+        ...node(),
+        type: '',
+        frequency: param(),
+        start: () => oscillators.push('osc'),
+        stop: () => undefined,
+      }),
+      // The buffer tells which file it came from: each period's music is its own track.
+      decodeAudioData: (bytes: ArrayBuffer) =>
+        Promise.resolve({ duration: 30, url: new TextDecoder().decode(bytes) }),
+    };
+    return {
+      mixer: { ctx },
+      oscillators,
+      clicks,
+      played: [] as { bus: string; loop?: boolean }[],
+      track: [] as string[],
+      ducked: [] as number[],
+      holdFades: [] as (number | undefined)[],
+      levels: [] as [string, number][],
+      trackGains: [] as [string, number][],
+    };
   });
-  const node = () => ({ connect: (n: unknown) => n, gain: param() });
-  const ctx = {
-    state: 'running',
-    currentTime: 0,
-    sampleRate: 8000,
-    createGain: node,
-    createBiquadFilter: () => ({ ...node(), type: '', frequency: param(), Q: param() }),
-    createBuffer: (_c: number, size: number) => ({ getChannelData: () => new Float32Array(size) }),
-    createBufferSource: () => ({
-      ...node(),
-      buffer: null,
-      start: (at: number) => clicks.push(at),
-      stop: () => undefined,
-    }),
-    createOscillator: () => ({
-      ...node(),
-      type: '',
-      frequency: param(),
-      start: () => oscillators.push('osc'),
-      stop: () => undefined,
-    }),
-    // The buffer tells which file it came from: each period's music is its own track.
-    decodeAudioData: (bytes: ArrayBuffer) =>
-      Promise.resolve({ duration: 30, url: new TextDecoder().decode(bytes) }),
-  };
-  return {
-    mixer: { ctx },
-    oscillators,
-    clicks,
-    played: [] as { bus: string; loop?: boolean }[],
-    track: [] as string[],
-    ducked: [] as number[],
-    holdFades: [] as (number | undefined)[],
-    levels: [] as [string, number][],
-  };
-});
 
 vi.mock('./audio-mixer', () => ({
   TRACK_FADE_S: 0.8,
@@ -59,7 +63,8 @@ vi.mock('./audio-mixer', () => ({
   },
   setBusDuck: (_bus: string, level: number) => ducked.push(level),
   FADE_OUT_S: 0.12,
-  loopTrack: (buffer: { url: string }) => {
+  loopTrack: (buffer: { url: string }, _bus: string, opts: { gain?: number } = {}) => {
+    trackGains.push([buffer.url, opts.gain ?? 1]);
     let on = false;
     return {
       play: () => {
@@ -109,6 +114,7 @@ const SOUNDS: RoomSoundsPayload = {
   masterLevel: 1,
   musicLevel: 1,
   musicSetting: null,
+  gains: {},
 };
 const game = (over: Partial<Parameters<typeof useGameSounds>[1]> = {}) => ({
   state: 'ANSWERING',
@@ -323,6 +329,14 @@ describe('game sounds (#93)', () => {
       // One track, held and played again (it keeps its place): never a new one per question.
       expect(track).toEqual(['play /m/a1', 'hold /m/a1', 'play /m/a1']);
       expect(played).toEqual([]);
+    });
+
+    it('plays each track at its loudness correction, as a quiz’s media', async () => {
+      const sounds = withMusic(preset('answers', '/m/quiet'), { gains: { '/m/quiet': 6 } });
+      await play(sounds, game({ questionIndex: 1 }));
+      await vi.waitFor(() => expect(trackGains.some(([u]) => u === '/m/quiet')).toBe(true));
+      const [, gain] = trackGains.find(([u]) => u === '/m/quiet')!;
+      expect(gain).toBeCloseTo(10 ** (6 / 20));
     });
 
     it('waits for the answers to open: never over the reading of the question', async () => {
