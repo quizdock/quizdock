@@ -234,7 +234,25 @@
       "musicUnderStepHint": "0 では音楽が消えます。イントロクイズを邪魔しません。",
       "musicLikePlain": "{{period}}と同じ",
       "addAudio": "音声を追加",
-      "musicMutedState": "会場の音楽はミュート中"
+      "musicMutedState": "会場の音楽はミュート中",
+      "musicSaved": {
+        "proposed": "おすすめ",
+        "mine": "マイ設定",
+        "save": "この設定を保存…",
+        "nameLabel": "設定の名前",
+        "saveHint": "6つの期間（音、音量、最初から再生、フェード）とメディア再生中のレベルを保存します。あなたのアカウントで、すべてのルームで使えます。",
+        "cancel": "キャンセル",
+        "confirm": "保存",
+        "taken": "「{{name}}」はすでにあります。",
+        "replace": "置き換える",
+        "update": "「{{name}}」を更新",
+        "saveAs": "別の名前で保存…",
+        "rename": "「{{name}}」の名前を変更",
+        "delete": "「{{name}}」を削除",
+        "deleteConfirm": "「{{name}}」を削除しますか？",
+        "deleteHint": "ルームの音楽はそのままです。設定はあなたのルームから消えます。音はライブラリに残ります。",
+        "deleteOk": "削除"
+      }
     },
     "slideVideoMuted": "スライドの動画はミュートで再生されます。",
     "phase": {

@@ -1,7 +1,7 @@
 import type { ThemeValues } from '@quiz-dock/contracts';
 import {
-  MUSIC_PRESETS,
   type MusicPreset,
+  type MusicSettingSummary,
   type RoomSoundsPayload,
   type RoomSoundsSettings,
   presetSound,
@@ -21,6 +21,7 @@ import { SimpleDialog } from './media/sound-button';
 import { formatPercent } from '@/lib/format';
 import { MEDIA_PATH } from '@/lib/media-url';
 import { MusicPeriodsControls } from './music-periods-panel';
+import { type MusicSettingActions, MusicSettingControls } from './music-setting-controls';
 
 /**
  * The room's mixer (#93): the same controls, from the console's control bar,
@@ -134,12 +135,18 @@ export function GameSoundsControls({
   theme = null,
   onChange,
   part = 'all',
+  musicSettings,
+  musicActions,
 }: {
   sounds: RoomSoundsPayload;
   theme?: ThemeValues | null;
   onChange: (patch: RoomSoundsSettings) => void;
   /** One tab's share of it: the projection's sound and its media, the music, or the effects. */
   part?: 'all' | 'audio' | 'music' | 'effects';
+  /** The host's saved music settings, listed in the preset's selector. */
+  musicSettings?: MusicSettingSummary[] | null;
+  /** Saving, renaming and deleting them: the console's, not a remote mixer's. */
+  musicActions?: MusicSettingActions;
 }) {
   const { t } = useTranslation('live');
   const mine = useMediaControllerList({ kind: 'audio' }).data?.data ?? [];
@@ -306,28 +313,14 @@ export function GameSoundsControls({
               {heading('room-music', t('control.sounds.music'))}
               {level(t('control.sounds.music'), sounds.musicLevel, 'musicLevel', 'musicMuted')}
             </div>
-            {/* A preset and its sound; the periods one by one under *Customize* (§9.3). */}
-            <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium">{t('control.sounds.musicMode')}</span>
-              <Select
-                className="h-8"
-                value={preset}
-                onChange={(e) =>
-                  onChange({ music: { preset: e.target.value as Exclude<MusicPreset, 'custom'> } })
-                }
-              >
-                {preset === 'custom' ? (
-                  <option value="custom" disabled>
-                    {t('control.sounds.musicModes.custom')}
-                  </option>
-                ) : null}
-                {MUSIC_PRESETS.map((p) => (
-                  <option key={p} value={p}>
-                    {t(`control.sounds.musicModes.${p}`)}
-                  </option>
-                ))}
-              </Select>
-            </label>
+            {/* A preset, or a saved setting, and its sound; the periods one by one under
+             *Customize* (§9.3). */}
+            <MusicSettingControls
+              sounds={sounds}
+              settings={musicSettings ?? null}
+              onChange={onChange}
+              actions={musicActions}
+            />
             {preset === 'custom' ? null : (
               <div className="flex flex-col gap-1.5">
                 <span className="text-xs font-medium">{t('control.sounds.musicLabel')}</span>

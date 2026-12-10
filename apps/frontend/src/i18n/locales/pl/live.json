@@ -242,7 +242,25 @@
       "musicUnderStepHint": "Przy 0 muzyka ustępuje: nic nie zagłusza blind testu.",
       "musicLikePlain": "Jak {{period}}",
       "addAudio": "Dodaj nagranie",
-      "musicMutedState": "Muzyka wyciszona dla sali"
+      "musicMutedState": "Muzyka wyciszona dla sali",
+      "musicSaved": {
+        "proposed": "Proponowane",
+        "mine": "Moje ustawienia",
+        "save": "Zapisz to ustawienie…",
+        "nameLabel": "Nazwa ustawienia",
+        "saveHint": "Zachowuje sześć okresów (dźwięk, głośność, wznowienie, wyciszanie) i poziom pod medium. Dla twojego konta, we wszystkich twoich pokojach.",
+        "cancel": "Anuluj",
+        "confirm": "Zapisz",
+        "taken": "„{{name}}” już istnieje.",
+        "replace": "Zastąp",
+        "update": "Zaktualizuj „{{name}}”",
+        "saveAs": "Zapisz pod inną nazwą…",
+        "rename": "Zmień nazwę „{{name}}”",
+        "delete": "Usuń „{{name}}”",
+        "deleteConfirm": "Usunąć „{{name}}”?",
+        "deleteHint": "Pokój zachowuje swoją muzykę; ustawienie znika z twoich pokoi. Jego dźwięki zostają w twojej bibliotece.",
+        "deleteOk": "Usuń"
+      }
     },
     "slideVideoMuted": "Film slajdu jest odtwarzany bez dźwięku.",
     "phase": {

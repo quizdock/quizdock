@@ -234,7 +234,25 @@
       "musicUnderStepHint": "0’da müzik çekilir: hiçbir şey bir kör testi örtmez.",
       "musicLikePlain": "{{period}} gibi",
       "addAudio": "Ses ekle",
-      "musicMutedState": "Salonda müzik kapalı"
+      "musicMutedState": "Salonda müzik kapalı",
+      "musicSaved": {
+        "proposed": "Önerilenler",
+        "mine": "Ayarlarım",
+        "save": "Bu ayarı kaydet…",
+        "nameLabel": "Ayarın adı",
+        "saveHint": "Altı dönemi (ses, düzey, baştan başlatma, kısılma) ve bir medya altındaki düzeyi saklar. Hesabınız için, tüm odalarınızda.",
+        "cancel": "İptal",
+        "confirm": "Kaydet",
+        "taken": "“{{name}}” zaten var.",
+        "replace": "Değiştir",
+        "update": "“{{name}}” ayarını güncelle",
+        "saveAs": "Başka bir adla kaydet…",
+        "rename": "“{{name}}” adını değiştir",
+        "delete": "“{{name}}” ayarını sil",
+        "deleteConfirm": "“{{name}}” silinsin mi?",
+        "deleteHint": "Oda müziğini korur; ayar odalarınızdan kalkar. Sesleri kitaplığınızda kalır.",
+        "deleteOk": "Sil"
+      }
     },
     "slideVideoMuted": "Slaydın videosu sessiz oynatılır.",
     "phase": {

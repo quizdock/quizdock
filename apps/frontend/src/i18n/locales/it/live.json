@@ -238,7 +238,25 @@
       "musicUnderStepHint": "A 0 la musica si ritira: nulla copre un blind test.",
       "musicLikePlain": "Come {{period}}",
       "addAudio": "Aggiungi un audio",
-      "musicMutedState": "Musica silenziata per la sala"
+      "musicMutedState": "Musica silenziata per la sala",
+      "musicSaved": {
+        "proposed": "Proposti",
+        "mine": "Le mie impostazioni",
+        "save": "Salva questa impostazione…",
+        "nameLabel": "Nome dell’impostazione",
+        "saveHint": "Conserva i sei periodi (suono, volume, ripresa, dissolvenza) e il livello sotto un media. Per il tuo account, in tutte le tue sale.",
+        "cancel": "Annulla",
+        "confirm": "Salva",
+        "taken": "«{{name}}» esiste già.",
+        "replace": "Sostituisci",
+        "update": "Aggiorna «{{name}}»",
+        "saveAs": "Salva con un altro nome…",
+        "rename": "Rinomina «{{name}}»",
+        "delete": "Elimina «{{name}}»",
+        "deleteConfirm": "Eliminare «{{name}}»?",
+        "deleteHint": "La sala mantiene la sua musica; l’impostazione sparisce dalle tue sale. I suoi suoni restano nella tua libreria.",
+        "deleteOk": "Elimina"
+      }
     },
     "slideVideoMuted": "Il video della slide viene riprodotto senza audio.",
     "phase": {

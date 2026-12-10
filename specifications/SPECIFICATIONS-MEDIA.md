@@ -279,7 +279,8 @@ interface sounds (to come) ───────────────► UI  
 ### 9.3 The music by period (#93, #305)
 
 Status: **decided on 2026-12-09**; the server and the playing are built on `feat/music-periods`, the console offers
-the preset and its sound, and *Customize* row by row. It replaces the single track of #93 and the modes of #305.
+the preset and its sound, and *Customize* row by row; the host's settings saved under a name are built on
+`feat/music-presets`. It replaces the single track of #93 and the modes of #305.
 
 #### Why
 
@@ -403,11 +404,19 @@ the preset and its sound, and *Customize* row by row. It replaces the single tra
     periods that cannot be pointed to (none, or pointing elsewhere) are not offered in *like*.
   - **A changed row** turns the preset into **Custom**; picking a preset again fills the rows anew, the sounds already
     chosen kept where the preset uses them.
+  - **Saved under a name** (decided on 2026-12-10): *Custom* is only the state's label. The host saves it on their
+    word, *Save this setting…*, under a name they type, unique on their account (a name taken offers *Replace*).
+    The selector lists the **Proposed** presets, then **My settings**; one picked fills every period and the level
+    under a step's own sound, and can be renamed or deleted beside the selector. Changed afterwards, the room is
+    *Custom* again, and saving offers to update it or to save it under another name. Not kept: the channel's level,
+    the mutes, the master, which are the room's. Kept in the database (`music_setting`), each sound by media id: a
+    sound deleted from the library leaves its period silent when the setting is picked; the clean-up keeps a sound a
+    setting plays. Proposed settings shipped with the application wait for sounds whose licence allows it.
   - Mocked first, validated in the app.
 - **Played** where the track plays today (§9.1): the projection, and a remote participant's phone or copy per the
   room's audio target; on the MUSIC bus, the routing unchanged (§9).
 - **Kept by the room** with its other sounds (`room:{pin}` `sounds`, Redis), from one quiz to the next; sent in
-  `room:sounds`, set by `host:sounds`. No database change.
+  `room:sounds`, set by `host:sounds`. The saved settings alone are in the database (above).
 - **Checked by the server**: an unknown period or value is ignored; a *like* that points to a period without its own
   sound is refused and the period keeps its setting; a sound must be the host's or the instance's, as today; the
   hourly media sweep keeps every sound a room's periods play.

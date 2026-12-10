@@ -26,7 +26,14 @@ export * from './admin/results';
 import type { ParticipantAccess } from './preferences';
 import type { ThemeValues } from './theme';
 import type { BackgroundStyle } from './background';
-import type { MusicPeriod, MusicPeriods, MusicPreset, MusicSettings } from './room-music';
+import type {
+  MusicPeriod,
+  MusicPeriods,
+  MusicPreset,
+  MusicSettingSummary,
+  MusicSettings,
+  RoomMusicSetting,
+} from './room-music';
 import type {
   AudioTarget,
   LiveAudio,
@@ -555,6 +562,8 @@ export interface RoomSoundsPayload {
   muted: boolean;
   /** The room's master, 0..1, over every bus: what the console's volume button sets. */
   masterLevel: number;
+  /** The host's saved setting the music came from, null for a preset or rows set by hand. */
+  musicSetting: RoomMusicSetting | null;
 }
 
 /**
@@ -707,6 +716,14 @@ export interface ClientToServerEvents {
    */
   /** The room's game sounds (#93), at any time (a volume may move mid-quiz). */
   'host:sounds': (p: { pin: string } & RoomSoundsSettings) => void;
+  /**
+   * The room's music by period saved under a name, for the host's other rooms. `replace`
+   * overwrites a setting of that name; without it, a name taken is refused
+   * (`music.name_taken`).
+   */
+  'host:music:save': (p: { pin: string; name: string; replace?: boolean }) => void;
+  'host:music:rename': (p: { pin: string; id: string; name: string }) => void;
+  'host:music:delete': (p: { pin: string; id: string }) => void;
   /** Whether the room's screens move between steps (UI system §1.8), at any time. */
   'host:motion': (p: { pin: string; on: boolean }) => void;
   /** The room on the home page's list, or off it (`LOBBY_LISTING`), at any time. */
@@ -946,6 +963,8 @@ export interface ServerToClientEvents {
   'room:sounds': (p: RoomSoundsPayload) => void;
   /** To the consoles: what the room hears, from its projection (`RoomAudioPayload`). */
   'room:audio': (p: RoomAudioPayload) => void;
+  /** The host's saved music settings, to their consoles: on attaching, and on each change. */
+  'room:music-settings': (p: { settings: MusicSettingSummary[] }) => void;
   /**
    * Whether the room's screens move between steps (UI system §1.8): on attach, and
    * when the host switches it. A new room starts from the instance's `LIVE_MOTION`.

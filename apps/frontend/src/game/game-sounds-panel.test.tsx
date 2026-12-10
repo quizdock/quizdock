@@ -43,6 +43,7 @@ const SOUNDS = {
   muted: false,
   masterLevel: 1,
   musicLevel: 1,
+  musicSetting: null,
 };
 
 describe("the room's sound controls (#93)", () => {

@@ -234,7 +234,25 @@
       "musicUnderStepHint": "At 0 the music steps out: nothing covers a blind test.",
       "musicLikePlain": "Like {{period}}",
       "addAudio": "Add audio",
-      "musicMutedState": "Music muted for the room"
+      "musicMutedState": "Music muted for the room",
+      "musicSaved": {
+        "proposed": "Proposed",
+        "mine": "My settings",
+        "save": "Save this setting…",
+        "nameLabel": "Setting name",
+        "saveHint": "Keeps the six periods (sound, volume, restart, fade) and the level under a media. For your account, in all your lobbies.",
+        "cancel": "Cancel",
+        "confirm": "Save",
+        "taken": "“{{name}}” already exists.",
+        "replace": "Replace",
+        "update": "Update “{{name}}”",
+        "saveAs": "Save under another name…",
+        "rename": "Rename “{{name}}”",
+        "delete": "Delete “{{name}}”",
+        "deleteConfirm": "Delete “{{name}}”?",
+        "deleteHint": "The lobby keeps its music; the setting leaves your lobbies. Its sounds stay in your library.",
+        "deleteOk": "Delete"
+      }
     },
     "slideVideoMuted": "The slide’s video plays muted.",
     "phase": {

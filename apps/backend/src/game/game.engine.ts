@@ -2133,6 +2133,11 @@ export class GameEngine {
     this.server.to(LISTING_WATCHERS).emit('lobbies:changed');
   }
 
+  /** The room's sounds to its screens, after a change made elsewhere (a saved setting's). */
+  emitSounds(pin: string, sounds: RoomSounds): void {
+    this.server.to(pin).emit('room:sounds', soundsPayload(sounds));
+  }
+
   async setSounds(pin: string, hostUserId: string, patch: RoomSoundsSettings): Promise<void> {
     await this.requireHost(pin, hostUserId);
     const sounds = await this.game.setSounds(pin, hostUserId, patch);
@@ -2837,6 +2842,7 @@ function soundsPayload(s: RoomSounds): RoomSoundsPayload {
     mediaMuted: s.mediaMuted,
     muted: s.muted,
     masterLevel: s.masterLevel,
+    musicSetting: s.musicSetting,
   };
 }
 

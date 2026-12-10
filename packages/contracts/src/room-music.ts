@@ -148,4 +148,23 @@ export interface MusicSettings {
   /** The preset's sound: a media id of the library, '' for none. */
   soundId?: string;
   periods?: Partial<Record<MusicPeriod, MusicPeriodPatch>>;
+  /** One of the host's saved settings, by id: it fills every period. */
+  saved?: string;
+}
+
+/** The longest name of a saved music setting. */
+export const MUSIC_SETTING_NAME_MAX = 60;
+
+/** A host's music setting saved under a name, as their consoles list it. */
+export interface MusicSettingSummary {
+  id: string;
+  name: string;
+}
+
+/**
+ * The saved setting the room's music came from: picked as it was saved, or changed
+ * since (`modified`: the selector says *Custom*, and saving offers to update it).
+ */
+export interface RoomMusicSetting extends MusicSettingSummary {
+  modified: boolean;
 }

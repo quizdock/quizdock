@@ -54,6 +54,7 @@ const view = (partial: Partial<GameView>): GameView => ({
   autoNextMs: null,
   autoNextPeriod: null,
   roomAudio: null,
+  musicSettings: null,
   quizTitle: null,
   quizId: null,
   quizDescription: null,
@@ -868,6 +869,7 @@ describe('ControlPage (console hôte)', () => {
         muted: true,
         masterLevel: 1,
         musicLevel: 1,
+        musicSetting: null,
       },
     });
     renderApp('/session/482913/console');

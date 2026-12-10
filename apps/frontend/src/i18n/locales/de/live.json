@@ -234,7 +234,25 @@
       "musicUnderStepHint": "Bei 0 tritt die Musik zurück: Nichts überdeckt ein Blind-Test.",
       "musicLikePlain": "Wie {{period}}",
       "addAudio": "Audio hinzufügen",
-      "musicMutedState": "Musik für den Raum stummgeschaltet"
+      "musicMutedState": "Musik für den Raum stummgeschaltet",
+      "musicSaved": {
+        "proposed": "Vorschläge",
+        "mine": "Meine Einstellungen",
+        "save": "Diese Einstellung speichern…",
+        "nameLabel": "Name der Einstellung",
+        "saveHint": "Behält die sechs Phasen (Ton, Lautstärke, Neustart, Ausblenden) und den Pegel unter einem Medium. Für Ihr Konto, in allen Ihren Räumen.",
+        "cancel": "Abbrechen",
+        "confirm": "Speichern",
+        "taken": "„{{name}}“ gibt es schon.",
+        "replace": "Ersetzen",
+        "update": "„{{name}}“ aktualisieren",
+        "saveAs": "Unter anderem Namen speichern…",
+        "rename": "„{{name}}“ umbenennen",
+        "delete": "„{{name}}“ löschen",
+        "deleteConfirm": "„{{name}}“ löschen?",
+        "deleteHint": "Der Raum behält seine Musik; die Einstellung verschwindet aus Ihren Räumen. Ihre Töne bleiben in Ihrer Mediathek.",
+        "deleteOk": "Löschen"
+      }
     },
     "slideVideoMuted": "Das Video der Folie läuft stumm.",
     "phase": {
@@ -334,7 +352,7 @@
       "unmute": "Raumton wieder einschalten",
       "more": "Alle Audioeinstellungen",
       "state": {
-        "none": "Keine Projektion, kein Ton: Der Ton läuft über das Projektionsfenster, öffne es.",
+        "none": "Keine Projektion, kein Ton: Der Ton läuft über das Projektionsfenster, öffnen Sie es.",
         "locked": "Ton einschalten: ein Klick im Projektionsfenster.",
         "muted": "Raumton stummgeschaltet",
         "silent": "Die Projektion ist still",

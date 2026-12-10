@@ -234,7 +234,25 @@
       "musicUnderStepHint": "為 0 時音樂退出：不會蓋住聽歌猜曲。",
       "musicLikePlain": "與{{period}}相同",
       "addAudio": "新增音訊",
-      "musicMutedState": "會場音樂已靜音"
+      "musicMutedState": "會場音樂已靜音",
+      "musicSaved": {
+        "proposed": "推薦",
+        "mine": "我的設定",
+        "save": "儲存此設定…",
+        "nameLabel": "設定名稱",
+        "saveHint": "儲存六個時段（聲音、音量、從頭播放、淡出）以及媒體播放時的音量。適用於您的帳戶和您的所有房間。",
+        "cancel": "取消",
+        "confirm": "儲存",
+        "taken": "「{{name}}」已存在。",
+        "replace": "取代",
+        "update": "更新「{{name}}」",
+        "saveAs": "另存為其他名稱…",
+        "rename": "重新命名「{{name}}」",
+        "delete": "刪除「{{name}}」",
+        "deleteConfirm": "刪除「{{name}}」？",
+        "deleteHint": "房間保留其音樂；該設定將從您的房間中移除。其聲音仍保留在您的媒體庫中。",
+        "deleteOk": "刪除"
+      }
     },
     "slideVideoMuted": "簡報的影片以靜音播放。",
     "phase": {

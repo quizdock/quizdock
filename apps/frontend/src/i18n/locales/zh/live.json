@@ -234,7 +234,25 @@
       "musicUnderStepHint": "为 0 时音乐退出：不会盖住听歌识曲。",
       "musicLikePlain": "与{{period}}相同",
       "addAudio": "添加音频",
-      "musicMutedState": "会场音乐已静音"
+      "musicMutedState": "会场音乐已静音",
+      "musicSaved": {
+        "proposed": "推荐",
+        "mine": "我的设置",
+        "save": "保存此设置…",
+        "nameLabel": "设置名称",
+        "saveHint": "保存六个时段（声音、音量、从头播放、淡出）以及媒体播放时的音量。适用于您的账户和您的所有房间。",
+        "cancel": "取消",
+        "confirm": "保存",
+        "taken": "“{{name}}”已存在。",
+        "replace": "替换",
+        "update": "更新“{{name}}”",
+        "saveAs": "另存为其他名称…",
+        "rename": "重命名“{{name}}”",
+        "delete": "删除“{{name}}”",
+        "deleteConfirm": "删除“{{name}}”？",
+        "deleteHint": "房间保留其音乐；该设置将从您的房间中移除。其声音仍保留在您的媒体库中。",
+        "deleteOk": "删除"
+      }
     },
     "slideVideoMuted": "幻灯片的视频静音播放。",
     "phase": {

@@ -184,6 +184,7 @@ model User {
   hostedSessions GameSessionLog[]
   playerResults  PlayerResultLog[]
   hostSeat       HostSeat?
+  musicSettings  MusicSetting[]
 
   @@map("user")
 }
@@ -192,12 +193,12 @@ model User {
 /// CHECK in SQL). Claimed intentionally by a local user, released on log out or once
 /// `expires_at` is past (checked lazily on read — no scheduler).
 model HostSeat {
-  id        Int       @id @default(1) @db.SmallInt
-  userId    String    @unique @map("user_id") @db.Char(26)
-  claimedAt DateTime  @default(now()) @map("claimed_at") @db.Timestamptz(6)
-  expiresAt DateTime? @map("expires_at") @db.Timestamptz(6)
+  id             Int       @id @default(1) @db.SmallInt
+  userId         String    @unique @map("user_id") @db.Char(26)
+  claimedAt      DateTime  @default(now()) @map("claimed_at") @db.Timestamptz(6)
+  expiresAt      DateTime? @map("expires_at") @db.Timestamptz(6)
   /// The passphrase that locks the holder's name, hashed (scrypt); null = not locked.
-  passphraseHash String? @map("passphrase_hash")
+  passphraseHash String?   @map("passphrase_hash")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -742,4 +743,25 @@ model SelectionItem {
   @@unique([selectionId, quizId])
   @@index([quizId])
   @@map("selection_item")
+}
+
+/// A host's music by period saved under a name (SPECIFICATIONS-MEDIA §9.3): picked again
+/// in any of their rooms, from the preset's selector.
+model MusicSetting {
+  id        String   @id @default(ulid()) @db.Char(26)
+  ownerId   String   @map("owner_id") @db.Char(26)
+  /// Unique on the account, as the host typed it (trimmed).
+  name      String
+  /// The six periods (`MusicPeriods`), each sound by its media id only: its URL is read
+  /// again when picked, and a sound gone from the library leaves its period silent.
+  periods   Json
+  /// The MUSIC bus's level under a question's or a slide's own sound, 0..1.
+  underStep Float    @map("under_step")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@unique([ownerId, name])
+  @@map("music_setting")
 }

@@ -147,6 +147,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
     socket.data.isHostControl = true;
     await socket.join([pin, screensRoom(pin)]);
     socket.emit('room:audio', await this.roomAudio(pin));
+    socket.emit('room:music-settings', { settings: await this.game.musicSettings(hostId) });
     const meta = await this.game.getMeta(pin);
     if (meta) socket.emit('notice', noticeOf(meta));
     await this.engine.announceListing(pin);
@@ -228,6 +229,9 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
     // Réservé à l'hôte propriétaire : pas de fuite anti-triche (c'est son quiz).
     await this.emitOutline(socket, payload.pin);
     socket.emit('room:audio', await this.roomAudio(payload.pin));
+    socket.emit('room:music-settings', {
+      settings: await this.game.musicSettings(this.requireHostId(socket)),
+    });
     return { ok: true };
   }
 
@@ -518,6 +522,61 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
   ): Promise<void> {
     const { pin, ...patch } = payload;
     await this.engine.setSounds(pin, this.requireHostId(socket), patch);
+  }
+
+  /** `host:music:save`: the room's music saved under a name (SPECIFICATIONS-MEDIA §9.3). */
+  @SubscribeMessage('host:music:save')
+  async hostMusicSave(
+    @ConnectedSocket() socket: GameSocket,
+    @MessageBody() payload: { pin: string; name: string; replace?: boolean },
+  ): Promise<void> {
+    const hostId = this.requireHostId(socket);
+    await this.engine.requireHost(payload.pin, hostId);
+    const sounds = await this.game.saveMusicSetting(
+      payload.pin,
+      hostId,
+      payload.name,
+      payload.replace === true,
+    );
+    this.engine.emitSounds(payload.pin, sounds);
+    await this.musicSettingsToConsoles(payload.pin, hostId);
+  }
+
+  @SubscribeMessage('host:music:rename')
+  async hostMusicRename(
+    @ConnectedSocket() socket: GameSocket,
+    @MessageBody() payload: { pin: string; id: string; name: string },
+  ): Promise<void> {
+    const hostId = this.requireHostId(socket);
+    await this.engine.requireHost(payload.pin, hostId);
+    const sounds = await this.game.renameMusicSetting(
+      payload.pin,
+      hostId,
+      String(payload.id),
+      payload.name,
+    );
+    if (sounds) this.engine.emitSounds(payload.pin, sounds);
+    await this.musicSettingsToConsoles(payload.pin, hostId);
+  }
+
+  @SubscribeMessage('host:music:delete')
+  async hostMusicDelete(
+    @ConnectedSocket() socket: GameSocket,
+    @MessageBody() payload: { pin: string; id: string },
+  ): Promise<void> {
+    const hostId = this.requireHostId(socket);
+    await this.engine.requireHost(payload.pin, hostId);
+    const sounds = await this.game.deleteMusicSetting(payload.pin, hostId, String(payload.id));
+    if (sounds) this.engine.emitSounds(payload.pin, sounds);
+    await this.musicSettingsToConsoles(payload.pin, hostId);
+  }
+
+  /** The host's saved music settings to the room's consoles. */
+  private async musicSettingsToConsoles(pin: string, hostId: string): Promise<void> {
+    const settings = await this.game.musicSettings(hostId);
+    for (const control of await this.server.in(pin).fetchSockets()) {
+      if (control.data.isHostControl) control.emit('room:music-settings', { settings });
+    }
   }
 
   /** `host:motion`: whether the room's screens move between steps (UI system §1.8). */

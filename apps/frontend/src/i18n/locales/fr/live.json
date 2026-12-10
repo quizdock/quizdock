@@ -238,7 +238,25 @@
       "musicUnderStepHint": "À 0, la musique s’efface : rien ne couvre un blind test.",
       "musicLikePlain": "Comme {{period}}",
       "addAudio": "Ajouter un audio",
-      "musicMutedState": "Musique coupée pour le salon"
+      "musicMutedState": "Musique coupée pour le salon",
+      "musicSaved": {
+        "proposed": "Proposés",
+        "mine": "Mes réglages",
+        "save": "Enregistrer ce réglage…",
+        "nameLabel": "Nom du réglage",
+        "saveHint": "Garde les six périodes (son, volume, reprise, fondu) et le niveau sous un média. Pour votre compte, dans tous vos salons.",
+        "cancel": "Annuler",
+        "confirm": "Enregistrer",
+        "taken": "« {{name}} » existe déjà.",
+        "replace": "Remplacer",
+        "update": "Mettre à jour « {{name}} »",
+        "saveAs": "Enregistrer sous un autre nom…",
+        "rename": "Renommer « {{name}} »",
+        "delete": "Supprimer « {{name}} »",
+        "deleteConfirm": "Supprimer « {{name}} » ?",
+        "deleteHint": "Le salon garde sa musique ; le réglage disparaît de vos salons. Ses sons restent dans votre bibliothèque.",
+        "deleteOk": "Supprimer"
+      }
     },
     "slideVideoMuted": "La vidéo de la slide joue sans le son.",
     "phase": {
@@ -339,7 +357,7 @@
       "unmute": "Rétablir le son de la salle",
       "more": "Tous les réglages audio",
       "state": {
-        "none": "Pas de projection, pas de son : le son est joué par la fenêtre de projection, ouvre-la.",
+        "none": "Pas de projection, pas de son : le son est joué par la fenêtre de projection, ouvrez-la.",
         "locked": "Son à activer : un clic dans la fenêtre de projection.",
         "muted": "Son de la salle coupé",
         "silent": "La projection est silencieuse",

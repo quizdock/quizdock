@@ -333,6 +333,107 @@ export function roomTests(ctx: GameContext): void {
     copy.disconnect();
   });
 
+  it('saves the room’s music under a name, and picks it again in another room (§9.3)', async () => {
+    const prisma = ctx.h.prisma;
+    const track = await prisma.mediaAsset.create({
+      data: {
+        ownerId: ctx.h.hostUserId,
+        url: '/api/v1/media/saved-track',
+        mime: 'audio/mp4',
+        sizeBytes: 1n,
+        kind: 'audio',
+        durationMs: 30_000,
+        peaks: [],
+        // Old enough for the clean-up, used by no quiz.
+        createdAt: new Date(Date.now() - 2 * 86_400_000),
+      },
+    });
+    await prisma.musicSetting.deleteMany({ where: { ownerId: ctx.h.hostUserId } });
+    try {
+      type Sounds = {
+        musicPreset: string;
+        musicUnderStep: number;
+        musicSetting: { id: string; name: string; modified: boolean } | null;
+        music: Record<string, { source: Record<string, unknown>; volume: number }>;
+      };
+      type List = { settings: { id: string; name: string }[] };
+      const host = connect({ localUser: 'Animateur' });
+      const pin = await ctx.h.createGame(host, ctx.quizId);
+      // A console attaching hears the host's saved settings: none yet.
+      const none = nextEvent<List>(host, 'room:music-settings');
+      await host.emitWithAck('host:attach', { pin });
+      expect((await none).settings).toEqual([]);
+      const set = nextEvent<Sounds>(host, 'room:sounds');
+      host.emit('host:sounds', {
+        pin,
+        music: { preset: 'allGame', soundId: track.id },
+        musicUnderStep: 0.4,
+      });
+      await set;
+
+      // Saved: the room now comes from it, the consoles list it.
+      const saved = nextEvent<Sounds>(host, 'room:sounds');
+      const listed = nextEvent<List>(host, 'room:music-settings');
+      host.emit('host:music:save', { pin, name: '  Soirée bistrot ' });
+      const id = (await listed).settings[0]?.id;
+      expect((await saved).musicSetting).toEqual({ id, name: 'Soirée bistrot', modified: false });
+      // The same name again is refused, unless replacing it.
+      const taken = nextEvent<{ code: string }>(host, 'error');
+      host.emit('host:music:save', { pin, name: 'Soirée bistrot' });
+      expect((await taken).code).toBe('music.name_taken');
+      const blank = nextEvent<{ code: string }>(host, 'error');
+      host.emit('host:music:save', { pin, name: '   ' });
+      expect((await blank).code).toBe('music.name_invalid');
+
+      // A row changed by hand: still from it, changed; a preset: no longer from it.
+      const changed = nextEvent<Sounds>(host, 'room:sounds');
+      host.emit('host:sounds', { pin, music: { periods: { podium: { kind: 'none' } } } });
+      expect((await changed).musicSetting).toMatchObject({ id, modified: true });
+      const replaced = nextEvent<Sounds>(host, 'room:sounds');
+      host.emit('host:music:save', { pin, name: 'Soirée bistrot', replace: true });
+      expect((await replaced).musicSetting).toMatchObject({ id, modified: false });
+      const preset = nextEvent<Sounds>(host, 'room:sounds');
+      host.emit('host:sounds', { pin, music: { preset: 'answers', soundId: '' } });
+      expect((await preset).musicSetting).toBeNull();
+
+      // The clean-up keeps a sound a saved setting plays.
+      await ctx.h.app.get(MediaService).sweepOrphans();
+      expect(await prisma.mediaAsset.findUnique({ where: { id: track.id } })).not.toBeNull();
+
+      // Picked in another room: every period from it, the sound's URL read again.
+      const other = connect({ localUser: 'Animateur' });
+      const pin2 = await ctx.h.createGame(other, ctx.quizId);
+      const picked = nextEvent<Sounds>(other, 'room:sounds');
+      other.emit('host:sounds', { pin: pin2, music: { saved: id } });
+      const room2 = await picked;
+      expect(room2.musicSetting).toEqual({ id, name: 'Soirée bistrot', modified: false });
+      expect(room2.musicPreset).toBe('custom');
+      expect(room2.musicUnderStep).toBe(0.4);
+      expect(room2.music.answers.source).toEqual({ kind: 'sound', url: track.url });
+      expect(room2.music.lobby.source).toEqual({ kind: 'like', period: 'answers' });
+      expect(room2.music.podium.source).toEqual({ kind: 'none' });
+
+      // Renamed: the room coming from it says so; deleted: the room keeps its music.
+      const renamed = nextEvent<Sounds>(other, 'room:sounds');
+      const relisted = nextEvent<List>(other, 'room:music-settings');
+      other.emit('host:music:rename', { pin: pin2, id, name: 'Afterwork' });
+      expect((await renamed).musicSetting).toMatchObject({ name: 'Afterwork' });
+      expect((await relisted).settings).toEqual([{ id, name: 'Afterwork' }]);
+      const deleted = nextEvent<Sounds>(other, 'room:sounds');
+      const emptied = nextEvent<List>(other, 'room:music-settings');
+      other.emit('host:music:delete', { pin: pin2, id });
+      const after = await deleted;
+      expect(after.musicSetting).toBeNull();
+      expect(after.music.answers.source).toEqual({ kind: 'sound', url: track.url });
+      expect((await emptied).settings).toEqual([]);
+      host.disconnect();
+      other.disconnect();
+    } finally {
+      await prisma.musicSetting.deleteMany({ where: { ownerId: ctx.h.hostUserId } });
+      await prisma.mediaAsset.deleteMany({ where: { id: track.id } });
+    }
+  });
+
   it('keeps the room’s game sounds: off in a new room, a track of the host’s, never someone else’s (#93)', async () => {
     const prisma = ctx.h.prisma;
     const other = await prisma.user.upsert({
@@ -390,6 +491,7 @@ export function roomTests(ctx: GameContext): void {
         muted: false,
         // The room's master over every bus, at full level until the console moves it.
         masterLevel: 1,
+        musicSetting: null,
       });
 
       type Music = Record<string, { source: Record<string, unknown>; volume: number }>;

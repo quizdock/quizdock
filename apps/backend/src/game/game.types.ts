@@ -17,6 +17,7 @@ import type {
   PointsMode,
   QuestionScoring,
   QuestionType,
+  RoomMusicSetting,
   SessionNotice,
   SlideBackground,
   SlideVideo,
@@ -224,6 +225,8 @@ export interface RoomSounds {
   muted: boolean;
   /** The room's master over every bus, 0..1 (the console's volume button). */
   masterLevel: number;
+  /** The host's saved setting the music came from (picked, then maybe changed). */
+  musicSetting: RoomMusicSetting | null;
 }
 
 /**
@@ -257,6 +260,7 @@ export const DEFAULT_ROOM_SOUNDS: RoomSounds = {
   mediaMuted: false,
   muted: false,
   masterLevel: 1,
+  musicSetting: null,
 };
 
 /** A lobby as the home page lists it (`LOBBY_LISTING`): what a passer-by needs to pick it. */

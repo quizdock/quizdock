@@ -538,6 +538,12 @@ function HostConsole({
     <RoomSettingsButton
       sounds={view.sounds}
       roomAudio={view.roomAudio}
+      musicSettings={view.musicSettings}
+      musicActions={{
+        save: (name, replace) => socket?.emit('host:music:save', { pin, name, replace }),
+        rename: (id, name) => socket?.emit('host:music:rename', { pin, id, name }),
+        remove: (id) => socket?.emit('host:music:delete', { pin, id }),
+      }}
       theme={view.theme}
       onSounds={(patch) => socket?.emit('host:sounds', { pin, ...patch })}
       motion={view.motion ?? appConfig.liveMotion !== false}
@@ -2320,6 +2326,8 @@ const isRoomTab = (v: unknown): v is RoomTab => ROOM_TABS.includes(v as RoomTab)
 function RoomSettingsButton({
   sounds,
   roomAudio,
+  musicSettings,
+  musicActions,
   theme,
   onSounds,
   motion,
@@ -2328,6 +2336,8 @@ function RoomSettingsButton({
   sounds: React.ComponentProps<typeof GameSoundsControls>['sounds'] | null | undefined;
   /** What the room hears, from its projection: the volume button's meter. */
   roomAudio: RoomAudioPayload | null;
+  musicSettings: React.ComponentProps<typeof GameSoundsControls>['musicSettings'];
+  musicActions: React.ComponentProps<typeof GameSoundsControls>['musicActions'];
   theme: React.ComponentProps<typeof GameSoundsControls>['theme'];
   onSounds: React.ComponentProps<typeof GameSoundsControls>['onChange'];
   /** Whether the screens move between steps; a slow projector wants them still. */
@@ -2425,7 +2435,14 @@ function RoomSettingsButton({
                 </span>
               </label>
             ) : sounds ? (
-              <GameSoundsControls sounds={sounds} theme={theme} onChange={onSounds} part={id} />
+              <GameSoundsControls
+                sounds={sounds}
+                theme={theme}
+                onChange={onSounds}
+                part={id}
+                musicSettings={musicSettings}
+                musicActions={musicActions}
+              />
             ) : null
           }
         />

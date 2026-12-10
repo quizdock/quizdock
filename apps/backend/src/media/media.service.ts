@@ -533,6 +533,7 @@ export class MediaService implements OnModuleInit {
         const live = await this.liveSnapshots();
         for (const id of unique) {
           if (live.some((snap) => snap.includes(id)) || (await this.isReferenced(id))) continue;
+          if (await this.inMusicSetting(id)) continue;
           await this.deleteAsset(id);
         }
       }
@@ -576,6 +577,7 @@ export class MediaService implements OnModuleInit {
     for (const { id } of orphans) {
       // The slots are ruled out above; texts, archives and live sessions still need the full check.
       if (live.some((snap) => snap.includes(id)) || (await this.isReferenced(id))) continue;
+      if (await this.inMusicSetting(id)) continue;
       await this.deleteAsset(id);
       removed++;
     }
@@ -809,6 +811,16 @@ export class MediaService implements OnModuleInit {
     );
     const sounds = await Promise.all(rooms.map((k) => this.redis.hget(k, 'sounds')));
     return [...snapshots, ...sounds.filter((v): v is string => typeof v === 'string')];
+  }
+
+  /**
+   * Whether a host's saved music setting plays the sound: the clean-up keeps it, though
+   * its owner may still delete it (the setting's period then plays nothing).
+   */
+  private async inMusicSetting(id: string): Promise<boolean> {
+    const [row] = await this.prisma.$queryRaw<{ used: boolean }[]>`
+      SELECT EXISTS (SELECT 1 FROM music_setting WHERE periods::text LIKE ${`%${id}%`}) AS used`;
+    return row?.used ?? true;
   }
 
   /** A media row, then its file if no other media shares it. */
