@@ -167,7 +167,7 @@ export function StepTimeline({ model, edit }: { model: Model; edit?: TimelineEdi
                 onClick={() => setConfirmClear(true)}
               />
             ) : null}
-            <Tool icon={<Plus />} label={t('timeline.add')} onClick={edit.onAdd} accent />
+            <Tool icon={<Plus />} label={t('timeline.add')} onClick={edit.onAdd} accent labelled />
           </span>
         ) : null}
       </div>
@@ -316,6 +316,7 @@ function Tool({
   label,
   disabled = false,
   accent = false,
+  labelled = false,
   onClick,
 }: {
   icon: ReactNode;
@@ -324,26 +325,29 @@ function Tool({
   disabled?: boolean;
   /** The timeline's main action: in the accent colour. */
   accent?: boolean;
+  /** Its label written beside its icon, rather than in a tooltip. */
+  labelled?: boolean;
   onClick: () => void;
 }) {
-  return (
-    <Tooltip label={label}>
-      <button
-        type="button"
-        aria-label={label}
-        aria-disabled={disabled || undefined}
-        className={cn(
-          'text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring grid size-6 place-items-center rounded focus-visible:ring-2 focus-visible:outline-none [&_svg]:size-4',
-          disabled && 'cursor-not-allowed opacity-50 hover:bg-transparent',
-          accent &&
-            'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground ml-0.5',
-        )}
-        onClick={disabled ? undefined : onClick}
-      >
-        {icon}
-      </button>
-    </Tooltip>
+  const button = (
+    <button
+      type="button"
+      aria-label={labelled ? undefined : label}
+      aria-disabled={disabled || undefined}
+      className={cn(
+        'text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring grid h-6 place-items-center rounded focus-visible:ring-2 focus-visible:outline-none [&_svg]:size-4',
+        labelled ? 'flex items-center gap-1 px-2 text-xs font-medium' : 'size-6',
+        disabled && 'cursor-not-allowed opacity-50 hover:bg-transparent',
+        accent &&
+          'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground ml-0.5',
+      )}
+      onClick={disabled ? undefined : onClick}
+    >
+      {icon}
+      {labelled ? label : null}
+    </button>
   );
+  return labelled ? button : <Tooltip label={label}>{button}</Tooltip>;
 }
 
 /** A channel's row: its colour behind the icon and the lane alike. */
