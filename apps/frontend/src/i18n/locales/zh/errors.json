@@ -252,5 +252,10 @@
     "duplicate_quiz": "一个测验在选集中只能出现一次。",
     "quiz_not_found": "无法添加该测验：它既不是你的，也未与你共享。",
     "nothing_to_save": "这个房间没有演示过可保存到选集的测验。"
+  },
+  "music": {
+    "name_invalid": "设置名称为 1 到 60 个字符。",
+    "name_taken": "您已有同名的设置。",
+    "not_found": "此音乐设置已不存在。"
   }
 }

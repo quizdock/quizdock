@@ -5,6 +5,8 @@ import { MediaService } from '../../media/media.service';
 import { type AdminOperation, OperationError, defineOperation, done } from './operation';
 
 const id = z.string().trim().min(1).max(64);
+/** What a clean-up deleted: a note the page shows by its text, not an error to translate. */
+const CLEANUP_NOTE = 'media.cleanup.deleted';
 
 /**
  * The instance's media (§0, the Media domain): what the media page does, as
@@ -109,7 +111,7 @@ export class MediaOperations {
               ? [
                   {
                     level: 'info' as const,
-                    code: 'media.cleanup.deleted',
+                    code: CLEANUP_NOTE,
                     text: `Deleted: ${result.names.join(', ')}`,
                     params: { names: result.names },
                   },

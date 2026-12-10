@@ -255,5 +255,10 @@
     "duplicate_quiz": "Quiz występuje w zestawie tylko raz.",
     "quiz_not_found": "Nie można dodać tego quizu: nie jest twój ani nie jest ci udostępniony.",
     "nothing_to_save": "Ten pokój nie rozegrał żadnego quizu, który możesz zachować w zestawie."
+  },
+  "music": {
+    "name_invalid": "Nazwa ustawienia ma od 1 do 60 znaków.",
+    "name_taken": "Jedno z Państwa ustawień ma już tę nazwę.",
+    "not_found": "To ustawienie muzyki już nie istnieje."
   }
 }
