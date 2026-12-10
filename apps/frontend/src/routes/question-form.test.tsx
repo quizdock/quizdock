@@ -546,6 +546,31 @@ describe('QuestionForm — the timeline', () => {
     expect(modal.getByRole('button', { name: /^Image/ })).toBeEnabled();
   });
 
+  it('the list view: only the sound stretches the question, not a hint shown to the end', () => {
+    withSound();
+    const draft = JSON.parse(localStorage.getItem('draft:quiz:q1:question:new')!);
+    localStorage.setItem(
+      'draft:quiz:q1:question:new',
+      JSON.stringify({
+        ...draft,
+        hint: {
+          text: 'Regardez bien',
+          imageMediaId: null,
+          videoMediaId: null,
+          audioMediaId: null,
+          afterS: 15,
+          penaltyPct: 20,
+        },
+      }),
+    );
+    mockApi([{ method: 'GET', path: '/me/preferences', body: {} }]);
+    renderForm();
+    fireEvent.click(screen.getByRole('button', { name: 'Liste' }));
+    const table = within(screen.getByRole('table'));
+    expect(table.getByText(/Son, 42 s · allonge la question de 19 s/)).toBeInTheDocument();
+    expect(table.getAllByText(/allonge la question/)).toHaveLength(1);
+  });
+
   it('the list view: the flow and each element in words, the same panel, the choice kept', async () => {
     withSound();
     const fetchMock = mockApi([

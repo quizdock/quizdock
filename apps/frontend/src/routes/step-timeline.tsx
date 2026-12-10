@@ -648,8 +648,9 @@ function StepList({ model, edit }: { model: Model; edit: TimelineEditing }) {
     },
     ...model.elements.map((e) => {
       const { tip, Icon, seconds } = elementText(e, t);
-      const stretches =
-        stretch && e.kind !== 'image' && e.kind !== 'reveal' && end(e) >= stretch.to - 0.01;
+      // Only a sound stretches the question: the one still playing where the stretch ends
+      // (a video's, an audio's, a hint's). What only shows until the end stretches nothing.
+      const stretches = stretch && e.audioTo !== null && e.audioTo >= stretch.to - 0.01;
       return {
         // The reveal is the picture's: its row opens the picture's panel.
         key: e.kind,
