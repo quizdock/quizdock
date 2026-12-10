@@ -233,7 +233,8 @@
       "musicUnderStepOff": "關閉",
       "musicUnderStepHint": "為 0 時音樂退出：不會蓋住聽歌猜曲。",
       "musicLikePlain": "與{{period}}相同",
-      "addAudio": "新增音訊"
+      "addAudio": "新增音訊",
+      "musicMutedState": "會場音樂已靜音"
     },
     "slideVideoMuted": "簡報的影片以靜音播放。",
     "phase": {
@@ -316,6 +317,7 @@
     "roomSettings": "大廳設定",
     "roomTabs": {
       "audio": "音訊",
+      "music": "音樂",
       "effects": "音效",
       "motion": "轉場"
     },

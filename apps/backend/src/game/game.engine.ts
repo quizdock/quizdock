@@ -2830,6 +2830,7 @@ function soundsPayload(s: RoomSounds): RoomSoundsPayload {
     musicPreset: s.musicPreset,
     musicUnderStep: s.musicUnderStep,
     sfxLevel: s.sfxLevel,
+    musicLevel: s.musicLevel,
     musicMuted: s.musicMuted,
     sfxMuted: s.sfxMuted,
     mediaLevel: s.mediaLevel,

@@ -233,7 +233,8 @@
       "musicUnderStepOff": "オフ",
       "musicUnderStepHint": "0 では音楽が消えます。イントロクイズを邪魔しません。",
       "musicLikePlain": "{{period}}と同じ",
-      "addAudio": "音声を追加"
+      "addAudio": "音声を追加",
+      "musicMutedState": "会場の音楽はミュート中"
     },
     "slideVideoMuted": "スライドの動画はミュートで再生されます。",
     "phase": {
@@ -316,6 +317,7 @@
     "roomSettings": "ロビーの設定",
     "roomTabs": {
       "audio": "オーディオ",
+      "music": "音楽",
       "effects": "効果音",
       "motion": "切り替え"
     },

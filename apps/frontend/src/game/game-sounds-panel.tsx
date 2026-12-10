@@ -138,8 +138,8 @@ export function GameSoundsControls({
   sounds: RoomSoundsPayload;
   theme?: ThemeValues | null;
   onChange: (patch: RoomSoundsSettings) => void;
-  /** One tab's share of it: the projection's sound and its channels, or the effects. */
-  part?: 'all' | 'audio' | 'effects';
+  /** One tab's share of it: the projection's sound and its media, the music, or the effects. */
+  part?: 'all' | 'audio' | 'music' | 'effects';
 }) {
   const { t } = useTranslation('live');
   const mine = useMediaControllerList({ kind: 'audio' }).data?.data ?? [];
@@ -180,8 +180,8 @@ export function GameSoundsControls({
   const level = (
     label: string,
     value: number,
-    key: 'sfxLevel' | 'mediaLevel',
-    muteKey: 'sfxMuted' | 'mediaMuted',
+    key: 'sfxLevel' | 'mediaLevel' | 'musicLevel',
+    muteKey: 'sfxMuted' | 'mediaMuted' | 'musicMuted',
   ) => (
     <span className="flex min-w-0 flex-1 items-center gap-2">
       <Button
@@ -245,8 +245,9 @@ export function GameSoundsControls({
     </h3>
   );
 
-  const audio = part !== 'effects';
-  const withEffects = part !== 'audio';
+  const audio = part === 'all' || part === 'audio';
+  const withMusic = part === 'all' || part === 'music';
+  const withEffects = part === 'all' || part === 'effects';
   // The music by period (SPECIFICATIONS-MEDIA §9.3): a preset and its sound.
   const musicSound = presetSound(sounds.music);
   const preset = sounds.musicPreset;
@@ -278,30 +279,32 @@ export function GameSoundsControls({
               {heading('room-media', t('control.sounds.media'))}
               {level(t('control.sounds.mediaLevel'), sounds.mediaLevel, 'mediaLevel', 'mediaMuted')}
             </div>
-            <p className="text-muted-foreground -mt-1 text-xs">{t('control.sounds.mediaWhen')}</p>
+            {/* On the Audio tab, every channel side by side; each has its own tab too. */}
+            {part === 'audio' ? (
+              <>
+                <div className="flex items-center gap-3">
+                  {heading('mix-music', t('control.sounds.music'))}
+                  {level(t('control.sounds.music'), sounds.musicLevel, 'musicLevel', 'musicMuted')}
+                </div>
+                <div className="flex items-center gap-3">
+                  {heading('mix-sfx', t('control.sounds.effects'))}
+                  {level(t('control.sounds.sfxLevel'), sounds.sfxLevel, 'sfxLevel', 'sfxMuted')}
+                </div>
+              </>
+            ) : null}
+            <p className="text-muted-foreground text-xs">{t('control.sounds.mediaWhen')}</p>
           </section>
-
-          <section className="flex flex-col gap-2 border-t pt-3" aria-labelledby="room-music">
+        </>
+      ) : null}
+      {withMusic ? (
+        <>
+          <section
+            className={cn('flex flex-col gap-2', audio && 'border-t pt-3')}
+            aria-labelledby="room-music"
+          >
             <div className="flex items-center gap-3">
               {heading('room-music', t('control.sounds.music'))}
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-7 shrink-0"
-                aria-pressed={sounds.musicMuted}
-                aria-label={t(
-                  sounds.musicMuted ? 'control.sounds.unmuteChannel' : 'control.sounds.muteChannel',
-                  { bus: t('control.sounds.music') },
-                )}
-                onClick={() => onChange({ musicMuted: !sounds.musicMuted })}
-              >
-                {sounds.musicMuted ? (
-                  <VolumeX className="text-destructive size-4" />
-                ) : (
-                  <Volume2 className="size-4" />
-                )}
-              </Button>
+              {level(t('control.sounds.music'), sounds.musicLevel, 'musicLevel', 'musicMuted')}
             </div>
             {/* A preset and its sound; the periods one by one under *Customize* (§9.3). */}
             <label className="flex flex-col gap-1.5">
@@ -350,7 +353,7 @@ export function GameSoundsControls({
       ) : null}
       {withEffects ? (
         <section
-          className={cn('flex flex-col gap-2', audio && 'border-t pt-3')}
+          className={cn('flex flex-col gap-2', (audio || withMusic) && 'border-t pt-3')}
           aria-labelledby="room-sfx"
         >
           <div className="flex items-center gap-3">

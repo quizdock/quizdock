@@ -233,7 +233,8 @@
       "musicUnderStepOff": "aus",
       "musicUnderStepHint": "Bei 0 tritt die Musik zurück: Nichts überdeckt ein Blind-Test.",
       "musicLikePlain": "Wie {{period}}",
-      "addAudio": "Audio hinzufügen"
+      "addAudio": "Audio hinzufügen",
+      "musicMutedState": "Musik für den Raum stummgeschaltet"
     },
     "slideVideoMuted": "Das Video der Folie läuft stumm.",
     "phase": {
@@ -316,6 +317,7 @@
     "roomSettings": "Lobby-Einstellungen",
     "roomTabs": {
       "audio": "Audio",
+      "music": "Musik",
       "effects": "Soundeffekte",
       "motion": "Übergänge"
     },

@@ -42,6 +42,7 @@ const SOUNDS = {
   mediaMuted: false,
   muted: false,
   masterLevel: 1,
+  musicLevel: 1,
 };
 
 describe("the room's sound controls (#93)", () => {

@@ -543,6 +543,8 @@ export interface RoomSoundsPayload {
   musicUnderStep: number;
   /** The SFX bus's level, 0..1. */
   sfxLevel: number;
+  /** The MUSIC bus's level, 0..1, over each period's own volume. */
+  musicLevel: number;
   /** A bus the host switched off for the room, its level kept for when it is back. */
   musicMuted: boolean;
   sfxMuted: boolean;
@@ -582,6 +584,7 @@ export interface RoomSoundsSettings {
   music?: MusicSettings;
   musicUnderStep?: number;
   sfxLevel?: number;
+  musicLevel?: number;
   musicMuted?: boolean;
   sfxMuted?: boolean;
   mediaLevel?: number;

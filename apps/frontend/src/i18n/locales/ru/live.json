@@ -241,7 +241,8 @@
       "musicUnderStepOff": "выкл.",
       "musicUnderStepHint": "На 0 музыка уходит: ничто не заглушит блайнд-тест.",
       "musicLikePlain": "Как {{period}}",
-      "addAudio": "Добавить аудио"
+      "addAudio": "Добавить аудио",
+      "musicMutedState": "Музыка в зале выключена"
     },
     "slideVideoMuted": "Видео слайда воспроизводится без звука.",
     "phase": {
@@ -326,6 +327,7 @@
     "roomSettings": "Настройки лобби",
     "roomTabs": {
       "audio": "Звук",
+      "music": "Музыка",
       "effects": "Звуковые эффекты",
       "motion": "Переходы"
     },

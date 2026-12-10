@@ -840,6 +840,7 @@ export class GameService {
       typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : fallback;
     next.musicUnderStep = level(patch.musicUnderStep, next.musicUnderStep);
     next.sfxLevel = level(patch.sfxLevel, next.sfxLevel);
+    next.musicLevel = level(patch.musicLevel, next.musicLevel);
     next.mediaLevel = level(patch.mediaLevel, next.mediaLevel);
     next.masterLevel = level(patch.masterLevel, next.masterLevel);
     for (const [idKey, urlKey] of [

@@ -381,6 +381,7 @@ export function roomTests(ctx: GameContext): void {
         musicPreset: 'answers',
         musicUnderStep: 0,
         sfxLevel: 0.8,
+        musicLevel: 1,
         musicMuted: false,
         sfxMuted: false,
         // The quiz's own sound at full level, and the room's sound on (#150).
@@ -450,8 +451,8 @@ export function roomTests(ctx: GameContext): void {
       host.emit('host:sounds', { pin, masterLevel: 3 });
       expect(await louder).toMatchObject({ masterLevel: 1 });
       const softer = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
-      host.emit('host:sounds', { pin, masterLevel: 0.3 });
-      expect(await softer).toMatchObject({ masterLevel: 0.3 });
+      host.emit('host:sounds', { pin, masterLevel: 0.3, musicLevel: 0.6 });
+      expect(await softer).toMatchObject({ masterLevel: 0.3, musicLevel: 0.6 });
       const refusedSound = nextEvent<{ code: string }>(host, 'error');
       host.emit('host:sounds', {
         pin,

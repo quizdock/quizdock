@@ -233,7 +233,8 @@
       "musicUnderStepOff": "बंद",
       "musicUnderStepHint": "0 पर संगीत हट जाता है: ब्लाइंड टेस्ट को कुछ नहीं ढकता।",
       "musicLikePlain": "{{period}} जैसा",
-      "addAudio": "ऑडियो जोड़ें"
+      "addAudio": "ऑडियो जोड़ें",
+      "musicMutedState": "कमरे के लिए संगीत बंद"
     },
     "slideVideoMuted": "स्लाइड का वीडियो बिना आवाज़ के चलता है।",
     "phase": {
@@ -316,6 +317,7 @@
     "roomSettings": "लॉबी सेटिंग्स",
     "roomTabs": {
       "audio": "ऑडियो",
+      "music": "संगीत",
       "effects": "साउंड इफ़ेक्ट्स",
       "motion": "ट्रांज़िशन"
     },

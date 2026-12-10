@@ -241,7 +241,8 @@
       "musicUnderStepOff": "wył.",
       "musicUnderStepHint": "Przy 0 muzyka ustępuje: nic nie zagłusza blind testu.",
       "musicLikePlain": "Jak {{period}}",
-      "addAudio": "Dodaj nagranie"
+      "addAudio": "Dodaj nagranie",
+      "musicMutedState": "Muzyka wyciszona dla sali"
     },
     "slideVideoMuted": "Film slajdu jest odtwarzany bez dźwięku.",
     "phase": {
@@ -326,6 +327,7 @@
     "roomSettings": "Ustawienia poczekalni",
     "roomTabs": {
       "audio": "Dźwięk",
+      "music": "Muzyka",
       "effects": "Efekty dźwiękowe",
       "motion": "Przejścia"
     },

@@ -216,6 +216,7 @@ export interface RoomSounds {
   musicPreset: MusicPreset;
   musicUnderStep: number;
   sfxLevel: number;
+  musicLevel: number;
   musicMuted: boolean;
   sfxMuted: boolean;
   mediaLevel: number;
@@ -248,6 +249,7 @@ export const DEFAULT_ROOM_SOUNDS: RoomSounds = {
   // Under a step's own sound the music makes way (§9: never two sounds laid over each other).
   musicUnderStep: 0,
   sfxLevel: 0.8,
+  musicLevel: 1,
   musicMuted: false,
   sfxMuted: false,
   // The quiz's own sound at full level: the loudness target already evens it out.

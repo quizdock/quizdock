@@ -630,13 +630,15 @@ export function useGameSounds(
   const fadedUntil = useRef(0);
   const volume = useRef(0);
   const mute = !!sounds && ((room && sounds.muted) || sounds.musicMuted);
+  // The channel's level, over the period's own volume.
+  const channel = sounds?.musicLevel ?? 1;
   const applyVolume = (v: number) => {
     volume.current = v;
-    setRoomLevel('music', mute ? 0 : v);
+    setRoomLevel('music', mute ? 0 : v * channel);
   };
   useEffect(() => {
-    setRoomLevel('music', mute ? 0 : volume.current);
-  }, [mute]);
+    setRoomLevel('music', mute ? 0 : volume.current * channel);
+  }, [mute, channel]);
 
   const want = target && !outForStep && contextRunning && period !== 'silent' ? target : null;
   useEffect(() => {

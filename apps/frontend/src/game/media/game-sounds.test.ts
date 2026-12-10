@@ -107,6 +107,7 @@ const SOUNDS: RoomSoundsPayload = {
   mediaMuted: false,
   muted: false,
   masterLevel: 1,
+  musicLevel: 1,
 };
 const game = (over: Partial<Parameters<typeof useGameSounds>[1]> = {}) => ({
   state: 'ANSWERING',

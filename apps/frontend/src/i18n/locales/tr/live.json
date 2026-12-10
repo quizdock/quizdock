@@ -233,7 +233,8 @@
       "musicUnderStepOff": "kapalı",
       "musicUnderStepHint": "0’da müzik çekilir: hiçbir şey bir kör testi örtmez.",
       "musicLikePlain": "{{period}} gibi",
-      "addAudio": "Ses ekle"
+      "addAudio": "Ses ekle",
+      "musicMutedState": "Salonda müzik kapalı"
     },
     "slideVideoMuted": "Slaydın videosu sessiz oynatılır.",
     "phase": {
@@ -316,6 +317,7 @@
     "roomSettings": "Lobi ayarları",
     "roomTabs": {
       "audio": "Ses",
+      "music": "Müzik",
       "effects": "Ses efektleri",
       "motion": "Geçişler"
     },

@@ -867,6 +867,7 @@ describe('ControlPage (console hôte)', () => {
         mediaMuted: false,
         muted: true,
         masterLevel: 1,
+        musicLevel: 1,
       },
     });
     renderApp('/session/482913/console');
@@ -880,8 +881,16 @@ describe('ControlPage (console hôte)', () => {
     // Every tab is laid out (the tallest sets the height); the open one is the panel.
     const panel = () => within(within(dialog).getByRole('tabpanel'));
     expect(panel().getByRole('switch', { name: 'Audio de la projection' })).toBeInTheDocument();
-    // The effects have their own tab, out of the audio one.
+    // Every channel's level side by side on the Audio tab.
+    for (const name of ['Médias', 'Musique', 'Effets']) {
+      expect(panel().getByRole('slider', { name })).toBeInTheDocument();
+    }
+    // The music and the effects have their own tabs, out of the audio one.
+    expect(panel().queryByRole('combobox', { name: 'Quand elle joue' })).toBeNull();
     expect(panel().queryByRole('switch', { name: 'Un effet à chaque réponse' })).toBeNull();
+    act(() => within(dialog).getByRole('tab', { name: 'Musique' }).click());
+    expect(panel().getByRole('combobox', { name: 'Quand elle joue' })).toBeInTheDocument();
+    expect(panel().queryByRole('switch', { name: 'Audio de la projection' })).toBeNull();
     act(() => within(dialog).getByRole('tab', { name: 'Effets sonores' }).click());
     expect(panel().getByRole('switch', { name: 'Un effet à chaque réponse' })).toBeInTheDocument();
     act(() => within(dialog).getByRole('tab', { name: 'Transitions' }).click());

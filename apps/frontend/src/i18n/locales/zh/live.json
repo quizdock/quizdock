@@ -233,7 +233,8 @@
       "musicUnderStepOff": "关闭",
       "musicUnderStepHint": "为 0 时音乐退出：不会盖住听歌识曲。",
       "musicLikePlain": "与{{period}}相同",
-      "addAudio": "添加音频"
+      "addAudio": "添加音频",
+      "musicMutedState": "会场音乐已静音"
     },
     "slideVideoMuted": "幻灯片的视频静音播放。",
     "phase": {
@@ -316,6 +317,7 @@
     "roomSettings": "大厅设置",
     "roomTabs": {
       "audio": "音频",
+      "music": "音乐",
       "effects": "音效",
       "motion": "过渡"
     },

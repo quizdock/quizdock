@@ -237,7 +237,8 @@
       "musicUnderStepOff": "spenta",
       "musicUnderStepHint": "A 0 la musica si ritira: nulla copre un blind test.",
       "musicLikePlain": "Come {{period}}",
-      "addAudio": "Aggiungi un audio"
+      "addAudio": "Aggiungi un audio",
+      "musicMutedState": "Musica silenziata per la sala"
     },
     "slideVideoMuted": "Il video della slide viene riprodotto senza audio.",
     "phase": {
@@ -321,6 +322,7 @@
     "roomSettings": "Impostazioni della sala",
     "roomTabs": {
       "audio": "Audio",
+      "music": "Musica",
       "effects": "Effetti sonori",
       "motion": "Transizioni"
     },

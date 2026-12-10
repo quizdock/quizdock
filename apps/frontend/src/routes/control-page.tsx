@@ -2311,9 +2311,9 @@ function ViewSwitch({ tab, onTab }: { tab: HostTab; onTab: (t: HostTab) => void 
 
 /**
  * What the room sees and hears, set once a session (the lobby's sounds, the animations):
- * behind a gear, in one dialog, one tab a kind. A muted lobby says so on the gear.
+ * behind a gear, in one dialog, one tab a kind. A muted room says so on its volume button.
  */
-const ROOM_TABS = ['audio', 'effects', 'motion'] as const;
+const ROOM_TABS = ['audio', 'music', 'effects', 'motion'] as const;
 type RoomTab = (typeof ROOM_TABS)[number];
 const isRoomTab = (v: unknown): v is RoomTab => ROOM_TABS.includes(v as RoomTab);
 
@@ -2362,12 +2362,11 @@ function RoomSettingsButton({
           onClick={() => setOpen(true)}
         >
           <Settings className="size-4" />
-          {sounds?.muted ? <VolumeX className="text-muted-foreground size-4" /> : null}
         </Button>
       </Tooltip>
       <SimpleDialog open={open} title={t('control.roomSettings')} onClose={() => setOpen(false)}>
-        {/* One tab a kind of setting: what the projection plays, its effects, its motion.
-            A muted room says so on its tab. */}
+        {/* One tab a kind of setting: what the projection plays, its music, its effects,
+            its motion. A muted room, or its muted music, says so on its tab. */}
         <Tabs
           label={t('control.roomSettings')}
           items={[
@@ -2382,6 +2381,20 @@ function RoomSettingsButton({
                           <VolumeX
                             className="text-destructive size-3.5"
                             aria-label={t('control.sounds.roomMuted')}
+                          />
+                        ) : null}
+                      </>
+                    ),
+                  },
+                  {
+                    id: 'music' as const,
+                    label: (
+                      <>
+                        {t('control.roomTabs.music')}
+                        {sounds.musicMuted ? (
+                          <VolumeX
+                            className="text-destructive size-3.5"
+                            aria-label={t('control.sounds.musicMutedState')}
                           />
                         ) : null}
                       </>

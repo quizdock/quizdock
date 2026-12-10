@@ -36,6 +36,7 @@ const sounds = (music: MusicPeriods, musicUnderStep = 0) => ({
   mediaMuted: false,
   muted: false,
   masterLevel: 1,
+  musicLevel: 1,
 });
 
 function setup(music: MusicPeriods, underStep = 0) {

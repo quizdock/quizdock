@@ -237,7 +237,8 @@
       "musicUnderStepOff": "coupée",
       "musicUnderStepHint": "À 0, la musique s’efface : rien ne couvre un blind test.",
       "musicLikePlain": "Comme {{period}}",
-      "addAudio": "Ajouter un audio"
+      "addAudio": "Ajouter un audio",
+      "musicMutedState": "Musique coupée pour le salon"
     },
     "slideVideoMuted": "La vidéo de la slide joue sans le son.",
     "phase": {
@@ -321,6 +322,7 @@
     "roomSettings": "Réglages du salon",
     "roomTabs": {
       "audio": "Audio",
+      "music": "Musique",
       "effects": "Effets sonores",
       "motion": "Transitions"
     },

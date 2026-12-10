@@ -233,7 +233,8 @@
       "musicUnderStepOff": "off",
       "musicUnderStepHint": "At 0 the music steps out: nothing covers a blind test.",
       "musicLikePlain": "Like {{period}}",
-      "addAudio": "Add audio"
+      "addAudio": "Add audio",
+      "musicMutedState": "Music muted for the room"
     },
     "slideVideoMuted": "The slide’s video plays muted.",
     "phase": {
@@ -316,6 +317,7 @@
     "roomSettings": "Lobby settings",
     "roomTabs": {
       "audio": "Audio",
+      "music": "Music",
       "effects": "Sound effects",
       "motion": "Transitions"
     },
