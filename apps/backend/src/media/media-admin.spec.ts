@@ -6,7 +6,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import type { RedisService } from '../redis/redis.service';
 import { MediaAdminService } from './media-admin.service';
 import type { MediaJanitor } from './media-janitor.service';
-import { MediaService } from './media.service';
+import { MediaService, ORPHAN_GRACE_MS } from './media.service';
 import { PNG_1X1 } from './testing/png';
 
 /**
@@ -22,7 +22,11 @@ describe('MediaAdminService (integration)', () => {
   let bob: string;
   const env = process.env;
   const redis = { scanKeys: jest.fn(async () => [] as string[]) } as unknown as RedisService;
-  const janitor = { last: jest.fn(async () => null), run: jest.fn(async () => null) };
+  const janitor = {
+    last: jest.fn(async () => null),
+    run: jest.fn(async () => null),
+    review: jest.fn(),
+  };
 
   const png = (tag: string) =>
     Buffer.concat([PNG_1X1, Buffer.from(`${tag}-${Date.now()}-${Math.random()}`)]);
@@ -109,6 +113,49 @@ describe('MediaAdminService (integration)', () => {
     expect(after.cleanup.orphans.bytes - before.cleanup.orphans.bytes).toBe(
       bytes.length + own.length,
     );
+  });
+
+  it('lists for review what nothing uses past its grace, and deletes only what stays ticked', async () => {
+    const used = await upload(alice, 'used.webp');
+    const old = await upload(alice, 'old.webp');
+    const kept = await upload(bob, 'kept.webp');
+    const fresh = await upload(alice, 'fresh.webp');
+    // Another author's copy of the same file, used: deleting the old one frees nothing.
+    const bytes = png('copied');
+    const copy = await upload(alice, 'copy.webp', bytes);
+    const usedCopy = await upload(bob, 'copy.webp', bytes);
+    await quizUsing(alice, used.mediaId);
+    await quizUsing(bob, usedCopy.mediaId);
+    await prisma.mediaAsset.updateMany({
+      where: { id: { in: [used.mediaId, old.mediaId, kept.mediaId, copy.mediaId] } },
+      data: { createdAt: new Date(Date.now() - 2 * ORPHAN_GRACE_MS) },
+    });
+    const ours = new Set([used, old, kept, fresh, copy].map((m) => m.mediaId));
+    const list = (await admin.cleanupList()).media.filter((m) => ours.has(m.id));
+    expect(list.map((m) => m.name).sort()).toEqual(['copy.webp', 'kept.webp', 'old.webp']);
+    expect(list.find((m) => m.name === 'copy.webp')).toMatchObject({ shared: true });
+    expect(list.find((m) => m.name === 'kept.webp')).toMatchObject({
+      owner: 'media-admin-bob',
+      kind: 'image',
+      shared: false,
+    });
+    janitor.review.mockImplementationOnce(async ({ media: ids }: { media: string[] }) => ({
+      adopted: 0,
+      media: 1,
+      blobs: 0,
+      files: 0,
+      deleted: await media.deleteUnused(ids),
+    }));
+    // The used one, ticked by a stale list, is checked again and kept.
+    const result = await admin.cleanUp({ media: [old.mediaId, used.mediaId], files: false });
+    expect(result?.names).toEqual(['old.webp']);
+    const left = await prisma.mediaAsset.findMany({ where: { id: { in: [...ours] } } });
+    expect(left.map((m) => m.name).sort()).toEqual([
+      'copy.webp',
+      'fresh.webp',
+      'kept.webp',
+      'used.webp',
+    ]);
   });
 
   it('lists files with their owners and usages, sorted and filtered', async () => {

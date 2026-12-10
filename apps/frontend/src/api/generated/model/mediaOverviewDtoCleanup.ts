@@ -17,4 +17,5 @@ export type MediaOverviewDtoCleanup = {
   guard: MediaOverviewDtoCleanupGuard;
   /** @nullable */
   lastRun: MediaOverviewDtoCleanupLastRun;
+  auto: boolean;
 };

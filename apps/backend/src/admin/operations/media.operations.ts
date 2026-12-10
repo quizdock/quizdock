@@ -90,11 +90,55 @@ export class MediaOperations {
         },
       }),
       defineOperation({
-        id: 'media.sweep',
+        id: 'media.cleanup',
+        domain: 'media',
+        category: 'media',
+        effect: 'destructive',
+        summary:
+          'Deletes the unused media named, checked again, and the files on disk nothing points to if asked.',
+        describe: ({ media, files }) =>
+          `Delete ${media.length} unused media${files ? ' and the files on disk nothing points to' : ''}.`,
+        params: z.object({ media: z.array(id).max(10_000), files: z.boolean() }),
+        timeoutMs: 10 * 60_000,
+        run: async (_ctx, picked) => {
+          const result = await this.admin.cleanUp(picked);
+          return {
+            outcome: result ? 'done' : 'nothing-to-do',
+            // The log keeps what went.
+            notes: result?.names.length
+              ? [
+                  {
+                    level: 'info' as const,
+                    code: 'media.cleanup.deleted',
+                    text: `Deleted: ${result.names.join(', ')}`,
+                    params: { names: result.names },
+                  },
+                ]
+              : [],
+            data: { ran: result !== null, result },
+          };
+        },
+      }),
+      defineOperation({
+        id: 'media.auto-cleanup',
         domain: 'media',
         category: 'media',
         effect: 'write',
-        summary: 'Runs the clean-up of unused media now, instead of waiting for the hourly pass.',
+        summary:
+          'Turns automatic clean-up on or off: on, the hourly pass deletes unused media without asking.',
+        params: z.object({ on: z.boolean() }),
+        run: async (ctx, { on }) => {
+          await this.admin.setAutoCleanup(on, { name: ctx.actor.name, userId: ctx.actor.userId });
+          return done();
+        },
+      }),
+      defineOperation({
+        id: 'media.sweep',
+        domain: 'media',
+        category: 'media',
+        effect: 'destructive',
+        summary:
+          "Deletes every unused media now, without a list to review (the operator's clean-up).",
         params: z.object({}),
         timeoutMs: 10 * 60_000,
         run: async () => {

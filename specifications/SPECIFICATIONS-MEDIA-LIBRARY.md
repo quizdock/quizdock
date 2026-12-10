@@ -187,8 +187,9 @@ three blocks:
   - **Review and clean up** opens the list of what would go, in sections **Images**, **Sounds**, **Videos**, then
     **Files on disk** nothing points to. A row: a preview (a sound plays), its name, its owner, its size, when it
     was uploaded. Every row is ticked; the administrator unticks what to keep, a section at a time or one by one.
-    The button says how many files and how much space go; it deletes the ticked ones, never two clean-ups at once,
-    and the operations log keeps what went.
+    The button says how many go and how much space that frees — a file another media holds (a used copy, a global
+    media) stays, and its row says so; it deletes the ticked ones, never two clean-ups at once, and the operations
+    log keeps what went.
   - **Automatic clean-up**, off by default: the hourly job then deletes what nothing uses without asking. Turning it
     on goes through a dialog that says what that means (§7); turning it off takes effect at once.
 - **Files**: one row per file with its owners, how many quizzes use it, whether past results show it; sorted by

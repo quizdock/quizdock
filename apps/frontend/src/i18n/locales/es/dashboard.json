@@ -105,10 +105,43 @@
         "empty_database": "La base de datos no tiene medios pero el volumen tiene archivos: no se purga nada. Comprueba que la base de datos y el volumen de medios corresponden.",
         "database_older": "Algunos medios han perdido su archivo: la base de datos parece más antigua que el volumen de medios (¿restaurada sola?). Los archivos se conservan hasta que coincidan."
       },
-      "lastRun": "Última pasada {{ago}}",
-      "neverRun": "Ninguna pasada desde que arrancó el backend.",
-      "runNow": "Ejecutar ahora",
-      "done": "Hecho: {{adopted}} movidos, {{media}} medios, {{blobs}} archivos y {{files}} archivos huérfanos eliminados.",
+      "lastRun": {
+        "auto": "Última limpieza {{ago}}, automática",
+        "admin": "Última limpieza {{ago}}, por un administrador",
+        "unknown": "Última limpieza {{ago}}"
+      },
+      "neverRun": "Aún no hay ninguna limpieza.",
+      "review": "Revisar y limpiar…",
+      "auto": {
+        "label": "Limpieza automática",
+        "on": "Activada: cada hora se elimina lo que nada usa, sin preguntar.",
+        "off": "Desactivada: no se elimina nada hasta que revise la lista.",
+        "confirmTitle": "¿Limpiar sin preguntar?",
+        "risk": "Cada hora, los medios que nada usa desde hace un día se eliminan sin mostrárselos antes.",
+        "forGood": "Eliminados para siempre: no se guarda ninguna copia, nada los recupera.",
+        "confirm": "Activar",
+        "keepOff": "Dejarla desactivada",
+        "failed": "No se pudo cambiar el ajuste."
+      },
+      "list": {
+        "title": "Medios que nada usa",
+        "hint": "Desmarque lo que quiere conservar. Un medio usado de nuevo desde que se abrió esta lista se conserva de todos modos.",
+        "summary": "{{picked}} de {{count}} · {{size}}",
+        "files": "Archivos en disco sin medio",
+        "filesSummary_one": "{{count}} archivo · {{size}}",
+        "filesSummary_many": "{{count}} archivos · {{size}}",
+        "filesSummary_other": "{{count}} archivos · {{size}}",
+        "empty": "Nada que limpiar: todos los medios se usan o siguen en su día de gracia.",
+        "delete_one": "Eliminar {{count}} elemento · libera {{size}}",
+        "delete_many": "Eliminar {{count}} elementos · libera {{size}}",
+        "delete_other": "Eliminar {{count}} elementos · libera {{size}}",
+        "nothing": "Nada que eliminar",
+        "tick": "Eliminar {{name}}",
+        "shared": "su archivo se queda: otro medio lo usa",
+        "play": "Reproducir {{name}}",
+        "pause": "Pausar {{name}}"
+      },
+      "cleaned": "Eliminados: {{media}} medios, {{files}} archivos en disco.",
       "busy": "Ya hay una pasada en curso: vuelve a intentarlo en un momento.",
       "failed": "No se pudo ejecutar la limpieza."
     },

@@ -261,7 +261,7 @@ interface sounds (to come) ───────────────► UI  
   at its own volume. It replaced the single track while players answer (#93) and the three modes of #305.
 - **Kept by the room** (`room:{pin}` `sounds`) from one quiz to the next, set from the console's lobby
   (`host:sounds`), sent to every screen as URLs and levels (`room:sounds`). A sample or a track must be a sound of the
-  host's or of the instance's; the hourly media sweep keeps what an open room plays.
+  host's or of the instance's; the media clean-up keeps what an open room plays.
 - **Played** by the projection, and by a remote participant's phone or copy when the room's audio target reaches
   remote devices; the participant's mute is the MASTER. Nothing plays before the device's unlocking click: the
   projection and a remote phone ask for it when the room has game sounds, even for a silent quiz.
@@ -423,7 +423,7 @@ the preset and its sound, and *Customize* row by row; the host's settings saved 
   `room:sounds`, set by `host:sounds`. The saved settings alone are in the database (above).
 - **Checked by the server**: an unknown period or value is ignored; a *like* that points to a period without its own
   sound is refused and the period keeps its setting; a sound must be the host's or the instance's, as today; the
-  hourly media sweep keeps every sound a room's periods play.
+  media clean-up keeps every sound a room's periods play.
 
 
 ## 10. Media on slides (arbitrated 2026-09-27, reframed the same day)

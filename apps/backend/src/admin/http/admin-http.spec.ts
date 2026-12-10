@@ -188,7 +188,9 @@ describe('the admin API', () => {
     ['get', '/admin/operations'],
     ['post', '/admin/operations/thing.read'],
     ['delete', '/admin/media/instance/m1'],
-    ['post', '/admin/media/sweep'],
+    ['get', '/admin/media/cleanup'],
+    ['post', '/admin/media/cleanup'],
+    ['put', '/admin/media/auto-cleanup'],
   ] as const)('%s %s: 401 signed out, 403 for a host or a player', async (method, path) => {
     await call(null, method, path).expect(401);
     await call('host', method, path).expect(403);
