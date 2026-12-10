@@ -35,7 +35,8 @@ A video brings its own sound, so it excludes the sound slot.
   **projection window only**; phones show the image alone. Peer-to-peer delivery is ruled out (same Wi-Fi access point).
 - **Length**: a question lasts at least as long as its media plus a tail (`media_tail_s`, 1 s by default; 3 s before 2026-09-27).
 - **Loudness**: measured (ITU-R BS.1770) in the browser at upload, corrected by a Web Audio gain at playback, capped by
-  the peak — never re-encoded. Each quiz picks a level: loud −14 / balanced −16 (default) / quiet −23 LUFS.
+  the peak — never re-encoded. Each quiz picks a level: loud −14 / balanced −16 (default) / quiet −23 LUFS — to be
+  replaced by one fixed target for every sound (§11).
 - **Interruption**: playback resumes one second before the point reached; the console can restart the media.
 - **Refused**: SVG images. **Bundle**: version 3 carries video and sound. The Quiz Store is out of scope.
 - **Known gap**: not yet tested on Safari iOS.
@@ -112,6 +113,8 @@ it has not loaded — the waiting part of the former phase 5, brought forward on
 - A remote player gets the full question view: the prompt, the visual (image or video) and the sound.
 
 ### 5.2 Who hears the sound
+
+> To be replaced: who hears becomes the room's setting alone (§11).
 
 - An **audio target**: a quiz default plus an optional per-question override — *projection only* / *projection and
   remote players* (the default) / *everyone*. The host can override the quiz default from the lobby, before the start.
@@ -464,7 +467,8 @@ image, columns).
 
 ### 10.4 Who hears, and the console
 
-- **Who hears**: as a question — the quiz's audio target, overridable per slide and per session. A remote
+- **Who hears**: as a question — the quiz's audio target, overridable per slide and per session (to be replaced by the
+  room's setting alone, §11). A remote
   participant sees the video (muted when the sound is not theirs); a phone in the room shows no video (the big
   screen does) and plays only a sound meant for every device.
 - **The console**: the slide's sound-bearing media gets the question's transport (play / pause, the waveform to click
@@ -479,3 +483,43 @@ image, columns).
   stretch, pause), keyed by step (`s<i>`) where a question's is keyed by its index.
 - Tests: the one-sound rule (builder and server), the stretch, the common start and the wait on a slide, a looped
   video never stretching, the transport on a slide, bundle v5 round trip.
+
+## 11. The room's audio settings (decided on 2026-12-10)
+
+Status: **decided**, not built; mocked first, validated in the app. Ergonomics and accessibility of the console's
+settings are out of this scope.
+
+#### Why
+
+What the room hears is set in five places today: the quiz's settings in the editor (loudness target, who hears, pause
+after a media), each question and slide (its own *who hears*), the console's *Before starting › Screens and audio*
+(who hears, for this session), the gear's dialog (Audio, Music, Effects, Transitions) and the volume button (master,
+mute). *Who hears* alone is set at three levels that override each other, unseen by the host. The quiz's sound
+settings were made before the room existed: what depends on the place and its equipment belongs to the room.
+
+#### What changes
+
+- **The loudness target goes.** One fixed target, −16 LUFS (`LOUDNESS_TARGET_LUFS`), for every sound the room plays:
+  a quiz's media (§2), the music and the effects (§9.1, §9.3). Two quizzes in a row no longer jump in level; the
+  room's faders and master set the rest.
+- **Who hears becomes the room's setting alone**: *projection only* / *projection and remote participants* (the
+  default) / *everyone*, in the gear's **Audio** tab. Gone: the quiz's default, the per-question and per-slide
+  overrides, and *Before starting › Screens and audio*'s choice. No order of precedence is left. Kept with the room
+  from one quiz to the next, like its other sounds; changed at any moment, it applies from the next step (a step's
+  target is settled at its start, as today).
+- **The pause after a media stays the quiz's**: it is the question's rhythm (its length, the editor's timeline).
+
+#### Data and format
+
+- The quiz's `loudnessTargetLufs` and `audioTarget` columns and the question's and slide's `audioTarget` are dropped,
+  by a migration (pre-1.0).
+- A bundle still reads these fields and ignores them; an export no longer writes them.
+- The live contracts lose the per-step `audioTarget` resolution from the quiz: the server resolves each step's
+  target from the room.
+
+#### The console
+
+- The **Audio** tab gains *Who hears* at its head, above the channels' levels; the volume button's panel is
+  unchanged.
+- *Before starting › Screens and audio* loses *who hears* and keeps the screens' interface language; the tab is named
+  *Screens*.
