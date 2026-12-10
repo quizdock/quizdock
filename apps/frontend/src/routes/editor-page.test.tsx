@@ -555,7 +555,7 @@ describe('EditorPage', () => {
         quiz: twoQuestions(),
         request: ['PATCH', '/quizzes/q1/items/reorder'],
         act: async () => {
-          fireEvent.click((await screen.findAllByLabelText('Descendre'))[0]);
+          await stepMenu('Première', 'Descendre');
         },
       },
       {
@@ -722,7 +722,7 @@ describe('EditorPage', () => {
     await waitFor(() => expect(deleted()).toBe(true));
   });
 
-  it('reorders the sequence (↓ → PATCH items/reorder with the new order)', async () => {
+  it('reorders the sequence (⋯ Move down → PATCH items/reorder with the new order)', async () => {
     const fetchMock = mockApi([
       {
         method: 'GET',
@@ -736,9 +736,13 @@ describe('EditorPage', () => {
     ]);
     renderApp('/quizzes/q1');
 
-    const down = await screen.findAllByLabelText('Descendre');
-    fireEvent.click(down[0]); // descend la 1re question
-    fireEvent.click(down[0]); // a second move before the list is read again: held
+    const trigger = await screen.findByRole('button', { name: 'Actions pour « Première »' });
+    const down = () => {
+      fireEvent.click(trigger);
+      fireEvent.click(screen.getAllByRole('button', { name: 'Descendre' }).at(-1)!);
+    };
+    down(); // the first question goes down
+    down(); // a second move before the list is read again: held
     await waitFor(() => {
       const call = fetchMock.mock.calls.find(
         ([url, opts]) => String(url).includes('/items/reorder') && opts?.method === 'PATCH',

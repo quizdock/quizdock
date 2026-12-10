@@ -1362,32 +1362,6 @@ function ItemRow({
         </span>
       </button>
       <div className="flex items-center gap-0.5 pr-1">
-        {active ? (
-          <>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="size-7"
-              aria-label={t('questions.moveUp')}
-              disabled={!canMoveUp}
-              onClick={() => onMove(-1)}
-            >
-              <ArrowUp className="size-3.5" />
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="size-7"
-              aria-label={t('questions.moveDown')}
-              disabled={!canMoveDown}
-              onClick={() => onMove(1)}
-            >
-              <ArrowDown className="size-3.5" />
-            </Button>
-          </>
-        ) : null}
         <ItemMenu
           label={t('questions.itemActions', { label: label || meta })}
           deleteLabel={isSlide ? t('slides.deleteSlide') : t('questions.deleteQuestion')}
