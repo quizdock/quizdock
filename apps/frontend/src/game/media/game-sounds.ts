@@ -679,14 +679,18 @@ export function useGameSounds(
     let delayS = 0;
     if (cur) {
       const ahead = (fadedUntil.current - serverNow()) / 1000;
-      if (ahead > 0) {
-        // Already fading out before a known end: the next waits for it, not longer than
-        // an unforeseen end would.
-        delayS = Math.min(ahead, MUSIC_FADE_UNFORESEEN_S);
-      } else if (fadedUntil.current === 0) {
-        delayS = outForStep || cur.fadeOut ? MUSIC_FADE_UNFORESEEN_S : FADE_OUT_S;
-        tracks.current.get(cur.url)?.hold(delayS);
-      }
+      // Already fading out before a known end: the next waits for it, not longer than
+      // an unforeseen end would.
+      delayS =
+        ahead > 0
+          ? Math.min(ahead, MUSIC_FADE_UNFORESEEN_S)
+          : outForStep || cur.fadeOut
+            ? MUSIC_FADE_UNFORESEEN_S
+            : FADE_OUT_S;
+      // Held in every case: a fade ahead under way has nothing left to hold, but one
+      // that came while the music waited to start found nothing to fade, and the music
+      // started after it — it would play on under the next one.
+      tracks.current.get(cur.url)?.hold(delayS);
       playing.current = null;
     }
     fadedUntil.current = 0;

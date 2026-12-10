@@ -442,6 +442,25 @@ describe('game sounds (#93)', () => {
       expect(track.filter((e) => e.startsWith('hold'))).toEqual(['hold /m/k1']);
     });
 
+    it('a fade ahead that came before its music started: the music is still held at the change', async () => {
+      const music = preset('answers', '/m/w1');
+      music.lobby = { ...music.lobby, source: { kind: 'sound', url: '/m/w2' } };
+      music.reveal = { ...music.reveal, source: { kind: 'sound', url: '/m/w3' } };
+      const sounds = withMusic(music);
+      const { rerender } = await play(sounds, game({ state: 'LOBBY' }));
+      await vi.waitFor(() => expect(track).toEqual(['play /m/w2']));
+      // The quiz starts on a short question: its music waits for the lobby's to fade out,
+      // and its end is so near that the fade ahead comes before it has started.
+      const endsAt = Date.now() + 1000;
+      rerender({ g: game({ endsAt }), s: sounds });
+      await vi.waitFor(() => expect(track.at(-1)).toBe('play /m/w1'), { timeout: 2000 });
+      // The host reveals: the answers' music goes, then the reveal's.
+      rerender({ g: game({ state: 'REVEAL', endsAt }), s: sounds });
+      await vi.waitFor(() => expect(track.at(-1)).toBe('play /m/w3'), { timeout: 2000 });
+      const lastPlay = track.lastIndexOf('play /m/w1');
+      expect(track.slice(lastPlay)).toContain('hold /m/w1');
+    });
+
     it('the same music in the next period is never faded ahead', async () => {
       const sounds = withMusic(preset('allGame', '/m/k3'));
       await play(sounds, game({ endsAt: Date.now() + 500 }));
