@@ -442,7 +442,7 @@
       "fifty": "50:50"
     },
     "add": "Aggiungi un elemento",
-    "clear": "Rimuovi tutti i media",
+    "clear": "Svuota la timeline",
     "questionSettings": "Svolgimento della domanda",
     "slideSettings": "Svolgimento della slide",
     "minimumLabel": "Durata minima (s)",
@@ -482,9 +482,9 @@
       "fiftyOneWrong": "Un 50:50 richiede almeno due risposte sbagliate: una resta sempre."
     },
     "clearConfirm": {
-      "title": "Rimuovere tutti i media?",
-      "description": "La timeline viene svuotata: immagini, video e audio vengono tolti da questo passaggio. Non si perde nulla finché non salvi.",
-      "confirm": "Rimuovi"
+      "title": "Svuotare la timeline?",
+      "description": "Ogni elemento viene tolto da questo passaggio: i media e, in una domanda, l’indizio, il 50:50 e la spiegazione. Non si perde nulla finché non salvi.",
+      "confirm": "Svuota"
     },
     "layout": "Layout",
     "layoutNeedsVisual": "Layout: aggiungi prima un'immagine o un video.",

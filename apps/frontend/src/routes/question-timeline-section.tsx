@@ -131,10 +131,15 @@ export function QuestionTimelineSection({
     removeFifty();
     setSelected(null);
   };
+  // Every element off the timeline: its media and their reveal, the hint, the 50:50, the
+  // explanation. Its time stays: that is the reset's.
   const clear = () => {
     form.setFieldValue('media', { visual: null, audio: null });
     form.setFieldValue('mediaStyle', {});
     form.setFieldValue('timerAfterMedia', false);
+    form.setFieldValue('hint', null);
+    form.setFieldValue('answerExplanation', '');
+    removeFifty();
     setSelected(null);
   };
 
@@ -218,7 +223,7 @@ export function QuestionTimelineSection({
           onSelect: (s) => setSelected(s === 'reveal' ? 'image' : s),
           onAdd: () => setAdding(true),
           view: { value: view, onChange: setView },
-          onClear: visual || audio ? clear : null,
+          onClear: visual || audio || hint || fifty || explains ? clear : null,
           reset: atDefaults
             ? null
             : { type: t(`questionType.${type}`), seconds: defaultS, run: reset },

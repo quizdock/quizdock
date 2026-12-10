@@ -710,19 +710,37 @@ describe('QuestionForm — the timeline', () => {
     expect(screen.queryByRole('dialog', { name: 'Mise en page' })).toBeNull();
   });
 
-  it('a sound opens its panel, with its waveform; clearing takes every media away', () => {
+  it('a sound opens its panel, with its waveform; clearing empties the timeline, hint too', () => {
     withSound();
+    const draft = JSON.parse(localStorage.getItem('draft:quiz:q1:question:new')!);
+    localStorage.setItem(
+      'draft:quiz:q1:question:new',
+      JSON.stringify({
+        ...draft,
+        hint: {
+          text: 'Regardez bien',
+          imageMediaId: null,
+          videoMediaId: null,
+          audioMediaId: null,
+          afterS: 15,
+          penaltyPct: 20,
+        },
+      }),
+    );
     mockApi([]);
     renderForm();
     fireEvent.click(screen.getByRole('button', { name: 'Son, 42 s' }));
     expect(screen.getByRole('region', { name: 'Audio' })).toBeInTheDocument();
     expect(screen.getByLabelText('Taille de la forme d’onde')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Retirer tous les médias' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Vider la timeline' }));
     // Asked first: nothing goes yet.
     expect(screen.getByRole('button', { name: 'Son, 42 s' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Retirer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Vider' }));
     expect(screen.queryByRole('button', { name: 'Son, 42 s' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Audio' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Indice, à partir de 15 s' })).toBeNull();
+    // Nothing left to clear.
+    expect(screen.queryByRole('button', { name: 'Vider la timeline' })).toBeNull();
   });
 });
 

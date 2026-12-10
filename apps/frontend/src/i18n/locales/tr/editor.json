@@ -435,7 +435,7 @@
       "fifty": "50:50"
     },
     "add": "Öğe ekle",
-    "clear": "Tüm medyaları kaldır",
+    "clear": "Zaman çizelgesini temizle",
     "questionSettings": "Sorunun akışı",
     "slideSettings": "Slaytın akışı",
     "minimumLabel": "En kısa süre (sn)",
@@ -475,9 +475,9 @@
       "fiftyOneWrong": "50:50 için en az iki yanlış cevap gerekir: biri her zaman kalır."
     },
     "clearConfirm": {
-      "title": "Tüm medyalar kaldırılsın mı?",
-      "description": "Zaman çizelgesi boşaltılır: resimler, videolar ve sesler bu adımdan kaldırılır. Kaydetmediğiniz sürece hiçbir şey kaybolmaz.",
-      "confirm": "Kaldır"
+      "title": "Zaman çizelgesi temizlensin mi?",
+      "description": "Her öğe bu adımdan kaldırılır: medyalar ve bir soruda ipucu, 50:50 ve açıklama. Kaydetmediğiniz sürece hiçbir şey kaybolmaz.",
+      "confirm": "Temizle"
     },
     "layout": "Yerleşim",
     "layoutNeedsVisual": "Yerleşim: önce bir resim ya da video ekleyin.",

@@ -437,7 +437,7 @@
       "fifty": "50:50"
     },
     "add": "Add an element",
-    "clear": "Remove every media",
+    "clear": "Clear the timeline",
     "questionSettings": "The question's flow",
     "slideSettings": "The slide's flow",
     "minimumLabel": "Minimum duration (s)",
@@ -477,9 +477,9 @@
       "fiftyOneWrong": "A 50:50 needs two wrong answers or more: one always stays."
     },
     "clearConfirm": {
-      "title": "Remove every media?",
-      "description": "The timeline is emptied: its pictures, videos and audios are taken off this step. Nothing is lost until you save.",
-      "confirm": "Remove"
+      "title": "Clear the timeline?",
+      "description": "Every element is taken off this step: its media, and on a question its hint, 50:50 and explanation. Nothing is lost until you save.",
+      "confirm": "Clear"
     },
     "layout": "Layout",
     "layoutNeedsVisual": "Layout: add a picture or a video first.",

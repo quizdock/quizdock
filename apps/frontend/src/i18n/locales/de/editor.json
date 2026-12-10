@@ -437,7 +437,7 @@
       "fifty": "50:50"
     },
     "add": "Element hinzufügen",
-    "clear": "Alle Medien entfernen",
+    "clear": "Zeitleiste leeren",
     "questionSettings": "Ablauf der Frage",
     "slideSettings": "Ablauf der Folie",
     "minimumLabel": "Mindestdauer (s)",
@@ -477,9 +477,9 @@
       "fiftyOneWrong": "Ein 50:50 braucht mindestens zwei falsche Antworten: eine bleibt immer."
     },
     "clearConfirm": {
-      "title": "Alle Medien entfernen?",
-      "description": "Die Zeitleiste wird geleert: Bilder, Videos und Audios werden aus diesem Schritt entfernt. Nichts geht verloren, solange du nicht speicherst.",
-      "confirm": "Entfernen"
+      "title": "Zeitleiste leeren?",
+      "description": "Jedes Element wird aus diesem Schritt entfernt: die Medien und bei einer Frage auch Hinweis, 50:50 und Erklärung. Nichts geht verloren, solange du nicht speicherst.",
+      "confirm": "Leeren"
     },
     "layout": "Layout",
     "layoutNeedsVisual": "Layout: Füge zuerst ein Bild oder ein Video hinzu.",

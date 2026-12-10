@@ -445,7 +445,7 @@
       "fifty": "50:50"
     },
     "add": "Dodaj element",
-    "clear": "Usuń wszystkie media",
+    "clear": "Wyczyść oś czasu",
     "questionSettings": "Przebieg pytania",
     "slideSettings": "Przebieg slajdu",
     "minimumLabel": "Minimalny czas (s)",
@@ -485,9 +485,9 @@
       "fiftyOneWrong": "50:50 wymaga co najmniej dwóch błędnych odpowiedzi: jedna zawsze zostaje."
     },
     "clearConfirm": {
-      "title": "Usunąć wszystkie media?",
-      "description": "Oś czasu zostanie opróżniona: obrazy, wideo i nagrania zostaną usunięte z tego kroku. Nic nie przepada, dopóki nie zapiszesz.",
-      "confirm": "Usuń"
+      "title": "Wyczyścić oś czasu?",
+      "description": "Każdy element zostanie usunięty z tego kroku: media, a w pytaniu także podpowiedź, 50:50 i wyjaśnienie. Nic nie przepada, dopóki nie zapiszesz.",
+      "confirm": "Wyczyść"
     },
     "layout": "Układ",
     "layoutNeedsVisual": "Układ: najpierw dodaj obraz lub wideo.",

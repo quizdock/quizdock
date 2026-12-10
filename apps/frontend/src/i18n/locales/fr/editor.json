@@ -441,7 +441,7 @@
       "fifty": "50:50"
     },
     "add": "Ajouter un élément",
-    "clear": "Retirer tous les médias",
+    "clear": "Vider la timeline",
     "questionSettings": "Déroulé de la question",
     "slideSettings": "Déroulé de la slide",
     "minimumLabel": "Durée minimale (s)",
@@ -481,9 +481,9 @@
       "fiftyOneWrong": "Un 50:50 demande au moins deux mauvaises réponses : l’une reste toujours."
     },
     "clearConfirm": {
-      "title": "Retirer tous les médias ?",
-      "description": "La timeline est vidée : ses images, vidéos et audios sont retirés de cette étape. Rien n’est perdu tant que vous n’enregistrez pas.",
-      "confirm": "Retirer"
+      "title": "Vider la timeline ?",
+      "description": "Chaque élément est retiré de cette étape : ses médias, et sur une question son indice, son 50:50 et son explication. Rien n’est perdu tant que vous n’enregistrez pas.",
+      "confirm": "Vider"
     },
     "layout": "Mise en page",
     "layoutNeedsVisual": "Mise en page : ajoutez d’abord une image ou une vidéo.",

@@ -437,7 +437,7 @@
       "fifty": "50:50"
     },
     "add": "新增元素",
-    "clear": "移除所有媒體",
+    "clear": "清空時間軸",
     "questionSettings": "題目流程",
     "slideSettings": "簡報流程",
     "minimumLabel": "最短時長（秒）",
@@ -477,9 +477,9 @@
       "fiftyOneWrong": "50:50 需要至少兩個錯誤選項：總會留下一個。"
     },
     "clearConfirm": {
-      "title": "移除所有媒體？",
-      "description": "時間軸將被清空：此步驟的圖片、影片和音訊都會被移除。儲存之前不會遺失任何內容。",
-      "confirm": "移除"
+      "title": "清空時間軸？",
+      "description": "此步驟的所有元素都會被移除：媒體，以及題目中的提示、50:50 和解說。儲存之前不會遺失任何內容。",
+      "confirm": "清空"
     },
     "layout": "版面配置",
     "layoutNeedsVisual": "版面配置：請先新增圖片或影片。",

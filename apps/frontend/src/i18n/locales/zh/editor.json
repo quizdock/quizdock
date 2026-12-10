@@ -437,7 +437,7 @@
       "fifty": "50:50"
     },
     "add": "添加元素",
-    "clear": "移除所有媒体",
+    "clear": "清空时间轴",
     "questionSettings": "题目流程",
     "slideSettings": "幻灯片流程",
     "minimumLabel": "最短时长（秒）",
@@ -477,9 +477,9 @@
       "fiftyOneWrong": "50:50 需要至少两个错误选项：总会留下一个。"
     },
     "clearConfirm": {
-      "title": "移除所有媒体？",
-      "description": "时间轴将被清空：此步骤的图片、视频和音频都会被移除。保存之前不会丢失任何内容。",
-      "confirm": "移除"
+      "title": "清空时间轴？",
+      "description": "此步骤的所有元素都会被移除：媒体，以及题目中的提示、50:50 和解析。保存之前不会丢失任何内容。",
+      "confirm": "清空"
     },
     "layout": "布局",
     "layoutNeedsVisual": "布局：请先添加图片或视频。",

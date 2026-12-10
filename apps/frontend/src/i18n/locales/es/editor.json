@@ -441,7 +441,7 @@
       "fifty": "50:50"
     },
     "add": "Añadir un elemento",
-    "clear": "Quitar todos los medios",
+    "clear": "Vaciar la línea de tiempo",
     "questionSettings": "Desarrollo de la pregunta",
     "slideSettings": "Desarrollo de la diapositiva",
     "minimumLabel": "Duración mínima (s)",
@@ -481,9 +481,9 @@
       "fiftyOneWrong": "Un 50:50 necesita al menos dos respuestas incorrectas: una siempre queda."
     },
     "clearConfirm": {
-      "title": "¿Quitar todos los medios?",
-      "description": "La línea de tiempo se vacía: sus imágenes, vídeos y audios se quitan de este paso. No se pierde nada hasta que guardes.",
-      "confirm": "Quitar"
+      "title": "¿Vaciar la línea de tiempo?",
+      "description": "Cada elemento se quita de este paso: sus medios y, en una pregunta, su pista, su 50:50 y su explicación. No se pierde nada hasta que guardes.",
+      "confirm": "Vaciar"
     },
     "layout": "Diseño",
     "layoutNeedsVisual": "Diseño: añade primero una imagen o un vídeo.",
