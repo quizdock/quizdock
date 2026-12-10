@@ -525,5 +525,6 @@ settings were made before the room existed: what depends on the place and its eq
 
 - The **Audio** tab gains *Who hears* at its head, then the *Loudness* target, above the channels' levels; the volume button's panel is
   unchanged.
-- *Before starting › Screens and audio* loses *who hears* and keeps the screens' interface language; the tab is named
-  *Screens*.
+- *Before starting* loses its tabs: one list of what the session records of the participants. The screens' interface
+  language goes to the room's settings, in a **Screens** tab with the transitions, and changes during a quiz too: it
+  is not part of the record.

@@ -160,7 +160,7 @@ function HostConsole({
   pin: string;
   session: ReturnType<typeof useGameSession>;
 }) {
-  const { t, i18n } = useTranslation(['live', 'common']);
+  const { t } = useTranslation(['live', 'common']);
   // Same explanation as in the editor before switching full capture on (GDPR, archive size).
   const [confirmCapture, setConfirmCapture] = useState(false);
   const { view, socket } = session;
@@ -539,6 +539,8 @@ function HostConsole({
       onSounds={(patch) => socket?.emit('host:sounds', { pin, ...patch })}
       motion={view.motion ?? appConfig.liveMotion !== false}
       onMotion={(on) => socket?.emit('host:motion', { pin, on })}
+      language={view.roomLanguage}
+      onLanguage={(audienceLanguage) => socket?.emit('host:options', { pin, audienceLanguage })}
     />
   );
   // Where the game is, at the head of the bottom bar's status, by what moves it on.
@@ -789,7 +791,7 @@ function HostConsole({
               }}
             />
             {/* One list (MEDIA §11 took the sound to the lobby's settings): what the session
-              keeps of the participants, the screens' language, how participants get in. */}
+              keeps of the participants, how participants get in; the screens' language is in the room's settings. */}
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {/* Another host's shared quiz: nothing of it is kept, whatever the room chose. */}
               <SettingSwitch
@@ -833,26 +835,6 @@ function HostConsole({
                 {openAccess ? t('control.accessOpen') : t('control.accessAccount')}
               </p>
             ) : null}
-            <div className="grid grid-cols-1 gap-3">
-              {/* The audience's screens (#209): the quiz's language, or one for the whole room. */}
-              <label className="flex flex-col gap-2 rounded-lg border p-3 text-[1em]">
-                <span className="font-medium">{t('control.audienceLanguageLabel')}</span>
-                <Select
-                  className="h-8 w-auto max-w-full min-w-0"
-                  value={view.roomLanguage}
-                  aria-label={t('control.audienceLanguageLabel')}
-                  onChange={(e) => setOptions({ audienceLanguage: e.target.value })}
-                >
-                  <option value="">{t('control.audienceLanguageQuiz')}</option>
-                  {supportedLngs.map((lang) => (
-                    <option key={lang} value={lang}>
-                      {languageName(lang, i18n.language)}
-                    </option>
-                  ))}
-                </Select>
-                <span className="text-muted-foreground">{t('control.audienceLanguageHint')}</span>
-              </label>
-            </div>
             {view.quizHasMedia ? (
               <p className="text-muted-foreground flex items-start gap-2 text-sm">
                 <Info className="mt-0.5 size-4 shrink-0" />
@@ -2264,10 +2246,11 @@ function ViewSwitch({ tab, onTab }: { tab: HostTab; onTab: (t: HostTab) => void 
 }
 
 /**
- * What the room sees and hears, set once a session (the lobby's sounds, the animations):
+ * What the room sees and hears, set once a session (the lobby's sounds, the screens' language
+ * and animations):
  * behind a gear, in one dialog, one tab a kind. A muted room says so on its volume button.
  */
-const ROOM_TABS = ['audio', 'music', 'effects', 'motion'] as const;
+const ROOM_TABS = ['audio', 'music', 'effects', 'screens'] as const;
 type RoomTab = (typeof ROOM_TABS)[number];
 const isRoomTab = (v: unknown): v is RoomTab => ROOM_TABS.includes(v as RoomTab);
 
@@ -2280,6 +2263,8 @@ function RoomSettingsButton({
   onSounds,
   motion,
   onMotion,
+  language,
+  onLanguage,
 }: {
   sounds: React.ComponentProps<typeof GameSoundsControls>['sounds'] | null | undefined;
   /** What the room hears, from its projection: the volume button's meter. */
@@ -2291,12 +2276,15 @@ function RoomSettingsButton({
   /** Whether the screens move between steps; a slow projector wants them still. */
   motion: boolean;
   onMotion: (on: boolean) => void;
+  /** The audience's language for the whole room (#209); '' = each quiz's. */
+  language: string;
+  onLanguage: (language: string) => void;
 }) {
-  const { t } = useTranslation('live');
+  const { t, i18n } = useTranslation('live');
   const [open, setOpen] = useState(false);
-  // The tab open stays for the tab's visit; without sounds, only the motion is there.
+  // The tab open stays for the tab's visit; without sounds, only the screens are there.
   const [tab, setTab] = useSessionState('quizdock.console.roomSettingsTab', 'audio', isRoomTab);
-  const shown = sounds ? tab : 'motion';
+  const shown = sounds ? tab : 'screens';
   return (
     <>
       {sounds ? (
@@ -2361,27 +2349,50 @@ function RoomSettingsButton({
                   { id: 'effects' as const, label: t('control.roomTabs.effects') },
                 ]
               : []),
-            { id: 'motion' as const, label: t('control.roomTabs.motion') },
+            { id: 'screens' as const, label: t('control.roomTabs.screens') },
           ]}
           value={shown}
           onChange={setTab}
           // The tallest tab sets the height, capped: the tabs never move.
           panelClassName="max-h-[60dvh] overflow-y-auto"
           panel={(id) =>
-            id === 'motion' ? (
-              <label className="flex items-center gap-3 rounded-md border px-3 py-2">
-                <Switch
-                  checked={motion}
-                  onCheckedChange={onMotion}
-                  aria-label={t('control.motion')}
-                />
-                <span className="flex flex-col">
-                  <span className="text-sm font-semibold">{t('control.motion')}</span>
+            id === 'screens' ? (
+              <div className="flex flex-col gap-3">
+                {/* The audience's screens (#209): the quiz's language, or one for the whole
+                    room. Not what the session records: it changes during a quiz too. */}
+                <label className="flex flex-col gap-2 rounded-md border px-3 py-2 text-sm">
+                  <span className="font-semibold">{t('control.audienceLanguageLabel')}</span>
+                  <Select
+                    className="h-8 w-auto max-w-full min-w-0"
+                    value={language}
+                    aria-label={t('control.audienceLanguageLabel')}
+                    onChange={(e) => onLanguage(e.target.value)}
+                  >
+                    <option value="">{t('control.audienceLanguageQuiz')}</option>
+                    {supportedLngs.map((lang) => (
+                      <option key={lang} value={lang}>
+                        {languageName(lang, i18n.language)}
+                      </option>
+                    ))}
+                  </Select>
                   <span className="text-muted-foreground text-xs">
-                    {motion ? t('control.motionOnTooltip') : t('control.motionOffTooltip')}
+                    {t('control.audienceLanguageHint')}
                   </span>
-                </span>
-              </label>
+                </label>
+                <label className="flex items-center gap-3 rounded-md border px-3 py-2">
+                  <Switch
+                    checked={motion}
+                    onCheckedChange={onMotion}
+                    aria-label={t('control.motion')}
+                  />
+                  <span className="flex flex-col">
+                    <span className="text-sm font-semibold">{t('control.motion')}</span>
+                    <span className="text-muted-foreground text-xs">
+                      {motion ? t('control.motionOnTooltip') : t('control.motionOffTooltip')}
+                    </span>
+                  </span>
+                </label>
+              </div>
             ) : sounds ? (
               <GameSoundsControls
                 sounds={sounds}

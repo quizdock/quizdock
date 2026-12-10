@@ -495,11 +495,21 @@ describe('ControlPage (console hôte)', () => {
     expect(names()).toEqual(['Bob', 'Alice']); // again: reversed
   });
 
-  it("LOBBY: the language of the audience's screens, for the whole room (#209)", async () => {
+  it("the language of the audience's screens, for the whole room, during a quiz too (#209)", async () => {
     localStorage.setItem('live.localUser', 'Animateur');
-    hookState.value = view({ players: [{ playerId: 'p1', nickname: 'Alice' }] });
+    sessionStorage.clear();
+    hookState.value = view({
+      state: GameState.Answering,
+      questionIndex: 0,
+      totalQuestions: 3,
+      question: { prompt: 'Capitale ?' } as never,
+      answerCount: { answered: 0, total: 1 },
+    });
     renderApp('/session/482913/console');
-    fireEvent.change(await screen.findByLabelText('Langue de l’interface'), {
+    const gear = await screen.findByRole('button', { name: 'Réglages du salon' });
+    act(() => gear.click());
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.change(within(dialog).getByRole('combobox', { name: 'Langue de l’interface' }), {
       target: { value: 'tr' },
     });
     expect(fakeSocket.emit).toHaveBeenCalledWith('host:options', {
@@ -820,7 +830,7 @@ describe('ControlPage (console hôte)', () => {
     expect(screen.queryByLabelText('en cours')).toBeNull();
   });
 
-  it('the room settings are in tabs: audio, effects, transitions; a muted room says so on its tab', async () => {
+  it('the room settings are in tabs: audio, music, effects, screens; a muted room says so on its tab', async () => {
     localStorage.setItem('live.localUser', 'Animateur');
     sessionStorage.clear();
     mockApi([{ method: 'GET', path: /\/media/, body: [] }]);
@@ -880,7 +890,8 @@ describe('ControlPage (console hôte)', () => {
     expect(panel().queryByRole('switch', { name: 'Audio de la projection' })).toBeNull();
     act(() => within(dialog).getByRole('tab', { name: 'Effets sonores' }).click());
     expect(panel().getByRole('switch', { name: 'Un effet à chaque réponse' })).toBeInTheDocument();
-    act(() => within(dialog).getByRole('tab', { name: 'Transitions' }).click());
+    act(() => within(dialog).getByRole('tab', { name: 'Écrans' }).click());
+    expect(panel().getByRole('combobox', { name: 'Langue de l’interface' })).toBeInTheDocument();
     expect(panel().getByRole('switch', { name: 'Transitions animées' })).toBeInTheDocument();
   });
 
