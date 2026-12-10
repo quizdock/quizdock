@@ -36,7 +36,7 @@ A video brings its own sound, so it excludes the sound slot.
 - **Length**: a question lasts at least as long as its media plus a tail (`media_tail_s`, 1 s by default; 3 s before 2026-09-27).
 - **Loudness**: measured (ITU-R BS.1770) in the browser at upload, corrected by a Web Audio gain at playback, capped by
   the peak — never re-encoded. Each quiz picks a level: loud −14 / balanced −16 (default) / quiet −23 LUFS — to be
-  replaced by one fixed target for every sound (§11).
+  replaced by the room's target, for every sound (§11).
 - **Interruption**: playback resumes one second before the point reached; the console can restart the media.
 - **Refused**: SVG images. **Bundle**: version 3 carries video and sound. The Quiz Store is out of scope.
 - **Known gap**: not yet tested on Safari iOS.
@@ -499,9 +499,12 @@ settings were made before the room existed: what depends on the place and its eq
 
 #### What changes
 
-- **The loudness target goes.** One fixed target, −16 LUFS (`LOUDNESS_TARGET_LUFS`), for every sound the room plays:
-  a quiz's media (§2), the music and the effects (§9.1, §9.3). Two quizzes in a row no longer jump in level; the
-  room's faders and master set the rest.
+- **The loudness target becomes the room's**: loud −14 / balanced −16 (the default, `LOUDNESS_TARGET_LUFS`) / quiet
+  −23 LUFS, for every sound the room plays: a quiz's media (§2), the music and the effects (§9.1, §9.3). Two quizzes
+  in a row no longer jump in level. It is not the master's double: each correction is capped by the sound's peak, so
+  −14 is louder but less even (a sound with high peaks cannot reach it), −23 even but quieter (the amplifier makes up
+  for it). The server reads the room's target at each send, as it reads the gains (a quiz's media at their step, the
+  room's sounds with `room:sounds`); changed at any moment, it applies from the next sound started.
 - **Who hears becomes the room's setting alone**: *projection only* / *projection and remote participants* (the
   default) / *everyone*, in the gear's **Audio** tab. Gone: the quiz's default, the per-question and per-slide
   overrides, and *Before starting › Screens and audio*'s choice. No order of precedence is left. Kept with the room
@@ -511,6 +514,7 @@ settings were made before the room existed: what depends on the place and its eq
 
 #### Data and format
 
+- The room keeps both with its sounds (`audioTarget`, `loudnessTargetLufs`), the defaults for a new room.
 - The quiz's `loudnessTargetLufs` and `audioTarget` columns and the question's and slide's `audioTarget` are dropped,
   by a migration (pre-1.0).
 - A bundle still reads these fields and ignores them; an export no longer writes them.
@@ -519,7 +523,7 @@ settings were made before the room existed: what depends on the place and its eq
 
 #### The console
 
-- The **Audio** tab gains *Who hears* at its head, above the channels' levels; the volume button's panel is
+- The **Audio** tab gains *Who hears* at its head, then the *Loudness* target, above the channels' levels; the volume button's panel is
   unchanged.
 - *Before starting › Screens and audio* loses *who hears* and keeps the screens' interface language; the tab is named
   *Screens*.
