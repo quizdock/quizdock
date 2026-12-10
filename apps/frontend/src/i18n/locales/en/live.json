@@ -288,11 +288,7 @@
     "statusLookingBack": "Looking back · read-only",
     "statusQuizOver": "Quiz over",
     "beforeStarting": "Before starting",
-    "beforeStartingHint": "Fixed once the quiz starts.",
-    "settingsTabs": {
-      "data": "Data",
-      "screens": "Screens"
-    },
+    "beforeStartingHint": "Locked while a quiz is played; changeable again in the lobby, before the next one.",
     "invite": "Invite players",
     "showQuestion": "Show Q{{n}}",
     "showSlide": "Show the slide",

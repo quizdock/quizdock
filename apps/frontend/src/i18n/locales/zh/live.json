@@ -288,11 +288,7 @@
     "statusLookingBack": "回看中 · 仅查看",
     "statusQuizOver": "测验结束",
     "beforeStarting": "开始之前",
-    "beforeStartingHint": "测验开始后即固定。",
-    "settingsTabs": {
-      "data": "数据",
-      "screens": "屏幕"
-    },
+    "beforeStartingHint": "测验进行时锁定；下一场测验开始前，可在房间中再次更改。",
     "invite": "邀请玩家",
     "showQuestion": "显示第 {{n}} 题",
     "showSlide": "显示幻灯片",

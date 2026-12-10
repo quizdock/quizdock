@@ -166,12 +166,6 @@ function HostConsole({
   const { view, socket } = session;
   const [shareNote, setShareNote] = useState<string | null>(null);
   const [screenShareNote, setScreenShareNote] = useState<string | null>(null);
-  // The lobby's settings, in two tabs; the one open stays for the tab's visit.
-  const [settingsTab, setSettingsTab] = useSessionState(
-    'quizdock.console.settingsTab',
-    'data',
-    isSettingsTab,
-  );
   // Pairing a projection window on another computer: the code it shows, and the outcome.
   const [pairCode, setPairCode] = useState('');
   const [pairResult, setPairResult] = useState<'paired' | 'failed' | null>(null);
@@ -791,102 +785,77 @@ function HostConsole({
               setCapture(true);
             }}
           />
-          {/* Two tabs rather than one long list (no scroll before starting): what the
-              session keeps of the participants and how they get in; what the room's
-              screens show and play. */}
-          <Tabs
-            label={t('control.beforeStarting')}
-            items={(['data', 'screens'] as const).map((id) => ({
-              id,
-              label: t(`control.settingsTabs.${id}`),
-            }))}
-            value={settingsTab}
-            onChange={setSettingsTab}
-            panel={(id) =>
-              id === 'data' ? (
-                <>
-                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                    {/* Another host's shared quiz: nothing of it is kept, whatever the room chose. */}
-                    <SettingSwitch
-                      checked={view.fullCapture}
-                      disabled={!view.keepResults}
-                      onChange={(checked) =>
-                        checked ? setConfirmCapture(true) : setCapture(false)
-                      }
-                      label={t('control.captureLabel')}
-                      hint={
-                        view.keepResults ? t('control.captureHint') : t('control.keepsNothingHint')
-                      }
-                    />
-                    <SettingSwitch
-                      checked={view.personalTracking}
-                      disabled={openAccess || !view.keepResults}
-                      onChange={(personalTracking) => setOptions({ personalTracking })}
-                      label={t('control.trackingLabel')}
-                      hint={
-                        !view.keepResults
-                          ? t('control.keepsNothingHint')
-                          : openAccess
-                            ? t('control.trackingOpenAccessHint')
-                            : t('control.trackingHint')
-                      }
-                    />
-                    {/* Nom affiché (RG-15) : n'a de sens que si les participants ont un compte. */}
-                    {authMode === 'oidc' && !openAccess ? (
-                      <SettingSwitch
-                        checked={view.pickOwnName}
-                        onChange={(pickOwnName) => setOptions({ pickOwnName })}
-                        label={t('control.ownNameLabel')}
-                        hint={t('control.ownNameHint')}
-                      />
-                    ) : null}
-                  </div>
-                  {/* How participants get in (#57), and the media sent ahead (media brief §5.3). */}
-                  {authMode === 'oidc' ? (
-                    <p className="text-muted-foreground flex items-start gap-2 text-sm">
-                      {openAccess ? (
-                        <LockOpen className="mt-0.5 size-4 shrink-0" />
-                      ) : (
-                        <UserCheck className="mt-0.5 size-4 shrink-0" />
-                      )}
-                      {openAccess ? t('control.accessOpen') : t('control.accessAccount')}
-                    </p>
-                  ) : null}
-                </>
+          {/* One list (MEDIA §11 took the sound to the lobby's settings): what the session
+              keeps of the participants, the screens' language, how participants get in. */}
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {/* Another host's shared quiz: nothing of it is kept, whatever the room chose. */}
+            <SettingSwitch
+              checked={view.fullCapture}
+              disabled={!view.keepResults}
+              onChange={(checked) => (checked ? setConfirmCapture(true) : setCapture(false))}
+              label={t('control.captureLabel')}
+              hint={view.keepResults ? t('control.captureHint') : t('control.keepsNothingHint')}
+            />
+            <SettingSwitch
+              checked={view.personalTracking}
+              disabled={openAccess || !view.keepResults}
+              onChange={(personalTracking) => setOptions({ personalTracking })}
+              label={t('control.trackingLabel')}
+              hint={
+                !view.keepResults
+                  ? t('control.keepsNothingHint')
+                  : openAccess
+                    ? t('control.trackingOpenAccessHint')
+                    : t('control.trackingHint')
+              }
+            />
+            {/* Nom affiché (RG-15) : n'a de sens que si les participants ont un compte. */}
+            {authMode === 'oidc' && !openAccess ? (
+              <SettingSwitch
+                checked={view.pickOwnName}
+                onChange={(pickOwnName) => setOptions({ pickOwnName })}
+                label={t('control.ownNameLabel')}
+                hint={t('control.ownNameHint')}
+              />
+            ) : null}
+          </div>
+          {/* How participants get in (#57), and the media sent ahead (media brief §5.3). */}
+          {authMode === 'oidc' ? (
+            <p className="text-muted-foreground flex items-start gap-2 text-sm">
+              {openAccess ? (
+                <LockOpen className="mt-0.5 size-4 shrink-0" />
               ) : (
-                <>
-                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                    {/* The audience's screens (#209): the quiz's language, or one for the whole room. */}
-                    <label className="flex flex-col gap-2 rounded-lg border p-3 text-[1em]">
-                      <span className="font-medium">{t('control.audienceLanguageLabel')}</span>
-                      <Select
-                        className="h-8 w-auto max-w-full min-w-0"
-                        value={view.roomLanguage}
-                        aria-label={t('control.audienceLanguageLabel')}
-                        onChange={(e) => setOptions({ audienceLanguage: e.target.value })}
-                      >
-                        <option value="">{t('control.audienceLanguageQuiz')}</option>
-                        {supportedLngs.map((lang) => (
-                          <option key={lang} value={lang}>
-                            {languageName(lang, i18n.language)}
-                          </option>
-                        ))}
-                      </Select>
-                      <span className="text-muted-foreground">
-                        {t('control.audienceLanguageHint')}
-                      </span>
-                    </label>
-                  </div>
-                  {view.quizHasMedia ? (
-                    <p className="text-muted-foreground flex items-start gap-2 text-sm">
-                      <Info className="mt-0.5 size-4 shrink-0" />
-                      {t('control.preloadNotice')}
-                    </p>
-                  ) : null}
-                </>
-              )
-            }
-          />
+                <UserCheck className="mt-0.5 size-4 shrink-0" />
+              )}
+              {openAccess ? t('control.accessOpen') : t('control.accessAccount')}
+            </p>
+          ) : null}
+          <div className="grid grid-cols-1 gap-3">
+            {/* The audience's screens (#209): the quiz's language, or one for the whole room. */}
+            <label className="flex flex-col gap-2 rounded-lg border p-3 text-[1em]">
+              <span className="font-medium">{t('control.audienceLanguageLabel')}</span>
+              <Select
+                className="h-8 w-auto max-w-full min-w-0"
+                value={view.roomLanguage}
+                aria-label={t('control.audienceLanguageLabel')}
+                onChange={(e) => setOptions({ audienceLanguage: e.target.value })}
+              >
+                <option value="">{t('control.audienceLanguageQuiz')}</option>
+                {supportedLngs.map((lang) => (
+                  <option key={lang} value={lang}>
+                    {languageName(lang, i18n.language)}
+                  </option>
+                ))}
+              </Select>
+              <span className="text-muted-foreground">{t('control.audienceLanguageHint')}</span>
+            </label>
+          </div>
+          {view.quizHasMedia ? (
+            <p className="text-muted-foreground flex items-start gap-2 text-sm">
+              <Info className="mt-0.5 size-4 shrink-0" />
+              {t('control.preloadNotice')}
+            </p>
+          ) : null}
         </section>
       </>
     );
@@ -2244,9 +2213,6 @@ function ChronoControls({
 const NEXT_DEBOUNCE_MS = 800;
 
 type HostTab = 'control' | 'screen' | 'player';
-
-type SettingsTab = 'data' | 'screens';
-const isSettingsTab = (v: unknown): v is SettingsTab => v === 'data' || v === 'screens';
 
 /** Where a key belongs to the element that has the focus, not to the console's shortcuts. */
 const INTERACTIVE =

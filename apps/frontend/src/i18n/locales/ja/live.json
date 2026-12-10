@@ -288,11 +288,7 @@
     "statusLookingBack": "振り返り中・読み取り専用",
     "statusQuizOver": "クイズ終了",
     "beforeStarting": "開始前の設定",
-    "beforeStartingHint": "クイズの開始後は変更できません。",
-    "settingsTabs": {
-      "data": "データ",
-      "screens": "画面"
-    },
+    "beforeStartingHint": "クイズ中は固定されます。次のクイズの前に、ルームで再び変更できます。",
     "invite": "参加者を招待",
     "showQuestion": "第{{n}}問を表示",
     "showSlide": "スライドを表示",

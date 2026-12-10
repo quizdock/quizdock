@@ -293,11 +293,7 @@
     "statusLookingBack": "Sguardo indietro · sola lettura",
     "statusQuizOver": "Quiz terminato",
     "beforeStarting": "Prima di iniziare",
-    "beforeStartingHint": "Fissato all’avvio del quiz.",
-    "settingsTabs": {
-      "data": "Dati",
-      "screens": "Schermi"
-    },
+    "beforeStartingHint": "Bloccato mentre si gioca un quiz; modificabile di nuovo nella sala, prima del successivo.",
     "invite": "Invita i partecipanti",
     "showQuestion": "Mostra D{{n}}",
     "showSlide": "Mostra la slide",

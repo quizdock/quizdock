@@ -293,11 +293,7 @@
     "statusLookingBack": "Retour arrière · lecture seule",
     "statusQuizOver": "Quiz terminé",
     "beforeStarting": "Avant de commencer",
-    "beforeStartingHint": "Figé une fois le quiz lancé.",
-    "settingsTabs": {
-      "data": "Données",
-      "screens": "Écrans"
-    },
+    "beforeStartingHint": "Figé pendant un quiz ; modifiable à nouveau au salon, avant le suivant.",
     "invite": "Inviter des joueurs",
     "showQuestion": "Afficher Q{{n}}",
     "showSlide": "Afficher la diapositive",

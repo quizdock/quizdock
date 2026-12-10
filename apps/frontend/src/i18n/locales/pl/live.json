@@ -298,11 +298,7 @@
     "statusLookingBack": "Spojrzenie wstecz · tylko do odczytu",
     "statusQuizOver": "Quiz zakończony",
     "beforeStarting": "Przed startem",
-    "beforeStartingHint": "Ustalone po rozpoczęciu quizu.",
-    "settingsTabs": {
-      "data": "Dane",
-      "screens": "Ekrany"
-    },
+    "beforeStartingHint": "Zablokowane podczas quizu; można zmienić ponownie w pokoju, przed następnym.",
     "invite": "Zaproś uczestników",
     "showQuestion": "Pokaż P{{n}}",
     "showSlide": "Pokaż slajd",

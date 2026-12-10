@@ -298,11 +298,7 @@
     "statusLookingBack": "Повторный просмотр · только чтение",
     "statusQuizOver": "Квиз окончен",
     "beforeStarting": "Перед началом",
-    "beforeStartingHint": "Фиксируется после начала квиза.",
-    "settingsTabs": {
-      "data": "Данные",
-      "screens": "Экраны"
-    },
+    "beforeStartingHint": "Заблокировано во время квиза; можно снова изменить в комнате перед следующим.",
     "invite": "Пригласить участников",
     "showQuestion": "Показать В{{n}}",
     "showSlide": "Показать слайд",

@@ -288,11 +288,7 @@
     "statusLookingBack": "Rückblick · schreibgeschützt",
     "statusQuizOver": "Quiz vorbei",
     "beforeStarting": "Vor dem Start",
-    "beforeStartingHint": "Festgelegt, sobald das Quiz beginnt.",
-    "settingsTabs": {
-      "data": "Daten",
-      "screens": "Bildschirme"
-    },
+    "beforeStartingHint": "Während eines Quiz gesperrt; im Raum vor dem nächsten wieder änderbar.",
     "invite": "Teilnehmende einladen",
     "showQuestion": "F{{n}} zeigen",
     "showSlide": "Folie zeigen",

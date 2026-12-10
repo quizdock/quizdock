@@ -499,8 +499,6 @@ describe('ControlPage (console hôte)', () => {
     localStorage.setItem('live.localUser', 'Animateur');
     hookState.value = view({ players: [{ playerId: 'p1', nickname: 'Alice' }] });
     renderApp('/session/482913/console');
-    // In the lobby's second tab of settings.
-    fireEvent.click(await screen.findByRole('tab', { name: 'Écrans' }));
     fireEvent.change(await screen.findByLabelText('Langue de l’interface'), {
       target: { value: 'tr' },
     });
@@ -548,7 +546,6 @@ describe('ControlPage (console hôte)', () => {
     // The host is told the media reach the phones ahead.
     expect(screen.getByText(/quelques secondes avant/)).toBeInTheDocument();
     // Who hears is the room's, in its Audio tab (SPECIFICATIONS-MEDIA §11): not asked here.
-    fireEvent.click(screen.getByRole('tab', { name: 'Écrans' }));
     expect(screen.queryByText('Qui entend l’audio')).not.toBeInTheDocument();
   });
 

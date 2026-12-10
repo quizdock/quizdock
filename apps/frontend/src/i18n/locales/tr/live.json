@@ -288,11 +288,7 @@
     "statusLookingBack": "Önceki adımlar gösteriliyor · salt okunur",
     "statusQuizOver": "Quiz bitti",
     "beforeStarting": "Başlamadan önce",
-    "beforeStartingHint": "Quiz başladıktan sonra değiştirilemez.",
-    "settingsTabs": {
-      "data": "Veriler",
-      "screens": "Ekranlar"
-    },
+    "beforeStartingHint": "Bir quiz oynanırken kilitlidir; odada, bir sonrakinden önce yeniden değiştirilebilir.",
     "invite": "Katılımcıları davet et",
     "showQuestion": "{{n}}. soruyu göster",
     "showSlide": "Slaytı göster",

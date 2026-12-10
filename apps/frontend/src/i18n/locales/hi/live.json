@@ -288,11 +288,7 @@
     "statusLookingBack": "पीछे देख रहे हैं · सिर्फ़ पढ़ने के लिए",
     "statusQuizOver": "क्विज़ खत्म",
     "beforeStarting": "शुरू करने से पहले",
-    "beforeStartingHint": "क्विज़ शुरू होने के बाद तय हो जाता है।",
-    "settingsTabs": {
-      "data": "डेटा",
-      "screens": "स्क्रीन"
-    },
+    "beforeStartingHint": "क्विज़ चलते समय लॉक रहता है; अगले क्विज़ से पहले रूम में फिर से बदला जा सकता है।",
     "invite": "प्रतिभागियों को आमंत्रित करें",
     "showQuestion": "प्र{{n}} दिखाएँ",
     "showSlide": "स्लाइड दिखाएँ",

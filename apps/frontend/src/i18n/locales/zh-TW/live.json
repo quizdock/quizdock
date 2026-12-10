@@ -288,11 +288,7 @@
     "statusLookingBack": "回看中 · 僅檢視",
     "statusQuizOver": "測驗結束",
     "beforeStarting": "開始之前",
-    "beforeStartingHint": "測驗開始後即固定。",
-    "settingsTabs": {
-      "data": "資料",
-      "screens": "螢幕"
-    },
+    "beforeStartingHint": "測驗進行時鎖定；下一場測驗開始前，可在房間中再次變更。",
     "invite": "邀請玩家",
     "showQuestion": "顯示第 {{n}} 題",
     "showSlide": "顯示投影片",
