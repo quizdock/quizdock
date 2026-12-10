@@ -36,7 +36,6 @@ const base: SlideMediaValue = {
   videoSound: true,
   audioMediaId: null,
   waveformSize: 'hidden',
-  audioTarget: null,
   displayDelayS: null,
 };
 

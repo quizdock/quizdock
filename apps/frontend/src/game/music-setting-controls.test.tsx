@@ -26,6 +26,8 @@ const SOUNDS = {
   musicLevel: 1,
   musicSetting: null as { id: string; name: string; modified: boolean } | null,
   gains: {},
+  audioTarget: 'projection_remote' as const,
+  loudnessTargetLufs: -16 as const,
 };
 const SETTINGS = [
   { id: 's1', name: 'Soirée bistrot' },

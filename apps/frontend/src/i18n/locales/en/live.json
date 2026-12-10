@@ -33,8 +33,6 @@
     "locked": "Closed to newcomers",
     "lockTooltip": "Close the lobby: nobody else can join, even with the PIN",
     "unlockTooltip": "Reopen the lobby to new participants",
-    "audioTargetLabel": "Who hears the audio in this quiz",
-    "audioTargetHint": "Replaces the quiz's setting, this time. Questions with their own setting keep it.",
     "preloadNotice": "So that nothing waits, the participants' devices receive the next question's image, audio or video a few seconds before it appears — never its text nor its answers. A tech-savvy participant could open them early.",
     "readiness": "Next media loaded: {{ready}} / {{total}} devices",
     "readinessNoProjection": "projection not open",
@@ -164,7 +162,16 @@
     "participantLoading": "Ready, loading the media",
     "sounds": {
       "title": "Lobby audio",
-      "hint": "The projection plays all of it. Participants following from home also hear the music and the effects; phones on site stay silent.",
+      "hint": "The projection plays all of it. “Who hears the audio” says which other devices play it too.",
+      "audioTargetLabel": "Who hears the audio",
+      "audioTargetHint": "For the whole lobby: the quiz's audio, the music and the effects. Changed during a quiz, it applies from the next step.",
+      "loudnessLabel": "Sound level",
+      "loudnessHint": "Every sound of the lobby is brought to this level. Loud: more volume, less even. Calm: very even, turn the amplifier up.",
+      "loudness": {
+        "14": "Loud (−14 LUFS, streaming)",
+        "16": "Balanced (−16 LUFS)",
+        "23": "Calm (−23 LUFS, broadcast)"
+      },
       "effects": "Effects",
       "tick": "Answer received",
       "ding": "Question start",
@@ -208,7 +215,7 @@
       "roomMuted": "Lobby muted",
       "media": "Media",
       "mediaLevel": "Media",
-      "mediaWhen": "The quiz's own audio: a question's or a slide's audio, and the videos'. On the projection only: a participant at home still hears the question.",
+      "mediaWhen": "The quiz's own audio: a question's or a slide's audio, and the videos'.",
       "fromTheme": "The quiz theme’s",
       "musicWhenCustom": "Each period of the game plays the music set for it below.",
       "musicCustomize": "Customize by period",
@@ -284,7 +291,7 @@
     "beforeStartingHint": "Fixed once the quiz starts.",
     "settingsTabs": {
       "data": "Data",
-      "screens": "Screens and audio"
+      "screens": "Screens"
     },
     "invite": "Invite players",
     "showQuestion": "Show Q{{n}}",

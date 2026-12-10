@@ -33,8 +33,6 @@
     "locked": "不再接受新人",
     "lockTooltip": "關閉房間：其他人無法再加入，即使有 PIN",
     "unlockTooltip": "重新允許新的參與者加入房間",
-    "audioTargetLabel": "本測驗中誰聽得到音訊",
-    "audioTargetHint": "本次取代測驗的設定。有自己設定的題目維持不變。",
     "preloadNotice": "為避免等待，參與者的裝置會在下一題出現前幾秒收到其圖片、音訊或影片——但絕不包含題目文字與選項。精通技術的參與者可能會提前開啟它們。",
     "readiness": "下一題媒體已載入：{{ready}} / {{total}} 台裝置",
     "readinessNoProjection": "投影未開啟",
@@ -164,7 +162,16 @@
     "participantLoading": "已就緒，媒體載入中",
     "sounds": {
       "title": "房間聲音",
-      "hint": "投影會播放全部聲音。遠端參與者也能聽到音樂和音效；現場的手機保持靜音。",
+      "hint": "投影會播放全部聲音。「誰能聽到音訊」決定還有哪些裝置也會播放。",
+      "audioTargetLabel": "誰能聽到音訊",
+      "audioTargetHint": "適用於整個房間：測驗音訊、音樂和音效。測驗進行中變更，從下一步開始生效。",
+      "loudnessLabel": "音量水準",
+      "loudnessHint": "房間裡的所有聲音都會調整到這個水準。響亮：音量更大，但不夠均勻。安靜：非常均勻，請調高擴大機音量。",
+      "loudness": {
+        "14": "響亮（−14 LUFS，串流）",
+        "16": "均衡（−16 LUFS）",
+        "23": "柔和（−23 LUFS，電視廣播）"
+      },
       "effects": "音效",
       "tick": "收到回答",
       "ding": "題目開始",
@@ -208,7 +215,7 @@
       "roomMuted": "房間已靜音",
       "media": "媒體",
       "mediaLevel": "媒體",
-      "mediaWhen": "測驗本身的音訊：題目、投影片的音訊以及影片的音訊。僅作用於投影：遠端參與者仍能聽到題目。",
+      "mediaWhen": "測驗本身的音訊：題目、投影片和影片的音訊。",
       "fromTheme": "測驗主題的音效",
       "musicWhenCustom": "遊戲的每個階段播放下方為其設定的音樂。",
       "musicCustomize": "依階段自訂",
@@ -284,7 +291,7 @@
     "beforeStartingHint": "測驗開始後即固定。",
     "settingsTabs": {
       "data": "資料",
-      "screens": "螢幕與聲音"
+      "screens": "螢幕"
     },
     "invite": "邀請玩家",
     "showQuestion": "顯示第 {{n}} 題",

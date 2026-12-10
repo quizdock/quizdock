@@ -115,6 +115,8 @@ const SOUNDS: RoomSoundsPayload = {
   musicLevel: 1,
   musicSetting: null,
   gains: {},
+  audioTarget: 'projection_remote' as const,
+  loudnessTargetLufs: -16 as const,
 };
 const game = (over: Partial<Parameters<typeof useGameSounds>[1]> = {}) => ({
   state: 'ANSWERING',

@@ -27,6 +27,8 @@ const SOUNDS = {
   musicLevel: 1,
   musicSetting: null,
   gains: {},
+  audioTarget: 'projection_remote' as const,
+  loudnessTargetLufs: -16 as const,
 };
 
 describe('the room’s volume button', () => {

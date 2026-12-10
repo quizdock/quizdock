@@ -45,6 +45,8 @@ const SOUNDS = {
   musicLevel: 1,
   musicSetting: null,
   gains: {},
+  audioTarget: 'projection_remote' as const,
+  loudnessTargetLufs: -16 as const,
 };
 
 describe("the room's sound controls (#93)", () => {
@@ -114,6 +116,23 @@ describe("the room's sound controls (#93)", () => {
     // The preset's own slot; the Answers row of *Customize* shows the same sound.
     fireEvent.click((await screen.findAllByRole('button', { name: /Retirer/ }))[0]);
     expect(onChange).toHaveBeenCalledWith({ music: { preset: 'answers', soundId: '' } });
+  });
+
+  it('sets who hears and the sound level for the whole room, on the Audio tab (§11)', () => {
+    const onChange = vi.fn();
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <GameSoundsControls sounds={SOUNDS} onChange={onChange} part="audio" />
+      </QueryClientProvider>,
+    );
+    const who = screen.getByRole('combobox', { name: 'Qui entend l’audio' });
+    expect(who).toHaveValue('projection_remote');
+    fireEvent.change(who, { target: { value: 'everyone' } });
+    expect(onChange).toHaveBeenCalledWith({ audioTarget: 'everyone' });
+    const level = screen.getByRole('combobox', { name: 'Niveau sonore' });
+    expect(level).toHaveValue('-16');
+    fireEvent.change(level, { target: { value: '-23' } });
+    expect(onChange).toHaveBeenCalledWith({ loudnessTargetLufs: -23 });
   });
 
   it('chooses a preset of the music by period (SPECIFICATIONS-MEDIA §9.3)', () => {

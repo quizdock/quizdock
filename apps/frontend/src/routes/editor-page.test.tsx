@@ -83,7 +83,6 @@ async function stepMenu(step: string, item: string) {
 const openSetting = async (name: RegExp) =>
   fireEvent.click(await screen.findByRole('button', { name }));
 const FEEDBACK = /^Avis des participants/;
-const SOUND = /^Audio.*LUFS/;
 const SHARING = /^Langue et partage/;
 
 /** A step's row in the list (its ⋯ carries a label, the row does not). */
@@ -503,19 +502,6 @@ describe('EditorPage', () => {
         act: async () => {
           await openSetting(FEEDBACK);
           fireEvent.click(await screen.findByLabelText('Autoriser les avis des participants'));
-        },
-      },
-      {
-        name: 'the sound levelling',
-        request: ['PUT', '/quizzes/q1'],
-        act: async () => {
-          await openSetting(SOUND);
-          fireEvent.change(
-            await screen.findByLabelText('Égalisation de l’audio', { selector: 'select' }),
-            {
-              target: { value: '-23' },
-            },
-          );
         },
       },
       {

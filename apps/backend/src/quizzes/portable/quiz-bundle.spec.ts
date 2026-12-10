@@ -31,7 +31,6 @@ function makeQuiz(): ExportableQuiz {
     language: 'fr',
     questionCount: 2,
     feedbackEnabled: false,
-    audioTarget: 'projection',
     slug: 'geo-and-co',
     namespace: null,
     revision: 4,
@@ -57,7 +56,6 @@ function makeQuiz(): ExportableQuiz {
         textOutline: true,
         timeLimitS: 30,
         revealDelayS: 8,
-        audioTarget: 'everyone',
         waveformSize: 'S',
         timerAfterMedia: true,
         pointsMode: 'double',
@@ -106,7 +104,6 @@ function makeQuiz(): ExportableQuiz {
         textOutline: false,
         timeLimitS: 20,
         revealDelayS: null,
-        audioTarget: null,
         pointsMode: 'standard',
         scoring: 'standard',
         numericValue: new Prisma.Decimal('3.14'),
@@ -224,7 +221,6 @@ describe('quiz bundle', () => {
       videoSound: false,
       audioMediaId: SND,
       waveformSize: 'L',
-      audioTarget: 'everyone',
     });
     const kinds: Record<string, 'image' | 'video' | 'audio'> = { [VID]: 'video', [SND]: 'audio' };
     const kindFor = (path: string) => kinds[idFor(path)] ?? 'image';
@@ -240,8 +236,9 @@ describe('quiz bundle', () => {
       videoSound: false,
       audio: pathFor(SND),
       waveformSize: 'L',
-      audioTarget: 'everyone',
     });
+    // Who hears is the room's now (SPECIFICATIONS-MEDIA §11): never written.
+    expect(slide).not.toHaveProperty('audioTarget');
     expect([...collectMediaPaths(bundle)]).toEqual(
       expect.arrayContaining([pathFor(VID), pathFor(SND)]),
     );
@@ -254,7 +251,6 @@ describe('quiz bundle', () => {
       videoSound: false,
       audioMediaId: SND,
       waveformSize: 'L',
-      audioTarget: 'everyone',
     });
 
     // One sound at a time: the video's own sound next to the slide's is refused.
@@ -432,7 +428,6 @@ describe('quiz bundle', () => {
       domain: 'geography',
       tags: ['capitals', 'europe'],
       license: 'CC-BY-4.0',
-      audioTarget: 'projection',
     });
     expect(imported.description).toBe(src.description);
     expect(imported.questions).toHaveLength(2);
@@ -446,7 +441,6 @@ describe('quiz bundle', () => {
       textOutline: true,
       timeLimitS: 30,
       revealDelayS: 8,
-      audioTarget: 'everyone',
       waveformSize: 'S',
       timerAfterMedia: true,
       pointsMode: 'double',
@@ -460,7 +454,6 @@ describe('quiz bundle', () => {
       numericValue: 3.14,
       numericTolerance: 0.01,
       backgroundMediaId: BG,
-      audioTarget: null,
       waveformSize: 'M', // absent from the bundle: the default
       timerAfterMedia: false,
     });
@@ -495,20 +488,28 @@ describe('quiz bundle', () => {
     }
   });
 
+  it('reads, and ignores, the sound settings the room took over (SPECIFICATIONS-MEDIA §11)', () => {
+    const bundle = toBundle(makeQuiz(), pathFor);
+    expect(bundle.quiz).not.toHaveProperty('audioTarget');
+    expect(bundle.quiz).not.toHaveProperty('loudnessTargetLufs');
+    const old = {
+      ...bundle,
+      quiz: { ...bundle.quiz, loudnessTargetLufs: -23, audioTarget: 'everyone' },
+      items: bundle.items.map((it) => ({ ...it, audioTarget: 'projection' })),
+    };
+    const parsed = quizBundleSchema.safeParse(old);
+    expect(parsed.success).toBe(true);
+    const imported = fromBundle(parsed.data!, idFor);
+    expect(imported).not.toHaveProperty('audioTarget');
+    expect(imported).not.toHaveProperty('loudnessTargetLufs');
+    expect(imported.questions[0]).not.toHaveProperty('audioTarget');
+  });
+
   it('defaults the Store fields of a bundle that predates them (version 0)', () => {
     const bundle: Record<string, unknown> = { ...toBundle(makeQuiz(), pathFor) };
     const old: Record<string, unknown> = { ...(bundle.quiz as object) };
     delete bundle.version;
-    for (const k of [
-      'slug',
-      'namespace',
-      'revision',
-      'updatedAt',
-      'domain',
-      'tags',
-      'license',
-      'audioTarget',
-    ]) {
+    for (const k of ['slug', 'namespace', 'revision', 'updatedAt', 'domain', 'tags', 'license']) {
       delete old[k];
     }
     const rest = { ...bundle, quiz: old };
@@ -522,7 +523,6 @@ describe('quiz bundle', () => {
       domain: null,
       tags: [],
       license: null,
-      audioTarget: 'projection_remote', // the default
     });
     // But never a bundle from a schema newer than this build.
     expect(quizBundleSchema.safeParse({ ...rest, version: BUNDLE_VERSION + 1 }).success).toBe(

@@ -6,7 +6,6 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { StorePreviewDtoQuestionsItemAcceptedAnswersItem } from './storePreviewDtoQuestionsItemAcceptedAnswersItem';
-import type { StorePreviewDtoQuestionsItemAudioTarget } from './storePreviewDtoQuestionsItemAudioTarget';
 import type { StorePreviewDtoQuestionsItemBackgroundGradient } from './storePreviewDtoQuestionsItemBackgroundGradient';
 import type { StorePreviewDtoQuestionsItemBackgroundStyle } from './storePreviewDtoQuestionsItemBackgroundStyle';
 import type { StorePreviewDtoQuestionsItemHint } from './storePreviewDtoQuestionsItemHint';
@@ -52,8 +51,6 @@ export type StorePreviewDtoQuestionsItem = {
      * @nullable
      */
   revealDelayS: number | null;
-  /** @nullable */
-  audioTarget: StorePreviewDtoQuestionsItemAudioTarget;
   waveformSize: StorePreviewDtoQuestionsItemWaveformSize;
   mediaPosition: StorePreviewDtoQuestionsItemMediaPosition;
   /** @nullable */

@@ -135,12 +135,6 @@ enum MediaPosition {
 }
 
 /// Which devices play a question's sound (see AudioTarget in @quiz-dock/contracts).
-enum AudioTarget {
-  projection
-  projection_remote
-  everyone
-}
-
 enum SessionStatus {
   lobby
   in_progress
@@ -238,10 +232,6 @@ model Quiz {
   /// Pause kept after a question's sound or video before its time can run out (s, 0–30):
   /// a question whose media outlasts its timer is stretched, never cut mid-play.
   mediaTailS         Int         @default(1) @map("media_tail_s")
-  /// Level every sound and video is brought to at playback (LUFS): -14 loud, -16 balanced, -23 calm.
-  loudnessTargetLufs Int         @default(-16) @map("loudness_target_lufs")
-  /// Which devices play the sounds, unless a question or the game says otherwise.
-  audioTarget        AudioTarget @default(projection_remote) @map("audio_target")
   /// Its look on the live screens (THEMING §2): one of the library's themes, or a shipped
   /// one by its key; neither = the instance's default theme.
   themeId            String?     @map("theme_id") @db.Char(26)
@@ -287,8 +277,6 @@ model Question {
   timeLimitS         Int             @default(20) @map("time_limit_s")
   /// Auto-mode delay on this question's REVEAL, seconds (#6); null = engine default.
   revealDelayS       Int?            @map("reveal_delay_s")
-  /// Which devices play this question's sound; null = the game's default.
-  audioTarget        AudioTarget?    @map("audio_target")
   /// How thick its waveform is drawn on the screens.
   waveformSize       WaveformSize    @default(M) @map("waveform_size")
   /// Where its picture or video sits against its text on the projection (answers stay below).
@@ -395,8 +383,6 @@ model Slide {
   audioMediaId     String?       @map("audio_media_id") @db.Char(26)
   /// How thick its waveform is drawn: hidden by default (the console still draws it).
   waveformSize     WaveformSize  @default(hidden) @map("waveform_size")
-  /// Who hears the slide's sound; null = the game's target (as a question's).
-  audioTarget      AudioTarget?  @map("audio_target")
   /// Optional generated background: `{ angle, colors[] }` (exclusive with `mediaId`).
   gradient         Json?
   /// How the background is laid, as a question's `backgroundStyle`.

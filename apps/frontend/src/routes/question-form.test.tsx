@@ -788,7 +788,6 @@ describe('QuestionForm — image choice', () => {
       textOutline: true,
       timeLimitS: 20,
       revealDelayS: null,
-      audioTarget: null,
       waveformSize: 'M',
       timerAfterMedia: false,
       pointsMode: 'standard',
@@ -1206,7 +1205,6 @@ describe('QuestionForm — a loaded question saves as it was', () => {
     backgroundStyle: null,
     timeLimitS: 20,
     revealDelayS: null,
-    audioTarget: null,
     waveformSize: 'M',
     mediaPosition: 'bottom',
     mediaStyle: null,
@@ -1236,7 +1234,6 @@ describe('QuestionForm — a loaded question saves as it was', () => {
       {
         type: 'single_choice',
         media: { visual: null, audio: SOUND },
-        audioTarget: 'everyone',
         waveformSize: 'L',
         mediaPosition: 'left',
         hint: { text: 'Un hymne de 1921', afterS: 8, penaltyPct: 30 },
@@ -1252,7 +1249,6 @@ describe('QuestionForm — a loaded question saves as it was', () => {
         ...common,
         type: 'single_choice',
         revealDelayS: 7,
-        audioTarget: 'everyone',
         waveformSize: 'L',
         mediaPosition: 'left',
         hint: {
@@ -1287,7 +1283,6 @@ describe('QuestionForm — a loaded question saves as it was', () => {
         mediaPosition: 'right',
         // A video is framed, never revealed.
         mediaStyle: { ratio: '4:3', fit: 'cover', revealS: 5 },
-        audioTarget: 'projection',
         scoring: 'partial',
         options: [opt('o1', 'A', 'red', 'triangle', true), opt('o2', 'B', 'blue', 'diamond', true)],
       },
@@ -1295,7 +1290,6 @@ describe('QuestionForm — a loaded question saves as it was', () => {
         ...common,
         type: 'multiple_choice',
         revealDelayS: null,
-        audioTarget: 'projection',
         waveformSize: 'M',
         mediaPosition: 'right',
         mediaStyle: { ratio: '4:3', fit: 'cover' },
@@ -1327,7 +1321,6 @@ describe('QuestionForm — a loaded question saves as it was', () => {
         ...common,
         type: 'numeric',
         revealDelayS: null,
-        audioTarget: null,
         waveformSize: 'M',
         mediaPosition: 'bottom',
         timerAfterMedia: false,
@@ -1352,7 +1345,6 @@ describe('QuestionForm — a loaded question saves as it was', () => {
         ...common,
         type: 'text_input',
         revealDelayS: null,
-        audioTarget: null,
         waveformSize: 'M',
         mediaPosition: 'bottom',
         timerAfterMedia: false,
@@ -1378,7 +1370,6 @@ describe('QuestionForm — a loaded question saves as it was', () => {
         ...common,
         type: 'ordering',
         revealDelayS: null,
-        audioTarget: null,
         waveformSize: 'M',
         mediaPosition: 'bottom',
         timerAfterMedia: false,
@@ -1432,7 +1423,6 @@ describe('QuestionForm — a loaded question saves as it was', () => {
         ...common,
         type: 'image_choice',
         revealDelayS: null,
-        audioTarget: null,
         waveformSize: 'M',
         mediaPosition: 'bottom',
         timerAfterMedia: false,
@@ -1505,7 +1495,7 @@ describe('QuestionForm — settings that need a sound', () => {
     localStorage.clear();
   });
 
-  it('without a sound, neither listen-first nor the audio target is sent', async () => {
+  it('without a sound, listen-first is not sent', async () => {
     localStorage.setItem(
       'draft:quiz:q1:question:new',
       JSON.stringify({
@@ -1521,7 +1511,6 @@ describe('QuestionForm — settings that need a sound', () => {
         },
         timeLimitS: 20,
         revealDelayS: null,
-        audioTarget: 'everyone',
         waveformSize: 'M',
         mediaPosition: 'bottom',
         timerAfterMedia: true,
@@ -1559,7 +1548,6 @@ describe('QuestionForm — settings that need a sound', () => {
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(lastPost(fetchMock)).toMatchObject({
       pointsMode: 'none',
-      audioTarget: null,
       timerAfterMedia: false,
     });
   });

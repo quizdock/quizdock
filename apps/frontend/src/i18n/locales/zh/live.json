@@ -33,8 +33,6 @@
     "locked": "不再接受新人",
     "lockTooltip": "关闭房间：其他人无法再加入，即使有 PIN",
     "unlockTooltip": "重新允许新的参与者加入房间",
-    "audioTargetLabel": "本测验中谁能听到音频",
-    "audioTargetHint": "本次取代测验的设置。有自己设置的题目保持不变。",
     "preloadNotice": "为避免等待，参与者的设备会在下一题出现前几秒收到其图片、音频或视频——但绝不包括题目文字和选项。精通技术的参与者可能会提前打开它们。",
     "readiness": "下一题媒体已加载：{{ready}} / {{total}} 台设备",
     "readinessNoProjection": "投影未打开",
@@ -164,7 +162,16 @@
     "participantLoading": "已就绪，媒体加载中",
     "sounds": {
       "title": "房间声音",
-      "hint": "投影会播放全部声音。远程参与者也能听到音乐和音效；现场的手机保持静音。",
+      "hint": "投影会播放全部声音。“谁能听到音频”决定还有哪些设备也会播放。",
+      "audioTargetLabel": "谁能听到音频",
+      "audioTargetHint": "适用于整个房间：测验音频、音乐和音效。测验进行中更改，从下一步开始生效。",
+      "loudnessLabel": "音量水平",
+      "loudnessHint": "房间里的所有声音都会调整到这个水平。响亮：音量更大，但不够均匀。安静：非常均匀，请调高功放音量。",
+      "loudness": {
+        "14": "响亮（−14 LUFS，流媒体）",
+        "16": "均衡（−16 LUFS）",
+        "23": "柔和（−23 LUFS，电视广播）"
+      },
       "effects": "音效",
       "tick": "收到回答",
       "ding": "题目开始",
@@ -208,7 +215,7 @@
       "roomMuted": "房间已静音",
       "media": "媒体",
       "mediaLevel": "媒体",
-      "mediaWhen": "测验自身的音频：题目、幻灯片的音频以及视频的音频。仅作用于投影：远程参与者仍能听到题目。",
+      "mediaWhen": "测验自身的音频：题目、幻灯片和视频的音频。",
       "fromTheme": "测验主题的音效",
       "musicWhenCustom": "游戏的每个阶段播放下方为其设置的音乐。",
       "musicCustomize": "按阶段自定义",
@@ -284,7 +291,7 @@
     "beforeStartingHint": "测验开始后即固定。",
     "settingsTabs": {
       "data": "数据",
-      "screens": "屏幕与声音"
+      "screens": "屏幕"
     },
     "invite": "邀请玩家",
     "showQuestion": "显示第 {{n}} 题",

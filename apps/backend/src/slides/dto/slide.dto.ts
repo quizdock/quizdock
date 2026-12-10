@@ -1,6 +1,5 @@
 import { createZodDto } from 'nestjs-zod';
 import {
-  AUDIO_TARGETS,
   MEDIA_POSITIONS,
   WAVEFORM_SIZES,
   backgroundStyleSchema,
@@ -32,7 +31,6 @@ export const slideSchema = z.object({
   videoSound: z.boolean(),
   audioMediaId: z.string().nullable(),
   waveformSize: z.enum(WAVEFORM_SIZES),
-  audioTarget: z.enum(AUDIO_TARGETS).nullable(),
   textTone: z.enum(['light', 'dark']),
   textOutline: z.boolean(),
   displayDelayS: z.number().int().nullable(),

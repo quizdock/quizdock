@@ -6,9 +6,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
-  AUDIO_TARGETS,
+  AUDIO_TARGET_DEFAULT,
   LANGUAGE_RE,
-  resolveAudioTarget,
   type AnswerAck,
   type AnswerRefusal,
   GameState,
@@ -87,13 +86,7 @@ import {
   topRows,
 } from './results';
 import { RoomTimers } from './room-timers';
-import {
-  buildQuestionStart,
-  buildSlideShow,
-  gameAudioTarget,
-  hasSoundOrVideo,
-  snapshotHasSound,
-} from './snapshot';
+import { buildQuestionStart, buildSlideShow, hasSoundOrVideo, snapshotHasSound } from './snapshot';
 import {
   isSettled,
   liveStepKey,
@@ -145,13 +138,14 @@ function questionStartOf(
   index: number,
   startedAt: number,
   endsAt: number,
+  target: AudioTarget,
 ) {
   return buildQuestionStart(
     snapshot.questions[index],
     index,
     startedAt,
     endsAt,
-    gameAudioTarget(snapshot, meta.audioTarget),
+    target,
     meta.mediaLeadMs ?? null,
   );
 }
@@ -292,7 +286,7 @@ export class GameEngine {
         return;
       }
       if (counting) await this.clearLobbyCountdown(ref);
-      const snapshot = await this.requireSnapshot(ref.id, true);
+      const snapshot = await this.requireSnapshot(ref.id, ref.pin);
       await this.enterStep(ref, snapshot, 0);
       await this.announceListing(ref.pin);
     } catch (err) {
@@ -353,7 +347,6 @@ export class GameEngine {
     opts: {
       personalTracking?: boolean;
       pickOwnName?: boolean;
-      audioTarget?: AudioTarget;
       audienceLanguage?: string;
     },
   ): Promise<void> {
@@ -363,9 +356,6 @@ export class GameEngine {
     }
     if (opts.audienceLanguage !== undefined) {
       await this.setAudienceLanguage(refOf(pin, meta), opts.audienceLanguage);
-    }
-    if (opts.audioTarget !== undefined) {
-      await this.setAudioTarget(refOf(pin, meta), opts.audioTarget);
     }
     if (opts.personalTracking === undefined && opts.pickOwnName === undefined) return;
     // Open access (#57): guests only — nothing personal to track, no account to
@@ -416,26 +406,22 @@ export class GameEngine {
       this.game.getMeta(ref.pin),
     ]);
     if (!meta) return;
-    this.server
-      .to(ref.pin)
-      .emit('game:media', await this.mediaPayload(ref.pin, snapshot, meta.audioTarget ?? ''));
+    this.server.to(ref.pin).emit('game:media', await this.mediaPayload(ref.pin, snapshot));
   }
 
   /** What every device is told of the quiz it plays: its media, sound, and language. */
   private async mediaPayload(
     pin: string,
     snapshot: QuizSnapshot | null,
-    audioTarget: AudioTarget | '',
   ): Promise<Parameters<ServerToClientEvents['game:media']>[0]> {
-    const roomLanguage = (await this.game.getRoom(pin))?.audienceLanguage ?? '';
+    const room = await this.game.getRoom(pin);
+    const roomLanguage = room?.audienceLanguage ?? '';
     // A lobby with no quiz yet: nothing to play, the room's language if it has one.
     return {
       title: snapshot?.title ?? '',
       hasSound: !!snapshot && snapshotHasSound(snapshot),
       hasMedia: !!snapshot && snapshotHasMedia(snapshot),
-      audioTarget: snapshot
-        ? gameAudioTarget(snapshot, audioTarget)
-        : resolveAudioTarget(null, audioTarget || null, null),
+      audioTarget: room?.sounds.audioTarget ?? AUDIO_TARGET_DEFAULT,
       language: roomLanguage || snapshot?.language || '',
       roomLanguage,
       ...(snapshot?.theme ? { theme: snapshot.theme } : {}),
@@ -443,19 +429,28 @@ export class GameEngine {
   }
 
   /**
-   * The host replaces the quiz's default audio target for this game; the
-   * screens that are not players hear of it (the console shows the choice).
+   * The room's sound reaches other devices (SPECIFICATIONS-MEDIA §11): every device hears
+   * of it (a phone that never enabled sound asks for it), and the coming step's media
+   * reach the devices that now play them. The step on screen keeps its target.
    */
-  private async setAudioTarget(ref: GameRef, target: AudioTarget): Promise<void> {
-    if (!AUDIO_TARGETS.includes(target)) return; // not one of ours: nothing to change
-    const { pin } = ref;
-    await this.redis.hset(gameKeys.game(ref.id), gameHash({ audioTarget: target }));
+  async roomTargetChanged(pin: string): Promise<void> {
+    const meta = await this.game.getMeta(pin);
+    if (!meta) return;
+    const ref = refOf(pin, meta);
     const snapshot = await this.game.getSnapshot(ref.id);
+    this.server.to(pin).emit('game:media', await this.mediaPayload(pin, snapshot));
     if (!snapshot) return;
-    // Every device: a phone that never enabled sound asks for it when the quiz has some.
-    this.server.to(pin).emit('game:media', await this.mediaPayload(pin, snapshot, target));
-    // Who needs what may have changed (the phones in the room, for every device).
-    await this.emitPreload(ref, snapshot, firstStepOf(snapshot, 0));
+    const coming =
+      meta.state === GameState.Lobby
+        ? firstStepOf(snapshot, 0)
+        : meta.state === GameState.MediaLoading
+          ? waitedStep(meta)
+          : meta.state === GameState.SlideShow
+            ? stepAfterSlide(snapshot, meta.slideIndex ?? -1)
+            : meta.state === GameState.Podium
+              ? null
+              : firstStepOf(snapshot, meta.currentIndex + 1);
+    if (coming) await this.emitPreload(ref, snapshot, coming);
     await this.sendReadiness(pin);
   }
 
@@ -472,7 +467,7 @@ export class GameEngine {
   ): Promise<void> {
     if (!step) return;
     const { pin } = ref;
-    const gameTarget = await this.gameTarget(ref.id, snapshot);
+    const gameTarget = await this.roomTarget(ref.pin);
     // The whole room: every record, read once. One device (a join): its record alone,
     // or each of 400 joins would decode the whole room again.
     const players = only ? null : await this.game.players(pin);
@@ -565,7 +560,7 @@ export class GameEngine {
     ) {
       return null;
     }
-    const gameTarget = await this.gameTarget(ref.id, snapshot);
+    const gameTarget = await this.roomTarget(ref.pin);
     const ready = new Set(await this.redis.smembers(gameKeys.ready(ref.id, mediaStepKey(step))));
     const sockets = await this.server.in(pin).fetchSockets();
     const screens = stepHasPlayback(snapshot, step)
@@ -669,10 +664,12 @@ export class GameEngine {
     }
   }
 
-  /** The game's default audio target, read fresh (the host may change it in the lobby). */
-  private async gameTarget(gameId: GameId, snapshot: QuizSnapshot): Promise<AudioTarget> {
-    const session = await this.redis.hget(gameKeys.game(gameId), 'audioTarget');
-    return gameAudioTarget(snapshot, session as AudioTarget | null);
+  /**
+   * Which devices play the sound: the room's setting (SPECIFICATIONS-MEDIA §11), read
+   * fresh at each step, so a change applies from the next one.
+   */
+  private async roomTarget(pin: string): Promise<AudioTarget> {
+    return (await this.game.getRoom(pin))?.sounds.audioTarget ?? AUDIO_TARGET_DEFAULT;
   }
 
   /**
@@ -751,7 +748,7 @@ export class GameEngine {
         buildSlideShow(
           slide,
           slideIndex,
-          await this.gameTarget(ref.id, snapshot),
+          await this.roomTarget(ref.pin),
           plays ? now + MEDIA_LEAD_MS : 0,
         ),
       );
@@ -769,7 +766,7 @@ export class GameEngine {
     return buildSlideShow(
       slide,
       meta.slideIndex ?? 0,
-      gameAudioTarget(snapshot, meta.audioTarget),
+      await this.roomTarget(ref.pin),
       this.slideStartShown(meta),
     );
   }
@@ -913,7 +910,7 @@ export class GameEngine {
           index,
           startedAt,
           endsAt,
-          await this.gameTarget(ref.id, snapshot),
+          await this.roomTarget(ref.pin),
           mediaLeadMs,
         ),
       );
@@ -1119,7 +1116,7 @@ export class GameEngine {
     if (!(await this.firstThrough(gameKeys.advanceLock(meta.id, lockStep)))) {
       return; // suivant déjà déclenché (double-clic)
     }
-    const snapshot = await this.requireSnapshot(meta.id, true);
+    const snapshot = await this.requireSnapshot(meta.id, pin);
     if (meta.state === GameState.SlideShow) {
       // Next slide sharing the anchor, else the anchored question (or the podium).
       const current = meta.slideIndex ?? 0;
@@ -1187,7 +1184,7 @@ export class GameEngine {
     ) {
       throw new BadRequestException('session.review_unavailable');
     }
-    const snapshot = await this.requireSnapshot(meta.id, true);
+    const snapshot = await this.requireSnapshot(meta.id, pin);
     const ref = refOf(pin, meta);
     const played = playedSteps(meta, snapshot);
     const key = stepKey(step);
@@ -1235,7 +1232,7 @@ export class GameEngine {
       });
       socket.emit(
         'slide:show',
-        buildSlideShow(slide, step.slideIndex, gameAudioTarget(snapshot, meta.audioTarget)),
+        buildSlideShow(slide, step.slideIndex, await this.roomTarget(ref.pin)),
       );
       return;
     }
@@ -1245,7 +1242,7 @@ export class GameEngine {
     // The question itself (prompt, options) with a chrono already over, then its reveal.
     socket.emit(
       'question:start',
-      buildQuestionStart(question, index, 0, 0, gameAudioTarget(snapshot, meta.audioTarget), null),
+      buildQuestionStart(question, index, 0, 0, await this.roomTarget(ref.pin), null),
     );
     socket.emit('game:state', {
       state: GameState.Reveal,
@@ -1396,7 +1393,7 @@ export class GameEngine {
     // Every device asks for sound at once when the quiz will need it (a phone too: the
     // next quiz of a room may play sound where the first did not). Sent with no quiz
     // too: a lobby the room went back to clears the last one's.
-    socket.emit('game:media', await this.mediaPayload(pin, snapshot, meta.audioTarget ?? ''));
+    socket.emit('game:media', await this.mediaPayload(pin, snapshot));
     // A participant back in a lobby: whether they already said they are ready (#104),
     // sent after the state (a new lobby clears the last quiz's on the phone).
     const saidReady =
@@ -1467,7 +1464,14 @@ export class GameEngine {
         : { startedAt: meta.questionStartedAt, endsAt: meta.questionEndsAt };
       socket.emit(
         'question:start',
-        questionStartOf(meta, snapshot, meta.currentIndex, startedAt, endsAt),
+        questionStartOf(
+          meta,
+          snapshot,
+          meta.currentIndex,
+          startedAt,
+          endsAt,
+          await this.roomTarget(ref.pin),
+        ),
       );
       // A hint already out, as it stands on the projection.
       const hint = snapshot ? this.hintPayload(meta, snapshot) : null;
@@ -1484,7 +1488,14 @@ export class GameEngine {
       // the reveal has nothing to show the answers against otherwise.
       socket.emit(
         'question:start',
-        questionStartOf(meta, snapshot, index, meta.questionStartedAt, meta.questionEndsAt),
+        questionStartOf(
+          meta,
+          snapshot,
+          index,
+          meta.questionStartedAt,
+          meta.questionEndsAt,
+          await this.roomTarget(ref.pin),
+        ),
       );
       await this.emitRevealTo(socket, ref, snapshot, index);
     } else if (meta.state === GameState.Leaderboard) {
@@ -1747,7 +1758,14 @@ export class GameEngine {
           .to(pin)
           .emit(
             'question:start',
-            questionStartOf(meta, snapshot, meta.currentIndex, startedAt, endsAt),
+            questionStartOf(
+              meta,
+              snapshot,
+              meta.currentIndex,
+              startedAt,
+              endsAt,
+              await this.roomTarget(pin),
+            ),
           );
       }
     } else {
@@ -2148,6 +2166,9 @@ export class GameEngine {
     await this.requireHost(pin, hostUserId);
     const sounds = await this.game.setSounds(pin, hostUserId, patch);
     await this.emitSounds(pin, sounds);
+    // Who hears changed: the devices hear of it, and the coming step reaches the right ones.
+    // The loudness target needs nothing more: a step's media read it as the step starts.
+    if (patch.audioTarget !== undefined) await this.roomTargetChanged(pin);
   }
 
   // ── Mode / pause / chrono (§8) ─────────────────────────────────────────────
@@ -2804,12 +2825,13 @@ export class GameEngine {
   }
 
   /**
-   * The session's snapshot; `refresh` re-reads the quiz first so the form of
-   * the steps still to come follows the editor (substance stays frozen).
+   * The session's snapshot; given the room's pin, re-reads the quiz first so the form of
+   * the steps still to come follows the editor (substance stays frozen), and their
+   * media the room's loudness target.
    */
-  private async requireSnapshot(gameId: GameId, refresh = false): Promise<QuizSnapshot> {
-    const snapshot = refresh
-      ? await this.game.refreshSnapshot(gameId)
+  private async requireSnapshot(gameId: GameId, refreshIn?: string): Promise<QuizSnapshot> {
+    const snapshot = refreshIn
+      ? await this.game.refreshSnapshot(gameId, refreshIn)
       : await this.game.getSnapshot(gameId);
     if (!snapshot) {
       throw new BadRequestException('session.snapshot_not_found');
@@ -2850,6 +2872,8 @@ function soundsPayload(s: RoomSounds, gains: Record<string, number>): RoomSounds
     masterLevel: s.masterLevel,
     musicSetting: s.musicSetting,
     gains,
+    audioTarget: s.audioTarget,
+    loudnessTargetLufs: s.loudnessTargetLufs,
   };
 }
 

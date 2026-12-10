@@ -13,7 +13,6 @@ import {
 } from '@nestjs/websockets';
 import type {
   AnswerValue,
-  AudioTarget,
   ClientToServerEvents,
   RoomSoundsSettings,
   GameMode,
@@ -695,7 +694,6 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
       pin: string;
       personalTracking?: boolean;
       pickOwnName?: boolean;
-      audioTarget?: AudioTarget;
       audienceLanguage?: string;
     },
   ): Promise<void> {

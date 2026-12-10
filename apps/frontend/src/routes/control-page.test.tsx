@@ -99,8 +99,6 @@ const quiz = (id: string, title: string, over: Record<string, unknown> = {}) => 
   language: 'fr',
   feedbackEnabled: true,
   mediaTailS: 0,
-  loudnessTargetLufs: -16,
-  audioTarget: 'projection_remote',
   questionCount: 3,
   license: null,
   tags: [],
@@ -502,7 +500,7 @@ describe('ControlPage (console hôte)', () => {
     hookState.value = view({ players: [{ playerId: 'p1', nickname: 'Alice' }] });
     renderApp('/session/482913/console');
     // In the lobby's second tab of settings.
-    fireEvent.click(await screen.findByRole('tab', { name: 'Écrans et audio' }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'Écrans' }));
     fireEvent.change(await screen.findByLabelText('Langue de l’interface'), {
       target: { value: 'tr' },
     });
@@ -524,7 +522,7 @@ describe('ControlPage (console hôte)', () => {
     expect(fakeSocket.emit).toHaveBeenCalledWith('host:lobby-countdown-stop', { pin: '482913' });
   });
 
-  it('LOBBY: who hears the sound, only for a quiz with sound, sent as a session option', async () => {
+  it('LOBBY: who still loads the media, the remote participants; who hears is not asked here', async () => {
     localStorage.setItem('live.localUser', 'Animateur');
     hookState.value = view({
       players: [{ playerId: 'p1', nickname: 'Alice', presence: 'remote' }],
@@ -540,10 +538,7 @@ describe('ControlPage (console hôte)', () => {
       },
     });
     renderApp('/session/482913/console');
-    fireEvent.click(await screen.findByRole('tab', { name: 'Écrans et audio' }));
-
-    const select = await screen.findByLabelText('Qui entend l’audio dans ce quiz');
-    expect(select).toHaveValue('projection_remote');
+    await screen.findByLabelText('Code PIN');
     // The column's head, then the participant's row: the cell's sign and the avatar's badge.
     expect(screen.getAllByLabelText('Participe à distance').length).toBeGreaterThan(1);
     // Who is still loading the first question's sound: Alice, the projection is ready.
@@ -552,19 +547,9 @@ describe('ControlPage (console hôte)', () => {
     expect(screen.getByLabelText('Médias en chargement')).toBeInTheDocument();
     // The host is told the media reach the phones ahead.
     expect(screen.getByText(/quelques secondes avant/)).toBeInTheDocument();
-    fireEvent.change(select, { target: { value: 'everyone' } });
-    expect(fakeSocket.emit).toHaveBeenCalledWith('host:options', {
-      pin: '482913',
-      audioTarget: 'everyone',
-    });
-  });
-
-  it('LOBBY: a quiz without sound asks nothing about it', async () => {
-    localStorage.setItem('live.localUser', 'Animateur');
-    hookState.value = view({ quizHasSound: false, gameAudioTarget: 'projection_remote' });
-    renderApp('/session/482913/console');
-    await screen.findByLabelText('Code PIN');
-    expect(screen.queryByText('Qui entend l’audio dans ce quiz')).not.toBeInTheDocument();
+    // Who hears is the room's, in its Audio tab (SPECIFICATIONS-MEDIA §11): not asked here.
+    fireEvent.click(screen.getByRole('tab', { name: 'Écrans' }));
+    expect(screen.queryByText('Qui entend l’audio')).not.toBeInTheDocument();
   });
 
   it('MEDIA_LOADING: names who is still loading, and starts anyway on request', async () => {
@@ -871,6 +856,8 @@ describe('ControlPage (console hôte)', () => {
         musicLevel: 1,
         musicSetting: null,
         gains: {},
+        audioTarget: 'projection_remote' as const,
+        loudnessTargetLufs: -16 as const,
       },
     });
     renderApp('/session/482913/console');

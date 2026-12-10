@@ -94,9 +94,7 @@ function liveQuestion(
     type: q.type as QuestionStartPayload['type'],
     prompt: q.prompt,
     media: live,
-    ...(live.audio || live.visual?.kind === 'video'
-      ? { audioTarget: q.audioTarget ?? AUDIO_TARGET_DEFAULT }
-      : {}),
+    ...(live.audio || live.visual?.kind === 'video' ? { audioTarget: AUDIO_TARGET_DEFAULT } : {}),
     options:
       q.options.length > 0
         ? q.options.map(

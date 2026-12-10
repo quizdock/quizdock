@@ -33,8 +33,6 @@
     "locked": "Zamknięty dla nowych osób",
     "lockTooltip": "Zamknij pokój: nikt więcej nie dołączy, nawet z PIN-em",
     "unlockTooltip": "Otwórz ponownie pokój dla nowych uczestników",
-    "audioTargetLabel": "Kto słyszy dźwięk w tym quizie",
-    "audioTargetHint": "Zastępuje ustawienie quizu, tym razem. Pytania z własnym ustawieniem je zachowują.",
     "preloadNotice": "Aby nic nie czekało, urządzenia uczestników otrzymują obraz, nagranie lub film następnego pytania kilka sekund przed jego pojawieniem się — nigdy jego tekstu ani odpowiedzi. Obeznany z techniką uczestnik mógłby je otworzyć wcześniej.",
     "readiness": "Wczytano następne multimedia: {{ready}} / {{total}} urządzeń",
     "readinessNoProjection": "projekcja nieotwarta",
@@ -172,7 +170,16 @@
     "participantLoading": "Gotowy, wczytuje multimedia",
     "sounds": {
       "title": "Dźwięk pokoju",
-      "hint": "Projekcja odtwarza wszystko. Uczestnicy śledzący z domu słyszą też muzykę i efekty; telefony na sali milczą.",
+      "hint": "Projekcja odtwarza wszystko. „Kto słyszy dźwięk” określa, które inne urządzenia też go odtwarzają.",
+      "audioTargetLabel": "Kto słyszy dźwięk",
+      "audioTargetHint": "Dla całego pokoju: dźwięk quizu, muzyka i efekty. Zmiana w trakcie quizu działa od następnego kroku.",
+      "loudnessLabel": "Poziom dźwięku",
+      "loudnessHint": "Każdy dźwięk w pokoju jest sprowadzany do tego poziomu. Głośny: więcej głośności, mniej równo. Cichy: bardzo równo, podkręć wzmacniacz.",
+      "loudness": {
+        "14": "Głośno (−14 LUFS, streaming)",
+        "16": "Zrównoważenie (−16 LUFS)",
+        "23": "Cicho (−23 LUFS, nadawanie)"
+      },
       "effects": "Efekty",
       "tick": "Otrzymanie odpowiedzi",
       "ding": "Start pytania",
@@ -216,7 +223,7 @@
       "roomMuted": "Pokój wyciszony",
       "media": "Multimedia",
       "mediaLevel": "Multimedia",
-      "mediaWhen": "Własny dźwięk quizu: nagranie pytania lub slajdu oraz dźwięk filmów. Tylko na projekcji: uczestnik w domu nadal słyszy pytanie.",
+      "mediaWhen": "Własny dźwięk quizu: dźwięk pytania, slajdu i filmów.",
       "fromTheme": "Z motywu quizu",
       "musicWhenCustom": "Każdy etap gry odtwarza muzykę ustawioną dla niego poniżej.",
       "musicCustomize": "Dostosuj według etapu",
@@ -294,7 +301,7 @@
     "beforeStartingHint": "Ustalone po rozpoczęciu quizu.",
     "settingsTabs": {
       "data": "Dane",
-      "screens": "Ekrany i dźwięk"
+      "screens": "Ekrany"
     },
     "invite": "Zaproś uczestników",
     "showQuestion": "Pokaż P{{n}}",

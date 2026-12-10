@@ -39,6 +39,8 @@ const sounds = (music: MusicPeriods, musicUnderStep = 0) => ({
   musicLevel: 1,
   musicSetting: null,
   gains: {},
+  audioTarget: 'projection_remote' as const,
+  loudnessTargetLufs: -16 as const,
 });
 
 function setup(music: MusicPeriods, underStep = 0) {

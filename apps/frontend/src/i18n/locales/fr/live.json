@@ -33,8 +33,6 @@
     "locked": "Fermée aux nouveaux",
     "lockTooltip": "Fermer le salon : plus personne ne peut rejoindre, même avec le PIN",
     "unlockTooltip": "Rouvrir le salon aux nouveaux participants",
-    "audioTargetLabel": "Qui entend l’audio dans ce quiz",
-    "audioTargetHint": "Remplace le réglage du quiz, pour cette fois. Les questions qui ont leur propre réglage le gardent.",
     "preloadNotice": "Pour que rien n’attende, les appareils des participants reçoivent l’image, l’audio ou la vidéo de la question suivante quelques secondes avant qu’elle s’affiche — jamais son texte ni ses réponses. Un participant féru de technique pourrait les ouvrir en avance.",
     "readiness": "Médias suivants chargés : {{ready}} / {{total}} appareils",
     "readinessNoProjection": "projection non ouverte",
@@ -168,7 +166,16 @@
     "participantLoading": "Prêt, médias en chargement",
     "sounds": {
       "title": "Audio du salon",
-      "hint": "La projection joue tout. Les participants qui suivent à distance entendent aussi la musique et les effets ; les téléphones dans la salle restent muets.",
+      "hint": "La projection joue tout. « Qui entend l’audio » dit quels autres appareils le jouent aussi.",
+      "audioTargetLabel": "Qui entend l’audio",
+      "audioTargetHint": "Pour tout le salon : l’audio du quiz, la musique et les effets. Changé en cours de partie, il s’applique dès l’étape suivante.",
+      "loudnessLabel": "Niveau sonore",
+      "loudnessHint": "Tous les sons du salon sont ramenés à ce niveau. Fort : plus de volume, moins égal. Calme : très égal, montez l’ampli.",
+      "loudness": {
+        "14": "Fort (−14 LUFS, streaming)",
+        "16": "Équilibré (−16 LUFS)",
+        "23": "Calme (−23 LUFS, télévision)"
+      },
       "effects": "Effets",
       "tick": "Réponse reçue",
       "ding": "Début de question",
@@ -212,7 +219,7 @@
       "roomMuted": "Salon muet",
       "media": "Médias",
       "mediaLevel": "Médias",
-      "mediaWhen": "L’audio propre au quiz : celui d’une question, d’une diapositive, et des vidéos. Sur la projection seulement : un participant à distance entend toujours la question.",
+      "mediaWhen": "L’audio propre au quiz : celui d’une question, d’une diapositive, et des vidéos.",
       "fromTheme": "Celui du thème du quiz",
       "musicWhenCustom": "Chaque période de la partie joue la musique réglée pour elle ci-dessous.",
       "musicCustomize": "Personnaliser par période",
@@ -289,7 +296,7 @@
     "beforeStartingHint": "Figé une fois le quiz lancé.",
     "settingsTabs": {
       "data": "Données",
-      "screens": "Écrans et audio"
+      "screens": "Écrans"
     },
     "invite": "Inviter des joueurs",
     "showQuestion": "Afficher Q{{n}}",

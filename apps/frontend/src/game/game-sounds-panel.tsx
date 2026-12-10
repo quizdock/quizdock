@@ -1,5 +1,9 @@
 import type { ThemeValues } from '@quiz-dock/contracts';
 import {
+  AUDIO_TARGETS,
+  type AudioTarget,
+  LOUDNESS_TARGETS,
+  type LoudnessTarget,
   type MusicPreset,
   type MusicSettingSummary,
   type RoomSoundsPayload,
@@ -263,6 +267,48 @@ export function GameSoundsControls({
       {audio ? (
         <>
           <p className="text-muted-foreground text-xs">{t('control.sounds.hint')}</p>
+
+          {/* The room's own choices, for every sound it plays (SPECIFICATIONS-MEDIA §11). */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label className="flex flex-col gap-1.5">
+              <span className="text-xs font-medium">{t('control.sounds.audioTargetLabel')}</span>
+              <Select
+                aria-label={t('control.sounds.audioTargetLabel')}
+                className="h-8 min-w-0"
+                value={sounds.audioTarget}
+                onChange={(e) => onChange({ audioTarget: e.target.value as AudioTarget })}
+              >
+                {AUDIO_TARGETS.map((target) => (
+                  <option key={target} value={target}>
+                    {t(`control.audioTarget.${target}`)}
+                  </option>
+                ))}
+              </Select>
+              <span className="text-muted-foreground text-xs">
+                {t('control.sounds.audioTargetHint')}
+              </span>
+            </label>
+            <label className="flex flex-col gap-1.5">
+              <span className="text-xs font-medium">{t('control.sounds.loudnessLabel')}</span>
+              <Select
+                aria-label={t('control.sounds.loudnessLabel')}
+                className="h-8 min-w-0"
+                value={String(sounds.loudnessTargetLufs)}
+                onChange={(e) =>
+                  onChange({ loudnessTargetLufs: Number(e.target.value) as LoudnessTarget })
+                }
+              >
+                {LOUDNESS_TARGETS.map((lufs) => (
+                  <option key={lufs} value={lufs}>
+                    {t(`control.sounds.loudness.${-lufs}`)}
+                  </option>
+                ))}
+              </Select>
+              <span className="text-muted-foreground text-xs">
+                {t('control.sounds.loudnessHint')}
+              </span>
+            </label>
+          </div>
 
           {/* All of the projection's sound at once (#150): each channel keeps its setting. */}
           <label className="flex items-center gap-3 rounded-md border px-3 py-2">

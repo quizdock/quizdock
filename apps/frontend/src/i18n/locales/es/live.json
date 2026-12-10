@@ -33,8 +33,6 @@
     "locked": "Cerrada a nuevos",
     "lockTooltip": "Cerrar la sala: nadie más puede unirse, ni siquiera con el PIN",
     "unlockTooltip": "Reabrir la sala a nuevos participantes",
-    "audioTargetLabel": "Quién oye el audio en este quiz",
-    "audioTargetHint": "Sustituye el ajuste del quiz, esta vez. Las preguntas con su propio ajuste lo conservan.",
     "preloadNotice": "Para que nada tenga que esperar, los dispositivos de los participantes reciben la imagen, el audio o el vídeo de la siguiente pregunta unos segundos antes de que aparezca, nunca su texto ni sus respuestas. Un participante con conocimientos técnicos podría abrirlos antes.",
     "readiness": "Siguientes medios cargados: {{ready}} / {{total}} dispositivos",
     "readinessNoProjection": "proyección no abierta",
@@ -168,7 +166,16 @@
     "participantLoading": "Listo, cargando los medios",
     "sounds": {
       "title": "Audio de la sala",
-      "hint": "La proyección lo reproduce todo. Quienes siguen a distancia oyen también la música y los efectos; los móviles de quienes están presentes permanecen en silencio.",
+      "hint": "La proyección lo reproduce todo. «Quién oye el audio» indica qué otros dispositivos lo reproducen también.",
+      "audioTargetLabel": "Quién oye el audio",
+      "audioTargetHint": "Para toda la sala: el audio del quiz, la música y los efectos. Si se cambia durante un quiz, se aplica desde el paso siguiente.",
+      "loudnessLabel": "Nivel de sonido",
+      "loudnessHint": "Todos los sonidos de la sala se llevan a este nivel. Fuerte: más volumen, menos uniforme. Tranquilo: muy uniforme, sube el amplificador.",
+      "loudness": {
+        "14": "Fuerte (−14 LUFS, streaming)",
+        "16": "Equilibrado (−16 LUFS)",
+        "23": "Suave (−23 LUFS, televisión)"
+      },
       "effects": "Efectos",
       "tick": "Respuesta recibida",
       "ding": "Inicio de pregunta",
@@ -212,7 +219,7 @@
       "roomMuted": "Sala en silencio",
       "media": "Medios",
       "mediaLevel": "Medios",
-      "mediaWhen": "El audio propio del quiz: el de una pregunta, una diapositiva y los vídeos. Solo en la proyección: quien juega a distancia sigue oyendo la pregunta.",
+      "mediaWhen": "El audio propio del quiz: el de una pregunta, el de una diapositiva y el de los vídeos.",
       "fromTheme": "El del tema del cuestionario",
       "musicWhenCustom": "Cada fase de la partida reproduce la música configurada para ella abajo.",
       "musicCustomize": "Personalizar por fase",
@@ -289,7 +296,7 @@
     "beforeStartingHint": "Se fija al empezar el quiz.",
     "settingsTabs": {
       "data": "Datos",
-      "screens": "Pantallas y audio"
+      "screens": "Pantallas"
     },
     "invite": "Invitar jugadores",
     "showQuestion": "Mostrar P{{n}}",

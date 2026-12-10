@@ -22,7 +22,6 @@ export function questionData(dto: QuestionContent) {
     textOutline: dto.textOutline,
     timeLimitS: dto.timeLimitS,
     revealDelayS: dto.revealDelayS ?? null,
-    audioTarget: dto.audioTarget ?? null,
     waveformSize: dto.waveformSize,
     mediaPosition: dto.mediaPosition,
     mediaStyle: dto.mediaStyle ?? Prisma.JsonNull,

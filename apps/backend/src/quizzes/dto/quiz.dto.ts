@@ -1,5 +1,5 @@
 import { createZodDto } from 'nestjs-zod';
-import { AUDIO_TARGETS, BUILTIN_THEMES } from '@quiz-dock/contracts';
+import { BUILTIN_THEMES } from '@quiz-dock/contracts';
 import { z } from 'zod';
 import { KAHOOT_SKIP_REASONS } from '../portable/kahoot-spreadsheet';
 
@@ -15,10 +15,6 @@ export const quizSchema = z.object({
   feedbackEnabled: z.boolean(),
   /** Pause kept after a question's media before its time can run out (s). */
   mediaTailS: z.number().int(),
-  /** Level sounds and videos are brought to at playback (LUFS). */
-  loudnessTargetLufs: z.number().int(),
-  /** Which devices play the sounds, unless a question says otherwise. */
-  audioTarget: z.enum(AUDIO_TARGETS),
   /** Its theme of the library, or a shipped one by its key; both null: the instance's default. */
   themeId: z.string().nullable(),
   themeBuiltin: z.enum(BUILTIN_THEMES).nullable(),

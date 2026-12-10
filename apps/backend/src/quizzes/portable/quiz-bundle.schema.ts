@@ -210,7 +210,7 @@ export const questionBundleSchema = z.object({
   ...backgroundBundleFields,
   timeLimitS: z.number().int().optional(),
   revealDelayS: z.number().int().nullable().optional(),
-  /** Which devices play its sound (version 3); absent = the quiz's default. */
+  /** Read and ignored: who hears is the room's setting now (SPECIFICATIONS-MEDIA §11). */
   audioTarget: z.enum(AUDIO_TARGETS).optional(),
   /** How thick its waveform is drawn (version 3); absent = M. */
   waveformSize: z.enum(WAVEFORM_SIZES).optional(),
@@ -264,7 +264,7 @@ export const slideBundleSchema = z.object({
   audio: mediaPathSchema.optional(),
   /** How thick its waveform is drawn (version 5); absent = hidden. */
   waveformSize: z.enum(WAVEFORM_SIZES).optional(),
-  /** Which devices play the slide's sound (version 5); absent = the quiz's default. */
+  /** Read and ignored: who hears is the room's setting now (SPECIFICATIONS-MEDIA §11). */
   audioTarget: z.enum(AUDIO_TARGETS).optional(),
   displayDelayS: z.number().int().nullable().optional(),
 });
@@ -281,9 +281,9 @@ export const quizBundleSchema = z.object({
     feedbackEnabled: z.boolean().optional(),
     /** Pause after a question's media before its time can run out (s, version 3). */
     mediaTailS: z.number().int().min(0).max(30).optional(),
-    /** Playback level, LUFS: -14 loud, -16 balanced, -23 calm (version 3). */
+    /** Read and ignored: the playback level is the room's setting now (MEDIA §11). */
     loudnessTargetLufs: z.union([z.literal(-14), z.literal(-16), z.literal(-23)]).optional(),
-    /** Which devices play the sounds (version 3); absent = projection and remote players. */
+    /** Read and ignored: who hears is the room's setting now (MEDIA §11). */
     audioTarget: z.enum(AUDIO_TARGETS).optional(),
     cover: mediaPathSchema.nullable().optional(),
     ...storeBundleFields,

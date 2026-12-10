@@ -359,6 +359,7 @@ export function roomTests(ctx: GameContext): void {
         musicSetting: { id: string; name: string; modified: boolean } | null;
         music: Record<string, { source: Record<string, unknown>; volume: number }>;
         gains: Record<string, number>;
+        loudnessTargetLufs: number;
       };
       type List = { settings: { id: string; name: string }[] };
       const host = connect({ localUser: 'Animateur' });
@@ -415,6 +416,10 @@ export function roomTests(ctx: GameContext): void {
       expect(room2.musicUnderStep).toBe(0.4);
       expect(room2.music.answers.source).toEqual({ kind: 'sound', url: track.url });
       expect(room2.gains).toEqual({ [track.url]: 6 });
+      // The room's loudness target moves every correction (SPECIFICATIONS-MEDIA §11).
+      const calmer = nextEvent<Sounds>(other, 'room:sounds');
+      other.emit('host:sounds', { pin: pin2, loudnessTargetLufs: -23 });
+      expect(await calmer).toMatchObject({ loudnessTargetLufs: -23, gains: { [track.url]: -1 } });
       expect(room2.music.lobby.source).toEqual({ kind: 'like', period: 'answers' });
       expect(room2.music.podium.source).toEqual({ kind: 'none' });
 
@@ -499,6 +504,8 @@ export function roomTests(ctx: GameContext): void {
         musicSetting: null,
         // Each library sound's loudness correction: none while the room plays none.
         gains: {},
+        audioTarget: 'projection_remote',
+        loudnessTargetLufs: -16,
       });
 
       type Music = Record<string, { source: Record<string, unknown>; volume: number }>;

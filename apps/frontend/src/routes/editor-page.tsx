@@ -43,10 +43,6 @@ import {
   X,
 } from 'lucide-react';
 import {
-  AUDIO_TARGETS,
-  type AudioTarget,
-  LOUDNESS_TARGETS,
-  type LoudnessTarget,
   MEDIA_TAIL_MAX_S,
   QUIZ_LANGUAGES,
   QUIZ_LICENSES,
@@ -332,8 +328,6 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
     });
 
   const setFeedbackEnabled = (feedbackEnabled: boolean) => saveSettings({ feedbackEnabled });
-  const setLoudness = (loudnessTargetLufs: LoudnessTarget) => saveSettings({ loudnessTargetLufs });
-  const setAudioTarget = (audioTarget: AudioTarget) => saveSettings({ audioTarget });
   const setLicense = (license: (typeof QUIZ_LICENSES)[number] | null) => saveSettings({ license });
   const setLanguage = (language: string) => saveSettings({ language });
   const setShared = (shared: boolean) => saveSettings({ shared });
@@ -727,12 +721,8 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
               {
                 key: 'sound',
                 title: t('settings.soundLegend'),
-                description: t('settings.soundDescription'),
-                value: t('settings.soundSummary', {
-                  lufs: String(quiz.loudnessTargetLufs).replace('-', '−'),
-                  target: t(`settings.audioTarget.${quiz.audioTarget}`),
-                  tail: quiz.mediaTailS,
-                }),
+                description: t('settings.soundTailDescription'),
+                value: t('settings.soundTailSummary', { tail: quiz.mediaTailS }),
                 content: (
                   <div className="flex flex-col items-start gap-3">
                     <MediaTailField
@@ -740,42 +730,6 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
                       disabled={update.isPending}
                       onSave={(mediaTailS) => void setMediaTailS(mediaTailS)}
                     />
-                    <label
-                      className="flex flex-wrap items-center gap-2 text-[1em]"
-                      title={t('settings.loudnessHelp')}
-                    >
-                      <span className="font-medium">{t('settings.loudnessLabel')}</span>
-                      <Select
-                        className="h-8 w-auto"
-                        value={String(quiz.loudnessTargetLufs)}
-                        disabled={update.isPending}
-                        onChange={(e) => void setLoudness(Number(e.target.value) as LoudnessTarget)}
-                      >
-                        {LOUDNESS_TARGETS.map((lufs) => (
-                          <option key={lufs} value={lufs}>
-                            {t(`settings.loudness.${-lufs}`)}
-                          </option>
-                        ))}
-                      </Select>
-                    </label>
-                    <label
-                      className="flex flex-wrap items-center gap-2 text-[1em]"
-                      title={t('settings.audioTargetHelp')}
-                    >
-                      <span className="font-medium">{t('settings.audioTargetLabel')}</span>
-                      <Select
-                        className="h-8 w-auto"
-                        value={quiz.audioTarget}
-                        disabled={update.isPending}
-                        onChange={(e) => void setAudioTarget(e.target.value as AudioTarget)}
-                      >
-                        {AUDIO_TARGETS.map((target) => (
-                          <option key={target} value={target}>
-                            {t(`settings.audioTarget.${target}`)}
-                          </option>
-                        ))}
-                      </Select>
-                    </label>
                   </div>
                 ),
               },

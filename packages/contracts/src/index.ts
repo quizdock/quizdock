@@ -36,6 +36,7 @@ import type {
 } from './room-music';
 import type {
   AudioTarget,
+  LoudnessTarget,
   LiveAudio,
   LiveQuestionMedia,
   MediaPosition,
@@ -189,7 +190,7 @@ export interface QuestionStartPayload {
   prompt: string;
   /** Visual and sound of the question; both null when it has none. */
   media: LiveQuestionMedia;
-  /** Which devices play its sound, resolved for this game (present when it has one). */
+  /** Which devices play its sound: the room's setting (present when it has one). */
   audioTarget?: AudioTarget;
   options?: PublicOption[];
   /** image_choice: several pictures may be picked (absent = one). */
@@ -320,7 +321,7 @@ export interface SlideShowPayload {
   style?: MediaStyle;
   /** The slide's sound (#125); never with a video that plays its own. */
   audio?: LiveAudio | null;
-  /** Which devices play the slide's sound, resolved for this game (present when it has one). */
+  /** Which devices play the slide's sound: the room's setting (present when it has one). */
   audioTarget?: AudioTarget;
   /** When every device starts the slide's videos and sound (server ms epoch; present when it has some). */
   mediaStartAt?: number;
@@ -570,6 +571,10 @@ export interface RoomSoundsPayload {
    * sound missing here plays as it is.
    */
   gains: Record<string, number>;
+  /** Which devices play the room's sound (SPECIFICATIONS-MEDIA §11): its setting alone. */
+  audioTarget: AudioTarget;
+  /** The level every sound of the room is brought to, LUFS (§11). */
+  loudnessTargetLufs: LoudnessTarget;
 }
 
 /**
@@ -606,6 +611,8 @@ export interface RoomSoundsSettings {
   mediaMuted?: boolean;
   muted?: boolean;
   masterLevel?: number;
+  audioTarget?: AudioTarget;
+  loudnessTargetLufs?: LoudnessTarget;
 }
 
 /**
@@ -774,8 +781,6 @@ export interface ClientToServerEvents {
     pin: string;
     personalTracking?: boolean;
     pickOwnName?: boolean;
-    /** Replaces the quiz's default audio target for this game (questions with their own keep it). */
-    audioTarget?: AudioTarget;
     /** The language of the audience's screens for the whole room (#209); '' = each quiz's. */
     audienceLanguage?: string;
   }) => void;
@@ -1039,7 +1044,7 @@ export interface ServerToClientEvents {
     hasSound: boolean;
     /** Whether any question or slide carries a media (the lobby then says they are sent ahead). */
     hasMedia: boolean;
-    /** The game's default audio target: the host's lobby choice, else the quiz's. */
+    /** Which devices play the sound: the room's setting (SPECIFICATIONS-MEDIA §11). */
     audioTarget: AudioTarget;
     /**
      * The language of the audience's screens (#209), a BCP 47 tag: the host's choice for

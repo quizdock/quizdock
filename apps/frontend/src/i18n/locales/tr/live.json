@@ -33,8 +33,6 @@
     "locked": "Yeni katılımcılara kapalı",
     "lockTooltip": "Odayı kapatın: PIN olsa bile başka hiç kimse katılamaz",
     "unlockTooltip": "Odayı yeni katılımcılara yeniden açın",
-    "audioTargetLabel": "Bu quizde sesi kim duyuyor?",
-    "audioTargetHint": "Bu sefer quizin ayarını değiştirir. Kendi ayarlarına sahip sorular bunu korur.",
     "preloadNotice": "Hiçbir şeyin beklememesi için katılımcıların cihazları bir sonraki sorunun görüntüsünü, sesini veya videosunu görünmeden birkaç saniye önce alır; ne metnini ne de yanıtlarını. Teknolojiden anlayan bir katılımcı bunları erken açabilir.",
     "readiness": "Yüklenen sonraki medya: {{ready}} / {{total}} cihaz",
     "readinessNoProjection": "yansıtma ekranı açık değil",
@@ -164,7 +162,16 @@
     "participantLoading": "Hazır, medya yükleniyor",
     "sounds": {
       "title": "Oda sesi",
-      "hint": "Yansıtma ekranı tüm sesleri oynatır. Evden katılanlar da müziği ve efektleri duyar; mekândaki telefonlar sessiz kalır.",
+      "hint": "Yansıtma ekranı her şeyi çalar. “Sesi kim duyar” başka hangi cihazların da çaldığını belirler.",
+      "audioTargetLabel": "Sesi kim duyar",
+      "audioTargetHint": "Tüm oda için: quizin sesi, müzik ve efektler. Quiz sırasında değiştirilirse bir sonraki adımdan itibaren geçerli olur.",
+      "loudnessLabel": "Ses düzeyi",
+      "loudnessHint": "Odadaki her ses bu düzeye getirilir. Yüksek: daha fazla ses, daha az dengeli. Sakin: çok dengeli, amfiyi açın.",
+      "loudness": {
+        "14": "Yüksek sesle (−14 LUFS, akış)",
+        "16": "Dengeli (−16 LUFS)",
+        "23": "Sakin (−23 LUFS, yayın)"
+      },
       "effects": "Efektler",
       "tick": "Yanıt alındı",
       "ding": "Soru başlangıcı",
@@ -208,7 +215,7 @@
       "roomMuted": "Oda sesi kapalı",
       "media": "Medya",
       "mediaLevel": "Medya",
-      "mediaWhen": "Quizin kendi sesi: soru veya slayt sesleri ve videoların sesleri. Yalnızca yansıtma ekranını etkiler: evden katılanlar sorunun sesini duymaya devam eder.",
+      "mediaWhen": "Quizin kendi sesi: bir sorunun, bir slaytın ve videoların sesi.",
       "fromTheme": "Quiz temasınınki",
       "musicWhenCustom": "Oyunun her bölümü aşağıda kendisi için ayarlanan müziği çalar.",
       "musicCustomize": "Bölüme göre özelleştir",
@@ -284,7 +291,7 @@
     "beforeStartingHint": "Quiz başladıktan sonra değiştirilemez.",
     "settingsTabs": {
       "data": "Veriler",
-      "screens": "Ekranlar ve ses"
+      "screens": "Ekranlar"
     },
     "invite": "Katılımcıları davet et",
     "showQuestion": "{{n}}. soruyu göster",

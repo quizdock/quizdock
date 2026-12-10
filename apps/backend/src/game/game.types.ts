@@ -7,6 +7,7 @@ import type {
   QuestionHint,
   AnswerValue,
   AudioTarget,
+  LoudnessTarget,
   PlayerPresence,
   GameMode,
   LiveAudio,
@@ -25,7 +26,7 @@ import type {
   SlideTextTone,
   ThemeValues,
 } from '@quiz-dock/contracts';
-import { silentMusic } from '@quiz-dock/contracts';
+import { AUDIO_TARGET_DEFAULT, LOUDNESS_TARGET_LUFS, silentMusic } from '@quiz-dock/contracts';
 import type { GameId } from './game.keys';
 
 /**
@@ -61,8 +62,6 @@ export interface SnapshotQuestion {
   /** Its hint (SPECIFICATIONS-HINTS); absent = none. Its text never leaves before it is revealed. */
   hint?: SnapshotHint;
   timerAfterMedia?: boolean;
-  /** Which devices play its sound; null (or absent, older snapshots) = the game's default. */
-  audioTarget?: AudioTarget | null;
   /** Markdown shown at REVEAL only (#5) — never part of `question:start`. */
   answerExplanation: string | null;
   /** Optional full-cover background (image or gradient) with its text contrast. */
@@ -103,8 +102,6 @@ export interface SnapshotSlide {
   style?: MediaStyle;
   /** The slide's sound (#125); never with a video that plays its own. */
   audio?: LiveAudio | null;
-  /** Who hears the slide's sound: its own target, null = the game's (#125). */
-  audioTarget?: AudioTarget | null;
   /**
    * How long the slide stays at least in auto mode from its media's start: its
    * timed media, then the quiz's pause after it (#125); null when nothing is timed.
@@ -122,8 +119,6 @@ export interface QuizSnapshot {
   language: string;
   /** End-of-session rating allowed (§2.11). */
   feedbackEnabled: boolean;
-  /** The quiz's default audio target (absent in snapshots from before it). */
-  audioTarget?: AudioTarget;
   questions: SnapshotQuestion[];
   /** Sorted by (beforeQuestionIndex, orderIndex). */
   slides: SnapshotSlide[];
@@ -227,6 +222,10 @@ export interface RoomSounds {
   masterLevel: number;
   /** The host's saved setting the music came from (picked, then maybe changed). */
   musicSetting: RoomMusicSetting | null;
+  /** Which devices play the room's sound (SPECIFICATIONS-MEDIA §11). */
+  audioTarget: AudioTarget;
+  /** The level every sound of the room is brought to, LUFS (§11). */
+  loudnessTargetLufs: LoudnessTarget;
 }
 
 /**
@@ -261,6 +260,8 @@ export const DEFAULT_ROOM_SOUNDS: RoomSounds = {
   muted: false,
   masterLevel: 1,
   musicSetting: null,
+  audioTarget: AUDIO_TARGET_DEFAULT,
+  loudnessTargetLufs: LOUDNESS_TARGET_LUFS,
 };
 
 /** A lobby as the home page lists it (`LOBBY_LISTING`): what a passer-by needs to pick it. */
@@ -338,8 +339,6 @@ export interface GameMeta {
   mediaWaitUntil?: number;
   /** When the next quiz's lobby starts on its own (ms epoch, #198); 0 = no countdown. */
   lobbyStartAt?: number;
-  /** The host's lobby choice replacing the quiz's default audio target; empty = the quiz's. */
-  audioTarget?: AudioTarget | '';
   title: string;
   language: string;
   createdAt: number;

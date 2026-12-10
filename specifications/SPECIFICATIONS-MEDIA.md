@@ -35,8 +35,8 @@ A video brings its own sound, so it excludes the sound slot.
   **projection window only**; phones show the image alone. Peer-to-peer delivery is ruled out (same Wi-Fi access point).
 - **Length**: a question lasts at least as long as its media plus a tail (`media_tail_s`, 1 s by default; 3 s before 2026-09-27).
 - **Loudness**: measured (ITU-R BS.1770) in the browser at upload, corrected by a Web Audio gain at playback, capped by
-  the peak — never re-encoded. Each quiz picks a level: loud −14 / balanced −16 (default) / quiet −23 LUFS — to be
-  replaced by the room's target, for every sound (§11).
+  the peak — never re-encoded. The room picks a level for every sound it plays: loud −14 / balanced −16 (default) /
+  quiet −23 LUFS (§11; each quiz picked its own before 2026-12-10).
 - **Interruption**: playback resumes one second before the point reached; the console can restart the media.
 - **Refused**: SVG images. **Bundle**: version 3 carries video and sound. The Quiz Store is out of scope.
 - **Known gap**: not yet tested on Safari iOS.
@@ -114,7 +114,8 @@ it has not loaded — the waiting part of the former phase 5, brought forward on
 
 ### 5.2 Who hears the sound
 
-> To be replaced: who hears becomes the room's setting alone (§11).
+> Since 2026-12-10, who hears is the room's setting alone (§11): what follows on a quiz default and per-question
+> overrides is history.
 
 - An **audio target**: a quiz default plus an optional per-question override — *projection only* / *projection and
   remote players* (the default) / *everyone*. The host can override the quiz default from the lobby, before the start.
@@ -467,8 +468,7 @@ image, columns).
 
 ### 10.4 Who hears, and the console
 
-- **Who hears**: as a question — the quiz's audio target, overridable per slide and per session (to be replaced by the
-  room's setting alone, §11). A remote
+- **Who hears**: the room's setting (§11), as for a question. A remote
   participant sees the video (muted when the sound is not theirs); a phone in the room shows no video (the big
   screen does) and plays only a sound meant for every device.
 - **The console**: the slide's sound-bearing media gets the question's transport (play / pause, the waveform to click
@@ -486,7 +486,7 @@ image, columns).
 
 ## 11. The room's audio settings (decided on 2026-12-10)
 
-Status: **decided**, not built; mocked first, validated in the app. Ergonomics and accessibility of the console's
+Status: **built** (2026-12-10), mocked first. Ergonomics and accessibility of the console's
 settings are out of this scope.
 
 #### Why

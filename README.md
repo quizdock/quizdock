@@ -146,8 +146,8 @@ administration. [Administration](https://quizdock.github.io/docs/admin/overview/
   type in them, with pictures and audio from Wikimedia Commons.
 - **Video & audio** — videos and audio in questions and slides,
   loudness-matched, drawn as a waveform with a playhead; played on the projection and on
-  the devices of **remote participants** (who hears what is set per quiz, per question and
-  per session), started on the same instant everywhere, fetched ahead from the lobby, and
+  the devices of **remote participants** (who hears what, and how loud, is set for the
+  lobby), started on the same instant everywhere, fetched ahead from the lobby, and
   the lobby waits a moment for a device still loading. *Listen first* questions open the
   answers only once the media has played:
   [media](https://quizdock.github.io/docs/host/media/).

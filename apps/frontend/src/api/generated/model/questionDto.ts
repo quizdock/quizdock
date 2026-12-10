@@ -6,7 +6,6 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { QuestionDtoAcceptedAnswersItem } from './questionDtoAcceptedAnswersItem';
-import type { QuestionDtoAudioTarget } from './questionDtoAudioTarget';
 import type { QuestionDtoBackgroundGradient } from './questionDtoBackgroundGradient';
 import type { QuestionDtoBackgroundStyle } from './questionDtoBackgroundStyle';
 import type { QuestionDtoHint } from './questionDtoHint';
@@ -52,8 +51,6 @@ export interface QuestionDto {
      * @nullable
      */
   revealDelayS: number | null;
-  /** @nullable */
-  audioTarget: QuestionDtoAudioTarget;
   waveformSize: QuestionDtoWaveformSize;
   mediaPosition: QuestionDtoMediaPosition;
   /** @nullable */

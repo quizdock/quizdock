@@ -1,10 +1,4 @@
-import {
-  AUDIO_TARGETS,
-  type AudioTarget,
-  applyMusicPreset,
-  isMusicPeriod,
-  silentMusic,
-} from '@quiz-dock/contracts';
+import { applyMusicPreset, isMusicPeriod, silentMusic } from '@quiz-dock/contracts';
 import type { GameId } from './game.keys';
 import { liveMotionDefault } from './live-motion';
 import { DEFAULT_ROOM_SOUNDS, type GameFields, type RoomMeta, type RoomSounds } from './game.types';
@@ -78,9 +72,6 @@ export function deserializeGame(raw: Record<string, string>): GameFields {
     state: raw.state,
     currentIndex: Number(raw.currentIndex),
     totalQuestions: Number(raw.totalQuestions),
-    audioTarget: (AUDIO_TARGETS as readonly string[]).includes(raw.audioTarget ?? '')
-      ? (raw.audioTarget as AudioTarget)
-      : '',
     mediaWaitUntil: raw.mediaWaitUntil ? Number(raw.mediaWaitUntil) : 0,
     lobbyStartAt: raw.lobbyStartAt ? Number(raw.lobbyStartAt) : 0,
     mediaLeadMs: raw.mediaLeadMs ? Number(raw.mediaLeadMs) : null,

@@ -18,7 +18,11 @@ import {
   type MusicSettingSummary,
   type MusicSettings,
   MUSIC_SETTING_NAME_MAX,
+  AUDIO_TARGETS,
+  type AudioTarget,
+  LOUDNESS_TARGETS,
   LOUDNESS_TARGET_LUFS,
+  type LoudnessTarget,
   playbackGainDb,
   applyMusicPreset,
   isMusicPeriod,
@@ -33,7 +37,7 @@ import {
   type RoomSoundsSettings,
   themeWithUrls,
 } from '@quiz-dock/contracts';
-import { Prisma, QuizStatus } from '@prisma/client';
+import { type MediaAsset, Prisma, QuizStatus } from '@prisma/client';
 import { allowsAnonymousParticipants, isOidcMode } from '../auth/auth-mode';
 import { MediaLibraryService } from '../media/media-library.service';
 import { ThemesService } from '../themes/themes.service';
@@ -64,6 +68,7 @@ import type {
 } from './game.types';
 import {
   QUIZ_SNAPSHOT_INCLUDE,
+  type QuizWithContent,
   buildSnapshot,
   hintMediaIds,
   refreshSnapshotForm,
@@ -289,7 +294,7 @@ export class GameService {
     const pipe = this.redis.multi();
     pipe.hset(gameKeys.room(pin), roomHash(room));
     pipe.expire(gameKeys.room(pin), GAME_TTL_S);
-    this.writeGame(pipe, gameId, snapshot, { mode: first?.mode ?? 'manual', audioTarget: '' });
+    this.writeGame(pipe, gameId, snapshot, { mode: first?.mode ?? 'manual' });
     // Index des parties en cours de l'hôte (reprise depuis le dashboard §6.2).
     pipe.sadd(gameKeys.hostGames(hostUserId), pin);
     pipe.expire(gameKeys.hostGames(hostUserId), GAME_TTL_S);
@@ -304,7 +309,7 @@ export class GameService {
    * lobby, every player of the room at 0. The room points at it from then on;
    * the previous game's state stays under its own id until it expires, so
    * nothing it left behind (locks, answers, scores) reaches the new one. The
-   * host's pace and audio target carry over from the previous game.
+   * host's pace carries over from the previous game (the room's sounds are the room's).
    */
   async openGame(pin: string, quizId: string): Promise<GameId> {
     return this.openGameWith(pin, await this.snapshotFor(pin, quizId));
@@ -314,7 +319,7 @@ export class GameService {
   async snapshotFor(pin: string, quizId: string): Promise<QuizSnapshot> {
     const room = await this.getRoom(pin);
     if (!room) throw new NotFoundException('session.not_found');
-    return this.playableSnapshot(room.hostUserId, quizId);
+    return this.playableSnapshot(room.hostUserId, quizId, room.sounds.loudnessTargetLufs);
   }
 
   /** `openGame` with the snapshot already frozen. */
@@ -332,10 +337,7 @@ export class GameService {
     if (!previous) throw new NotFoundException('session.not_found');
     const gameId = newGameId();
     const pipe = this.redis.multi();
-    this.writeGame(pipe, gameId, snapshot, {
-      mode: mode ?? previous.mode,
-      audioTarget: previous.audioTarget ?? '',
-    });
+    this.writeGame(pipe, gameId, snapshot, { mode: mode ?? previous.mode });
     await pipe.exec();
     // Every player of the room at 0, and the room on the new game, in one step: a
     // player joining meanwhile lands in one game or the other, never in neither.
@@ -409,7 +411,12 @@ export class GameService {
    * theirs or shared by another host — then `borrowed`, and the game keeps nothing
    * (SPECIFICATIONS-SHARED-PLAY).
    */
-  private async playableSnapshot(hostUserId: string, quizId: string): Promise<QuizSnapshot> {
+  private async playableSnapshot(
+    hostUserId: string,
+    quizId: string,
+    /** The room's loudness target (SPECIFICATIONS-MEDIA §11); a new room's by default. */
+    targetLufs: number = LOUDNESS_TARGET_LUFS,
+  ): Promise<QuizSnapshot> {
     const quiz = await this.prisma.quiz.findFirst({
       where: { id: quizId, OR: [{ ownerId: hostUserId }, { shared: true }] },
       include: QUIZ_SNAPSHOT_INCLUDE,
@@ -423,17 +430,7 @@ export class GameService {
     if (quiz.questions.length < 1) {
       throw new BadRequestException('quiz.empty');
     }
-    // The media its hints hold (in the hints, not a relation): read with it.
-    const hintIds = quiz.questions.flatMap((q) => hintMediaIds(q.hint));
-    const hintMedia = new Map(
-      hintIds.length > 0
-        ? (await this.prisma.mediaAsset.findMany({ where: { id: { in: hintIds } } })).map((m) => [
-            m.id,
-            m,
-          ])
-        : [],
-    );
-    const snapshot = buildSnapshot(quiz, hintMedia);
+    const snapshot = buildSnapshot(quiz, await this.hintMediaOf(quiz), targetLufs);
     if (quiz.ownerId !== hostUserId) snapshot.borrowed = true;
     // Frozen with the rest: a licence's attribution is owed for what was played.
     const credits = (await this.mediaLibrary?.creditsOf(quiz.id)) ?? [];
@@ -451,7 +448,7 @@ export class GameService {
     pipe: ReturnType<RedisService['multi']>,
     gameId: GameId,
     snapshot: QuizSnapshot | null,
-    carried: Pick<GameFields, 'mode' | 'audioTarget'> = { mode: 'manual', audioTarget: '' },
+    carried: Pick<GameFields, 'mode'> = { mode: 'manual' },
   ): void {
     const game: GameFields = {
       // No quiz yet: '' (the host picks one in the lobby).
@@ -466,7 +463,6 @@ export class GameService {
       questionEndsAt: 0,
       // Rythme par défaut : l'hôte enchaîne les questions (§8) ; ensuite, celui du quiz précédent.
       mode: carried.mode,
-      audioTarget: carried.audioTarget,
       paused: false,
       clockFrozen: false,
       mediaWaitUntil: 0,
@@ -851,6 +847,13 @@ export class GameService {
     next.musicLevel = level(patch.musicLevel, next.musicLevel);
     next.mediaLevel = level(patch.mediaLevel, next.mediaLevel);
     next.masterLevel = level(patch.masterLevel, next.masterLevel);
+    // The room's own choices (SPECIFICATIONS-MEDIA §11): one of ours, else unchanged.
+    if ((AUDIO_TARGETS as readonly unknown[]).includes(patch.audioTarget)) {
+      next.audioTarget = patch.audioTarget as AudioTarget;
+    }
+    if ((LOUDNESS_TARGETS as readonly unknown[]).includes(patch.loudnessTargetLufs)) {
+      next.loudnessTargetLufs = patch.loudnessTargetLufs as LoudnessTarget;
+    }
     for (const [idKey, urlKey] of [
       ['tickId', 'tickUrl'],
       ['gongId', 'gongUrl'],
@@ -1015,7 +1018,7 @@ export class GameService {
 
   /**
    * The loudness correction of each library sound the room plays (music and effects),
-   * by URL, toward the default target, as a quiz's media get it: read at each send, so
+   * by URL, toward the room's target, as a quiz's media get it: read at each send, so
    * a room set before it, or a saved setting, needs nothing redone. Zero is left out.
    */
   async soundGains(sounds: RoomSounds): Promise<Record<string, number>> {
@@ -1034,7 +1037,7 @@ export class GameService {
     });
     const gains: Record<string, number> = {};
     for (const a of assets) {
-      const db = playbackGainDb(a.loudnessLufs, a.peakDbfs, LOUDNESS_TARGET_LUFS);
+      const db = playbackGainDb(a.loudnessLufs, a.peakDbfs, sounds.loudnessTargetLufs);
       if (db !== 0) gains[a.url] = db;
     }
     return gains;
@@ -1141,17 +1144,26 @@ export class GameService {
    * host's edits reach a running session without touching its substance.
    * Returns the snapshot in use (unchanged when the quiz is gone).
    */
-  async refreshSnapshot(gameId: GameId): Promise<QuizSnapshot | null> {
+  async refreshSnapshot(gameId: GameId, pin: string): Promise<QuizSnapshot | null> {
     const frozen = await this.getSnapshot(gameId);
     if (!frozen) return null;
+    const targetLufs = (await this.getRoom(pin))?.sounds.loudnessTargetLufs;
     const quiz = await this.prisma.quiz.findUnique({
       where: { id: frozen.quizId },
       include: QUIZ_SNAPSHOT_INCLUDE,
     });
     if (!quiz) return frozen;
-    const refreshed = refreshSnapshotForm(frozen, quiz);
+    const refreshed = refreshSnapshotForm(frozen, quiz, targetLufs, await this.hintMediaOf(quiz));
     await this.redis.set(gameKeys.snapshot(gameId), JSON.stringify(refreshed), 'KEEPTTL');
     return this.remember(gameId, refreshed);
+  }
+
+  /** The media a quiz's hints hold (in the hints, not a relation), by id. */
+  private async hintMediaOf(quiz: QuizWithContent): Promise<Map<string, MediaAsset>> {
+    const hintIds = quiz.questions.flatMap((q) => hintMediaIds(q.hint));
+    if (hintIds.length === 0) return new Map();
+    const media = await this.prisma.mediaAsset.findMany({ where: { id: { in: hintIds } } });
+    return new Map(media.map((m) => [m.id, m]));
   }
 
   /** Nombre de joueurs **connectés** (§8 : base de la convergence et des compteurs). */

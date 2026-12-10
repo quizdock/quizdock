@@ -14,8 +14,6 @@ import {
   roomLabel,
 } from '../game/room-components';
 import {
-  AUDIO_TARGETS,
-  type AudioTarget,
   type GameMode,
   type GameStep,
   type HostScoreRow,
@@ -210,7 +208,6 @@ function HostConsole({
   const setOptions = (opts: {
     personalTracking?: boolean;
     pickOwnName?: boolean;
-    audioTarget?: AudioTarget;
     audienceLanguage?: string;
   }) => socket?.emit('host:options', { pin, ...opts });
   // Le nom affiché ne peut venir d'un compte qu'en mode OIDC (RG-15).
@@ -859,29 +856,6 @@ function HostConsole({
               ) : (
                 <>
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                    {/* Who hears the sound, for this game — only when the quiz has something to hear. */}
-                    {view.quizHasSound && view.gameAudioTarget ? (
-                      <label className="flex flex-col gap-2 rounded-lg border p-3 text-[1em]">
-                        <span className="font-medium">{t('control.audioTargetLabel')}</span>
-                        <Select
-                          className="h-8 w-auto max-w-full min-w-0"
-                          value={view.gameAudioTarget}
-                          aria-label={t('control.audioTargetLabel')}
-                          onChange={(e) =>
-                            setOptions({ audioTarget: e.target.value as AudioTarget })
-                          }
-                        >
-                          {AUDIO_TARGETS.map((target) => (
-                            <option key={target} value={target}>
-                              {t(`control.audioTarget.${target}`)}
-                            </option>
-                          ))}
-                        </Select>
-                        <span className="text-muted-foreground">
-                          {t('control.audioTargetHint')}
-                        </span>
-                      </label>
-                    ) : null}
                     {/* The audience's screens (#209): the quiz's language, or one for the whole room. */}
                     <label className="flex flex-col gap-2 rounded-lg border p-3 text-[1em]">
                       <span className="font-medium">{t('control.audienceLanguageLabel')}</span>

@@ -1,5 +1,4 @@
 import {
-  type AudioTarget,
   type BackgroundStyle,
   MEDIA_POSITION_DEFAULT,
   type MediaPosition,
@@ -56,7 +55,6 @@ export interface FormValues {
   timeLimitS: number;
   revealDelayS: number | null;
   /** Which devices play its sound; null = the game's default. */
-  audioTarget: AudioTarget | null;
   /** How thick the sound's waveform is drawn on the screens. */
   waveformSize: WaveformSize;
   mediaPosition: MediaPosition;
@@ -105,7 +103,6 @@ export function initialValues(q?: QuizDetailDtoQuestionsItem): FormValues {
       background: NO_BACKGROUND,
       timeLimitS: TIME_LIMIT_BY_TYPE.single_choice,
       revealDelayS: null,
-      audioTarget: null,
       waveformSize: WAVEFORM_SIZE_DEFAULT,
       mediaPosition: MEDIA_POSITION_DEFAULT,
       mediaStyle: {},
@@ -134,7 +131,6 @@ export function initialValues(q?: QuizDetailDtoQuestionsItem): FormValues {
     },
     timeLimitS: q.timeLimitS,
     revealDelayS: q.revealDelayS ?? null,
-    audioTarget: (q.audioTarget as AudioTarget | null | undefined) ?? null,
     waveformSize: (q.waveformSize as WaveformSize | undefined) ?? WAVEFORM_SIZE_DEFAULT,
     mediaPosition: (q.mediaPosition as MediaPosition | undefined) ?? MEDIA_POSITION_DEFAULT,
     mediaStyle: (q.mediaStyle as MediaStyle | null | undefined) ?? {},
@@ -233,7 +229,6 @@ export function buildPayload(v: FormValues) {
     timeLimitS: clampTime(v.timeLimitS),
     revealDelayS: clampReveal(v.revealDelayS),
     // Nothing to hear, nothing to target: a removed sound takes its setting with it.
-    audioTarget: mediaHasSound(v.media) ? v.audioTarget : null,
     waveformSize: v.waveformSize,
     mediaPosition: v.mediaPosition,
     mediaStyle: styleToSend(v),

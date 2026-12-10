@@ -101,7 +101,7 @@ not drop.
      joining at the podium is in the room, not in the quiz that is over, and plays from the next one. Joining and a
      quiz opening are each one atomic step, so nobody lands in neither.
    - **The host's choices carry over**: capture, tracking, the lock and the invitation address (the room's), the pace
-     and the audio target (from the previous quiz; the room's own setting once MEDIA §11 is built). All stay changeable in the lobby of the next quiz, and the players
+     and the room's sounds, who hears and the loudness target with them (MEDIA §11). All stay changeable in the lobby of the next quiz, and the players
      see the notice again when it changes.
    - **Lifetime**: each question and each quiz opened refresh the TTL of the room, its players' session tokens
      (`room:{pin}:tokens`) and its current game; an idle room expires. The quiz left behind is marked ended, so it no
