@@ -339,7 +339,8 @@ export class GameEngine {
   /**
    * `host:options` : suivi individuel et nom affiché choisi, réglés **avant** le
    * démarrage comme la capture (RG-15, RG-16) — ce que la session enregistre ne
-   * change pas en cours de route. La room revoit l'avis correspondant.
+   * change pas en cours de route. La room revoit l'avis correspondant. The audience's
+   * language is the screens', not the record's: it changes at any time but an ended room.
    */
   async setOptions(
     pin: string,
@@ -351,13 +352,17 @@ export class GameEngine {
     },
   ): Promise<void> {
     const meta = await this.requireHost(pin, hostUserId);
-    if (meta.state !== GameState.Lobby) {
+    const recorded = opts.personalTracking !== undefined || opts.pickOwnName !== undefined;
+    if (recorded && meta.state !== GameState.Lobby) {
       throw new BadRequestException('session.options_locked');
+    }
+    if (meta.state === GameState.Ended) {
+      throw new BadRequestException('session.ended');
     }
     if (opts.audienceLanguage !== undefined) {
       await this.setAudienceLanguage(refOf(pin, meta), opts.audienceLanguage);
     }
-    if (opts.personalTracking === undefined && opts.pickOwnName === undefined) return;
+    if (!recorded) return;
     // Open access (#57): guests only — nothing personal to track, no account to
     // take a name from. The console greys both out; a client insisting is refused.
     if (

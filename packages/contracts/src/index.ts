@@ -776,12 +776,13 @@ export interface ClientToServerEvents {
    * Règle les deux autres options de session depuis le lobby, **avant** le
    * démarrage (RG-15, RG-16) : suivi individuel et nom affiché choisi. Refusé une
    * fois la partie lancée ; les joueurs connectés voient l'avis changer (`notice`).
+   * The audience's language alone changes at any time but in an ended room.
    */
   'host:options': (p: {
     pin: string;
     personalTracking?: boolean;
     pickOwnName?: boolean;
-    /** The language of the audience's screens for the whole room (#209); '' = each quiz's. */
+    /** The language of the audience's screens for the whole room (#209); '' = each quiz's. Live too. */
     audienceLanguage?: string;
   }) => void;
   /** Bascule le rythme manuel/auto en cours de partie (§8). */
