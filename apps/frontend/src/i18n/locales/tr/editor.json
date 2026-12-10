@@ -21,6 +21,7 @@
   },
   "settings": {
     "title": "Ayarlar",
+    "dialogTitle": "Quiz ayarları",
     "titleLabel": "Başlık",
     "descriptionLabel": "Açıklama",
     "descriptionPlaceholder": "Açıklama (isteğe bağlı)…",

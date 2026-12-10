@@ -21,6 +21,7 @@
   },
   "settings": {
     "title": "Настройки",
+    "dialogTitle": "Настройки квиза",
     "titleLabel": "Название",
     "descriptionLabel": "Описание",
     "descriptionPlaceholder": "Описание (необязательно)…",

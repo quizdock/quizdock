@@ -21,6 +21,7 @@
   },
   "settings": {
     "title": "设置",
+    "dialogTitle": "测验设置",
     "titleLabel": "标题",
     "descriptionLabel": "描述",
     "descriptionPlaceholder": "描述（可选）…",

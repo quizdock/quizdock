@@ -2,6 +2,7 @@ import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
+import { Tabs } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 
 export interface SettingsLineItem {
@@ -11,27 +12,31 @@ export interface SettingsLineItem {
   description: ReactNode;
   /** The current setting, read at a glance on the line. Text only: nothing clickable. */
   value?: ReactNode;
-  /** A modal wide enough for a grid (themes), not a few fields. */
+  /** A group laid out as a grid (themes): the modal takes the width it needs. */
   wide?: boolean;
   content: ReactNode;
 }
 
 /**
- * Secondary settings on one line of summaries, each one opening its group in a
- * modal: the page does not move, and the line wraps on a narrow screen. A
- * setting applies as it is changed: the modal only closes.
+ * Secondary settings on one line of summaries, each one opening the same modal on
+ * its own tab: the page does not move, and the line wraps on a narrow screen. The
+ * modal is as wide as its widest group and as tall as its tallest, capped, the rest
+ * scrolling: the tabs never move. A setting applies as it is changed: the modal
+ * only closes.
  */
 export function SettingsLine({
+  title,
   items,
   className,
 }: {
+  /** The modal's title, over its tabs. */
+  title: string;
   items: SettingsLineItem[];
   className?: string;
 }) {
   const { t } = useTranslation('common');
   const id = useId();
   const [open, setOpen] = useState<string | null>(null);
-  const current = items.find((item) => item.key === open);
   return (
     <div className={cn('flex flex-wrap items-center gap-2', className)}>
       {items.map((item) => (
@@ -48,21 +53,37 @@ export function SettingsLine({
           ) : null}
         </button>
       ))}
-      {current ? (
+      {open !== null ? (
         <Modal
           onClose={() => setOpen(null)}
           aria-labelledby={`${id}-title`}
           className={cn(
             'max-h-[calc(100dvh-2rem)] open:flex open:flex-col',
-            current.wide ? 'max-w-3xl' : 'max-w-lg',
+            items.some((item) => item.wide) ? 'max-w-3xl' : 'max-w-lg',
           )}
         >
-          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6">
+          <div className="flex min-h-0 flex-1 flex-col gap-4 p-6">
             <h2 id={`${id}-title`} className="text-lg font-semibold">
-              {current.title}
+              {title}
             </h2>
-            <p className="text-muted-foreground text-sm">{current.description}</p>
-            {current.content}
+            <Tabs
+              label={title}
+              className="min-h-0 flex-1"
+              items={items.map((item) => ({ id: item.key, label: item.title }))}
+              value={open}
+              autoFocus
+              onChange={setOpen}
+              panelClassName="min-h-0 overflow-y-auto"
+              panel={(key) => {
+                const item = items.find((i) => i.key === key);
+                return item ? (
+                  <div className="flex flex-col gap-4">
+                    <p className="text-muted-foreground text-sm">{item.description}</p>
+                    {item.content}
+                  </div>
+                ) : null;
+              }}
+            />
             <div className="flex justify-end">
               <Button type="button" variant="outline" onClick={() => setOpen(null)}>
                 {t('close')}

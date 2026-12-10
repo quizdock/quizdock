@@ -21,6 +21,7 @@
   },
   "settings": {
     "title": "設定",
+    "dialogTitle": "測驗設定",
     "titleLabel": "標題",
     "descriptionLabel": "簡介",
     "descriptionPlaceholder": "簡介（可選）…",

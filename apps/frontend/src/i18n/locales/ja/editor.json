@@ -21,6 +21,7 @@
   },
   "settings": {
     "title": "設定",
+    "dialogTitle": "クイズの設定",
     "titleLabel": "タイトル",
     "descriptionLabel": "説明",
     "descriptionPlaceholder": "説明（任意）…",

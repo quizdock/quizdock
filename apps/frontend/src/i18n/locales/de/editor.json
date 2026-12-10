@@ -21,6 +21,7 @@
   },
   "settings": {
     "title": "Einstellungen",
+    "dialogTitle": "Quiz-Einstellungen",
     "titleLabel": "Titel",
     "descriptionLabel": "Beschreibung",
     "descriptionPlaceholder": "Beschreibung (optional)…",

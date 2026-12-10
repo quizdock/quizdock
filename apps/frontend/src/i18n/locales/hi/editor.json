@@ -21,6 +21,7 @@
   },
   "settings": {
     "title": "सेटिंग्स",
+    "dialogTitle": "क्विज़ सेटिंग्स",
     "titleLabel": "शीर्षक",
     "descriptionLabel": "विवरण",
     "descriptionPlaceholder": "विवरण (वैकल्पिक)…",
