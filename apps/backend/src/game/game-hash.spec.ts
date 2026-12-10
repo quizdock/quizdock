@@ -47,6 +47,13 @@ describe("a room's music from before the music by period (SPECIFICATIONS-MEDIA Â
     expect('musicUrl' in s).toBe(false);
   });
 
+  it('keeps the level of the music channel once its music is by period', () => {
+    const s = old({ music: {}, musicLevel: 0.4 });
+    expect(s.musicLevel).toBe(0.4);
+    // A room from before: its track's level went to the Answers, the channel stays full.
+    expect(old({ musicId: 'm1', musicUrl: '/t.mp3', musicLevel: 0.3 }).musicLevel).toBe(1);
+  });
+
   it('plays no music when it had no track', () => {
     const s = old({ musicUrl: null, musicLevel: 0.5 });
     expect(Object.values(s.music).every((p) => p.source.kind === 'none')).toBe(true);

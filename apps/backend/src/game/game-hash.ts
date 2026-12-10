@@ -111,7 +111,10 @@ export function deserializeGame(raw: Record<string, string>): GameFields {
   };
 }
 
-/** A room's sounds as kept before the music by period (#93, #305): one track and its level. */
+/**
+ * A room's sounds as kept before the music by period (#93, #305): one track and its level.
+ * `musicLevel` is read as the track's level only in such a room (no `music`).
+ */
 interface LegacySounds {
   musicId?: string;
   musicUrl?: string | null;
@@ -127,7 +130,13 @@ export function readSounds(raw: string): RoomSounds {
   const parsed = JSON.parse(raw) as Partial<RoomSounds> & LegacySounds;
   const { musicId, musicUrl, musicLevel, musicMode, ...rest } = parsed;
   const sounds: RoomSounds = { ...DEFAULT_ROOM_SOUNDS, ...rest };
-  if (parsed.music) return sounds;
+  // Since the music by period, `musicLevel` is the MUSIC channel's level, no longer a track's.
+  if (parsed.music) {
+    return {
+      ...sounds,
+      musicLevel: typeof musicLevel === 'number' ? musicLevel : DEFAULT_ROOM_SOUNDS.musicLevel,
+    };
+  }
   const volume =
     typeof musicLevel === 'number' ? musicLevel : DEFAULT_ROOM_SOUNDS.music.answers.volume;
   const sound = musicUrl ? { id: musicId ?? '', url: musicUrl } : null;
