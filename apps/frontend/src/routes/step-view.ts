@@ -3,6 +3,8 @@ import {
   GameState,
   type LiveQuestionMedia,
   type PublicOption,
+  type QuestionFifty,
+  type QuestionFiftyPayload,
   type QuestionHintPayload,
   type QuestionMedia,
   type QuestionRevealPayload,
@@ -24,17 +26,29 @@ import { type StepQuiz, slideQuizFieldsOf, slideShowOf } from './quiz-stage-prev
 
 /**
  * A moment of a question the preview stands on: its reading (or listening), its answers
- * open, its hint out, its answer shown.
+ * open, its hint out, its 50:50 struck, its answer shown.
  */
-export type PreviewStep = 'reading' | 'answers' | 'hint' | 'answer';
+export type PreviewStep = 'reading' | 'answers' | 'hint' | 'fifty' | 'answer';
 
-/** The moments a question goes through, in order: the hint's only when it has one. */
-export function previewSteps(q: Pick<QuizDetailDtoQuestionsItem, 'hint'>): PreviewStep[] {
-  // A hint out from the start: the answers open with it.
-  if (!q.hint) return ['reading', 'answers', 'answer'];
-  return q.hint.afterS > 0
-    ? ['reading', 'answers', 'hint', 'answer']
-    : ['reading', 'hint', 'answer'];
+type Timed = Pick<QuizDetailDtoQuestionsItem, 'hint' | 'fifty'>;
+
+/** When the hint and the 50:50 come out, the ones the question has, in order. */
+function timedOf(q: Timed): Array<{ step: 'hint' | 'fifty'; afterS: number }> {
+  const fifty = q.fifty as QuestionFifty | null | undefined;
+  return [
+    ...(q.hint ? [{ step: 'hint' as const, afterS: q.hint.afterS }] : []),
+    ...(fifty ? [{ step: 'fifty' as const, afterS: fifty.afterS }] : []),
+  ].sort((a, b) => a.afterS - b.afterS);
+}
+
+/**
+ * The moments a question goes through, in order: its hint's and its 50:50's only when it
+ * has them. One out from the start opens the answers with it; two out at once are one moment.
+ */
+export function previewSteps(q: Timed): PreviewStep[] {
+  const timed = timedOf(q).filter((e, i, all) => i === 0 || e.afterS !== all[i - 1].afterS);
+  const answers: PreviewStep[] = timed[0]?.afterS === 0 ? [] : ['answers'];
+  return ['reading', ...answers, ...timed.map((e) => e.step), 'answer'];
 }
 
 /**
@@ -75,22 +89,43 @@ export function stepView(
     return { ...base, state: GameState.SlideShow, slide: { ...slide, questionIndex } };
   }
   const question = liveQuestion(item.question, questionIndex, url);
+  const fifty = item.question.fifty as QuestionFifty | null | undefined;
   if (step === 'answer' || (!step && reveal))
     return {
       ...base,
       state: GameState.Reveal,
       question,
       reveal: revealOf(item.question, question),
+      // Its struck answers stay so under the answer, as on the screens.
+      fifty: step && fifty ? liveFifty(item.question, fifty, questionIndex) : null,
     };
   if (!step) return { ...base, state: GameState.QuestionShow, question };
   const hint = item.question.hint;
+  // The time it stands at: what came out by then is shown, the hint and the 50:50 alike.
+  const atS = step === 'hint' ? (hint?.afterS ?? 0) : step === 'fifty' ? (fifty?.afterS ?? 0) : 0;
+  const out = step === 'hint' || step === 'fifty';
   return {
     ...base,
     state: GameState.QuestionShow,
     question,
-    stillAtS:
-      step === 'reading' ? -readingS(item.question) : step === 'hint' ? (hint?.afterS ?? 0) : 0,
-    hint: step === 'hint' && hint ? liveHint(hint, questionIndex, url) : null,
+    stillAtS: step === 'reading' ? -readingS(item.question) : atS,
+    hint: out && hint && hint.afterS <= atS ? liveHint(hint, questionIndex, url) : null,
+    fifty:
+      out && fifty && fifty.afterS <= atS ? liveFifty(item.question, fifty, questionIndex) : null,
+  };
+}
+
+/** The 50:50 as `question:fifty` carries it: the answers the author struck. */
+function liveFifty(
+  q: QuizDetailDtoQuestionsItem,
+  fifty: QuestionFifty,
+  questionIndex: number,
+): QuestionFiftyPayload {
+  return {
+    questionIndex,
+    struck: q.options.filter((o) => o.struck && !o.isCorrect).map((o) => o.id),
+    penaltyPct: fifty.penaltyPct,
+    revealedAt: Date.now(),
   };
 }
 
