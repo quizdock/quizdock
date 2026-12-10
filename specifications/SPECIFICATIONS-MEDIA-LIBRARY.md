@@ -159,11 +159,16 @@ attribution. Importing by URL or through these libraries' APIs is not in scope (
 
 ## 7. Housekeeping
 
-- **Orphans as a scheduled job**, hourly, instead of the sweep at start-up and after saving: an asset no quiz,
-  question, slide or option references, older than the 24 h grace period, not held by a running session, is
-  deleted; then every blob no asset holds. With several backend instances, one Redis lock per run.
-- **Purge of the old audio files** the phase 1 migration left on disk: files under `MEDIA_DIR` no blob points to,
-  older than the grace period. Same job.
+- **Unused**: an asset no quiz, question, slide, option, theme or saved music setting references, older than the
+  24 h grace period, not held by a running session nor played by an open room (its music and effects, `room:{pin}`
+  `sounds`); then every blob no asset holds, and the files under `MEDIA_DIR` no blob points to (the old audio files
+  the phase 1 migration left on disk among them), older than the grace period.
+- **Nothing is deleted without the administrator** (2026-12-10). The hourly job (one Redis lock per run across
+  backend instances) always does the work that deletes nothing: adopting older files (§5), reading sizes (§8 bis).
+  It deletes only once an administrator has turned on **automatic clean-up**, off by default, from §8 — after a
+  dialog that says the risk: what nothing uses is deleted unseen, for good, with no copy kept. Off, a save no longer
+  releases the media it replaced either: they wait in the clean-up list, like any other unused media.
+- An unused media is checked again as it is deleted: one used since it was listed is kept.
 - `DEMO_MODE` keeps its hourly reset, which wipes media with everything else.
 
 ---
@@ -176,9 +181,16 @@ three blocks:
 
 - **Disk**: size and file count (a file shared by several media counted once), by kind and by owner (a file shared
   by two authors counts for both), files in older formats (stored before the converter: MP3, PNG, JPEG…).
-- **Clean-up**: media nothing uses (a quiz of any owner or an archived session), those still within their day of
-  grace, and the space the sweep will free; files on disk nothing points to; what holds the purge back, when a
-  guard of §7 is on; the last pass; **run now** — the job of §7 at once, never two passes at the same time.
+- **Clean-up**: media nothing uses (§7), those still within their day of grace, and the space a clean-up would
+  free; files on disk nothing points to; what holds the purge back, when a guard of §7 is on; the last pass, and
+  whether it was the administrator's or automatic.
+  - **Review and clean up** opens the list of what would go, in sections **Images**, **Sounds**, **Videos**, then
+    **Files on disk** nothing points to. A row: a preview (a sound plays), its name, its owner, its size, when it
+    was uploaded. Every row is ticked; the administrator unticks what to keep, a section at a time or one by one.
+    The button says how many files and how much space go; it deletes the ticked ones, never two clean-ups at once,
+    and the operations log keeps what went.
+  - **Automatic clean-up**, off by default: the hourly job then deletes what nothing uses without asking. Turning it
+    on goes through a dialog that says what that means (§7); turning it off takes effect at once.
 - **Files**: one row per file with its owners, how many quizzes use it, whether past results show it; sorted by
   size, usage or date, filtered by kind, owner, older formats, file name; a page at a time.
 - **Delete** any file, used or not (moderation), once the dialog has listed what it breaks — the quizzes and their
