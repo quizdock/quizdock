@@ -609,6 +609,13 @@
     "projection": "投影",
     "phone": "手机",
     "showAnswer": "显示答案",
+    "moment": "题目的阶段",
+    "moments": {
+      "reading": "阅读",
+      "answers": "作答",
+      "hint": "提示",
+      "answer": "正确答案"
+    },
     "title": "预览",
     "pin": "固定",
     "unpin": "取消固定"

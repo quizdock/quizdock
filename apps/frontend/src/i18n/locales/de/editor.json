@@ -609,6 +609,13 @@
     "projection": "Projektion",
     "phone": "Handy",
     "showAnswer": "Antwort zeigen",
+    "moment": "Moment der Frage",
+    "moments": {
+      "reading": "Lesen",
+      "answers": "Antworten",
+      "hint": "Hinweis",
+      "answer": "Lösung"
+    },
     "title": "Vorschau",
     "pin": "Anheften",
     "unpin": "Lösen"

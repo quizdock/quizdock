@@ -4,7 +4,6 @@ import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Segmented } from '@/components/ui/segmented';
-import { Switch } from '@/components/ui/switch';
 import { Tooltip } from '@/components/ui/tooltip';
 import { type MediaResolver, useMediaUrl } from '@/lib/media-url';
 import { useQuizTheme } from '@/lib/quiz-theme';
@@ -12,10 +11,12 @@ import { useSessionState } from '@/lib/use-session-state';
 import { cn } from '@/lib/utils';
 import type { GameView } from '../game/use-game-session';
 import { RoomScreen } from './quiz-steps-preview';
+import type { PreviewStep } from './step-view';
 
-/** What a step's preview is drawn from: whether the answer shows, and how the room resolves. */
+/** What a step's preview is drawn from: the moment it stands on, and how the room resolves. */
 export interface PreviewContext {
-  reveal: boolean;
+  /** A question's moment; null for a slide. */
+  step: PreviewStep | null;
   url: MediaResolver;
   theme: ThemeValues | null;
 }
@@ -24,22 +25,23 @@ export interface PreviewContext {
  * A step as the room will see it, while it is being written (SPECIFICATIONS-STEP-EDITOR):
  * the real projection or phone, folded until asked for, pinnable at the top while the
  * form scrolls — the same for a question and a slide. `viewOf` builds the step's view;
- * `canReveal` offers to show the right answer (a question).
+ * `steps`, a question's moments, offers to stand it on one of them.
  */
 export function StepLivePreview({
   viewOf,
-  canReveal,
+  steps,
   deps,
 }: {
   viewOf: (context: PreviewContext) => GameView;
-  canReveal: boolean;
+  /** A question's moments, in order; none for a slide. */
+  steps?: PreviewStep[];
   /** What the view is built from: it is built again only when they change. */
   deps: unknown[];
 }) {
   const { t } = useTranslation('editor');
   const url = useMediaUrl();
   const [device, setDevice] = useState<'projection' | 'phone'>('projection');
-  const [answer, setAnswer] = useState(false);
+  const [chosen, setChosen] = useState<PreviewStep>('answers');
   // Open and pinned at first. Pinned, it stays at the top while the form scrolls, from one step to the next.
   const [pinned, setPinned] = useSessionState(
     'editor:preview-pinned',
@@ -55,9 +57,10 @@ export function StepLivePreview({
   const panelId = useId();
   // In the quiz's theme, as the room will see it.
   const theme = useQuizTheme();
-  const reveal = canReveal && answer;
+  // A moment the question no longer has (its hint taken away): the one after its reading.
+  const step = steps ? (steps.includes(chosen) ? chosen : steps[1]) : null;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const view = useMemo(() => viewOf({ reveal, url, theme }), [...deps, reveal, url, theme]);
+  const view = useMemo(() => viewOf({ step, url, theme }), [...deps, step, url, theme]);
   // Its tools on its title's line: one line less over the screen. Not a Disclosure: a
   // <summary> cannot hold controls of its own.
   return (
@@ -90,15 +93,14 @@ export function StepLivePreview({
             { value: 'phone', label: t('preview.phone'), icon: Smartphone },
           ]}
         />
-        {canReveal ? (
-          <label className="flex items-center gap-2 text-sm">
-            <Switch
-              checked={answer}
-              onCheckedChange={setAnswer}
-              aria-label={t('preview.showAnswer')}
-            />
-            {t('preview.showAnswer')}
-          </label>
+        {steps && step ? (
+          <Segmented
+            size="sm"
+            label={t('preview.moment')}
+            value={step}
+            onChange={setChosen}
+            options={steps.map((s) => ({ value: s, label: t(`preview.moments.${s}`) }))}
+          />
         ) : null}
         <div className="ml-auto">
           <Tooltip label={pinned ? t('preview.unpin') : t('preview.pin')}>

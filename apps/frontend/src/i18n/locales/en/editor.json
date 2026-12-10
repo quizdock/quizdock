@@ -609,6 +609,13 @@
     "projection": "Projection",
     "phone": "Phone",
     "showAnswer": "Show the answer",
+    "moment": "Moment of the question",
+    "moments": {
+      "reading": "Reading",
+      "answers": "Answers",
+      "hint": "Hint",
+      "answer": "Answer"
+    },
     "title": "Preview",
     "pin": "Pin",
     "unpin": "Unpin"
