@@ -1,1 +1,117 @@
-{}
+{
+  "status": {
+    "ended": "Encerrada",
+    "interrupted": "Interrompida",
+    "archived": "Arquivada",
+    "lobby": "Lobby",
+    "in_progress": "Em andamento"
+  },
+  "duration": {
+    "minutesSeconds": "{{minutes}} min {{seconds}}s",
+    "seconds": "{{seconds}}s"
+  },
+  "list": {
+    "title": "Histórico de sessões",
+    "backToEditor": "Voltar ao editor",
+    "empty": "Nenhuma sessão arquivada para este quiz. Ao final de uma sessão, marque “Arquivar os resultados deste quiz” para encontrá-la aqui.",
+    "capture": "Captura",
+    "inRoom_one": "Lobby · {{count}} quiz",
+    "inRoom_many": "Lobby · {{count}} quizzes",
+    "inRoom_other": "Lobby · {{count}} quizzes",
+    "pin": "PIN {{pin}}",
+    "thDate": "Data",
+    "thStatus": "Status",
+    "thPlayers": "Participantes",
+    "thSuccess": "Acertos",
+    "presentIt": "Apresentar este quiz"
+  },
+  "detail": {
+    "notFound": "Sessão não encontrada.",
+    "fallbackTitle": "Sessão",
+    "exportCsv": "Exportar (CSV)",
+    "history": "Histórico",
+    "statParticipants": "Participantes",
+    "statSuccessRate": "Acerto geral",
+    "statQuestions": "Perguntas",
+    "questionResultsTitle": "Resultados por pergunta",
+    "thNumber": "#",
+    "thQuestion": "Pergunta",
+    "thAnswers": "Respostas",
+    "thSuccessRate": "Acertos",
+    "thAvgTime": "Tempo méd.",
+    "participantsTitle": "Participantes",
+    "noPersonalTracking": "Nenhum resultado individual foi registrado nesta sessão: o rastreamento personalizado estava desativado — apenas os resultados gerais do grupo são mantidos.",
+    "thRank": "Posição",
+    "thNickname": "Apelido",
+    "thScore": "Pontuação",
+    "thCorrect": "Corretas",
+    "thStreak": "Sequência",
+    "csvGlobal": {
+      "rank": "Posição",
+      "nickname": "Apelido",
+      "score": "Pontuação",
+      "correct": "Corretas",
+      "answered": "Respondidas",
+      "maxStreak": "Sequência máxima",
+      "avgTime": "Tempo médio (s)",
+      "filenameFallback": "sessao"
+    },
+    "room": {
+      "intro_one": "Esta sessão foi jogada em um lobby: {{count}} quiz mantido, um após o outro, com os participantes entrando uma única vez.",
+      "intro_many": "Esta sessão foi jogada em um lobby: {{count}} quizzes mantidos, um após o outro, com os participantes entrando uma única vez.",
+      "intro_other": "Esta sessão foi jogada em um lobby: {{count}} quizzes mantidos, um após o outro, com os participantes entrando uma única vez.",
+      "thisSession": "esta sessão",
+      "standingsTitle": "Classificação do lobby",
+      "standingsNote": "Somados sobre os quizzes arquivados do lobby.",
+      "noPersonalTracking": "Sem classificação do lobby: pelo menos uma das sessões não rastreou os participantes individualmente.",
+      "thQuizzes": "Quizzes",
+      "exportCsv": "Exportar classificação (CSV)",
+      "csvFilename": "lobby",
+      "defaultName": "Lobby de {{host}}"
+    },
+    "notPlayed": "Não jogada",
+    "statQuestionsPlayed_one": "{{count}} pergunta jogada de {{total}}",
+    "statQuestionsPlayed_many": "{{count}} perguntas jogadas de {{total}}",
+    "statQuestionsPlayed_other": "{{count}} perguntas jogadas de {{total}}",
+    "statSuccessOf_one": "{{count}} resposta certa de {{total}}",
+    "statSuccessOf_many": "{{count}} respostas certas de {{total}}",
+    "statSuccessOf_other": "{{count}} respostas certas de {{total}}"
+  },
+  "player": {
+    "notFound": "Participante não encontrado.",
+    "summary": "#{{rank}}.º · {{score}} pts · {{correct}}/{{answered}} corretas",
+    "exportCsv": "Exportar (CSV)",
+    "session": "Sessão",
+    "captureUnavailable": "Os detalhes das respostas não estão disponíveis: o registro completo das respostas não foi ativado para esta sessão. Apenas os resultados agregados são mantidos.",
+    "answersTitle": "Respostas",
+    "thNumber": "#",
+    "thQuestion": "Pergunta",
+    "thAnswer": "Resposta",
+    "thCorrect": "Correta",
+    "thPoints": "Pontos",
+    "thTime": "Tempo",
+    "correctAria": "correta",
+    "incorrectAria": "incorreta",
+    "noAnswers": "Nenhuma resposta registrada.",
+    "csvPlayer": {
+      "number": "#",
+      "question": "Pergunta",
+      "answer": "Resposta",
+      "correct": "Correta",
+      "points": "Pontos",
+      "time": "Tempo (s)",
+      "yes": "sim",
+      "no": "não",
+      "filenameLabel": "participante"
+    }
+  },
+  "gatherings": {
+    "title": "Sessões",
+    "intro": "O que você jogou, lobby por lobby: um lobby que jogou vários quizzes é uma linha, sua classificação uma página; um quiz jogado sozinho leva ao seu relatório.",
+    "none": "Nada jogado ainda: apresente um quiz, os resultados virão para cá.",
+    "thRoom": "Lobby",
+    "thQuizzes": "Quizzes",
+    "alone": "Um quiz sozinho",
+    "back": "Sessões"
+  }
+}

@@ -1,1 +1,72 @@
-{}
+{
+  "loading": "Carregando…",
+  "confirm": "Confirmar",
+  "cancel": "Cancelar",
+  "close": "Fechar",
+  "quizStatus": {
+    "draft": "Rascunho",
+    "ready": "Pronto",
+    "archived": "Arquivado"
+  },
+  "markdownEditor": {
+    "visual": "Editor visual",
+    "source": "Markdown",
+    "bold": "Negrito",
+    "italic": "Itálico",
+    "code": "Código",
+    "codeBlock": "Bloco de código",
+    "bulletList": "Lista com marcadores",
+    "orderedList": "Lista numerada",
+    "clear": "Limpar formatação"
+  },
+  "captureConfirm": {
+    "title": "Ativar o registro completo das respostas?",
+    "description": "Cada resposta de cada participante será mantida, com o apelido: isso são dados pessoais (GDPR — informe os participantes e depure os dados depois). Os arquivos de sessão também ficam muito mais pesados no banco de dados. Reserve isso para o acompanhamento individual (avaliação, certificação).",
+    "confirmLabel": "Ativar"
+  },
+  "draft": {
+    "restored": "Rascunho restaurado — suas alterações não salvas foram recuperadas.",
+    "discard": "Descartar o rascunho"
+  },
+  "titles": {
+    "login": "Fazer login",
+    "dashboard": "Meus quizzes",
+    "editor": "Editor",
+    "preview": "Pré-visualização",
+    "feedback": "Avaliações",
+    "sessions": "Histórico",
+    "session": "Lobby",
+    "player": "Participante",
+    "control": "Console",
+    "screen": "Projeção",
+    "join": "Entrar",
+    "live": "Lobbies abertos",
+    "templates": "Modelos",
+    "profile": "Minha conta",
+    "template": "Modelo",
+    "instanceMedia": "Mídia da instância",
+    "admin": "Administração",
+    "setup": "Configuração",
+    "history": "Sessões",
+    "historyRoom": "Lobby",
+    "themes": "Temas",
+    "theme": "Tema"
+  },
+  "demo": {
+    "banner": "Demonstração pública — uma conta de anfitrião compartilhada por todos os visitantes; tudo é apagado a cada hora."
+  },
+  "chromiumOnly": "Esta página foi construída para Chrome, Edge ou outro navegador Chromium. Neste navegador, o upload e a reprodução de vídeos e áudio podem não funcionar bem.",
+  "play": "Reproduzir",
+  "pause": "Pausar",
+  "position": "Posição no áudio",
+  "fallback": {
+    "notFoundTitle": "Esta página não existe",
+    "notFoundText": "O link pode estar desatualizado, ou o que ele apontava foi excluído.",
+    "errorTitle": "Algo deu errado",
+    "errorText": "Esta página parou de funcionar. O que você salvou está seguro.",
+    "backHome": "Voltar à página inicial",
+    "tryAgain": "Tentar novamente"
+  },
+  "stale": "Não foi possível ler novamente: o que está exibido é a última leitura.",
+  "retry": "Tentar novamente"
+}

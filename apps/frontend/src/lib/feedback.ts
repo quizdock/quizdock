@@ -25,6 +25,8 @@ const LANGUAGE_OPTION: Record<string, string> = {
   ja: '日本語 (ja)',
   pl: 'Polski (pl)',
   ru: 'Русский (ru)',
+  'pt-PT': 'Português (Portugal) (pt-PT)',
+  'pt-BR': 'Português (Brasil) (pt-BR)',
 };
 
 /** Browsers, most specific first (Edge and Chrome both say "Chrome"; Chrome says "Safari"). */

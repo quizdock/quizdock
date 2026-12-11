@@ -18,7 +18,7 @@
           "default": "`en`",
           "level": "C4",
           "description": "UI language for the instance, by default (no browser detection): anyone may pick their own, kept in their account or on their device; the projection speaks the quiz's language or the lobby's, and so does a player's phone unless they picked theirs. New quizzes start in this language; each quiz can be set to another in its settings.",
-          "accepts": "`en` · `fr` · `es` · `zh` · `zh-TW` · `tr` · `de` · `hi` · `it` · `ja` · `pl` · `ru`",
+          "accepts": "`en` · `fr` · `es` · `zh` · `zh-TW` · `tr` · `de` · `hi` · `it` · `ja` · `pl` · `ru` · `pt-PT` · `pt-BR`",
           "applies": "live",
           "administration": true
         },

@@ -2,8 +2,8 @@
 
 The vocabulary of QuizDock's interface, in every shipped locale, and the
 choices behind it. The tables below cover the original five locales; the terms
-of the later ones (Turkish, German, Hindi, Italian, Japanese, Polish, Russian)
-are listed after them. It extends the canonical glossary ratified in
+of the later ones (Turkish, German, Hindi, Italian, Japanese, Polish, Russian,
+Portuguese) are listed after them. It extends the canonical glossary ratified in
 [ADR 0001](../../../../docs/adr/0001-i18n-et-glossaire.md) (quiz / session /
 participant / animateur / PIN) to every term the interface has grown since. Keep it in step with the `locales/*.json` files: when a term
 changes, change it here and everywhere it appears (the parity test only checks
@@ -304,6 +304,47 @@ fractional form (1,5 вопроса). Ordinals are `{{count}}-е`. _Квиз_ is
 loanword (as in fr/es) rather than _викторина_; _медиафайл_ for media, _инстанс_
 for instance; «…» quotes and polite lowercase “вы”. The locale is
 machine-assisted — native review welcome.
+
+### Portuguese (`pt-PT`, `pt-BR`)
+
+One language, two locales: the interface is written twice, as each of its readers
+writes it — the differences are the usual ones (ecrã / tela, telemóvel / celular,
+utilizador / usuário, ficheiro / arquivo, guardar / salvar, eliminar / excluir,
+multimédia / mídia).
+
+| Concept                          | pt-PT                               | pt-BR                               | Usage                                                                                                                       |
+| -------------------------------- | ----------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| quiz                             | quiz                                | quiz                                | The authored content, distinct from the lobby and archived session.                                                         |
+| my quizzes                       | Os meus quizzes                     | Meus quizzes                        | The quiz bank.                                                                                                              |
+| host                             | anfitrião                           | anfitrião                           | The person presenting; role _Anfitrião do quiz_. Never a machine: a network host is a _servidor_.                            |
+| host seat                        | lugar de anfitrião                  | lugar de anfitrião                  | The single-host lock in local mode; _tomar / prolongar / libertar_ (pt-PT), _ocupar / estender / liberar_ (pt-BR).          |
+| participant                      | participante                        | participante                        | The person answering, also where en says “player”; _jogador_ is never said of them.                                          |
+| nickname                         | nome de utilizador                  | apelido                             | The name chosen when joining: _apelido_ is a surname in Portugal, _nome de utilizador_ a user name in Brazil.               |
+| lobby                            | lobby                               | lobby                               | The lobby joined with a PIN: several quizzes in a row and the wait between them; one word only, never _sala_.               |
+| on site                          | presencial                          | presencial                          | A participant physically present; never the lobby’s word.                                                                   |
+| session                          | sessão                              | sessão                              | One completed quiz as shown in History.                                                                                     |
+| console                          | consola                             | console                             | The host's control screen.                                                                                                  |
+| projection                       | projeção                            | projeção                            | The shared screen seen in the lobby.                                                                                        |
+| reveal                           | revelar                             | revelar                             | The action that shows correct answers.                                                                                      |
+| leaderboard                      | tabela classificativa               | classificação                       | Live standings; lobby standings are _classificação do lobby_.                                                               |
+| podium                           | pódio                               | pódio                               | Final standings.                                                                                                            |
+| reviews                          | avaliações                          | avaliações                          | Ratings and comments from participants.                                                                                     |
+| history                          | histórico                           | histórico                           | Archived sessions and results.                                                                                              |
+| templates                        | modelos                             | modelos                             | Copies offered to the instance's hosts.                                                                                     |
+| selection                        | seleção                             | seleção                             | A named list of quizzes launched into a lobby.                                                                              |
+| question / slide / answer choice | pergunta / slide / opção de resposta | pergunta / slide / opção de resposta | Quiz content; _opção_ for short.                                                                                            |
+| scoring / partial credit         | pontuação / pontuação parcial       | pontuação / pontuação parcial       | How points are awarded; _Tudo ou nada_ otherwise.                                                                           |
+| closest wins / tolerate typos    | ganha a resposta mais próxima / tolerar erros de digitação | ganha a resposta mais próxima / tolerar erros de digitação | Numeric and text scoring rules.                                                             |
+| looking back / back to live      | rever / voltar ao direto            | rever / voltar ao vivo              | Showing a played step again; nothing is replayed.                                                                           |
+| leave / stop / close             | sair / parar / fechar               | sair / parar / fechar               | A participant leaves the lobby; the host stops a quiz, closes the lobby — _parar_ never collides with the Cancel button (_Cancelar_). |
+
+pt-PT addresses the user with _tu_ (_Junta-te_, _Escreve o PIN_), pt-BR with _você_ and
+no pronoun (_Entre_, _Digite o PIN_); labels and buttons are infinitives (_Cancelar_,
+_Sair_, _Apresentar_). _Jogador_ is never said of a participant; _jogar_ stays the verb.
+Quotes are “…”, ordinals `{{count}}.º` (so `questionForm.place_ordinal` is `.º` in every
+form), seconds `s`, decimals with a comma. The three point modes read as one list
+(_Padrão / Dobrada / Fixa_). Both locales were machine-assisted, then reviewed against
+this glossary — pt-PT especially welcomes a reader from Portugal.
 
 - **quiz, not questionnaire.** Product name and common usage; "questionnaire"
   reads like a survey. Kept as `quiz` in every locale (it is a loanword in
