@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Tooltip } from '@/components/ui/tooltip';
-import { QuestionTypeIcon } from '@/lib/question-type-icon';
+import { QuestionTypeIcon, questionTypeColor } from '@/lib/question-type-icon';
 import { cn } from '@/lib/utils';
 import type { QuizTimelineStep, StepMark } from './quiz-timeline-model';
 
@@ -31,9 +31,6 @@ const ELEMENT_COLOR: Record<StepMark, string> = {
   fifty: 'var(--warning)',
   explanation: 'var(--success)',
 };
-
-/** A question type's colour (index.css), on its icon and, faint, over its block. */
-const typeColor = (type: string) => `var(--question-${type.replaceAll('_', '-')})`;
 
 const mix = (color: string, percent: number) =>
   `color-mix(in oklab, ${color} ${percent}%, var(--card))`;
@@ -160,7 +157,7 @@ export function QuizTimeline({
                     background:
                       step.kind === 'slide'
                         ? mix('var(--timeline-slide)', 55)
-                        : mix(step.type ? typeColor(step.type) : 'var(--primary)', 22),
+                        : mix(step.type ? questionTypeColor(step.type) : 'var(--primary)', 22),
                   }}
                 >
                   <span className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden px-1 text-[11px] font-semibold whitespace-nowrap [&_svg]:size-3 [&_svg]:shrink-0">
@@ -172,7 +169,7 @@ export function QuizTimeline({
                         {step.type ? (
                           <QuestionTypeIcon
                             type={step.type}
-                            style={{ color: typeColor(step.type) }}
+                            style={{ color: questionTypeColor(step.type) }}
                             aria-hidden
                           />
                         ) : null}
