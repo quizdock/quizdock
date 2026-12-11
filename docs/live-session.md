@@ -31,7 +31,7 @@ SPECIFICATIONS-SELECTION) they own or that is shared with them. The room keeps i
 lobby (`host:back-to-lobby`) opens the next one — the first of the list the room has
 not played (`room:{pin}:played-quizzes`) — with the pace the selection gives it, its
 countdown armed when it starts on its own; nothing when none is left or it cannot be
-opened. *Change quiz* still picks any quiz. The console is sent `room:selection`: the
+opened. *Change* still picks any quiz. The console is sent `room:selection`: the
 quizzes its host may play, those played, the next one. Every game folded into the
 room's standings is also listed in order with its pace (`room:{pin}:played-order`),
 which *Save as a selection* reads. A session archived from a room its host opened from
