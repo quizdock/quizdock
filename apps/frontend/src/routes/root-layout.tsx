@@ -60,6 +60,8 @@ export function RootLayout() {
   // Three shells: the projected screen has no chrome at all; participants (guests on a
   // phone) get the brand only; hosts and editors get the full app navigation.
   const routeId = matches[matches.length - 1]?.routeId ?? '';
+  // The console drops the page's side margins short of a spacious screen: the bar follows it.
+  const onConsole = routeId === '/session/$pin/console';
   // A participant's copy of the projection (#104) is a projected screen too.
   const shell =
     routeId.startsWith('/session/$pin/projection') || routeId === '/join/$pin/screen'
@@ -100,7 +102,10 @@ export function RootLayout() {
           className={
             shell === 'participant'
               ? 'content-phone flex flex-wrap items-center justify-between gap-3 px-4'
-              : 'content-shell flex items-center justify-between gap-3 px-6 lg:px-10'
+              : cn(
+                  'content-shell flex items-center justify-between gap-3 px-6 lg:px-10',
+                  onConsole && 'max-md:px-3 md:max-[120rem]:px-2',
+                )
           }
         >
           {shell === 'participant' ? (
@@ -121,6 +126,10 @@ export function RootLayout() {
               <BrandLogo className="h-7 w-auto rounded-md" />
               <span className="hidden sm:inline">{APP_NAME}</span>
             </Link>
+          )}
+          {/* Filled by the console on a phone (its lobby / quiz / players panes) through a portal. */}
+          {shell === 'participant' ? null : (
+            <span id="console-topbar" className="flex min-w-0 flex-1 justify-center md:hidden" />
           )}
           {shell === 'participant' ? (
             <span className="flex flex-wrap items-center gap-2">
