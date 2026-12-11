@@ -13,7 +13,7 @@
     "screenButton": "Projektionsfenster",
     "screenButtonTooltip": "Öffnet die große Ansicht zum Projizieren (Zuschaueransicht)",
     "screenElsewhere": "Von einem anderen Gerät projizieren",
-    "screenElsewhereHint": "Öffne auf dem Computer am Projektor diese Adresse oder scanne diesen Code. Gib dann hier den Code ein, den dieser Bildschirm anzeigt.",
+    "screenElsewhereHint": "Öffne auf dem Gerät am Projektor diese Adresse oder scanne diesen Code. Gib dann hier den Code ein, den dieser Bildschirm anzeigt.",
     "pairCodeLabel": "Code auf diesem Bildschirm",
     "pairButton": "Zur Projektion machen",
     "paired": "Dieser Bildschirm ist jetzt die Projektion des Raums.",

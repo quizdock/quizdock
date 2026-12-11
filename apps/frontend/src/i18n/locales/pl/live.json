@@ -13,7 +13,7 @@
     "screenButton": "Okno projekcji",
     "screenButtonTooltip": "Otwiera duży ekran do wyświetlania (widok dla widzów)",
     "screenElsewhere": "Wyświetlaj z innego urządzenia",
-    "screenElsewhereHint": "Na komputerze podłączonym do projektora otwórz ten adres lub zeskanuj ten kod. Następnie wpisz tutaj kod wyświetlany na tym ekranie.",
+    "screenElsewhereHint": "Na urządzeniu podłączonym do projektora otwórz ten adres lub zeskanuj ten kod. Następnie wpisz tutaj kod wyświetlany na tym ekranie.",
     "pairCodeLabel": "Kod wyświetlany na tym ekranie",
     "pairButton": "Ustaw jako projekcję",
     "paired": "Ten ekran jest teraz projekcją pokoju.",

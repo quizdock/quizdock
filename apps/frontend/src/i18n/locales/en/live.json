@@ -13,7 +13,7 @@
     "screenButton": "Projection window",
     "screenButtonTooltip": "Opens the large screen to project (spectator view)",
     "screenElsewhere": "Project from another device",
-    "screenElsewhereHint": "On the computer connected to the projector, open this address or scan this code. Then type here the code that screen shows.",
+    "screenElsewhereHint": "On the device connected to the projector, open this address or scan this code. Then type here the code that screen shows.",
     "pairCodeLabel": "Code shown on that screen",
     "pairButton": "Make it the projection",
     "paired": "That screen is now the lobby's projection.",

@@ -13,7 +13,7 @@
     "screenButton": "投影窗口",
     "screenButtonTooltip": "打开用于投影的大屏幕（观众视图）",
     "screenElsewhere": "从另一台设备投影",
-    "screenElsewhereHint": "在连接投影仪的电脑上打开此地址或扫描此二维码，然后在此输入该屏幕显示的代码。",
+    "screenElsewhereHint": "在连接投影仪的设备上打开此地址或扫描此二维码，然后在此输入该屏幕显示的代码。",
     "pairCodeLabel": "该屏幕显示的代码",
     "pairButton": "设为投影",
     "paired": "该屏幕现在是房间的投影。",

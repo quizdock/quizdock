@@ -13,7 +13,7 @@
     "screenButton": "Yansıtma penceresi",
     "screenButtonTooltip": "Yansıtmak için geniş ekranı açar (izleyici görünümü)",
     "screenElsewhere": "Başka bir cihazdan yansıt",
-    "screenElsewhereHint": "Projektöre bağlı bilgisayarda bu adresi açın veya bu kodu tarayın. Ardından o ekranın gösterdiği kodu buraya yazın.",
+    "screenElsewhereHint": "Projektöre bağlı cihazda bu adresi açın veya bu kodu tarayın. Ardından o ekranın gösterdiği kodu buraya yazın.",
     "pairCodeLabel": "O ekranda görünen kod",
     "pairButton": "Yansıtma ekranı yap",
     "paired": "O ekran artık odanın yansıtma ekranı.",
