@@ -329,7 +329,7 @@
     "columnActions": "Azioni",
     "audienceLanguageLabel": "Lingua dell’interfaccia",
     "audienceLanguageQuiz": "La lingua di ogni quiz",
-    "audienceLanguageHint": "Quella della proiezione e dei telefoni dei partecipanti, per tutta la lobby (chi ha scelto la propria la mantiene). Il quiz resta nella sua lingua: un corso di lingua gioca un quiz in inglese con l’interfaccia nella propria.",
+    "audienceLanguageHint": "Quella della proiezione e dei telefoni dei partecipanti, per tutta la sala (chi ha scelto la propria la mantiene). Il quiz resta nella sua lingua: un corso di lingua gioca un quiz in inglese con l’interfaccia nella propria.",
     "chooseQuiz": "Scegli il quiz",
     "chooseQuizTooltip": "Scegli il quiz che la sala gioca dopo: i partecipanti restano",
     "chooseQuizDescription": "I partecipanti restano nella sala; il quiz parte da solo quando tutti sono pronti, o dopo 30 s.",

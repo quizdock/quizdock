@@ -1,12 +1,12 @@
 {
   "title": "Temi",
-  "intro": "L’aspetto di un quiz sulla proiezione e sui telefoni dei giocatori, dalla sala al podio. Ogni conduttore può usare tutti i temi; solo il proprietario e gli amministratori li modificano.",
+  "intro": "L’aspetto di un quiz sulla proiezione e sui telefoni dei partecipanti, dalla sala al podio. Ogni conduttore può usare tutti i temi; solo il proprietario e gli amministratori li modificano.",
   "import": "Importa",
   "new": "Nuovo tema",
   "search": "Cerca per nome",
   "accessibleOnly": "Solo accessibili",
   "accessible": "Accessibile",
-  "accessibleHint": "Contrasti e segni verificati per tutti i giocatori",
+  "accessibleHint": "Contrasti e segni verificati per tutti i partecipanti",
   "shipped": "Forniti con QuizDock · {{n}}",
   "library": "Creati dai conduttori · {{n}}",
   "shippedMeta": "Fornito con QuizDock · sola lettura",
@@ -221,7 +221,7 @@
       "festive": "Festivo"
     },
     "confetti": "coriandoli",
-    "confettiLabel": "Coriandoli per i giocatori che hanno indovinato",
+    "confettiLabel": "Coriandoli per i partecipanti che hanno indovinato",
     "motionHint": "L’interruttore Animazioni della sala e il movimento ridotto di ogni dispositivo hanno sempre la precedenza.",
     "accessibility": "Accessibilità",
     "checksMet": "{{met}} controlli superati su {{total}}",

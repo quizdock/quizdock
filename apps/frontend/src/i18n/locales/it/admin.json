@@ -826,7 +826,7 @@
     "APP_LOGO_URL": "Logo",
     "APP_LOGO_URL_hint": "Un file logo.svg (o .png…) nella cartella branding/, oppure un indirizzo https qui.",
     "APP_FEEDBACK_URL": "Dove portano i link per i commenti",
-    "APP_FEEDBACK_URL_hint": "I link “Diccelo” della pagina iniziale; none li nasconde.",
+    "APP_FEEDBACK_URL_hint": "I link «Diccelo» della pagina iniziale; none li nasconde.",
     "logoDefault": "Quello di QuizDock, finché l’istanza non ne dà uno suo.",
     "css": "Il tuo CSS",
     "cssHint": "Un branding/override.css viene caricato per ultimo, per ciò che queste impostazioni non coprono."
