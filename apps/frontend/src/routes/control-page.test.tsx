@@ -209,8 +209,12 @@ describe('ControlPage: the answers in the quiz’s theme', () => {
       answerCount: { answered: 0, total: 3 },
       theme,
     });
+    // On a phone the console draws the answers itself; wider, the projection's preview does.
+    const wide = window.matchMedia;
+    window.matchMedia = ((query: string) => ({ ...wide(query), matches: false })) as typeof wide;
     renderApp('/session/482913/console');
     const mark = await screen.findByText('B');
+    window.matchMedia = wide;
     const scope = mark.closest<HTMLElement>('.contents');
     expect(scope?.style.getPropertyValue('--answer-red')).toBe(theme.slots.red.color);
     expect(scope?.style.getPropertyValue('--primary')).toBe('');
@@ -272,7 +276,10 @@ describe('ControlPage: the room’s next quiz (#89)', () => {
     localStorage.setItem('live.localUser', 'Animateur');
     hookState.value = view({ state: GameState.Answering, quizId: 'q1' });
     renderApp('/session/482913/console');
-    fireEvent.click(await screen.findByRole('button', { name: /Arrêter le quiz/ }));
+    // One Stop, its two ways of equal weight in its menu.
+    fireEvent.click(await screen.findByRole('button', { name: 'Arrêter' }));
+    expect(screen.getByText('Fermer le salon…')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Arrêter le quiz…'));
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByRole('checkbox'));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Arrêter le quiz' }));
@@ -407,7 +414,8 @@ describe('ControlPage: the room’s next quiz (#89)', () => {
     // Nothing to start: the room's standings, and the quiz to choose.
     expect(await screen.findByText(/Classement du salon/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Démarrer/ })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Choisir le quiz/ }));
+    // Offered twice when there is room: the bar's primary action, and the quiz column's own.
+    fireEvent.click(screen.getAllByRole('button', { name: /Choisir le quiz/ })[0]);
     const picker = await screen.findByRole('combobox', { name: 'Quiz' });
     fireEvent.focus(picker);
     await waitFor(() =>
@@ -460,10 +468,8 @@ describe('ControlPage (console hôte)', () => {
     expect(await screen.findByLabelText('Code PIN')).toHaveTextContent('482913');
     expect(container.querySelector('svg[aria-label="QR code pour rejoindre"]')).toBeTruthy();
     expect(screen.getByTestId('player-count')).toHaveTextContent('1');
-    // The count says too whether newcomers get in.
-    expect(
-      screen.getByRole('button', { name: /^Participants .* · Ouverte aux nouveaux$/ }),
-    ).toBeInTheDocument();
+    // The players' column says too whether newcomers get in.
+    expect(screen.getAllByText('Ouverte aux nouveaux').length).toBeGreaterThan(0);
     expect(screen.getByText('Alice')).toBeInTheDocument();
 
     act(() => screen.getByRole('button', { name: /Démarrer/ }).click());
@@ -667,7 +673,8 @@ describe('ControlPage (console hôte)', () => {
     renderApp('/session/482913/console');
 
     expect(await screen.findByText('Capitale ?')).toBeInTheDocument();
-    expect(screen.getByText(/2 \/ 3/)).toBeInTheDocument();
+    // In the host's context and in the projection's preview.
+    expect(screen.getAllByText(/2 \/ 3/).length).toBeGreaterThan(0);
 
     act(() => screen.getByRole('button', { name: /Révéler/ }).click());
     expect(fakeSocket.emit).toHaveBeenCalledWith('host:reveal', { pin: '482913' });
@@ -735,10 +742,10 @@ describe('ControlPage (console hôte)', () => {
     vi.stubGlobal('navigator', { ...navigator, share });
     renderApp('/session/482913/console');
     fireEvent.click(
-      await screen.findByRole('button', { name: /Projeter depuis un autre ordinateur/ }),
+      await screen.findByRole('button', { name: /Projeter depuis un autre appareil/ }),
     );
     const popover = screen
-      .getByText(/Projeter depuis un autre ordinateur/, { selector: 'span' })
+      .getByText(/Projeter depuis un autre appareil/, { selector: 'span' })
       .closest('form')!;
     await act(async () => {
       within(popover)

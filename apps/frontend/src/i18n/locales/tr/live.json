@@ -12,7 +12,7 @@
     "shareByHand": "Bu adresi kopyalayıp gönderin: {{url}}",
     "screenButton": "Yansıtma penceresi",
     "screenButtonTooltip": "Yansıtmak için geniş ekranı açar (izleyici görünümü)",
-    "screenElsewhere": "Başka bir bilgisayardan yansıt",
+    "screenElsewhere": "Başka bir cihazdan yansıt",
     "screenElsewhereHint": "Projektöre bağlı bilgisayarda bu adresi açın veya bu kodu tarayın. Ardından o ekranın gösterdiği kodu buraya yazın.",
     "pairCodeLabel": "O ekranda görünen kod",
     "pairButton": "Yansıtma ekranı yap",
@@ -62,9 +62,12 @@
     "participantsConnected_one": "katılımcı bağlı",
     "participantsConnected_other": "katılımcı bağlı",
     "outlineQuestionCount_one": "{{count}} soru",
+    "outlineSlideCount_one": "{{count}} slayt",
     "outlineQuestionCount_other": "{{count}} soru",
+    "outlineSlideCount_other": "{{count}} slayt",
     "modeAutoTooltip": "Otomatik oynatma: Her sonuçtan sonra otomatik olarak bir sonraki soruya geçer",
     "modeAuto": "Otomatik oynatma",
+    "modeAutoShort": "Oto",
     "noParticipants": "Bağlı katılımcı yok.",
     "remote": "Uzaktan katılım",
     "banTooltip": "{{nickname}}'ı kaldır",
@@ -134,6 +137,7 @@
     "mediaLate": "Hala yükleniyor: {{names}}",
     "startAnyway": "Yine de başla",
     "changeQuiz": "Quizi değiştir",
+    "change": "Değiştir",
     "changeQuizTooltip": "Seçilen quizi başlamadan önce değiştirin",
     "changeQuizDescription": "Bu quizi henüz kimse oynamadı: katılımcılar odada kalır ve oda yeni quizi gösterir.",
     "closeQuiz": "Quizi durdur…",
@@ -289,7 +293,7 @@
       "podium": "Podyum"
     },
     "sideTabs": {
-      "outline": "Akış",
+      "outline": "Quiz",
       "players": "Katılımcılar"
     },
     "viewSwitch": "Görünüm",
@@ -351,6 +355,7 @@
     "columnRank": "Sıra",
     "seeResults": "Sonuçları gör",
     "stopMenu": "Diğer durdurma seçenekleri",
+    "stop": "Durdur",
     "roomSettings": "Lobi ayarları",
     "roomTabs": {
       "audio": "Ses",

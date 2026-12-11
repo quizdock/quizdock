@@ -12,7 +12,7 @@
     "shareByHand": "复制此地址并发送：{{url}}",
     "screenButton": "投影窗口",
     "screenButtonTooltip": "打开用于投影的大屏幕（观众视图）",
-    "screenElsewhere": "从另一台电脑投影",
+    "screenElsewhere": "从另一台设备投影",
     "screenElsewhereHint": "在连接投影仪的电脑上打开此地址或扫描此二维码，然后在此输入该屏幕显示的代码。",
     "pairCodeLabel": "该屏幕显示的代码",
     "pairButton": "设为投影",
@@ -62,9 +62,12 @@
     "participantsConnected_one": "名玩家已连接",
     "participantsConnected_other": "名玩家已连接",
     "outlineQuestionCount_one": "{{count}} 道题",
+    "outlineSlideCount_one": "{{count}} 张幻灯片",
     "outlineQuestionCount_other": "{{count}} 道题",
+    "outlineSlideCount_other": "{{count}} 张幻灯片",
     "modeAutoTooltip": "自动播放：每次出结果后自动切换到下一题",
     "modeAuto": "自动播放",
+    "modeAutoShort": "自动",
     "noParticipants": "没有玩家连接。",
     "remote": "远程参与",
     "banTooltip": "移除 {{nickname}}",
@@ -134,6 +137,7 @@
     "mediaLate": "仍在加载：{{names}}",
     "startAnyway": "仍然开始",
     "changeQuiz": "更换测验",
+    "change": "更换",
     "changeQuizTooltip": "在开始前替换所选测验",
     "changeQuizDescription": "还没有人玩过这个测验：参与者留在房间中，房间将显示新的测验。",
     "closeQuiz": "停止测验…",
@@ -289,7 +293,7 @@
       "podium": "领奖台"
     },
     "sideTabs": {
-      "outline": "流程",
+      "outline": "测验",
       "players": "玩家"
     },
     "viewSwitch": "视图",
@@ -351,6 +355,7 @@
     "columnRank": "排名",
     "seeResults": "查看结果",
     "stopMenu": "其他停止方式",
+    "stop": "停止",
     "roomSettings": "大厅设置",
     "roomTabs": {
       "audio": "音频",

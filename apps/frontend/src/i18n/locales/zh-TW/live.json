@@ -12,7 +12,7 @@
     "shareByHand": "複製此地址並傳送：{{url}}",
     "screenButton": "投影視窗",
     "screenButtonTooltip": "打開用於投影的大螢幕（觀眾視角）",
-    "screenElsewhere": "從另一台電腦投影",
+    "screenElsewhere": "從另一台裝置投影",
     "screenElsewhereHint": "在連接投影機的電腦上開啟此網址或掃描此 QR 碼，然後在此輸入該螢幕顯示的代碼。",
     "pairCodeLabel": "該螢幕顯示的代碼",
     "pairButton": "設為投影",
@@ -62,9 +62,12 @@
     "participantsConnected_one": "名玩家已連線",
     "participantsConnected_other": "名玩家已連線",
     "outlineQuestionCount_one": "{{count}} 道題",
+    "outlineSlideCount_one": "{{count}} 張投影片",
     "outlineQuestionCount_other": "{{count}} 道題",
+    "outlineSlideCount_other": "{{count}} 張投影片",
     "modeAutoTooltip": "自動播放：每次出結果後自動切換到下一題",
     "modeAuto": "自動播放",
+    "modeAutoShort": "自動",
     "noParticipants": "沒有玩家連線。",
     "remote": "遠端參與",
     "banTooltip": "移除 {{nickname}}",
@@ -134,6 +137,7 @@
     "mediaLate": "仍在載入：{{names}}",
     "startAnyway": "仍然開始",
     "changeQuiz": "更換測驗",
+    "change": "更換",
     "changeQuizTooltip": "在開始前替換所選測驗",
     "changeQuizDescription": "還沒有人玩過這個測驗：參與者留在房間中，房間將顯示新的測驗。",
     "closeQuiz": "停止測驗…",
@@ -289,7 +293,7 @@
       "podium": "頒獎臺"
     },
     "sideTabs": {
-      "outline": "流程",
+      "outline": "測驗",
       "players": "玩家"
     },
     "viewSwitch": "檢視",
@@ -351,6 +355,7 @@
     "columnRank": "排名",
     "seeResults": "查看結果",
     "stopMenu": "其他停止方式",
+    "stop": "停止",
     "roomSettings": "大廳設定",
     "roomTabs": {
       "audio": "音訊",

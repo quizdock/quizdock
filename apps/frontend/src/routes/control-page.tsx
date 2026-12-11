@@ -39,10 +39,15 @@ import {
   Cast,
   ExternalLink,
   House,
+  DoorOpen,
+  ListOrdered,
+  Users,
   MonitorPlay,
   Pause,
   Pencil,
   Power,
+  ListPlus,
+  Square,
   Play,
   Radio,
   Share2,
@@ -51,7 +56,6 @@ import {
   UserCheck,
   Settings,
   VolumeX,
-  Users,
   Wifi,
   Trash2,
   ChartColumn,
@@ -61,6 +65,7 @@ import {
   Video,
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
+import { createPortal } from 'react-dom';
 import { useSessionState } from '@/lib/use-session-state';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -69,7 +74,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Notice } from '@/components/ui/notice';
 import { Tabs } from '@/components/ui/tabs';
-import { QuestionTypeIcon } from '@/lib/question-type-icon';
+import { QuestionTypeIcon, questionTypeColor } from '@/lib/question-type-icon';
 import { PageTitle, SectionTitle } from '@/components/ui/page-title';
 import { MenuItem } from '@/components/ui/menu-item';
 import { Popover } from '@/components/ui/popover';
@@ -185,8 +190,17 @@ function HostConsole({
   const [tab, setTab] = useState<HostTab>('control');
   // The right column's tab; null = the phase's default (players in the lobby, the outline after).
   const [side, setSide] = useState<SideTab | null>(null);
-  // Wide (Tailwind's 2xl): the players and the outline side by side, no tabs.
-  const wideSide = useMediaQuery('(min-width: 96rem)');
+  // On a phone one pane at a time, picked in the top bar: the lobby's stage, the quiz, the players.
+  const [pane, setPane] = useState<'stage' | SideTab>('stage');
+  // Which way of stopping the Stop menu opened: its dialog, or none.
+  const [stopping, setStopping] = useState<'quiz' | 'lobby' | null>(null);
+  const [topbar, setTopbar] = useState<HTMLElement | null>(null);
+  useEffect(() => setTopbar(document.getElementById('console-topbar')), []);
+  // Wide (90rem and up): the quiz and the players side by side, no tabs.
+  const wideSide = useMediaQuery('(min-width: 90rem)');
+  // From a tablet up, a question shows as the room sees it, scaled, with the host's own
+  // context under it; a phone keeps the console's own drawing, sized for the hand.
+  const roomy = useMediaQuery('(min-width: 48rem)');
   // The step the game is live on, kept while the host looks back at another one.
   const liveStep = useRef<number | null>(null);
   // Whether the live position is a question being answered, kept the same way.
@@ -254,7 +268,9 @@ function HostConsole({
           onClick={openScreen}
         >
           <Eye className="size-4" />
-          {t('control.screenButton')}
+          {/* On a phone its short name: the window is said by the arrow after it. */}
+          <span className="md:hidden">{t('control.tabs.screen')}</span>
+          <span className="max-md:hidden">{t('control.screenButton')}</span>
           {/* It opens in a new tab: said before the click. */}
           <ExternalLink className="text-muted-foreground size-3.5" aria-hidden />
         </Button>
@@ -470,13 +486,24 @@ function HostConsole({
     </div>
   );
 
-  // Row 1 — where I am, in what state; the projection window.
-  const rowOne = (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <RecapHeader
-        view={view}
-        onRename={inLobby ? (name) => socket?.emit('host:room-name', { pin, name }) : undefined}
-      />
+  // In the lobby, the invitation fills the stage's 16:9 frame; the settings follow under it.
+  const inviteFrame = (
+    <div className="flex aspect-video shrink-0 items-center justify-center rounded-xl border p-5 max-md:-mx-3 max-md:rounded-none max-md:border-x-0">
+      {invite}
+    </div>
+  );
+
+  // The stage's head: the lobby, by its name.
+  const lobbyTitle = (
+    <RecapHeader
+      view={view}
+      onRename={inLobby ? (name) => socket?.emit('host:room-name', { pin, name }) : undefined}
+    />
+  );
+  // The players' column's head: who gets in, by which PIN, and whether the lobby is listed.
+  // The way in, by the PIN: beside the players' column's name.
+  const pinChip = (
+    <>
       {/* The invitation behind the PIN, in every phase: in the lobby it also fills the centre. */}
       <Popover
         trigger={({ toggle, open }) => (
@@ -497,24 +524,11 @@ function HostConsole({
       >
         {invite}
       </Popover>
-      <button
-        type="button"
-        onClick={() => setSide('players')}
-        className="bg-muted hover:bg-accent flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm"
-        aria-label={`${t('control.participantsTooltip')} · ${
-          view.joinLocked ? t('control.locked') : t('control.lock')
-        }`}
-      >
-        <Users className="size-4" />
-        <span data-testid="player-count">{view.players.length}</span>
-        {/* Whether newcomers still get in (green open, red closed); the column it opens
-            switches it. */}
-        {view.joinLocked ? (
-          <Lock className="text-destructive size-3.5" />
-        ) : (
-          <LockOpen className="text-success size-3.5" />
-        )}
-      </button>
+    </>
+  );
+  const playersHead = (
+    <div className="flex flex-wrap items-center gap-2">
+      <LockButton locked={view.joinLocked} onToggle={setJoinLocked} />
       {view.listed?.offered ? (
         <ListedButton
           listed={view.listed.on}
@@ -563,94 +577,228 @@ function HostConsole({
   // Who moves the quiz on, the host's click or the game itself: beside the primary action.
   const autoplay = (
     <Tooltip label={t('control.modeAutoTooltip')}>
-      <label className="flex items-center gap-2 text-sm font-medium">
-        {t('control.modeAuto')}
+      {/* The switch, its short name under it: clearer and narrower than a name beside it. */}
+      <label className="flex flex-col items-center gap-0.5 text-[0.7rem] leading-none font-medium">
         <Switch
           checked={view.mode === 'auto'}
           onCheckedChange={(auto) => setMode(auto ? 'auto' : 'manual')}
           aria-label={t('control.modeAuto')}
         />
+        <span aria-hidden className="uppercase">
+          {t('control.modeAutoShort')}
+        </span>
       </label>
     </Tooltip>
   );
   const controls = (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center gap-3 max-md:shrink-0 max-md:flex-nowrap max-md:gap-2">
       <PauseButton paused={view.paused} disabled={!pausable} onToggle={setPaused} />
-      {inLobby && !noQuiz ? (
-        <QuizPickButton
-          pin={pin}
-          socket={socket}
-          currentQuizId={view.quizId}
-          playedQuizIds={view.standings?.playedQuizIds}
-        />
-      ) : null}
-      {quizRuns ? (
-        <BackToLobbyButton
-          pin={pin}
-          socket={socket}
-          mode="stop"
-          offerArchive={view.keepResults}
-          joined={
-            <EndGameButton
-              label={t('control.endSession')}
-              offerArchive={view.keepResults}
-              onConfirm={endGame}
-              asMenu
-            />
-          }
-        />
-      ) : (
-        <EndGameButton
-          label={inLobby ? t('control.stopSession') : t('control.endSession')}
-          offerArchive={!inLobby && view.keepResults}
-          onConfirm={endGame}
-        />
-      )}
+      {/* One Stop, two ways of equal weight: the quiz back to the lobby, or the lobby closed. */}
+      <Popover
+        align="start"
+        className="w-64"
+        trigger={({ toggle, open }) => (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={toggle}
+            aria-expanded={open}
+            aria-label={t('control.stop')}
+          >
+            <Square className="size-3.5 fill-current" />
+            <span className="max-md:hidden">{t('control.stop')}</span>
+            <ChevronDown className="size-3.5 max-md:hidden" />
+          </Button>
+        )}
+      >
+        {(close) => (
+          <div className="flex flex-col">
+            {/* Both, always: stopping the quiz greyed while none runs. */}
+            <MenuItem
+              disabled={!quizRuns}
+              onClick={() => {
+                close();
+                setStopping('quiz');
+              }}
+            >
+              <ListPlus className="size-4" />
+              {t('control.closeQuiz')}
+            </MenuItem>
+            <MenuItem
+              onClick={() => {
+                close();
+                setStopping('lobby');
+              }}
+            >
+              <Power className="size-4" />
+              {`${t('control.endSession')}…`}
+            </MenuItem>
+          </div>
+        )}
+      </Popover>
+      <BackToLobbyButton
+        pin={pin}
+        socket={socket}
+        mode="stop"
+        offerArchive={view.keepResults}
+        open={stopping === 'quiz'}
+        onClose={() => setStopping(null)}
+      />
+      <EndGameButton
+        label={t('control.endSession')}
+        offerArchive={!inLobby && view.keepResults}
+        onConfirm={endGame}
+        open={stopping === 'lobby'}
+        onClose={() => setStopping(null)}
+      />
     </div>
   );
 
-  // The players and the quiz's outline: side by side on a wide screen once a quiz is
-  // picked, else one column and its tabs.
+  // What the quiz column says of the quiz: its title, its steps, how far the game is.
+  const playedQuestions =
+    live === null || live < 0
+      ? 0
+      : steps.slice(0, live + 1).filter((s) => s.kind === 'question').length;
+  const quizHead = !view.quizTitle ? (
+    // No quiz picked yet (back from one): the column keeps its place, waiting for the next.
+    <p className="text-muted-foreground border-b px-1 pb-3 text-sm">{t('control.noQuizYetHint')}</p>
+  ) : (
+    <div className="flex flex-col gap-1.5 border-b px-1 pb-3">
+      <span className="leading-snug font-bold" title={view.quizTitle}>
+        {view.quizTitle}
+      </span>
+      <span className="text-muted-foreground text-sm">
+        {[
+          t('control.outlineQuestionCount', { count: view.outline.length }),
+          view.outlineSlides.length > 0
+            ? t('control.outlineSlideCount', { count: view.outlineSlides.length })
+            : null,
+        ]
+          .filter(Boolean)
+          .join(' · ')}
+      </span>
+      {!inLobby && view.outline.length > 0 ? (
+        <div className="flex items-center gap-2 text-sm">
+          <div className="flex-1">
+            <ProgressBar
+              pct={(playedQuestions / view.outline.length) * 100}
+              barClassName="bg-primary"
+            />
+          </div>
+          <span className="font-semibold tabular-nums">
+            {playedQuestions} / {view.outline.length}
+          </span>
+        </div>
+      ) : null}
+    </div>
+  );
+  // The panes, each said by its icon and its key figure, no label to make room for: the
+  // phone's top bar has the three, a narrow screen's side column the quiz and the players.
+  const paneTabs = [
+    [
+      'stage',
+      DoorOpen,
+      <span key="v" className="font-mono tracking-wider">
+        {pin}
+      </span>,
+      t('control.phase.lobby'),
+    ],
+    [
+      'outline',
+      ListOrdered,
+      <span key="v" className="tabular-nums">
+        {inLobby ? view.outline.length : `${playedQuestions}/${view.outline.length}`}
+      </span>,
+      t('control.sideTabs.outline'),
+    ],
+    [
+      'players',
+      Users,
+      <span key="v" className="flex items-center gap-0.5 tabular-nums">
+        {view.players.length}
+        {view.joinLocked ? <Lock className="text-destructive size-3" aria-hidden /> : null}
+      </span>,
+      t('control.sideTabs.players'),
+    ],
+  ] as const;
+  const paneTab = (
+    [id, Icon, figure, label]: (typeof paneTabs)[number],
+    selected: boolean,
+    onPick: () => void,
+    /** With room for it (the side column's tabs), its name too, between icon and figure. */
+    labelled = false,
+  ) => (
+    <button
+      key={id}
+      type="button"
+      role="tab"
+      aria-selected={selected}
+      aria-label={labelled ? undefined : label}
+      onClick={onPick}
+      className={cn(
+        'flex items-center gap-1 rounded px-2 py-1 font-medium',
+        selected ? 'bg-background shadow-sm' : 'text-muted-foreground',
+      )}
+    >
+      <Icon className="size-4" aria-hidden />
+      {labelled ? <span>{label}</span> : null}
+      {labelled ? <span className="text-muted-foreground">{figure}</span> : figure}
+    </button>
+  );
+  // What the players' column says of them: how many, and the way in.
+  const playersBlock = (
+    <div className="flex flex-col gap-2 border-b px-1 pb-3">
+      <span className="font-bold">
+        <span data-testid="player-count">{view.players.length}</span>{' '}
+        <span className="font-normal">
+          {t('control.participantsConnected', { count: view.players.length })}
+        </span>
+      </span>
+      {playersHead}
+    </div>
+  );
+
+  // The players and the quiz: side by side once there is room for both, else one column
+  // and its tabs, the way out on a narrow screen.
   const sidePanel = (panel: SideTab, tabs: boolean) => (
     <aside
       key={panel}
-      className="bg-card flex min-h-0 flex-col gap-2 rounded-xl border p-3 lg:row-span-2"
+      className={cn(
+        'bg-card flex min-h-0 min-w-0 flex-col gap-2 rounded-xl border p-3 max-md:rounded-none max-md:border-x-0 lg:row-span-2',
+        pane === 'stage' && 'max-md:hidden',
+      )}
     >
       <div className="flex items-center gap-2">
         {tabs ? (
-          <div role="tablist" className="bg-muted flex rounded-md p-0.5 text-sm">
-            {(['outline', 'players'] as const).map((id) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={sideTab === id}
-                onClick={() => setSide(id)}
-                className={cn(
-                  'rounded px-2.5 py-1 font-medium',
-                  sideTab === id ? 'bg-background shadow-sm' : 'text-muted-foreground',
-                )}
-              >
-                {t(`control.sideTabs.${id}`)}
-                <span className="text-muted-foreground ml-1 tabular-nums">
-                  {id === 'players' ? view.players.length : steps.length}
-                </span>
-              </button>
-            ))}
+          <div role="tablist" className="bg-muted flex rounded-md p-0.5 text-sm max-md:hidden">
+            {paneTabs
+              .filter((tab) => tab[0] !== 'stage')
+              .map((tab) =>
+                paneTab(tab, sideTab === tab[0], () => setSide(tab[0] as SideTab), true),
+              )}
           </div>
         ) : (
-          <h2 className="px-1 py-1 text-sm font-semibold">
+          <h2 className="text-muted-foreground px-1 py-1 text-xs font-semibold tracking-wide uppercase">
             {t(`control.sideTabs.${panel}`)}
-            <span className="text-muted-foreground ml-1 tabular-nums">
-              {panel === 'players' ? view.players.length : steps.length}
-            </span>
           </h2>
         )}
         <span className="flex-1" />
-        {/* Who may still come in, with who is there. */}
-        {panel === 'players' ? (
-          <LockButton locked={view.joinLocked} onToggle={setJoinLocked} compact={tabs} />
-        ) : null}
+        {/* At the right of the column's name: the quiz's other pick (before anyone played it),
+            the players' PIN. */}
+        {panel === 'outline' ? (
+          inLobby ? (
+            <QuizPickButton
+              pin={pin}
+              socket={socket}
+              currentQuizId={view.quizId}
+              playedQuizIds={view.standings?.playedQuizIds}
+              short
+            />
+          ) : null
+        ) : (
+          pinChip
+        )}
         {panel === 'outline' && view.nav && canLookBack ? (
           <>
             <Button
@@ -680,6 +828,7 @@ function HostConsole({
           </>
         ) : null}
       </div>
+      {panel === 'outline' ? quizHead : playersBlock}
       <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
         {panel === 'outline' ? (
           <OutlineList
@@ -704,18 +853,15 @@ function HostConsole({
       ) : null}
     </aside>
   );
-  const sideColumns =
-    wideSide && !noQuiz ? (
-      <>
-        {/* The outline beside the stage it drives; the players at the edge. */}
-        {sidePanel('outline', false)}
-        {sidePanel('players', false)}
-      </>
-    ) : wideSide ? (
-      sidePanel('players', false)
-    ) : (
-      sidePanel(sideTab, true)
-    );
+  const sideColumns = wideSide ? (
+    <>
+      {/* The outline beside the stage it drives; the players at the edge. */}
+      {sidePanel('outline', false)}
+      {sidePanel('players', false)}
+    </>
+  ) : (
+    sidePanel(sideTab, true)
+  );
 
   const next = steps[(live ?? -1) + 1];
   const nextLabel = !next
@@ -738,6 +884,8 @@ function HostConsole({
 
   // ── The centre and the bottom bar, phase by phase ───────────────────────────
   let centre: React.ReactNode;
+  // The question is drawn by the projection's own preview: the centre holds the rest.
+  let previewed = false;
   let status: React.ReactNode;
   let primary: React.ReactNode;
   // The room's selection, or, once it played something, the way to keep it as one.
@@ -751,10 +899,13 @@ function HostConsole({
     // Back from a quiz: the room waits in its lobby for the host to pick the next.
     centre = (
       <>
-        {invite}
+        {inviteFrame}
         {view.standings ? <RoomStandingsPanel standings={view.standings} max={5} /> : null}
         {selectionBlock}
-        <p className="text-muted-foreground text-sm">{t('control.noQuizYetHint')}</p>
+        {/* Said by the quiz column when there is room for it. */}
+        {wideSide ? null : (
+          <p className="text-muted-foreground text-sm">{t('control.noQuizYetHint')}</p>
+        )}
       </>
     );
     status = <ReadinessLine readiness={view.readiness} fallbackCount={view.players.length} />;
@@ -769,7 +920,7 @@ function HostConsole({
   } else if (phase === 'lobby') {
     centre = (
       <>
-        {invite}
+        {inviteFrame}
         {view.standings ? <RoomStandingsPanel standings={view.standings} max={5} /> : null}
         {selectionBlock}
         {/* The rest of the column's height, its settings scrolling under their title: the
@@ -987,33 +1138,46 @@ function HostConsole({
     const answeredTotal = reveal
       ? Object.values(reveal.distribution).reduce((a, b) => a + b, 0)
       : 0;
+    // Looking back, the projection shows the live step, not this one: the console draws it.
+    previewed = roomy && !reviewing;
     centre = (
       <>
         {reviewing ? (
           <ReviewBanner step={t('control.stepQuestion', { n: question.questionIndex + 1 })} />
         ) : null}
-        <Markdown role="heading" aria-level={2} className="text-2xl font-semibold">
-          {question.prompt}
-        </Markdown>
-        <LiveThemeAnswers theme={view.theme}>
-          {reveal && question.type === 'image_choice' ? (
-            <ImageChoiceGrid
-              options={question.options ?? []}
-              correctIds={correct}
-              counts={reveal.distribution}
-              className="max-w-xl"
-            />
-          ) : reveal && question.options?.length && question.type !== 'ordering' ? (
-            <OptionGrid
-              options={question.options}
-              correctIds={correct}
-              counts={reveal.distribution}
-            />
-          ) : reveal ? (
-            <RevealAnswer question={question} reveal={reveal} />
-          ) : null}
-        </LiveThemeAnswers>
-        {reveal ? <AnswerExplanation reveal={reveal} /> : null}
+        {previewed ? (
+          <span className="text-muted-foreground text-sm font-medium">
+            {t('control.questionProgress', {
+              current: question.questionIndex + 1,
+              total: view.totalQuestions,
+            })}
+          </span>
+        ) : (
+          <>
+            <Markdown role="heading" aria-level={2} className="text-2xl font-semibold">
+              {question.prompt}
+            </Markdown>
+            <LiveThemeAnswers theme={view.theme}>
+              {reveal && question.type === 'image_choice' ? (
+                <ImageChoiceGrid
+                  options={question.options ?? []}
+                  correctIds={correct}
+                  counts={reveal.distribution}
+                  className="max-w-xl"
+                />
+              ) : reveal && question.options?.length && question.type !== 'ordering' ? (
+                <OptionGrid
+                  options={question.options}
+                  correctIds={correct}
+                  counts={reveal.distribution}
+                />
+              ) : reveal ? (
+                <RevealAnswer question={question} reveal={reveal} />
+              ) : null}
+            </LiveThemeAnswers>
+            {reveal ? <AnswerExplanation reveal={reveal} /> : null}
+          </>
+        )}
         {view.leaderboard ? (
           <div className="flex flex-col gap-2">
             <SectionTitle>{t('control.leaderboard')}</SectionTitle>
@@ -1064,8 +1228,9 @@ function HostConsole({
         ? view.fifty.struck
         : undefined;
     const key = (view.question?.options ?? []).filter((o) => correctIds?.includes(o.id));
+    previewed = roomy;
     centre = (
-      <article className="flex flex-col gap-4">
+      <article className="flex flex-col gap-4 md:min-h-0 md:flex-1 md:gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="text-muted-foreground text-sm font-medium">
             {t('control.questionProgress', {
@@ -1088,20 +1253,24 @@ function HostConsole({
         {/* Shown still: the projection is the one place that plays the sound; its
             waveform follows where the projection is in it. While the question runs,
             the sound is the transport's to draw, with the host's hand on it. */}
-        <QuestionMediaStage
-          key={view.question?.questionIndex}
-          media={
-            steerable && view.question?.media
-              ? { ...view.question.media, audio: null }
-              : view.question?.media
-          }
-          mode="still"
-          follow={
-            view.question ? followed(view, { questionIndex: view.question.questionIndex }) : null
-          }
-          showHiddenWaveform
-          boxClassName="h-56"
-        />
+        {previewed ? null : (
+          <QuestionMediaStage
+            key={view.question?.questionIndex}
+            media={
+              steerable && view.question?.media
+                ? { ...view.question.media, audio: null }
+                : view.question?.media
+            }
+            mode="still"
+            follow={
+              view.question ? followed(view, { questionIndex: view.question.questionIndex }) : null
+            }
+            showHiddenWaveform
+            // In the 16:9 frame the picture takes the height the rest leaves, up to its own.
+            className="md:min-h-0 md:flex-1"
+            boxClassName="h-56 md:h-full md:max-h-56 md:min-h-16"
+          />
+        )}
         {steerable && view.question?.media ? (
           <ConsoleTransport
             key={view.question.questionIndex}
@@ -1114,31 +1283,35 @@ function HostConsole({
             onGamePause={setPaused}
           />
         ) : null}
-        <Markdown
-          role="heading"
-          aria-level={2}
-          className="max-w-prose text-2xl font-semibold sm:text-3xl"
-        >
-          {view.question?.prompt}
-        </Markdown>
-        <LiveThemeAnswers theme={view.theme}>
-          {view.question?.type === 'image_choice' ? (
-            <ImageChoiceGrid
-              options={view.question.options ?? []}
-              highlightIds={correctIds}
-              struckIds={fiftyStruck}
-              className="max-w-xl"
-            />
-          ) : view.question?.options?.length ? (
-            <OptionGrid
-              options={view.question.options}
-              highlightIds={correctIds}
-              struckIds={fiftyStruck}
-            />
-          ) : (
-            <p className="text-muted-foreground text-sm">{t('control.freeAnswer')}</p>
-          )}
-        </LiveThemeAnswers>
+        {previewed ? null : (
+          <>
+            <Markdown
+              role="heading"
+              aria-level={2}
+              className="max-w-prose text-2xl font-semibold sm:text-3xl md:text-2xl"
+            >
+              {view.question?.prompt}
+            </Markdown>
+            <LiveThemeAnswers theme={view.theme}>
+              {view.question?.type === 'image_choice' ? (
+                <ImageChoiceGrid
+                  options={view.question.options ?? []}
+                  highlightIds={correctIds}
+                  struckIds={fiftyStruck}
+                  className="max-w-xl"
+                />
+              ) : view.question?.options?.length ? (
+                <OptionGrid
+                  options={view.question.options}
+                  highlightIds={correctIds}
+                  struckIds={fiftyStruck}
+                />
+              ) : (
+                <p className="text-muted-foreground text-sm">{t('control.freeAnswer')}</p>
+              )}
+            </LiveThemeAnswers>
+          </>
+        )}
         {key.length ? (
           <p className="text-sm">
             <span className="text-muted-foreground">{t('control.answerKey')}</span>{' '}
@@ -1172,30 +1345,62 @@ function HostConsole({
     );
   }
 
+  // The phone's panes, each said by its icon and its key figure: no label to make room for.
+  const panes = (
+    <div
+      role="tablist"
+      aria-label={t('control.viewSwitch')}
+      className="bg-muted flex rounded-md p-0.5 text-sm"
+    >
+      {paneTabs.map((tab) =>
+        paneTab(tab, pane === tab[0], () => {
+          setPane(tab[0]);
+          if (tab[0] !== 'stage') setSide(tab[0]);
+        }),
+      )}
+    </div>
+  );
+
   return (
-    <section className={cn(CONSOLE_SECTION, 'gap-4')}>
-      {/* Who and where, then what is set for the room: one line when there is room. */}
-      <header className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b pb-3">
-        <div className="min-w-0 flex-1">{rowOne}</div>
-        <div className="w-full empty:hidden">
-          <ChromiumNotice />
-        </div>
-      </header>
-      {/* Whatever the view, the participants and the quiz's outline stay beside it. */}
+    // No page margins at the sides short of a spacious screen (a 22-inch HD, 120rem): on a
+    // narrow one (a phone) the frames and columns reach the edges, the text keeping a short
+    // inset of its own; on a restricted one (tablet, laptop) a thin 0.5rem keeps their corners.
+    <section
+      className={cn(
+        CONSOLE_SECTION,
+        'gap-4 max-lg:-mx-6 md:max-[120rem]:px-2 lg:max-[120rem]:-mx-10',
+        // Nor the page's top margin: 0.5rem under the bar, the height it frees given back.
+        'max-[120rem]:-mt-6 max-[120rem]:min-h-[calc(100dvh-5.5rem)] max-[120rem]:pt-2 lg:max-[120rem]:h-[calc(100dvh-3.875rem)]',
+      )}
+    >
+      {topbar ? createPortal(panes, topbar) : null}
+      {/* No band over the columns: each one heads what it shows — the stage the lobby,
+          the quiz its quiz, the players theirs. */}
       <div
         className={cn(
-          'grid flex-1 items-start gap-5 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[minmax(0,1fr)_auto] lg:items-stretch lg:gap-y-0',
-          wideSide && !noQuiz && '2xl:grid-cols-[minmax(0,1fr)_22rem_22rem]',
+          'grid flex-1 items-start gap-4 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[minmax(0,1fr)_auto] lg:items-stretch lg:gap-y-0',
+          wideSide &&
+            'min-[90rem]:grid-cols-[minmax(0,1fr)_22rem_22rem] min-[120rem]:grid-cols-[minmax(0,1fr)_24rem_24rem]',
         )}
       >
-        <div className="flex min-w-0 flex-col gap-3 lg:min-h-0 lg:overflow-x-hidden lg:overflow-y-auto">
+        <div
+          className={cn(
+            'flex min-w-0 flex-col gap-3 max-md:px-3 lg:min-h-0 lg:overflow-x-hidden lg:overflow-y-auto',
+            pane !== 'stage' && 'max-md:hidden',
+          )}
+        >
+          {/* The lobby, by its name, and what is set for its room: its sound, its settings. */}
+          <div className="flex items-center gap-2">
+            {lobbyTitle}
+            <div className="ml-auto flex shrink-0 items-center gap-2">{roomLook}</div>
+          </div>
+          <div className="empty:hidden">
+            <ChromiumNotice />
+          </div>
           {/* What I look at, and the projection's own window, over what it shows. */}
           <div className="flex flex-wrap items-center gap-2">
             <ViewSwitch tab={tab} onTab={setTab} />
-            <div className="ml-auto flex items-center gap-2">
-              {screenButton}
-              {roomLook}
-            </div>
+            <div className="ml-auto flex items-center gap-2">{screenButton}</div>
           </div>
           {tab === 'screen' ? (
             // The projection's 16:9, scaled to the column. The console's own session: a
@@ -1210,8 +1415,34 @@ function HostConsole({
             <InAudienceLanguage tag={view.language}>
               <ParticipantPreview view={view} pin={pin} />
             </InAudienceLanguage>
+          ) : previewed ? (
+            // The question as the room sees it, at scale: its pictures and answers keep their
+            // proportions. Under it, what only the host sees takes the height left.
+            <div className="flex min-w-0 flex-col gap-3 lg:min-h-0 lg:flex-1">
+              <InAudienceLanguage tag={view.language}>
+                <ScaledStage className="shrink-0 rounded-xl border">
+                  <ScreenSurface pin={pin} view={view} socket={socket} role="preview" fit="box" />
+                </ScaledStage>
+              </InAudienceLanguage>
+              <div className="flex min-h-0 flex-col gap-3 rounded-xl border p-4 lg:flex-1 lg:overflow-y-auto">
+                {centre}
+              </div>
+            </div>
           ) : (
-            <div className="flex min-w-0 flex-col gap-5 lg:min-h-0 lg:flex-1">{centre}</div>
+            // The console in the projection's 16:9, as its own preview: a slide brings its own.
+            <div
+              className={cn(
+                'flex min-w-0 flex-col gap-5',
+                phase === 'lobby' || state === 'SLIDE_SHOW'
+                  ? 'lg:min-h-0 lg:flex-1'
+                  : // Strictly 16:9 from a tablet up, its picture giving way so the rest fits;
+                    // on a phone it takes the height it needs.
+                    // Its answers are sized in em: on a phone a smaller base keeps their words whole.
+                    'shrink-0 rounded-xl border p-5 max-md:-mx-3 max-md:rounded-none max-md:border-x-0 max-md:px-3 max-md:text-[0.75rem] max-md:[&_.qd-answer]:gap-[0.4em] max-md:[&_.qd-answer]:px-[0.6em] md:aspect-video md:overflow-y-auto',
+              )}
+            >
+              {centre}
+            </div>
           )}
         </div>
         {sideColumns}
@@ -1252,18 +1483,24 @@ function ActionBar({
     // Short of room (a narrow centre), where the room is goes on a line of its own above:
     // the controls stay on the left, autoplay and the primary action on the right. Between
     // the two, it takes the room left and wraps its status there, down to 12rem.
-    <div className="bg-background/95 supports-[backdrop-filter]:bg-background/80 @container sticky bottom-0 z-10 -mx-6 mt-auto flex flex-wrap items-center gap-3 border-t px-6 py-3 backdrop-blur lg:col-start-1 lg:row-start-2 lg:mx-0 lg:px-0">
+    <div className="bg-background/95 supports-[backdrop-filter]:bg-background/80 @container sticky bottom-0 z-10 -mx-6 max-lg:mx-0 md:max-lg:px-0 mt-auto flex flex-wrap items-center max-md:flex-nowrap gap-3 border-t px-6 py-3 max-md:gap-2 max-md:px-4 backdrop-blur lg:col-start-1 lg:row-start-2 lg:mx-0 lg:px-0">
       {controls}
       {controls && (phase || status) ? (
         <span className="bg-border hidden h-6 w-px @[48rem]:block" aria-hidden />
       ) : null}
-      <div className="text-muted-foreground order-first flex min-w-0 basis-full items-center gap-3 text-sm @[48rem]:order-none @[48rem]:min-w-48 @[48rem]:flex-1 @[48rem]:basis-0">
+      {/* On a phone the bar is one line: the phase between the controls and the action, its
+          status left out (the panes in the top bar carry the key figures). */}
+      <div className="text-muted-foreground flex min-w-0 items-center gap-3 text-sm md:@max-[48rem]:order-first md:@max-[48rem]:basis-full @[48rem]:min-w-48 @[48rem]:flex-1 @[48rem]:basis-0">
         {phase}
-        {status}
+        <span className="contents max-md:hidden">{status}</span>
       </div>
-      <div className="ml-auto flex items-center gap-3">
+      {/* On a phone the primary action takes a regular button's size and cuts a long name
+          short ("…"): the bar stays one line. */}
+      <div className="ml-auto flex items-center gap-3 max-md:min-w-0 max-md:gap-2">
         {autoplay}
-        {primary}
+        <div className="flex min-w-0 items-center max-md:[&_*]:min-w-0 max-md:[&_button]:block max-md:[&_button]:h-9 max-md:[&_button]:truncate max-md:[&_button]:px-3 max-md:[&_button]:text-sm max-md:[&_svg]:hidden">
+          {primary}
+        </div>
       </div>
     </div>
   );
@@ -1388,6 +1625,7 @@ function OutlineList({
                   <QuestionTypeIcon
                     type={s.question.type}
                     className="size-3.5 shrink-0"
+                    style={{ color: questionTypeColor(s.question.type) }}
                     aria-hidden
                   />
                 ) : null}
@@ -1455,6 +1693,16 @@ function OutlineList({
             (paused ? 'bg-primary/15 ring-primary/60 ring-1 ring-inset' : 'live-step-breathe'),
           lookedAt && 'bg-warning/20',
         );
+        // Each step on its type's faint ground, as on the quiz's timeline; the live and the
+        // reviewed ones keep their own.
+        const tint =
+          current || lookedAt
+            ? undefined
+            : {
+                background: `color-mix(in oklab, ${
+                  s.kind === 'slide' ? 'var(--timeline-slide)' : questionTypeColor(s.question.type)
+                } ${played ? 10 : 20}%, transparent)`,
+              };
         return (
           <li
             key={s.kind === 'slide' ? `s${s.slide.slideIndex}` : `q${s.question.index}`}
@@ -1466,6 +1714,7 @@ function OutlineList({
                 title={t('control.backToLive')}
                 onClick={onBackToLive}
                 className={cn(row, 'hover:bg-primary/20 cursor-pointer')}
+                style={tint}
               >
                 {body}
               </button>
@@ -1475,11 +1724,14 @@ function OutlineList({
                 title={t('control.reviewHint')}
                 onClick={() => onPick?.(target)}
                 className={cn(row, 'group hover:bg-accent cursor-pointer')}
+                style={tint}
               >
                 {body}
               </button>
             ) : (
-              <div className={row}>{body}</div>
+              <div className={row} style={tint}>
+                {body}
+              </div>
             )}
           </li>
         );
@@ -1639,11 +1891,9 @@ function RecapHeader({ view, onRename }: { view: GameView; onRename?: (name: str
     setEditing(false);
     if (draft.trim() !== (view.roomName ?? '')) onRename?.(draft);
   };
-  const steps = view.outline.length;
   return (
-    // It takes the room the row leaves and no more: a long name or title is cut, the row's
-    // chips and views stay on its line.
-    <div className="flex min-w-0 flex-1 basis-48 flex-col">
+    // The stage's head: a long name is cut, never pushed past the column.
+    <div className="flex min-w-0 flex-1 flex-col">
       {editing ? (
         <form
           onSubmit={(e) => {
@@ -1686,16 +1936,6 @@ function RecapHeader({ view, onRename }: { view: GameView; onRename?: (name: str
           ) : null}
         </div>
       )}
-      {view.quizTitle ? (
-        <span className="text-muted-foreground flex min-w-0 gap-1 text-sm" title={view.quizTitle}>
-          <span className="truncate">{view.quizTitle}</span>
-          {steps > 0 ? (
-            <span className="shrink-0">
-              · {t('control.outlineQuestionCount', { count: steps })}
-            </span>
-          ) : null}
-        </span>
-      ) : null}
     </div>
   );
 }
@@ -1991,55 +2231,26 @@ function EndGameButton({
   label,
   offerArchive,
   onConfirm,
-  asMenu = false,
+  open: shown,
+  onClose,
 }: {
   label: string;
   /** Propose d'archiver les résultats (pertinent dès qu'une partie a été jouée). */
   offerArchive?: boolean;
   onConfirm: (archive: boolean) => void;
-  /**
-   * Only in the menu of the button it is joined to (stopping the quiz): closing the
-   * lobby is never at hand while a quiz runs, where it would be taken for stopping it.
-   */
-  asMenu?: boolean;
+  /** Opened from the console's Stop menu: its dialog alone, no button of its own. */
+  open?: boolean;
+  onClose?: () => void;
 }) {
   const { t } = useTranslation(['live', 'common']);
-  const [open, setOpen] = useState(false);
+  const [own, setOwn] = useState(false);
+  const controlled = shown !== undefined;
+  const open = controlled ? shown : own;
+  const setOpen = (v: boolean) => (controlled ? !v && onClose?.() : setOwn(v));
   const [archive, setArchive] = useState(true);
   return (
     <>
-      {asMenu ? (
-        <Popover
-          align="end"
-          className="w-56"
-          trigger={({ toggle, open: menuOpen }) => (
-            <Button
-              type="button"
-              variant="destructive-outline"
-              size="sm"
-              className="rounded-l-none border-l-0 px-2"
-              onClick={toggle}
-              aria-expanded={menuOpen}
-              aria-label={t('control.stopMenu')}
-            >
-              <ChevronDown className="size-4" />
-            </Button>
-          )}
-        >
-          {(close) => (
-            <MenuItem
-              destructive
-              onClick={() => {
-                close();
-                setOpen(true);
-              }}
-            >
-              <Power className="size-4" />
-              {`${label}…`}
-            </MenuItem>
-          )}
-        </Popover>
-      ) : (
+      {controlled ? null : (
         <Tooltip label={t('control.endTooltip')}>
           <Button
             type="button"
@@ -2102,9 +2313,10 @@ function PauseButton({
       onClick={() => onToggle(!paused)}
     >
       {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
-      {paused ? t('control.resume') : t('control.pause')}
+      {/* On a phone its icon alone, its name kept for screen readers. */}
+      <span className="max-md:sr-only">{paused ? t('control.resume') : t('control.pause')}</span>
       {/* Its key, said while the bar has room (the bar is its container). */}
-      <kbd className="text-muted-foreground rounded border px-1 text-[0.65rem] font-normal @max-[44rem]:hidden">
+      <kbd className="text-muted-foreground rounded border px-1 text-[0.65rem] font-normal max-md:hidden @max-[44rem]:hidden">
         {t('control.spaceKey')}
       </kbd>
     </Button>

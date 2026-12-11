@@ -92,6 +92,18 @@ export function JoinAddressPicker({
         <label className="text-muted-foreground" htmlFor="join-address">
           {t('control.joinAddress')}
         </label>
+        {/* Its help beside its name: the select may go to the next line, never the help alone. */}
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="size-7"
+          aria-label={t('control.joinAddressHelpToggle')}
+          aria-expanded={showHelp}
+          onClick={() => setHelp(!showHelp)}
+        >
+          <CircleHelp className="size-4" />
+        </Button>
         <Select
           id="join-address"
           className="h-8 w-auto min-w-[14rem]"
@@ -130,17 +142,6 @@ export function JoinAddressPicker({
             </Button>
           </form>
         ) : null}
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="size-7"
-          aria-label={t('control.joinAddressHelpToggle')}
-          aria-expanded={showHelp}
-          onClick={() => setHelp(!showHelp)}
-        >
-          <CircleHelp className="size-4" />
-        </Button>
       </div>
       {showHelp ? (
         // Why the address matters and where to find it — worded for the situation

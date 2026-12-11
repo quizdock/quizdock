@@ -12,7 +12,7 @@
     "shareByHand": "Copia questo indirizzo e invialo: {{url}}",
     "screenButton": "Finestra di proiezione",
     "screenButtonTooltip": "Apre il grande schermo da proiettare (vista spettatore)",
-    "screenElsewhere": "Proietta da un altro computer",
+    "screenElsewhere": "Proietta da un altro dispositivo",
     "screenElsewhereHint": "Sul computer collegato al proiettore, apri questo indirizzo o scansiona questo codice. Poi digita qui il codice mostrato da quello schermo.",
     "pairCodeLabel": "Codice mostrato su quello schermo",
     "pairButton": "Rendilo la proiezione",
@@ -63,10 +63,14 @@
     "participantsConnected_many": "partecipanti connessi",
     "participantsConnected_other": "partecipanti connessi",
     "outlineQuestionCount_one": "{{count}} domanda",
+    "outlineSlideCount_one": "{{count}} slide",
     "outlineQuestionCount_many": "{{count}} domande",
+    "outlineSlideCount_many": "{{count}} slide",
     "outlineQuestionCount_other": "{{count}} domande",
+    "outlineSlideCount_other": "{{count}} slide",
     "modeAutoTooltip": "Riproduzione automatica: passa da sola alla domanda successiva dopo ogni risultato",
     "modeAuto": "Automatica",
+    "modeAutoShort": "Auto",
     "noParticipants": "Nessun partecipante connesso.",
     "remote": "Partecipa a distanza",
     "banTooltip": "Rimuovi {{nickname}}",
@@ -136,6 +140,7 @@
     "mediaLate": "Ancora in caricamento: {{names}}",
     "startAnyway": "Avvia comunque",
     "changeQuiz": "Cambia quiz",
+    "change": "Cambia",
     "changeQuizTooltip": "Sostituisci il quiz scelto, prima che inizi",
     "changeQuizDescription": "Nessuno ha ancora giocato questo quiz: i partecipanti restano nella sala, che mostra quello nuovo.",
     "closeQuiz": "Interrompi il quiz…",
@@ -293,7 +298,7 @@
       "podium": "Podio"
     },
     "sideTabs": {
-      "outline": "Struttura",
+      "outline": "Quiz",
       "players": "Partecipanti"
     },
     "viewSwitch": "Vista",
@@ -356,6 +361,7 @@
     "columnRank": "Posizione",
     "seeResults": "Vedi i risultati",
     "stopMenu": "Altri modi per fermare",
+    "stop": "Ferma",
     "roomSettings": "Impostazioni della sala",
     "roomTabs": {
       "audio": "Audio",

@@ -12,7 +12,7 @@
     "shareByHand": "Copiez cette adresse et envoyez-la : {{url}}",
     "screenButton": "Fenêtre de projection",
     "screenButtonTooltip": "Ouvre le grand écran à vidéoprojeter (vue spectateur)",
-    "screenElsewhere": "Projeter depuis un autre ordinateur",
+    "screenElsewhere": "Projeter depuis un autre appareil",
     "screenElsewhereHint": "Sur l'ordinateur relié au vidéoprojecteur, ouvrez cette adresse ou scannez ce code. Saisissez ensuite ici le code affiché par cet écran.",
     "pairCodeLabel": "Code affiché sur cet écran",
     "pairButton": "En faire la projection",
@@ -63,10 +63,14 @@
     "participantsConnected_many": "participants connectés",
     "participantsConnected_other": "participants connectés",
     "outlineQuestionCount_one": "{{count}} question",
+    "outlineSlideCount_one": "{{count}} diapositive",
     "outlineQuestionCount_many": "{{count}} questions",
+    "outlineSlideCount_many": "{{count}} diapositives",
     "outlineQuestionCount_other": "{{count}} questions",
+    "outlineSlideCount_other": "{{count}} diapositives",
     "modeAutoTooltip": "Autoplay : passage automatique à la question suivante après chaque résultat",
     "modeAuto": "Autoplay",
+    "modeAutoShort": "Auto",
     "noParticipants": "Aucun participant connecté.",
     "remote": "Participe à distance",
     "banTooltip": "Exclure {{nickname}}",
@@ -136,6 +140,7 @@
     "mediaLate": "Encore en chargement : {{names}}",
     "startAnyway": "Lancer quand même",
     "changeQuiz": "Changer de quiz",
+    "change": "Changer",
     "changeQuizTooltip": "Remplacer le quiz choisi, avant qu’il démarre",
     "changeQuizDescription": "Personne n’a encore joué ce quiz : les participants restent dans le salon, qui affiche le nouveau.",
     "closeQuiz": "Arrêter le quiz…",
@@ -293,7 +298,7 @@
       "podium": "Podium"
     },
     "sideTabs": {
-      "outline": "Déroulé",
+      "outline": "Quiz",
       "players": "Joueurs"
     },
     "viewSwitch": "Vue",
@@ -356,6 +361,7 @@
     "columnRank": "Rang",
     "seeResults": "Voir les résultats",
     "stopMenu": "Autres façons d’arrêter",
+    "stop": "Arrêter",
     "roomSettings": "Réglages du salon",
     "roomTabs": {
       "audio": "Audio",

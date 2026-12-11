@@ -12,7 +12,7 @@
     "shareByHand": "Diese Adresse kopieren und versenden: {{url}}",
     "screenButton": "Projektionsfenster",
     "screenButtonTooltip": "Öffnet die große Ansicht zum Projizieren (Zuschaueransicht)",
-    "screenElsewhere": "Von einem anderen Computer projizieren",
+    "screenElsewhere": "Von einem anderen Gerät projizieren",
     "screenElsewhereHint": "Öffne auf dem Computer am Projektor diese Adresse oder scanne diesen Code. Gib dann hier den Code ein, den dieser Bildschirm anzeigt.",
     "pairCodeLabel": "Code auf diesem Bildschirm",
     "pairButton": "Zur Projektion machen",
@@ -62,9 +62,12 @@
     "participantsConnected_one": "Teilnehmende verbunden",
     "participantsConnected_other": "Teilnehmende verbunden",
     "outlineQuestionCount_one": "{{count}} Frage",
+    "outlineSlideCount_one": "{{count}} Folie",
     "outlineQuestionCount_other": "{{count}} Fragen",
+    "outlineSlideCount_other": "{{count}} Folien",
     "modeAutoTooltip": "Automatischer Ablauf: geht nach jedem Ergebnis automatisch zur nächsten Frage",
     "modeAuto": "Automatik",
+    "modeAutoShort": "Auto",
     "noParticipants": "Keine Teilnehmenden verbunden.",
     "remote": "Nimmt aus der Ferne teil",
     "banTooltip": "{{nickname}} entfernen",
@@ -134,6 +137,7 @@
     "mediaLate": "Lädt noch: {{names}}",
     "startAnyway": "Trotzdem starten",
     "changeQuiz": "Quiz wechseln",
+    "change": "Ändern",
     "changeQuizTooltip": "Das gewählte Quiz vor dem Start ersetzen",
     "changeQuizDescription": "Noch niemand hat dieses Quiz gespielt: Die Teilnehmenden bleiben im Raum, der das neue zeigt.",
     "closeQuiz": "Quiz stoppen…",
@@ -289,7 +293,7 @@
       "podium": "Podium"
     },
     "sideTabs": {
-      "outline": "Ablauf",
+      "outline": "Quiz",
       "players": "Teilnehmende"
     },
     "viewSwitch": "Ansicht",
@@ -351,6 +355,7 @@
     "columnRank": "Rang",
     "seeResults": "Ergebnisse ansehen",
     "stopMenu": "Weitere Möglichkeiten zum Beenden",
+    "stop": "Stoppen",
     "roomSettings": "Lobby-Einstellungen",
     "roomTabs": {
       "audio": "Audio",

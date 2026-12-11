@@ -12,7 +12,7 @@
     "shareByHand": "このアドレスをコピーして送ってください：{{url}}",
     "screenButton": "投影ウィンドウ",
     "screenButtonTooltip": "投影用の大画面を開きます（観覧用表示）",
-    "screenElsewhere": "別のコンピューターから投影",
+    "screenElsewhere": "別のデバイスから投影",
     "screenElsewhereHint": "プロジェクターにつないだコンピューターでこのアドレスを開くか、このコードをスキャンしてください。次に、その画面に表示されたコードをここに入力します。",
     "pairCodeLabel": "その画面に表示されたコード",
     "pairButton": "投影画面にする",
@@ -62,9 +62,12 @@
     "participantsConnected_one": "人が接続中",
     "participantsConnected_other": "人が接続中",
     "outlineQuestionCount_one": "{{count}}問",
+    "outlineSlideCount_one": "{{count}}枚のスライド",
     "outlineQuestionCount_other": "{{count}}問",
+    "outlineSlideCount_other": "{{count}}枚のスライド",
     "modeAutoTooltip": "自動進行：結果のたびに自動で次の問題へ進みます",
     "modeAuto": "自動進行",
+    "modeAutoShort": "自動",
     "noParticipants": "接続している参加者はいません。",
     "remote": "リモートで参加中",
     "banTooltip": "{{nickname}} を退出させる",
@@ -134,6 +137,7 @@
     "mediaLate": "まだ読み込み中：{{names}}",
     "startAnyway": "このまま開始",
     "changeQuiz": "クイズを変更",
+    "change": "変更",
     "changeQuizTooltip": "開始前に、選んだクイズを差し替えます",
     "changeQuizDescription": "このクイズはまだ誰も実施していません。参加者はルームに残り、ルームには新しいクイズが表示されます。",
     "closeQuiz": "クイズを中止…",
@@ -289,7 +293,7 @@
       "podium": "表彰台"
     },
     "sideTabs": {
-      "outline": "構成",
+      "outline": "クイズ",
       "players": "参加者"
     },
     "viewSwitch": "表示",
@@ -351,6 +355,7 @@
     "columnRank": "順位",
     "seeResults": "結果を見る",
     "stopMenu": "その他の停止方法",
+    "stop": "停止",
     "roomSettings": "ロビーの設定",
     "roomTabs": {
       "audio": "オーディオ",

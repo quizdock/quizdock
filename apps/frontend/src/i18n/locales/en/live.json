@@ -12,7 +12,7 @@
     "shareByHand": "Copy this address and send it: {{url}}",
     "screenButton": "Projection window",
     "screenButtonTooltip": "Opens the large screen to project (spectator view)",
-    "screenElsewhere": "Project from another computer",
+    "screenElsewhere": "Project from another device",
     "screenElsewhereHint": "On the computer connected to the projector, open this address or scan this code. Then type here the code that screen shows.",
     "pairCodeLabel": "Code shown on that screen",
     "pairButton": "Make it the projection",
@@ -62,9 +62,12 @@
     "participantsConnected_one": "player connected",
     "participantsConnected_other": "players connected",
     "outlineQuestionCount_one": "{{count}} question",
+    "outlineSlideCount_one": "{{count}} slide",
     "outlineQuestionCount_other": "{{count}} questions",
+    "outlineSlideCount_other": "{{count}} slides",
     "modeAutoTooltip": "Autoplay: automatically moves to the next question after each result",
     "modeAuto": "Autoplay",
+    "modeAutoShort": "Auto",
     "noParticipants": "No players connected.",
     "remote": "Participating remotely",
     "banTooltip": "Remove {{nickname}}",
@@ -134,6 +137,7 @@
     "mediaLate": "Still loading: {{names}}",
     "startAnyway": "Start anyway",
     "changeQuiz": "Change quiz",
+    "change": "Change",
     "changeQuizTooltip": "Replace the quiz picked, before it starts",
     "changeQuizDescription": "Nobody has played this quiz yet: the participants stay in the lobby, which shows the new one.",
     "closeQuiz": "Stop the quiz…",
@@ -289,7 +293,7 @@
       "podium": "Podium"
     },
     "sideTabs": {
-      "outline": "Outline",
+      "outline": "Quiz",
       "players": "Players"
     },
     "viewSwitch": "View",
@@ -351,6 +355,7 @@
     "columnRank": "Rank",
     "seeResults": "See the results",
     "stopMenu": "More ways to stop",
+    "stop": "Stop",
     "roomSettings": "Lobby settings",
     "roomTabs": {
       "audio": "Audio",

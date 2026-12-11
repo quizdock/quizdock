@@ -12,7 +12,7 @@
     "shareByHand": "यह पता कॉपी करके भेजें: {{url}}",
     "screenButton": "प्रोजेक्शन विंडो",
     "screenButtonTooltip": "प्रोजेक्ट करने के लिए बड़ी स्क्रीन खोलता है (दर्शक व्यू)",
-    "screenElsewhere": "दूसरे कंप्यूटर से प्रोजेक्ट करें",
+    "screenElsewhere": "दूसरे डिवाइस से प्रोजेक्ट करें",
     "screenElsewhereHint": "प्रोजेक्टर से जुड़े कंप्यूटर पर यह पता खोलें या यह कोड स्कैन करें। फिर वह स्क्रीन जो कोड दिखाए, उसे यहाँ लिखें।",
     "pairCodeLabel": "उस स्क्रीन पर दिखा कोड",
     "pairButton": "इसे प्रोजेक्शन बनाएँ",
@@ -62,9 +62,12 @@
     "participantsConnected_one": "प्रतिभागी जुड़ा है",
     "participantsConnected_other": "प्रतिभागी जुड़े हैं",
     "outlineQuestionCount_one": "{{count}} प्रश्न",
+    "outlineSlideCount_one": "{{count}} स्लाइड",
     "outlineQuestionCount_other": "{{count}} प्रश्न",
+    "outlineSlideCount_other": "{{count}} स्लाइड",
     "modeAutoTooltip": "ऑटोप्ले: हर नतीजे के बाद अपने-आप अगले प्रश्न पर चला जाता है",
     "modeAuto": "ऑटोप्ले",
+    "modeAutoShort": "ऑटो",
     "noParticipants": "कोई प्रतिभागी नहीं जुड़ा है।",
     "remote": "दूर से भाग ले रहे हैं",
     "banTooltip": "{{nickname}} को हटाएँ",
@@ -134,6 +137,7 @@
     "mediaLate": "अभी भी लोड हो रहा है: {{names}}",
     "startAnyway": "फिर भी शुरू करें",
     "changeQuiz": "क्विज़ बदलें",
+    "change": "बदलें",
     "changeQuizTooltip": "शुरू होने से पहले चुना गया क्विज़ बदलें",
     "changeQuizDescription": "यह क्विज़ अभी किसी ने नहीं खेला है: प्रतिभागी रूम में रहते हैं, जो नया क्विज़ दिखाता है।",
     "closeQuiz": "क्विज़ रोकें…",
@@ -289,7 +293,7 @@
       "podium": "विजेता मंच"
     },
     "sideTabs": {
-      "outline": "रूपरेखा",
+      "outline": "क्विज़",
       "players": "प्रतिभागी"
     },
     "viewSwitch": "व्यू",
@@ -351,6 +355,7 @@
     "columnRank": "रैंक",
     "seeResults": "नतीजे देखें",
     "stopMenu": "रोकने के और तरीके",
+    "stop": "रोकें",
     "roomSettings": "लॉबी सेटिंग्स",
     "roomTabs": {
       "audio": "ऑडियो",
