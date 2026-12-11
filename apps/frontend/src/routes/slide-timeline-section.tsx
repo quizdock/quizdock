@@ -1,4 +1,11 @@
-import { type MediaPosition, type MediaStyle, type WaveformSize } from '@quiz-dock/contracts';
+import {
+  elementRefusal,
+  type MediaPosition,
+  type MediaStyle,
+  mediaPositionRefusal,
+  stepFacts,
+  type WaveformSize,
+} from '@quiz-dock/contracts';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckboxField } from '@/components/ui/checkbox-field';
@@ -77,18 +84,19 @@ export function SlideTimelineSection({
   const audioMs = useAssetDurationMs(audioMediaId);
   const close = () => setSelected(null);
 
-  const choices: AddChoice[] = [
-    { kind: 'image', refused: visual ? t('timeline.refused.oneSlideVisual') : null },
-    { kind: 'video', refused: visual ? t('timeline.refused.oneSlideVisual') : null },
-    {
-      kind: 'audio',
-      refused: audioMediaId
-        ? t('timeline.refused.oneSlideAudio')
-        : videoTakesSound
-          ? t('timeline.refused.slideVideoSound')
-          : null,
-    },
-  ];
+  // What the rules read of the slide: its media, its video's own sound.
+  const facts = stepFacts({
+    step: 'slide',
+    type: 'slide',
+    elements: [visual, !!audioMediaId && 'audio'],
+    videoSound: videoTakesSound,
+  });
+  const refusal = (code: string | null) =>
+    code ? t(`timeline.${code}` as 'timeline.layoutNeedsVisual') : null;
+  const choices: AddChoice[] = (['image', 'video', 'audio'] as const).map((kind) => ({
+    kind,
+    refused: refusal(elementRefusal(kind, facts)),
+  }));
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -110,7 +118,7 @@ export function SlideTimelineSection({
           view: { value: view, onChange: setView },
           layout: {
             open: () => setLayingOut(true),
-            refused: visual ? null : t('timeline.layoutNeedsVisual'),
+            refused: refusal(mediaPositionRefusal(facts)),
           },
           reset:
             visual || audioMediaId || value.displayDelayS !== null

@@ -1,4 +1,12 @@
-import { effectiveTimeLimitS, OPEN_END_S, slideMediaHoldMs } from '@quiz-dock/contracts';
+import {
+  effectiveTimeLimitS,
+  type ElementKindName,
+  elementKinds,
+  OPEN_END_S,
+  slideMediaHoldMs,
+  startOf,
+  type StepPhase,
+} from '@quiz-dock/contracts';
 
 /**
  * What a question or a slide plays, and when, as the editor's timeline draws it
@@ -59,6 +67,19 @@ export interface StepTimeline {
 export { OPEN_END_S };
 
 const seconds = (ms: number) => Math.ceil(ms / 1000);
+
+/**
+ * Where an element of a kind starts, by its kind's anchor (SPECIFICATIONS-STEP-MODEL §6):
+ * the step's phases given, its offset added, never after `latestS`.
+ */
+export function kindStart(
+  kind: ElementKindName,
+  phases: Record<StepPhase, number>,
+  offsetS = 0,
+  latestS?: number,
+): number {
+  return startOf(elementKinds.get(kind)!.anchor, phases, offsetS, latestS);
+}
 
 /** A later element that shares a row with an earlier one, at the same time, sits over it. */
 function lower(elements: Omit<TimelineElement, 'lowered'>[]): TimelineElement[] {
@@ -127,7 +148,9 @@ export function questionTimeline(q: {
     phases.push({ kind: 'stretch', from: open + q.timeLimitS, to: mediaEnd });
     if (mediaClosed > mediaEnd) phases.push({ kind: 'tail', from: mediaEnd, to: mediaClosed });
   }
-  const hintFrom = q.hint ? Math.min(open + q.hint.afterS, mediaClosed) : 0;
+  // The phases the elements hang on; the answers' end moves once a hint's sound holds them.
+  const at = { start: 0, answersOpen: open, answersClosed: mediaClosed, answerShown: mediaClosed };
+  const hintFrom = q.hint ? kindStart('hint', at, q.hint.afterS, mediaClosed) : 0;
   const hintSoundS = q.hint?.soundMs ? q.hint.soundMs / 1000 : 0;
   // A hint's sound outlasting the answers stretches the question, as a question's media does.
   const hintHeld = hintSoundS ? hintFrom + hintSoundS + q.tailS : 0;
@@ -147,19 +170,28 @@ export function questionTimeline(q: {
     });
   }
   const end = (len: number | null) => (len === null ? closed : Math.min(len, closed));
+  at.answersClosed = closed;
+  at.answerShown = closed;
   const elements: Omit<TimelineElement, 'lowered'>[] = [];
   if (q.visual === 'image') {
-    elements.push({ kind: 'image', from: 0, visualTo: closed, audioTo: null, lengthS: null });
+    elements.push({
+      kind: 'image',
+      from: kindStart('image', at),
+      visualTo: closed,
+      audioTo: null,
+      lengthS: null,
+    });
   }
   if (q.visual === 'image' && q.revealS) {
     // Over the picture, from the answers' opening: sharp at the latest when they close.
-    const to = Math.min(open + q.revealS, open + q.timeLimitS);
-    elements.push({ kind: 'reveal', from: open, visualTo: to, audioTo: null, lengthS: to - open });
+    const from = kindStart('reveal', at);
+    const to = Math.min(from + q.revealS, open + q.timeLimitS);
+    elements.push({ kind: 'reveal', from, visualTo: to, audioTo: null, lengthS: to - from });
   }
   if (q.visual === 'video') {
     elements.push({
       kind: 'video',
-      from: 0,
+      from: kindStart('video', at),
       visualTo: end(mediaS),
       audioTo: end(mediaS),
       lengthS: mediaS,
@@ -168,7 +200,7 @@ export function questionTimeline(q: {
   if (q.audio) {
     elements.push({
       kind: 'audio',
-      from: 0,
+      from: kindStart('audio', at),
       visualTo: null,
       audioTo: end(mediaS),
       lengthS: mediaS,
@@ -190,13 +222,13 @@ export function questionTimeline(q: {
     });
   }
   if (q.fifty) {
-    const from = Math.min(open + q.fifty.afterS, closed);
+    const from = kindStart('fifty', at, q.fifty.afterS, closed);
     elements.push({ kind: 'fifty', from, visualTo: closed, audioTo: null, lengthS: null });
   }
   if (q.explanation && shown > 0) {
     elements.push({
       kind: 'explanation',
-      from: closed,
+      from: kindStart('explanation', at),
       visualTo: total,
       audioTo: null,
       lengthS: q.answerShownS ?? null,
