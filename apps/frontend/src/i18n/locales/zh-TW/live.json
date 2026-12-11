@@ -13,7 +13,7 @@
     "screenButton": "投影視窗",
     "screenButtonTooltip": "打開用於投影的大螢幕（觀眾視角）",
     "screenElsewhere": "從另一台裝置投影",
-    "screenElsewhereHint": "在連接投影機的電腦上開啟此網址或掃描此 QR 碼，然後在此輸入該螢幕顯示的代碼。",
+    "screenElsewhereHint": "在連接投影機的裝置上開啟此網址或掃描此 QR 碼，然後在此輸入該螢幕顯示的代碼。",
     "pairCodeLabel": "該螢幕顯示的代碼",
     "pairButton": "設為投影",
     "paired": "該螢幕現在是房間的投影。",

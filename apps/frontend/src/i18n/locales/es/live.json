@@ -13,7 +13,7 @@
     "screenButton": "Ventana de proyección",
     "screenButtonTooltip": "Abre la pantalla grande para proyectar (vista de espectador)",
     "screenElsewhere": "Proyectar desde otro dispositivo",
-    "screenElsewhereHint": "En el ordenador conectado al proyector, abre esta dirección o escanea este código. Luego escribe aquí el código que muestra esa pantalla.",
+    "screenElsewhereHint": "En el dispositivo conectado al proyector, abre esta dirección o escanea este código. Luego escribe aquí el código que muestra esa pantalla.",
     "pairCodeLabel": "Código que muestra esa pantalla",
     "pairButton": "Convertirla en la proyección",
     "paired": "Esa pantalla es ahora la proyección de la sala.",

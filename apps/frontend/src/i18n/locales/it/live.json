@@ -13,7 +13,7 @@
     "screenButton": "Finestra di proiezione",
     "screenButtonTooltip": "Apre il grande schermo da proiettare (vista spettatore)",
     "screenElsewhere": "Proietta da un altro dispositivo",
-    "screenElsewhereHint": "Sul computer collegato al proiettore, apri questo indirizzo o scansiona questo codice. Poi digita qui il codice mostrato da quello schermo.",
+    "screenElsewhereHint": "Sul dispositivo collegato al proiettore, apri questo indirizzo o scansiona questo codice. Poi digita qui il codice mostrato da quello schermo.",
     "pairCodeLabel": "Codice mostrato su quello schermo",
     "pairButton": "Rendilo la proiezione",
     "paired": "Quello schermo è ora la proiezione della stanza.",

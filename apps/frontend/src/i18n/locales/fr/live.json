@@ -13,7 +13,7 @@
     "screenButton": "Fenêtre de projection",
     "screenButtonTooltip": "Ouvre le grand écran à vidéoprojeter (vue spectateur)",
     "screenElsewhere": "Projeter depuis un autre appareil",
-    "screenElsewhereHint": "Sur l'ordinateur relié au vidéoprojecteur, ouvrez cette adresse ou scannez ce code. Saisissez ensuite ici le code affiché par cet écran.",
+    "screenElsewhereHint": "Sur l'appareil relié au vidéoprojecteur, ouvrez cette adresse ou scannez ce code. Saisissez ensuite ici le code affiché par cet écran.",
     "pairCodeLabel": "Code affiché sur cet écran",
     "pairButton": "En faire la projection",
     "paired": "Cet écran est maintenant la projection du salon.",
