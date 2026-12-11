@@ -415,7 +415,7 @@
       "listen": "Il media è in riproduzione, ancora nessuna risposta: {{seconds}} s",
       "answers": "Risposte: durata minima {{seconds}} s",
       "display": "Visualizzazione: {{seconds}} s",
-      "manual": "Manuale: chi conduce va avanti",
+      "manual": "Manuale: il conduttore va avanti",
       "stretch": "Prolungato dal media: +{{seconds}} s",
       "tail": "Pausa dopo il media: {{seconds}} s (impostazione del quiz)",
       "answer": "Risposta giusta mostrata: {{seconds}} s (modalità auto)",
@@ -453,26 +453,26 @@
       "audio": "Audio",
       "audioHint": "Canale audio",
       "reveal": "Rivelazione progressiva",
-      "revealHint": "L'immagine diventa nitida mentre la sala risponde",
+      "revealHint": "L’immagine diventa nitida mentre la sala risponde",
       "explanation": "Spiegazione",
       "explanationHint": "Mostrata con la risposta giusta",
       "hint": "Indizio",
       "hintHint": "Un aiuto durante la domanda, in cambio di parte dei suoi punti"
     },
     "refused": {
-      "imageChoice": "Una scelta di immagini non ha un'immagine né un video propri.",
-      "oneVisual": "Una domanda ha un'immagine o un video, non entrambi.",
+      "imageChoice": "Una scelta per immagini non ha un’immagine né un video propri.",
+      "oneVisual": "Una domanda ha un’immagine o un video, non entrambi.",
       "videoHasSound": "Mai un video e un audio: il video ha il suo.",
       "oneAudio": "Un audio per domanda.",
       "oneVideo": "Un video per slide.",
       "oneSlideAudio": "Un audio per slide.",
       "slideVideoSound": "Il video riproduce il proprio suono: disattivalo per aggiungere un audio.",
-      "revealNeedsImage": "Rivelazione progressiva: aggiungi prima un'immagine.",
+      "revealNeedsImage": "Rivelazione progressiva: aggiungi prima un’immagine.",
       "oneReveal": "Una rivelazione per immagine.",
       "pollExplanation": "Un sondaggio non ha una risposta giusta da spiegare.",
       "oneExplanation": "Una spiegazione per domanda.",
       "oneHint": "Un indizio per domanda.",
-      "oneSlideVisual": "Una slide mostra un'immagine o un video, non entrambi."
+      "oneSlideVisual": "Una slide mostra un’immagine o un video, non entrambi."
     },
     "clearConfirm": {
       "title": "Rimuovere tutti i media?",
@@ -480,18 +480,18 @@
       "confirm": "Rimuovi"
     },
     "layout": "Layout",
-    "layoutNeedsVisual": "Layout: aggiungi prima un'immagine o un video.",
+    "layoutNeedsVisual": "Layout: aggiungi prima un’immagine o un video.",
     "layoutApply": "Applica",
     "layoutDescription": {
-      "bottom": "L'immagine o il video sotto il testo, le risposte sotto.",
-      "top": "L'immagine o il video sopra il testo, le risposte sotto.",
-      "left": "L'immagine o il video a sinistra, il testo accanto, le risposte sotto.",
-      "right": "Il testo a sinistra, l'immagine o il video accanto, le risposte sotto.",
-      "behind": "Il testo sopra l'immagine o il video, reso leggibile dal colore e dal contorno del blocco Sfondo; le risposte sotto, fuori dal media.",
-      "alone": "L'immagine o il video al posto del testo: il conduttore legge la domanda. I telefoni la mostrano comunque; le risposte restano sotto."
+      "bottom": "L’immagine o il video sotto il testo, le risposte sotto.",
+      "top": "L’immagine o il video sopra il testo, le risposte sotto.",
+      "left": "L’immagine o il video a sinistra, il testo accanto, le risposte sotto.",
+      "right": "Il testo a sinistra, l’immagine o il video accanto, le risposte sotto.",
+      "behind": "Il testo sopra l’immagine o il video, reso leggibile dal colore e dal contorno del blocco Sfondo; le risposte sotto, fuori dal media.",
+      "alone": "L’immagine o il video al posto del testo: il conduttore legge la domanda. I telefoni la mostrano comunque; le risposte restano sotto."
     },
     "picture": {
-      "behindNote": "Dietro il testo, il media riempie l'area: vale solo il punto di inquadratura.",
+      "behindNote": "Dietro il testo, il media riempie l’area: vale solo il punto di inquadratura.",
       "fit": "Riempimento",
       "fitValue": {
         "contain": "Intera",
@@ -506,7 +506,7 @@
         "right": "Destra"
       },
       "reveal": "Rivelazione progressiva",
-      "revealHint": "Sfocata mentre si legge la domanda, l'immagine diventa nitida dall'apertura delle risposte, anche sui telefoni.",
+      "revealHint": "Sfocata mentre si legge la domanda, l’immagine diventa nitida dall’apertura delle risposte, anche sui telefoni.",
       "revealSeconds": "Nitida dopo (s)",
       "ratio": "Proporzioni",
       "ratioFile": "Del file",
@@ -549,16 +549,16 @@
     "totalOpen": "{{seconds}} s, poi il conduttore va avanti",
     "explanationHint": "Mostrata sugli schermi con la risposta giusta, finché resta.",
     "hint": {
-      "text": "Testo dell'indizio",
+      "text": "Testo dell’indizio",
       "textPlaceholder": "È stata scelta nel 1923",
       "textHint": "{{n}} / {{max}} caratteri",
-      "afterS": "Dopo l'apertura (s)",
+      "afterS": "Dopo l’apertura (s)",
       "penalty": "Penalità (%)",
-      "rule": "Le risposte date dopo l'indizio perdono il {{penalty}} % dei punti della domanda; la serie non viene toccata. Il conduttore può disattivare gli indizi.",
-      "image": "Immagine (facoltativa se c'è un testo)",
+      "rule": "Le risposte date dopo l’indizio perdono il {{penalty}} % dei punti della domanda; la serie non viene toccata. Il conduttore può disattivare gli indizi.",
+      "image": "Immagine (facoltativa se c’è un testo)",
       "video": "Video",
       "audio": "Suono",
-      "videoExcludesImage": "Un video prende il posto dell'immagine.",
+      "videoExcludesImage": "Un video prende il posto dell’immagine.",
       "videoExcluded": "C’è già un’immagine o un suono: un video porta entrambi.",
       "videoHasSound": "Il video porta il proprio suono.",
       "soundRule": "Il suo suono parte una volta alla rivelazione e prevale su quello della domanda; più lungo delle risposte, allunga la domanda."
@@ -566,15 +566,15 @@
     "removeElement": "Rimuovi questo elemento",
     "embeddedVideo": "Un video incorporato: può solo essere rimosso.",
     "slideLayoutDescription": {
-      "bottom": "L'immagine o il video sotto i blocchi.",
-      "top": "L'immagine o il video sopra i blocchi.",
-      "left": "L'immagine o il video a sinistra, i blocchi accanto.",
-      "right": "I blocchi a sinistra, l'immagine o il video accanto.",
-      "behind": "L'immagine o il video riempie la slide, i blocchi sopra (il video di una slide finora).",
-      "alone": "L'immagine o il video da solo, al posto dei blocchi."
+      "bottom": "L’immagine o il video sotto i blocchi.",
+      "top": "L’immagine o il video sopra i blocchi.",
+      "left": "L’immagine o il video a sinistra, i blocchi accanto.",
+      "right": "I blocchi a sinistra, l’immagine o il video accanto.",
+      "behind": "L’immagine o il video riempie la slide, i blocchi sopra (il video di una slide finora).",
+      "alone": "L’immagine o il video da solo, al posto dei blocchi."
     },
     "conflicts": "Conflitti: {{n}}",
-    "conflictTip": "Il suono dell'indizio copre quello della domanda: in gioco prevale l'indizio."
+    "conflictTip": "Il suono dell’indizio copre quello della domanda: in gioco prevale l’indizio."
   },
   "preview": {
     "view": "Anteprima (vista del partecipante)",
@@ -814,7 +814,7 @@
     "groupMedia": "Posizionare il media",
     "emptyOnly": "per una slide vuota: questa ha dei contenuti",
     "welcomeTitle": "Benvenuti a {title}",
-    "welcomeText": "Partecipa su {join} con il PIN **{pin}**",
+    "welcomeText": "Entra su {join} con il PIN **{pin}**",
     "layout": {
       "title": "Titolo",
       "titleSubtitle": "Titolo e sottotitolo",

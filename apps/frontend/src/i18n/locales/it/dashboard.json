@@ -115,9 +115,9 @@
       "auto": {
         "label": "Pulizia automatica",
         "on": "Attiva: ogni ora viene eliminato ciò che nulla usa, senza chiedere.",
-        "off": "Disattivata: nulla viene eliminato finché non rivede l’elenco.",
+        "off": "Disattivata: nulla viene eliminato finché non rivedi l’elenco.",
         "confirmTitle": "Pulire senza chiedere?",
-        "risk": "Ogni ora, i media che nulla usa da un giorno vengono eliminati senza esserle mostrati prima.",
+        "risk": "Ogni ora, i media che nulla usa da un giorno vengono eliminati senza esserti mostrati prima.",
         "forGood": "Eliminati definitivamente: non si conserva alcuna copia, nulla li riporta indietro.",
         "confirm": "Attiva",
         "keepOff": "Lascia disattivata",
@@ -125,7 +125,7 @@
       },
       "list": {
         "title": "Media che nulla usa",
-        "hint": "Tolga la spunta a ciò che vuole tenere. Un media riutilizzato dall’apertura di questo elenco viene comunque tenuto.",
+        "hint": "Togli la spunta a ciò che vuoi tenere. Un media riutilizzato dall’apertura di questo elenco viene comunque tenuto.",
         "summary": "{{picked}} di {{count}} · {{size}}",
         "files": "File su disco senza media",
         "filesSummary_one": "{{count}} file · {{size}}",
@@ -217,7 +217,7 @@
       "size": "Dimensione",
       "owners": "Proprietari",
       "usages": "Usato",
-      "credit": "Crediti",
+      "credit": "Credito",
       "added": "Aggiunto",
       "openFile": "Apri il file in una nuova scheda",
       "close": "Chiudi"
