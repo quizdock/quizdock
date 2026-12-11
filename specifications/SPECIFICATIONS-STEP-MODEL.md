@@ -139,6 +139,10 @@ What a step type or an element is, is spread across the code rather than said on
     arrangements of SLIDE-LAYOUTS §3 (title, title and text, columns, section, quote, welcome…);
   - the **media position** is one setting shared by every layout and every step type: `top`, `bottom`, `left`,
     `right`, `behind`, `alone`. It is written once, not repeated in each layout.
+- **Media options choose their arrangement**: a step whose options are media (`mediaOptions`) picks how they sit —
+  automatic, one row (pictures taller than wide), one column (panoramas), or the two-column grid every answer uses
+  today (#92). Automatic reads the pictures' shape. The phone's tiles, colour and shape only, take the same
+  arrangement, so an answer still sits at the same place in the room and in the hand.
 - **Tested as a grid**: each layout, with each media position, has its render tests on every screen and at the sizes
   the screens use, its zones empty, filled and overfull (the shrinking rule: the secondary gives way, never the main).
 - **The blocks are deprecated, kept as a legacy fallback**: a slide written with blocks keeps them and is drawn by
