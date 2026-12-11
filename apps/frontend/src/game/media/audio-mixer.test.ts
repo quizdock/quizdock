@@ -136,11 +136,11 @@ describe('audio mixer (SPECIFICATIONS-MEDIA §9)', () => {
     const mixer = mod.getMixer()!;
     const strip = mixer.strips.music as unknown as { level: FakeGain; duck: FakeGain };
     mod.setBusLevel('music', 0.4);
-    mod.setBusDucked('music', true);
+    mod.setBusDuck('music', 0.32);
     expect(strip.level.gain.targets).toEqual([0.4]);
-    expect(strip.duck.gain.targets).toEqual([0]);
-    mod.setBusDucked('music', false);
-    expect(strip.duck.gain.targets).toEqual([0, 1]);
+    expect(strip.duck.gain.targets).toEqual([0.32]);
+    mod.setBusDuck('music', 1, 0.5);
+    expect(strip.duck.gain.targets).toEqual([0.32, 1]);
     mod.setBusLevel('sfx', 3); // clamped
     expect((mixer.strips.sfx.level as unknown as FakeGain).gain.targets).toEqual([1]);
   });

@@ -1405,6 +1405,18 @@ describe('GameEngine (characterization)', () => {
       expect((await game.getRoom(pin))!.audienceLanguage).toBe('tr');
     });
 
+    it("the audience's language changes during a quiz too, never in an ended room", async () => {
+      await seed(snapshotOf([question()]));
+      await engine.start(pin, HOST);
+      await engine.setOptions(pin, HOST, { audienceLanguage: 'de' });
+      expect((await game.getRoom(pin))!.audienceLanguage).toBe('de');
+      expect(roomOf<{ language: string }>('game:media').at(-1)!.language).toBe('de');
+      await setGame({ state: 'ENDED' });
+      await expect(engine.setOptions(pin, HOST, { audienceLanguage: 'tr' })).rejects.toThrow(
+        'session.ended',
+      );
+    });
+
     it('is refused once the room has ended', async () => {
       await seed(snapshotOf([question()]), { state: 'ENDED' });
       await expect(engine.nextQuiz(pin, HOST, 'quiz-2')).rejects.toThrow(

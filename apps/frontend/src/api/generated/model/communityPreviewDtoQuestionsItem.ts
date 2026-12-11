@@ -6,7 +6,6 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { CommunityPreviewDtoQuestionsItemAcceptedAnswersItem } from './communityPreviewDtoQuestionsItemAcceptedAnswersItem';
-import type { CommunityPreviewDtoQuestionsItemAudioTarget } from './communityPreviewDtoQuestionsItemAudioTarget';
 import type { CommunityPreviewDtoQuestionsItemBackgroundGradient } from './communityPreviewDtoQuestionsItemBackgroundGradient';
 import type { CommunityPreviewDtoQuestionsItemBackgroundStyle } from './communityPreviewDtoQuestionsItemBackgroundStyle';
 import type { CommunityPreviewDtoQuestionsItemFifty } from './communityPreviewDtoQuestionsItemFifty';
@@ -53,8 +52,6 @@ export type CommunityPreviewDtoQuestionsItem = {
      * @nullable
      */
   revealDelayS: number | null;
-  /** @nullable */
-  audioTarget: CommunityPreviewDtoQuestionsItemAudioTarget;
   waveformSize: CommunityPreviewDtoQuestionsItemWaveformSize;
   mediaPosition: CommunityPreviewDtoQuestionsItemMediaPosition;
   /** @nullable */

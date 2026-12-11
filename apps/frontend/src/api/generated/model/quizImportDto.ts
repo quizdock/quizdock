@@ -5,7 +5,6 @@
  * API REST du builder de quiz et des restitutions
  * OpenAPI spec version: 0.1.0
  */
-import type { QuizImportDtoAudioTarget } from './quizImportDtoAudioTarget';
 import type { QuizImportDtoImportReport } from './quizImportDtoImportReport';
 import type { QuizImportDtoStatus } from './quizImportDtoStatus';
 import type { QuizImportDtoThemeBuiltin } from './quizImportDtoThemeBuiltin';
@@ -26,12 +25,6 @@ export interface QuizImportDto {
      * @maximum 9007199254740991
      */
   mediaTailS: number;
-  /**
-     * @minimum -9007199254740991
-     * @maximum 9007199254740991
-     */
-  loudnessTargetLufs: number;
-  audioTarget: QuizImportDtoAudioTarget;
   /** @nullable */
   themeId: string | null;
   /** @nullable */

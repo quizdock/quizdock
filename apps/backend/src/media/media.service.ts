@@ -85,6 +85,12 @@ function sourceSha256Of(fields: Record<string, unknown>): string | null {
 /** How long an unused media may wait for the form it was uploaded from. */
 export const ORPHAN_GRACE_MS = 24 * 60 * 60 * 1000;
 
+/**
+ * The instance's choice (`instance_setting`) to delete unused media without asking:
+ * `on`, or absent (off, the default). Off, only an administrator deletes them.
+ */
+export const AUTO_CLEANUP_KEY = 'media.auto-cleanup';
+
 /** A stored file is named after the SHA-256 of its bytes. */
 const BLOB_FILE = /^[0-9a-f]{64}$/;
 /** A write that did not finish (renamed to its blob name once complete), one per upload. */
@@ -529,10 +535,13 @@ export class MediaService implements OnModuleInit {
   ): Promise<void> {
     const unique = [...new Set(held)].filter((id): id is string => !!id && !stillHeld.includes(id));
     try {
+      // Off, what a save let go waits in the administrator's clean-up list.
+      if (unique.length > 0 && !(await this.autoCleanup())) return;
       if (unique.length > 0 && (await this.newerData()).length === 0) {
         const live = await this.liveSnapshots();
         for (const id of unique) {
           if (live.some((snap) => snap.includes(id)) || (await this.isReferenced(id))) continue;
+          if (await this.inMusicSetting(id)) continue;
           await this.deleteAsset(id);
         }
       }
@@ -554,32 +563,74 @@ export class MediaService implements OnModuleInit {
     return this.newer;
   }
 
+  /** Whether unused media go without an administrator (`AUTO_CLEANUP_KEY`); off by default. */
+  async autoCleanup(): Promise<boolean> {
+    const row = await this.prisma.instanceSetting.findUnique({ where: { key: AUTO_CLEANUP_KEY } });
+    return row?.value === 'on';
+  }
+
   /**
    * Media of any kind that nothing uses and that were uploaded long enough ago
    * not to be waiting in an open editor: an upload whose form was abandoned, an
-   * image taken out of a text, or a media kept earlier because a session was
-   * still playing it.
+   * image taken out of a text, a media a save let go, or one kept earlier because
+   * a session was still playing it. Oldest first.
    */
+  async unusedMedia(olderThanMs = ORPHAN_GRACE_MS): Promise<string[]> {
+    return this.stillUnused(undefined, olderThanMs);
+  }
+
+  /**
+   * Deletes those of `ids` that nothing uses, checked again now (one used since it
+   * was listed is kept). Returns the ids deleted.
+   */
+  async deleteUnused(ids: string[], olderThanMs = ORPHAN_GRACE_MS): Promise<string[]> {
+    if (ids.length === 0) return [];
+    const deleted: string[] = [];
+    for (const id of await this.stillUnused(ids, olderThanMs)) {
+      await this.deleteAsset(id);
+      deleted.push(id);
+    }
+    return deleted;
+  }
+
+  /** Every unused media past the grace period, deleted (the automatic clean-up). */
   async sweepOrphans(olderThanMs = ORPHAN_GRACE_MS): Promise<number> {
-    const orphans = await this.prisma.mediaAsset.findMany({
+    return (await this.deleteUnused(await this.unusedMedia(olderThanMs), olderThanMs)).length;
+  }
+
+  /** Of `ids` (all media when left out), those nothing uses, past the grace period. */
+  private async stillUnused(ids: string[] | undefined, olderThanMs: number): Promise<string[]> {
+    const candidates = await this.prisma.mediaAsset.findMany({
       where: {
+        ...(ids ? { id: { in: ids } } : {}),
         createdAt: { lt: new Date(Date.now() - olderThanMs) },
         // The instance's media are kept for the hosts, used or not (#62).
         instance: false,
         ...Object.fromEntries(MEDIA_SLOTS.map((slot) => [slot, { none: {} }])),
       },
       select: { id: true },
+      orderBy: { createdAt: 'asc' },
     });
-    if (orphans.length === 0) return 0;
+    if (candidates.length === 0) return [];
+    // Live sessions and open rooms (their music and effects) hold media too.
     const live = await this.liveSnapshots();
-    let removed = 0;
-    for (const { id } of orphans) {
+    const unused: string[] = [];
+    for (const { id } of candidates) {
       // The slots are ruled out above; texts, archives and live sessions still need the full check.
       if (live.some((snap) => snap.includes(id)) || (await this.isReferenced(id))) continue;
-      await this.deleteAsset(id);
-      removed++;
+      if (await this.inMusicSetting(id)) continue;
+      unused.push(id);
     }
-    return removed;
+    return unused;
+  }
+
+  /** The blobs no media holds, past the grace period: what `sweepUnusedBlobs` deletes. */
+  async unusedBlobs(olderThanMs = ORPHAN_GRACE_MS): Promise<{ count: number; bytes: number }> {
+    const blobs = await this.prisma.mediaBlob.findMany({
+      where: { assets: { none: {} }, createdAt: { lt: new Date(Date.now() - olderThanMs) } },
+      select: { sizeBytes: true },
+    });
+    return { count: blobs.length, bytes: blobs.reduce((n, b) => n + Number(b.sizeBytes), 0) };
   }
 
   /**
@@ -809,6 +860,16 @@ export class MediaService implements OnModuleInit {
     );
     const sounds = await Promise.all(rooms.map((k) => this.redis.hget(k, 'sounds')));
     return [...snapshots, ...sounds.filter((v): v is string => typeof v === 'string')];
+  }
+
+  /**
+   * Whether a host's saved music setting plays the sound: the clean-up keeps it, though
+   * its owner may still delete it (the setting's period then plays nothing).
+   */
+  private async inMusicSetting(id: string): Promise<boolean> {
+    const [row] = await this.prisma.$queryRaw<{ used: boolean }[]>`
+      SELECT EXISTS (SELECT 1 FROM music_setting WHERE periods::text LIKE ${`%${id}%`}) AS used`;
+    return row?.used ?? true;
   }
 
   /** A media row, then its file if no other media shares it. */

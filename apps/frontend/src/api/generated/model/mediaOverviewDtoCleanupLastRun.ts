@@ -5,6 +5,7 @@
  * API REST du builder de quiz et des restitutions
  * OpenAPI spec version: 0.1.0
  */
+import type { MediaOverviewDtoCleanupLastRunBy } from './mediaOverviewDtoCleanupLastRunBy';
 
 /**
  * @nullable
@@ -31,4 +32,5 @@ export type MediaOverviewDtoCleanupLastRun = {
      */
   files: number;
   at: string;
+  by?: MediaOverviewDtoCleanupLastRunBy;
 } | null;

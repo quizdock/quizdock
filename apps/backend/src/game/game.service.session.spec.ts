@@ -99,7 +99,6 @@ describe('GameService: the hashes of a new session (integration)', () => {
       state: 'LOBBY',
       currentIndex: '-1',
       totalQuestions: '1',
-      audioTarget: '',
       mediaWaitUntil: '0',
       mediaLeadMs: '',
       title: 'Harbours',
@@ -127,7 +126,12 @@ describe('GameService: the hashes of a new session (integration)', () => {
       unknown
     >;
     expect(sounds).toMatchObject({ tick: false, ding: false, countdown: false, gong: false });
-    expect(sounds.musicUrl).toBeNull();
+    // No music anywhere until the host picks a sound.
+    expect(
+      Object.values(sounds.music as Record<string, { source: { kind: string } }>).map(
+        (p) => p.source.kind,
+      ),
+    ).toEqual(Array(6).fill('none'));
   });
 
   it('tells a player what joining asks, in one read of the room and its game', async () => {
@@ -163,7 +167,7 @@ describe('GameService: the hashes of a new session (integration)', () => {
       where: { id: question.id },
       data: { answerExplanation: 'Because.' },
     });
-    await game.refreshSnapshot(gameId);
+    await game.refreshSnapshot(gameId, pin);
     expect((await game.getSnapshot(gameId))?.questions[0].answerExplanation).toBe('Because.');
     // Another GameService (a restart) reads the same from Redis.
     const restarted = new GameService(prisma, redis);
@@ -224,17 +228,16 @@ describe('GameService: the hashes of a new session (integration)', () => {
     });
   });
 
-  it("opens the next game with the room's pace and audio target", async () => {
+  it("opens the next game with the room's pace", async () => {
     const { pin } = await game.createSession(ownerId, { quizId });
     pins.push(pin);
     const first = (await redis.hget(gameKeys.room(pin), 'gameId')) as never;
-    await redis.hset(gameKeys.game(first), { mode: 'auto', audioTarget: 'everyone' });
+    await redis.hset(gameKeys.game(first), { mode: 'auto' });
     const next = await game.openGame(pin, quizId);
     expect(await redis.hgetall(gameKeys.game(next))).toMatchObject({
       state: 'LOBBY',
       currentIndex: '-1',
       mode: 'auto',
-      audioTarget: 'everyone',
       paused: '0',
       slideIndex: '-1',
     });

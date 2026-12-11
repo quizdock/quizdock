@@ -102,6 +102,39 @@ describe('the preview’s moments of a question', () => {
     });
   });
 
+  it('a 50:50 adds its own, in time order with the hint; at once with it, one moment', () => {
+    const fifty = { afterS: 5, penaltyPct: 30 };
+    expect(previewSteps(question({ fifty } as never))).toEqual([
+      'reading',
+      'answers',
+      'fifty',
+      'answer',
+    ]);
+    expect(previewSteps(question({ hint: HINT, fifty } as never))).toEqual([
+      'reading',
+      'answers',
+      'fifty',
+      'hint',
+      'answer',
+    ]);
+    expect(
+      previewSteps(question({ hint: HINT, fifty: { ...fifty, afterS: 12 } } as never)),
+    ).toEqual(['reading', 'answers', 'hint', 'answer']);
+  });
+
+  it('on the 50:50 the struck answers show, not the hint still to come; later, both', () => {
+    const q = question({ hint: HINT, fifty: { afterS: 5, penaltyPct: 30 } } as never);
+    q.options[1] = { ...q.options[1], struck: true } as never;
+    expect(view(q, 'fifty')).toMatchObject({
+      stillAtS: 5,
+      hint: null,
+      fifty: { struck: ['b'], penaltyPct: 30 },
+    });
+    expect(view(q, 'hint')).toMatchObject({ stillAtS: 12, fifty: { struck: ['b'] } });
+    expect(view(q, 'hint').hint).not.toBeNull();
+    expect(view(q, 'answers').fifty).toBeNull();
+  });
+
   it('the phone counts down the reading, then shows the hint over its answers', () => {
     const q = question({ hint: HINT } as never);
     const reading = render(<ParticipantPreview view={view(q, 'reading')} note={false} />);

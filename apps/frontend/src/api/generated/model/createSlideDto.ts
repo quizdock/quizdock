@@ -5,7 +5,6 @@
  * API REST du builder de quiz et des restitutions
  * OpenAPI spec version: 0.1.0
  */
-import type { CreateSlideDtoAudioTarget } from './createSlideDtoAudioTarget';
 import type { CreateSlideDtoBackgroundStyle } from './createSlideDtoBackgroundStyle';
 import type { CreateSlideDtoBlocksItem } from './createSlideDtoBlocksItem';
 import type { CreateSlideDtoGradient } from './createSlideDtoGradient';
@@ -51,8 +50,6 @@ export interface CreateSlideDto {
      */
   audioMediaId?: string | null;
   waveformSize?: CreateSlideDtoWaveformSize;
-  /** @nullable */
-  audioTarget?: CreateSlideDtoAudioTarget;
   textTone?: CreateSlideDtoTextTone;
   textOutline?: boolean;
   /**

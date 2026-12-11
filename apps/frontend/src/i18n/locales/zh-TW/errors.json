@@ -259,5 +259,10 @@
     "duplicate_quiz": "一個測驗在選集中只能出現一次。",
     "quiz_not_found": "無法新增該測驗：它既不是你的，也未與你分享。",
     "nothing_to_save": "這個房間沒有示範過可儲存到選集的測驗。"
+  },
+  "music": {
+    "name_invalid": "設定名稱為 1 到 60 個字元。",
+    "name_taken": "您已有同名的設定。",
+    "not_found": "此音樂設定已不存在。"
   }
 }

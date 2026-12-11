@@ -27,6 +27,7 @@ const overview = {
       strayFiles: { count: 0, bytes: 0 },
       guard: 'database_older',
       lastRun: null,
+      auto: false,
     },
   },
 };
@@ -84,6 +85,105 @@ describe('AdminMediaPage', () => {
     expect(await screen.findByText('night-market.webp')).toBeInTheDocument();
     expect(screen.getByText(/Billy, Alice/)).toBeInTheDocument();
     expect(screen.getByText('dans 2 quiz')).toBeInTheDocument();
+  });
+
+  it('lists what a clean-up deletes by kind, every row ticked; what is unticked stays', async () => {
+    const fetchMock = mockApi([
+      me(['admin']),
+      overview,
+      files,
+      {
+        method: 'GET',
+        path: '/admin/media/cleanup',
+        body: {
+          media: [
+            {
+              id: 'm2',
+              url: '/api/v1/media/m2',
+              kind: 'image',
+              mime: 'image/webp',
+              name: 'cream-tea.webp',
+              sizeBytes: 151_000,
+              owner: 'host',
+              createdAt: '2026-12-07T10:00:00.000Z',
+              file: 'b2',
+              shared: false,
+              durationMs: null,
+              peaks: [],
+            },
+            {
+              id: 'm3',
+              url: '/api/v1/media/m3',
+              kind: 'audio',
+              mime: 'audio/mp4',
+              name: 'piano.m4a',
+              sizeBytes: 1_100_000,
+              owner: 'host',
+              createdAt: '2026-12-09T10:00:00.000Z',
+              file: 'b3',
+              shared: false,
+              durationMs: 30_000,
+              peaks: [],
+            },
+          ],
+          files: { count: 1, bytes: 100_000 },
+          guard: null,
+        },
+      },
+      {
+        method: 'POST',
+        path: '/admin/media/cleanup',
+        body: {
+          ran: true,
+          result: { adopted: 0, media: 1, blobs: 0, files: 1, names: ['piano.m4a'] },
+        },
+      },
+    ]);
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'Revoir et nettoyer…' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Médias que rien n’utilise' });
+    expect(await within(dialog).findByText('cream-tea.webp')).toBeInTheDocument();
+    expect(within(dialog).getByText('Images')).toBeInTheDocument();
+    expect(within(dialog).getByText('Audios')).toBeInTheDocument();
+    expect(within(dialog).getByText('Fichiers sur disque sans média')).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('checkbox', { name: 'Supprimer cream-tea.webp' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Supprimer 2 éléments · libère/ }));
+    await waitFor(() => {
+      const post = fetchMock.mock.calls.find(
+        ([url, opts]) =>
+          String(url).includes('/admin/media/cleanup') &&
+          (opts as RequestInit | undefined)?.method === 'POST',
+      );
+      expect(JSON.parse(String((post?.[1] as RequestInit).body))).toEqual({
+        media: ['m3'],
+        files: true,
+      });
+    });
+    expect(
+      await screen.findByText('Supprimés : 1 médias, 1 fichiers sur disque.'),
+    ).toBeInTheDocument();
+  });
+
+  it('automatic clean-up is off; turning it on goes through the warning', async () => {
+    const fetchMock = mockApi([
+      me(['admin']),
+      overview,
+      files,
+      { method: 'PUT', path: '/admin/media/auto-cleanup', status: 204 },
+    ]);
+    renderPage();
+    const toggle = await screen.findByRole('switch', { name: 'Nettoyage automatique' });
+    expect(toggle).toHaveAttribute('aria-checked', 'false');
+    fireEvent.click(toggle);
+    const dialog = await screen.findByRole('dialog', { name: 'Nettoyer sans demander ?' });
+    expect(within(dialog).getByText(/Supprimés pour de bon/)).toBeInTheDocument();
+    const put = () =>
+      fetchMock.mock.calls.find(([url]) => String(url).includes('/admin/media/auto-cleanup'));
+    expect(put()).toBeUndefined();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Activer' }));
+    await waitFor(() =>
+      expect(JSON.parse(String((put()?.[1] as RequestInit).body))).toEqual({ on: true }),
+    );
   });
 
   it('lists what deleting a file breaks before deleting it', async () => {

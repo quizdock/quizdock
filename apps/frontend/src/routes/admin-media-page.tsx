@@ -6,8 +6,9 @@ import {
   Library,
   List as ListIcon,
   Music,
+  Pause,
+  Play,
   Plus,
-  RefreshCw,
   Trash2,
   Upload,
   X,
@@ -29,11 +30,12 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Input } from '@/components/ui/input';
 import { Pagination } from '@/components/ui/pagination';
 import { Segmented } from '@/components/ui/segmented';
+import { Switch } from '@/components/ui/switch';
 import { FilterField } from '@/components/ui/filter-field';
 import { Select } from '@/components/ui/select';
 import { WaveformPlayer } from '@/components/waveform-player';
 import { formatDimensions } from '@/lib/dimensions';
-import { formatAgo, formatBytes } from '@/lib/format';
+import { formatAgo, formatBytes, formatDate } from '@/lib/format';
 import { readyForUpload } from '@/lib/media-pipeline';
 import { useStoredView } from '@/lib/use-stored-view';
 import { type MediaKind, MediaCheckError } from '@/lib/media-prepare';
@@ -46,16 +48,19 @@ import {
   mediaAdminControllerDeleteFile,
   mediaAdminControllerRemove,
   useMediaAdminControllerAddFile,
+  useMediaAdminControllerAutoCleanup,
+  useMediaAdminControllerCleanUp,
+  useMediaAdminControllerCleanupList,
   useMediaAdminControllerDeleteFile,
   useMediaAdminControllerFiles,
   useMediaAdminControllerOverview,
   useMediaAdminControllerRemove,
   useMediaAdminControllerSetCredit,
-  useMediaAdminControllerSweep,
   useMediaAdminControllerUsages,
 } from '../api/generated/admin/admin';
 import type {
   MediaAdminControllerFilesParams,
+  MediaCleanupListDtoMediaItem,
   MediaFilesPageDtoItemsItem,
 } from '../api/generated/model';
 import { LoadFailed, Spinner } from '@/components/ui/loading';
@@ -106,7 +111,7 @@ const KIND_ICON = {
 
 /**
  * The instance's media, for administrators (#54): what the volume holds and
- * who fills it, what the clean-up has to do (and running it now), and every
+ * who fills it, what the clean-up has to do (reviewed, then confirmed), and every
  * file — with its owners and usages — which may be deleted even when used
  * (moderation), once the page has said what that breaks.
  */
@@ -123,24 +128,22 @@ export function AdminMediaPage() {
 function Overview() {
   const { t, i18n } = useTranslation('dashboard');
   const overview = useMediaAdminControllerOverview();
-  const sweep = useMediaAdminControllerSweep();
+  const setAuto = useMediaAdminControllerAutoCleanup();
   const refreshAll = useRefreshAll();
   const [notice, setNotice] = useState<string | null>(null);
+  const [reviewing, setReviewing] = useState(false);
+  const [askAuto, setAskAuto] = useState(false);
   const data = overview.data?.data;
   const bytes = (n: number) => formatBytes(n, i18n.language);
 
-  const runNow = async () => {
+  const changeAuto = async (on: boolean) => {
+    setAskAuto(false);
     setNotice(null);
     try {
-      const { data: res } = await sweep.mutateAsync();
-      setNotice(
-        res.ran && res.result
-          ? t('mediaAdmin.cleanup.done', res.result)
-          : t('mediaAdmin.cleanup.busy'),
-      );
+      await setAuto.mutateAsync({ data: { on } });
       await refreshAll();
     } catch (err) {
-      setNotice(apiErrorText(err, t('mediaAdmin.cleanup.failed')));
+      setNotice(apiErrorText(err, t('mediaAdmin.cleanup.auto.failed')));
     }
   };
 
@@ -216,21 +219,34 @@ function Overview() {
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
           <span className="text-muted-foreground text-sm">
             {cleanup.lastRun
-              ? t('mediaAdmin.cleanup.lastRun', {
+              ? t(`mediaAdmin.cleanup.lastRun.${cleanup.lastRun.by ?? 'unknown'}`, {
                   ago: formatAgo(cleanup.lastRun.at, i18n.language),
                 })
               : t('mediaAdmin.cleanup.neverRun')}
           </span>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={sweep.isPending}
-            onClick={() => void runNow()}
-          >
-            <RefreshCw className={sweep.isPending ? 'size-4 animate-spin' : 'size-4'} />
-            {t('mediaAdmin.cleanup.runNow')}
+          <Button type="button" size="sm" onClick={() => setReviewing(true)}>
+            <Trash2 className="size-4" />
+            {t('mediaAdmin.cleanup.review')}
           </Button>
+        </div>
+        {/* Off by default: on, the hourly pass deletes without showing anything first. */}
+        <div className="border-border flex items-start gap-3 border-t pt-3">
+          <Switch
+            checked={cleanup.auto}
+            disabled={setAuto.isPending}
+            aria-labelledby="auto-cleanup-label"
+            aria-describedby="auto-cleanup-hint"
+            onCheckedChange={(on) => (on ? setAskAuto(true) : void changeAuto(false))}
+            className="mt-0.5"
+          />
+          <div className="flex flex-col gap-0.5 text-sm">
+            <span id="auto-cleanup-label" className="font-medium">
+              {t('mediaAdmin.cleanup.auto.label')}
+            </span>
+            <span id="auto-cleanup-hint" className="text-muted-foreground">
+              {t(cleanup.auto ? 'mediaAdmin.cleanup.auto.on' : 'mediaAdmin.cleanup.auto.off')}
+            </span>
+          </div>
         </div>
         {notice ? (
           <p role="status" className="text-muted-foreground text-sm">
@@ -238,7 +254,287 @@ function Overview() {
           </p>
         ) : null}
       </Card>
+      {reviewing ? (
+        <CleanupDialog
+          onClose={() => setReviewing(false)}
+          onDone={async (text) => {
+            setReviewing(false);
+            setNotice(text);
+            await refreshAll();
+          }}
+        />
+      ) : null}
+      <ConfirmDialog
+        open={askAuto}
+        destructive
+        title={t('mediaAdmin.cleanup.auto.confirmTitle')}
+        confirmLabel={t('mediaAdmin.cleanup.auto.confirm')}
+        cancelLabel={t('mediaAdmin.cleanup.auto.keepOff')}
+        onCancel={() => setAskAuto(false)}
+        onConfirm={() => void changeAuto(true)}
+      >
+        <div className="flex flex-col gap-2 text-sm">
+          <p>{t('mediaAdmin.cleanup.auto.risk')}</p>
+          <p>{t('mediaAdmin.cleanup.auto.forGood')}</p>
+          <p className="text-muted-foreground">{t('mediaAdmin.cleanup.auto.off')}</p>
+        </div>
+      </ConfirmDialog>
     </div>
+  );
+}
+
+/** The clean-up list's sections, in this order; a kind with nothing to delete is left out. */
+const CLEANUP_KINDS = ['image', 'audio', 'video', 'icon', 'font'] as const;
+
+/**
+ * What a clean-up would delete, by kind, then the files on disk nothing points to:
+ * every row ticked, the administrator unticks what to keep, then confirms.
+ */
+function CleanupDialog({
+  onClose,
+  onDone,
+}: {
+  onClose: () => void;
+  onDone: (notice: string) => Promise<void>;
+}) {
+  const { t, i18n } = useTranslation('dashboard');
+  const list = useMediaAdminControllerCleanupList({ query: { gcTime: 0 } });
+  const cleanUp = useMediaAdminControllerCleanUp();
+  const [kept, setKept] = useState<Set<string>>(() => new Set());
+  const [keepFiles, setKeepFiles] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const data = list.data?.data;
+  const bytes = (n: number) => formatBytes(n, i18n.language);
+
+  const media = data?.media ?? [];
+  const picked = media.filter((m) => !kept.has(m.id));
+  const files = data && data.files.count > 0 && !keepFiles ? data.files : null;
+  // A file goes only once every media on it goes: one kept keeps it.
+  const keptFiles = new Set(media.filter((m) => kept.has(m.id)).map((m) => m.file));
+  const freeing = (list: MediaCleanupListDtoMediaItem[]) =>
+    distinctFiles(list.filter((m) => !m.shared && !kept.has(m.id) && !keptFiles.has(m.file)));
+  const freed = freeing(media).bytes + (files?.bytes ?? 0);
+  const count = picked.length + (files?.count ?? 0);
+  const toggle = (ids: string[], keep: boolean) =>
+    setKept((prev) => {
+      const next = new Set(prev);
+      ids.forEach((id) => (keep ? next.add(id) : next.delete(id)));
+      return next;
+    });
+
+  const confirm = async () => {
+    setError(null);
+    try {
+      const { data: res } = await cleanUp.mutateAsync({
+        data: { media: picked.map((m) => m.id), files: !!files },
+      });
+      await onDone(
+        res.ran && res.result
+          ? t('mediaAdmin.cleanup.cleaned', {
+              media: res.result.media,
+              files: res.result.blobs + res.result.files,
+            })
+          : t('mediaAdmin.cleanup.busy'),
+      );
+    } catch (err) {
+      setError(apiErrorText(err, t('mediaAdmin.cleanup.failed')));
+    }
+  };
+
+  return (
+    <ConfirmDialog
+      open
+      wide
+      destructive
+      title={t('mediaAdmin.cleanup.list.title')}
+      description={t('mediaAdmin.cleanup.list.hint')}
+      confirmLabel={
+        count > 0
+          ? t('mediaAdmin.cleanup.list.delete', { count, size: bytes(freed) })
+          : t('mediaAdmin.cleanup.list.nothing')
+      }
+      confirmDisabled={!data || count === 0 || cleanUp.isPending}
+      onCancel={onClose}
+      onConfirm={() => void confirm()}
+    >
+      {list.isError && !data ? (
+        <LoadFailed error={list.error} />
+      ) : !data ? (
+        <Spinner label={t('mediaAdmin.loading')} showLabel className="text-sm" />
+      ) : media.length === 0 && data.files.count === 0 ? (
+        <p className="text-muted-foreground text-sm">{t('mediaAdmin.cleanup.list.empty')}</p>
+      ) : (
+        <div className="flex max-h-[60vh] flex-col gap-4 overflow-y-auto text-sm">
+          {CLEANUP_KINDS.map((kind) => {
+            const rows = media.filter((m) => m.kind === kind);
+            if (rows.length === 0) return null;
+            const on = rows.filter((m) => !kept.has(m.id));
+            const sectionBytes = freeing(rows).bytes;
+            const label = t(`mediaAdmin.kind.${kind}`);
+            return (
+              <section key={kind} className="flex flex-col gap-1">
+                <label className="border-border flex cursor-pointer items-center gap-2 border-b py-1.5 font-semibold">
+                  <SectionBox
+                    all={on.length === rows.length}
+                    some={on.length > 0}
+                    onChange={(all) =>
+                      toggle(
+                        rows.map((m) => m.id),
+                        all,
+                      )
+                    }
+                  />
+                  <span className="flex-1">{label}</span>
+                  <span className="text-muted-foreground text-xs font-normal tabular-nums">
+                    {t('mediaAdmin.cleanup.list.summary', {
+                      picked: on.length,
+                      count: rows.length,
+                      size: bytes(sectionBytes),
+                    })}
+                  </span>
+                </label>
+                <ul className="flex flex-col">
+                  {rows.map((m) => (
+                    <CleanupRow
+                      key={m.id}
+                      media={m}
+                      checked={!kept.has(m.id)}
+                      onToggle={() => toggle([m.id], !kept.has(m.id))}
+                    />
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+          {data.files.count > 0 ? (
+            <label className="border-border flex cursor-pointer items-center gap-2 border-b py-1.5 font-semibold">
+              <input
+                type="checkbox"
+                checked={!keepFiles}
+                onChange={() => setKeepFiles((v) => !v)}
+              />
+              <span className="flex-1">{t('mediaAdmin.cleanup.list.files')}</span>
+              <span className="text-muted-foreground text-xs font-normal tabular-nums">
+                {t('mediaAdmin.cleanup.list.filesSummary', {
+                  count: data.files.count,
+                  size: bytes(data.files.bytes),
+                })}
+              </span>
+            </label>
+          ) : null}
+          {data.guard ? (
+            <p className="text-warning-text flex items-start gap-1.5">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+              {t(`mediaAdmin.cleanup.guard.${data.guard}`)}
+            </p>
+          ) : null}
+        </div>
+      )}
+      {error ? (
+        <p role="alert" className="text-destructive mt-2 text-sm">
+          {error}
+        </p>
+      ) : null}
+    </ConfirmDialog>
+  );
+}
+
+/** The files under these media: two media sharing one count once, as they free it once. */
+function distinctFiles(media: MediaCleanupListDtoMediaItem[]): { count: number; bytes: number } {
+  const sizes = new Map(media.map((m) => [m.file, m.sizeBytes]));
+  return { count: sizes.size, bytes: [...sizes.values()].reduce((a, b) => a + b, 0) };
+}
+
+/** A section's box: ticked when all are, mixed when some are. */
+function SectionBox({
+  all,
+  some,
+  onChange,
+}: {
+  all: boolean;
+  some: boolean;
+  /** `true`: untick them all (keep them); `false`: tick them all. */
+  onChange: (keepAll: boolean) => void;
+}) {
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (ref.current) ref.current.indeterminate = some && !all;
+  }, [all, some]);
+  return <input ref={ref} type="checkbox" checked={all} onChange={() => onChange(all)} />;
+}
+
+/** A media of the clean-up list: what it shows or plays, its name, owner, date, size. */
+function CleanupRow({
+  media,
+  checked,
+  onToggle,
+}: {
+  media: MediaCleanupListDtoMediaItem;
+  checked: boolean;
+  onToggle: () => void;
+}) {
+  const { t, i18n } = useTranslation('dashboard');
+  const name = media.name ?? formatName(media.mime);
+  return (
+    <li className={cn('flex items-center gap-2 py-1', !checked && 'opacity-60')}>
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={onToggle}
+        aria-label={t('mediaAdmin.cleanup.list.tick', { name })}
+      />
+      {media.kind === 'audio' ? (
+        <SoundPreview url={media.url} name={name} />
+      ) : (
+        <Thumb file={media} className="h-8 w-11" />
+      )}
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate">{name}</span>
+        <span className="text-muted-foreground text-xs">
+          {media.owner} · {formatDate(media.createdAt, i18n.language)}
+          {media.shared ? ` · ${t('mediaAdmin.cleanup.list.shared')}` : ''}
+        </span>
+      </span>
+      <span className="text-muted-foreground text-xs tabular-nums">
+        {formatBytes(media.sizeBytes, i18n.language)}
+      </span>
+    </li>
+  );
+}
+
+/** A sound of the clean-up list, heard before deciding. */
+function SoundPreview({ url, name }: { url: string; name: string }) {
+  const { t } = useTranslation('dashboard');
+  const audio = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
+  return (
+    <>
+      <Button
+        type="button"
+        size="icon"
+        variant="outline"
+        className="h-8 w-11"
+        aria-label={t(playing ? 'mediaAdmin.cleanup.list.pause' : 'mediaAdmin.cleanup.list.play', {
+          name,
+        })}
+        onClick={() => {
+          const el = audio.current;
+          if (!el) return;
+          if (el.paused) void el.play().catch(() => undefined);
+          else el.pause();
+        }}
+      >
+        {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
+      </Button>
+      <audio
+        ref={audio}
+        src={url}
+        preload="none"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => setPlaying(false)}
+      />
+    </>
   );
 }
 
@@ -849,7 +1145,13 @@ function BulkDeleteDialog({
 }
 
 /** A file's thumbnail. */
-function Thumb({ file, className }: { file: MediaFilesPageDtoItemsItem; className: string }) {
+function Thumb({
+  file,
+  className,
+}: {
+  file: Pick<MediaFilesPageDtoItemsItem, 'kind' | 'url'>;
+  className: string;
+}) {
   const Icon = KIND_ICON[file.kind];
   return (
     <span

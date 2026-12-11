@@ -28,6 +28,8 @@ interface Mixer {
   ctx: AudioContext;
   strips: Record<Bus, Strip>;
   master: GainNode;
+  /** What leaves the page: the limiter's output, measured for the room's meter. */
+  out: AudioNode;
 }
 
 /** How fast a bus moves to a new level (s, the time constant of the ramp). */
@@ -56,7 +58,7 @@ export function getMixer(): Mixer | null {
     level.connect(duck).connect(master);
     strips[bus] = { level, duck };
   }
-  mixer = { ctx, strips, master };
+  mixer = { ctx, strips, master, out: limiter };
   // What this device chose before (its volume, mute and trims) holds from the start.
   master.gain.value = masterValue();
   for (const bus of BUSES) strips[bus].level.gain.value = busValue(bus);
@@ -79,10 +81,13 @@ export function setBusLevel(bus: Bus, value: number): void {
   if (m) ramp(m.strips[bus].level.gain, m.ctx, clamp(value));
 }
 
-/** Steps a bus aside (`true`) or back (`false`): the music while a question plays its own sound. */
-export function setBusDucked(bus: Bus, ducked: boolean): void {
+/**
+ * Lowers a bus to `level` (0..1) of its own, or back to it (1): the music under
+ * the game's other moments. `rampS`: the ramp's time constant, the quick one when omitted.
+ */
+export function setBusDuck(bus: Bus, level: number, rampS = RAMP_S): void {
   const m = getMixer();
-  if (m) ramp(m.strips[bus].duck.gain, m.ctx, ducked ? 0 : 1);
+  if (m) m.strips[bus].duck.gain.setTargetAtTime(clamp(level), m.ctx.currentTime, rampS);
 }
 
 /**
@@ -132,7 +137,10 @@ const deviceListeners = new Set<() => void>();
  */
 export const faderGain = (position: number) => clamp(position) ** 3;
 
-const masterValue = () => (device.muted ? 0 : faderGain(device.volume));
+/** The room's master (the console's volume button), on the projection only. */
+let roomMaster = 1;
+
+const masterValue = () => (device.muted ? 0 : faderGain(device.volume) * faderGain(roomMaster));
 const busValue = (bus: Bus) =>
   device.mutes[bus] ? 0 : clamp(faderGain(roomLevels[bus]) * faderGain(device.trims[bus]));
 
@@ -150,6 +158,32 @@ function saveDevice(next: DeviceSound): void {
 export function setRoomLevel(bus: Bus, value: number): void {
   roomLevels[bus] = clamp(value);
   setBusLevel(bus, busValue(bus));
+}
+
+/** The room's master, from the console: over this device's own volume. */
+export function setRoomMaster(level: number): void {
+  roomMaster = clamp(level);
+  const m = getMixer();
+  if (m) ramp(m.master.gain, m.ctx, masterValue());
+}
+
+let analyser: AnalyserNode | null = null;
+let frame: Float32Array<ArrayBuffer> | null = null;
+
+/** The peak of what the page plays right now (0..1), for the room's meter. */
+export function outputPeak(): number {
+  const m = getMixer();
+  if (!m || m.ctx.state !== 'running') return 0;
+  if (!analyser) {
+    analyser = m.ctx.createAnalyser();
+    analyser.fftSize = 1024;
+    m.out.connect(analyser);
+    frame = new Float32Array(analyser.fftSize);
+  }
+  analyser.getFloatTimeDomainData(frame!);
+  let peak = 0;
+  for (const v of frame!) peak = Math.max(peak, Math.abs(v));
+  return peak;
 }
 
 /** This device's volume (MASTER). */
@@ -365,21 +399,31 @@ export function playBuffer(
 export function loopTrack(
   buffer: AudioBuffer,
   bus: Bus,
-  { fadeInS = FADE_IN_S, fadeOutS = FADE_OUT_S }: { fadeInS?: number; fadeOutS?: number } = {},
-): { play: () => void; hold: () => void } {
+  {
+    fadeInS = FADE_IN_S,
+    fadeOutS = FADE_OUT_S,
+    gain = 1,
+  }: {
+    fadeInS?: number;
+    fadeOutS?: number;
+    /** Its own level: its loudness correction, as a linear gain. */
+    gain?: number;
+  } = {},
+): { play: () => void; hold: (fadeS?: number) => void; rewind: () => void } {
   let source: AudioBufferSourceNode | null = null;
   let own: GainNode | null = null;
   let startedAt = 0;
   let offset = 0;
-  const hold = () => {
+  /** `fadeS`: a fade of its own (shorter, to make way for a sound at once), else `fadeOutS`. */
+  const hold = (fadeS = fadeOutS) => {
     const m = mixer;
     if (!m || !source || !own) return;
     const now = m.ctx.currentTime;
     offset = (offset + (now - startedAt)) % buffer.duration;
     own.gain.cancelScheduledValues(now);
     own.gain.setValueAtTime(own.gain.value, now);
-    own.gain.linearRampToValueAtTime(0, now + fadeOutS);
-    source.stop(now + fadeOutS + 0.02);
+    own.gain.linearRampToValueAtTime(0, now + fadeS);
+    source.stop(now + fadeS + 0.02);
     source = null;
     own = null;
   };
@@ -392,12 +436,16 @@ export function loopTrack(
     own = m.ctx.createGain();
     const now = m.ctx.currentTime;
     own.gain.setValueAtTime(0, now);
-    own.gain.linearRampToValueAtTime(1, now + fadeInS);
+    own.gain.linearRampToValueAtTime(gain, now + fadeInS);
     source.connect(own).connect(m.strips[bus].level);
     source.start(now, offset);
     startedAt = now;
   };
-  return { play, hold };
+  /** Back to its beginning, for its next play (a period that restarts its music). */
+  const rewind = () => {
+    if (!source) offset = 0;
+  };
+  return { play, hold, rewind };
 }
 
 /** For the tests: forget the mixer and this device's choices. */

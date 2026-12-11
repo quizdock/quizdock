@@ -261,5 +261,10 @@
     "duplicate_quiz": "Un quiz n’apparaît qu’une fois dans une sélection.",
     "quiz_not_found": "Ce quiz ne peut pas être ajouté : il n’est ni à vous ni partagé avec vous.",
     "nothing_to_save": "Ce salon n’a joué aucun quiz que vous puissiez garder dans une sélection."
+  },
+  "music": {
+    "name_invalid": "Le nom d’un réglage fait de 1 à 60 caractères.",
+    "name_taken": "Un de vos réglages porte déjà ce nom.",
+    "not_found": "Ce réglage de musique n’existe plus."
   }
 }

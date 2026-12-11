@@ -478,7 +478,7 @@ export function mediaTests(ctx: GameContext): void {
     }
   }, 15_000);
 
-  it('lets the host pick who hears the sound in the lobby, and no longer once started', async () => {
+  it('lets the host pick who hears the sound for the room, before and during a quiz (SPECIFICATIONS-MEDIA §11)', async () => {
     const asset = await prisma.mediaAsset.create({
       data: {
         ownerId: hostUserId,
@@ -494,7 +494,6 @@ export function mediaTests(ctx: GameContext): void {
       title: 'Audio target test',
       status: 'ready',
       questionCount: 1,
-      audioTarget: 'projection',
       questions: {
         create: {
           orderIndex: 0,
@@ -520,12 +519,13 @@ export function mediaTests(ctx: GameContext): void {
         screen.once('game:media', resolve),
       );
       await screen.emitWithAck('spectator:join', { pin });
-      expect((await attached).audioTarget).toBe('projection'); // the quiz's
+      expect((await attached).audioTarget).toBe('projection_remote'); // a new room's
 
+      // The room's setting (SPECIFICATIONS-MEDIA §11): every device hears of it.
       const changed = new Promise<{ audioTarget: string }>((resolve) =>
         screen.once('game:media', resolve),
       );
-      host.emit('host:options', { pin, audioTarget: 'everyone' });
+      host.emit('host:sounds', { pin, audioTarget: 'everyone' });
       expect((await changed).audioTarget).toBe('everyone');
 
       // Every device, the room's included, gets the sound meant for every device — from the lobby.
@@ -544,9 +544,18 @@ export function mediaTests(ctx: GameContext): void {
       host.emit('host:start', { pin });
       expect((await started).audioTarget).toBe('everyone');
 
-      const refused = new Promise<{ code: string }>((resolve) => host.once('error', resolve));
-      host.emit('host:options', { pin, audioTarget: 'projection' });
-      expect((await refused).code).toBe('session.options_locked');
+      // Changed during the quiz: the room keeps it, the devices hear of it.
+      const during = new Promise<{ audioTarget: string }>((resolve) =>
+        screen.once('game:media', resolve),
+      );
+      host.emit('host:sounds', { pin, audioTarget: 'projection' });
+      expect((await during).audioTarget).toBe('projection');
+      // A value not ours changes nothing.
+      const kept = new Promise<{ audioTarget: string }>((resolve) =>
+        host.once('room:sounds', resolve),
+      );
+      host.emit('host:sounds', { pin, audioTarget: 'nobody' as never });
+      expect((await kept).audioTarget).toBe('projection');
       host.emit('host:end', { pin });
     } finally {
       await prisma.quiz.delete({ where: { id: withSound.id } });

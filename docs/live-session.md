@@ -31,7 +31,7 @@ SPECIFICATIONS-SELECTION) they own or that is shared with them. The room keeps i
 lobby (`host:back-to-lobby`) opens the next one — the first of the list the room has
 not played (`room:{pin}:played-quizzes`) — with the pace the selection gives it, its
 countdown armed when it starts on its own; nothing when none is left or it cannot be
-opened. *Change quiz* still picks any quiz. The console is sent `room:selection`: the
+opened. *Change* still picks any quiz. The console is sent `room:selection`: the
 quizzes its host may play, those played, the next one. Every game folded into the
 room's standings is also listed in order with its pace (`room:{pin}:played-order`),
 which *Save as a selection* reads. A session archived from a room its host opened from
@@ -69,10 +69,14 @@ The media brief (`specifications/SPECIFICATIONS-MEDIA.md` §5) as built:
 - **Presence** — a participant joins *in the room* or *remote*
   (`player:peek` tells the join form whether the quiz plays sound; `presence`
   on `player:join`, kept on the player record).
-- **Audio target** — which devices play a question's sound: the question's own,
-  else the host's lobby choice (`host:options.audioTarget`, stored on the
-  session), else the quiz's. Resolved into `question:start` and
-  `media:preload`; the screens get the session default in `game:media`.
+- **Audio target** — which devices play the sound: the room's setting alone
+  (`host:sounds.audioTarget`, kept with the room's sounds and from one quiz to
+  the next). Read at each step into `question:start`, `slide:show` and
+  `media:preload`; every device gets it in `game:media`, again when it changes.
+- **Loudness** — every sound the room plays is brought to the room's target
+  (`host:sounds.loudnessTargetLufs`: −14, −16 by default, −23): a quiz's media
+  through the snapshot (their gains follow the target at each step), the music
+  and the effects through `room:sounds.gains`.
 - **Preload** — `media:preload` goes to every device with only what it will
   show or play (`preload.ts`): the first question from the lobby, then the next
   one with each reveal, plus the images of the slides before it. Phones load
@@ -135,7 +139,7 @@ attaches gets the hint as the host left it. A phone folds and unfolds it on its 
 A question's 50:50 works the same way: `question:start` carries its `afterS` and
 `penaltyPct`, and at that time `question:fifty` gives the ids of the answers it strikes
 and its `revealedAt`; never which answer is right. The screens grey and cross those
-answers out, a phone takes them out of its pick. The hints switch turns it off too.
+answers out — nothing else says it — and a phone takes them out of its pick. The hints switch turns it off too.
 The session report keeps, per question, when the hint and the 50:50 came, how many
 answers were given after each and the points they cost.
 

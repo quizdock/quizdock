@@ -36,7 +36,15 @@ export const mediaOverviewSchema = z.object({
     }),
     strayFiles: z.object({ count: z.number().int(), bytes: z.number().int() }),
     guard: z.enum(['empty_database', 'database_older']).nullable(),
-    lastRun: sweep.extend({ at: z.string() }).nullable(),
+    lastRun: sweep
+      .extend({
+        at: z.string(),
+        /** The hourly pass with automatic clean-up on, or an administrator (absent before). */
+        by: z.enum(['auto', 'admin']).optional(),
+      })
+      .nullable(),
+    /** The hourly pass deletes unused media without asking; off by default. */
+    auto: z.boolean(),
   }),
 });
 
@@ -112,6 +120,55 @@ export const mediaSweepResultSchema = z.object({
 });
 
 export class MediaSweepResultDto extends createZodDto(mediaSweepResultSchema) {}
+
+/** What a clean-up would delete, for the administrator to untick before confirming. */
+export const mediaCleanupListSchema = z.object({
+  media: z.array(
+    z.object({
+      id: z.string(),
+      url: z.string(),
+      kind,
+      mime: z.string(),
+      name: z.string().nullable(),
+      sizeBytes: z.number().int(),
+      owner: z.string(),
+      createdAt: z.string(),
+      /** The stored file: media sharing one free it only together. */
+      file: z.string(),
+      /** A media outside the list holds the file too: deleting this one frees nothing. */
+      shared: z.boolean(),
+      durationMs: z.number().int().nullable(),
+      peaks: z.array(z.number()),
+    }),
+  ),
+  /** Files on disk nothing points to, past their grace. */
+  files: z.object({ count: z.number().int(), bytes: z.number().int() }),
+  guard: z.enum(['empty_database', 'database_older']).nullable(),
+});
+
+export class MediaCleanupListDto extends createZodDto(mediaCleanupListSchema) {}
+
+/** What the administrator kept ticked. */
+export const mediaCleanupSchema = z.object({
+  media: z.array(z.string().min(1).max(64)).max(10_000),
+  /** The files on disk nothing points to go too. */
+  files: z.boolean(),
+});
+
+export class MediaCleanupDto extends createZodDto(mediaCleanupSchema) {}
+
+export const mediaCleanupResultSchema = z.object({
+  /** False when another pass was running: nothing was done. */
+  ran: z.boolean(),
+  result: sweep.extend({ names: z.array(z.string()) }).nullable(),
+});
+
+export class MediaCleanupResultDto extends createZodDto(mediaCleanupResultSchema) {}
+
+/** Automatic clean-up: the hourly pass deletes unused media without asking. */
+export const mediaAutoCleanupSchema = z.object({ on: z.boolean() });
+
+export class MediaAutoCleanupDto extends createZodDto(mediaAutoCleanupSchema) {}
 
 /** The credit of a global media (no alt text: the host writes it for their quiz). */
 export const instanceMediaCreditSchema = z.object({

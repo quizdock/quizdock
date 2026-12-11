@@ -25,6 +25,9 @@ const ICONS: Record<string, LucideIcon> = {
   'layout-grid': LayoutGrid,
 };
 
+/** A question type's colour (index.css): its icon's, and its blocks' faint ground. */
+export const questionTypeColor = (type: string) => `var(--question-${type.replaceAll('_', '-')})`;
+
 /** A question type's icon, as its reference names it. */
 export function QuestionTypeIcon({ type, ...props }: { type: string } & LucideProps) {
   const Icon = ICONS[QUESTION_TYPE_INFO[type as QuestionTypeName]?.icon] ?? CircleHelp;

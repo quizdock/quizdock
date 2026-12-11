@@ -11,7 +11,9 @@ describe('MediaJanitor', () => {
   const media = {
     adoptLegacyFiles: jest.fn(async () => ({ adopted: 1, failed: 0 })),
     fillDimensions: jest.fn(async () => 0),
-    sweepOrphans: jest.fn(async () => 2),
+    autoCleanup: jest.fn(async () => true),
+    unusedMedia: jest.fn(async () => ['a', 'b']),
+    deleteUnused: jest.fn(async (ids: string[]) => ids),
     sweepUnusedBlobs: jest.fn(async () => 4),
     purgeStrayFiles: jest.fn(async () => 3),
     newerData: jest.fn(async () => [] as string[]),
@@ -25,33 +27,88 @@ describe('MediaJanitor', () => {
     media as unknown as MediaService,
     redis as unknown as RedisService,
   );
+  const swept = { adopted: 1, media: 2, blobs: 4, files: 3, deleted: ['a', 'b'] };
 
   beforeEach(() => jest.clearAllMocks());
 
-  it('adopts older files, sweeps unused media, blobs and stray files, under the lock', async () => {
-    await expect(janitor.run()).resolves.toEqual({ adopted: 1, media: 2, blobs: 4, files: 3 });
+  it('automatic clean-up on: adopts, sweeps unused media, blobs and stray files, under the lock', async () => {
+    await expect(janitor.run()).resolves.toEqual(swept);
     expect(redis.set).toHaveBeenCalledWith(MEDIA_SWEEP_LOCK, '1', 'PX', expect.any(Number), 'NX');
-    expect(media.sweepOrphans).toHaveBeenCalled();
+    expect(media.deleteUnused).toHaveBeenCalledWith(['a', 'b']);
+    expect(media.sweepUnusedBlobs).toHaveBeenCalled();
+    expect(media.purgeStrayFiles).toHaveBeenCalled();
+    expect(redis.set).toHaveBeenCalledWith(
+      MEDIA_SWEEP_LAST,
+      expect.stringContaining('"by":"auto"'),
+    );
+  });
+
+  it('automatic clean-up off (the default): the hourly pass adopts and deletes nothing', async () => {
+    media.autoCleanup.mockResolvedValueOnce(false);
+    await expect(janitor.run()).resolves.toEqual({
+      ...swept,
+      media: 0,
+      blobs: 0,
+      files: 0,
+      deleted: [],
+    });
+    expect(media.adoptLegacyFiles).toHaveBeenCalled();
+    expect(media.unusedMedia).not.toHaveBeenCalled();
+    expect(media.deleteUnused).not.toHaveBeenCalled();
+    expect(media.sweepUnusedBlobs).not.toHaveBeenCalled();
+    expect(media.purgeStrayFiles).not.toHaveBeenCalled();
+    expect(redis.set).not.toHaveBeenCalledWith(MEDIA_SWEEP_LAST, expect.anything());
+    expect(redis.del).toHaveBeenCalledWith(MEDIA_SWEEP_RUNNING);
+  });
+
+  it('deletes what the administrator ticked, and the files on disk only if asked', async () => {
+    await expect(janitor.review({ media: ['a'], files: false })).resolves.toEqual({
+      adopted: 0,
+      media: 1,
+      blobs: 0,
+      files: 0,
+      deleted: ['a'],
+    });
+    expect(media.autoCleanup).not.toHaveBeenCalled();
+    expect(media.unusedMedia).not.toHaveBeenCalled();
+    expect(media.deleteUnused).toHaveBeenCalledWith(['a']);
+    expect(media.purgeStrayFiles).not.toHaveBeenCalled();
+    expect(redis.set).toHaveBeenCalledWith(
+      MEDIA_SWEEP_LAST,
+      expect.stringContaining('"by":"admin"'),
+    );
+    await janitor.review({ media: [], files: true });
     expect(media.sweepUnusedBlobs).toHaveBeenCalled();
     expect(media.purgeStrayFiles).toHaveBeenCalled();
   });
 
   it('deletes nothing while the database holds a newer release’s data (a rollback)', async () => {
     media.newerData.mockResolvedValueOnce(['question.hint']);
-    await expect(janitor.run(true)).resolves.toEqual({ adopted: 1, media: 0, blobs: 0, files: 0 });
-    expect(media.sweepOrphans).not.toHaveBeenCalled();
+    await expect(janitor.run(true)).resolves.toEqual({
+      ...swept,
+      media: 0,
+      blobs: 0,
+      files: 0,
+      deleted: [],
+    });
+    expect(media.deleteUnused).not.toHaveBeenCalled();
     expect(media.sweepUnusedBlobs).not.toHaveBeenCalled();
     expect(media.purgeStrayFiles).not.toHaveBeenCalled();
   });
 
   it('still sweeps when older files cannot be moved', async () => {
     media.adoptLegacyFiles.mockRejectedValueOnce(new Error('EACCES'));
-    await expect(janitor.run()).resolves.toEqual({ adopted: 0, media: 2, blobs: 4, files: 3 });
+    await expect(janitor.run()).resolves.toEqual({ ...swept, adopted: 0 });
     expect(media.purgeStrayFiles).toHaveBeenCalled();
   });
 
-  it('runs at once when an administrator asks, records the pass, frees the running lock', async () => {
-    await expect(janitor.run(true)).resolves.toEqual({ adopted: 1, media: 2, blobs: 4, files: 3 });
+  it('runs at once when an administrator asks, whatever the option, records the pass, frees the lock', async () => {
+    media.autoCleanup.mockResolvedValue(false);
+    try {
+      await expect(janitor.run(true)).resolves.toEqual(swept);
+    } finally {
+      media.autoCleanup.mockResolvedValue(true);
+    }
     expect(redis.set).not.toHaveBeenCalledWith(
       MEDIA_SWEEP_LOCK,
       '1',
@@ -65,19 +122,19 @@ describe('MediaJanitor', () => {
 
   it('never runs two passes at once', async () => {
     redis.set.mockResolvedValueOnce(null); // the running lock is taken
-    await expect(janitor.run(true)).resolves.toBeNull();
-    expect(media.sweepOrphans).not.toHaveBeenCalled();
+    await expect(janitor.review({ media: ['a'], files: true })).resolves.toBeNull();
+    expect(media.deleteUnused).not.toHaveBeenCalled();
     expect(redis.del).not.toHaveBeenCalled();
   });
 
   it('leaves the pass to the instance holding the lock', async () => {
     redis.set.mockResolvedValueOnce(null);
     await expect(janitor.run()).resolves.toBeNull();
-    expect(media.sweepOrphans).not.toHaveBeenCalled();
+    expect(media.deleteUnused).not.toHaveBeenCalled();
   });
 
   it('never throws', async () => {
-    media.sweepOrphans.mockRejectedValueOnce(new Error('db down'));
+    media.deleteUnused.mockRejectedValueOnce(new Error('db down'));
     await expect(janitor.run()).resolves.toBeNull();
   });
 });

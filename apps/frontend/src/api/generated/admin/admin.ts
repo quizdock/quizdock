@@ -28,11 +28,14 @@ import type {
   InstanceMediaCreditDto,
   MediaAdminControllerAddUploadBody,
   MediaAdminControllerFilesParams,
+  MediaAutoCleanupDto,
+  MediaCleanupDto,
+  MediaCleanupListDto,
+  MediaCleanupResultDto,
   MediaDescriptionDto,
   MediaFileUsagesDto,
   MediaFilesPageDto,
   MediaOverviewDto,
-  MediaSweepResultDto,
   MediaUploadResultDto,
   OperationAnswerDto,
   OperationCatalogueDto,
@@ -1099,32 +1102,32 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getMediaAdminControllerDeleteFileMutationOptions(options), queryClient);
     }
-    export type mediaAdminControllerSweepResponse200 = {
-  data: MediaSweepResultDto
+    export type mediaAdminControllerCleanupListResponse200 = {
+  data: MediaCleanupListDto
   status: 200
 }
 
-export type mediaAdminControllerSweepResponseSuccess = (mediaAdminControllerSweepResponse200) & {
+export type mediaAdminControllerCleanupListResponseSuccess = (mediaAdminControllerCleanupListResponse200) & {
   headers: Headers;
 };
 ;
 
-export type mediaAdminControllerSweepResponse = (mediaAdminControllerSweepResponseSuccess)
+export type mediaAdminControllerCleanupListResponse = (mediaAdminControllerCleanupListResponseSuccess)
 
-export const getMediaAdminControllerSweepUrl = () => {
-
-
+export const getMediaAdminControllerCleanupListUrl = () => {
 
 
-  return `/api/v1/admin/media/sweep`
+
+
+  return `/api/v1/admin/media/cleanup`
 }
 
-export const mediaAdminControllerSweep = async ( options?: Parameters<typeof customFetch>[1]): Promise<mediaAdminControllerSweepResponse> => {
+export const mediaAdminControllerCleanupList = async ( options?: Parameters<typeof customFetch>[1]): Promise<mediaAdminControllerCleanupListResponse> => {
 
-  return customFetch<mediaAdminControllerSweepResponse>(getMediaAdminControllerSweepUrl(),
+  return customFetch<mediaAdminControllerCleanupListResponse>(getMediaAdminControllerCleanupListUrl(),
   {
     ...options,
-    method: 'POST'
+    method: 'GET'
 
 
   }
@@ -1134,13 +1137,133 @@ export const mediaAdminControllerSweep = async ( options?: Parameters<typeof cus
 
 
 
-export const getMediaAdminControllerSweepMutationKey = () => ['mediaAdminControllerSweep'] as const;
+export const getMediaAdminControllerCleanupListQueryKey = () => {
+    return [
+    `/api/v1/admin/media/cleanup`
+    ] as const;
+    }
 
-export const getMediaAdminControllerSweepMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof mediaAdminControllerSweep>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof mediaAdminControllerSweep>>, TError,void, TContext> => {
 
-const mutationKey = getMediaAdminControllerSweepMutationKey();
+export const getMediaAdminControllerCleanupListQueryOptions = <TData = Awaited<ReturnType<typeof mediaAdminControllerCleanupList>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof mediaAdminControllerCleanupList>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMediaAdminControllerCleanupListQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof mediaAdminControllerCleanupList>>> = ({ signal }) => mediaAdminControllerCleanupList({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof mediaAdminControllerCleanupList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MediaAdminControllerCleanupListQueryResult = NonNullable<Awaited<ReturnType<typeof mediaAdminControllerCleanupList>>>
+export type MediaAdminControllerCleanupListQueryError = unknown
+
+
+export function useMediaAdminControllerCleanupList<TData = Awaited<ReturnType<typeof mediaAdminControllerCleanupList>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof mediaAdminControllerCleanupList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof mediaAdminControllerCleanupList>>,
+          TError,
+          Awaited<ReturnType<typeof mediaAdminControllerCleanupList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMediaAdminControllerCleanupList<TData = Awaited<ReturnType<typeof mediaAdminControllerCleanupList>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof mediaAdminControllerCleanupList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof mediaAdminControllerCleanupList>>,
+          TError,
+          Awaited<ReturnType<typeof mediaAdminControllerCleanupList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMediaAdminControllerCleanupList<TData = Awaited<ReturnType<typeof mediaAdminControllerCleanupList>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof mediaAdminControllerCleanupList>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useMediaAdminControllerCleanupList<TData = Awaited<ReturnType<typeof mediaAdminControllerCleanupList>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof mediaAdminControllerCleanupList>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMediaAdminControllerCleanupListQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type mediaAdminControllerCleanUpResponse200 = {
+  data: MediaCleanupResultDto
+  status: 200
+}
+
+export type mediaAdminControllerCleanUpResponseSuccess = (mediaAdminControllerCleanUpResponse200) & {
+  headers: Headers;
+};
+;
+
+export type mediaAdminControllerCleanUpResponse = (mediaAdminControllerCleanUpResponseSuccess)
+
+export const getMediaAdminControllerCleanUpUrl = () => {
+
+
+
+
+  return `/api/v1/admin/media/cleanup`
+}
+
+export const mediaAdminControllerCleanUp = async (mediaCleanupDto: MediaCleanupDto, options?: Parameters<typeof customFetch>[1]): Promise<mediaAdminControllerCleanUpResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<mediaAdminControllerCleanUpResponse>(getMediaAdminControllerCleanUpUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(mediaCleanupDto)
+  }
+);}
+
+
+
+
+
+export const getMediaAdminControllerCleanUpMutationKey = () => ['mediaAdminControllerCleanUp'] as const;
+
+export const getMediaAdminControllerCleanUpMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof mediaAdminControllerCleanUp>>, TError,MediaAdminControllerCleanUpMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof mediaAdminControllerCleanUp>>, TError,MediaAdminControllerCleanUpMutationVariables, TContext> => {
+
+const mutationKey = getMediaAdminControllerCleanUpMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -1150,10 +1273,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof mediaAdminControllerSweep>>, void> = () => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof mediaAdminControllerCleanUp>>, MediaAdminControllerCleanUpMutationVariables> = (props) => {
+          const {data} = props ?? {};
 
-
-          return  mediaAdminControllerSweep(requestOptions)
+          return  mediaAdminControllerCleanUp(data,requestOptions)
         }
 
 
@@ -1163,18 +1286,111 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type MediaAdminControllerSweepMutationResult = NonNullable<Awaited<ReturnType<typeof mediaAdminControllerSweep>>>
+    export type MediaAdminControllerCleanUpMutationResult = NonNullable<Awaited<ReturnType<typeof mediaAdminControllerCleanUp>>>
+    export type MediaAdminControllerCleanUpMutationBody = MediaCleanupDto
+    export type MediaAdminControllerCleanUpMutationError = unknown
+    export type MediaAdminControllerCleanUpMutationVariables = {data: MediaCleanupDto}
 
-    export type MediaAdminControllerSweepMutationError = unknown
-
-
-    export const useMediaAdminControllerSweep = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof mediaAdminControllerSweep>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+    export const useMediaAdminControllerCleanUp = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof mediaAdminControllerCleanUp>>, TError,MediaAdminControllerCleanUpMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof mediaAdminControllerSweep>>,
+        Awaited<ReturnType<typeof mediaAdminControllerCleanUp>>,
         TError,
-        void,
+        MediaAdminControllerCleanUpMutationVariables,
         TContext
       > => {
-      return useMutation(getMediaAdminControllerSweepMutationOptions(options), queryClient);
+      return useMutation(getMediaAdminControllerCleanUpMutationOptions(options), queryClient);
+    }
+    export type mediaAdminControllerAutoCleanupResponse204 = {
+  data: void
+  status: 204
+}
+
+export type mediaAdminControllerAutoCleanupResponseSuccess = (mediaAdminControllerAutoCleanupResponse204) & {
+  headers: Headers;
+};
+;
+
+export type mediaAdminControllerAutoCleanupResponse = (mediaAdminControllerAutoCleanupResponseSuccess)
+
+export const getMediaAdminControllerAutoCleanupUrl = () => {
+
+
+
+
+  return `/api/v1/admin/media/auto-cleanup`
+}
+
+export const mediaAdminControllerAutoCleanup = async (mediaAutoCleanupDto: MediaAutoCleanupDto, options?: Parameters<typeof customFetch>[1]): Promise<mediaAdminControllerAutoCleanupResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<mediaAdminControllerAutoCleanupResponse>(getMediaAdminControllerAutoCleanupUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(mediaAutoCleanupDto)
+  }
+);}
+
+
+
+
+
+export const getMediaAdminControllerAutoCleanupMutationKey = () => ['mediaAdminControllerAutoCleanup'] as const;
+
+export const getMediaAdminControllerAutoCleanupMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof mediaAdminControllerAutoCleanup>>, TError,MediaAdminControllerAutoCleanupMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof mediaAdminControllerAutoCleanup>>, TError,MediaAdminControllerAutoCleanupMutationVariables, TContext> => {
+
+const mutationKey = getMediaAdminControllerAutoCleanupMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof mediaAdminControllerAutoCleanup>>, MediaAdminControllerAutoCleanupMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  mediaAdminControllerAutoCleanup(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MediaAdminControllerAutoCleanupMutationResult = NonNullable<Awaited<ReturnType<typeof mediaAdminControllerAutoCleanup>>>
+    export type MediaAdminControllerAutoCleanupMutationBody = MediaAutoCleanupDto
+    export type MediaAdminControllerAutoCleanupMutationError = unknown
+    export type MediaAdminControllerAutoCleanupMutationVariables = {data: MediaAutoCleanupDto}
+
+    export const useMediaAdminControllerAutoCleanup = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof mediaAdminControllerAutoCleanup>>, TError,MediaAdminControllerAutoCleanupMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof mediaAdminControllerAutoCleanup>>,
+        TError,
+        MediaAdminControllerAutoCleanupMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMediaAdminControllerAutoCleanupMutationOptions(options), queryClient);
     }

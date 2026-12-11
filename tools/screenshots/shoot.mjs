@@ -26,7 +26,7 @@ const HOST = 'Mei';
 const BOTS = ['Ana', 'Ben', 'Chloé', 'Dev', 'Emre', 'Farah'];
 /** GAME_READ_DELAY_MS of the stack: a question's options come after it. */
 const READ_DELAY_MS = Number(process.env.READ_DELAY_MS ?? 3000);
-const DESKTOP = { width: 1400, height: 860 };
+const DESKTOP = { width: 1456, height: 860 };
 const SCREEN = { width: 1400, height: 788 };
 const PHONE = { width: 390, height: 780 };
 /** ADMIN_TOKEN of the demo stack (compose.yml): the administration may change things. */

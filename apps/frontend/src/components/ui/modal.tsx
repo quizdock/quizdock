@@ -6,7 +6,8 @@ import { type ComponentProps, type ReactNode, useEffect, useRef } from 'react';
  * and top layer from the browser). Escape and a click on the backdrop call
  * `onClose`, and only this dialog's: one opened from another leaves that one be.
  * `m-auto`: Tailwind's reset would pin it to a corner. Falls back to the `open`
- * attribute where `showModal` is missing (jsdom in the tests).
+ * attribute where `showModal` is missing (jsdom in the tests). An element marked
+ * `data-autofocus` takes the focus as it opens.
  */
 export function Modal({
   open = true,
@@ -28,7 +29,12 @@ export function Modal({
     if (!d) return;
     if (open) {
       try {
-        if (!d.open) d.showModal();
+        if (!d.open) {
+          d.showModal();
+          // React's autoFocus focuses before showModal, which then moves it to the
+          // first focusable: what asks for the focus says so with data-autofocus.
+          d.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+        }
       } catch {
         d.setAttribute('open', '');
       }

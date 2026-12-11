@@ -11,7 +11,8 @@ import { type FormValues, buildPayload } from './question-form-model';
 
 /**
  * The question as the room will see it, while it is being written: the step preview
- * (StepLivePreview), on the moment asked for: its reading, its answers, its hint, its answer.
+ * (StepLivePreview), on the moment asked for: its reading, its answers, its hint, its 50:50,
+ * its answer.
  */
 export function LivePreview({
   values,
@@ -39,6 +40,7 @@ export function LivePreview({
           totalQuestions: position.total,
           question: view.question && { ...view.question, questionIndex: position.index },
           hint: view.hint && { ...view.hint, questionIndex: position.index },
+          fifty: view.fifty && { ...view.fifty, questionIndex: position.index },
         };
       }}
     />
@@ -74,11 +76,11 @@ function previewQuestion(v: FormValues): QuizDetailDtoQuestionsItem {
     textOutline: v.background.textOutline,
     timeLimitS: p.timeLimitS ?? TIME_LIMIT_S.default,
     revealDelayS: p.revealDelayS ?? null,
-    audioTarget: p.audioTarget ?? null,
     waveformSize: v.waveformSize,
     mediaPosition: v.mediaPosition,
     mediaStyle: p.mediaStyle ?? null,
     hint: p.hint ?? null,
+    fifty: p.fifty ?? null,
     timerAfterMedia: p.timerAfterMedia ?? false,
     pointsMode: p.pointsMode ?? 'standard',
     scoring: p.scoring ?? 'standard',
@@ -95,6 +97,7 @@ function previewQuestion(v: FormValues): QuizDetailDtoQuestionsItem {
       shape: o.shape,
       isCorrect: o.isCorrect ?? false,
       correctOrderIndex: o.correctOrderIndex ?? null,
+      struck: o.struck ?? false,
     })),
     acceptedAnswers: (p.acceptedAnswers ?? []).map((a, i) => ({
       id: String(i),

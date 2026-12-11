@@ -14,7 +14,6 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import type {
-  AudioTarget,
   MediaPosition,
   MediaStyle,
   WaveformSize,
@@ -94,7 +93,6 @@ function initialValues(s?: QuizDetailDtoSlidesItem): FormValues {
     videoSound: s?.videoSound ?? true,
     audioMediaId: s?.audioMediaId ?? null,
     waveformSize: (s?.waveformSize as WaveformSize | undefined) ?? 'hidden',
-    audioTarget: (s?.audioTarget as AudioTarget | null | undefined) ?? null,
     textTone: (s?.textTone as SlideTextTone | undefined) ?? 'light',
     textOutline: s?.textOutline ?? true,
     backgroundStyle: (s?.backgroundStyle as BackgroundStyle | null | undefined) ?? null,
@@ -190,7 +188,6 @@ export function SlideForm({
     videoSound: values.videoSound,
     audioMediaId: values.videoMediaId && values.videoSound ? null : values.audioMediaId,
     waveformSize: values.waveformSize,
-    audioTarget: values.audioTarget,
     textTone: values.textTone,
     textOutline: values.textOutline,
     backgroundStyle: values.backgroundStyle,

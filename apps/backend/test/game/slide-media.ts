@@ -224,10 +224,14 @@ export function slideMediaTests(ctx: GameContext): void {
   it('a video played once with its sound: it holds the slide, the host steers it, a room phone meant to hear it gets it', async () => {
     const film = await asset('video', 5_000);
     const quiz = await quizWithSlide(
-      { videoMediaId: film.id, videoLoop: false, videoSound: true, audioTarget: 'everyone' },
+      { videoMediaId: film.id, videoLoop: false, videoSound: true },
       { mediaTailS: 1 },
     );
     const { host, pin } = await open(quiz.id);
+    // The room's sound for every device (SPECIFICATIONS-MEDIA §11).
+    const set = nextEvent(host, 'room:sounds');
+    host.emit('host:sounds', { pin, audioTarget: 'everyone' });
+    await set;
     const phone = h.connect();
     const preload = nextEvent<{ slideIndex?: number; media: { visual?: { url: string } } }>(
       phone,

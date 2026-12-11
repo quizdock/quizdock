@@ -32,7 +32,10 @@ export function AppNav({ user, mode, onLogout }: NavProps) {
           les tailles : ça ne doit pas être caché derrière un menu. Le burger a
           libéré la place qui manquait sur un téléphone. */}
       {mode === 'none' ? <SeatCountdown user={user} /> : null}
-      <LiveSessions />
+      {/* On a phone the menu holds them: the bar's middle is the page's (the console's panes). */}
+      <span className="hidden md:contents">
+        <LiveSessions />
+      </span>
 
       <nav className="hidden items-center gap-3 text-sm md:flex">
         <NavLinks />
@@ -45,6 +48,7 @@ export function AppNav({ user, mode, onLogout }: NavProps) {
         {(close) => (
           // A link closes the menu; adjusting the seat does not (its list, its buttons).
           <div className="flex flex-col gap-1">
+            <LiveSessions stacked onNavigate={close} />
             <NavLinks stacked onNavigate={close} />
             {mode === 'none' ? (
               <>

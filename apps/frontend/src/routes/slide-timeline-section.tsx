@@ -1,16 +1,11 @@
-import {
-  type AudioTarget,
-  type MediaPosition,
-  type MediaStyle,
-  type WaveformSize,
-} from '@quiz-dock/contracts';
+import { type MediaPosition, type MediaStyle, type WaveformSize } from '@quiz-dock/contracts';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckboxField } from '@/components/ui/checkbox-field';
 import { cn } from '@/lib/utils';
 import { MediaDetailsFields, MediaUpload } from './media-upload';
 import { PictureStyleEditor } from './picture-style-fields';
-import { AudioTargetField, WaveformSizeField } from './sound-fields';
+import { WaveformSizeField } from './sound-fields';
 import { DisplayTimeFields } from './slide-display-time';
 import { StepTimeline, type TimelineSelection, useAssetDurationMs } from './step-timeline';
 import {
@@ -37,7 +32,6 @@ export interface SlideMediaValue {
   videoSound: boolean;
   audioMediaId: string | null;
   waveformSize: WaveformSize;
-  audioTarget: AudioTarget | null;
   displayDelayS: number | null;
 }
 
@@ -262,12 +256,6 @@ export function SlideTimelineSection({
                     : t('slideForm.videoSoundHint')
                 }
               />
-              {videoTakesSound ? (
-                <AudioTargetField
-                  value={value.audioTarget}
-                  onChange={(audioTarget) => onChange({ audioTarget })}
-                />
-              ) : null}
               <PictureStyleEditor
                 value={value.mediaStyle}
                 onChange={(mediaStyle) => onChange({ mediaStyle })}
@@ -304,10 +292,6 @@ export function SlideTimelineSection({
           />
           {audioMediaId ? (
             <>
-              <AudioTargetField
-                value={value.audioTarget}
-                onChange={(audioTarget) => onChange({ audioTarget })}
-              />
               <WaveformSizeField
                 value={value.waveformSize}
                 onChange={(waveformSize) => onChange({ waveformSize })}

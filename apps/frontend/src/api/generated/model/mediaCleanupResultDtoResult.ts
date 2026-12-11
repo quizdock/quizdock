@@ -9,7 +9,7 @@
 /**
  * @nullable
  */
-export type MediaSweepResultDtoResult = {
+export type MediaCleanupResultDtoResult = {
   /**
      * @minimum -9007199254740991
      * @maximum 9007199254740991
@@ -30,4 +30,5 @@ export type MediaSweepResultDtoResult = {
      * @maximum 9007199254740991
      */
   files: number;
+  names: string[];
 } | null;

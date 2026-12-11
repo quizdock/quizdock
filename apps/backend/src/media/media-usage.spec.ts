@@ -60,6 +60,8 @@ describe('Where a media is used (integration)', () => {
     prisma = new PrismaService();
     await prisma.$connect();
     media = new MediaService(prisma, redis);
+    // A save releases at once only with automatic clean-up on.
+    jest.spyOn(media, 'autoCleanup').mockResolvedValue(true);
     library = new MediaLibraryService(prisma);
     admin = new MediaAdminService(prisma, media, janitor as unknown as MediaJanitor);
     ownerId = (

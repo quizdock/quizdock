@@ -45,12 +45,8 @@ describe('mediaForDevice', () => {
 });
 
 describe('preloadFor', () => {
-  const question = (
-    media: LiveQuestionMedia,
-    audioTarget: SnapshotQuestion['audioTarget'] = null,
-  ) => ({ media, audioTarget }) as SnapshotQuestion;
+  const question = (media: LiveQuestionMedia) => ({ media }) as SnapshotQuestion;
   const snapshot = {
-    audioTarget: 'projection_remote',
     questions: [question(withSound), question({ visual: null, audio: null })],
     slides: [
       {

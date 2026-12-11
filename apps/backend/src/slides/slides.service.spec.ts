@@ -122,7 +122,7 @@ describe('SlidesService', () => {
       ]);
     });
 
-    it("keeps the video, its switches, the sound and the slide's target", async () => {
+    it('keeps the video, its switches and the sound', async () => {
       await service.add(
         OWNER,
         'quiz-1',
@@ -132,7 +132,6 @@ describe('SlidesService', () => {
           videoSound: false,
           audioMediaId: SND,
           waveformSize: 'L',
-          audioTarget: 'everyone',
         }),
       );
       const data = (prisma.slide.create.mock.calls[0][0] as { data: unknown }).data;
@@ -142,7 +141,6 @@ describe('SlidesService', () => {
         videoSound: false,
         audioMediaId: SND,
         waveformSize: 'L',
-        audioTarget: 'everyone',
       });
     });
 
