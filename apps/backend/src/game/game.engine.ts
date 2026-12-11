@@ -10,6 +10,7 @@ import {
   LANGUAGE_RE,
   type AnswerAck,
   type AnswerRefusal,
+  elementKinds,
   GameState,
   mediaDurationMs,
   slideHasPlayback,
@@ -29,6 +30,7 @@ import type {
   MediaReadinessPayload,
   PlayerPresence,
   QuestionFiftyPayload,
+  QuestionHelpPayload,
   QuestionHintPayload,
   QuestionRevealPayload,
   RoomSelectionPayload,
@@ -119,6 +121,21 @@ return redis.call('HSETNX', KEYS[1], ARGV[1], ARGV[2])
 const defaultAutoAdvanceMs = () => settings.get(SETTINGS.GAME_AUTO_ADVANCE_MS);
 /** How long the next quiz's lobby waits before it starts on its own (#198). */
 const NEXT_QUIZ_COUNTDOWN_MS = 30_000;
+
+/**
+ * The hint family (SPECIFICATIONS-STEP-MODEL §4): the element kinds the host's hints
+ * switch turns off. One path for all — a scheduled reveal, one `question:hint` event
+ * carrying the kind, the answers after it losing its share.
+ */
+type HelpKind = 'hint' | 'fifty';
+const HELP_KINDS = elementKinds
+  .all()
+  .filter((k) => k.hint)
+  .map((k) => k.name as HelpKind);
+/** Where each kind's reveal time is kept, in the game's hash (unchanged names: a game in play resumes). */
+const REVEALED_AT = { hint: 'hintRevealedAt', fifty: 'fiftyRevealedAt' } as const;
+/** Each kind's letter in the session's report of when they came (`h3`, `f3`). */
+const REPORT_LETTER = { hint: 'h', fifty: 'f' } as const;
 
 /** The media's start derived from `startedAt`, as a payload fragment (empty when silent). */
 function mediaStartOf(
@@ -961,8 +978,7 @@ export class GameEngine {
       return; // un autre chemin a déjà révélé cette question
     }
     this.timers.cancel('reveal', pin);
-    this.timers.cancel('hint', pin);
-    this.timers.cancel('fifty', pin);
+    this.cancelHelps(pin);
     // A count waiting for its window goes out before the reveal: the screens then show
     // every answer the reveal counts (the lock taken above closes the answers).
     if (this.answerCounts.get(pin)?.waiting) await this.sendAnswerCount(ref, index, false);
@@ -1481,11 +1497,10 @@ export class GameEngine {
           await this.roomTarget(ref.pin),
         ),
       );
-      // A hint already out, as it stands on the projection.
-      const hint = snapshot ? this.hintPayload(meta, snapshot) : null;
-      if (hint) socket.emit('question:hint', hint);
-      const fifty = snapshot ? this.fiftyPayload(meta, snapshot) : null;
-      if (fifty) socket.emit('question:fifty', fifty);
+      // The hints already out, as they stand on the projection.
+      for (const help of snapshot ? this.helpPayloads(meta, snapshot) : []) {
+        socket.emit('question:hint', help);
+      }
       // Compteur courant : sinon un (re)attache mid-question afficherait « 0/N ».
       const { answered, total } = await this.connectedProgress(ref, meta.currentIndex);
       socket.emit('answer:count', { answered, total });
@@ -2005,44 +2020,71 @@ export class GameEngine {
    * off, the clock is frozen, or it is out already; past its time, it comes at once.
    */
   private async armHint(ref: GameRef, meta: GameMeta, question?: SnapshotQuestion): Promise<void> {
-    this.timers.cancel('hint', ref.pin);
-    this.timers.cancel('fifty', ref.pin);
+    this.cancelHelps(ref.pin);
     if (meta.state !== GameState.Answering || meta.clockFrozen || meta.hintsOff) return;
     const q = question ?? (await this.game.getSnapshot(meta.id))?.questions[meta.currentIndex];
     const index = meta.currentIndex;
-    const delayOf = (afterS: number) =>
-      Math.max(0, meta.questionStartedAt + afterS * 1000 - Date.now());
-    if (q?.hint && !meta.hintRevealedAt) {
-      this.timers.arm('hint', ref.pin, delayOf(q.hint.afterS), () => this.revealHint(ref, index));
-    }
-    // Its 50:50 alike, on its own time.
-    if (q?.fifty && !meta.fiftyRevealedAt) {
-      this.timers.arm('fifty', ref.pin, delayOf(q.fifty.afterS), () =>
-        this.revealFifty(ref, index),
-      );
+    // Each kind of the family on its own time.
+    for (const kind of HELP_KINDS) {
+      const element = q?.[kind];
+      if (!element || meta[REVEALED_AT[kind]]) continue;
+      const delay = Math.max(0, meta.questionStartedAt + element.afterS * 1000 - Date.now());
+      this.timers.arm(kind, ref.pin, delay, () => this.revealHelp(ref, index, kind));
     }
   }
 
-  /** The 50:50 to the whole room, once: from then on, the answers lose its share too. */
-  private async revealFifty(ref: GameRef, index: number): Promise<void> {
+  /** Every timer of the hint family stops: the clock froze, the answers closed, hints off. */
+  private cancelHelps(pin: string): void {
+    for (const kind of HELP_KINDS) this.timers.cancel(kind, pin);
+  }
+
+  /**
+   * A kind of the family to the whole room, once: from then on, the answers lose its
+   * share. A hint shows from scratch, and its sound may stretch the question.
+   */
+  private async revealHelp(ref: GameRef, index: number, kind: HelpKind): Promise<void> {
     const meta = await this.currentMeta(ref);
     if (!meta || meta.state !== GameState.Answering || meta.currentIndex !== index) return;
-    if (meta.hintsOff || meta.fiftyRevealedAt) return;
+    if (meta.hintsOff || meta[REVEALED_AT[kind]]) return;
     const snapshot = await this.game.getSnapshot(meta.id);
-    if (!snapshot?.questions[index]?.fifty) return;
+    const question = snapshot?.questions[index];
+    if (!snapshot || !question?.[kind]) return;
     const revealedAt = Date.now();
-    await this.redis.hset(gameKeys.game(meta.id), gameHash({ fiftyRevealedAt: revealedAt }));
-    meta.fiftyRevealedAt = revealedAt;
-    await this.noteHintAt(meta, `f${index}`, revealedAt);
-    const payload = this.fiftyPayload(meta, snapshot);
-    if (payload) this.server.to(ref.pin).emit('question:fifty', payload);
+    await this.redis.hset(
+      gameKeys.game(meta.id),
+      gameHash({ [REVEALED_AT[kind]]: revealedAt } as Partial<GameMeta>),
+    );
+    meta[REVEALED_AT[kind]] = revealedAt;
+    await this.noteHintAt(meta, `${REPORT_LETTER[kind]}${index}`, revealedAt);
+    if (kind === 'hint' && question.hint) {
+      meta.hintHidden = false;
+      meta.hintMediaShiftMs = 0;
+      await this.stretchForHint(ref, meta, question.hint);
+    }
+    const payload = this.helpPayload(kind, meta, snapshot);
+    if (payload) this.server.to(ref.pin).emit('question:hint', payload);
   }
 
-  /** The current question's 50:50 as `question:fifty` says it, once revealed. */
+  /** A kind of the family as `question:hint` says it, once revealed. */
+  private helpPayload(
+    kind: HelpKind,
+    meta: GameMeta,
+    snapshot: QuizSnapshot,
+  ): QuestionHelpPayload | null {
+    return kind === 'hint' ? this.hintPayload(meta, snapshot) : this.fiftyPayload(meta, snapshot);
+  }
+
+  /** Every kind of the family out on the current question. */
+  private helpPayloads(meta: GameMeta, snapshot: QuizSnapshot): QuestionHelpPayload[] {
+    return HELP_KINDS.flatMap((kind) => this.helpPayload(kind, meta, snapshot) ?? []);
+  }
+
+  /** The current question's 50:50 as `question:hint` says it, once revealed. */
   private fiftyPayload(meta: GameMeta, snapshot: QuizSnapshot): QuestionFiftyPayload | null {
     const fifty = snapshot.questions[meta.currentIndex]?.fifty;
     if (!fifty || !meta.fiftyRevealedAt || meta.state !== GameState.Answering) return null;
     return {
+      kind: 'fifty',
       questionIndex: meta.currentIndex,
       struck: fifty.struck,
       penaltyPct: fifty.penaltyPct,
@@ -2055,25 +2097,6 @@ export class GameEngine {
     const key = gameKeys.hintsAt(meta.id);
     await this.redis.hset(key, field, String(Math.max(0, revealedAt - meta.questionStartedAt)));
     await this.redis.expire(key, GAME_TTL_S);
-  }
-
-  /** The hint to the whole room, once: from then on, the answers lose its share. */
-  private async revealHint(ref: GameRef, index: number): Promise<void> {
-    const meta = await this.currentMeta(ref);
-    if (!meta || meta.state !== GameState.Answering || meta.currentIndex !== index) return;
-    if (meta.hintsOff || meta.hintRevealedAt) return;
-    const hint = (await this.game.getSnapshot(meta.id))?.questions[index]?.hint;
-    if (!hint) return;
-    const revealedAt = Date.now();
-    await this.redis.hset(gameKeys.game(meta.id), gameHash({ hintRevealedAt: revealedAt }));
-    meta.hintRevealedAt = revealedAt;
-    await this.noteHintAt(meta, `h${index}`, revealedAt);
-    meta.hintHidden = false;
-    meta.hintMediaShiftMs = 0;
-    await this.stretchForHint(ref, meta, hint);
-    const snapshot = await this.game.getSnapshot(meta.id);
-    const payload = snapshot ? this.hintPayload(meta, snapshot) : null;
-    if (payload) this.server.to(ref.pin).emit('question:hint', payload);
   }
 
   /** When the hint's sound starts (server ms epoch): a moment after its reveal, moved by hiding or a replay. */
@@ -2106,6 +2129,7 @@ export class GameEngine {
     const hint = snapshot.questions[meta.currentIndex]?.hint;
     if (!hint || !meta.hintRevealedAt || meta.state !== GameState.Answering) return null;
     return {
+      kind: 'hint',
       questionIndex: meta.currentIndex,
       text: hint.text,
       ...(hint.imageUrl ? { image: { url: hint.imageUrl } } : {}),
@@ -2126,10 +2150,7 @@ export class GameEngine {
     meta.hintsOff = !enabled;
     this.server.to(pin).emit('game:hints', { enabled });
     if (enabled) await this.armHint(refOf(pin, meta), meta);
-    else {
-      this.timers.cancel('hint', pin);
-      this.timers.cancel('fifty', pin);
-    }
+    else this.cancelHelps(pin);
   }
 
   /**
@@ -2559,9 +2580,8 @@ export class GameEngine {
     if (meta.clockFrozen || meta.state !== GameState.Answering) return;
     const remaining = Math.max(0, meta.questionEndsAt - Date.now());
     this.timers.cancel('reveal', pin);
-    // The hint and the 50:50 wait with the clock.
-    this.timers.cancel('hint', pin);
-    this.timers.cancel('fifty', pin);
+    // The hint family waits with the clock.
+    this.cancelHelps(pin);
     await this.redis.hset(
       gameKeys.game(meta.id),
       gameHash({ clockFrozen: true, pausedRemainingMs: remaining }),
@@ -2582,13 +2602,17 @@ export class GameEngine {
     if (!meta.clockFrozen) return null;
     const now = Date.now();
     const { startedAt, endsAt } = resumeQuestionWindow(meta, now);
-    // A hint out already moves with the clock: its sound resumes where it was paused.
+    // The hint family out already moves with the clock: the answers after each are
+    // reckoned from where the clock stands, a hint's sound resumes where it was paused.
     const moved = startedAt - meta.questionStartedAt;
-    const hintRevealedAt = meta.hintRevealedAt ? meta.hintRevealedAt + moved : 0;
+    const revealed = Object.fromEntries(
+      HELP_KINDS.map((kind) => {
+        const at = meta[REVEALED_AT[kind]];
+        return [REVEALED_AT[kind], at ? at + moved : 0];
+      }),
+    ) as Partial<GameMeta>;
     // Hidden through the pause: the time hidden counts from where the clock stands.
     const hintHiddenAt = meta.hintHiddenAt ? meta.hintHiddenAt + moved : 0;
-    // A 50:50 out moves too: the answers after it are reckoned from where the clock stands.
-    const fiftyRevealedAt = meta.fiftyRevealedAt ? meta.fiftyRevealedAt + moved : 0;
     await this.redis.hset(
       gameKeys.game(meta.id),
       gameHash({
@@ -2596,13 +2620,11 @@ export class GameEngine {
         pausedRemainingMs: null,
         questionStartedAt: startedAt,
         questionEndsAt: endsAt,
-        hintRevealedAt,
+        ...revealed,
         hintHiddenAt,
-        fiftyRevealedAt,
       }),
     );
-    meta.fiftyRevealedAt = fiftyRevealedAt;
-    meta.hintRevealedAt = hintRevealedAt;
+    Object.assign(meta, revealed);
     meta.hintHiddenAt = hintHiddenAt;
     meta.clockFrozen = false;
     meta.pausedRemainingMs = undefined;
@@ -2758,11 +2780,14 @@ export class GameEngine {
 
     // Temps serveur compensé de la latence (§6) ; latencyMs = RTT/2 (0 tant que non câblé).
     const tMs = Math.max(0, receivedAt - meta.questionStartedAt - player.latencyMs);
-    // After the hint, its share of the question's points goes (SPECIFICATIONS-HINTS).
-    const hinted = !!question.hint && !!meta.hintRevealedAt && receivedAt >= meta.hintRevealedAt;
-    // And after the 50:50, its share too.
-    const fiftied =
-      !!question.fifty && !!meta.fiftyRevealedAt && receivedAt >= meta.fiftyRevealedAt;
+    // After each kind of the hint family, its share of the question's points goes
+    // (SPECIFICATIONS-HINTS): the hint's, the 50:50's, added up.
+    const after = (kind: HelpKind) => {
+      const at = meta[REVEALED_AT[kind]];
+      return !!question[kind] && !!at && receivedAt >= at;
+    };
+    const hinted = after('hint');
+    const fiftied = after('fifty');
     const score = scoreAnswer({
       question,
       answer,

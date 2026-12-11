@@ -22,6 +22,7 @@ import type {
   PodiumPayload,
   QuestionRevealPayload,
   QuestionFiftyPayload,
+  QuestionHelpPayload,
   QuestionHintPayload,
   QuestionStartPayload,
   QuestionTimePayload,
@@ -447,8 +448,9 @@ export function useGameSession(pin: string, role: LiveRole, opts: { follow?: boo
               },
       }));
     const onJoinUrl = (p: { baseUrl: string | null }) => patch({ joinBaseUrl: p.baseUrl });
-    const onHint = (p: QuestionHintPayload) => patch({ hint: p });
-    const onFifty = (p: QuestionFiftyPayload) => patch({ fifty: p });
+    // The hint family on one event, told apart by its kind.
+    const onHint = (p: QuestionHelpPayload) =>
+      patch(p.kind === 'fifty' ? { fifty: p } : { hint: p });
     const onHints = (p: { enabled: boolean }) => patch({ hintsEnabled: p.enabled });
     const onMode = (p: GameModePayload) =>
       patch({
@@ -598,7 +600,6 @@ export function useGameSession(pin: string, role: LiveRole, opts: { follow?: boo
       'player:left': onLeft,
       'question:start': onQuestion,
       'question:hint': onHint,
-      'question:fifty': onFifty,
       'game:hints': onHints,
       'game:mode': onMode,
       'game:join-url': onJoinUrl,

@@ -115,13 +115,14 @@ export function stepView(
   };
 }
 
-/** The 50:50 as `question:fifty` carries it: the answers the author struck. */
+/** The 50:50 as `question:hint` carries it (kind `fifty`): the answers the author struck. */
 function liveFifty(
   q: QuizDetailDtoQuestionsItem,
   fifty: QuestionFifty,
   questionIndex: number,
 ): QuestionFiftyPayload {
   return {
+    kind: 'fifty',
     questionIndex,
     struck: q.options.filter((o) => o.struck && !o.isCorrect).map((o) => o.id),
     penaltyPct: fifty.penaltyPct,
@@ -143,6 +144,7 @@ function liveHint(
   url: MediaResolver,
 ): QuestionHintPayload {
   return {
+    kind: 'hint',
     questionIndex,
     text: hint.text ?? '',
     ...(hint.imageMediaId ? { image: { url: url(hint.imageMediaId) } } : {}),

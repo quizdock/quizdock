@@ -124,7 +124,7 @@ The media brief (`specifications/SPECIFICATIONS-MEDIA.md` §5) as built:
 A question's hint (SPECIFICATIONS-HINTS) is in the snapshot whole; `question:start`
 carries only when it comes (`afterS`, after the answers open) and its `penaltyPct`,
 never its content. At that time, when the game's hints are on, the server reveals it
-to the whole room: `question:hint` with its text, picture, video or sound, `revealedAt`
+to the whole room: `question:hint` (kind `hint`) with its text, picture, video or sound, `revealedAt`
 (what the points are reckoned from, see [scoring](scoring.md)) and `shown`. Its video or
 sound starts on one instant for every device that plays it (`mediaStartAt`) and holds
 the question its length plus the quiz's pause (`question:time` moves the deadline); while
@@ -137,8 +137,8 @@ unchanged), `host:hint-replay` plays its media again from the start. A screen th
 attaches gets the hint as the host left it. A phone folds and unfolds it on its own.
 
 A question's 50:50 works the same way: `question:start` carries its `afterS` and
-`penaltyPct`, and at that time `question:fifty` gives the ids of the answers it strikes
-and its `revealedAt`; never which answer is right. The screens grey and cross those
+`penaltyPct`, and at that time `question:hint` (kind `fifty`) gives the ids of the answers
+it strikes and its `revealedAt`; never which answer is right. The screens grey and cross those
 answers out — nothing else says it — and a phone takes them out of its pick. The hints switch turns it off too.
 The session report keeps, per question, when the hint and the 50:50 came, how many
 answers were given after each and the points they cost.

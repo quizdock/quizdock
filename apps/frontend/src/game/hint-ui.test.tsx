@@ -12,6 +12,7 @@ const question = {
   hint: { afterS: 10, penaltyPct: 25 },
 } as never;
 const out = {
+  kind: 'hint' as const,
   questionIndex: 2,
   text: 'Elle a été choisie en 1923',
   penaltyPct: 25,
