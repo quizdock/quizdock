@@ -1,856 +1,900 @@
 {
-  "title": "",
-  "adminOnly": "",
-  "loading": "",
+  "title": "Administrace",
+  "adminOnly": "Tato stránka je určena správcům instance.",
+  "loading": "Načítání…",
   "domains": {
-    "instance": "",
-    "quizzes": "",
-    "media": ""
+    "instance": "Instance",
+    "quizzes": "Kvízy",
+    "media": "Média"
   },
   "sections": {
-    "statistics": "",
-    "settings": "",
-    "health": "",
-    "accounts": "",
-    "audit": "",
-    "quizzes": "",
-    "media": "",
-    "branding": "",
-    "interface": ""
+    "statistics": "Statistiky",
+    "settings": "Nastavení",
+    "health": "Stav",
+    "accounts": "Účty",
+    "audit": "Audit",
+    "quizzes": "Kvízy",
+    "media": "Média",
+    "branding": "Přizpůsobení",
+    "interface": "Rozhraní"
   },
   "token": {
-    "unset": "",
-    "ask": "",
-    "use": "",
-    "given": "",
-    "forget": ""
+    "unset": "Místní režim: z webu nelze nic změnit, dokud v .env nenastavíte ADMIN_TOKEN (alespoň 32 znaků) a nerestartujete instanci.",
+    "ask": "Místní režim: pro jakoukoli změnu zadejte token administrace (ADMIN_TOKEN). Uchová se jen v této kartě.",
+    "use": "Použít",
+    "given": "Token administrace je pro tuto kartu zadán.",
+    "forget": "Zapomenout"
   },
   "update": {
-    "available": "",
-    "running": "",
-    "command": "",
-    "does": "",
-    "copy": "",
-    "copied": "",
-    "changes": "",
-    "upgrading": "",
-    "github": "",
-    "hide": "",
-    "close": ""
+    "available": "Je k dispozici QuizDock {{version}}.",
+    "running": "Tato instance používá {{current}} · vydáno {{date}}.",
+    "command": "Na serveru, ve složce instance:",
+    "does": "Vytvoří zálohu, aktualizuje image, použije migrace a pak zkontroluje stav instance.",
+    "copy": "Kopírovat",
+    "copied": "Zkopírováno",
+    "changes": "Co je nového",
+    "upgrading": "Před aktualizací",
+    "github": "Zobrazit na GitHubu",
+    "hide": "Skrýt do další verze",
+    "close": "Zavřít"
   },
   "settings": {
-    "search": "",
-    "view": "",
+    "search": "Hledat nastavení",
+    "view": "Rozvržení",
     "views": {
-      "cards": "",
-      "split": "",
-      "table": ""
+      "cards": "Karty",
+      "split": "Seznam a detail",
+      "table": "Tabulka"
     },
     "filters": {
-      "label": "",
-      "changed": "",
-      "overridden": "",
-      "problem": "",
-      "editable": ""
+      "label": "Zobrazit jen",
+      "changed": "Změněná oproti výchozím",
+      "overridden": "Změněná zde",
+      "problem": "S problémem",
+      "editable": "Upravitelná"
     },
-    "none": "",
-    "list": "",
-    "problem": "",
-    "rules": "",
-    "envValue": "",
+    "none": "Žádné nastavení neodpovídá.",
+    "list": "Nastavení",
+    "problem": "Problém",
+    "rules": "Nastavení ke kontrole:",
+    "envValue": "nahrazuje .env:",
     "access": {
-      "read": "",
-      "write": "",
-      "how": "",
-      "locks": "",
-      "safeMode": "",
-      "token": "",
-      "noToken": "",
-      "readWhy": "",
-      "doc": ""
+      "read": "Web všechna nastavení zobrazuje a žádné nemění (ADMIN_WEB_SCOPE=read).",
+      "write": "Web smí měnit nastavení úrovní C2 až C4 (ADMIN_WEB_SCOPE=write); C1 nikdy.",
+      "how": "Nastavují se v .env a poté je nutné instanci restartovat.",
+      "locks": "Uzamčeno pomocí ADMIN_LOCK:",
+      "safeMode": "Nouzový režim (ADMIN_OVERRIDES=ignore): hodnoty změněné zde zůstávají uložené, ale nepoužijí se.",
+      "token": "Místní režim: změna vyžaduje token administrace.",
+      "noToken": "Místní režim: z webu nelze nic změnit, dokud není nastaven ADMIN_TOKEN.",
+      "readWhy": "Je to výchozí stav: z prohlížeče nelze instanci nijak změnit, dokud to nepovolí ten, kdo provozuje server.",
+      "doc": "Jak povolit změny"
     },
     "columns": {
-      "variable": "",
-      "value": "",
-      "source": "",
-      "env": "",
-      "default": "",
-      "level": "",
-      "applies": ""
+      "variable": "Proměnná",
+      "value": "Hodnota",
+      "source": "Zdroj",
+      "env": "Hodnota v .env",
+      "default": "Výchozí",
+      "level": "Úroveň",
+      "applies": "Projeví se"
     },
     "issue": {
-      "unreadable": "",
-      "out-of-bounds": ""
+      "unreadable": "Nelze přečíst (přijímá {{accepts}}): použije se výchozí hodnota.",
+      "out-of-bounds": "Mimo povolený rozsah ({{accepts}}): zatím se použije tak, jak je; pozdější verze to bude vynucovat."
     }
   },
   "categories": {
-    "identity": "",
-    "access": "",
-    "network": "",
-    "storage": "",
-    "limits": "",
-    "pace": "",
-    "admin": "",
-    "internal": ""
+    "identity": "Identita a vzhled",
+    "access": "Přístup a ověřování",
+    "network": "Síť a pozvánky",
+    "storage": "Úložiště",
+    "limits": "Limity",
+    "pace": "Tempo hry",
+    "admin": "Administrace",
+    "internal": "Interní"
   },
   "source": {
-    "default": "",
-    "env": "",
-    "override": ""
+    "default": "Výchozí",
+    "env": "Z .env",
+    "override": "Změněno zde"
   },
   "criticality": {
-    "C1": "",
-    "C2": "",
-    "C3": "",
-    "C4": ""
+    "C1": "Kritická: spuštění, data nebo zabezpečení. Zobrazuje se, z webu se nikdy nemění.",
+    "C2": "Vysoká: kdo smí vstoupit, kolik lze uložit. Každá změna se potvrzuje.",
+    "C3": "Běžná: jak se instance chová.",
+    "C4": "Kosmetická: vzhled a texty."
   },
   "applies": {
-    "live": "",
-    "next-room": "",
-    "restart": ""
+    "live": "Ihned",
+    "next-room": "V další místnosti",
+    "restart": "Po restartu"
   },
   "appliesHelp": {
-    "live": "",
-    "next-room": "",
-    "restart": ""
+    "live": "Při dalším použití: řídí se tím i probíhající hra.",
+    "next-room": "V místnostech otevřených po změně; probíhající místnost si ponechá své nastavení.",
+    "restart": "Čte se jednou při startu: instanci je nutné restartovat."
   },
   "readOnly": {
-    "critical": "",
-    "locked": "",
-    "scope": "",
-    "safe-mode": "",
-    "demo": ""
+    "critical": "Kritické: nikdy z webu",
+    "locked": "Uzamčeno pomocí ADMIN_LOCK",
+    "scope": "Jen pro čtení (ADMIN_WEB_SCOPE=read)",
+    "safe-mode": "Nouzový režim",
+    "demo": "Veřejné demo: jen pro čtení"
   },
   "value": {
-    "empty": "",
-    "set": "",
-    "notSet": "",
-    "on": "",
-    "off": ""
+    "empty": "—",
+    "set": "Nastaveno",
+    "notSet": "Nenastaveno",
+    "on": "Zapnuto",
+    "off": "Vypnuto"
   },
   "units": {
-    "MB": "",
-    "s": ""
+    "MB": "MB",
+    "s": "s"
   },
   "help": {
-    "accepts": "",
-    "default": "",
-    "example": "",
-    "applies": "",
-    "rules": "",
-    "doc": "",
-    "history": "",
-    "noHistory": ""
+    "accepts": "Přijímá",
+    "default": "Výchozí",
+    "example": "V .env",
+    "applies": "Projeví se",
+    "rules": "Souvisí s",
+    "doc": "V dokumentaci",
+    "history": "Poslední změny",
+    "noHistory": "Z administrace dosud nezměněno."
   },
   "outside": {
-    "title": "",
-    "intro": "",
-    "readBy": "",
-    "what": "",
+    "title": "Mimo aplikaci",
+    "intro": "Čte je Docker Compose, skript quizdock, sestavení image, Keycloak nebo Authentik, nikdy aplikace: mění se tam, kde se čtou, ne zde.",
+    "readBy": "Čte",
+    "what": "Co",
     "readers": {
-      "compose": "",
-      "keycloak": "",
-      "authentik": "",
-      "script": "",
-      "build": "",
-      "dev": "",
-      "image": ""
+      "compose": "Compose",
+      "keycloak": "Keycloak",
+      "authentik": "Authentik",
+      "script": "Skript quizdock",
+      "build": "Sestavení image",
+      "dev": "Vývojové prostředí",
+      "image": "Image"
     }
   },
   "labels": {
-    "APP_NAME": "",
-    "APP_LANG": "",
-    "APP_LOGO_URL": "",
-    "APP_FEEDBACK_URL": "",
-    "AUTH_MODE": "",
-    "DEMO_MODE": "",
-    "ALLOW_ANONYMOUS_PARTICIPANTS": "",
-    "LOBBY_LISTING": "",
-    "OIDC_ISSUER": "",
-    "OIDC_CLIENT_ID": "",
-    "OIDC_CLIENT_SECRET": "",
-    "OIDC_INTERNAL_URL": "",
-    "OIDC_JWKS_URI": "",
-    "OIDC_AUDIENCE": "",
-    "OIDC_ROLES_CLAIM": "",
-    "OIDC_NAME_CLAIM": "",
-    "OIDC_SESSION_SCOPE": "",
-    "PORT": "",
-    "TRUST_PROXY": "",
-    "APP_PUBLIC_URL": "",
-    "HOST_LAN_IPS": "",
-    "QUIZ_STORE_URL": "",
-    "QUIZ_STORE_HOSTS": "",
-    "UPDATE_CHECK": "",
-    "DATABASE_URL": "",
-    "REDIS_URL": "",
-    "MEDIA_DIR": "",
-    "STORE_DIR": "",
-    "SAMPLES_DIR": "",
-    "CLIENT_DIR": "",
-    "MEDIA_MAX_BYTES": "",
-    "MEDIA_MAX_VIDEO_MB": "",
-    "MEDIA_MAX_AUDIO_MB": "",
-    "IMPORT_MAX_BYTES": "",
-    "PUBLICATION_MAX_MB": "",
-    "MEDIA_LIBRARY_LINKS": "",
-    "GAME_READ_DELAY_MS": "",
-    "GAME_ALL_ANSWERED_DELAY_MS": "",
-    "GAME_AUTO_ADVANCE_MS": "",
-    "GAME_MEDIA_WAIT_S": "",
-    "LIVE_MOTION": "",
-    "GAME_HOST_GRACE_MS": "",
-    "GAME_HOST_WINDOW_MS": "",
-    "ADMIN_WEB_SCOPE": "",
-    "ADMIN_LOCK": "",
-    "ADMIN_TOKEN": "",
-    "ADMIN_OVERRIDES": "",
-    "QUIZDOCK_FLAVOR": "",
-    "APP_VERSION": "",
-    "PRISMA_SKIP_CONNECT": ""
+    "APP_NAME": "Název aplikace",
+    "APP_LANG": "Jazyk rozhraní",
+    "APP_LOGO_URL": "Adresa loga",
+    "APP_FEEDBACK_URL": "Kam vedou odkazy na zpětnou vazbu",
+    "AUTH_MODE": "Režim ověřování",
+    "DEMO_MODE": "Veřejné demo",
+    "ALLOW_ANONYMOUS_PARTICIPANTS": "Účastníci bez účtu",
+    "LOBBY_LISTING": "Otevřené místnosti na úvodní stránce",
+    "OIDC_ISSUER": "Poskytovatel identity (issuer)",
+    "OIDC_CLIENT_ID": "Identifikátor klienta",
+    "OIDC_CLIENT_SECRET": "Tajný klíč klienta",
+    "OIDC_INTERNAL_URL": "Interní adresa poskytovatele",
+    "OIDC_JWKS_URI": "Endpoint klíčů",
+    "OIDC_AUDIENCE": "Očekávaná audience",
+    "OIDC_ROLES_CLAIM": "Claim s rolemi",
+    "OIDC_NAME_CLAIM": "Claim se zobrazovaným jménem",
+    "OIDC_SESSION_SCOPE": "Rozsah relace (ignorováno)",
+    "PORT": "Port v kontejneru",
+    "TRUST_PROXY": "Důvěryhodné proxy",
+    "APP_PUBLIC_URL": "Veřejná adresa",
+    "HOST_LAN_IPS": "Adresy v místní síti",
+    "QUIZ_STORE_URL": "Komunitní katalogy",
+    "QUIZ_STORE_HOSTS": "Servery povolené pro stahování",
+    "UPDATE_CHECK": "Kontrola nových verzí",
+    "DATABASE_URL": "Databáze",
+    "REDIS_URL": "Redis",
+    "MEDIA_DIR": "Složka médií",
+    "STORE_DIR": "Složka šablon",
+    "SAMPLES_DIR": "Složka ukázkových kvízů",
+    "CLIENT_DIR": "Složka webové aplikace",
+    "MEDIA_MAX_BYTES": "Největší obrázek",
+    "MEDIA_MAX_VIDEO_MB": "Největší video",
+    "MEDIA_MAX_AUDIO_MB": "Největší zvukový soubor",
+    "IMPORT_MAX_BYTES": "Největší importovaný kvíz",
+    "PUBLICATION_MAX_MB": "Největší kvíz ke zveřejnění",
+    "MEDIA_LIBRARY_LINKS": "Bezplatné knihovny médií",
+    "GAME_READ_DELAY_MS": "Čas na čtení před spuštěním časovače",
+    "GAME_ALL_ANSWERED_DELAY_MS": "Pauza, když všichni odpověděli",
+    "GAME_AUTO_ADVANCE_MS": "Automatický režim: doba jednoho kroku",
+    "GAME_MEDIA_WAIT_S": "Čekání na audio a videa",
+    "LIVE_MOTION": "Přechody na živých obrazovkách",
+    "GAME_HOST_GRACE_MS": "Tolerance odpojení moderátora",
+    "GAME_HOST_WINDOW_MS": "Čekání na návrat moderátora",
+    "ADMIN_WEB_SCOPE": "Co smí web měnit",
+    "ADMIN_LOCK": "Nastavení, která web nikdy nemění",
+    "ADMIN_TOKEN": "Token administrace (místní režim)",
+    "ADMIN_OVERRIDES": "Hodnoty změněné z webu",
+    "QUIZDOCK_FLAVOR": "Varianta image",
+    "APP_VERSION": "Verze",
+    "PRISMA_SKIP_CONNECT": "Spustit bez databáze"
   },
   "operations": {
     "health": {
-      "doctor": ""
+      "doctor": "Kontrola stavu"
     },
     "migrations": {
-      "status": ""
+      "status": "Migrace databáze"
     },
     "version": {
-      "check": ""
+      "check": "Verze"
     },
     "seat": {
-      "status": "",
-      "release": ""
+      "status": "Místo moderátora",
+      "release": "Uvolnit místo moderátora"
     },
     "users": {
-      "list": "",
-      "set-role": "",
-      "find": "",
-      "search": ""
+      "list": "Účty",
+      "set-role": "Udělit nebo odebrat roli",
+      "find": "Najít účet",
+      "search": "Hledat v účtech"
     },
     "samples": {
-      "load": ""
+      "load": "Přidat ukázkové kvízy do účtu"
     },
     "quizzes": {
-      "list": "",
-      "transfer": "",
-      "export": "",
-      "import": "",
-      "archive": "",
-      "restore": "",
-      "delete": "",
-      "orphans": "",
-      "search": ""
+      "list": "Kvízy",
+      "transfer": "Předat kvíz",
+      "export": "Exportovat kvíz",
+      "import": "Importovat kvíz pro účet",
+      "archive": "Archivovat kvíz",
+      "restore": "Obnovit archivovaný kvíz",
+      "delete": "Smazat kvíz",
+      "orphans": "Kvízy, ke kterým se nikdo nedostane",
+      "search": "Hledat v kvízech"
     },
     "sessions": {
-      "purge": ""
+      "purge": "Promazat staré relace"
     },
     "settings": {
-      "list": "",
-      "set": "",
-      "reset": "",
-      "export": ""
+      "list": "Nastavení",
+      "set": "Změnit nastavení",
+      "reset": "Vrátit změnu",
+      "export": "Změny jako .env"
     },
     "audit": {
-      "list": ""
+      "list": "Audit"
     },
     "media": {
-      "upload": "",
-      "promote": "",
-      "credit": "",
-      "remove": "",
-      "delete-file": "",
-      "sweep": ""
+      "upload": "Přidat médium do médií instance",
+      "promote": "Povýšit soubor na médium instance",
+      "credit": "Uvedení autora média",
+      "remove": "Vyřadit médium z médií instance",
+      "delete-file": "Smazat soubor",
+      "sweep": "Vyčistit média"
     },
     "presets": {
-      "list": "",
-      "plan": "",
-      "apply": ""
+      "list": "Rychlé nastavení",
+      "plan": "Náhled rychlého nastavení",
+      "apply": "Použít rychlé nastavení"
     },
     "setup": {
-      "status": "",
-      "token": "",
-      "complete": "",
-      "reopen": "",
-      "first-admin": ""
+      "status": "Úvodní nastavení",
+      "token": "Nový token pro nastavení",
+      "complete": "Dokončit nastavení",
+      "reopen": "Znovu otevřít nastavení",
+      "first-admin": "První správce"
     },
     "invite": {
-      "test": "",
-      "test-status": ""
+      "test": "Otestovat adresu z telefonu",
+      "test-status": "Test z telefonu"
     },
     "stats": {
-      "live": "",
-      "history": ""
+      "live": "Co se právě hraje",
+      "history": "Posledních dvanáct měsíců"
     }
   },
   "params": {
-    "user": "",
-    "roles": "",
-    "owner": "",
-    "quiz": "",
-    "to": "",
-    "bundle": "",
-    "key": "",
-    "limit": "",
-    "operation": "",
-    "setting": "",
-    "value": "",
-    "all": "",
-    "audience": "",
-    "name": "",
-    "address": "",
-    "id": "",
-    "internet": "",
-    "accessibility": "",
-    "q": "",
-    "status": "",
-    "orphans": "",
-    "offset": ""
+    "user": "Účet",
+    "roles": "Role",
+    "owner": "Vlastník",
+    "quiz": "Kvíz (id)",
+    "to": "Nový vlastník",
+    "bundle": "Balíček (zip, quiz.json nebo tabulka Kahoot)",
+    "key": "Nastavení",
+    "limit": "Kolik",
+    "operation": "Operace",
+    "setting": "Nastavení",
+    "value": "Hodnota",
+    "all": "Všechny",
+    "audience": "Publikum",
+    "name": "Jméno",
+    "address": "Adresa",
+    "id": "Id",
+    "internet": "Internet",
+    "accessibility": "Přístupnost",
+    "q": "Hledat",
+    "status": "Stav",
+    "orphans": "Nikdo se k nim nedostane",
+    "offset": "Od"
   },
   "columns": {
-    "name": "",
-    "subject": "",
-    "email": "",
-    "roles": "",
-    "granted": "",
-    "quizzes": "",
-    "createdAt": "",
-    "id": "",
-    "title": "",
-    "owner": "",
-    "status": "",
-    "questions": "",
-    "slug": "",
-    "revision": "",
-    "updatedAt": "",
-    "holder": "",
-    "claimedAt": "",
-    "expiresAt": "",
-    "why": ""
+    "name": "Jméno",
+    "subject": "Subjekt",
+    "email": "E-mail",
+    "roles": "Role",
+    "granted": "Uděleno",
+    "quizzes": "Kvízy",
+    "createdAt": "Vytvořeno",
+    "id": "Id",
+    "title": "Název",
+    "owner": "Vlastník",
+    "status": "Stav",
+    "questions": "Otázky",
+    "slug": "Slug",
+    "revision": "Revize",
+    "updatedAt": "Aktualizováno",
+    "holder": "Drží",
+    "claimedAt": "Zabráno",
+    "expiresAt": "Vyprší",
+    "why": "Proč"
   },
   "effects": {
-    "write": "",
-    "destructive": ""
+    "write": "Mění data",
+    "destructive": "Maže data"
   },
   "run": {
-    "read": "",
-    "write": "",
-    "preview": "",
-    "confirm": "",
-    "confirmTitle": ""
+    "read": "Zobrazit",
+    "write": "Spustit",
+    "preview": "Náhled",
+    "confirm": "Potvrdit",
+    "confirmTitle": "Potvrdit tuto změnu?"
   },
   "form": {
-    "choose": ""
+    "choose": "Vyberte…"
   },
   "result": {
-    "done": "",
-    "nothing-to-do": "",
-    "partial": "",
-    "preview": "",
-    "none": "",
-    "download": ""
+    "done": "Hotovo.",
+    "nothing-to-do": "Není co dělat.",
+    "partial": "Hotovo, ale s problémy.",
+    "preview": "Co by se provedlo:",
+    "none": "Nic.",
+    "download": "Uložit {{name}}"
   },
   "refusals": {
-    "unknown_operation": "",
-    "forbidden": "",
-    "scope_read": "",
-    "local_mode_token": "",
-    "locked": "",
-    "critical": "",
-    "invalid_params": "",
-    "confirmation_invalid": "",
-    "dry_run_unsupported": "",
-    "not_found": "",
-    "conflict": "",
-    "timeout": "",
-    "failed": "",
-    "demo_read_only": ""
+    "unknown_operation": "Neznámá operace.",
+    "forbidden": "Pouze pro správce.",
+    "scope_read": "Jen pro čtení: ADMIN_WEB_SCOPE=read.",
+    "local_mode_token": "Místní režim: je potřeba token administrace.",
+    "locked": "Uzamčeno pomocí ADMIN_LOCK.",
+    "critical": "Kritické: nikdy z webu.",
+    "invalid_params": "Neplatné parametry.",
+    "confirmation_invalid": "Platnost potvrzení vypršela.",
+    "dry_run_unsupported": "Náhled není k dispozici.",
+    "not_found": "Nenalezeno.",
+    "conflict": "Konflikt.",
+    "timeout": "Trvalo to příliš dlouho.",
+    "failed": "Nezdařilo se.",
+    "demo_read_only": "Veřejné demo: jen pro čtení."
   },
   "quizzes": {
-    "search": "",
-    "owner": "",
-    "everyone": "",
-    "status": "",
-    "anyStatus": "",
+    "search": "Hledat kvíz",
+    "owner": "Vlastník",
+    "everyone": "Všichni",
+    "status": "Stav",
+    "anyStatus": "Jakýkoli",
     "statuses": {
-      "draft": "",
-      "ready": "",
-      "archived": ""
+      "draft": "Koncept",
+      "ready": "Připravený",
+      "archived": "Archivovaný"
     },
-    "orphans": "",
-    "none": "",
-    "count": "",
-    "questions": "",
-    "live": "",
-    "unreachable": "",
-    "close": "",
+    "orphans": "Nikdo se k nim nedostane",
+    "none": "Žádný kvíz neodpovídá.",
+    "count_one": "{{count}} kvíz",
+    "count_few": "{{count}} kvízy",
+    "count_other": "{{count}} kvízů",
+    "questions_one": "{{count}} otázka",
+    "questions_few": "{{count}} otázky",
+    "questions_other": "{{count}} otázek",
+    "live": "Právě se hraje (PIN {{pin}})",
+    "unreachable": "Vlastník se k němu už nedostane",
+    "close": "Zavřít",
     "columns": {
-      "quiz": "",
-      "owner": "",
-      "updated": "",
-      "actions": ""
+      "quiz": "Kvíz",
+      "owner": "Vlastník",
+      "updated": "Aktualizováno",
+      "actions": "Akce"
     },
     "actions": {
-      "quizzes_import": "",
-      "samples_load": "",
-      "sessions_purge": "",
-      "open": "",
-      "export": "",
-      "transfer": "",
-      "archive": "",
-      "restore": "",
-      "delete": ""
+      "quizzes_import": "Importovat kvíz pro účet",
+      "samples_load": "Přidat ukázkové kvízy",
+      "sessions_purge": "Promazat staré relace",
+      "open": "Otevřít",
+      "export": "Exportovat",
+      "transfer": "Předat",
+      "archive": "Archivovat",
+      "restore": "Obnovit",
+      "delete": "Smazat"
     },
     "transfer": {
-      "title": "",
-      "help": "",
-      "search": ""
+      "title": "Předat „{{title}}“",
+      "help": "Jinému účtu: média, která používá jen tento kvíz, a jeho historie přejdou s ním; {{owner}} si ponechá zbytek.",
+      "search": "Jméno, subjekt nebo e-mail"
     },
-    "actionsFor": ""
+    "actionsFor": "Akce – {{title}}"
   },
   "audit": {
-    "filter": "",
-    "empty": "",
-    "newer": "",
-    "older": "",
+    "filter": "Operace",
+    "empty": "V auditu zatím nic není.",
+    "newer": "Novější",
+    "older": "Starší",
     "columns": {
-      "at": "",
-      "who": "",
-      "operation": "",
-      "params": "",
-      "outcome": ""
+      "at": "Kdy",
+      "who": "Kdo",
+      "operation": "Operace",
+      "params": "Parametry",
+      "outcome": "Výsledek"
     },
     "via": {
-      "cli": "",
-      "api": ""
+      "cli": "Příkazový řádek",
+      "api": "Web"
     },
     "outcomes": {
-      "done": "",
-      "nothing-to-do": "",
-      "partial": "",
-      "refused": "",
-      "failed": ""
+      "done": "Hotovo",
+      "nothing-to-do": "Není co dělat",
+      "partial": "Částečně",
+      "refused": "Odmítnuto",
+      "failed": "Selhalo"
     },
-    "anyOperation": "",
-    "previous": ""
+    "anyOperation": "Všechny operace",
+    "previous": "Co se tím nahradilo"
   },
   "edit": {
-    "save": "",
-    "back": "",
-    "cancel": "",
-    "accepts": "",
-    "remove": "",
-    "add": "",
-    "linkName": "",
-    "linkUrl": "",
+    "save": "Uložit",
+    "back": "Vrátit na hodnotu z .env",
+    "cancel": "Zrušit",
+    "accepts": "Přijímá {{accepts}}.",
+    "remove": "Odebrat",
+    "add": "Přidat",
+    "linkName": "Název",
+    "linkUrl": "Adresa",
     "kinds": {
-      "image": "",
-      "video": "",
-      "audio": ""
+      "image": "Obrázky",
+      "video": "Videa",
+      "audio": "Audio"
     },
-    "noLinks": "",
+    "noLinks": "Žádná knihovna: editor nenabídne žádnou (instance bez internetu).",
     "saved": {
-      "live": "",
-      "next-room": "",
-      "restart": ""
+      "live": "Uloženo: platí ihned.",
+      "next-room": "Uloženo: platí pro místnosti otevřené od této chvíle.",
+      "restart": "Uloženo: projeví se po dalším restartu."
     }
   },
   "overrides": {
-    "count": "",
-    "export": "",
-    "exportHelp": "",
-    "resetAll": ""
+    "count_one": "Zde je změněno {{count}} nastavení.",
+    "count_few": "Zde jsou změněna {{count}} nastavení.",
+    "count_other": "Zde je změněno {{count}} nastavení.",
+    "export": "Exportovat jako .env",
+    "exportHelp": "Pro zafixování v .env (a následné vrácení zde) nebo pro přenos do jiné instance:",
+    "resetAll": "Vrátit vše"
   },
   "setup": {
-    "title": "",
-    "invite": "",
-    "inviteLink": "",
-    "closed": "",
-    "home": "",
-    "signIn": "",
-    "signInLink": "",
-    "steps": "",
-    "previous": "",
-    "next": "",
-    "finish": "",
-    "finished": "",
-    "finishedHelp": "",
+    "title": "Nastavení této instance",
+    "invite": "Tato instance ještě není plně nastavena.",
+    "inviteLink": "Nastavit",
+    "closed": "Tato instance je nastavena: průvodce je zavřený (`qd setup.reopen` ho z příkazové řádky znovu otevře).",
+    "home": "Domů",
+    "signIn": "S poskytovatelem identity vyžaduje nastavení přihlášený účet – a k dokončení roli správce od poskytovatele.",
+    "signInLink": "Přihlásit se",
+    "steps": "Kroky",
+    "previous": "Zpět",
+    "next": "Další",
+    "finish": "Dokončit nastavení",
+    "finished": "Instance je nastavena.",
+    "finishedHelp": "Průvodce je definitivně zavřený. Vše, co jste zde nastavili, lze později změnit v administraci, nakolik to ADMIN_WEB_SCOPE dovolí.",
     "token": {
-      "title": "",
-      "help": "",
-      "label": "",
-      "open": ""
+      "title": "Token pro nastavení",
+      "help": "Kdo se dostane k nové instanci, nesmí ji tím získat: zadejte token pro nastavení, který instance při startu vypsala do logu (nebo který vrátí `qd setup.token` v kontejneru), případně ADMIN_TOKEN instance, pokud ho má (na Renderu: Environment služby). Token pro nastavení funguje jen jednou a vyprší 24 hodin po vytvoření.",
+      "label": "Token",
+      "open": "Začít"
     },
     "public": {
-      "address": "",
-      "access": "",
-      "tokenSet": "",
-      "tokenUnset": ""
+      "address": "Tato instance je dostupná z internetu na adrese {{origin}}: místní síť není třeba nastavovat. Otestujte tuto adresu z telefonu přes mobilní data a pak ji nastavte jako adresu pro pozvánky.",
+      "access": "Dostupná z internetu v místním režimu: kdokoli zná její adresu, může zabrat místo moderátora a spouštět kvízy. Při zabrání ho zamkněte heslem. Nemějte na ní nic soukromého; účty vyžadují poskytovatele identity (AUTH_MODE=oidc).",
+      "tokenSet": "ADMIN_TOKEN je nastaven: webová administrace zůstává zavřená každému, kdo ho nemá.",
+      "tokenUnset": "Bez ADMIN_TOKEN nemůže webová administrace po dokončení nastavení nic měnit."
     },
     "step": {
       "usage": {
-        "title": "",
-        "help": ""
+        "title": "Použití",
+        "help": "Tři otázky o tom, jak se bude instance používat: každá odpověď upraví několik nastavení najednou. Vše lze doladit v dalších krocích nebo později v administraci."
       },
       "health": {
-        "title": "",
-        "help": ""
+        "title": "Stav",
+        "help": "Databáze, Redis, migrace, složky, kritické proměnné. Co zde selže, se opravuje v .env a poté se instance restartuje."
       },
       "identity": {
-        "title": "",
-        "help": ""
+        "title": "Identita",
+        "help": "Název, jazyk, logo, kam vedou odkazy na zpětnou vazbu."
       },
       "address": {
-        "title": "",
-        "help": ""
+        "title": "Adresa",
+        "help": "Adresy nabízené účastníkům (QR kód, odkaz pro připojení) a test z telefonu."
       },
       "access": {
-        "title": "",
-        "help": ""
+        "title": "Přístup",
+        "help": "Kdo smí vstoupit. Režim ověřování se nastavuje v .env před spuštěním."
       },
       "limits": {
-        "title": "",
-        "help": ""
+        "title": "Limity a tempo",
+        "help": "Výchozí hodnoty vyhovují většině instancí: hodnotu změňte, jen pokud se ta vaše liší."
       },
       "content": {
-        "title": "",
-        "help": ""
+        "title": "Obsah",
+        "help": "Ukázkové kvízy připravené ke spuštění, přidané do kvízů moderátora."
       },
       "summary": {
-        "title": "",
-        "help": ""
+        "title": "Shrnutí",
+        "help": "Co je nastaveno a odkud to pochází. Dokončením se průvodce definitivně zavře."
       }
     },
     "phone": {
-      "title": "",
-      "help": "",
-      "start": "",
-      "again": "",
-      "scan": "",
-      "reached": "",
+      "title": "Test z telefonu",
+      "help": "Server nepozná, zda se k němu telefon dostane: to zjistí jen telefon. Naskenujte telefonem kód adresy – přes Wi-Fi pro hosty nebo mobilní data, jak by to udělal účastník. Otestovaná adresa se nabídne jako první.",
+      "start": "Otestovat tuto adresu",
+      "again": "Otestovat znovu",
+      "scan": "Naskenujte telefonem: stránka v telefonu dá této stránce vědět, že se spojení podařilo.",
+      "reached": "Dostupná z telefonu ({{agent}}).",
       "why": {
-        "title": "",
-        "network": "",
-        "isolation": "",
-        "firewall": "",
-        "public": "",
-        "docker": ""
+        "title": "Nedostupná? Obvyklé příčiny",
+        "network": "Jiná síť: místní adresa (192.168…, 10…) odpovídá jen telefonům v téže síti – Wi-Fi pro hosty bývá jiná síť; přes mobilní data neodpoví nikdy.",
+        "isolation": "Izolace hostů: mnoho Wi-Fi sítí pro hosty a veřejných sítí brání zařízením, aby se navzájem viděla. Použijte veřejnou adresu nebo síť bez izolace.",
+        "firewall": "Firewall: počítač může odmítat příchozí spojení na portu aplikace.",
+        "public": "Veřejná adresa potřebuje doménové jméno směřující na počítač a port otevřený z internetu (nebo reverzní proxy) – a https, aby si telefony mohly aplikaci nainstalovat.",
+        "docker": "Docker Desktop, síť typu bridge: kontejner nevidí vlastní adresy počítače – nastavte je v HOST_LAN_IPS."
       },
-      "expired": "",
-      "adoptHelp": "",
-      "adoptReadOnly": "",
-      "other": "",
-      "add": "",
-      "current": "",
-      "use": ""
+      "expired": "Platnost testu vypršela: spusťte ho znovu.",
+      "adoptHelp": "Jakmile se telefon k adrese dostane, nastavte ji jako adresu instance pro pozvánky: od ní začíná každá místnost (APP_PUBLIC_URL). Moderátor si pro hru může stále vybrat jinou.",
+      "adoptReadOnly": "Administrace zde nemůže měnit nastavení: adresa instance pro pozvánky zůstává tak, jak ji nastavil provozovatel (APP_PUBLIC_URL). Adresu pro každou hru volí moderátor v místnosti.",
+      "other": "Jiná adresa",
+      "add": "Přidat",
+      "current": "Adresa instance pro pozvánky",
+      "use": "Použít pro pozvánky"
     },
     "access": {
-      "firstAdmin": "",
-      "oidcAdmin": ""
+      "firstAdmin": "Místní režim: jméno, které bude instanci spravovat (tímto jménem se přihlásí). Změny z webu navíc vyžadují ADMIN_TOKEN.",
+      "oidcAdmin": "S poskytovatelem identity přichází role správce od něj (nebo z `qd user:set-role`)."
     },
     "content": {
-      "samples": ""
+      "samples": "Účet (jeho subjekt – v místním režimu local:<name> – nebo e-mail): ukázkové kvízy přibudou do jeho kvízů."
     },
     "summary": {
-      "set": "",
-      "env": ""
+      "set": "Nastaveno jinak než výchozí",
+      "env": "Co bylo nastaveno zde, jako výňatek z .env – pro zafixování tam:"
     },
-    "blocked": ""
+    "blocked": "Výše je blokující problém: opravte ho (v .env, pak restart), zkontrolujte znovu a průvodce bude pokračovat."
   },
   "usage": {
-    "preview": "",
-    "nothing": "",
-    "apply": "",
-    "applied": "",
+    "preview": "Co tyto odpovědi nastaví:",
+    "nothing": "Není co měnit.",
+    "apply": "Použít",
+    "applied": "Použito: uvidíte to v dalších krocích.",
     "skipped": {
-      "locked": "",
-      "not-applicable": ""
+      "locked": "ponecháno: uzamčeno pomocí ADMIN_LOCK",
+      "not-applicable": "ponecháno: jen s poskytovatelem identity (AUTH_MODE=oidc)"
     },
     "internet": {
-      "question": "",
+      "question": "Má tato instance přístup k internetu?",
       "answers": {
         "connected": {
-          "title": "",
-          "help": ""
+          "title": "Ano",
+          "help": "Editor nabídne bezplatné online knihovny médií."
         },
         "offline": {
-          "title": "",
-          "help": ""
+          "title": "Ne",
+          "help": "Jen místní síť: žádné odkazy na online knihovny. V dalších krocích otestujte adresu z telefonu."
         }
       }
     },
     "audience": {
-      "question": "",
+      "question": "Kdo bude hrát?",
       "answers": {
         "colleagues": {
-          "title": "",
-          "help": ""
+          "title": "Kolegové, přátelé",
+          "help": "Standardní nastavení."
         },
         "class": {
-          "title": "",
-          "help": ""
+          "title": "Třída, školení",
+          "help": "Účastníci se přihlašují svým účtem."
         },
         "public": {
-          "title": "",
-          "help": ""
+          "title": "Veřejnost, velká akce",
+          "help": "Otevřeno všem – s poskytovatelem identity – a více času na načtení audia a videí na přetížené Wi-Fi."
         },
         "other": {
-          "title": "",
-          "help": ""
+          "title": "Od všeho trochu, jiné",
+          "help": "Nic se nemění: potřebné nastavte v dalších krocích."
         }
       }
     },
     "accessibility": {
-      "question": "",
+      "question": "Mají někteří účastníci specifické potřeby?",
       "answers": {
         "standard": {
-          "title": "",
-          "help": ""
+          "title": "Ne",
+          "help": "Standardní nastavení."
         },
         "adapted": {
-          "title": "",
-          "help": ""
+          "title": "Ano",
+          "help": "Žádné přechody, více času na čtení."
         }
       }
     }
   },
   "stats": {
     "live": {
-      "title": "",
-      "updated": "",
-      "stale": "",
-      "games": "",
-      "players": "",
-      "none": "",
-      "lobby": "",
-      "playing": ""
+      "title": "Živě",
+      "updated": "Aktualizováno v {{time}}",
+      "stale": "Nepodařilo se znovu načíst – údaje z doby {{ago}}",
+      "games": "Probíhající hry",
+      "players": "Připojení účastníci",
+      "none": "Právě se nehraje žádná hra.",
+      "lobby_one": "{{count}} čeká v místnosti",
+      "lobby_few": "{{count}} čekají v místnosti",
+      "lobby_other": "{{count}} čeká v místnosti",
+      "playing_one": "{{count}} se hraje",
+      "playing_few": "{{count}} se hrají",
+      "playing_other": "{{count}} se hraje"
     },
     "columns": {
-      "quiz": "",
-      "host": "",
-      "progress": "",
-      "players": "",
-      "since": "",
-      "month": ""
+      "quiz": "Kvíz",
+      "host": "Moderátor",
+      "progress": "Průběh",
+      "players": "Účastníci",
+      "since": "Otevřeno",
+      "month": "Měsíc"
     },
-    "pin": "",
+    "pin": "PIN {{pin}}",
     "phase": {
-      "lobby": "",
-      "question": ""
+      "lobby": "V místnosti",
+      "question": "Otázka {{index}} z {{total}}"
     },
     "instance": {
-      "title": "",
-      "accounts": "",
-      "quizzes": "",
-      "media": "",
-      "mediaDetail": "",
-      "history": "",
-      "lastGame": "",
-      "noGame": "",
-      "hosts": "",
-      "admins": "",
-      "drafts": "",
-      "archived": ""
+      "title": "Instance",
+      "accounts": "Účty",
+      "quizzes": "Kvízy připravené ke hraní",
+      "media": "Média",
+      "mediaDetail_one": "{{count}} soubor",
+      "mediaDetail_few": "{{count}} soubory",
+      "mediaDetail_other": "{{count}} souborů",
+      "history": "Odehrané hry",
+      "lastGame": "poslední skončila {{ago}}",
+      "noGame": "zatím žádná",
+      "hosts_one": "{{count}} moderátor",
+      "hosts_few": "{{count}} moderátoři",
+      "hosts_other": "{{count}} moderátorů",
+      "admins_one": "{{count}} správce",
+      "admins_few": "{{count}} správci",
+      "admins_other": "{{count}} správců",
+      "drafts_one": "{{count}} koncept",
+      "drafts_few": "{{count}} koncepty",
+      "drafts_other": "{{count}} konceptů",
+      "archived_one": "{{count}} archivovaný",
+      "archived_few": "{{count}} archivované",
+      "archived_other": "{{count}} archivovaných"
     },
     "history": {
-      "title": "",
-      "none": "",
-      "games": "",
-      "players": "",
-      "success": "",
-      "withAccount": "",
-      "accounts": "",
-      "guests": "",
-      "byMonth": "",
+      "title": "Za posledních 12 měsíců",
+      "none": "Za posledních 12 měsíců se nehrála žádná hra.",
+      "games": "Hry",
+      "players": "Účastníci",
+      "success": "Úspěšnost",
+      "withAccount": "Účastníci s účtem",
+      "accounts_one": "{{count}} s účtem",
+      "accounts_few": "{{count}} s účtem",
+      "accounts_other": "{{count}} s účtem",
+      "guests_one": "{{count}} host",
+      "guests_few": "{{count}} hosté",
+      "guests_other": "{{count}} hostů",
+      "byMonth": "Po měsících",
       "top": {
-        "quizzes": "",
-        "hosts": ""
+        "quizzes": "Nejhranější kvízy",
+        "hosts": "Nejaktivnější moderátoři"
       },
-      "oldest": ""
+      "oldest": "Historie začíná {{date}}: starší hry jsou smazány."
     }
   },
   "accounts": {
-    "search": "",
-    "role": "",
-    "anyRole": "",
+    "search": "Hledat účet (jméno, subjekt, e-mail)",
+    "role": "Role",
+    "anyRole": "Jakákoli role",
     "roles": {
-      "admin": "",
-      "host": "",
-      "player": ""
+      "admin": "Správce",
+      "host": "Moderátor kvízu",
+      "player": "Účastník"
     },
-    "none": "",
-    "count": "",
+    "none": "Žádný účet neodpovídá.",
+    "count_one": "{{count}} účet",
+    "count_few": "{{count}} účty",
+    "count_other": "{{count}} účtů",
     "columns": {
-      "account": "",
-      "roles": "",
-      "quizzes": "",
-      "games": "",
-      "created": "",
-      "actions": ""
+      "account": "Účet",
+      "roles": "Role",
+      "quizzes": "Kvízy",
+      "games": "Moderované hry",
+      "created": "Vytvořeno",
+      "actions": "Akce"
     },
-    "grantedHere": "",
-    "actionsFor": "",
-    "editRoles": "",
-    "rolesTitle": "",
-    "rolesHelp": "",
+    "grantedHere": "Uděleno z administrace",
+    "actionsFor": "Akce – {{name}}",
+    "editRoles": "Udělit nebo odebrat roli…",
+    "rolesTitle": "Role účtu {{name}}",
+    "rolesHelp": "Co uděluje administrace, navíc k tomu, co dává poskytovatel identity: ty role zůstávají bez ohledu na to, co je zde zaškrtnuto.",
     "rolesHint": {
-      "host": "",
-      "admin": ""
+      "host": "Vytváří kvízy a moderuje hry.",
+      "admin": "Má přístup do administrace."
     },
-    "cancel": "",
-    "save": "",
+    "cancel": "Zrušit",
+    "save": "Uložit",
     "seat": {
-      "title": "",
-      "held": "",
-      "free": "",
-      "release": ""
+      "title": "Místo moderátora",
+      "held": "Drží {{name}}, zabráno {{since}}",
+      "free": "Volné: kdo ho zabere jako první, bude moderovat.",
+      "release": "Uvolnit místo"
     }
   },
   "health": {
-    "problems": "",
-    "allGood": "",
-    "checked": "",
-    "again": "",
+    "problems_one": "{{count}} problém k prověření",
+    "problems_few": "{{count}} problémy k prověření",
+    "problems_other": "{{count}} problémů k prověření",
+    "allGood": "Vše je v pořádku",
+    "checked_one": "{{count}} úspěšná kontrola",
+    "checked_few": "{{count}} úspěšné kontroly",
+    "checked_other": "{{count}} úspěšných kontrol",
+    "again": "Zkontrolovat znovu",
     "migrations": {
-      "title": "",
-      "applied": "",
-      "pending": "",
-      "failed": "",
-      "list": ""
+      "title": "Migrace databáze",
+      "applied_one": "{{count}} aplikovaná",
+      "applied_few": "{{count}} aplikované",
+      "applied_other": "{{count}} aplikovaných",
+      "pending_one": "{{count}} čekající",
+      "pending_few": "{{count}} čekající",
+      "pending_other": "{{count}} čekajících",
+      "failed_one": "{{count}} neúspěšná",
+      "failed_few": "{{count}} neúspěšné",
+      "failed_other": "{{count}} neúspěšných",
+      "list": "Aplikované migrace, od nejnovější"
     },
     "version": {
-      "title": "",
-      "current": "",
-      "available": "",
-      "upToDate": "",
-      "dev": "",
-      "none": "",
-      "off": "",
-      "failed": "",
-      "checked": "",
-      "details": ""
+      "title": "Verze",
+      "current": "Tato instance: {{version}}",
+      "available": "{{version}} je k dispozici od {{date}}",
+      "upToDate": "Nejnovější stabilní verze",
+      "dev": "Vývojové sestavení: neporovnává se",
+      "none": "Zatím nebyla vydána žádná stabilní verze",
+      "off": "Kontrola aktualizací je vypnutá (UPDATE_CHECK)",
+      "failed": "GitHub neodpověděl: nejnovější verze není známa",
+      "checked": "Naposledy zkontrolováno {{when}}",
+      "details": "Zobrazit aktualizaci"
     },
     "level": {
-      "ok": "",
-      "warn": "",
-      "fail": ""
+      "ok": "OK",
+      "warn": "Varování",
+      "fail": "Problém"
     }
   },
   "doctor": {
     "group": {
-      "environment": "",
-      "database": "",
-      "redis": "",
-      "media": "",
-      "oidc": ""
+      "environment": "Prostředí",
+      "database": "Databáze",
+      "redis": "Redis",
+      "media": "Média",
+      "oidc": "Poskytovatel identity (OIDC)"
     },
     "issue": {
-      "unreadable": "",
-      "out-of-bounds": ""
+      "unreadable": "{{key}}: nelze přečíst – použije se výchozí hodnota.",
+      "out-of-bounds": "{{key}}: mimo povolený rozsah – zatím se použije tak, jak je."
     },
-    "unset": "",
-    "postgres_ok": "",
-    "postgres_superuser": "",
-    "migrations_applied": "",
-    "migrations_pending": "",
-    "migrations_failed": "",
-    "postgres_failed": "",
-    "redis_ok": "",
-    "redis_failed": "",
-    "dir_ok": "",
-    "dir_failed": "",
-    "participants_open": "",
-    "participants_accounts": "",
-    "provider_internal": "",
-    "discovery_ok": "",
-    "discovery_failed": "",
-    "jwks_ok": "",
-    "jwks_failed": "",
+    "unset": "Proměnná {{key}} není nastavena.",
+    "postgres_ok": "PostgreSQL je dostupný",
+    "postgres_superuser": "QuizDock se připojuje jako superuživatel PostgreSQL. Na serveru mu příkaz ./quizdock db:roles přidělí vlastní roli (nejprve vytvoří zálohu).",
+    "migrations_applied_one": "{{count}} migrace aplikována",
+    "migrations_applied_few": "{{count}} migrace aplikovány",
+    "migrations_applied_other": "{{count}} migrací aplikováno",
+    "migrations_pending_one": "{{count}} migrace čeká: spusťte krok migrate.",
+    "migrations_pending_few": "{{count}} migrace čekají: spusťte krok migrate.",
+    "migrations_pending_other": "{{count}} migrací čeká: spusťte krok migrate.",
+    "migrations_failed_one": "{{count}} migrace selhala: viz prisma migrate resolve.",
+    "migrations_failed_few": "{{count}} migrace selhaly: viz prisma migrate resolve.",
+    "migrations_failed_other": "{{count}} migrací selhalo: viz prisma migrate resolve.",
+    "postgres_failed": "PostgreSQL není dostupný: {{error}}",
+    "redis_ok": "Redis je dostupný",
+    "redis_failed": "Redis není dostupný: {{error}}",
+    "dir_ok": "Do {{dir}} lze zapisovat",
+    "dir_failed": "{{dir}}: {{error}}",
+    "participants_open": "Účastníci: účty nebo otevřený přístup, volí se při každém spuštění",
+    "participants_accounts": "Účastníci: vyžadován účet (ALLOW_ANONYMOUS_PARTICIPANTS není nastaveno)",
+    "provider_internal": "Poskytovatel je ze serveru dostupný na {{url}}",
+    "discovery_ok": "Discovery v pořádku – endpoint tokenů {{url}}",
+    "discovery_failed": "Discovery {{url}} selhalo ({{error}}): pokud issuer není ze serveru dostupný, nastavte OIDC_INTERNAL_URL.",
+    "jwks_ok_one": "Podpisové klíče jsou dostupné ({{count}} klíč)",
+    "jwks_ok_few": "Podpisové klíče jsou dostupné ({{count}} klíče)",
+    "jwks_ok_other": "Podpisové klíče jsou dostupné ({{count}} klíčů)",
+    "jwks_failed": "Podpisové klíče {{url}}: {{error}}",
     "deprecated": {
-      "roles-in-access-token": "",
-      "bearer-unproven": ""
+      "roles-in-access-token": "Role se čtou z access tokenu: ID token neobsahuje claim s rolemi (naposledy {{last}}). Nastavte poskytovatele tak, aby je vkládal do ID tokenu; ve verzi 1.0 tato možnost skončí.",
+      "bearer-unproven": "Bearer token přijatý jen na základě svých claimů (naposledy {{last}}). Nastavte poskytovatele tak, aby své access tokeny označoval (RFC 9068), nebo dejte QuizDocku důvěrného klienta; ve verzi 1.0 tato možnost skončí."
     }
   },
-  "demoReadOnly": "",
+  "demoReadOnly": "Veřejné demo: administrace se zobrazuje tak, jak je, a nelze v ní nic měnit. Na vlastní instanci patří vám.",
   "branding": {
-    "intro": "",
-    "APP_NAME": "",
-    "APP_NAME_hint": "",
-    "APP_LANG": "",
-    "APP_LANG_hint": "",
-    "APP_LOGO_URL": "",
-    "APP_LOGO_URL_hint": "",
-    "APP_FEEDBACK_URL": "",
-    "APP_FEEDBACK_URL_hint": "",
-    "logoDefault": "",
-    "css": "",
-    "cssHint": ""
+    "intro": "Kdo instance je: její název, jazyk, logo, kam míří zpětná vazba. Každý řádek je proměnná prostředí, kterou zde měníte stejně jako na stránce Nastavení.",
+    "APP_NAME": "Název aplikace",
+    "APP_NAME_hint": "Zobrazuje se v záhlaví, v titulcích karet a v nainstalované aplikaci.",
+    "APP_LANG": "Jazyk rozhraní",
+    "APP_LANG_hint": "Jazyk rozhraní pro každého, kdo si nezvolil vlastní.",
+    "APP_LOGO_URL": "Logo",
+    "APP_LOGO_URL_hint": "Soubor logo.svg (nebo .png…) ve složce branding/, nebo zde adresa https.",
+    "APP_FEEDBACK_URL": "Kam vedou odkazy na zpětnou vazbu",
+    "APP_FEEDBACK_URL_hint": "Odkazy na zpětnou vazbu na úvodní stránce; bez hodnoty se skryjí.",
+    "logoDefault": "Logo QuizDocku, dokud instance nenastaví vlastní.",
+    "css": "Vlastní CSS",
+    "cssHint": "Soubor branding/override.css se načítá jako poslední – pro to, co tato nastavení nepokrývají."
   },
   "look": {
-    "intro": "",
-    "saving": "",
-    "saved": "",
-    "reset": "",
-    "colours": "",
-    "primary": "",
-    "primaryHint": "",
-    "accent": "",
-    "accentHint": "",
-    "button": "",
-    "link": "",
-    "whiteText": "",
-    "onLight": "",
-    "onDark": "",
-    "corners": "",
+    "intro": "Jak aplikace vypadá: barvy, písmo, rohy a pozadí prezentačních stránek. Ukládá se v databázi a mění se jen zde. Kvíz na živých obrazovkách si ponechává vzhled svého motivu.",
+    "saving": "Ukládání…",
+    "saved": "Uloženo: každý návštěvník to uvidí od další stránky, kterou otevře.",
+    "reset": "Zpět na vzhled QuizDocku",
+    "colours": "Barvy",
+    "primary": "Hlavní barva",
+    "primaryHint": "Tlačítka, vybrané filtry, rámeček fokusu; jejich text je bílý. Stejná barva ve světlém i tmavém režimu.",
+    "accent": "Zvýrazňující barva",
+    "accentHint": "Odkazy a označení aktuální stránky. Ve výchozím stavu hlavní barva. Jako text na tmavé stránce se zesvětluje, dokud není pohodlně čitelná (7:1).",
+    "button": "Tlačítko",
+    "link": "Odkaz",
+    "whiteText": "Bílý text",
+    "onLight": "Na světlé stránce",
+    "onDark": "Na tmavé stránce",
+    "corners": "Rohy",
     "radius": {
-      "square": "",
-      "standard": "",
-      "rounded": ""
+      "square": "Hranaté",
+      "standard": "Standardní",
+      "rounded": "Zaoblené"
     },
     "cornerSample": {
-      "card": "",
-      "button": "",
-      "field": ""
+      "card": "Karta",
+      "button": "Tlačítko",
+      "field": "Pole"
     },
-    "showcase": "",
-    "showcaseHint": "",
+    "showcase": "Pozadí prezentačních stránek",
+    "showcaseHint": "Jen úvodní stránka, připojení, přihlášení, chybová a nenalezená stránka; pracovní stránky zůstávají bez pozadí.",
     "mode": {
-      "none": "",
-      "logo": "",
-      "picture": ""
+      "none": "Žádné",
+      "logo": "Vodoznak loga",
+      "picture": "Obrázek"
     },
-    "logoHint": "",
-    "size": "",
-    "opacity": "",
-    "accessibility": "",
-    "accessible": "",
-    "accessibilityHint": "",
-    "checksMet": "",
+    "logoHint": "Tvar loga – QuizDocku, dokud instance nenastaví vlastní – v barvě textu, vybledlý, na střed.",
+    "size": "Velikost",
+    "opacity": "Neprůhlednost",
+    "accessibility": "Přístupnost",
+    "accessible": "Přístupný",
+    "accessibilityHint": "Měří se z barev, nikdy se jen neprohlašuje; uvádí to jen skutečně přístupný vzhled.",
+    "checksMet": "Splněno {{met}} z {{total}} kontrol",
     "check": {
-      "button_text_contrast": "",
-      "primary_on_light": "",
-      "primary_on_dark": "",
-      "link_on_light": "",
-      "link_on_dark": ""
+      "button_text_contrast": "Bílý text na hlavních tlačítkách dosahuje kontrastu 4,5:1",
+      "primary_on_light": "Hlavní barva vyniká na stránce (3:1)",
+      "primary_on_dark": "Hlavní barva vyniká i na tmavé stránce (3:1)",
+      "link_on_light": "Odkazy ve zvýrazňující barvě jsou na stránce čitelné (4,5:1)",
+      "link_on_dark": "Odkazy jsou čitelné i na tmavé stránce (4,5:1)"
     },
     "preview": {
-      "label": "",
-      "home": "",
-      "join": "",
-      "login": "",
-      "notFound": "",
-      "quizzes": "",
-      "light": "",
-      "dark": "",
-      "plain": ""
+      "label": "Náhled",
+      "home": "Úvod",
+      "join": "Připojit se",
+      "login": "Přihlášení",
+      "notFound": "Nenalezeno",
+      "quizzes": "Moje kvízy",
+      "light": "Světlý",
+      "dark": "Tmavý",
+      "plain": "Pracovní stránka zůstává bez pozadí prezentačních stránek."
     },
-    "colorMode": "",
+    "colorMode": "Světlý nebo tmavý",
     "colorModes": {
-      "auto": "",
-      "light": "",
-      "dark": ""
+      "auto": "Volí každé zařízení",
+      "light": "Vždy světlý",
+      "dark": "Vždy tmavý"
     },
-    "colorModeHint": ""
+    "colorModeHint": "Každé zařízení se řídí svým systémem nebo volbou uživatele v nabídce účtu; při vynucení už nabídka tuto volbu nenabízí. Živých obrazovek se to netýká: jejich vzhled určuje motiv kvízu."
   }
 }
