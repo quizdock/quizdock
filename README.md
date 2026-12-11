@@ -54,7 +54,7 @@ database. The product, its uses and its documentation are on
 - **Video and audio.** Media in questions and slides, converted in the browser, started on
   the server's clock; remote participants get them on their own device.
   [More](https://quizdock.github.io/media/)
-- **Open source, MIT.** Docker images for amd64 and arm64, twelve interface languages.
+- **Open source, MIT.** Docker images for amd64 and arm64, fourteen interface languages.
 
 ## Quick start
 
@@ -169,7 +169,7 @@ administration. [Administration](https://quizdock.github.io/docs/admin/overview/
   own after 30 s or once everyone is ready, and the lobby keeps its own standings across the
   quizzes, shown live and kept in *History* with the results.
 - **Self-hosted and private** — one Docker image (`amd64` / `arm64`), no SaaS, no
-  telemetry, no ads; interface in twelve languages (see [Translations](#translations)) —
+  telemetry, no ads; interface in fourteen languages (see [Translations](#translations)) —
   each host picks theirs, the big screen and the phones speak the
   quiz's language or the lobby's; rebrand name, logo and CSS without a rebuild.
 - **An administration in the browser** — what is played right now and the last twelve
@@ -230,8 +230,9 @@ auto-generated OpenAPI client (Orval) and a shared TypeScript WebSocket contract
 ## Translations
 
 QuizDock speaks English, French, Spanish, Chinese (simplified and traditional), Turkish,
-German, Hindi, Italian, Japanese, Polish and Russian; the last six are machine-assisted and
-wait for a native reviewer.
+German, Hindi, Italian, Japanese, Polish, Russian and Portuguese (European and Brazilian);
+the six from German to Russian are machine-assisted and wait for a native reviewer, and
+so does European Portuguese.
 Missing your language, or spotted an awkward word? Translate it on
 [Weblate](https://hosted.weblate.org/engage/quizdock/), right in the browser, no setup needed;
 new languages are welcome. Changes come back as pull requests to `dev`. To see your work in
