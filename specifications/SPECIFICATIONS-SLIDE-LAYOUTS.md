@@ -3,7 +3,9 @@
 > A slide's media works as a question's: set on its timeline, one picture or one video and a sound. Its blocks
 > hold the text and say where the media goes; ready-made layouts lay a slide out in one click.
 
-Status: **built, on `dev`** (2026-11-22, add bar and text field 2026-11-23); nothing released.
+Status: **built, on `dev`** (2026-11-22, add bar and text field 2026-11-23); nothing released. The blocks are deprecated (2026-12-09):
+layouts become the model for every step, the blocks a legacy fallback until v1.0
+([SPECIFICATIONS-STEP-MODEL.md](./SPECIFICATIONS-STEP-MODEL.md) §5).
 
 ---
 
