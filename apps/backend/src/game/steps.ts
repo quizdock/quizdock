@@ -1,6 +1,6 @@
 import {
   GameState,
-  QuestionType,
+  capabilitiesOf,
   type GameStatePayload,
   type GameStep,
   type MusicPeriod,
@@ -31,7 +31,10 @@ export function mediaStepKey(step: PreloadStep): number | string {
 }
 
 /** A step's reference in a payload: the question index, and the slide's when it is one. */
-export function stepRef(step: PreloadStep): { questionIndex: number; slideIndex?: number } {
+export function stepRef(step: PreloadStep): {
+  questionIndex: number;
+  slideIndex?: number;
+} {
   return step.slideIndex === undefined
     ? { questionIndex: step.questionIndex }
     : { questionIndex: step.questionIndex, slideIndex: step.slideIndex };
@@ -63,7 +66,7 @@ export function standingsFollow(snapshot: QuizSnapshot, index: number): boolean 
   return (
     index + 1 < snapshot.questions.length &&
     question !== undefined &&
-    question.type !== QuestionType.Poll &&
+    capabilitiesOf(question.type).graded &&
     question.basePoints > 0
   );
 }
