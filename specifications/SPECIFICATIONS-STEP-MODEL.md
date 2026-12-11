@@ -8,7 +8,7 @@
 > ([SPECIFICATIONS-STEP-EDITOR.md](./SPECIFICATIONS-STEP-EDITOR.md)) and replaces the slides' blocks
 > ([SPECIFICATIONS-SLIDE-LAYOUTS.md](./SPECIFICATIONS-SLIDE-LAYOUTS.md)).
 
-Status: **draft** (2026-12-09), to validate before any code. It changes no screen until its last lot.
+Status: **validated** (2026-12-09). It changes no screen until its last lot.
 
 ---
 
@@ -182,8 +182,8 @@ What a step type or an element is, is spread across the code rather than said on
 - **A migration converts** every quiz: questions and slides into steps, their media, `media_style`,
   `answer_explanation`, `hint` and `fifty` into elements, `media_position` into layouts; a slide's blocks are carried
   over as they are (the legacy fallback, §5). A `down.sql` brings them back (ROLLBACK).
-- **The bundle**: version 10, not released yet, is redefined on this model; an import reads versions 1 to 9 and
-  converts them. The store's templates follow through their bundles.
+- **The bundle**: version 11 is this model; an import reads versions 1 to 10 (10 being the 50:50's) and converts
+  them. The store's templates follow through their bundles.
 - **Archived sessions** keep their frozen snapshot: the snapshot carries a version, and one upcaster per version
   brings an old one to the current shape for the report. Nothing archived is rewritten.
 
@@ -230,10 +230,9 @@ Each lot is a branch merged into `dev` once green, the screens unchanged until l
    the hint family, one `question:hint`.
 3. **Storage**: `step` and `step_element`, the typed configuration, the layouts, the migration and its `down.sql`,
    the media usage.
-4. **Formats**: bundle 10 on the model, imports of 1 to 9, the snapshot's version and its upcasters, the report.
+4. **Formats**: bundle 11 on the model, imports of 1 to 10, the snapshot's version and its upcasters, the report.
 5. **The layouts**: their components per screen and their tests; the blocks kept as the legacy fallback.
-6. **The frontend registries**: the editor's fields, the live components, the report's columns; the 50:50 as a moment
-   of the preview.
+6. **The frontend registries**: the editor's fields, the live components, the report's columns.
 
 ## 11. Open questions
 
