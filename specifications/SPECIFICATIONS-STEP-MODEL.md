@@ -104,6 +104,10 @@ What a step type or an element is, is spread across the code rather than said on
   - its **data**, as a schema: a media, words, settings, marks on the options;
   - the **layout zone** it goes to (§5);
   - whether it **costs points** (a penalty) and is **turned off by the host's hints switch**.
+  - its **trigger** — `scheduled` (by its anchor), `host` (by the host's hand) or `participant` (each player asks)
+    — and its **audience**, `room` or `participant`. Every kind today is scheduled for the room; a hint each player
+    asks for alone (decided 2026-12-11 to keep possible) is then a kind, or a hint setting, with no change to the
+    model: the engine keeps its state per player and the penalty reads that player's own time.
 - **Today's kinds** become entries; what each needs (2026-12-09):
 
   | Kind | Needs | Anchor |

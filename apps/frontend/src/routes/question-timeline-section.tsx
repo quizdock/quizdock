@@ -1,9 +1,13 @@
 import {
   type Audio,
+  capabilitiesOf,
   effectiveTimeLimitS,
+  elementAllowed,
+  elementRefusal,
   FIFTY_PENALTY_DEFAULT,
-  FIFTY_TYPES,
   HINT_PENALTY_DEFAULT,
+  mediaPositionRefusal,
+  stepFacts,
   TIME_LIMIT_BY_TYPE,
   MEDIA_POSITIONS,
   type QuestionMedia,
@@ -67,7 +71,6 @@ export function QuestionTimelineSection({
     canListenFirst && listenFirst
       ? timeLimitS
       : effectiveTimeLimitS(timeLimitS, mediaMs, mediaTailS, READ_DELAY_DEFAULT_MS);
-  const withVisual = type !== 'image_choice';
   // The selected element is the visual: its options sit beside its preview.
   const styled = (selected === 'image' || selected === 'video') && media.visual?.kind === selected;
   const { visual, audio } = media;
@@ -95,13 +98,30 @@ export function QuestionTimelineSection({
   };
   const revealDelayS = useStore(form.store, (s) => s.values.revealDelayS);
   const explanation = useStore(form.store, (s) => s.values.answerExplanation);
-  const explains = type !== 'poll' && explanation.trim() !== '';
+  // A poll explains nothing: it has no right answer.
+  const explains = capabilitiesOf(type).graded && explanation.trim() !== '';
   const hint = useStore(form.store, (s) => s.values.hint);
   // Its sound's length (its own, or its video's), from the library: its place on the timeline.
   const hintSoundMs = useAssetDurationMs(hint?.audioMediaId ?? hint?.videoMediaId ?? null);
   const fifty = useStore(form.store, (s) => s.values.fifty);
   const options = useStore(form.store, (s) => s.values.options);
   const wrongCount = options.filter((o) => !o.isCorrect).length;
+  // What the rules read of the question (SPECIFICATIONS-STEP-MODEL §6): its elements, its options.
+  const facts = stepFacts({
+    step: 'question',
+    type,
+    elements: [
+      media.visual?.kind,
+      media.audio && 'audio',
+      media.visual?.kind === 'image' && !!mediaStyle.revealS && 'reveal',
+      !!hint && 'hint',
+      !!fifty && 'fifty',
+      explains && 'explanation',
+    ],
+    wrongOptions: wrongCount,
+  });
+  const refusal = (code: string | null) =>
+    code ? t(`timeline.${code}` as 'timeline.layoutNeedsVisual') : null;
   // Taken away, its struck answers go with it.
   const removeFifty = () => {
     form.setFieldValue('fifty', null);
@@ -143,55 +163,10 @@ export function QuestionTimelineSection({
     setSelected(null);
   };
 
-  const refusedVisual = !withVisual
-    ? t('timeline.refused.imageChoice')
-    : visual
-      ? t('timeline.refused.oneVisual')
-      : null;
-  const choices: AddChoice[] = [
-    { kind: 'image', refused: refusedVisual },
-    {
-      kind: 'video',
-      refused: refusedVisual ?? (audio ? t('timeline.refused.videoHasSound') : null),
-    },
-    {
-      kind: 'reveal',
-      refused:
-        visual?.kind !== 'image'
-          ? t('timeline.refused.revealNeedsImage')
-          : mediaStyle.revealS
-            ? t('timeline.refused.oneReveal')
-            : null,
-    },
-    { kind: 'hint', refused: hint ? t('timeline.refused.oneHint') : null },
-    {
-      kind: 'fifty',
-      refused: !FIFTY_TYPES.includes(type)
-        ? t('timeline.refused.fiftyType')
-        : fifty
-          ? t('timeline.refused.oneFifty')
-          : wrongCount < 2
-            ? t('timeline.refused.fiftyOneWrong')
-            : null,
-    },
-    {
-      kind: 'explanation',
-      refused:
-        type === 'poll'
-          ? t('timeline.refused.pollExplanation')
-          : explains
-            ? t('timeline.refused.oneExplanation')
-            : null,
-    },
-    {
-      kind: 'audio',
-      refused: audio
-        ? t('timeline.refused.oneAudio')
-        : hasVideo
-          ? t('timeline.refused.videoHasSound')
-          : null,
-    },
-  ];
+  // The + modal offers every kind, each refused by the rules it breaks.
+  const choices: AddChoice[] = (
+    ['image', 'video', 'reveal', 'hint', 'fifty', 'explanation', 'audio'] as const
+  ).map((kind) => ({ kind, refused: refusal(elementRefusal(kind, facts)) }));
 
   return (
     <div id="qf-media" className="flex flex-col gap-1.5">
@@ -199,7 +174,7 @@ export function QuestionTimelineSection({
         model={questionTimeline({
           timeLimitS,
           listenFirst: canListenFirst && listenFirst,
-          visual: withVisual ? (visual?.kind ?? null) : null,
+          visual: facts.capabilities.mediaOptions ? null : (visual?.kind ?? null),
           revealS: visual?.kind === 'image' ? (mediaStyle.revealS ?? null) : null,
           // In auto mode, the question's own time, else the instance's; without one, by hand.
           answerShownS: revealDelayS ?? appConfig.autoAdvanceS ?? null,
@@ -211,7 +186,7 @@ export function QuestionTimelineSection({
                 soundMs: hintSoundMs,
               }
             : null,
-          fifty: fifty && FIFTY_TYPES.includes(type) ? { afterS: fifty.afterS } : null,
+          fifty: fifty && elementAllowed('fifty', facts) ? { afterS: fifty.afterS } : null,
           audio: audio ? { peaks: audio.peaks } : null,
           mediaMs,
           tailS: mediaTailS,
@@ -229,11 +204,7 @@ export function QuestionTimelineSection({
             : { type: t(`questionType.${type}`), seconds: defaultS, run: reset },
           layout: {
             open: () => setLayingOut(true),
-            refused: !withVisual
-              ? t('timeline.refused.imageChoice')
-              : visual
-                ? null
-                : t('timeline.layoutNeedsVisual'),
+            refused: refusal(mediaPositionRefusal(facts)),
           },
         }}
       />

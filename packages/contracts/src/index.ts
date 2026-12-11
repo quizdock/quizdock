@@ -20,6 +20,7 @@ export * from './quiz-duration';
 export * from './room-music';
 export * from './slide-content';
 export * from './slide-media';
+export * from './steps';
 export * from './admin/settings';
 export * from './admin/operations';
 export * from './admin/results';
