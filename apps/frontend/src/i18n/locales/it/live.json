@@ -16,8 +16,8 @@
     "screenElsewhereHint": "Sul computer collegato al proiettore, apri questo indirizzo o scansiona questo codice. Poi digita qui il codice mostrato da quello schermo.",
     "pairCodeLabel": "Codice mostrato su quello schermo",
     "pairButton": "Rendilo la proiezione",
-    "paired": "Quello schermo è ora la proiezione della stanza.",
-    "pairFailed": "Nessuno schermo di questa stanza mostra quel codice.",
+    "paired": "Quello schermo è ora la proiezione della sala.",
+    "pairFailed": "Nessuno schermo di questa sala mostra quel codice.",
     "captureLabel": "Registra tutte le risposte",
     "captureHint": "ⓘ I partecipanti verranno informati all’avvio. Conserva il dettaglio delle risposte di ogni partecipante per il monitoraggio individuale.",
     "keepsNothingHint": "ⓘ Il quiz di un altro conduttore, presentato così com’è: non se ne conserva nulla.",
@@ -68,7 +68,7 @@
     "modeAutoTooltip": "Riproduzione automatica: passa da sola alla domanda successiva dopo ogni risultato",
     "modeAuto": "Automatica",
     "noParticipants": "Nessun partecipante connesso.",
-    "remote": "Partecipa a distanza",
+    "remote": "A distanza",
     "banTooltip": "Rimuovi {{nickname}}",
     "banAria": "Espelli {{nickname}}",
     "banConfirmTitle": "Espellere {{nickname}}?",
@@ -90,12 +90,12 @@
     "questionDone": "fatta",
     "questionCurrent": "in corso",
     "types": {
-      "single_choice": "Scelta",
+      "single_choice": "Scelta singola",
       "multiple_choice": "Scelta multipla",
       "true_false": "Vero / Falso",
       "text_input": "Testo",
       "numeric": "Numerica",
-      "ordering": "Ordine",
+      "ordering": "Ordinamento",
       "poll": "Sondaggio",
       "image_choice": "Immagini"
     },
@@ -118,7 +118,7 @@
       "mac": "Mac: Impostazioni di Sistema › Wi‑Fi › Dettagli… accanto alla tua rete › Indirizzo IP (oppure Rete › la tua connessione).",
       "windows": "Windows: Impostazioni › Rete e Internet › Wi‑Fi (o Ethernet) › la tua rete › Indirizzo IPv4.",
       "linux": "Linux: l’indicatore di rete › dettagli della connessione, oppure «ip a» in un terminale.",
-      "sameNetwork": "I telefoni devono essere sulla stessa rete Wi‑Fi / rete di questo computer, e il suo firewall deve lasciar passare la porta.",
+      "sameNetwork": "I telefoni devono essere sulla stessa Wi‑Fi / rete di questo computer, e il suo firewall deve lasciar passare la porta.",
       "deployed": "Su un server con un nome di dominio, imposta APP_PUBLIC_URL nella configurazione: verrà quindi proposto per primo.",
       "publicConfigured": "Questa istanza è configurata con un indirizzo pubblico ({{url}}): usalo, è quello che i partecipanti possono raggiungere da qualsiasi luogo.",
       "lanKnown": "Gli indirizzi elencati sono quelli di questa macchina sulla rete locale: scegli quello della rete su cui si trovano i partecipanti (Wi‑Fi, cablata).",
@@ -174,7 +174,7 @@
       "loudness": {
         "14": "Forte (−14 LUFS, streaming)",
         "16": "Bilanciato (−16 LUFS)",
-        "23": "Tranquillo (−23 LUFS, broadcast)"
+        "23": "Calmo (−23 LUFS, broadcast)"
       },
       "effects": "Effetti",
       "tick": "Risposta ricevuta",
@@ -195,7 +195,7 @@
       "musicMode": "Quando suona",
       "musicModes": {
         "answers": "Mentre i partecipanti rispondono",
-        "allGameQuieter": "Tutta la partita, più bassa fuori dalle risposte",
+        "allGameQuieter": "Tutta la partita, più bassa tra una risposta e l’altra",
         "allGame": "Tutta la partita",
         "custom": "Personalizzato"
       },
@@ -219,7 +219,7 @@
       "roomMuted": "Sala silenziata",
       "media": "Media",
       "mediaLevel": "Media",
-      "mediaWhen": "L’audio proprio del quiz: quello di una domanda, di una diapositiva e dei video.",
+      "mediaWhen": "L’audio proprio del quiz: quello di una domanda, di una slide e dei video.",
       "fromTheme": "Quello del tema del quiz",
       "musicWhenCustom": "Ogni fase della partita riproduce la musica impostata qui sotto.",
       "musicCustomize": "Personalizza per fase",
@@ -228,7 +228,7 @@
         "reading": "Lettura",
         "answers": "Risposte",
         "reveal": "Rivelazione e classifica",
-        "slide": "Diapositiva",
+        "slide": "Slide",
         "podium": "Podio"
       },
       "musicOf": "Musica di {{period}}",
@@ -240,7 +240,7 @@
       "musicVolumeOf": "Volume di {{period}}",
       "musicRestart": "Ricomincia dall’inizio",
       "musicFadeOut": "Dissolvenza alla fine",
-      "musicUnderStep": "Sotto il suono di una domanda o diapositiva",
+      "musicUnderStep": "Sotto il suono di una domanda o di una slide",
       "musicUnderStepOff": "spenta",
       "musicUnderStepHint": "A 0 la musica si ritira: nulla copre un blind test.",
       "musicLikePlain": "Come {{period}}",
@@ -329,7 +329,7 @@
     "columnActions": "Azioni",
     "audienceLanguageLabel": "Lingua dell’interfaccia",
     "audienceLanguageQuiz": "La lingua di ogni quiz",
-    "audienceLanguageHint": "Quella della proiezione e dei telefoni dei partecipanti, per tutta la lobby (chi ha scelto la propria la mantiene). Il quiz resta nella sua lingua: un corso di lingua gioca un quiz in inglese con l’interfaccia nella propria.",
+    "audienceLanguageHint": "Quella della proiezione e dei telefoni dei partecipanti, per tutta la sala (chi ha scelto la propria la mantiene). Il quiz resta nella sua lingua: un corso di lingua gioca un quiz in inglese con l’interfaccia nella propria.",
     "chooseQuiz": "Scegli il quiz",
     "chooseQuizTooltip": "Scegli il quiz che la sala gioca dopo: i partecipanti restano",
     "chooseQuizDescription": "I partecipanti restano nella sala; il quiz parte da solo quando tutti sono pronti, o dopo 30 s.",
@@ -339,7 +339,7 @@
     "noQuizYetHint": "La sala aspetta: scegli il quiz che giocherà dopo.",
     "columnRank": "Posizione",
     "seeResults": "Vedi i risultati",
-    "stopMenu": "Altri modi per fermare",
+    "stopMenu": "Altri modi per interrompere",
     "roomSettings": "Impostazioni della sala",
     "roomTabs": {
       "audio": "Audio",
@@ -371,7 +371,7 @@
   "screen": {
     "sessionUnavailable": "Sala non disponibile.",
     "pairingCode": "Codice di proiezione",
-    "pairingHint": "Per rendere questo schermo la proiezione della stanza, il conduttore digita questo codice nella console (⋮ accanto a Finestra di proiezione).",
+    "pairingHint": "Per rendere questo schermo la proiezione della sala, il conduttore digita questo codice nella console (⋮ accanto a Finestra di proiezione).",
     "qrLabel": "Codice QR per entrare",
     "exitFullscreen": "Esci da schermo intero",
     "fullscreen": "Schermo intero",
@@ -642,7 +642,7 @@
     "fold": "Chiudi",
     "label": "Indizio",
     "penaltyApplied": "Indizio: −{{penalty}} % ({{lost}} punti in meno)",
-    "imageAlt": "L'immagine dell'indizio",
+    "imageAlt": "L’immagine dell’indizio",
     "replay": "Riproduci di nuovo"
   }
 }
