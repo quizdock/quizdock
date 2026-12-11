@@ -165,8 +165,9 @@ export interface PlayerPeek {
   joinLocked: boolean;
 }
 
-/** A revealed hint (`question:hint`). */
+/** A revealed hint (`question:hint`, kind `hint`). */
 export interface QuestionHintPayload {
+  kind: 'hint';
   questionIndex: number;
   /** Its words; empty when the hint is a picture alone. */
   text: string;
@@ -185,14 +186,21 @@ export interface QuestionHintPayload {
   shown: boolean;
 }
 
-/** A revealed 50:50 (`question:fifty`): the wrong answers it strikes, by option id. */
+/** A revealed 50:50 (`question:hint`, kind `fifty`): the wrong answers it strikes, by option id. */
 export interface QuestionFiftyPayload {
+  kind: 'fifty';
   questionIndex: number;
   struck: string[];
   penaltyPct: number;
   /** When it was revealed (server ms epoch): the answers after it lose `penaltyPct` %. */
   revealedAt: number;
 }
+
+/**
+ * A kind of the hint family revealed (`question:hint`), told apart by its `kind`
+ * (SPECIFICATIONS-STEP-MODEL §4): one event for every kind the host's hints switch turns off.
+ */
+export type QuestionHelpPayload = QuestionHintPayload | QuestionFiftyPayload;
 
 export interface QuestionStartPayload {
   questionIndex: number;
@@ -226,7 +234,7 @@ export interface QuestionStartPayload {
   hint?: { afterS: number; penaltyPct: number };
   /**
    * The question carries a 50:50: when it comes and what it costs, as the hint. Never the
-   * answers it strikes, which go out with `question:fifty` when revealed.
+   * answers it strikes, which go out with `question:hint` (kind `fifty`) when revealed.
    */
   fifty?: { afterS: number; penaltyPct: number };
   /** Optional full-cover background (image or gradient), like a slide's. */
@@ -994,13 +1002,11 @@ export interface ServerToClientEvents {
   'game:state': (p: GameStatePayload) => void;
   'question:start': (p: QuestionStartPayload) => void;
   /**
-   * The current question's hint, revealed to the whole room (SPECIFICATIONS-HINTS): at
-   * its time, when the host turns hints on late, again when the host shows or hides it
-   * on the projection (`shown`), and on (re)attach.
+   * A kind of the hint family revealed to the whole room — the hint, the 50:50 — told
+   * apart by its `kind`: at its time, again when the host shows, hides or replays a
+   * hint, and on attach.
    */
-  'question:hint': (p: QuestionHintPayload) => void;
-  /** The current question's 50:50, revealed to the whole room: at its time, or on attach. */
-  'question:fifty': (p: QuestionFiftyPayload) => void;
+  'question:hint': (p: QuestionHelpPayload) => void;
   /** Whether the game's hints are on (the host's switch): on attach and when switched. */
   'game:hints': (p: { enabled: boolean }) => void;
   /** A content slide is shown (state `SLIDE_SHOW`, #7); re-sent on (re)attach. */

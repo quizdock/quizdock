@@ -810,14 +810,16 @@ describe('GameEngine (characterization)', () => {
       expect(JSON.stringify(start)).not.toContain('struck');
       const right = await rightOption();
       await engine.submit(pin, 'p1', 0, right, t0);
-      await eventually(async () => roomOf('question:fifty').length > 0);
-      await eventually(async () => roomOf('question:hint').length > 0);
-      const fifty = roomOf<{ struck: string[]; revealedAt: number }>('question:fifty')[0];
+      // One event for the hint family, told apart by its kind.
+      const ofKind = (kind: string) =>
+        roomOf<{ kind: string; struck?: string[]; revealedAt: number }>('question:hint').filter(
+          (p) => p.kind === kind,
+        );
+      await eventually(async () => ofKind('fifty').length > 0);
+      await eventually(async () => ofKind('hint').length > 0);
+      const fifty = ofKind('fifty')[0];
       expect(fifty).toMatchObject({ questionIndex: 0, struck: [wrong.id], penaltyPct: 25 });
-      const after = Math.max(
-        fifty.revealedAt,
-        roomOf<{ revealedAt: number }>('question:hint')[0].revealedAt,
-      );
+      const after = Math.max(fifty.revealedAt, ofKind('hint')[0].revealedAt);
       await engine.submit(pin, 'p2', 0, right, after + 1);
       const answers = await game.answers(gameId, 0);
       // After both: half the points, each share told apart.
@@ -841,7 +843,7 @@ describe('GameEngine (characterization)', () => {
       await startedAt(snapshotOf([q]), { p1: player('Ann') });
       await engine.setHints(pin, HOST, false);
       await new Promise((r) => setTimeout(r, 50));
-      expect(roomOf('question:fifty')).toHaveLength(0);
+      expect(roomOf('question:hint')).toHaveLength(0);
     });
 
     it('time taken by the host moves the clock on: a hint now due comes at once', async () => {
