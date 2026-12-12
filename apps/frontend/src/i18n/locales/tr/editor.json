@@ -844,7 +844,8 @@
       "mediaLeft": "Medya solda",
       "mediaRight": "Medya sağda",
       "mediaBehind": "Medya arkada",
-      "mediaOnly": "Medya tek başına"
+      "mediaOnly": "Medya tek başına",
+      "mediaInLayout": "Medya düzenin içinde"
     },
     "description": {
       "title": "Ortalanmış bir başlık.",
@@ -868,6 +869,21 @@
       "mediaRight": "Görsel veya video sağda, tüm blokların yanında; bloklar olduğu gibi kalır.",
       "mediaBehind": "Görsel veya video, blokların arkasında slaydı doldurur.",
       "mediaOnly": "Görsel veya video blokların yerinde; bloklar sonrası için saklanır."
+    },
+    "groupArrange": "Slaytı düzenle",
+    "change": "Değiştir",
+    "changed": "Düzen değiştirildi.",
+    "aside": "Bu düzende yeri yok: {{zones}}. Slayt açık olduğu sürece kenarda tutulur, kaydedilmez.",
+    "column": "Sütun {{n}}",
+    "source": "Kaynak",
+    "place": {
+      "mediaAbove": "Görsel veya video içeriğin üstünde.",
+      "mediaBelow": "Görsel veya video içeriğin altında.",
+      "mediaLeft": "Görsel veya video solda, tüm içeriğin yanında.",
+      "mediaRight": "Görsel veya video sağda, tüm içeriğin yanında.",
+      "mediaBehind": "Görsel veya video slaytı doldurur, içeriğin arkasında.",
+      "mediaOnly": "Görsel veya video içeriğin yerinde; içerik saklanır.",
+      "mediaInLayout": "Görsel veya video bu düzenin koyduğu yerde."
     }
   }
 }

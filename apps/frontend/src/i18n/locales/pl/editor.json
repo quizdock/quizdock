@@ -876,7 +876,8 @@
       "mediaLeft": "Medium po lewej",
       "mediaRight": "Medium po prawej",
       "mediaBehind": "Medium w tle",
-      "mediaOnly": "Medium samo"
+      "mediaOnly": "Medium samo",
+      "mediaInLayout": "Medium w układzie"
     },
     "description": {
       "title": "Nagłówek, wyśrodkowany.",
@@ -900,6 +901,21 @@
       "mediaRight": "Obraz lub wideo po prawej, obok wszystkich bloków; bloki zostają bez zmian.",
       "mediaBehind": "Obraz lub wideo wypełnia slajd za blokami.",
       "mediaOnly": "Obraz lub wideo zamiast bloków; bloki zostają zachowane na później."
+    },
+    "groupArrange": "Ułóż slajd",
+    "change": "Zmień",
+    "changed": "Zmieniono układ.",
+    "aside": "Brak miejsca w tym układzie: {{zones}}. Odłożone na bok, dopóki slajd jest otwarty, niezapisane.",
+    "column": "Kolumna {{n}}",
+    "source": "Źródło",
+    "place": {
+      "mediaAbove": "Obraz lub wideo nad treścią.",
+      "mediaBelow": "Obraz lub wideo pod treścią.",
+      "mediaLeft": "Obraz lub wideo po lewej, obok całej treści.",
+      "mediaRight": "Obraz lub wideo po prawej, obok całej treści.",
+      "mediaBehind": "Obraz lub wideo wypełnia slajd, za treścią.",
+      "mediaOnly": "Obraz lub wideo w miejscu treści; treść zostaje zachowana.",
+      "mediaInLayout": "Obraz lub wideo tam, gdzie umieszcza je ten układ."
     }
   }
 }

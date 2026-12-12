@@ -19,6 +19,7 @@ import {
   type AddChoice,
   AddElementModal,
   ElementPanel,
+  type LayoutChoice,
   LayoutModal,
 } from './step-timeline-editing';
 import { slideTimeline } from './step-timeline-model';
@@ -57,6 +58,7 @@ export function SlideTimelineSection({
   mediaTailS,
   place,
   onPlace,
+  places,
 }: {
   value: SlideMediaValue;
   onChange: (patch: Partial<SlideMediaValue>) => void;
@@ -71,6 +73,8 @@ export function SlideTimelineSection({
   place: (typeof SLIDE_PLACEMENTS)[number];
   /** Another place picked: the form moves the media block or sets the position. */
   onPlace: (place: (typeof SLIDE_PLACEMENTS)[number]) => void;
+  /** The places offered, when not the six of a slide written with blocks. */
+  places?: LayoutChoice<(typeof SLIDE_PLACEMENTS)[number]>[];
 }) {
   const { t } = useTranslation('editor');
   const [selected, setSelected] = useState<TimelineSelection | null>(null);
@@ -153,11 +157,14 @@ export function SlideTimelineSection({
         open={layingOut}
         // The same places as the Layouts' (SPECIFICATIONS-SLIDE-LAYOUTS).
         value={place}
-        choices={SLIDE_PLACEMENTS.map((position) => ({
-          value: position,
-          label: t(`questionForm.mediaPosition.${position}`),
-          description: t(`timeline.slideLayoutDescription.${position}`),
-        }))}
+        choices={
+          places ??
+          SLIDE_PLACEMENTS.map((position) => ({
+            value: position,
+            label: t(`questionForm.mediaPosition.${position}`),
+            description: t(`timeline.slideLayoutDescription.${position}`),
+          }))
+        }
         onApply={(position) => {
           if (position !== place) onPlace(position);
           setLayingOut(false);

@@ -846,7 +846,8 @@
       "mediaLeft": "Medium links",
       "mediaRight": "Medium rechts",
       "mediaBehind": "Medium dahinter",
-      "mediaOnly": "Medium allein"
+      "mediaOnly": "Medium allein",
+      "mediaInLayout": "Medium im Layout"
     },
     "description": {
       "title": "Eine Überschrift, zentriert.",
@@ -870,6 +871,21 @@
       "mediaRight": "Das Bild oder Video rechts, neben allen Blöcken; sie bleiben, wie sie sind.",
       "mediaBehind": "Das Bild oder Video füllt die Folie, hinter den Blöcken.",
       "mediaOnly": "Das Bild oder Video anstelle der Blöcke; die Blöcke bleiben für später erhalten."
+    },
+    "groupArrange": "Folie gestalten",
+    "change": "Ändern",
+    "changed": "Layout geändert.",
+    "aside": "Kein Platz in diesem Layout: {{zones}}. Bleibt beiseitegelegt, solange die Folie geöffnet ist, nicht gespeichert.",
+    "column": "Spalte {{n}}",
+    "source": "Quelle",
+    "place": {
+      "mediaAbove": "Das Bild oder Video über dem Inhalt.",
+      "mediaBelow": "Das Bild oder Video unter dem Inhalt.",
+      "mediaLeft": "Das Bild oder Video links, neben dem gesamten Inhalt.",
+      "mediaRight": "Das Bild oder Video rechts, neben dem gesamten Inhalt.",
+      "mediaBehind": "Das Bild oder Video füllt die Folie, hinter dem Inhalt.",
+      "mediaOnly": "Das Bild oder Video anstelle des Inhalts; der Inhalt bleibt erhalten.",
+      "mediaInLayout": "Das Bild oder Video dort, wo dieses Layout es platziert."
     }
   }
 }

@@ -861,7 +861,8 @@
       "mediaLeft": "Média à gauche",
       "mediaRight": "Média à droite",
       "mediaBehind": "Média derrière",
-      "mediaOnly": "Média seul"
+      "mediaOnly": "Média seul",
+      "mediaInLayout": "Média dans la mise en page"
     },
     "description": {
       "title": "Un titre, centré.",
@@ -885,6 +886,21 @@
       "mediaRight": "L’image ou la vidéo à droite, à côté de tous les blocs ; ils restent tels quels.",
       "mediaBehind": "L’image ou la vidéo remplit la slide, derrière les blocs.",
       "mediaOnly": "L’image ou la vidéo à la place des blocs ; les blocs sont gardés pour plus tard."
+    },
+    "groupArrange": "Composer la slide",
+    "change": "Changer",
+    "changed": "Mise en page changée.",
+    "aside": "Sans place dans cette mise en page : {{zones}}. Gardé de côté tant que la slide est ouverte, non enregistré.",
+    "column": "Colonne {{n}}",
+    "source": "Source",
+    "place": {
+      "mediaAbove": "L’image ou la vidéo au-dessus du contenu.",
+      "mediaBelow": "L’image ou la vidéo sous le contenu.",
+      "mediaLeft": "L’image ou la vidéo à gauche, à côté de tout le contenu.",
+      "mediaRight": "L’image ou la vidéo à droite, à côté de tout le contenu.",
+      "mediaBehind": "L’image ou la vidéo remplit la slide, derrière le contenu.",
+      "mediaOnly": "L’image ou la vidéo à la place du contenu ; le contenu est gardé.",
+      "mediaInLayout": "L’image ou la vidéo à la place que cette mise en page lui donne."
     }
   }
 }

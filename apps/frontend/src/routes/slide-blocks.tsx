@@ -255,12 +255,34 @@ function LeafEditor({
   );
 }
 
-function LeafFields({
+/**
+ * A layout's zone (SPECIFICATIONS-STEP-MODEL §5), written in the field of the block it
+ * is drawn by: its level, alignment and size are the layout's, not set here.
+ */
+export function ZoneField({
   block,
+  label,
+  name,
   onChange,
 }: {
   block: SlideLeafBlock;
+  /** The zone's name, and the one a screen reader hears (a column's says which). */
+  label: string;
+  name: string;
   onChange: (next: SlideLeafBlock) => void;
+}) {
+  return <LeafFields block={block} onChange={onChange} zone={{ label, name }} />;
+}
+
+function LeafFields({
+  block,
+  onChange,
+  zone,
+}: {
+  block: SlideLeafBlock;
+  onChange: (next: SlideLeafBlock) => void;
+  /** A layout's zone: named by it, styled by it. */
+  zone?: { label: string; name: string };
 }) {
   const { t } = useTranslation('editor');
   const headingRef = useRef<HTMLInputElement>(null);
@@ -271,18 +293,25 @@ function LeafFields({
           {/* Block settings on one thin line above the field: level, then alignment. */}
           <div className="flex items-center gap-2">
             <span className="text-muted-foreground text-xs font-medium">
-              {t('slideForm.block.heading')}
+              {zone?.label ?? t('slideForm.block.heading')}
             </span>
-            <Select
-              aria-label={t('slideForm.headingLevel')}
-              className="h-7 w-16 shrink-0 px-2 py-0"
-              value={String(block.level)}
-              onChange={(e) => onChange({ ...block, level: Number(e.target.value) as 1 | 2 })}
-            >
-              <option value="1">H1</option>
-              <option value="2">H2</option>
-            </Select>
-            <AlignPicker value={block.align} onChange={(align) => onChange({ ...block, align })} />
+            {zone ? null : (
+              <>
+                <Select
+                  aria-label={t('slideForm.headingLevel')}
+                  className="h-7 w-16 shrink-0 px-2 py-0"
+                  value={String(block.level)}
+                  onChange={(e) => onChange({ ...block, level: Number(e.target.value) as 1 | 2 })}
+                >
+                  <option value="1">H1</option>
+                  <option value="2">H2</option>
+                </Select>
+                <AlignPicker
+                  value={block.align}
+                  onChange={(align) => onChange({ ...block, align })}
+                />
+              </>
+            )}
             <VariablePicker
               onPick={(v) => {
                 const input = headingRef.current;
@@ -298,7 +327,7 @@ function LeafFields({
           </div>
           <Input
             ref={headingRef}
-            aria-label={t('slideForm.block.heading')}
+            aria-label={zone?.name ?? t('slideForm.block.heading')}
             placeholder={t('slideForm.headingPlaceholder')}
             className={cn(
               block.level === 1 ? 'text-lg font-bold' : 'font-semibold',
@@ -316,23 +345,28 @@ function LeafFields({
       return (
         <div className="flex flex-col gap-1.5">
           <span className="text-muted-foreground text-xs font-medium">
-            {t('slideForm.block.text')}
+            {zone?.label ?? t('slideForm.block.text')}
           </span>
           <MarkdownEditor
-            aria-label={t('slideForm.block.text')}
+            aria-label={zone?.name ?? t('slideForm.block.text')}
             placeholder={t('slideForm.bodyPlaceholder')}
             value={block.md}
             onChange={(md) => onChange({ ...block, md })}
             align={block.align ?? 'center'}
             variables
             tools={
-              <>
-                <AlignPicker
-                  value={block.align}
-                  onChange={(align) => onChange({ ...block, align })}
-                />
-                <SizePicker value={block.size} onChange={(size) => onChange({ ...block, size })} />
-              </>
+              zone ? undefined : (
+                <>
+                  <AlignPicker
+                    value={block.align}
+                    onChange={(align) => onChange({ ...block, align })}
+                  />
+                  <SizePicker
+                    value={block.size}
+                    onChange={(size) => onChange({ ...block, size })}
+                  />
+                </>
+              )
             }
           />
         </div>
@@ -373,7 +407,7 @@ function LeafFields({
 }
 
 /** The media block: where the slide's media sits; the media itself is the timeline's. */
-function MediaBlockFields() {
+export function MediaBlockFields() {
   const { t } = useTranslation('editor');
   const { visual, placement } = useContext(SlideMediaContext);
   const state = placement !== 'content' ? placement : visual ? `${visual}` : 'none';

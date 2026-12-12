@@ -846,7 +846,8 @@
       "mediaLeft": "媒体在左",
       "mediaRight": "媒体在右",
       "mediaBehind": "媒体在后方",
-      "mediaOnly": "媒体单独"
+      "mediaOnly": "媒体单独",
+      "mediaInLayout": "媒体在版式中"
     },
     "description": {
       "title": "居中的标题。",
@@ -870,6 +871,21 @@
       "mediaRight": "图片或视频位于所有内容块右侧；内容块保持不变。",
       "mediaBehind": "图片或视频在内容块后方铺满幻灯片。",
       "mediaOnly": "图片或视频取代内容块显示；内容块保留以备后用。"
+    },
+    "groupArrange": "排版幻灯片",
+    "change": "更改",
+    "changed": "版式已更改。",
+    "aside": "此版式中没有位置：{{zones}}。幻灯片打开期间暂存，不会保存。",
+    "column": "第 {{n}} 栏",
+    "source": "来源",
+    "place": {
+      "mediaAbove": "图片或视频在内容上方。",
+      "mediaBelow": "图片或视频在内容下方。",
+      "mediaLeft": "图片或视频在左侧，位于全部内容旁。",
+      "mediaRight": "图片或视频在右侧，位于全部内容旁。",
+      "mediaBehind": "图片或视频铺满幻灯片，位于内容后方。",
+      "mediaOnly": "图片或视频取代内容；内容会保留。",
+      "mediaInLayout": "图片或视频位于此版式安排的位置。"
     }
   }
 }

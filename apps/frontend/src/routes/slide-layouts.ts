@@ -27,6 +27,17 @@ export interface LayoutTexts {
   welcomeText: string;
 }
 
+/** The Layouts' media placements, by the position each one sets. */
+export const PLACE_LAYOUT = {
+  top: 'mediaAbove',
+  bottom: 'mediaBelow',
+  left: 'mediaLeft',
+  right: 'mediaRight',
+  behind: 'mediaBehind',
+  alone: 'mediaOnly',
+} as const satisfies Record<MediaPosition, SlideLayoutId>;
+export type PlaceLayoutId = (typeof PLACE_LAYOUT)[MediaPosition];
+
 const media = (): SlideLeafBlock => ({ type: 'media', id: blockId() });
 
 /** A layout's blocks, as the editor writes in them: each under an id of its own. */
