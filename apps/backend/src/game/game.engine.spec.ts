@@ -44,7 +44,12 @@ class FakeSocket {
   readonly sent: Sent[] = [];
   readonly leave = jest.fn(async () => undefined);
   constructor(
-    readonly data: { playerId?: string; isHostControl?: boolean; user?: { id: string } } = {},
+    readonly data: {
+      playerId?: string;
+      isHostControl?: boolean;
+      projection?: boolean;
+      user?: { id: string };
+    } = {},
   ) {}
   emit(event: string, payload?: unknown): boolean {
     this.sent.push([event, payload]);
@@ -159,6 +164,11 @@ describe('GameEngine (characterization)', () => {
     room.filter(([e]) => e === event).map(([, p]) => p as T);
   const meta = async () => (await game.getMeta(pin))!;
   const state = async () => (await game.getMeta(pin))?.state;
+  /** Where the game stands: its state, the slide on screen (-1 for none), the question. */
+  const position = async () => {
+    const m = await meta();
+    return [m.state, m.slideIndex, m.currentIndex];
+  };
   const scoreOf = async (playerId: string) => (await game.getScore(gameId, playerId))!;
 
   /**
@@ -532,6 +542,51 @@ describe('GameEngine (characterization)', () => {
       expect(
         ann.of<{ playedQuizIds?: string[] }>('room:standings')[0].playedQuizIds,
       ).toBeUndefined();
+    });
+
+    it('shows every slide before a question, one after the other, then the question', async () => {
+      await seed(snapshotOf([question(), question()], [slide(1), slide(1)]));
+      await engine.start(pin, HOST);
+      await engine.reveal(pin, HOST);
+      await engine.next(pin, HOST); // the quiz's standings
+      await engine.next(pin, HOST);
+      expect(await position()).toEqual(['SLIDE_SHOW', 0, 1]);
+      await engine.next(pin, HOST);
+      expect(await position()).toEqual(['SLIDE_SHOW', 1, 1]);
+      await engine.next(pin, HOST);
+      expect(await position()).toEqual(['ANSWERING', -1, 1]);
+      expect(roomOf<{ slideIndex: number }>('slide:show').map((s) => s.slideIndex)).toEqual([0, 1]);
+    });
+
+    it('the slides closing the quiz follow the last reveal, the podium after them', async () => {
+      await seed(snapshotOf([question()], [slide(1), slide(1)]));
+      await engine.start(pin, HOST);
+      await engine.reveal(pin, HOST);
+      await engine.next(pin, HOST);
+      expect(await position()).toEqual(['SLIDE_SHOW', 0, 1]);
+      await engine.next(pin, HOST);
+      expect(await position()).toEqual(['SLIDE_SHOW', 1, 1]);
+      await engine.next(pin, HOST);
+      expect(await state()).toBe('PODIUM');
+    });
+
+    it('a quiz of slides only shows them, then the podium', async () => {
+      await seed(snapshotOf([], [slide(0), slide(0)]));
+      await engine.start(pin, HOST);
+      expect(await position()).toEqual(['SLIDE_SHOW', 0, 0]);
+      await engine.next(pin, HOST);
+      expect(await position()).toEqual(['SLIDE_SHOW', 1, 0]);
+      await engine.next(pin, HOST);
+      expect(await state()).toBe('PODIUM');
+    });
+
+    it('a slide and the question it precedes are two steps: each is left once', async () => {
+      await seed(snapshotOf([question(), question()], [slide(0)]));
+      await engine.start(pin, HOST);
+      await engine.next(pin, HOST); // leaves the slide
+      await engine.reveal(pin, HOST);
+      await engine.next(pin, HOST); // leaves the reveal of the question it preceded
+      expect(await position()).toEqual(['LEADERBOARD', -1, 0]);
     });
   });
 
@@ -1087,6 +1142,154 @@ describe('GameEngine (characterization)', () => {
       await seed(snapshotOf([question()], [slide(0, 0)]), { mode: 'auto' });
       await engine.start(pin, HOST);
       expect((await meta()).autoNextAt).toBe(0);
+    });
+
+    it('counts down on a slide as on a reveal', async () => {
+      await seed(snapshotOf([question()], [slide(0, 5)]), { mode: 'auto' });
+      await engine.start(pin, HOST);
+      const armed = await meta();
+      expect(armed.autoNextAt).toBeGreaterThan(Date.now());
+      expect(roomOf<{ autoNextAt?: number }>('game:mode').at(-1)?.autoNextAt).toBe(
+        armed.autoNextAt,
+      );
+    });
+
+    it('leaves a slide after its own display time, else at the default pace', async () => {
+      await seed(snapshotOf([question()], [slide(0), slide(0, 0.2)]), { mode: 'auto' });
+      await engine.start(pin, HOST);
+      expect((await meta()).autoNextMs).toBe(60_000); // GAME_AUTO_ADVANCE_MS
+
+      await engine.next(pin, HOST);
+      expect((await meta()).autoNextMs).toBe(200);
+      await eventually(async () => (await meta()).state === 'ANSWERING');
+    });
+
+    it('holds a slide until what it plays is over, its display time shorter or not (#125)', async () => {
+      const audio = { url: '/media/a.mp3', durationMs: 2_000, peaks: [], gainDb: 0 };
+      const playing: SnapshotSlide = { ...slide(0, 0.1), audio, mediaHoldMs: 2_000 };
+      await seed(snapshotOf([question()], [playing]), { mode: 'auto' });
+      await engine.start(pin, HOST);
+      // From now to the common start of its sound, then its length.
+      const { autoNextMs, slideMediaStartAt } = await meta();
+      expect(slideMediaStartAt).toBeGreaterThan(Date.now());
+      expect(autoNextMs).toBeGreaterThan(2_000);
+    });
+
+    it('moves on alone from the standings too, at the default pace', async () => {
+      process.env.GAME_AUTO_ADVANCE_MS = '50';
+      await startedAt(snapshotOf([question(), question()]), { p1: player('Ann') });
+      await engine.setMode(pin, HOST, 'auto');
+      await engine.reveal(pin, HOST);
+      await eventually(async () => {
+        const m = await meta();
+        return m.state === 'ANSWERING' && m.currentIndex === 1;
+      });
+    });
+  });
+
+  describe('what comes next: fetched ahead, waited for', () => {
+    const audio = { url: '/media/a.mp3', durationMs: 2_000, peaks: [], gainDb: 0 };
+    const pictured = (url: string) =>
+      question({ media: { visual: { kind: 'image', url, alt: null }, audio: null } });
+    const picturedSlide = (beforeQuestionIndex: number, url: string): SnapshotSlide => ({
+      ...slide(beforeQuestionIndex),
+      image: { url, alt: null },
+    });
+
+    type Step = { questionIndex: number; slideIndex?: number };
+    /** The step `socket` was last told about by `event` (`media:preload`, `media:readiness`). */
+    const lastStep = (socket: FakeSocket, event: string): Step | undefined => {
+      const last = socket.of<Step>(event).at(-1);
+      if (!last) return undefined;
+      return last.slideIndex === undefined
+        ? { questionIndex: last.questionIndex }
+        : { questionIndex: last.questionIndex, slideIndex: last.slideIndex };
+    };
+    /** What a change of the room's sound makes `socket` fetch. */
+    const afterSoundChange = async (socket: FakeSocket) => {
+      socket.sent.length = 0;
+      await engine.roomTargetChanged(pin);
+      return lastStep(socket, 'media:preload');
+    };
+
+    it('in the lobby: the first step, the slide opening the quiz before its first question', async () => {
+      await seed(snapshotOf([pictured('/q0')], [picturedSlide(0, '/s0')]));
+      const screen = join();
+      await engine.sendStateTo(screen, pin);
+      expect(lastStep(screen, 'media:preload')).toEqual({ questionIndex: 0, slideIndex: 0 });
+      expect(await afterSoundChange(screen)).toEqual({ questionIndex: 0, slideIndex: 0 });
+    });
+
+    it('on a slide: the next slide before the same question, else that question', async () => {
+      await seed(
+        snapshotOf([pictured('/q0'), pictured('/q1')], [slide(0), picturedSlide(0, '/s1')]),
+      );
+      const screen = join();
+      await engine.start(pin, HOST);
+      expect(lastStep(screen, 'media:preload')).toEqual({ questionIndex: 0, slideIndex: 1 });
+      expect(lastStep(screen, 'media:readiness')).toEqual({ questionIndex: 0, slideIndex: 1 });
+      const late = new FakeSocket();
+      await engine.sendStateTo(late, pin);
+      expect(lastStep(late, 'media:preload')).toEqual({ questionIndex: 0, slideIndex: 1 });
+      expect(await afterSoundChange(screen)).toEqual({ questionIndex: 0, slideIndex: 1 });
+
+      await engine.next(pin, HOST); // the second slide
+      expect(lastStep(screen, 'media:preload')).toEqual({ questionIndex: 0 });
+      expect(lastStep(screen, 'media:readiness')).toEqual({ questionIndex: 0 });
+      expect(await afterSoundChange(screen)).toEqual({ questionIndex: 0 });
+    });
+
+    it('from a question to the standings: the first step of the next question', async () => {
+      await seed(
+        snapshotOf([question(), pictured('/q1'), pictured('/q2')], [picturedSlide(1, '/s0')]),
+        {},
+        { p1: player('Ann') },
+      );
+      const screen = join();
+      await engine.start(pin, HOST);
+      // Mid-question, a change of the room's sound already fetches what follows it.
+      expect(await afterSoundChange(screen)).toEqual({ questionIndex: 1, slideIndex: 0 });
+
+      await engine.reveal(pin, HOST);
+      expect(lastStep(screen, 'media:preload')).toEqual({ questionIndex: 1, slideIndex: 0 });
+      expect(lastStep(screen, 'media:readiness')).toEqual({ questionIndex: 1, slideIndex: 0 });
+      expect(await afterSoundChange(screen)).toEqual({ questionIndex: 1, slideIndex: 0 });
+
+      await engine.next(pin, HOST); // the quiz's standings
+      expect(await afterSoundChange(screen)).toEqual({ questionIndex: 1, slideIndex: 0 });
+
+      await engine.next(pin, HOST); // the slide
+      await engine.next(pin, HOST); // question 1
+      await engine.reveal(pin, HOST);
+      expect(lastStep(screen, 'media:preload')).toEqual({ questionIndex: 2 });
+      expect(lastStep(screen, 'media:readiness')).toEqual({ questionIndex: 2 });
+    });
+
+    it('waits for the devices that play a step, a question or a slide; a silent step starts at once', async () => {
+      process.env.GAME_MEDIA_WAIT_S = '5';
+      const sounding = question({ media: { visual: null, audio } });
+      await seed(snapshotOf([sounding, question()], [{ ...slide(1), audio }]));
+      const projection = new FakeSocket({ projection: true });
+      sockets.push(projection);
+
+      await engine.start(pin, HOST);
+      expect(await position()).toEqual(['MEDIA_LOADING', -1, 0]);
+      expect(roomOf<Step>('media:wait').at(-1)).toMatchObject({ questionIndex: 0 });
+      expect(roomOf<Step>('media:wait').at(-1)?.slideIndex).toBeUndefined();
+      await engine.next(pin, HOST); // the host starts anyway
+      expect(await position()).toEqual(['ANSWERING', -1, 0]);
+
+      await engine.reveal(pin, HOST);
+      await engine.next(pin, HOST); // the quiz's standings
+      await engine.next(pin, HOST);
+      expect(await position()).toEqual(['MEDIA_LOADING', 0, 1]);
+      expect(roomOf<Step>('media:wait').at(-1)).toMatchObject({ questionIndex: 1, slideIndex: 0 });
+      await engine.markMediaReady(pin, projection, 1, 0); // the last device waited for
+      await eventually(async () => (await state()) === 'SLIDE_SHOW');
+      expect(await position()).toEqual(['SLIDE_SHOW', 0, 1]);
+
+      await engine.next(pin, HOST); // a question without sound
+      expect(await position()).toEqual(['ANSWERING', -1, 1]);
     });
   });
 

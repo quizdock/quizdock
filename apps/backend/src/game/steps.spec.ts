@@ -1,5 +1,14 @@
 import type { GameMeta, QuizSnapshot } from './game.types';
-import { navFor, nextMusicPeriod, parseStepKey, playedSteps, stepKey, waitedStep } from './steps';
+import {
+  liveStepKey,
+  navFor,
+  nextMusicPeriod,
+  parseStepKey,
+  playedSteps,
+  standingsFollow,
+  stepKey,
+  waitedStep,
+} from './steps';
 
 /** Two questions; slides before the first (s0), before the second (s1), after the last (s2). */
 const snapshot = {
@@ -25,6 +34,11 @@ describe('steps', () => {
       slideIndex: 1,
     });
     expect(waitedStep(at('MEDIA_LOADING', 1))).toEqual({ questionIndex: 1 });
+    // The first slide of the quiz is a slide too.
+    expect(waitedStep(at('MEDIA_LOADING', 0, { slideIndex: 0 }))).toEqual({
+      questionIndex: 0,
+      slideIndex: 0,
+    });
   });
 
   describe('played steps', () => {
@@ -57,6 +71,64 @@ describe('steps', () => {
   });
 });
 
+describe('several slides before one question', () => {
+  /** Two slides before the second question (s0, s1), one closing the quiz (s2). */
+  const quiz = {
+    questions: [{}, {}],
+    slides: [{ beforeQuestionIndex: 1 }, { beforeQuestionIndex: 1 }, { beforeQuestionIndex: 2 }],
+  } as unknown as QuizSnapshot;
+
+  it('the live step is the slide on screen, not the question it precedes', () => {
+    expect(liveStepKey(at('SLIDE_SHOW', 1, { slideIndex: 1 }))).toBe('s1');
+    expect(liveStepKey(at('ANSWERING', 1))).toBe('q1');
+    expect(liveStepKey(at('LEADERBOARD', 1))).toBe('q1');
+    expect(liveStepKey(at('LOBBY', -1))).toBe('');
+    expect(liveStepKey(at('PODIUM', 1))).toBe('');
+  });
+
+  it('each slide counts once shown, those after it not yet', () => {
+    expect(playedSteps(at('SLIDE_SHOW', 1, { slideIndex: 0 }), quiz)).toEqual(['q0', 's0']);
+    expect(playedSteps(at('SLIDE_SHOW', 1, { slideIndex: 1 }), quiz)).toEqual(['q0', 's0', 's1']);
+    expect(playedSteps(at('ANSWERING', 1), quiz)).toEqual(['q0', 's0', 's1']);
+    expect(playedSteps(at('SLIDE_SHOW', 2, { slideIndex: 2 }), quiz)).toEqual([
+      'q0',
+      's0',
+      's1',
+      'q1',
+      's2',
+    ]);
+  });
+
+  it('the host steps back from one slide to the other', () => {
+    expect(navFor(at('SLIDE_SHOW', 1, { slideIndex: 1 }), quiz)).toEqual({
+      prev: { slideIndex: 0 },
+      next: null,
+      review: false,
+    });
+  });
+});
+
+describe("the quiz's standings (#198)", () => {
+  const scored = { type: 'single_choice', basePoints: 1000 };
+  const quiz = {
+    questions: [
+      scored,
+      { type: 'poll', basePoints: 1000 },
+      { type: 'single_choice', basePoints: 0 },
+      scored,
+    ],
+    slides: [],
+  } as unknown as QuizSnapshot;
+
+  it('follow a question that scores, never the last one', () => {
+    expect(standingsFollow(quiz, 0)).toBe(true);
+    expect(standingsFollow(quiz, 1)).toBe(false); // nothing to grade
+    expect(standingsFollow(quiz, 2)).toBe(false); // worth nothing
+    expect(standingsFollow(quiz, 3)).toBe(false); // the podium follows
+    expect(standingsFollow(quiz, 4)).toBe(false);
+  });
+});
+
 describe('the music period auto-next leads to (SPECIFICATIONS-MEDIA §9.3)', () => {
   const scored = { type: 'single_choice', basePoints: 1000 };
   const quiz = {
@@ -80,6 +152,12 @@ describe('the music period auto-next leads to (SPECIFICATIONS-MEDIA §9.3)', () 
     expect(nextMusicPeriod(meta('SLIDE_SHOW', 1, 0), quiz)).toBe('slide');
     expect(nextMusicPeriod(meta('SLIDE_SHOW', 1, 1), quiz)).toBe('reading');
   });
+  it('a slide closing the quiz leads to the podium', () => {
+    const closing = { ...quiz, slides: [{ beforeQuestionIndex: 3 }] } as unknown as QuizSnapshot;
+    expect(nextMusicPeriod(meta('REVEAL', 2), closing)).toBe('slide');
+    expect(nextMusicPeriod(meta('SLIDE_SHOW', 3, 0), closing)).toBe('podium');
+  });
+
   it('says nothing elsewhere', () => {
     expect(nextMusicPeriod(meta('ANSWERING', 0), quiz)).toBe('');
   });
