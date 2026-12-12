@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import type { Selection } from '@prisma/client';
 import type { GameMode } from '@quiz-dock/contracts';
 import { GameService } from '../game/game.service';
+import { readArchivedSnapshot } from '../game/snapshot-version';
 import { PrismaService } from '../prisma/prisma.service';
 import { readableBy } from '../quizzes/quiz-access';
 import type {
@@ -184,7 +185,7 @@ export class SelectionsService {
       launch.sessions.push({
         id: s.id,
         quizId: s.quizId,
-        quizTitle: ((s.quizSnapshot ?? {}) as { title?: string }).title ?? '',
+        quizTitle: readArchivedSnapshot(s.quizSnapshot).title ?? '',
         playerCount: s.playerCount,
         successRate: s.successRate === null ? null : Number(s.successRate),
       });

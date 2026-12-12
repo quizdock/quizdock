@@ -53,6 +53,7 @@ import { GAME_TTL_S, type GameId, gameKeys } from './game.keys';
 import { type PlayerStats, type SeriesStats, answerStats, sumGames } from './player-stats';
 import { type RankedPlayer, rankPlayers } from './results';
 import { DEFAULT_ROOM_SOUNDS, type RoomSounds } from './game.types';
+import { readSnapshot } from './snapshot-version';
 import { isForeignKeyViolation, isUniqueViolation } from './prisma-errors';
 import {
   type SelectionLine,
@@ -665,7 +666,8 @@ export class GameService {
     const cached = this.snapshots.get(gameId);
     if (cached) return cached;
     const raw = await this.redis.get(gameKeys.snapshot(gameId));
-    return raw ? this.remember(gameId, JSON.parse(raw) as QuizSnapshot) : null;
+    const snapshot = raw ? readSnapshot(JSON.parse(raw)) : null;
+    return snapshot ? this.remember(gameId, snapshot) : null;
   }
 
   /** Keeps a game's snapshot parsed, the least recently kept going first. */

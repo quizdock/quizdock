@@ -33,6 +33,7 @@ import { liveMediaOf } from '../questions/question-media';
 import { MEDIA_LEAD_MS } from './game.keys';
 import { settings } from '../admin/settings/settings.service';
 import { basePointsFor } from './scoring';
+import { SNAPSHOT_VERSION } from './snapshot-version';
 import type {
   QuizSnapshot,
   SnapshotFifty,
@@ -127,6 +128,7 @@ export function buildSnapshot(
   // the room's are filled by each screen.
   const variables = quizVariables(slideQuizFields(quiz));
   return {
+    version: SNAPSHOT_VERSION,
     quizId: quiz.id,
     title: quiz.title,
     description: quiz.description,

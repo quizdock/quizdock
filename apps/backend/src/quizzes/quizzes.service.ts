@@ -8,6 +8,7 @@ import { Prisma, type Quiz, QuizStatus, SessionStatus } from '@prisma/client';
 import { SETTINGS } from '@quiz-dock/contracts';
 import { isManager, type RoleSet } from '../auth/roles';
 import { livePinOf } from '../game/game.keys';
+import { type ArchivedOption, readArchivedSnapshot } from '../game/snapshot-version';
 import { MediaService } from '../media/media.service';
 import { assertAssets, expectImage } from '../media/assert-assets';
 import { PrismaService } from '../prisma/prisma.service';
@@ -256,7 +257,7 @@ export class QuizzesService {
         sessions: sessions.map((s) => ({
           id: s.id,
           quizId: s.quizId,
-          quizTitle: ((s.quizSnapshot ?? {}) as { title?: string }).title ?? '',
+          quizTitle: readArchivedSnapshot(s.quizSnapshot).title ?? '',
           startedAt: s.startedAt.toISOString(),
         })),
       };
@@ -305,7 +306,7 @@ export class QuizzesService {
       sessions: sessions.map((s) => ({
         id: s.id,
         quizId: s.quizId,
-        quizTitle: ((s.quizSnapshot ?? {}) as { title?: string }).title ?? '',
+        quizTitle: readArchivedSnapshot(s.quizSnapshot).title ?? '',
         startedAt: s.startedAt.toISOString(),
         current: s.id === current,
       })),
@@ -333,10 +334,7 @@ export class QuizzesService {
       throw new NotFoundException('session.not_found');
     }
     // Énoncés/types lus depuis le snapshot figé (les questions vivantes ont pu changer).
-    const snap = (row.quizSnapshot ?? {}) as {
-      title?: string;
-      questions?: Array<{ orderIndex: number; prompt: string; type: string }>;
-    };
+    const snap = readArchivedSnapshot(row.quizSnapshot);
     const byIndex = new Map((snap.questions ?? []).map((q) => [q.orderIndex, q]));
     const room = await this.roomOf(row.roomId, ownerId, row.id);
     const questions = playedQuestions(row, snap.questions ?? []).map(({ orderIndex, stat }) => ({
@@ -400,14 +398,7 @@ export class QuizzesService {
       throw new NotFoundException('participant.not_found');
     }
     const p = row.playerResults[0];
-    const snap = (row.quizSnapshot ?? {}) as {
-      questions?: Array<{
-        orderIndex: number;
-        prompt: string;
-        type: string;
-        options?: SnapshotOptionLabel[];
-      }>;
-    };
+    const snap = readArchivedSnapshot(row.quizSnapshot);
     const byIndex = new Map((snap.questions ?? []).map((q) => [q.orderIndex, q]));
     return {
       id: p.id,
@@ -596,13 +587,6 @@ const SESSION_SUMMARY_SELECT = {
   roomId: true,
 } satisfies Prisma.GameSessionLogSelect;
 
-/** What the frozen snapshot keeps of an option to name it. */
-type SnapshotOptionLabel = {
-  id: string;
-  text: string | null;
-  media?: { alt?: string | null } | null;
-};
-
 /**
  * Rend une réponse stockée (`AnswerLog.answerValue`) lisible : texte d'option pour les
  * QCM/ordre, valeur brute pour le libre (texte/numérique). Tombe sur l'id ou la valeur
@@ -611,7 +595,7 @@ type SnapshotOptionLabel = {
  * A picture answer is named by its alt; a known option is never shown by its id.
  */
 function renderAnswer(
-  question: { type?: string; options?: SnapshotOptionLabel[] } | undefined,
+  question: { type?: string; options?: ArchivedOption[] } | undefined,
   value: unknown,
 ): string {
   const options = question?.options ?? [];

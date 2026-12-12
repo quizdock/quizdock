@@ -6,6 +6,7 @@ import {
   slideTitle,
   type QuizWithContent,
 } from './snapshot';
+import { SNAPSHOT_VERSION } from './snapshot-version';
 
 /** Construit un quiz Prisma minimal (champs utiles au snapshot uniquement). */
 const quiz = (over: Partial<QuizWithContent> = {}): QuizWithContent =>
@@ -32,6 +33,12 @@ const baseQuestion = {
 };
 
 describe('buildSnapshot', () => {
+  it('carries the version of its shape, and keeps it when its form is refreshed', () => {
+    const snap = buildSnapshot(quiz());
+    expect(snap.version).toBe(SNAPSHOT_VERSION);
+    expect(refreshSnapshotForm({ ...snap, version: 1 }, quiz()).version).toBe(1);
+  });
+
   it('résout basePoints depuis pointsMode (1000/2000/0)', () => {
     const q = (pointsMode: string) => ({ ...baseQuestion, type: 'single_choice', pointsMode });
     const snap = buildSnapshot(
