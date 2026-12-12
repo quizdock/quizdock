@@ -5,6 +5,12 @@ import { SETTINGS } from '@quiz-dock/contracts';
 import { settings } from '../admin/settings/settings.service';
 
 /**
+ * The columns kept for an older release only (`@deprecated` in the schema, SPECIFICATIONS-
+ * ROLLBACK §3): left out of every read, so that no answer of the API carries them.
+ */
+const KEPT_COLUMNS = { quiz: { loudnessTargetLufs: true, audioTarget: true } } as const;
+
+/**
  * Client Prisma exposé en injection NestJS.
  *
  * Prisma 7 utilise le « query compiler » : la connexion runtime passe
@@ -21,7 +27,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
     if (!connectionString) {
       throw new Error('DATABASE_URL est requis pour initialiser le client Prisma.');
     }
-    super({ adapter: new PrismaPg(connectionString) });
+    super({ adapter: new PrismaPg(connectionString), omit: KEPT_COLUMNS });
   }
 
   async onModuleInit(): Promise<void> {

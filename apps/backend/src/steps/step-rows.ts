@@ -29,21 +29,30 @@ export const STEP_INCLUDE = {
 export type StepRow = Prisma.StepGetPayload<{ include: typeof STEP_INCLUDE }>;
 type ElementRow = StepRow['elements'][number];
 
+/** The columns kept for an older release only (`@deprecated`): no step holds them. */
+type Kept = 'audioTarget';
+
 /** A question as it was stored, with every relation a reader asks for. */
-export type QuestionView = Prisma.QuestionGetPayload<{
-  include: {
-    visualMedia: true;
-    audioMedia: true;
-    backgroundMedia: true;
-    options: { include: { media: true } };
-    acceptedAnswers: true;
-  };
-}>;
+export type QuestionView = Omit<
+  Prisma.QuestionGetPayload<{
+    include: {
+      visualMedia: true;
+      audioMedia: true;
+      backgroundMedia: true;
+      options: { include: { media: true } };
+      acceptedAnswers: true;
+    };
+  }>,
+  Kept
+>;
 
 /** A slide as it was stored, with its media; its layout and zones when it takes one. */
-export type SlideView = Prisma.SlideGetPayload<{
-  include: { media: true; imageMedia: true; videoMedia: true; audioMedia: true };
-}> & { layout?: string | null; zones?: StepZones | null };
+export type SlideView = Omit<
+  Prisma.SlideGetPayload<{
+    include: { media: true; imageMedia: true; videoMedia: true; audioMedia: true };
+  }>,
+  Kept
+> & { layout?: string | null; zones?: StepZones | null };
 
 /** A row without some of its keys: what the API never showed of it. */
 export function without<T extends object, K extends keyof T>(row: T, ...keys: K[]): Omit<T, K> {
