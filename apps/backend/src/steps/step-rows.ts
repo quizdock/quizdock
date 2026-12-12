@@ -237,6 +237,28 @@ export async function quizSteps(
   return (await loadQuizSteps(db, [quizId])).get(quizId)!;
 }
 
+/** A quiz's steps as its sequence is written: which they are, in their order. */
+export interface SequenceStep {
+  id: string;
+  type: string;
+}
+
+type SequenceDb = Pick<Prisma.TransactionClient, 'step' | '$queryRaw'>;
+
+/**
+ * A quiz's sequence, held for the transaction: its steps are added and moved by one
+ * writer at a time (`step_quiz_id_order_index_key`), each reading it as the one before
+ * left it. Ids and types only: one query at a time on the transaction's connection.
+ */
+export async function heldSequence(tx: SequenceDb, quizId: string): Promise<SequenceStep[]> {
+  await tx.$queryRaw`SELECT 1 FROM "quiz" WHERE "id" = ${quizId}::char(26) FOR UPDATE`;
+  return tx.step.findMany({
+    where: { quizId },
+    orderBy: { orderIndex: 'asc' },
+    select: { id: true, type: true },
+  });
+}
+
 /** A position nothing takes, for a step on its way to its place (`placeSteps`). */
 const parked = (pos: number) => -1 - pos;
 
@@ -254,15 +276,31 @@ export async function placeSteps(
   for (const places of [parkedAt, finalAt]) {
     await db.$executeRaw`
       UPDATE "step" s SET "order_index" = v.pos
-      FROM unnest(${ids}::text[], ${places}::int[]) AS v(id, pos)
+      FROM unnest(${ids}::char(26)[], ${places}::int[]) AS v(id, pos)
       WHERE s."id" = v.id`;
   }
 }
 
 /** A sequence with a new question at the end of its questions, before the slides closing it. */
-export function withQuestionAdded(steps: { id: string; type: string }[], id: string): string[] {
+export function withQuestionAdded(steps: SequenceStep[], id: string): string[] {
   const after = steps.map(isQuestionStep).lastIndexOf(true) + 1;
   return [...steps.slice(0, after).map((s) => s.id), id, ...steps.slice(after).map((s) => s.id)];
+}
+
+/**
+ * A sequence with its questions in the order given, each keeping the slides before it;
+ * the slides closing the quiz stay last.
+ */
+export function withQuestionsOrdered(steps: SequenceStep[], questionIds: string[]): string[] {
+  const groups = new Map<string, string[]>();
+  let pending: string[] = [];
+  for (const step of steps) {
+    pending.push(step.id);
+    if (!isQuestionStep(step)) continue;
+    groups.set(step.id, pending);
+    pending = [];
+  }
+  return [...questionIds.flatMap((id) => groups.get(id) ?? []), ...pending];
 }
 
 /** The legacy sequence's view: slides before their question, the unanchored ones at the end. */

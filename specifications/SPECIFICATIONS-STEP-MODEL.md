@@ -183,9 +183,13 @@ What a step type or an element is, is spread across the code rather than said on
   is no longer written.
 - **Expand, then contract** (SPECIFICATIONS-ROLLBACK: a drop only of what the window's oldest release marked
   `@deprecated`). The migration leaves `question`, `slide` and the `question_id` columns in place, marked
-  `@deprecated`, frozen: no code reads or writes them, their media keys turn `ON DELETE SET NULL` so a stale row
-  never holds a media back. They are dropped by a migration of their own once the window has passed; the code is the
-  same either way.
+  `@deprecated`, frozen: no code reads or writes them, and their media keys are `ON DELETE SET NULL`, so a stale
+  row never holds a media back. They are dropped by a migration of their own once the window has passed; the code is
+  the same either way.
+- **While the frozen tables stay**, the `down.sql` rebuilds them from the steps and an upgrade again rebuilds the
+  steps from them: what a question or a slide cannot hold does not survive that round trip, a step's layout apart
+  (kept on the ghost). A release that stores more — a step type outside the question types, a kind of element they
+  have no column for, several elements of one kind — ships a migration whose `down.sql` says what becomes of it.
 - **One table of elements**, `step_element`: its step, its kind, its anchor and offset, its order, its data (JSON
   validated by the kind's schema) and its media as one foreign key to `media_asset`.
 - **The media usage reads one slot**: the media columns and the hint's JSON collapse into `step_element.media_id`

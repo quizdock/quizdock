@@ -13,6 +13,7 @@ import {
   quizSteps,
   type SlideView,
   SLIDE_TYPE,
+  heldSequence,
   without,
 } from '../steps/step-rows';
 import { slideElements, slideStepColumns } from '../steps/step-writes';
@@ -40,10 +41,15 @@ export class SlidesService {
     await requireQuiz(this.prisma, quizId, ownerId);
     await this.assertPlayableIfReady(quizId, dto);
     await checkSlideMedia(this.prisma, ownerId, dto);
-    const agg = await this.prisma.step.aggregate({ where: { quizId }, _max: { orderIndex: true } });
-    const { id } = await this.prisma.step.create({
-      data: { quizId, ...slideStepCreate(dto, (agg._max.orderIndex ?? -1) + 1) },
-      select: { id: true },
+    // The last place, read and taken with the sequence held: two slides added at once
+    // (a double click, two tabs) follow one another.
+    const { id } = await this.prisma.$transaction(async (tx) => {
+      await heldSequence(tx, quizId);
+      const agg = await tx.step.aggregate({ where: { quizId }, _max: { orderIndex: true } });
+      return tx.step.create({
+        data: { quizId, ...slideStepCreate(dto, (agg._max.orderIndex ?? -1) + 1) },
+        select: { id: true },
+      });
     });
     return toSlideOutput(await this.slideView(id));
   }
@@ -96,33 +102,28 @@ export class SlidesService {
   /** Rewrites the whole sequence: the steps take the order given. */
   async reorderItems(ownerId: string, quizId: string, dto: ReorderItemsDto) {
     await requireQuiz(this.prisma, quizId, ownerId);
-    const steps = await this.prisma.step.findMany({
-      where: { quizId },
-      select: { id: true, type: true },
-    });
-    const questions = steps.filter(isQuestionStep);
-    const slides = steps.filter((st) => st.type === SLIDE_TYPE);
-    const questionIds = new Set(questions.map((q) => q.id));
-    const slideIds = new Set(slides.map((s) => s.id));
     const { items } = dto;
-    if (items.length !== questionIds.size + slideIds.size) {
-      throw new BadRequestException('quiz.reorder_incomplete');
-    }
-    const seen = new Set<string>();
-    for (const it of items) {
-      const known = it.kind === 'question' ? questionIds.has(it.id) : slideIds.has(it.id);
-      if (!known || seen.has(it.id)) {
-        throw new BadRequestException('quiz.item_not_in_quiz');
+    await this.prisma.$transaction(async (tx) => {
+      // Checked against the sequence as it is held: a step added meanwhile is in it.
+      const steps = await heldSequence(tx, quizId);
+      const questionIds = new Set(steps.filter(isQuestionStep).map((q) => q.id));
+      const slideIds = new Set(steps.filter((st) => st.type === SLIDE_TYPE).map((sl) => sl.id));
+      if (items.length !== questionIds.size + slideIds.size) {
+        throw new BadRequestException('quiz.reorder_incomplete');
       }
-      seen.add(it.id);
-    }
-
-    await this.prisma.$transaction((tx) =>
-      placeSteps(
+      const seen = new Set<string>();
+      for (const it of items) {
+        const known = it.kind === 'question' ? questionIds.has(it.id) : slideIds.has(it.id);
+        if (!known || seen.has(it.id)) {
+          throw new BadRequestException('quiz.item_not_in_quiz');
+        }
+        seen.add(it.id);
+      }
+      await placeSteps(
         tx,
         items.map((it) => it.id),
-      ),
-    );
+      );
+    });
     const { slides: placed } = await quizSteps(this.prisma, quizId);
     return placed.map(toSlideOutput);
   }
