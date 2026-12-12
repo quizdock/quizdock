@@ -103,8 +103,9 @@ export function stepView(
   if (!step) return { ...base, state: GameState.QuestionShow, question };
   const hint = item.question.hint;
   // The time it stands at: what came out by then is shown, the hint and the 50:50 alike.
-  const atS = step === 'hint' ? (hint?.afterS ?? 0) : step === 'fifty' ? (fifty?.afterS ?? 0) : 0;
-  const out = step === 'hint' || step === 'fifty';
+  const atS = timedOf(item.question).find((e) => e.step === step)?.afterS ?? 0;
+  // Past the answers' opening: on the moment of an element that comes out.
+  const out = step !== 'reading' && step !== 'answers';
   return {
     ...base,
     state: GameState.QuestionShow,
