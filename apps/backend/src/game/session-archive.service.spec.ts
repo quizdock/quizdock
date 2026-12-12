@@ -134,6 +134,8 @@ describe('SessionArchiveService', () => {
       count: args.data.length,
     }));
     const tx = {
+      // The steps still there: every one the snapshot names.
+      $queryRaw: jest.fn(async (_sql: unknown, ids: string[]) => ids.map((id) => ({ id }))),
       gameSessionLog: { create: sessionCreate },
       playerResultLog: { create: playerCreate },
       questionResultStat: { createMany: questionCreateMany },
