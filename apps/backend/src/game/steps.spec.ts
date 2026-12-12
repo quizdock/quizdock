@@ -6,6 +6,8 @@ import {
   navFor,
   nextMusicPeriod,
   parseStepKey,
+  phaseAfter,
+  phasesOf,
   playedSteps,
   positionOf,
   sequenceOf,
@@ -163,6 +165,46 @@ describe('where a game stands', () => {
     expect(key('SLIDE_SHOW', { slideIndex: 1 })).toBe('s1');
     expect(key('REVEAL')).toBe('1');
     expect(key('LEADERBOARD')).toBe('l1');
+  });
+});
+
+describe('the phases of a step, by its type (SPECIFICATIONS-STEP-MODEL §3)', () => {
+  const scored = { type: 'single_choice', basePoints: 1000 };
+  /** A slide (s0), a question that scores, a poll, a type from elsewhere, the last question. */
+  const quiz = {
+    questions: [scored, { type: 'poll', basePoints: 0 }, { type: 'from_the_future' }, scored],
+    slides: [{ beforeQuestionIndex: 0 }],
+  } as unknown as QuizSnapshot;
+
+  it('with an answer mode: the answers, the answer, the standings when they follow', () => {
+    expect(phasesOf(quiz, { questionIndex: 0 })).toEqual([
+      'answersOpen',
+      'answerShown',
+      'standings',
+    ]);
+    expect(phasesOf(quiz, { questionIndex: 1 })).toEqual(['answersOpen', 'answerShown']);
+    expect(phasesOf(quiz, { questionIndex: 3 })).toEqual(['answersOpen', 'answerShown']);
+  });
+
+  it('without one, a slide: it shows', () => {
+    expect(phasesOf(quiz, { questionIndex: 0, slideIndex: 0 })).toEqual(['shown']);
+  });
+
+  it('a type this version does not know is played as the question it was stored as', () => {
+    expect(phasesOf(quiz, { questionIndex: 2 })).toEqual(['answersOpen', 'answerShown']);
+  });
+
+  it('what follows where the game stands, within its step', () => {
+    const after = (state: string, currentIndex: number, slideIndex = -1) =>
+      phaseAfter(quiz, positionOf(at(state, currentIndex, { slideIndex }))!);
+    expect(after('MEDIA_LOADING', 0, 0)).toBe('shown');
+    expect(after('SLIDE_SHOW', 0, 0)).toBeNull();
+    expect(after('MEDIA_LOADING', 0)).toBe('answersOpen');
+    expect(after('ANSWERING', 0)).toBe('answerShown');
+    expect(after('REVEAL', 0)).toBe('standings');
+    expect(after('LEADERBOARD', 0)).toBeNull();
+    expect(after('REVEAL', 1)).toBeNull();
+    expect(after('REVEAL', 3)).toBeNull();
   });
 });
 

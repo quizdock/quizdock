@@ -98,10 +98,10 @@ import {
   navFor,
   nextMusicPeriod,
   parseStepKey,
+  phaseAfter,
   playedSteps,
   positionOf,
   slideStep,
-  standingsFollow,
   stepAfter,
   stepKey,
   stepRef,
@@ -699,8 +699,11 @@ export class GameEngine {
   }
 
   /**
-   * Moves the game to `step` of its sequence: a slide (#7) or a question; past the
-   * last step (null), the podium.
+   * Moves the game to `step` of its sequence, a slide (#7) or a question; past the
+   * last step (null), the podium. A step that plays a sound or a video a device has
+   * not loaded is waited for first (`MEDIA_LOADING`, #125): until every such device is
+   * ready, the cap runs out, or the host starts anyway. A silent step, or a room
+   * already ready, starts at once.
    */
   private async enterStep(
     ref: GameRef,
@@ -710,23 +713,16 @@ export class GameEngine {
     if (!step) {
       const meta = await this.currentMeta(ref);
       if (meta) await this.toPodium(ref, meta);
-    } else if (step.slideIndex !== undefined) {
-      await this.showSlide(ref, snapshot, step.slideIndex);
-    } else {
-      await this.beginQuestion(ref, snapshot, step.questionIndex);
+      return;
     }
+    if (stepHasPlayback(snapshot, step) && (await this.waitForMedia(ref, snapshot, step))) return;
+    await this.startStep(ref, snapshot, step);
   }
 
-  /**
-   * Shows content slide `slideIndex` (state `SLIDE_SHOW`, #7) — unless a device
-   * that plays its sound or video has not loaded it (#125): the room then waits
-   * first, as before a question.
-   */
-  private async showSlide(ref: GameRef, snapshot: QuizSnapshot, slideIndex: number): Promise<void> {
-    const slide = snapshot.slides[slideIndex];
-    const step = { questionIndex: slide.beforeQuestionIndex, slideIndex };
-    if (slideHasPlayback(slide) && (await this.waitForMedia(ref, snapshot, step))) return;
-    await this.startSlide(ref, snapshot, slideIndex);
+  /** Starts `step`, its media loaded or no longer waited for: the first of its phases. */
+  private async startStep(ref: GameRef, snapshot: QuizSnapshot, step: PreloadStep): Promise<void> {
+    if (step.slideIndex !== undefined) await this.startSlide(ref, snapshot, step.slideIndex);
+    else await this.startQuestion(ref, snapshot, step.questionIndex);
   }
 
   /**
@@ -812,17 +808,6 @@ export class GameEngine {
   }
 
   /**
-   * Opens question `index` — unless a device that plays its sound or video has
-   * not loaded it: the room then waits (`MEDIA_LOADING`) until every such device
-   * is ready, the cap runs out, or the host starts anyway. A silent question, or
-   * a room already ready, starts at once.
-   */
-  private async beginQuestion(ref: GameRef, snapshot: QuizSnapshot, index: number): Promise<void> {
-    if (await this.waitForMedia(ref, snapshot, { questionIndex: index })) return;
-    await this.startQuestion(ref, snapshot, index);
-  }
-
-  /**
    * Holds the room in `MEDIA_LOADING` before a step when a device that plays its
    * sound or video has not loaded it; false (nothing held) when every device is
    * ready or the wait is off.
@@ -881,8 +866,7 @@ export class GameEngine {
     this.timers.cancel('mediaWait', pin);
     const snapshot = await this.game.getSnapshot(ref.id);
     if (!snapshot) return;
-    if (step.slideIndex !== undefined) await this.startSlide(ref, snapshot, step.slideIndex);
-    else await this.startQuestion(ref, snapshot, step.questionIndex);
+    await this.startStep(ref, snapshot, step);
   }
 
   private async startQuestion(ref: GameRef, snapshot: QuizSnapshot, index: number): Promise<void> {
@@ -1140,14 +1124,12 @@ export class GameEngine {
       return; // suivant déjà déclenché (double-clic)
     }
     const snapshot = await this.requireSnapshot(meta.id, pin);
-    if (
-      position.phase === 'answerShown' &&
-      standingsFollow(snapshot, position.step.questionIndex)
-    ) {
+    // What follows in the step, by its type: the quiz's standings after an answer shown.
+    if (phaseAfter(snapshot, position) === 'standings') {
       await this.toStandings(ref, meta, snapshot);
       return;
     }
-    // A slide: the next one before the same question, else that question (or the podium).
+    // The step is over: the next one of the sequence, or the podium.
     await this.enterStep(ref, snapshot, stepAfter(snapshot, position.step));
   }
 

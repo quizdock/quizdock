@@ -1,6 +1,7 @@
 import {
   GameState,
   capabilitiesOf,
+  stepTypes,
   type GameStatePayload,
   type GameStep,
   type MusicPeriod,
@@ -127,6 +128,38 @@ export function isLeavable(phase: LivePhase): boolean {
   return phase === 'shown' || phase === 'answerShown' || phase === 'standings';
 }
 
+/**
+ * Whether a step takes answers: its type has an answer mode (SPECIFICATIONS-STEP-MODEL
+ * §3). A slide has none. A type this version does not know is played as the question
+ * it was stored as.
+ */
+function takesAnswers(snapshot: QuizSnapshot, step: PreloadStep): boolean {
+  if (step.slideIndex !== undefined) return false;
+  const type = stepTypes.get(snapshot.questions[step.questionIndex]?.type ?? '');
+  return type ? type.answerMode !== null : true;
+}
+
+/**
+ * The phases a step goes through once its media are loaded, read from its type: with
+ * an answer mode it opens its answers, shows the answer, then the quiz's standings when
+ * they follow (#198); without one it shows, until the host or its display time moves on.
+ */
+export function phasesOf(snapshot: QuizSnapshot, step: PreloadStep): LivePhase[] {
+  if (!takesAnswers(snapshot, step)) return ['shown'];
+  return standingsFollow(snapshot, step.questionIndex)
+    ? ['answersOpen', 'answerShown', 'standings']
+    : ['answersOpen', 'answerShown'];
+}
+
+/**
+ * The phase that follows where the game stands, within the step: the first one after
+ * a wait for media; null when the step is over and the next one comes.
+ */
+export function phaseAfter(snapshot: QuizSnapshot, position: Position): LivePhase | null {
+  const phases = phasesOf(snapshot, position.step);
+  return phases[phases.indexOf(position.phase) + 1] ?? null;
+}
+
 /** Whether the game stands where Next, or the auto pace, moves it on. */
 export function canAdvance(meta: GameMeta): boolean {
   const position = positionOf(meta);
@@ -207,14 +240,8 @@ export function navFor(
 export function nextMusicPeriod(meta: GameMeta, snapshot: QuizSnapshot): MusicPeriod | '' {
   const periodOf = (step: PreloadStep | null): MusicPeriod =>
     !step ? 'podium' : step.slideIndex === undefined ? 'reading' : 'slide';
-  if (meta.state === GameState.SlideShow) {
-    return periodOf(stepAfter(snapshot, { slideIndex: meta.slideIndex ?? 0 }));
-  }
-  if (meta.state === GameState.Reveal && standingsFollow(snapshot, meta.currentIndex)) {
-    return 'reveal';
-  }
-  if (meta.state === GameState.Reveal || meta.state === GameState.Leaderboard) {
-    return periodOf(stepAfter(snapshot, { questionIndex: meta.currentIndex }));
-  }
-  return '';
+  const position = positionOf(meta);
+  if (!position || !isLeavable(position.phase)) return '';
+  if (phaseAfter(snapshot, position) === 'standings') return 'reveal';
+  return periodOf(stepAfter(snapshot, position.step));
 }
