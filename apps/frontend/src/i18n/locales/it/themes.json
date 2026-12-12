@@ -206,8 +206,8 @@
     "ownSounds_many": "{{count}} del tema",
     "ownSounds_other": "{{count}} del tema",
     "sound": {
-      "ding": "Risposta ricevuta",
-      "tick": "Ultimi secondi",
+      "ding": "Inizio domanda",
+      "tick": "Risposta ricevuta",
       "countdown": "Conto alla rovescia",
       "gong": "Tempo scaduto"
     },
