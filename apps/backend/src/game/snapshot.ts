@@ -1,4 +1,4 @@
-import { type MediaAsset, Prisma } from '@prisma/client';
+import type { MediaAsset, Prisma, Quiz } from '@prisma/client';
 import type {
   LiveQuestionMedia,
   OptionColor,
@@ -29,7 +29,7 @@ import {
   slideMediaHoldMs,
   SETTINGS,
 } from '@quiz-dock/contracts';
-import { QUESTION_MEDIA_INCLUDE, liveMediaOf } from '../questions/question-media';
+import { liveMediaOf } from '../questions/question-media';
 import { MEDIA_LEAD_MS } from './game.keys';
 import { settings } from '../admin/settings/settings.service';
 import { basePointsFor } from './scoring';
@@ -48,27 +48,8 @@ import type {
   SlideTextTone,
 } from '@quiz-dock/contracts';
 import { mediaUrl } from '../media/media.config';
+import { type QuestionView, quizSteps, type SlideView } from '../steps/step-rows';
 
-/** Forme Prisma attendue par le constructeur de snapshot (relations incluses). */
-const quizWithContent = Prisma.validator<Prisma.QuizDefaultArgs>()({
-  include: {
-    questions: {
-      orderBy: { orderIndex: 'asc' },
-      include: {
-        ...QUESTION_MEDIA_INCLUDE,
-        backgroundMedia: true,
-        options: { orderBy: { orderIndex: 'asc' }, include: { media: true } },
-        acceptedAnswers: true,
-      },
-    },
-    slides: {
-      orderBy: { orderIndex: 'asc' },
-      include: { media: true, imageMedia: true, videoMedia: true, audioMedia: true },
-    },
-    // Its slides may name the author (`{author}`).
-    owner: { select: { displayName: true } },
-  },
-});
 /** Whether media hold a sound or a video — what a device is waited for (an image is not). */
 export function hasSoundOrVideo(media: LiveQuestionMedia | null | undefined): boolean {
   return !!media?.audio || media?.visual?.kind === 'video';
@@ -92,8 +73,27 @@ export function snapshotHasSound(snapshot: QuizSnapshot): boolean {
   return snapshot.questions.some(questionHasSound) || snapshot.slides.some(slideHasPlayback);
 }
 
-export type QuizWithContent = Prisma.QuizGetPayload<typeof quizWithContent>;
-export const QUIZ_SNAPSHOT_INCLUDE = quizWithContent.include;
+/** What a snapshot is built from: the quiz, its questions and slides, its owner's name (slides may say `{author}`). */
+export type QuizWithContent = Quiz & {
+  questions: QuestionView[];
+  slides: SlideView[];
+  owner: { displayName: string } | null;
+};
+
+/**
+ * A quiz with everything its snapshot is built from: its steps read as its questions
+ * and slides (SPECIFICATIONS-STEP-MODEL §7), its owner's name. Null when none matches.
+ */
+export async function loadQuizWithContent(
+  db: Pick<Prisma.TransactionClient, 'quiz' | 'step'>,
+  where: Prisma.QuizWhereInput,
+): Promise<QuizWithContent | null> {
+  const quiz = await db.quiz.findFirst({
+    where,
+    include: { owner: { select: { displayName: true } } },
+  });
+  return quiz ? { ...quiz, ...(await quizSteps(db, quiz.id)) } : null;
+}
 
 /**
  * An option's picture. `alt` travels with it (#43): the screens have no other

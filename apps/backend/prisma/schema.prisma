@@ -243,8 +243,11 @@ model Quiz {
   owner          User             @relation(fields: [ownerId], references: [id])
   coverMedia     MediaAsset?      @relation("QuizCover", fields: [coverMediaId], references: [id])
   theme          Theme?           @relation(fields: [themeId], references: [id], onDelete: Restrict)
+  /// @deprecated Taken over by `steps`.
   questions      Question[]
+  /// @deprecated Taken over by `steps`.
   slides         Slide[]
+  steps          Step[]
   sessionLogs    GameSessionLog[]
   feedback       QuizFeedback[]
   selectionItems SelectionItem[]
@@ -254,6 +257,8 @@ model Quiz {
 }
 
 /// §2.3 — question.
+/// @deprecated Taken over by `step` (SPECIFICATIONS-STEP-MODEL §7): frozen, neither read nor
+/// written; the step model's `down.sql` rebuilds it for a rollback. Dropped once its window has passed.
 model Question {
   id                 String          @id @default(ulid()) @db.Char(26)
   quizId             String          @map("quiz_id") @db.Char(26)
@@ -317,7 +322,9 @@ model Question {
 /// §2.4 — options (QCM, V/F, ordre).
 model AnswerOption {
   id                String      @id @default(ulid()) @db.Char(26)
-  questionId        String      @map("question_id") @db.Char(26)
+  /// @deprecated Taken over by `stepId`, the same value; no longer written.
+  questionId        String?     @map("question_id") @db.Char(26)
+  stepId            String      @map("step_id") @db.Char(26)
   orderIndex        Int         @map("order_index")
   text              String?
   mediaId           String?     @map("media_id") @db.Char(26)
@@ -331,24 +338,31 @@ model AnswerOption {
   /// Struck by the question's 50:50: a wrong answer the author chose.
   struck            Boolean     @default(false)
 
-  question Question    @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  question Question?   @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  step     Step        @relation(fields: [stepId], references: [id], onDelete: Cascade)
   media    MediaAsset? @relation("OptionMedia", fields: [mediaId], references: [id])
 
   @@unique([questionId, orderIndex])
+  @@unique([stepId, orderIndex])
   @@index([questionId])
+  @@index([stepId])
   @@map("answer_option")
 }
 
 /// §2.5 — réponses acceptées (type text_input).
 model AcceptedAnswer {
-  id         String @id @default(ulid()) @db.Char(26)
-  questionId String @map("question_id") @db.Char(26)
+  id         String  @id @default(ulid()) @db.Char(26)
+  /// @deprecated Taken over by `stepId`, the same value; no longer written.
+  questionId String? @map("question_id") @db.Char(26)
+  stepId     String  @map("step_id") @db.Char(26)
   text       String
   normalized String
 
-  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  question Question? @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  step     Step      @relation(fields: [stepId], references: [id], onDelete: Cascade)
 
   @@index([questionId, normalized])
+  @@index([stepId, normalized])
   @@map("accepted_answer")
 }
 
@@ -360,6 +374,8 @@ enum SlideTextTone {
   @@map("slide_text_tone")
 }
 
+/// @deprecated Taken over by `step` (SPECIFICATIONS-STEP-MODEL §7): frozen, neither read nor
+/// written; the step model's `down.sql` rebuilds it for a rollback. Dropped once its window has passed.
 /// Content slide (#7): a `quiz_item` of kind `slide` — shown in the live sequence,
 /// no answer, no score. Positioned **before** a question (`before_question_id`),
 /// or at the end of the quiz when null; `order_index` orders slides sharing an anchor.
@@ -409,6 +425,74 @@ model Slide {
 
   @@index([quizId])
   @@map("slide")
+}
+
+/// A step of a quiz (SPECIFICATIONS-STEP-MODEL §7): a question, a slide, or a type to come.
+/// One converted from a question or a slide keeps its id.
+model Step {
+  id                 String        @id @default(ulid()) @db.Char(26)
+  quizId             String        @map("quiz_id") @db.Char(26)
+  /// Its place in the quiz's sequence, questions and slides together.
+  orderIndex         Int           @map("order_index")
+  /// A step type of the registry (`single_choice`, `slide`…): open to extensions, so a text.
+  type               String
+  /// A question's words; empty on a slide.
+  prompt             String        @default("")
+  /// A layout of the registry; null: its type's own.
+  layout             String?
+  /// Where its visual sits: one axis every layout shares (§5).
+  mediaPosition      MediaPosition @default(bottom) @map("media_position")
+  /// Its type's settings, typed by the type (`StepConfig` in the backend's steps).
+  config             Json          @default("{}")
+  /// A slide's blocks, the legacy fallback (§5); null for every other step.
+  blocks             Json?
+  /// A full-cover background picture (exclusive with `backgroundGradient`).
+  backgroundMediaId  String?       @map("background_media_id") @db.Char(26)
+  backgroundGradient Json?         @map("background_gradient")
+  backgroundStyle    Json?         @map("background_style")
+  textTone           SlideTextTone @default(light) @map("text_tone")
+  textOutline        Boolean       @default(true) @map("text_outline")
+  createdAt          DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  quiz            Quiz                 @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  backgroundMedia MediaAsset?          @relation("StepBackground", fields: [backgroundMediaId], references: [id])
+  elements        StepElement[]
+  options         AnswerOption[]
+  acceptedAnswers AcceptedAnswer[]
+  resultStats     QuestionResultStat[]
+  answerLogs      AnswerLog[]
+
+  @@unique([quizId, orderIndex])
+  @@index([quizId])
+  @@map("step")
+}
+
+/// An element of a step (SPECIFICATIONS-STEP-MODEL §4): a kind of the registry, placed in
+/// time by an anchor and an offset, its data validated by its kind.
+model StepElement {
+  id            String  @id @default(ulid()) @db.Char(26)
+  stepId        String  @map("step_id") @db.Char(26)
+  /// An element kind of the registry (`image`, `hint`…): open to extensions, so a text.
+  kind          String
+  /// Its place among its step's elements.
+  orderIndex    Int     @map("order_index")
+  /// A phase of the step or another element (§6); null: its kind's.
+  anchor        Json?
+  /// Seconds after its anchor; null: none.
+  offsetS       Int?    @map("offset_s")
+  /// Its own settings and words, as its kind says.
+  data          Json    @default("{}")
+  /// Its media, one per channel (TIMELINE §2): what it shows and what it plays.
+  visualMediaId String? @map("visual_media_id") @db.Char(26)
+  audioMediaId  String? @map("audio_media_id") @db.Char(26)
+
+  step        Step        @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  visualMedia MediaAsset? @relation("ElementVisual", fields: [visualMediaId], references: [id])
+  audioMedia  MediaAsset? @relation("ElementAudio", fields: [audioMediaId], references: [id])
+
+  @@index([stepId])
+  @@map("step_element")
 }
 
 /// §2.6 — médias.
@@ -464,6 +548,9 @@ model MediaAsset {
   slideAudios         Slide[]        @relation("SlideAudio")
   options             AnswerOption[] @relation("OptionMedia")
   themes              ThemeMedia[]   @relation("ThemeMedia")
+  stepBackgrounds     Step[]         @relation("StepBackground")
+  elementVisuals      StepElement[]  @relation("ElementVisual")
+  elementAudios       StepElement[]  @relation("ElementAudio")
 
   @@index([ownerId])
   @@index([blobSha256])
@@ -555,8 +642,10 @@ model PlayerResultLog {
 model QuestionResultStat {
   id            String  @id @default(ulid()) @db.Char(26)
   sessionLogId  String  @map("session_log_id") @db.Char(26)
-  /// Null once the question is deleted: history reads the session's frozen snapshot.
+  /// @deprecated Taken over by `stepId`, the same value; no longer written.
   questionId    String? @map("question_id") @db.Char(26)
+  /// Null once the step is deleted: history reads the session's frozen snapshot.
+  stepId        String? @map("step_id") @db.Char(26)
   orderIndex    Int     @map("order_index")
   correctCount  Int     @default(0) @map("correct_count")
   answerCount   Int     @default(0) @map("answer_count")
@@ -569,6 +658,7 @@ model QuestionResultStat {
 
   sessionLog GameSessionLog @relation(fields: [sessionLogId], references: [id], onDelete: Cascade)
   question   Question?      @relation(fields: [questionId], references: [id], onDelete: SetNull)
+  step       Step?          @relation(fields: [stepId], references: [id], onDelete: SetNull)
 
   @@index([sessionLogId, orderIndex])
   @@map("question_result_stat")
@@ -579,8 +669,10 @@ model AnswerLog {
   id                String   @id @default(ulid()) @db.Char(26)
   sessionLogId      String   @map("session_log_id") @db.Char(26)
   playerResultLogId String   @map("player_result_log_id") @db.Char(26)
-  /// Null once the question is deleted: history reads the session's frozen snapshot.
+  /// @deprecated Taken over by `stepId`, the same value; no longer written.
   questionId        String?  @map("question_id") @db.Char(26)
+  /// Null once the step is deleted: history reads the session's frozen snapshot.
+  stepId            String?  @map("step_id") @db.Char(26)
   orderIndex        Int      @map("order_index")
   answerValue       Json     @map("answer_value")
   isCorrect         Boolean  @map("is_correct")
@@ -591,6 +683,7 @@ model AnswerLog {
   sessionLog      GameSessionLog  @relation(fields: [sessionLogId], references: [id], onDelete: Cascade)
   playerResultLog PlayerResultLog @relation(fields: [playerResultLogId], references: [id], onDelete: Cascade)
   question        Question?       @relation(fields: [questionId], references: [id], onDelete: SetNull)
+  step            Step?           @relation(fields: [stepId], references: [id], onDelete: SetNull)
 
   @@index([sessionLogId, orderIndex])
   @@index([playerResultLogId])

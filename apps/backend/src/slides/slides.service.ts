@@ -5,16 +5,28 @@ import type { ReorderItemsDto } from './dto/reorder-items.dto';
 import { QuizStatus } from '@prisma/client';
 import { type SlideContent, slideIssues } from './dto/slide-content.schema';
 import { checkSlideMedia, slideMediaIds } from './slide-media';
-import { slideData } from './slide-data';
+import { slideData, slideStepCreate } from './slide-data';
 import { requireQuiz } from '../quizzes/quiz-access';
+import {
+  isQuestionStep,
+  placeSteps,
+  quizSteps,
+  type SlideView,
+  SLIDE_TYPE,
+  without,
+} from '../steps/step-rows';
+import { slideElements, slideStepColumns } from '../steps/step-writes';
 
-/** Temporary shift so questions can be renumbered without hitting @@unique([quizId, orderIndex]). */
-const REORDER_OFFSET = 1000;
+/** A slide as the API gives it: its columns, without its media rows. */
+export function toSlideOutput(slide: SlideView) {
+  return without(slide, 'media', 'imageMedia', 'videoMedia', 'audioMedia');
+}
 
 /**
- * Slides (#7): content items of the quiz sequence, anchored **before** a question
- * (`beforeQuestionId`) or at the end (`null`). A question's own `orderIndex`
- * stays contiguous and untouched, so scoring, stats and exports never see slides.
+ * Slides (#7): steps without answers in the quiz's sequence (SPECIFICATIONS-STEP-MODEL),
+ * read as anchored **before** a question (`beforeQuestionId`) or at the end (`null`).
+ * A question's own `orderIndex` counts the questions only, so scoring, stats and
+ * exports never see slides.
  */
 @Injectable()
 export class SlidesService {
@@ -28,18 +40,22 @@ export class SlidesService {
     await requireQuiz(this.prisma, quizId, ownerId);
     await this.assertPlayableIfReady(quizId, dto);
     await checkSlideMedia(this.prisma, ownerId, dto);
-    const agg = await this.prisma.slide.aggregate({
-      where: { quizId, beforeQuestionId: null },
-      _max: { orderIndex: true },
+    const agg = await this.prisma.step.aggregate({ where: { quizId }, _max: { orderIndex: true } });
+    const { id } = await this.prisma.step.create({
+      data: { quizId, ...slideStepCreate(dto, (agg._max.orderIndex ?? -1) + 1) },
+      select: { id: true },
     });
-    return this.prisma.slide.create({
-      data: {
-        quizId,
-        beforeQuestionId: null,
-        orderIndex: (agg._max.orderIndex ?? -1) + 1,
-        ...slideData(dto),
-      },
+    return toSlideOutput(await this.slideView(id));
+  }
+
+  /** A slide as it reads now, anchored where it stands. */
+  private async slideView(id: string): Promise<SlideView> {
+    const { quizId } = await this.prisma.step.findUniqueOrThrow({
+      where: { id },
+      select: { quizId: true },
     });
+    const { slides } = await quizSteps(this.prisma, quizId);
+    return slides.find((s) => s.id === id)!;
   }
 
   async update(ownerId: string, slideId: string, dto: SlideContent) {
@@ -48,10 +64,16 @@ export class SlidesService {
     const held = slideMediaIds(slide);
     await checkSlideMedia(this.prisma, ownerId, dto, held);
     const data = slideData(dto);
-    const saved = await this.prisma.slide.update({ where: { id: slideId }, data });
+    await this.prisma.step.update({
+      where: { id: slideId },
+      data: {
+        ...slideStepColumns(data),
+        elements: { deleteMany: {}, createMany: { data: slideElements(data) } },
+      },
+    });
     // What the slide no longer shows leaves with its file, unless something else holds it.
     await this.media.releaseUnused(held, slideMediaIds(data));
-    return saved;
+    return toSlideOutput(await this.slideView(slideId));
   }
 
   /** A ready quiz can be started at any time: a slide saved in it must show something. */
@@ -67,21 +89,19 @@ export class SlidesService {
 
   async remove(ownerId: string, slideId: string): Promise<void> {
     const slide = await this.assertSlideOwned(ownerId, slideId);
-    await this.prisma.slide.delete({ where: { id: slideId } });
+    await this.prisma.step.delete({ where: { id: slideId } });
     await this.media.releaseUnused(slideMediaIds(slide));
   }
 
-  /**
-   * Rewrites the whole sequence: questions get `orderIndex` 0..n-1 in the order
-   * given; each slide is anchored to the first question that follows it (or to
-   * the end) with an `orderIndex` among the slides sharing that anchor.
-   */
+  /** Rewrites the whole sequence: the steps take the order given. */
   async reorderItems(ownerId: string, quizId: string, dto: ReorderItemsDto) {
     await requireQuiz(this.prisma, quizId, ownerId);
-    const [questions, slides] = await Promise.all([
-      this.prisma.question.findMany({ where: { quizId }, select: { id: true } }),
-      this.prisma.slide.findMany({ where: { quizId }, select: { id: true } }),
-    ]);
+    const steps = await this.prisma.step.findMany({
+      where: { quizId },
+      select: { id: true, type: true },
+    });
+    const questions = steps.filter(isQuestionStep);
+    const slides = steps.filter((st) => st.type === SLIDE_TYPE);
     const questionIds = new Set(questions.map((q) => q.id));
     const slideIds = new Set(slides.map((s) => s.id));
     const { items } = dto;
@@ -97,61 +117,24 @@ export class SlidesService {
       seen.add(it.id);
     }
 
-    // Walk the sequence: pending slides attach to the next question met.
-    const questionOrder: string[] = [];
-    const slideUpdates: { id: string; beforeQuestionId: string | null; orderIndex: number }[] = [];
-    let pending: string[] = [];
-    for (const it of items) {
-      if (it.kind === 'slide') {
-        pending.push(it.id);
-        continue;
-      }
-      pending.forEach((id, orderIndex) =>
-        slideUpdates.push({ id, beforeQuestionId: it.id, orderIndex }),
-      );
-      pending = [];
-      questionOrder.push(it.id);
-    }
-    pending.forEach((id, orderIndex) =>
-      slideUpdates.push({ id, beforeQuestionId: null, orderIndex }),
+    await this.prisma.$transaction((tx) =>
+      placeSteps(
+        tx,
+        items.map((it) => it.id),
+      ),
     );
-
-    await this.prisma.$transaction([
-      ...questionOrder.map((id, i) =>
-        this.prisma.question.update({
-          where: { id },
-          data: { orderIndex: i + REORDER_OFFSET },
-        }),
-      ),
-      ...questionOrder.map((id, i) =>
-        this.prisma.question.update({ where: { id }, data: { orderIndex: i } }),
-      ),
-      ...slideUpdates.map((s) =>
-        this.prisma.slide.update({
-          where: { id: s.id },
-          data: { beforeQuestionId: s.beforeQuestionId, orderIndex: s.orderIndex },
-        }),
-      ),
-    ]);
-    return this.prisma.slide.findMany({ where: { quizId }, orderBy: { orderIndex: 'asc' } });
+    const { slides: placed } = await quizSteps(this.prisma, quizId);
+    return placed.map(toSlideOutput);
   }
 
   private async assertSlideOwned(ownerId: string, slideId: string) {
-    const slide = await this.prisma.slide.findFirst({
-      where: { id: slideId, quiz: { ownerId } },
-      select: {
-        id: true,
-        quizId: true,
-        blocks: true,
-        mediaId: true,
-        imageMediaId: true,
-        videoMediaId: true,
-        audioMediaId: true,
-      },
+    const step = await this.prisma.step.findFirst({
+      where: { id: slideId, quiz: { ownerId }, type: SLIDE_TYPE },
+      select: { id: true },
     });
-    if (!slide) {
+    if (!step) {
       throw new NotFoundException('slide.not_found');
     }
-    return slide;
+    return this.slideView(step.id);
   }
 }

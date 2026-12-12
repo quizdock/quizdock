@@ -64,7 +64,7 @@ describe('QuestionsService (integration)', () => {
   });
 
   it('deletes a played question, and then its quiz, the archive following', async () => {
-    const question = await prisma.question.findFirstOrThrow({ where: { quizId } });
+    const question = await prisma.step.findFirstOrThrow({ where: { quizId } });
     const now = new Date();
     const session = await prisma.gameSessionLog.create({
       data: {
@@ -75,7 +75,7 @@ describe('QuestionsService (integration)', () => {
         startedAt: now,
         endedAt: now,
         retainUntil: now,
-        questionStats: { create: { questionId: question.id, orderIndex: 0 } },
+        questionStats: { create: { stepId: question.id, orderIndex: 0 } },
         playerResults: { create: { nickname: 'Ada', finalRank: 1 } },
       },
       include: { playerResults: true },
@@ -84,7 +84,7 @@ describe('QuestionsService (integration)', () => {
       data: {
         sessionLogId: session.id,
         playerResultLogId: session.playerResults[0].id,
-        questionId: question.id,
+        stepId: question.id,
         orderIndex: 0,
         answerValue: 'x',
         isCorrect: false,
@@ -98,9 +98,9 @@ describe('QuestionsService (integration)', () => {
     const stat = await prisma.questionResultStat.findFirstOrThrow({
       where: { sessionLogId: session.id },
     });
-    expect(stat.questionId).toBeNull();
+    expect(stat.stepId).toBeNull();
     const answer = await prisma.answerLog.findFirstOrThrow({ where: { sessionLogId: session.id } });
-    expect(answer.questionId).toBeNull();
+    expect(answer.stepId).toBeNull();
 
     // The quiz goes with its archived sessions.
     await prisma.quiz.delete({ where: { id: quizId } });

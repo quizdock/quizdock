@@ -3,6 +3,7 @@ import { RedisService } from '../redis/redis.service';
 import { gameKeys } from './game.keys';
 import { GameService } from './game.service';
 import { onTestRedis } from '../../test/test-targets';
+import { editQuestion, seedQuestions } from '../../test/step-seed';
 
 /**
  * A new room and its first game, then the next game it plays, as Redis holds
@@ -41,22 +42,21 @@ describe('GameService: the hashes of a new session (integration)', () => {
           language: 'en',
           status: 'ready',
           questionCount: 1,
-          questions: {
-            create: {
-              orderIndex: 0,
-              type: 'single_choice',
-              prompt: 'Which?',
-              options: {
-                create: [
-                  { orderIndex: 0, color: 'red', shape: 'triangle', text: 'A', isCorrect: true },
-                  { orderIndex: 1, color: 'blue', shape: 'circle', text: 'B' },
-                ],
-              },
-            },
-          },
         },
       })
     ).id;
+    await seedQuestions(prisma, quizId, [
+      {
+        type: 'single_choice',
+        prompt: 'Which?',
+        options: {
+          create: [
+            { orderIndex: 0, color: 'red', shape: 'triangle', text: 'A', isCorrect: true },
+            { orderIndex: 1, color: 'blue', shape: 'circle', text: 'B' },
+          ],
+        },
+      },
+    ]);
   });
 
   afterAll(async () => {
@@ -162,11 +162,8 @@ describe('GameService: the hashes of a new session (integration)', () => {
     expect(reads.mock.calls.filter(([key]) => key === gameKeys.snapshot(gameId))).toHaveLength(1);
     reads.mockRestore();
     // The host edits the explanation while the quiz is played: the next step shows it.
-    const question = await prisma.question.findFirstOrThrow({ where: { quizId } });
-    await prisma.question.update({
-      where: { id: question.id },
-      data: { answerExplanation: 'Because.' },
-    });
+    const question = await prisma.step.findFirstOrThrow({ where: { quizId } });
+    await editQuestion(prisma, quizId, question.id, { answerExplanation: 'Because.' });
     await game.refreshSnapshot(gameId, pin);
     expect((await game.getSnapshot(gameId))?.questions[0].answerExplanation).toBe('Because.');
     // Another GameService (a restart) reads the same from Redis.

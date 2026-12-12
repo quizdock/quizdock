@@ -13,7 +13,10 @@ import { assertAssets, expectImage } from '../media/assert-assets';
 import { PrismaService } from '../prisma/prisma.service';
 import { questionMediaHeld, storedQuestionIssues } from '../questions/question-data';
 import { slideIssues } from '../slides/dto/slide-content.schema';
-import { QUESTION_INCLUDE, toQuestionOutput } from '../questions/questions.service';
+import { toQuestionOutput } from '../questions/questions.service';
+import { toSlideOutput } from '../slides/slides.service';
+import { quizSteps, STEP_INCLUDE } from '../steps/step-rows';
+import { copiedStep } from '../steps/step-writes';
 import { RedisService } from '../redis/redis.service';
 import { slideMediaIds } from '../slides/slide-media';
 import type { CreateQuizDto } from './dto/create-quiz.dto';
@@ -24,7 +27,7 @@ import type { UpdateQuizDto } from './dto/update-quiz.dto';
 import { roomStandings } from './room-standings';
 import { instanceLanguage } from '../common/instance-language';
 import { readableBy, requireQuiz } from './quiz-access';
-import { quizDurationS } from './quiz-duration';
+import { DURATION_STEP_SELECT, quizDurationS, timingsOf } from './quiz-duration';
 import { settings } from '../admin/settings/settings.service';
 
 type QuizFeedbackQuery = Pick<QuizFeedbackQueryDto, 'page' | 'pageSize' | 'rating'>;
@@ -65,22 +68,14 @@ export class QuizzesService {
         // Its sessions kept: the library leads to their results.
         _count: { select: { sessionLogs: true } },
         // What its length in auto mode is read from (its estimate, below).
-        questions: {
-          select: {
-            timeLimitS: true,
-            timerAfterMedia: true,
-            revealDelayS: true,
-            visualMedia: { select: { kind: true, durationMs: true } },
-            audioMedia: { select: { durationMs: true } },
-          },
-        },
-        slides: { select: { displayDelayS: true } },
+        steps: { select: DURATION_STEP_SELECT },
       },
     });
     const autoAdvanceMs = settings.get(SETTINGS.GAME_AUTO_ADVANCE_MS);
     // Le nom du propriétaire n'a de sens que pour le quiz d'un autre : un hôte qui
     // lit sa banque n'a pas besoin qu'on lui rappelle que tout est à lui.
-    return rows.map(({ owner, _count, questions, slides, ...row }) => {
+    return rows.map(({ owner, _count, steps, ...row }) => {
+      const { questions, slides } = timingsOf(steps);
       const quiz = {
         ...row,
         sessionCount: _count.sessionLogs,
@@ -131,20 +126,18 @@ export class QuizzesService {
     const quiz = await this.prisma.quiz.findFirst({
       // A quiz another host shares is read too, never edited.
       where: isManager(user.roles) ? { id } : { id, ...readableBy(user.id) },
-      include: {
-        questions: { orderBy: { orderIndex: 'asc' }, include: QUESTION_INCLUDE },
-        slides: { orderBy: { orderIndex: 'asc' } },
-        owner: { select: { displayName: true } },
-      },
+      include: { owner: { select: { displayName: true } } },
     });
     if (!quiz) {
       throw new NotFoundException('quiz.not_found');
     }
     const { owner, ...rest } = quiz;
     const editable = quiz.ownerId === user.id;
+    const { questions, slides } = await quizSteps(this.prisma, quiz.id);
     return {
       ...rest,
-      questions: quiz.questions.map(toQuestionOutput),
+      questions: questions.map(toQuestionOutput),
+      slides: slides.map(toSlideOutput),
       editable,
       ...(editable ? {} : { ownerName: owner.displayName }),
     };
@@ -447,23 +440,16 @@ export class QuizzesService {
    * est à l'appelant, privée, sans lien avec l'original.
    */
   async duplicate(ownerId: string, id: string): Promise<Quiz> {
-    const src = await this.prisma.quiz.findFirst({
-      where: { id, ...readableBy(ownerId) },
-      include: {
-        questions: {
-          orderBy: { orderIndex: 'asc' },
-          include: {
-            options: { orderBy: { orderIndex: 'asc' } },
-            acceptedAnswers: true,
-          },
-        },
-        slides: true,
-      },
-    });
+    const src = await this.prisma.quiz.findFirst({ where: { id, ...readableBy(ownerId) } });
     if (!src) {
       throw new NotFoundException('quiz.not_found');
     }
-    // The quiz and its slides in one step: a copy is whole, or not made.
+    const steps = await this.prisma.step.findMany({
+      where: { quizId: id },
+      orderBy: { orderIndex: 'asc' },
+      include: STEP_INCLUDE,
+    });
+    // The quiz and its steps in one go: a copy is whole, or not made.
     return this.prisma.$transaction(async (tx) => {
       const copy = await tx.quiz.create({
         data: {
@@ -475,86 +461,12 @@ export class QuizzesService {
           mediaTailS: src.mediaTailS,
           themeId: src.themeId,
           themeBuiltin: src.themeBuiltin,
-          questionCount: src.questions.length,
-          questions: {
-            create: src.questions.map((q) => ({
-              orderIndex: q.orderIndex,
-              type: q.type,
-              prompt: q.prompt,
-              visualMediaId: q.visualMediaId,
-              audioMediaId: q.audioMediaId,
-              answerExplanation: q.answerExplanation,
-              backgroundMediaId: q.backgroundMediaId,
-              backgroundGradient: q.backgroundGradient ?? Prisma.JsonNull,
-              backgroundStyle: q.backgroundStyle ?? Prisma.JsonNull,
-              textTone: q.textTone,
-              textOutline: q.textOutline,
-              timeLimitS: q.timeLimitS,
-              pointsMode: q.pointsMode,
-              scoring: q.scoring,
-              revealDelayS: q.revealDelayS,
-              waveformSize: q.waveformSize,
-              mediaPosition: q.mediaPosition,
-              mediaStyle: q.mediaStyle ?? Prisma.JsonNull,
-              hint: q.hint ?? Prisma.JsonNull,
-              fifty: q.fifty ?? Prisma.JsonNull,
-              timerAfterMedia: q.timerAfterMedia,
-              numericValue: q.numericValue,
-              numericTolerance: q.numericTolerance,
-              multiSelect: q.multiSelect,
-              options: {
-                create: q.options.map((o) => ({
-                  orderIndex: o.orderIndex,
-                  text: o.text,
-                  mediaId: o.mediaId,
-                  alt: o.alt,
-                  color: o.color,
-                  shape: o.shape,
-                  isCorrect: o.isCorrect,
-                  correctOrderIndex: o.correctOrderIndex,
-                  struck: o.struck,
-                })),
-              },
-              acceptedAnswers: {
-                create: q.acceptedAnswers.map((a) => ({
-                  text: a.text,
-                  normalized: a.normalized,
-                })),
-              },
-            })),
-          },
+          questionCount: src.questionCount,
         },
-        include: { questions: { select: { id: true, orderIndex: true } } },
       });
-      // Slides (#7) anchor on question ids: re-map them onto the copied questions.
-      if (src.slides.length > 0) {
-        const srcIndexById = new Map(src.questions.map((q) => [q.id, q.orderIndex]));
-        const newIdByIndex = new Map(copy.questions.map((q) => [q.orderIndex, q.id]));
-        await tx.slide.createMany({
-          data: src.slides.map((s) => ({
-            quizId: copy.id,
-            beforeQuestionId:
-              s.beforeQuestionId === null
-                ? null
-                : (newIdByIndex.get(srcIndexById.get(s.beforeQuestionId) ?? -1) ?? null),
-            orderIndex: s.orderIndex,
-            blocks: s.blocks as Prisma.InputJsonValue,
-            mediaId: s.mediaId,
-            gradient: s.gradient ?? Prisma.JsonNull,
-            backgroundStyle: s.backgroundStyle ?? Prisma.JsonNull,
-            imageMediaId: s.imageMediaId,
-            videoMediaId: s.videoMediaId,
-            mediaPosition: s.mediaPosition,
-            mediaStyle: s.mediaStyle ?? Prisma.JsonNull,
-            videoLoop: s.videoLoop,
-            videoSound: s.videoSound,
-            audioMediaId: s.audioMediaId,
-            waveformSize: s.waveformSize,
-            displayDelayS: s.displayDelayS,
-            textTone: s.textTone,
-            textOutline: s.textOutline,
-          })),
-        });
+      // One by one: a step's nested answers and elements are created with it.
+      for (const [i, step] of steps.entries()) {
+        await tx.step.create({ data: { quizId: copy.id, ...copiedStep(step, i) } });
       }
       return copy;
     });
@@ -599,27 +511,7 @@ export class QuizzesService {
     if (await this.hasLiveSession(ownerId, id)) {
       throw new ConflictException('quiz.in_use');
     }
-    const [questions, slides] = await Promise.all([
-      this.prisma.question.findMany({
-        where: { quizId: id },
-        select: {
-          visualMediaId: true,
-          audioMediaId: true,
-          backgroundMediaId: true,
-          options: { select: { mediaId: true } },
-        },
-      }),
-      this.prisma.slide.findMany({
-        where: { quizId: id },
-        select: {
-          blocks: true,
-          mediaId: true,
-          imageMediaId: true,
-          videoMediaId: true,
-          audioMediaId: true,
-        },
-      }),
-    ]);
+    const { questions, slides } = await quizSteps(this.prisma, id);
     await this.prisma.quiz.delete({ where: { id } });
     // Its media go with it, unless another quiz (a copy) still uses them.
     await this.media.releaseUnused([
@@ -673,25 +565,7 @@ export class QuizzesService {
 
   /** How many of the quiz's steps (questions and slides) miss something to be played. */
   private async incompleteQuestions(quizId: string): Promise<number> {
-    const questions = await this.prisma.question.findMany({
-      where: { quizId },
-      include: {
-        options: {
-          select: { text: true, mediaId: true, alt: true, isCorrect: true, struck: true },
-        },
-        acceptedAnswers: { select: { text: true } },
-      },
-    });
-    const slides = await this.prisma.slide.findMany({
-      where: { quizId },
-      select: {
-        blocks: true,
-        mediaId: true,
-        gradient: true,
-        imageMediaId: true,
-        videoMediaId: true,
-      },
-    });
+    const { questions, slides } = await quizSteps(this.prisma, quizId);
     return (
       questions.filter((q) => storedQuestionIssues(q).length > 0).length +
       slides.filter((s) => slideIssues({ ...s, blocks: s.blocks as unknown[] }).length > 0).length

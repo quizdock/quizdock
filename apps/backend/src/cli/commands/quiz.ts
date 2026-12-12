@@ -2,17 +2,13 @@ import { BadRequestException } from '@nestjs/common';
 import { readFile, writeFile } from 'node:fs/promises';
 import type { PrismaService } from '../../prisma/prisma.service';
 import { type LiveReader, livePinOf } from '../../game/game.keys';
-import {
-  collectMediaIds,
-  EXPORT_INCLUDE,
-  type ExportableQuiz,
-} from '../../quizzes/portable/quiz-bundle';
+import { collectMediaIds, loadExportable } from '../../quizzes/portable/quiz-bundle';
 import type { QuizPortableService } from '../../quizzes/portable/quiz-portable.service';
 import { OperationError } from '../../admin/operations/operation';
 import type { Output } from '../output';
 import { findUser } from './users';
 
-type Db = Pick<PrismaService, 'user' | 'quiz'>;
+type Db = Pick<PrismaService, 'user' | 'quiz' | 'step'>;
 /** What `quiz:transfer` needs on top: the media rows follow, in one transaction. */
 type TransferDb = Db & Pick<PrismaService, 'mediaAsset' | '$transaction'>;
 /** The live-games index of a host (`host:{id}:games`) and the games it points at. */
@@ -133,7 +129,7 @@ export async function quizTransfer(
   quizId: string,
   who: string,
 ): Promise<void> {
-  const quiz = await prisma.quiz.findUnique({ where: { id: quizId }, include: EXPORT_INCLUDE });
+  const [quiz] = await loadExportable(prisma, { id: quizId });
   if (!quiz) throw new OperationError('not_found', `No quiz with id "${quizId}".`);
   const target = await findUser(prisma, who);
   if (quiz.ownerId === target.id) {
@@ -143,15 +139,12 @@ export async function quizTransfer(
   await refuseWhilePlayed(redis, quiz.ownerId, quiz.id);
 
   // Shared with another of this owner's quizzes? Then it is not this quiz's to take.
-  const others = await prisma.quiz.findMany({
-    where: { ownerId: quiz.ownerId, id: { not: quiz.id } },
-    include: EXPORT_INCLUDE,
-  });
+  const others = await loadExportable(prisma, { ownerId: quiz.ownerId, id: { not: quiz.id } });
   const elsewhere = new Set<string>();
-  for (const other of others as ExportableQuiz[]) {
+  for (const other of others) {
     for (const id of collectMediaIds(other)) elsewhere.add(id);
   }
-  const used = [...collectMediaIds(quiz as ExportableQuiz)];
+  const used = [...collectMediaIds(quiz)];
   const moving = used.filter((id) => !elsewhere.has(id));
 
   await prisma.$transaction([

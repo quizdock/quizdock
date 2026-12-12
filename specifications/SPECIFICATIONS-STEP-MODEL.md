@@ -176,16 +176,24 @@ What a step type or an element is, is spread across the code rather than said on
 ## 7. Storage and formats
 
 - **One table of steps**, `step`: its quiz, its order, its type, its typed configuration, its layout and its zones'
-  content, its background and text settings. It replaces `question` and `slide`; a slide's anchoring before a
-  question (`before_question_id`) becomes the step's order. The answers' tables (`answer_option`,
-  `accepted_answer`) and the archive's (`answer_log`, `question_result_stat`) point to a step.
+  content, its background and text settings. It takes over from `question` and `slide`; a slide's anchoring before
+  a question (`before_question_id`) becomes the step's order. A step keeps the id of the question or slide it comes
+  from, so every reference already made stays true. The answers' tables (`answer_option`, `accepted_answer`) and
+  the archive's (`answer_log`, `question_result_stat`) gain a `step_id`, the same value; their `question_id`
+  is no longer written.
+- **Expand, then contract** (SPECIFICATIONS-ROLLBACK: a drop only of what the window's oldest release marked
+  `@deprecated`). The migration leaves `question`, `slide` and the `question_id` columns in place, marked
+  `@deprecated`, frozen: no code reads or writes them, their media keys turn `ON DELETE SET NULL` so a stale row
+  never holds a media back. They are dropped by a migration of their own once the window has passed; the code is the
+  same either way.
 - **One table of elements**, `step_element`: its step, its kind, its anchor and offset, its order, its data (JSON
   validated by the kind's schema) and its media as one foreign key to `media_asset`.
 - **The media usage reads one slot**: the media columns and the hint's JSON collapse into `step_element.media_id`
   (with the cover, the options, the themes and the texts, which stay).
 - **A migration converts** every quiz: questions and slides into steps, their media, `media_style`,
   `answer_explanation`, `hint` and `fifty` into elements, `media_position` into layouts; a slide's blocks are carried
-  over as they are (the legacy fallback, §5). A `down.sql` brings them back (ROLLBACK).
+  over as they are (the legacy fallback, §5). Its `down.sql` rebuilds `question` and `slide` from the steps, so a
+  rollback finds what was edited after the upgrade (ROLLBACK).
 - **The bundle**: version 11 is this model; an import reads versions 1 to 10 (10 being the 50:50's) and converts
   them. The store's templates follow through their bundles.
 - **Archived sessions** keep their frozen snapshot: the snapshot carries a version, and one upcaster per version

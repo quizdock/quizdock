@@ -2,7 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { type MediaKind, QuizStatus } from '@prisma/client';
 import { LANGUAGE_RE, isQuizLicense, SETTINGS } from '@quiz-dock/contracts';
 import { PrismaService } from '../../prisma/prisma.service';
-import { collectMediaIds, EXPORT_INCLUDE, slugify } from './quiz-bundle';
+import { collectMediaIds, loadExportable, slugify } from './quiz-bundle';
 import { slugSchema } from './quiz-bundle.schema';
 import { QuizPortableService } from './quiz-portable.service';
 import { settings } from '../../admin/settings/settings.service';
@@ -67,10 +67,7 @@ export class QuizPublicationService {
   ) {}
 
   async report(id: string, ownerId: string): Promise<PublicationReport> {
-    const quiz = await this.prisma.quiz.findFirst({
-      where: { id, ownerId },
-      include: EXPORT_INCLUDE,
-    });
+    const [quiz] = await loadExportable(this.prisma, { id, ownerId });
     if (!quiz) throw new NotFoundException('quiz.not_found');
 
     const ids = [...collectMediaIds(quiz)];

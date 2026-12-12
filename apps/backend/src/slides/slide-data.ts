@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 import type { SlideContent } from './dto/slide-content.schema';
+import { slideElements, slideStepColumns } from '../steps/step-writes';
 
 /**
  * A slide's content as columns, one way for every path that writes one: the
@@ -22,5 +23,15 @@ export function slideData(dto: SlideContent) {
     textTone: dto.textTone,
     textOutline: dto.textOutline,
     displayDelayS: dto.displayDelayS ?? null,
+  };
+}
+
+/** Everything to create a slide at `orderIndex` as a step, with its elements. */
+export function slideStepCreate(dto: SlideContent, orderIndex: number) {
+  const columns = slideData(dto);
+  return {
+    orderIndex,
+    ...slideStepColumns(columns),
+    elements: { createMany: { data: slideElements(columns) } },
   };
 }

@@ -71,7 +71,7 @@ import type {
   RoomMeta,
 } from './game.types';
 import {
-  QUIZ_SNAPSHOT_INCLUDE,
+  loadQuizWithContent,
   type QuizWithContent,
   buildSnapshot,
   hintMediaIds,
@@ -421,9 +421,9 @@ export class GameService {
     /** The room's loudness target (SPECIFICATIONS-MEDIA §11); a new room's by default. */
     targetLufs: number = LOUDNESS_TARGET_LUFS,
   ): Promise<QuizSnapshot> {
-    const quiz = await this.prisma.quiz.findFirst({
-      where: { id: quizId, OR: [{ ownerId: hostUserId }, { shared: true }] },
-      include: QUIZ_SNAPSHOT_INCLUDE,
+    const quiz = await loadQuizWithContent(this.prisma, {
+      id: quizId,
+      OR: [{ ownerId: hostUserId }, { shared: true }],
     });
     if (!quiz) {
       throw new NotFoundException('quiz.not_found');
@@ -1175,10 +1175,7 @@ export class GameService {
     const frozen = await this.getSnapshot(gameId);
     if (!frozen) return null;
     const targetLufs = (await this.getRoom(pin))?.sounds.loudnessTargetLufs;
-    const quiz = await this.prisma.quiz.findUnique({
-      where: { id: frozen.quizId },
-      include: QUIZ_SNAPSHOT_INCLUDE,
-    });
+    const quiz = await loadQuizWithContent(this.prisma, { id: frozen.quizId });
     if (!quiz) return frozen;
     const refreshed = refreshSnapshotForm(frozen, quiz, targetLufs, await this.hintMediaOf(quiz));
     await this.redis.set(gameKeys.snapshot(gameId), JSON.stringify(refreshed), 'KEEPTTL');

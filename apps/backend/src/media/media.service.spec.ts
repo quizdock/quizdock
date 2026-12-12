@@ -245,12 +245,9 @@ describe('MediaService', () => {
     const unused = {
       _count: {
         coverForQuizzes: 0,
-        questionVisuals: 0,
-        questionAudios: 0,
-        questionBackgrounds: 0,
-        slides: 0,
-        slideVideos: 0,
-        slideAudios: 0,
+        stepBackgrounds: 0,
+        elementVisuals: 0,
+        elementAudios: 0,
         options: 0,
       },
     };
@@ -358,13 +355,10 @@ describe('MediaService', () => {
       expect(where).not.toHaveProperty('kind');
       expect(where).toMatchObject({
         coverForQuizzes: { none: {} },
-        questionVisuals: { none: {} },
-        questionAudios: { none: {} },
-        questionBackgrounds: { none: {} },
-        slides: { none: {} },
-        // A slide's video and sound (#125) hold their media too.
-        slideVideos: { none: {} },
-        slideAudios: { none: {} },
+        // A step's background, and its elements' picture, video or sound (#125).
+        stepBackgrounds: { none: {} },
+        elementVisuals: { none: {} },
+        elementAudios: { none: {} },
         options: { none: {} },
       });
       expect(prisma.mediaAsset.delete).toHaveBeenCalledWith(

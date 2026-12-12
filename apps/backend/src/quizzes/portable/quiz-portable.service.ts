@@ -8,14 +8,14 @@ import { type Quiz, QuizStatus } from '@prisma/client';
 import { strFromU8, strToU8, type Zippable, zipSync } from 'fflate';
 import { MediaService } from '../../media/media.service';
 import { PrismaService } from '../../prisma/prisma.service';
-import { questionCreateData, questionMediaIds } from '../../questions/question-data';
-import { slideData } from '../../slides/slide-data';
+import { questionMediaIds, questionStepCreate } from '../../questions/question-data';
+import { slideStepCreate } from '../../slides/slide-data';
 import { archiveLimits, readArchive } from './bundle-archive';
 import {
   BundleContentError,
   collectMediaIds,
   collectMediaPaths,
-  EXPORT_INCLUDE,
+  loadExportable,
   fromBundle,
   slugify,
   slugOf,
@@ -80,10 +80,7 @@ export class QuizPortableService {
     /** What the bundle says of the quiz's theme (docs/themes.md). */
     theme: ThemeExport = 'full',
   ): Promise<{ filename: string; zip: Buffer }> {
-    const found = await this.prisma.quiz.findFirst({
-      where: { id, ownerId },
-      include: EXPORT_INCLUDE,
-    });
+    const [found] = await loadExportable(this.prisma, { id, ownerId });
     if (!found) throw new NotFoundException('quiz.not_found');
     const stamped = await this.prisma.quiz.update({
       where: { id: found.id },
@@ -242,24 +239,35 @@ export class QuizPortableService {
           license: imported.license,
           status: QuizStatus.draft,
           questionCount: imported.questions.length,
-          questions: {
-            create: imported.questions.map((dto, orderIndex) =>
-              questionCreateData(dto, orderIndex, questionMediaIds(dto)),
-            ),
-          },
         },
-        include: { questions: { select: { id: true, orderIndex: true } } },
       });
-      if (imported.slides.length > 0) {
-        const idByIndex = new Map(quiz.questions.map((q) => [q.orderIndex, q.id]));
-        await tx.slide.createMany({
-          data: imported.slides.map((s) => ({
+      // The sequence: each slide before the question it names, in its order; the rest at the end.
+      const before = (question: number | null) =>
+        imported.slides
+          .filter((s) => s.beforeQuestion === question)
+          .sort((a, b) => a.orderIndex - b.orderIndex)
+          .map((s) => ({ slide: s.content }));
+      const sequence = [
+        ...imported.questions.flatMap((dto, i) => [...before(i), { question: dto }]),
+        ...imported.slides
+          .filter(
+            (s) =>
+              s.beforeQuestion === null ||
+              s.beforeQuestion < 0 ||
+              s.beforeQuestion >= imported.questions.length,
+          )
+          .sort((a, b) => a.orderIndex - b.orderIndex)
+          .map((s) => ({ slide: s.content })),
+      ];
+      // One by one: a step's nested answers and elements are created with it.
+      for (const [orderIndex, item] of sequence.entries()) {
+        await tx.step.create({
+          data: {
             quizId: quiz.id,
-            beforeQuestionId:
-              s.beforeQuestion === null ? null : (idByIndex.get(s.beforeQuestion) ?? null),
-            orderIndex: s.orderIndex,
-            ...slideData(s.content),
-          })),
+            ...('question' in item
+              ? questionStepCreate(item.question, orderIndex, questionMediaIds(item.question))
+              : slideStepCreate(item.slide, orderIndex)),
+          },
         });
       }
       return quiz;
