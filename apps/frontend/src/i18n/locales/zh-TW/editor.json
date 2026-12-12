@@ -846,7 +846,8 @@
       "mediaLeft": "媒體在左",
       "mediaRight": "媒體在右",
       "mediaBehind": "媒體在後方",
-      "mediaOnly": "媒體單獨"
+      "mediaOnly": "媒體單獨",
+      "mediaInLayout": "媒體在版面中"
     },
     "description": {
       "title": "置中的標題。",
@@ -870,6 +871,21 @@
       "mediaRight": "圖片或影片位於所有內容區塊右側；內容區塊保持不變。",
       "mediaBehind": "圖片或影片在內容區塊後方佈滿簡報。",
       "mediaOnly": "圖片或影片取代內容區塊顯示；內容區塊保留以備後用。"
+    },
+    "groupArrange": "排版投影片",
+    "change": "變更",
+    "changed": "版面已變更。",
+    "aside": "此版面中沒有位置：{{zones}}。投影片開啟期間暫存，不會儲存。",
+    "column": "第 {{n}} 欄",
+    "source": "來源",
+    "place": {
+      "mediaAbove": "圖片或影片在內容上方。",
+      "mediaBelow": "圖片或影片在內容下方。",
+      "mediaLeft": "圖片或影片在左側，位於全部內容旁。",
+      "mediaRight": "圖片或影片在右側，位於全部內容旁。",
+      "mediaBehind": "圖片或影片鋪滿投影片，位於內容後方。",
+      "mediaOnly": "圖片或影片取代內容；內容會保留。",
+      "mediaInLayout": "圖片或影片位於此版面安排的位置。"
     }
   }
 }

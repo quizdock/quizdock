@@ -846,7 +846,8 @@
       "mediaLeft": "Media left",
       "mediaRight": "Media right",
       "mediaBehind": "Media behind",
-      "mediaOnly": "Media alone"
+      "mediaOnly": "Media alone",
+      "mediaInLayout": "Media in the layout"
     },
     "description": {
       "title": "A heading, centred.",
@@ -870,6 +871,21 @@
       "mediaRight": "The picture or video on the right, beside all the blocks; they stay as they are.",
       "mediaBehind": "The picture or video fills the slide, behind the blocks.",
       "mediaOnly": "The picture or video in the blocks’ place; the blocks are kept for later."
+    },
+    "groupArrange": "Lay out the slide",
+    "change": "Change",
+    "changed": "Layout changed.",
+    "aside": "No place in this layout: {{zones}}. Kept aside while the slide is open, not saved.",
+    "column": "Column {{n}}",
+    "source": "Source",
+    "place": {
+      "mediaAbove": "The picture or video above the content.",
+      "mediaBelow": "The picture or video below the content.",
+      "mediaLeft": "The picture or video on the left, beside all the content.",
+      "mediaRight": "The picture or video on the right, beside all the content.",
+      "mediaBehind": "The picture or video fills the slide, behind the content.",
+      "mediaOnly": "The picture or video in the content’s place; the content is kept.",
+      "mediaInLayout": "The picture or video where this layout puts it."
     }
   }
 }

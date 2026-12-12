@@ -861,7 +861,8 @@
       "mediaLeft": "Medio a la izquierda",
       "mediaRight": "Medio a la derecha",
       "mediaBehind": "Medio detrás",
-      "mediaOnly": "Medio solo"
+      "mediaOnly": "Medio solo",
+      "mediaInLayout": "Medio en el diseño"
     },
     "description": {
       "title": "Un título, centrado.",
@@ -885,6 +886,21 @@
       "mediaRight": "La imagen o el vídeo a la derecha, junto a todos los bloques; quedan como están.",
       "mediaBehind": "La imagen o el vídeo llena la diapositiva, detrás de los bloques.",
       "mediaOnly": "La imagen o el vídeo en lugar de los bloques; los bloques se guardan para después."
+    },
+    "groupArrange": "Componer la diapositiva",
+    "change": "Cambiar",
+    "changed": "Diseño cambiado.",
+    "aside": "Sin lugar en este diseño: {{zones}}. Se guarda aparte mientras la diapositiva esté abierta, sin registrar.",
+    "column": "Columna {{n}}",
+    "source": "Fuente",
+    "place": {
+      "mediaAbove": "La imagen o el vídeo encima del contenido.",
+      "mediaBelow": "La imagen o el vídeo debajo del contenido.",
+      "mediaLeft": "La imagen o el vídeo a la izquierda, junto a todo el contenido.",
+      "mediaRight": "La imagen o el vídeo a la derecha, junto a todo el contenido.",
+      "mediaBehind": "La imagen o el vídeo llena la diapositiva, detrás del contenido.",
+      "mediaOnly": "La imagen o el vídeo en lugar del contenido; el contenido se conserva.",
+      "mediaInLayout": "La imagen o el vídeo donde este diseño lo coloca."
     }
   }
 }
