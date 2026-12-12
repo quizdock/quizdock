@@ -52,6 +52,14 @@ describe('an answer mode’s components in the editor (SPECIFICATIONS-STEP-MODEL
     expect(unknown.Stage).toBeUndefined();
   });
 
+  it('a type that picks or orders without options of its own has none to write', () => {
+    const caps = { ...capsOf({ type: 'single_choice' }), options: false };
+    for (const mode of ['pick', 'order']) {
+      const Fields = answerModeEditor(mode).Fields as unknown as ComponentType<{ caps: unknown }>;
+      expect(render(<Fields caps={caps} />).container.innerHTML, mode).toBe('');
+    }
+  });
+
   it('takes a new mode once: a name already taken is refused', () => {
     const locate = { ...answerModeEditor('input') };
     registerAnswerModeEditor('test.locate', locate);

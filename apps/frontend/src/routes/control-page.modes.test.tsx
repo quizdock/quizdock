@@ -107,6 +107,42 @@ describe('the console, by what the question’s type offers', () => {
     expect(await screen.findByText('Gamma → Alpha → Beta')).toBeInTheDocument();
   });
 
+  it('looking back, the console draws the reveal itself: the answers counted, at its own size', async () => {
+    const back = { prev: null, next: null, review: true };
+    hookState.value = view({
+      state: GameState.Reveal,
+      question: question('single_choice'),
+      reveal: REVEAL,
+      nav: back,
+    });
+    const choice = renderApp('/session/482913/console');
+    await screen.findAllByText('La question ?');
+    const answers = choice.container.querySelector('.qd-answers')!;
+    const tiles = [...answers.querySelectorAll('[data-correct]')];
+    expect(tiles.map((el) => el.getAttribute('data-correct'))).toEqual(['true', 'false', 'false']);
+    // Larger on the projection only.
+    expect(answers.parentElement).not.toHaveClass('text-[1.2em]');
+    choice.unmount();
+    hookState.value = view({
+      state: GameState.Reveal,
+      question: question('ordering'),
+      reveal: { distribution: {}, correctValue: ['Gamma', 'Alpha', 'Beta'] } as never,
+      nav: back,
+    });
+    const order = renderApp('/session/482913/console');
+    expect(await screen.findByText('Gamma → Alpha → Beta')).toBeInTheDocument();
+    order.unmount();
+    hookState.value = view({
+      state: GameState.Reveal,
+      question: question('image_choice', { options: PICTURES }),
+      reveal: REVEAL,
+      nav: back,
+    });
+    renderApp('/session/482913/console');
+    await screen.findAllByText('La question ?');
+    expect(alts()).toEqual(['Picture 0', 'Picture 1']);
+  });
+
   it('the standings come after a graded question’s reveal, never after a poll’s', async () => {
     const standings = { name: live.control.showStandings };
     hookState.value = view({

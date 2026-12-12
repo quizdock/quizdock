@@ -193,6 +193,16 @@ describe('what the question’s form sends of its answers, by answer mode', () =
 });
 
 describe('the right answer as the preview reveals it, nobody having answered', () => {
+  it('a type that picks or orders without options of its own sends none', () => {
+    const v = values();
+    const caps = { ...capsOf({ type: 'single_choice' }), options: false };
+    expect(answerModeModel('pick').payload(v, caps, () => false)).toEqual({});
+    expect(answerModeModel('order').payload(v, caps, () => false)).toEqual({});
+    expect(
+      answerModeModel('pick').payload(v, { ...caps, options: true }, () => false),
+    ).toHaveProperty('options');
+  });
+
   it('a choice counts nobody on each option and says the right ones', () => {
     for (const type of ['single_choice', 'multiple_choice', 'true_false', 'image_choice']) {
       expect(revealOf(stored({ type })), type).toEqual({

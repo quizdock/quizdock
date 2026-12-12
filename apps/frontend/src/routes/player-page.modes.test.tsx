@@ -123,6 +123,37 @@ describe('the phone, by what the question’s type offers', () => {
     expect(await screen.findByText('Merci pour ton avis !')).toBeInTheDocument();
   });
 
+  it('the reveal shows the right answer as its mode says it: the options marked, an order in words', async () => {
+    hookState.value = view({
+      state: GameState.Reveal,
+      questionIndex: 0,
+      question: question('single_choice'),
+      reveal: { distribution: { Alpha: 2 }, correctOptionIds: ['Alpha'] } as never,
+    });
+    const choice = renderApp('/join/771122');
+    await screen.findByText('Réponses révélées…');
+    const marked = [...choice.container.querySelectorAll('.qd-answers [data-correct]')];
+    expect(marked.map((el) => el.getAttribute('data-correct'))).toEqual(['true', 'false', 'false']);
+    choice.unmount();
+    hookState.value = view({
+      state: GameState.Reveal,
+      questionIndex: 0,
+      question: question('ordering'),
+      reveal: { distribution: {}, correctValue: ['Gamma', 'Alpha', 'Beta'] } as never,
+    });
+    const order = renderApp('/join/771122');
+    expect(await screen.findByText('Gamma → Alpha → Beta')).toBeInTheDocument();
+    order.unmount();
+    hookState.value = view({
+      state: GameState.Reveal,
+      questionIndex: 0,
+      question: question('numeric', { options: undefined }),
+      reveal: { distribution: {}, correctValue: 42 } as never,
+    });
+    renderApp('/join/771122');
+    expect(await screen.findByText('42')).toBeInTheDocument();
+  });
+
   it('a graded question’s reveal gives no thanks: its verdict, or that the answers are out', async () => {
     hookState.value = view({
       state: GameState.Reveal,

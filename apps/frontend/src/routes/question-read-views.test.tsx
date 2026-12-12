@@ -157,6 +157,11 @@ describe('a question on the stage’s preview, by what its type offers', () => {
   it('an order dims none and says each option’s place', () => {
     const { container } = render(<QuestionPreview question={ordering()} />);
     expect(dimmed(tiles(container))).toEqual([false, false, false]);
+    // Whatever its options' ticks say (an order left from a choice): no wrong one to dim.
+    const ticked = ordering();
+    ticked.options[0] = { ...ticked.options[0], isCorrect: true };
+    const kept = render(<QuestionPreview question={ticked} />);
+    expect(dimmed(tiles(kept.container))).toEqual([false, false, false]);
     expect(tiles(container).map((li) => li.textContent)).toEqual(['Alpha#3', 'Beta#1', 'Gamma#2']);
   });
 
