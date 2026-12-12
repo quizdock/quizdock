@@ -4,7 +4,6 @@ import {
   MEDIA_TAIL_DEFAULT_S,
   TIME_LIMIT_BY_TYPE,
   type QuestionMedia,
-  OPTION_TYPES,
   type QuestionCompletenessInput,
   type Scoring,
   questionContentSchema,
@@ -39,7 +38,6 @@ import {
   useQuestionsControllerUpdate,
 } from '../api/generated/questions/questions';
 import { getQuizzesControllerGetQueryKey } from '../api/generated/quizzes/quizzes';
-import { ImageChoiceOptions } from './image-choice-options';
 import { Notice } from '@/components/ui/notice';
 import {
   type FormValues,
@@ -47,7 +45,6 @@ import {
   type OptionValue,
   PAIRS,
   type QType,
-  SINGLE_CORRECT,
   TYPES,
   buildPayload,
   initialValues,
@@ -57,15 +54,11 @@ import {
   withDefaults,
 } from './question-form-model';
 import { QuestionTimelineSection } from './question-timeline-section';
-import {
-  AcceptedAnswersSection,
-  NumericSection,
-  SECTION_LEGEND as LEGEND,
-  TextOptionsSection,
-} from './question-answer-sections';
+import { answerModeEditor } from './answer-mode-editors';
 import { PromptImageNotice } from './prompt-image-notice';
 import { LivePreview } from './question-live-preview';
 import { StepFormFrame, useStepForm } from './step-form';
+import { capsOf, fixedOptionsOf, severalRightIsSet } from '@/steps/step-caps';
 
 export function QuestionForm({
   quizId,
@@ -226,11 +219,13 @@ export function QuestionForm({
   const pointsMode = useStore(form.store, (s) => s.values.pointsMode);
   const scoring = useStore(form.store, (s) => s.values.scoring);
   const multiSelect = useStore(form.store, (s) => s.values.multiSelect);
+  // What the type offers, its settings read: the sections below follow it.
+  const caps = capsOf({ type, multiSelect });
+  const { Fields: AnswerFields } = answerModeEditor(caps.answerMode);
   const scorings = scoringsFor(type, multiSelect);
   const options = useStore(form.store, (s) => s.values.options);
   // Index of the option whose removal awaits confirmation.
   const [pendingRemoval, setPendingRemoval] = useState<number | null>(null);
-  const answers = useStore(form.store, (s) => s.values.acceptedAnswers);
   // Under each field: what blocks the save, then what is left to finish (the same check as
   // publishing). Errors stand until the next save.
   const issues = useMemo(
@@ -268,34 +263,31 @@ export function QuestionForm({
 
   // True or false starts with "True" ticked: the most common answer is one click away.
   // Both are written in the quiz's language, as any other answer: editable text.
-  const trueFalse = () => [
-    newOption(0, contentT('questionForm.trueOption'), true),
-    newOption(1, contentT('questionForm.falseOption')),
-  ];
   const onTypeChange = (next: QType) => {
-    const wasImages = type === 'image_choice';
+    const now = capsOf({ type: next });
+    const wasImages = capsOf({ type }).mediaOptions;
     // What was ticked is chosen again under the new rules: said, not silently lost.
-    setTicksCleared(options.some((o) => o.isCorrect) && next !== 'poll' && next !== type);
+    setTicksCleared(options.some((o) => o.isCorrect) && now.graded && next !== type);
     form.setFieldValue('type', next);
     // A time left at its type's default follows the new type's; one the author set stays.
     if (form.getFieldValue('timeLimitS') === TIME_LIMIT_BY_TYPE[type]) {
       form.setFieldValue('timeLimitS', TIME_LIMIT_BY_TYPE[next]);
     }
-    // A typed answer starts with one line to fill.
-    if (next === 'text_input' && answers.length === 0) {
-      form.setFieldValue('acceptedAnswers', [{ text: '' }]);
-    }
-    if (next !== 'image_choice') form.setFieldValue('multiSelect', false);
-    if (next === 'image_choice') {
+    // What its mode must not start without (a typed text: one line to fill).
+    answerModeEditor(now.answerMode).starts?.(form, now);
+    if (!severalRightIsSet(next)) form.setFieldValue('multiSelect', false);
+    if (now.mediaOptions) {
       form.setFieldValue('media', {
         visual: null,
         audio: media.audio,
       } as QuestionMedia);
     }
-    if (next === 'true_false') setOptions(trueFalse());
+    // A fixed list starts as its type writes it, in the quiz's language: editable text.
+    const fixed = fixedOptionsOf(next);
+    if (fixed) setOptions(fixed.map((o, i) => newOption(i, contentT(o.label), !!o.correct)));
     // Text answers make no pictures, and pictures no text: both start afresh.
-    else if (next === 'image_choice' || wasImages || options.length < 2) {
-      setOptions(OPTION_TYPES.includes(next) ? [newOption(0), newOption(1)] : options);
+    else if (now.mediaOptions || wasImages || options.length < 2) {
+      setOptions(now.options ? [newOption(0), newOption(1)] : options);
     } else {
       // The texts stay; what was right under the old rules is chosen again under the new ones.
       setOptions(
@@ -312,12 +304,7 @@ export function QuestionForm({
     setTicksCleared(false);
     setOptions(
       options.map((o, i) => {
-        const isCorrect =
-          SINGLE_CORRECT.includes(type) || (type === 'image_choice' && !multiSelect)
-            ? i === index
-            : i === index
-              ? checked
-              : o.isCorrect;
+        const isCorrect = !caps.severalRight ? i === index : i === index ? checked : o.isCorrect;
         // A right answer is never struck by the 50:50.
         return { ...o, isCorrect, struck: o.struck && !isCorrect };
       }),
@@ -378,7 +365,7 @@ export function QuestionForm({
               variables
             />
             <FieldMessage issues={issuesAt('prompt')} />
-            {type === 'image_choice' ? null : (
+            {caps.mediaOptions ? null : (
               <PromptImageNotice
                 prompt={field.state.value}
                 media={media}
@@ -392,52 +379,24 @@ export function QuestionForm({
         )}
       </form.Field>
 
-      {type === 'image_choice' && (
-        <fieldset id="qf-options" className="flex flex-col gap-2">
-          <legend className={LEGEND}>{t('questionForm.imagesLegend')}</legend>
-          <ImageChoiceOptions
-            options={options}
-            currentOptions={() => form.getFieldValue('options')}
-            multiSelect={multiSelect}
-            showErrors={checked}
-            sensors={sensors}
-            setOptions={setOptions}
-            newOption={newOption}
-            onCorrect={setCorrect}
-            onMultiSelect={(multi) => {
-              form.setFieldValue('multiSelect', multi);
-              // Back to one right picture: the first one ticked stays.
-              if (!multi) {
-                const first = options.findIndex((o) => o.isCorrect);
-                setOptions(options.map((o, i) => ({ ...o, isCorrect: i === first })));
-              }
-            }}
-          />
-          {/* Each picture says what it misses; here, what the whole question does. */}
-          <FieldMessage issues={issues.filter((i) => i.field === 'options')} />
-        </fieldset>
-      )}
-
-      {OPTION_TYPES.includes(type) && type !== 'image_choice' && (
-        <TextOptionsSection
-          type={type}
-          options={options}
-          setOptions={setOptions}
-          onCorrect={setCorrect}
-          onRemoveAsked={setPendingRemoval}
-          sensors={sensors}
-          issues={issuesAt('options')}
-        />
-      )}
-      {type === 'text_input' && (
-        <AcceptedAnswersSection form={form} issues={issuesAt('acceptedAnswers')} />
-      )}
-      {type === 'numeric' && <NumericSection form={form} issues={issues} />}
+      {/* Its answers, as its mode has them filled: options, accepted texts, a number. */}
+      <AnswerFields
+        form={form}
+        type={type}
+        caps={caps}
+        options={options}
+        setOptions={setOptions}
+        setCorrect={setCorrect}
+        onRemoveAsked={setPendingRemoval}
+        sensors={sensors}
+        issues={issues}
+        checked={checked}
+      />
 
       <QuestionTimelineSection form={form} mediaTailS={mediaTailS} issues={issuesAt('media')} />
 
       {/* Le barème par défaut convient presque toujours : il se lit replié. */}
-      {type !== 'poll' && (
+      {caps.graded && (
         <Disclosure
           title={t('questionForm.pointsLegend')}
           value={[

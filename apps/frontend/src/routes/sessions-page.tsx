@@ -10,16 +10,16 @@ import {
   Radio,
   X,
   CircleCheckBig,
-  CircleSlash2,
-  Lightbulb,
   type LucideIcon,
 } from 'lucide-react';
+import { elementKinds } from '@quiz-dock/contracts';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Markdown } from '@/components/markdown';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { elementKindUi } from '@/steps/element-kind-ui';
 import { cn } from '@/lib/utils';
 import { csvFilename, downloadCsv, toCsv } from '@/lib/csv';
 import {
@@ -316,31 +316,24 @@ export function SessionDetailPage() {
       meta: { align: 'right' },
       cell: ({ row }) => seconds(row.original.avgResponseMs),
     },
-    // What the hints and the 50:50s cost, when the quiz had some that came.
-    ...(s.questions.some((q) => q.hint)
-      ? [
-          {
-            id: 'hint',
-            accessorFn: (q: QuestionRow) => q.hint?.lost ?? -1,
-            header: t('detail.thHint'),
-            cell: ({ row }: { row: { original: QuestionRow } }) => (
-              <HintCost cost={row.original.hint} icon={Lightbulb} />
-            ),
-          } satisfies DataColumn<QuestionRow>,
-        ]
-      : []),
-    ...(s.questions.some((q) => q.fifty)
-      ? [
-          {
-            id: 'fifty',
-            accessorFn: (q: QuestionRow) => q.fifty?.lost ?? -1,
-            header: t('detail.thFifty'),
-            cell: ({ row }: { row: { original: QuestionRow } }) => (
-              <HintCost cost={row.original.fifty} icon={CircleSlash2} />
-            ),
-          } satisfies DataColumn<QuestionRow>,
-        ]
-      : []),
+    // What each kind that costs points did (the hints, the 50:50s): its column, when the
+    // quiz had some that came.
+    ...elementKinds.all().flatMap((kind) => {
+      const { report, icon } = elementKindUi(kind.name);
+      const costOf = (q: QuestionRow) =>
+        (q as unknown as Record<string, ElementCost | null | undefined>)[kind.name] ?? null;
+      if (!report || !s.questions.some(costOf)) return [];
+      return [
+        {
+          id: kind.name,
+          accessorFn: (q: QuestionRow) => costOf(q)?.lost ?? -1,
+          header: t(report.header),
+          cell: ({ row }: { row: { original: QuestionRow } }) => (
+            <HintCost cost={costOf(row.original)} icon={icon} />
+          ),
+        } satisfies DataColumn<QuestionRow>,
+      ];
+    }),
   ];
   const playerColumns: DataColumn<PlayerRow>[] = [
     { id: 'rank', accessorFn: (p) => p.finalRank, header: t('detail.thRank') },
@@ -779,13 +772,15 @@ function Stat({ label, value, note }: { label: string; value: string; note?: str
  * What a question's hint or 50:50 cost in the session (SPECIFICATIONS-HINTS): when it came,
  * how many answers came after it, the points they lost; how many answers a 50:50 struck.
  */
-function HintCost({
-  cost,
-  icon: Icon,
-}: {
-  cost: { atMs: number; after: number; lost: number; struck?: number } | null;
-  icon: LucideIcon;
-}) {
+interface ElementCost {
+  atMs: number;
+  after: number;
+  lost: number;
+  struck?: number;
+}
+
+/** That cost, in a question's row of the report. */
+function HintCost({ cost, icon: Icon }: { cost: ElementCost | null; icon: LucideIcon }) {
   const { t } = useTranslation('sessions');
   if (!cost) return <span className="text-muted-foreground">—</span>;
   return (

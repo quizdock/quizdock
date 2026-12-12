@@ -13,7 +13,6 @@ import {
   type MediaStyle,
   type WaveformSize,
   basePointsFor,
-  normalizeAnswer,
   type ThemeValues,
 } from '@quiz-dock/contracts';
 import type { QuizItem } from '@/lib/quiz-items';
@@ -23,6 +22,8 @@ import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 import { type GameView, INITIAL_VIEW } from '../game/use-game-session';
 import { READ_DELAY_DEFAULT_MS } from './question-form-model';
 import { type StepQuiz, slideQuizFieldsOf, slideShowOf } from './quiz-stage-preview';
+import { capsOf, severalRightIsSet } from '@/steps/step-caps';
+import { answerModeModel } from './answer-mode-model';
 
 /**
  * A moment of a question the preview stands on: its reading (or listening), its answers
@@ -102,8 +103,9 @@ export function stepView(
   if (!step) return { ...base, state: GameState.QuestionShow, question };
   const hint = item.question.hint;
   // The time it stands at: what came out by then is shown, the hint and the 50:50 alike.
-  const atS = step === 'hint' ? (hint?.afterS ?? 0) : step === 'fifty' ? (fifty?.afterS ?? 0) : 0;
-  const out = step === 'hint' || step === 'fifty';
+  const atS = timedOf(item.question).find((e) => e.step === step)?.afterS ?? 0;
+  // Past the answers' opening: on the moment of an element that comes out.
+  const out = step !== 'reading' && step !== 'answers';
   return {
     ...base,
     state: GameState.QuestionShow,
@@ -197,14 +199,14 @@ function liveQuestion(
         ? q.options.map(
             (o): PublicOption => ({
               id: o.id,
-              text: q.type === 'image_choice' ? null : o.text,
+              text: capsOf(q).mediaOptions ? null : o.text,
               color: o.color as PublicOption['color'],
               shape: o.shape as PublicOption['shape'],
               media: o.mediaId ? { url: url(o.mediaId), kind: 'image', alt: o.alt } : null,
             }),
           )
         : undefined,
-    multiSelect: q.type === 'image_choice' ? q.multiSelect : undefined,
+    multiSelect: severalRightIsSet(q.type) ? q.multiSelect : undefined,
     timeLimitS: q.timeLimitS,
     basePoints: basePointsFor(q.pointsMode),
     scoring: q.scoring as QuestionStartPayload['scoring'],
@@ -256,25 +258,12 @@ function revealOf(
   q: QuizDetailDtoQuestionsItem,
   live: QuestionStartPayload,
 ): QuestionRevealPayload {
-  const byOption = q.type !== 'ordering' && q.type !== 'numeric' && q.type !== 'text_input';
-  const reveal: QuestionRevealPayload = {
-    distribution: byOption
-      ? Object.fromEntries((live.options ?? []).map((o) => [o.id, 0]))
-      : { correct: 0, incorrect: 0 },
+  const caps = capsOf(q);
+  return {
+    // What is right, as its answer mode says it.
+    ...answerModeModel(caps.answerMode).reveal(q, live, caps),
     ...(q.answerExplanation ? { answerExplanation: q.answerExplanation } : {}),
   };
-  if (q.type === 'ordering') {
-    reveal.correctValue = [...q.options]
-      .sort((a, b) => (a.correctOrderIndex ?? 0) - (b.correctOrderIndex ?? 0))
-      .map((o) => o.id);
-  } else if (q.type === 'numeric') {
-    if (q.numericValue != null) reveal.correctValue = Number(q.numericValue);
-  } else if (q.type === 'text_input') {
-    reveal.correctValue = q.acceptedAnswers.map((a) => a.normalized || normalizeAnswer(a.text));
-  } else if (q.type !== 'poll') {
-    reveal.correctOptionIds = q.options.filter((o) => o.isCorrect).map((o) => o.id);
-  }
-  return reveal;
 }
 
 function liveStyle(style: MediaStyle, image: boolean): { style?: MediaStyle } {

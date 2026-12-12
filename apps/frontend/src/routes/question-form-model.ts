@@ -7,10 +7,7 @@ import {
   type QuestionFifty,
   type QuestionHint,
   NO_QUESTION_MEDIA,
-  OPTION_COLORS,
   OPTION_ORDER,
-  OPTION_SHAPES,
-  OPTION_TYPES,
   QUESTION_TYPES,
   type QuestionMedia,
   type QuestionTypeName,
@@ -27,12 +24,13 @@ import {
 import { useForm } from '@tanstack/react-form';
 import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 import { NO_BACKGROUND, type BackgroundValue } from './background-field';
+import { capsOf } from '@/steps/step-caps';
+import { answerModeModel } from './answer-mode-model';
 
 export type QType = QuestionTypeName;
 export const TYPES = QUESTION_TYPES;
 // Eight distinct colour+shape pairs, one per position: no two options ever look alike (max 8).
 export const PAIRS = OPTION_ORDER;
-export const SINGLE_CORRECT: QType[] = ['single_choice', 'true_false'];
 
 export interface OptionValue {
   /** Client-only stable key (drag and drop); never sent. */
@@ -239,6 +237,7 @@ const struckOf = (v: FormValues, o: OptionValue) => !!fiftyOf(v) && o.struck && 
 
 /** Construit le payload API en n'envoyant que les champs pertinents pour le type. */
 export function buildPayload(v: FormValues) {
+  const caps = capsOf(v);
   const base = {
     type: v.type,
     prompt: v.prompt,
@@ -265,12 +264,11 @@ export function buildPayload(v: FormValues) {
     // Only with a media to wait for; the server also falls back when its length is unknown.
     timerAfterMedia: mediaHasSound(v.media) && v.timerAfterMedia,
     // 'none' is a poll's: a restored draft may still carry it after a change of type.
-    pointsMode:
-      v.type === 'poll'
-        ? ('none' as const)
-        : v.pointsMode === 'none'
-          ? ('standard' as const)
-          : v.pointsMode,
+    pointsMode: !caps.graded
+      ? ('none' as const)
+      : v.pointsMode === 'none'
+        ? ('standard' as const)
+        : v.pointsMode,
     scoring: scoringsFor(v.type, v.multiSelect).includes(v.scoring)
       ? v.scoring
       : ('standard' as const),
@@ -282,53 +280,11 @@ export function buildPayload(v: FormValues) {
     textTone: v.background.textTone,
     textOutline: v.background.textOutline,
   };
-  if (v.type === 'image_choice') {
-    return {
-      ...base,
-      // The answers are the pictures: no visual of the question's own.
-      media: { visual: null, audio: v.media.audio } as QuestionMedia,
-      multiSelect: v.multiSelect,
-      options: v.options.map((o) => ({
-        mediaId: o.mediaId ?? undefined,
-        alt: o.alt.trim(),
-        color: o.color as (typeof OPTION_COLORS)[number],
-        shape: o.shape as (typeof OPTION_SHAPES)[number],
-        isCorrect: o.isCorrect,
-        struck: struckOf(v, o) || undefined,
-      })),
-    };
-  }
-  if (OPTION_TYPES.includes(v.type)) {
-    return {
-      ...base,
-      options: v.options.map((o) => ({
-        text: o.text || undefined,
-        // A picture an answer already holds (an imported quiz) is kept, not lost on save.
-        mediaId: o.mediaId ?? undefined,
-        color: o.color as (typeof OPTION_COLORS)[number],
-        shape: o.shape as (typeof OPTION_SHAPES)[number],
-        isCorrect: o.isCorrect,
-        correctOrderIndex: v.type === 'ordering' ? o.correctOrderIndex : undefined,
-        struck: struckOf(v, o) || undefined,
-      })),
-    };
-  }
-  if (v.type === 'text_input') {
-    return {
-      ...base,
-      acceptedAnswers: v.acceptedAnswers
-        .filter((a) => a.text.trim())
-        .map((a) => ({ text: a.text })),
-    };
-  }
-  if (v.type === 'numeric') {
-    return {
-      ...base,
-      numericValue: v.numericValue ?? undefined,
-      numericTolerance: v.numericTolerance == null ? undefined : Math.max(0, v.numericTolerance),
-    };
-  }
-  return base;
+  // Its answers, as its mode sends them: options, accepted texts, a number.
+  return {
+    ...base,
+    ...answerModeModel(caps.answerMode).payload(v, caps, (o) => struckOf(v, o)),
+  };
 }
 
 /** The question's form, created here so that its sections share its type. */

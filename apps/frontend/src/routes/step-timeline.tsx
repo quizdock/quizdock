@@ -1,19 +1,12 @@
 import {
-  MessageCircle,
   Clock,
   Eraser,
   Eye,
   GanttChart,
-  Image as ImageIcon,
   LayoutTemplate,
-  CircleSlash2,
-  Lightbulb,
   List,
-  Music,
   Plus,
   RotateCcw,
-  Sparkles,
-  Video,
   Volume2,
 } from 'lucide-react';
 import { type CSSProperties, type ReactNode, useEffect, useState } from 'react';
@@ -21,6 +14,7 @@ import { type TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Tooltip } from '@/components/ui/tooltip';
+import { drawerOf, elementKindUi } from '@/steps/element-kind-ui';
 import { cn } from '@/lib/utils';
 import type { StepView } from '@quiz-dock/contracts';
 import { mediaControllerDescribe } from '../api/generated/media/media';
@@ -456,20 +450,15 @@ function Element({
   const height = bottom - top;
   // The split between the two rows, from the element's own top.
   const split = ROW.channel + ROW.gap / 2 - top;
-  const soft =
-    e.kind === 'image' ||
-    e.kind === 'reveal' ||
-    e.kind === 'explanation' ||
-    e.kind === 'hint' ||
-    e.kind === 'fifty';
+  // How its kind is drawn: light for what shows or happens, full for a media that plays.
+  const ui = elementKindUi(e.kind);
+  const { soft } = ui;
   const fill = (color: string) => (soft ? mix(color, 28) : color);
-  const background =
-    e.kind === 'reveal'
-      ? // Blurred to sharp: the picture's colour comes in along it.
-        `linear-gradient(90deg, ${mix(VISUAL, 8)}, ${mix(VISUAL, 55)})`
-      : visual && audio
-        ? `linear-gradient(${fill(VISUAL)} 0 ${split}px, ${fill(AUDIO)} ${split}px)`
-        : fill(visual ? VISUAL : AUDIO);
+  const background = ui.fill
+    ? ui.fill(visual ? VISUAL : AUDIO, mix)
+    : visual && audio
+      ? `linear-gradient(${fill(VISUAL)} 0 ${split}px, ${fill(AUDIO)} ${split}px)`
+      : fill(visual ? VISUAL : AUDIO);
   const border = visual ? VISUAL : AUDIO;
   const { tip, label, Icon } = elementText(e, t);
   const style: CSSProperties = {
@@ -572,47 +561,12 @@ export function useAssetDurationMs(id: string | null): number | null {
 
 /** What an element is called, in its tooltip and on its shape, and its icon: one wording for both views. */
 function elementText(e: TimelineElement, t: TFunction<'editor'>) {
-  const audio = e.audioTo !== null;
   const seconds = e.lengthS === null ? null : round(e.lengthS);
-  const tip =
-    e.kind === 'image'
-      ? t('timeline.element.image')
-      : e.kind === 'explanation'
-        ? t('timeline.element.explanation')
-        : e.kind === 'hint'
-          ? t('timeline.element.hint', { seconds: round(e.from) })
-          : e.kind === 'fifty'
-            ? t('timeline.element.fifty', { seconds: round(e.from) })
-            : e.kind === 'reveal'
-              ? t('timeline.element.reveal', { seconds })
-              : e.kind === 'video'
-                ? e.loop
-                  ? t('timeline.element.videoLoop')
-                  : seconds === null
-                    ? t('timeline.element.unknown')
-                    : t(audio ? 'timeline.element.video' : 'timeline.element.videoMuted', {
-                        seconds,
-                      })
-                : seconds === null
-                  ? t('timeline.element.unknown')
-                  : t('timeline.element.audio', { seconds });
-  const Icon =
-    e.kind === 'video'
-      ? Video
-      : e.kind === 'audio'
-        ? Music
-        : e.kind === 'reveal'
-          ? Sparkles
-          : e.kind === 'explanation'
-            ? MessageCircle
-            : e.kind === 'hint'
-              ? Lightbulb
-              : e.kind === 'fifty'
-                ? CircleSlash2
-                : ImageIcon;
-  const label =
-    e.kind === 'audio' ? (seconds === null ? '' : `${seconds} s`) : t(`timeline.label.${e.kind}`);
-  return { tip, label, Icon, seconds };
+  const ui = elementKindUi(e.kind);
+  const timed = { atS: round(e.from), seconds, loop: e.loop, sounds: e.audioTo !== null };
+  const tip = ui.tip(timed, t);
+  const label = ui.label ? ui.label(timed) : t(`timeline.label.${e.kind}`);
+  return { tip, label, Icon: ui.icon, seconds };
 }
 
 /**
@@ -700,7 +654,8 @@ function StepList({ model, edit }: { model: Model; edit: TimelineEditing }) {
       </thead>
       <tbody>
         {rows.map((r) => {
-          const opens = r.key === 'reveal' ? 'image' : r.key;
+          // A kind set in another's drawer opens that one (the reveal, its picture's).
+          const opens = drawerOf(r.key);
           const selected = edit.selected === opens;
           return (
             <tr

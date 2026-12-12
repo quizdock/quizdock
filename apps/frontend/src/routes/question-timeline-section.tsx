@@ -1,11 +1,9 @@
 import {
   type Audio,
-  capabilitiesOf,
   effectiveTimeLimitS,
   elementAllowed,
+  type ElementKindName,
   elementRefusal,
-  FIFTY_PENALTY_DEFAULT,
-  HINT_PENALTY_DEFAULT,
   mediaPositionRefusal,
   stepFacts,
   TIME_LIMIT_BY_TYPE,
@@ -15,16 +13,19 @@ import {
 import { useStore } from '@tanstack/react-form';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MarkdownEditor } from '@/components/markdown-editor';
 import { FieldMessage } from '@/components/ui/field-message';
 import type { FieldIssue } from '@/lib/question-issues';
+import { drawerOf } from '@/steps/element-kind-ui';
 import { cn } from '@/lib/utils';
 import { appConfig } from '../config';
 import { MediaDetailsFields, MediaUpload, type UploadedMedia } from './media-upload';
 import { mediaHasSound, type QuestionFormApi, READ_DELAY_DEFAULT_MS } from './question-form-model';
-import { FiftyFields } from './fifty-fields';
-import { HintFields } from './hint-fields';
-import { PictureStyleFields, REVEAL_DEFAULT_S } from './picture-style-fields';
+import { PictureStyleFields } from './picture-style-fields';
+import {
+  carriedKinds,
+  QUESTION_ELEMENT_EDITORS,
+  questionElementEditor,
+} from './question-element-editors';
 import { WaveformSizeField } from './sound-fields';
 import { QuestionTimingFields } from './question-timing-section';
 import { StepTimeline, type TimelineSelection, useAssetDurationMs } from './step-timeline';
@@ -97,9 +98,10 @@ export function QuestionTimelineSection({
     setMedia({ visual: hasVideo ? null : visual, audio: track } as QuestionMedia);
   };
   const revealDelayS = useStore(form.store, (s) => s.values.revealDelayS);
-  const explanation = useStore(form.store, (s) => s.values.answerExplanation);
-  // A poll explains nothing: it has no right answer.
-  const explains = capabilitiesOf(type).graded && explanation.trim() !== '';
+  // The kinds it carries besides its media, each said by its editor.
+  const carriedKey = useStore(form.store, (s) => carriedKinds(s.values).join(' '));
+  const carried = carriedKey.split(' ').filter(Boolean) as ElementKindName[];
+  const explains = carried.includes('explanation');
   const hint = useStore(form.store, (s) => s.values.hint);
   // Its sound's length (its own, or its video's), from the library: its place on the timeline.
   const hintSoundMs = useAssetDurationMs(hint?.audioMediaId ?? hint?.videoMediaId ?? null);
@@ -110,25 +112,17 @@ export function QuestionTimelineSection({
   const facts = stepFacts({
     step: 'question',
     type,
-    elements: [
-      media.visual?.kind,
-      media.audio && 'audio',
-      media.visual?.kind === 'image' && !!mediaStyle.revealS && 'reveal',
-      !!hint && 'hint',
-      !!fifty && 'fifty',
-      explains && 'explanation',
-    ],
+    elements: [media.visual?.kind, media.audio && 'audio', ...carried],
     wrongOptions: wrongCount,
   });
   const refusal = (code: string | null) =>
     code ? t(`timeline.${code}` as 'timeline.layoutNeedsVisual') : null;
-  // Taken away, its struck answers go with it.
-  const removeFifty = () => {
-    form.setFieldValue('fifty', null);
-    form.setFieldValue(
-      'options',
-      form.state.values.options.map((o) => ({ ...o, struck: false })),
-    );
+  // Every kind taken away by its editor, with what goes with it (one left behind by a
+  // change of type too); its content kept when asked.
+  const removeElements = (keepContent: boolean) => {
+    for (const editor of Object.values(QUESTION_ELEMENT_EDITORS)) {
+      if (!(keepContent && editor.content)) editor.remove(form);
+    }
   };
   const defaultS = TIME_LIMIT_BY_TYPE[type];
   // Already at its type's defaults: nothing to bring back.
@@ -138,28 +132,25 @@ export function QuestionTimelineSection({
     timeLimitS === defaultS &&
     !listenFirst &&
     revealDelayS === null &&
-    !hint &&
-    !fifty &&
+    // Its content (an explanation) is not the timeline's to bring back.
+    carried.every((kind) => questionElementEditor(kind)?.content) &&
     Object.keys(mediaStyle).length === 0;
   const reset = () => {
+    removeElements(true);
     form.setFieldValue('media', { visual: null, audio: null });
     form.setFieldValue('mediaStyle', {});
     form.setFieldValue('timerAfterMedia', false);
     form.setFieldValue('timeLimitS', defaultS);
     form.setFieldValue('revealDelayS', null);
-    form.setFieldValue('hint', null);
-    removeFifty();
     setSelected(null);
   };
   // Every element off the timeline: its media and their reveal, the hint, the 50:50, the
   // explanation. Its time stays: that is the reset's.
   const clear = () => {
+    removeElements(false);
     form.setFieldValue('media', { visual: null, audio: null });
     form.setFieldValue('mediaStyle', {});
     form.setFieldValue('timerAfterMedia', false);
-    form.setFieldValue('hint', null);
-    form.setFieldValue('answerExplanation', '');
-    removeFifty();
     setSelected(null);
   };
 
@@ -167,6 +158,10 @@ export function QuestionTimelineSection({
   const choices: AddChoice[] = (
     ['image', 'video', 'reveal', 'hint', 'fifty', 'explanation', 'audio'] as const
   ).map((kind) => ({ kind, refused: refusal(elementRefusal(kind, facts)) }));
+
+  // The selected kind's own editor, and whether the question carries one.
+  const editor = selected && selected !== 'time' ? questionElementEditor(selected) : undefined;
+  const has = !!selected && (carried as string[]).includes(selected);
 
   return (
     <div id="qf-media" className="flex flex-col gap-1.5">
@@ -194,11 +189,11 @@ export function QuestionTimelineSection({
         })}
         edit={{
           selected,
-          // The reveal is the picture's: its panel holds it.
-          onSelect: (s) => setSelected(s === 'reveal' ? 'image' : s),
+          // A kind set in another's drawer opens that one (the reveal, its picture's).
+          onSelect: (s) => setSelected(drawerOf(s)),
           onAdd: () => setAdding(true),
           view: { value: view, onChange: setView },
-          onClear: visual || audio || hint || fifty || explains ? clear : null,
+          onClear: visual || audio || carried.length > 0 ? clear : null,
           reset: atDefaults
             ? null
             : { type: t(`questionType.${type}`), seconds: defaultS, run: reset },
@@ -228,34 +223,9 @@ export function QuestionTimelineSection({
         choices={choices}
         onPick={(kind) => {
           setAdding(false);
-          if (kind === 'hint') {
-            // Halfway through the answers, at the default penalty: a starting point.
-            form.setFieldValue('hint', {
-              text: '',
-              afterS: Math.floor(timeLimitS / 2),
-              penaltyPct: HINT_PENALTY_DEFAULT,
-            });
-            setSelected('hint');
-          } else if (kind === 'fifty') {
-            // Two thirds through the answers, every wrong answer struck but the last: a
-            // starting point the author changes at will.
-            const lastWrong = options.reduce((last, o, i) => (o.isCorrect ? last : i), -1);
-            form.setFieldValue('fifty', {
-              afterS: Math.floor((timeLimitS * 2) / 3),
-              penaltyPct: FIFTY_PENALTY_DEFAULT,
-            });
-            form.setFieldValue(
-              'options',
-              options.map((o, i) => ({ ...o, struck: !o.isCorrect && i !== lastWrong })),
-            );
-            setSelected('fifty');
-          } else if (kind === 'reveal') {
-            form.setFieldValue('mediaStyle', {
-              ...mediaStyle,
-              revealS: Math.min(REVEAL_DEFAULT_S, timeLimitS),
-            });
-            setSelected('image');
-          } else setSelected(kind);
+          // Put on at its kind's starting values, when it has some; then its drawer.
+          questionElementEditor(kind)?.add?.(form);
+          setSelected(drawerOf(kind));
         }}
         onClose={() => setAdding(false)}
       />
@@ -269,52 +239,20 @@ export function QuestionTimelineSection({
             mediaTailS={mediaTailS}
           />
         </ElementPanel>
-      ) : selected === 'hint' && hint ? (
+      ) : editor?.Fields && (editor.opensEmpty || has) ? (
         <ElementPanel
-          title={t('timeline.choice.hint')}
-          onClose={() => setSelected(null)}
-          onRemove={() => {
-            form.setFieldValue('hint', null);
-            setSelected(null);
-          }}
-        >
-          <HintFields form={form} timeLimitS={timeLimitS} />
-        </ElementPanel>
-      ) : selected === 'fifty' && fifty ? (
-        <ElementPanel
-          title={t('timeline.choice.fifty')}
-          onClose={() => setSelected(null)}
-          onRemove={() => {
-            removeFifty();
-            setSelected(null);
-          }}
-        >
-          <FiftyFields form={form} timeLimitS={timeLimitS} />
-        </ElementPanel>
-      ) : selected === 'explanation' ? (
-        <ElementPanel
-          title={t('timeline.choice.explanation')}
+          title={t(`timeline.choice.${selected as ElementKindName}`)}
           onClose={() => setSelected(null)}
           onRemove={
-            explains
+            has
               ? () => {
-                  form.setFieldValue('answerExplanation', '');
+                  editor.remove(form);
                   setSelected(null);
                 }
               : undefined
           }
         >
-          <form.Field name="answerExplanation">
-            {(field) => (
-              <MarkdownEditor
-                aria-label={t('questionForm.answerExplanationLabel')}
-                value={field.state.value}
-                onChange={field.handleChange}
-                placeholder={t('questionForm.answerExplanationPlaceholder')}
-              />
-            )}
-          </form.Field>
-          <p className="text-muted-foreground text-xs">{t('timeline.explanationHint')}</p>
+          <editor.Fields form={form} timeLimitS={timeLimitS} />
         </ElementPanel>
       ) : selected === 'image' || selected === 'video' || selected === 'audio' ? (
         <ElementPanel

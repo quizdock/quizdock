@@ -1,7 +1,6 @@
 import { TILE_RATIO } from '@quiz-dock/contracts';
 import { appConfig } from '../config';
 import { Check } from 'lucide-react';
-import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Markdown } from '@/components/markdown';
 import { COLOR_BG, OPTION_BG_FALLBACK } from '@/lib/option-style';
@@ -9,16 +8,10 @@ import { cn } from '@/lib/utils';
 import type { QuizDetailDtoQuestionsItem, QuizDetailDtoSlidesItem } from '../api/generated/model';
 import { ShapeIcon } from '@/components/shape-icon';
 import { mediaUrl } from '@/lib/media-url';
-
-/** One property: its name, then what it is set to. */
-function Row({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="grid grid-cols-[10rem_minmax(0,1fr)] gap-3 border-b py-2 text-sm last:border-b-0">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="min-w-0">{children}</dd>
-    </div>
-  );
-}
+import { capsOf } from '@/steps/step-caps';
+import { answerModeEditor } from './answer-mode-editors';
+import { answerModeModel } from './answer-mode-model';
+import { PropertyRow as Row } from './property-row';
 
 /**
  * How a question is run, read-only: its type and what it means, its answers and
@@ -29,7 +22,10 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
   const { t } = useTranslation(['editor', 'live']);
   const media = q.media;
   // The wrong answers greyed, when the question has right ones (not a poll, not an order).
-  const markWrong = q.type !== 'ordering' && q.options.some((o) => o.isCorrect);
+  const caps = capsOf(q);
+  const mode = answerModeModel(caps.answerMode);
+  const { Summary } = answerModeEditor(caps.answerMode);
+  const markWrong = mode.marksWrong && q.options.some((o) => o.isCorrect);
   // The types that have a scoring variant name theirs; the others have none to show.
   const scoringLabel = t(`questionForm.scoring.${q.type}.${q.scoring}`, { defaultValue: '' });
   return (
@@ -46,7 +42,7 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
           <ul className="flex flex-col gap-1">
             {[...q.options]
               .sort((a, b) =>
-                q.type === 'ordering'
+                mode.ranked
                   ? (a.correctOrderIndex ?? 0) - (b.correctOrderIndex ?? 0)
                   : a.orderIndex - b.orderIndex,
               )
@@ -70,7 +66,7 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
                       style={{ aspectRatio: TILE_RATIO }}
                     />
                   ) : null}
-                  {q.type === 'ordering' && o.correctOrderIndex != null ? (
+                  {mode.ranked && o.correctOrderIndex != null ? (
                     <span className="text-muted-foreground tabular-nums">
                       {o.correctOrderIndex + 1}.
                     </span>
@@ -93,7 +89,7 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
                 </li>
               ))}
           </ul>
-          {q.type === 'ordering' ? (
+          {mode.ranked ? (
             <span className="text-muted-foreground mt-1 block text-xs">
               {t('readOnly.props.orderShown')}
             </span>
@@ -101,22 +97,10 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
         </Row>
       ) : null}
 
-      {q.type === 'text_input' ? (
-        <Row label={t('questionForm.acceptedAnswersLegend')}>
-          {q.acceptedAnswers.map((a) => a.text).join(' · ') || '—'}
-        </Row>
-      ) : null}
+      {/* What its mode has besides options: accepted texts, a number. */}
+      {Summary ? <Summary question={q} caps={caps} /> : null}
 
-      {q.type === 'numeric' ? (
-        <Row label={t('questionForm.numericValueLabel')}>
-          {q.numericValue ?? '—'}
-          {q.numericTolerance && Number(q.numericTolerance) !== 0
-            ? ` (${t('questionForm.numericToleranceLabel')} ${q.numericTolerance})`
-            : ''}
-        </Row>
-      ) : null}
-
-      {q.type !== 'poll' ? (
+      {caps.graded ? (
         <Row label={t('questionForm.pointsLabel')}>
           {t(`questionForm.pointsMode.${q.pointsMode}`, { defaultValue: q.pointsMode })}
           {scoringLabel ? (

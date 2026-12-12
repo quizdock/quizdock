@@ -8,7 +8,6 @@ import {
   OptionTiles,
   Podium,
   QuestionClockBar,
-  RevealAnswer,
   SlideView,
   TYPE_BASE,
 } from './live-components';
@@ -20,6 +19,8 @@ import { OpeningCountdown } from './opening-countdown';
 import { PhoneHint } from './phone-hint';
 import { useQuestionClock } from './use-countdown';
 import type { GameView } from './use-game-session';
+import { capsOf } from '@/steps/step-caps';
+import { RevealAnswer } from './answer-modes';
 
 /**
  * What a participant sees right now, read-only, from the host's own view of the
@@ -69,7 +70,7 @@ export function ParticipantPreview({
             label={q.listenFirst ? t('player.listenFirst') : t('player.readQuestion')}
             paused
           />
-        ) : q.type === 'image_choice' ? (
+        ) : capsOf(q).mediaOptions ? (
           <ImageChoiceGrid options={q.options ?? []} disabled />
         ) : q.options?.length ? (
           <OptionTiles options={q.options} disabled />
