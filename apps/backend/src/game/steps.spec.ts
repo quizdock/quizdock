@@ -220,6 +220,9 @@ describe('several slides before one question', () => {
     expect(liveStepKey(at('ANSWERING', 1))).toBe('q1');
     expect(liveStepKey(at('LEADERBOARD', 1))).toBe('q1');
     expect(liveStepKey(at('LOBBY', -1))).toBe('');
+    // A step still waited for is not on screen yet.
+    expect(liveStepKey(at('MEDIA_LOADING', 1, { slideIndex: 1 }))).toBe('');
+    expect(liveStepKey(at('MEDIA_LOADING', 1))).toBe('');
     expect(liveStepKey(at('PODIUM', 1))).toBe('');
   });
 

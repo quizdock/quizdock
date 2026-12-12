@@ -50,6 +50,10 @@ export function stepAfter(
   return at < 0 ? null : (steps[at + 1] ?? null);
 }
 
+/** A step of the sequence as the host's navigation names it: `q<i>`, `s<i>`. */
+const keyOf = (step: PreloadStep): string =>
+  step.slideIndex === undefined ? `q${step.questionIndex}` : `s${step.slideIndex}`;
+
 /** `q<i>` / `s<i>` ↔ GameStep. */
 export function stepKey(step: GameStep): string {
   return 'slideIndex' in step ? `s${step.slideIndex}` : `q${step.questionIndex}`;
@@ -193,9 +197,7 @@ export function standingsFollow(snapshot: QuizSnapshot, index: number): boolean 
 /** The step the live position sits on (`q<i>` / `s<i>`), '' in the lobby or at the podium. */
 export function liveStepKey(meta: GameMeta): string {
   const position = positionOf(meta);
-  if (!position || position.phase === 'mediaWait') return '';
-  const { step } = position;
-  return step.slideIndex === undefined ? `q${step.questionIndex}` : `s${step.slideIndex}`;
+  return !position || position.phase === 'mediaWait' ? '' : keyOf(position.step);
 }
 
 /**
@@ -203,9 +205,7 @@ export function liveStepKey(meta: GameMeta): string {
  * question come first, then the question once its reveal happened.
  */
 export function playedSteps(meta: GameMeta, snapshot: QuizSnapshot): string[] {
-  const steps = sequenceOf(snapshot).map((step) =>
-    step.slideIndex === undefined ? `q${step.questionIndex}` : `s${step.slideIndex}`,
-  );
+  const steps = sequenceOf(snapshot).map(keyOf);
   const liveKey = liveStepKey(meta);
   if (meta.state === GameState.Podium) return steps;
   const at = steps.indexOf(liveKey);
