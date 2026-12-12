@@ -8,3 +8,4 @@ export * from './rules';
 export * from './anchors';
 export * from './element-kinds';
 export * from './layouts';
+export * from './zones';

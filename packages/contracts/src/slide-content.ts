@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { backgroundStyleSchema, gradientSchema } from './background';
 import { MEDIA_POSITIONS, mediaStyleSchema, WAVEFORM_SIZES } from './question-media';
 import { SLIDE_TWO_SOUNDS, SLIDE_TWO_VISUALS } from './slide-media';
+import { isSlideArrangement, layoutBlocks, stepZonesSchema, zonesRefusal } from './steps/zones';
 
 const blockId = z.string().min(1).max(64);
 
@@ -53,6 +54,12 @@ export type SlideBlockInput = z.infer<typeof slideBlockSchema>;
 export const slideContentSchema = z
   .object({
     blocks: z.array(slideBlockSchema).max(30).default([]),
+    /**
+     * Its layout and what its zones hold (SPECIFICATIONS-STEP-MODEL §5), in place of
+     * blocks: it is then drawn by the blocks that layout lays out (`layoutBlocks`).
+     */
+    layout: z.string().min(1).max(80).nullable().optional(),
+    zones: stepZonesSchema.nullable().optional(),
     mediaId: z.string().length(26).nullable().optional(),
     gradient: gradientSchema.nullable().optional(),
     /** How the background is laid (docs/themes.md); null: today's cover. */
@@ -74,6 +81,27 @@ export const slideContentSchema = z
     // Auto-mode display time: null = engine default, 0 = manual override, else seconds.
     displayDelayS: z.number().int().min(0).max(600).nullable().optional(),
   })
+  // A layout arranges the slide's content: one a slide may store, in place of blocks.
+  .refine((d) => !d.layout || isSlideArrangement(d.layout), {
+    message: 'slide.layout_unknown',
+    path: ['layout'],
+  })
+  .refine((d) => !(d.layout && d.blocks.length > 0), {
+    message: 'slide.layout_with_blocks',
+    path: ['blocks'],
+  })
+  .refine((d) => !(d.zones && !d.layout), {
+    message: 'slide.zones_without_layout',
+    path: ['zones'],
+  })
+  .refine(
+    (d) =>
+      !(d.layout && d.zones && isSlideArrangement(d.layout) && zonesRefusal(d.layout, d.zones)),
+    {
+      message: 'slide.zone_unknown',
+      path: ['zones'],
+    },
+  )
   .refine((d) => !(d.mediaId && d.gradient), {
     message: 'slide.background_conflict',
     path: ['gradient'],
@@ -94,6 +122,9 @@ export type SlideContent = z.infer<typeof slideContentSchema>;
 /** What completeness reads of a slide: its payload, or a stored row. */
 export interface SlideCompletenessInput {
   blocks: unknown[];
+  /** Its layout and zones, when it takes one: its blocks are then theirs. */
+  layout?: string | null;
+  zones?: unknown;
   mediaId?: string | null;
   gradient?: unknown;
   imageMediaId?: string | null;
@@ -104,8 +135,13 @@ export interface SlideCompletenessInput {
 export function slideIssues(
   s: SlideCompletenessInput,
 ): { code: string; path: (string | number)[] }[] {
+  const laid = s.layout ? layoutBlocks(s.layout, (s.zones ?? {}) as never) : null;
   const shows =
-    s.blocks.length > 0 || !!s.mediaId || !!s.gradient || !!s.imageMediaId || !!s.videoMediaId;
+    (laid ?? s.blocks).length > 0 ||
+    !!s.mediaId ||
+    !!s.gradient ||
+    !!s.imageMediaId ||
+    !!s.videoMediaId;
   return shows ? [] : [{ code: 'slide.empty', path: ['blocks'] }];
 }
 

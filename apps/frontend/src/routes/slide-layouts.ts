@@ -1,4 +1,6 @@
 import {
+  layoutBlocks,
+  layoutMediaPosition,
   type MediaPosition,
   type SketchPart,
   SLIDE_LAYOUTS,
@@ -25,26 +27,20 @@ export interface LayoutTexts {
   welcomeText: string;
 }
 
-const heading = (level: 1 | 2, text = '', align?: 'left'): SlideLeafBlock => ({
-  type: 'heading',
-  id: blockId(),
-  text,
-  level,
-  ...(align ? { align } : {}),
-});
-const text = (md = '', size?: 'small' | 'large', align?: 'left' | 'right'): SlideLeafBlock => ({
-  type: 'text',
-  id: blockId(),
-  md,
-  ...(size ? { size } : {}),
-  ...(align ? { align } : {}),
-});
 const media = (): SlideLeafBlock => ({ type: 'media', id: blockId() });
-const columns = (cols: SlideLeafBlock[][]): SlideBlock => ({
-  type: 'columns',
-  id: blockId(),
-  columns: cols,
-});
+
+/** A layout's blocks, as the editor writes in them: each under an id of its own. */
+function fresh(blocks: SlideBlock[]): SlideBlock[] {
+  return blocks.map((b) =>
+    b.type === 'columns'
+      ? {
+          ...b,
+          id: blockId(),
+          columns: b.columns.map((c) => c.map((l) => ({ ...l, id: blockId() }))),
+        }
+      : { ...b, id: blockId() },
+  );
+}
 
 /** Whether a slide's blocks hold nothing yet: a layout may lay its own out. */
 export function blocksEmpty(blocks: SlideBlock[]): boolean {
@@ -71,63 +67,11 @@ export function applyLayout(
   blocks: SlideBlock[],
   texts: LayoutTexts,
 ): { blocks: SlideBlock[]; mediaPosition: MediaPosition } {
+  // Those that arrange the content: every place of theirs, to be written in.
+  const zones = id === 'welcome' ? { title: texts.welcomeTitle, text: texts.welcomeText } : {};
+  const laid = layoutBlocks(id, zones, { placeholders: true });
+  if (laid) return { blocks: fresh(laid), mediaPosition: layoutMediaPosition(id) };
   switch (id) {
-    case 'title':
-      return { blocks: [heading(1)], mediaPosition: 'behind' };
-    case 'titleSubtitle':
-      return { blocks: [heading(1), heading(2)], mediaPosition: 'behind' };
-    case 'titleText':
-      return { blocks: [heading(1), text()], mediaPosition: 'behind' };
-    case 'titleTextMedia':
-      return { blocks: [heading(1), text(), media()], mediaPosition: 'bottom' };
-    case 'mediaTitle':
-      return { blocks: [media(), heading(1)], mediaPosition: 'bottom' };
-    case 'textMedia':
-      return {
-        blocks: [columns([[heading(2, '', 'left'), text('', undefined, 'left')], [media()]])],
-        mediaPosition: 'bottom',
-      };
-    case 'mediaText':
-      return {
-        blocks: [columns([[media()], [heading(2, '', 'left'), text('', undefined, 'left')]])],
-        mediaPosition: 'bottom',
-      };
-    case 'behindTitle':
-      return { blocks: [heading(1)], mediaPosition: 'behind' };
-    case 'mediaAlone':
-      return { blocks: [], mediaPosition: 'alone' };
-    case 'twoColumns':
-      return {
-        blocks: [
-          columns([
-            [heading(2), text()],
-            [heading(2), text()],
-          ]),
-        ],
-        mediaPosition: 'behind',
-      };
-    case 'titleTwoColumns':
-      return { blocks: [heading(1), columns([[text()], [text()]])], mediaPosition: 'behind' };
-    case 'threeColumns':
-      return {
-        blocks: [
-          columns([
-            [heading(2), text()],
-            [heading(2), text()],
-            [heading(2), text()],
-          ]),
-        ],
-        mediaPosition: 'behind',
-      };
-    case 'section':
-      return { blocks: [heading(2), heading(1)], mediaPosition: 'behind' };
-    case 'quote':
-      return { blocks: [text('', 'large'), text('', 'small', 'right')], mediaPosition: 'behind' };
-    case 'welcome':
-      return {
-        blocks: [heading(1, texts.welcomeTitle), text(texts.welcomeText)],
-        mediaPosition: 'behind',
-      };
     case 'mediaAbove':
       return { blocks: [media(), ...withoutMedia(blocks)], mediaPosition: 'bottom' };
     case 'mediaBelow':
@@ -141,5 +85,7 @@ export function applyLayout(
       return { blocks, mediaPosition: 'behind' };
     case 'mediaOnly':
       return { blocks, mediaPosition: 'alone' };
+    default:
+      return { blocks, mediaPosition: layoutMediaPosition(id) };
   }
 }
