@@ -75,7 +75,6 @@ import {
   firstStepOf,
   preloadFor,
   snapshotHasMedia,
-  stepAfterSlide,
   stepHasPlayback,
   stepMediaForDevice,
 } from './preload';
@@ -100,6 +99,7 @@ import {
   playedSteps,
   slideStep,
   standingsFollow,
+  stepAfter,
   stepKey,
   stepRef,
   waitedStep,
@@ -305,7 +305,7 @@ export class GameEngine {
       }
       if (counting) await this.clearLobbyCountdown(ref);
       const snapshot = await this.requireSnapshot(ref.id, ref.pin);
-      await this.enterStep(ref, snapshot, 0);
+      await this.enterStep(ref, snapshot, firstStepOf(snapshot, 0));
       await this.announceListing(ref.pin);
     } catch (err) {
       await this.redis.del(lock); // nothing started: Start can be tried again
@@ -469,7 +469,7 @@ export class GameEngine {
         : meta.state === GameState.MediaLoading
           ? waitedStep(meta)
           : meta.state === GameState.SlideShow
-            ? stepAfterSlide(snapshot, meta.slideIndex ?? -1)
+            ? stepAfter(snapshot, { slideIndex: meta.slideIndex ?? -1 })
             : meta.state === GameState.Podium
               ? null
               : firstStepOf(snapshot, meta.currentIndex + 1);
@@ -519,9 +519,11 @@ export class GameEngine {
   private upcomingStep(meta: GameMeta, snapshot: QuizSnapshot): PreloadStep | null {
     if (meta.state === GameState.Lobby) return firstStepOf(snapshot, 0);
     if (meta.state === GameState.Reveal || meta.state === GameState.Leaderboard) {
-      return firstStepOf(snapshot, meta.currentIndex + 1);
+      return stepAfter(snapshot, { questionIndex: meta.currentIndex });
     }
-    if (meta.state === GameState.SlideShow) return stepAfterSlide(snapshot, meta.slideIndex ?? -1);
+    if (meta.state === GameState.SlideShow) {
+      return stepAfter(snapshot, { slideIndex: meta.slideIndex ?? -1 });
+    }
     if (meta.state === GameState.MediaLoading) return waitedStep(meta);
     return { questionIndex: Math.max(0, meta.currentIndex) };
   }
@@ -696,18 +698,21 @@ export class GameEngine {
   }
 
   /**
-   * Moves the sequence to question `index`: shows the slides anchored before it
-   * first (#7), then the question itself; past the last question, the podium.
+   * Moves the game to `step` of its sequence: a slide (#7) or a question; past the
+   * last step (null), the podium.
    */
-  private async enterStep(ref: GameRef, snapshot: QuizSnapshot, index: number): Promise<void> {
-    const slideIndex = snapshot.slides.findIndex((s) => s.beforeQuestionIndex === index);
-    if (slideIndex >= 0) {
-      await this.showSlide(ref, snapshot, slideIndex);
-    } else if (index >= snapshot.questions.length) {
+  private async enterStep(
+    ref: GameRef,
+    snapshot: QuizSnapshot,
+    step: PreloadStep | null,
+  ): Promise<void> {
+    if (!step) {
       const meta = await this.currentMeta(ref);
       if (meta) await this.toPodium(ref, meta);
+    } else if (step.slideIndex !== undefined) {
+      await this.showSlide(ref, snapshot, step.slideIndex);
     } else {
-      await this.beginQuestion(ref, snapshot, index);
+      await this.beginQuestion(ref, snapshot, step.questionIndex);
     }
   }
 
@@ -778,7 +783,7 @@ export class GameEngine {
     if (meta) await this.scheduleAutoNextIfNeeded(ref, meta);
     this.server.to(pin).emit('game:mode', await this.readMode(pin));
     // One step ahead: what comes after the slide loads while it shows.
-    await this.emitPreload(ref, snapshot, stepAfterSlide(snapshot, slideIndex));
+    await this.emitPreload(ref, snapshot, stepAfter(snapshot, { slideIndex }));
     await this.sendReadiness(pin);
   }
 
@@ -1030,7 +1035,7 @@ export class GameEngine {
     }
     await this.emitHostScores(ref, sockets);
     // What comes next, fetched by every device while the leaderboard is up.
-    await this.emitPreload(ref, snapshot, firstStepOf(snapshot, index + 1));
+    await this.emitPreload(ref, snapshot, stepAfter(snapshot, { questionIndex: index }));
     await this.sendReadiness(pin);
   }
 
@@ -1142,23 +1147,19 @@ export class GameEngine {
     }
     const snapshot = await this.requireSnapshot(meta.id, pin);
     if (meta.state === GameState.SlideShow) {
-      // Next slide sharing the anchor, else the anchored question (or the podium).
-      const current = meta.slideIndex ?? 0;
-      const following = snapshot.slides[current + 1];
-      if (following && following.beforeQuestionIndex === meta.currentIndex) {
-        await this.showSlide(ref, snapshot, current + 1);
-      } else if (meta.currentIndex >= meta.totalQuestions) {
-        await this.toPodium(ref, meta);
-      } else {
-        await this.beginQuestion(ref, snapshot, meta.currentIndex);
-      }
+      // The next slide before the same question, else that question (or the podium).
+      await this.enterStep(
+        ref,
+        snapshot,
+        stepAfter(snapshot, { slideIndex: meta.slideIndex ?? 0 }),
+      );
       return;
     }
     if (meta.state === GameState.Reveal && standingsFollow(snapshot, meta.currentIndex)) {
       await this.toStandings(ref, meta, snapshot);
       return;
     }
-    await this.enterStep(ref, snapshot, meta.currentIndex + 1);
+    await this.enterStep(ref, snapshot, stepAfter(snapshot, { questionIndex: meta.currentIndex }));
   }
 
   /**
@@ -1459,7 +1460,7 @@ export class GameEngine {
       await this.emitPreload(ref, snapshot, waitedStep(meta), socket);
     } else if (meta.state === GameState.SlideShow && snapshot && !meta.reviewStep) {
       // On a slide, what comes after it (a device arriving now fetches it too).
-      const next = stepAfterSlide(snapshot, meta.slideIndex ?? -1);
+      const next = stepAfter(snapshot, { slideIndex: meta.slideIndex ?? -1 });
       await this.emitPreload(ref, snapshot, next, socket);
     }
 

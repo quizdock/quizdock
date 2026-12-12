@@ -5,7 +5,9 @@ import {
   nextMusicPeriod,
   parseStepKey,
   playedSteps,
+  sequenceOf,
   standingsFollow,
+  stepAfter,
   stepKey,
   waitedStep,
 } from './steps';
@@ -68,6 +70,53 @@ describe('steps', () => {
       // At the podium: back to the last step played.
       expect(navFor(at('PODIUM', 2), snapshot).prev).toEqual({ slideIndex: 2 });
     });
+  });
+});
+
+describe('the sequence of a game', () => {
+  const shaped = (questions: number, anchors: number[]) =>
+    ({
+      questions: Array.from({ length: questions }, () => ({})),
+      slides: anchors.map((beforeQuestionIndex) => ({ beforeQuestionIndex })),
+    }) as unknown as QuizSnapshot;
+
+  it('each question after the slides before it, the closing slides last', () => {
+    expect(sequenceOf(shaped(2, [0, 1, 1, 2]))).toEqual([
+      { questionIndex: 0, slideIndex: 0 },
+      { questionIndex: 0 },
+      { questionIndex: 1, slideIndex: 1 },
+      { questionIndex: 1, slideIndex: 2 },
+      { questionIndex: 1 },
+      { questionIndex: 2, slideIndex: 3 },
+    ]);
+  });
+
+  it('a quiz of questions only, of slides only, of nothing', () => {
+    expect(sequenceOf(shaped(2, []))).toEqual([{ questionIndex: 0 }, { questionIndex: 1 }]);
+    expect(sequenceOf(shaped(0, [0, 0]))).toEqual([
+      { questionIndex: 0, slideIndex: 0 },
+      { questionIndex: 0, slideIndex: 1 },
+    ]);
+    expect(sequenceOf(shaped(0, []))).toEqual([]);
+  });
+
+  it('the step after another, a slide told by its own index; nothing after the last', () => {
+    const quiz = shaped(2, [0, 1, 1, 2]);
+    expect(stepAfter(quiz, { slideIndex: 0 })).toEqual({ questionIndex: 0 });
+    expect(stepAfter(quiz, { questionIndex: 0 })).toEqual({ questionIndex: 1, slideIndex: 1 });
+    expect(stepAfter(quiz, { slideIndex: 1 })).toEqual({ questionIndex: 1, slideIndex: 2 });
+    expect(stepAfter(quiz, { slideIndex: 2 })).toEqual({ questionIndex: 1 });
+    expect(stepAfter(quiz, { questionIndex: 1 })).toEqual({ questionIndex: 2, slideIndex: 3 });
+    expect(stepAfter(quiz, { slideIndex: 3 })).toBeNull();
+    expect(stepAfter(shaped(2, []), { questionIndex: 1 })).toBeNull();
+  });
+
+  it('nothing after a step the quiz does not hold', () => {
+    const quiz = shaped(2, [1]);
+    expect(stepAfter(quiz, { questionIndex: 2 })).toBeNull();
+    expect(stepAfter(quiz, { questionIndex: -1 })).toBeNull();
+    expect(stepAfter(quiz, { slideIndex: 1 })).toBeNull();
+    expect(stepAfter(quiz, { slideIndex: -1 })).toBeNull();
   });
 });
 

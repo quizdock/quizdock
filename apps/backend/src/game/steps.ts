@@ -14,6 +14,35 @@ import type { PreloadStep } from './preload';
  * state and its snapshot.
  */
 
+/**
+ * The game's sequence, in the order it is played: each question after the slides
+ * that precede it, the slides closing the quiz last. Past its end, the podium.
+ */
+export function sequenceOf(snapshot: QuizSnapshot): PreloadStep[] {
+  const steps: PreloadStep[] = [];
+  for (let questionIndex = 0; questionIndex <= snapshot.questions.length; questionIndex++) {
+    snapshot.slides.forEach((slide, slideIndex) => {
+      if (slide.beforeQuestionIndex === questionIndex) steps.push({ questionIndex, slideIndex });
+    });
+    if (questionIndex < snapshot.questions.length) steps.push({ questionIndex });
+  }
+  return steps;
+}
+
+/**
+ * The step played after `step` (a slide is told by its own index); null after the
+ * last one, where the podium follows, and for a step the sequence does not hold.
+ */
+export function stepAfter(snapshot: QuizSnapshot, step: GameStep): PreloadStep | null {
+  const steps = sequenceOf(snapshot);
+  const at = steps.findIndex((s) =>
+    'slideIndex' in step
+      ? s.slideIndex === step.slideIndex
+      : s.slideIndex === undefined && s.questionIndex === step.questionIndex,
+  );
+  return at < 0 ? null : (steps[at + 1] ?? null);
+}
+
 /** `q<i>` / `s<i>` ↔ GameStep. */
 export function stepKey(step: GameStep): string {
   return 'slideIndex' in step ? `s${step.slideIndex}` : `q${step.questionIndex}`;
@@ -85,14 +114,10 @@ export function liveStepKey(meta: GameMeta): string {
  * question come first, then the question once its reveal happened.
  */
 export function playedSteps(meta: GameMeta, snapshot: QuizSnapshot): string[] {
-  const steps: string[] = [];
+  const steps = sequenceOf(snapshot).map((step) =>
+    step.slideIndex === undefined ? `q${step.questionIndex}` : `s${step.slideIndex}`,
+  );
   const liveKey = liveStepKey(meta);
-  for (let q = 0; q <= snapshot.questions.length; q++) {
-    snapshot.slides.forEach((s, i) => {
-      if (s.beforeQuestionIndex === q) steps.push(`s${i}`);
-    });
-    if (q < snapshot.questions.length) steps.push(`q${q}`);
-  }
   if (meta.state === GameState.Podium) return steps;
   const at = steps.indexOf(liveKey);
   if (at < 0) return [];
@@ -124,20 +149,16 @@ export function navFor(
  * reading, or the podium. '' when the step cannot be said.
  */
 export function nextMusicPeriod(meta: GameMeta, snapshot: QuizSnapshot): MusicPeriod | '' {
-  const stepAt = (index: number): MusicPeriod => {
-    if (snapshot.slides.some((s) => s.beforeQuestionIndex === index)) return 'slide';
-    return index >= snapshot.questions.length ? 'podium' : 'reading';
-  };
+  const periodOf = (step: PreloadStep | null): MusicPeriod =>
+    !step ? 'podium' : step.slideIndex === undefined ? 'reading' : 'slide';
   if (meta.state === GameState.SlideShow) {
-    const following = snapshot.slides[(meta.slideIndex ?? 0) + 1];
-    if (following && following.beforeQuestionIndex === meta.currentIndex) return 'slide';
-    return meta.currentIndex >= meta.totalQuestions ? 'podium' : 'reading';
+    return periodOf(stepAfter(snapshot, { slideIndex: meta.slideIndex ?? 0 }));
   }
   if (meta.state === GameState.Reveal && standingsFollow(snapshot, meta.currentIndex)) {
     return 'reveal';
   }
   if (meta.state === GameState.Reveal || meta.state === GameState.Leaderboard) {
-    return stepAt(meta.currentIndex + 1);
+    return periodOf(stepAfter(snapshot, { questionIndex: meta.currentIndex }));
   }
   return '';
 }
