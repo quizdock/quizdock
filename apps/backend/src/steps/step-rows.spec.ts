@@ -1,5 +1,5 @@
 import { questionStep, slideStep } from './testing/step-fixtures';
-import { sequenceOf, splitSteps, withQuestionAdded } from './step-rows';
+import { sequenceOf, splitSteps, withQuestionAdded, withQuestionsOrdered } from './step-rows';
 
 describe('a quiz’s steps read as its questions and slides', () => {
   const steps = [
@@ -48,6 +48,10 @@ describe('a quiz’s steps read as its questions and slides', () => {
       multiSelect: false,
     });
     expect(question.numericValue?.toNumber()).toBe(4.5);
+  });
+
+  it('moves a question with the slides before it, the closing slides staying last', () => {
+    expect(withQuestionsOrdered(steps, ['q2', 'q1'])).toEqual(['q2', 's1', 's2', 'q1', 's3']);
   });
 
   it('adds a question after the last one, before the slides closing the quiz', () => {

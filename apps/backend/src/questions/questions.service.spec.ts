@@ -1,5 +1,4 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
 import type { MediaService } from '../media/media.service';
 import type { PrismaService } from '../prisma/prisma.service';
 import type { QuestionContent } from './dto/question-content.schema';
@@ -51,6 +50,8 @@ function makePrisma() {
       findMany: jest.fn<Promise<{ id: string; kind: string }[]>, [unknown?]>(async () => []),
     },
     $executeRaw: jest.fn(async () => 0) as Fn,
+    // The quiz's row, held while its sequence is written.
+    $queryRaw: jest.fn(async () => []) as Fn,
     $transaction: jest.fn() as Fn,
   };
 }
@@ -183,6 +184,20 @@ describe('QuestionsService', () => {
       ).rejects.toThrow(BadRequestException);
     });
 
+    it('rejects a question named twice: another one would be left out', async () => {
+      prisma.quiz.findFirst.mockResolvedValue({ id: 'quiz-1' });
+      ownedTwo();
+      await expect(
+        service.reorder(OWNER, 'quiz-1', {
+          items: [
+            { questionId: 'a', orderIndex: 0 },
+            { questionId: 'a', orderIndex: 1 },
+          ],
+        }),
+      ).rejects.toMatchObject({ response: { message: 'question.reorder_incomplete' } });
+      expect(prisma.$executeRaw).not.toHaveBeenCalled();
+    });
+
     it('rejette des positions non permutées', async () => {
       prisma.quiz.findFirst.mockResolvedValue({ id: 'quiz-1' });
       ownedTwo();
@@ -212,18 +227,6 @@ describe('QuestionsService', () => {
       expect(calls[0][2].every((pos) => pos < 0)).toBe(true);
       expect(calls[1][2]).toEqual([0, 1]);
     });
-  });
-
-  it('adds a question once more when another one took its place at the same time (audit B5)', async () => {
-    prisma.quiz.findFirst.mockResolvedValue({ id: 'quiz-1' });
-    prisma.step.aggregate
-      .mockResolvedValueOnce({ _max: { orderIndex: 2 } })
-      .mockResolvedValueOnce({ _max: { orderIndex: 3 } });
-    prisma.$transaction.mockRejectedValueOnce(
-      new Prisma.PrismaClientKnownRequestError('unique', { code: 'P2002', clientVersion: 't' }),
-    );
-    await service.add(OWNER, 'quiz-1', content());
-    expect(prisma.step.create.mock.calls.at(-1)?.[0].data.orderIndex).toBe(4);
   });
 
   describe('the background picture (audit B3)', () => {

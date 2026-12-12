@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { assertAssets, expectImage } from '../media/assert-assets';
-import { type MediaKind, Prisma, QuizStatus } from '@prisma/client';
+import { type MediaKind, QuizStatus } from '@prisma/client';
 import { MediaService } from '../media/media.service';
 import { PrismaService } from '../prisma/prisma.service';
 import {
@@ -19,8 +19,9 @@ import {
   placeSteps,
   type QuestionView,
   quizSteps,
-  sequenceOf,
+  heldSequence,
   withQuestionAdded,
+  withQuestionsOrdered,
   without,
 } from '../steps/step-rows';
 import { questionElements, questionStepColumns } from '../steps/step-writes';
@@ -50,20 +51,8 @@ export class QuestionsService {
   ) {}
 
   async add(ownerId: string, quizId: string, dto: QuestionContent) {
-    try {
-      return await this.addOnce(ownerId, quizId, dto);
-    } catch (err) {
-      // Another question took the last place at the same time (a double click, two
-      // tabs): the next place is free now. A second clash is reported as a conflict.
-      if (!(err instanceof Prisma.PrismaClientKnownRequestError) || err.code !== 'P2002') throw err;
-      return this.addOnce(ownerId, quizId, dto);
-    }
-  }
-
-  private async addOnce(ownerId: string, quizId: string, dto: QuestionContent) {
     await requireQuiz(this.prisma, quizId, ownerId);
     await this.assertPlayableIfReady(quizId, dto);
-    const agg = await this.prisma.step.aggregate({ where: { quizId }, _max: { orderIndex: true } });
     const media = await resolveQuestionMedia(this.prisma, ownerId, dto.media);
     await assertOptionImages(
       this.prisma,
@@ -74,13 +63,11 @@ export class QuestionsService {
     // Its hint's media, the author's and of their kind (SPECIFICATIONS-HINTS).
     await assertAssets(this.prisma, ownerId, hintAssets(dto.hint));
     const id = await this.prisma.$transaction(async (tx) => {
-      // At the end of the questions, before the slides closing the quiz. Ids only: one
-      // query at a time on the transaction's connection (pg deprecates overlapping ones).
-      const steps = await tx.step.findMany({
-        where: { quizId },
-        orderBy: { orderIndex: 'asc' },
-        select: { id: true, type: true },
-      });
+      // At the end of the questions, before the slides closing the quiz. The sequence is
+      // held: two questions added at once (a double click, two tabs) follow one another
+      // (audit B5).
+      const steps = await heldSequence(tx, quizId);
+      const agg = await tx.step.aggregate({ where: { quizId }, _max: { orderIndex: true } });
       const created = await tx.step.create({
         data: { quizId, ...questionStepCreate(dto, (agg._max.orderIndex ?? -1) + 1, media) },
         // Its relations are read after: inside the transaction, Prisma would fetch them
@@ -177,29 +164,36 @@ export class QuestionsService {
 
   async reorder(ownerId: string, quizId: string, dto: ReorderQuestionsDto) {
     await requireQuiz(this.prisma, quizId, ownerId);
-    const { questions: owned, slides } = await quizSteps(this.prisma, quizId);
-    const ownedIds = new Set(owned.map((q) => q.id));
     const { items } = dto;
-    if (items.length !== ownedIds.size) {
-      throw new BadRequestException('question.reorder_incomplete');
-    }
-    const indices = new Set<number>();
-    for (const it of items) {
-      if (!ownedIds.has(it.questionId)) {
-        throw new BadRequestException('question.not_in_quiz');
+    await this.prisma.$transaction(async (tx) => {
+      // Checked against the sequence as it is held: a question added meanwhile is in it.
+      const steps = await heldSequence(tx, quizId);
+      const ownedIds = new Set(steps.filter(isQuestionStep).map((q) => q.id));
+      // Every question, once: one named twice leaves another out.
+      if (
+        items.length !== ownedIds.size ||
+        new Set(items.map((it) => it.questionId)).size !== items.length
+      ) {
+        throw new BadRequestException('question.reorder_incomplete');
       }
-      indices.add(it.orderIndex);
-    }
-    const isPermutation =
-      indices.size === items.length && [...indices].every((i) => i >= 0 && i < items.length);
-    if (!isPermutation) {
-      throw new BadRequestException('question.invalid_permutation');
-    }
-    // The questions in their new order, each with the slides anchored before it.
-    const reordered = [...items]
-      .sort((a, b) => a.orderIndex - b.orderIndex)
-      .map((it) => ({ id: it.questionId }));
-    await this.prisma.$transaction((tx) => placeSteps(tx, sequenceOf(reordered, slides)));
+      const indices = new Set<number>();
+      for (const it of items) {
+        if (!ownedIds.has(it.questionId)) {
+          throw new BadRequestException('question.not_in_quiz');
+        }
+        indices.add(it.orderIndex);
+      }
+      const isPermutation =
+        indices.size === items.length && [...indices].every((i) => i >= 0 && i < items.length);
+      if (!isPermutation) {
+        throw new BadRequestException('question.invalid_permutation');
+      }
+      // The questions in their new order, each with the slides before it.
+      const reordered = [...items]
+        .sort((a, b) => a.orderIndex - b.orderIndex)
+        .map((it) => it.questionId);
+      await placeSteps(tx, withQuestionsOrdered(steps, reordered));
+    });
     const { questions } = await quizSteps(this.prisma, quizId);
     return questions.map(toQuestionOutput);
   }

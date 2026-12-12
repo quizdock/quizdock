@@ -9,15 +9,15 @@ INSERT INTO media_asset (id, owner_id, url, mime, size_bytes, kind) VALUES
   ('RBSIMG00000000000000000000', 'RBSUSER0000000000000000000', '/m/i', 'image/webp', 1, 'image'),
   ('RBSSND00000000000000000000', 'RBSUSER0000000000000000000', '/m/s', 'audio/mpeg', 1, 'audio'),
   ('RBSVID00000000000000000000', 'RBSUSER0000000000000000000', '/m/v', 'video/mp4', 1, 'video');
-INSERT INTO step (id, quiz_id, order_index, type, prompt, media_position, config, blocks, updated_at) VALUES
+INSERT INTO step (id, quiz_id, order_index, type, prompt, media_position, config, blocks, updated_at, layout) VALUES
   ('RBSS1000000000000000000000', 'RBSQUIZ0000000000000000000', 0, 'slide', '', 'behind',
-    '{"displayDelayS": 8}', '[]', now()),
+    '{"displayDelayS": 8}', '[]', now(), NULL),
   ('RBSQ1000000000000000000000', 'RBSQUIZ0000000000000000000', 1, 'single_choice', 'Which?', 'left',
-    '{"timeLimitS": 25, "pointsMode": "double", "scoring": "standard", "multiSelect": false}', NULL, now()),
+    '{"timeLimitS": 25, "pointsMode": "double", "scoring": "standard", "multiSelect": false}', NULL, now(), 'quizdock.question'),
   ('RBSQ2000000000000000000000', 'RBSQUIZ0000000000000000000', 2, 'numeric', 'How many?', 'bottom',
-    '{"timeLimitS": 20, "scoring": "closest", "numericValue": 12.5, "numericTolerance": 1}', NULL, now()),
+    '{"timeLimitS": 20, "scoring": "closest", "numericValue": 12.5, "numericTolerance": 1}', NULL, now(), NULL),
   ('RBSS2000000000000000000000', 'RBSQUIZ0000000000000000000', 3, 'slide', '', 'behind',
-    '{}', '[]', now());
+    '{}', '[]', now(), NULL);
 INSERT INTO step_element (id, step_id, kind, order_index, offset_s, data, visual_media_id, audio_media_id) VALUES
   ('RBSE1000000000000000000000', 'RBSQ1000000000000000000000', 'image', 0, NULL, '{"fit": "cover"}', 'RBSIMG00000000000000000000', NULL),
   ('RBSE2000000000000000000000', 'RBSQ1000000000000000000000', 'audio', 1, NULL, '{"waveformSize": "L"}', NULL, 'RBSSND00000000000000000000'),
@@ -92,5 +92,8 @@ BEGIN
       IS DISTINCT FROM 'RBSSND00000000000000000000'
     OR (SELECT data->>'loop' FROM step_element WHERE step_id = 'RBSS2000000000000000000000' AND kind = 'video') <> 'false' THEN
     RAISE EXCEPTION 'the elements did not come back as they were';
+  END IF;
+  IF (SELECT layout FROM step WHERE id = 'RBSQ1000000000000000000000') IS DISTINCT FROM 'quizdock.question' THEN
+    RAISE EXCEPTION 'a step lost the layout the older release never held';
   END IF;
 END $$;

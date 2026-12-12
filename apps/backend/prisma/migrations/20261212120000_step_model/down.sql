@@ -3,6 +3,7 @@
 -- answers and the archive point to their question again. The step tables and the step_id
 -- columns stay as ghosts, their NOT NULL relaxed; an upgrade again takes the questions and
 -- slides as that release left them.
+-- Kept on the ghosts for an upgrade again: a step's layout.
 -- Lost meanwhile: a slide's video settings without its video, a question's or a slide's
 -- waveform size without its sound, and a style without its visual, which take their defaults.
 

@@ -99,9 +99,10 @@ SELECT s."id", s."quiz_id", p."pos", 'slide', '', NULL, s."media_position",
   s."blocks", s."media_id", s."gradient", s."background_style",
   s."text_tone", s."text_outline", s."created_at", s."updated_at"
 FROM "slide" s JOIN "step_place" p ON p."id" = s."id"
+-- A step already there (a ghost) keeps its layout: the release rolled back to never held one.
 ON CONFLICT ("id") DO UPDATE SET
   "quiz_id" = EXCLUDED."quiz_id", "order_index" = EXCLUDED."order_index",
-  "type" = EXCLUDED."type", "prompt" = EXCLUDED."prompt", "layout" = EXCLUDED."layout",
+  "type" = EXCLUDED."type", "prompt" = EXCLUDED."prompt",
   "media_position" = EXCLUDED."media_position", "config" = EXCLUDED."config",
   "blocks" = EXCLUDED."blocks", "background_media_id" = EXCLUDED."background_media_id",
   "background_gradient" = EXCLUDED."background_gradient",

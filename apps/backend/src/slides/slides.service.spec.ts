@@ -27,6 +27,8 @@ function makePrisma() {
       delete: jest.fn() as Fn,
     },
     $executeRaw: jest.fn(async () => 0) as Fn,
+    // The quiz's row, held while its sequence is written.
+    $queryRaw: jest.fn(async () => []) as Fn,
     $transaction: jest.fn() as Fn,
   };
   db.$transaction.mockImplementation(transactionOf(db));
