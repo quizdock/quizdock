@@ -119,6 +119,14 @@ export function slideStepColumns(s: SlideColumns) {
   };
 }
 
+/**
+ * A slide's layout and zones. An update writes them always, to clear them when the
+ * slide is one of blocks again; a creation only when it has a layout.
+ */
+export function slideLayoutColumns(s: SlideColumns) {
+  return { layout: s.layout, zones: s.zones };
+}
+
 /** A slide's elements: its picture or its video (with how it plays), its sound. */
 export function slideElements(s: SlideColumns): Prisma.StepElementCreateManyStepInput[] {
   const style = jsonOf<Prisma.JsonObject>(s.mediaStyle as never) ?? {};
@@ -153,6 +161,7 @@ export function copiedStep(step: StepRow, orderIndex: number) {
     mediaPosition: step.mediaPosition,
     config: step.config as Prisma.InputJsonValue,
     blocks: step.blocks === null ? Prisma.DbNull : (step.blocks as Prisma.InputJsonValue),
+    zones: step.zones == null ? Prisma.DbNull : (step.zones as Prisma.InputJsonValue),
     backgroundMediaId: step.backgroundMediaId,
     backgroundGradient: json(step.backgroundGradient),
     backgroundStyle: json(step.backgroundStyle),

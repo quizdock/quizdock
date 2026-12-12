@@ -12,6 +12,7 @@ import type { StorePreviewDtoSlidesItemMediaPosition } from './storePreviewDtoSl
 import type { StorePreviewDtoSlidesItemMediaStyle } from './storePreviewDtoSlidesItemMediaStyle';
 import type { StorePreviewDtoSlidesItemTextTone } from './storePreviewDtoSlidesItemTextTone';
 import type { StorePreviewDtoSlidesItemWaveformSize } from './storePreviewDtoSlidesItemWaveformSize';
+import type { StorePreviewDtoSlidesItemZones } from './storePreviewDtoSlidesItemZones';
 
 export type StorePreviewDtoSlidesItem = {
   id: string;
@@ -24,6 +25,10 @@ export type StorePreviewDtoSlidesItem = {
      */
   orderIndex: number;
   blocks: StorePreviewDtoSlidesItemBlocksItem[];
+  /** @nullable */
+  layout?: string | null;
+  /** @nullable */
+  zones?: StorePreviewDtoSlidesItemZones;
   /** @nullable */
   mediaId: string | null;
   /** @nullable */

@@ -5586,6 +5586,51 @@
                     ]
                   }
                 },
+                "layout": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "zones": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "subtitle": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "text": {
+                      "type": "string",
+                      "maxLength": 5000
+                    },
+                    "source": {
+                      "type": "string",
+                      "maxLength": 5000
+                    },
+                    "columns": {
+                      "maxItems": 3,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "text": {
+                            "type": "string",
+                            "maxLength": 5000
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "additionalProperties": false,
+                  "nullable": true
+                },
                 "mediaId": {
                   "type": "string",
                   "nullable": true
@@ -10325,6 +10370,51 @@
                     ]
                   }
                 },
+                "layout": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "zones": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "subtitle": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "text": {
+                      "type": "string",
+                      "maxLength": 5000
+                    },
+                    "source": {
+                      "type": "string",
+                      "maxLength": 5000
+                    },
+                    "columns": {
+                      "maxItems": 3,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "text": {
+                            "type": "string",
+                            "maxLength": 5000
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "additionalProperties": false,
+                  "nullable": true
+                },
                 "mediaId": {
                   "type": "string",
                   "nullable": true
@@ -11670,6 +11760,51 @@
                       }
                     ]
                   }
+                },
+                "layout": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "zones": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "subtitle": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "text": {
+                      "type": "string",
+                      "maxLength": 5000
+                    },
+                    "source": {
+                      "type": "string",
+                      "maxLength": 5000
+                    },
+                    "columns": {
+                      "maxItems": 3,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "text": {
+                            "type": "string",
+                            "maxLength": 5000
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "additionalProperties": false,
+                  "nullable": true
                 },
                 "mediaId": {
                   "type": "string",
@@ -13941,6 +14076,53 @@
               ]
             }
           },
+          "layout": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "nullable": true
+          },
+          "zones": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "subtitle": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 5000
+              },
+              "source": {
+                "type": "string",
+                "maxLength": 5000
+              },
+              "columns": {
+                "maxItems": 3,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "text": {
+                      "type": "string",
+                      "maxLength": 5000
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false,
+            "nullable": true
+          },
           "mediaId": {
             "type": "string",
             "minLength": 26,
@@ -14513,6 +14695,51 @@
                 }
               ]
             }
+          },
+          "layout": {
+            "type": "string",
+            "nullable": true
+          },
+          "zones": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "subtitle": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 5000
+              },
+              "source": {
+                "type": "string",
+                "maxLength": 5000
+              },
+              "columns": {
+                "maxItems": 3,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "text": {
+                      "type": "string",
+                      "maxLength": 5000
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false,
+            "nullable": true
           },
           "mediaId": {
             "type": "string",
@@ -15113,6 +15340,53 @@
                 }
               ]
             }
+          },
+          "layout": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "nullable": true
+          },
+          "zones": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "subtitle": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 5000
+              },
+              "source": {
+                "type": "string",
+                "maxLength": 5000
+              },
+              "columns": {
+                "maxItems": 3,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "text": {
+                      "type": "string",
+                      "maxLength": 5000
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false,
+            "nullable": true
           },
           "mediaId": {
             "type": "string",

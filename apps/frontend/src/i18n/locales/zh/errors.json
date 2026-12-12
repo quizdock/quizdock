@@ -188,7 +188,14 @@
     "empty": "幻灯片没有任何内容：请添加标题、文字、图片、背景或视频。",
     "not_found": "此幻灯片已不存在：它已被删除。",
     "incomplete_in_ready_quiz": "此测验已发布：请先改回草稿，才能保存不显示任何内容的幻灯片。",
-    "two_visuals": "幻灯片只能显示图片或视频，不能两者都有。"
+    "two_visuals": "幻灯片只能显示图片或视频，不能两者都有。",
+    "layout_unknown": "此幻灯片布局不存在。",
+    "layout_with_blocks": "使用布局的幻灯片不能同时拥有自己的内容块。",
+    "zones_without_layout": "幻灯片需要布局才能放置其区域。",
+    "zone_unknown": "此布局没有该区域。"
+  },
+  "step": {
+    "unsupported": "包中的此项包含此版本无法读取的内容。"
   },
   "record": {
     "not_found": "该项目已不存在：在此期间已被删除。",

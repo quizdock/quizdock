@@ -189,7 +189,14 @@
     "empty": "Die Folie zeigt nichts: Fügen Sie eine Überschrift, einen Text, ein Bild, einen Hintergrund oder ein Video hinzu.",
     "not_found": "Diese Folie existiert nicht mehr: Sie wurde inzwischen gelöscht.",
     "incomplete_in_ready_quiz": "Dieses Quiz ist veröffentlicht: Setzen Sie es auf Entwurf zurück, um eine Folie zu speichern, die nichts zeigt.",
-    "two_visuals": "Eine Folie zeigt ein Bild oder ein Video, nicht beides."
+    "two_visuals": "Eine Folie zeigt ein Bild oder ein Video, nicht beides.",
+    "layout_unknown": "Dieses Folienlayout existiert nicht.",
+    "layout_with_blocks": "Eine Folie mit Layout kann nicht zusätzlich eigene Blöcke haben.",
+    "zones_without_layout": "Eine Folie braucht ein Layout, um ihre Bereiche zu platzieren.",
+    "zone_unknown": "Dieses Layout hat keinen solchen Bereich."
+  },
+  "step": {
+    "unsupported": "Dieses Element des Pakets enthält etwas, das diese Version nicht lesen kann."
   },
   "record": {
     "not_found": "Dieses Element existiert nicht mehr: Es wurde inzwischen gelöscht.",

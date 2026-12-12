@@ -190,7 +190,14 @@
     "empty": "La diapositiva no muestra nada: añade un título, un texto, una imagen, un fondo o un vídeo.",
     "not_found": "Esta diapositiva ya no existe: se eliminó mientras tanto.",
     "incomplete_in_ready_quiz": "Este quiz está publicado: vuelve a pasarlo a borrador para guardar una diapositiva que no muestra nada.",
-    "two_visuals": "Una diapositiva muestra una imagen o un vídeo, no ambos."
+    "two_visuals": "Una diapositiva muestra una imagen o un vídeo, no ambos.",
+    "layout_unknown": "Este diseño de diapositiva no existe.",
+    "layout_with_blocks": "Una diapositiva con diseño no puede tener además sus propios bloques.",
+    "zones_without_layout": "Una diapositiva necesita un diseño para colocar sus zonas.",
+    "zone_unknown": "Este diseño no tiene esa zona."
+  },
+  "step": {
+    "unsupported": "Este elemento del paquete contiene algo que esta versión no sabe leer."
   },
   "record": {
     "not_found": "Este elemento ya no existe: se eliminó mientras tanto.",

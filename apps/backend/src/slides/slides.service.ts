@@ -16,7 +16,7 @@ import {
   heldSequence,
   without,
 } from '../steps/step-rows';
-import { slideElements, slideStepColumns } from '../steps/step-writes';
+import { slideElements, slideLayoutColumns, slideStepColumns } from '../steps/step-writes';
 
 /** A slide as the API gives it: its columns, without its media rows. */
 export function toSlideOutput(slide: SlideView) {
@@ -74,6 +74,7 @@ export class SlidesService {
       where: { id: slideId },
       data: {
         ...slideStepColumns(data),
+        ...slideLayoutColumns(data),
         elements: { deleteMany: {}, createMany: { data: slideElements(data) } },
       },
     });

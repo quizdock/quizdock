@@ -5,8 +5,8 @@ import { firstBroken, type StepFacts } from './rules';
 /**
  * Layouts (SPECIFICATIONS-STEP-MODEL §5): a fixed arrangement of named zones, with the
  * steps it suits. The media position is the other axis, one setting shared by every
- * layout. Their components per screen come with lot 5; here they are said once, as
- * data the editor's modals read.
+ * layout. They are said once here, as data: the editor's modals read them, and a
+ * slide that stores one is drawn by the blocks it lays out (`zones.ts`).
  */
 
 /** A sketch's parts, top to bottom: what a layout's preview draws. */

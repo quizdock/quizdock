@@ -12,6 +12,7 @@ import type { SlideDtoMediaPosition } from './slideDtoMediaPosition';
 import type { SlideDtoMediaStyle } from './slideDtoMediaStyle';
 import type { SlideDtoTextTone } from './slideDtoTextTone';
 import type { SlideDtoWaveformSize } from './slideDtoWaveformSize';
+import type { SlideDtoZones } from './slideDtoZones';
 
 export interface SlideDto {
   id: string;
@@ -24,6 +25,10 @@ export interface SlideDto {
      */
   orderIndex: number;
   blocks: SlideDtoBlocksItem[];
+  /** @nullable */
+  layout?: string | null;
+  /** @nullable */
+  zones?: SlideDtoZones;
   /** @nullable */
   mediaId: string | null;
   /** @nullable */

@@ -12,6 +12,7 @@ import type { QuizDetailDtoSlidesItemMediaPosition } from './quizDetailDtoSlides
 import type { QuizDetailDtoSlidesItemMediaStyle } from './quizDetailDtoSlidesItemMediaStyle';
 import type { QuizDetailDtoSlidesItemTextTone } from './quizDetailDtoSlidesItemTextTone';
 import type { QuizDetailDtoSlidesItemWaveformSize } from './quizDetailDtoSlidesItemWaveformSize';
+import type { QuizDetailDtoSlidesItemZones } from './quizDetailDtoSlidesItemZones';
 
 export type QuizDetailDtoSlidesItem = {
   id: string;
@@ -24,6 +25,10 @@ export type QuizDetailDtoSlidesItem = {
      */
   orderIndex: number;
   blocks: QuizDetailDtoSlidesItemBlocksItem[];
+  /** @nullable */
+  layout?: string | null;
+  /** @nullable */
+  zones?: QuizDetailDtoSlidesItemZones;
   /** @nullable */
   mediaId: string | null;
   /** @nullable */

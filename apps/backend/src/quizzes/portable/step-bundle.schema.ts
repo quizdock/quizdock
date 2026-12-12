@@ -1,4 +1,4 @@
-import { MEDIA_POSITIONS } from '@quiz-dock/contracts';
+import { MEDIA_POSITIONS, stepZonesSchema } from '@quiz-dock/contracts';
 import { z } from 'zod';
 import {
   BUNDLE_FORMAT,
@@ -45,7 +45,9 @@ export const stepBundleItemSchema = z.object({
   mediaPosition: z.enum(MEDIA_POSITIONS).optional(),
   /** Its type's settings: a question's time, points and scoring, a slide's display time. */
   config: z.record(z.string(), z.unknown()).optional(),
-  /** A slide's blocks. */
+  /** What the places of a slide's layout hold: its title, its text, its columns. */
+  zones: stepZonesSchema.optional(),
+  /** A slide's blocks, when it takes no layout. */
   blocks: z.array(z.unknown()).optional(),
   background: stepBackgroundBundleSchema.optional(),
   textOutline: z.boolean().optional(),

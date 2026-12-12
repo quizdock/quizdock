@@ -1,8 +1,8 @@
 import type { Quiz } from '@prisma/client';
-import { mediaStyleSchema } from '@quiz-dock/contracts';
+import { isSlideArrangement, mediaStyleSchema, type StepZones } from '@quiz-dock/contracts';
 import type { z } from 'zod';
 import { QUESTION_TYPES } from '../../questions/dto/question-content.schema';
-import { SLIDE_TYPE, type StepRow } from '../../steps/step-rows';
+import { laidOut, SLIDE_TYPE, type StepRow } from '../../steps/step-rows';
 import {
   blocksOut,
   BundleContentError,
@@ -38,7 +38,7 @@ import {
  *
  * Until the API speaks steps, an import validates questions and slides: a version 11
  * manifest is brought to them here (the reverse of `questionOf` and `slideOf`), each
- * step's layout kept beside. What they cannot hold is refused by name, never dropped.
+ * step's layout and zones kept beside. What they cannot hold is refused by name, never dropped.
  */
 
 type Json = Record<string, unknown>;
@@ -68,18 +68,39 @@ function elementOut(element: StepRow['elements'][number], pathFor: PathFor): Ele
   };
 }
 
+/** A layout's zones, their Markdown's inline pictures as files of the bundle. */
+function zonesOut(zones: StepZones, pathFor: PathFor): StepZones {
+  const md = (text: string | undefined) => (text ? mdOut(text, pathFor) : text);
+  return {
+    ...zones,
+    ...(zones.text !== undefined ? { text: md(zones.text) } : {}),
+    ...(zones.source !== undefined ? { source: md(zones.source) } : {}),
+    ...(zones.columns
+      ? {
+          columns: zones.columns.map((column) => ({
+            ...column,
+            ...(column.text !== undefined ? { text: md(column.text) } : {}),
+          })),
+        }
+      : {}),
+  };
+}
+
 /** A stored step as the bundle says it: what it holds, its defaults and its nulls left out. */
 function stepOut(step: StepRow, pathFor: PathFor, styled: boolean): StepBundleItem {
   const slide = step.type === SLIDE_TYPE;
   const item: StepBundleItem = { type: step.type };
   if (step.prompt) item.prompt = mdOut(step.prompt, pathFor);
   if (step.layout) item.layout = step.layout;
+  // A slide its layout lays out says its zones, in place of the blocks they make.
+  const zones = slide ? laidOut(step) : null;
+  if (zones) item.zones = zonesOut(zones, pathFor);
   if (step.mediaPosition !== (slide ? 'behind' : 'bottom')) item.mediaPosition = step.mediaPosition;
   const config = Object.fromEntries(
     Object.entries(objectOf(step.config)).filter(([, value]) => value !== null),
   );
   if (Object.keys(config).length > 0) item.config = config;
-  if (step.blocks !== null) item.blocks = blocksOut(step.blocks, pathFor) as unknown[];
+  if (step.blocks !== null && !zones) item.blocks = blocksOut(step.blocks, pathFor) as unknown[];
   item.background = {
     ...(styled ? (objectOf(step.backgroundStyle) as StepBackgroundBundle) : {}),
     ...(step.backgroundMediaId ? { image: pathFor(step.backgroundMediaId) } : {}),
@@ -171,6 +192,20 @@ const QUESTION_CONFIG = [
 const SLIDE_CONFIG = ['displayDelayS'];
 
 /**
+ * Whether a slide is laid out by its layout, its zones its content: one of those that
+ * arrange content, and no blocks of its own. With blocks, or under any other name, its
+ * layout is only kept beside them.
+ */
+function laysOut(step: StepBundleItem): boolean {
+  return (
+    step.type === SLIDE_TYPE &&
+    !!step.layout &&
+    isSlideArrangement(step.layout) &&
+    !step.blocks?.length
+  );
+}
+
+/**
  * What a step holds that neither a question nor a slide can say, its layout apart
  * (kept beside): the field at fault, or null. An export then needs version 11; an
  * import refuses the step rather than lose a part of it.
@@ -194,11 +229,15 @@ export function beyondItems(step: StepBundleItem): string | null {
   const config = slide ? SLIDE_CONFIG : QUESTION_CONFIG;
   if (Object.keys(step.config ?? {}).some((key) => !config.includes(key))) return 'config';
   if (slide) {
+    if (step.zones && !laysOut(step)) {
+      return !step.layout ? 'zones' : isSlideArrangement(step.layout) ? 'blocks' : 'layout';
+    }
     if (step.prompt) return 'prompt';
     if (step.options?.length) return 'options';
     if (step.acceptedAnswers?.length) return 'acceptedAnswers';
-  } else if (step.blocks?.length) {
-    return 'blocks';
+  } else {
+    if (step.zones) return 'zones';
+    if (step.blocks?.length) return 'blocks';
   }
   return null;
 }
@@ -303,7 +342,11 @@ export function itemsBundleOf(bundle: StepBundle): ItemsBundle {
       { field: field.join('.') || '_', code: issue.code },
     ]);
   }
-  return { ...parsed.data, layouts: bundle.steps.map((step) => step.layout ?? null) };
+  return {
+    ...parsed.data,
+    layouts: bundle.steps.map((step) => step.layout ?? null),
+    zones: bundle.steps.map((step) => (laysOut(step) ? (step.zones ?? {}) : null)),
+  };
 }
 
 /**

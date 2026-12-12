@@ -190,7 +190,14 @@
     "empty": "La slide non mostra nulla: aggiungi un titolo, un testo, un’immagine, uno sfondo o un video.",
     "not_found": "Questa slide non esiste più: è stata eliminata nel frattempo.",
     "incomplete_in_ready_quiz": "Questo quiz è pubblicato: riportalo in bozza per salvare una slide che non mostra nulla.",
-    "two_visuals": "Una slide mostra un'immagine o un video, non entrambi."
+    "two_visuals": "Una slide mostra un'immagine o un video, non entrambi.",
+    "layout_unknown": "Questo layout di slide non esiste.",
+    "layout_with_blocks": "Una slide con un layout non può avere anche blocchi propri.",
+    "zones_without_layout": "Una slide ha bisogno di un layout per disporre le sue zone.",
+    "zone_unknown": "Questo layout non ha questa zona."
+  },
+  "step": {
+    "unsupported": "Questo elemento del pacchetto contiene qualcosa che questa versione non sa leggere."
   },
   "record": {
     "not_found": "Questo elemento non esiste più: è stato eliminato nel frattempo.",

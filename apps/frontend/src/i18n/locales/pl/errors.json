@@ -191,7 +191,14 @@
     "empty": "Slajd nic nie pokazuje: dodaj nagłówek, tekst, obraz, tło lub film.",
     "not_found": "Ten slajd już nie istnieje: w międzyczasie został usunięty.",
     "incomplete_in_ready_quiz": "Ten quiz jest opublikowany: przywróć go do szkicu, aby zapisać slajd, który nic nie pokazuje.",
-    "two_visuals": "Slajd pokazuje obraz albo wideo, nie oba naraz."
+    "two_visuals": "Slajd pokazuje obraz albo wideo, nie oba naraz.",
+    "layout_unknown": "Ten układ slajdu nie istnieje.",
+    "layout_with_blocks": "Slajd z układem nie może mieć jednocześnie własnych bloków.",
+    "zones_without_layout": "Slajd potrzebuje układu, aby rozmieścić swoje strefy.",
+    "zone_unknown": "Ten układ nie ma takiej strefy."
+  },
+  "step": {
+    "unsupported": "Ten element paczki zawiera coś, czego ta wersja nie potrafi odczytać."
   },
   "record": {
     "not_found": "Ten element już nie istnieje: w międzyczasie został usunięty.",
