@@ -4,11 +4,13 @@ import {
   THEME_BUNDLE_VERSION,
   themeBundleSchema,
 } from '../../themes/theme-portable.service';
-import { BUNDLE_FORMAT, BUNDLE_VERSION, quizBundleSchema } from './quiz-bundle.schema';
+import { BUNDLE_FORMAT, BUNDLE_VERSION } from './quiz-bundle.schema';
+import { anyBundleSchema } from './step-bundle.schema';
 
 /**
  * The bundle manifest (`quiz.json`) as a published JSON Schema, generated from
- * `quizBundleSchema` so the two never drift (a test compares them). One file
+ * `anyBundleSchema` so the two never drift (a test compares them): a file validates
+ * every version up to its own, the steps of version 11 or the items before. One file
  * per manifest version, never rewritten once published: a tool outside
  * QuizDock (the community store, #21) pins the version it validates against,
  * not an app release.
@@ -24,7 +26,7 @@ export const BUNDLE_SCHEMA_FILE = bundleSchemaFile(BUNDLE_VERSION);
 export const BUNDLE_SCHEMA_ID = bundleSchemaId(BUNDLE_VERSION);
 
 export function bundleJsonSchema(): Record<string, unknown> {
-  const { $schema, ...body } = z.toJSONSchema(quizBundleSchema, {
+  const { $schema, ...body } = z.toJSONSchema(anyBundleSchema, {
     target: 'draft-2020-12',
     // What a bundle may contain, as written: defaults are the importer's business.
     io: 'input',

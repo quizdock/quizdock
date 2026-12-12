@@ -17,11 +17,12 @@ import {
   collectMediaPaths,
   loadExportable,
   fromBundle,
+  type ItemsBundle,
   slugify,
   slugOf,
-  toBundle,
 } from './quiz-bundle';
-import { type BundleMediaMeta, type QuizBundle, quizBundleSchema } from './quiz-bundle.schema';
+import type { BundleMediaMeta } from './quiz-bundle.schema';
+import { bundleOf, parseBundle } from './step-bundle';
 import { mediaUrl } from '../../media/media.config';
 import { type ThemeExport, ThemePortableService } from '../../themes/theme-portable.service';
 import { ThemesService } from '../../themes/themes.service';
@@ -125,7 +126,7 @@ export class QuizPortableService {
       },
     );
     // A media that could not be read keeps its route: harmless on re-import (rejected as missing).
-    const bundle = toBundle(
+    const bundle = bundleOf(
       quiz,
       (mediaId) => pathById.get(mediaId) ?? mediaUrl(mediaId),
       metaByPath,
@@ -200,12 +201,7 @@ export class QuizPortableService {
         (path) => kindByPath.get(path) ?? 'image',
       );
     } catch (err) {
-      if (err instanceof BundleContentError) {
-        throw new BadRequestException({
-          code: 'import.invalid_item',
-          params: { item: err.item + 1, field: err.issues[0]?.field ?? '_' },
-        });
-      }
+      if (err instanceof BundleContentError) throw invalidItem(err);
       throw err;
     }
 
@@ -246,9 +242,12 @@ export class QuizPortableService {
         imported.slides
           .filter((s) => s.beforeQuestion === question)
           .sort((a, b) => a.orderIndex - b.orderIndex)
-          .map((s) => ({ slide: s.content }));
+          .map((s) => ({ slide: s.content, layout: s.layout }));
       const sequence = [
-        ...imported.questions.flatMap((dto, i) => [...before(i), { question: dto }]),
+        ...imported.questions.flatMap((dto, i) => [
+          ...before(i),
+          { question: dto, layout: imported.questionLayouts?.[i] },
+        ]),
         ...imported.slides
           .filter(
             (s) =>
@@ -257,7 +256,7 @@ export class QuizPortableService {
               s.beforeQuestion >= imported.questions.length,
           )
           .sort((a, b) => a.orderIndex - b.orderIndex)
-          .map((s) => ({ slide: s.content })),
+          .map((s) => ({ slide: s.content, layout: s.layout })),
       ];
       // One by one: a step's nested answers and elements are created with it.
       for (const [orderIndex, item] of sequence.entries()) {
@@ -267,6 +266,8 @@ export class QuizPortableService {
             ...('question' in item
               ? questionStepCreate(item.question, orderIndex, questionMediaIds(item.question))
               : slideStepCreate(item.slide, orderIndex)),
+            // Its layout (version 11), kept as written.
+            ...(item.layout ? { layout: item.layout } : {}),
           },
         });
       }
@@ -294,14 +295,21 @@ export class QuizPortableService {
     return { manifest: strFromU8(manifest), files };
   }
 
-  private parseManifest(text: string): QuizBundle {
+  private parseManifest(text: string): ItemsBundle {
     let json: unknown;
     try {
       json = JSON.parse(text);
     } catch {
       throw new BadRequestException('import.invalid_bundle');
     }
-    const parsed = quizBundleSchema.safeParse(json);
+    let parsed: ReturnType<typeof parseBundle>;
+    try {
+      parsed = parseBundle(json);
+    } catch (err) {
+      // A step (version 11) this instance cannot read.
+      if (err instanceof BundleContentError) throw invalidItem(err);
+      throw err;
+    }
     if (!parsed.success) {
       const issue = parsed.error.issues[0];
       throw new BadRequestException({
@@ -311,4 +319,12 @@ export class QuizPortableService {
     }
     return parsed.data;
   }
+}
+
+/** An item of the manifest the import refuses: which one, and its field at fault. */
+function invalidItem(err: BundleContentError): BadRequestException {
+  return new BadRequestException({
+    code: 'import.invalid_item',
+    params: { item: err.item + 1, field: err.issues[0]?.field ?? '_' },
+  });
 }

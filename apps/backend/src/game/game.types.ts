@@ -123,6 +123,8 @@ export interface SnapshotSlide {
 }
 
 export interface QuizSnapshot {
+  /** Its shape's version (`SNAPSHOT_VERSION`); absent on a snapshot written before it: 1. */
+  version?: number;
   quizId: string;
   title: string;
   description: string | null;

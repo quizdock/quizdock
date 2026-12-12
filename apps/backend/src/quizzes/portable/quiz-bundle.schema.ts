@@ -45,8 +45,11 @@ export const BUNDLE_FORMAT = 'quizdock/quiz';
  * (`mediaPosition` `behind`, `alone`), and be framed and revealed (`mediaStyle`); a question's
  * hint (`hint`).
  * Version 10: a question's 50:50 (`fifty`), striking the answers marked `struck`.
+ * Version 11: the quiz as its steps (`steps` in place of `items`, `step-bundle.schema.ts`).
  */
-export const BUNDLE_VERSION = 10;
+export const BUNDLE_VERSION = 11;
+/** The last version written as questions and slides (`items`): what this schema reads. */
+export const ITEMS_BUNDLE_VERSION = 10;
 
 /** Whether a slide item uses what version 5 brought: a video, a sound (#125). */
 function slideUsesMedia(it: SlideBundleItem): boolean {
@@ -189,7 +192,7 @@ export const themeBlockSchema = z.union([
 ]);
 export type ThemeBlock = z.infer<typeof themeBlockSchema>;
 
-const optionBundleSchema = z.object({
+export const optionBundleSchema = z.object({
   text: z.string().optional(),
   media: mediaPathSchema.optional(),
   /** Alternative text of the option's picture, in the quiz's language (version 6). */
@@ -282,7 +285,7 @@ export const slideBundleSchema = z.object({
 
 export const quizBundleSchema = z.object({
   format: z.literal(BUNDLE_FORMAT),
-  version: z.number().int().min(0).max(BUNDLE_VERSION).optional(),
+  version: z.number().int().min(0).max(ITEMS_BUNDLE_VERSION).optional(),
   quiz: z.object({
     // Not blank: written as a pattern so the published JSON Schema says it too.
     title: z.string().trim().regex(/\S/).max(200),
