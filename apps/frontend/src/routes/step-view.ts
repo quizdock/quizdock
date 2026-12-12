@@ -23,6 +23,7 @@ import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 import { type GameView, INITIAL_VIEW } from '../game/use-game-session';
 import { READ_DELAY_DEFAULT_MS } from './question-form-model';
 import { type StepQuiz, slideQuizFieldsOf, slideShowOf } from './quiz-stage-preview';
+import { capsOf, severalRightIsSet } from '@/steps/step-caps';
 
 /**
  * A moment of a question the preview stands on: its reading (or listening), its answers
@@ -197,14 +198,14 @@ function liveQuestion(
         ? q.options.map(
             (o): PublicOption => ({
               id: o.id,
-              text: q.type === 'image_choice' ? null : o.text,
+              text: capsOf(q).mediaOptions ? null : o.text,
               color: o.color as PublicOption['color'],
               shape: o.shape as PublicOption['shape'],
               media: o.mediaId ? { url: url(o.mediaId), kind: 'image', alt: o.alt } : null,
             }),
           )
         : undefined,
-    multiSelect: q.type === 'image_choice' ? q.multiSelect : undefined,
+    multiSelect: severalRightIsSet(q.type) ? q.multiSelect : undefined,
     timeLimitS: q.timeLimitS,
     basePoints: basePointsFor(q.pointsMode),
     scoring: q.scoring as QuestionStartPayload['scoring'],
@@ -256,22 +257,23 @@ function revealOf(
   q: QuizDetailDtoQuestionsItem,
   live: QuestionStartPayload,
 ): QuestionRevealPayload {
-  const byOption = q.type !== 'ordering' && q.type !== 'numeric' && q.type !== 'text_input';
+  const caps = capsOf(q);
+  const byOption = caps.answerMode === 'pick';
   const reveal: QuestionRevealPayload = {
     distribution: byOption
       ? Object.fromEntries((live.options ?? []).map((o) => [o.id, 0]))
       : { correct: 0, incorrect: 0 },
     ...(q.answerExplanation ? { answerExplanation: q.answerExplanation } : {}),
   };
-  if (q.type === 'ordering') {
+  if (caps.answerMode === 'order') {
     reveal.correctValue = [...q.options]
       .sort((a, b) => (a.correctOrderIndex ?? 0) - (b.correctOrderIndex ?? 0))
       .map((o) => o.id);
-  } else if (q.type === 'numeric') {
+  } else if (caps.inputType === 'number') {
     if (q.numericValue != null) reveal.correctValue = Number(q.numericValue);
-  } else if (q.type === 'text_input') {
+  } else if (caps.inputType === 'text') {
     reveal.correctValue = q.acceptedAnswers.map((a) => a.normalized || normalizeAnswer(a.text));
-  } else if (q.type !== 'poll') {
+  } else if (caps.graded) {
     reveal.correctOptionIds = q.options.filter((o) => o.isCorrect).map((o) => o.id);
   }
   return reveal;

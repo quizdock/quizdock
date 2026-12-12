@@ -118,6 +118,7 @@ import { ScreenSurface } from './screen-page';
 import { PageLoading } from '@/components/ui/loading';
 import { CheckboxField } from '@/components/ui/checkbox-field';
 import { useHotkeys } from 'react-hotkeys-hook';
+import { capsOf } from '@/steps/step-caps';
 
 /** Boutons d'ajustement du chrono (§8) : retire/ajoute des secondes en direct. */
 const CHRONO_STEPS = [-5, -1, 1, 5] as const;
@@ -1158,14 +1159,14 @@ function HostConsole({
               {question.prompt}
             </Markdown>
             <LiveThemeAnswers theme={view.theme}>
-              {reveal && question.type === 'image_choice' ? (
+              {reveal && capsOf(question).mediaOptions ? (
                 <ImageChoiceGrid
                   options={question.options ?? []}
                   correctIds={correct}
                   counts={reveal.distribution}
                   className="max-w-xl"
                 />
-              ) : reveal && question.options?.length && question.type !== 'ordering' ? (
+              ) : reveal && question.options?.length && capsOf(question).answerMode === 'pick' ? (
                 <OptionGrid
                   options={question.options}
                   correctIds={correct}
@@ -1196,7 +1197,7 @@ function HostConsole({
     // question nor after a poll.
     const standingsNext =
       state === 'REVEAL' &&
-      question.type !== 'poll' &&
+      capsOf(question).graded &&
       question.basePoints > 0 &&
       question.questionIndex + 1 < view.totalQuestions;
     primary = reviewing ? (
@@ -1293,7 +1294,7 @@ function HostConsole({
               {view.question?.prompt}
             </Markdown>
             <LiveThemeAnswers theme={view.theme}>
-              {view.question?.type === 'image_choice' ? (
+              {view.question && capsOf(view.question).mediaOptions ? (
                 <ImageChoiceGrid
                   options={view.question.options ?? []}
                   highlightIds={correctIds}

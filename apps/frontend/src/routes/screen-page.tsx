@@ -50,6 +50,7 @@ import { joinHostLabel, joinUrlFor } from '../game/join-url';
 import { type GameView, useGameSession } from '../game/use-game-session';
 import type { GameSocket } from '../game/game-client';
 import { type LiveQuestionMedia, playsSound } from '@quiz-dock/contracts';
+import { capsOf } from '@/steps/step-caps';
 
 /**
  * The states where the question is on screen, drawn on its background. Not the wait
@@ -521,7 +522,7 @@ export function ScreenSurface({
         >
           {question.prompt}
         </Markdown>
-        {reveal && question.type === 'image_choice' ? (
+        {reveal && capsOf(question).mediaOptions ? (
           // The pictures stay where they were, each with its count.
           <ImageChoiceGrid
             fit="screen"
@@ -530,7 +531,7 @@ export function ScreenSurface({
             correctIds={correct}
             counts={reveal.distribution}
           />
-        ) : reveal && question.options?.length && question.type !== 'ordering' ? (
+        ) : reveal && question.options?.length && capsOf(question).answerMode === 'pick' ? (
           // The tiles stay where they were, filled in proportion to their answers.
           <div className="w-full text-[1.2em]">
             <OptionGrid
@@ -567,7 +568,7 @@ export function ScreenSurface({
       sound &&
       !!view.question.audioTarget &&
       playsSound(view.question.audioTarget, 'remote');
-    const images = view.question.type === 'image_choice';
+    const images = capsOf(view.question).mediaOptions;
     compact = visual;
     const position = (visual && view.question.media?.position) || 'bottom';
     const side = position === 'left' || position === 'right';

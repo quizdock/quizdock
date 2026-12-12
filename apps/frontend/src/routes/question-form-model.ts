@@ -10,7 +10,6 @@ import {
   OPTION_COLORS,
   OPTION_ORDER,
   OPTION_SHAPES,
-  OPTION_TYPES,
   QUESTION_TYPES,
   type QuestionMedia,
   type QuestionTypeName,
@@ -27,12 +26,12 @@ import {
 import { useForm } from '@tanstack/react-form';
 import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 import { NO_BACKGROUND, type BackgroundValue } from './background-field';
+import { capsOf } from '@/steps/step-caps';
 
 export type QType = QuestionTypeName;
 export const TYPES = QUESTION_TYPES;
 // Eight distinct colour+shape pairs, one per position: no two options ever look alike (max 8).
 export const PAIRS = OPTION_ORDER;
-export const SINGLE_CORRECT: QType[] = ['single_choice', 'true_false'];
 
 export interface OptionValue {
   /** Client-only stable key (drag and drop); never sent. */
@@ -239,6 +238,7 @@ const struckOf = (v: FormValues, o: OptionValue) => !!fiftyOf(v) && o.struck && 
 
 /** Construit le payload API en n'envoyant que les champs pertinents pour le type. */
 export function buildPayload(v: FormValues) {
+  const caps = capsOf(v);
   const base = {
     type: v.type,
     prompt: v.prompt,
@@ -265,12 +265,11 @@ export function buildPayload(v: FormValues) {
     // Only with a media to wait for; the server also falls back when its length is unknown.
     timerAfterMedia: mediaHasSound(v.media) && v.timerAfterMedia,
     // 'none' is a poll's: a restored draft may still carry it after a change of type.
-    pointsMode:
-      v.type === 'poll'
-        ? ('none' as const)
-        : v.pointsMode === 'none'
-          ? ('standard' as const)
-          : v.pointsMode,
+    pointsMode: !caps.graded
+      ? ('none' as const)
+      : v.pointsMode === 'none'
+        ? ('standard' as const)
+        : v.pointsMode,
     scoring: scoringsFor(v.type, v.multiSelect).includes(v.scoring)
       ? v.scoring
       : ('standard' as const),
@@ -282,7 +281,7 @@ export function buildPayload(v: FormValues) {
     textTone: v.background.textTone,
     textOutline: v.background.textOutline,
   };
-  if (v.type === 'image_choice') {
+  if (caps.mediaOptions) {
     return {
       ...base,
       // The answers are the pictures: no visual of the question's own.
@@ -298,7 +297,7 @@ export function buildPayload(v: FormValues) {
       })),
     };
   }
-  if (OPTION_TYPES.includes(v.type)) {
+  if (caps.options) {
     return {
       ...base,
       options: v.options.map((o) => ({
@@ -308,12 +307,12 @@ export function buildPayload(v: FormValues) {
         color: o.color as (typeof OPTION_COLORS)[number],
         shape: o.shape as (typeof OPTION_SHAPES)[number],
         isCorrect: o.isCorrect,
-        correctOrderIndex: v.type === 'ordering' ? o.correctOrderIndex : undefined,
+        correctOrderIndex: caps.answerMode === 'order' ? o.correctOrderIndex : undefined,
         struck: struckOf(v, o) || undefined,
       })),
     };
   }
-  if (v.type === 'text_input') {
+  if (caps.inputType === 'text') {
     return {
       ...base,
       acceptedAnswers: v.acceptedAnswers
@@ -321,7 +320,7 @@ export function buildPayload(v: FormValues) {
         .map((a) => ({ text: a.text })),
     };
   }
-  if (v.type === 'numeric') {
+  if (caps.inputType === 'number') {
     return {
       ...base,
       numericValue: v.numericValue ?? undefined,

@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import type { QuizDetailDtoQuestionsItem, QuizDetailDtoSlidesItem } from '../api/generated/model';
 import { ShapeIcon } from '@/components/shape-icon';
 import { mediaUrl } from '@/lib/media-url';
+import { capsOf } from '@/steps/step-caps';
 
 /** One property: its name, then what it is set to. */
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -29,7 +30,8 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
   const { t } = useTranslation(['editor', 'live']);
   const media = q.media;
   // The wrong answers greyed, when the question has right ones (not a poll, not an order).
-  const markWrong = q.type !== 'ordering' && q.options.some((o) => o.isCorrect);
+  const caps = capsOf(q);
+  const markWrong = caps.answerMode === 'pick' && q.options.some((o) => o.isCorrect);
   // The types that have a scoring variant name theirs; the others have none to show.
   const scoringLabel = t(`questionForm.scoring.${q.type}.${q.scoring}`, { defaultValue: '' });
   return (
@@ -46,7 +48,7 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
           <ul className="flex flex-col gap-1">
             {[...q.options]
               .sort((a, b) =>
-                q.type === 'ordering'
+                caps.answerMode === 'order'
                   ? (a.correctOrderIndex ?? 0) - (b.correctOrderIndex ?? 0)
                   : a.orderIndex - b.orderIndex,
               )
@@ -70,7 +72,7 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
                       style={{ aspectRatio: TILE_RATIO }}
                     />
                   ) : null}
-                  {q.type === 'ordering' && o.correctOrderIndex != null ? (
+                  {caps.answerMode === 'order' && o.correctOrderIndex != null ? (
                     <span className="text-muted-foreground tabular-nums">
                       {o.correctOrderIndex + 1}.
                     </span>
@@ -93,7 +95,7 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
                 </li>
               ))}
           </ul>
-          {q.type === 'ordering' ? (
+          {caps.answerMode === 'order' ? (
             <span className="text-muted-foreground mt-1 block text-xs">
               {t('readOnly.props.orderShown')}
             </span>
@@ -101,13 +103,13 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
         </Row>
       ) : null}
 
-      {q.type === 'text_input' ? (
+      {caps.inputType === 'text' ? (
         <Row label={t('questionForm.acceptedAnswersLegend')}>
           {q.acceptedAnswers.map((a) => a.text).join(' · ') || '—'}
         </Row>
       ) : null}
 
-      {q.type === 'numeric' ? (
+      {caps.inputType === 'number' ? (
         <Row label={t('questionForm.numericValueLabel')}>
           {q.numericValue ?? '—'}
           {q.numericTolerance && Number(q.numericTolerance) !== 0
@@ -116,7 +118,7 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
         </Row>
       ) : null}
 
-      {q.type !== 'poll' ? (
+      {caps.graded ? (
         <Row label={t('questionForm.pointsLabel')}>
           {t(`questionForm.pointsMode.${q.pointsMode}`, { defaultValue: q.pointsMode })}
           {scoringLabel ? (

@@ -85,6 +85,7 @@ import { useCountdown, useQuestionClock } from '../game/use-countdown';
 import { type GameView, useGameSession } from '../game/use-game-session';
 import { getAuthMode, isAuthenticated, rememberAfterLogin } from '../auth/auth-context';
 import { Spinner } from '@/components/ui/loading';
+import { capsOf } from '@/steps/step-caps';
 
 /**
  * The answer page's pinned bars (the clock, the tiles) over a question's background:
@@ -214,9 +215,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
   useEffect(() => {
     if (struckNow) setSelected((prev) => prev.filter((id) => !struckNow.includes(id)));
   }, [struckNow]);
-  const isMulti =
-    question?.type === 'multiple_choice' ||
-    (question?.type === 'image_choice' && !!question.multiSelect);
+  const isMulti = !!question && capsOf(question).severalRight;
   const clock = useQuestionClock(view);
   // Délai de lecture (§6/§8) : la fenêtre de réponse n'ouvre qu'à `startedAt`. Avant,
   // une réponse serait rejetée par le serveur (« trop tôt ») sans être comptée — on
@@ -406,8 +405,9 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
       view.fifty?.questionIndex === question.questionIndex ? view.fifty.struck : undefined;
 
     // Saisie libre : numérique (nombre) ou texte.
-    if (question.type === 'numeric' || question.type === 'text_input') {
-      const numeric = question.type === 'numeric';
+    const caps = capsOf(question);
+    if (caps.answerMode === 'input') {
+      const numeric = caps.inputType === 'number';
       const valid = numeric
         ? freeValue.trim() !== '' && Number.isFinite(Number(freeValue))
         : freeValue.trim() !== '';
@@ -441,7 +441,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
     }
 
     // Remise en ordre : liste réordonnable (monter/descendre) puis valider.
-    if (question.type === 'ordering' && opts.length) {
+    if (caps.answerMode === 'order' && opts.length) {
       const ordered = order.length ? order : opts.map((o) => o.id);
       return (
         <div className={cn('flex w-full flex-col gap-[0.75em]', BACKDROP_PANEL)}>
@@ -459,7 +459,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
         <>
           {/* In the room the text is read on the projection, at the same place in the
               same grid; a remote participant has no projection, so it is in the tiles. */}
-          {question.type === 'image_choice' ? (
+          {caps.mediaOptions ? (
             // The pictures themselves, in the projection's order, in the room as at a
             // distance: a phone has the room for them, and they are the answers.
             <ImageChoiceGrid
@@ -892,7 +892,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
     // even spacing, centred in the remaining height so nothing floats in a blank.
     return wrap(
       <div className="flex w-full flex-col items-center gap-[1.5em]">
-        {question?.type === 'poll' ? (
+        {question && !capsOf(question).graded ? (
           // A poll has no right answer: no verdict, no points — just the picture.
           <p className="text-[1.5em] font-semibold">{t('player.pollThanks')}</p>
         ) : r ? (
@@ -933,7 +933,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
         )}
         {/* What was asked and what this participant answered, next to the right answer. */}
         {question && view.reveal ? (
-          question.options?.length && question.type !== 'ordering' ? (
+          question.options?.length && capsOf(question).answerMode === 'pick' ? (
             <OptionGrid
               options={question.options}
               selectedIds={yourAnswer === null ? [] : [yourAnswer].flat().map(String)}
@@ -942,7 +942,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
             />
           ) : (
             <div className="flex w-full flex-col items-center gap-[0.5em]">
-              {question.type === 'ordering' && Array.isArray(yourAnswer) ? (
+              {capsOf(question).answerMode === 'order' && Array.isArray(yourAnswer) ? (
                 <p className="text-muted-foreground text-[0.95em]">
                   {t('reveal.yourAnswer')}{' '}
                   <strong>
@@ -985,11 +985,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
     const done = !lost && refusal !== 'early' && (submitted || view.answerAccepted === true);
     // Tap tiles (QCM, V-F, poll): pinned to the bottom of the screen. Typed answers
     // and ordering stay in the flow (the keyboard would fight a pin).
-    const tiled =
-      !!question.options?.length &&
-      question.type !== 'ordering' &&
-      question.type !== 'numeric' &&
-      question.type !== 'text_input';
+    const tiled = !!question.options?.length && capsOf(question).answerMode === 'pick';
     // Layout en 3 zones, identique d'une question à l'autre (UX first) : le chrono
     // reste en haut, l'énoncé occupe le centre et **défile** s'il est long, la zone
     // de réponse est ancrée en bas (position constante, jamais repoussée hors écran).

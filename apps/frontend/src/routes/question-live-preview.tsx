@@ -8,6 +8,7 @@ import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 import { StepLivePreview } from './step-live-preview';
 import { previewSteps, stepView } from './step-view';
 import { type FormValues, buildPayload } from './question-form-model';
+import { severalRightIsSet } from '@/steps/step-caps';
 
 /**
  * The question as the room will see it, while it is being written: the step preview
@@ -86,7 +87,7 @@ function previewQuestion(v: FormValues): QuizDetailDtoQuestionsItem {
     scoring: p.scoring ?? 'standard',
     numericValue: v.numericValue == null ? null : String(v.numericValue),
     numericTolerance: v.numericTolerance == null ? null : String(v.numericTolerance),
-    multiSelect: v.type === 'image_choice' && v.multiSelect,
+    multiSelect: severalRightIsSet(v.type) && v.multiSelect,
     options: (p.options ?? []).map((o, i) => ({
       id: v.options[i]?.key ?? String(i),
       orderIndex: i,

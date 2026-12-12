@@ -47,6 +47,7 @@ import { mediaUrl } from '@/lib/media-url';
 import type { QuestionClock } from './use-countdown';
 import { formatPercent } from '@/lib/format';
 import { useEscape } from '@/lib/shortcuts';
+import { capsOf, severalRightIsSet } from '@/steps/step-caps';
 
 /**
  * Typography of the live screens is set **once per surface** and everything
@@ -488,14 +489,15 @@ export function RevealAnswer({
 }) {
   const { t } = useTranslation('live');
   const opts = question.options;
+  const caps = capsOf(question);
 
   // QCM / V-F / sondage : répartition par option (avec intitulés).
-  if (opts?.length && question.type !== 'ordering') {
+  if (opts?.length && caps.answerMode === 'pick') {
     return <Distribution options={opts} reveal={reveal} />;
   }
 
   // Remise en ordre : la « bonne valeur » est une liste d'ids → on affiche les intitulés.
-  if (question.type === 'ordering' && opts?.length) {
+  if (caps.answerMode === 'order' && opts?.length) {
     const ids = Array.isArray(reveal.correctValue) ? reveal.correctValue : [];
     const labels = ids.map((id) => opts.find((o) => o.id === id)?.text ?? id);
     return (
@@ -777,13 +779,15 @@ export function AnswerRules({
   className?: string;
 }) {
   const { t } = useTranslation('live');
-  const badge =
-    question.type === 'poll' ? null : question.basePoints >= 2000 ? t('rules.double') : null;
+  const caps = capsOf(question);
+  const badge = !caps.graded ? null : question.basePoints >= 2000 ? t('rules.double') : null;
   // A scoring variant has its own wording (closest wins, partial credit, typos forgiven).
   const scoring = question.scoring ?? 'standard';
-  // An image choice reads as one or several pictures to pick.
+  // A type whose author sets it reads as one or several to pick (an image choice's pictures).
   const kind =
-    question.type === 'image_choice' && question.multiSelect ? 'image_choice_multi' : question.type;
+    severalRightIsSet(question.type) && caps.severalRight
+      ? `${question.type}_multi`
+      : question.type;
   const ruleKey = scoring !== 'standard' ? `rules.${kind}_${scoring}` : `rules.${kind}`;
   return (
     <p
