@@ -134,6 +134,13 @@ enum MediaPosition {
   alone
 }
 
+/// @deprecated The values of the `audio_target` columns, no longer read.
+enum AudioTarget {
+  projection
+  projection_remote
+  everyone
+}
+
 /// Which devices play a question's sound (see AudioTarget in @quiz-dock/contracts).
 enum SessionStatus {
   lobby
@@ -232,6 +239,11 @@ model Quiz {
   /// Pause kept after a question's sound or video before its time can run out (s, 0–30):
   /// a question whose media outlasts its timer is stretched, never cut mid-play.
   mediaTailS         Int         @default(1) @map("media_tail_s")
+  /// @deprecated The lobby's setting now (SPECIFICATIONS-MEDIA §11): kept as each quiz had it, neither read nor
+  /// written, for a release that still reads it.
+  loudnessTargetLufs Int         @default(-16) @map("loudness_target_lufs")
+  /// @deprecated The lobby's setting now (SPECIFICATIONS-MEDIA §11): kept, neither read nor written.
+  audioTarget        AudioTarget @default(projection_remote) @map("audio_target")
   /// Its look on the live screens (THEMING §2): one of the library's themes, or a shipped
   /// one by its key; neither = the instance's default theme.
   themeId            String?     @map("theme_id") @db.Char(26)
@@ -284,6 +296,8 @@ model Question {
   revealDelayS       Int?            @map("reveal_delay_s")
   /// How thick its waveform is drawn on the screens.
   waveformSize       WaveformSize    @default(M) @map("waveform_size")
+  /// @deprecated The lobby's setting now (SPECIFICATIONS-MEDIA §11): kept, neither read nor written.
+  audioTarget        AudioTarget?    @map("audio_target")
   /// Where its picture or video sits against its text on the projection (answers stay below).
   mediaPosition      MediaPosition   @default(bottom) @map("media_position")
   /// How its picture or video is framed and revealed (MediaStyle in @quiz-dock/contracts); null = as its file is.
@@ -404,6 +418,8 @@ model Slide {
   audioMediaId     String?       @map("audio_media_id") @db.Char(26)
   /// How thick its waveform is drawn: hidden by default (the console still draws it).
   waveformSize     WaveformSize  @default(hidden) @map("waveform_size")
+  /// @deprecated The lobby's setting now (SPECIFICATIONS-MEDIA §11): kept, neither read nor written.
+  audioTarget      AudioTarget?  @map("audio_target")
   /// Optional generated background: `{ angle, colors[] }` (exclusive with `mediaId`).
   gradient         Json?
   /// How the background is laid, as a question's `backgroundStyle`.
