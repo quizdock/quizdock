@@ -7,9 +7,7 @@ import {
   type QuestionFifty,
   type QuestionHint,
   NO_QUESTION_MEDIA,
-  OPTION_COLORS,
   OPTION_ORDER,
-  OPTION_SHAPES,
   QUESTION_TYPES,
   type QuestionMedia,
   type QuestionTypeName,
@@ -27,6 +25,7 @@ import { useForm } from '@tanstack/react-form';
 import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 import { NO_BACKGROUND, type BackgroundValue } from './background-field';
 import { capsOf } from '@/steps/step-caps';
+import { answerModeModel } from './answer-mode-model';
 
 export type QType = QuestionTypeName;
 export const TYPES = QUESTION_TYPES;
@@ -281,53 +280,11 @@ export function buildPayload(v: FormValues) {
     textTone: v.background.textTone,
     textOutline: v.background.textOutline,
   };
-  if (caps.mediaOptions) {
-    return {
-      ...base,
-      // The answers are the pictures: no visual of the question's own.
-      media: { visual: null, audio: v.media.audio } as QuestionMedia,
-      multiSelect: v.multiSelect,
-      options: v.options.map((o) => ({
-        mediaId: o.mediaId ?? undefined,
-        alt: o.alt.trim(),
-        color: o.color as (typeof OPTION_COLORS)[number],
-        shape: o.shape as (typeof OPTION_SHAPES)[number],
-        isCorrect: o.isCorrect,
-        struck: struckOf(v, o) || undefined,
-      })),
-    };
-  }
-  if (caps.options) {
-    return {
-      ...base,
-      options: v.options.map((o) => ({
-        text: o.text || undefined,
-        // A picture an answer already holds (an imported quiz) is kept, not lost on save.
-        mediaId: o.mediaId ?? undefined,
-        color: o.color as (typeof OPTION_COLORS)[number],
-        shape: o.shape as (typeof OPTION_SHAPES)[number],
-        isCorrect: o.isCorrect,
-        correctOrderIndex: caps.answerMode === 'order' ? o.correctOrderIndex : undefined,
-        struck: struckOf(v, o) || undefined,
-      })),
-    };
-  }
-  if (caps.inputType === 'text') {
-    return {
-      ...base,
-      acceptedAnswers: v.acceptedAnswers
-        .filter((a) => a.text.trim())
-        .map((a) => ({ text: a.text })),
-    };
-  }
-  if (caps.inputType === 'number') {
-    return {
-      ...base,
-      numericValue: v.numericValue ?? undefined,
-      numericTolerance: v.numericTolerance == null ? undefined : Math.max(0, v.numericTolerance),
-    };
-  }
-  return base;
+  // Its answers, as its mode sends them: options, accepted texts, a number.
+  return {
+    ...base,
+    ...answerModeModel(caps.answerMode).payload(v, caps, (o) => struckOf(v, o)),
+  };
 }
 
 /** The question's form, created here so that its sections share its type. */

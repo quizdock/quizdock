@@ -38,7 +38,6 @@ import {
   useQuestionsControllerUpdate,
 } from '../api/generated/questions/questions';
 import { getQuizzesControllerGetQueryKey } from '../api/generated/quizzes/quizzes';
-import { ImageChoiceOptions } from './image-choice-options';
 import { Notice } from '@/components/ui/notice';
 import {
   type FormValues,
@@ -55,12 +54,7 @@ import {
   withDefaults,
 } from './question-form-model';
 import { QuestionTimelineSection } from './question-timeline-section';
-import {
-  AcceptedAnswersSection,
-  NumericSection,
-  SECTION_LEGEND as LEGEND,
-  TextOptionsSection,
-} from './question-answer-sections';
+import { answerModeEditor } from './answer-mode-editors';
 import { PromptImageNotice } from './prompt-image-notice';
 import { LivePreview } from './question-live-preview';
 import { StepFormFrame, useStepForm } from './step-form';
@@ -227,11 +221,11 @@ export function QuestionForm({
   const multiSelect = useStore(form.store, (s) => s.values.multiSelect);
   // What the type offers, its settings read: the sections below follow it.
   const caps = capsOf({ type, multiSelect });
+  const { Fields: AnswerFields } = answerModeEditor(caps.answerMode);
   const scorings = scoringsFor(type, multiSelect);
   const options = useStore(form.store, (s) => s.values.options);
   // Index of the option whose removal awaits confirmation.
   const [pendingRemoval, setPendingRemoval] = useState<number | null>(null);
-  const answers = useStore(form.store, (s) => s.values.acceptedAnswers);
   // Under each field: what blocks the save, then what is left to finish (the same check as
   // publishing). Errors stand until the next save.
   const issues = useMemo(
@@ -279,10 +273,8 @@ export function QuestionForm({
     if (form.getFieldValue('timeLimitS') === TIME_LIMIT_BY_TYPE[type]) {
       form.setFieldValue('timeLimitS', TIME_LIMIT_BY_TYPE[next]);
     }
-    // A typed answer starts with one line to fill.
-    if (now.inputType === 'text' && answers.length === 0) {
-      form.setFieldValue('acceptedAnswers', [{ text: '' }]);
-    }
+    // What its mode must not start without (a typed text: one line to fill).
+    answerModeEditor(now.answerMode).starts?.(form, now);
     if (!severalRightIsSet(next)) form.setFieldValue('multiSelect', false);
     if (now.mediaOptions) {
       form.setFieldValue('media', {
@@ -387,47 +379,19 @@ export function QuestionForm({
         )}
       </form.Field>
 
-      {caps.mediaOptions && (
-        <fieldset id="qf-options" className="flex flex-col gap-2">
-          <legend className={LEGEND}>{t('questionForm.imagesLegend')}</legend>
-          <ImageChoiceOptions
-            options={options}
-            currentOptions={() => form.getFieldValue('options')}
-            multiSelect={multiSelect}
-            showErrors={checked}
-            sensors={sensors}
-            setOptions={setOptions}
-            newOption={newOption}
-            onCorrect={setCorrect}
-            onMultiSelect={(multi) => {
-              form.setFieldValue('multiSelect', multi);
-              // Back to one right picture: the first one ticked stays.
-              if (!multi) {
-                const first = options.findIndex((o) => o.isCorrect);
-                setOptions(options.map((o, i) => ({ ...o, isCorrect: i === first })));
-              }
-            }}
-          />
-          {/* Each picture says what it misses; here, what the whole question does. */}
-          <FieldMessage issues={issues.filter((i) => i.field === 'options')} />
-        </fieldset>
-      )}
-
-      {caps.options && !caps.mediaOptions && (
-        <TextOptionsSection
-          type={type}
-          options={options}
-          setOptions={setOptions}
-          onCorrect={setCorrect}
-          onRemoveAsked={setPendingRemoval}
-          sensors={sensors}
-          issues={issuesAt('options')}
-        />
-      )}
-      {caps.inputType === 'text' && (
-        <AcceptedAnswersSection form={form} issues={issuesAt('acceptedAnswers')} />
-      )}
-      {caps.inputType === 'number' && <NumericSection form={form} issues={issues} />}
+      {/* Its answers, as its mode has them filled: options, accepted texts, a number. */}
+      <AnswerFields
+        form={form}
+        type={type}
+        caps={caps}
+        options={options}
+        setOptions={setOptions}
+        setCorrect={setCorrect}
+        onRemoveAsked={setPendingRemoval}
+        sensors={sensors}
+        issues={issues}
+        checked={checked}
+      />
 
       <QuestionTimelineSection form={form} mediaTailS={mediaTailS} issues={issuesAt('media')} />
 

@@ -29,6 +29,8 @@ import { LiveTheme, themeBackdrop } from '../game/theme';
 import { Surface } from '../game/surface';
 import { VariablesContext } from '@/lib/variables';
 import { capsOf } from '@/steps/step-caps';
+import { answerModeEditor } from './answer-mode-editors';
+import { answerModeModel } from './answer-mode-model';
 
 /**
  * A quiz's steps as they will show, still: what the preview walks through and
@@ -160,7 +162,9 @@ function QuestionBody({ question }: { question: QuizDetailDtoQuestionsItem }) {
   const { t } = useTranslation('editor');
   const url = useMediaUrl();
   const caps = capsOf(question);
-  const markWrong = caps.answerMode === 'pick' && question.options.some((o) => o.isCorrect);
+  const mode = answerModeModel(caps.answerMode);
+  const { Stage } = answerModeEditor(caps.answerMode);
+  const markWrong = mode.marksWrong && question.options.some((o) => o.isCorrect);
   return (
     // Centred, as the projection shows a question.
     <article className="flex h-full w-full flex-col items-center justify-center gap-5 p-12 text-center">
@@ -215,7 +219,7 @@ function QuestionBody({ question }: { question: QuizDetailDtoQuestionsItem }) {
               <span className="flex-1">
                 {opt.text ?? t('preview.optionFallback', { index: opt.orderIndex + 1 })}
               </span>
-              {caps.answerMode === 'order' && opt.correctOrderIndex != null && (
+              {mode.ranked && opt.correctOrderIndex != null && (
                 <span className="rounded-full bg-black/25 px-2">#{opt.correctOrderIndex + 1}</span>
               )}
               {opt.isCorrect && <span aria-label={t('preview.correctAnswer')}>✓</span>}
@@ -232,14 +236,7 @@ function QuestionBody({ question }: { question: QuizDetailDtoQuestionsItem }) {
         </div>
       )}
 
-      {caps.inputType === 'number' && question.numericValue != null && (
-        <div className="text-lg text-muted-foreground">
-          {t('preview.numericTarget', {
-            value: question.numericValue,
-            tolerance: question.numericTolerance ?? 0,
-          })}
-        </div>
-      )}
+      {Stage ? <Stage question={question} caps={caps} /> : null}
     </article>
   );
 }

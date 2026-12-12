@@ -13,7 +13,6 @@ import {
   type MediaStyle,
   type WaveformSize,
   basePointsFor,
-  normalizeAnswer,
   type ThemeValues,
 } from '@quiz-dock/contracts';
 import type { QuizItem } from '@/lib/quiz-items';
@@ -24,6 +23,7 @@ import { type GameView, INITIAL_VIEW } from '../game/use-game-session';
 import { READ_DELAY_DEFAULT_MS } from './question-form-model';
 import { type StepQuiz, slideQuizFieldsOf, slideShowOf } from './quiz-stage-preview';
 import { capsOf, severalRightIsSet } from '@/steps/step-caps';
+import { answerModeModel } from './answer-mode-model';
 
 /**
  * A moment of a question the preview stands on: its reading (or listening), its answers
@@ -259,25 +259,11 @@ function revealOf(
   live: QuestionStartPayload,
 ): QuestionRevealPayload {
   const caps = capsOf(q);
-  const byOption = caps.answerMode === 'pick';
-  const reveal: QuestionRevealPayload = {
-    distribution: byOption
-      ? Object.fromEntries((live.options ?? []).map((o) => [o.id, 0]))
-      : { correct: 0, incorrect: 0 },
+  return {
+    // What is right, as its answer mode says it.
+    ...answerModeModel(caps.answerMode).reveal(q, live, caps),
     ...(q.answerExplanation ? { answerExplanation: q.answerExplanation } : {}),
   };
-  if (caps.answerMode === 'order') {
-    reveal.correctValue = [...q.options]
-      .sort((a, b) => (a.correctOrderIndex ?? 0) - (b.correctOrderIndex ?? 0))
-      .map((o) => o.id);
-  } else if (caps.inputType === 'number') {
-    if (q.numericValue != null) reveal.correctValue = Number(q.numericValue);
-  } else if (caps.inputType === 'text') {
-    reveal.correctValue = q.acceptedAnswers.map((a) => a.normalized || normalizeAnswer(a.text));
-  } else if (caps.graded) {
-    reveal.correctOptionIds = q.options.filter((o) => o.isCorrect).map((o) => o.id);
-  }
-  return reveal;
 }
 
 function liveStyle(style: MediaStyle, image: boolean): { style?: MediaStyle } {
