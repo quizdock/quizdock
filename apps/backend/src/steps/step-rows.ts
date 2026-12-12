@@ -214,11 +214,11 @@ export function splitSteps(steps: StepRow[]): { questions: QuestionView[]; slide
   return { questions, slides };
 }
 
-/** Reads the steps of the given quizzes, as their questions and slides, by quiz. */
-export async function loadQuizSteps(
+/** Reads the steps of the given quizzes as they are stored, in their order, by quiz. */
+export async function loadStepRows(
   db: Pick<Prisma.TransactionClient, 'step'>,
   quizIds: string[],
-): Promise<Map<string, { questions: QuestionView[]; slides: SlideView[] }>> {
+): Promise<Map<string, StepRow[]>> {
   const steps = await db.step.findMany({
     where: { quizId: { in: quizIds } },
     orderBy: { orderIndex: 'asc' },
@@ -226,6 +226,15 @@ export async function loadQuizSteps(
   });
   const byQuiz = new Map<string, StepRow[]>(quizIds.map((id) => [id, []]));
   for (const s of steps) byQuiz.get(s.quizId)?.push(s);
+  return byQuiz;
+}
+
+/** Reads the steps of the given quizzes, as their questions and slides, by quiz. */
+export async function loadQuizSteps(
+  db: Pick<Prisma.TransactionClient, 'step'>,
+  quizIds: string[],
+): Promise<Map<string, { questions: QuestionView[]; slides: SlideView[] }>> {
+  const byQuiz = await loadStepRows(db, quizIds);
   return new Map([...byQuiz].map(([id, rows]) => [id, splitSteps(rows)]));
 }
 

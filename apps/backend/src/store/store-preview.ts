@@ -8,7 +8,7 @@ import {
   type ImportedAsset,
   fromBundle,
 } from '../quizzes/portable/quiz-bundle';
-import { quizBundleSchema } from '../quizzes/portable/quiz-bundle.schema';
+import { parseBundle } from '../quizzes/portable/step-bundle';
 
 /** A template's steps, in the shape of a quiz's: the editor's preview draws them as such. */
 export interface TemplateSteps {
@@ -54,9 +54,17 @@ export function templateSteps(
     if (url) media[id] = url;
     return id;
   };
-  const parsed = quizBundleSchema.safeParse(manifest);
+  let parsed: ReturnType<typeof parseBundle>;
+  try {
+    parsed = parseBundle(manifest);
+  } catch (err) {
+    // A step (version 11) this instance cannot read.
+    if (!(err instanceof BundleContentError)) throw err;
+    return { questions: [], slides: [], media, invalid: { item: err.item + 1 } };
+  }
   if (!parsed.success) {
-    const item = parsed.error.issues.find((i) => i.path[0] === 'items')?.path[1];
+    const item = parsed.error.issues.find((i) => i.path[0] === 'items' || i.path[0] === 'steps')
+      ?.path[1];
     return {
       questions: [],
       slides: [],
