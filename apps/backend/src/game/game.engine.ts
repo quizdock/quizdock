@@ -75,7 +75,6 @@ import {
   firstStepOf,
   preloadFor,
   snapshotHasMedia,
-  stepAfterSlide,
   stepHasPlayback,
   stepMediaForDevice,
 } from './preload';
@@ -91,15 +90,19 @@ import {
 import { RoomTimers } from './room-timers';
 import { buildQuestionStart, buildSlideShow, hasSoundOrVideo, snapshotHasSound } from './snapshot';
 import {
-  isSettled,
+  advanceKey,
+  canAdvance,
+  isLeavable,
   liveStepKey,
   mediaStepKey,
   navFor,
   nextMusicPeriod,
   parseStepKey,
+  phaseAfter,
   playedSteps,
+  positionOf,
   slideStep,
-  standingsFollow,
+  stepAfter,
   stepKey,
   stepRef,
   waitedStep,
@@ -255,7 +258,7 @@ export class GameEngine {
           this.startOnItsOwn(ref),
         );
         armed++;
-      } else if (isSettled(meta.state) || meta.state === GameState.SlideShow) {
+      } else if (canAdvance(meta)) {
         if (meta.mode === 'auto' && !meta.paused && !meta.reviewStep) {
           await this.scheduleAutoNextIfNeeded(ref, meta);
           armed++;
@@ -305,7 +308,7 @@ export class GameEngine {
       }
       if (counting) await this.clearLobbyCountdown(ref);
       const snapshot = await this.requireSnapshot(ref.id, ref.pin);
-      await this.enterStep(ref, snapshot, 0);
+      await this.enterStep(ref, snapshot, firstStepOf(snapshot, 0));
       await this.announceListing(ref.pin);
     } catch (err) {
       await this.redis.del(lock); // nothing started: Start can be tried again
@@ -463,15 +466,17 @@ export class GameEngine {
     const snapshot = await this.game.getSnapshot(ref.id);
     this.server.to(pin).emit('game:media', await this.mediaPayload(pin, snapshot));
     if (!snapshot) return;
+    const position = positionOf(meta);
+    // A step still waited for is the one to fetch; else the one after where the game stands.
     const coming =
       meta.state === GameState.Lobby
         ? firstStepOf(snapshot, 0)
-        : meta.state === GameState.MediaLoading
-          ? waitedStep(meta)
-          : meta.state === GameState.SlideShow
-            ? stepAfterSlide(snapshot, meta.slideIndex ?? -1)
-            : meta.state === GameState.Podium
-              ? null
+        : meta.state === GameState.Podium
+          ? null
+          : position?.phase === 'mediaWait'
+            ? position.step
+            : position
+              ? stepAfter(snapshot, position.step)
               : firstStepOf(snapshot, meta.currentIndex + 1);
     if (coming) await this.emitPreload(ref, snapshot, coming);
     await this.sendReadiness(pin);
@@ -518,11 +523,9 @@ export class GameEngine {
    */
   private upcomingStep(meta: GameMeta, snapshot: QuizSnapshot): PreloadStep | null {
     if (meta.state === GameState.Lobby) return firstStepOf(snapshot, 0);
-    if (meta.state === GameState.Reveal || meta.state === GameState.Leaderboard) {
-      return firstStepOf(snapshot, meta.currentIndex + 1);
-    }
-    if (meta.state === GameState.SlideShow) return stepAfterSlide(snapshot, meta.slideIndex ?? -1);
-    if (meta.state === GameState.MediaLoading) return waitedStep(meta);
+    const position = positionOf(meta);
+    if (position?.phase === 'mediaWait') return position.step;
+    if (position && isLeavable(position.phase)) return stepAfter(snapshot, position.step);
     return { questionIndex: Math.max(0, meta.currentIndex) };
   }
 
@@ -696,31 +699,30 @@ export class GameEngine {
   }
 
   /**
-   * Moves the sequence to question `index`: shows the slides anchored before it
-   * first (#7), then the question itself; past the last question, the podium.
+   * Moves the game to `step` of its sequence, a slide (#7) or a question; past the
+   * last step (null), the podium. A step that plays a sound or a video a device has
+   * not loaded is waited for first (`MEDIA_LOADING`, #125): until every such device is
+   * ready, the cap runs out, or the host starts anyway. A silent step, or a room
+   * already ready, starts at once.
    */
-  private async enterStep(ref: GameRef, snapshot: QuizSnapshot, index: number): Promise<void> {
-    const slideIndex = snapshot.slides.findIndex((s) => s.beforeQuestionIndex === index);
-    if (slideIndex >= 0) {
-      await this.showSlide(ref, snapshot, slideIndex);
-    } else if (index >= snapshot.questions.length) {
+  private async enterStep(
+    ref: GameRef,
+    snapshot: QuizSnapshot,
+    step: PreloadStep | null,
+  ): Promise<void> {
+    if (!step) {
       const meta = await this.currentMeta(ref);
       if (meta) await this.toPodium(ref, meta);
-    } else {
-      await this.beginQuestion(ref, snapshot, index);
+      return;
     }
+    if (stepHasPlayback(snapshot, step) && (await this.waitForMedia(ref, snapshot, step))) return;
+    await this.startStep(ref, snapshot, step);
   }
 
-  /**
-   * Shows content slide `slideIndex` (state `SLIDE_SHOW`, #7) — unless a device
-   * that plays its sound or video has not loaded it (#125): the room then waits
-   * first, as before a question.
-   */
-  private async showSlide(ref: GameRef, snapshot: QuizSnapshot, slideIndex: number): Promise<void> {
-    const slide = snapshot.slides[slideIndex];
-    const step = { questionIndex: slide.beforeQuestionIndex, slideIndex };
-    if (slideHasPlayback(slide) && (await this.waitForMedia(ref, snapshot, step))) return;
-    await this.startSlide(ref, snapshot, slideIndex);
+  /** Starts `step`, its media loaded or no longer waited for: the first of its phases. */
+  private async startStep(ref: GameRef, snapshot: QuizSnapshot, step: PreloadStep): Promise<void> {
+    if (step.slideIndex !== undefined) await this.startSlide(ref, snapshot, step.slideIndex);
+    else await this.startQuestion(ref, snapshot, step.questionIndex);
   }
 
   /**
@@ -778,7 +780,7 @@ export class GameEngine {
     if (meta) await this.scheduleAutoNextIfNeeded(ref, meta);
     this.server.to(pin).emit('game:mode', await this.readMode(pin));
     // One step ahead: what comes after the slide loads while it shows.
-    await this.emitPreload(ref, snapshot, stepAfterSlide(snapshot, slideIndex));
+    await this.emitPreload(ref, snapshot, stepAfter(snapshot, { slideIndex }));
     await this.sendReadiness(pin);
   }
 
@@ -803,17 +805,6 @@ export class GameEngine {
     const start = meta.slideMediaStartAt ?? 0;
     if (!start || !meta.slidePausedAt) return start;
     return start + Math.max(0, Date.now() - meta.slidePausedAt);
-  }
-
-  /**
-   * Opens question `index` — unless a device that plays its sound or video has
-   * not loaded it: the room then waits (`MEDIA_LOADING`) until every such device
-   * is ready, the cap runs out, or the host starts anyway. A silent question, or
-   * a room already ready, starts at once.
-   */
-  private async beginQuestion(ref: GameRef, snapshot: QuizSnapshot, index: number): Promise<void> {
-    if (await this.waitForMedia(ref, snapshot, { questionIndex: index })) return;
-    await this.startQuestion(ref, snapshot, index);
   }
 
   /**
@@ -875,8 +866,7 @@ export class GameEngine {
     this.timers.cancel('mediaWait', pin);
     const snapshot = await this.game.getSnapshot(ref.id);
     if (!snapshot) return;
-    if (step.slideIndex !== undefined) await this.startSlide(ref, snapshot, step.slideIndex);
-    else await this.startQuestion(ref, snapshot, step.questionIndex);
+    await this.startStep(ref, snapshot, step);
   }
 
   private async startQuestion(ref: GameRef, snapshot: QuizSnapshot, index: number): Promise<void> {
@@ -1030,7 +1020,7 @@ export class GameEngine {
     }
     await this.emitHostScores(ref, sockets);
     // What comes next, fetched by every device while the leaderboard is up.
-    await this.emitPreload(ref, snapshot, firstStepOf(snapshot, index + 1));
+    await this.emitPreload(ref, snapshot, stepAfter(snapshot, { questionIndex: index }));
     await this.sendReadiness(pin);
   }
 
@@ -1125,40 +1115,22 @@ export class GameEngine {
       await this.endMediaWait(ref, waitedStep(meta));
       return;
     }
-    if (!isSettled(meta.state) && meta.state !== GameState.SlideShow) {
+    const position = positionOf(meta);
+    if (!position || !isLeavable(position.phase)) {
       throw new BadRequestException('session.reveal_required');
     }
     this.timers.cancel('autoNext', pin); // un enchaînement (auto/manuel) annule l'autre
-    // A slide gets its own lock key: it shares `currentIndex` with the question it precedes;
-    // so do the standings that follow a reveal.
-    const lockStep =
-      meta.state === GameState.SlideShow
-        ? `s${meta.slideIndex ?? 0}`
-        : meta.state === GameState.Leaderboard
-          ? `l${meta.currentIndex}`
-          : String(meta.currentIndex);
-    if (!(await this.firstThrough(gameKeys.advanceLock(meta.id, lockStep)))) {
+    if (!(await this.firstThrough(gameKeys.advanceLock(meta.id, advanceKey(position))))) {
       return; // suivant déjà déclenché (double-clic)
     }
     const snapshot = await this.requireSnapshot(meta.id, pin);
-    if (meta.state === GameState.SlideShow) {
-      // Next slide sharing the anchor, else the anchored question (or the podium).
-      const current = meta.slideIndex ?? 0;
-      const following = snapshot.slides[current + 1];
-      if (following && following.beforeQuestionIndex === meta.currentIndex) {
-        await this.showSlide(ref, snapshot, current + 1);
-      } else if (meta.currentIndex >= meta.totalQuestions) {
-        await this.toPodium(ref, meta);
-      } else {
-        await this.beginQuestion(ref, snapshot, meta.currentIndex);
-      }
-      return;
-    }
-    if (meta.state === GameState.Reveal && standingsFollow(snapshot, meta.currentIndex)) {
+    // What follows in the step, by its type: the quiz's standings after an answer shown.
+    if (phaseAfter(snapshot, position) === 'standings') {
       await this.toStandings(ref, meta, snapshot);
       return;
     }
-    await this.enterStep(ref, snapshot, meta.currentIndex + 1);
+    // The step is over: the next one of the sequence, or the podium.
+    await this.enterStep(ref, snapshot, stepAfter(snapshot, position.step));
   }
 
   /**
@@ -1459,7 +1431,7 @@ export class GameEngine {
       await this.emitPreload(ref, snapshot, waitedStep(meta), socket);
     } else if (meta.state === GameState.SlideShow && snapshot && !meta.reviewStep) {
       // On a slide, what comes after it (a device arriving now fetches it too).
-      const next = stepAfterSlide(snapshot, meta.slideIndex ?? -1);
+      const next = stepAfter(snapshot, { slideIndex: meta.slideIndex ?? -1 });
       await this.emitPreload(ref, snapshot, next, socket);
     }
 
@@ -2547,8 +2519,7 @@ export class GameEngine {
   /** Construit le payload mode/pause (restant figé + deadline d'enchaînement auto). */
   private buildModePayload(meta: GameMeta): GameModePayload {
     // Countdown shown on a reveal in auto mode, or on a timed slide in any mode (#7).
-    const onTimedStep =
-      meta.mode === 'auto' && (isSettled(meta.state) || meta.state === GameState.SlideShow);
+    const onTimedStep = meta.mode === 'auto' && canAdvance(meta);
     const autoNextActive = onTimedStep && !meta.paused && (meta.autoNextAt ?? 0) > 0;
     return {
       mode: meta.mode,
@@ -2652,9 +2623,11 @@ export class GameEngine {
     const m = meta ?? (await this.currentMeta(ref));
     // Auto mode only: in manual mode the host clicks through slides and reveals alike.
     if (!m || m.paused || m.mode !== 'auto') return;
+    const position = positionOf(m);
+    if (!position || !isLeavable(position.phase)) return;
     const snapshot = await this.game.getSnapshot(ref.id);
     let delay: number;
-    if (m.state === GameState.SlideShow) {
+    if (position.phase === 'shown') {
       // Slide (#7): null = engine default, N = N seconds, 0 = the host clicks (manual override).
       const slide = snapshot?.slides[m.slideIndex ?? -1];
       const slideDelay = slide?.displayDelayS ?? null;
@@ -2664,14 +2637,12 @@ export class GameEngine {
       if (slide?.mediaHoldMs && m.slideMediaStartAt) {
         delay = Math.max(delay, m.slideMediaStartAt + slide.mediaHoldMs - Date.now());
       }
-    } else if (m.state === GameState.Reveal) {
+    } else if (position.phase === 'answerShown') {
       // Per-question override (#6), else the engine default.
       const perQuestion = snapshot?.questions[m.currentIndex]?.revealDelayS;
       delay = perQuestion ? perQuestion * 1000 : defaultAutoAdvanceMs();
-    } else if (m.state === GameState.Leaderboard) {
-      delay = defaultAutoAdvanceMs();
     } else {
-      return;
+      delay = defaultAutoAdvanceMs(); // the quiz's standings
     }
     this.timers.cancel('autoNext', pin);
     // Deadline diffusée à la console (compte à rebours + barre de progression).
@@ -2686,30 +2657,19 @@ export class GameEngine {
       gameHash({ autoNextAt, autoNextMs: delay, autoNextPeriod }),
     );
     const hostUserId = m.hostUserId;
-    // The timer only fires for the exact step it was armed on (question or slide).
-    const step =
-      m.state === GameState.SlideShow
-        ? `s${m.slideIndex ?? 0}`
-        : m.state === GameState.Leaderboard
-          ? `l${m.currentIndex}`
-          : m.currentIndex;
-    this.timers.arm('autoNext', pin, delay, () => this.autoAdvance(ref, hostUserId, step));
+    // The timer only fires where it was armed: this slide, this reveal, these standings.
+    const armedAt = advanceKey(position);
+    this.timers.arm('autoNext', pin, delay, () => this.autoAdvance(ref, hostUserId, armedAt));
   }
 
-  /** Timer fired: advance only if the game still sits on the step it was armed for. */
-  private async autoAdvance(
-    ref: GameRef,
-    hostUserId: string,
-    step: number | string,
-  ): Promise<void> {
+  /** Timer fired: advance only if the game still stands where it was armed. */
+  private async autoAdvance(ref: GameRef, hostUserId: string, armedAt: string): Promise<void> {
     const { pin } = ref;
     const meta = await this.currentMeta(ref);
     if (!meta || meta.paused) return;
     if (meta.mode !== 'auto') return;
-    const onSlide = meta.state === GameState.SlideShow && step === `s${meta.slideIndex ?? 0}`;
-    const onReveal = meta.state === GameState.Reveal && step === meta.currentIndex;
-    const onStandings = meta.state === GameState.Leaderboard && step === `l${meta.currentIndex}`;
-    if (!onSlide && !onReveal && !onStandings) return;
+    const position = positionOf(meta);
+    if (!position || !isLeavable(position.phase) || advanceKey(position) !== armedAt) return;
     await this.next(pin, hostUserId);
   }
 

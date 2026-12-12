@@ -39,10 +39,13 @@ their own selection carries `selection_id`; another host's launch never does.
 
 ## States
 
-`LOBBY → (SLIDE_SHOW | [MEDIA_LOADING →] ANSWERING → REVEAL)* → PODIUM → ENDED`,
+`LOBBY → ([MEDIA_LOADING →] SLIDE_SHOW | [MEDIA_LOADING →] ANSWERING → REVEAL [→ LEADERBOARD])* → PODIUM → ENDED`,
 plus `HOST_DISCONNECTED` (chrono frozen, 2 min to come back). `MEDIA_LOADING`
-only happens before a question whose sound or video a device has not loaded
-(see below). The host paces by
+only happens before a step, question or slide, whose sound or video a device has
+not loaded (see below). `LEADERBOARD` is the quiz's standings, after the reveal of a
+question that scores, the last one apart. The order of the steps, where the game
+stands in it and what a step goes through by its type are read in one place
+(`game/steps.ts`: `sequenceOf`, `positionOf`, `phasesOf`). The host paces by
 hand or in automatic mode (per-slide display time, per-question reveal delay,
 engine defaults `GAME_AUTO_ADVANCE_MS` / `GAME_READ_DELAY_MS`), and can pause.
 
@@ -95,11 +98,11 @@ The media brief (`specifications/SPECIFICATIONS-MEDIA.md` §5) as built:
   device plays a sound or a video (`game:{id}:ready:{q}`), and tells the screens
   (`media:readiness`). The console's embedded tabs share the host socket and are
   not counted.
-- **Wait** — `beginQuestion` enters `MEDIA_LOADING` when a counted device is not
-  ready; it ends when all are, on `host:next`, or after `GAME_MEDIA_WAIT_S`
-  (`media:wait` carries the deadline). One way out per question
-  (`media-wait-lock`); re-armed after a restart; a host coming back starts the
-  question.
+- **Wait** — `enterStep` enters `MEDIA_LOADING` before a question or a slide that
+  plays, when a counted device is not ready; it ends when all are, on `host:next`,
+  or after `GAME_MEDIA_WAIT_S` (`media:wait` carries the deadline). One way out per
+  step (`media-wait-lock`); re-armed after a restart; a host coming back starts the
+  step.
 - **Clock** — every client estimates its offset to the server's clock from
   `ping`/`pong` (shortest round trip wins, `clock.ts`); countdowns and media starts
   compare server times with `serverNow()`.
