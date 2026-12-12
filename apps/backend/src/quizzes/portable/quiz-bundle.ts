@@ -1,6 +1,7 @@
 import type { Prisma, Quiz } from '@prisma/client';
 import {
   mediaStyleSchema,
+  type StepZones,
   questionFiftySchema,
   questionHintSchema,
   MEDIA_TAIL_DEFAULT_S,
@@ -449,7 +450,8 @@ export interface ImportedQuiz {
   questionLayouts?: Array<string | null>;
   /**
    * `beforeQuestion` indexes `questions`; `null` anchors the slide at the end.
-   * `layout`: its own (version 11), when it has one.
+   * `layout`: one kept beside its blocks (version 11); a slide laid out by its layout
+   * says it in its content, with its zones.
    */
   slides: {
     content: SlideContent;
@@ -461,9 +463,31 @@ export interface ImportedQuiz {
 
 /**
  * A manifest as the import reads it: its questions and slides. One written as steps
- * (version 11) is brought to them (`step-bundle.ts`), each step's layout kept beside.
+ * (version 11) is brought to them (`step-bundle.ts`), each step's layout kept beside,
+ * and the zones of a slide its layout lays out (null for every other step).
  */
-export type ItemsBundle = QuizBundle & { layouts?: Array<string | null> };
+export type ItemsBundle = QuizBundle & {
+  layouts?: Array<string | null>;
+  zones?: Array<StepZones | null>;
+};
+
+/** A layout's zones, their Markdown's files resolved to the media uploaded for them. */
+function zonesIn(zones: StepZones, idFor: IdFor): StepZones {
+  const md = (text: string | undefined) => (text ? mdIn(text, idFor) : text);
+  return {
+    ...zones,
+    ...(zones.text !== undefined ? { text: md(zones.text) } : {}),
+    ...(zones.source !== undefined ? { source: md(zones.source) } : {}),
+    ...(zones.columns
+      ? {
+          columns: zones.columns.map((column) => ({
+            ...column,
+            ...(column.text !== undefined ? { text: md(column.text) } : {}),
+          })),
+        }
+      : {}),
+  };
+}
 
 function mdIn(text: string, idFor: IdFor): string {
   return text.replace(BUNDLE_URL_RE, (_m, path: string) => `](${mediaUrl(idFor(path))})`);
@@ -584,6 +608,7 @@ export function fromBundle(
   bundle.items.forEach((it, index) => {
     const layout = bundle.layouts?.[index] ?? null;
     if (it.kind === 'slide') {
+      const zones = bundle.zones?.[index] ?? null;
       // A video holds a video, a sound a sound (#125); the one-sound rule is the schema's.
       if (
         (it.video && kindFor(it.video) !== 'video') ||
@@ -596,6 +621,8 @@ export function fromBundle(
         () =>
           slideContentSchema.parse({
             blocks: blocksIn(it.blocks ?? [], idFor),
+            // Laid out by its layout (version 11): its zones are its content.
+            ...(zones ? { layout, zones: zonesIn(zones, idFor) } : {}),
             mediaId: bg.image ? idFor(bg.image) : null,
             gradient: bg.gradient ?? null,
             backgroundStyle: bg.style,
@@ -613,7 +640,7 @@ export function fromBundle(
           }),
         index,
       );
-      pending.push({ content, layout });
+      pending.push({ content, layout: zones ? null : layout });
       return;
     }
     // An answer's media is a picture.

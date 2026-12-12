@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { NO_QUESTION_MEDIA } from '@quiz-dock/contracts';
 import { normalizeAnswer } from '../questions/dto/question-content.schema';
 import type { QuestionDto } from '../questions/dto/question.dto';
+import { slideBlocksOf } from '../slides/dto/slide-content.schema';
 import type { SlideDto } from '../slides/dto/slide.dto';
 import {
   BundleContentError,
@@ -129,7 +130,9 @@ export function templateSteps(
     quizId: templateId,
     beforeQuestionId: s.beforeQuestion === null ? null : questionId(s.beforeQuestion),
     orderIndex: s.orderIndex,
-    blocks: s.content.blocks,
+    blocks: slideBlocksOf(s.content),
+    layout: s.content.layout ?? null,
+    zones: s.content.zones ?? null,
     mediaId: s.content.mediaId ?? null,
     gradient: s.content.gradient ?? null,
     backgroundStyle: s.content.backgroundStyle ?? null,

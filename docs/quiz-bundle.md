@@ -256,8 +256,31 @@ A step:
 - `type`: a question type (`single_choice`, `true_false`…) or `slide`. The steps
   play in the order they are listed: a slide is a step among the others, anchored to
   nothing.
-- `prompt`, `options`, `acceptedAnswers`: as in an item. `blocks`: a slide's.
-- `layout`: how its zones are arranged, kept as written; absent, its type's own.
+- `prompt`, `options`, `acceptedAnswers`: as in an item. `blocks`: a slide's, when
+  no layout lays it out.
+- `layout`: how its zones are arranged; absent, its type's own. A slide under one of
+  the layouts below and without `blocks` is laid out by it, and `zones` is its
+  content. On any other step it is kept as written.
+- `zones`: what the places of a slide's layout hold — `title` and `subtitle`
+  (plain text, 200 characters), `text` and `source` (Markdown, 5000), and `columns`,
+  each with a `title` and a `text`. A place left out is empty. A slide's picture or
+  video is still its `image` or `video` element, drawn where the layout puts it:
+
+  | `layout` | `zones` |
+  |---|---|
+  | `title`, `behindTitle`, `mediaTitle` | `title` |
+  | `titleSubtitle`, `section` | `title`, `subtitle` |
+  | `titleText`, `titleTextMedia`, `welcome` | `title`, `text` |
+  | `quote` | `text`, `source` |
+  | `textMedia` | `columns`: the first, `title` and `text` (the media is the second) |
+  | `mediaText` | `columns`: the second, `title` and `text` (the media is the first) |
+  | `twoColumns`, `threeColumns` | `columns`: two or three, each `title` and `text` |
+  | `titleTwoColumns` | `title`; `columns`: two, each `text` |
+  | `mediaAlone` | none |
+
+  ```json
+  { "type": "slide", "layout": "titleText", "zones": { "title": "Capitals", "text": "Ten questions." } }
+  ```
 - `mediaPosition`: absent, below a question's text and behind a slide's.
 - `config`: its type's settings — a question's `timeLimitS`, `revealDelayS`,
   `timerAfterMedia`, `pointsMode`, `scoring`, `numericValue`,
@@ -283,13 +306,15 @@ element or a setting they have no field for. Every other quiz is still written a
 `items`, in version 3 to 10.
 
 **Import.** A version 11 manifest is read as the questions and slides it stands
-for, then checked by the same content rules as an item, and each step keeps its
-`layout` as written. The schema is open where the model is — a `type`, a `kind`
+for, then checked by the same content rules as an item. A slide laid out by its
+layout is created with that layout and its zones; any other step keeps its `layout`
+as written. The schema is open where the model is — a `type`, a `kind`
 and their settings are read as written — but the import refuses, by its place and
 its field (`import.invalid_item`), a step it cannot hold whole rather than drop a
 part of it: a type or a kind of element it does not know, two elements of one kind,
 a picture with a video, an `anchor`, a setting or a file its kind or its type does
-not take.
+not take, `zones` on a question, beside `blocks`, without a `layout` or under one
+that arranges no content, a zone its layout has no place for.
 
 ## Store fields
 
