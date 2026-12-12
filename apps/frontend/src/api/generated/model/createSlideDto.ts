@@ -12,10 +12,19 @@ import type { CreateSlideDtoMediaPosition } from './createSlideDtoMediaPosition'
 import type { CreateSlideDtoMediaStyle } from './createSlideDtoMediaStyle';
 import type { CreateSlideDtoTextTone } from './createSlideDtoTextTone';
 import type { CreateSlideDtoWaveformSize } from './createSlideDtoWaveformSize';
+import type { CreateSlideDtoZones } from './createSlideDtoZones';
 
 export interface CreateSlideDto {
   /** @maxItems 30 */
   blocks?: CreateSlideDtoBlocksItem[];
+  /**
+     * @minLength 1
+     * @maxLength 80
+     * @nullable
+     */
+  layout?: string | null;
+  /** @nullable */
+  zones?: CreateSlideDtoZones;
   /**
      * @minLength 26
      * @maxLength 26

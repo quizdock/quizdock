@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util';
+import { layoutBlocks, type StepZones, stepZonesSchema } from '@quiz-dock/contracts';
 import {
   type PointsMode,
   Prisma,
@@ -38,10 +40,10 @@ export type QuestionView = Prisma.QuestionGetPayload<{
   };
 }>;
 
-/** A slide as it was stored, with its media. */
+/** A slide as it was stored, with its media; its layout and zones when it takes one. */
 export type SlideView = Prisma.SlideGetPayload<{
   include: { media: true; imageMedia: true; videoMedia: true; audioMedia: true };
-}>;
+}> & { layout?: string | null; zones?: StepZones | null };
 
 /** A row without some of its keys: what the API never showed of it. */
 export function without<T extends object, K extends keyof T>(row: T, ...keys: K[]): Omit<T, K> {
@@ -153,6 +155,22 @@ function hintOf(hint: ElementRow): Prisma.JsonObject {
 }
 
 /**
+ * A slide step's zones when it still stands as its layout lays it out, null otherwise.
+ * Its blocks are written with its zones (`slideData`); a release before the zones
+ * edits the blocks alone, and the slide is then one of blocks, its layout left aside.
+ * Changing what a layout lays out therefore comes with a rewrite of the stored blocks.
+ */
+export function laidOut(
+  step: Pick<StepRow, 'type' | 'layout' | 'zones' | 'blocks'>,
+): StepZones | null {
+  if (step.type !== SLIDE_TYPE || !step.layout) return null;
+  const zones = stepZonesSchema.safeParse(step.zones ?? {});
+  if (!zones.success) return null;
+  const blocks = layoutBlocks(step.layout, zones.data);
+  return blocks && isDeepStrictEqual(blocks, step.blocks ?? []) ? zones.data : null;
+}
+
+/**
  * A slide step as the slide it was: anchored before the question that follows it
  * (`beforeQuestionId`, null at the end), `orderIndex` its rank among the slides of
  * that anchor.
@@ -167,12 +185,15 @@ export function slideOf(
   const video = elementOf(step, 'video');
   const audio = elementOf(step, 'audio');
   const { loop, sound, ...style } = objectOf((image ?? video)?.data);
+  const zones = laidOut(step);
   return {
     id: step.id,
     quizId: step.quizId,
     beforeQuestionId,
     orderIndex,
     blocks: step.blocks ?? [],
+    layout: zones ? step.layout : null,
+    zones,
     mediaId: step.backgroundMediaId,
     imageMediaId: image?.visualMediaId ?? null,
     videoMediaId: video?.visualMediaId ?? null,

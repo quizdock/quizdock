@@ -2,7 +2,13 @@ import { z } from 'zod';
 import { backgroundStyleSchema, gradientSchema } from './background';
 import { MEDIA_POSITIONS, mediaStyleSchema, WAVEFORM_SIZES } from './question-media';
 import { SLIDE_TWO_SOUNDS, SLIDE_TWO_VISUALS } from './slide-media';
-import { isSlideArrangement, layoutBlocks, stepZonesSchema, zonesRefusal } from './steps/zones';
+import {
+  isSlideArrangement,
+  layoutBlocks,
+  type StepZones,
+  stepZonesSchema,
+  zonesRefusal,
+} from './steps/zones';
 
 const blockId = z.string().min(1).max(64);
 
@@ -119,6 +125,19 @@ export const slideContentSchema = z
 
 export type SlideContent = z.infer<typeof slideContentSchema>;
 
+/**
+ * The blocks a slide is drawn by: those its layout lays out, holding its zones, or the
+ * ones it was written with.
+ */
+export function slideBlocksOf(s: {
+  blocks: SlideBlockInput[];
+  layout?: string | null;
+  zones?: StepZones | null;
+}): SlideBlockInput[] {
+  const laid = s.layout ? layoutBlocks(s.layout, s.zones ?? {}) : null;
+  return (laid as SlideBlockInput[] | null) ?? s.blocks;
+}
+
 /** What completeness reads of a slide: its payload, or a stored row. */
 export interface SlideCompletenessInput {
   blocks: unknown[];
@@ -135,13 +154,16 @@ export interface SlideCompletenessInput {
 export function slideIssues(
   s: SlideCompletenessInput,
 ): { code: string; path: (string | number)[] }[] {
+  // Laid out by a layout: what its zones hold, the media's empty place apart.
   const laid = s.layout ? layoutBlocks(s.layout, (s.zones ?? {}) as never) : null;
-  const shows =
-    (laid ?? s.blocks).length > 0 ||
-    !!s.mediaId ||
-    !!s.gradient ||
-    !!s.imageMediaId ||
-    !!s.videoMediaId;
+  const written = laid
+    ? laid.some((b) =>
+        b.type === 'columns'
+          ? b.columns.some((column) => column.some((leaf) => leaf.type !== 'media'))
+          : b.type !== 'media',
+      )
+    : s.blocks.length > 0;
+  const shows = written || !!s.mediaId || !!s.gradient || !!s.imageMediaId || !!s.videoMediaId;
   return shows ? [] : [{ code: 'slide.empty', path: ['blocks'] }];
 }
 

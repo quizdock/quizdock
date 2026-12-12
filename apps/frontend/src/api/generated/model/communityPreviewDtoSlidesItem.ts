@@ -12,6 +12,7 @@ import type { CommunityPreviewDtoSlidesItemMediaPosition } from './communityPrev
 import type { CommunityPreviewDtoSlidesItemMediaStyle } from './communityPreviewDtoSlidesItemMediaStyle';
 import type { CommunityPreviewDtoSlidesItemTextTone } from './communityPreviewDtoSlidesItemTextTone';
 import type { CommunityPreviewDtoSlidesItemWaveformSize } from './communityPreviewDtoSlidesItemWaveformSize';
+import type { CommunityPreviewDtoSlidesItemZones } from './communityPreviewDtoSlidesItemZones';
 
 export type CommunityPreviewDtoSlidesItem = {
   id: string;
@@ -24,6 +25,10 @@ export type CommunityPreviewDtoSlidesItem = {
      */
   orderIndex: number;
   blocks: CommunityPreviewDtoSlidesItemBlocksItem[];
+  /** @nullable */
+  layout?: string | null;
+  /** @nullable */
+  zones?: CommunityPreviewDtoSlidesItemZones;
   /** @nullable */
   mediaId: string | null;
   /** @nullable */

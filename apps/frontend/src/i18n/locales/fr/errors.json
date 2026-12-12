@@ -190,7 +190,11 @@
     "empty": "La diapositive n’affiche rien : ajoutez un titre, un texte, une image, un fond ou une vidéo.",
     "not_found": "Cette diapositive n’existe plus : elle a été supprimée entre-temps.",
     "incomplete_in_ready_quiz": "Ce quiz est publié : repassez-le en brouillon pour enregistrer une diapositive qui ne montre rien.",
-    "two_visuals": "Une slide montre une image ou une vidéo, pas les deux."
+    "two_visuals": "Une slide montre une image ou une vidéo, pas les deux.",
+    "layout_unknown": "Cette mise en page de diapositive n’existe pas.",
+    "layout_with_blocks": "Une diapositive avec une mise en page ne peut pas avoir aussi ses propres blocs.",
+    "zones_without_layout": "Une diapositive a besoin d’une mise en page pour placer ses zones.",
+    "zone_unknown": "Cette mise en page n’a pas cette zone."
   },
   "step": {
     "unsupported": "Cet élément du bundle contient quelque chose que cette version ne sait pas lire."

@@ -6,6 +6,7 @@ import {
   layoutSlots,
   SLIDE_LAYOUTS,
   slideBlockSchema,
+  slideBlocksOf,
   slideContentSchema,
   slideIssues,
   stepZonesSchema,
@@ -212,6 +213,15 @@ describe('a slide’s layout and its zones (SPECIFICATIONS-STEP-MODEL §5)', () 
     expect(zonesRefusal('mediaAbove', {})).toBe('slide.layout_unknown');
     expect(stepZonesSchema.safeParse({ footer: 'x' }).success).toBe(false);
     expect(stepZonesSchema.safeParse({ title: 'x'.repeat(201) }).success).toBe(false);
+    // Three columns at most, each a heading and a text, nothing else.
+    const column = { title: 'A', text: 'B' };
+    expect(stepZonesSchema.safeParse({ columns: [column, column, column] }).success).toBe(true);
+    expect(stepZonesSchema.safeParse({ columns: [column, column, column, column] }).success).toBe(
+      false,
+    );
+    expect(stepZonesSchema.safeParse({ columns: [{ ...column, footer: 'x' }] }).success).toBe(
+      false,
+    );
   });
 });
 
@@ -249,11 +259,31 @@ describe('a slide’s content with a layout', () => {
     ]);
   });
 
+  it('is drawn by the blocks its layout lays out, or by its own', () => {
+    const heading = { type: 'heading' as const, id: 'h', text: 'Lyon', level: 1 as const };
+    expect(slideBlocksOf({ blocks: [], layout: 'title', zones: { title: 'Paris' } })).toEqual([
+      { type: 'heading', id: 'z-title', text: 'Paris', level: 1 },
+    ]);
+    expect(slideBlocksOf({ blocks: [], layout: 'title' })).toEqual([]);
+    expect(slideBlocksOf({ blocks: [heading] })).toEqual([heading]);
+    expect(slideBlocksOf({ blocks: [heading], layout: null, zones: null })).toEqual([heading]);
+  });
+
   it('is complete when its zones show something', () => {
     const empty = [{ code: 'slide.empty', path: ['blocks'] }];
     expect(slideIssues({ blocks: [], layout: 'title', zones: {} })).toEqual(empty);
     expect(slideIssues({ blocks: [], layout: 'title', zones: { title: 'Paris' } })).toEqual([]);
     expect(slideIssues({ blocks: [], layout: 'mediaAlone', imageMediaId: 'x' })).toEqual([]);
+    // The media's place, without a media, shows nothing.
+    expect(slideIssues({ blocks: [], layout: 'mediaAlone' })).toEqual(empty);
+    expect(slideIssues({ blocks: [], layout: 'titleTextMedia', zones: {} })).toEqual(empty);
+    expect(slideIssues({ blocks: [], layout: 'textMedia', zones: { columns: [{}] } })).toEqual(
+      empty,
+    );
+    expect(slideIssues({ blocks: [], layout: 'titleTextMedia', videoMediaId: 'x' })).toEqual([]);
+    expect(
+      slideIssues({ blocks: [], layout: 'textMedia', zones: { columns: [{ text: 'Paris' }] } }),
+    ).toEqual([]);
     // A slide written with blocks: as before.
     expect(slideIssues({ blocks: [] })).toEqual(empty);
     expect(slideIssues({ blocks: [{}] })).toEqual([]);

@@ -446,6 +446,8 @@ model Step {
   config             Json          @default("{}")
   /// A slide's blocks, the legacy fallback (§5); null for every other step.
   blocks             Json?
+  /// What the named places of its layout hold (SPECIFICATIONS-STEP-MODEL §5); null without a layout.
+  zones              Json?
   /// A full-cover background picture (exclusive with `backgroundGradient`).
   backgroundMediaId  String?       @map("background_media_id") @db.Char(26)
   backgroundGradient Json?         @map("background_gradient")

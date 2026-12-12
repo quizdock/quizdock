@@ -29,6 +29,7 @@ const base = (id: string, quizId: string, orderIndex: number) => ({
   quizId,
   orderIndex,
   layout: null,
+  zones: null,
   mediaPosition: 'bottom' as const,
   blocks: null,
   backgroundGradient: null,

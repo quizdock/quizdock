@@ -12,10 +12,19 @@ import type { UpdateSlideDtoMediaPosition } from './updateSlideDtoMediaPosition'
 import type { UpdateSlideDtoMediaStyle } from './updateSlideDtoMediaStyle';
 import type { UpdateSlideDtoTextTone } from './updateSlideDtoTextTone';
 import type { UpdateSlideDtoWaveformSize } from './updateSlideDtoWaveformSize';
+import type { UpdateSlideDtoZones } from './updateSlideDtoZones';
 
 export interface UpdateSlideDto {
   /** @maxItems 30 */
   blocks?: UpdateSlideDtoBlocksItem[];
+  /**
+     * @minLength 1
+     * @maxLength 80
+     * @nullable
+     */
+  layout?: string | null;
+  /** @nullable */
+  zones?: UpdateSlideDtoZones;
   /**
      * @minLength 26
      * @maxLength 26

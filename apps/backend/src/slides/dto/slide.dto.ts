@@ -4,6 +4,7 @@ import {
   WAVEFORM_SIZES,
   backgroundStyleSchema,
   mediaStyleSchema,
+  stepZonesSchema,
 } from '@quiz-dock/contracts';
 import { z } from 'zod';
 import { gradientSchema, slideBlockSchema } from './slide-content.schema';
@@ -15,6 +16,12 @@ export const slideSchema = z.object({
   beforeQuestionId: z.string().nullable(),
   orderIndex: z.number().int(),
   blocks: z.array(slideBlockSchema),
+  /**
+   * Its layout and what its zones hold, when it takes one (SPECIFICATIONS-STEP-MODEL §5):
+   * its blocks are then those the layout lays out. Null for a slide written with blocks.
+   */
+  layout: z.string().nullable().optional(),
+  zones: stepZonesSchema.nullable().optional(),
   /** Full-cover background image, if any. */
   mediaId: z.string().nullable(),
   gradient: gradientSchema.nullable(),

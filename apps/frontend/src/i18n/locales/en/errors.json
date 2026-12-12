@@ -189,7 +189,11 @@
     "empty": "The slide shows nothing: add a heading, a text, an image, a background or a video.",
     "not_found": "This slide no longer exists: it was deleted meanwhile.",
     "incomplete_in_ready_quiz": "This quiz is published: move it back to draft to save a slide that shows nothing.",
-    "two_visuals": "A slide shows a picture or a video, not both."
+    "two_visuals": "A slide shows a picture or a video, not both.",
+    "layout_unknown": "This slide layout does not exist.",
+    "layout_with_blocks": "A slide with a layout cannot also have its own blocks.",
+    "zones_without_layout": "A slide needs a layout for its zones to be placed.",
+    "zone_unknown": "This layout has no such zone."
   },
   "step": {
     "unsupported": "This item of the bundle holds something this version cannot read."

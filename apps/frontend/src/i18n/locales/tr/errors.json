@@ -189,7 +189,11 @@
     "empty": "Slayt hiçbir şey göstermiyor: başlık, metin, görsel, arka plan veya video ekleyin.",
     "not_found": "Bu slayt artık mevcut değil: bu sırada silinmiş.",
     "incomplete_in_ready_quiz": "Bu quiz yayımlanmış: hiçbir şey göstermeyen bir slaytı kaydetmek için quizi taslağa döndürün.",
-    "two_visuals": "Bir slayt resim ya da video gösterir, ikisini birden değil."
+    "two_visuals": "Bir slayt resim ya da video gösterir, ikisini birden değil.",
+    "layout_unknown": "Bu slayt yerleşimi mevcut değil.",
+    "layout_with_blocks": "Yerleşimi olan bir slaytın ayrıca kendi blokları olamaz.",
+    "zones_without_layout": "Bir slaytın bölgelerini yerleştirmek için bir yerleşim gerekir.",
+    "zone_unknown": "Bu yerleşimde böyle bir bölge yok."
   },
   "step": {
     "unsupported": "Paketin bu öğesi, bu sürümün okuyamadığı bir şey içeriyor."
