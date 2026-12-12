@@ -39,7 +39,7 @@ import { anchorOf, followed } from '../game/media/followed';
 import { SoundUnlockOverlay } from '../game/media/sound-unlock-overlay';
 import { useReportRoomAudio } from '../game/media/room-audio';
 import { BACKDROP_EDGE, Surface } from '../game/surface';
-import { revealOf } from '../game/media/media-frame';
+import { answerPicture, revealOf } from '../game/media/media-frame';
 import { HintOverlay } from '../game/hint-overlay';
 import { HintMedia, useHintSounding } from '../game/hint-media';
 import { LiveTheme, themeBackdrop } from '../game/theme';
@@ -513,15 +513,68 @@ export function ScreenSurface({
       joinChip,
       reviewing ? 'warning' : undefined,
     );
+    // The question's picture stays, sharp: the room checks the answer against it. Beside,
+    // above or below the text as the author placed it; behind the text, it comes below
+    // it, whole. It takes only the room the answer leaves (never pushes it off the
+    // screen), and its sound stays out.
+    const picture = answerPicture(question);
+    const position = picture?.position ?? 'bottom';
+    const side = !!picture && (position === 'left' || position === 'right');
+    compact = !!picture;
+    const prompt = (
+      <Markdown
+        role="heading"
+        aria-level={1}
+        className={cn(
+          'qd-prompt shrink-0 text-[2em] font-semibold',
+          side ? 'text-left' : 'text-center',
+        )}
+      >
+        {question.prompt}
+      </Markdown>
+    );
+    const pictureStage = picture ? (
+      <QuestionMediaStage
+        key={question.questionIndex}
+        media={picture}
+        mode="still"
+        className={side ? 'h-full min-h-0' : 'min-h-0 flex-1'}
+        boxClassName="aspect-auto h-full min-h-0 w-full flex-1"
+      />
+    ) : null;
     stage = (
       <div className="flex min-h-0 w-full max-w-[72em] flex-1 flex-col items-center justify-center gap-[1em]">
-        <Markdown
-          role="heading"
-          aria-level={1}
-          className="qd-prompt shrink-0 text-center text-[2em] font-semibold"
-        >
-          {question.prompt}
-        </Markdown>
+        {side ? (
+          // Never lower than its text: only the picture gives way.
+          <div
+            className={cn(
+              'grid w-full flex-1 items-center gap-[2em]',
+              position === 'left' ? 'grid-cols-[1.3fr_1fr]' : 'grid-cols-[1fr_1.3fr]',
+            )}
+          >
+            {position === 'left' ? (
+              <>
+                {pictureStage}
+                {prompt}
+              </>
+            ) : (
+              <>
+                {prompt}
+                {pictureStage}
+              </>
+            )}
+          </div>
+        ) : position === 'top' || position === 'alone' ? (
+          <>
+            {pictureStage}
+            {prompt}
+          </>
+        ) : (
+          <>
+            {prompt}
+            {pictureStage}
+          </>
+        )}
         {/* Its mode's reveal: a choice's answers stay where they were, each with its count. */}
         {reveal ? <RoomReveal question={question} reveal={reveal} surface="screen" /> : null}
         {reveal ? <AnswerExplanation reveal={reveal} className="max-w-[48em]" /> : null}
