@@ -191,6 +191,9 @@
     "incomplete_in_ready_quiz": "Bu quiz yayımlanmış: hiçbir şey göstermeyen bir slaytı kaydetmek için quizi taslağa döndürün.",
     "two_visuals": "Bir slayt resim ya da video gösterir, ikisini birden değil."
   },
+  "step": {
+    "unsupported": "Paketin bu öğesi, bu sürümün okuyamadığı bir şey içeriyor."
+  },
   "record": {
     "not_found": "Bu öğe artık mevcut değil: bu arada silindi.",
     "conflict": "Başka biri aynı anda değişiklik kaydetti. Tekrar deneyin.",

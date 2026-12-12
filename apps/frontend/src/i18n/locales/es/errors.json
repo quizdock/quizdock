@@ -192,6 +192,9 @@
     "incomplete_in_ready_quiz": "Este quiz está publicado: vuelve a pasarlo a borrador para guardar una diapositiva que no muestra nada.",
     "two_visuals": "Una diapositiva muestra una imagen o un vídeo, no ambos."
   },
+  "step": {
+    "unsupported": "Este elemento del paquete contiene algo que esta versión no sabe leer."
+  },
   "record": {
     "not_found": "Este elemento ya no existe: se eliminó mientras tanto.",
     "conflict": "Otra persona guardó al mismo tiempo. Inténtalo de nuevo.",

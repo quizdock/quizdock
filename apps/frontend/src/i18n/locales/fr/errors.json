@@ -192,6 +192,9 @@
     "incomplete_in_ready_quiz": "Ce quiz est publié : repassez-le en brouillon pour enregistrer une diapositive qui ne montre rien.",
     "two_visuals": "Une slide montre une image ou une vidéo, pas les deux."
   },
+  "step": {
+    "unsupported": "Cet élément du bundle contient quelque chose que cette version ne sait pas lire."
+  },
   "record": {
     "not_found": "Cet élément n’existe plus : il a été supprimé entre-temps.",
     "conflict": "Un autre enregistrement a eu lieu au même moment. Réessayez.",

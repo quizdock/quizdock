@@ -192,6 +192,9 @@
     "incomplete_in_ready_quiz": "Questo quiz è pubblicato: riportalo in bozza per salvare una slide che non mostra nulla.",
     "two_visuals": "Una slide mostra un'immagine o un video, non entrambi."
   },
+  "step": {
+    "unsupported": "Questo elemento del pacchetto contiene qualcosa che questa versione non sa leggere."
+  },
   "record": {
     "not_found": "Questo elemento non esiste più: è stato eliminato nel frattempo.",
     "conflict": "Qualcuno ha salvato nello stesso momento. Riprova.",

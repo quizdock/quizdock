@@ -191,6 +191,9 @@
     "incomplete_in_ready_quiz": "This quiz is published: move it back to draft to save a slide that shows nothing.",
     "two_visuals": "A slide shows a picture or a video, not both."
   },
+  "step": {
+    "unsupported": "This item of the bundle holds something this version cannot read."
+  },
   "record": {
     "not_found": "This item no longer exists: it was deleted meanwhile.",
     "conflict": "Someone saved at the same time. Try again.",
