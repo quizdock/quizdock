@@ -1364,7 +1364,7 @@ function HostConsole({
           the quiz its quiz, the players theirs. */}
       <div
         className={cn(
-          'grid flex-1 items-start gap-4 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[minmax(0,1fr)_auto] lg:items-stretch lg:gap-y-0',
+          'grid flex-1 grid-cols-[minmax(0,1fr)] items-start gap-4 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[minmax(0,1fr)_auto] lg:items-stretch lg:gap-y-0',
           wideSide &&
             'min-[90rem]:grid-cols-[minmax(0,1fr)_22rem_22rem] min-[120rem]:grid-cols-[minmax(0,1fr)_24rem_24rem]',
         )}
