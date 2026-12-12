@@ -33,12 +33,18 @@ export function sequenceOf(snapshot: QuizSnapshot): PreloadStep[] {
  * The step played after `step` (a slide is told by its own index); null after the
  * last one, where the podium follows, and for a step the sequence does not hold.
  */
-export function stepAfter(snapshot: QuizSnapshot, step: GameStep): PreloadStep | null {
+export function stepAfter(
+  snapshot: QuizSnapshot,
+  step: GameStep | PreloadStep,
+): PreloadStep | null {
   const steps = sequenceOf(snapshot);
+  const slideIndex = 'slideIndex' in step ? step.slideIndex : undefined;
   const at = steps.findIndex((s) =>
-    'slideIndex' in step
-      ? s.slideIndex === step.slideIndex
-      : s.slideIndex === undefined && s.questionIndex === step.questionIndex,
+    slideIndex !== undefined
+      ? s.slideIndex === slideIndex
+      : s.slideIndex === undefined &&
+        'questionIndex' in step &&
+        s.questionIndex === step.questionIndex,
   );
   return at < 0 ? null : (steps[at + 1] ?? null);
 }
@@ -86,6 +92,57 @@ export function isSettled(state: string): boolean {
   return state === GameState.Reveal || state === GameState.Leaderboard;
 }
 
+/** How far into its step a game stands. */
+export type LivePhase = 'mediaWait' | 'shown' | 'answersOpen' | 'answerShown' | 'standings';
+
+/** Where a game stands in its sequence: a step, and how far into it. */
+export interface Position {
+  step: PreloadStep;
+  phase: LivePhase;
+}
+
+/**
+ * Where the game stands, read from its state; null outside the sequence (the lobby,
+ * the podium, the end, the host away).
+ */
+export function positionOf(meta: GameMeta): Position | null {
+  switch (meta.state) {
+    case GameState.MediaLoading:
+      return { step: waitedStep(meta), phase: 'mediaWait' };
+    case GameState.SlideShow:
+      return { step: slideStep(meta), phase: 'shown' };
+    case GameState.Answering:
+      return { step: { questionIndex: meta.currentIndex }, phase: 'answersOpen' };
+    case GameState.Reveal:
+      return { step: { questionIndex: meta.currentIndex }, phase: 'answerShown' };
+    case GameState.Leaderboard:
+      return { step: { questionIndex: meta.currentIndex }, phase: 'standings' };
+    default:
+      return null;
+  }
+}
+
+/** The phases the host's Next and the auto pace leave: nothing is awaited in them. */
+export function isLeavable(phase: LivePhase): boolean {
+  return phase === 'shown' || phase === 'answerShown' || phase === 'standings';
+}
+
+/** Whether the game stands where Next, or the auto pace, moves it on. */
+export function canAdvance(meta: GameMeta): boolean {
+  const position = positionOf(meta);
+  return !!position && isLeavable(position.phase);
+}
+
+/**
+ * What a position is left by, once: the key of its lock and of its auto timer. A slide
+ * shares `currentIndex` with the question it precedes, the standings with their reveal:
+ * each gets a key of its own.
+ */
+export function advanceKey({ step, phase }: Position): string {
+  if (step.slideIndex !== undefined) return `s${step.slideIndex}`;
+  return phase === 'standings' ? `l${step.questionIndex}` : String(step.questionIndex);
+}
+
 /**
  * Whether the quiz's standings get a step of their own after question `index` (#198):
  * not after the last question (the podium follows), nor after one that scores nothing.
@@ -102,11 +159,10 @@ export function standingsFollow(snapshot: QuizSnapshot, index: number): boolean 
 
 /** The step the live position sits on (`q<i>` / `s<i>`), '' in the lobby or at the podium. */
 export function liveStepKey(meta: GameMeta): string {
-  if (meta.state === GameState.SlideShow) return `s${meta.slideIndex ?? 0}`;
-  if (isSettled(meta.state) || meta.state === GameState.Answering) {
-    return `q${meta.currentIndex}`;
-  }
-  return '';
+  const position = positionOf(meta);
+  if (!position || position.phase === 'mediaWait') return '';
+  const { step } = position;
+  return step.slideIndex === undefined ? `q${step.questionIndex}` : `s${step.slideIndex}`;
 }
 
 /**

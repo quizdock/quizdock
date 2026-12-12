@@ -1,10 +1,13 @@
 import type { GameMeta, QuizSnapshot } from './game.types';
 import {
+  advanceKey,
+  canAdvance,
   liveStepKey,
   navFor,
   nextMusicPeriod,
   parseStepKey,
   playedSteps,
+  positionOf,
   sequenceOf,
   standingsFollow,
   stepAfter,
@@ -117,6 +120,49 @@ describe('the sequence of a game', () => {
     expect(stepAfter(quiz, { questionIndex: -1 })).toBeNull();
     expect(stepAfter(quiz, { slideIndex: 1 })).toBeNull();
     expect(stepAfter(quiz, { slideIndex: -1 })).toBeNull();
+  });
+});
+
+describe('where a game stands', () => {
+  it('a step and how far into it; nothing outside the sequence', () => {
+    expect(positionOf(at('MEDIA_LOADING', 1, { slideIndex: 0 }))).toEqual({
+      step: { questionIndex: 1, slideIndex: 0 },
+      phase: 'mediaWait',
+    });
+    expect(positionOf(at('MEDIA_LOADING', 1))).toEqual({
+      step: { questionIndex: 1 },
+      phase: 'mediaWait',
+    });
+    expect(positionOf(at('SLIDE_SHOW', 1, { slideIndex: 2 }))).toEqual({
+      step: { questionIndex: 1, slideIndex: 2 },
+      phase: 'shown',
+    });
+    expect(positionOf(at('ANSWERING', 1))?.phase).toBe('answersOpen');
+    expect(positionOf(at('REVEAL', 1))?.phase).toBe('answerShown');
+    expect(positionOf(at('LEADERBOARD', 1))).toEqual({
+      step: { questionIndex: 1 },
+      phase: 'standings',
+    });
+    for (const state of ['LOBBY', 'PODIUM', 'ENDED', 'HOST_DISCONNECTED']) {
+      expect(positionOf(at(state, 1))).toBeNull();
+    }
+  });
+
+  it('Next and the auto pace leave a slide, a reveal, the standings; nothing else', () => {
+    const leaves = (state: string) => canAdvance(at(state, 1, { slideIndex: 0 }));
+    expect(['SLIDE_SHOW', 'REVEAL', 'LEADERBOARD'].map(leaves)).toEqual([true, true, true]);
+    expect(
+      ['LOBBY', 'MEDIA_LOADING', 'ANSWERING', 'PODIUM', 'ENDED', 'HOST_DISCONNECTED'].map(leaves),
+    ).toEqual([false, false, false, false, false, false]);
+  });
+
+  it('each is left by a key of its own: a slide, its question, the standings after it', () => {
+    const key = (state: string, over: Partial<GameMeta> = {}) =>
+      advanceKey(positionOf(at(state, 1, over))!);
+    expect(key('SLIDE_SHOW', { slideIndex: 0 })).toBe('s0');
+    expect(key('SLIDE_SHOW', { slideIndex: 1 })).toBe('s1');
+    expect(key('REVEAL')).toBe('1');
+    expect(key('LEADERBOARD')).toBe('l1');
   });
 });
 
