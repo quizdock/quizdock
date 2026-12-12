@@ -218,7 +218,7 @@ describe('SessionArchiveService', () => {
     // Stat par question : 1/2 correct, distribution par option, temps moyen (1200+3000)/2.
     const stat = questionCreateMany.mock.calls[0][0].data[0];
     expect(stat).toMatchObject({
-      questionId: 'qst1',
+      stepId: 'qst1',
       orderIndex: 0,
       correctCount: 1,
       answerCount: 2,

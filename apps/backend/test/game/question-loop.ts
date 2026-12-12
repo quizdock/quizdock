@@ -2,6 +2,7 @@ import type { Socket } from 'socket.io-client';
 import { PrismaService } from '../../src/prisma/prisma.service';
 import { GRACE_MS } from '../../src/game/game.keys';
 import { type GameContext, nextEvent, settle, shortenTimer } from '../game-harness';
+import { editQuestion } from '../step-seed';
 
 /** The question loop: start (allowlist), answers, a single reveal, the podium, review, and the form refreshed live. */
 export function questionLoopTests(ctx: GameContext): void {
@@ -244,10 +245,11 @@ export function questionLoopTests(ctx: GameContext): void {
     await podiumP;
 
     // The host edits the question while the session runs: form and substance alike.
-    const question = await prisma.question.findFirstOrThrow({ where: { quizId } });
-    await prisma.question.update({
-      where: { id: question.id },
-      data: { answerExplanation: 'Edited live.', prompt: 'Edited prompt?', timeLimitS: 60 },
+    const question = await prisma.step.findFirstOrThrow({ where: { quizId } });
+    await editQuestion(prisma, quizId, question.id, {
+      answerExplanation: 'Edited live.',
+      prompt: 'Edited prompt?',
+      timeLimitS: 60,
     });
     try {
       const reviewStart = new Promise<{ prompt: string; timeLimitS: number }>((resolve) =>
@@ -261,13 +263,10 @@ export function questionLoopTests(ctx: GameContext): void {
       expect(start).toMatchObject({ prompt: 'Capitale de la France ?', timeLimitS: 5 }); // frozen
       expect((await reviewReveal).answerExplanation).toBe('Edited live.'); // followed
     } finally {
-      await prisma.question.update({
-        where: { id: question.id },
-        data: {
-          answerExplanation: 'Paris est la **capitale**.',
-          prompt: 'Capitale de la France ?',
-          timeLimitS: 5,
-        },
+      await editQuestion(prisma, quizId, question.id, {
+        answerExplanation: 'Paris est la **capitale**.',
+        prompt: 'Capitale de la France ?',
+        timeLimitS: 5,
       });
     }
   }, 15_000);

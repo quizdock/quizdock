@@ -4,6 +4,7 @@ import type { MediaService } from '../media/media.service';
 import type { PrismaService } from '../prisma/prisma.service';
 import type { QuestionContent } from './dto/question-content.schema';
 import { QuestionsService } from './questions.service';
+import { questionStep, transactionOf } from '../steps/testing/step-fixtures';
 
 const OWNER = 'owner-1';
 
@@ -21,6 +22,10 @@ const content = (over: Partial<QuestionContent> = {}): QuestionContent =>
     ...over,
   }) as QuestionContent;
 
+/** A double's method: what it is called with and gives back, as each test sets it. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Fn = jest.Mock<any, any[]>;
+
 function makePrisma() {
   return {
     quiz: {
@@ -29,22 +34,42 @@ function makePrisma() {
       findUnique: jest.fn(async () => ({ status: 'draft' })),
       update: jest.fn(),
     },
-    question: {
-      findFirst: jest.fn(),
-      // The question as read back after its creation.
-      findUniqueOrThrow: jest.fn(async () => ({ options: [], acceptedAnswers: [] })),
-      findMany: jest.fn(),
-      aggregate: jest.fn(),
-      create: jest.fn(),
-      update: jest.fn(),
-      delete: jest.fn(),
+    step: {
+      findFirst: jest.fn() as Fn,
+      // Its quiz, then the quiz's steps: the question as read back after a save.
+      findUniqueOrThrow: jest.fn(async () => ({ quizId: 'quiz-1' })) as Fn,
+      findMany: jest.fn(async () => [
+        questionStep({ id: 'new' }),
+        questionStep({ id: 'q1' }),
+      ]) as Fn,
+      aggregate: jest.fn() as Fn,
+      create: jest.fn(async () => ({ id: 'new' })) as Fn,
+      update: jest.fn() as Fn,
+      delete: jest.fn() as Fn,
     },
     mediaAsset: {
       findMany: jest.fn<Promise<{ id: string; kind: string }[]>, [unknown?]>(async () => []),
     },
-    $transaction: jest.fn((ops: Promise<unknown>[]) => Promise.all(ops)),
+    $executeRaw: jest.fn(async () => 0) as Fn,
+    $transaction: jest.fn() as Fn,
   };
 }
+
+/** A double of the database: its transactions run their operations on it. */
+function makeDb(): ReturnType<typeof makePrisma> {
+  const db = makePrisma();
+  db.$transaction.mockImplementation(transactionOf(db));
+  return db;
+}
+
+/** The question `q1` of quiz-1, as owned and stored. */
+const owned = (
+  prisma: ReturnType<typeof makePrisma>,
+  fixture: Parameters<typeof questionStep>[0],
+) => {
+  prisma.step.findFirst.mockResolvedValue({ id: 'q1', quizId: 'quiz-1', type: 'single_choice' });
+  prisma.step.findMany.mockResolvedValue([questionStep({ id: 'q1', ...fixture })]);
+};
 
 describe('QuestionsService', () => {
   let prisma: ReturnType<typeof makePrisma>;
@@ -52,7 +77,7 @@ describe('QuestionsService', () => {
   const media = { releaseUnused: jest.fn(async () => undefined) };
 
   beforeEach(() => {
-    prisma = makePrisma();
+    prisma = makeDb();
     media.releaseUnused.mockClear();
     service = new QuestionsService(
       prisma as unknown as PrismaService,
@@ -64,14 +89,14 @@ describe('QuestionsService', () => {
     it('add : 404 si le quiz n’appartient pas au animateur', async () => {
       prisma.quiz.findFirst.mockResolvedValue(null);
       await expect(service.add(OWNER, 'quiz-x', content())).rejects.toThrow(NotFoundException);
-      expect(prisma.question.create).not.toHaveBeenCalled();
+      expect(prisma.step.create).not.toHaveBeenCalled();
     });
 
     it('update/delete : isolation via le quiz (where quiz.ownerId)', async () => {
-      prisma.question.findFirst.mockResolvedValue(null);
+      prisma.step.findFirst.mockResolvedValue(null);
       await expect(service.update(OWNER, 'q1', content())).rejects.toThrow(NotFoundException);
       await expect(service.remove(OWNER, 'q1')).rejects.toThrow(NotFoundException);
-      expect(prisma.question.findFirst).toHaveBeenCalledWith(
+      expect(prisma.step.findFirst).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: 'q1', quiz: { ownerId: OWNER } },
         }),
@@ -82,11 +107,10 @@ describe('QuestionsService', () => {
   describe('add', () => {
     it('calcule orderIndex et incrémente questionCount atomiquement', async () => {
       prisma.quiz.findFirst.mockResolvedValue({ id: 'quiz-1' });
-      prisma.question.aggregate.mockResolvedValue({ _max: { orderIndex: 2 } });
-      prisma.question.create.mockResolvedValue({ id: 'new' });
+      prisma.step.aggregate.mockResolvedValue({ _max: { orderIndex: 2 } });
       prisma.quiz.update.mockResolvedValue({});
       await service.add(OWNER, 'quiz-1', content());
-      expect(prisma.question.create).toHaveBeenCalledWith(
+      expect(prisma.step.create).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({ quizId: 'quiz-1', orderIndex: 3 }),
         }),
@@ -99,19 +123,17 @@ describe('QuestionsService', () => {
 
     it('force pointsMode=none pour un sondage', async () => {
       prisma.quiz.findFirst.mockResolvedValue({ id: 'quiz-1' });
-      prisma.question.aggregate.mockResolvedValue({ _max: { orderIndex: null } });
-      prisma.question.create.mockResolvedValue({ id: 'new' });
+      prisma.step.aggregate.mockResolvedValue({ _max: { orderIndex: null } });
       prisma.quiz.update.mockResolvedValue({});
       await service.add(OWNER, 'quiz-1', content({ type: 'poll', pointsMode: 'standard' }));
-      const data = prisma.question.create.mock.calls[0][0].data;
-      expect(data.pointsMode).toBe('none');
+      const data = prisma.step.create.mock.calls[0][0].data;
+      expect(data.config.pointsMode).toBe('none');
       expect(data.orderIndex).toBe(0);
     });
 
     it('a draft takes an incomplete question, a ready quiz does not (UI system §1.5)', async () => {
       prisma.quiz.findFirst.mockResolvedValue({ id: 'quiz-1' });
-      prisma.question.aggregate.mockResolvedValue({ _max: { orderIndex: null } });
-      prisma.question.create.mockResolvedValue({ id: 'new' });
+      prisma.step.aggregate.mockResolvedValue({ _max: { orderIndex: null } });
       prisma.quiz.update.mockResolvedValue({});
       const noAnswer = content({
         options: [
@@ -120,20 +142,23 @@ describe('QuestionsService', () => {
         ],
       });
       await service.add(OWNER, 'quiz-1', noAnswer);
-      expect(prisma.question.create).toHaveBeenCalled();
+      expect(prisma.step.create).toHaveBeenCalled();
 
-      prisma.question.create.mockClear();
+      prisma.step.create.mockClear();
       prisma.quiz.findUnique.mockResolvedValueOnce({ status: 'ready' });
       await expect(service.add(OWNER, 'quiz-1', noAnswer)).rejects.toMatchObject({
         response: { message: 'question.incomplete_in_ready_quiz' },
       });
-      expect(prisma.question.create).not.toHaveBeenCalled();
+      expect(prisma.step.create).not.toHaveBeenCalled();
     });
   });
 
   describe('reorder', () => {
     const ownedTwo = () =>
-      prisma.question.findMany.mockResolvedValueOnce([{ id: 'a' }, { id: 'b' }]);
+      prisma.step.findMany.mockResolvedValueOnce([
+        questionStep({ id: 'a', orderIndex: 0 }),
+        questionStep({ id: 'b', orderIndex: 1 }),
+      ]);
 
     it('rejette une question hors du quiz', async () => {
       prisma.quiz.findFirst.mockResolvedValue({ id: 'quiz-1' });
@@ -171,48 +196,41 @@ describe('QuestionsService', () => {
       ).rejects.toThrow(BadRequestException);
     });
 
-    it('applique en deux phases (décalage puis position finale)', async () => {
+    it('applique en deux phases (places libres, puis places finales)', async () => {
       prisma.quiz.findFirst.mockResolvedValue({ id: 'quiz-1' });
-      prisma.question.findMany
-        .mockResolvedValueOnce([{ id: 'a' }, { id: 'b' }])
-        .mockResolvedValueOnce([]);
-      prisma.question.update.mockResolvedValue({});
+      ownedTwo();
       await service.reorder(OWNER, 'quiz-1', {
         items: [
           { questionId: 'a', orderIndex: 1 },
           { questionId: 'b', orderIndex: 0 },
         ],
       });
-      // 2 updates de décalage + 2 updates finaux
-      expect(prisma.question.update).toHaveBeenCalledTimes(4);
-      const offsets = prisma.question.update.mock.calls
-        .slice(0, 2)
-        .map((c) => c[0].data.orderIndex);
-      expect(offsets).toEqual([1001, 1000]);
+      // The steps parked on places none takes, then on their own.
+      const calls = prisma.$executeRaw.mock.calls as unknown as [unknown, string[], number[]][];
+      expect(calls).toHaveLength(2);
+      expect(calls[0][1]).toEqual(['b', 'a']);
+      expect(calls[0][2].every((pos) => pos < 0)).toBe(true);
+      expect(calls[1][2]).toEqual([0, 1]);
     });
   });
 
   it('adds a question once more when another one took its place at the same time (audit B5)', async () => {
     prisma.quiz.findFirst.mockResolvedValue({ id: 'quiz-1' });
-    prisma.question.aggregate
+    prisma.step.aggregate
       .mockResolvedValueOnce({ _max: { orderIndex: 2 } })
       .mockResolvedValueOnce({ _max: { orderIndex: 3 } });
-    prisma.question.create.mockResolvedValue({});
-    prisma.$transaction
-      .mockRejectedValueOnce(
-        new Prisma.PrismaClientKnownRequestError('unique', { code: 'P2002', clientVersion: 't' }),
-      )
-      .mockImplementation((ops: Promise<unknown>[]) => Promise.all(ops));
+    prisma.$transaction.mockRejectedValueOnce(
+      new Prisma.PrismaClientKnownRequestError('unique', { code: 'P2002', clientVersion: 't' }),
+    );
     await service.add(OWNER, 'quiz-1', content());
-    expect(prisma.question.create.mock.calls.at(-1)[0].data.orderIndex).toBe(4);
+    expect(prisma.step.create.mock.calls.at(-1)?.[0].data.orderIndex).toBe(4);
   });
 
   describe('the background picture (audit B3)', () => {
     const BG = 'b'.repeat(26);
     beforeEach(() => {
       prisma.quiz.findFirst.mockResolvedValue({ id: 'quiz-1' });
-      prisma.question.aggregate.mockResolvedValue({ _max: { orderIndex: null } });
-      prisma.question.create.mockResolvedValue({});
+      prisma.step.aggregate.mockResolvedValue({ _max: { orderIndex: null } });
     });
 
     it("refuses a picture that is not the author's, or not a picture", async () => {
@@ -224,19 +242,11 @@ describe('QuestionsService', () => {
       await expect(
         service.add(OWNER, 'quiz-1', content({ backgroundMediaId: BG })),
       ).rejects.toThrow('media.wrong_kind');
-      expect(prisma.question.create).not.toHaveBeenCalled();
+      expect(prisma.step.create).not.toHaveBeenCalled();
     });
 
     it("keeps the picture a question already has, whoever's it is", async () => {
-      prisma.question.findFirst.mockResolvedValue({
-        id: 'q1',
-        quizId: 'quiz-1',
-        visualMediaId: null,
-        audioMediaId: null,
-        backgroundMediaId: BG,
-        options: [],
-      });
-      prisma.question.update.mockResolvedValue({});
+      owned(prisma, { backgroundMediaId: BG });
       prisma.mediaAsset.findMany.mockImplementation(async (args: unknown) => {
         const where = (args as { where: { OR: { id?: { in: string[] } }[] } }).where;
         return where.OR.some((c) => c.id?.in.includes(BG)) ? [{ id: BG, kind: 'image' }] : [];
@@ -260,16 +270,10 @@ describe('QuestionsService — media left behind', () => {
 
   function setup() {
     media.releaseUnused.mockClear();
-    const prisma = makePrisma();
+    const prisma = makeDb();
     prisma.mediaAsset.findMany.mockImplementation(async (args) => {
       const ids = (args as { where: { id: { in: string[] } } }).where.id.in;
       return ids.map((m) => ({ id: m, kind: 'image' }));
-    });
-    prisma.question.update.mockResolvedValue({
-      options: [],
-      acceptedAnswers: [],
-      visualMedia: null,
-      audioMedia: null,
     });
     const service = new QuestionsService(
       prisma as unknown as PrismaService,
@@ -280,14 +284,7 @@ describe('QuestionsService — media left behind', () => {
 
   it('releases the media a save replaced, not the one it kept', async () => {
     const { prisma, service } = setup();
-    prisma.question.findFirst.mockResolvedValue({
-      id: 'q1',
-      quizId: 'z',
-      visualMediaId: id('I'),
-      audioMediaId: id('A'),
-      backgroundMediaId: null,
-      options: [],
-    });
+    owned(prisma, { visualMediaId: id('I'), audioMediaId: id('A') });
     await service.update('o1', 'q1', {
       ...content(),
       media: { visual: { kind: 'image', assetId: id('I') }, audio: null },
@@ -297,11 +294,7 @@ describe('QuestionsService — media left behind', () => {
 
   it('releases the answer pictures and the background a save took away (audit B9)', async () => {
     const { prisma, service } = setup();
-    prisma.question.findFirst.mockResolvedValue({
-      id: 'q1',
-      quizId: 'z',
-      visualMediaId: null,
-      audioMediaId: null,
+    owned(prisma, {
       backgroundMediaId: id('B'),
       options: [{ mediaId: id('P') }, { mediaId: id('Q') }],
     });
@@ -320,9 +313,7 @@ describe('QuestionsService — media left behind', () => {
 
   it('releases everything a deleted question held (audit B9)', async () => {
     const { prisma, service } = setup();
-    prisma.question.findFirst.mockResolvedValue({
-      id: 'q1',
-      quizId: 'z',
+    owned(prisma, {
       visualMediaId: id('I'),
       audioMediaId: id('A'),
       backgroundMediaId: id('B'),
@@ -344,12 +335,11 @@ describe('QuestionsService — answer pictures', () => {
   } as Partial<QuestionContent>);
 
   function setup(assets: { id: string; kind: string }[]) {
-    const prisma = makePrisma() as ReturnType<typeof makePrisma> & Record<string, unknown>;
+    const prisma = makeDb() as ReturnType<typeof makePrisma> & Record<string, unknown>;
     const findMany = jest.fn(async () => assets);
     (prisma as unknown as { mediaAsset: unknown }).mediaAsset = { findMany };
     prisma.quiz.findFirst.mockResolvedValue({ id: 'z' });
-    prisma.question.aggregate.mockResolvedValue({ _max: { orderIndex: null } });
-    prisma.question.create.mockResolvedValue({ options: [], acceptedAnswers: [] });
+    prisma.step.aggregate.mockResolvedValue({ _max: { orderIndex: null } });
     const service = new QuestionsService(
       prisma as unknown as PrismaService,
       {
@@ -370,14 +360,14 @@ describe('QuestionsService — answer pictures', () => {
         where: expect.objectContaining({ OR: [{ ownerId: OWNER }, { id: { in: [] } }] }),
       }),
     );
-    const data = prisma.question.create.mock.calls[0][0].data;
+    const data = prisma.step.create.mock.calls[0][0].data;
     expect(data.options.create.map((o: { alt: string }) => o.alt)).toEqual(['A cat', 'A dog']);
   });
 
   it("refuses a picture that is not the author's", async () => {
     const { prisma, service } = setup([{ id: id('P'), kind: 'image' }]);
     await expect(service.add(OWNER, 'z', pictures)).rejects.toThrow('media.not_found');
-    expect(prisma.question.create).not.toHaveBeenCalled();
+    expect(prisma.step.create).not.toHaveBeenCalled();
   });
 
   it('refuses a sound or a video as an answer', async () => {
@@ -393,14 +383,7 @@ describe('QuestionsService — answer pictures', () => {
       { id: id('P'), kind: 'image' },
       { id: id('Q'), kind: 'image' },
     ]);
-    prisma.question.findFirst.mockResolvedValue({
-      id: 'q1',
-      quizId: 'z',
-      visualMediaId: null,
-      audioMediaId: null,
-      options: [{ mediaId: id('P') }, { mediaId: null }],
-    });
-    prisma.question.update.mockResolvedValue({ options: [], acceptedAnswers: [] });
+    owned(prisma, { options: [{ mediaId: id('P') }, { mediaId: null }] });
     await service.update(OWNER, 'q1', pictures);
     expect(findMany).toHaveBeenCalledWith(
       expect.objectContaining({

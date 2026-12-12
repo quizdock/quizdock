@@ -4,6 +4,8 @@ import type { Prisma } from '@prisma/client';
 import { type Socket, io } from 'socket.io-client';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
+import type { QuestionView } from '../src/steps/step-rows';
+import { type QuestionSeed, seedQuestions } from './step-seed';
 
 /**
  * Harness of the live game integration tests: a real Nest app on a free port,
@@ -16,7 +18,12 @@ import { PrismaService } from '../src/prisma/prisma.service';
 /** The local user who holds the host seat during the tests. */
 export const HOST_NAME = 'Animateur';
 
-export type SeededQuiz = Prisma.QuizGetPayload<{ include: { questions: true } }>;
+export type SeededQuiz = Prisma.QuizGetPayload<object> & { questions: QuestionView[] };
+
+/** A quiz a test seeds: its own columns, and its questions as their columns (`step-seed`). */
+export type QuizSeed = Partial<Omit<Prisma.QuizUncheckedCreateInput, 'questions'>> & {
+  questions?: { create: QuestionSeed | QuestionSeed[] };
+};
 
 /** What the entry spec shares with each domain's tests (test/game/*.ts). */
 export interface GameContext {
@@ -47,7 +54,7 @@ export interface GameHarness {
    * A quiz owned by the host, deleted on close. Defaults to one single-choice
    * question (Paris / Lyon, 5 s); `overrides` replace top-level fields.
    */
-  seedQuiz(overrides?: Partial<Prisma.QuizUncheckedCreateInput>): Promise<SeededQuiz>;
+  seedQuiz(overrides?: QuizSeed): Promise<SeededQuiz>;
   close(): Promise<void>;
 }
 
@@ -61,7 +68,7 @@ const GAME_TEST_ENV: Record<string, string> = {
   GAME_MEDIA_WAIT_S: '1', // a short wait for media, capped fast
 };
 
-const DEFAULT_QUESTIONS: Prisma.QuizUncheckedCreateInput['questions'] = {
+const DEFAULT_QUESTIONS: QuizSeed['questions'] = {
   create: {
     orderIndex: 0,
     type: 'single_choice',
@@ -140,19 +147,19 @@ export async function bootGameApp(): Promise<GameHarness> {
       return { socket, playerId: ack.playerId, sessionToken: ack.sessionToken };
     },
     async seedQuiz(overrides = {}) {
+      const { questions = DEFAULT_QUESTIONS, ...rest } = overrides;
       const quiz = await prisma.quiz.create({
         data: {
           ownerId: host.id,
           title: 'Quiz live test',
           status: 'ready',
           questionCount: 1,
-          questions: DEFAULT_QUESTIONS,
-          ...overrides,
+          ...rest,
         },
-        include: { questions: { orderBy: { orderIndex: 'asc' } } },
       });
       quizIds.push(quiz.id);
-      return quiz;
+      const seeds = questions ? [questions.create].flat() : [];
+      return { ...quiz, questions: await seedQuestions(prisma, quiz.id, seeds) };
     },
     async close() {
       for (const s of sockets) s.disconnect();

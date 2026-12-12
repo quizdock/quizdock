@@ -133,12 +133,23 @@ async function seedBank() {
         tags,
         questionCount,
         updatedAt,
-        questions: {
+        // A question is a step (specifications/SPECIFICATIONS-STEP-MODEL.md §7); its
+        // configuration as `src/steps/step-writes.ts` writes it.
+        steps: {
           create: Array.from({ length: questionCount }, (_, i) => ({
             orderIndex: i,
             type: 'single_choice',
             prompt: `Question ${i + 1} of ${subject}?`,
-            timeLimitS: 20,
+            config: {
+              timeLimitS: 20,
+              revealDelayS: null,
+              timerAfterMedia: false,
+              pointsMode: 'standard',
+              scoring: 'standard',
+              numericValue: null,
+              numericTolerance: null,
+              multiSelect: false,
+            },
             options: {
               create: [
                 { orderIndex: 0, text: 'Right', color: 'red', shape: 'triangle', isCorrect: true },

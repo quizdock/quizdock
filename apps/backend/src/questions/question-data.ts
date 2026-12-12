@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client';
 import { questionFiftySchema, type QuestionIssue } from '@quiz-dock/contracts';
 import type { QuestionContent } from './dto/question-content.schema';
 import { normalizeAnswer, questionIssues } from './dto/question-content.schema';
+import { questionElements, questionStepColumns } from '../steps/step-writes';
 
 /**
  * A question's content as rows, one way for every path that writes one: the
@@ -76,16 +77,17 @@ export function questionMediaHeld(q: {
   return [q.visualMediaId, q.audioMediaId, q.backgroundMediaId, ...q.options.map((o) => o.mediaId)];
 }
 
-/** Everything to create a question at `orderIndex`, with its answers. */
-export function questionCreateData(
+/** Everything to create a question at `orderIndex` as a step, with its elements and answers. */
+export function questionStepCreate(
   dto: QuestionContent,
   orderIndex: number,
   media: { visualMediaId: string | null; audioMediaId: string | null },
 ) {
+  const columns = { ...questionData(dto), ...media };
   return {
     orderIndex,
-    ...questionData(dto),
-    ...media,
+    ...questionStepColumns(columns),
+    elements: { createMany: { data: questionElements(columns, dto.media?.visual?.kind ?? null) } },
     options: { create: optionsData(dto) },
     acceptedAnswers: { create: acceptedAnswersData(dto) },
   };

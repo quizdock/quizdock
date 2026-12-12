@@ -2,6 +2,7 @@ import type { Socket } from 'socket.io-client';
 import { MEDIA_LEAD_MS } from '../../src/game/game.keys';
 import type { PrismaService } from '../../src/prisma/prisma.service';
 import { type GameContext, type GameHarness, nextEvent, settle } from '../game-harness';
+import { seedSlide } from '../step-seed';
 
 interface SlideShow {
   slideIndex: number;
@@ -52,14 +53,9 @@ export function slideMediaTests(ctx: GameContext): void {
     quiz: Record<string, unknown> = {},
   ) => {
     const seeded = await h.seedQuiz({ title: 'Slide media test', ...quiz });
-    await prisma.slide.create({
-      data: {
-        quizId: seeded.id,
-        beforeQuestionId: seeded.questions[0].id,
-        orderIndex: 0,
-        blocks: [{ type: 'heading', id: 'h', text: 'Listen', level: 1 }],
-        ...media,
-      },
+    await seedSlide(prisma, seeded.id, seeded.questions[0].id, {
+      blocks: [{ type: 'heading', id: 'h', text: 'Listen', level: 1 }],
+      ...media,
     });
     return seeded;
   };

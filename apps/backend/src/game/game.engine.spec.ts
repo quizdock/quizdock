@@ -253,7 +253,7 @@ describe('GameEngine (characterization)', () => {
     room = [];
     sockets = [];
     game = new GameService(
-      { quiz: { findUnique: async () => null } } as unknown as PrismaService,
+      { quiz: { findFirst: async () => null } } as unknown as PrismaService,
       redis,
     );
     archive = { archive: jest.fn(async () => undefined) };

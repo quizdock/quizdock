@@ -1,6 +1,7 @@
 import type { Socket } from 'socket.io-client';
 import { PrismaService } from '../../src/prisma/prisma.service';
 import { type GameContext, type GameHarness, nextEvent, stateEvent } from '../game-harness';
+import { seedSlide } from '../step-seed';
 
 /** Time: adjusting the timer, pause, automatic mode, per-question reveal delay, slides. */
 export function timingTests(ctx: GameContext): void {
@@ -162,25 +163,15 @@ export function timingTests(ctx: GameContext): void {
         },
       },
     });
-    await prisma.slide.createMany({
-      data: [
-        {
-          quizId: quiz.id,
-          beforeQuestionId: quiz.questions[0].id,
-          orderIndex: 0,
-          blocks: [
-            { type: 'heading', id: 'h', text: 'Welcome', level: 1 },
-            { type: 'text', id: 't', md: 'Read **this** first.' },
-          ],
-        },
-        {
-          quizId: quiz.id,
-          beforeQuestionId: null,
-          orderIndex: 0,
-          blocks: [{ type: 'heading', id: 'h', text: 'Bye', level: 1 }],
-          displayDelayS: 1,
-        },
+    await seedSlide(prisma, quiz.id, quiz.questions[0].id, {
+      blocks: [
+        { type: 'heading', id: 'h', text: 'Welcome', level: 1 },
+        { type: 'text', id: 't', md: 'Read **this** first.' },
       ],
+    });
+    await seedSlide(prisma, quiz.id, null, {
+      blocks: [{ type: 'heading', id: 'h', text: 'Bye', level: 1 }],
+      displayDelayS: 1,
     });
 
     const host = connect({ localUser: 'Animateur' });

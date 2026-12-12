@@ -8,6 +8,8 @@ import { MediaAdminService } from './media-admin.service';
 import type { MediaJanitor } from './media-janitor.service';
 import { MediaService, ORPHAN_GRACE_MS } from './media.service';
 import { PNG_1X1 } from './testing/png';
+import { seedQuestions } from '../../test/step-seed';
+import { quizSteps } from '../steps/step-rows';
 
 /**
  * The instance's media administration on the test database. Other suites add
@@ -37,17 +39,15 @@ describe('MediaAdminService (integration)', () => {
       size: buffer.length,
       originalname: name,
     });
-  const quizUsing = (ownerId: string, mediaId: string) =>
-    prisma.quiz.create({
-      data: {
-        ownerId,
-        title: `Quiz of ${ownerId.slice(-4)}`,
-        questions: {
-          create: { orderIndex: 0, type: 'single_choice', prompt: 'Q', visualMediaId: mediaId },
-        },
-      },
-      include: { questions: true },
+  const quizUsing = async (ownerId: string, mediaId: string) => {
+    const quiz = await prisma.quiz.create({
+      data: { ownerId, title: `Quiz of ${ownerId.slice(-4)}` },
     });
+    const questions = await seedQuestions(prisma, quiz.id, [
+      { type: 'single_choice', prompt: 'Q', visualMediaId: mediaId },
+    ]);
+    return { ...quiz, questions };
+  };
 
   beforeAll(async () => {
     if (!env.DATABASE_URL?.includes('_test')) {
@@ -215,9 +215,8 @@ describe('MediaAdminService (integration)', () => {
       0,
     );
     // The quiz's slot is emptied, not the quiz.
-    const question = await prisma.question.findUniqueOrThrow({
-      where: { id: quiz.questions[0].id },
-    });
+    const [question] = (await quizSteps(prisma, quiz.id)).questions;
+    expect(question.id).toBe(quiz.questions[0].id);
     expect(question.visualMediaId).toBeNull();
     expect(await readdir(dir)).toEqual([]);
   });

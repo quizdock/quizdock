@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client';
+import type { Prisma, Quiz } from '@prisma/client';
 import {
   mediaStyleSchema,
   questionFiftySchema,
@@ -10,7 +10,7 @@ import {
   type QuestionContent,
   questionContentSchema,
 } from '../../questions/dto/question-content.schema';
-import { QUESTION_MEDIA_INCLUDE } from '../../questions/question-media';
+import { loadQuizSteps, type QuestionView, type SlideView } from '../../steps/step-rows';
 import { type SlideContent, slideContentSchema } from '../../slides/dto/slide-content.schema';
 import {
   BUNDLE_FORMAT,
@@ -25,20 +25,21 @@ import {
 import { instanceLanguage } from '../../common/instance-language';
 import { mediaUrl } from '../../media/media.config';
 
-/** Rows needed to export a quiz, in the shape `prisma.quiz.findFirst` returns with this include. */
-export const EXPORT_INCLUDE = {
-  questions: {
-    orderBy: { orderIndex: 'asc' },
-    include: {
-      options: { orderBy: { orderIndex: 'asc' } },
-      acceptedAnswers: true,
-      ...QUESTION_MEDIA_INCLUDE,
-    },
-  },
-  slides: { orderBy: { orderIndex: 'asc' } },
-} satisfies Prisma.QuizInclude;
+/** A quiz with what its export reads: its steps, as its questions and slides. */
+export type ExportableQuiz = Quiz & { questions: QuestionView[]; slides: SlideView[] };
 
-export type ExportableQuiz = Prisma.QuizGetPayload<{ include: typeof EXPORT_INCLUDE }>;
+/** The quizzes matching `where`, ready to export (their steps read). */
+export async function loadExportable(
+  db: Pick<Prisma.TransactionClient, 'quiz' | 'step'>,
+  where: Prisma.QuizWhereInput,
+): Promise<ExportableQuiz[]> {
+  const quizzes = await db.quiz.findMany({ where });
+  const steps = await loadQuizSteps(
+    db,
+    quizzes.map((q) => q.id),
+  );
+  return quizzes.map((q) => ({ ...q, ...steps.get(q.id)! }));
+}
 
 /** Inline images typed in Markdown fields point at the media route (`components/markdown.tsx`). */
 const MEDIA_URL_RE = /\/api\/v1\/media\/([0-9A-Za-z]{26})/g;

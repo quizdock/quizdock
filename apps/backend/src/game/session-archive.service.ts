@@ -200,7 +200,7 @@ export class SessionArchiveService {
       const totalMs = recs.reduce((sum, r) => sum + r.tMs, 0);
       const { distribution } = buildRevealCommon(q, recs);
       return {
-        questionId: q.id,
+        stepId: q.id,
         orderIndex: q.orderIndex,
         correctCount: correct,
         answerCount: recs.length,
@@ -256,7 +256,7 @@ export class SessionArchiveService {
         rows.push({
           sessionLogId,
           playerResultLogId,
-          questionId: q.id,
+          stepId: q.id,
           orderIndex: q.orderIndex,
           answerValue: rec.answer as Prisma.InputJsonValue,
           isCorrect: rec.isCorrect,

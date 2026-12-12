@@ -3,7 +3,8 @@ INSERT INTO "user" (id, oidc_subject, display_name, updated_at)
 VALUES ('RBUSER00000000000000000000', 'rollback-check', 'Ann', now());
 INSERT INTO quiz (id, owner_id, title, updated_at)
 VALUES ('RBQUIZ00000000000000000000', 'RBUSER00000000000000000000', 'Rollback', now());
-INSERT INTO question (id, quiz_id, order_index, type, prompt, updated_at, media_position) VALUES
+-- The latest release writes steps (SPECIFICATIONS-STEP-MODEL §7); its down rebuilds the questions.
+INSERT INTO step (id, quiz_id, order_index, type, prompt, updated_at, media_position) VALUES
   ('RBQ1000000000000000000000', 'RBQUIZ00000000000000000000', 0, 'single_choice', 'behind', now(), 'behind'),
   ('RBQ2000000000000000000000', 'RBQUIZ00000000000000000000', 1, 'single_choice', 'alone', now(), 'alone'),
   ('RBQ3000000000000000000000', 'RBQUIZ00000000000000000000', 2, 'single_choice', 'top', now(), 'top');

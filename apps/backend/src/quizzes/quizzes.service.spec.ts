@@ -3,6 +3,7 @@ import { Prisma, type Quiz, QuizStatus, SessionStatus, UserRole } from '@prisma/
 import type { MediaService } from '../media/media.service';
 import type { PrismaService } from '../prisma/prisma.service';
 import type { RedisService } from '../redis/redis.service';
+import { questionStep, slideStep } from '../steps/testing/step-fixtures';
 import { updateQuizSchema } from './dto/update-quiz.dto';
 import { playedQuestions, QuizzesService } from './quizzes.service';
 
@@ -47,9 +48,11 @@ function makePrisma() {
       findFirst: jest.fn(),
     },
     mediaAsset: { findMany: jest.fn(async (): Promise<{ id: string; kind: string }[]> => []) },
-    // The quiz's questions, read to check they are complete (none by default).
-    question: { findMany: jest.fn(async (): Promise<unknown[]> => []) },
-    slide: { createMany: jest.fn(), findMany: jest.fn(async (): Promise<unknown[]> => []) },
+    // The quiz's steps, its questions and slides (none by default).
+    step: {
+      findMany: jest.fn(async (): Promise<unknown[]> => []),
+      create: jest.fn(async () => ({})),
+    },
     $transaction: jest.fn(),
   };
   // A transaction runs its steps on the same client.
@@ -113,8 +116,7 @@ describe('QuizzesService', () => {
           ownerId: OWNER,
           owner: { displayName: 'Me' },
           _count: { sessionLogs: 0 },
-          questions: [],
-          slides: [],
+          steps: [],
         },
         {
           id: 'theirs',
@@ -122,8 +124,7 @@ describe('QuizzesService', () => {
           shared: true,
           owner: { displayName: 'Alice' },
           _count: { sessionLogs: 0 },
-          questions: [],
-          slides: [],
+          steps: [],
         },
       ]);
       const rows = await service.list(HOST);
@@ -161,16 +162,14 @@ describe('QuizzesService', () => {
           title: 'A',
           owner: { displayName: 'Alice' },
           _count: { sessionLogs: 0 },
-          questions: [],
-          slides: [],
+          steps: [],
         },
         {
           id: 'q2',
           title: 'B',
           owner: { displayName: 'Bob' },
           _count: { sessionLogs: 0 },
-          questions: [],
-          slides: [],
+          steps: [],
         },
       ]);
       const rows = await service.list({ id: 'admin-1', roles: [UserRole.admin] });
@@ -186,8 +185,7 @@ describe('QuizzesService', () => {
           ownerId: HOST.id,
           owner: { displayName: 'Alice' },
           _count: { sessionLogs: 0 },
-          questions: [],
-          slides: [],
+          steps: [],
         },
       ]);
       const rows = await service.list(HOST);
@@ -466,8 +464,7 @@ describe('QuizzesService', () => {
     it('the owner may edit, and is not told whose quiz it is', async () => {
       prisma.quiz.findFirst.mockResolvedValue({
         ...makeQuiz(),
-        questions: [],
-        slides: [],
+        steps: [],
         owner: { displayName: 'Alice' },
       });
       const detail = await service.get(HOST, 'q1');
@@ -479,8 +476,7 @@ describe('QuizzesService', () => {
     it("a manager reads another host's quiz, not editable, with its owner's name", async () => {
       prisma.quiz.findFirst.mockResolvedValue({
         ...makeQuiz(),
-        questions: [],
-        slides: [],
+        steps: [],
         owner: { displayName: 'Alice' },
       });
       const detail = await service.get(MANAGER, 'q1');
@@ -566,21 +562,16 @@ describe('QuizzesService', () => {
       prisma.quiz.findFirst.mockResolvedValue(
         makeQuiz({ status: QuizStatus.draft, questionCount: 2 }),
       );
-      const question = (isCorrect: boolean) => ({
-        type: 'single_choice',
-        prompt: 'Q?',
-        visualMediaId: null,
-        audioMediaId: null,
-        multiSelect: false,
-        numericValue: null,
-        numericTolerance: null,
-        options: [
-          { text: 'A', mediaId: null, alt: null, isCorrect },
-          { text: 'B', mediaId: null, alt: null, isCorrect: false },
-        ],
-        acceptedAnswers: [],
-      });
-      prisma.question.findMany.mockResolvedValue([question(true), question(false)]);
+      const question = (id: string, isCorrect: boolean) =>
+        questionStep({
+          id,
+          quizId: 'q1',
+          options: [
+            { text: 'A', isCorrect },
+            { text: 'B', isCorrect: false },
+          ],
+        });
+      prisma.step.findMany.mockResolvedValue([question('a', true), question('b', false)]);
       await expect(service.transition(OWNER, 'q1', { status: 'ready' })).rejects.toMatchObject({
         response: { code: 'quiz.incomplete', params: { count: 1 } },
       });
@@ -591,9 +582,7 @@ describe('QuizzesService', () => {
       prisma.quiz.findFirst.mockResolvedValue(
         makeQuiz({ status: QuizStatus.draft, questionCount: 1 }),
       );
-      prisma.slide.findMany.mockResolvedValue([
-        { blocks: [], mediaId: null, gradient: null, videoMediaId: null },
-      ]);
+      prisma.step.findMany.mockResolvedValue([slideStep({ quizId: 'q1', blocks: [] })]);
       await expect(service.transition(OWNER, 'q1', { status: 'ready' })).rejects.toMatchObject({
         response: { code: 'quiz.incomplete', params: { count: 1 } },
       });
@@ -625,60 +614,38 @@ describe('QuizzesService', () => {
 
     it('copie en draft avec questions/options et questionCount', async () => {
       prisma.quiz.findFirst.mockResolvedValue(
-        makeQuiz({
-          title: 'Orig',
-          questions: [
-            {
-              orderIndex: 0,
-              type: QuizStatus.draft, // valeur quelconque, non vérifiée par le mock
-              prompt: 'Q',
-              mediaId: null,
-              timeLimitS: 20,
-              pointsMode: 'standard',
-              numericValue: null,
-              numericTolerance: null,
-              options: [
-                {
-                  orderIndex: 0,
-                  text: 'a',
-                  mediaId: null,
-                  color: 'red',
-                  shape: 'triangle',
-                  isCorrect: true,
-                  correctOrderIndex: null,
-                },
-              ],
-              acceptedAnswers: [],
-            },
-          ],
-          slides: [],
-        } as unknown as Quiz),
+        makeQuiz({ title: 'Orig', questionCount: 1 } as unknown as Quiz),
       );
-      prisma.quiz.create.mockResolvedValue(makeQuiz());
+      prisma.step.findMany.mockResolvedValue([
+        questionStep({ id: 'a', options: [{ text: 'a', isCorrect: true }] }),
+      ]);
+      prisma.quiz.create.mockResolvedValue(makeQuiz({ id: 'copy' } as unknown as Quiz));
       await service.duplicate(OWNER, 'q1');
       const data = prisma.quiz.create.mock.calls[0][0].data;
       expect(data.ownerId).toBe(OWNER);
       expect(data.title).toBe('Orig (copie)');
       expect(data.questionCount).toBe(1);
-      expect(data.questions.create).toHaveLength(1);
-      expect(data.questions.create[0].options.create).toHaveLength(1);
+      expect(prisma.step.create).toHaveBeenCalledTimes(1);
+      const step = (
+        prisma.step.create.mock.calls[0] as unknown as [
+          { data: { quizId: string; options: { createMany: { data: unknown[] } } } },
+        ]
+      )[0].data;
+      expect(step.quizId).toBe('copy');
+      expect(step.options.createMany.data).toHaveLength(1);
     });
   });
 
-  it('names a copy in its quiz’s language, and writes it with its slides at once (audit B15)', async () => {
+  it('names a copy in its quiz’s language, and writes it with its steps at once (audit B15)', async () => {
     prisma.quiz.findFirst.mockResolvedValue(
-      makeQuiz({
-        title: 'Harbours',
-        language: 'en',
-        questions: [],
-        slides: [{ beforeQuestionId: null, orderIndex: 0, blocks: [] }],
-      } as unknown as Quiz),
+      makeQuiz({ title: 'Harbours', language: 'en' } as unknown as Quiz),
     );
-    prisma.quiz.create.mockResolvedValue({ ...makeQuiz(), questions: [] });
+    prisma.step.findMany.mockResolvedValue([slideStep({ quizId: 'q1', blocks: [] })]);
+    prisma.quiz.create.mockResolvedValue(makeQuiz());
     await service.duplicate(OWNER, 'q1');
     expect(prisma.quiz.create.mock.calls[0][0].data.title).toBe('Harbours (copy)');
     expect(prisma.$transaction).toHaveBeenCalledTimes(1);
-    expect(prisma.slide.createMany).toHaveBeenCalledTimes(1);
+    expect(prisma.step.create).toHaveBeenCalledTimes(1);
   });
 
   describe('the cover picture (audit B3)', () => {
@@ -729,28 +696,19 @@ describe('QuizzesService', () => {
   it('releases every media a deleted quiz held: cover, questions, answers, slides (audit B9)', async () => {
     const m = (c: string) => c.repeat(26);
     prisma.quiz.findFirst.mockResolvedValue(makeQuiz({ coverMediaId: m('C') }));
-    Object.assign(prisma, {
-      question: {
-        findMany: jest.fn(async () => [
-          {
-            visualMediaId: m('I'),
-            audioMediaId: null,
-            backgroundMediaId: m('B'),
-            options: [{ mediaId: m('P') }, { mediaId: null }],
-          },
-        ]),
-      },
-      slide: {
-        findMany: jest.fn(async () => [
-          {
-            blocks: [{ type: 'image', id: 'i', mediaId: m('S') }],
-            mediaId: null,
-            videoMediaId: m('V'),
-            audioMediaId: null,
-          },
-        ]),
-      },
-    });
+    prisma.step.findMany.mockResolvedValue([
+      questionStep({
+        quizId: 'q1',
+        visualMediaId: m('I'),
+        backgroundMediaId: m('B'),
+        options: [{ mediaId: m('P') }, { mediaId: null }],
+      }),
+      slideStep({
+        quizId: 'q1',
+        blocks: [{ type: 'image', id: 'i', mediaId: m('S') }],
+        videoMediaId: m('V'),
+      }),
+    ]);
     await service.remove(OWNER, 'q1');
     expect(prisma.quiz.delete).toHaveBeenCalled();
     expect(released()).toEqual(['B', 'C', 'I', 'P', 'S', 'V'].map(m));
