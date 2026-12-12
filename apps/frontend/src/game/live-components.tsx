@@ -476,50 +476,6 @@ export function Distribution({
   );
 }
 
-/**
- * Révélation de la réponse : répartition par option si la question en a (QCM, V/F,
- * ordre, sondage), sinon la **bonne valeur** (numérique / saisie texte).
- */
-export function RevealAnswer({
-  question,
-  reveal,
-}: {
-  question: QuestionStartPayload;
-  reveal: QuestionRevealPayload;
-}) {
-  const { t } = useTranslation('live');
-  const opts = question.options;
-  const caps = capsOf(question);
-
-  // QCM / V-F / sondage : répartition par option (avec intitulés).
-  if (opts?.length && caps.answerMode === 'pick') {
-    return <Distribution options={opts} reveal={reveal} />;
-  }
-
-  // Remise en ordre : la « bonne valeur » est une liste d'ids → on affiche les intitulés.
-  if (caps.answerMode === 'order' && opts?.length) {
-    const ids = Array.isArray(reveal.correctValue) ? reveal.correctValue : [];
-    const labels = ids.map((id) => opts.find((o) => o.id === id)?.text ?? id);
-    return (
-      <p className="text-[1.25em]">
-        {t('reveal.goodOrder')} <strong>{labels.join(' → ')}</strong>
-      </p>
-    );
-  }
-
-  // Numérique / saisie texte : valeur(s) acceptée(s).
-  const val = reveal.correctValue;
-  const text = Array.isArray(val) ? val.join(t('reveal.or')) : (val ?? '');
-  return (
-    <div className="qd-reveal flex w-full flex-col items-center gap-[0.75em]">
-      <p className="text-[1.25em]">
-        {t('reveal.goodAnswer')} <strong>{String(text)}</strong>
-      </p>
-      {reveal.closest ? <ClosestList rows={reveal.closest} /> : null}
-    </div>
-  );
-}
-
 /** Numeric `closest`: the answers from the closest to the farthest, with the points earned. */
 export function ClosestList({ rows }: { rows: ClosestRow[] }) {
   const { t } = useTranslation('live');

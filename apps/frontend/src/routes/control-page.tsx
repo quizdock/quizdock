@@ -99,7 +99,6 @@ import {
   LeaderboardList,
   OptionGrid,
   Podium,
-  RevealAnswer,
   SlideView,
   timeTone,
 } from '../game/live-components';
@@ -119,6 +118,7 @@ import { PageLoading } from '@/components/ui/loading';
 import { CheckboxField } from '@/components/ui/checkbox-field';
 import { useHotkeys } from 'react-hotkeys-hook';
 import { capsOf } from '@/steps/step-caps';
+import { RoomReveal } from '../game/answer-modes';
 
 /** Boutons d'ajustement du chrono (§8) : retire/ajoute des secondes en direct. */
 const CHRONO_STEPS = [-5, -1, 1, 5] as const;
@@ -1159,22 +1159,7 @@ function HostConsole({
               {question.prompt}
             </Markdown>
             <LiveThemeAnswers theme={view.theme}>
-              {reveal && capsOf(question).mediaOptions ? (
-                <ImageChoiceGrid
-                  options={question.options ?? []}
-                  correctIds={correct}
-                  counts={reveal.distribution}
-                  className="max-w-xl"
-                />
-              ) : reveal && question.options?.length && capsOf(question).answerMode === 'pick' ? (
-                <OptionGrid
-                  options={question.options}
-                  correctIds={correct}
-                  counts={reveal.distribution}
-                />
-              ) : reveal ? (
-                <RevealAnswer question={question} reveal={reveal} />
-              ) : null}
+              {reveal ? <RoomReveal question={question} reveal={reveal} surface="console" /> : null}
             </LiveThemeAnswers>
             {reveal ? <AnswerExplanation reveal={reveal} /> : null}
           </>

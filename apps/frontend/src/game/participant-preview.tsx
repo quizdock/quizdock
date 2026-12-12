@@ -8,7 +8,6 @@ import {
   OptionTiles,
   Podium,
   QuestionClockBar,
-  RevealAnswer,
   SlideView,
   TYPE_BASE,
 } from './live-components';
@@ -21,6 +20,7 @@ import { PhoneHint } from './phone-hint';
 import { useQuestionClock } from './use-countdown';
 import type { GameView } from './use-game-session';
 import { capsOf } from '@/steps/step-caps';
+import { RevealAnswer } from './answer-modes';
 
 /**
  * What a participant sees right now, read-only, from the host's own view of the

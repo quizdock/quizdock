@@ -25,7 +25,6 @@ import {
   OptionGrid,
   QuestionClockBar,
   Podium,
-  RevealAnswer,
   SlideView,
   TYPE_BASE,
 } from '../game/live-components';
@@ -51,6 +50,7 @@ import { type GameView, useGameSession } from '../game/use-game-session';
 import type { GameSocket } from '../game/game-client';
 import { type LiveQuestionMedia, playsSound } from '@quiz-dock/contracts';
 import { capsOf } from '@/steps/step-caps';
+import { RoomReveal } from '../game/answer-modes';
 
 /**
  * The states where the question is on screen, drawn on its background. Not the wait
@@ -522,27 +522,8 @@ export function ScreenSurface({
         >
           {question.prompt}
         </Markdown>
-        {reveal && capsOf(question).mediaOptions ? (
-          // The pictures stay where they were, each with its count.
-          <ImageChoiceGrid
-            fit="screen"
-            className="flex-1"
-            options={question.options ?? []}
-            correctIds={correct}
-            counts={reveal.distribution}
-          />
-        ) : reveal && question.options?.length && capsOf(question).answerMode === 'pick' ? (
-          // The tiles stay where they were, filled in proportion to their answers.
-          <div className="w-full text-[1.2em]">
-            <OptionGrid
-              options={question.options}
-              correctIds={correct}
-              counts={reveal.distribution}
-            />
-          </div>
-        ) : reveal ? (
-          <RevealAnswer question={question} reveal={reveal} />
-        ) : null}
+        {/* Its mode's reveal: a choice's answers stay where they were, each with its count. */}
+        {reveal ? <RoomReveal question={question} reveal={reveal} surface="screen" /> : null}
         {reveal ? <AnswerExplanation reveal={reveal} className="max-w-[48em]" /> : null}
       </div>
     );
