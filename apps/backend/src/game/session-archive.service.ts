@@ -87,6 +87,15 @@ export class SessionArchiveService {
       const playerAgg = this.aggregatePlayers(ranked, snapshot, answersByIndex);
 
       await this.prisma.$transaction(async (tx) => {
+        // The game played the quiz as frozen at its start; a question deleted since has no
+        // step to point to (its results read the snapshot). Those still there are held
+        // until the archive is written: none is deleted under it.
+        const ids = snapshot.questions.map((q) => q.id);
+        const held = await tx.$queryRaw<{ id: string }[]>`
+          SELECT "id" FROM "step" WHERE "id" = ANY(${ids}::char(26)[]) FOR KEY SHARE`;
+        const stepOf = (id: string | null | undefined) =>
+          held.some((s) => s.id === id) ? (id as string) : null;
+
         const created = await tx.gameSessionLog.create({ data: session });
 
         // Résultats par participant : créés un à un pour récupérer les id (rattachement
@@ -105,7 +114,11 @@ export class SessionArchiveService {
 
         if (questionStats.length > 0) {
           await tx.questionResultStat.createMany({
-            data: questionStats.map((s) => ({ sessionLogId: created.id, ...s })),
+            data: questionStats.map((s) => ({
+              sessionLogId: created.id,
+              ...s,
+              stepId: stepOf(s.stepId),
+            })),
           });
         }
 
@@ -119,7 +132,11 @@ export class SessionArchiveService {
           // In batches, one after the other: one large insert is split by Prisma into
           // queries sent at once on the transaction's single connection.
           for (let i = 0; i < answerRows.length; i += ANSWER_BATCH) {
-            await tx.answerLog.createMany({ data: answerRows.slice(i, i + ANSWER_BATCH) });
+            await tx.answerLog.createMany({
+              data: answerRows
+                .slice(i, i + ANSWER_BATCH)
+                .map((row) => ({ ...row, stepId: stepOf(row.stepId) })),
+            });
           }
         }
         // A large room with every answer kept takes seconds: past Prisma's default 5 s,
