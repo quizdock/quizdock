@@ -12,6 +12,13 @@ explanations, reveal delays, the quiz's feedback flag, and the slides in full
 (blocks, backgrounds, timing, insertions, removals). A question deleted
 meanwhile keeps its frozen version.
 
+A snapshot outlives the release that wrote it — in Redis while its game lasts, then
+archived with the session (`game_session_log.quiz_snapshot`) for the history. It
+carries the `version` of its shape (`SNAPSHOT_VERSION`, 1; absent on those written
+before it) and is read at one place, `game/snapshot-version.ts`: `readSnapshot` for
+a game, `readArchivedSnapshot` for the history, which reads its title and its
+questions' order, prompt, type and options. Nothing stored is rewritten.
+
 ## Another host's shared quiz
 
 A host may present a quiz another host shares (`quiz.shared`), as it is: `ready`,
