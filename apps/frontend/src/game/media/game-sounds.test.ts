@@ -3,6 +3,8 @@ import type { RoomSoundsPayload } from '@quiz-dock/contracts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // A fake mixer: counts the oscillators each effect starts, records the buffers played.
+/** The buses whose sample was stopped by its cancel. */
+const stopped = vi.hoisted(() => [] as string[]);
 const { mixer, oscillators, clicks, played, track, ducked, holdFades, levels, trackGains } =
   vi.hoisted(() => {
     const oscillators: string[] = [];
@@ -59,7 +61,7 @@ vi.mock('./audio-mixer', () => ({
   busInput: () => ({}),
   playBuffer: (_b: unknown, bus: string, opts: { loop?: boolean } = {}) => {
     played.push({ bus, loop: opts.loop });
-    return () => undefined;
+    return () => stopped.push(bus);
   },
   setBusDuck: (_bus: string, level: number) => ducked.push(level),
   FADE_OUT_S: 0.12,
@@ -137,6 +139,7 @@ describe('game sounds (#93)', () => {
   beforeEach(() => {
     oscillators.length = 0;
     played.length = 0;
+    stopped.length = 0;
     track.length = 0;
     clicks.length = 0;
     ducked.length = 0;
@@ -258,6 +261,43 @@ describe('game sounds (#93)', () => {
     rerender({ g: game({ endsAt, state: 'REVEAL' }) });
     // The scheduled gong is called off (before it sounds), a new one struck now.
     expect(oscillators.length).toBe(scheduled * 2);
+  });
+
+  it('a sample for the gong, struck on zero, plays on through the reveal', async () => {
+    const start = vi.spyOn(Date, 'now').mockReturnValue(Date.now());
+    const endsAt = Date.now() + 5000;
+    let rerender: (props: { g: ReturnType<typeof game> }) => void;
+    try {
+      ({ rerender } = renderHook(
+        ({ g }) => useGameSounds({ ...SOUNDS, gongUrl: '/m/gong' }, g, true),
+        { initialProps: { g: game({ endsAt }) } },
+      ));
+    } finally {
+      start.mockRestore();
+    }
+    await vi.waitFor(() => expect(played).toHaveLength(1));
+    // The time ran out, the sample is playing; the reveal comes a moment later.
+    const now = vi.spyOn(Date, 'now').mockReturnValue(endsAt + 400);
+    try {
+      rerender({ g: game({ endsAt, state: 'REVEAL' }) });
+    } finally {
+      now.mockRestore();
+    }
+    expect(stopped).toEqual([]);
+    expect(played).toHaveLength(1);
+  });
+
+  it('a sample for the gong is called off when everyone answered before zero', async () => {
+    const endsAt = Date.now() + 3000;
+    const { rerender } = renderHook(
+      ({ g }) => useGameSounds({ ...SOUNDS, gongUrl: '/m/gong' }, g, true),
+      { initialProps: { g: game({ endsAt }) } },
+    );
+    await vi.waitFor(() => expect(played).toHaveLength(1));
+    rerender({ g: game({ endsAt, state: 'REVEAL' }) });
+    // The one booked for zero is stopped, the reveal strikes its own.
+    expect(stopped).toEqual(['sfx']);
+    await vi.waitFor(() => expect(played).toHaveLength(2));
   });
 
   it('no countdown when the room switched it off', () => {

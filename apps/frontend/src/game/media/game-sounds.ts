@@ -760,7 +760,8 @@ export function useGameSounds(
     const ctx = getMixer()?.ctx;
     if (!ctx || ctx.state !== 'running') return;
     const toCtx = (serverMs: number) => ctx.currentTime + (serverMs - serverNow()) / 1000;
-    const cancels: (() => void)[] = [];
+    // What is booked, each with its moment on the server's clock.
+    const booked: { at: number; cancel: () => void }[] = [];
     const first = endsAt - COUNTDOWN_S * 1000;
     // Ten half-beats, the last (a tac) left out.
     for (let slot = 0; slot < COUNTDOWN_S * 2 - 1; slot++) {
@@ -769,21 +770,30 @@ export function useGameSounds(
       if (at < serverNow() - 50) continue;
       const tic = slot % 2 === 0;
       // A sample of the room's: its tic as it is, its tac lower.
-      cancels.push(
-        playEffect(
+      booked.push({
+        at,
+        cancel: playEffect(
           sounds.countdownUrl,
           (when) => synthClick(when ?? toCtx(at), tic ? TIC_HZ : TAC_HZ),
           toCtx(at),
           tic ? 1 : TAC_HZ / TIC_HZ,
         ),
-      );
+      });
     }
     if (sounds.gong) {
-      cancels.push(playEffect(sounds.gongUrl, synthGong, toCtx(endsAt)));
+      booked.push({
+        at: endsAt,
+        cancel: playEffect(sounds.gongUrl, synthGong, toCtx(endsAt)),
+      });
       countdownGong.current = { questionIndex: game.questionIndex, at: endsAt };
     }
     return () => {
-      cancels.forEach((cancel) => cancel());
+      // Only what has not sounded yet: a sample struck on zero plays on through the reveal,
+      // which comes a moment later (its cancel would fade it out).
+      const now = serverNow();
+      booked.forEach((b) => {
+        if (b.at > now) b.cancel();
+      });
       // Called off before zero: the gong was not struck, the reveal strikes it.
       if (countdownGong.current && countdownGong.current.at > serverNow()) {
         countdownGong.current = null;
