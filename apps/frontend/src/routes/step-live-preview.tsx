@@ -34,6 +34,8 @@ export function StepLivePreview({
   deps,
   onEdit,
   writing = null,
+  moment,
+  onMoment,
 }: {
   viewOf: (context: PreviewContext) => GameView;
   /** A question's moments, in order; none for a slide. */
@@ -44,11 +46,16 @@ export function StepLivePreview({
   onEdit?: (target: EditTarget) => void;
   /** The part being written, from here or from the form: outlined. */
   writing?: EditTarget | null;
+  /** The moment shown, when the form holds it (its timeline's playhead stands on it too). */
+  moment?: PreviewStep;
+  onMoment?: (moment: PreviewStep) => void;
 }) {
   const { t } = useTranslation('editor');
   const url = useMediaUrl();
   const [device, setDevice] = useState<'projection' | 'phone'>('projection');
-  const [chosen, setChosen] = useState<PreviewStep>('answers');
+  const [own, setOwn] = useState<PreviewStep>('answers');
+  const chosen = moment ?? own;
+  const setChosen = onMoment ?? setOwn;
   const screen = useRef<HTMLDivElement>(null);
   // The screen is drawn again as the form changes: the outline is put back on each drawing.
   useEffect(() => {
@@ -184,9 +191,13 @@ export function StepLivePreview({
   );
 }
 
-/** The moment of a question that shows a part: the explanation its answer, the rest its answers. */
+/**
+ * The moment of a question that shows a part: the explanation its answer, the hint and
+ * the 50:50 their own, the rest its answers.
+ */
 function momentShowing(target: EditTarget): PreviewStep | null {
   if (target === 'explanation') return 'answer';
-  if (target === 'prompt' || target.startsWith('option:')) return 'answers';
+  if (target === 'hint' || target === 'fifty') return target;
+  if (target === 'prompt' || target === 'answer' || target.startsWith('option:')) return 'answers';
   return null;
 }

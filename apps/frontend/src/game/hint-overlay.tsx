@@ -2,6 +2,7 @@ import { Lightbulb } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
+import { editable } from './editable';
 
 /**
  * A revealed hint on the projection (SPECIFICATIONS-HINTS): over the stage, in the
@@ -27,6 +28,7 @@ export function HintOverlay({
   const { t } = useTranslation('live');
   return (
     <div
+      {...editable('hint')}
       role="status"
       aria-hidden={hidden || undefined}
       className={cn(

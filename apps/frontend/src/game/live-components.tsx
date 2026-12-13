@@ -681,6 +681,7 @@ export function TimerBar({
   const share = total > 0 ? remaining / total : 1;
   return (
     <div
+      {...editable('time')}
       role="timer"
       aria-label={label}
       data-tone={reading ? 'reading' : toneOf(share, paused)}

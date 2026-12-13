@@ -9,7 +9,7 @@ import {
   RotateCcw,
   Volume2,
 } from 'lucide-react';
-import { type CSSProperties, type ReactNode, useEffect, useState } from 'react';
+import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useState } from 'react';
 import { type TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -32,6 +32,16 @@ const round = (s: number) => Math.round(s);
 
 /** What the drawer shows: the step's own settings, or one of its elements (one of each kind). */
 export type TimelineSelection = 'time' | TimelineElement['kind'];
+
+/**
+ * Where the preview stands on the step (a question's moment), and how a click on the
+ * timeline moves it: the timeline and the preview show the same instant.
+ */
+export interface TimelinePlayhead {
+  atS: number;
+  /** A click on the ruler or on an empty stretch of a row: the preview goes there. */
+  onSeek: (s: number) => void;
+}
 
 /** The timeline as an editor: its elements and its time row open the drawer. */
 export interface TimelineEditing {
@@ -56,7 +66,15 @@ export interface TimelineEditing {
  * picture, sound — and each element drawn once over the channels it has. With `edit`,
  * it is where the step's media are added, picked and taken away.
  */
-export function StepTimeline({ model, edit }: { model: Model; edit?: TimelineEditing }) {
+export function StepTimeline({
+  model,
+  edit,
+  playhead,
+}: {
+  model: Model;
+  edit?: TimelineEditing;
+  playhead?: TimelinePlayhead;
+}) {
   const { t } = useTranslation('editor');
   const T = model.totalS;
   const pct = (s: number) => `${(Math.min(s, T) / T) * 100}%`;
@@ -66,6 +84,15 @@ export function StepTimeline({ model, edit }: { model: Model; edit?: TimelineEdi
   const knownEnd = model.phases.find((p) => p.kind === 'answerManual')?.from;
   const conflicts = model.elements.filter((e) => e.conflict);
   const [confirmReset, setConfirmReset] = useState(false);
+
+  // A click at x over a row's width: the instant under it.
+  const seek = playhead
+    ? (e: MouseEvent<HTMLElement>) => {
+        if (e.target !== e.currentTarget) return;
+        const box = e.currentTarget.getBoundingClientRect();
+        if (box.width > 0) playhead.onSeek(((e.clientX - box.left) / box.width) * T);
+      }
+    : undefined;
 
   let ticks: number[] = [];
   const step = T > 60 ? 10 : 5;
@@ -171,7 +198,11 @@ export function StepTimeline({ model, edit }: { model: Model; edit?: TimelineEdi
       ) : (
         <div className="relative isolate grid grid-cols-[22px_1fr] gap-x-1 select-none">
           <span />
-          <div className="relative h-3.5">
+          <div
+            data-timeline-ruler
+            className={cn('relative h-3.5', playhead && 'cursor-pointer')}
+            onClick={seek}
+          >
             {ticks.map((s, i) => (
               <span
                 key={s}
@@ -209,10 +240,12 @@ export function StepTimeline({ model, edit }: { model: Model; edit?: TimelineEdi
           <div className="col-span-2" style={{ height: ROW.gap }} />
           <Row color={AUDIO} icon={<Volume2 />} tip={t('timeline.audioRow')}>
             <div className="relative" style={{ height: ROW.channel }}>
-              {/* The elements, laid over both channel rows from here. */}
+              {/* The elements, laid over both channel rows from here; between them, a click
+                  moves the playhead. */}
               <div
-                className="absolute inset-x-0"
+                className={cn('absolute inset-x-0', playhead && 'cursor-pointer')}
                 style={{ bottom: 0, height: ROW.channel * 2 + ROW.gap }}
+                onClick={seek}
               >
                 {model.elements.map((e, i) => (
                   <Element
@@ -241,6 +274,21 @@ export function StepTimeline({ model, edit }: { model: Model; edit?: TimelineEdi
               />
             ))}
           </div>
+          {playhead ? (
+            // The instant the preview shows: a line across the rows, its head on the ruler.
+            <div
+              className="pointer-events-none absolute inset-y-0 right-0 left-[26px] z-30"
+              aria-hidden
+            >
+              <span
+                data-playhead={playhead.atS}
+                className="bg-primary absolute inset-y-0 w-0.5 -translate-x-1/2 transition-[left]"
+                style={{ left: pct(playhead.atS) }}
+              >
+                <span className="border-t-primary absolute -top-px left-1/2 -translate-x-1/2 border-x-[5px] border-t-[6px] border-x-transparent" />
+              </span>
+            </div>
+          ) : null}
         </div>
       )}
       {edit?.reset ? (

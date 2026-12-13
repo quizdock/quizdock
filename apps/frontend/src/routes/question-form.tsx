@@ -53,7 +53,8 @@ import {
   useQuestionFormApi,
   withDefaults,
 } from './question-form-model';
-import { QuestionTimelineSection } from './question-timeline-section';
+import { QuestionTimelineSection, type TimelinePart } from './question-timeline-section';
+import type { PreviewStep } from './step-view';
 import { answerModeEditor } from './answer-mode-editors';
 import { PromptImageNotice } from './prompt-image-notice';
 import { LivePreview } from './question-live-preview';
@@ -62,6 +63,9 @@ import { capsOf, fixedOptionsOf, severalRightIsSet } from '@/steps/step-caps';
 import { QuestionTypeIcon, questionTypeColor } from '@/lib/question-type-icon';
 import { type StepPreset, StepTypeModal } from './step-type-modal';
 import type { EditTarget } from '../game/editable';
+
+/** The parts of the preview written in the timeline's drawers. */
+const TIMELINE_PARTS = new Set<EditTarget>(['media', 'time', 'explanation', 'hint', 'fifty']);
 
 export function QuestionForm({
   quizId,
@@ -324,16 +328,19 @@ export function QuestionForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   // A part of the preview clicked: its field, or its element's drawer in the timeline.
-  const openElement = useRef<((part: 'media' | 'explanation') => void) | null>(null);
+  const openElement = useRef<((part: TimelinePart) => void) | null>(null);
+  // The moment the preview shows, and the timeline's playhead with it.
+  const [moment, setMoment] = useState<PreviewStep>('answers');
   // The part being written, outlined in the preview: the one clicked there, or the one
   // whose field has the focus here, or whose drawer is open.
   const [writing, setWriting] = useState<EditTarget | null>(null);
-  const drawer = useRef<'media' | 'explanation' | null>(null);
+  const drawer = useRef<TimelinePart | null>(null);
   const writtenAt = (el: Element): EditTarget | null => {
     if (el.closest('#qf-prompt')) return 'prompt';
     const row = el.closest('#qf-options [data-sortable-id]');
     if (row) return `option:${row.getAttribute('data-sortable-id')}`;
     if (el.closest('#qf-backgroundGradient')) return 'background';
+    if (el.closest('#qf-numericValue, #qf-numericTolerance, #qf-acceptedAnswers')) return 'answer';
     if (el.closest('#qf-media')) return drawer.current;
     return null;
   };
@@ -343,7 +350,9 @@ export function QuestionForm({
     else if (target === 'background') focusField('backgroundGradient');
     else if (target.startsWith('option:')) {
       focusField('options', `[data-sortable-id="${target.slice('option:'.length)}"]`);
-    } else if (target === 'media' || target === 'explanation') openElement.current?.(target);
+    } else if (target === 'answer') {
+      focusField(document.getElementById('qf-numericValue') ? 'numericValue' : 'acceptedAnswers');
+    } else if (TIMELINE_PARTS.has(target)) openElement.current?.(target as TimelinePart);
   };
   // The type changes through the step modal, its own type marked.
   const [retyping, setRetyping] = useState(false);
@@ -378,6 +387,8 @@ export function QuestionForm({
           position={position}
           onEdit={editFromPreview}
           writing={writing}
+          moment={moment}
+          onMoment={setMoment}
         />
       }
       // The preview's own parts are not fields: a click there says itself what it writes.
@@ -478,10 +489,12 @@ export function QuestionForm({
         mediaTailS={mediaTailS}
         issues={issuesAt('media')}
         openRef={openElement}
+        moment={moment}
+        onMoment={setMoment}
         onShown={(part) => {
           drawer.current = part;
           if (part) setWriting(part);
-          else setWriting((w) => (w === 'media' || w === 'explanation' ? null : w));
+          else setWriting((w) => (w && TIMELINE_PARTS.has(w) ? null : w));
         }}
       />
 

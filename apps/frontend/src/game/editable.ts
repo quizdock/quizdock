@@ -1,7 +1,8 @@
 /**
- * What a part of a step's screen is written by: its prompt, an answer (by its id), its
- * background (the screen itself, where nothing more precise is), its media, its
- * explanation, a slide's block (by its id). The screens mark those parts; only
+ * What a part of a step's screen is written by: its prompt, an answer (by its id), the
+ * answer typed on the phones, its background (the screen itself, where nothing more
+ * precise is), its media, its explanation, its hint, its 50:50, its timer, a slide's block
+ * (by its id). The screens mark those parts; only
  * the editor's preview listens, a click there going to the field that writes it. In a
  * real game the mark does nothing.
  */
@@ -10,6 +11,10 @@ export type EditTarget =
   | 'background'
   | 'media'
   | 'explanation'
+  | 'hint'
+  | 'fifty'
+  | 'time'
+  | 'answer'
   | `option:${string}`
   | `block:${string}`;
 

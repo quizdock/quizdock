@@ -793,7 +793,9 @@ export function ScreenSurface({
             <OptionGrid options={view.question.options} struckIds={fiftyOut?.struck} />
           </div>
         ) : (
-          <p className="text-[1.8em] font-semibold">{t('screen.answerOnPhone')}</p>
+          <p {...editable('answer')} className="text-[1.8em] font-semibold">
+            {t('screen.answerOnPhone')}
+          </p>
         )}
       </div>
     );

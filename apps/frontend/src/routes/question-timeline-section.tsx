@@ -38,6 +38,7 @@ import {
 } from './step-timeline-editing';
 import { questionTimeline } from './step-timeline-model';
 import { useStepView } from './use-step-view';
+import { type PreviewStep, previewSteps } from './step-view';
 
 /**
  * The question's timeline, where its media are added and its flow set
@@ -45,21 +46,29 @@ import { useStepView } from './use-step-view';
  * or the time row opens its drawer. The visual holds an image or a video; a video brings
  * its own sound, so it never goes with an audio.
  */
+/** What of the preview the timeline's drawers write: the media, the time, or an element of its own. */
+export type TimelinePart = 'media' | 'time' | 'explanation' | 'hint' | 'fifty';
+
 export function QuestionTimelineSection({
   form,
   mediaTailS,
   issues,
   openRef,
   onShown,
+  moment,
+  onMoment,
 }: {
   form: QuestionFormApi;
   /** The quiz's pause after a media. */
   mediaTailS: number;
   issues: FieldIssue[];
   /** Where the form finds how to open an element's drawer: the preview's media, its explanation. */
-  openRef?: RefObject<((part: 'media' | 'explanation') => void) | null>;
+  openRef?: RefObject<((part: TimelinePart) => void) | null>;
   /** The drawer open, as the part of the preview it writes. */
-  onShown?: (part: 'media' | 'explanation' | null) => void;
+  onShown?: (part: TimelinePart | null) => void;
+  /** The preview's moment, which the playhead stands on; a click on the timeline sets it. */
+  moment?: PreviewStep;
+  onMoment?: (moment: PreviewStep) => void;
 }) {
   const { t } = useTranslation('editor');
   const type = useStore(form.store, (s) => s.values.type);
@@ -87,9 +96,10 @@ export function QuestionTimelineSection({
   useEffect(() => {
     if (!openRef) return;
     openRef.current = (part) => {
-      const kind = part === 'explanation' ? 'explanation' : (visual?.kind ?? (audio && 'audio'));
+      // The media is its visual, or its sound; the time, the step's settings; else its kind.
+      const kind = part === 'media' ? (visual?.kind ?? (audio && 'audio')) : part;
       if (!kind) return;
-      setSelected(drawerOf(kind));
+      setSelected(kind === 'time' ? 'time' : drawerOf(kind));
       // Its section brought into sight, out of any fold it is in.
       const section = document.getElementById('qf-media');
       if (section) revealInForm(section);
@@ -102,7 +112,15 @@ export function QuestionTimelineSection({
   // The drawer open is the part of the preview being written: its kind's zone says which.
   useEffect(() => {
     const zone = selected ? elementKinds.get(selected)?.zone : undefined;
-    onShown?.(zone === 'media' || zone === 'explanation' ? zone : null);
+    onShown?.(
+      selected === 'time'
+        ? 'time'
+        : zone === 'media'
+          ? 'media'
+          : zone
+            ? (selected as TimelinePart)
+            : null,
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- told on a change of drawer only
   }, [selected]);
 
@@ -192,34 +210,63 @@ export function QuestionTimelineSection({
   const editor = selected && selected !== 'time' ? questionElementEditor(selected) : undefined;
   const has = !!selected && (carried as string[]).includes(selected);
 
+  const model = questionTimeline({
+    timeLimitS,
+    listenFirst: canListenFirst && listenFirst,
+    visual: facts.capabilities.mediaOptions ? null : (visual?.kind ?? null),
+    revealS: visual?.kind === 'image' ? (mediaStyle.revealS ?? null) : null,
+    // In auto mode, the question's own time, else the instance's; without one, by hand.
+    answerShownS: revealDelayS ?? appConfig.autoAdvanceS ?? null,
+    explanation: explains,
+    hint: hint
+      ? {
+          afterS: hint.afterS,
+          visual: !!(hint.text.trim() || hint.imageMediaId || hint.videoMediaId),
+          soundMs: hintSoundMs,
+        }
+      : null,
+    fifty: fifty && elementAllowed('fifty', facts) ? { afterS: fifty.afterS } : null,
+    audio: audio ? { peaks: audio.peaks } : null,
+    mediaMs,
+    tailS: mediaTailS,
+    readMs: READ_DELAY_DEFAULT_MS,
+  });
+  // The preview's moments on the timeline: the playhead stands on the one shown, a click
+  // there shows the moment it falls in.
+  const steps = previewSteps({ hint: hint ?? null, fifty: fifty ?? null });
+  const atS = (step: PreviewStep): number =>
+    step === 'reading'
+      ? 0
+      : step === 'answers'
+        ? model.milestones[0]
+        : step === 'answer'
+          ? model.milestones[1]
+          : (model.elements.find((e) => e.kind === step)?.from ?? model.milestones[0]);
+  const momentAt = (s: number): PreviewStep =>
+    steps.reduce((found, step) => (atS(step) <= s + 0.001 ? step : found), steps[0]);
+  const playhead =
+    moment && onMoment
+      ? {
+          atS: atS(steps.includes(moment) ? moment : steps[1]),
+          onSeek: (s: number) => onMoment(momentAt(s)),
+        }
+      : undefined;
+
   return (
     <div id="qf-media" className="flex flex-col gap-1.5">
       <StepTimeline
-        model={questionTimeline({
-          timeLimitS,
-          listenFirst: canListenFirst && listenFirst,
-          visual: facts.capabilities.mediaOptions ? null : (visual?.kind ?? null),
-          revealS: visual?.kind === 'image' ? (mediaStyle.revealS ?? null) : null,
-          // In auto mode, the question's own time, else the instance's; without one, by hand.
-          answerShownS: revealDelayS ?? appConfig.autoAdvanceS ?? null,
-          explanation: explains,
-          hint: hint
-            ? {
-                afterS: hint.afterS,
-                visual: !!(hint.text.trim() || hint.imageMediaId || hint.videoMediaId),
-                soundMs: hintSoundMs,
-              }
-            : null,
-          fifty: fifty && elementAllowed('fifty', facts) ? { afterS: fifty.afterS } : null,
-          audio: audio ? { peaks: audio.peaks } : null,
-          mediaMs,
-          tailS: mediaTailS,
-          readMs: READ_DELAY_DEFAULT_MS,
-        })}
+        model={model}
+        playhead={playhead}
         edit={{
           selected,
           // A kind set in another's drawer opens that one (the reveal, its picture's).
-          onSelect: (s) => setSelected(drawerOf(s)),
+          onSelect: (s) => {
+            setSelected(drawerOf(s));
+            const element = model.elements.find((e) => e.kind === s);
+            if (!element || !playhead || !onMoment) return;
+            const to = Math.max(element.visualTo ?? 0, element.audioTo ?? 0, element.from);
+            if (playhead.atS < element.from || playhead.atS > to) onMoment(momentAt(element.from));
+          },
           onAdd: () => setAdding(true),
           view: { value: view, onChange: setView },
           onClear: visual || audio || carried.length > 0 ? clear : null,

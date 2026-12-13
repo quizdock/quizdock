@@ -7,7 +7,7 @@ import {
 } from '@quiz-dock/contracts';
 import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 import { StepLivePreview } from './step-live-preview';
-import { previewSteps, stepView } from './step-view';
+import { type PreviewStep, previewSteps, stepView } from './step-view';
 import { type FormValues, buildPayload } from './question-form-model';
 import { severalRightIsSet } from '@/steps/step-caps';
 
@@ -21,6 +21,8 @@ export function LivePreview({
   position = { index: 0, total: 1 },
   onEdit,
   writing,
+  moment,
+  onMoment,
 }: {
   values: FormValues;
   position?: { index: number; total: number };
@@ -28,6 +30,8 @@ export function LivePreview({
   onEdit?: (target: EditTarget) => void;
   /** The part being written, outlined. */
   writing?: EditTarget | null;
+  moment?: PreviewStep;
+  onMoment?: (moment: PreviewStep) => void;
 }) {
   // As the room will play it: a hint with nothing in it is none.
   const steps = previewSteps(previewQuestion(values));
@@ -37,6 +41,8 @@ export function LivePreview({
       deps={[values, position.index, position.total]}
       onEdit={onEdit}
       writing={writing}
+      moment={moment}
+      onMoment={onMoment}
       viewOf={({ step, url, theme }) => {
         const question = previewQuestion(values);
         const view = stepView([{ kind: 'question', id: question.id, question }], 0, NO_QUIZ, url, {
