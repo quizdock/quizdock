@@ -48,4 +48,27 @@ describe('the preview, clicked, goes to the field that writes it', () => {
     // The second row, not the first.
     expect(row).toBe(document.querySelectorAll('#qf-options [data-sortable-id]')[1]);
   });
+
+  it('the background opens its fold, closed until then, and goes to its field', () => {
+    mockApi([]);
+    renderForm();
+    const box = document.getElementById('qf-backgroundGradient')!;
+    const fold = box.querySelector('details')!;
+    expect(fold.open).toBe(false);
+    fireEvent.click(marked('background')[0]);
+    expect(fold.open).toBe(true);
+    expect(box.contains(document.activeElement)).toBe(true);
+  });
+
+  it('the part clicked keeps its outline, until another one is clicked', () => {
+    mockApi([]);
+    renderForm();
+    const [first, second] = marked('option:');
+    fireEvent.click(first);
+    expect(first).toHaveAttribute('data-edit-selected');
+    fireEvent.click(marked('option:')[1]);
+    expect(marked('option:')[0]).not.toHaveAttribute('data-edit-selected');
+    expect(marked('option:')[1]).toHaveAttribute('data-edit-selected');
+    expect(second).toBeDefined();
+  });
 });

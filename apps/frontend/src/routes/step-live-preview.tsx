@@ -1,6 +1,6 @@
 import type { ThemeValues } from '@quiz-dock/contracts';
 import { ChevronRight, Monitor, Pin, PinOff, Smartphone } from 'lucide-react';
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Segmented } from '@/components/ui/segmented';
@@ -46,6 +46,21 @@ export function StepLivePreview({
   const url = useMediaUrl();
   const [device, setDevice] = useState<'projection' | 'phone'>('projection');
   const [chosen, setChosen] = useState<PreviewStep>('answers');
+  // The part last clicked stays outlined: the field being written is seen on the screen too.
+  const [selected, setSelected] = useState<EditTarget | null>(null);
+  const screen = useRef<HTMLDivElement>(null);
+  // The screen is drawn again as the form changes: the outline is put back on each drawing.
+  useEffect(() => {
+    const root = screen.current;
+    if (!root) return;
+    for (const el of root.querySelectorAll('[data-edit-selected]')) {
+      el.removeAttribute('data-edit-selected');
+    }
+    if (!selected) return;
+    for (const el of root.querySelectorAll(`[data-edit]`)) {
+      if (el.getAttribute('data-edit') === selected) el.setAttribute('data-edit-selected', '');
+    }
+  });
   // Open and pinned at first. Pinned, it stays at the top while the form scrolls, from one step to the next.
   const [pinned, setPinned] = useSessionState(
     'editor:preview-pinned',
@@ -127,10 +142,18 @@ export function StepLivePreview({
           {/* Pinned, it leaves the form most of the screen. */}
           {/* What the screen shows is what the form writes: each part, clicked, goes to its field. */}
           <div
+            ref={screen}
             className={cn(
               pinned && 'mx-auto w-full max-w-[calc(40dvh*16/9)]',
-              onEdit &&
-                '[&_[data-edit]]:cursor-pointer [&_[data-edit]:hover]:outline-primary [&_[data-edit]:hover]:outline-2 [&_[data-edit]:hover]:outline-offset-2 [&_[data-edit]:hover]:outline-dashed',
+              onEdit && [
+                '[&_[data-edit]]:cursor-pointer',
+                // Under the pointer, only the innermost part: the background holds the others.
+                '[&_[data-edit]:hover:not(:has([data-edit]:hover))]:outline-primary/60 [&_[data-edit]:hover:not(:has([data-edit]:hover))]:outline-2 [&_[data-edit]:hover:not(:has([data-edit]:hover))]:outline-offset-2 [&_[data-edit]:hover:not(:has([data-edit]:hover))]:outline-dashed',
+                // The part selected: its own dashed border, plainer, kept under the pointer too.
+                '[&_[data-edit-selected]]:outline-primary! [&_[data-edit-selected]]:outline-[3px]! [&_[data-edit-selected]]:outline-offset-[3px] [&_[data-edit-selected]]:outline-dashed!',
+                // The background fills the screen: its border inside, or the frame would hide it.
+                "[&_[data-edit='background']]:-outline-offset-[6px]!",
+              ],
             )}
             onClickCapture={
               onEdit
@@ -139,6 +162,7 @@ export function StepLivePreview({
                     if (!target) return;
                     e.preventDefault();
                     e.stopPropagation();
+                    setSelected(target);
                     onEdit(target);
                   }
                 : undefined

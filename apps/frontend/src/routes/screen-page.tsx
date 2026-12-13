@@ -745,6 +745,7 @@ export function ScreenSurface({
             {/* The text over the media, made legible as on a background; its sound, if any, below. */}
             <Surface
               background={null}
+              edit="media"
               backdrop={
                 <div className="absolute inset-0">
                   {stageOf(
@@ -959,7 +960,11 @@ export function ScreenSurface({
   // The motion layer (UI system §1.8): what the step is, and what it is drawn on.
   const stepKey = stepKeyOf(view);
   const frame = (
-    <div className={cn('flex w-full flex-1 flex-col', !slide && 'min-h-0')}>
+    <div
+      // Without a background of its own or a theme's, the screen is still the step's background.
+      {...editable('background')}
+      className={cn('flex w-full flex-1 flex-col', !slide && 'min-h-0')}
+    >
       {top}
       <StepEnter
         stepKey={stepKey}

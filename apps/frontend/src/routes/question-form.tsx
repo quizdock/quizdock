@@ -327,6 +327,7 @@ export function QuestionForm({
   const openElement = useRef<((part: 'media' | 'explanation') => void) | null>(null);
   const editFromPreview = (target: EditTarget) => {
     if (target === 'prompt') focusField('prompt', '[data-markdown-editor]');
+    else if (target === 'background') focusField('backgroundGradient');
     else if (target.startsWith('option:')) {
       focusField('options', `[data-sortable-id="${target.slice('option:'.length)}"]`);
     } else if (target === 'media' || target === 'explanation') openElement.current?.(target);

@@ -369,6 +369,7 @@ export function SlideForm({
   const openMedia = useRef<(() => void) | null>(null);
   const editFromPreview = (target: EditTarget) => {
     if (target === 'media') openMedia.current?.();
+    else if (target === 'background') focusField('gradient');
     else if (target.startsWith('block:')) {
       const id = target.slice('block:'.length);
       focusField('blocks', `[data-block-id="${id}"], [data-sortable-id="${id}"]`);

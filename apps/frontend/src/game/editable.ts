@@ -1,11 +1,13 @@
 /**
  * What a part of a step's screen is written by: its prompt, an answer (by its id), its
- * media, its explanation, a slide's block (by its id). The screens mark those parts; only
+ * background (the screen itself, where nothing more precise is), its media, its
+ * explanation, a slide's block (by its id). The screens mark those parts; only
  * the editor's preview listens, a click there going to the field that writes it. In a
  * real game the mark does nothing.
  */
 export type EditTarget =
   | 'prompt'
+  | 'background'
   | 'media'
   | 'explanation'
   | `option:${string}`

@@ -1,3 +1,4 @@
+import { type EditTarget, editable } from './editable';
 import type { BackgroundStyle, SlideGradient, SlideTextTone } from '@quiz-dock/contracts';
 import type { CSSProperties, ReactNode } from 'react';
 import type { SurfaceBackground } from './theme';
@@ -43,6 +44,7 @@ export function Surface({
   contentClassName,
   backdrop,
   overlay,
+  edit = 'background',
   children,
 }: {
   background: SurfaceBackground | null | undefined;
@@ -55,6 +57,8 @@ export function Surface({
   backdrop?: ReactNode;
   /** Drawn over everything, content included: the motion layer's fading background. */
   overlay?: ReactNode;
+  /** What writes the surface itself, for the editor's preview: its background, or the media behind. */
+  edit?: EditTarget;
   children: ReactNode;
 }) {
   const light = textTone !== 'dark';
@@ -62,6 +66,8 @@ export function Surface({
   const veil = <div className={cn('absolute inset-0', light ? 'bg-black/40' : 'bg-white/55')} />;
   return (
     <div
+      // What is not a part of its own is the step's background, or its media behind.
+      {...editable(edit)}
       data-scheme={has ? (light ? 'dark' : 'light') : undefined}
       className={cn(
         // `clip`, not `hidden`: no scroll container, so a sticky bar inside still sticks.

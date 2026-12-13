@@ -7,6 +7,7 @@ import {
   type WaveformSize,
 } from '@quiz-dock/contracts';
 import { type RefObject, useEffect, useState } from 'react';
+import { revealInForm } from '@/lib/question-issues';
 import { useTranslation } from 'react-i18next';
 import { CheckboxField } from '@/components/ui/checkbox-field';
 import { cn } from '@/lib/utils';
@@ -93,9 +94,9 @@ export function SlideTimelineSection({
       const kind = visual ?? (audioMediaId ? 'audio' : null);
       if (!kind) return;
       setSelected(kind);
-      document
-        .getElementById('qf-audioMediaId')
-        ?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+      // Its section brought into sight, out of any fold it is in.
+      const section = document.getElementById('qf-audioMediaId');
+      if (section) revealInForm(section);
     };
     return () => {
       openRef.current = null;

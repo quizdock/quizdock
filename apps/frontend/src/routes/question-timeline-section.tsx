@@ -14,7 +14,7 @@ import { useStore } from '@tanstack/react-form';
 import { type RefObject, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FieldMessage } from '@/components/ui/field-message';
-import type { FieldIssue } from '@/lib/question-issues';
+import { type FieldIssue, revealInForm } from '@/lib/question-issues';
 import { drawerOf } from '@/steps/element-kind-ui';
 import { cn } from '@/lib/utils';
 import { appConfig } from '../config';
@@ -86,9 +86,9 @@ export function QuestionTimelineSection({
       const kind = part === 'explanation' ? 'explanation' : (visual?.kind ?? (audio && 'audio'));
       if (!kind) return;
       setSelected(drawerOf(kind));
-      document
-        .getElementById('qf-media')
-        ?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+      // Its section brought into sight, out of any fold it is in.
+      const section = document.getElementById('qf-media');
+      if (section) revealInForm(section);
     };
     return () => {
       openRef.current = null;

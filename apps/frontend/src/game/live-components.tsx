@@ -917,6 +917,7 @@ export function SlideView({ slide }: { slide: SlideShowPayload }) {
       background={slide.background ?? themed?.background}
       // Its visual behind the content (#125), played as the screen's playback says.
       backdrop={behindLayer}
+      edit={behindLayer ? 'media' : 'background'}
       textTone={themed?.textTone ?? slide.textTone}
       textOutline={slide.textOutline}
       // No explicit height: a flex parent stretches it (`h-full` would opt out of stretching).
