@@ -1,4 +1,5 @@
 import { type ReactNode, type RefObject, useCallback, useEffect, useRef, useState } from 'react';
+import { PANE, PANE_BODY, PANE_COLUMN } from '@/components/ui/pane';
 import { ROOMY_QUERY, STEP_COLUMNS_QUERY, StepLayoutContext, useStepLayout } from './step-layout';
 import { createPortal, flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -190,7 +191,7 @@ export function StepFormFrame({
   }, [formEl, columns]);
   // In columns, the tabs stand in the bar, in place of its title.
   const tabs = (
-    <div role="tablist" className="flex gap-1 self-end">
+    <div role="tablist" className="flex gap-1 self-stretch">
       {(['step', 'element'] as const).map((id) => (
         <button
           key={id}
@@ -199,7 +200,7 @@ export function StepFormFrame({
           aria-selected={tab === id}
           onClick={() => setTab(id)}
           className={cn(
-            '-mb-px border-b-2 px-2 py-2 text-sm font-medium transition-colors',
+            '-mb-px flex items-center border-b-2 px-2 text-sm font-semibold transition-colors',
             tab === id
               ? 'border-primary text-foreground'
               : 'text-muted-foreground hover:text-foreground border-transparent',
@@ -262,15 +263,18 @@ export function StepFormFrame({
           {columns ? (
             <>
               {/* What the room sees and when, held in sight while the fields scroll. */}
-              <div data-step-centre className="sticky top-0 flex h-dvh min-h-0 flex-col gap-3 py-3">
+              <div
+                data-step-centre
+                className={cn(PANE_COLUMN, 'flex min-h-0 flex-col gap-3 overflow-hidden')}
+              >
                 {preview}
                 {timeline}
               </div>
               {/* The fields: a card of the screen's height, its head held, its body scrolled. */}
-              <div className="sticky top-0 flex h-dvh min-w-0 flex-col py-3">
-                <div className="bg-card flex min-h-0 flex-1 flex-col rounded-xl border">
+              <div className={cn(PANE_COLUMN, 'flex min-w-0 flex-col')}>
+                <div className={cn(PANE, 'flex min-h-0 flex-1 flex-col')}>
                   {bar}
-                  <div className="min-h-0 flex-1 overflow-y-auto p-3">
+                  <div className={cn(PANE_BODY, 'p-3')}>
                     <div
                       role="tabpanel"
                       data-step-panel="step"

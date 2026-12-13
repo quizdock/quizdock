@@ -1,4 +1,5 @@
 import type { ThemeValues } from '@quiz-dock/contracts';
+import { PANE, PANE_HEAD, PANE_TITLE } from '@/components/ui/pane';
 import { ChevronRight, Monitor, Pin, PinOff, Smartphone } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -113,13 +114,19 @@ export function StepLivePreview({
   return (
     <section
       className={cn(
-        'rounded-lg border',
+        columns ? PANE : 'rounded-lg border',
         pinned && !columns && 'bg-background sticky top-0 z-20 shadow-md',
       )}
     >
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 py-1 pr-1 pl-3">
+      <div
+        className={
+          columns
+            ? cn(PANE_HEAD, 'gap-4')
+            : 'flex flex-wrap items-center gap-x-4 gap-y-2 py-1 pr-1 pl-3'
+        }
+      >
         {columns ? (
-          <span className="py-1 text-sm font-medium">{t('preview.title')}</span>
+          <span className={PANE_TITLE}>{t('preview.title')}</span>
         ) : (
           <button
             type="button"
@@ -157,7 +164,7 @@ export function StepLivePreview({
           />
         ) : null}
         {/* In columns, the timeline's Add stands here, on the right. */}
-        {columns ? <div ref={setTools} className="ml-auto flex items-center" /> : null}
+        {columns ? <div ref={setTools} className="ml-auto flex items-center gap-1" /> : null}
         <div className={cn('ml-auto', columns && 'hidden')}>
           <Tooltip label={pinned ? t('preview.unpin') : t('preview.pin')}>
             <Button
@@ -175,7 +182,7 @@ export function StepLivePreview({
         </div>
       </div>
       {open ? (
-        <div id={panelId} className="border-t p-3">
+        <div id={panelId} className={cn('p-3', !columns && 'border-t')}>
           {/* Pinned, it leaves the form most of the screen. */}
           {/* What the screen shows is what the form writes: each part, clicked, goes to its field. */}
           <div
@@ -183,7 +190,7 @@ export function StepLivePreview({
             className={cn(
               // In columns, as large as the screen's height leaves it beside the timeline.
               columns
-                ? 'mx-auto w-full max-w-[calc((100dvh-19rem)*16/9)]'
+                ? 'mx-auto w-full max-w-[calc((100dvh-20.5rem)*16/9)]'
                 : pinned && 'mx-auto w-full max-w-[calc(40dvh*16/9)]',
               // Its parts outlined under the pointer and when selected (index.css).
               onEdit && 'edit-preview',

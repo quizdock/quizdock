@@ -133,7 +133,8 @@ export function SlideTimelineSection({
   }));
 
   return (
-    <div className="flex flex-col gap-1.5">
+    // In columns, down to the column's foot.
+    <div className={cn('flex flex-col gap-1.5', columns && 'min-h-0 flex-1')}>
       <StepTimeline
         fill={columns}
         model={slideTimeline({

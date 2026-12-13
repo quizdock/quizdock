@@ -1,4 +1,5 @@
 import { ROOMY_QUERY, STEP_COLUMNS_QUERY } from './step-layout';
+import { PANE, PANE_BODY, PANE_HEAD, PANE_TITLE, PANE_TOP } from '@/components/ui/pane';
 import { LICENSE_KEYS } from '@/lib/licenses';
 import {
   DndContext,
@@ -533,11 +534,9 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
   // The sequence: its steps, to open, order, add.
   const sequence = (
     <>
-      <div className="flex items-center justify-between gap-3">
+      <div className={cn(PANE_HEAD, 'justify-between')}>
         <div className="flex items-baseline gap-3">
-          <h2 className="text-lg font-semibold">
-            {t('questions.title', { count: quiz.questionCount })}
-          </h2>
+          <h2 className={PANE_TITLE}>{t('questions.title', { count: quiz.questionCount })}</h2>
           <span className="text-muted-foreground text-xs">
             {t('questions.itemsCount', { count: items.length })}
           </span>
@@ -556,7 +555,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
       </div>
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={items.map((it) => it.id)} strategy={verticalListSortingStrategy}>
-          <ul className="flex flex-col gap-0.5">
+          <ul className={cn(PANE_BODY, 'flex flex-col gap-0.5 p-2')}>
             {items.map((item, i) => (
               <SortableRow key={item.id} id={item.id} handleLabel={t('questions.dragHandle')}>
                 {(handle) => (
@@ -588,7 +587,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
         type="button"
         size="sm"
         variant="outline"
-        className="mt-1 border-dashed"
+        className="mx-2 mb-2 shrink-0 border-dashed"
         onClick={() => setAdding(true)}
         disabled={addingStep}
       >
@@ -953,9 +952,14 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
         )}
       >
         {rail ? (
-          <aside className="group relative z-30 flex flex-col items-center gap-1 lg:sticky lg:top-6">
+          <aside className={cn('group relative z-30 flex flex-col items-center gap-1', PANE_TOP)}>
             {/* The whole list, over the step, under the pointer. */}
-            <div className="bg-background invisible absolute top-0 left-0 z-30 flex w-[16rem] flex-col gap-3 rounded-xl border p-3 shadow-lg group-focus-within:visible group-hover:visible">
+            <div
+              className={cn(
+                PANE,
+                'invisible absolute top-0 left-0 z-30 flex max-h-[calc(100dvh-3rem)] w-[16rem] flex-col shadow-lg group-focus-within:visible group-hover:visible',
+              )}
+            >
               {sequence}
             </div>
             <Button
@@ -968,7 +972,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
             >
               <PanelLeftOpen className="size-4" />
             </Button>
-            <ul className="flex flex-col items-center gap-1">
+            <ul className={cn(PANE_BODY, 'flex flex-col items-center gap-1')}>
               {items.map((item, i) => {
                 const n = questionNumber(items, i);
                 const label =
@@ -1031,7 +1035,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
             </Button>
           </aside>
         ) : (
-          <aside className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-6">{sequence}</aside>
+          <aside className={cn(PANE, 'flex min-w-0 flex-col', PANE_TOP)}>{sequence}</aside>
         )}
 
         {wide ? (

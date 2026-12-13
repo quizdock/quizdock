@@ -9,6 +9,7 @@ import {
   RotateCcw,
   Volume2,
 } from 'lucide-react';
+import { PANE, PANE_HEAD, PANE_TITLE } from '@/components/ui/pane';
 import { createPortal } from 'react-dom';
 import { useStepLayout } from './step-layout';
 import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useState } from 'react';
@@ -107,9 +108,23 @@ export function StepTimeline({
   ticks = [...ticks, T];
 
   return (
-    <section aria-label={t('timeline.legend')} className="flex flex-col gap-1">
-      <div className="flex items-center gap-1.5 text-xs tabular-nums">
-        <span className="text-muted-foreground mr-1 font-semibold tracking-wider uppercase">
+    <section
+      aria-label={t('timeline.legend')}
+      className={cn('flex flex-col gap-1', fill && cn(PANE, 'min-h-0 flex-1 gap-2 pb-3'))}
+    >
+      <div
+        className={cn(
+          'flex items-center gap-1.5 text-xs tabular-nums',
+          fill && cn(PANE_HEAD, 'gap-1.5'),
+        )}
+      >
+        <span
+          className={
+            fill
+              ? cn(PANE_TITLE, 'mr-1')
+              : 'text-muted-foreground mr-1 font-semibold tracking-wider uppercase'
+          }
+        >
           {t('timeline.legend')}
         </span>
         <Chip
@@ -209,11 +224,16 @@ export function StepTimeline({
       </div>
 
       {edit?.view?.value === 'list' ? (
-        <StepList model={model} edit={edit} />
+        <div className={cn(fill && 'px-3')}>
+          <StepList model={model} edit={edit} />
+        </div>
       ) : (
         <div
           ref={channel.ref}
-          className="relative isolate grid grid-cols-[22px_1fr] gap-x-1 select-none"
+          className={cn(
+            'relative isolate grid grid-cols-[22px_1fr] gap-x-1 select-none',
+            fill && 'px-3',
+          )}
         >
           <span />
           <div
@@ -383,7 +403,8 @@ function useChannelHeight(fill: boolean) {
     const column = grid.closest<HTMLElement>('[data-step-centre]');
     if (!column) return;
     const measure = () => {
-      const below = parseFloat(getComputedStyle(column).paddingBottom) || 0;
+      // The column's padding, and the timeline's pane: its own padding and border.
+      const below = (parseFloat(getComputedStyle(column).paddingBottom) || 0) + 13;
       const room = column.getBoundingClientRect().bottom - below - grid.getBoundingClientRect().top;
       // The ruler and the time row keep their height; the gaps too.
       const share = (room - 14 - ROW.time - 2 * ROW.gap) / 2;

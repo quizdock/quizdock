@@ -1,4 +1,5 @@
 import { AlertCircle, AlertTriangle, Check } from 'lucide-react';
+import { PANE_HEAD } from '@/components/ui/pane';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -52,9 +53,7 @@ export function FormActionBar({
       <div
         className={cn(
           'flex items-center gap-2',
-          header
-            ? cn('border-b px-3', !lead && 'py-2')
-            : 'bg-background/95 sticky top-0 z-20 -mx-1 px-1 py-2 backdrop-blur',
+          header ? PANE_HEAD : 'bg-background/95 sticky top-0 z-20 -mx-1 px-1 py-2 backdrop-blur',
         )}
       >
         {/* Out of a drawer the form has no title: the bar says what is being edited. */}
