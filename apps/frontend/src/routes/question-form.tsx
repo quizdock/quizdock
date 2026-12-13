@@ -12,7 +12,7 @@ import {
 } from '@quiz-dock/contracts';
 import { useStore } from '@tanstack/react-form';
 import { useQueryClient } from '@tanstack/react-query';
-import { useMemo, useRef, useState, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Disclosure } from '@/components/ui/disclosure';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -20,6 +20,7 @@ import { useFormDraft } from '@/lib/use-form-draft';
 import { clearDraft, formDraftKey, loadDraft } from '@/lib/draft-store';
 import { MarkdownEditor } from '@/components/markdown-editor';
 import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { FieldMessage } from '@/components/ui/field-message';
 import {
@@ -45,7 +46,6 @@ import {
   type OptionValue,
   PAIRS,
   type QType,
-  TYPES,
   buildPayload,
   initialValues,
   newOption,
@@ -59,6 +59,8 @@ import { PromptImageNotice } from './prompt-image-notice';
 import { LivePreview } from './question-live-preview';
 import { StepFormFrame, useStepForm } from './step-form';
 import { capsOf, fixedOptionsOf, severalRightIsSet } from '@/steps/step-caps';
+import { QuestionTypeIcon, questionTypeColor } from '@/lib/question-type-icon';
+import { type StepPreset, StepTypeModal } from './step-type-modal';
 
 export function QuestionForm({
   quizId,
@@ -72,6 +74,7 @@ export function QuestionForm({
   onCreated,
   saveRef,
   onDirtyChange,
+  preset,
 }: {
   quizId: string;
   /** The quiz's language (BCP 47): the True and False it starts with are written in it. */
@@ -91,6 +94,8 @@ export function QuestionForm({
   saveRef?: RefObject<(() => Promise<boolean>) | null>;
   /** Reports unsaved edits so the parent can guard against losing them. */
   onDirtyChange?: (dirty: boolean) => void;
+  /** A new question's start, picked in the step modal: its type, its layout, its first words. */
+  preset?: Extract<StepPreset, { kind: 'question' }>;
 }) {
   const { t } = useTranslation(['editor', 'common']);
   const contentT = useContentT(quizLanguage, 'editor');
@@ -115,7 +120,9 @@ export function QuestionForm({
   // Draft kept in localStorage until saved or discarded (survives reload / closed tab).
   const draftKey = formDraftKey(quizId, 'question', question?.id ?? null);
   // A draft saved before the media slots existed has no `media`: it is not restored.
+  // A question started from the step modal starts from what was picked there.
   const [restored, setRestored] = useState(() => {
+    if (preset) return null;
     const draft = loadDraft<FormValues>(draftKey);
     return draft && 'media' in draft ? withDefaults(draft) : null;
   });
@@ -300,6 +307,24 @@ export function QuestionForm({
     }
   };
 
+  // What the step modal picked, put on once as a change of type would: the type and
+  // the layout are where the question starts, only the words typed there are a change.
+  const presetApplied = useRef(false);
+  useEffect(() => {
+    if (!preset || presetApplied.current) return;
+    presetApplied.current = true;
+    if (preset.type !== form.state.values.type) onTypeChange(preset.type);
+    form.setFieldValue('mediaPosition', preset.mediaPosition);
+    setInitial({ ...form.state.values });
+    if (preset.prompt) form.setFieldValue('prompt', preset.prompt);
+    if (preset.answerExplanation) {
+      form.setFieldValue('answerExplanation', preset.answerExplanation);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // The type changes through the step modal, its own type marked.
+  const [retyping, setRetyping] = useState(false);
+
   const setCorrect = (index: number, checked: boolean) => {
     setTicksCleared(false);
     setOptions(
@@ -335,16 +360,37 @@ export function QuestionForm({
         onConfirm: () => void moveToDraftAndSave(),
       }}
     >
-      <Label>
-        {t('questionForm.typeLabel')}
-        <Select value={type} onChange={(e) => onTypeChange(e.target.value as QType)}>
-          {TYPES.map((value) => (
-            <option key={value} value={value}>
-              {t(`questionType.${value}`)}
-            </option>
-          ))}
-        </Select>
-      </Label>
+      <div className="flex flex-col gap-1.5">
+        <span id="qf-type" className="text-[1em] leading-none font-medium">
+          {t('questionForm.typeLabel')}
+        </span>
+        <div className="flex items-center gap-2">
+          <span
+            aria-labelledby="qf-type"
+            className="border-input flex h-9 min-w-0 flex-1 items-center gap-2 rounded-md border px-3 text-sm"
+          >
+            <QuestionTypeIcon
+              type={type}
+              className="size-4 shrink-0"
+              style={{ color: questionTypeColor(type) }}
+              aria-hidden
+            />
+            <span className="truncate">{t(`questionType.${type}`)}</span>
+          </span>
+          <Button type="button" variant="outline" onClick={() => setRetyping(true)}>
+            {t('stepModal.change')}
+          </Button>
+        </div>
+      </div>
+      <StepTypeModal
+        open={retyping}
+        current={type}
+        onChangeType={(next) => {
+          setRetyping(false);
+          onTypeChange(next);
+        }}
+        onClose={() => setRetyping(false)}
+      />
       {/* What this type does on screen and how it scores — the rules are not obvious. */}
       <p className="text-muted-foreground -mt-3 text-xs leading-snug">
         {t(`questionTypeHelp.${type}`)}

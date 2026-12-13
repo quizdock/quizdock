@@ -113,6 +113,15 @@
     "deleteSlide": "Eliminar la diapositiva",
     "durationManual": "manual"
   },
+  "stepModal": {
+    "add": "Añadir un paso",
+    "change": "Cambiar…",
+    "changeTitle": "Cambiar el tipo de pregunta",
+    "create": "Crear el paso",
+    "textLegend": "Texto, opcional, editable después",
+    "noText": "No hay nada que escribir para este diseño.",
+    "slideHelp": "Una página entre dos preguntas: títulos, texto, una imagen o un vídeo. Sin respuestas."
+  },
   "slideForm": {
     "bodyPlaceholder": "Texto a mostrar…",
     "contrastLegend": "Contraste del texto",

@@ -109,6 +109,15 @@
     "deleteSlide": "删除幻灯片",
     "durationManual": "手动"
   },
+  "stepModal": {
+    "add": "添加步骤",
+    "change": "更改…",
+    "changeTitle": "更改题目类型",
+    "create": "创建步骤",
+    "textLegend": "文字（可选，之后可修改）",
+    "noText": "此布局无需填写文字。",
+    "slideHelp": "两道题之间的一页：标题、文字、一张图片或一段视频。没有答案。"
+  },
   "slideForm": {
     "bodyPlaceholder": "要显示的文字…",
     "contrastLegend": "文字对比度",

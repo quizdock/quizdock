@@ -211,7 +211,7 @@ export function LayoutModal<T extends Layout>({
 }
 
 /** A small screen: the media's box against the text's lines, the answers below. */
-function LayoutSketch({ layout }: { layout: Layout }) {
+export function LayoutSketch({ layout }: { layout: Layout }) {
   const lines = (
     <span className="flex flex-1 flex-col items-center justify-center gap-1">
       <span className="bg-muted-foreground/50 h-1 w-4/5 rounded-full" />

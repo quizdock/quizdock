@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import fr from '../i18n/locales/fr/editor.json';
-import { mockApi } from '../test/harness';
+import { changeType, mockApi } from '../test/harness';
 import { QuestionForm } from './question-form';
 
 const PIC = '01M3GM8JMFRA3DJ04SWWDWPPC9';
@@ -56,8 +56,6 @@ const draft = (over: Record<string, unknown> = {}) =>
       ...over,
     }),
   );
-const setType = (value: string) =>
-  fireEvent.change(screen.getByLabelText('Type'), { target: { value } });
 const openAdd = () => {
   fireEvent.click(screen.getByRole('button', { name: 'Ajouter un élément' }));
   return within(screen.getByRole('dialog', { name: 'Ajouter un élément' }));
@@ -83,10 +81,10 @@ describe('QuestionForm — what the type offers', () => {
   it('a typed text starts with one line to fill; a number with none', () => {
     mockApi([]);
     renderForm();
-    setType('text_input');
+    changeType('text_input');
     const accepted = screen.getByText('Réponses acceptées').closest('fieldset')!;
     expect(within(accepted).getAllByRole('textbox')).toHaveLength(1);
-    setType('numeric');
+    changeType('numeric');
     expect(screen.queryByText('Réponses acceptées')).toBeNull();
     expect(screen.getByLabelText('Valeur cible')).toBeInTheDocument();
   });
@@ -96,7 +94,7 @@ describe('QuestionForm — what the type offers', () => {
     renderForm();
     expect(screen.getAllByText(fr.questionForm.pointsLegend).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('radio').length).toBeGreaterThan(0);
-    setType('poll');
+    changeType('poll');
     expect(screen.queryAllByText(fr.questionForm.pointsLegend)).toHaveLength(0);
     expect(screen.queryAllByRole('radio')).toHaveLength(0);
     expect(screen.queryAllByRole('checkbox', { name: 'Correcte' })).toHaveLength(0);
@@ -108,7 +106,7 @@ describe('QuestionForm — what the type offers', () => {
     mockApi([]);
     renderForm();
     expect(screen.getByRole('button', { name: fr.questionForm.addOption })).toBeInTheDocument();
-    setType('true_false');
+    changeType('true_false');
     expect(screen.queryByRole('button', { name: fr.questionForm.addOption })).toBeNull();
     expect(screen.getAllByRole('radio')).toHaveLength(2);
   });
@@ -117,7 +115,7 @@ describe('QuestionForm — what the type offers', () => {
     draft();
     mockApi([]);
     renderForm();
-    setType('poll');
+    changeType('poll');
     expect(screen.queryByText(fr.questionForm.ticksCleared)).toBeNull();
   });
 
@@ -125,20 +123,20 @@ describe('QuestionForm — what the type offers', () => {
     draft();
     mockApi([]);
     renderForm();
-    setType('multiple_choice');
+    changeType('multiple_choice');
     expect(screen.getByText(fr.questionForm.ticksCleared)).toBeInTheDocument();
   });
 
   it('several right pictures is the image choice’s setting: leaving the type turns it off', () => {
     mockApi([]);
     renderForm();
-    setType('image_choice');
+    changeType('image_choice');
     const several = () =>
       screen.getByRole('checkbox', { name: new RegExp(fr.questionForm.multiSelectLabel) });
     fireEvent.click(several());
     expect(several()).toBeChecked();
-    setType('single_choice');
-    setType('image_choice');
+    changeType('single_choice');
+    changeType('image_choice');
     expect(several()).not.toBeChecked();
   });
 });

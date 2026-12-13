@@ -109,6 +109,15 @@
     "deleteSlide": "スライドを削除",
     "durationManual": "手動"
   },
+  "stepModal": {
+    "add": "ステップを追加",
+    "change": "変更…",
+    "changeTitle": "問題の形式を変更",
+    "create": "ステップを作成",
+    "textLegend": "テキスト（任意、後で編集可）",
+    "noText": "このレイアウトには入力する内容がありません。",
+    "slideHelp": "2つの問題の間に入るページ。見出し、テキスト、画像または動画。解答はありません。"
+  },
   "slideForm": {
     "bodyPlaceholder": "表示するテキスト…",
     "contrastLegend": "テキストのコントラスト",

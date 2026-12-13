@@ -109,6 +109,15 @@
     "deleteSlide": "Delete the slide",
     "durationManual": "manual"
   },
+  "stepModal": {
+    "add": "Add a step",
+    "change": "Change…",
+    "changeTitle": "Change the question's type",
+    "create": "Create the step",
+    "textLegend": "Text, optional, editable later",
+    "noText": "Nothing to write for this layout.",
+    "slideHelp": "A page between two questions: headings, text, a picture or a video. No answers."
+  },
   "slideForm": {
     "bodyPlaceholder": "Text to display…",
     "contrastLegend": "Text contrast",

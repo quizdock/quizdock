@@ -109,6 +109,15 @@
     "deleteSlide": "刪除簡報",
     "durationManual": "手動"
   },
+  "stepModal": {
+    "add": "新增步驟",
+    "change": "變更…",
+    "changeTitle": "變更題目類型",
+    "create": "建立步驟",
+    "textLegend": "文字（選填，之後可修改）",
+    "noText": "此版面配置無需填寫文字。",
+    "slideHelp": "兩題之間的一頁：標題、文字、一張圖片或一段影片。沒有答案。"
+  },
   "slideForm": {
     "bodyPlaceholder": "要顯示的文字…",
     "contrastLegend": "文字對比度",

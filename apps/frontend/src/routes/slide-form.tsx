@@ -67,6 +67,7 @@ import { PLACE_LAYOUT, type SlideLayoutId, applyLayout, blocksEmpty } from './sl
 import { SlideLayoutsButton } from './slide-layouts-modal';
 import { layoutHoldsMedia, placeAfter, zonesToSave } from './slide-zones';
 import { SlideZonesEditor } from './slide-zones-editor';
+import type { StepPreset } from './step-type-modal';
 import { appConfig } from '../config';
 
 /** The engine's display time of a slide in automatic mode, when the instance says none. */
@@ -109,6 +110,31 @@ function initialValues(s?: QuizDetailDtoSlidesItem): FormValues {
   };
 }
 
+/**
+ * A slide arranged by another layout: what was written stays, the welcome's words come
+ * where nothing is written yet, the media moves where the new layout puts it.
+ */
+function arrangedAs(
+  values: FormValues,
+  id: SlideLayoutId,
+  welcome: { title: string; text: string },
+): Pick<FormValues, 'layout' | 'blocks' | 'zones' | 'mediaPosition'> {
+  const empty = (zone: string | undefined) => !zone?.trim();
+  return {
+    layout: id,
+    blocks: [],
+    zones:
+      id === 'welcome'
+        ? {
+            ...values.zones,
+            ...(empty(values.zones.title) ? { title: welcome.title } : {}),
+            ...(empty(values.zones.text) ? { text: welcome.text } : {}),
+          }
+        : values.zones,
+    mediaPosition: placeAfter(values.layout, id, values.mediaPosition),
+  };
+}
+
 /** How long a removed block can be taken back. */
 const UNDO_MS = 10_000;
 /** The server's refusal of an empty slide saved in a published quiz. */
@@ -130,6 +156,7 @@ export function SlideForm({
   saveRef,
   onDirtyChange,
   mediaTailS = MEDIA_TAIL_DEFAULT_S,
+  preset,
 }: {
   quizId: string;
   slide?: QuizDetailDtoSlidesItem;
@@ -146,8 +173,14 @@ export function SlideForm({
   onDirtyChange?: (dirty: boolean) => void;
   /** The quiz's pause after a media: a longer media holds the slide. */
   mediaTailS?: number;
+  /** A new slide's start, picked in the step modal: its layout, its first words. */
+  preset?: Extract<StepPreset, { kind: 'slide' }>;
 }) {
   const { t } = useTranslation(['editor', 'common']);
+  const welcomeWords = () => ({
+    title: t('slideLayouts.welcomeTitle'),
+    text: t('slideLayouts.welcomeText'),
+  });
   const queryClient = useQueryClient();
   const add = useSlidesControllerAdd();
   const update = useSlidesControllerUpdate();
@@ -164,15 +197,22 @@ export function SlideForm({
     return () => window.clearTimeout(timer);
   }, [undo]);
   // A save makes what was saved the new baseline: the editor stays open, clean (#195).
-  const [initial, setInitial] = useState(() => initialValues(slide));
+  // A slide started from the step modal starts with the layout picked there: only the
+  // words typed there are a change.
+  const [initial, setInitial] = useState(() => {
+    const blank = initialValues(slide);
+    return preset ? { ...blank, ...arrangedAs(blank, preset.layout, welcomeWords()) } : blank;
+  });
   // Draft kept in localStorage until saved or discarded (survives reload / closed tab).
   const draftKey = formDraftKey(quizId, 'slide', slide?.id ?? null);
-  const [restored, setRestored] = useState(() => loadDraft<FormValues>(draftKey));
+  const [restored, setRestored] = useState(() => (preset ? null : loadDraft<FormValues>(draftKey)));
   // A draft kept before slides took a layout has none: it is one of blocks.
   const [values, setValues] = useState<FormValues>(() =>
     restored
       ? { ...restored, layout: restored.layout ?? null, zones: restored.zones ?? {} }
-      : initial,
+      : preset
+        ? { ...initial, zones: { ...initial.zones, ...preset.zones } }
+        : initial,
   );
   const formDirty = useFormDraft(draftKey, initial, values, onDirtyChange);
   // Back to what was loaded: the draft goes with the changes.
@@ -320,21 +360,7 @@ export function SlideForm({
       return;
     }
     if (id === values.layout) return;
-    const empty = (zone: string | undefined) => !zone?.trim();
-    laidOut({
-      layout: id,
-      blocks: [],
-      // The welcome's words, where nothing is written yet.
-      zones:
-        id === 'welcome'
-          ? {
-              ...values.zones,
-              ...(empty(values.zones.title) ? { title: t('slideLayouts.welcomeTitle') } : {}),
-              ...(empty(values.zones.text) ? { text: t('slideLayouts.welcomeText') } : {}),
-            }
-          : values.zones,
-      mediaPosition: placeAfter(values.layout, id, values.mediaPosition),
-    });
+    laidOut(arrangedAs(values, id, welcomeWords()));
   };
   const inLayout = !!values.layout && layoutHoldsMedia(values.layout);
 
