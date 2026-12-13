@@ -209,7 +209,7 @@ export function SlideTimelineSection({
         }}
         onClose={() => setAdding(false)}
       />
-      <StepDrawer>
+      <StepDrawer shown={selected}>
         {selected === 'image' ? (
           <ElementPanel
             title={t('timeline.choice.image')}

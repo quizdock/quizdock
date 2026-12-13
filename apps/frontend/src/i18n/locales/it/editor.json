@@ -912,5 +912,8 @@
       "mediaOnly": "L’immagine o il video al posto del contenuto; il contenuto è conservato.",
       "mediaInLayout": "L’immagine o il video dove questo layout lo colloca."
     }
+  },
+  "stepTabs": {
+    "noElement": "Nessun elemento selezionato. Scegline uno sulla timeline o nell’anteprima."
   }
 }

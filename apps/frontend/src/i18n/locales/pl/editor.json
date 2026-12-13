@@ -926,5 +926,8 @@
       "mediaOnly": "Obraz lub wideo w miejscu treści; treść zostaje zachowana.",
       "mediaInLayout": "Obraz lub wideo tam, gdzie umieszcza je ten układ."
     }
+  },
+  "stepTabs": {
+    "noElement": "Nie wybrano elementu. Wybierz go na osi czasu lub w podglądzie."
   }
 }

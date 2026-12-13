@@ -379,6 +379,7 @@ export function QuestionForm({
 
   return (
     <StepFormFrame
+      kind="question"
       step={step}
       className="flex flex-col gap-5"
       onSubmit={() => void form.handleSubmit()}

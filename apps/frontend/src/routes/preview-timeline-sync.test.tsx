@@ -100,7 +100,7 @@ describe('the preview and the timeline show the same instant', () => {
     expect(flow.querySelector('details')).toHaveProperty('open', true);
     expect(flow).toContainElement(document.activeElement as HTMLElement);
     // Not a drawer: nothing to close.
-    expect(document.querySelector('[data-step-drawer]')).toBeEmptyDOMElement();
+    expect(document.querySelector('[data-step-drawer]')).toBeNull();
   });
 
   it('the question’s flow written, the timer is outlined', () => {

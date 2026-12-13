@@ -105,7 +105,11 @@ export function ElementPanel({
       ref={panel}
       role="region"
       aria-label={title}
-      className="bg-card flex scroll-mt-20 flex-col gap-3 rounded-md border p-3"
+      // In columns, the tab draws the card.
+      className={cn(
+        'flex flex-col gap-3',
+        !columns && 'bg-card scroll-mt-20 rounded-md border p-3',
+      )}
       onKeyDown={(e) => {
         if (e.key !== 'Escape' || e.defaultPrevented) return;
         e.preventDefault();
@@ -114,15 +118,18 @@ export function ElementPanel({
     >
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm font-semibold">{title}</span>
-        <button
-          type="button"
-          data-close
-          aria-label={t('close')}
-          className="text-muted-foreground hover:text-foreground rounded p-1"
-          onClick={onClose}
-        >
-          <X className="size-4" />
-        </button>
+        {/* In columns it is the Element tab's: nothing to close, another tab to pick. */}
+        {columns ? null : (
+          <button
+            type="button"
+            data-close
+            aria-label={t('close')}
+            className="text-muted-foreground hover:text-foreground rounded p-1"
+            onClick={onClose}
+          >
+            <X className="size-4" />
+          </button>
+        )}
       </div>
       {children}
       {onRemove ? (

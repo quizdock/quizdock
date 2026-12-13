@@ -909,5 +909,8 @@
       "mediaOnly": "A imagem ou o vídeo no lugar do conteúdo; o conteúdo fica guardado.",
       "mediaInLayout": "A imagem ou o vídeo onde este esquema o coloca."
     }
+  },
+  "stepTabs": {
+    "noElement": "Nenhum elemento selecionado. Escolha um na linha temporal ou na pré-visualização."
   }
 }

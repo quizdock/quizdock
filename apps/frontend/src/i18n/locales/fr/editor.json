@@ -911,5 +911,8 @@
       "mediaOnly": "L’image ou la vidéo à la place du contenu ; le contenu est gardé.",
       "mediaInLayout": "L’image ou la vidéo à la place que cette mise en page lui donne."
     }
+  },
+  "stepTabs": {
+    "noElement": "Aucun élément sélectionné. Choisissez-en un sur la timeline ou dans l’aperçu."
   }
 }

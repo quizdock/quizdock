@@ -896,5 +896,8 @@
       "mediaOnly": "Das Bild oder Video anstelle des Inhalts; der Inhalt bleibt erhalten.",
       "mediaInLayout": "Das Bild oder Video dort, wo dieses Layout es platziert."
     }
+  },
+  "stepTabs": {
+    "noElement": "Kein Element ausgewählt. Wählen Sie eines in der Zeitleiste oder in der Vorschau."
   }
 }

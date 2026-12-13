@@ -227,7 +227,8 @@ describe('QuestionForm — its elements, by kind', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Explication, affichée/ }));
     const written = within(inTimeline().getByRole('region', { name: 'Explication' }));
     fireEvent.click(written.getByRole('button', { name: fr.timeline.removeElement }));
-    expect(inTimeline().queryByRole('region', { name: 'Explication' })).toBeNull();
+    // Taken away, its settings go with it.
+    expect(document.querySelector('[data-step-drawer]')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Vider la timeline' })).toBeNull();
   });
 

@@ -266,7 +266,7 @@ export function QuestionTimelineSection({
         }}
         onClose={() => setAdding(false)}
       />
-      <StepDrawer>
+      <StepDrawer shown={selected}>
         {editor?.Fields && (editor.opensEmpty || has) ? (
           <ElementPanel
             title={t(`timeline.choice.${selected as ElementKindName}`)}

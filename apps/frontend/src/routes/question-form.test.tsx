@@ -617,6 +617,8 @@ describe('QuestionForm — the timeline', () => {
     expect(
       screen.getByRole('button', { name: 'Explication, affichée avec la bonne réponse' }),
     ).toBeInTheDocument();
+    // Written in the Element tab; the right answer is the question's.
+    fireEvent.click(screen.getByRole('tab', { name: 'Question' }));
     fireEvent.click(screen.getAllByRole('radio')[0]);
     fireEvent.click(screen.getByText('Ajouter'));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
@@ -643,6 +645,7 @@ describe('QuestionForm — the timeline', () => {
     fireEvent.keyDown(screen.getByRole('dialog', { name: 'Ajouter un élément' }), {
       key: 'Escape',
     });
+    fireEvent.click(screen.getByRole('tab', { name: 'Question' }));
     fireEvent.click(screen.getAllByRole('radio')[0]);
     fireEvent.click(screen.getByText('Ajouter'));
     await waitFor(() => expect(onClose).toHaveBeenCalled());

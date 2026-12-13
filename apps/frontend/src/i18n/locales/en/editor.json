@@ -896,5 +896,8 @@
       "mediaOnly": "The picture or video in the content’s place; the content is kept.",
       "mediaInLayout": "The picture or video where this layout puts it."
     }
+  },
+  "stepTabs": {
+    "noElement": "No element selected. Pick one on the timeline or in the preview."
   }
 }

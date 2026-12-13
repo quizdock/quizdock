@@ -1,4 +1,5 @@
 import { AlertCircle, AlertTriangle, Check } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -25,8 +26,11 @@ export function FormActionBar({
   onIssue,
   onCancel,
   header = false,
+  lead,
 }: {
   title: string;
+  /** In place of the title, on its line (a card's tabs). */
+  lead?: ReactNode;
   /** The head of a card of its own (the step's fields in columns): not sticky, a rule under it. */
   header?: boolean;
   /** Shown in the bar when given (a form that says its errors elsewhere leaves it out). */
@@ -49,20 +53,28 @@ export function FormActionBar({
         className={cn(
           'flex items-center gap-2',
           header
-            ? 'border-b px-3 py-2'
+            ? cn('border-b px-3', !lead && 'py-2')
             : 'bg-background/95 sticky top-0 z-20 -mx-1 px-1 py-2 backdrop-blur',
         )}
       >
         {/* Out of a drawer the form has no title: the bar says what is being edited. */}
-        <span
-          className={
-            error === undefined
-              ? 'mr-auto min-w-0 truncate text-base font-semibold'
-              : 'min-w-0 truncate text-base font-semibold'
-          }
-        >
-          {title}
-        </span>
+        {lead ? (
+          <>
+            {lead}
+            {/* The rest stands on the line's middle, the tabs on its rule. */}
+            <span className="mr-auto" />
+          </>
+        ) : (
+          <span
+            className={
+              error === undefined
+                ? 'mr-auto min-w-0 truncate text-base font-semibold'
+                : 'min-w-0 truncate text-base font-semibold'
+            }
+          >
+            {title}
+          </span>
+        )}
         {error !== undefined ? (
           <p className="text-destructive mr-auto min-w-0 flex-1 truncate text-xs">{error}</p>
         ) : null}

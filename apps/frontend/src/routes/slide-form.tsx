@@ -475,6 +475,7 @@ export function SlideForm({
 
   return (
     <StepFormFrame
+      kind="slide"
       step={step}
       className="flex flex-col gap-6"
       onSubmit={() => void submit()}

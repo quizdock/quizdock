@@ -894,5 +894,8 @@
       "mediaOnly": "Görsel veya video içeriğin yerinde; içerik saklanır.",
       "mediaInLayout": "Görsel veya video bu düzenin koyduğu yerde."
     }
+  },
+  "stepTabs": {
+    "noElement": "Seçili öğe yok. Zaman çizelgesinden veya önizlemeden birini seçin."
   }
 }

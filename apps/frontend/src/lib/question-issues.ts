@@ -49,11 +49,16 @@ export const issuesAsErrors = (
 export const issuesFor = (issues: FieldIssue[], field: string): FieldIssue[] =>
   issues.filter((i) => i.field === field || i.field.startsWith(`${field}.`));
 
+/** Dispatched on a field about to be shown: a hidden tab holding it opens. */
+export const REVEAL_EVENT = 'step-reveal';
+
 /**
  * Brings an element of the form into sight: every fold it is buried in opens (a
  * `<details>`, however deep), then it scrolls to the middle of the screen.
  */
 export function revealInForm(el: Element) {
+  // Said to whatever holds it hidden (the step's tabs): it shows it first.
+  el.dispatchEvent(new CustomEvent(REVEAL_EVENT, { bubbles: true }));
   for (
     let fold = el.closest('details');
     fold;
