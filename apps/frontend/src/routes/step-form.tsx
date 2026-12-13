@@ -92,6 +92,7 @@ export function StepFormFrame({
   restored,
   onDiscardDraft,
   preview,
+  onFocusIn,
   askDraft,
   className,
   children,
@@ -111,6 +112,8 @@ export function StepFormFrame({
   restored: boolean;
   onDiscardDraft: () => void;
   preview: ReactNode;
+  /** The focus come into the form: the form says which part of the preview it writes. */
+  onFocusIn?: (el: Element) => void;
   askDraft: {
     open: boolean;
     title: string;
@@ -128,6 +131,7 @@ export function StepFormFrame({
       <form
         ref={step.formRef}
         className={className}
+        onFocusCapture={onFocusIn ? (e) => onFocusIn(e.target) : undefined}
         onSubmit={(e) => {
           e.preventDefault();
           onSubmit();

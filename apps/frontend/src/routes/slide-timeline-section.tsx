@@ -1,4 +1,5 @@
 import {
+  elementKinds,
   elementRefusal,
   type MediaPosition,
   type MediaStyle,
@@ -61,6 +62,7 @@ export function SlideTimelineSection({
   onPlace,
   places,
   openRef,
+  onShown,
 }: {
   value: SlideMediaValue;
   onChange: (patch: Partial<SlideMediaValue>) => void;
@@ -79,6 +81,8 @@ export function SlideTimelineSection({
   places?: LayoutChoice<(typeof SLIDE_PLACEMENTS)[number]>[];
   /** Where the form finds how to open the media's drawer: the preview's media clicked. */
   openRef?: RefObject<(() => void) | null>;
+  /** Whether a media's drawer is open: the part of the preview being written. */
+  onShown?: (media: boolean) => void;
 }) {
   const { t } = useTranslation('editor');
   const [selected, setSelected] = useState<TimelineSelection | null>(null);
@@ -102,6 +106,10 @@ export function SlideTimelineSection({
       openRef.current = null;
     };
   }, [openRef, visual, audioMediaId]);
+  useEffect(() => {
+    onShown?.(!!selected && elementKinds.get(selected)?.zone === 'media');
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- told on a change of drawer only
+  }, [selected]);
   const videoTakesSound = !!videoMediaId && videoSound;
   const videoMs = useAssetDurationMs(videoMediaId);
   const audioMs = useAssetDurationMs(audioMediaId);

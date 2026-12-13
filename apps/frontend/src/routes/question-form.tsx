@@ -325,7 +325,20 @@ export function QuestionForm({
   }, []);
   // A part of the preview clicked: its field, or its element's drawer in the timeline.
   const openElement = useRef<((part: 'media' | 'explanation') => void) | null>(null);
+  // The part being written, outlined in the preview: the one clicked there, or the one
+  // whose field has the focus here, or whose drawer is open.
+  const [writing, setWriting] = useState<EditTarget | null>(null);
+  const drawer = useRef<'media' | 'explanation' | null>(null);
+  const writtenAt = (el: Element): EditTarget | null => {
+    if (el.closest('#qf-prompt')) return 'prompt';
+    const row = el.closest('#qf-options [data-sortable-id]');
+    if (row) return `option:${row.getAttribute('data-sortable-id')}`;
+    if (el.closest('#qf-backgroundGradient')) return 'background';
+    if (el.closest('#qf-media')) return drawer.current;
+    return null;
+  };
   const editFromPreview = (target: EditTarget) => {
+    setWriting(target);
     if (target === 'prompt') focusField('prompt', '[data-markdown-editor]');
     else if (target === 'background') focusField('backgroundGradient');
     else if (target.startsWith('option:')) {
@@ -359,7 +372,18 @@ export function QuestionForm({
       onCancel={cancel}
       restored={!!restored}
       onDiscardDraft={discardDraft}
-      preview={<LivePreview values={values} position={position} onEdit={editFromPreview} />}
+      preview={
+        <LivePreview
+          values={values}
+          position={position}
+          onEdit={editFromPreview}
+          writing={writing}
+        />
+      }
+      // The preview's own parts are not fields: a click there says itself what it writes.
+      onFocusIn={(el) => {
+        if (!el.closest('[data-edit]')) setWriting(writtenAt(el));
+      }}
       askDraft={{
         open: askDraft,
         title: t('questionForm.moveToDraft.title'),
@@ -454,6 +478,11 @@ export function QuestionForm({
         mediaTailS={mediaTailS}
         issues={issuesAt('media')}
         openRef={openElement}
+        onShown={(part) => {
+          drawer.current = part;
+          if (part) setWriting(part);
+          else setWriting((w) => (w === 'media' || w === 'explanation' ? null : w));
+        }}
       />
 
       {/* Le barème par défaut convient presque toujours : il se lit replié. */}

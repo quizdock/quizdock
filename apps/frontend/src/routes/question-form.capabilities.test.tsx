@@ -212,20 +212,22 @@ describe('QuestionForm — its elements, by kind', () => {
   });
 
   it('an explanation’s drawer opens to be written: nothing to take away until it is', () => {
+    // The drawer, not the preview's explanation, shown with the right answer once it opens.
+    const inTimeline = () => within(document.getElementById('qf-media')!);
     draft();
     mockApi([]);
     const first = renderForm();
     fireEvent.click(openAdd().getByRole('button', { name: /^Explication/ }));
-    const empty = within(screen.getByRole('region', { name: 'Explication' }));
+    const empty = within(inTimeline().getByRole('region', { name: 'Explication' }));
     expect(empty.queryByRole('button', { name: fr.timeline.removeElement })).toBeNull();
     first.unmount();
     draft({ answerExplanation: 'Parce que.' });
     renderForm();
     // Written, it is on the timeline: its shape opens its drawer.
     fireEvent.click(screen.getByRole('button', { name: /^Explication, affichée/ }));
-    const written = within(screen.getByRole('region', { name: 'Explication' }));
+    const written = within(inTimeline().getByRole('region', { name: 'Explication' }));
     fireEvent.click(written.getByRole('button', { name: fr.timeline.removeElement }));
-    expect(screen.queryByRole('region', { name: 'Explication' })).toBeNull();
+    expect(inTimeline().queryByRole('region', { name: 'Explication' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Vider la timeline' })).toBeNull();
   });
 

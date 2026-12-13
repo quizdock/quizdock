@@ -33,6 +33,7 @@ export function StepLivePreview({
   steps,
   deps,
   onEdit,
+  writing = null,
 }: {
   viewOf: (context: PreviewContext) => GameView;
   /** A question's moments, in order; none for a slide. */
@@ -41,13 +42,13 @@ export function StepLivePreview({
   deps: unknown[];
   /** A part of the screen clicked: the form goes to the field that writes it. */
   onEdit?: (target: EditTarget) => void;
+  /** The part being written, from here or from the form: outlined. */
+  writing?: EditTarget | null;
 }) {
   const { t } = useTranslation('editor');
   const url = useMediaUrl();
   const [device, setDevice] = useState<'projection' | 'phone'>('projection');
   const [chosen, setChosen] = useState<PreviewStep>('answers');
-  // The part last clicked stays outlined: the field being written is seen on the screen too.
-  const [selected, setSelected] = useState<EditTarget | null>(null);
   const screen = useRef<HTMLDivElement>(null);
   // The screen is drawn again as the form changes: the outline is put back on each drawing.
   useEffect(() => {
@@ -56,9 +57,9 @@ export function StepLivePreview({
     for (const el of root.querySelectorAll('[data-edit-selected]')) {
       el.removeAttribute('data-edit-selected');
     }
-    if (!selected) return;
+    if (!writing) return;
     for (const el of root.querySelectorAll(`[data-edit]`)) {
-      if (el.getAttribute('data-edit') === selected) el.setAttribute('data-edit-selected', '');
+      if (el.getAttribute('data-edit') === writing) el.setAttribute('data-edit-selected', '');
     }
   });
   // Open and pinned at first. Pinned, it stays at the top while the form scrolls, from one step to the next.
@@ -80,6 +81,21 @@ export function StepLivePreview({
   const step = steps ? (steps.includes(chosen) ? chosen : steps[1]) : null;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const view = useMemo(() => viewOf({ step, url, theme }), [...deps, step, url, theme]);
+  // The part being written, not on the moment shown: the preview goes to the one that shows it.
+  useEffect(() => {
+    const root = screen.current;
+    if (!writing || !steps || !root) return;
+    if (
+      [...root.querySelectorAll('[data-edit]')].some(
+        (el) => el.getAttribute('data-edit') === writing,
+      )
+    ) {
+      return;
+    }
+    const shows = momentShowing(writing);
+    if (shows && steps.includes(shows)) setChosen(shows);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- on a new part only
+  }, [writing]);
   // Its tools on its title's line: one line less over the screen. Not a Disclosure: a
   // <summary> cannot hold controls of its own.
   return (
@@ -155,7 +171,6 @@ export function StepLivePreview({
                     if (!target) return;
                     e.preventDefault();
                     e.stopPropagation();
-                    setSelected(target);
                     onEdit(target);
                   }
                 : undefined
@@ -167,4 +182,11 @@ export function StepLivePreview({
       ) : null}
     </section>
   );
+}
+
+/** The moment of a question that shows a part: the explanation its answer, the rest its answers. */
+function momentShowing(target: EditTarget): PreviewStep | null {
+  if (target === 'explanation') return 'answer';
+  if (target === 'prompt' || target.startsWith('option:')) return 'answers';
+  return null;
 }

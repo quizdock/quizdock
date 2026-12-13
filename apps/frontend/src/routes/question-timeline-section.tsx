@@ -1,4 +1,5 @@
 import {
+  elementKinds,
   type Audio,
   effectiveTimeLimitS,
   elementAllowed,
@@ -49,6 +50,7 @@ export function QuestionTimelineSection({
   mediaTailS,
   issues,
   openRef,
+  onShown,
 }: {
   form: QuestionFormApi;
   /** The quiz's pause after a media. */
@@ -56,6 +58,8 @@ export function QuestionTimelineSection({
   issues: FieldIssue[];
   /** Where the form finds how to open an element's drawer: the preview's media, its explanation. */
   openRef?: RefObject<((part: 'media' | 'explanation') => void) | null>;
+  /** The drawer open, as the part of the preview it writes. */
+  onShown?: (part: 'media' | 'explanation' | null) => void;
 }) {
   const { t } = useTranslation('editor');
   const type = useStore(form.store, (s) => s.values.type);
@@ -94,6 +98,13 @@ export function QuestionTimelineSection({
       openRef.current = null;
     };
   }, [openRef, visual?.kind, audio]);
+
+  // The drawer open is the part of the preview being written: its kind's zone says which.
+  useEffect(() => {
+    const zone = selected ? elementKinds.get(selected)?.zone : undefined;
+    onShown?.(zone === 'media' || zone === 'explanation' ? zone : null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- told on a change of drawer only
+  }, [selected]);
 
   const setMedia = (next: QuestionMedia) => {
     form.setFieldValue('media', next);

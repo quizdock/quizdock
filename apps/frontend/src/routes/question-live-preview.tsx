@@ -20,11 +20,14 @@ export function LivePreview({
   values,
   position = { index: 0, total: 1 },
   onEdit,
+  writing,
 }: {
   values: FormValues;
   position?: { index: number; total: number };
   /** A part of the screen clicked: the form goes to the field that writes it. */
   onEdit?: (target: EditTarget) => void;
+  /** The part being written, outlined. */
+  writing?: EditTarget | null;
 }) {
   // As the room will play it: a hint with nothing in it is none.
   const steps = previewSteps(previewQuestion(values));
@@ -33,6 +36,7 @@ export function LivePreview({
       steps={steps}
       deps={[values, position.index, position.total]}
       onEdit={onEdit}
+      writing={writing}
       viewOf={({ step, url, theme }) => {
         const question = previewQuestion(values);
         const view = stepView([{ kind: 'question', id: question.id, question }], 0, NO_QUIZ, url, {

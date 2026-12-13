@@ -367,7 +367,21 @@ export function SlideForm({
 
   // A part of the preview clicked: its block's field, or the media's drawer in the timeline.
   const openMedia = useRef<(() => void) | null>(null);
+  // The part being written, outlined in the preview: the one clicked there, or the one
+  // whose field has the focus here, or the media whose drawer is open.
+  const [writing, setWriting] = useState<EditTarget | null>(null);
+  const mediaShown = useRef(false);
+  const writtenAt = (el: Element): EditTarget | null => {
+    const block = el.closest('#qf-blocks [data-block-id], #qf-blocks [data-sortable-id]');
+    if (block) {
+      return `block:${block.getAttribute('data-block-id') ?? block.getAttribute('data-sortable-id')}`;
+    }
+    if (el.closest('#qf-gradient')) return 'background';
+    if (el.closest('#qf-videoMediaId')) return mediaShown.current ? 'media' : null;
+    return null;
+  };
   const editFromPreview = (target: EditTarget) => {
+    setWriting(target);
     if (target === 'media') openMedia.current?.();
     else if (target === 'background') focusField('gradient');
     else if (target.startsWith('block:')) {
@@ -477,8 +491,13 @@ export function SlideForm({
           deps={[stage]}
           viewOf={({ theme }) => slidePreviewView({ ...stage, questionIndex: 0 }, theme)}
           onEdit={editFromPreview}
+          writing={writing}
         />
       }
+      // The preview's own parts are not fields: a click there says itself what it writes.
+      onFocusIn={(el) => {
+        if (!el.closest('[data-edit]')) setWriting(writtenAt(el));
+      }}
       askDraft={{
         open: askDraft,
         title: t('slideForm.moveToDraft.title'),
@@ -574,6 +593,11 @@ export function SlideForm({
         <div id="qf-audioMediaId" className="flex flex-col gap-1.5">
           <SlideTimelineSection
             openRef={openMedia}
+            onShown={(media) => {
+              mediaShown.current = media;
+              if (media) setWriting('media');
+              else setWriting((w) => (w === 'media' ? null : w));
+            }}
             value={values}
             onChange={(p) => patch(p)}
             peaks={audioPeaks}
