@@ -1,1 +1,10 @@
-{}
+{
+  "invalid_type": "Tipo de valor inválido.",
+  "too_small": "O valor é pequeno ou curto demais.",
+  "too_big": "O valor é grande ou longo demais.",
+  "invalid_format": "Formato inválido.",
+  "invalid_value": "Valor não permitido.",
+  "unrecognized_keys": "Campo não reconhecido.",
+  "custom": "Valor inválido.",
+  "_default": "Campo inválido."
+}

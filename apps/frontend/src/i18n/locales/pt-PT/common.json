@@ -1,0 +1,72 @@
+{
+  "loading": "A carregar…",
+  "confirm": "Confirmar",
+  "cancel": "Cancelar",
+  "close": "Fechar",
+  "quizStatus": {
+    "draft": "Rascunho",
+    "ready": "Pronto",
+    "archived": "Arquivado"
+  },
+  "markdownEditor": {
+    "visual": "Editor visual",
+    "source": "Markdown",
+    "bold": "Negrito",
+    "italic": "Itálico",
+    "code": "Código",
+    "codeBlock": "Bloco de código",
+    "bulletList": "Lista com marcas",
+    "orderedList": "Lista numerada",
+    "clear": "Limpar formatação"
+  },
+  "captureConfirm": {
+    "title": "Ativar o registo integral das respostas?",
+    "description": "Todas as respostas de todos os participantes serão guardadas, com o respetivo nome de utilizador: trata-se de dados pessoais (RGPD — informa os participantes e elimina-os depois). Os arquivos das sessões também ficam muito mais pesados na base de dados. Reserva esta opção para o acompanhamento individual (avaliação, certificação).",
+    "confirmLabel": "Ativar"
+  },
+  "draft": {
+    "restored": "Rascunho restaurado — as tuas alterações não guardadas foram recuperadas.",
+    "discard": "Descartar o rascunho"
+  },
+  "titles": {
+    "login": "Iniciar sessão",
+    "dashboard": "Os meus quizzes",
+    "editor": "Editor",
+    "preview": "Pré-visualização",
+    "feedback": "Avaliações",
+    "sessions": "Histórico",
+    "session": "Lobby",
+    "player": "Participante",
+    "control": "Consola",
+    "screen": "Projeção",
+    "join": "Entrar",
+    "live": "Lobbies abertos",
+    "templates": "Modelos",
+    "profile": "A minha conta",
+    "template": "Modelo",
+    "instanceMedia": "Multimédia da instância",
+    "admin": "Administração",
+    "setup": "Configuração",
+    "history": "Sessões",
+    "historyRoom": "Lobby",
+    "themes": "Temas",
+    "theme": "Tema"
+  },
+  "demo": {
+    "banner": "Demo pública — uma conta de anfitrião partilhada por todos os visitantes; tudo é apagado a cada hora."
+  },
+  "chromiumOnly": "Esta página foi concebida para Chrome, Edge ou outro browser Chromium. Neste browser, o carregamento e a reprodução de vídeos e áudio podem não funcionar bem.",
+  "play": "Reproduzir",
+  "pause": "Pausar",
+  "position": "Posição no áudio",
+  "fallback": {
+    "notFoundTitle": "Esta página não existe",
+    "notFoundText": "A ligação pode ser antiga ou o que indicava foi eliminado.",
+    "errorTitle": "Algo correu mal",
+    "errorText": "Esta página deixou de funcionar. O que guardaste está a salvo.",
+    "backHome": "Voltar ao início",
+    "tryAgain": "Tentar novamente"
+  },
+  "stale": "Não foi possível ler de novo: o que está mostrado é a última leitura.",
+  "retry": "Tentar novamente"
+}

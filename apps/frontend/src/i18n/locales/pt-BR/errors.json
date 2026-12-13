@@ -1,1 +1,263 @@
-{}
+{
+  "auth": {
+    "required": "Autenticação necessária.",
+    "login_failed": "Não foi possível concluir o login. Tente novamente.",
+    "cross_origin": "Esta requisição não veio da própria página do aplicativo.",
+    "host_required": "Papel de anfitrião necessário.",
+    "host_only": "Esta é uma ação do anfitrião; um administrador gerencia a instância, ele não apresenta.",
+    "admin_required": "Papel de administrador necessário.",
+    "oidc_disabled": "O login com um provedor de identidade não está habilitado nesta instância."
+  },
+  "host": {
+    "auth_required": "Autenticação do anfitrião necessária.",
+    "forbidden": "Você não é o anfitrião deste lobby."
+  },
+  "quiz": {
+    "not_found": "Quiz não encontrado.",
+    "not_ready": "O quiz precisa estar “pronto” para ser jogado (RG-02).",
+    "empty": "O quiz não tem perguntas.",
+    "requires_question": "Um quiz precisa ter pelo menos uma pergunta para ficar “pronto” (RG-02).",
+    "transition_forbidden": "Transição de estado proibida: {{from}} → {{target}}.",
+    "in_use": "Este quiz está sendo jogado em um lobby: feche o lobby primeiro.",
+    "item_not_in_quiz": "Este item não pertence mais a este quiz: recarregue a página.",
+    "reorder_incomplete": "A ordem enviada está sem alguns itens: recarregue a página e tente novamente.",
+    "incomplete_one": "1 etapa está incompleta: conclua-a para publicar o quiz.",
+    "incomplete_many": "{{count}} etapas estão incompletas: conclua-as para publicar o quiz.",
+    "incomplete_other": "{{count}} etapas estão incompletas: conclua-as para publicar o quiz."
+  },
+  "session": {
+    "not_found": "Lobby não encontrado ou fechado.",
+    "ended": "O lobby está fechado.",
+    "banned": "Você foi removido deste lobby pelo anfitrião.",
+    "join_required": "Entre no lobby antes de responder.",
+    "already_joined": "Você já está neste lobby.",
+    "already_started": "O quiz já começou.",
+    "quiz_required": "Escolha o quiz primeiro.",
+    "reveal_required": "Ação só é possível após a revelação.",
+    "timer_not_adjustable": "O cronômetro só pode ser ajustado durante uma pergunta.",
+    "snapshot_not_found": "Instantâneo da sessão não encontrado.",
+    "capture_locked": "O registro completo só pode ser alterado antes de o quiz começar.",
+    "options_locked": "Essas opções só podem ser alteradas antes de o quiz começar.",
+    "join_url_invalid": "Endereço de convite inválido (esperado http(s)://host[:port]).",
+    "archive_quiz_gone": "O quiz foi excluído enquanto era jogado: terminou sem arquivo.",
+    "locked": "Este lobby não aceita mais novos participantes.",
+    "open_access_forbidden": "O acesso aberto não é permitido neste servidor.",
+    "open_access_guests_only": "No acesso aberto, os participantes não têm conta: sem acompanhamento pessoal, sem nome retirado de uma conta.",
+    "next_quiz_unavailable": "Este quiz não pode ser jogado em seguida neste lobby.",
+    "next_quiz_from_lobby": "O próximo quiz é escolhido no lobby.",
+    "review_unavailable": "Só é possível rever uma etapa entre duas perguntas.",
+    "step_not_played": "Esta etapa ainda não foi jogada."
+  },
+  "participant": {
+    "not_found": "Participante não encontrado."
+  },
+  "nickname": {
+    "taken": "Este apelido já está em uso neste lobby.",
+    "invalid_length": "O apelido deve ter entre {{min}} e {{max}} caracteres."
+  },
+  "pin": {
+    "unavailable": "Não foi possível alocar um PIN; tente novamente.",
+    "too_many_attempts": "Muitos PINs errados a partir deste endereço. Tente novamente em um minuto."
+  },
+  "media": {
+    "unsupported_type": "Formato não compatível: uma imagem, um vídeo MP4 (H.264) ou um arquivo de áudio (MP3, M4A). O editor converte os demais arquivos que este navegador consegue ler; SVG não é aceito.",
+    "file_missing": "Arquivo ausente (campo “file”).",
+    "file_too_large": "Arquivo grande demais (no máximo {{maxMb}} MB para este tipo de mídia).",
+    "image_too_large": "Esta imagem é grande demais (no máximo {{maxMp}} megapixels).",
+    "not_found": "Mídia não encontrada.",
+    "demo_disabled": "Uploads de mídia estão desativados na instância de demonstração.",
+    "video_with_audio": "Um vídeo já traz o próprio áudio: remova a faixa de áudio ou o vídeo.",
+    "wrong_kind": "Esta mídia não é do tipo que este espaço aceita.",
+    "embeds_disabled": "Os vídeos do YouTube e do Vimeo estão desativados nesta instância.",
+    "invalid": "As mídias da pergunta não são válidas.",
+    "quicktime": "Arquivos QuickTime (.mov) não são aceitos. Exporte o vídeo como MP4 (H.264), por exemplo com o HandBrake (handbrake.fr).",
+    "unsupported_video_codec": "Codec de vídeo não compatível ({{codec}}). Só o H.264 reproduz em todos os lugares. Um vídeo gravado em um iPhone costuma ser HEVC: converta-o para MP4 H.264, por exemplo com o HandBrake (handbrake.fr), ou configure a câmera para “Most Compatible”.",
+    "unsupported_audio_codec": "O áudio deste vídeo ({{codec}}) não é AAC. Exporte-o novamente como MP4 H.264 + AAC, por exemplo com o HandBrake (handbrake.fr).",
+    "no_video_track": "Este arquivo não contém vídeo. Para áudio sozinho, use o espaço de áudio.",
+    "unreadable_mp3": "Este arquivo de áudio não pode ser lido: parece danificado.",
+    "metadata_invalid": "O que foi medido no áudio não é válido ({{field}}). Tente o upload novamente.",
+    "cannot_read": "Este navegador não consegue ler este arquivo. Tente outro navegador ou converta-o primeiro com uma ferramenta dedicada (HandBrake para vídeos, Audacity para áudio).",
+    "cannot_convert_video": "Este navegador não consegue converter este vídeo para MP4 H.264. Use Chrome, Edge ou Safari, ou converta-o primeiro com o HandBrake (handbrake.fr).",
+    "cannot_convert_audio": "Este navegador não consegue converter este áudio para AAC. Tente outro navegador ou converta-o primeiro com o Audacity (audacityteam.org).",
+    "too_long": "Muito longo para caber no limite de {{maxMb}} MB deste tipo de mídia, mesmo comprimido. Encurte-o primeiro.",
+    "canceled": "Conversão cancelada.",
+    "in_use": "Esta mídia ainda é usada em um quiz ou uma sessão: remova-a de lá primeiro.",
+    "playing": "Um lobby está reproduzindo esta mídia agora: tente novamente quando ele fechar.",
+    "not_adopted_yet": "Este arquivo está sendo movido para o armazenamento compartilhado: tente novamente em um momento.",
+    "embed_bounds": "O início e o fim do vídeo não se encaixam: o fim deve vir depois do início."
+  },
+  "import": {
+    "file_missing": "Arquivo ausente (campo “file”).",
+    "invalid_bundle": "Não é um pacote do QuizDock (quiz.json + media/, compactado).",
+    "bundle_too_large": "Este pacote é grande demais depois de descompactado ou contém arquivos demais.",
+    "media_missing": "A mídia “{{path}}” é referenciada, mas falta no pacote.",
+    "media_unsupported": "Mídia não suportada “{{path}}” (png, jpg, gif, webp, avif, mp3, ogg, wav, m4a).",
+    "invalid_item": "O item {{item}} do pacote é inválido ({{field}}).",
+    "kahoot_template": "Use o modelo original de planilha do Kahoot (.xlsx), com uma única aba.",
+    "kahoot_empty": "Nenhuma pergunta válida encontrada. Verifique a linha {{row}} e o modelo do Kahoot.",
+    "file_too_large": "Arquivo grande demais para importar (no máximo {{maxMb}} MB)."
+  },
+  "question": {
+    "not_in_quiz": "A pergunta não faz parte do quiz.",
+    "invalid_permutation": "As posições devem formar uma permutação 0..n-1.",
+    "reorder_incomplete": "A reordenação deve listar todas as perguntas do quiz.",
+    "not_found": "Pergunta não encontrada.",
+    "accepted_answers": {
+      "not_allowed": "Somente uma pergunta de resposta digitada aceita respostas aceitas.",
+      "required": "Adicione pelo menos uma resposta aceita."
+    },
+    "image": {
+      "alt_required": "Descreva esta imagem para quem não pode vê-la.",
+      "count": "Uma escolha por imagem usa 2 ou 4 imagens.",
+      "no_text": "Uma resposta em imagem não tem texto.",
+      "no_visual": "Uma escolha por imagem não tem imagem ou vídeo próprio: suas respostas são as imagens.",
+      "picture_required": "Escolha uma imagem para esta resposta."
+    },
+    "incomplete_in_ready_quiz": "Este quiz está publicado: volte-o ao rascunho para salvar uma pergunta inacabada.",
+    "multi_select": {
+      "not_allowed": "Várias imagens corretas só se aplicam a uma escolha por imagem."
+    },
+    "numeric": {
+      "not_allowed": "Somente uma pergunta numérica tem alvo e tolerância.",
+      "tolerance_required": "Defina a tolerância (0 para o número exato).",
+      "value_required": "Defina o número a encontrar."
+    },
+    "options": {
+      "not_allowed": "Este tipo de pergunta não tem respostas para escolher.",
+      "one_correct": "Marque a resposta certa.",
+      "some_correct": "Marque pelo menos uma resposta certa.",
+      "not_enough": "Adicione pelo menos 2 respostas."
+    },
+    "ordering": {
+      "positions": "Cada resposta precisa do seu próprio lugar na ordem certa."
+    },
+    "poll": {
+      "no_correct": "Uma enquete não tem resposta certa."
+    },
+    "prompt": {
+      "required": "Escreva a pergunta ou adicione uma imagem ou um áudio que a formule."
+    },
+    "scoring": {
+      "not_available": "Esta pontuação não se aplica a este tipo de pergunta."
+    },
+    "true_false": {
+      "two_options": "Verdadeiro ou falso exige exatamente 2 respostas."
+    },
+    "hint_empty": "Uma dica precisa de um texto ou de uma imagem.",
+    "hint_two_visuals": "Uma dica mostra uma imagem ou um vídeo, não ambos.",
+    "hint_two_sounds": "O vídeo de uma dica traz o próprio som: não adicione outro."
+  },
+  "validation": "Alguns campos são inválidos.",
+  "internal": "Erro interno.",
+  "error": "Ocorreu um erro.",
+  "host_seat": {
+    "taken": "O lugar de anfitrião já está ocupado.",
+    "manager_forbidden": "Um administrador não ocupa o lugar de anfitrião.",
+    "local_only": "Somente o modo local tem um lugar de anfitrião.",
+    "already_host": "Você já é um anfitrião: não há lugar a ocupar.",
+    "locked": "O lugar de anfitrião está bloqueado: informe novamente a frase secreta neste dispositivo.",
+    "not_holder": "Esse nome não ocupa o lugar: somente quem o ocupa pode fazer login novamente.",
+    "wrong_passphrase": "Frase secreta incorreta.",
+    "too_many_attempts": "Muitas frases secretas incorretas: tente novamente em 15 minutos."
+  },
+  "store": {
+    "demo_disabled": "Modelos não podem ser oferecidos em uma instância de demonstração.",
+    "not_ready": "Somente um quiz marcado como “pronto” pode ser oferecido como modelo.",
+    "license_required": "Defina uma licença antes de oferecê-lo como modelo: um modelo existe para ser reutilizado, então os termos viajam com ele.",
+    "entry_not_found": "Este modelo não está mais no catálogo.",
+    "not_yours": "Somente o autor, ou um administrador, pode retirar um modelo.",
+    "invalid_id": "Identificador de modelo inválido.",
+    "index_unreadable": "Não é possível ler o índice do catálogo; pergunte ao seu administrador."
+  },
+  "publication": {
+    "slug_invalid": "O nome curto deve ter letras minúsculas, dígitos e hífens.",
+    "not_ready": "Somente um quiz pronto pode ser exportado para publicação.",
+    "license": "Escolha uma licença (CC0, CC BY ou CC BY-SA) antes de exportar para publicação.",
+    "language": "O idioma do quiz não é válido.",
+    "tags": "Adicione ao menos uma tag antes de exportar para publicação.",
+    "too_large": "O quiz é grande demais para a loja da comunidade."
+  },
+  "slide": {
+    "two_sounds": "Um slide reproduz um áudio por vez: silencie o vídeo ou remova o áudio.",
+    "background_conflict": "Um fundo é uma imagem ou um degradê, não ambos.",
+    "empty": "O slide não mostra nada: adicione um título, um texto, uma imagem, um fundo ou um vídeo.",
+    "not_found": "Este slide não existe mais: foi excluído entretanto.",
+    "incomplete_in_ready_quiz": "Este quiz está publicado: volte-o a rascunho para salvar um slide que não mostra nada.",
+    "two_visuals": "Um slide mostra uma imagem ou um vídeo, não ambos."
+  },
+  "record": {
+    "not_found": "Este item não existe mais: foi excluído entretanto.",
+    "conflict": "Alguém salvou ao mesmo tempo. Tente novamente.",
+    "invalid_reference": "Isto se refere a algo que não existe mais."
+  },
+  "mcp": {
+    "busy": "Uma importação já está em andamento. Aguarde até terminar.",
+    "import_failed": "O quiz não pôde ser importado. Verifique os logs do servidor.",
+    "rate_limit": "Muitas solicitações ao conector. Tente novamente em um minuto."
+  },
+  "community": {
+    "disabled": "A loja da comunidade está desativada.",
+    "download_failed": "O quiz não pôde ser baixado ou verificado.",
+    "busy": "A loja da comunidade está ocupada. Tente novamente em breve."
+  },
+  "admin": {
+    "unknown_operation": "Operação administrativa desconhecida.",
+    "forbidden": "Papel de administrador necessário.",
+    "scope_read": "A administração web é somente leitura nesta instância (ADMIN_WEB_SCOPE=read).",
+    "local_mode_token": "Modo local: informe o token de administração (ADMIN_TOKEN) para alterar qualquer coisa.",
+    "locked": "Bloqueado por ADMIN_LOCK: {{keys}}.",
+    "critical": "Uma configuração crítica nunca é alterada pela web.",
+    "invalid_params": "Parâmetros inválidos: {{message}}",
+    "confirmation_invalid": "A confirmação expirou: tente novamente.",
+    "dry_run_unsupported": "Esta operação não pode ser pré-visualizada.",
+    "not_found": "Não encontrado: {{message}}",
+    "conflict": "Não é possível agora: {{message}}",
+    "timeout": "A operação demorou demais.",
+    "failed": "A operação falhou: {{message}}",
+    "too_many_requests": "Muitas tentativas: espere um momento.",
+    "demo_read_only": "Esta é uma demonstração pública: a administração é exibida em modo somente leitura."
+  },
+  "setup": {
+    "token_invalid": "Este token de configuração não é válido (errado, usado ou expirado): `qd setup.token` fornece um novo.",
+    "session_invalid": "A sessão de configuração terminou: informe um novo token de configuração.",
+    "too_many_attempts": "Muitos tokens errados: espere quinze minutos."
+  },
+  "request": {
+    "too_large": "Grande demais para o servidor: a solicitação foi recusada (limite de tamanho)."
+  },
+  "theme": {
+    "not_found": "Tema não encontrado.",
+    "not_owner": "Somente o proprietário ou um administrador pode alterar este tema.",
+    "in_use": "Este tema ainda é usado por quizzes ({{count}}): dê a eles outro tema primeiro.",
+    "is_default": "Este é o tema padrão da instância: escolha outro padrão primeiro.",
+    "invalid_media": "Um arquivo deste tema está faltando ou não é do tipo exigido.",
+    "ref_one_of": "Escolha um tema incluído ou um tema da biblioteca, não ambos.",
+    "icon_invalid": "Este arquivo não é um ícone SVG que possa ser lido.",
+    "icon_not_square": "Um ícone deve ser quadrado (viewBox com a mesma largura e altura).",
+    "icon_empty": "Este ícone não desenha forma alguma.",
+    "icon_too_large": "Ícone grande demais (no máximo {{maxKb}} KB).",
+    "font_invalid": "Este arquivo não é uma fonte WOFF2 completa.",
+    "font_too_large": "Fonte grande demais (no máximo {{maxMb}} MB).",
+    "unknown": "Esta instância não conhece o tema do pacote: o quiz recebe o tema padrão.",
+    "fallback": "Um arquivo do tema do pacote não pôde ser usado: o quiz recebe o tema de origem.",
+    "unknown_icon": "Este ícone não está no banco de ícones.",
+    "unknown_picture": "Esta imagem não é uma das incluídas com o QuizDock."
+  },
+  "background": {
+    "image_and_gradient": "Um fundo é uma imagem ou um gradiente, não ambos.",
+    "mode_required": "Escolha como a imagem é disposta."
+  },
+  "selection": {
+    "not_found": "Seleção não encontrada.",
+    "nothing_playable": "Nenhum dos quizzes desta seleção pode ser jogado.",
+    "too_many_quizzes": "Uma seleção comporta no máximo 50 quizzes.",
+    "duplicate_quiz": "Um quiz aparece apenas uma vez em uma seleção.",
+    "quiz_not_found": "Este quiz não pode ser adicionado: não é seu nem foi compartilhado com você.",
+    "nothing_to_save": "Este lobby não jogou nenhum quiz que você possa salvar em uma seleção."
+  },
+  "music": {
+    "name_invalid": "O nome de uma configuração tem de 1 a 60 caracteres.",
+    "name_taken": "Uma configuração sua já tem esse nome.",
+    "not_found": "Esta configuração de música não existe mais."
+  }
+}

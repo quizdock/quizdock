@@ -1,0 +1,900 @@
+{
+  "title": "Administração",
+  "adminOnly": "Esta página é destinada aos administradores da instância.",
+  "loading": "A carregar…",
+  "domains": {
+    "instance": "Instância",
+    "quizzes": "Quizzes",
+    "media": "Multimédia"
+  },
+  "sections": {
+    "statistics": "Estatísticas",
+    "settings": "Definições",
+    "health": "Estado",
+    "accounts": "Contas",
+    "audit": "Auditoria",
+    "quizzes": "Quizzes",
+    "media": "Multimédia",
+    "branding": "Identidade visual",
+    "interface": "Interface"
+  },
+  "token": {
+    "unset": "Modo local: nada pode ser alterado a partir da web até que ADMIN_TOKEN seja definido em .env (32 caracteres ou mais) e a instância seja reiniciada.",
+    "ask": "Modo local: escreve o token de administração (ADMIN_TOKEN) para alterares algo. Este é guardado apenas neste separador.",
+    "use": "Usar",
+    "given": "Token de administração fornecido para este separador.",
+    "forget": "Esquecer"
+  },
+  "update": {
+    "available": "O QuizDock {{version}} está disponível.",
+    "running": "Esta instância corre a {{current}} · publicada em {{date}}.",
+    "command": "No servidor, na pasta da instância:",
+    "does": "Cria uma cópia de segurança, atualiza a imagem, aplica as migrações e depois verifica o estado da instância.",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "changes": "Novidades",
+    "upgrading": "Antes de atualizar",
+    "github": "Ver no GitHub",
+    "hide": "Ocultar até à próxima versão",
+    "close": "Fechar"
+  },
+  "settings": {
+    "search": "Procurar uma definição",
+    "view": "Disposição",
+    "views": {
+      "cards": "Cartões",
+      "split": "Lista e detalhe",
+      "table": "Tabela"
+    },
+    "filters": {
+      "label": "Mostrar apenas",
+      "changed": "Alteradas em relação à predefinição",
+      "overridden": "Alteradas aqui",
+      "problem": "Com um problema",
+      "editable": "Editáveis"
+    },
+    "none": "Nenhuma definição corresponde.",
+    "list": "Definições",
+    "problem": "Um problema",
+    "rules": "Definições a rever:",
+    "envValue": "substitui o .env:",
+    "access": {
+      "read": "A web mostra todas as definições e não altera nenhuma (ADMIN_WEB_SCOPE=read).",
+      "write": "A web pode alterar as definições dos níveis C2 a C4 (ADMIN_WEB_SCOPE=write); o C1 nunca.",
+      "how": "Definem-se no .env, depois reinicia-se a instância.",
+      "locks": "Bloqueadas por ADMIN_LOCK:",
+      "safeMode": "Modo de segurança (ADMIN_OVERRIDES=ignore): os valores alterados aqui são guardados, mas não aplicados.",
+      "token": "Modo local: uma alteração precisa do token de administração.",
+      "noToken": "Modo local: nada pode ser alterado na web até ADMIN_TOKEN estar definido.",
+      "readWhy": "É a predefinição: nada altera a instância a partir de um navegador até quem gere o servidor o permitir.",
+      "doc": "Como permitir alterações"
+    },
+    "columns": {
+      "variable": "Variável",
+      "value": "Valor",
+      "source": "Origem",
+      "env": "Valor do .env",
+      "default": "Predefinido",
+      "level": "Nível",
+      "applies": "Aplica-se"
+    },
+    "issue": {
+      "unreadable": "Não é legível (aceita {{accepts}}): é usado o valor predefinido.",
+      "out-of-bounds": "Fora do que aceita ({{accepts}}): usado tal como está por agora; uma versão posterior irá impô-lo."
+    }
+  },
+  "categories": {
+    "identity": "Identidade e imagem",
+    "access": "Acesso e autenticação",
+    "network": "Rede e convites",
+    "storage": "Armazenamento",
+    "limits": "Limites",
+    "pace": "Ritmo do jogo",
+    "admin": "Administração",
+    "internal": "Interno"
+  },
+  "source": {
+    "default": "Predefinido",
+    "env": "Do .env",
+    "override": "Alterado aqui"
+  },
+  "criticality": {
+    "C1": "Crítica: arranque, dados ou segurança. Mostrada, nunca alterada a partir da web.",
+    "C2": "Elevada: quem pode entrar, quanto pode ser armazenado. Cada alteração é confirmada.",
+    "C3": "Normal: o comportamento da instância.",
+    "C4": "Cosmética: aspeto e redação."
+  },
+  "applies": {
+    "live": "Em direto",
+    "next-room": "Próximo lobby",
+    "restart": "Ao reiniciar"
+  },
+  "appliesHelp": {
+    "live": "Na próxima utilização: um jogo em curso acompanha-a.",
+    "next-room": "Nos lobbies abertos após a alteração; um lobby em curso mantém o seu.",
+    "restart": "Lida uma vez no arranque: a instância tem de reiniciar."
+  },
+  "readOnly": {
+    "critical": "Crítica: nunca a partir da web",
+    "locked": "Bloqueada por ADMIN_LOCK",
+    "scope": "Apenas leitura (ADMIN_WEB_SCOPE=read)",
+    "safe-mode": "Modo de segurança",
+    "demo": "Demonstração pública: apenas leitura"
+  },
+  "value": {
+    "empty": "—",
+    "set": "Definir",
+    "notSet": "Não definido",
+    "on": "Ativado",
+    "off": "Desligado"
+  },
+  "units": {
+    "MB": "MB",
+    "s": "s"
+  },
+  "help": {
+    "accepts": "Aceita",
+    "default": "Predefinido",
+    "example": "No .env",
+    "applies": "Aplica-se",
+    "rules": "Aplica-se com",
+    "doc": "Na documentação",
+    "history": "Últimas alterações",
+    "noHistory": "Nunca alterado a partir da administração."
+  },
+  "outside": {
+    "title": "Fora da aplicação",
+    "intro": "Lido pelo Docker Compose, pelo script quizdock, pela compilação da imagem, pelo Keycloak ou pelo Authentik, nunca pela aplicação: são alterados onde são lidos, não aqui.",
+    "readBy": "Lido por",
+    "what": "O quê",
+    "readers": {
+      "compose": "Compose",
+      "keycloak": "Keycloak",
+      "authentik": "Authentik",
+      "script": "script quizdock",
+      "build": "Compilação da imagem",
+      "dev": "Pilha de desenvolvimento",
+      "image": "A imagem"
+    }
+  },
+  "labels": {
+    "APP_NAME": "Nome da aplicação",
+    "APP_LANG": "Idioma da interface",
+    "APP_LOGO_URL": "Endereço do logótipo",
+    "APP_FEEDBACK_URL": "Para onde apontam as ligações de comentários",
+    "AUTH_MODE": "Modo de autenticação",
+    "DEMO_MODE": "Demonstração pública",
+    "ALLOW_ANONYMOUS_PARTICIPANTS": "Participantes sem conta",
+    "LOBBY_LISTING": "Lobbies abertos na página inicial",
+    "OIDC_ISSUER": "Fornecedor de identidade (issuer)",
+    "OIDC_CLIENT_ID": "Identificador do cliente",
+    "OIDC_CLIENT_SECRET": "Segredo do cliente",
+    "OIDC_INTERNAL_URL": "Endereço interno do fornecedor",
+    "OIDC_JWKS_URI": "Endpoint de chaves",
+    "OIDC_AUDIENCE": "Audiência esperada",
+    "OIDC_ROLES_CLAIM": "Claim das funções",
+    "OIDC_NAME_CLAIM": "Claim do nome a apresentar",
+    "OIDC_SESSION_SCOPE": "Âmbito da sessão (ignorado)",
+    "PORT": "Porta no contentor",
+    "TRUST_PROXY": "Proxies de confiança",
+    "APP_PUBLIC_URL": "Endereço público",
+    "HOST_LAN_IPS": "Endereços de rede local",
+    "QUIZ_STORE_URL": "Catálogos comunitários",
+    "QUIZ_STORE_HOSTS": "Servidores autorizados para transferências",
+    "UPDATE_CHECK": "Verificar novas versões",
+    "DATABASE_URL": "Base de dados",
+    "REDIS_URL": "Redis",
+    "MEDIA_DIR": "Pasta de multimédia",
+    "STORE_DIR": "Pasta de modelos",
+    "SAMPLES_DIR": "Pasta de quizzes de amostra",
+    "CLIENT_DIR": "Pasta da aplicação web",
+    "MEDIA_MAX_BYTES": "Maior imagem",
+    "MEDIA_MAX_VIDEO_MB": "Maior vídeo",
+    "MEDIA_MAX_AUDIO_MB": "Maior ficheiro de áudio",
+    "IMPORT_MAX_BYTES": "Maior quiz importado",
+    "PUBLICATION_MAX_MB": "Maior quiz para publicação",
+    "MEDIA_LIBRARY_LINKS": "Bibliotecas de multimédia gratuitas",
+    "GAME_READ_DELAY_MS": "Tempo de leitura antes do temporizador",
+    "GAME_ALL_ANSWERED_DELAY_MS": "Pausa quando todos responderem",
+    "GAME_AUTO_ADVANCE_MS": "Modo automático: tempo em cada passo",
+    "GAME_MEDIA_WAIT_S": "Esperar por áudio e vídeos",
+    "LIVE_MOTION": "Transições nos ecrãs em direto",
+    "GAME_HOST_GRACE_MS": "Período de tolerância do anfitrião antes de sair",
+    "GAME_HOST_WINDOW_MS": "Janela de regresso do anfitrião",
+    "ADMIN_WEB_SCOPE": "O que a web pode alterar",
+    "ADMIN_LOCK": "Definições nunca alteradas na web",
+    "ADMIN_TOKEN": "Token de administração (modo local)",
+    "ADMIN_OVERRIDES": "Valores alterados na web",
+    "QUIZDOCK_FLAVOR": "Variante de imagem",
+    "APP_VERSION": "Versão",
+    "PRISMA_SKIP_CONNECT": "Arrancar sem base de dados"
+  },
+  "operations": {
+    "health": {
+      "doctor": "Verificação de estado"
+    },
+    "migrations": {
+      "status": "Migrações da base de dados"
+    },
+    "version": {
+      "check": "Versão"
+    },
+    "seat": {
+      "status": "Lugar de anfitrião",
+      "release": "Libertar o lugar de anfitrião"
+    },
+    "users": {
+      "list": "Contas",
+      "set-role": "Atribuir ou revogar um papel",
+      "find": "Procurar uma conta",
+      "search": "Pesquisar as contas"
+    },
+    "samples": {
+      "load": "Adicionar os quizzes de amostra a uma conta"
+    },
+    "quizzes": {
+      "list": "Quizzes",
+      "transfer": "Transferir um quiz",
+      "export": "Exportar um quiz",
+      "import": "Importar um quiz para uma conta",
+      "archive": "Arquivar um quiz",
+      "restore": "Restaurar um quiz arquivado",
+      "delete": "Eliminar um quiz",
+      "orphans": "Quizzes a que ninguém consegue aceder",
+      "search": "Procurar os quizzes"
+    },
+    "sessions": {
+      "purge": "Purgar sessões antigas"
+    },
+    "settings": {
+      "list": "Definições",
+      "set": "Alterar uma definição",
+      "reset": "Reverter uma alteração",
+      "export": "Alterações como .env"
+    },
+    "audit": {
+      "list": "Auditoria"
+    },
+    "media": {
+      "upload": "Adicionar um multimédia à instância",
+      "promote": "Promover um ficheiro ao multimédia da instância",
+      "credit": "Crédito de um multimédia",
+      "remove": "Retirar um multimédia da instância",
+      "delete-file": "Eliminar um ficheiro",
+      "sweep": "Limpar os multimédia"
+    },
+    "presets": {
+      "list": "Configuração rápida",
+      "plan": "Pré-visualizar a configuração rápida",
+      "apply": "Aplicar a configuração rápida"
+    },
+    "setup": {
+      "status": "Configuração",
+      "token": "Novo token de configuração",
+      "complete": "Concluir a configuração",
+      "reopen": "Reabrir a configuração",
+      "first-admin": "Primeiro administrador"
+    },
+    "invite": {
+      "test": "Testar um endereço a partir de um telemóvel",
+      "test-status": "Teste por telemóvel"
+    },
+    "stats": {
+      "live": "O que está a ser jogado agora",
+      "history": "Os últimos doze meses"
+    }
+  },
+  "params": {
+    "user": "Conta",
+    "roles": "Funções",
+    "owner": "Proprietário",
+    "quiz": "Quiz (id)",
+    "to": "Novo proprietário",
+    "bundle": "Pacote (zip, quiz.json ou folha Kahoot)",
+    "key": "Definição",
+    "limit": "Quantas",
+    "operation": "Operação",
+    "setting": "Definição",
+    "value": "Valor",
+    "all": "Todos",
+    "audience": "Público",
+    "name": "Nome",
+    "address": "Endereço",
+    "id": "Id",
+    "internet": "Internet",
+    "accessibility": "Acessibilidade",
+    "q": "Pesquisa",
+    "status": "Estado",
+    "orphans": "Ninguém os consegue alcançar",
+    "offset": "A partir de"
+  },
+  "columns": {
+    "name": "Nome",
+    "subject": "Assunto",
+    "email": "E-mail",
+    "roles": "Funções",
+    "granted": "Atribuídas",
+    "quizzes": "Quizzes",
+    "createdAt": "Criado",
+    "id": "Id",
+    "title": "Título",
+    "owner": "Proprietário",
+    "status": "Estado",
+    "questions": "Perguntas",
+    "slug": "Slug",
+    "revision": "Revisão",
+    "updatedAt": "Atualizado",
+    "holder": "Titular",
+    "claimedAt": "Reclamado",
+    "expiresAt": "Expira",
+    "why": "Motivo"
+  },
+  "effects": {
+    "write": "Alterações",
+    "destructive": "Destrói"
+  },
+  "run": {
+    "read": "Mostrar",
+    "write": "Executar",
+    "preview": "Pré-visualização",
+    "confirm": "Confirmar",
+    "confirmTitle": "Confirmar esta alteração?"
+  },
+  "form": {
+    "choose": "Escolher…"
+  },
+  "result": {
+    "done": "Concluído.",
+    "nothing-to-do": "Nada a fazer.",
+    "partial": "Concluído, com problemas.",
+    "preview": "O que faria:",
+    "none": "Nenhum.",
+    "download": "Guardar {{name}}"
+  },
+  "refusals": {
+    "unknown_operation": "Operação desconhecida.",
+    "forbidden": "Apenas administradores.",
+    "scope_read": "Apenas leitura: ADMIN_WEB_SCOPE=read.",
+    "local_mode_token": "Modo local: é necessário o token de administração.",
+    "locked": "Bloqueado por ADMIN_LOCK.",
+    "critical": "Crítico: nunca a partir da web.",
+    "invalid_params": "Parâmetros inválidos.",
+    "confirmation_invalid": "Confirmação expirada.",
+    "dry_run_unsupported": "Sem pré-visualização.",
+    "not_found": "Não encontrado.",
+    "conflict": "Conflito.",
+    "timeout": "Demorou demasiado tempo.",
+    "failed": "Falhou.",
+    "demo_read_only": "Demonstração pública: apenas leitura."
+  },
+  "quizzes": {
+    "search": "Procurar um quiz",
+    "owner": "Proprietário",
+    "everyone": "Todos",
+    "status": "Estado",
+    "anyStatus": "Qualquer",
+    "statuses": {
+      "draft": "Rascunho",
+      "ready": "Pronto",
+      "archived": "Arquivado"
+    },
+    "orphans": "Ninguém lhes pode aceder",
+    "none": "Nenhum quiz corresponde.",
+    "count_one": "{{count}} quiz",
+    "count_many": "{{count}} quizzes",
+    "count_other": "{{count}} quizzes",
+    "questions_one": "{{count}} pergunta",
+    "questions_many": "{{count}} perguntas",
+    "questions_other": "{{count}} perguntas",
+    "live": "Em jogo (PIN {{pin}})",
+    "unreachable": "O proprietário já não lhe pode aceder",
+    "close": "Fechar",
+    "columns": {
+      "quiz": "Quiz",
+      "owner": "Proprietário",
+      "updated": "Atualizado",
+      "actions": "Ações"
+    },
+    "actions": {
+      "quizzes_import": "Importar um quiz para uma conta",
+      "samples_load": "Adicionar os quizzes de amostra",
+      "sessions_purge": "Purgar sessões antigas",
+      "open": "Abrir",
+      "export": "Exportar",
+      "transfer": "Ceder",
+      "archive": "Arquivar",
+      "restore": "Restaurar",
+      "delete": "Eliminar"
+    },
+    "transfer": {
+      "title": "Ceder “{{title}}”",
+      "help": "Para outra conta: os multimédia usados apenas por este quiz e o respetivo histórico acompanham-no; {{owner}} mantém o resto.",
+      "search": "Nome, assunto ou e-mail"
+    },
+    "actionsFor": "Ações para {{title}}"
+  },
+  "audit": {
+    "filter": "Operação",
+    "empty": "Ainda não há nada no registo de auditoria.",
+    "newer": "Mais recentes",
+    "older": "Mais antigas",
+    "columns": {
+      "at": "Quando",
+      "who": "Quem",
+      "operation": "Operação",
+      "params": "Parâmetros",
+      "outcome": "Resultado"
+    },
+    "via": {
+      "cli": "Linha de comandos",
+      "api": "Web"
+    },
+    "outcomes": {
+      "done": "Concluído",
+      "nothing-to-do": "Nada a fazer",
+      "partial": "Parcialmente",
+      "refused": "Recusado",
+      "failed": "Falhou"
+    },
+    "anyOperation": "Todas as operações",
+    "previous": "O que substituiu"
+  },
+  "edit": {
+    "save": "Guardar",
+    "back": "Voltar ao .env",
+    "cancel": "Cancelar",
+    "accepts": "Aceita {{accepts}}.",
+    "remove": "Remover",
+    "add": "Adicionar",
+    "linkName": "Nome",
+    "linkUrl": "Endereço",
+    "kinds": {
+      "image": "Imagens",
+      "video": "Vídeos",
+      "audio": "Áudio"
+    },
+    "noLinks": "Sem biblioteca: o editor não mostra nenhuma (uma instância sem Internet).",
+    "saved": {
+      "live": "Guardado: aplica-se já.",
+      "next-room": "Guardado: aplica-se aos lobbies abertos a partir de agora.",
+      "restart": "Guardado: aplica-se no próximo reinício."
+    }
+  },
+  "overrides": {
+    "count_one": "{{count}} definição alterada aqui.",
+    "count_many": "{{count}} definições alteradas aqui.",
+    "count_other": "{{count}} definições alteradas aqui.",
+    "export": "Exportar como .env",
+    "exportHelp": "Para as fixar no .env (e depois as reverter aqui), ou para as mover para outra instância:",
+    "resetAll": "Reverter tudo"
+  },
+  "setup": {
+    "title": "A configurar esta instância",
+    "invite": "Esta instância ainda não está totalmente configurada.",
+    "inviteLink": "Configurá-la",
+    "closed": "Esta instância está configurada: o assistente está fechado (`qd setup.reopen` abre-o de novo, a partir de uma consola).",
+    "home": "Início",
+    "signIn": "Com um fornecedor de identidade, a configuração precisa de uma conta com sessão iniciada — o papel de administrador do fornecedor, para terminar.",
+    "signInLink": "Iniciar sessão",
+    "steps": "Passos",
+    "previous": "Anterior",
+    "next": "Seguinte",
+    "finish": "Concluir a configuração",
+    "finished": "A instância está configurada.",
+    "finishedHelp": "O assistente está fechado para sempre. Tudo o que aqui se definir pode ser alterado mais tarde na administração, conforme o ADMIN_WEB_SCOPE permitir.",
+    "token": {
+      "title": "Token de configuração",
+      "help": "Quem chega a uma instância nova não a deve possuir: fornece o token de configuração escrito nos registos da instância no arranque (ou dado por `qd setup.token` no contentor), ou o ADMIN_TOKEN da instância, se existir (no Render: as Variáveis de ambiente do serviço). O token de configuração funciona apenas uma vez e expira 24 horas depois de ter sido criado.",
+      "label": "Token",
+      "open": "Iniciar"
+    },
+    "public": {
+      "address": "Esta instância é acedida a partir da internet, em {{origin}}: não há rede local a definir. Testa este endereço a partir de um telemóvel com dados móveis e depois torna-o o endereço do convite.",
+      "access": "Acedida a partir da internet em modo local: quem tiver o seu endereço pode tomar o lugar de anfitrião e apresentar quizzes. Bloqueia-a com uma frase-passe quando tomares o lugar. Não guardes nada privado nela; as contas precisam de um fornecedor de identidade (AUTH_MODE=oidc).",
+      "tokenSet": "ADMIN_TOKEN está definido: a administração web mantém-se fechada a quem não o tiver.",
+      "tokenUnset": "Sem ADMIN_TOKEN, a administração web não altera nada depois de a configuração estar concluída."
+    },
+    "step": {
+      "usage": {
+        "title": "Utilização",
+        "help": "Três perguntas sobre como a instância será usada: cada resposta define várias definições de uma vez. Tudo pode ser ajustado nos passos seguintes, ou mais tarde na administração."
+      },
+      "health": {
+        "title": "Estado",
+        "help": "A base de dados, o Redis, as migrações, as pastas, as variáveis críticas. O que falhar aqui corrige-se no .env, reiniciando depois a instância."
+      },
+      "identity": {
+        "title": "Identidade",
+        "help": "O nome, o idioma, o logótipo, para onde levam as ligações de comentários."
+      },
+      "address": {
+        "title": "Endereço",
+        "help": "Os endereços oferecidos aos participantes (código QR, ligação de entrada) e um teste a partir de um telemóvel."
+      },
+      "access": {
+        "title": "Acesso",
+        "help": "Quem pode entrar. O modo de autenticação define-se no .env, antes do arranque."
+      },
+      "limits": {
+        "title": "Limites e ritmo",
+        "help": "As predefinições servem a maioria das instâncias: altera um valor apenas se a tua diferir."
+      },
+      "content": {
+        "title": "Conteúdo",
+        "help": "Os quizzes de amostra, prontos a apresentar, para o banco de um anfitrião."
+      },
+      "summary": {
+        "title": "Resumo",
+        "help": "O que está definido e de onde vem. Concluir fecha o assistente para sempre."
+      }
+    },
+    "phone": {
+      "title": "Testar a partir de um telemóvel",
+      "help": "O servidor não consegue saber se um telemóvel o alcança: só um telemóvel o consegue. Lê o código de um endereço com um telemóvel — no Wi-Fi dos convidados ou em dados móveis, como um participante estaria. Um endereço testado é oferecido primeiro.",
+      "start": "Testar este endereço",
+      "again": "Testar de novo",
+      "scan": "Lê com um telemóvel: a página indica a esse telemóvel que passou.",
+      "reached": "Alcançado a partir de um telemóvel ({{agent}}).",
+      "why": {
+        "title": "Não funcionou? As causas habituais",
+        "network": "Não é a mesma rede: um endereço local (192.168…, 10…) só responde a telemóveis nessa rede — o Wi-Fi dos convidados é muitas vezes outra; em dados móveis nunca responde.",
+        "isolation": "Convidados isolados: muitas redes Wi-Fi de convidados ou públicas impedem que os dispositivos se vejam uns aos outros. Usa o endereço público, ou uma rede sem isso.",
+        "firewall": "Uma firewall: a máquina pode recusar ligações na porta da aplicação.",
+        "public": "Um endereço público precisa de um nome a apontar para a máquina e da porta aberta a partir da internet (ou de um proxy reverso) — e de https para os telemóveis instalarem a aplicação.",
+        "docker": "Docker Desktop, uma rede em bridge: o contentor não consegue ver os endereços da própria máquina — define-os em HOST_LAN_IPS."
+      },
+      "expired": "Este teste expirou: inicia-o de novo.",
+      "adoptHelp": "Assim que um telemóvel alcançar um endereço, torna-o no endereço de convite da instância: todos os lobbies começam por ele (APP_PUBLIC_URL). Um anfitrião ainda pode escolher outro para um jogo.",
+      "adoptReadOnly": "A administração não pode alterar definições aqui: o endereço de convite da instância mantém-se como o operador o definiu (APP_PUBLIC_URL). Um anfitrião escolhe o endereço de cada jogo no lobby.",
+      "other": "Outro endereço",
+      "add": "Adicionar",
+      "current": "O endereço de convite da instância",
+      "use": "Usar para os convites"
+    },
+    "access": {
+      "firstAdmin": "Modo local: o nome que vai administrar a instância (inicia sessão com ele). As alterações a partir da web também precisam de ADMIN_TOKEN.",
+      "oidcAdmin": "Com um fornecedor de identidade, o papel de administrador vem dele (ou de `qd user:set-role`)."
+    },
+    "content": {
+      "samples": "Uma conta (o seu identificador — local:<name> em modo local — ou o seu e-mail): os quizzes de amostra vão para o seu banco."
+    },
+    "summary": {
+      "set": "Definido de forma diferente da predefinição",
+      "env": "O que foi definido aqui, como um excerto de .env — para o fixar lá:"
+    },
+    "blocked": "Um problema bloqueante acima: corrige-o (em .env, depois reinicia), verifica de novo, e o assistente continua."
+  },
+  "usage": {
+    "preview": "O que estas respostas definem:",
+    "nothing": "Nada a alterar.",
+    "apply": "Aplicar",
+    "applied": "Aplicado: os passos seguintes mostram-no.",
+    "skipped": {
+      "locked": "deixado como estava: bloqueado por ADMIN_LOCK",
+      "not-applicable": "deixado como estava: só com um fornecedor de identidade (AUTH_MODE=oidc)"
+    },
+    "internet": {
+      "question": "Esta instância acede à Internet?",
+      "answers": {
+        "connected": {
+          "title": "Sim",
+          "help": "O editor oferece bibliotecas multimédia gratuitas online."
+        },
+        "offline": {
+          "title": "Não",
+          "help": "Só uma rede local: sem ligações a bibliotecas online. Testa o endereço a partir de um telemóvel nos passos seguintes."
+        }
+      }
+    },
+    "audience": {
+      "question": "Quem joga?",
+      "answers": {
+        "colleagues": {
+          "title": "Colegas, amigos",
+          "help": "As definições predefinidas."
+        },
+        "class": {
+          "title": "Uma turma, uma formação",
+          "help": "Os participantes iniciam sessão com a sua conta."
+        },
+        "public": {
+          "title": "O público, um grande evento",
+          "help": "Aberto a todos — com um fornecedor de identidade — e mais tempo para o áudio e os vídeos carregarem numa Wi-Fi congestionada."
+        },
+        "other": {
+          "title": "Um pouco de tudo, outro",
+          "help": "Nada é alterado: define o que precisares nos próximos passos."
+        }
+      }
+    },
+    "accessibility": {
+      "question": "Alguns participantes precisam de algo mais simples?",
+      "answers": {
+        "standard": {
+          "title": "Não",
+          "help": "As definições predefinidas."
+        },
+        "adapted": {
+          "title": "Sim",
+          "help": "Sem transições, mais tempo para ler."
+        }
+      }
+    }
+  },
+  "stats": {
+    "live": {
+      "title": "Em direto",
+      "updated": "Atualizado às {{time}}",
+      "stale": "Não foi possível ler novamente — dados de {{ago}}",
+      "games": "Jogos em curso",
+      "players": "Participantes ligados",
+      "none": "Nenhum jogo em curso neste momento.",
+      "lobby_one": "{{count}} no lobby",
+      "lobby_many": "{{count}} no lobby",
+      "lobby_other": "{{count}} no lobby",
+      "playing_one": "{{count}} a ser jogado",
+      "playing_many": "{{count}} a serem jogados",
+      "playing_other": "{{count}} a serem jogados"
+    },
+    "columns": {
+      "quiz": "Quiz",
+      "host": "Anfitrião",
+      "progress": "Onde está",
+      "players": "Participantes",
+      "since": "Aberto",
+      "month": "Mês"
+    },
+    "pin": "PIN {{pin}}",
+    "phase": {
+      "lobby": "Lobby",
+      "question": "Pergunta {{index}} de {{total}}"
+    },
+    "instance": {
+      "title": "A instância",
+      "accounts": "Contas",
+      "quizzes": "Quizzes prontos a jogar",
+      "media": "Multimédia",
+      "mediaDetail_one": "{{count}} ficheiro",
+      "mediaDetail_many": "{{count}} ficheiros",
+      "mediaDetail_other": "{{count}} ficheiros",
+      "history": "Jogos disputados",
+      "lastGame": "o último terminou há {{ago}}",
+      "noGame": "ainda nenhum",
+      "hosts_one": "{{count}} anfitrião",
+      "hosts_many": "{{count}} anfitriões",
+      "hosts_other": "{{count}} anfitriões",
+      "admins_one": "{{count}} administrador",
+      "admins_many": "{{count}} administradores",
+      "admins_other": "{{count}} administradores",
+      "drafts_one": "{{count}} rascunho",
+      "drafts_many": "{{count}} rascunhos",
+      "drafts_other": "{{count}} rascunhos",
+      "archived_one": "{{count}} arquivado",
+      "archived_many": "{{count}} arquivados",
+      "archived_other": "{{count}} arquivados"
+    },
+    "history": {
+      "title": "Nos últimos 12 meses",
+      "none": "Nenhum jogo foi jogado nos últimos 12 meses.",
+      "games": "Jogos",
+      "players": "Participantes",
+      "success": "Taxa de sucesso",
+      "withAccount": "Participantes com conta",
+      "accounts_one": "{{count}} com conta",
+      "accounts_many": "{{count}} com conta",
+      "accounts_other": "{{count}} com conta",
+      "guests_one": "{{count}} convidado",
+      "guests_many": "{{count}} convidados",
+      "guests_other": "{{count}} convidados",
+      "byMonth": "Por mês",
+      "top": {
+        "quizzes": "Quizzes mais jogados",
+        "hosts": "Anfitriões mais ativos"
+      },
+      "oldest": "O histórico começa em {{date}}: os jogos mais antigos são eliminados."
+    }
+  },
+  "accounts": {
+    "search": "Procurar uma conta (nome, identificador, e-mail)",
+    "role": "Função",
+    "anyRole": "Qualquer função",
+    "roles": {
+      "admin": "Administrador",
+      "host": "Anfitrião do quiz",
+      "player": "Participante"
+    },
+    "none": "Nenhuma conta corresponde.",
+    "count_one": "{{count}} conta",
+    "count_many": "{{count}} contas",
+    "count_other": "{{count}} contas",
+    "columns": {
+      "account": "Conta",
+      "roles": "Funções",
+      "quizzes": "Quizzes",
+      "games": "Jogos apresentados",
+      "created": "Criada",
+      "actions": "Ações"
+    },
+    "grantedHere": "Atribuída pela administração",
+    "actionsFor": "Ações para {{name}}",
+    "editRoles": "Atribuir ou revogar uma função…",
+    "rolesTitle": "Funções atribuídas a {{name}}",
+    "rolesHelp": "O que a administração atribui, para além do que o fornecedor de identidade dá: essas funções mantêm-se independentemente do que estiver marcado aqui.",
+    "rolesHint": {
+      "host": "Cria quizzes e apresenta jogos.",
+      "admin": "Acede à administração."
+    },
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "seat": {
+      "title": "Lugar de anfitrião",
+      "held": "Ocupado por {{name}}, desde {{since}}",
+      "free": "Livre: o próximo a reclamá-lo apresenta.",
+      "release": "Libertar o lugar"
+    }
+  },
+  "health": {
+    "problems_one": "{{count}} problema a ver",
+    "problems_many": "{{count}} problemas a ver",
+    "problems_other": "{{count}} problemas a ver",
+    "allGood": "Tudo em ordem",
+    "checked_one": "{{count}} verificação concluída",
+    "checked_many": "{{count}} verificações concluídas",
+    "checked_other": "{{count}} verificações concluídas",
+    "again": "Verificar novamente",
+    "migrations": {
+      "title": "Migrações da base de dados",
+      "applied_one": "{{count}} aplicada",
+      "applied_many": "{{count}} aplicadas",
+      "applied_other": "{{count}} aplicadas",
+      "pending_one": "{{count}} pendente",
+      "pending_many": "{{count}} pendentes",
+      "pending_other": "{{count}} pendentes",
+      "failed_one": "{{count}} falhada",
+      "failed_many": "{{count}} falhadas",
+      "failed_other": "{{count}} falhadas",
+      "list": "Migrações aplicadas, mais recentes primeiro"
+    },
+    "version": {
+      "title": "Versão",
+      "current": "Esta instância: {{version}}",
+      "available": "{{version}} disponível desde {{date}}",
+      "upToDate": "A versão estável mais recente",
+      "dev": "Uma versão de desenvolvimento: sem comparação",
+      "none": "Ainda sem versão estável publicada",
+      "off": "Verificação de atualizações desativada (UPDATE_CHECK)",
+      "failed": "O GitHub não respondeu: a versão mais recente é desconhecida",
+      "checked": "Última verificação {{when}}",
+      "details": "Ver a atualização"
+    },
+    "level": {
+      "ok": "OK",
+      "warn": "Aviso",
+      "fail": "Problema"
+    }
+  },
+  "doctor": {
+    "group": {
+      "environment": "Ambiente",
+      "database": "Base de dados",
+      "redis": "Redis",
+      "media": "Multimédia",
+      "oidc": "Fornecedor de identidade (OIDC)"
+    },
+    "issue": {
+      "unreadable": "{{key}}: não pode ser lido — é usado o valor predefinido.",
+      "out-of-bounds": "{{key}}: fora do intervalo aceite — usado tal como está por agora."
+    },
+    "unset": "{{key}} não está definido.",
+    "postgres_ok": "PostgreSQL acessível",
+    "postgres_superuser": "O QuizDock liga-se como superutilizador do PostgreSQL. No servidor, ./quizdock db:roles dá-lhe uma função própria, com uma cópia de segurança feita primeiro.",
+    "migrations_applied_one": "{{count}} migração aplicada",
+    "migrations_applied_many": "{{count}} migrações aplicadas",
+    "migrations_applied_other": "{{count}} migrações aplicadas",
+    "migrations_pending_one": "{{count}} migração pendente: executa o passo migrate.",
+    "migrations_pending_many": "{{count}} migrações pendentes: executa o passo migrate.",
+    "migrations_pending_other": "{{count}} migrações pendentes: executa o passo migrate.",
+    "migrations_failed_one": "{{count}} migração falhada: consulta prisma migrate resolve.",
+    "migrations_failed_many": "{{count}} migrações falhadas: consulta prisma migrate resolve.",
+    "migrations_failed_other": "{{count}} migrações falhadas: consulta prisma migrate resolve.",
+    "postgres_failed": "PostgreSQL inacessível: {{error}}",
+    "redis_ok": "Redis acessível",
+    "redis_failed": "Redis inacessível: {{error}}",
+    "dir_ok": "{{dir}} é gravável",
+    "dir_failed": "{{dir}}: {{error}}",
+    "participants_open": "Participantes: contas ou acesso aberto, escolhido em cada arranque",
+    "participants_accounts": "Participantes: contas obrigatórias (ALLOW_ANONYMOUS_PARTICIPANTS não definida)",
+    "provider_internal": "Fornecedor alcançado em {{url}} a partir do servidor",
+    "discovery_ok": "Descoberta OK — endpoint de token {{url}}",
+    "discovery_failed": "A descoberta de {{url}} falhou ({{error}}): define OIDC_INTERNAL_URL se o emissor não é acessível a partir do servidor.",
+    "jwks_ok_one": "Chaves de assinatura acessíveis ({{count}} chave)",
+    "jwks_ok_many": "Chaves de assinatura acessíveis ({{count}} chaves)",
+    "jwks_ok_other": "Chaves de assinatura acessíveis ({{count}} chaves)",
+    "jwks_failed": "Chaves de assinatura {{url}}: {{error}}",
+    "deprecated": {
+      "roles-in-access-token": "Funções lidas do token de acesso: o token de ID não tem a claim de funções (última vez {{last}}). Pede ao fornecedor que as inclua no token de ID; isto termina na versão 1.0.",
+      "bearer-unproven": "Um token Bearer aceito apenas pelas suas claims (última vez {{last}}). Pede ao fornecedor que marque os seus tokens de acesso (RFC 9068) ou dá à QuizDock um cliente confidencial; isto termina na versão 1.0."
+    }
+  },
+  "demoReadOnly": "Demonstração pública: a administração é apresentada tal como está e nada pode ser alterado nela. Na tua própria instância, é tua.",
+  "branding": {
+    "intro": "Quem é a instância: o seu nome, a sua língua, o seu logótipo, para onde vai o feedback. Cada linha é uma variável de ambiente, alterada aqui como a página de Definições o faz.",
+    "APP_NAME": "Nome da aplicação",
+    "APP_NAME_hint": "Mostrado no cabeçalho, nos títulos dos separadores e na aplicação instalada.",
+    "APP_LANG": "Idioma da interface",
+    "APP_LANG_hint": "A língua da interface para quem não tiver escolhido a sua.",
+    "APP_LOGO_URL": "Logótipo",
+    "APP_LOGO_URL_hint": "Um ficheiro logo.svg (ou .png…) na pasta branding/, ou um endereço https aqui.",
+    "APP_FEEDBACK_URL": "Para onde apontam as ligações de comentários",
+    "APP_FEEDBACK_URL_hint": "As ligações “Diz-nos” na página inicial; nenhum valor esconde-as.",
+    "logoDefault": "O do QuizDock, até a instância fornecer o seu.",
+    "css": "O teu CSS",
+    "cssHint": "Um branding/override.css é carregado em último lugar, para o que estas definições não cobrem."
+  },
+  "look": {
+    "intro": "Como fica a aplicação: as suas cores, a letra, os cantos e os fundos das suas páginas de demonstração. Guardado na base de dados, alterado apenas aqui. Um quiz nos ecrãs em direto mantém o aspeto do seu próprio tema.",
+    "saving": "A guardar…",
+    "saved": "Guardado: cada visitante o vê a partir da página seguinte que abrir.",
+    "reset": "Voltar ao aspeto da QuizDock",
+    "colours": "Cores",
+    "primary": "Cor principal",
+    "primaryHint": "Botões, os filtros selecionados, o anel de foco; o seu texto é branco. A mesma cor no modo claro e no modo escuro.",
+    "accent": "Cor de destaque",
+    "accentHint": "Ligações e a marca da página atual. Por predefinição, a cor principal. Como texto na página escura, é clareada até se ler confortavelmente (7:1).",
+    "button": "Botão",
+    "link": "Uma ligação",
+    "whiteText": "Texto branco",
+    "onLight": "Na página clara",
+    "onDark": "Na página escura",
+    "corners": "Cantos",
+    "radius": {
+      "square": "Quadrado",
+      "standard": "Padrão",
+      "rounded": "Arredondado"
+    },
+    "cornerSample": {
+      "card": "Cartão",
+      "button": "Botão",
+      "field": "Campo"
+    },
+    "showcase": "Fundos de demonstração",
+    "showcaseHint": "Apenas nas páginas inicial, de entrada, de início de sessão, de erro e de não encontrado; as páginas de trabalho mantêm-se simples.",
+    "mode": {
+      "none": "Nenhuma",
+      "logo": "Marca de água do logótipo",
+      "picture": "Imagem"
+    },
+    "logoHint": "A forma do logótipo da marca — o do QuizDock até a instância definir o seu — na cor do texto, esbatido, centrado.",
+    "size": "Tamanho",
+    "opacity": "Opacidade",
+    "accessibility": "Acessibilidade",
+    "accessible": "Acessível",
+    "accessibilityHint": "Medido nas cores, nunca declarado; apenas um aspeto acessível o diz.",
+    "checksMet": "{{met}} de {{total}} verificações cumpridas",
+    "check": {
+      "button_text_contrast": "O texto branco nos botões principais atinge 4,5:1",
+      "primary_on_light": "A cor principal destaca-se da página (3:1)",
+      "primary_on_dark": "A cor principal destaca-se também da página escura (3:1)",
+      "link_on_light": "As ligações no tom de acento leem-se na página (4,5:1)",
+      "link_on_dark": "As ligações leem-se também na página escura (4.5:1)"
+    },
+    "preview": {
+      "label": "Pré-visualização",
+      "home": "Início",
+      "join": "Entrar",
+      "login": "Iniciar sessão",
+      "notFound": "Não encontrado",
+      "quizzes": "Os meus quizzes",
+      "light": "Claro",
+      "dark": "Escuro",
+      "plain": "Uma página de trabalho mantém-se simples: sem fundo de demonstração."
+    },
+    "colorMode": "Claro ou escuro",
+    "colorModes": {
+      "auto": "Cada dispositivo escolhe",
+      "light": "Sempre claro",
+      "dark": "Sempre escuro"
+    },
+    "colorModeHint": "Cada dispositivo segue o seu sistema, ou o que a pessoa escolher no menu da conta; se for imposto, o menu deixa de o oferecer. Os ecrãs em direto não são afetados: o tema do quiz veste-os."
+  }
+}

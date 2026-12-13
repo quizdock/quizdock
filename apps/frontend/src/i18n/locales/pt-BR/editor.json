@@ -1,1 +1,862 @@
-{}
+{
+  "loading": "Carregando…",
+  "notFound": "Quiz não encontrado.",
+  "questionType": {
+    "single_choice": "Múltipla escolha (resposta única)",
+    "multiple_choice": "Múltipla escolha (múltiplas respostas)",
+    "true_false": "Verdadeiro / Falso",
+    "text_input": "Resposta em texto",
+    "numeric": "Numérica",
+    "ordering": "Reordenar",
+    "poll": "Enquete",
+    "image_choice": "Escolha por imagem"
+  },
+  "header": {
+    "history": "Histórico",
+    "deleteQuiz": "Excluir quiz",
+    "preview": "Pré-visualização",
+    "export": "Exportar",
+    "exportError": "Não foi possível exportar o quiz.",
+    "more": "Mais"
+  },
+  "settings": {
+    "title": "Configurações",
+    "dialogTitle": "Configurações do quiz",
+    "titleLabel": "Título",
+    "descriptionLabel": "Descrição",
+    "descriptionPlaceholder": "Descrição (opcional)…",
+    "save": "Salvar",
+    "soundLegend": "Áudio",
+    "soundTailSummary": "{{tail}} s de pausa",
+    "mediaTailLabel": "Pausa após uma mídia",
+    "mediaTailHelp": "Quando o áudio ou o vídeo de uma pergunta dura mais que o cronômetro, a pergunta é esticada até o fim da mídia mais esta pausa: nada é cortado no meio.",
+    "seconds": "s",
+    "sharingLegend": "Idioma e compartilhamento",
+    "feedbackDescription": "O que os participantes acham do quiz: ao final de uma partida, eles podem dar uma nota de 0 a 5 e deixar um comentário.",
+    "themeDescription": "A aparência do quiz na projeção e nos celulares dos participantes, do lobby ao pódio.",
+    "soundTailDescription": "A pausa mantida após o áudio ou o vídeo de uma pergunta antes de continuar. O nível do som e quem ouve o áudio são definidos no lobby.",
+    "sharingDescription": "O idioma em que o quiz está escrito e quem pode vê-lo. Uma licença e etiquetas permitem oferecê-lo como modelo.",
+    "sharingSummary_one": "{{license}} · {{count}} etiqueta",
+    "sharingSummary_many": "{{license}} · {{count}} etiquetas",
+    "sharingSummary_other": "{{license}} · {{count}} etiquetas",
+    "noLicense": "Sem licença",
+    "languageLabel": "Idioma",
+    "languageHelp": "O idioma em que o quiz está escrito. Os participantes o veem nos modelos, e uma loja filtra por ele.",
+    "licenseLabel": "Licença",
+    "licenseHelp": "Os termos sob os quais outros podem reutilizar o quiz. Obrigatória para oferecê-lo como modelo. Você precisa ter os direitos sobre o conteúdo e a mídia dele.",
+    "license": {
+      "cc0": "CC0 — sem condições",
+      "ccBy": "CC BY 4.0 — dar crédito ao autor",
+      "ccBySa": "CC BY-SA 4.0 — crédito e compartilhamento pela mesma licença"
+    },
+    "tagsLabel": "Tags",
+    "tagsPlaceholder": "Adicionar uma etiqueta…",
+    "tagsHelp": "Até 5 palavras-chave para encontrar o quiz entre os modelos. Pressione Enter para adicionar uma.",
+    "removeTag": "Remover a etiqueta {{tag}}",
+    "saveError": "Não foi possível salvar a alteração.",
+    "sharedLabel": "Compartilhar com os outros anfitriões da instância",
+    "sharedHelp": "Eles o veem nos quizzes deles, apenas para leitura: podem apresentá-lo sem salvar resultados ou criar a própria cópia a partir dele. Desmarcado, ele continua sendo só seu.",
+    "sharedOn": "Compartilhado",
+    "sharedOff": "Privado",
+    "saving": "Salvando…",
+    "saved": "Salvo"
+  },
+  "broadcast": {
+    "fullCaptureHelp": "Mantém os detalhes das respostas de cada participante (acompanhamento individual). Ative antes de apresentar.",
+    "publish": "Publicar (pronto)",
+    "presenting": "Iniciando…",
+    "present": "Apresentar",
+    "backToDraft": "Voltar para rascunho",
+    "archive": "Arquivar",
+    "restore": "Restaurar",
+    "fullCaptureNext": "Registro completo das respostas na próxima vez que for jogado"
+  },
+  "feedback": {
+    "enableLabel": "Permitir feedback dos participantes",
+    "enableHelp": "Um painel de avaliação é oferecido ao final do quiz, sempre que ele for jogado.",
+    "title": "Feedback dos participantes",
+    "off": "Desligado",
+    "empty": "Ainda sem feedback.",
+    "anonymous": "Anônimo",
+    "starsAriaLabel": "{{value}} de 5",
+    "seeAll_one": "Ver a avaliação",
+    "seeAll_many": "Ver todas as {{count}} avaliações",
+    "seeAll_other": "Ver todas as {{count}} avaliações",
+    "backToEditor": "Voltar ao editor",
+    "loadError": "Não foi possível carregar as avaliações.",
+    "noneForFilter": "Nenhuma avaliação com essa nota.",
+    "count_one": "{{count}} avaliação",
+    "count_many": "{{count}} avaliações",
+    "count_other": "{{count}} avaliações"
+  },
+  "questions": {
+    "title": "Perguntas ({{count}})",
+    "add": "Adicionar",
+    "moveUp": "Mover para cima",
+    "moveDown": "Mover para baixo",
+    "deleteQuestion": "Excluir pergunta",
+    "dragHandle": "Arraste para reordenar",
+    "itemsCount_one": "{{count}} item",
+    "itemsCount_many": "{{count}} itens",
+    "itemsCount_other": "{{count}} itens",
+    "formTitle": "Pergunta",
+    "empty": "Nenhuma pergunta. Adicione uma!",
+    "collapseList": "Recolher a lista",
+    "expandList": "Expandir a lista",
+    "unfinished": "Incompleta",
+    "itemActions": "Ações de “{{label}}”"
+  },
+  "slides": {
+    "formTitle": "Slide",
+    "add": "Adicionar um slide",
+    "kind": "Slide",
+    "deleteSlide": "Excluir o slide",
+    "durationManual": "manual"
+  },
+  "slideForm": {
+    "bodyPlaceholder": "Texto a exibir…",
+    "contrastLegend": "Contraste do texto",
+    "tone": {
+      "light": "Texto claro",
+      "dark": "Texto escuro"
+    },
+    "outline": "Contorno (halo, como legendas)",
+    "displayLegend": "Avanço automático (modo automático)",
+    "displayDelayLabel": "Duração (s)",
+    "display": {
+      "default": "Duração padrão (5 s)",
+      "manual": "Manual: o anfitrião clica",
+      "custom": "Duração personalizada…"
+    },
+    "displayHint": "No modo manual, o anfitrião sempre avança manualmente.",
+    "invalidError": "Um slide precisa de um título, algum conteúdo ou uma mídia.",
+    "submitAdd": "Adicionar",
+    "submitUpdate": "Salvar",
+    "blocksLegend": "Conteúdo",
+    "block": {
+      "heading": "Título",
+      "subheading": "Subtítulo",
+      "text": "Texto",
+      "image": "Imagem",
+      "columns2": "2 colunas",
+      "columns3": "3 colunas",
+      "media": "Mídia"
+    },
+    "dragBlock": "Arraste para reordenar o bloco",
+    "removeBlock": "Remover o bloco",
+    "headingLevel": "Nível",
+    "headingPlaceholder": "Título…",
+    "imageSize": "Tamanho",
+    "imageAlign": "Alinhamento",
+    "size": {
+      "small": "Pequeno",
+      "medium": "Médio",
+      "large": "Grande",
+      "full": "Largura total"
+    },
+    "align": {
+      "left": "Esquerda",
+      "center": "Centro",
+      "right": "Direita"
+    },
+    "ratio": "Divisão de colunas",
+    "textAlign": "Alinhamento do texto",
+    "previewLegend": "Pré-visualização",
+    "hidePreview": "Ocultar",
+    "showPreview": "Mostrar",
+    "textSize": "Tamanho do texto",
+    "sizeShort": {
+      "small": "S",
+      "medium": "M",
+      "large": "L"
+    },
+    "titleEdit": "Editar slide",
+    "titleAdd": "Novo slide",
+    "mediaLegend": "Mídia do slide",
+    "videoCover": "Preenche o slide atrás do conteúdo (recortada para a tela).",
+    "videoLoop": "Repetir",
+    "videoLoopHint": "Reproduz enquanto o slide é exibido. Desativado: reproduz uma vez e permanece no último quadro — o slide aguarda seu fim no modo automático.",
+    "videoSound": "Áudio",
+    "videoSoundHint": "Reproduz o próprio áudio do vídeo. Desativado: sem som, e o slide pode ter um áudio próprio.",
+    "audioExcludesVideoSound": "O slide já tem um áudio: um de cada vez. Remova-o para ativar o do vídeo.",
+    "variablesLegend": "Variáveis",
+    "variablesHint": "Escreva uma em um título ou texto: ela é substituída onde o slide for exibido. As do quiz aparecem preenchidas na pré-visualização, as do lobby quando o quiz for jogado.",
+    "variablesInsert": "Inserir uma variável",
+    "variablesGroup": {
+      "quiz": "Quiz",
+      "room": "Lobby"
+    },
+    "variables": {
+      "title": "O título do quiz",
+      "description": "A descrição do quiz",
+      "questions": "Quantas perguntas ele tem",
+      "author": "Seu autor",
+      "tags": "Suas etiquetas",
+      "license": "Sua licença",
+      "room": "O nome do lobby",
+      "host": "O nome do anfitrião",
+      "pin": "O PIN do lobby",
+      "join": "O endereço para entrar (host/join)",
+      "players": "Quantos participantes estão conectados",
+      "question": "O número da pergunta que vem depois do slide",
+      "total": "Quantas perguntas o quiz tem",
+      "remaining": "Quantas perguntas faltam, incluindo a próxima",
+      "date": "A data de hoje",
+      "time": "A hora"
+    },
+    "blockRemoved": "Bloco removido.",
+    "undo": "Desfazer",
+    "emptySkipped": "Vazio — ignorado ao salvar.",
+    "moveToDraft": {
+      "title": "Salvar este slide vazio?",
+      "description": "Este quiz está publicado, então pode ser apresentado a qualquer momento: um slide precisa mostrar alguma coisa. Volte o quiz para rascunho para salvá-lo como está, ou continue editando."
+    },
+    "media": {
+      "onlyOne": "Uma mídia por slide: ela já está colocada.",
+      "state": {
+        "none": "Onde fica a imagem ou o vídeo do slide: adicione uma na linha do tempo abaixo.",
+        "image": "A imagem do slide, definida na linha do tempo abaixo, aparece aqui.",
+        "video": "O vídeo do slide, definido na linha do tempo abaixo, toca aqui.",
+        "behind": "A mídia do slide está atrás dos blocos: este bloco não é usado. Escolha Mídia acima ou Mídia abaixo em Layouts para colocá-la aqui.",
+        "alone": "A mídia do slide é exibida sozinha: este bloco não é usado."
+      },
+      "imageBlock": "Um bloco de imagem antigo: a imagem de um slide agora é a sua mídia, definida na linha do tempo e posicionada por um bloco de Mídia.",
+      "adopt": "Torná-la a mídia do slide",
+      "adoptRefused": "O slide já tem uma imagem ou um vídeo."
+    }
+  },
+  "formSaved": "Salvo",
+  "discardConfirm": {
+    "title": "Descartar alterações?",
+    "description": "As alterações não salvas serão perdidas.",
+    "confirmLabel": "Descartar",
+    "discardAndContinue": "Descartar e continuar",
+    "saveAndContinue": "Salvar e continuar",
+    "saveAndClose": "Salvar e fechar"
+  },
+  "emptyPane": {
+    "emptyTitle": "Este quiz está vazio",
+    "emptyHint": "Comece com uma pergunta, ou com um slide de introdução.",
+    "selectTitle": "Nada selecionado",
+    "selectHint": "Escolha um item na lista para editá-lo."
+  },
+  "deleteConfirm": {
+    "title": "Excluir este quiz?",
+    "description": "“{{title}}” e suas perguntas serão excluídos permanentemente. Esta ação não pode ser desfeita.",
+    "confirmLabel": "Excluir"
+  },
+  "archiveConfirm": {
+    "title": "Arquivar este quiz?",
+    "description": "“{{title}}” não poderá mais ser apresentado e sai da lista (seu filtro o exibe novamente). Restaurado, ele volta como rascunho, para publicar de novo.",
+    "confirmLabel": "Arquivar"
+  },
+  "questionForm": {
+    "typeLabel": "Tipo",
+    "promptLabel": "Pergunta",
+    "promptPlaceholder": "Sua pergunta…",
+    "timingLegend": "Tempo",
+    "pointsLegend": "Pontos",
+    "answerExplanationLabel": "Explicação da resposta (exibida com a resposta certa)",
+    "answerExplanationPlaceholder": "Por que esta é a resposta certa… (opcional)",
+    "revealDelayLabel": "Resposta exibida por (s)",
+    "revealDelayPlaceholder": "auto",
+    "revealDelayHint": "No modo automático: por quanto tempo a resposta certa permanece na tela antes de continuar. Vazio = a configuração da instância.",
+    "waveformSizeLabel": "Tamanho da forma de onda",
+    "waveformSizeHint": "Qual a espessura da forma de onda do áudio na projeção e nos celulares.",
+    "waveformPreview": "Pré-visualização da forma de onda",
+    "waveformHiddenNote": "Oculta na projeção e nos celulares — o áudio continua tocando, e o seu console ainda a exibe.",
+    "waveformSize": {
+      "S": "Pequena",
+      "M": "Média",
+      "L": "Grande",
+      "hidden": "Oculta"
+    },
+    "pointsLabel": "Pontos",
+    "pointsMode": {
+      "standard": "Padrão",
+      "double": "Dobrada",
+      "fixed": "Fixa (sem bônus de velocidade)"
+    },
+    "optionsLegend": "Opções de resposta",
+    "optionAriaLabel": "opção {{index}}",
+    "dragOption": "Arraste para reordenar a opção",
+    "optionPlaceholder": "Opção {{index}}",
+    "orderAriaLabel": "Posição da resposta {{index}} na ordem correta",
+    "correct": "Correta",
+    "removeOption": "Remover a opção {{index}}",
+    "addOption": "Adicionar uma opção",
+    "acceptedAnswersLegend": "Respostas aceitas",
+    "answerAriaLabel": "resposta {{index}}",
+    "removeAnswer": "Remover a resposta {{index}}",
+    "addAnswer": "Adicionar uma resposta",
+    "numericValueLabel": "Valor-alvo",
+    "numericToleranceLabel": "Tolerância ±",
+    "submitUpdate": "Salvar",
+    "submitAdd": "Adicionar",
+    "invalidError": "Pergunta inválida.",
+    "scoringLabel": "Pontuação",
+    "scoring": {
+      "multiple_choice": {
+        "standard": "Tudo ou nada",
+        "partial": "Pontuação parcial"
+      },
+      "ordering": {
+        "standard": "Tudo ou nada",
+        "partial": "Pontuação parcial"
+      },
+      "text_input": {
+        "standard": "Correspondência exata",
+        "lenient": "Tolerar erros de digitação"
+      },
+      "numeric": {
+        "standard": "Dentro da tolerância",
+        "closest": "Ganha a resposta mais próxima"
+      },
+      "image_choice": {
+        "standard": "Tudo ou nada",
+        "partial": "Pontuação parcial"
+      }
+    },
+    "scoringHelp": {
+      "multiple_choice": {
+        "standard": "Tudo ou nada: todas as respostas certas marcadas, e nenhuma errada.",
+        "partial": "Pontuação parcial: cada marcação certa vale sua parte, cada marcação errada cancela uma."
+      },
+      "ordering": {
+        "standard": "Tudo ou nada: todos os itens no lugar certo.",
+        "partial": "Pontuação parcial: fração dos elementos na posição certa."
+      },
+      "text_input": {
+        "standard": "Correspondência exata, desconsiderando maiúsculas e acentos.",
+        "lenient": "Tolerar erros de digitação: uma edição de até 5 letras, duas além disso (após normalização de maiúsculas e acentos)."
+      },
+      "numeric": {
+        "standard": "Dentro da tolerância conta como certa; os pontos escalam com a velocidade.",
+        "closest": "Ganha a resposta mais próxima: pontuada na revelação — exata (dentro da tolerância) = pontos totais, depois 75 / 50 / 30 %, 10 % além disso; sem bônus de velocidade."
+      },
+      "image_choice": {
+        "standard": "Tudo ou nada: todas as imagens certas marcadas, e nenhuma errada.",
+        "partial": "Pontuação parcial (várias imagens certas): cada marcação certa vale sua parte, cada marcação errada cancela uma."
+      }
+    },
+    "removeOptionConfirm": {
+      "title": "Remover esta opção?",
+      "description": "“{{label}}” será removida da pergunta.",
+      "confirmLabel": "Remover"
+    },
+    "titleEdit": "Editar pergunta",
+    "titleAdd": "Nova pergunta",
+    "stretchedTime": "A mídia dura {{media}} s: a pergunta durará {{total}} s (fim da mídia + a pausa de {{tail}} s do quiz).",
+    "listenFirstLabel": "Iniciar o cronômetro quando a mídia terminar",
+    "listenFirstHint": "Ouvir primeiro, depois responder: ninguém pode responder enquanto o áudio ou o vídeo toca, e todos têm o tempo integral para pensar depois.",
+    "listenFirstTime": "A mídia toca {{media}} s, depois começam os {{time}} s de resposta.",
+    "promptImageNotice": "Esta imagem no texto da pergunta ficaria melhor na mídia da pergunta: emoldurada em todas as telas, com zoom no celular, carregada com antecedência.",
+    "promptImageMove": "Mover para a mídia",
+    "imagesLegend": "Imagens",
+    "imageCountLabel": "Quantas",
+    "multiSelectLabel": "Várias respostas certas",
+    "multiSelectHint": "Os participantes marcam todas as imagens certas e enviam — pontuada como uma múltipla escolha.",
+    "imageCropNote": "Cada imagem é recortada para preencher seu bloco, como a projeção a mostra.",
+    "imageAdd": "Adicionar uma imagem",
+    "imageRequired": "Escolha uma imagem para esta resposta.",
+    "imageAltLabel": "Texto alternativo",
+    "imageAltAria": "Texto alternativo da imagem {{index}}",
+    "imageAltPlaceholder": "O que a imagem mostra, para quem não pode vê-la",
+    "imageAltRequired": "Descreva a imagem: é a resposta para quem não pode vê-la.",
+    "imageCountConfirm": {
+      "title": "Manter apenas 2 imagens?",
+      "description": "As duas últimas respostas e suas imagens serão removidas.",
+      "confirmLabel": "Remover"
+    },
+    "trueOption": "Verdadeiro",
+    "falseOption": "Falso",
+    "clampedTime": "Ajustado para {{value}} s: uma pergunta dura de {{min}} a {{max}} s.",
+    "clampedReveal": "Ajustado para {{value}} s: a pausa dura de {{min}} a {{max}} s.",
+    "addOptionMax": "Máximo de {{max}} respostas",
+    "addAnswerMax": "Máximo de {{max}} respostas",
+    "moveToDraft": {
+      "title": "Salvar esta pergunta inacabada?",
+      "description": "Este quiz está publicado, então pode ser apresentado a qualquer momento: ele aceita apenas perguntas completas. Volte-o para rascunho para salvar esta como está, ou continue editando.",
+      "confirmLabel": "Mover para rascunho e salvar",
+      "cancelLabel": "Continuar editando"
+    },
+    "optionActions": "Ações da opção {{index}}",
+    "removeOptionShort": "Remover",
+    "ticksCleared": "O tipo mudou: as respostas corretas foram desmarcadas. Marque-as novamente sob as novas regras.",
+    "numericLegend": "Resposta",
+    "decimalsAllowed": "Decimais são permitidos: 3.14, 0.5…",
+    "place_ordinal_one": "{{count}}.º",
+    "place_ordinal_other": "{{count}}.º",
+    "mediaPosition": {
+      "bottom": "Abaixo do texto",
+      "top": "Acima do texto",
+      "left": "À esquerda do texto",
+      "right": "À direita do texto",
+      "behind": "Atrás do texto",
+      "alone": "Mídia sozinha"
+    },
+    "revealDelayAutoValue": "automático ({{seconds}} s)",
+    "timingSummary": "{{time}} s"
+  },
+  "timeline": {
+    "legend": "Linha do tempo",
+    "timeRow": "Fluxo: leitura, respostas, extensão",
+    "visualRow": "Canal de imagens",
+    "audioRow": "Canal de áudio",
+    "minimum": "Duração mínima de {{seconds}} s",
+    "stretched": "Duração mínima de {{minimum}} s, estendida para {{actual}} s pela mídia",
+    "total": "Total de {{seconds}} s",
+    "manualShort": "Manual",
+    "phase": {
+      "reading": "Leitura: {{seconds}} s (configuração global)",
+      "listen": "A mídia toca, ainda sem respostas: {{seconds}} s",
+      "answers": "Respostas: duração mínima de {{seconds}} s",
+      "display": "Exibição: {{seconds}} s",
+      "manual": "Manual: o anfitrião avança",
+      "stretch": "Estendida pela mídia: +{{seconds}} s",
+      "tail": "Pausa após a mídia: {{seconds}} s (configuração do quiz)",
+      "answer": "Resposta certa exibida: {{seconds}} s (modo automático)",
+      "answerManual": "Resposta certa exibida: o anfitrião avança"
+    },
+    "element": {
+      "image": "Imagem, durante todo o tempo",
+      "video": "Vídeo, {{seconds}} s, com o som dele",
+      "videoMuted": "Vídeo, {{seconds}} s, sem som",
+      "videoLoop": "Vídeo em loop, durante todo o slide",
+      "audio": "Áudio, {{seconds}} s",
+      "unknown": "Duração ainda desconhecida",
+      "reveal": "Revelação progressiva: {{seconds}} s",
+      "explanation": "Explicação, exibida com a resposta certa",
+      "hint": "Dica, a partir de {{seconds}} s"
+    },
+    "label": {
+      "image": "Imagem",
+      "video": "Vídeo",
+      "reveal": "Revelar",
+      "explanation": "Explicação",
+      "hint": "Dica"
+    },
+    "add": "Adicionar um elemento",
+    "clear": "Remover toda a mídia",
+    "questionSettings": "O fluxo da pergunta",
+    "slideSettings": "O fluxo do slide",
+    "minimumLabel": "Duração mínima (s)",
+    "minimumHint": "Um mínimo: uma mídia mais longa estende a pergunta.",
+    "choice": {
+      "image": "Imagem",
+      "imageHint": "Canal visual, durante todo o tempo",
+      "video": "Vídeo",
+      "videoHint": "Imagem e som, nos dois canais",
+      "audio": "Áudio",
+      "audioHint": "Canal de áudio",
+      "reveal": "Revelação progressiva",
+      "revealHint": "A imagem fica nítida enquanto a sala responde",
+      "explanation": "Explicação",
+      "explanationHint": "Exibida com a resposta certa",
+      "hint": "Dica",
+      "hintHint": "Uma pista durante a pergunta, em troca de parte dos pontos"
+    },
+    "refused": {
+      "imageChoice": "Uma escolha por imagem não tem imagem nem vídeo próprios.",
+      "oneVisual": "Uma pergunta tem imagem ou vídeo, não ambos.",
+      "videoHasSound": "Nunca um vídeo e um áudio juntos: o vídeo carrega o próprio som.",
+      "oneAudio": "Um áudio por pergunta.",
+      "oneVideo": "Um vídeo por slide.",
+      "oneSlideAudio": "Um áudio por slide.",
+      "slideVideoSound": "O vídeo reproduz o próprio som: silencie-o para adicionar um áudio.",
+      "revealNeedsImage": "Revelação progressiva: adicione uma imagem primeiro.",
+      "oneReveal": "Uma revelação por imagem.",
+      "pollExplanation": "Uma enquete não tem resposta certa a explicar.",
+      "oneExplanation": "Uma explicação por pergunta.",
+      "oneHint": "Uma dica por pergunta.",
+      "oneSlideVisual": "Um slide mostra uma imagem ou um vídeo, não ambos."
+    },
+    "clearConfirm": {
+      "title": "Remover todas as mídias?",
+      "description": "A linha do tempo é esvaziada: suas imagens, vídeos e áudios são retirados desta etapa. Nada é perdido até você salvar.",
+      "confirm": "Remover"
+    },
+    "layout": "Layout",
+    "layoutNeedsVisual": "Layout: adicione uma imagem ou um vídeo primeiro.",
+    "layoutApply": "Aplicar",
+    "layoutDescription": {
+      "bottom": "A imagem ou o vídeo abaixo do texto, as respostas embaixo.",
+      "top": "A imagem ou o vídeo acima do texto, as respostas embaixo.",
+      "left": "A imagem ou o vídeo à esquerda, o texto ao lado, as respostas embaixo.",
+      "right": "O texto à esquerda, a imagem ou o vídeo ao lado, as respostas embaixo.",
+      "behind": "O texto sobreposto à imagem ou ao vídeo, tornado legível pela cor e pelo contorno do bloco de Fundo; as respostas embaixo, fora dele.",
+      "alone": "A imagem ou o vídeo no lugar do texto: o anfitrião lê a pergunta em voz alta. Os celulares ainda a exibem; as respostas continuam embaixo."
+    },
+    "picture": {
+      "behindNote": "Atrás do texto, a mídia preenche a área: só o ponto de corte se aplica.",
+      "fit": "Preencher",
+      "fitValue": {
+        "contain": "Inteira",
+        "cover": "Preencher o quadro"
+      },
+      "focus": "Ponto de corte",
+      "focusValue": {
+        "center": "Centro",
+        "top": "Topo",
+        "bottom": "Base",
+        "left": "Esquerda",
+        "right": "Direita"
+      },
+      "reveal": "Revelação progressiva",
+      "revealHint": "Borrada enquanto a pergunta é lida, a imagem fica nítida a partir da abertura das respostas — nos celulares também.",
+      "revealSeconds": "Nítida após (s)",
+      "ratio": "Proporção",
+      "ratioFile": "A do arquivo",
+      "ratioFree": "Livre",
+      "ratioFreeLabel": "Proporção (L:A)",
+      "ratioInvalid": "Uma proporção se escreve L:A, números inteiros, entre 1:4 e 4:1."
+    },
+    "view": {
+      "label": "Exibição",
+      "timeline": "Linha do tempo",
+      "list": "Lista"
+    },
+    "list": {
+      "caption": "Elementos: {{n}} · total {{total}} s",
+      "element": "Elemento",
+      "channels": "Canais",
+      "start": "Início",
+      "length": "Duração",
+      "note": "O que faz",
+      "open": "Abrir",
+      "settings": "Ajustar",
+      "openNamed": "Abrir: {{name}}",
+      "settingsNamed": "Ajustar: {{name}}",
+      "flow": "Fluxo",
+      "untilEnd": "até o fim ({{seconds}} s)",
+      "stretches": "estende a pergunta em {{seconds}} s",
+      "channel": {
+        "time": "Tempo",
+        "visual": "Visual",
+        "audio": "Áudio"
+      }
+    },
+    "reset": "Voltar ao padrão: {{type}}",
+    "resetConfirm": {
+      "title": "Voltar aos padrões de “{{type}}”?",
+      "description": "As mídias são removidas, a duração volta a {{seconds}} s e o fluxo às suas configurações padrão. Nada é perdido até você salvar.",
+      "confirm": "Redefinir"
+    },
+    "slideKind": "Slide",
+    "totalOpen": "{{seconds}} s, depois o anfitrião avança",
+    "explanationHint": "Exibido nas telas junto com a resposta certa, enquanto ela permanecer.",
+    "hint": {
+      "text": "Texto da dica",
+      "textPlaceholder": "Foi escolhido em 1923",
+      "textHint": "{{n}} / {{max}} caracteres",
+      "afterS": "Depois da abertura (s)",
+      "penalty": "Penalidade (%)",
+      "rule": "As respostas dadas após a dica perdem {{penalty}} % dos pontos da pergunta; a sequência não é afetada. O anfitrião pode desativar as dicas.",
+      "image": "Imagem (opcional se houver um texto)",
+      "video": "Vídeo",
+      "audio": "Áudio",
+      "videoExcludesImage": "Um vídeo ocupa o lugar da imagem.",
+      "videoExcluded": "Já há uma imagem ou um som: um vídeo traz ambos.",
+      "videoHasSound": "O vídeo traz o próprio som.",
+      "soundRule": "O som dele toca uma vez na revelação e substitui o da pergunta; se for mais longo que as respostas, estende a pergunta."
+    },
+    "removeElement": "Remover este elemento",
+    "embeddedVideo": "Um vídeo incorporado: só pode ser removido.",
+    "slideLayoutDescription": {
+      "bottom": "A imagem ou o vídeo abaixo dos blocos.",
+      "top": "A imagem ou o vídeo acima dos blocos.",
+      "left": "A imagem ou o vídeo à esquerda, os blocos ao lado.",
+      "right": "Os blocos à esquerda, a imagem ou o vídeo ao lado.",
+      "behind": "A imagem ou o vídeo preenche o slide, com os blocos sobrepostos a ele (o vídeo de um slide até agora).",
+      "alone": "A imagem ou o vídeo sozinho, no lugar dos blocos."
+    },
+    "conflicts": "Conflitos: {{n}}",
+    "conflictTip": "O som da dica cobre o da pergunta: no jogo, o da dica prevalece."
+  },
+  "preview": {
+    "view": "Pré-visualização (visão do participante)",
+    "exitFullscreen": "Sair da tela cheia",
+    "fullscreen": "Tela cheia",
+    "noQuestions": "Este quiz ainda não tem perguntas.",
+    "previous": "Anterior",
+    "next": "Próximo",
+    "questionPosition": "{{index}} / {{total}}",
+    "correctAnswer": "resposta correta",
+    "optionFallback": "Opção {{index}}",
+    "acceptedAnswers": "Respostas aceitas: {{answers}}",
+    "numericTarget": "Alvo: {{value}} (± {{tolerance}})",
+    "credits": "Créditos",
+    "video": "Vídeo da pergunta",
+    "sound": "Áudio · {{seconds}} s",
+    "steps": "Etapas",
+    "backToEditor": "Voltar ao editor",
+    "device": "Dispositivo",
+    "projection": "Projeção",
+    "phone": "Celular",
+    "showAnswer": "Mostrar a resposta",
+    "title": "Pré-visualização",
+    "pin": "Fixar",
+    "unpin": "Desafixar"
+  },
+  "media": {
+    "alt": "mídia da pergunta",
+    "remove": "Remover mídia",
+    "uploading": "Fazendo upload…",
+    "add": "Adicionar uma imagem",
+    "fileInputLabel": "Arquivo de mídia",
+    "uploadError": "Falha no upload.",
+    "demoDisabled": "Uploads de mídia estão desativados na instância de demonstração.",
+    "altLabel": "Texto alternativo",
+    "altPlaceholder": "ex.: Kylian Mbappé com a camisa da França",
+    "altHelp": "Lido em voz alta por leitores de tela. Descreva o que a imagem mostra quando ela traz parte da pergunta; deixe vazio quando a imagem for decorativa.",
+    "slotsLegend": "Mídia da pergunta",
+    "audioLabel": "Áudio",
+    "kindImage": "Imagem",
+    "kindVideo": "Vídeo",
+    "none": "Nenhuma",
+    "addImage": "Adicionar uma imagem",
+    "addVideo": "Adicionar um vídeo",
+    "addAudio": "Adicionar áudio",
+    "converting": "Convertendo…",
+    "convertingPercent": "Convertendo… {{percent}} %",
+    "cancelConversion": "Cancelar",
+    "notice": {
+      "gifFirstFrame": "GIF animado: só o primeiro quadro é mantido."
+    },
+    "library": {
+      "close": "Fechar",
+      "search": "Pesquisar por nome, texto alternativo ou crédito",
+      "loading": "Carregando…",
+      "empty": "Nada aqui ainda: as mídias em que você faz upload ficam salvas aqui, para usar novamente.",
+      "noMatch": "Nenhuma mídia corresponde a esta pesquisa.",
+      "pick": "Usar {{name}}",
+      "unused": "Não usados",
+      "delete": "Excluir {{name}}",
+      "deleteTitle": "Excluir esta mídia?",
+      "deleteDescription": "Ela não é usada por nenhum quiz. Seu arquivo é excluído definitivamente.",
+      "deleteConfirm": "Excluir",
+      "deleteError": "Não foi possível excluir a mídia.",
+      "findElsewhere": "Encontrar em outro lugar:",
+      "creditReminder": "Sob uma licença CC-BY, escreva o autor e a licença no crédito da mídia.",
+      "title": {
+        "image": "Minhas mídias · imagens",
+        "video": "Minhas mídias · vídeos",
+        "audio": "Minhas mídias · áudios"
+      },
+      "usedIn_one": "Usada em {{count}} quiz",
+      "usedIn_many": "Usada em {{count}} quizzes",
+      "usedIn_other": "Usada em {{count}} quizzes",
+      "openKind": {
+        "image": "Minhas imagens",
+        "video": "Meus vídeos",
+        "audio": "Meus áudios"
+      },
+      "inHistory": "Mantida para resultados anteriores",
+      "tab": {
+        "mine": "Minhas mídias",
+        "instance": "Mídias globais"
+      },
+      "instanceEmpty": "Os administradores ainda não forneceram nenhuma mídia global deste tipo.",
+      "preview": {
+        "audio": "Ouvir {{name}}",
+        "video": "Reproduzir {{name}}"
+      },
+      "stopPreview": "Parar"
+    },
+    "creditLabel": "Crédito",
+    "creditPlaceholder": "ex.: Foto: Lin Wei, CC BY 4.0, openverse.org",
+    "creditHelp": "Autor, licença e fonte. Exibidos na prévia e no final do quiz — uma licença CC-BY pede isso."
+  },
+  "background": {
+    "legend": "Fundo",
+    "kind": {
+      "none": "Do tema",
+      "image": "Imagem",
+      "gradient": "Gradiente",
+      "colour": "Cor"
+    },
+    "color": "Cor {{index}}",
+    "removeColor": "Remover a cor {{index}}",
+    "addColor": "Adicionar uma cor",
+    "angle": "Ângulo",
+    "colour": "Cor"
+  },
+  "status": {
+    "draft": "Rascunho — publique o quiz para apresentá-lo.",
+    "ready": "Pronto para apresentar.",
+    "archived": "Arquivado — restaure-o para editá-lo ou apresentá-lo."
+  },
+  "deleteItemConfirm": {
+    "questionTitle": "Excluir esta pergunta?",
+    "slideTitle": "Excluir este slide?",
+    "description": "“{{label}}” será excluído permanentemente.",
+    "confirmLabel": "Excluir"
+  },
+  "questionTypeHelp": {
+    "single_choice": "Uma resposta correta entre 2 e 8 opções. Os pontos escalam com a velocidade, mais um bônus de sequência.",
+    "multiple_choice": "Várias respostas corretas; o participante marca e envia. Tudo ou nada: o conjunto marcado deve corresponder exatamente.",
+    "true_false": "Duas opções fixas, uma correta. A mais rápida de jogar.",
+    "text_input": "O participante digita a resposta. Comparada com as respostas aceitas, ignorando maiúsculas/minúsculas, acentos e espaços extras.",
+    "numeric": "O participante informa um número; correto quando estiver dentro da tolerância ± do alvo.",
+    "ordering": "O participante ordena as opções na ordem definida pelas posições (#). Tudo ou nada.",
+    "poll": "Apenas opinião: sem resposta correta, sem pontos; a distribuição é exibida na revelação.",
+    "image_choice": "As respostas são imagens, 2 ou 4, cada uma com sua cor e forma. Uma imagem certa, ou várias quando configurado; pontuado como escolha única ou múltipla."
+  },
+  "sessions": {
+    "running_one": "{{count}} lobby está jogando",
+    "running_many": "{{count}} lobbies estão jogando",
+    "running_other": "{{count}} lobbies estão jogando",
+    "players_one": "{{count}} participante",
+    "players_many": "{{count}} participantes",
+    "players_other": "{{count}} participantes",
+    "liveEditsHint": "Edições de layout e apresentação (fundos, contraste, explicações, slides) chegam aos lobbies que o estão jogando na próxima etapa; perguntas e respostas permanecem como no lançamento."
+  },
+  "publication": {
+    "open": "Exportar para publicação",
+    "title": "Exportar para publicação",
+    "description": "Verifica o quiz conforme o que a loja da comunidade aceita e baixa o arquivo para fazer upload no seu repositório quizdock-extensions.",
+    "download": "Baixar",
+    "checking": "Verificando o quiz…",
+    "failed": "Não foi possível preparar a exportação.",
+    "check": {
+      "ready": "O quiz está pronto",
+      "notReady": "O quiz não está pronto",
+      "language": "Idioma: {{language}}",
+      "license": "Licença: {{license}}",
+      "noLicense": "Sem licença",
+      "tags": "Tags: {{tags}}",
+      "noTags": "Sem tags",
+      "size": "Tamanho: {{size}} de {{max}}",
+      "uncredited_one": "{{count}} mídia sem crédito",
+      "uncredited_many": "{{count}} mídias sem crédito",
+      "uncredited_other": "{{count}} mídias sem crédito",
+      "credited": "Toda mídia tem crédito"
+    },
+    "fix": {
+      "ready": "Marque o quiz como pronto (Publicar) primeiro.",
+      "settings": "Defina isso nas configurações do quiz, em Compartilhamento.",
+      "size": "Alivie ou remova as mídias mais pesadas:",
+      "credit": "Você é responsável pelos direitos de toda imagem, áudio e vídeo que publicar. Dê o crédito a eles na sua biblioteca de mídias (autor, licença, fonte)."
+    },
+    "kind": {
+      "image": "Imagem",
+      "video": "Vídeo",
+      "audio": "Áudio"
+    },
+    "slugLabel": "Nome curto",
+    "slugHelp": "Como a loja conhece este quiz no seu repositório. Arquivo: {{file}}",
+    "slugChanged": "Alterá-lo de “{{previous}}” cria um novo quiz para a loja: exclua o arquivo antigo do seu repositório."
+  },
+  "readOnly": {
+    "notice": "Quiz de {{owner}}: você pode lê-lo, mas não alterá-lo.",
+    "presentWithoutResults": "Apresentar\nsem salvar resultados",
+    "createFrom": "Criar um quiz\na partir disto",
+    "props": {
+      "orderShown": "Listadas na ordem certa.",
+      "seconds_one": "{{count}} segundo",
+      "seconds_many": "{{count}} segundos",
+      "seconds_other": "{{count}} segundos",
+      "muted": "sem som"
+    },
+    "empty": "Ainda sem perguntas."
+  },
+  "publishChecklist": {
+    "title_one": "1 etapa para concluir antes de publicar",
+    "title_many": "{{count}} etapas para concluir antes de publicar",
+    "title_other": "{{count}} etapas para concluir antes de publicar",
+    "description": "Um quiz publicado pode ser apresentado a qualquer momento, então toda pergunta precisa estar completa. Os rascunhos mantêm o que você salvar.",
+    "untitled": "Pergunta sem texto",
+    "open": "Abrir"
+  },
+  "formIssues": {
+    "errors_one": "1 erro",
+    "errors_many": "{{count}} erros",
+    "errors_other": "{{count}} erros",
+    "toFinish_one": "1 item para concluir",
+    "toFinish_many": "{{count}} itens para concluir",
+    "toFinish_other": "{{count}} itens para concluir"
+  },
+  "importReport": {
+    "imported_one": "1 pergunta importada do Kahoot.",
+    "imported_many": "{{count}} perguntas importadas do Kahoot.",
+    "imported_other": "{{count}} perguntas importadas do Kahoot.",
+    "media": "Imagens e áudios não são trazidos.",
+    "incomplete_one": "1 pergunta para concluir antes de publicar: está marcada na lista.",
+    "incomplete_many": "{{count}} perguntas para concluir antes de publicar: estão marcadas na lista.",
+    "incomplete_other": "{{count}} perguntas para concluir antes de publicar: estão marcadas na lista.",
+    "skipped": "Linha {{row}} ignorada: {{reason}}",
+    "reasons": {
+      "invalid_time": "um limite de tempo fora de {{min}}–{{max}} segundos",
+      "formula": "fórmulas não são lidas",
+      "invalid_content": "um texto longo demais para o QuizDock"
+    }
+  },
+  "quizTimeline": {
+    "legend": "O fluxo do quiz",
+    "total": "≈ {{time}} no modo automático",
+    "count": "{{questions}} perguntas · {{slides}} slides",
+    "scale": "Escala",
+    "scaleValue": {
+      "time": "Em escala",
+      "equal": "Uma caixa por etapa"
+    },
+    "minute": "{{n}} min",
+    "slideTip": "Slide “{{name}}” · {{time}}",
+    "questionTip": "Q{{n}} · {{name}} · {{time}}"
+  },
+  "slideLayouts": {
+    "button": "Layouts",
+    "title": "Layouts de slide",
+    "groupEmpty": "Organizar um slide vazio",
+    "groupMedia": "Posicionar a mídia",
+    "emptyOnly": "para um slide vazio: este tem conteúdo",
+    "welcomeTitle": "Boas-vindas a {title}",
+    "welcomeText": "Entre em {join} com o PIN **{pin}**",
+    "layout": {
+      "title": "Título",
+      "titleSubtitle": "Título e subtítulo",
+      "titleText": "Título e texto",
+      "titleTextMedia": "Título, texto, mídia",
+      "mediaTitle": "Mídia e título",
+      "textMedia": "Texto | mídia",
+      "mediaText": "Mídia | texto",
+      "behindTitle": "Título sobre a mídia",
+      "mediaAlone": "Somente mídia",
+      "twoColumns": "Duas colunas",
+      "titleTwoColumns": "Título, duas colunas",
+      "threeColumns": "Três colunas",
+      "section": "Seção",
+      "quote": "Citação",
+      "welcome": "Boas-vindas",
+      "mediaAbove": "Mídia acima",
+      "mediaBelow": "Mídia abaixo",
+      "mediaLeft": "Mídia à esquerda",
+      "mediaRight": "Mídia à direita",
+      "mediaBehind": "Mídia ao fundo",
+      "mediaOnly": "Mídia sozinha"
+    },
+    "description": {
+      "title": "Um título, centralizado.",
+      "titleSubtitle": "Um título e um menor abaixo dele.",
+      "titleText": "Um título sobre um texto.",
+      "titleTextMedia": "Um título, um texto e, abaixo, a imagem ou o vídeo do slide.",
+      "mediaTitle": "A imagem ou o vídeo, com o título abaixo.",
+      "textMedia": "Um título e um texto à esquerda, a imagem ou o vídeo à direita.",
+      "mediaText": "A imagem ou o vídeo à esquerda, um título e um texto à direita.",
+      "behindTitle": "A imagem ou o vídeo preenche o slide, com um título sobre ela.",
+      "mediaAlone": "A imagem ou o vídeo sozinha, preenchendo o slide.",
+      "twoColumns": "Duas colunas, cada uma com um título e um texto.",
+      "titleTwoColumns": "Um título sobre duas colunas de texto.",
+      "threeColumns": "Três colunas, cada uma com um título e um texto.",
+      "section": "Um título pequeno sobre um grande: o início de uma parte.",
+      "quote": "Um texto grande, sua fonte abaixo, à direita.",
+      "welcome": "O título do quiz e como entrar, preenchidos pelo lobby.",
+      "mediaAbove": "O bloco de mídia vai para o topo; os outros blocos permanecem como estão.",
+      "mediaBelow": "O bloco de mídia vai para o final; os outros blocos permanecem como estão.",
+      "mediaLeft": "A imagem ou o vídeo à esquerda, ao lado de todos os blocos; eles permanecem como estão.",
+      "mediaRight": "A imagem ou o vídeo à direita, ao lado de todos os blocos; eles permanecem como estão.",
+      "mediaBehind": "A imagem ou o vídeo preenche o slide, atrás dos blocos.",
+      "mediaOnly": "A imagem ou o vídeo no lugar dos blocos; os blocos são mantidos para depois."
+    }
+  }
+}
