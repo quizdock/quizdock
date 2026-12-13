@@ -109,6 +109,15 @@
     "deleteSlide": "Slaydı sil",
     "durationManual": "manuel"
   },
+  "stepModal": {
+    "add": "Adım ekle",
+    "change": "Değiştir…",
+    "changeTitle": "Soru türünü değiştir",
+    "create": "Adımı oluştur",
+    "textLegend": "Metin, isteğe bağlı, sonra düzenlenebilir",
+    "noText": "Bu yerleşim için yazılacak bir şey yok.",
+    "slideHelp": "İki soru arasında bir sayfa: başlıklar, metin, bir görsel veya video. Cevap yok."
+  },
   "slideForm": {
     "bodyPlaceholder": "Görüntülenecek metin…",
     "contrastLegend": "Metin kontrastı",

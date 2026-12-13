@@ -70,6 +70,7 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { QuestionTypeIcon } from '@/lib/question-type-icon';
+import { type StepPreset, StepTypeModal } from './step-type-modal';
 import { useLaunchSession } from '../game/use-launch-session';
 import { downloadFile } from '../api/download';
 import { apiErrorText } from '../api/http';
@@ -191,7 +192,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
   // sheet, opened when a step is picked, never on arrival.
   const [editing, setEditing] = useState<Editing>(() =>
     window.matchMedia?.('(min-width: 1024px)').matches
-      ? (quiz.questions[0]?.id ?? quiz.slides[0]?.id ?? 'new')
+      ? (quiz.questions[0]?.id ?? quiz.slides[0]?.id ?? null)
       : null,
   );
   // Unsaved edits in the open item form: switching item or closing asks first.
@@ -228,6 +229,15 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
     } catch {
       /* storage unavailable: the choice just does not persist */
     }
+  };
+  // One button adds a step: the modal picks its type, layout and first words.
+  const [adding, setAdding] = useState(false);
+  const [preset, setPreset] = useState<StepPreset | null>(null);
+  const addingStep = editing === 'new' || editing === 'new-slide';
+  const startStep = (next: StepPreset) => {
+    setAdding(false);
+    setPreset(next);
+    requestEditing(next.kind === 'slide' ? 'new-slide' : 'new');
   };
   const requestEditing = (next: Editing) => {
     if (editing !== null && formDirty && next !== editing) setPendingEdit(next);
@@ -447,6 +457,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
     editing === 'new' ? (
       <QuestionForm
         key="new"
+        preset={preset?.kind === 'question' ? preset : undefined}
         quizId={quiz.id}
         quizLanguage={quiz.language}
         mediaTailS={quiz.mediaTailS}
@@ -462,6 +473,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
       <SlideForm
         mediaTailS={quiz.mediaTailS}
         key="new-slide"
+        preset={preset?.kind === 'slide' ? preset : undefined}
         quizId={quiz.id}
         quizStatus={quiz.status}
         onMoveToDraft={moveToDraft}
@@ -935,24 +947,12 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
               variant="outline"
               size="icon"
               className="mt-1 size-8"
-              aria-label={t('questions.add')}
-              title={t('questions.add')}
-              onClick={() => requestEditing('new')}
-              disabled={editing === 'new'}
+              aria-label={t('stepModal.add')}
+              title={t('stepModal.add')}
+              onClick={() => setAdding(true)}
+              disabled={addingStep}
             >
               <Plus className="size-4" />
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              className="size-8"
-              aria-label={t('slides.add')}
-              title={t('slides.add')}
-              onClick={() => requestEditing('new-slide')}
-              disabled={editing === 'new-slide'}
-            >
-              <LayoutTemplate className="size-4" />
             </Button>
           </aside>
         ) : (
@@ -1010,30 +1010,17 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
                 </ul>
               </SortableContext>
             </DndContext>
-            <div className="mt-1 flex gap-1">
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className="flex-1"
-                onClick={() => requestEditing('new')}
-                disabled={editing === 'new'}
-              >
-                <Plus className="size-4" />
-                {t('questions.add')}
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className="flex-1"
-                onClick={() => requestEditing('new-slide')}
-                disabled={editing === 'new-slide'}
-              >
-                <LayoutTemplate className="size-4" />
-                {t('slides.add')}
-              </Button>
-            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="mt-1 border-dashed"
+              onClick={() => setAdding(true)}
+              disabled={addingStep}
+            >
+              <Plus className="size-4" />
+              {t('stepModal.add')}
+            </Button>
           </aside>
         )}
 
@@ -1044,8 +1031,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
             ) : (
               <EmptyPane
                 variant={items.length === 0 ? 'empty' : 'select'}
-                onAddQuestion={() => requestEditing('new')}
-                onAddSlide={() => requestEditing('new-slide')}
+                onAdd={() => setAdding(true)}
               />
             )}
           </section>
@@ -1056,6 +1042,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
         )}
       </div>
 
+      <StepTypeModal open={adding} onCreate={startStep} onClose={() => setAdding(false)} />
       <ArchiveQuizDialog
         title={archiving ? quiz.title : null}
         onCancel={() => setArchiving(false)}
@@ -1516,15 +1503,7 @@ function PublishChecklist({
  * Right pane when nothing is open: an "empty quiz" state that invites the first
  * item, or a "nothing selected" state that points at the list.
  */
-function EmptyPane({
-  variant,
-  onAddQuestion,
-  onAddSlide,
-}: {
-  variant: 'empty' | 'select';
-  onAddQuestion: () => void;
-  onAddSlide: () => void;
-}) {
+function EmptyPane({ variant, onAdd }: { variant: 'empty' | 'select'; onAdd: () => void }) {
   const { t } = useTranslation('editor');
   const Icon = variant === 'empty' ? Sparkles : MousePointerClick;
   return (
@@ -1535,16 +1514,10 @@ function EmptyPane({
       className="h-full min-h-[24rem]"
       action={
         variant === 'empty' ? (
-          <div className="flex gap-2">
-            <Button type="button" onClick={onAddQuestion}>
-              <Plus className="size-4" />
-              {t('questions.add')}
-            </Button>
-            <Button type="button" variant="outline" onClick={onAddSlide}>
-              <LayoutTemplate className="size-4" />
-              {t('slides.add')}
-            </Button>
-          </div>
+          <Button type="button" onClick={onAdd}>
+            <Plus className="size-4" />
+            {t('stepModal.add')}
+          </Button>
         ) : null
       }
     >

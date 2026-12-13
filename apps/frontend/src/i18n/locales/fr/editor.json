@@ -113,6 +113,15 @@
     "deleteSlide": "Supprimer la slide",
     "durationManual": "manuel"
   },
+  "stepModal": {
+    "add": "Ajouter une étape",
+    "change": "Changer…",
+    "changeTitle": "Changer le type de la question",
+    "create": "Créer l’étape",
+    "textLegend": "Texte, facultatif, modifiable ensuite",
+    "noText": "Rien à écrire pour cette mise en page.",
+    "slideHelp": "Une page entre deux questions : titres, texte, une image ou une vidéo. Pas de réponse."
+  },
   "slideForm": {
     "bodyPlaceholder": "Texte à afficher…",
     "contrastLegend": "Contraste du texte",

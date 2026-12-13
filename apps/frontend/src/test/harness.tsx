@@ -3,6 +3,7 @@ import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/rea
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { vi } from 'vitest';
 import { type AuthMode, AuthProvider, configureAuth } from '../auth/auth-context';
+import editorFr from '../i18n/locales/fr/editor.json';
 import { routeTree } from '../router';
 
 export interface ApiHandler {
@@ -74,4 +75,15 @@ export function setMarkdownField(label: string, value: string) {
   );
   fireEvent.click(toggle);
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
+}
+
+/**
+ * Changes the open question's type as its form does: "Changer…", the type's card in
+ * the step modal, then "Appliquer".
+ */
+export function changeType(type: keyof typeof editorFr.questionType) {
+  fireEvent.click(screen.getByRole('button', { name: editorFr.stepModal.change }));
+  const modal = within(screen.getByRole('dialog', { name: editorFr.stepModal.changeTitle }));
+  fireEvent.click(modal.getByRole('button', { name: editorFr.questionType[type] }));
+  fireEvent.click(modal.getByRole('button', { name: editorFr.timeline.layoutApply }));
 }

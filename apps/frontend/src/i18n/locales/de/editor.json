@@ -109,6 +109,15 @@
     "deleteSlide": "Folie löschen",
     "durationManual": "manuell"
   },
+  "stepModal": {
+    "add": "Schritt hinzufügen",
+    "change": "Ändern…",
+    "changeTitle": "Fragetyp ändern",
+    "create": "Schritt erstellen",
+    "textLegend": "Text, optional, später änderbar",
+    "noText": "Für dieses Layout gibt es nichts zu schreiben.",
+    "slideHelp": "Eine Seite zwischen zwei Fragen: Überschriften, Text, ein Bild oder ein Video. Keine Antworten."
+  },
   "slideForm": {
     "bodyPlaceholder": "Anzuzeigender Text…",
     "contrastLegend": "Textkontrast",

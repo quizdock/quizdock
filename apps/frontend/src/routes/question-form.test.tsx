@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { mockApi, setMarkdownField } from '../test/harness';
+import { changeType, mockApi, setMarkdownField } from '../test/harness';
 import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 import { QuestionForm } from './question-form';
 import i18next from 'i18next';
@@ -97,13 +97,9 @@ describe('QuestionForm', () => {
   it('true or false starts with True ticked; another type clears the ticks', () => {
     mockApi([]);
     renderForm();
-    fireEvent.change(screen.getByLabelText('Type'), {
-      target: { value: 'true_false' },
-    });
+    changeType('true_false');
     expect(screen.getAllByRole('radio')[0]).toBeChecked();
-    fireEvent.change(screen.getByLabelText('Type'), {
-      target: { value: 'multiple_choice' },
-    });
+    changeType('multiple_choice');
     for (const box of screen.getAllByRole('checkbox', { name: 'Correcte' })) {
       expect(box).not.toBeChecked();
     }
@@ -128,9 +124,7 @@ describe('QuestionForm', () => {
         expect(i18next.hasResourceBundle(contentLang(language)!, 'editor')).toBe(true),
       );
       setMarkdownField('Énoncé', 'La Terre est ronde ?');
-      fireEvent.change(screen.getByLabelText('Type'), {
-        target: { value: 'true_false' },
-      });
+      changeType('true_false');
       fireEvent.click(screen.getByText('Ajouter'));
       await waitFor(() => expect(onClose).toHaveBeenCalled());
       expect(lastPost(fetchMock).options.map((o: { text: string }) => o.text)).toEqual([yes, no]);
@@ -154,9 +148,7 @@ describe('QuestionForm', () => {
     ]);
     const { onClose } = renderForm();
     setMarkdownField('Énoncé', 'Du plus petit au plus grand');
-    fireEvent.change(screen.getByLabelText('Type'), {
-      target: { value: 'ordering' },
-    });
+    changeType('ordering');
     const place = (i: number) =>
       screen.getByLabelText(`Place de la réponse ${i} dans le bon ordre`);
     expect(place(1)).toHaveValue('0');
@@ -175,9 +167,7 @@ describe('QuestionForm', () => {
     ]);
     const { onClose } = renderForm();
     setMarkdownField('Énoncé', 'Pi ?');
-    fireEvent.change(screen.getByLabelText('Type'), {
-      target: { value: 'numeric' },
-    });
+    changeType('numeric');
     expect(screen.getByLabelText('Valeur cible')).toHaveAttribute('step', 'any');
     fireEvent.click(screen.getByText('Ajouter'));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
@@ -261,9 +251,7 @@ describe('QuestionForm', () => {
   it('bascule les champs selon le type (texte → réponses acceptées)', () => {
     mockApi([]);
     renderForm();
-    fireEvent.change(screen.getByLabelText('Type'), {
-      target: { value: 'text_input' },
-    });
+    changeType('text_input');
     expect(screen.getByText('Réponses acceptées')).toBeInTheDocument();
     expect(screen.queryByText('Options')).not.toBeInTheDocument();
   });
@@ -271,9 +259,7 @@ describe('QuestionForm', () => {
   it('affiche les champs numériques pour le type numeric', () => {
     mockApi([]);
     renderForm();
-    fireEvent.change(screen.getByLabelText('Type'), {
-      target: { value: 'numeric' },
-    });
+    changeType('numeric');
     expect(screen.getByLabelText('Valeur cible')).toBeInTheDocument();
     expect(screen.getByLabelText('Tolérance ±')).toBeInTheDocument();
   });
@@ -285,9 +271,7 @@ describe('QuestionForm', () => {
     const { onClose } = renderForm();
     // No variant for a single choice: the select is not there.
     expect(screen.queryByLabelText('Barème')).toBeNull();
-    fireEvent.change(screen.getByLabelText('Type'), {
-      target: { value: 'numeric' },
-    });
+    changeType('numeric');
     const scoring = screen.getByLabelText('Barème') as HTMLSelectElement;
     expect([...scoring.options].map((o) => o.textContent)).toEqual([
       'Dans la tolérance',
@@ -613,12 +597,12 @@ describe('QuestionForm — the timeline', () => {
     openTimeSettings();
     const time = () => screen.getByLabelText('Durée minimale (s)');
     expect(time()).toHaveValue(20);
-    fireEvent.change(screen.getByLabelText('Type'), { target: { value: 'true_false' } });
+    changeType('true_false');
     expect(time()).toHaveValue(10);
-    fireEvent.change(screen.getByLabelText('Type'), { target: { value: 'text_input' } });
+    changeType('text_input');
     expect(time()).toHaveValue(30);
     fireEvent.change(time(), { target: { value: '25' } });
-    fireEvent.change(screen.getByLabelText('Type'), { target: { value: 'single_choice' } });
+    changeType('single_choice');
     expect(time()).toHaveValue(25);
   });
 
@@ -931,9 +915,7 @@ describe('QuestionForm — image choice', () => {
   it('switching to it gives 2 empty pictures, no visual slot, and 4 on request', () => {
     mockApi([]);
     renderForm();
-    fireEvent.change(screen.getByLabelText('Type'), {
-      target: { value: 'image_choice' },
-    });
+    changeType('image_choice');
     expect(screen.getAllByLabelText(/Texte alternatif de l’image/)).toHaveLength(2);
     expect(screen.queryByLabelText('choix 1')).toBeNull();
     // The timeline offers the sound only, and says why.
@@ -1041,9 +1023,7 @@ describe('QuestionForm — image choice', () => {
         ],
       } as never),
     );
-    fireEvent.change(screen.getByLabelText('Type'), {
-      target: { value: 'single_choice' },
-    });
+    changeType('single_choice');
     fireEvent.click(screen.getAllByRole('radio')[0]);
     fireEvent.click(screen.getByText('Enregistrer'));
     // Saved, the editor stays open (#195).

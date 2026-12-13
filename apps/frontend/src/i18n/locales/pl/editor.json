@@ -117,6 +117,15 @@
     "deleteSlide": "Usuń slajd",
     "durationManual": "ręcznie"
   },
+  "stepModal": {
+    "add": "Dodaj krok",
+    "change": "Zmień…",
+    "changeTitle": "Zmień typ pytania",
+    "create": "Utwórz krok",
+    "textLegend": "Tekst, opcjonalny, do zmiany później",
+    "noText": "W tym układzie nie ma nic do wpisania.",
+    "slideHelp": "Strona między dwoma pytaniami: nagłówki, tekst, obraz lub wideo. Bez odpowiedzi."
+  },
   "slideForm": {
     "bodyPlaceholder": "Tekst do wyświetlenia…",
     "contrastLegend": "Kontrast tekstu",
