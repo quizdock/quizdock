@@ -202,8 +202,8 @@
     "ownSounds_one": "主題音效 {{count}} 個",
     "ownSounds_other": "主題音效 {{count}} 個",
     "sound": {
-      "ding": "收到答案",
-      "tick": "最後幾秒",
+      "ding": "題目開始",
+      "tick": "收到回答",
       "countdown": "倒數",
       "gong": "時間到"
     },

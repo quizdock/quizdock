@@ -1,7 +1,9 @@
 import {
+  type Capabilities,
+  capabilitiesOf,
   OPTIONS_MAX,
   PointsMode,
-  QuestionType,
+  type Scoring,
   basePointsFor as basePointsOf,
 } from '@quiz-dock/contracts';
 import { normalizeAnswer } from '../questions/dto/question-content.schema';
@@ -74,80 +76,106 @@ export function isAnswerValue(v: unknown): v is AnswerValue {
 }
 
 /**
- * Share of the credit an answer earns, 0..1 (§4). `standard` scoring is
- * all-or-nothing; `partial` (multiple choice, ordering) counts the right
- * elements; `lenient` (text) tolerates typos. Numeric `closest` is graded at
- * reveal, once every answer is known — here it only tells whether the answer is
- * exact (within the tolerance).
+ * A grader: the share of the credit an answer earns, 0..1, for an answer mode
+ * (SPECIFICATIONS-STEP-MODEL §8: the engine grades through one interface per mode,
+ * whoever provides it). It reads the step's capabilities, never its type's name.
  */
-export function creditFor(question: SnapshotQuestion, answer: AnswerValue): number {
-  const scoring = question.scoring ?? 'standard';
-  switch (scoredAs(question)) {
-    case QuestionType.SingleChoice:
-    case QuestionType.TrueFalse: {
-      if (typeof answer !== 'string') return 0;
-      const picked = question.options.find((o) => o.id === answer);
-      return picked?.isCorrect === true ? 1 : 0;
-    }
-    case QuestionType.MultipleChoice: {
-      if (!Array.isArray(answer)) return 0;
-      const selected = new Set(answer);
-      if (selected.size !== answer.length) return 0; // doublons
-      const correct = question.options.filter((o) => o.isCorrect).map((o) => o.id);
-      const right = correct.filter((id) => selected.has(id)).length;
-      const wrong = selected.size - right;
-      if (scoring === 'partial') {
-        // Credit per right tick, each wrong tick cancels one — never below 0.
-        return correct.length === 0 ? 0 : Math.max(0, right - wrong) / correct.length;
-      }
-      // Tout-ou-rien : l'ensemble coché == l'ensemble correct, exactement.
-      return selected.size === correct.length && right === correct.length ? 1 : 0;
-    }
-    case QuestionType.Ordering: {
-      if (!Array.isArray(answer)) return 0;
-      if (answer.length !== question.options.length) return 0;
-      if (new Set(answer).size !== answer.length) return 0; // doublons
-      const inPlace = answer.filter((optId, i) => {
-        const opt = question.options.find((o) => o.id === optId);
-        return opt?.correctOrderIndex === i;
-      }).length;
-      // `partial`: share of elements at the right position; else all or nothing.
-      if (scoring === 'partial') return answer.length === 0 ? 0 : inPlace / answer.length;
-      return inPlace === answer.length ? 1 : 0;
-    }
-    case QuestionType.TextInput: {
-      if (typeof answer !== 'string') return 0;
-      const normalized = normalizeAnswer(answer);
-      if (question.acceptedAnswersNormalized.includes(normalized)) return 1;
-      if (scoring === 'lenient') {
-        return question.acceptedAnswersNormalized.some((a) => lenientMatch(normalized, a)) ? 1 : 0;
-      }
-      return 0;
-    }
-    case QuestionType.Numeric: {
-      if (typeof answer !== 'number' || !Number.isFinite(answer)) return 0;
-      if (question.numericValue === null) return 0;
-      const tol = question.numericTolerance ?? 0;
-      return Math.abs(answer - question.numericValue) <= tol ? 1 : 0;
-    }
-    default:
-      // poll : collecte d'opinion, jamais « correct ».
-      return 0;
+export type Grader = (
+  question: SnapshotQuestion,
+  answer: AnswerValue,
+  capabilities: Capabilities,
+  scoring: Scoring,
+) => number;
+
+/** One option picked, or several when several may be right. */
+const gradePick: Grader = (question, answer, caps, scoring) => {
+  if (!caps.graded) return 0; // a poll gathers opinions, never "correct"
+  if (!caps.severalRight) {
+    if (typeof answer !== 'string') return 0;
+    const picked = question.options.find((o) => o.id === answer);
+    return picked?.isCorrect === true ? 1 : 0;
   }
+  if (!Array.isArray(answer)) return 0;
+  const selected = new Set(answer);
+  if (selected.size !== answer.length) return 0; // doublons
+  const correct = question.options.filter((o) => o.isCorrect).map((o) => o.id);
+  const right = correct.filter((id) => selected.has(id)).length;
+  const wrong = selected.size - right;
+  if (scoring === 'partial') {
+    // Credit per right tick, each wrong tick cancels one — never below 0.
+    return correct.length === 0 ? 0 : Math.max(0, right - wrong) / correct.length;
+  }
+  // Tout-ou-rien : l'ensemble coché == l'ensemble correct, exactement.
+  return selected.size === correct.length && right === correct.length ? 1 : 0;
+};
+
+/** The options in order. */
+const gradeOrder: Grader = (question, answer, _caps, scoring) => {
+  if (!Array.isArray(answer)) return 0;
+  if (answer.length !== question.options.length) return 0;
+  if (new Set(answer).size !== answer.length) return 0; // doublons
+  const inPlace = answer.filter((optId, i) => {
+    const opt = question.options.find((o) => o.id === optId);
+    return opt?.correctOrderIndex === i;
+  }).length;
+  // `partial`: share of elements at the right position; else all or nothing.
+  if (scoring === 'partial') return answer.length === 0 ? 0 : inPlace / answer.length;
+  return inPlace === answer.length ? 1 : 0;
+};
+
+/** A typed value: a text among the accepted ones, or a number within the tolerance. */
+const gradeInput: Grader = (question, answer, caps, scoring) => {
+  if (caps.inputType === 'text') {
+    if (typeof answer !== 'string') return 0;
+    const normalized = normalizeAnswer(answer);
+    if (question.acceptedAnswersNormalized.includes(normalized)) return 1;
+    if (scoring === 'lenient') {
+      return question.acceptedAnswersNormalized.some((a) => lenientMatch(normalized, a)) ? 1 : 0;
+    }
+    return 0;
+  }
+  if (caps.inputType === 'number') {
+    if (typeof answer !== 'number' || !Number.isFinite(answer)) return 0;
+    if (question.numericValue === null) return 0;
+    const tol = question.numericTolerance ?? 0;
+    return Math.abs(answer - question.numericValue) <= tol ? 1 : 0;
+  }
+  return 0;
+};
+
+/** The graders, by answer mode: open, an extension's mode registers its own. */
+const GRADERS = new Map<string, Grader>([
+  ['pick', gradePick],
+  ['order', gradeOrder],
+  ['input', gradeInput],
+]);
+
+/** Registers the grader of an answer mode; a mode already graded is refused. */
+export function registerGrader(mode: string, grader: Grader): void {
+  if (GRADERS.has(mode)) throw new Error(`answer mode "${mode}" already has a grader`);
+  GRADERS.set(mode, grader);
 }
 
+/** What a question offers, its configuration read (an image choice's several right pictures). */
+const capabilities = (question: SnapshotQuestion) =>
+  capabilitiesOf(question.type, { multiSelect: question.multiSelect });
+
 /**
- * The type whose rules score a question: an image choice is a single choice, or a
- * multiple one when several pictures may be right — same credit, same scoring.
+ * Share of the credit an answer earns, 0..1 (§4). `standard` scoring is
+ * all-or-nothing; `partial` (several right options, ordering) counts the right
+ * elements; `lenient` (text) tolerates typos. Numeric `closest` is graded at
+ * reveal, once every answer is known — here it only tells whether the answer is
+ * exact (within the tolerance). A step without an answer mode earns nothing.
  */
-export function scoredAs(question: SnapshotQuestion): QuestionType {
-  if (question.type !== QuestionType.ImageChoice) return question.type;
-  return question.multiSelect ? QuestionType.MultipleChoice : QuestionType.SingleChoice;
+export function creditFor(question: SnapshotQuestion, answer: AnswerValue): number {
+  const caps = capabilities(question);
+  const grade = caps.answerMode ? GRADERS.get(caps.answerMode) : undefined;
+  return grade ? grade(question, answer, caps, question.scoring ?? 'standard') : 0;
 }
 
 /** Numeric `closest`: points are settled at reveal, once every answer is known. */
 export function isDeferred(question: SnapshotQuestion): boolean {
-  return question.type === QuestionType.Numeric && question.scoring === 'closest';
+  return capabilities(question).inputType === 'number' && question.scoring === 'closest';
 }
 
 /** Share of the base points by proximity rank (1 = closest); exact answers get everything. */
@@ -181,14 +209,23 @@ export function rankClosest<T>(
       (a): a is { key: T; answer: number } =>
         typeof a.answer === 'number' && Number.isFinite(a.answer),
     )
-    .map((a) => ({ key: a.key, value: a.answer, distance: Math.abs(a.answer - target) }))
+    .map((a) => ({
+      key: a.key,
+      value: a.answer,
+      distance: Math.abs(a.answer - target),
+    }))
     .sort((a, b) => a.distance - b.distance);
   const out: ClosestEntry<T>[] = [];
   numeric.forEach((a, i) => {
     const rank = i > 0 && numeric[i - 1].distance === a.distance ? out[i - 1].rank : i + 1;
     const exact = a.distance <= tol;
     const share = exact ? 1 : (CLOSEST_RANK_SHARE[rank - 1] ?? CLOSEST_TAIL_SHARE);
-    out.push({ ...a, rank, exact, points: Math.round(question.basePoints * share) });
+    out.push({
+      ...a,
+      rank,
+      exact,
+      points: Math.round(question.basePoints * share),
+    });
   });
   return out;
 }
@@ -226,6 +263,27 @@ export interface ScoreInput {
   isLate?: boolean;
   /** Given after the question's hint: this share (%) of its question points goes (SPECIFICATIONS-HINTS). */
   hintPenaltyPct?: number;
+  /** Given after the question's 50:50: this share (%) goes too, on top of the hint's. */
+  fiftyPenaltyPct?: number;
+}
+
+/**
+ * What the hint and the 50:50 took of a share of the points: their total, split between
+ * them by their penalties (the 50:50 takes the rounding).
+ */
+function lostTo(
+  full: number,
+  timed: number,
+  share: number,
+  hintPct: number,
+  fiftyPct: number,
+): { hintLost?: number; fiftyLost?: number } {
+  const total = Math.round(full * share) - Math.round(timed * share);
+  const hintLost = hintPct > 0 ? Math.round((total * hintPct) / (hintPct + fiftyPct)) : 0;
+  return {
+    ...(hintPct > 0 ? { hintLost } : {}),
+    ...(fiftyPct > 0 ? { fiftyLost: total - hintLost } : {}),
+  };
 }
 
 /**
@@ -236,17 +294,31 @@ export interface ScoreInput {
  * - Sinon, réponse incorrecte OU hors délai : 0 point et série remise à 0.
  */
 export function scoreAnswer(input: ScoreInput): ScoreResult {
-  const { question, answer, tMs, prevStreak, isLate = false, hintPenaltyPct = 0 } = input;
+  const {
+    question,
+    answer,
+    tMs,
+    prevStreak,
+    isLate = false,
+    hintPenaltyPct = 0,
+    fiftyPenaltyPct = 0,
+  } = input;
   const credit = isLate ? 0 : creditFor(question, answer);
   const correct = credit === 1;
 
-  const unscored = question.type === QuestionType.Poll || question.basePoints === 0;
+  const unscored = !capabilities(question).graded || question.basePoints === 0;
   if (unscored) {
     return { correct, points: 0, newStreak: prevStreak, credit };
   }
   // Numeric `closest`: settled at reveal (rankClosest); exactness is known already.
   if (isDeferred(question)) {
-    return { correct, points: 0, newStreak: prevStreak, credit, deferred: true };
+    return {
+      correct,
+      points: 0,
+      newStreak: prevStreak,
+      credit,
+      deferred: true,
+    };
   }
   if (credit === 0) {
     return { correct: false, points: 0, newStreak: 0, credit };
@@ -256,10 +328,10 @@ export function scoreAnswer(input: ScoreInput): ScoreResult {
     question.pointsMode === PointsMode.Fixed
       ? question.basePoints
       : timePoints(question.basePoints, tMs / 1000, question.timeLimitS);
-  // The hint takes its share of the question's points, never of the streak bonus.
-  const timed = withHint(full, hintPenaltyPct);
-  const lost = (share: number) =>
-    hintPenaltyPct > 0 ? { hintLost: Math.round(full * share) - Math.round(timed * share) } : {};
+  // The hint and the 50:50 take their shares of the question's points, never of the
+  // streak bonus; together, never more than all of them.
+  const timed = withHint(full, hintPenaltyPct + fiftyPenaltyPct);
+  const lost = (share: number) => lostTo(full, timed, share, hintPenaltyPct, fiftyPenaltyPct);
   if (!correct) {
     // Partial credit: a share of the points; the streak neither grows nor breaks.
     return {

@@ -25,7 +25,6 @@ import {
   OptionGrid,
   QuestionClockBar,
   Podium,
-  RevealAnswer,
   SlideView,
   TYPE_BASE,
 } from '../game/live-components';
@@ -38,8 +37,9 @@ import { RoomVariables } from '../game/slide-variables';
 import { ReadinessMeter } from '../game/media/readiness-meter';
 import { anchorOf, followed } from '../game/media/followed';
 import { SoundUnlockOverlay } from '../game/media/sound-unlock-overlay';
+import { useReportRoomAudio } from '../game/media/room-audio';
 import { BACKDROP_EDGE, Surface } from '../game/surface';
-import { revealOf } from '../game/media/media-frame';
+import { answerPicture, revealOf } from '../game/media/media-frame';
 import { HintOverlay } from '../game/hint-overlay';
 import { HintMedia, useHintSounding } from '../game/hint-media';
 import { LiveTheme, themeBackdrop } from '../game/theme';
@@ -49,6 +49,8 @@ import { joinHostLabel, joinUrlFor } from '../game/join-url';
 import { type GameView, useGameSession } from '../game/use-game-session';
 import type { GameSocket } from '../game/game-client';
 import { type LiveQuestionMedia, playsSound } from '@quiz-dock/contracts';
+import { capsOf } from '@/steps/step-caps';
+import { RoomReveal } from '../game/answer-modes';
 
 /**
  * The states where the question is on screen, drawn on its background. Not the wait
@@ -200,6 +202,8 @@ export function ScreenSurface({
       : null,
     !!view.paused,
   );
+  // The consoles' volume button hears from the projection what the room hears.
+  useReportRoomAudio(socket, pin, role === 'lead', soundUnlocked);
   // The game's sounds (#93): the projection, and a copy that plays the sound for a
   // remote participant when the room's sound reaches remote devices.
   const soundsOn = hasGameSounds(view.sounds);
@@ -509,36 +513,70 @@ export function ScreenSurface({
       joinChip,
       reviewing ? 'warning' : undefined,
     );
+    // The question's picture stays, sharp: the room checks the answer against it. Beside,
+    // above or below the text as the author placed it; behind the text, it comes below
+    // it, whole. It takes only the room the answer leaves (never pushes it off the
+    // screen), and its sound stays out.
+    const picture = answerPicture(question);
+    const position = picture?.position ?? 'bottom';
+    const side = !!picture && (position === 'left' || position === 'right');
+    compact = !!picture;
+    const prompt = (
+      <Markdown
+        role="heading"
+        aria-level={1}
+        className={cn(
+          'qd-prompt shrink-0 text-[2em] font-semibold',
+          side ? 'text-left' : 'text-center',
+        )}
+      >
+        {question.prompt}
+      </Markdown>
+    );
+    const pictureStage = picture ? (
+      <QuestionMediaStage
+        key={question.questionIndex}
+        media={picture}
+        mode="still"
+        className={side ? 'h-full min-h-0' : 'min-h-0 flex-1'}
+        boxClassName="aspect-auto h-full min-h-0 w-full flex-1"
+      />
+    ) : null;
     stage = (
       <div className="flex min-h-0 w-full max-w-[72em] flex-1 flex-col items-center justify-center gap-[1em]">
-        <Markdown
-          role="heading"
-          aria-level={1}
-          className="qd-prompt shrink-0 text-center text-[2em] font-semibold"
-        >
-          {question.prompt}
-        </Markdown>
-        {reveal && question.type === 'image_choice' ? (
-          // The pictures stay where they were, each with its count.
-          <ImageChoiceGrid
-            fit="screen"
-            className="flex-1"
-            options={question.options ?? []}
-            correctIds={correct}
-            counts={reveal.distribution}
-          />
-        ) : reveal && question.options?.length && question.type !== 'ordering' ? (
-          // The tiles stay where they were, filled in proportion to their answers.
-          <div className="w-full text-[1.2em]">
-            <OptionGrid
-              options={question.options}
-              correctIds={correct}
-              counts={reveal.distribution}
-            />
+        {side ? (
+          // Never lower than its text: only the picture gives way.
+          <div
+            className={cn(
+              'grid w-full flex-1 items-center gap-[2em]',
+              position === 'left' ? 'grid-cols-[1.3fr_1fr]' : 'grid-cols-[1fr_1.3fr]',
+            )}
+          >
+            {position === 'left' ? (
+              <>
+                {pictureStage}
+                {prompt}
+              </>
+            ) : (
+              <>
+                {prompt}
+                {pictureStage}
+              </>
+            )}
           </div>
-        ) : reveal ? (
-          <RevealAnswer question={question} reveal={reveal} />
-        ) : null}
+        ) : position === 'top' || position === 'alone' ? (
+          <>
+            {pictureStage}
+            {prompt}
+          </>
+        ) : (
+          <>
+            {prompt}
+            {pictureStage}
+          </>
+        )}
+        {/* Its mode's reveal: a choice's answers stay where they were, each with its count. */}
+        {reveal ? <RoomReveal question={question} reveal={reveal} surface="screen" /> : null}
         {reveal ? <AnswerExplanation reveal={reveal} className="max-w-[48em]" /> : null}
       </div>
     );
@@ -564,7 +602,7 @@ export function ScreenSurface({
       sound &&
       !!view.question.audioTarget &&
       playsSound(view.question.audioTarget, 'remote');
-    const images = view.question.type === 'image_choice';
+    const images = capsOf(view.question).mediaOptions;
     compact = visual;
     const position = (visual && view.question.media?.position) || 'bottom';
     const side = position === 'left' || position === 'right';
@@ -601,6 +639,8 @@ export function ScreenSurface({
     const revealing = revealOf(view.question, !!view.paused);
     // The hint out, shown or hidden by the host: its sound, if any, takes over the question's.
     const hintOut = view.hint?.questionIndex === questionIndex ? view.hint : null;
+    // The 50:50 out: the answers it strikes turn grey, crossed out.
+    const fiftyOut = view.fifty?.questionIndex === questionIndex ? view.fifty : null;
     const stageOf = (
       media: LiveQuestionMedia | null | undefined,
       className: string,
@@ -736,14 +776,17 @@ export function ScreenSurface({
         )}
         {images ? (
           // No picture of its own: the pictures are the answers, and take what is left.
-          <ImageChoiceGrid
-            fit="screen"
-            className="min-h-[8em] flex-1"
-            options={view.question.options ?? []}
-          />
+          <>
+            <ImageChoiceGrid
+              fit="screen"
+              className="min-h-[8em] flex-1"
+              options={view.question.options ?? []}
+              struckIds={fiftyOut?.struck}
+            />
+          </>
         ) : view.question.options?.length ? (
-          <div className="w-full shrink-0 text-[1.2em]">
-            <OptionGrid options={view.question.options} />
+          <div className="flex w-full shrink-0 flex-col items-center gap-[0.6em] text-[1.2em]">
+            <OptionGrid options={view.question.options} struckIds={fiftyOut?.struck} />
           </div>
         ) : (
           <p className="text-[1.8em] font-semibold">{t('screen.answerOnPhone')}</p>

@@ -3,6 +3,7 @@ import { RedisService } from '../redis/redis.service';
 import { gameKeys } from './game.keys';
 import { GameService } from './game.service';
 import { onTestRedis } from '../../test/test-targets';
+import { editQuestion, seedQuestions } from '../../test/step-seed';
 
 /**
  * A new room and its first game, then the next game it plays, as Redis holds
@@ -41,22 +42,21 @@ describe('GameService: the hashes of a new session (integration)', () => {
           language: 'en',
           status: 'ready',
           questionCount: 1,
-          questions: {
-            create: {
-              orderIndex: 0,
-              type: 'single_choice',
-              prompt: 'Which?',
-              options: {
-                create: [
-                  { orderIndex: 0, color: 'red', shape: 'triangle', text: 'A', isCorrect: true },
-                  { orderIndex: 1, color: 'blue', shape: 'circle', text: 'B' },
-                ],
-              },
-            },
-          },
         },
       })
     ).id;
+    await seedQuestions(prisma, quizId, [
+      {
+        type: 'single_choice',
+        prompt: 'Which?',
+        options: {
+          create: [
+            { orderIndex: 0, color: 'red', shape: 'triangle', text: 'A', isCorrect: true },
+            { orderIndex: 1, color: 'blue', shape: 'circle', text: 'B' },
+          ],
+        },
+      },
+    ]);
   });
 
   afterAll(async () => {
@@ -99,7 +99,6 @@ describe('GameService: the hashes of a new session (integration)', () => {
       state: 'LOBBY',
       currentIndex: '-1',
       totalQuestions: '1',
-      audioTarget: '',
       mediaWaitUntil: '0',
       mediaLeadMs: '',
       title: 'Harbours',
@@ -127,7 +126,12 @@ describe('GameService: the hashes of a new session (integration)', () => {
       unknown
     >;
     expect(sounds).toMatchObject({ tick: false, ding: false, countdown: false, gong: false });
-    expect(sounds.musicUrl).toBeNull();
+    // No music anywhere until the host picks a sound.
+    expect(
+      Object.values(sounds.music as Record<string, { source: { kind: string } }>).map(
+        (p) => p.source.kind,
+      ),
+    ).toEqual(Array(6).fill('none'));
   });
 
   it('tells a player what joining asks, in one read of the room and its game', async () => {
@@ -158,12 +162,9 @@ describe('GameService: the hashes of a new session (integration)', () => {
     expect(reads.mock.calls.filter(([key]) => key === gameKeys.snapshot(gameId))).toHaveLength(1);
     reads.mockRestore();
     // The host edits the explanation while the quiz is played: the next step shows it.
-    const question = await prisma.question.findFirstOrThrow({ where: { quizId } });
-    await prisma.question.update({
-      where: { id: question.id },
-      data: { answerExplanation: 'Because.' },
-    });
-    await game.refreshSnapshot(gameId);
+    const question = await prisma.step.findFirstOrThrow({ where: { quizId } });
+    await editQuestion(prisma, quizId, question.id, { answerExplanation: 'Because.' });
+    await game.refreshSnapshot(gameId, pin);
     expect((await game.getSnapshot(gameId))?.questions[0].answerExplanation).toBe('Because.');
     // Another GameService (a restart) reads the same from Redis.
     const restarted = new GameService(prisma, redis);
@@ -224,17 +225,16 @@ describe('GameService: the hashes of a new session (integration)', () => {
     });
   });
 
-  it("opens the next game with the room's pace and audio target", async () => {
+  it("opens the next game with the room's pace", async () => {
     const { pin } = await game.createSession(ownerId, { quizId });
     pins.push(pin);
     const first = (await redis.hget(gameKeys.room(pin), 'gameId')) as never;
-    await redis.hset(gameKeys.game(first), { mode: 'auto', audioTarget: 'everyone' });
+    await redis.hset(gameKeys.game(first), { mode: 'auto' });
     const next = await game.openGame(pin, quizId);
     expect(await redis.hgetall(gameKeys.game(next))).toMatchObject({
       state: 'LOBBY',
       currentIndex: '-1',
       mode: 'auto',
-      audioTarget: 'everyone',
       paused: '0',
       slideIndex: '-1',
     });

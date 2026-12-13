@@ -11,13 +11,8 @@ import {
   slideSoundMedia,
 } from '@quiz-dock/contracts';
 import type { QuizSnapshot, SnapshotSlide } from './game.types';
-import {
-  hasSoundOrVideo,
-  questionAudioTarget,
-  questionHasSound,
-  slideAudioTarget,
-  slideHasSound,
-} from './snapshot';
+import { hasSoundOrVideo, questionHasSound, slideHasSound } from './snapshot';
+import { sequenceOf, stepAfter } from './steps';
 
 /** Who fetches: a screen (projection, console) or a participant, by presence. */
 export type PreloadDevice = 'screen' | PlayerPresence;
@@ -82,39 +77,31 @@ export type PreloadStep = { questionIndex: number; slideIndex?: number };
 
 /** The first step of question `index`: the first slide anchored before it, else itself; null past the end. */
 export function firstStepOf(snapshot: QuizSnapshot, index: number): PreloadStep | null {
-  const slideIndex = snapshot.slides.findIndex((s) => s.beforeQuestionIndex === index);
-  if (slideIndex >= 0) return { questionIndex: index, slideIndex };
-  return index < snapshot.questions.length ? { questionIndex: index } : null;
+  return sequenceOf(snapshot).find((step) => step.questionIndex === index) ?? null;
 }
 
 /** The step after slide `slideIndex`: the next slide on the same anchor, else its question. */
 export function stepAfterSlide(snapshot: QuizSnapshot, slideIndex: number): PreloadStep | null {
-  const slide = snapshot.slides[slideIndex];
-  if (!slide) return null;
-  const following = snapshot.slides[slideIndex + 1];
-  if (following && following.beforeQuestionIndex === slide.beforeQuestionIndex) {
-    return { questionIndex: slide.beforeQuestionIndex, slideIndex: slideIndex + 1 };
-  }
-  const index = slide.beforeQuestionIndex;
-  return index < snapshot.questions.length ? { questionIndex: index } : null;
+  return stepAfter(snapshot, { slideIndex });
 }
 
 /** The step's audio target and what a device of it plays (a question's media, or a slide's). */
 export function stepMediaForDevice(
   snapshot: QuizSnapshot,
   step: PreloadStep,
-  gameTarget: AudioTarget,
+  /** Which devices play the sound: the room's setting. */
+  roomTarget: AudioTarget,
   device: PreloadDevice,
 ): { media: LiveQuestionMedia; videos: string[]; target?: AudioTarget } | null {
   if (step.slideIndex !== undefined) {
     const slide = snapshot.slides[step.slideIndex];
     if (!slide) return null;
-    const target = slideHasSound(slide) ? slideAudioTarget(slide, gameTarget) : undefined;
-    return { ...slideMediaForDevice(slide, target ?? gameTarget, device), target };
+    const target = slideHasSound(slide) ? roomTarget : undefined;
+    return { ...slideMediaForDevice(slide, roomTarget, device), target };
   }
   const question = snapshot.questions[step.questionIndex];
   if (!question) return null;
-  const target = questionHasSound(question) ? questionAudioTarget(question, gameTarget) : undefined;
+  const target = questionHasSound(question) ? roomTarget : undefined;
   return { media: mediaForDevice(question.media, target, device), videos: [], target };
 }
 
@@ -137,10 +124,10 @@ export function stepHasPlayback(snapshot: QuizSnapshot, step: PreloadStep): bool
 export function preloadFor(
   snapshot: QuizSnapshot,
   step: PreloadStep,
-  gameTarget: AudioTarget,
+  roomTarget: AudioTarget,
   device: PreloadDevice,
 ): MediaPreloadPayload | null {
-  const own = stepMediaForDevice(snapshot, step, gameTarget, device);
+  const own = stepMediaForDevice(snapshot, step, roomTarget, device);
   if (!own) return null;
   const images =
     step.slideIndex === undefined

@@ -57,6 +57,8 @@ export function useQuestionClock(view: {
   pausedRemainingMs: number | null;
   /** Drawn with no game (a preview): the clock stands at its full time. */
   still?: boolean;
+  /** Still, seconds from the answers' opening it stands at; negative, the reading. */
+  stillAtS?: number;
   question: {
     startedAt: number;
     endsAt: number;
@@ -72,9 +74,18 @@ export function useQuestionClock(view: {
   const still = !!view.still && (view.state === 'QUESTION_SHOW' || view.state === 'ANSWERING');
   if (!q || (!live && !frozen && !still)) return null;
   const windowS = (q.endsAt - q.startedAt) / 1000;
-  // A preview: the whole time, standing, neither counting nor paused.
-  if (still)
-    return { listening: false, reading: false, paused: false, remaining: windowS, totalS: windowS };
+  // A preview: standing at its moment (the whole time by default), neither counting nor paused.
+  if (still) {
+    const atS = view.stillAtS ?? 0;
+    const before = atS < 0;
+    return {
+      listening: !!q.listenFirst && before,
+      reading: !q.listenFirst && before,
+      paused: false,
+      remaining: before ? (q.listenFirst ? Math.ceil(-atS) : windowS) : Math.ceil(windowS - atS),
+      totalS: before && q.listenFirst ? -atS : windowS,
+    };
+  }
   const listenS = (q.startedAt - (q.mediaStartAt ?? q.startedAt)) / 1000;
   if (frozen) {
     const leftS = (view.pausedRemainingMs ?? 0) / 1000;

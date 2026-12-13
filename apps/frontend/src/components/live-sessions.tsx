@@ -19,7 +19,14 @@ const PREVIEW = 5;
  * Silent when nothing runs, and silent on error: an account without host
  * privileges (the seat is someone else's in local mode) simply sees nothing.
  */
-export function LiveSessions() {
+export function LiveSessions({
+  stacked = false,
+  onNavigate,
+}: {
+  /** A row of the phone's menu: the way to the sessions' page, with their count. */
+  stacked?: boolean;
+  onNavigate?: () => void;
+} = {}) {
   const { t } = useTranslation('dashboard');
   const { data } = useGameControllerMine({
     query: { refetchInterval: POLL_MS, retry: false, staleTime: 0 },
@@ -39,6 +46,19 @@ export function LiveSessions() {
 
   const sessions = data?.data ?? [];
   if (sessions.length === 0) return null;
+
+  if (stacked) {
+    return (
+      <Link
+        to="/live"
+        onClick={onNavigate}
+        className="text-primary hover:bg-accent flex items-center gap-2 rounded-md px-2 py-2 text-sm font-medium"
+      >
+        <Radio className="size-4 animate-pulse" />
+        {t('live', { count: sessions.length })}
+      </Link>
+    );
+  }
 
   // Le menu est une porte d'entrée, pas une liste : quelques lignes d'une ligne
   // chacune, puis le renvoi vers la page qui sait filtrer, trier et paginer.

@@ -19,6 +19,8 @@ body:
         - 日本語 (ja)
         - Polski (pl)
         - Русский (ru)
+        - Português (Portugal) (pt-PT)
+        - Português (Brasil) (pt-BR)
     validations:
       required: true
   - type: textarea

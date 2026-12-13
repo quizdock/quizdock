@@ -6,9 +6,9 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { CommunityPreviewDtoQuestionsItemAcceptedAnswersItem } from './communityPreviewDtoQuestionsItemAcceptedAnswersItem';
-import type { CommunityPreviewDtoQuestionsItemAudioTarget } from './communityPreviewDtoQuestionsItemAudioTarget';
 import type { CommunityPreviewDtoQuestionsItemBackgroundGradient } from './communityPreviewDtoQuestionsItemBackgroundGradient';
 import type { CommunityPreviewDtoQuestionsItemBackgroundStyle } from './communityPreviewDtoQuestionsItemBackgroundStyle';
+import type { CommunityPreviewDtoQuestionsItemFifty } from './communityPreviewDtoQuestionsItemFifty';
 import type { CommunityPreviewDtoQuestionsItemHint } from './communityPreviewDtoQuestionsItemHint';
 import type { CommunityPreviewDtoQuestionsItemMedia } from './communityPreviewDtoQuestionsItemMedia';
 import type { CommunityPreviewDtoQuestionsItemMediaPosition } from './communityPreviewDtoQuestionsItemMediaPosition';
@@ -52,14 +52,14 @@ export type CommunityPreviewDtoQuestionsItem = {
      * @nullable
      */
   revealDelayS: number | null;
-  /** @nullable */
-  audioTarget: CommunityPreviewDtoQuestionsItemAudioTarget;
   waveformSize: CommunityPreviewDtoQuestionsItemWaveformSize;
   mediaPosition: CommunityPreviewDtoQuestionsItemMediaPosition;
   /** @nullable */
   mediaStyle: CommunityPreviewDtoQuestionsItemMediaStyle;
   /** @nullable */
   hint: CommunityPreviewDtoQuestionsItemHint;
+  /** @nullable */
+  fifty: CommunityPreviewDtoQuestionsItemFifty;
   timerAfterMedia: boolean;
   pointsMode: CommunityPreviewDtoQuestionsItemPointsMode;
   scoring: CommunityPreviewDtoQuestionsItemScoring;

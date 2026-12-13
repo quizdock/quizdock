@@ -3,11 +3,12 @@ import { QuizStatus } from '@prisma/client';
 import type { PrismaService } from '../../prisma/prisma.service';
 import type { QuizPortableService } from './quiz-portable.service';
 import { QuizPublicationService } from './quiz-publication.service';
+import { questionStep } from '../../steps/testing/step-fixtures';
 
 const OWNER = 'owner-1';
 const MB = 1024 * 1024;
 
-/** A quiz as `EXPORT_INCLUDE` loads it, with one question showing `mediaId`. */
+/** A quiz as stored; its one question shows a picture and plays a sound. */
 const quiz = (over: Record<string, unknown> = {}) => ({
   id: 'q1',
   title: 'World Capitals',
@@ -18,19 +19,17 @@ const quiz = (over: Record<string, unknown> = {}) => ({
   tags: ['geography'],
   coverMediaId: null,
   description: null,
-  questions: [
-    {
-      prompt: 'Where?',
-      answerExplanation: null,
-      visualMediaId: 'm-photo',
-      audioMediaId: 'm-sound',
-      backgroundMediaId: null,
-      options: [],
-    },
-  ],
-  slides: [],
   ...over,
 });
+
+const steps = [
+  questionStep({
+    quizId: 'q1',
+    prompt: 'Where?',
+    visualMediaId: 'm-photo',
+    audioMediaId: 'm-sound',
+  }),
+];
 
 const assets = [
   {
@@ -45,7 +44,11 @@ const assets = [
 
 function setup(found: unknown = quiz(), rows = assets) {
   const prisma = {
-    quiz: { findFirst: jest.fn(async () => found), update: jest.fn(async () => ({})) },
+    quiz: {
+      findMany: jest.fn(async () => (found ? [found] : [])),
+      update: jest.fn(async () => ({})),
+    },
+    step: { findMany: jest.fn(async () => (found ? steps : [])) },
     mediaAsset: { findMany: jest.fn(async () => rows) },
   };
   const portable = {

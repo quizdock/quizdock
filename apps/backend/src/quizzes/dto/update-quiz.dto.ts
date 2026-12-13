@@ -1,6 +1,5 @@
 import { createZodDto } from 'nestjs-zod';
 import {
-  AUDIO_TARGETS,
   LANGUAGE_RE,
   MEDIA_TAIL_MAX_S,
   QUIZ_LICENSES,
@@ -21,10 +20,6 @@ export const updateQuizSchema = z.object({
   feedbackEnabled: z.boolean().optional(),
   /** Pause after a question's media before its time can run out (s). */
   mediaTailS: z.number().int().min(0).max(MEDIA_TAIL_MAX_S).optional(),
-  /** Level sounds and videos are brought to (LUFS): -14 loud, -16 balanced, -23 calm. */
-  loudnessTargetLufs: z.union([z.literal(-14), z.literal(-16), z.literal(-23)]).optional(),
-  /** Which devices play the sounds, unless a question says otherwise. */
-  audioTarget: z.enum(AUDIO_TARGETS).optional(),
   coverMediaId: z.string().length(26).nullable().optional(),
   /** Its look on the live screens; `null`: the instance's default theme. */
   theme: themeRefSchema.nullable().optional(),

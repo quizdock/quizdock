@@ -2,12 +2,13 @@ import { z } from 'zod';
 import { backgroundFields, noBackgroundConflict } from './background';
 import { IMAGE_CHOICE_OPTION_COUNTS, OPTION_ALT_MAX } from './image-choice';
 import {
-  AUDIO_TARGETS,
   MEDIA_POSITIONS,
   mediaStyleSchema,
   WAVEFORM_SIZES,
   questionMediaSchema,
 } from './question-media';
+import { capabilitiesOf, scoringsOf, stepFacts, stepTypes } from './steps';
+import { RULES } from './steps/rules';
 
 /**
  * A question's content, validated in two layers (UI system §1.5):
@@ -91,16 +92,9 @@ export const TIME_LIMIT_S = { min: 5, max: 240, default: 20 } as const;
  * takes longer — and its icon, a Lucide name the screens draw. The builder's starting
  * point only; a question stored without a time keeps {@link TIME_LIMIT_S.default}.
  */
-export const QUESTION_TYPE_INFO: Record<QuestionTypeName, { timeLimitS: number; icon: string }> = {
-  single_choice: { timeLimitS: 20, icon: 'circle-dot' },
-  multiple_choice: { timeLimitS: 20, icon: 'square-check' },
-  true_false: { timeLimitS: 10, icon: 'check-check' },
-  text_input: { timeLimitS: 30, icon: 'text-cursor-input' },
-  numeric: { timeLimitS: 20, icon: 'hash' },
-  ordering: { timeLimitS: 20, icon: 'arrow-down-wide-narrow' },
-  poll: { timeLimitS: 20, icon: 'bar-chart-3' },
-  image_choice: { timeLimitS: 20, icon: 'layout-grid' },
-};
+export const QUESTION_TYPE_INFO = Object.fromEntries(
+  QUESTION_TYPES.map((type) => [type, stepTypes.get(type)!.defaults]),
+) as unknown as Record<QuestionTypeName, { timeLimitS: number; icon: string }>;
 
 /** The answer time a new question of each type starts from (see {@link QUESTION_TYPE_INFO}). */
 export const TIME_LIMIT_BY_TYPE = Object.fromEntries(
@@ -148,6 +142,25 @@ export const questionHintSchema = z
   });
 export type QuestionHint = z.infer<typeof questionHintSchema>;
 
+/** The share of the question's points an answer given after the 50:50 loses, by default (%). */
+export const FIFTY_PENALTY_DEFAULT = 25;
+/** The question types a 50:50 strikes answers of: graded picks with room for a wrong one to stay. */
+export const FIFTY_TYPES: readonly QuestionTypeName[] = QUESTION_TYPES.filter((type) =>
+  RULES.fiftyType.test(stepFacts({ step: 'question', type, elements: [] })),
+);
+
+/**
+ * A question's 50:50 (SPECIFICATIONS-HINTS): apart from its hint, it strikes the wrong
+ * answers the author marked (`struck` on its options) `afterS` seconds after the answers
+ * open, when the host's hints are on. The answers given after it lose `penaltyPct` % of
+ * the points they earn on the question, on top of the hint's.
+ */
+export const questionFiftySchema = z.object({
+  afterS: z.number().int().min(0).max(240),
+  penaltyPct: z.number().int().min(0).max(100),
+});
+export type QuestionFifty = z.infer<typeof questionFiftySchema>;
+
 export const POINTS_MODES = ['standard', 'double', 'none', 'fixed'] as const;
 export type PointsModeName = (typeof POINTS_MODES)[number];
 
@@ -171,32 +184,19 @@ export function normalizeAnswer(text: string): string {
 export const SCORINGS = ['standard', 'closest', 'partial', 'lenient'] as const;
 export type Scoring = (typeof SCORINGS)[number];
 
-/** Scoring variants each type accepts besides `standard`. */
-export const SCORING_BY_TYPE: Record<QuestionTypeName, readonly Scoring[]> = {
-  single_choice: [],
-  multiple_choice: ['partial'],
-  true_false: [],
-  text_input: ['lenient'],
-  numeric: ['closest'],
-  ordering: ['partial'],
-  poll: [],
-  // `partial` only with several right pictures.
-  image_choice: ['partial'],
-};
+/** Scoring variants each type accepts besides `standard`, whatever its configuration. */
+export const SCORING_BY_TYPE = Object.fromEntries(
+  QUESTION_TYPES.map((type) => [type, stepTypes.get(type)!.scorings.map((s) => s.scoring)]),
+) as unknown as Record<QuestionTypeName, readonly Scoring[]>;
 
 /** The variants a question offers: an image choice gives partial credit only with several right pictures. */
 export const scoringsFor = (type: QuestionTypeName, multiSelect: boolean): readonly Scoring[] =>
-  type === 'image_choice' && !multiSelect ? [] : SCORING_BY_TYPE[type];
+  scoringsOf(type, { multiSelect });
 
 /** Types built on a list of options. */
-export const OPTION_TYPES: readonly QuestionTypeName[] = [
-  'single_choice',
-  'multiple_choice',
-  'true_false',
-  'ordering',
-  'poll',
-  'image_choice',
-];
+export const OPTION_TYPES: readonly QuestionTypeName[] = QUESTION_TYPES.filter(
+  (type) => capabilitiesOf(type).options,
+);
 
 const optionInputSchema = z.object({
   text: z.string().trim().max(OPTION_TEXT_MAX).optional(),
@@ -207,6 +207,8 @@ const optionInputSchema = z.object({
   shape: z.enum(OPTION_SHAPES),
   isCorrect: z.boolean().default(false),
   correctOrderIndex: z.number().int().min(0).optional(),
+  // Struck by the question's 50:50: a wrong answer the author chose.
+  struck: z.boolean().optional(),
 });
 
 const acceptedAnswerInputSchema = z.object({
@@ -230,6 +232,8 @@ export const questionContentSchema = z
     mediaStyle: mediaStyleSchema.nullable().optional(),
     // A clue revealed during the question, for part of its points; null = none.
     hint: questionHintSchema.nullable().optional(),
+    // Wrong answers struck during the question, for part of its points; null = none.
+    fifty: questionFiftySchema.nullable().optional(),
     timeLimitS: z
       .number()
       .int()
@@ -244,8 +248,6 @@ export const questionContentSchema = z
       .max(REVEAL_DELAY_S.max)
       .nullable()
       .optional(),
-    // Which devices play its sound; null = the game's default.
-    audioTarget: z.enum(AUDIO_TARGETS).nullable().optional(),
     // How thick its waveform is drawn on the screens.
     waveformSize: z.enum(WAVEFORM_SIZES).default('M'),
     // Listen first: the timer starts when the media ends (a known duration is needed).
@@ -263,6 +265,9 @@ export const questionContentSchema = z
   .superRefine((d, ctx) => {
     const add = (issue: { message: string; path: (string | number)[] }) =>
       ctx.addIssue({ code: 'custom', ...issue });
+    // What the type offers, its configuration read: no field is tested against a type's name.
+    const caps = capabilitiesOf(d.type, { multiSelect: d.multiSelect });
+    const facts = stepFacts({ step: 'question', type: d.type, elements: [] });
     if (!noBackgroundConflict(d)) {
       add({ message: 'slide.background_conflict', path: ['backgroundGradient'] });
     }
@@ -270,25 +275,31 @@ export const questionContentSchema = z
       add({ message: 'question.scoring.not_available', path: ['scoring'] });
     }
     // Fields outside their type.
-    if (!OPTION_TYPES.includes(d.type) && d.options.length > 0) {
+    if (!caps.options && d.options.length > 0) {
       add({ message: 'question.options.not_allowed', path: ['options'] });
     }
-    if (d.type !== 'text_input' && d.acceptedAnswers.length > 0) {
+    if (caps.inputType !== 'text' && d.acceptedAnswers.length > 0) {
       add({ message: 'question.accepted_answers.not_allowed', path: ['acceptedAnswers'] });
     }
-    if (d.type !== 'numeric' && (d.numericValue != null || d.numericTolerance != null)) {
+    if (caps.inputType !== 'number' && (d.numericValue != null || d.numericTolerance != null)) {
       add({ message: 'question.numeric.not_allowed', path: ['numericValue'] });
     }
-    if (d.type !== 'image_choice' && d.multiSelect) {
+    if (stepTypes.get(d.type)?.options?.severalRight !== 'configurable' && d.multiSelect) {
       add({ message: 'question.multi_select.not_allowed', path: ['multiSelect'] });
     }
-    if (d.type === 'poll' && d.options.some((o) => o.isCorrect)) {
+    if (caps.options && !caps.graded && d.options.some((o) => o.isCorrect)) {
       add({ message: 'question.poll.no_correct', path: ['options'] });
     }
-    if (d.type === 'true_false' && d.options.length > 2) {
+    if (d.fifty && !RULES.fiftyType.test(facts)) {
+      add({ message: 'question.fifty.not_allowed', path: ['fifty'] });
+    }
+    if (!d.fifty && d.options.some((o) => o.struck)) {
+      add({ message: 'question.fifty.struck_without', path: ['options'] });
+    }
+    if (caps.fixedOptions !== null && d.options.length > caps.fixedOptions) {
       add({ message: 'question.true_false.two_options', path: ['options'] });
     }
-    if (d.type === 'ordering') {
+    if (caps.answerMode === 'order') {
       // Positions are chosen by swapping them: always a permutation of 0..n-1.
       const idx = d.options.map((o) => o.correctOrderIndex);
       const sorted = [...idx].sort((a, b) => (a ?? -1) - (b ?? -1));
@@ -296,12 +307,14 @@ export const questionContentSchema = z
         add({ message: 'question.ordering.positions', path: ['options'] });
       }
     }
-    if (d.type === 'image_choice') {
+    if (caps.mediaOptions) {
       d.options.forEach((o, i) => {
         if (o.text) add({ message: 'question.image.no_text', path: ['options', i, 'text'] });
       });
       // The answers are the pictures: no picture or video of the question's own.
-      if (d.media?.visual) add({ message: 'question.image.no_visual', path: ['media'] });
+      if (d.media?.visual && !RULES.mediaZone.test(facts)) {
+        add({ message: 'question.image.no_visual', path: ['media'] });
+      }
     }
   });
 
@@ -326,8 +339,22 @@ export interface QuestionCompletenessInput {
     mediaId?: string | null;
     alt?: string | null;
     isCorrect?: boolean;
+    struck?: boolean;
   }[];
   acceptedAnswers?: { text: string }[];
+  fifty?: QuestionFifty | null;
+}
+
+/**
+ * The answers a 50:50 may strike: a wrong one each, and never every wrong one. What it
+ * strikes, by index, or null when it strikes none it may (SPECIFICATIONS-HINTS).
+ */
+export function fiftyStruck(
+  options: readonly { isCorrect?: boolean; struck?: boolean }[],
+): number[] | null {
+  const wrong = options.filter((o) => !o.isCorrect).length;
+  const struck = options.flatMap((o, i) => (o.struck && !o.isCorrect ? [i] : []));
+  return struck.length > 0 && struck.length < wrong ? struck : null;
 }
 
 /**
@@ -343,48 +370,55 @@ export function questionIssues(q: QuestionCompletenessInput): QuestionIssue[] {
   if (!q.prompt.trim() && !q.media?.visual && !q.media?.audio) {
     miss({ code: 'question.prompt.required', path: ['prompt'] });
   }
-  if (OPTION_TYPES.includes(q.type) && q.type !== 'image_choice') {
+  const caps = capabilitiesOf(q.type, { multiSelect: q.multiSelect });
+  if (caps.options && !caps.mediaOptions) {
     if (options.length < OPTIONS_MIN)
       miss({ code: 'question.options.not_enough', path: ['options'] });
   }
-  switch (q.type) {
-    case 'single_choice':
-    case 'true_false':
-      if (correct !== 1) miss({ code: 'question.options.one_correct', path: ['options'] });
-      break;
-    case 'multiple_choice':
-      if (correct < 1) miss({ code: 'question.options.some_correct', path: ['options'] });
-      break;
-    case 'text_input':
-      if (!(q.acceptedAnswers ?? []).some((a) => a.text.trim())) {
-        miss({ code: 'question.accepted_answers.required', path: ['acceptedAnswers'] });
-      }
-      break;
-    case 'numeric':
-      if (q.numericValue == null) {
-        miss({ code: 'question.numeric.value_required', path: ['numericValue'] });
-      }
-      if (q.numericTolerance == null) {
-        miss({ code: 'question.numeric.tolerance_required', path: ['numericTolerance'] });
-      }
-      break;
-    case 'image_choice':
-      if (!(IMAGE_CHOICE_OPTION_COUNTS as readonly number[]).includes(options.length)) {
-        miss({ code: 'question.image.count', path: ['options'] });
-      }
-      if (q.multiSelect ? correct < 1 : correct !== 1) {
-        miss({
-          code: q.multiSelect ? 'question.options.some_correct' : 'question.options.one_correct',
-          path: ['options'],
-        });
-      }
-      options.forEach((o, i) => {
-        if (!o.mediaId)
-          miss({ code: 'question.image.picture_required', path: ['options', i, 'mediaId'] });
-        if (!o.alt?.trim())
-          miss({ code: 'question.image.alt_required', path: ['options', i, 'alt'] });
+  if (
+    caps.mediaOptions &&
+    !(IMAGE_CHOICE_OPTION_COUNTS as readonly number[]).includes(options.length)
+  ) {
+    miss({ code: 'question.image.count', path: ['options'] });
+  }
+  // A graded pick has its right answers: one, or some when several may be right.
+  if (caps.answerMode === 'pick' && caps.graded) {
+    if (caps.severalRight ? correct < 1 : correct !== 1) {
+      miss({
+        code: caps.severalRight ? 'question.options.some_correct' : 'question.options.one_correct',
+        path: ['options'],
       });
-      break;
+    }
+  }
+  if (caps.mediaOptions) {
+    options.forEach((o, i) => {
+      if (!o.mediaId)
+        miss({ code: 'question.image.picture_required', path: ['options', i, 'mediaId'] });
+      if (!o.alt?.trim())
+        miss({ code: 'question.image.alt_required', path: ['options', i, 'alt'] });
+    });
+  }
+  if (caps.inputType === 'text' && !(q.acceptedAnswers ?? []).some((a) => a.text.trim())) {
+    miss({ code: 'question.accepted_answers.required', path: ['acceptedAnswers'] });
+  }
+  if (caps.inputType === 'number') {
+    if (q.numericValue == null) {
+      miss({ code: 'question.numeric.value_required', path: ['numericValue'] });
+    }
+    if (q.numericTolerance == null) {
+      miss({ code: 'question.numeric.tolerance_required', path: ['numericTolerance'] });
+    }
+  }
+  if (q.fifty) {
+    const wrong = options.filter((o) => !o.isCorrect).length;
+    const struck = options.filter((o) => o.struck);
+    if (struck.some((o) => o.isCorrect)) {
+      miss({ code: 'question.fifty.struck_correct', path: ['options'] });
+    } else if (struck.length === 0) {
+      miss({ code: 'question.fifty.none_struck', path: ['options'] });
+    } else if (struck.length >= wrong) {
+      miss({ code: 'question.fifty.one_wrong_stays', path: ['options'] });
+    }
   }
   return issues;
 }

@@ -100,6 +100,9 @@ const view = (partial: Partial<GameView>): GameView => ({
   pausedRemainingMs: null,
   autoNextAt: null,
   autoNextMs: null,
+  autoNextPeriod: null,
+  roomAudio: null,
+  musicSettings: null,
   quizTitle: null,
   quizId: null,
   quizDescription: null,
@@ -121,6 +124,7 @@ const view = (partial: Partial<GameView>): GameView => ({
   motion: null,
   listed: null,
   hint: null,
+  fifty: null,
   hintsEnabled: true,
   roomName: null,
   hostName: null,
@@ -955,6 +959,33 @@ describe('PlayerPage (client participant)', () => {
 
     const box = await screen.findByRole('region', { name: 'Explication' });
     expect(box.querySelector('strong')?.textContent).toBe('capital');
+  });
+
+  it('REVEAL: the question’s picture, sharp and opened on a tap, even if it was still revealing', async () => {
+    hookState.value = view({
+      state: GameState.Reveal,
+      question: {
+        questionIndex: 0,
+        type: 'single_choice',
+        prompt: 'Which city is this?',
+        media: {
+          visual: { kind: 'image', url: '/m/paris.webp', alt: 'Paris' },
+          audio: null,
+          style: { revealS: 20 },
+        },
+        options: [{ id: 'a', text: 'Paris', color: 'red', shape: 'triangle' }],
+        startedAt: Date.now(),
+        endsAt: Date.now(),
+      } as never,
+      reveal: { distribution: { a: 1 }, correctOptionIds: ['a'] },
+    });
+    renderApp('/join/771122');
+
+    const picture = await screen.findByRole('img', { name: 'Paris' });
+    expect(picture.style.filter).toBe('');
+    expect(picture.style.animation).toBe('');
+    fireEvent.click(picture);
+    expect(await screen.findByRole('dialog', { name: 'Paris' })).toBeInTheDocument();
   });
 
   it('REVEAL: no explanation block when the payload has none', async () => {

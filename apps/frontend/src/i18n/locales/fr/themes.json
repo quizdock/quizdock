@@ -206,10 +206,10 @@
     "ownSounds_many": "{{count}} du thème",
     "ownSounds_other": "{{count}} du thème",
     "sound": {
-      "ding": "Réponse reçue",
-      "tick": "Dernières secondes",
+      "ding": "Début de question",
+      "tick": "Réponse reçue",
       "countdown": "Compte à rebours",
-      "gong": "Temps écoulé"
+      "gong": "Fin du temps"
     },
     "soundUpload": "Choisir un effet",
     "soundsHint": "Un effet choisi par l’animateur pour le salon garde la main ; la table de mixage du salon garde les niveaux.",

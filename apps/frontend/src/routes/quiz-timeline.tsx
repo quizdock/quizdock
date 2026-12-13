@@ -1,36 +1,9 @@
-import {
-  Image as ImageIcon,
-  Lightbulb,
-  MessageCircle,
-  type LucideIcon,
-  Music,
-  Video,
-} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Tooltip } from '@/components/ui/tooltip';
-import { QuestionTypeIcon } from '@/lib/question-type-icon';
+import { QuestionTypeIcon, questionTypeColor } from '@/lib/question-type-icon';
+import { elementKindUi } from '@/steps/element-kind-ui';
 import { cn } from '@/lib/utils';
-import type { QuizTimelineStep, StepMark } from './quiz-timeline-model';
-
-const MARK_ICON: Record<StepMark, LucideIcon> = {
-  image: ImageIcon,
-  video: Video,
-  audio: Music,
-  hint: Lightbulb,
-  explanation: MessageCircle,
-};
-
-/** Each element's colour, as on a step's own timeline: what shows, what sounds, what helps. */
-const ELEMENT_COLOR: Record<StepMark, string> = {
-  image: 'var(--timeline-visual)',
-  video: 'var(--timeline-visual)',
-  audio: 'var(--timeline-audio)',
-  hint: 'var(--warning)',
-  explanation: 'var(--success)',
-};
-
-/** A question type's colour (index.css), on its icon and, faint, over its block. */
-const typeColor = (type: string) => `var(--question-${type.replaceAll('_', '-')})`;
+import type { QuizTimelineStep } from './quiz-timeline-model';
 
 const mix = (color: string, percent: number) =>
   `color-mix(in oklab, ${color} ${percent}%, var(--card))`;
@@ -157,7 +130,7 @@ export function QuizTimeline({
                     background:
                       step.kind === 'slide'
                         ? mix('var(--timeline-slide)', 55)
-                        : mix(step.type ? typeColor(step.type) : 'var(--primary)', 22),
+                        : mix(step.type ? questionTypeColor(step.type) : 'var(--primary)', 22),
                   }}
                 >
                   <span className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden px-1 text-[11px] font-semibold whitespace-nowrap [&_svg]:size-3 [&_svg]:shrink-0">
@@ -169,7 +142,7 @@ export function QuizTimeline({
                         {step.type ? (
                           <QuestionTypeIcon
                             type={step.type}
-                            style={{ color: typeColor(step.type) }}
+                            style={{ color: questionTypeColor(step.type) }}
                             aria-hidden
                           />
                         ) : null}
@@ -182,8 +155,10 @@ export function QuizTimeline({
                       {step.elements
                         .filter((e) => e.row === row)
                         .map((e, j) => {
-                          const Mark = MARK_ICON[e.kind];
-                          const point = e.kind === 'hint' || e.kind === 'explanation';
+                          // Its kind's icon and colour: what shows, what sounds, what helps.
+                          const { icon: Mark, mark } = elementKindUi(e.kind);
+                          const point = !!mark?.moment;
+                          const color = mark?.color ?? 'var(--muted-foreground)';
                           return (
                             <span
                               key={j}
@@ -194,7 +169,7 @@ export function QuizTimeline({
                               style={{
                                 left: `${(e.from / step.totalS) * 100}%`,
                                 width: `${(Math.max(e.to - e.from, 0) / step.totalS) * 100}%`,
-                                background: mix(ELEMENT_COLOR[e.kind], point ? 45 : 70),
+                                background: mix(color, point ? 45 : 70),
                                 color: 'var(--card)',
                               }}
                             >

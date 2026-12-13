@@ -47,6 +47,9 @@ const view = (partial: Partial<GameView>): GameView => ({
   pausedRemainingMs: null,
   autoNextAt: null,
   autoNextMs: null,
+  autoNextPeriod: null,
+  roomAudio: null,
+  musicSettings: null,
   quizTitle: null,
   quizId: null,
   quizDescription: null,
@@ -68,6 +71,7 @@ const view = (partial: Partial<GameView>): GameView => ({
   motion: null,
   listed: null,
   hint: null,
+  fifty: null,
   hintsEnabled: true,
   roomName: null,
   hostName: null,
@@ -244,6 +248,69 @@ describe('ScreenPage: the branding hooks (lot 5)', () => {
     expect(
       picture.compareDocumentPosition(answers) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  it('the reveal keeps the question’s picture, sharp, its sound left out', async () => {
+    hookState.value = view({
+      state: GameState.Reveal,
+      questionIndex: 0,
+      question: {
+        questionIndex: 0,
+        type: 'single_choice',
+        prompt: 'Which city is this?',
+        media: {
+          visual: { kind: 'image', url: '/m/paris.webp', alt: 'Paris' },
+          audio: { url: '/m/bells.mp3', durationMs: 4000, peaks: [], gainDb: 0, size: 'm' },
+          position: 'left',
+          style: { revealS: 20 },
+        },
+        options: [
+          { id: 'a', text: 'Lyon', color: 'red', shape: 'triangle' },
+          { id: 'b', text: 'Paris', color: 'blue', shape: 'diamond' },
+        ],
+        startedAt: 0,
+        endsAt: 0,
+      } as never,
+      reveal: { questionIndex: 0, correctOptionIds: ['b'], distribution: { a: 1, b: 3 } } as never,
+    });
+    const { container } = renderApp('/session/482913/projection');
+    const picture = await screen.findByRole('img', { name: 'Paris' });
+    // Where its author placed it (left of the text), and not blurred.
+    expect(
+      picture.compareDocumentPosition(
+        screen.getByRole('heading', { name: 'Which city is this?' }),
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(picture.style.filter).toBe('');
+    expect(picture.style.animation).toBe('');
+    expect(container.querySelector('audio')).toBeNull();
+    expect(container.querySelector('.qd-answers')).not.toBeNull();
+  });
+
+  it.each([
+    ['a video', { kind: 'video', source: 'upload', url: '/m/clip.mp4', gainDb: 0 }],
+    ['no visual', null],
+  ] as const)('the reveal of a question with %s shows no media', async (_, visual) => {
+    hookState.value = view({
+      state: GameState.Reveal,
+      questionIndex: 0,
+      question: {
+        questionIndex: 0,
+        type: 'single_choice',
+        prompt: 'Which song?',
+        media: {
+          visual,
+          audio: { url: '/m/song.mp3', durationMs: 4000, peaks: [], gainDb: 0, size: 'm' },
+        },
+        options: [{ id: 'a', text: 'This one', color: 'red', shape: 'triangle' }],
+        startedAt: 0,
+        endsAt: 0,
+      } as never,
+      reveal: { questionIndex: 0, correctOptionIds: ['a'], distribution: { a: 1 } } as never,
+    });
+    const { container } = renderApp('/session/482913/projection');
+    await screen.findByRole('heading', { name: 'Which song?' });
+    expect(container.querySelector('video, audio, img')).toBeNull();
   });
 
   it('has no sound button of its own: the console controls its sound (#150)', async () => {

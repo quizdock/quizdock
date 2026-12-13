@@ -546,6 +546,31 @@ describe('QuestionForm — the timeline', () => {
     expect(modal.getByRole('button', { name: /^Image/ })).toBeEnabled();
   });
 
+  it('the list view: only the sound stretches the question, not a hint shown to the end', () => {
+    withSound();
+    const draft = JSON.parse(localStorage.getItem('draft:quiz:q1:question:new')!);
+    localStorage.setItem(
+      'draft:quiz:q1:question:new',
+      JSON.stringify({
+        ...draft,
+        hint: {
+          text: 'Regardez bien',
+          imageMediaId: null,
+          videoMediaId: null,
+          audioMediaId: null,
+          afterS: 15,
+          penaltyPct: 20,
+        },
+      }),
+    );
+    mockApi([{ method: 'GET', path: '/me/preferences', body: {} }]);
+    renderForm();
+    fireEvent.click(screen.getByRole('button', { name: 'Liste' }));
+    const table = within(screen.getByRole('table'));
+    expect(table.getByText(/Son, 42 s · allonge la question de 19 s/)).toBeInTheDocument();
+    expect(table.getAllByText(/allonge la question/)).toHaveLength(1);
+  });
+
   it('the list view: the flow and each element in words, the same panel, the choice kept', async () => {
     withSound();
     const fetchMock = mockApi([
@@ -647,6 +672,43 @@ describe('QuestionForm — the timeline', () => {
     });
   });
 
+  it('a 50:50 from the +: the wrong answers it strikes picked at will, one always left', async () => {
+    const fetchMock = mockApi([
+      { method: 'POST', path: '/quizzes/q1/questions', status: 201, body: {} },
+    ]);
+    const { onClose } = renderForm();
+    setMarkdownField('Énoncé', 'Q ?');
+    fireEvent.click(screen.getAllByRole('radio')[0]);
+    // Two answers: one wrong would stay alone, nothing to strike.
+    const refused = openAdd().getByRole('button', { name: /^50:50/ });
+    expect(refused).toBeDisabled();
+    fireEvent.keyDown(screen.getByRole('dialog', { name: 'Ajouter un élément' }), {
+      key: 'Escape',
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter un choix' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter un choix' }));
+    fireEvent.click(openAdd().getByRole('button', { name: /^50:50/ }));
+    const panel = within(screen.getByRole('region', { name: '50:50' }));
+    // Every wrong answer but the last is struck at first; the last stays.
+    const toggles = panel.getAllByRole('checkbox');
+    expect(toggles.map((b) => b.getAttribute('aria-checked'))).toEqual(['true', 'true', 'false']);
+    expect(toggles[2]).toBeDisabled();
+    // Unstrike one: the last may be struck in its place.
+    fireEvent.click(toggles[0]);
+    expect(panel.getAllByRole('checkbox')[2]).toBeEnabled();
+    fireEvent.change(panel.getByLabelText('Pénalité (%)'), { target: { value: '30' } });
+    fireEvent.click(screen.getByText('Ajouter'));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    const sent = lastPost(fetchMock);
+    expect(sent.fifty).toEqual({ afterS: 13, penaltyPct: 30 });
+    expect(sent.options.map((o: { struck?: boolean }) => !!o.struck)).toEqual([
+      false,
+      false,
+      true,
+      false,
+    ]);
+  });
+
   it('every element is taken away by the same button at the foot of its panel', () => {
     withSound();
     mockApi([]);
@@ -673,19 +735,37 @@ describe('QuestionForm — the timeline', () => {
     expect(screen.queryByRole('dialog', { name: 'Mise en page' })).toBeNull();
   });
 
-  it('a sound opens its panel, with its waveform; clearing takes every media away', () => {
+  it('a sound opens its panel, with its waveform; clearing empties the timeline, hint too', () => {
     withSound();
+    const draft = JSON.parse(localStorage.getItem('draft:quiz:q1:question:new')!);
+    localStorage.setItem(
+      'draft:quiz:q1:question:new',
+      JSON.stringify({
+        ...draft,
+        hint: {
+          text: 'Regardez bien',
+          imageMediaId: null,
+          videoMediaId: null,
+          audioMediaId: null,
+          afterS: 15,
+          penaltyPct: 20,
+        },
+      }),
+    );
     mockApi([]);
     renderForm();
     fireEvent.click(screen.getByRole('button', { name: 'Son, 42 s' }));
     expect(screen.getByRole('region', { name: 'Audio' })).toBeInTheDocument();
     expect(screen.getByLabelText('Taille de la forme d’onde')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Retirer tous les médias' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Vider la timeline' }));
     // Asked first: nothing goes yet.
     expect(screen.getByRole('button', { name: 'Son, 42 s' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Retirer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Vider' }));
     expect(screen.queryByRole('button', { name: 'Son, 42 s' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Audio' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Indice, à partir de 15 s' })).toBeNull();
+    // Nothing left to clear.
+    expect(screen.queryByRole('button', { name: 'Vider la timeline' })).toBeNull();
   });
 });
 
@@ -788,7 +868,6 @@ describe('QuestionForm — image choice', () => {
       textOutline: true,
       timeLimitS: 20,
       revealDelayS: null,
-      audioTarget: null,
       waveformSize: 'M',
       timerAfterMedia: false,
       pointsMode: 'standard',
@@ -1206,11 +1285,11 @@ describe('QuestionForm — a loaded question saves as it was', () => {
     backgroundStyle: null,
     timeLimitS: 20,
     revealDelayS: null,
-    audioTarget: null,
     waveformSize: 'M',
     mediaPosition: 'bottom',
     mediaStyle: null,
     hint: null,
+    fifty: null,
     timerAfterMedia: false,
     pointsMode: 'standard',
     scoring: 'standard',
@@ -1228,6 +1307,7 @@ describe('QuestionForm — a loaded question saves as it was', () => {
     backgroundStyle: null,
     mediaStyle: null,
     hint: null,
+    fifty: null,
   };
 
   const cases: [string, Record<string, unknown>, Record<string, unknown>][] = [
@@ -1236,7 +1316,6 @@ describe('QuestionForm — a loaded question saves as it was', () => {
       {
         type: 'single_choice',
         media: { visual: null, audio: SOUND },
-        audioTarget: 'everyone',
         waveformSize: 'L',
         mediaPosition: 'left',
         hint: { text: 'Un hymne de 1921', afterS: 8, penaltyPct: 30 },
@@ -1252,7 +1331,6 @@ describe('QuestionForm — a loaded question saves as it was', () => {
         ...common,
         type: 'single_choice',
         revealDelayS: 7,
-        audioTarget: 'everyone',
         waveformSize: 'L',
         mediaPosition: 'left',
         hint: {
@@ -1287,7 +1365,6 @@ describe('QuestionForm — a loaded question saves as it was', () => {
         mediaPosition: 'right',
         // A video is framed, never revealed.
         mediaStyle: { ratio: '4:3', fit: 'cover', revealS: 5 },
-        audioTarget: 'projection',
         scoring: 'partial',
         options: [opt('o1', 'A', 'red', 'triangle', true), opt('o2', 'B', 'blue', 'diamond', true)],
       },
@@ -1295,7 +1372,6 @@ describe('QuestionForm — a loaded question saves as it was', () => {
         ...common,
         type: 'multiple_choice',
         revealDelayS: null,
-        audioTarget: 'projection',
         waveformSize: 'M',
         mediaPosition: 'right',
         mediaStyle: { ratio: '4:3', fit: 'cover' },
@@ -1327,7 +1403,6 @@ describe('QuestionForm — a loaded question saves as it was', () => {
         ...common,
         type: 'numeric',
         revealDelayS: null,
-        audioTarget: null,
         waveformSize: 'M',
         mediaPosition: 'bottom',
         timerAfterMedia: false,
@@ -1352,7 +1427,6 @@ describe('QuestionForm — a loaded question saves as it was', () => {
         ...common,
         type: 'text_input',
         revealDelayS: null,
-        audioTarget: null,
         waveformSize: 'M',
         mediaPosition: 'bottom',
         timerAfterMedia: false,
@@ -1378,7 +1452,6 @@ describe('QuestionForm — a loaded question saves as it was', () => {
         ...common,
         type: 'ordering',
         revealDelayS: null,
-        audioTarget: null,
         waveformSize: 'M',
         mediaPosition: 'bottom',
         timerAfterMedia: false,
@@ -1432,7 +1505,6 @@ describe('QuestionForm — a loaded question saves as it was', () => {
         ...common,
         type: 'image_choice',
         revealDelayS: null,
-        audioTarget: null,
         waveformSize: 'M',
         mediaPosition: 'bottom',
         timerAfterMedia: false,
@@ -1505,7 +1577,7 @@ describe('QuestionForm — settings that need a sound', () => {
     localStorage.clear();
   });
 
-  it('without a sound, neither listen-first nor the audio target is sent', async () => {
+  it('without a sound, listen-first is not sent', async () => {
     localStorage.setItem(
       'draft:quiz:q1:question:new',
       JSON.stringify({
@@ -1521,7 +1593,6 @@ describe('QuestionForm — settings that need a sound', () => {
         },
         timeLimitS: 20,
         revealDelayS: null,
-        audioTarget: 'everyone',
         waveformSize: 'M',
         mediaPosition: 'bottom',
         timerAfterMedia: true,
@@ -1559,7 +1630,6 @@ describe('QuestionForm — settings that need a sound', () => {
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(lastPost(fetchMock)).toMatchObject({
       pointsMode: 'none',
-      audioTarget: null,
       timerAfterMedia: false,
     });
   });

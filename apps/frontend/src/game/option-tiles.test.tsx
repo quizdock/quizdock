@@ -1,6 +1,6 @@
 import { OptionColor, OptionShape, type PublicOption } from '@quiz-dock/contracts';
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { OptionGrid, OptionTiles } from './live-components';
 
 const options = (count: number): PublicOption[] =>
@@ -41,5 +41,22 @@ describe('OptionGrid', () => {
     expect(tiles[2]).toHaveClass('col-span-2');
     tiles[2].click();
     expect(picked).toEqual(['o2']);
+  });
+});
+
+describe('a 50:50 out', () => {
+  it.each([
+    ['OptionGrid', OptionGrid],
+    ['OptionTiles', OptionTiles],
+  ] as const)('%s: a struck answer is crossed out, said so and not picked', (_, Grid) => {
+    const onPick = vi.fn();
+    render(<Grid options={options(4)} onPick={onPick} struckIds={['o1', 'o2']} />);
+    const struck = screen.getByRole('button', { name: 'Answer 1 (rayée)' });
+    expect(struck).toHaveAttribute('aria-disabled', 'true');
+    expect(struck).toHaveAttribute('data-struck');
+    fireEvent.click(struck);
+    expect(onPick).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Answer 3' }));
+    expect(onPick).toHaveBeenCalledWith('o3');
   });
 });

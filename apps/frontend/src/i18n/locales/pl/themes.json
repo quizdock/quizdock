@@ -210,8 +210,8 @@
     "ownSounds_many": "{{count}} z motywu",
     "ownSounds_other": "{{count}} z motywu",
     "sound": {
-      "ding": "Odpowiedź odebrana",
-      "tick": "Ostatnie sekundy",
+      "ding": "Start pytania",
+      "tick": "Otrzymanie odpowiedzi",
       "countdown": "Odliczanie",
       "gong": "Koniec czasu"
     },

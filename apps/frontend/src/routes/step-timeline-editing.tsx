@@ -1,18 +1,9 @@
-import {
-  MessageCircle,
-  Image as ImageIcon,
-  Lightbulb,
-  type LucideIcon,
-  Music,
-  Sparkles,
-  Trash2,
-  Video,
-  X,
-} from 'lucide-react';
+import { Trash2, X } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
+import { elementKindUi } from '@/steps/element-kind-ui';
 import { cn } from '@/lib/utils';
 import type { TimelineElement } from './step-timeline-model';
 
@@ -25,25 +16,6 @@ export interface AddChoice {
   /** Why it cannot be added; null when it can. */
   refused: string | null;
 }
-
-export const KIND_ICON: Record<AddableKind, LucideIcon> = {
-  image: ImageIcon,
-  video: Video,
-  audio: Music,
-  reveal: Sparkles,
-  explanation: MessageCircle,
-  hint: Lightbulb,
-};
-
-/** Each kind its own colour, so the list reads at a glance: the channel's for the media. */
-const KIND_COLOR: Record<AddableKind, string> = {
-  image: 'var(--timeline-visual)',
-  video: 'var(--primary)',
-  audio: 'var(--timeline-audio)',
-  reveal: 'var(--timeline-time)',
-  explanation: 'var(--answer-pink)',
-  hint: 'var(--warning)',
-};
 
 /**
  * The + of the timeline: the kinds of element, those the format refuses left in sight,
@@ -66,7 +38,8 @@ export function AddElementModal({
       <div className="flex flex-col gap-2 p-3">
         <h2 className="text-sm font-semibold">{t('timeline.add')}</h2>
         {choices.map(({ kind, refused }) => {
-          const Icon = KIND_ICON[kind];
+          // Each kind its own colour, so the list reads at a glance.
+          const { icon: Icon, color } = elementKindUi(kind);
           return (
             <button
               key={kind}
@@ -78,8 +51,8 @@ export function AddElementModal({
               <span
                 className="row-span-2 grid size-6 place-items-center rounded-md"
                 style={{
-                  color: KIND_COLOR[kind],
-                  background: `color-mix(in oklab, ${KIND_COLOR[kind]} 16%, transparent)`,
+                  color,
+                  background: `color-mix(in oklab, ${color} 16%, transparent)`,
                 }}
                 aria-hidden
               >

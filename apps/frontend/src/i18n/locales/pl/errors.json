@@ -146,7 +146,14 @@
     },
     "hint_empty": "Podpowiedź potrzebuje tekstu lub obrazu.",
     "hint_two_visuals": "Podpowiedź pokazuje obraz albo wideo, nie oba naraz.",
-    "hint_two_sounds": "Wideo podpowiedzi ma własny dźwięk: bez innego nagrania."
+    "hint_two_sounds": "Wideo podpowiedzi ma własny dźwięk: bez innego nagrania.",
+    "fifty": {
+      "not_allowed": "50:50 skreśla tylko odpowiedzi w pytaniu jednokrotnego, wielokrotnego wyboru lub z obrazami.",
+      "struck_without": "Odpowiedzi skreśla tylko 50:50.",
+      "struck_correct": "50:50 nigdy nie skreśla poprawnej odpowiedzi.",
+      "none_struck": "50:50 nie skreśla jeszcze żadnej odpowiedzi.",
+      "one_wrong_stays": "50:50 zostawia co najmniej jedną błędną odpowiedź."
+    }
   },
   "validation": "Niektóre pola są nieprawidłowe.",
   "internal": "Błąd wewnętrzny.",
@@ -184,7 +191,14 @@
     "empty": "Slajd nic nie pokazuje: dodaj nagłówek, tekst, obraz, tło lub film.",
     "not_found": "Ten slajd już nie istnieje: w międzyczasie został usunięty.",
     "incomplete_in_ready_quiz": "Ten quiz jest opublikowany: przywróć go do szkicu, aby zapisać slajd, który nic nie pokazuje.",
-    "two_visuals": "Slajd pokazuje obraz albo wideo, nie oba naraz."
+    "two_visuals": "Slajd pokazuje obraz albo wideo, nie oba naraz.",
+    "layout_unknown": "Ten układ slajdu nie istnieje.",
+    "layout_with_blocks": "Slajd z układem nie może mieć jednocześnie własnych bloków.",
+    "zones_without_layout": "Slajd potrzebuje układu, aby rozmieścić swoje strefy.",
+    "zone_unknown": "Ten układ nie ma takiej strefy."
+  },
+  "step": {
+    "unsupported": "Ten element paczki zawiera coś, czego ta wersja nie potrafi odczytać."
   },
   "record": {
     "not_found": "Ten element już nie istnieje: w międzyczasie został usunięty.",
@@ -255,5 +269,10 @@
     "duplicate_quiz": "Quiz występuje w zestawie tylko raz.",
     "quiz_not_found": "Nie można dodać tego quizu: nie jest twój ani nie jest ci udostępniony.",
     "nothing_to_save": "Ten pokój nie rozegrał żadnego quizu, który możesz zachować w zestawie."
+  },
+  "music": {
+    "name_invalid": "Nazwa ustawienia ma od 1 do 60 znaków.",
+    "name_taken": "Jedno z Państwa ustawień ma już tę nazwę.",
+    "not_found": "To ustawienie muzyki już nie istnieje."
   }
 }

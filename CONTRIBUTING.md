@@ -29,7 +29,8 @@ Thanks for helping! A few things make a pull request easy to take in.
   over what that down leaves: the rules are in
   [SPECIFICATIONS-ROLLBACK §3](specifications/SPECIFICATIONS-ROLLBACK.md);
   `pnpm --filter @quiz-dock/backend rollback:check` tries them (the CI does too). If
-  `prisma migrate dev` says a `20261119…` migration was modified after it was applied,
-  it was made to run again before its release: set its checksum in your database,
+  `prisma migrate dev` says a `20261119…` or `20261210…` migration was modified after it
+  was applied, it was changed before its release (made to run again, or to keep its
+  columns): set its checksum in your database,
   `UPDATE _prisma_migrations SET checksum = '<sha256 of its migration.sql>' WHERE
   migration_name = '<its name>';`.

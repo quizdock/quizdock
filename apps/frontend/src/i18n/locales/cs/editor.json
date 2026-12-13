@@ -1,0 +1,863 @@
+{
+  "loading": "Načítání…",
+  "notFound": "Kvíz nenalezen.",
+  "questionType": {
+    "single_choice": "Výběr z možností (jedna odpověď)",
+    "multiple_choice": "Výběr z možností (více odpovědí)",
+    "true_false": "Pravda / nepravda",
+    "text_input": "Textová odpověď",
+    "numeric": "Číselná odpověď",
+    "ordering": "Seřazení",
+    "poll": "Anketa",
+    "image_choice": "Výběr obrázku"
+  },
+  "header": {
+    "history": "Historie",
+    "deleteQuiz": "Smazat kvíz",
+    "preview": "Náhled",
+    "export": "Exportovat",
+    "exportError": "Kvíz se nepodařilo exportovat.",
+    "more": "Další"
+  },
+  "settings": {
+    "title": "Nastavení",
+    "dialogTitle": "Nastavení kvízu",
+    "titleLabel": "Název",
+    "descriptionLabel": "Popis",
+    "descriptionPlaceholder": "Popis (nepovinný)…",
+    "save": "Uložit",
+    "soundLegend": "Audio",
+    "soundTailSummary": "pauza {{tail}} s",
+    "mediaTailLabel": "Pauza po médiu",
+    "mediaTailHelp": "Když audio nebo video otázky trvá déle než její časovač, otázka se prodlouží do konce média plus o tuto pauzu: nic se neutne uprostřed přehrávání.",
+    "seconds": "s",
+    "sharingLegend": "Jazyk a sdílení",
+    "feedbackDescription": "Co si účastníci o kvízu myslí: na konci hry ho mohou ohodnotit 1 až 5 hvězdičkami a zanechat komentář.",
+    "themeDescription": "Vzhled kvízu na projekci a na telefonech účastníků, od místnosti až po stupně vítězů.",
+    "soundTailDescription": "Pauza po audiu nebo videu otázky, než se pokračuje dál. Hlasitost a to, kdo audio slyší, se nastavují v místnosti.",
+    "sharingDescription": "Jazyk, ve kterém je kvíz napsaný, a kdo ho může vidět. S licencí a štítky ho můžete nabídnout jako šablonu.",
+    "sharingSummary_one": "{{license}} · {{count}} štítek",
+    "sharingSummary_few": "{{license}} · {{count}} štítky",
+    "sharingSummary_other": "{{license}} · {{count}} štítků",
+    "noLicense": "Bez licence",
+    "languageLabel": "Jazyk",
+    "languageHelp": "Jazyk, ve kterém je kvíz napsaný. Zobrazuje se v šablonách a katalog podle něj filtruje.",
+    "licenseLabel": "Licence",
+    "licenseHelp": "Podmínky, za kterých mohou kvíz ostatní znovu použít. Nutná pro nabídnutí jako šablony. Musíte vlastnit práva k jeho obsahu a médiím.",
+    "license": {
+      "cc0": "CC0 – bez podmínek",
+      "ccBy": "CC BY 4.0 – uveďte autora",
+      "ccBySa": "CC BY-SA 4.0 – uveďte autora, zachovejte licenci"
+    },
+    "tagsLabel": "Štítky",
+    "tagsPlaceholder": "Přidat štítek…",
+    "tagsHelp": "Až 5 klíčových slov, podle kterých se kvíz najde mezi šablonami. Štítek přidáte klávesou Enter.",
+    "removeTag": "Odebrat štítek {{tag}}",
+    "saveError": "Změnu se nepodařilo uložit.",
+    "sharedLabel": "Sdílet s ostatními moderátory instance",
+    "sharedHelp": "Uvidí ho mezi svými kvízy, jen pro čtení: mohou ho spustit bez ukládání výsledků nebo si z něj vytvořit vlastní kopii. Bez zaškrtnutí zůstane jen váš.",
+    "sharedOn": "Sdílený",
+    "sharedOff": "Soukromý",
+    "saving": "Ukládání…",
+    "saved": "Uloženo"
+  },
+  "broadcast": {
+    "fullCaptureHelp": "Uchová podrobnosti odpovědí každého účastníka (individuální sledování). Zapněte před spuštěním.",
+    "publish": "Publikovat (jako připravený)",
+    "presenting": "Spouštění…",
+    "present": "Spustit",
+    "backToDraft": "Zpět do konceptu",
+    "archive": "Archivovat",
+    "restore": "Obnovit",
+    "fullCaptureNext": "Úplný záznam odpovědí při příštím hraní"
+  },
+  "feedback": {
+    "enableLabel": "Povolit hodnocení od účastníků",
+    "enableHelp": "Na konci kvízu se pokaždé, když se hraje, nabídne panel pro hodnocení.",
+    "title": "Hodnocení od účastníků",
+    "off": "Vypnuto",
+    "empty": "Zatím žádné hodnocení.",
+    "anonymous": "Anonymní",
+    "starsAriaLabel": "{{value}} z 5",
+    "seeAll_one": "Zobrazit hodnocení",
+    "seeAll_few": "Zobrazit všechna {{count}} hodnocení",
+    "seeAll_other": "Zobrazit všech {{count}} hodnocení",
+    "backToEditor": "Zpět do editoru",
+    "loadError": "Hodnocení se nepodařilo načíst.",
+    "noneForFilter": "Žádné hodnocení s tímto počtem hvězdiček.",
+    "count_one": "{{count}} hodnocení",
+    "count_few": "{{count}} hodnocení",
+    "count_other": "{{count}} hodnocení"
+  },
+  "questions": {
+    "title": "Otázky ({{count}})",
+    "add": "Přidat",
+    "moveUp": "Posunout nahoru",
+    "moveDown": "Posunout dolů",
+    "deleteQuestion": "Smazat otázku",
+    "dragHandle": "Přetažením změníte pořadí",
+    "itemsCount_one": "{{count}} položka",
+    "itemsCount_few": "{{count}} položky",
+    "itemsCount_other": "{{count}} položek",
+    "formTitle": "Otázka",
+    "empty": "Žádné otázky. Přidejte nějakou!",
+    "collapseList": "Sbalit seznam",
+    "expandList": "Rozbalit seznam",
+    "unfinished": "Nedokončeno",
+    "itemActions": "Akce pro „{{label}}“"
+  },
+  "slides": {
+    "formTitle": "Snímek",
+    "add": "Přidat snímek",
+    "kind": "Snímek",
+    "deleteSlide": "Smazat snímek",
+    "durationManual": "ručně"
+  },
+  "slideForm": {
+    "bodyPlaceholder": "Text k zobrazení…",
+    "contrastLegend": "Kontrast textu",
+    "tone": {
+      "light": "Světlý text",
+      "dark": "Tmavý text"
+    },
+    "outline": "Obrys (lem jako u titulků)",
+    "displayLegend": "Automatické pokračování (automatický režim)",
+    "displayDelayLabel": "Doba (s)",
+    "display": {
+      "default": "Výchozí doba (5 s)",
+      "manual": "Ručně: moderátor klikne",
+      "custom": "Vlastní doba…"
+    },
+    "displayHint": "V ručním režimu moderátor vždy pokračuje ručně.",
+    "invalidError": "Snímek potřebuje nadpis, nějaký obsah nebo médium.",
+    "submitAdd": "Přidat",
+    "submitUpdate": "Uložit",
+    "blocksLegend": "Obsah",
+    "block": {
+      "heading": "Nadpis",
+      "subheading": "Podnadpis",
+      "text": "Text",
+      "image": "Obrázek",
+      "columns2": "2 sloupce",
+      "columns3": "3 sloupce",
+      "media": "Médium"
+    },
+    "dragBlock": "Přetažením změníte pořadí bloku",
+    "removeBlock": "Odebrat blok",
+    "headingLevel": "Úroveň",
+    "headingPlaceholder": "Nadpis…",
+    "imageSize": "Velikost",
+    "imageAlign": "Zarovnání",
+    "size": {
+      "small": "Malá",
+      "medium": "Střední",
+      "large": "Velká",
+      "full": "Plná šířka"
+    },
+    "align": {
+      "left": "Vlevo",
+      "center": "Na střed",
+      "right": "Vpravo"
+    },
+    "ratio": "Poměr sloupců",
+    "textAlign": "Zarovnání textu",
+    "previewLegend": "Náhled",
+    "hidePreview": "Skrýt",
+    "showPreview": "Zobrazit",
+    "textSize": "Velikost textu",
+    "sizeShort": {
+      "small": "S",
+      "medium": "M",
+      "large": "L"
+    },
+    "titleEdit": "Upravit snímek",
+    "titleAdd": "Nový snímek",
+    "mediaLegend": "Médium snímku",
+    "videoCover": "Vyplní snímek za jeho obsahem (oříznuto na velikost obrazovky).",
+    "videoLoop": "Smyčka",
+    "videoLoopHint": "Běží, dokud je snímek zobrazený. Vypnuto: přehraje se jednou a zůstane stát na posledním záběru – v automatickém režimu snímek čeká na jeho konec.",
+    "videoSound": "Zvuk",
+    "videoSoundHint": "Přehraje vlastní zvuk videa. Vypnuto: video je ztlumené a snímek může mít vlastní audio.",
+    "audioExcludesVideoSound": "Snímek už má audio: vždy jen jedno. Chcete-li zapnout zvuk videa, audio odeberte.",
+    "variablesLegend": "Proměnné",
+    "variablesHint": "Napište proměnnou do nadpisu nebo textu: nahradí se všude, kde se snímek zobrazí. Proměnné kvízu se v náhledu zobrazí vyplněné, proměnné místnosti až při hraní kvízu.",
+    "variablesInsert": "Vložit proměnnou",
+    "variablesGroup": {
+      "quiz": "Kvíz",
+      "room": "Místnost"
+    },
+    "variables": {
+      "title": "Název kvízu",
+      "description": "Popis kvízu",
+      "questions": "Počet otázek v kvízu",
+      "author": "Autor kvízu",
+      "tags": "Štítky kvízu",
+      "license": "Licence kvízu",
+      "room": "Název místnosti",
+      "host": "Jméno moderátora",
+      "pin": "PIN místnosti",
+      "join": "Adresa pro připojení (host/join)",
+      "players": "Počet připojených účastníků",
+      "question": "Číslo otázky, která následuje po snímku",
+      "total": "Celkový počet otázek v kvízu",
+      "remaining": "Počet zbývajících otázek včetně následující",
+      "date": "Dnešní datum",
+      "time": "Aktuální čas"
+    },
+    "blockRemoved": "Blok byl odebrán.",
+    "undo": "Vrátit zpět",
+    "emptySkipped": "Prázdné – při uložení se vynechá.",
+    "moveToDraft": {
+      "title": "Uložit tento prázdný snímek?",
+      "description": "Tento kvíz je publikovaný, takže ho lze kdykoli spustit: snímek musí něco zobrazovat. Chcete-li snímek uložit tak, jak je, vraťte kvíz do konceptu, nebo pokračujte v úpravách."
+    },
+    "media": {
+      "onlyOne": "Jedno médium na snímek: už je umístěné.",
+      "state": {
+        "none": "Sem přijde obrázek nebo video snímku: přidejte ho na časové ose níže.",
+        "image": "Zde se zobrazí obrázek snímku nastavený na časové ose níže.",
+        "video": "Zde se přehraje video snímku nastavené na časové ose níže.",
+        "behind": "Médium snímku je za bloky: tento blok se nepoužije. Chcete-li ho umístit sem, zvolte v nabídce Rozvržení „Médium nahoře“ nebo „Médium dole“.",
+        "alone": "Médium snímku se zobrazuje samostatně: tento blok se nepoužije."
+      },
+      "imageBlock": "Obrázkový blok ze starší verze: obrázek snímku je teď jeho médiem, nastavuje se na časové ose a umisťuje blokem Médium.",
+      "adopt": "Nastavit jako médium snímku",
+      "adoptRefused": "Snímek už má obrázek nebo video."
+    }
+  },
+  "formSaved": "Uloženo",
+  "discardConfirm": {
+    "title": "Zahodit změny?",
+    "description": "Neuložené změny budou ztraceny.",
+    "confirmLabel": "Zahodit",
+    "discardAndContinue": "Zahodit a pokračovat",
+    "saveAndContinue": "Uložit a pokračovat",
+    "saveAndClose": "Uložit a zavřít"
+  },
+  "emptyPane": {
+    "emptyTitle": "Tento kvíz je prázdný",
+    "emptyHint": "Začněte otázkou nebo úvodním snímkem.",
+    "selectTitle": "Nic není vybráno",
+    "selectHint": "Vyberte položku v seznamu a upravte ji."
+  },
+  "deleteConfirm": {
+    "title": "Smazat tento kvíz?",
+    "description": "Kvíz „{{title}}“ a jeho otázky budou trvale smazány. Tuto akci nelze vrátit zpět.",
+    "confirmLabel": "Smazat"
+  },
+  "archiveConfirm": {
+    "title": "Archivovat tento kvíz?",
+    "description": "Kvíz „{{title}}“ už nepůjde spustit a zmizí ze seznamu (znovu ho zobrazí příslušný filtr). Po obnovení se vrátí jako koncept, který je třeba znovu publikovat.",
+    "confirmLabel": "Archivovat"
+  },
+  "questionForm": {
+    "typeLabel": "Typ",
+    "promptLabel": "Otázka",
+    "promptPlaceholder": "Vaše otázka…",
+    "timingLegend": "Časování",
+    "pointsLegend": "Body",
+    "answerExplanationLabel": "Vysvětlení odpovědi (zobrazí se u správné odpovědi)",
+    "answerExplanationPlaceholder": "Proč je to správná odpověď… (nepovinné)",
+    "revealDelayLabel": "Zobrazení odpovědi (s)",
+    "revealDelayPlaceholder": "auto",
+    "revealDelayHint": "V automatickém režimu: jak dlouho zůstane správná odpověď na obrazovce, než se pokračuje. Prázdné = nastavení instance.",
+    "waveformSizeLabel": "Velikost zvukové vlny",
+    "waveformSizeHint": "Jak silně se zvuková vlna audia vykreslí na projekci a na telefonech.",
+    "waveformPreview": "Náhled zvukové vlny",
+    "waveformHiddenNote": "Skrytá na projekci i telefonech – audio se přesto přehraje a vaše konzole ji dál zobrazuje.",
+    "waveformSize": {
+      "S": "Malá",
+      "M": "Střední",
+      "L": "Velká",
+      "hidden": "Skrytá"
+    },
+    "pointsLabel": "Body",
+    "pointsMode": {
+      "standard": "Standardní",
+      "double": "Dvojnásobné",
+      "fixed": "Pevné (bez bonusu za rychlost)"
+    },
+    "optionsLegend": "Možnosti odpovědí",
+    "optionAriaLabel": "možnost {{index}}",
+    "dragOption": "Přetažením změníte pořadí možnosti",
+    "optionPlaceholder": "Možnost {{index}}",
+    "orderAriaLabel": "Pozice odpovědi {{index}} ve správném pořadí",
+    "correct": "Správná",
+    "removeOption": "Odebrat možnost {{index}}",
+    "addOption": "Přidat možnost",
+    "acceptedAnswersLegend": "Přijímané odpovědi",
+    "answerAriaLabel": "odpověď {{index}}",
+    "removeAnswer": "Odebrat odpověď {{index}}",
+    "addAnswer": "Přidat odpověď",
+    "numericValueLabel": "Cílová hodnota",
+    "numericToleranceLabel": "Tolerance ±",
+    "submitUpdate": "Uložit",
+    "submitAdd": "Přidat",
+    "invalidError": "Neplatná otázka.",
+    "scoringLabel": "Bodování",
+    "scoring": {
+      "multiple_choice": {
+        "standard": "Všechno, nebo nic",
+        "partial": "Částečné body"
+      },
+      "ordering": {
+        "standard": "Všechno, nebo nic",
+        "partial": "Částečné body"
+      },
+      "text_input": {
+        "standard": "Přesná shoda",
+        "lenient": "Tolerovat překlepy"
+      },
+      "numeric": {
+        "standard": "V rámci tolerance",
+        "closest": "Vyhrává nejbližší odpověď"
+      },
+      "image_choice": {
+        "standard": "Všechno, nebo nic",
+        "partial": "Částečné body"
+      }
+    },
+    "scoringHelp": {
+      "multiple_choice": {
+        "standard": "Všechno, nebo nic: zaškrtnuté všechny správné odpovědi a žádná špatná.",
+        "partial": "Částečné body: každé správné zaškrtnutí získá svůj díl, každé špatné jeden díl ruší."
+      },
+      "ordering": {
+        "standard": "Všechno, nebo nic: každá položka na svém místě.",
+        "partial": "Částečné body: podíl položek na správné pozici."
+      },
+      "text_input": {
+        "standard": "Přesná shoda, bez ohledu na velikost písmen a diakritiku.",
+        "lenient": "Tolerovat překlepy: jedna úprava u slov do 5 písmen, dvě u delších (po sjednocení velikosti písmen a diakritiky)."
+      },
+      "numeric": {
+        "standard": "Odpověď v rámci tolerance se počítá jako správná; body rostou s rychlostí.",
+        "closest": "Vyhrává nejbližší odpověď: vyhodnotí se při odhalení – přesně (v rámci tolerance) = plný počet bodů, pak 75 / 50 / 30 %, dál 10 %; bez bonusu za rychlost."
+      },
+      "image_choice": {
+        "standard": "Všechno, nebo nic: zaškrtnuté všechny správné obrázky a žádný špatný.",
+        "partial": "Částečné body (více správných obrázků): každé správné zaškrtnutí získá svůj díl, každé špatné jeden díl ruší."
+      }
+    },
+    "removeOptionConfirm": {
+      "title": "Odebrat tuto možnost?",
+      "description": "Možnost „{{label}}“ bude z otázky odebrána.",
+      "confirmLabel": "Odebrat"
+    },
+    "titleEdit": "Upravit otázku",
+    "titleAdd": "Nová otázka",
+    "stretchedTime": "Médium trvá {{media}} s: otázka bude trvat {{total}} s (konec média + pauza kvízu {{tail}} s).",
+    "listenFirstLabel": "Spustit časovač až po skončení média",
+    "listenFirstHint": "Nejdřív poslouchat, pak odpovídat: během přehrávání audia nebo videa nikdo nemůže odpovídat a potom mají všichni na rozmyšlenou celý čas.",
+    "listenFirstTime": "Médium hraje {{media}} s, pak začne {{time}} s na odpověď.",
+    "promptImageNotice": "Tento obrázek v textu otázky by byl lepší jako médium otázky: zarámovaný na každé obrazovce, na telefonech s možností přiblížení a načtený předem.",
+    "promptImageMove": "Přesunout do média",
+    "imagesLegend": "Obrázky",
+    "imageCountLabel": "Počet",
+    "multiSelectLabel": "Více správných odpovědí",
+    "multiSelectHint": "Účastníci zaškrtnou všechny správné obrázky a odešlou – boduje se jako výběr více odpovědí.",
+    "imageCropNote": "Každý obrázek se ořízne tak, aby vyplnil svou dlaždici, stejně jako na projekci.",
+    "imageAdd": "Přidat obrázek",
+    "imageRequired": "Vyberte pro tuto odpověď obrázek.",
+    "imageAltLabel": "Alternativní text",
+    "imageAltAria": "Alternativní text obrázku {{index}}",
+    "imageAltPlaceholder": "Co obrázek zobrazuje, pro ty, kdo ho nevidí",
+    "imageAltRequired": "Popište obrázek: pro ty, kdo ho nevidí, je to odpověď.",
+    "imageCountConfirm": {
+      "title": "Ponechat jen 2 obrázky?",
+      "description": "Poslední dvě odpovědi a jejich obrázky budou odebrány.",
+      "confirmLabel": "Odebrat"
+    },
+    "trueOption": "Pravda",
+    "falseOption": "Nepravda",
+    "clampedTime": "Nastaveno na {{value}} s: otázka trvá {{min}} až {{max}} s.",
+    "clampedReveal": "Nastaveno na {{value}} s: pauza trvá {{min}} až {{max}} s.",
+    "addOptionMax": "Maximum odpovědí: {{max}}",
+    "addAnswerMax": "Maximum odpovědí: {{max}}",
+    "moveToDraft": {
+      "title": "Uložit tuto nedokončenou otázku?",
+      "description": "Tento kvíz je publikovaný, takže ho lze kdykoli spustit: přijímá jen úplné otázky. Chcete-li tuto otázku uložit tak, jak je, vraťte kvíz do konceptu, nebo pokračujte v úpravách.",
+      "confirmLabel": "Vrátit do konceptu a uložit",
+      "cancelLabel": "Pokračovat v úpravách"
+    },
+    "optionActions": "Akce pro možnost {{index}}",
+    "removeOptionShort": "Odebrat",
+    "ticksCleared": "Typ se změnil: správné odpovědi byly zrušeny. Zaškrtněte je znovu podle nových pravidel.",
+    "numericLegend": "Odpověď",
+    "decimalsAllowed": "Desetinná čísla jsou povolena: 3,14; 0,5…",
+    "place_ordinal_one": "{{count}}.",
+    "place_ordinal_few": "{{count}}.",
+    "place_ordinal_other": "{{count}}.",
+    "mediaPosition": {
+      "bottom": "Pod textem",
+      "top": "Nad textem",
+      "left": "Vlevo od textu",
+      "right": "Vpravo od textu",
+      "behind": "Za textem",
+      "alone": "Jen médium"
+    },
+    "revealDelayAutoValue": "auto ({{seconds}} s)",
+    "timingSummary": "{{time}} s"
+  },
+  "timeline": {
+    "legend": "Časová osa",
+    "timeRow": "Průběh: čtení, odpovědi, prodloužení",
+    "visualRow": "Obrazový kanál",
+    "audioRow": "Zvukový kanál",
+    "minimum": "Minimální doba {{seconds}} s",
+    "stretched": "Minimální doba {{minimum}} s, médium ji prodlužuje na {{actual}} s",
+    "total": "Celkem {{seconds}} s",
+    "manualShort": "Ručně",
+    "phase": {
+      "reading": "Čtení: {{seconds}} s (globální nastavení)",
+      "listen": "Médium hraje, zatím bez odpovědí: {{seconds}} s",
+      "answers": "Odpovědi: minimální doba {{seconds}} s",
+      "display": "Zobrazení: {{seconds}} s",
+      "manual": "Ručně: moderátor pokračuje",
+      "stretch": "Prodlouženo médiem: +{{seconds}} s",
+      "tail": "Pauza po médiu: {{seconds}} s (nastavení kvízu)",
+      "answer": "Zobrazení správné odpovědi: {{seconds}} s (automatický režim)",
+      "answerManual": "Zobrazení správné odpovědi: moderátor pokračuje"
+    },
+    "element": {
+      "image": "Obrázek, po celou dobu",
+      "video": "Video, {{seconds}} s, se zvukem",
+      "videoMuted": "Video, {{seconds}} s, bez zvuku",
+      "videoLoop": "Video ve smyčce, po celý snímek",
+      "audio": "Audio, {{seconds}} s",
+      "unknown": "Délka zatím není známa",
+      "reveal": "Postupné zaostření: {{seconds}} s",
+      "explanation": "Vysvětlení, zobrazené se správnou odpovědí",
+      "hint": "Nápověda od {{seconds}} s"
+    },
+    "label": {
+      "image": "Obrázek",
+      "video": "Video",
+      "reveal": "Zaostření",
+      "explanation": "Vysvětlení",
+      "hint": "Nápověda"
+    },
+    "add": "Přidat prvek",
+    "clear": "Odebrat všechna média",
+    "questionSettings": "Průběh otázky",
+    "slideSettings": "Průběh snímku",
+    "minimumLabel": "Minimální doba (s)",
+    "minimumHint": "Je to minimum: delší médium otázku prodlouží.",
+    "choice": {
+      "image": "Obrázek",
+      "imageHint": "Obrazový kanál, po celou dobu",
+      "video": "Video",
+      "videoHint": "Obraz i zvuk, na obou kanálech",
+      "audio": "Audio",
+      "audioHint": "Zvukový kanál",
+      "reveal": "Postupné zaostření",
+      "revealHint": "Obrázek se zaostřuje, zatímco účastníci odpovídají",
+      "explanation": "Vysvětlení",
+      "explanationHint": "Zobrazí se u správné odpovědi",
+      "hint": "Nápověda",
+      "hintHint": "Vodítko během otázky, za část jejích bodů"
+    },
+    "refused": {
+      "imageChoice": "Výběr obrázku nemá vlastní obrázek ani video.",
+      "oneVisual": "Otázka má buď obrázek, nebo video, ne obojí.",
+      "videoHasSound": "Nikdy video a audio zároveň: video má vlastní zvuk.",
+      "oneAudio": "Jedno audio na otázku.",
+      "oneVideo": "Jedno video na snímek.",
+      "oneSlideAudio": "Jedno audio na snímek.",
+      "slideVideoSound": "Video přehrává vlastní zvuk: chcete-li přidat audio, ztlumte ho.",
+      "revealNeedsImage": "Postupné zaostření: nejdřív přidejte obrázek.",
+      "oneReveal": "Jedno zaostření na obrázek.",
+      "pollExplanation": "Anketa nemá správnou odpověď, kterou by šlo vysvětlit.",
+      "oneExplanation": "Jedno vysvětlení na otázku.",
+      "oneHint": "Jedna nápověda na otázku.",
+      "oneSlideVisual": "Snímek zobrazuje buď obrázek, nebo video, ne obojí."
+    },
+    "clearConfirm": {
+      "title": "Odebrat všechna média?",
+      "description": "Časová osa se vyprázdní: její obrázky, videa a audia se z tohoto kroku odeberou. Dokud neuložíte, nic se neztratí.",
+      "confirm": "Odebrat"
+    },
+    "layout": "Rozvržení",
+    "layoutNeedsVisual": "Rozvržení: nejdřív přidejte obrázek nebo video.",
+    "layoutApply": "Použít",
+    "layoutDescription": {
+      "bottom": "Obrázek nebo video pod textem, odpovědi pod ním.",
+      "top": "Obrázek nebo video nad textem, odpovědi dole.",
+      "left": "Obrázek nebo video vlevo, text vedle něj, odpovědi dole.",
+      "right": "Text vlevo, obrázek nebo video vedle něj, odpovědi dole.",
+      "behind": "Text položený přes obrázek nebo video, čitelný díky barvě a obrysu bloku Pozadí; odpovědi dole, mimo něj.",
+      "alone": "Obrázek nebo video místo textu: otázku přečte moderátor nahlas. Telefony ji dál zobrazují; odpovědi zůstávají dole."
+    },
+    "picture": {
+      "behindNote": "Za textem médium vyplní celou plochu: platí jen bod ořezu.",
+      "fit": "Přizpůsobení",
+      "fitValue": {
+        "contain": "Celé",
+        "cover": "Vyplnit rámec"
+      },
+      "focus": "Bod ořezu",
+      "focusValue": {
+        "center": "Střed",
+        "top": "Nahoře",
+        "bottom": "Dole",
+        "left": "Vlevo",
+        "right": "Vpravo"
+      },
+      "reveal": "Postupné zaostření",
+      "revealHint": "Během čtení otázky je obrázek rozmazaný a od otevření odpovědí se postupně zaostřuje – i na telefonech.",
+      "revealSeconds": "Ostrý po (s)",
+      "ratio": "Poměr stran",
+      "ratioFile": "Podle souboru",
+      "ratioFree": "Volný",
+      "ratioFreeLabel": "Poměr (Š:V)",
+      "ratioInvalid": "Poměr se zapisuje jako Š:V celými čísly, v rozmezí 1:4 až 4:1."
+    },
+    "view": {
+      "label": "Zobrazení",
+      "timeline": "Časová osa",
+      "list": "Seznam"
+    },
+    "list": {
+      "caption": "Prvky: {{n}} · celkem {{total}} s",
+      "element": "Prvek",
+      "channels": "Kanály",
+      "start": "Začátek",
+      "length": "Délka",
+      "note": "Co dělá",
+      "open": "Otevřít",
+      "settings": "Nastavit",
+      "openNamed": "Otevřít: {{name}}",
+      "settingsNamed": "Nastavit: {{name}}",
+      "flow": "Průběh",
+      "untilEnd": "do konce ({{seconds}} s)",
+      "stretches": "prodlužuje otázku o {{seconds}} s",
+      "channel": {
+        "time": "Čas",
+        "visual": "Obraz",
+        "audio": "Zvuk"
+      }
+    },
+    "reset": "Obnovit výchozí: {{type}}",
+    "resetConfirm": {
+      "title": "Obnovit výchozí nastavení typu „{{type}}“?",
+      "description": "Média se odeberou, doba se vrátí na {{seconds}} s a průběh na výchozí nastavení. Dokud neuložíte, nic se neztratí.",
+      "confirm": "Obnovit"
+    },
+    "slideKind": "Snímek",
+    "totalOpen": "{{seconds}} s, pak pokračuje moderátor",
+    "explanationHint": "Zobrazí se na obrazovkách se správnou odpovědí, po celou dobu, kdy je vidět.",
+    "hint": {
+      "text": "Text nápovědy",
+      "textPlaceholder": "Byl zvolen v roce 1923",
+      "textHint": "{{n}} / {{max}} znaků",
+      "afterS": "Po otevření (s)",
+      "penalty": "Penalizace (%)",
+      "rule": "Odpovědi dané po nápovědě ztrácejí {{penalty}} % bodů otázky; série zůstává nedotčena. Moderátor může nápovědy vypnout.",
+      "image": "Obrázek (nepovinný, pokud je zadán text)",
+      "video": "Video",
+      "audio": "Audio",
+      "videoExcludesImage": "Video zaujme místo obrázku.",
+      "videoExcluded": "Už je tu obrázek nebo audio: video přináší obojí.",
+      "videoHasSound": "Video přináší vlastní zvuk.",
+      "soundRule": "Její zvuk se přehraje jednou při zobrazení nápovědy a nahradí zvuk otázky; je-li delší než odpovědi, otázku prodlouží."
+    },
+    "removeElement": "Odebrat tento prvek",
+    "embeddedVideo": "Vložené video: lze ho jen odebrat.",
+    "slideLayoutDescription": {
+      "bottom": "Obrázek nebo video pod bloky.",
+      "top": "Obrázek nebo video nad bloky.",
+      "left": "Obrázek nebo video vlevo, bloky vedle něj.",
+      "right": "Bloky vlevo, obrázek nebo video vedle nich.",
+      "behind": "Obrázek nebo video vyplní snímek a bloky jsou položené přes něj (dosavadní chování videa na snímku).",
+      "alone": "Obrázek nebo video samostatně, místo bloků."
+    },
+    "conflicts": "Konflikty: {{n}}",
+    "conflictTip": "Zvuk nápovědy překrývá zvuk otázky: při hře má přednost zvuk nápovědy."
+  },
+  "preview": {
+    "view": "Náhled (pohled účastníka)",
+    "exitFullscreen": "Ukončit celou obrazovku",
+    "fullscreen": "Celá obrazovka",
+    "noQuestions": "Tento kvíz zatím nemá žádné otázky.",
+    "previous": "Předchozí",
+    "next": "Další",
+    "questionPosition": "{{index}} / {{total}}",
+    "correctAnswer": "správná odpověď",
+    "optionFallback": "Možnost {{index}}",
+    "acceptedAnswers": "Přijímané odpovědi: {{answers}}",
+    "numericTarget": "Cíl: {{value}} (± {{tolerance}})",
+    "credits": "Zdroje",
+    "video": "Video otázky",
+    "sound": "Audio · {{seconds}} s",
+    "steps": "Kroky",
+    "backToEditor": "Zpět do editoru",
+    "device": "Zařízení",
+    "projection": "Projekce",
+    "phone": "Telefon",
+    "showAnswer": "Zobrazit odpověď",
+    "title": "Náhled",
+    "pin": "Připnout",
+    "unpin": "Odepnout"
+  },
+  "media": {
+    "alt": "médium otázky",
+    "remove": "Odebrat médium",
+    "uploading": "Nahrávání…",
+    "add": "Přidat obrázek",
+    "fileInputLabel": "Soubor média",
+    "uploadError": "Nahrání se nezdařilo.",
+    "demoDisabled": "Na demo instanci je nahrávání médií vypnuto.",
+    "altLabel": "Alternativní text",
+    "altPlaceholder": "např. Kylian Mbappé v dresu Francie",
+    "altHelp": "Předčítají ho čtečky obrazovky. Pokud obrázek nese část otázky, popište, co zobrazuje; je-li jen ozdobou, nechte pole prázdné.",
+    "slotsLegend": "Média otázky",
+    "audioLabel": "Audio",
+    "kindImage": "Obrázek",
+    "kindVideo": "Video",
+    "none": "Žádné",
+    "addImage": "Přidat obrázek",
+    "addVideo": "Přidat video",
+    "addAudio": "Přidat audio",
+    "converting": "Konverze souboru…",
+    "convertingPercent": "Konverze souboru… {{percent}} %",
+    "cancelConversion": "Zrušit",
+    "notice": {
+      "gifFirstFrame": "Animovaný GIF: zachová se jen jeho první obrázek."
+    },
+    "library": {
+      "close": "Zavřít",
+      "search": "Hledat podle názvu, alternativního textu nebo zdroje",
+      "loading": "Načítání…",
+      "empty": "Zatím tu nic není: média, která nahrajete, se tu uchovávají k dalšímu použití.",
+      "noMatch": "Tomuto hledání neodpovídá žádné médium.",
+      "pick": "Použít {{name}}",
+      "unused": "Nepoužité",
+      "delete": "Smazat {{name}}",
+      "deleteTitle": "Smazat toto médium?",
+      "deleteDescription": "Nepoužívá ho žádný kvíz. Jeho soubor bude trvale smazán.",
+      "deleteConfirm": "Smazat",
+      "deleteError": "Médium se nepodařilo smazat.",
+      "findElsewhere": "Najít jinde:",
+      "creditReminder": "U licence CC BY uveďte v poli Zdroj u média autora a licenci.",
+      "title": {
+        "image": "Moje média · obrázky",
+        "video": "Moje média · videa",
+        "audio": "Moje média · audio"
+      },
+      "usedIn_one": "Použito v {{count}} kvízu",
+      "usedIn_few": "Použito ve {{count}} kvízech",
+      "usedIn_other": "Použito v {{count}} kvízech",
+      "openKind": {
+        "image": "Moje obrázky",
+        "video": "Moje videa",
+        "audio": "Moje audio"
+      },
+      "inHistory": "Uchováno kvůli dřívějším výsledkům",
+      "tab": {
+        "mine": "Moje média",
+        "instance": "Globální média"
+      },
+      "instanceEmpty": "Správci zatím neposkytli žádná globální média tohoto druhu.",
+      "preview": {
+        "audio": "Poslechnout {{name}}",
+        "video": "Přehrát {{name}}"
+      },
+      "stopPreview": "Zastavit"
+    },
+    "creditLabel": "Zdroj",
+    "creditPlaceholder": "např. Foto: Lin Wei, CC BY 4.0, openverse.org",
+    "creditHelp": "Autor, licence a odkud médium pochází. Zobrazí se v náhledu a na konci kvízu – licence CC BY to vyžaduje."
+  },
+  "background": {
+    "legend": "Pozadí",
+    "kind": {
+      "none": "Podle motivu",
+      "image": "Obrázek",
+      "gradient": "Přechod",
+      "colour": "Barva"
+    },
+    "color": "Barva {{index}}",
+    "removeColor": "Odebrat barvu {{index}}",
+    "addColor": "Přidat barvu",
+    "angle": "Úhel",
+    "colour": "Barva"
+  },
+  "status": {
+    "draft": "Koncept – kvíz publikujte, abyste ho mohli spustit.",
+    "ready": "Připraven ke spuštění.",
+    "archived": "Archivovaný – chcete-li ho upravit nebo spustit, obnovte ho."
+  },
+  "deleteItemConfirm": {
+    "questionTitle": "Smazat tuto otázku?",
+    "slideTitle": "Smazat tento snímek?",
+    "description": "Položka „{{label}}“ bude trvale smazána.",
+    "confirmLabel": "Smazat"
+  },
+  "questionTypeHelp": {
+    "single_choice": "Jedna správná odpověď ze 2 až 8 možností. Body rostou s rychlostí, navíc bonus za sérii.",
+    "multiple_choice": "Více správných odpovědí; účastník zaškrtá a odešle. Všechno, nebo nic: zaškrtnutá sada musí přesně odpovídat.",
+    "true_false": "Dvě pevné možnosti, jedna správná. Nejrychlejší na hraní.",
+    "text_input": "Účastník odpověď napíše. Porovnává se s přijímanými odpověďmi bez ohledu na velikost písmen, diakritiku a nadbytečné mezery.",
+    "numeric": "Účastník zadá číslo; je správné, pokud se od cílové hodnoty liší nejvýše o toleranci ±.",
+    "ordering": "Účastník seřadí možnosti do pořadí určeného pozicemi (#). Všechno, nebo nic.",
+    "poll": "Jen názor: žádná správná odpověď, žádné body; při odhalení se zobrazí rozložení hlasů.",
+    "image_choice": "Odpovědi jsou obrázky, 2 nebo 4, každý se svou barvou a tvarem. Jeden správný obrázek, nebo víc, je-li to nastaveno; boduje se jako výběr jedné nebo více odpovědí."
+  },
+  "sessions": {
+    "running_one": "Hraje ho {{count}} místnost",
+    "running_few": "Hrají ho {{count}} místnosti",
+    "running_other": "Hraje ho {{count}} místností",
+    "players_one": "{{count}} účastník",
+    "players_few": "{{count}} účastníci",
+    "players_other": "{{count}} účastníků",
+    "liveEditsHint": "Úpravy rozvržení a prezentace (pozadí, kontrast, vysvětlení, snímky) se do místností, které kvíz hrají, dostanou při jejich dalším kroku; otázky a odpovědi zůstávají tak, jak byly spuštěny."
+  },
+  "publication": {
+    "open": "Exportovat pro publikaci",
+    "title": "Exportovat pro publikaci",
+    "description": "Zkontroluje kvíz podle toho, co komunitní katalog přijímá, a stáhne soubor k nahrání do vašeho repozitáře quizdock-extensions.",
+    "download": "Stáhnout",
+    "checking": "Kontrola kvízu…",
+    "failed": "Export se nepodařilo připravit.",
+    "check": {
+      "ready": "Kvíz je připravený",
+      "notReady": "Kvíz není připravený",
+      "language": "Jazyk: {{language}}",
+      "license": "Licence: {{license}}",
+      "noLicense": "Bez licence",
+      "tags": "Štítky: {{tags}}",
+      "noTags": "Bez štítků",
+      "size": "Velikost: {{size}} z {{max}}",
+      "uncredited_one": "{{count}} médium bez uvedeného zdroje",
+      "uncredited_few": "{{count}} média bez uvedeného zdroje",
+      "uncredited_other": "{{count}} médií bez uvedeného zdroje",
+      "credited": "Každé médium má uvedený zdroj"
+    },
+    "fix": {
+      "ready": "Nejdřív kvíz označte jako připravený (Publikovat).",
+      "settings": "Nastavte to v nastavení kvízu v části Jazyk a sdílení.",
+      "size": "Odlehčete nebo odeberte nejtěžší média:",
+      "credit": "Za práva ke každému obrázku, audiu a videu, které publikujete, odpovídáte vy. Uveďte jejich zdroj ve své knihovně médií (autor, licence, odkud pochází)."
+    },
+    "kind": {
+      "image": "Obrázek",
+      "video": "Video",
+      "audio": "Audio"
+    },
+    "slugLabel": "Krátký název",
+    "slugHelp": "Podle něj katalog pozná tento kvíz ve vašem repozitáři. Soubor: {{file}}",
+    "slugChanged": "Změnou z „{{previous}}“ vznikne pro katalog nový kvíz: smažte starý soubor ze svého repozitáře."
+  },
+  "readOnly": {
+    "notice": "Kvíz uživatele {{owner}}: můžete ho prohlížet, ale ne upravovat.",
+    "presentWithoutResults": "Spustit\nbez ukládání výsledků",
+    "createFrom": "Vytvořit kvíz\nna jeho základě",
+    "props": {
+      "orderShown": "Uvedeno ve správném pořadí.",
+      "seconds_one": "{{count}} sekunda",
+      "seconds_few": "{{count}} sekundy",
+      "seconds_other": "{{count}} sekund",
+      "muted": "bez zvuku"
+    },
+    "empty": "Zatím žádné otázky."
+  },
+  "publishChecklist": {
+    "title_one": "Před publikováním je třeba dokončit 1 krok",
+    "title_few": "Před publikováním je třeba dokončit {{count}} kroky",
+    "title_other": "Před publikováním je třeba dokončit {{count}} kroků",
+    "description": "Publikovaný kvíz lze kdykoli spustit, proto musí být každá otázka úplná. Koncepty uchovají cokoli, co uložíte.",
+    "untitled": "Otázka bez textu",
+    "open": "Otevřít"
+  },
+  "formIssues": {
+    "errors_one": "1 chyba",
+    "errors_few": "{{count}} chyby",
+    "errors_other": "{{count}} chyb",
+    "toFinish_one": "1 věc k dokončení",
+    "toFinish_few": "{{count}} věci k dokončení",
+    "toFinish_other": "{{count}} věcí k dokončení"
+  },
+  "importReport": {
+    "imported_one": "Z Kahootu byla importována 1 otázka.",
+    "imported_few": "Z Kahootu byly importovány {{count}} otázky.",
+    "imported_other": "Z Kahootu bylo importováno {{count}} otázek.",
+    "media": "Obrázky a audio se nepřenášejí.",
+    "incomplete_one": "1 otázku je před publikováním třeba dokončit: je v seznamu označená.",
+    "incomplete_few": "{{count}} otázky je před publikováním třeba dokončit: jsou v seznamu označené.",
+    "incomplete_other": "{{count}} otázek je před publikováním třeba dokončit: jsou v seznamu označené.",
+    "skipped": "Řádek {{row}} vynechán: {{reason}}",
+    "reasons": {
+      "invalid_time": "časový limit mimo rozsah {{min}}–{{max}} sekund",
+      "formula": "vzorce se nenačítají",
+      "invalid_content": "text je pro QuizDock příliš dlouhý"
+    }
+  },
+  "quizTimeline": {
+    "legend": "Průběh kvízu",
+    "total": "≈ {{time}} v automatickém režimu",
+    "count": "Otázky: {{questions}} · snímky: {{slides}}",
+    "scale": "Měřítko",
+    "scaleValue": {
+      "time": "V měřítku času",
+      "equal": "Jedno pole na krok"
+    },
+    "minute": "{{n}} min",
+    "slideTip": "Snímek „{{name}}“ · {{time}}",
+    "questionTip": "Otázka {{n}} · {{name}} · {{time}}"
+  },
+  "slideLayouts": {
+    "button": "Rozvržení",
+    "title": "Rozvržení snímku",
+    "groupEmpty": "Rozvrhnout prázdný snímek",
+    "groupMedia": "Umístit médium",
+    "emptyOnly": "pro prázdný snímek: tento už má obsah",
+    "welcomeTitle": "Vítejte v kvízu {title}",
+    "welcomeText": "Připojte se na {join} a zadejte PIN **{pin}**",
+    "layout": {
+      "title": "Nadpis",
+      "titleSubtitle": "Nadpis a podnadpis",
+      "titleText": "Nadpis a text",
+      "titleTextMedia": "Nadpis, text, médium",
+      "mediaTitle": "Médium a nadpis",
+      "textMedia": "Text | médium",
+      "mediaText": "Médium | text",
+      "behindTitle": "Nadpis přes médium",
+      "mediaAlone": "Jen médium",
+      "twoColumns": "Dva sloupce",
+      "titleTwoColumns": "Nadpis, dva sloupce",
+      "threeColumns": "Tři sloupce",
+      "section": "Oddíl",
+      "quote": "Citát",
+      "welcome": "Uvítání",
+      "mediaAbove": "Médium nahoře",
+      "mediaBelow": "Médium dole",
+      "mediaLeft": "Médium vlevo",
+      "mediaRight": "Médium vpravo",
+      "mediaBehind": "Médium v pozadí",
+      "mediaOnly": "Médium samostatně"
+    },
+    "description": {
+      "title": "Nadpis uprostřed.",
+      "titleSubtitle": "Nadpis a pod ním menší nadpis.",
+      "titleText": "Nadpis nad textem.",
+      "titleTextMedia": "Nadpis, text a pod nimi obrázek nebo video snímku.",
+      "mediaTitle": "Obrázek nebo video, pod ním nadpis.",
+      "textMedia": "Nadpis a text vlevo, obrázek nebo video vpravo.",
+      "mediaText": "Obrázek nebo video vlevo, nadpis a text vpravo.",
+      "behindTitle": "Obrázek nebo video vyplní snímek, přes něj nadpis.",
+      "mediaAlone": "Obrázek nebo video samostatně, přes celý snímek.",
+      "twoColumns": "Dva sloupce, každý s nadpisem a textem.",
+      "titleTwoColumns": "Nadpis nad dvěma sloupci textu.",
+      "threeColumns": "Tři sloupce, každý s nadpisem a textem.",
+      "section": "Malý nadpis nad velkým: začátek nové části.",
+      "quote": "Velký text, pod ním vpravo jeho zdroj.",
+      "welcome": "Název kvízu a postup připojení, vyplní je místnost.",
+      "mediaAbove": "Blok Médium se přesune nahoru; ostatní bloky zůstanou, jak jsou.",
+      "mediaBelow": "Blok Médium se přesune na konec; ostatní bloky zůstanou, jak jsou.",
+      "mediaLeft": "Obrázek nebo video vlevo vedle všech bloků; ty zůstanou, jak jsou.",
+      "mediaRight": "Obrázek nebo video vpravo vedle všech bloků; ty zůstanou, jak jsou.",
+      "mediaBehind": "Obrázek nebo video vyplní snímek za bloky.",
+      "mediaOnly": "Obrázek nebo video místo bloků; bloky se ponechají na později."
+    }
+  }
+}

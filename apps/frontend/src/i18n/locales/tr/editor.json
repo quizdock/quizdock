@@ -21,33 +21,20 @@
   },
   "settings": {
     "title": "Ayarlar",
+    "dialogTitle": "Quiz ayarları",
     "titleLabel": "Başlık",
     "descriptionLabel": "Açıklama",
     "descriptionPlaceholder": "Açıklama (isteğe bağlı)…",
     "save": "Kaydet",
     "soundLegend": "Ses",
-    "soundSummary": "{{lufs}} LUFS · {{target}} · {{tail}} sn duraklama",
+    "soundTailSummary": "{{tail}} sn duraklama",
     "mediaTailLabel": "Medyadan sonra duraklatma",
     "mediaTailHelp": "Bir sorunun ses veya videosu süre sınırından uzun sürerse soru medya bitene kadar devam eder. Ardından belirlenen duraklama süresi eklenir; oynatma yarıda kesilmez.",
     "seconds": "s",
-    "loudnessLabel": "Ses seviyelendirme",
-    "loudnessHelp": "Quizdeki ses ve videoların oynatma ses seviyesi. Böylece sorular arasında ses düzeyi tutarlı olur; kaynak dosyalar değiştirilmez.",
-    "loudness": {
-      "14": "Yüksek sesle (−14 LUFS, akış)",
-      "16": "Dengeli (−16 LUFS)",
-      "23": "Sakin (−23 LUFS, yayın)"
-    },
-    "audioTargetLabel": "Sesi kim duyar",
-    "audioTargetHelp": "Quizdeki ses ve videolar hangi cihazlarda oynatılsın? Mekândaki katılımcılar yansıtma ekranını görür. “Her cihaz” seçilmedikçe telefonları sessiz kalır; aynı ortamda birden fazla cihazdan ses çalmak yankıya neden olabilir. Sorular ve sunucu bu ayarı değiştirebilir.",
-    "audioTarget": {
-      "projection": "Yalnızca yansıtma ekranı",
-      "projection_remote": "Yansıtma ekranı ve uzak katılımcılar",
-      "everyone": "Her cihaz"
-    },
     "sharingLegend": "Dil ve paylaşım",
     "feedbackDescription": "Katılımcıların quiz hakkındaki düşünceleri: bir oyunun sonunda 5 üzerinden puan verip yorum bırakabilirler.",
     "themeDescription": "Quizin yansıtma ekranında ve oyuncuların telefonlarında görünümü, bekleme salonundan podyuma kadar.",
-    "soundDescription": "Quizin ses ve videolarının nasıl oynatıldığı: bir sorudan diğerine aynı seviyede, seçilen cihazlarda, devam etmeden önce bir duraklamayla.",
+    "soundTailDescription": "Bir sorunun sesi veya videosundan sonra devam etmeden önceki duraklama. Ses düzeyi ve sesi kimin duyacağı odada ayarlanır.",
     "sharingDescription": "Quizin yazıldığı dil ve onu kimlerin görebileceği. Lisans ve etiketler, onu şablon olarak sunmanızı sağlar.",
     "sharingSummary_one": "{{license}} · {{count}} etiket",
     "sharingSummary_other": "{{license}} · {{count}} etiket",
@@ -270,9 +257,6 @@
     "revealDelayLabel": "Yanıtın gösterim süresi (sn)",
     "revealDelayPlaceholder": "oto",
     "revealDelayHint": "Otomatik modda: doğru yanıtın sonraki adıma geçmeden önce ekranda kalma süresi. Boş = sunucunun ayarı.",
-    "audioTargetLabel": "Bu sesi kim duyar",
-    "audioTargetHint": "Bu sorunun sesini veya videosunu hangi cihazlarda oynatıyor? \"Her cihaz\", mekândaki telefonları içerir ve paylaştıkları takdirde yankılanır.",
-    "audioTargetDefault": "Quizin odadaki ayarı",
     "waveformSizeLabel": "Dalga biçimi boyutu",
     "waveformSizeHint": "Yansıtma ekranı ve telefonlarda sesin dalga biçiminin ne kadar kalın çizildiği.",
     "waveformPreview": "Dalga formu önizlemesi",
@@ -439,17 +423,19 @@
       "unknown": "Süre henüz bilinmiyor",
       "reveal": "Kademeli gösterim: {{seconds}} sn",
       "explanation": "Açıklama, doğru cevapla gösterilir",
-      "hint": "İpucu, {{seconds}} sn’den itibaren"
+      "hint": "İpucu, {{seconds}} sn’den itibaren",
+      "fifty": "50:50, {{seconds}}. sn’den itibaren"
     },
     "label": {
       "image": "Görsel",
       "video": "Video",
       "reveal": "Gösterim",
       "explanation": "Açıklama",
-      "hint": "İpucu"
+      "hint": "İpucu",
+      "fifty": "50:50"
     },
     "add": "Öğe ekle",
-    "clear": "Tüm medyaları kaldır",
+    "clear": "Zaman çizelgesini temizle",
     "questionSettings": "Sorunun akışı",
     "slideSettings": "Slaytın akışı",
     "minimumLabel": "En kısa süre (sn)",
@@ -466,7 +452,9 @@
       "explanation": "Açıklama",
       "explanationHint": "Doğru cevapla gösterilir",
       "hint": "İpucu",
-      "hintHint": "Soru sırasında, puanının bir kısmı karşılığında bir yardım"
+      "hintHint": "Soru sırasında, puanının bir kısmı karşılığında bir yardım",
+      "fifty": "50:50",
+      "fiftyHint": "Soru sırasında yanlış cevapları eler, puanının bir kısmı karşılığında"
     },
     "refused": {
       "imageChoice": "Görsel seçimli bir sorunun kendi resmi veya videosu olmaz.",
@@ -481,12 +469,15 @@
       "pollExplanation": "Bir ankette açıklanacak doğru cevap yoktur.",
       "oneExplanation": "Soru başına bir açıklama.",
       "oneHint": "Soru başına bir ipucu.",
-      "oneSlideVisual": "Bir slayt resim ya da video gösterir, ikisini birden değil."
+      "oneSlideVisual": "Bir slayt resim ya da video gösterir, ikisini birden değil.",
+      "oneFifty": "Soru başına bir 50:50.",
+      "fiftyType": "50:50 tek seçimli, çok seçimli veya resimli soruların cevaplarını eler.",
+      "fiftyOneWrong": "50:50 için en az iki yanlış cevap gerekir: biri her zaman kalır."
     },
     "clearConfirm": {
-      "title": "Tüm medyalar kaldırılsın mı?",
-      "description": "Zaman çizelgesi boşaltılır: resimler, videolar ve sesler bu adımdan kaldırılır. Kaydetmediğiniz sürece hiçbir şey kaybolmaz.",
-      "confirm": "Kaldır"
+      "title": "Zaman çizelgesi temizlensin mi?",
+      "description": "Her öğe bu adımdan kaldırılır: medyalar ve bir soruda ipucu, 50:50 ve açıklama. Kaydetmediğiniz sürece hiçbir şey kaybolmaz.",
+      "confirm": "Temizle"
     },
     "layout": "Yerleşim",
     "layoutNeedsVisual": "Yerleşim: önce bir resim ya da video ekleyin.",
@@ -583,7 +574,17 @@
       "alone": "Blokların yerine yalnızca resim ya da video."
     },
     "conflicts": "Çakışma: {{n}}",
-    "conflictTip": "İpucunun sesi sorunun sesini örtüyor: oyunda ipucunun sesi öne geçer."
+    "conflictTip": "İpucunun sesi sorunun sesini örtüyor: oyunda ipucunun sesi öne geçer.",
+    "fifty": {
+      "answers": "Elenecek cevaplar",
+      "answer": "Cevap {{n}}",
+      "strike": "Ele",
+      "struck": "Elendi",
+      "stays": "Kalır",
+      "count_one": "{{wrong}} yanlış cevaptan {{count}} tanesi elendi: 50:50’den itibaren ekranlarda gri ve üstü çizili.",
+      "count_other": "{{wrong}} yanlış cevaptan {{count}} tanesi elendi: 50:50’den itibaren ekranlarda gri ve üstü çizili.",
+      "rule": "50:50’den sonra verilen cevaplar, ipucuna ek olarak sorunun puanının %{{penalty}}’ini kaybeder; seri etkilenmez. Sunucunun ipucu anahtarı bunu da kapatır."
+    }
   },
   "preview": {
     "view": "Önizleme (katılımcı görünümü)",
@@ -606,6 +607,14 @@
     "projection": "Yansıtma ekranı",
     "phone": "Telefon",
     "showAnswer": "Yanıtı göster",
+    "moment": "Sorunun anı",
+    "moments": {
+      "reading": "Okuma",
+      "answers": "Cevaplar",
+      "hint": "İpucu",
+      "fifty": "50:50",
+      "answer": "Doğru cevap"
+    },
     "title": "Önizleme",
     "pin": "Sabitle",
     "unpin": "Sabitlemeyi kaldır"
@@ -667,7 +676,12 @@
         "mine": "Medyam",
         "instance": "Ortak medya"
       },
-      "instanceEmpty": "Yöneticiler henüz bu türde ortak medya eklemedi."
+      "instanceEmpty": "Yöneticiler henüz bu türde ortak medya eklemedi.",
+      "preview": {
+        "audio": "{{name}} dinle",
+        "video": "{{name}} oynat"
+      },
+      "stopPreview": "Durdur"
     },
     "creditLabel": "Kaynak bilgisi",
     "creditPlaceholder": "örneğin Fotoğraf: Lin Wei, CC BY 4.0, openverse.org",
@@ -830,7 +844,8 @@
       "mediaLeft": "Medya solda",
       "mediaRight": "Medya sağda",
       "mediaBehind": "Medya arkada",
-      "mediaOnly": "Medya tek başına"
+      "mediaOnly": "Medya tek başına",
+      "mediaInLayout": "Medya düzenin içinde"
     },
     "description": {
       "title": "Ortalanmış bir başlık.",
@@ -854,6 +869,21 @@
       "mediaRight": "Görsel veya video sağda, tüm blokların yanında; bloklar olduğu gibi kalır.",
       "mediaBehind": "Görsel veya video, blokların arkasında slaydı doldurur.",
       "mediaOnly": "Görsel veya video blokların yerinde; bloklar sonrası için saklanır."
+    },
+    "groupArrange": "Slaytı düzenle",
+    "change": "Değiştir",
+    "changed": "Düzen değiştirildi.",
+    "aside": "Bu düzende yeri yok: {{zones}}. Slayt açık olduğu sürece kenarda tutulur, kaydedilmez.",
+    "column": "Sütun {{n}}",
+    "source": "Kaynak",
+    "place": {
+      "mediaAbove": "Görsel veya video içeriğin üstünde.",
+      "mediaBelow": "Görsel veya video içeriğin altında.",
+      "mediaLeft": "Görsel veya video solda, tüm içeriğin yanında.",
+      "mediaRight": "Görsel veya video sağda, tüm içeriğin yanında.",
+      "mediaBehind": "Görsel veya video slaytı doldurur, içeriğin arkasında.",
+      "mediaOnly": "Görsel veya video içeriğin yerinde; içerik saklanır.",
+      "mediaInLayout": "Görsel veya video bu düzenin koyduğu yerde."
     }
   }
 }

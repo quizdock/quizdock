@@ -21,9 +21,13 @@ import type {
   PlayerPresence,
   PodiumPayload,
   QuestionRevealPayload,
+  QuestionFiftyPayload,
+  QuestionHelpPayload,
   QuestionHintPayload,
   QuestionStartPayload,
   QuestionTimePayload,
+  MusicSettingSummary,
+  RoomAudioPayload,
   RoomSoundsPayload,
   RoomSelectionPayload,
   RoomStandingsPayload,
@@ -32,6 +36,7 @@ import type {
   SessionNotice,
   SlideShowPayload,
   ThemeValues,
+  MusicPeriod,
 } from '@quiz-dock/contracts';
 import i18next from 'i18next';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -110,12 +115,19 @@ export interface GameView {
   paused: boolean;
   /** Drawn with no game (a preview): the clock stands at its full time, nothing plays. */
   still: boolean;
+  /**
+   * Still, the moment it stands on, in seconds from the answers' opening: before it
+   * (negative) the reading. Absent, the answers' whole time.
+   */
+  stillAtS?: number;
   /** Restant figé (ms) quand le chrono est gelé, sinon `null`. */
   pausedRemainingMs: number | null;
   /** Deadline (ms epoch) de l'enchaînement auto en cours, sinon `null`. */
   autoNextAt: number | null;
   /** Durée totale (ms) de l'attente d'enchaînement auto, pour la barre. */
   autoNextMs: number | null;
+  /** The music period auto-next leads to (SPECIFICATIONS-MEDIA §9.3), `null` without one. */
+  autoNextPeriod: MusicPeriod | null;
   /** Titre du quiz (récap console hôte), `null` tant que le sommaire n'est pas reçu. */
   quizTitle: string | null;
   quizId: string | null;
@@ -150,6 +162,10 @@ export interface GameView {
   nav: { prev: GameStep | null; next: GameStep | null; review: boolean } | null;
   /** The room's game sounds (#93); null until told. */
   sounds: RoomSoundsPayload | null;
+  /** What the room hears, from its projection (the console's volume button). */
+  roomAudio: RoomAudioPayload | null;
+  /** The host's saved music settings (their consoles only). */
+  musicSettings: MusicSettingSummary[] | null;
   /** Whether the room's screens move between steps (UI system §1.8); null until told. */
   motion: boolean | null;
   /**
@@ -159,6 +175,8 @@ export interface GameView {
   listed: { on: boolean; offered: boolean } | null;
   /** The current question's hint once revealed (SPECIFICATIONS-HINTS); null before. */
   hint: QuestionHintPayload | null;
+  /** The current question's 50:50 once revealed: the answers it strikes; null before. */
+  fifty: QuestionFiftyPayload | null;
   /** Whether the game's hints are on (the host's switch); on until told. */
   hintsEnabled: boolean;
   /** Whether this participant said they are ready in the lobby (#104). */
@@ -222,6 +240,7 @@ export const INITIAL_VIEW: GameView = {
   pausedRemainingMs: null,
   autoNextAt: null,
   autoNextMs: null,
+  autoNextPeriod: null,
   quizTitle: null,
   quizId: null,
   quizDescription: null,
@@ -241,9 +260,12 @@ export const INITIAL_VIEW: GameView = {
   youReady: false,
   lobbyCount: null,
   sounds: null,
+  roomAudio: null,
+  musicSettings: null,
   motion: null,
   listed: null,
   hint: null,
+  fifty: null,
   hintsEnabled: true,
   roomName: null,
   hostName: null,
@@ -264,6 +286,7 @@ export const INITIAL_VIEW: GameView = {
 const PER_QUIZ: Partial<GameView> = {
   question: null,
   hint: null,
+  fifty: null,
   slide: null,
   answerCount: null,
   reveal: null,
@@ -415,6 +438,7 @@ export function useGameSession(pin: string, role: LiveRole, opts: { follow?: boo
         question: p,
         // Another question: its hint, if any, is not out yet.
         hint: prev.hint?.questionIndex === p.questionIndex ? prev.hint : null,
+        fifty: prev.fifty?.questionIndex === p.questionIndex ? prev.fifty : null,
         answerCount:
           prev.question?.questionIndex === p.questionIndex
             ? prev.answerCount
@@ -424,7 +448,9 @@ export function useGameSession(pin: string, role: LiveRole, opts: { follow?: boo
               },
       }));
     const onJoinUrl = (p: { baseUrl: string | null }) => patch({ joinBaseUrl: p.baseUrl });
-    const onHint = (p: QuestionHintPayload) => patch({ hint: p });
+    // The hint family on one event, told apart by its kind.
+    const onHint = (p: QuestionHelpPayload) =>
+      patch(p.kind === 'fifty' ? { fifty: p } : { hint: p });
     const onHints = (p: { enabled: boolean }) => patch({ hintsEnabled: p.enabled });
     const onMode = (p: GameModePayload) =>
       patch({
@@ -433,6 +459,7 @@ export function useGameSession(pin: string, role: LiveRole, opts: { follow?: boo
         pausedRemainingMs: p.remainingMs ?? null,
         autoNextAt: p.autoNextAt ?? null,
         autoNextMs: p.autoNextMs ?? null,
+        autoNextPeriod: p.autoNextPeriod ?? null,
       });
     const onOutline = (p: GameOutlinePayload) =>
       patch({
@@ -499,6 +526,9 @@ export function useGameSession(pin: string, role: LiveRole, opts: { follow?: boo
     const onLobbyYou = (p: { ready: boolean }) => patch({ youReady: p.ready });
     const onLobbyCount = (p: { ready: number; total: number }) => patch({ lobbyCount: p });
     const onSounds = (p: RoomSoundsPayload) => patch({ sounds: p });
+    const onRoomAudio = (p: RoomAudioPayload) => patch({ roomAudio: p });
+    const onMusicSettings = (p: { settings: MusicSettingSummary[] }) =>
+      patch({ musicSettings: p.settings });
     const onMotion = (p: { on: boolean }) => patch({ motion: p.on });
     const onListed = (p: { on: boolean; offered: boolean }) => patch({ listed: p });
     // The host paired this projection window: its token keeps it so through reloads.
@@ -595,6 +625,8 @@ export function useGameSession(pin: string, role: LiveRole, opts: { follow?: boo
       'lobby:you': onLobbyYou,
       'lobby:count': onLobbyCount,
       'room:sounds': onSounds,
+      'room:audio': onRoomAudio,
+      'room:music-settings': onMusicSettings,
       'room:motion': onMotion,
       'room:listed': onListed,
       'screen:paired': onPaired,

@@ -1,7 +1,8 @@
 import { Prisma } from '@prisma/client';
-import type { QuestionIssue } from '@quiz-dock/contracts';
+import { questionFiftySchema, type QuestionIssue } from '@quiz-dock/contracts';
 import type { QuestionContent } from './dto/question-content.schema';
 import { normalizeAnswer, questionIssues } from './dto/question-content.schema';
+import { questionElements, questionStepColumns } from '../steps/step-writes';
 
 /**
  * A question's content as rows, one way for every path that writes one: the
@@ -22,11 +23,11 @@ export function questionData(dto: QuestionContent) {
     textOutline: dto.textOutline,
     timeLimitS: dto.timeLimitS,
     revealDelayS: dto.revealDelayS ?? null,
-    audioTarget: dto.audioTarget ?? null,
     waveformSize: dto.waveformSize,
     mediaPosition: dto.mediaPosition,
     mediaStyle: dto.mediaStyle ?? Prisma.JsonNull,
     hint: dto.hint ?? Prisma.JsonNull,
+    fifty: dto.fifty ?? Prisma.JsonNull,
     timerAfterMedia: dto.timerAfterMedia,
     // Un sondage ne rapporte aucun point (technique §4).
     pointsMode: dto.type === 'poll' ? 'none' : dto.pointsMode,
@@ -48,6 +49,8 @@ export function optionsData(dto: QuestionContent) {
     shape: o.shape,
     isCorrect: o.isCorrect,
     correctOrderIndex: o.correctOrderIndex,
+    // Only with a 50:50, and never a right answer.
+    struck: !!dto.fifty && !!o.struck && !o.isCorrect,
   }));
 }
 
@@ -74,16 +77,17 @@ export function questionMediaHeld(q: {
   return [q.visualMediaId, q.audioMediaId, q.backgroundMediaId, ...q.options.map((o) => o.mediaId)];
 }
 
-/** Everything to create a question at `orderIndex`, with its answers. */
-export function questionCreateData(
+/** Everything to create a question at `orderIndex` as a step, with its elements and answers. */
+export function questionStepCreate(
   dto: QuestionContent,
   orderIndex: number,
   media: { visualMediaId: string | null; audioMediaId: string | null },
 ) {
+  const columns = { ...questionData(dto), ...media };
   return {
     orderIndex,
-    ...questionData(dto),
-    ...media,
+    ...questionStepColumns(columns),
+    elements: { createMany: { data: questionElements(columns, dto.media?.visual?.kind ?? null) } },
     options: { create: optionsData(dto) },
     acceptedAnswers: { create: acceptedAnswersData(dto) },
   };
@@ -103,11 +107,15 @@ export function storedQuestionIssues(q: {
     mediaId: string | null;
     alt: string | null;
     isCorrect: boolean;
+    struck: boolean;
   }[];
   acceptedAnswers: { text: string }[];
+  fifty: Prisma.JsonValue;
 }): QuestionIssue[] {
+  const fifty = questionFiftySchema.safeParse(q.fifty);
   return questionIssues({
     ...q,
+    fifty: fifty.success ? fifty.data : null,
     media: { visual: q.visualMediaId, audio: q.audioMediaId },
     numericValue: q.numericValue?.toNumber() ?? null,
     numericTolerance: q.numericTolerance?.toNumber() ?? null,

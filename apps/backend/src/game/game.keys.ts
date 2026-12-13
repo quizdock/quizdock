@@ -110,6 +110,11 @@ export const gameKeys = {
   mediaWaitLock: (id: GameId, step: number | string) => `game:${id}:media-wait-lock:${step}`,
   /** Atomic lock of the move to REVEAL (one winner, no double reveal). */
   revealLock: (id: GameId, questionIndex: number) => `game:${id}:reveal-lock:${questionIndex}`,
+  /**
+   * Hash `h<index>` / `f<index>` → when a question's hint / 50:50 came, in ms after its
+   * answers opened: the session's report says it.
+   */
+  hintsAt: (id: GameId) => `game:${id}:hints-at`,
   /** Where the host put a step's media (`MediaAnchor` JSON), replayed to late screens. */
   mediaAnchor: (id: GameId, step: number | string) => `game:${id}:media-anchor:${step}`,
   /**

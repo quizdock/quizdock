@@ -22,11 +22,12 @@ import { Popover } from '@/components/ui/popover';
 import {
   type OptionValue,
   type QType,
-  SINGLE_CORRECT,
   newOption,
   swapPlace,
   type QuestionFormApi,
 } from './question-form-model';
+import { capsOf } from '@/steps/step-caps';
+import { answerModeModel } from './answer-mode-model';
 
 /** Legend of a primary section of the form; secondary groups fold in a `Disclosure`. */
 export const SECTION_LEGEND =
@@ -74,6 +75,7 @@ export function TextOptionsSection({
 }) {
   const { t } = useTranslation(['editor', 'common']);
   const LEGEND = SECTION_LEGEND;
+  const caps = capsOf({ type });
   const setCorrect = onCorrect;
   const onOptionDragEnd = ({ active, over }: DragEndEvent) => {
     if (!over || active.id === over.id) return;
@@ -113,7 +115,7 @@ export function TextOptionsSection({
                 })}
               />
 
-              {type === 'ordering' ? (
+              {answerModeModel(caps.answerMode).ranked ? (
                 // Its place in the right order, from 1: taking a place swaps with its holder.
                 <Select
                   aria-label={t('questionForm.orderAriaLabel', {
@@ -132,9 +134,9 @@ export function TextOptionsSection({
                     </option>
                   ))}
                 </Select>
-              ) : type === 'poll' ? null : (
+              ) : !caps.graded ? null : (
                 <CorrectToggle
-                  single={SINGLE_CORRECT.includes(type)}
+                  single={!caps.severalRight}
                   checked={opt.isCorrect}
                   label={t('questionForm.correct')}
                   onChange={(checked) => setCorrect(i, checked)}
@@ -182,7 +184,7 @@ export function TextOptionsSection({
                       <ArrowDown className="size-4" />
                       {t('questions.moveDown')}
                     </MenuItem>
-                    {type !== 'true_false' ? (
+                    {caps.fixedOptions === null ? (
                       <MenuItem
                         destructive
                         disabled={options.length <= 2}
@@ -205,7 +207,7 @@ export function TextOptionsSection({
         </SortableContext>
       </DndContext>
       <FieldMessage issues={issues} />
-      {type !== 'true_false' && (
+      {caps.fixedOptions === null && (
         // At the limit the button stays, and says it.
         <Button
           type="button"

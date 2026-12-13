@@ -12,6 +12,7 @@ import { MEDIA_SLOTS } from './media-usage.sql';
 import { mediaUrl } from './media.config';
 import { MediaService } from './media.service';
 import { PNG_1X1 } from './testing/png';
+import { seedQuestions, seedSlide } from '../../test/step-seed';
 
 /** Every place a quiz can use a media, and the one where an archived session shows it. */
 const IN_QUIZ = [
@@ -60,6 +61,8 @@ describe('Where a media is used (integration)', () => {
     prisma = new PrismaService();
     await prisma.$connect();
     media = new MediaService(prisma, redis);
+    // A save releases at once only with automatic clean-up on.
+    jest.spyOn(media, 'autoCleanup').mockResolvedValue(true);
     library = new MediaLibraryService(prisma);
     admin = new MediaAdminService(prisma, media, janitor as unknown as MediaJanitor);
     ownerId = (
@@ -91,35 +94,31 @@ describe('Where a media is used (integration)', () => {
           title: 'Every place',
           coverMediaId: ids.cover,
           description: image(ids.description),
-          questions: {
-            create: {
-              orderIndex: 0,
-              type: 'image_choice',
-              prompt: image(ids.prompt),
-              answerExplanation: image(ids.explanation),
-              visualMediaId: ids.visual,
-              audioMediaId: ids.audio,
-              backgroundMediaId: ids.background,
-              options: {
-                create: [
-                  { orderIndex: 0, color: 'red', shape: 'triangle', mediaId: ids.option },
-                  { orderIndex: 1, color: 'blue', shape: 'circle', text: image(ids.optionText) },
-                ],
-              },
-            },
-          },
-          slides: {
-            create: {
-              orderIndex: 0,
-              mediaId: ids.slideImage,
-              videoMediaId: ids.slideVideo,
-              audioMediaId: ids.slideAudio,
-              blocks: [{ type: 'image', id: 'b1', mediaId: ids.slideBlock, size: 'medium' }],
-            },
-          },
         },
       })
     ).id;
+    await seedQuestions(prisma, quizId, [
+      {
+        type: 'image_choice',
+        prompt: image(ids.prompt),
+        answerExplanation: image(ids.explanation),
+        visualMediaId: ids.visual,
+        audioMediaId: ids.audio,
+        backgroundMediaId: ids.background,
+        options: {
+          create: [
+            { orderIndex: 0, color: 'red', shape: 'triangle', mediaId: ids.option },
+            { orderIndex: 1, color: 'blue', shape: 'circle', text: image(ids.optionText) },
+          ],
+        },
+      },
+    ]);
+    await seedSlide(prisma, quizId, null, {
+      mediaId: ids.slideImage,
+      videoMediaId: ids.slideVideo,
+      audioMediaId: ids.slideAudio,
+      blocks: [{ type: 'image', id: 'b1', mediaId: ids.slideBlock, size: 'medium' }],
+    });
     await prisma.gameSessionLog.create({
       data: {
         quizId,
@@ -153,7 +152,10 @@ describe('Where a media is used (integration)', () => {
   it('knows every relation through which the schema lets a media be held', () => {
     const schema = readFileSync(join(__dirname, '../../prisma/schema.prisma'), 'utf8');
     const model = /model MediaAsset \{([^}]*)\}/.exec(schema)![1];
-    const lists = [...model.matchAll(/^\s*(\w+)\s+\w+\[\]\s+@relation/gm)].map((m) => m[1]);
+    // The frozen question and slide rows hold nothing any more (`@deprecated`, step model §7).
+    const lists = [...model.matchAll(/^\s*(\w+)\s+(\w+)\[\]\s+@relation/gm)]
+      .filter((m) => !['Question', 'Slide'].includes(m[2]))
+      .map((m) => m[1]);
     expect([...MEDIA_SLOTS].sort()).toEqual(lists.sort());
   });
 

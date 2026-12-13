@@ -1,0 +1,10 @@
+{
+  "title": "Připojit se do místnosti",
+  "pinLabel": "PIN (6 číslic)",
+  "continue": "Pokračovat",
+  "hint": "Zadejte PIN zobrazený na velké obrazovce",
+  "checking": "Hledání místnosti…",
+  "notFound": "Pod tímto PINem není otevřená žádná místnost. Zkontrolujte velkou obrazovku.",
+  "locked": "Tato místnost je pro nově příchozí zavřená; účastník, který se vrací, se dovnitř dostane.",
+  "checkedAt6": "Ověří se hned po zadání 6. číslice."
+}

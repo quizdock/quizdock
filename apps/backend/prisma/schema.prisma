@@ -134,13 +134,14 @@ enum MediaPosition {
   alone
 }
 
-/// Which devices play a question's sound (see AudioTarget in @quiz-dock/contracts).
+/// @deprecated The values of the `audio_target` columns, no longer read.
 enum AudioTarget {
   projection
   projection_remote
   everyone
 }
 
+/// Which devices play a question's sound (see AudioTarget in @quiz-dock/contracts).
 enum SessionStatus {
   lobby
   in_progress
@@ -184,6 +185,7 @@ model User {
   hostedSessions GameSessionLog[]
   playerResults  PlayerResultLog[]
   hostSeat       HostSeat?
+  musicSettings  MusicSetting[]
 
   @@map("user")
 }
@@ -192,12 +194,12 @@ model User {
 /// CHECK in SQL). Claimed intentionally by a local user, released on log out or once
 /// `expires_at` is past (checked lazily on read — no scheduler).
 model HostSeat {
-  id        Int       @id @default(1) @db.SmallInt
-  userId    String    @unique @map("user_id") @db.Char(26)
-  claimedAt DateTime  @default(now()) @map("claimed_at") @db.Timestamptz(6)
-  expiresAt DateTime? @map("expires_at") @db.Timestamptz(6)
+  id             Int       @id @default(1) @db.SmallInt
+  userId         String    @unique @map("user_id") @db.Char(26)
+  claimedAt      DateTime  @default(now()) @map("claimed_at") @db.Timestamptz(6)
+  expiresAt      DateTime? @map("expires_at") @db.Timestamptz(6)
   /// The passphrase that locks the holder's name, hashed (scrypt); null = not locked.
-  passphraseHash String? @map("passphrase_hash")
+  passphraseHash String?   @map("passphrase_hash")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -237,9 +239,10 @@ model Quiz {
   /// Pause kept after a question's sound or video before its time can run out (s, 0–30):
   /// a question whose media outlasts its timer is stretched, never cut mid-play.
   mediaTailS         Int         @default(1) @map("media_tail_s")
-  /// Level every sound and video is brought to at playback (LUFS): -14 loud, -16 balanced, -23 calm.
+  /// @deprecated The lobby's setting now (SPECIFICATIONS-MEDIA §11): kept as each quiz had it, neither read nor
+  /// written, for a release that still reads it.
   loudnessTargetLufs Int         @default(-16) @map("loudness_target_lufs")
-  /// Which devices play the sounds, unless a question or the game says otherwise.
+  /// @deprecated The lobby's setting now (SPECIFICATIONS-MEDIA §11): kept, neither read nor written.
   audioTarget        AudioTarget @default(projection_remote) @map("audio_target")
   /// Its look on the live screens (THEMING §2): one of the library's themes, or a shipped
   /// one by its key; neither = the instance's default theme.
@@ -252,8 +255,11 @@ model Quiz {
   owner          User             @relation(fields: [ownerId], references: [id])
   coverMedia     MediaAsset?      @relation("QuizCover", fields: [coverMediaId], references: [id])
   theme          Theme?           @relation(fields: [themeId], references: [id], onDelete: Restrict)
+  /// @deprecated Taken over by `steps`.
   questions      Question[]
+  /// @deprecated Taken over by `steps`.
   slides         Slide[]
+  steps          Step[]
   sessionLogs    GameSessionLog[]
   feedback       QuizFeedback[]
   selectionItems SelectionItem[]
@@ -263,6 +269,8 @@ model Quiz {
 }
 
 /// §2.3 — question.
+/// @deprecated Taken over by `step` (SPECIFICATIONS-STEP-MODEL §7): frozen, neither read nor
+/// written; the step model's `down.sql` rebuilds it for a rollback. Dropped once its window has passed.
 model Question {
   id                 String          @id @default(ulid()) @db.Char(26)
   quizId             String          @map("quiz_id") @db.Char(26)
@@ -286,16 +294,19 @@ model Question {
   timeLimitS         Int             @default(20) @map("time_limit_s")
   /// Auto-mode delay on this question's REVEAL, seconds (#6); null = engine default.
   revealDelayS       Int?            @map("reveal_delay_s")
-  /// Which devices play this question's sound; null = the game's default.
-  audioTarget        AudioTarget?    @map("audio_target")
   /// How thick its waveform is drawn on the screens.
   waveformSize       WaveformSize    @default(M) @map("waveform_size")
+  /// @deprecated The lobby's setting now (SPECIFICATIONS-MEDIA §11): kept, neither read nor written.
+  audioTarget        AudioTarget?    @map("audio_target")
   /// Where its picture or video sits against its text on the projection (answers stay below).
   mediaPosition      MediaPosition   @default(bottom) @map("media_position")
   /// How its picture or video is framed and revealed (MediaStyle in @quiz-dock/contracts); null = as its file is.
   mediaStyle         Json?           @map("media_style")
   /// Its hint (QuestionHint in @quiz-dock/contracts): text, start after the answers open, penalty; null = none.
   hint               Json?
+  /// Its 50:50 (QuestionFifty in @quiz-dock/contracts): start after the answers open, penalty;
+  /// the answers it strikes are its options marked `struck`. Null = none.
+  fifty              Json?
   /// The timer starts when the media ends (listen first, then answer); needs a known duration.
   timerAfterMedia    Boolean         @default(false) @map("timer_after_media")
   pointsMode         PointsMode      @default(standard) @map("points_mode")
@@ -325,7 +336,9 @@ model Question {
 /// §2.4 — options (QCM, V/F, ordre).
 model AnswerOption {
   id                String      @id @default(ulid()) @db.Char(26)
-  questionId        String      @map("question_id") @db.Char(26)
+  /// @deprecated Taken over by `stepId`, the same value; no longer written.
+  questionId        String?     @map("question_id") @db.Char(26)
+  stepId            String      @map("step_id") @db.Char(26)
   orderIndex        Int         @map("order_index")
   text              String?
   mediaId           String?     @map("media_id") @db.Char(26)
@@ -336,25 +349,34 @@ model AnswerOption {
   shape             OptionShape
   isCorrect         Boolean     @default(false) @map("is_correct")
   correctOrderIndex Int?        @map("correct_order_index")
+  /// Struck by the question's 50:50: a wrong answer the author chose.
+  struck            Boolean     @default(false)
 
-  question Question    @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  question Question?   @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  step     Step        @relation(fields: [stepId], references: [id], onDelete: Cascade)
   media    MediaAsset? @relation("OptionMedia", fields: [mediaId], references: [id])
 
   @@unique([questionId, orderIndex])
+  @@unique([stepId, orderIndex])
   @@index([questionId])
+  @@index([stepId])
   @@map("answer_option")
 }
 
 /// §2.5 — réponses acceptées (type text_input).
 model AcceptedAnswer {
-  id         String @id @default(ulid()) @db.Char(26)
-  questionId String @map("question_id") @db.Char(26)
+  id         String  @id @default(ulid()) @db.Char(26)
+  /// @deprecated Taken over by `stepId`, the same value; no longer written.
+  questionId String? @map("question_id") @db.Char(26)
+  stepId     String  @map("step_id") @db.Char(26)
   text       String
   normalized String
 
-  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  question Question? @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  step     Step      @relation(fields: [stepId], references: [id], onDelete: Cascade)
 
   @@index([questionId, normalized])
+  @@index([stepId, normalized])
   @@map("accepted_answer")
 }
 
@@ -366,6 +388,8 @@ enum SlideTextTone {
   @@map("slide_text_tone")
 }
 
+/// @deprecated Taken over by `step` (SPECIFICATIONS-STEP-MODEL §7): frozen, neither read nor
+/// written; the step model's `down.sql` rebuilds it for a rollback. Dropped once its window has passed.
 /// Content slide (#7): a `quiz_item` of kind `slide` — shown in the live sequence,
 /// no answer, no score. Positioned **before** a question (`before_question_id`),
 /// or at the end of the quiz when null; `order_index` orders slides sharing an anchor.
@@ -394,7 +418,7 @@ model Slide {
   audioMediaId     String?       @map("audio_media_id") @db.Char(26)
   /// How thick its waveform is drawn: hidden by default (the console still draws it).
   waveformSize     WaveformSize  @default(hidden) @map("waveform_size")
-  /// Who hears the slide's sound; null = the game's target (as a question's).
+  /// @deprecated The lobby's setting now (SPECIFICATIONS-MEDIA §11): kept, neither read nor written.
   audioTarget      AudioTarget?  @map("audio_target")
   /// Optional generated background: `{ angle, colors[] }` (exclusive with `mediaId`).
   gradient         Json?
@@ -417,6 +441,76 @@ model Slide {
 
   @@index([quizId])
   @@map("slide")
+}
+
+/// A step of a quiz (SPECIFICATIONS-STEP-MODEL §7): a question, a slide, or a type to come.
+/// One converted from a question or a slide keeps its id.
+model Step {
+  id                 String        @id @default(ulid()) @db.Char(26)
+  quizId             String        @map("quiz_id") @db.Char(26)
+  /// Its place in the quiz's sequence, questions and slides together.
+  orderIndex         Int           @map("order_index")
+  /// A step type of the registry (`single_choice`, `slide`…): open to extensions, so a text.
+  type               String
+  /// A question's words; empty on a slide.
+  prompt             String        @default("")
+  /// A layout of the registry; null: its type's own.
+  layout             String?
+  /// Where its visual sits: one axis every layout shares (§5).
+  mediaPosition      MediaPosition @default(bottom) @map("media_position")
+  /// Its type's settings, typed by the type (`StepConfig` in the backend's steps).
+  config             Json          @default("{}")
+  /// A slide's blocks, the legacy fallback (§5); null for every other step.
+  blocks             Json?
+  /// What the named places of its layout hold (SPECIFICATIONS-STEP-MODEL §5); null without a layout.
+  zones              Json?
+  /// A full-cover background picture (exclusive with `backgroundGradient`).
+  backgroundMediaId  String?       @map("background_media_id") @db.Char(26)
+  backgroundGradient Json?         @map("background_gradient")
+  backgroundStyle    Json?         @map("background_style")
+  textTone           SlideTextTone @default(light) @map("text_tone")
+  textOutline        Boolean       @default(true) @map("text_outline")
+  createdAt          DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  quiz            Quiz                 @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  backgroundMedia MediaAsset?          @relation("StepBackground", fields: [backgroundMediaId], references: [id])
+  elements        StepElement[]
+  options         AnswerOption[]
+  acceptedAnswers AcceptedAnswer[]
+  resultStats     QuestionResultStat[]
+  answerLogs      AnswerLog[]
+
+  @@unique([quizId, orderIndex])
+  @@index([quizId])
+  @@map("step")
+}
+
+/// An element of a step (SPECIFICATIONS-STEP-MODEL §4): a kind of the registry, placed in
+/// time by an anchor and an offset, its data validated by its kind.
+model StepElement {
+  id            String  @id @default(ulid()) @db.Char(26)
+  stepId        String  @map("step_id") @db.Char(26)
+  /// An element kind of the registry (`image`, `hint`…): open to extensions, so a text.
+  kind          String
+  /// Its place among its step's elements.
+  orderIndex    Int     @map("order_index")
+  /// A phase of the step or another element (§6); null: its kind's.
+  anchor        Json?
+  /// Seconds after its anchor; null: none.
+  offsetS       Int?    @map("offset_s")
+  /// Its own settings and words, as its kind says.
+  data          Json    @default("{}")
+  /// Its media, one per channel (TIMELINE §2): what it shows and what it plays.
+  visualMediaId String? @map("visual_media_id") @db.Char(26)
+  audioMediaId  String? @map("audio_media_id") @db.Char(26)
+
+  step        Step        @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  visualMedia MediaAsset? @relation("ElementVisual", fields: [visualMediaId], references: [id])
+  audioMedia  MediaAsset? @relation("ElementAudio", fields: [audioMediaId], references: [id])
+
+  @@index([stepId])
+  @@map("step_element")
 }
 
 /// §2.6 — médias.
@@ -472,6 +566,9 @@ model MediaAsset {
   slideAudios         Slide[]        @relation("SlideAudio")
   options             AnswerOption[] @relation("OptionMedia")
   themes              ThemeMedia[]   @relation("ThemeMedia")
+  stepBackgrounds     Step[]         @relation("StepBackground")
+  elementVisuals      StepElement[]  @relation("ElementVisual")
+  elementAudios       StepElement[]  @relation("ElementAudio")
 
   @@index([ownerId])
   @@index([blobSha256])
@@ -563,17 +660,23 @@ model PlayerResultLog {
 model QuestionResultStat {
   id            String  @id @default(ulid()) @db.Char(26)
   sessionLogId  String  @map("session_log_id") @db.Char(26)
-  /// Null once the question is deleted: history reads the session's frozen snapshot.
+  /// @deprecated Taken over by `stepId`, the same value; no longer written.
   questionId    String? @map("question_id") @db.Char(26)
+  /// Null once the step is deleted: history reads the session's frozen snapshot.
+  stepId        String? @map("step_id") @db.Char(26)
   orderIndex    Int     @map("order_index")
   correctCount  Int     @default(0) @map("correct_count")
   answerCount   Int     @default(0) @map("answer_count")
   successRate   Decimal @default(0) @map("success_rate")
   avgResponseMs Int?    @map("avg_response_ms")
   distribution  Json    @default("{}")
+  /// What its hint and its 50:50 cost (QuestionHintStats in the game): when each came, how
+  /// many answers came after it, the points they lost; null = neither was revealed.
+  hints         Json?
 
   sessionLog GameSessionLog @relation(fields: [sessionLogId], references: [id], onDelete: Cascade)
   question   Question?      @relation(fields: [questionId], references: [id], onDelete: SetNull)
+  step       Step?          @relation(fields: [stepId], references: [id], onDelete: SetNull)
 
   @@index([sessionLogId, orderIndex])
   @@map("question_result_stat")
@@ -584,8 +687,10 @@ model AnswerLog {
   id                String   @id @default(ulid()) @db.Char(26)
   sessionLogId      String   @map("session_log_id") @db.Char(26)
   playerResultLogId String   @map("player_result_log_id") @db.Char(26)
-  /// Null once the question is deleted: history reads the session's frozen snapshot.
+  /// @deprecated Taken over by `stepId`, the same value; no longer written.
   questionId        String?  @map("question_id") @db.Char(26)
+  /// Null once the step is deleted: history reads the session's frozen snapshot.
+  stepId            String?  @map("step_id") @db.Char(26)
   orderIndex        Int      @map("order_index")
   answerValue       Json     @map("answer_value")
   isCorrect         Boolean  @map("is_correct")
@@ -596,6 +701,7 @@ model AnswerLog {
   sessionLog      GameSessionLog  @relation(fields: [sessionLogId], references: [id], onDelete: Cascade)
   playerResultLog PlayerResultLog @relation(fields: [playerResultLogId], references: [id], onDelete: Cascade)
   question        Question?       @relation(fields: [questionId], references: [id], onDelete: SetNull)
+  step            Step?           @relation(fields: [stepId], references: [id], onDelete: SetNull)
 
   @@index([sessionLogId, orderIndex])
   @@index([playerResultLogId])
@@ -742,4 +848,25 @@ model SelectionItem {
   @@unique([selectionId, quizId])
   @@index([quizId])
   @@map("selection_item")
+}
+
+/// A host's music by period saved under a name (SPECIFICATIONS-MEDIA §9.3): picked again
+/// in any of their rooms, from the preset's selector.
+model MusicSetting {
+  id        String   @id @default(ulid()) @db.Char(26)
+  ownerId   String   @map("owner_id") @db.Char(26)
+  /// Unique on the account, as the host typed it (trimmed).
+  name      String
+  /// The six periods (`MusicPeriods`), each sound by its media id only: its URL is read
+  /// again when picked, and a sound gone from the library leaves its period silent.
+  periods   Json
+  /// The MUSIC bus's level under a question's or a slide's own sound, 0..1.
+  underStep Float    @map("under_step")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@unique([ownerId, name])
+  @@map("music_setting")
 }

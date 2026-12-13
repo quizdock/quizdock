@@ -44,8 +44,12 @@ export const BUNDLE_FORMAT = 'quizdock/quiz';
  * Version 9: a question's picture or video may sit behind its text, or alone in its place
  * (`mediaPosition` `behind`, `alone`), and be framed and revealed (`mediaStyle`); a question's
  * hint (`hint`).
+ * Version 10: a question's 50:50 (`fifty`), striking the answers marked `struck`.
+ * Version 11: the quiz as its steps (`steps` in place of `items`, `step-bundle.schema.ts`).
  */
-export const BUNDLE_VERSION = 9;
+export const BUNDLE_VERSION = 11;
+/** The last version written as questions and slides (`items`): what this schema reads. */
+export const ITEMS_BUNDLE_VERSION = 10;
 
 /** Whether a slide item uses what version 5 brought: a video, a sound (#125). */
 function slideUsesMedia(it: SlideBundleItem): boolean {
@@ -58,6 +62,7 @@ function slideUsesMedia(it: SlideBundleItem): boolean {
  * that uses nothing newer.
  */
 export function bundleVersionOf(items: QuizBundle['items'], theme?: QuizBundle['theme']): number {
+  if (items.some((it) => it.kind === 'question' && !!it.fifty)) return 10;
   if (
     items.some(
       (it) =>
@@ -187,7 +192,7 @@ export const themeBlockSchema = z.union([
 ]);
 export type ThemeBlock = z.infer<typeof themeBlockSchema>;
 
-const optionBundleSchema = z.object({
+export const optionBundleSchema = z.object({
   text: z.string().optional(),
   media: mediaPathSchema.optional(),
   /** Alternative text of the option's picture, in the quiz's language (version 6). */
@@ -196,6 +201,8 @@ const optionBundleSchema = z.object({
   shape: z.string(),
   isCorrect: z.boolean().optional(),
   correctOrderIndex: z.number().int().optional(),
+  /** Struck by the question's 50:50 (version 10); absent = no. */
+  struck: z.boolean().optional(),
 });
 
 export const questionBundleSchema = z.object({
@@ -210,7 +217,7 @@ export const questionBundleSchema = z.object({
   ...backgroundBundleFields,
   timeLimitS: z.number().int().optional(),
   revealDelayS: z.number().int().nullable().optional(),
-  /** Which devices play its sound (version 3); absent = the quiz's default. */
+  /** Read and ignored: who hears is the room's setting now (SPECIFICATIONS-MEDIA §11). */
   audioTarget: z.enum(AUDIO_TARGETS).optional(),
   /** How thick its waveform is drawn (version 3); absent = M. */
   waveformSize: z.enum(WAVEFORM_SIZES).optional(),
@@ -227,6 +234,13 @@ export const questionBundleSchema = z.object({
       video: mediaPathSchema.optional(),
       /** A sound, alone or with a text or a picture. */
       audio: mediaPathSchema.optional(),
+      afterS: z.number().int().min(0).max(240),
+      penaltyPct: z.number().int().min(0).max(100),
+    })
+    .optional(),
+  /** Its 50:50 (version 10): its start after the answers open, its penalty; it strikes the options marked `struck`. */
+  fifty: z
+    .object({
       afterS: z.number().int().min(0).max(240),
       penaltyPct: z.number().int().min(0).max(100),
     })
@@ -264,14 +278,14 @@ export const slideBundleSchema = z.object({
   audio: mediaPathSchema.optional(),
   /** How thick its waveform is drawn (version 5); absent = hidden. */
   waveformSize: z.enum(WAVEFORM_SIZES).optional(),
-  /** Which devices play the slide's sound (version 5); absent = the quiz's default. */
+  /** Read and ignored: who hears is the room's setting now (SPECIFICATIONS-MEDIA §11). */
   audioTarget: z.enum(AUDIO_TARGETS).optional(),
   displayDelayS: z.number().int().nullable().optional(),
 });
 
 export const quizBundleSchema = z.object({
   format: z.literal(BUNDLE_FORMAT),
-  version: z.number().int().min(0).max(BUNDLE_VERSION).optional(),
+  version: z.number().int().min(0).max(ITEMS_BUNDLE_VERSION).optional(),
   quiz: z.object({
     // Not blank: written as a pattern so the published JSON Schema says it too.
     title: z.string().trim().regex(/\S/).max(200),
@@ -281,9 +295,9 @@ export const quizBundleSchema = z.object({
     feedbackEnabled: z.boolean().optional(),
     /** Pause after a question's media before its time can run out (s, version 3). */
     mediaTailS: z.number().int().min(0).max(30).optional(),
-    /** Playback level, LUFS: -14 loud, -16 balanced, -23 calm (version 3). */
+    /** Read and ignored: the playback level is the room's setting now (MEDIA §11). */
     loudnessTargetLufs: z.union([z.literal(-14), z.literal(-16), z.literal(-23)]).optional(),
-    /** Which devices play the sounds (version 3); absent = projection and remote players. */
+    /** Read and ignored: who hears is the room's setting now (MEDIA §11). */
     audioTarget: z.enum(AUDIO_TARGETS).optional(),
     cover: mediaPathSchema.nullable().optional(),
     ...storeBundleFields,

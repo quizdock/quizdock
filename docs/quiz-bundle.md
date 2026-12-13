@@ -6,7 +6,8 @@ is what a Quiz Store repository holds.
 
 **JSON Schema.** The manifest is published as a JSON Schema (draft 2020-12),
 one file per manifest version, in [`schema/`](../schema/) — currently
-[`quiz-bundle.v9.json`](../schema/quiz-bundle.v9.json). It is generated from the
+[`quiz-bundle.v11.json`](../schema/quiz-bundle.v11.json), which validates every
+version up to its own. It is generated from the
 importer's own schema and a test keeps the two in step, so a tool outside
 QuizDock (a community store, a CI check) validates exactly what an import
 accepts. A published version is never rewritten: a change to the format comes
@@ -80,8 +81,6 @@ Contributors changing the bundle schema or a content schema run
     "license": "CC-BY-4.0",
     "feedbackEnabled": true,
     "mediaTailS": 3,
-    "loudnessTargetLufs": -16,
-    "audioTarget": "projection_remote",
     "cover": "media/cover.jpg"
   },
   "media": {
@@ -132,14 +131,9 @@ Contributors changing the bundle schema or a content schema run
 - `quiz.mediaTailS` (version 3, 0–30, default 1): the pause kept after a
   question's audio or video. A media longer than its question stretches the
   question to the end of the media plus this pause — nothing is cut mid-play.
-- `quiz.loudnessTargetLufs` (version 3): the level audio and videos are
-  brought to at playback — `-14` loud (streaming), `-16` balanced (default),
-  `-23` calm (broadcast). The files are never re-encoded.
-- `quiz.audioTarget` (version 3): which devices play the audio —
-  `projection`, `projection_remote` (default: the projection and the remote
-  participants) or `everyone` (phones on site included). A question may carry its
-  own `audioTarget`; omitted, it follows the quiz (or the host's choice for a
-  session).
+- `quiz.loudnessTargetLufs`, `quiz.audioTarget` and an item's `audioTarget`
+  (versions 3 and 5): read and ignored. The playback level and who hears the
+  audio are the lobby's settings; an export no longer writes them.
 - A question's `media` is its visual (an image or an MP4), `audio` its audio file
   (an MP3 or an M4A). Never both a video and an audio: the video carries its own.
 - `waveformSize` (version 3): how thick its audio's waveform is drawn — `S`,
@@ -148,7 +142,7 @@ Contributors changing the bundle schema or a content schema run
 - Slides with media (version 5), set like a question's: `video` (an MP4 filling
   the slide behind its content) with `videoLoop` and `videoSound` (both `true`
   when omitted), `audio` (an audio file) with its `waveformSize` (`hidden` when
-  omitted), and the slide's own `audioTarget`. A slide plays **one audio at
+  omitted). A slide plays **one audio at
   most**: a video with its audio and an `audio` together are refused
   (`slide.two_sounds`).
 - Image choice (version 6): a question of type `image_choice` has 2 or 4
@@ -175,6 +169,9 @@ Contributors changing the bundle schema or a content schema run
   never with an `audio`), one of them at least, `afterS` (seconds after the
   answers open) and `penaltyPct` (the share of the question's points an answer
   given after it loses, 0 to 100).
+- `fifty` (version 10): a question's 50:50 — `afterS` and `penaltyPct`, as a
+  hint's; single, multiple and picture choices only. The answers it strikes carry
+  `struck: true`: wrong ones, at least one, never every wrong one.
 - A step's `background` (version 8): its background as one object — `image` (a
   media path) or `gradient`, `textTone`, and how it is laid: `mode` (`watermark`
   centred, `cover` filling the screen, `contain` whole on its `color`, `pattern`
@@ -223,6 +220,102 @@ Contributors changing the bundle schema or a content schema run
   nothing). The editor marks it *Unfinished*, and publishing the quiz waits until every
   step is complete.
 
+## Version 11: the quiz as its steps
+
+Up to version 10 a quiz is a list of `items`, questions and slides. Version 11
+writes it as its **steps**, as the database holds them: `steps` takes the place of
+`items`; `quiz`, `media` and `theme` are unchanged.
+
+```json
+{
+  "format": "quizdock/quiz",
+  "version": 11,
+  "quiz": { "title": "Capitals", "language": "en" },
+  "steps": [
+    { "type": "slide", "blocks": [{ "type": "text", "id": "t", "md": "# Capitals" }] },
+    {
+      "type": "single_choice",
+      "prompt": "Capital of France?",
+      "config": { "timeLimitS": 30, "pointsMode": "double" },
+      "elements": [
+        { "kind": "image", "data": { "ratio": "16:9" }, "visual": "media/paris.webp" },
+        { "kind": "hint", "offsetS": 5, "data": { "text": "A tower", "penaltyPct": 20 } },
+        { "kind": "explanation", "data": { "text": "On the Seine." } }
+      ],
+      "options": [
+        { "text": "Paris", "color": "red", "shape": "triangle", "isCorrect": true },
+        { "text": "Lyon", "color": "blue", "shape": "diamond" }
+      ]
+    }
+  ]
+}
+```
+
+A step:
+
+- `type`: a question type (`single_choice`, `true_false`…) or `slide`. The steps
+  play in the order they are listed: a slide is a step among the others, anchored to
+  nothing.
+- `prompt`, `options`, `acceptedAnswers`: as in an item. `blocks`: a slide's, when
+  no layout lays it out.
+- `layout`: how its zones are arranged; absent, its type's own. A slide under one of
+  the layouts below and without `blocks` is laid out by it, and `zones` is its
+  content. On any other step it is kept as written.
+- `zones`: what the places of a slide's layout hold — `title` and `subtitle`
+  (plain text, 200 characters), `text` and `source` (Markdown, 5000), and `columns`,
+  each with a `title` and a `text`. A place left out is empty. A slide's picture or
+  video is still its `image` or `video` element, drawn where the layout puts it:
+
+  | `layout` | `zones` |
+  |---|---|
+  | `title`, `behindTitle`, `mediaTitle` | `title` |
+  | `titleSubtitle`, `section` | `title`, `subtitle` |
+  | `titleText`, `titleTextMedia`, `welcome` | `title`, `text` |
+  | `quote` | `text`, `source` |
+  | `textMedia` | `columns`: the first, `title` and `text` (the media is the second) |
+  | `mediaText` | `columns`: the second, `title` and `text` (the media is the first) |
+  | `twoColumns`, `threeColumns` | `columns`: two or three, each `title` and `text` |
+  | `titleTwoColumns` | `title`; `columns`: two, each `text` |
+  | `mediaAlone` | none |
+
+  ```json
+  { "type": "slide", "layout": "titleText", "zones": { "title": "Capitals", "text": "Ten questions." } }
+  ```
+- `mediaPosition`: absent, below a question's text and behind a slide's.
+- `config`: its type's settings — a question's `timeLimitS`, `revealDelayS`,
+  `timerAfterMedia`, `pointsMode`, `scoring`, `numericValue`,
+  `numericTolerance`, `multiSelect`; a slide's `displayDelayS`.
+- `background` (the object of version 8, its `textTone` in it) and `textOutline`.
+- `elements`: what it carries besides its answers, each with its `kind`, its
+  settings (`data`), its files (`visual`: a picture or a video; `audio`: a sound)
+  and, for those that start after the answers open, its `offsetS` in seconds:
+
+  | `kind` | On | `data` | Files |
+  |---|---|---|---|
+  | `image` | question, slide | `ratio`, `fit`, `focus` | `visual` |
+  | `video` | question, slide | the same; on a slide `loop`, `sound` | `visual` |
+  | `audio` | question, slide | `waveformSize` | `audio` |
+  | `reveal` | question, with an `image` | `revealS` | — |
+  | `hint` | question | `text`, `penaltyPct`; `offsetS` | `visual`, `audio` |
+  | `fifty` | question | `penaltyPct`; `offsetS` | — |
+  | `explanation` | question | `text` | — |
+
+**Export.** The rule of the lowest version holds: a quiz is written as its steps
+only when one of them holds what no question nor slide can say — a `layout`, an
+element or a setting they have no field for. Every other quiz is still written as
+`items`, in version 3 to 10.
+
+**Import.** A version 11 manifest is read as the questions and slides it stands
+for, then checked by the same content rules as an item. A slide laid out by its
+layout is created with that layout and its zones; any other step keeps its `layout`
+as written. The schema is open where the model is — a `type`, a `kind`
+and their settings are read as written — but the import refuses, by its place and
+its field (`import.invalid_item`), a step it cannot hold whole rather than drop a
+part of it: a type or a kind of element it does not know, two elements of one kind,
+a picture with a video, an `anchor`, a setting or a file its kind or its type does
+not take, `zones` on a question, beside `blocks`, without a `layout` or under one
+that arranges no content, a zone its layout has no place for.
+
 ## Store fields
 
 The `quiz` object carries what a Quiz Store catalogue will need, so bundles
@@ -233,7 +326,7 @@ at `null`. An imported bundle keeps whatever it carried, except its identity
 
 | Field | Type | Meaning |
 |---|---|---|
-| `version` (top level) | integer | Manifest schema version, up to `9`. An export stamps the **lowest version it needs** — `3`, `4` once a waveform is `hidden`, `5` once a slide carries a video or an audio, `6` once a question is an image choice, `7` once a question's picture or video sits above or beside its text (`mediaPosition`), `8` once the quiz carries a theme or a step a laid-out `background`, `9` once a question's picture or video sits behind its text or alone (`mediaPosition` `behind`, `alone`) or is framed (`mediaStyle`), a question has a `hint`, or a slide has its own `image`, `mediaPosition` or `mediaStyle` — so an instance whose importer stops at an older version still takes a quiz that uses nothing newer. Absent in the earliest bundles: read as `0`, same layout. A bundle from a newer schema is refused. |
+| `version` (top level) | integer | Manifest schema version, up to `11`. An export stamps the **lowest version it needs** — `3`, `4` once a waveform is `hidden`, `5` once a slide carries a video or an audio, `6` once a question is an image choice, `7` once a question's picture or video sits above or beside its text (`mediaPosition`), `8` once the quiz carries a theme or a step a laid-out `background`, `9` once a question's picture or video sits behind its text or alone (`mediaPosition` `behind`, `alone`) or is framed (`mediaStyle`), a question has a `hint`, or a slide has its own `image`, `mediaPosition` or `mediaStyle`, `10` once a question has a `fifty`, `11` (the quiz as its `steps`, above) once a step holds what no item can say — so an instance whose importer stops at an older version still takes a quiz that uses nothing newer. Absent in the earliest bundles: read as `0`, same layout. A bundle from a newer schema is refused. |
 | `media` (top level) | object | What each media file carries beyond its bytes, keyed by the same path the items reference: an `alt`, the description read aloud by screen readers (version 2); for an audio or a video, what the editor measured (version 3) — `durationMs`, `peaks` (200 values in 0–1, the waveform the screens draw), `origin` (`upload` or `recording`), `loudnessLufs` and `peakDbfs` (the playback gain). An audio needs `durationMs` and `peaks`. Absent in a version 1 bundle, and an image with no alternative text simply has no entry. |
 | `slug` | `^[a-z0-9]+(-[a-z0-9]+)*$`, ≤ 60 | The identity that travels — never an internal id. Fixed by the owner's first export (derived from the title); the zip is named after it. Ignored on import: a copy carries nothing of its origin and gets its own slug at its first export. |
 | `namespace` | string or `null` | Reserved for a Store submission (`<username>/<slug>`); `null` on a local export. Ignored on import. |

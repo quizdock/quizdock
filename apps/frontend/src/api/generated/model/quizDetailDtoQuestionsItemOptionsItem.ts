@@ -30,4 +30,5 @@ export type QuizDetailDtoQuestionsItemOptionsItem = {
      * @nullable
      */
   correctOrderIndex: number | null;
+  struck: boolean;
 };

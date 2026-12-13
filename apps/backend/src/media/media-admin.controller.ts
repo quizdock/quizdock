@@ -38,8 +38,11 @@ import {
   MediaFilesPageDto,
   MediaFilesQueryDto,
   MediaFileUsagesDto,
+  MediaAutoCleanupDto,
+  MediaCleanupDto,
+  MediaCleanupListDto,
+  MediaCleanupResultDto,
   MediaOverviewDto,
-  MediaSweepResultDto,
 } from './dto/media-admin.dto';
 import { MediaAdminService } from './media-admin.service';
 import { uploadCeiling } from './media.config';
@@ -180,11 +183,34 @@ export class MediaAdminController {
     await this.op(user, req, 'media.delete-file', { file: id });
   }
 
-  /** Runs the clean-up now, instead of waiting for the hourly pass. */
-  @Post('sweep')
-  @ApiOkResponse({ type: MediaSweepResultDto })
+  /** What a clean-up would delete, for the administrator to review. */
+  @Get('cleanup')
+  @ApiOkResponse({ type: MediaCleanupListDto })
+  cleanupList(): Promise<MediaCleanupListDto> {
+    return this.admin.cleanupList();
+  }
+
+  /** Deletes what the administrator kept ticked, each media checked again. */
+  @Post('cleanup')
+  @ApiOkResponse({ type: MediaCleanupResultDto })
   @HttpCode(200)
-  sweep(@CurrentUser() user: User, @Req() req: Request): Promise<MediaSweepResultDto> {
-    return this.op(user, req, 'media.sweep', {});
+  cleanUp(
+    @CurrentUser() user: User,
+    @Req() req: Request,
+    @Body() body: MediaCleanupDto,
+  ): Promise<MediaCleanupResultDto> {
+    return this.op(user, req, 'media.cleanup', { ...body });
+  }
+
+  /** Turns automatic clean-up on or off; the page warns before turning it on. */
+  @Put('auto-cleanup')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  async autoCleanup(
+    @CurrentUser() user: User,
+    @Req() req: Request,
+    @Body() body: MediaAutoCleanupDto,
+  ): Promise<void> {
+    await this.op(user, req, 'media.auto-cleanup', { ...body });
   }
 }

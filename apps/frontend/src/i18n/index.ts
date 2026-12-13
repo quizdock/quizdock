@@ -10,7 +10,7 @@ import { type AppLang, namespaces, resolveLang, supportedLngs } from './language
  * Un animateur peut choisir la sienne pour ses écrans, et les écrans du public
  * parlent la langue du quiz ou celle choisie pour le salon (#209,
  * `interface-language.ts`). Langues fournies : `en` (défaut), `fr`, `es`, `zh` (chinois simplifié),
- * `zh-TW` (chinois traditionnel), `tr` (turc), `de`, `hi`, `it`, `ja`, `pl`, `ru`. Vocabulaire et arbitrages : `GLOSSARY.md`.
+ * `zh-TW` (chinois traditionnel), `tr` (turc), `de`, `hi`, `it`, `ja`, `pl`, `ru`, `pt-PT`, `pt-BR`. Vocabulaire et arbitrages : `GLOSSARY.md`.
  *
  * Chaque langue est un fichier à part, chargé à la demande (audit E16) : le
  * navigateur ne télécharge que celle de l'instance, et l'anglais pour une clé qui

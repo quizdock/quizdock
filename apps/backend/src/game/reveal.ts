@@ -1,6 +1,5 @@
-import { QuestionType } from '@quiz-dock/contracts';
+import { capabilitiesOf } from '@quiz-dock/contracts';
 import type { AnswerRecord, SnapshotQuestion } from './game.types';
-import { scoredAs } from './scoring';
 
 /** Partie **commune** d'un reveal (identique pour tous) — sans le résultat perso. */
 export interface RevealCommon {
@@ -10,15 +9,6 @@ export interface RevealCommon {
   answerExplanation?: string;
   distribution: Record<string, number>;
 }
-
-/** Types dont la répartition se compte par option choisie. */
-const OPTION_DISTRIBUTION = new Set<QuestionType>([
-  QuestionType.SingleChoice,
-  QuestionType.MultipleChoice,
-  QuestionType.TrueFalse,
-  QuestionType.Poll,
-  QuestionType.ImageChoice,
-]);
 
 /**
  * Calcule la partie commune du `question:reveal` (contrat §9) : bonne(s) réponse(s)
@@ -33,29 +23,22 @@ export function buildRevealCommon(q: SnapshotQuestion, records: AnswerRecord[]):
   const common: RevealCommon = { distribution: {} };
   if (q.answerExplanation) common.answerExplanation = q.answerExplanation;
 
-  // Bonne(s) réponse(s) selon le type (an image choice as the choice it is scored as).
-  switch (scoredAs(q)) {
-    case QuestionType.SingleChoice:
-    case QuestionType.MultipleChoice:
-    case QuestionType.TrueFalse:
-      common.correctOptionIds = q.options.filter((o) => o.isCorrect).map((o) => o.id);
-      break;
-    case QuestionType.Ordering:
-      common.correctValue = [...q.options]
-        .sort((a, b) => (a.correctOrderIndex ?? 0) - (b.correctOrderIndex ?? 0))
-        .map((o) => o.id);
-      break;
-    case QuestionType.Numeric:
-      if (q.numericValue !== null) common.correctValue = q.numericValue;
-      break;
-    case QuestionType.TextInput:
-      common.correctValue = q.acceptedAnswersNormalized;
-      break;
-    // poll : pas de bonne réponse.
+  // Bonne(s) réponse(s) selon le mode de réponse ; un sondage n'en a pas.
+  const caps = capabilitiesOf(q.type, { multiSelect: q.multiSelect });
+  if (caps.graded && caps.answerMode === 'pick') {
+    common.correctOptionIds = q.options.filter((o) => o.isCorrect).map((o) => o.id);
+  } else if (caps.graded && caps.answerMode === 'order') {
+    common.correctValue = [...q.options]
+      .sort((a, b) => (a.correctOrderIndex ?? 0) - (b.correctOrderIndex ?? 0))
+      .map((o) => o.id);
+  } else if (caps.graded && caps.inputType === 'number') {
+    if (q.numericValue !== null) common.correctValue = q.numericValue;
+  } else if (caps.graded && caps.inputType === 'text') {
+    common.correctValue = q.acceptedAnswersNormalized;
   }
 
-  // Répartition.
-  if (OPTION_DISTRIBUTION.has(q.type)) {
+  // Répartition : par option choisie quand on choisit, sinon juste ou faux.
+  if (caps.answerMode === 'pick') {
     for (const o of q.options) common.distribution[o.id] = 0;
     for (const r of records) {
       const picks = Array.isArray(r.answer) ? r.answer : [r.answer];

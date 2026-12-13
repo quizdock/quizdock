@@ -5,7 +5,6 @@
  * API REST du builder de quiz et des restitutions
  * OpenAPI spec version: 0.1.0
  */
-import type { UpdateSlideDtoAudioTarget } from './updateSlideDtoAudioTarget';
 import type { UpdateSlideDtoBackgroundStyle } from './updateSlideDtoBackgroundStyle';
 import type { UpdateSlideDtoBlocksItem } from './updateSlideDtoBlocksItem';
 import type { UpdateSlideDtoGradient } from './updateSlideDtoGradient';
@@ -13,10 +12,19 @@ import type { UpdateSlideDtoMediaPosition } from './updateSlideDtoMediaPosition'
 import type { UpdateSlideDtoMediaStyle } from './updateSlideDtoMediaStyle';
 import type { UpdateSlideDtoTextTone } from './updateSlideDtoTextTone';
 import type { UpdateSlideDtoWaveformSize } from './updateSlideDtoWaveformSize';
+import type { UpdateSlideDtoZones } from './updateSlideDtoZones';
 
 export interface UpdateSlideDto {
   /** @maxItems 30 */
   blocks?: UpdateSlideDtoBlocksItem[];
+  /**
+     * @minLength 1
+     * @maxLength 80
+     * @nullable
+     */
+  layout?: string | null;
+  /** @nullable */
+  zones?: UpdateSlideDtoZones;
   /**
      * @minLength 26
      * @maxLength 26
@@ -51,8 +59,6 @@ export interface UpdateSlideDto {
      */
   audioMediaId?: string | null;
   waveformSize?: UpdateSlideDtoWaveformSize;
-  /** @nullable */
-  audioTarget?: UpdateSlideDtoAudioTarget;
   textTone?: UpdateSlideDtoTextTone;
   textOutline?: boolean;
   /**

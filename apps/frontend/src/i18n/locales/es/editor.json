@@ -21,33 +21,20 @@
   },
   "settings": {
     "title": "Ajustes",
+    "dialogTitle": "Ajustes del quiz",
     "titleLabel": "Título",
     "descriptionLabel": "Descripción",
     "descriptionPlaceholder": "Descripción (opcional)…",
     "save": "Guardar",
     "soundLegend": "Audio",
-    "soundSummary": "{{lufs}} LUFS · {{target}} · pausa de {{tail}} s",
+    "soundTailSummary": "pausa de {{tail}} s",
     "mediaTailLabel": "Pausa tras un medio",
     "mediaTailHelp": "Cuando el audio o el vídeo de una pregunta dura más que su cronómetro, la pregunta se alarga hasta el final del medio más esta pausa: nada se corta a mitad.",
     "seconds": "s",
-    "loudnessLabel": "Nivelación del audio",
-    "loudnessHelp": "Nivel al que se lleva cada audio y cada vídeo del quiz al reproducirse, para que el volumen no cambie de una pregunta a otra. Los archivos no se modifican.",
-    "loudness": {
-      "14": "Fuerte (−14 LUFS, streaming)",
-      "16": "Equilibrado (−16 LUFS)",
-      "23": "Suave (−23 LUFS, televisión)"
-    },
-    "audioTargetLabel": "Quién oye el audio",
-    "audioTargetHelp": "Qué dispositivos reproducen los audios y vídeos del quiz. Los participantes presentes ven la proyección: sus móviles quedan en silencio, salvo con «Todos los dispositivos», que produce eco si comparten espacio. Una pregunta puede elegir otra cosa y el anfitrión puede cambiarlo para una sesión.",
-    "audioTarget": {
-      "projection": "Solo la proyección",
-      "projection_remote": "Proyección y participantes a distancia",
-      "everyone": "Todos los dispositivos"
-    },
     "sharingLegend": "Idioma y uso compartido",
     "feedbackDescription": "Lo que los jugadores piensan del quiz: al final de una partida, pueden puntuarlo sobre 5 y dejar un comentario.",
     "themeDescription": "El aspecto del quiz en la proyección y en los teléfonos de los jugadores, desde la sala hasta el podio.",
-    "soundDescription": "Cómo se reproducen el audio y los vídeos del quiz: al mismo nivel de una pregunta a otra, en los dispositivos elegidos, con una pausa antes de seguir.",
+    "soundTailDescription": "La pausa que se deja tras el audio o el vídeo de una pregunta antes de seguir. El nivel de sonido y quién oye el audio se ajustan en la sala.",
     "sharingDescription": "El idioma en que está escrito el quiz y quién puede verlo. Una licencia y etiquetas te permiten ofrecerlo como plantilla.",
     "sharingSummary_one": "{{license}} · {{count}} etiqueta",
     "sharingSummary_many": "{{license}} · {{count}} etiquetas",
@@ -274,9 +261,6 @@
     "revealDelayLabel": "Respuesta visible durante (s)",
     "revealDelayPlaceholder": "auto",
     "revealDelayHint": "En modo automático: cuánto tiempo queda la respuesta correcta en pantalla antes de seguir. Vacío = ajuste de la instancia.",
-    "audioTargetLabel": "Quién oye este audio",
-    "audioTargetHint": "Qué dispositivos reproducen el audio o el vídeo de esta pregunta. «Todos los dispositivos» incluye los móviles de quienes están presentes, que producen eco si comparten espacio.",
-    "audioTargetDefault": "Ajuste del quiz en la sala",
     "waveformSizeLabel": "Tamaño de la forma de onda",
     "waveformSizeHint": "Grosor de la forma de onda del audio en la proyección y los móviles.",
     "waveformPreview": "Vista previa de la forma de onda",
@@ -445,17 +429,19 @@
       "unknown": "Duración aún desconocida",
       "reveal": "Revelación progresiva: {{seconds}} s",
       "explanation": "Explicación, mostrada con la respuesta correcta",
-      "hint": "Pista, desde {{seconds}} s"
+      "hint": "Pista, desde {{seconds}} s",
+      "fifty": "50:50, desde los {{seconds}} s"
     },
     "label": {
       "image": "Imagen",
       "video": "Vídeo",
       "reveal": "Revelación",
       "explanation": "Explicación",
-      "hint": "Pista"
+      "hint": "Pista",
+      "fifty": "50:50"
     },
     "add": "Añadir un elemento",
-    "clear": "Quitar todos los medios",
+    "clear": "Vaciar la línea de tiempo",
     "questionSettings": "Desarrollo de la pregunta",
     "slideSettings": "Desarrollo de la diapositiva",
     "minimumLabel": "Duración mínima (s)",
@@ -472,7 +458,9 @@
       "explanation": "Explicación",
       "explanationHint": "Mostrada con la respuesta correcta",
       "hint": "Pista",
-      "hintHint": "Una ayuda durante la pregunta, a cambio de parte de sus puntos"
+      "hintHint": "Una ayuda durante la pregunta, a cambio de parte de sus puntos",
+      "fifty": "50:50",
+      "fiftyHint": "Tacha respuestas incorrectas durante la pregunta, a cambio de parte de sus puntos"
     },
     "refused": {
       "imageChoice": "Una elección de imágenes no tiene imagen ni vídeo propios.",
@@ -487,12 +475,15 @@
       "pollExplanation": "Una encuesta no tiene respuesta correcta que explicar.",
       "oneExplanation": "Una explicación por pregunta.",
       "oneHint": "Una pista por pregunta.",
-      "oneSlideVisual": "Una diapositiva muestra una imagen o un vídeo, no ambos."
+      "oneSlideVisual": "Una diapositiva muestra una imagen o un vídeo, no ambos.",
+      "oneFifty": "Un 50:50 por pregunta.",
+      "fiftyType": "Un 50:50 tacha respuestas de una opción única, múltiple o de imágenes.",
+      "fiftyOneWrong": "Un 50:50 necesita al menos dos respuestas incorrectas: una siempre queda."
     },
     "clearConfirm": {
-      "title": "¿Quitar todos los medios?",
-      "description": "La línea de tiempo se vacía: sus imágenes, vídeos y audios se quitan de este paso. No se pierde nada hasta que guardes.",
-      "confirm": "Quitar"
+      "title": "¿Vaciar la línea de tiempo?",
+      "description": "Cada elemento se quita de este paso: sus medios y, en una pregunta, su pista, su 50:50 y su explicación. No se pierde nada hasta que guardes.",
+      "confirm": "Vaciar"
     },
     "layout": "Diseño",
     "layoutNeedsVisual": "Diseño: añade primero una imagen o un vídeo.",
@@ -589,7 +580,18 @@
       "alone": "La imagen o el vídeo solo, en lugar de los bloques."
     },
     "conflicts": "Conflictos: {{n}}",
-    "conflictTip": "El sonido de la pista cubre el de la pregunta: en juego, el de la pista se impone."
+    "conflictTip": "El sonido de la pista cubre el de la pregunta: en juego, el de la pista se impone.",
+    "fifty": {
+      "answers": "Respuestas que tachar",
+      "answer": "Respuesta {{n}}",
+      "strike": "Tachar",
+      "struck": "Tachada",
+      "stays": "Queda",
+      "count_one": "{{count}} de {{wrong}} respuestas incorrectas tachada: en gris y tachada en las pantallas desde el 50:50.",
+      "count_other": "{{count}} de {{wrong}} respuestas incorrectas tachadas: en gris y tachadas en las pantallas desde el 50:50.",
+      "rule": "Las respuestas dadas tras el 50:50 pierden un {{penalty}} % de los puntos de la pregunta, además de la pista; la racha no se toca. El interruptor de pistas del presentador también lo desactiva.",
+      "count_many": "{{count}} de {{wrong}} respuestas incorrectas tachadas: en gris y tachadas en las pantallas desde el 50:50."
+    }
   },
   "preview": {
     "view": "Vista previa (vista del jugador)",
@@ -612,6 +614,14 @@
     "projection": "Proyección",
     "phone": "Teléfono",
     "showAnswer": "Mostrar la respuesta",
+    "moment": "Momento de la pregunta",
+    "moments": {
+      "reading": "Lectura",
+      "answers": "Respuestas",
+      "hint": "Pista",
+      "fifty": "50:50",
+      "answer": "Respuesta correcta"
+    },
     "title": "Vista previa",
     "pin": "Fijar",
     "unpin": "Desfijar"
@@ -674,7 +684,12 @@
         "mine": "Mis medios",
         "instance": "Medios globales"
       },
-      "instanceEmpty": "Los administradores aún no han proporcionado medios globales de este tipo."
+      "instanceEmpty": "Los administradores aún no han proporcionado medios globales de este tipo.",
+      "preview": {
+        "audio": "Escuchar {{name}}",
+        "video": "Reproducir {{name}}"
+      },
+      "stopPreview": "Detener"
     },
     "creditLabel": "Crédito",
     "creditPlaceholder": "p. ej. Foto: Lin Wei, CC BY 4.0, openverse.org",
@@ -846,7 +861,8 @@
       "mediaLeft": "Medio a la izquierda",
       "mediaRight": "Medio a la derecha",
       "mediaBehind": "Medio detrás",
-      "mediaOnly": "Medio solo"
+      "mediaOnly": "Medio solo",
+      "mediaInLayout": "Medio en el diseño"
     },
     "description": {
       "title": "Un título, centrado.",
@@ -870,6 +886,21 @@
       "mediaRight": "La imagen o el vídeo a la derecha, junto a todos los bloques; quedan como están.",
       "mediaBehind": "La imagen o el vídeo llena la diapositiva, detrás de los bloques.",
       "mediaOnly": "La imagen o el vídeo en lugar de los bloques; los bloques se guardan para después."
+    },
+    "groupArrange": "Componer la diapositiva",
+    "change": "Cambiar",
+    "changed": "Diseño cambiado.",
+    "aside": "Sin lugar en este diseño: {{zones}}. Se guarda aparte mientras la diapositiva esté abierta, sin registrar.",
+    "column": "Columna {{n}}",
+    "source": "Fuente",
+    "place": {
+      "mediaAbove": "La imagen o el vídeo encima del contenido.",
+      "mediaBelow": "La imagen o el vídeo debajo del contenido.",
+      "mediaLeft": "La imagen o el vídeo a la izquierda, junto a todo el contenido.",
+      "mediaRight": "La imagen o el vídeo a la derecha, junto a todo el contenido.",
+      "mediaBehind": "La imagen o el vídeo llena la diapositiva, detrás del contenido.",
+      "mediaOnly": "La imagen o el vídeo en lugar del contenido; el contenido se conserva.",
+      "mediaInLayout": "La imagen o el vídeo donde este diseño lo coloca."
     }
   }
 }

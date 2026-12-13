@@ -42,10 +42,12 @@ import { VariablesContext } from '@/lib/variables';
 import { SlidePlaybackContext, SlideSound, SlideVideoLayer, showsVideo } from './media/slide-media';
 import { ShapeIcon } from '@/components/shape-icon';
 import { optionLabel } from './image-choice';
+import { StruckCross } from './struck-cross';
 import { mediaUrl } from '@/lib/media-url';
 import type { QuestionClock } from './use-countdown';
 import { formatPercent } from '@/lib/format';
 import { useEscape } from '@/lib/shortcuts';
+import { capsOf, severalRightIsSet } from '@/steps/step-caps';
 
 /**
  * Typography of the live screens is set **once per surface** and everything
@@ -88,6 +90,7 @@ export function OptionGrid({
   highlightIds,
   disabled,
   counts,
+  struckIds,
   layout = 'tiles',
 }: {
   options: PublicOption[];
@@ -108,9 +111,12 @@ export function OptionGrid({
    * the others turn a low-contrast grey — never see-through.
    */
   counts?: Record<string, number>;
+  /** Struck by the 50:50: grey, crossed out, and never picked. */
+  struckIds?: string[];
   /** `tiles`: the coloured tiles. `list` (a participant's reveal): the answers one under the other. */
   layout?: 'tiles' | 'list';
 }) {
+  const { t } = useTranslation('live');
   if (layout === 'list') {
     return (
       <OptionKey options={options} selectedIds={selectedIds} correctIds={correctIds} showPick />
@@ -126,6 +132,7 @@ export function OptionGrid({
         const isCorrect = correctIds?.includes(o.id);
         const isPicked = selectedIds?.includes(o.id) ?? false;
         const isHinted = highlightIds?.includes(o.id); // indice animateur (outline verte)
+        const struck = struckIds?.includes(o.id) ?? false;
         const dimmed = correctIds && !isCorrect; // au reveal, estompe les mauvaises
         const Tag = onPick ? 'button' : 'div';
         const n = counts?.[o.id] ?? 0;
@@ -134,9 +141,11 @@ export function OptionGrid({
           <Tag
             key={o.id}
             type={onPick ? 'button' : undefined}
-            disabled={onPick ? disabled : undefined}
+            disabled={onPick ? disabled || struck : undefined}
             onClick={onPick ? () => onPick(o.id) : undefined}
             aria-pressed={onPick ? isPicked : undefined}
+            aria-disabled={struck || undefined}
+            data-struck={struck || undefined}
             data-color={o.color}
             data-correct={correctIds ? String(!!isCorrect) : undefined}
             data-picked={isPicked || undefined}
@@ -148,16 +157,27 @@ export function OptionGrid({
               long ? 'text-[0.95em]' : many ? 'text-[1em]' : 'text-[1.125em]',
               lastOdd(i, options.length),
               COLOR_BG[o.color] ?? OPTION_BG_FALLBACK,
-              onPick && !disabled && 'hover:brightness-110 active:scale-[0.98] cursor-pointer',
+              onPick &&
+                !disabled &&
+                !struck &&
+                'hover:brightness-110 active:scale-[0.98] cursor-pointer',
+              struck && 'bg-answer-off text-answer-off-text relative font-medium shadow-none',
               // Greyed, not see-through: a faded tile would melt into a background.
               dimmed && !gauges && 'brightness-75 grayscale',
               gauges && !isCorrect && 'text-answer-off-text font-medium',
               isPicked ? PICKED_RING : BACKDROP_EDGE,
               isHinted && 'outline-success outline outline-2 outline-offset-2',
             )}
-            aria-label={gauges ? `${optionLabel(o)} · ${n}` : optionLabel(o)}
+            aria-label={
+              gauges
+                ? `${optionLabel(o)} · ${n}`
+                : struck
+                  ? t('fifty.struckLabel', { answer: optionLabel(o) })
+                  : optionLabel(o)
+            }
             style={gauges ? { background: gaugeFill(o.color, pct, !!isCorrect) } : undefined}
           >
+            {struck ? <StruckCross /> : null}
             <span aria-hidden className="shrink-0 text-[1.35em] leading-none">
               <ShapeIcon shape={o.shape} slot={o.color} index={i} />
             </span>
@@ -269,27 +289,36 @@ export function OptionTiles({
   selectedIds,
   correctIds,
   disabled,
+  struckIds,
 }: {
   options: PublicOption[];
   onPick?: (optionId: string) => void;
   selectedIds?: string[];
   correctIds?: string[];
   disabled?: boolean;
+  /** Struck by the 50:50: grey, crossed out, and never picked. */
+  struckIds?: string[];
 }) {
+  const { t } = useTranslation('live');
   const many = options.length > 4;
   return (
     <div className={cn('qd-answers', ANSWER_GRID)}>
       {options.map((o, i) => {
         const isCorrect = correctIds?.includes(o.id);
         const isPicked = selectedIds?.includes(o.id) ?? false;
+        const struck = struckIds?.includes(o.id) ?? false;
         const Tag = onPick ? 'button' : 'div';
         return (
           <Tag
             key={o.id}
             type={onPick ? 'button' : undefined}
-            disabled={onPick ? disabled : undefined}
+            disabled={onPick ? disabled || struck : undefined}
             onClick={onPick ? () => onPick(o.id) : undefined}
-            aria-label={optionLabel(o)}
+            aria-label={
+              struck ? t('fifty.struckLabel', { answer: optionLabel(o) }) : optionLabel(o)
+            }
+            aria-disabled={struck || undefined}
+            data-struck={struck || undefined}
             aria-pressed={onPick ? isPicked : undefined}
             data-color={o.color}
             data-correct={correctIds ? String(!!isCorrect) : undefined}
@@ -301,11 +330,16 @@ export function OptionTiles({
               many ? 'min-h-[2em]' : 'min-h-[2.75em]',
               lastOdd(i, options.length),
               COLOR_BG[o.color] ?? OPTION_BG_FALLBACK,
-              onPick && !disabled && 'hover:brightness-110 active:scale-[0.97] cursor-pointer',
+              onPick &&
+                !disabled &&
+                !struck &&
+                'hover:brightness-110 active:scale-[0.97] cursor-pointer',
               correctIds && !isCorrect && 'brightness-75 grayscale',
+              struck && 'bg-answer-off text-answer-off-text shadow-none',
               isPicked ? PICKED_RING : BACKDROP_EDGE,
             )}
           >
+            {struck ? <StruckCross /> : null}
             <span aria-hidden>
               <ShapeIcon shape={o.shape} slot={o.color} index={i} />
             </span>
@@ -439,49 +473,6 @@ export function Distribution({
         );
       })}
     </ul>
-  );
-}
-
-/**
- * Révélation de la réponse : répartition par option si la question en a (QCM, V/F,
- * ordre, sondage), sinon la **bonne valeur** (numérique / saisie texte).
- */
-export function RevealAnswer({
-  question,
-  reveal,
-}: {
-  question: QuestionStartPayload;
-  reveal: QuestionRevealPayload;
-}) {
-  const { t } = useTranslation('live');
-  const opts = question.options;
-
-  // QCM / V-F / sondage : répartition par option (avec intitulés).
-  if (opts?.length && question.type !== 'ordering') {
-    return <Distribution options={opts} reveal={reveal} />;
-  }
-
-  // Remise en ordre : la « bonne valeur » est une liste d'ids → on affiche les intitulés.
-  if (question.type === 'ordering' && opts?.length) {
-    const ids = Array.isArray(reveal.correctValue) ? reveal.correctValue : [];
-    const labels = ids.map((id) => opts.find((o) => o.id === id)?.text ?? id);
-    return (
-      <p className="text-[1.25em]">
-        {t('reveal.goodOrder')} <strong>{labels.join(' → ')}</strong>
-      </p>
-    );
-  }
-
-  // Numérique / saisie texte : valeur(s) acceptée(s).
-  const val = reveal.correctValue;
-  const text = Array.isArray(val) ? val.join(t('reveal.or')) : (val ?? '');
-  return (
-    <div className="qd-reveal flex w-full flex-col items-center gap-[0.75em]">
-      <p className="text-[1.25em]">
-        {t('reveal.goodAnswer')} <strong>{String(text)}</strong>
-      </p>
-      {reveal.closest ? <ClosestList rows={reveal.closest} /> : null}
-    </div>
   );
 }
 
@@ -744,13 +735,15 @@ export function AnswerRules({
   className?: string;
 }) {
   const { t } = useTranslation('live');
-  const badge =
-    question.type === 'poll' ? null : question.basePoints >= 2000 ? t('rules.double') : null;
+  const caps = capsOf(question);
+  const badge = !caps.graded ? null : question.basePoints >= 2000 ? t('rules.double') : null;
   // A scoring variant has its own wording (closest wins, partial credit, typos forgiven).
   const scoring = question.scoring ?? 'standard';
-  // An image choice reads as one or several pictures to pick.
+  // A type whose author sets it reads as one or several to pick (an image choice's pictures).
   const kind =
-    question.type === 'image_choice' && question.multiSelect ? 'image_choice_multi' : question.type;
+    severalRightIsSet(question.type) && caps.severalRight
+      ? `${question.type}_multi`
+      : question.type;
   const ruleKey = scoring !== 'standard' ? `rules.${kind}_${scoring}` : `rules.${kind}`;
   return (
     <p

@@ -22,6 +22,7 @@ export function Tabs<T extends string>({
   className,
   panelClassName,
   panel,
+  autoFocus,
 }: {
   /** What the tabs choose between, for assistive tech. */
   label: string;
@@ -33,6 +34,8 @@ export function Tabs<T extends string>({
   panelClassName?: string;
   /** Each tab's panel. */
   panel: (id: T) => ReactNode;
+  /** The open tab takes the focus as the modal around it opens (Modal's data-autofocus). */
+  autoFocus?: boolean;
 }) {
   const base = useId();
   const list = useRef<HTMLDivElement>(null);
@@ -75,6 +78,7 @@ export function Tabs<T extends string>({
               aria-selected={open}
               aria-controls={open ? panelId : undefined}
               tabIndex={open ? 0 : -1}
+              data-autofocus={autoFocus && open ? '' : undefined}
               onClick={() => onChange(item.id)}
               className={cn(
                 '-mb-px flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm',

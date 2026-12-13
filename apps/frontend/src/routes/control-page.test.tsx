@@ -1,4 +1,4 @@
-import { BUILTIN_THEME_VALUES, GameState } from '@quiz-dock/contracts';
+import { BUILTIN_THEME_VALUES, GameState, silentMusic } from '@quiz-dock/contracts';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { GameView } from '../game/use-game-session';
@@ -52,6 +52,9 @@ const view = (partial: Partial<GameView>): GameView => ({
   pausedRemainingMs: null,
   autoNextAt: null,
   autoNextMs: null,
+  autoNextPeriod: null,
+  roomAudio: null,
+  musicSettings: null,
   quizTitle: null,
   quizId: null,
   quizDescription: null,
@@ -73,6 +76,7 @@ const view = (partial: Partial<GameView>): GameView => ({
   motion: null,
   listed: null,
   hint: null,
+  fifty: null,
   hintsEnabled: true,
   roomName: null,
   hostName: null,
@@ -96,8 +100,6 @@ const quiz = (id: string, title: string, over: Record<string, unknown> = {}) => 
   language: 'fr',
   feedbackEnabled: true,
   mediaTailS: 0,
-  loudnessTargetLufs: -16,
-  audioTarget: 'projection_remote',
   questionCount: 3,
   license: null,
   tags: [],
@@ -207,8 +209,12 @@ describe('ControlPage: the answers in the quiz’s theme', () => {
       answerCount: { answered: 0, total: 3 },
       theme,
     });
+    // On a phone the console draws the answers itself; wider, the projection's preview does.
+    const wide = window.matchMedia;
+    window.matchMedia = ((query: string) => ({ ...wide(query), matches: false })) as typeof wide;
     renderApp('/session/482913/console');
     const mark = await screen.findByText('B');
+    window.matchMedia = wide;
     const scope = mark.closest<HTMLElement>('.contents');
     expect(scope?.style.getPropertyValue('--answer-red')).toBe(theme.slots.red.color);
     expect(scope?.style.getPropertyValue('--primary')).toBe('');
@@ -270,7 +276,10 @@ describe('ControlPage: the room’s next quiz (#89)', () => {
     localStorage.setItem('live.localUser', 'Animateur');
     hookState.value = view({ state: GameState.Answering, quizId: 'q1' });
     renderApp('/session/482913/console');
-    fireEvent.click(await screen.findByRole('button', { name: /Arrêter le quiz/ }));
+    // One Stop, its two ways of equal weight in its menu.
+    fireEvent.click(await screen.findByRole('button', { name: 'Arrêter' }));
+    expect(screen.getByText('Fermer le salon…')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Arrêter le quiz…'));
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByRole('checkbox'));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Arrêter le quiz' }));
@@ -405,7 +414,8 @@ describe('ControlPage: the room’s next quiz (#89)', () => {
     // Nothing to start: the room's standings, and the quiz to choose.
     expect(await screen.findByText(/Classement du salon/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Démarrer/ })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Choisir le quiz/ }));
+    // Offered twice when there is room: the bar's primary action, and the quiz column's own.
+    fireEvent.click(screen.getAllByRole('button', { name: /Choisir le quiz/ })[0]);
     const picker = await screen.findByRole('combobox', { name: 'Quiz' });
     fireEvent.focus(picker);
     await waitFor(() =>
@@ -458,10 +468,8 @@ describe('ControlPage (console hôte)', () => {
     expect(await screen.findByLabelText('Code PIN')).toHaveTextContent('482913');
     expect(container.querySelector('svg[aria-label="QR code pour rejoindre"]')).toBeTruthy();
     expect(screen.getByTestId('player-count')).toHaveTextContent('1');
-    // The count says too whether newcomers get in.
-    expect(
-      screen.getByRole('button', { name: /^Participants .* · Ouverte aux nouveaux$/ }),
-    ).toBeInTheDocument();
+    // The players' column says too whether newcomers get in.
+    expect(screen.getAllByText('Ouverte aux nouveaux').length).toBeGreaterThan(0);
     expect(screen.getByText('Alice')).toBeInTheDocument();
 
     act(() => screen.getByRole('button', { name: /Démarrer/ }).click());
@@ -494,13 +502,21 @@ describe('ControlPage (console hôte)', () => {
     expect(names()).toEqual(['Bob', 'Alice']); // again: reversed
   });
 
-  it("LOBBY: the language of the audience's screens, for the whole room (#209)", async () => {
+  it("the language of the audience's screens, for the whole room, during a quiz too (#209)", async () => {
     localStorage.setItem('live.localUser', 'Animateur');
-    hookState.value = view({ players: [{ playerId: 'p1', nickname: 'Alice' }] });
+    sessionStorage.clear();
+    hookState.value = view({
+      state: GameState.Answering,
+      questionIndex: 0,
+      totalQuestions: 3,
+      question: { prompt: 'Capitale ?' } as never,
+      answerCount: { answered: 0, total: 1 },
+    });
     renderApp('/session/482913/console');
-    // In the lobby's second tab of settings.
-    fireEvent.click(await screen.findByRole('tab', { name: 'Écrans et audio' }));
-    fireEvent.change(await screen.findByLabelText('Langue de l’interface'), {
+    const gear = await screen.findByRole('button', { name: 'Réglages du salon' });
+    act(() => gear.click());
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.change(within(dialog).getByRole('combobox', { name: 'Langue de l’interface' }), {
       target: { value: 'tr' },
     });
     expect(fakeSocket.emit).toHaveBeenCalledWith('host:options', {
@@ -521,7 +537,7 @@ describe('ControlPage (console hôte)', () => {
     expect(fakeSocket.emit).toHaveBeenCalledWith('host:lobby-countdown-stop', { pin: '482913' });
   });
 
-  it('LOBBY: who hears the sound, only for a quiz with sound, sent as a session option', async () => {
+  it('LOBBY: who still loads the media, the remote participants; who hears is not asked here', async () => {
     localStorage.setItem('live.localUser', 'Animateur');
     hookState.value = view({
       players: [{ playerId: 'p1', nickname: 'Alice', presence: 'remote' }],
@@ -537,10 +553,7 @@ describe('ControlPage (console hôte)', () => {
       },
     });
     renderApp('/session/482913/console');
-    fireEvent.click(await screen.findByRole('tab', { name: 'Écrans et audio' }));
-
-    const select = await screen.findByLabelText('Qui entend l’audio dans ce quiz');
-    expect(select).toHaveValue('projection_remote');
+    await screen.findByLabelText('Code PIN');
     // The column's head, then the participant's row: the cell's sign and the avatar's badge.
     expect(screen.getAllByLabelText('Participe à distance').length).toBeGreaterThan(1);
     // Who is still loading the first question's sound: Alice, the projection is ready.
@@ -549,19 +562,8 @@ describe('ControlPage (console hôte)', () => {
     expect(screen.getByLabelText('Médias en chargement')).toBeInTheDocument();
     // The host is told the media reach the phones ahead.
     expect(screen.getByText(/quelques secondes avant/)).toBeInTheDocument();
-    fireEvent.change(select, { target: { value: 'everyone' } });
-    expect(fakeSocket.emit).toHaveBeenCalledWith('host:options', {
-      pin: '482913',
-      audioTarget: 'everyone',
-    });
-  });
-
-  it('LOBBY: a quiz without sound asks nothing about it', async () => {
-    localStorage.setItem('live.localUser', 'Animateur');
-    hookState.value = view({ quizHasSound: false, gameAudioTarget: 'projection_remote' });
-    renderApp('/session/482913/console');
-    await screen.findByLabelText('Code PIN');
-    expect(screen.queryByText('Qui entend l’audio dans ce quiz')).not.toBeInTheDocument();
+    // Who hears is the room's, in its Audio tab (SPECIFICATIONS-MEDIA §11): not asked here.
+    expect(screen.queryByText('Qui entend l’audio')).not.toBeInTheDocument();
   });
 
   it('MEDIA_LOADING: names who is still loading, and starts anyway on request', async () => {
@@ -671,7 +673,8 @@ describe('ControlPage (console hôte)', () => {
     renderApp('/session/482913/console');
 
     expect(await screen.findByText('Capitale ?')).toBeInTheDocument();
-    expect(screen.getByText(/2 \/ 3/)).toBeInTheDocument();
+    // In the host's context and in the projection's preview.
+    expect(screen.getAllByText(/2 \/ 3/).length).toBeGreaterThan(0);
 
     act(() => screen.getByRole('button', { name: /Révéler/ }).click());
     expect(fakeSocket.emit).toHaveBeenCalledWith('host:reveal', { pin: '482913' });
@@ -739,10 +742,10 @@ describe('ControlPage (console hôte)', () => {
     vi.stubGlobal('navigator', { ...navigator, share });
     renderApp('/session/482913/console');
     fireEvent.click(
-      await screen.findByRole('button', { name: /Projeter depuis un autre ordinateur/ }),
+      await screen.findByRole('button', { name: /Projeter depuis un autre appareil/ }),
     );
     const popover = screen
-      .getByText(/Projeter depuis un autre ordinateur/, { selector: 'span' })
+      .getByText(/Projeter depuis un autre appareil/, { selector: 'span' })
       .closest('form')!;
     await act(async () => {
       within(popover)
@@ -835,7 +838,7 @@ describe('ControlPage (console hôte)', () => {
     expect(screen.queryByLabelText('en cours')).toBeNull();
   });
 
-  it('the room settings are in tabs: audio, effects, transitions; a muted room says so on its tab', async () => {
+  it('the room settings are in tabs: audio, music, effects, screens; a muted room says so on its tab', async () => {
     localStorage.setItem('live.localUser', 'Animateur');
     sessionStorage.clear();
     mockApi([{ method: 'GET', path: /\/media/, body: [] }]);
@@ -855,14 +858,27 @@ describe('ControlPage (console hôte)', () => {
         gongUrl: null,
         dingUrl: null,
         countdownUrl: null,
-        musicUrl: null,
-        musicLevel: 0.5,
+        hint: false,
+        fifty: false,
+        hintSynth: 'notes' as const,
+        fiftySynth: 'strokes' as const,
+        hintUrl: null,
+        fiftyUrl: null,
+        music: silentMusic(),
+        musicPreset: 'answers',
+        musicUnderStep: 0,
         sfxLevel: 0.8,
         musicMuted: false,
         sfxMuted: false,
         mediaLevel: 1,
         mediaMuted: false,
         muted: true,
+        masterLevel: 1,
+        musicLevel: 1,
+        musicSetting: null,
+        gains: {},
+        audioTarget: 'projection_remote' as const,
+        loudnessTargetLufs: -16 as const,
       },
     });
     renderApp('/session/482913/console');
@@ -876,11 +892,20 @@ describe('ControlPage (console hôte)', () => {
     // Every tab is laid out (the tallest sets the height); the open one is the panel.
     const panel = () => within(within(dialog).getByRole('tabpanel'));
     expect(panel().getByRole('switch', { name: 'Audio de la projection' })).toBeInTheDocument();
-    // The effects have their own tab, out of the audio one.
+    // Every channel's level side by side on the Audio tab.
+    for (const name of ['Médias', 'Musique', 'Effets']) {
+      expect(panel().getByRole('slider', { name })).toBeInTheDocument();
+    }
+    // The music and the effects have their own tabs, out of the audio one.
+    expect(panel().queryByRole('combobox', { name: 'Quand elle joue' })).toBeNull();
     expect(panel().queryByRole('switch', { name: 'Un effet à chaque réponse' })).toBeNull();
+    act(() => within(dialog).getByRole('tab', { name: 'Musique' }).click());
+    expect(panel().getByRole('combobox', { name: 'Quand elle joue' })).toBeInTheDocument();
+    expect(panel().queryByRole('switch', { name: 'Audio de la projection' })).toBeNull();
     act(() => within(dialog).getByRole('tab', { name: 'Effets sonores' }).click());
     expect(panel().getByRole('switch', { name: 'Un effet à chaque réponse' })).toBeInTheDocument();
-    act(() => within(dialog).getByRole('tab', { name: 'Transitions' }).click());
+    act(() => within(dialog).getByRole('tab', { name: 'Écrans' }).click());
+    expect(panel().getByRole('combobox', { name: 'Langue de l’interface' })).toBeInTheDocument();
     expect(panel().getByRole('switch', { name: 'Transitions animées' })).toBeInTheDocument();
   });
 

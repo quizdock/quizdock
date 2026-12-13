@@ -1,0 +1,263 @@
+{
+  "auth": {
+    "required": "Je vyžadováno přihlášení.",
+    "login_failed": "Přihlášení se nepodařilo dokončit. Zkuste to prosím znovu.",
+    "cross_origin": "Tento požadavek nepřišel z vlastní stránky aplikace.",
+    "host_required": "Je vyžadována role moderátora.",
+    "host_only": "Tohle může udělat jen moderátor; správce spravuje instanci, kvízy nespouští.",
+    "admin_required": "Je vyžadována role správce.",
+    "oidc_disabled": "Přihlášení přes poskytovatele identity není na této instanci zapnuté."
+  },
+  "host": {
+    "auth_required": "Je vyžadováno přihlášení moderátora.",
+    "forbidden": "Nejste moderátorem této místnosti."
+  },
+  "quiz": {
+    "not_found": "Kvíz nenalezen.",
+    "not_ready": "Aby se kvíz dal hrát, musí být „připravený“ (RG-02).",
+    "empty": "Kvíz nemá žádné otázky.",
+    "requires_question": "Aby mohl být kvíz „připravený“, musí mít alespoň jednu otázku (RG-02).",
+    "transition_forbidden": "Nepovolený přechod stavu: {{from}} → {{target}}.",
+    "in_use": "Tento kvíz se právě hraje v místnosti: nejdřív místnost zavřete.",
+    "item_not_in_quiz": "Tato položka už do kvízu nepatří: načtěte stránku znovu.",
+    "reorder_incomplete": "V odeslaném pořadí některé položky chybí: načtěte stránku znovu a zkuste to ještě jednou.",
+    "incomplete_one": "1 krok není dokončený: dokončete ho, abyste mohli kvíz publikovat.",
+    "incomplete_few": "{{count}} kroky nejsou dokončené: dokončete je, abyste mohli kvíz publikovat.",
+    "incomplete_other": "{{count}} kroků není dokončeno: dokončete je, abyste mohli kvíz publikovat."
+  },
+  "session": {
+    "not_found": "Místnost nenalezena nebo je zavřená.",
+    "ended": "Místnost je zavřená.",
+    "banned": "Moderátor vás z této místnosti odebral.",
+    "join_required": "Než začnete odpovídat, připojte se do místnosti.",
+    "already_joined": "V této místnosti už jste.",
+    "already_started": "Kvíz už začal.",
+    "quiz_required": "Nejdřív vyberte kvíz.",
+    "reveal_required": "Tuto akci lze provést až po odhalení.",
+    "timer_not_adjustable": "Časovač lze upravit jen během otázky.",
+    "snapshot_not_found": "Snímek stavu relace nenalezen.",
+    "capture_locked": "Úplný záznam lze změnit jen před začátkem kvízu.",
+    "options_locked": "Tato nastavení lze změnit jen před začátkem kvízu.",
+    "join_url_invalid": "Neplatná adresa pozvánky (očekává se http(s)://host[:port]).",
+    "archive_quiz_gone": "Kvíz byl během hraní smazán: skončil bez archivu.",
+    "locked": "Tato místnost už nepřijímá nové účastníky.",
+    "open_access_forbidden": "Otevřený přístup není na tomto serveru povolen.",
+    "open_access_guests_only": "Při otevřeném přístupu nemají účastníci účet: žádné osobní sledování, žádné jméno převzaté z účtu.",
+    "next_quiz_unavailable": "Tento kvíz nelze v této místnosti hrát jako další.",
+    "next_quiz_from_lobby": "Další kvíz se vybírá v místnosti.",
+    "review_unavailable": "Ohlédnout se za krokem lze jen mezi dvěma otázkami.",
+    "step_not_played": "Tento krok se ještě nehrál."
+  },
+  "participant": {
+    "not_found": "Účastník nenalezen."
+  },
+  "nickname": {
+    "taken": "Tuto přezdívku už v této místnosti někdo má.",
+    "invalid_length": "Přezdívka musí mít {{min}} až {{max}} znaků."
+  },
+  "pin": {
+    "unavailable": "PIN se nepodařilo přidělit, zkuste to prosím znovu.",
+    "too_many_attempts": "Z této adresy přišlo příliš mnoho chybných PINů. Zkuste to znovu za minutu."
+  },
+  "media": {
+    "unsupported_type": "Nepodporovaný formát: obrázek, video MP4 (H.264) nebo zvukový soubor (MP3, M4A). Ostatní soubory, které tento prohlížeč umí přečíst, editor zkonvertuje; SVG se nepřijímá.",
+    "file_missing": "Chybí soubor (pole „file“).",
+    "file_too_large": "Soubor je příliš velký (pro tento druh média nejvýše {{maxMb}} MB).",
+    "image_too_large": "Tento obrázek je příliš velký (nejvýše {{maxMp}} megapixelů).",
+    "not_found": "Médium nenalezeno.",
+    "demo_disabled": "Na demo instanci je nahrávání médií vypnuté.",
+    "video_with_audio": "Video už má vlastní zvuk: odeberte buď zvukovou stopu, nebo video.",
+    "wrong_kind": "Toto médium není druhu, který toto místo přijímá.",
+    "embeds_disabled": "Videa z YouTube a Vimea jsou na této instanci vypnutá.",
+    "invalid": "Média otázky nejsou platná.",
+    "quicktime": "Soubory QuickTime (.mov) se nepřijímají. Exportujte video jako MP4 (H.264), například v programu HandBrake (handbrake.fr).",
+    "unsupported_video_codec": "Nepodporovaný videokodek ({{codec}}). Všude se přehraje jen H.264. Video natočené na iPhonu bývá v HEVC: zkonvertujte ho do MP4 H.264, například v programu HandBrake (handbrake.fr), nebo nastavte fotoaparát na „Nejkompatibilnější“.",
+    "unsupported_audio_codec": "Zvuk tohoto videa ({{codec}}) není AAC. Exportujte ho znovu jako MP4 H.264 + AAC, například v programu HandBrake (handbrake.fr).",
+    "no_video_track": "Tento soubor neobsahuje žádné video. Samotné audio vložte do místa pro audio.",
+    "unreadable_mp3": "Tento zvukový soubor nelze přečíst: zdá se, že je poškozený.",
+    "metadata_invalid": "Údaje naměřené na audiu nejsou platné ({{field}}). Zkuste ho nahrát znovu.",
+    "cannot_read": "Tento prohlížeč tento soubor neumí přečíst. Zkuste jiný prohlížeč, nebo soubor nejdřív zkonvertujte specializovaným nástrojem (HandBrake pro videa, Audacity pro audio).",
+    "cannot_convert_video": "Tento prohlížeč neumí zkonvertovat toto video do MP4 H.264. Použijte Chrome, Edge nebo Safari, nebo ho nejdřív zkonvertujte v programu HandBrake (handbrake.fr).",
+    "cannot_convert_audio": "Tento prohlížeč neumí zkonvertovat toto audio do AAC. Zkuste jiný prohlížeč, nebo ho nejdřív zkonvertujte v programu Audacity (audacityteam.org).",
+    "too_long": "Je příliš dlouhé na to, aby se vešlo do limitu {{maxMb}} MB pro tento druh média, ani po kompresi. Nejdřív ho zkraťte.",
+    "canceled": "Konverze zrušena.",
+    "in_use": "Toto médium stále používá nějaký kvíz nebo relace: nejdřív ho odtud odeberte.",
+    "playing": "Toto médium se právě přehrává v místnosti: zkuste to znovu, až se zavře.",
+    "not_adopted_yet": "Tento soubor se přesouvá do sdíleného úložiště: zkuste to znovu za chvíli.",
+    "embed_bounds": "Začátek a konec videa k sobě nesedí: konec musí být až po začátku."
+  },
+  "import": {
+    "file_missing": "Chybí soubor (pole „file“).",
+    "invalid_bundle": "Nejde o balíček QuizDock (quiz.json + media/, zabalené do ZIP).",
+    "bundle_too_large": "Tento balíček je po rozbalení příliš velký, nebo obsahuje příliš mnoho souborů.",
+    "media_missing": "Médium „{{path}}“ je odkazované, ale v balíčku chybí.",
+    "media_unsupported": "Nepodporované médium „{{path}}“ (png, jpg, gif, webp, avif, mp3, ogg, wav, m4a).",
+    "invalid_item": "Položka {{item}} balíčku je neplatná ({{field}}).",
+    "kahoot_template": "Použijte původní tabulkovou šablonu Kahoot (.xlsx) s jedním listem.",
+    "kahoot_empty": "Nenalezeny žádné platné otázky. Zkontrolujte řádek {{row}} a šablonu Kahoot.",
+    "file_too_large": "Soubor je na import příliš velký (nejvýše {{maxMb}} MB)."
+  },
+  "question": {
+    "not_in_quiz": "Otázka není součástí kvízu.",
+    "invalid_permutation": "Pozice musí tvořit permutaci 0..n-1.",
+    "reorder_incomplete": "Přeřazení musí obsahovat všechny otázky kvízu.",
+    "not_found": "Otázka nenalezena.",
+    "accepted_answers": {
+      "not_allowed": "Přijímané odpovědi má jen otázka s psanou odpovědí.",
+      "required": "Přidejte alespoň jednu přijímanou odpověď."
+    },
+    "image": {
+      "alt_required": "Popište tento obrázek pro ty, kdo ho nevidí.",
+      "count": "Výběr obrázku má 2 nebo 4 obrázky.",
+      "no_text": "Obrázková odpověď nemá text.",
+      "no_visual": "Výběr obrázku nemá vlastní obrázek ani video: odpověďmi jsou obrázky.",
+      "picture_required": "Vyberte obrázek pro tuto odpověď."
+    },
+    "incomplete_in_ready_quiz": "Tento kvíz je publikovaný: abyste mohli uložit nedokončenou otázku, vraťte ho do konceptu.",
+    "multi_select": {
+      "not_allowed": "Více správných obrázků je možné jen u výběru obrázku."
+    },
+    "numeric": {
+      "not_allowed": "Cílovou hodnotu a toleranci má jen číselná otázka.",
+      "tolerance_required": "Nastavte toleranci (0 pro přesné číslo).",
+      "value_required": "Nastavte číslo, které se má uhodnout."
+    },
+    "options": {
+      "not_allowed": "Tento typ otázky nemá možnosti na výběr.",
+      "one_correct": "Zaškrtněte správnou odpověď.",
+      "some_correct": "Zaškrtněte alespoň jednu správnou odpověď.",
+      "not_enough": "Přidejte alespoň 2 možnosti."
+    },
+    "ordering": {
+      "positions": "Každá možnost potřebuje ve správném pořadí vlastní místo."
+    },
+    "poll": {
+      "no_correct": "Anketa nemá správnou odpověď."
+    },
+    "prompt": {
+      "required": "Napište otázku, nebo přidejte obrázek či audio, které ji položí."
+    },
+    "scoring": {
+      "not_available": "Toto bodování se na tento typ otázky nevztahuje."
+    },
+    "true_false": {
+      "two_options": "Pravda/nepravda má přesně 2 možnosti."
+    },
+    "hint_empty": "Nápověda potřebuje text nebo obrázek.",
+    "hint_two_visuals": "Nápověda ukazuje obrázek, nebo video, ne obojí.",
+    "hint_two_sounds": "Video nápovědy má vlastní zvuk: žádný další zvuk k němu nelze přidat."
+  },
+  "validation": "Některá pole jsou neplatná.",
+  "internal": "Interní chyba.",
+  "error": "Došlo k chybě.",
+  "host_seat": {
+    "taken": "Místo moderátora už je obsazené.",
+    "manager_forbidden": "Správce místo moderátora nezabírá.",
+    "local_only": "Místo moderátora existuje jen v lokálním režimu.",
+    "already_host": "Už jste moderátor: žádné místo k zabrání.",
+    "locked": "Místo moderátora je zamčené: na tomto zařízení znovu zadejte jeho heslo.",
+    "not_holder": "Toto jméno místo nedrží: znovu se přihlásit může jen ten, kdo ho drží.",
+    "wrong_passphrase": "Chybné heslo.",
+    "too_many_attempts": "Příliš mnoho chybných hesel: zkuste to znovu za 15 minut."
+  },
+  "store": {
+    "demo_disabled": "Na demo instanci nelze nabízet šablony.",
+    "not_ready": "Jako šablonu lze nabídnout jen kvíz ve stavu „připravený“.",
+    "license_required": "Před nabídnutím jako šablony nastavte licenci: šablona je určená k dalšímu použití, takže podmínky musí jít s ní.",
+    "entry_not_found": "Tato šablona už v katalogu není.",
+    "not_yours": "Šablonu může stáhnout z nabídky jen její autor nebo správce.",
+    "invalid_id": "Neplatný identifikátor šablony.",
+    "index_unreadable": "Rejstřík katalogu nelze přečíst; obraťte se na správce."
+  },
+  "publication": {
+    "slug_invalid": "Krátký název smí obsahovat jen malá písmena, číslice a pomlčky.",
+    "not_ready": "Pro zveřejnění lze exportovat jen připravený kvíz.",
+    "license": "Před exportem pro zveřejnění zvolte licenci (CC0, CC BY nebo CC BY-SA).",
+    "language": "Jazyk kvízu není platný.",
+    "tags": "Před exportem pro zveřejnění přidejte alespoň jeden štítek.",
+    "too_large": "Kvíz je pro komunitní katalog příliš velký."
+  },
+  "slide": {
+    "two_sounds": "Snímek přehrává vždy jen jedno audio: ztlumte jeho video, nebo odeberte jeho audio.",
+    "background_conflict": "Pozadí je obrázek, nebo přechod, ne obojí.",
+    "empty": "Snímek nic nezobrazuje: přidejte nadpis, text, obrázek, pozadí nebo video.",
+    "not_found": "Tento snímek už neexistuje: mezitím byl smazán.",
+    "incomplete_in_ready_quiz": "Tento kvíz je publikovaný: abyste mohli uložit snímek, který nic nezobrazuje, vraťte ho do konceptu.",
+    "two_visuals": "Snímek ukazuje obrázek, nebo video, ne obojí."
+  },
+  "record": {
+    "not_found": "Tato položka už neexistuje: mezitím byla smazána.",
+    "conflict": "Někdo ukládal ve stejnou chvíli. Zkuste to znovu.",
+    "invalid_reference": "Odkazuje na něco, co už neexistuje."
+  },
+  "mcp": {
+    "busy": "Už probíhá jiný import. Počkejte, až skončí.",
+    "import_failed": "Kvíz se nepodařilo importovat. Zkontrolujte logy serveru.",
+    "rate_limit": "Příliš mnoho požadavků konektoru. Zkuste to znovu za minutu."
+  },
+  "community": {
+    "disabled": "Komunitní katalog je vypnutý.",
+    "download_failed": "Kvíz se nepodařilo stáhnout nebo ověřit.",
+    "busy": "Komunitní katalog je vytížený. Zkuste to za chvíli."
+  },
+  "admin": {
+    "unknown_operation": "Neznámá administrativní operace.",
+    "forbidden": "Je vyžadována role správce.",
+    "scope_read": "Webová administrace je na této instanci jen pro čtení (ADMIN_WEB_SCOPE=read).",
+    "local_mode_token": "Lokální režim: chcete-li cokoli změnit, zadejte token administrace (ADMIN_TOKEN).",
+    "locked": "Uzamčeno pomocí ADMIN_LOCK: {{keys}}.",
+    "critical": "Kritické nastavení se z webu nikdy nemění.",
+    "invalid_params": "Neplatné parametry: {{message}}",
+    "confirmation_invalid": "Platnost potvrzení vypršela: zkuste to znovu.",
+    "dry_run_unsupported": "Pro tuto operaci není náhled k dispozici.",
+    "not_found": "Nenalezeno: {{message}}",
+    "conflict": "Teď to není možné: {{message}}",
+    "timeout": "Operace trvala příliš dlouho.",
+    "failed": "Operace se nezdařila: {{message}}",
+    "too_many_requests": "Příliš mnoho pokusů: chvíli počkejte.",
+    "demo_read_only": "Toto je veřejné demo: administrace se zobrazuje jen pro čtení."
+  },
+  "setup": {
+    "token_invalid": "Tento instalační token není platný (chybný, použitý nebo s prošlou platností): nový získáte příkazem `qd setup.token`.",
+    "session_invalid": "Instalační relace skončila: zadejte nový instalační token.",
+    "too_many_attempts": "Příliš mnoho chybných tokenů: počkejte čtvrt hodiny."
+  },
+  "request": {
+    "too_large": "Pro server příliš velké: požadavek odmítl (limit velikosti)."
+  },
+  "theme": {
+    "not_found": "Motiv nenalezen.",
+    "not_owner": "Tento motiv může měnit jen jeho vlastník nebo správce.",
+    "in_use": "Tento motiv stále používají kvízy ({{count}}): nejdřív jim přiřaďte jiný motiv.",
+    "is_default": "Toto je výchozí motiv instance: nejdřív zvolte jiný výchozí.",
+    "invalid_media": "Soubor tohoto motivu chybí, nebo není druhu, který jeho místo přijímá.",
+    "ref_one_of": "Vyberte vestavěný motiv, nebo motiv z knihovny, ne obojí.",
+    "icon_invalid": "Tento soubor není čitelná ikona SVG.",
+    "icon_not_square": "Ikona musí být čtvercová (viewBox stejně široký jako vysoký).",
+    "icon_empty": "Tato ikona nekreslí žádný tvar.",
+    "icon_too_large": "Ikona je příliš velká (nejvýše {{maxKb}} kB).",
+    "font_invalid": "Tento soubor není úplné písmo WOFF2.",
+    "font_too_large": "Písmo je příliš velké (nejvýše {{maxMb}} MB).",
+    "unknown": "Tato instance motiv balíčku nezná: kvíz dostane výchozí motiv.",
+    "fallback": "Soubor z motivu balíčku nešlo použít: kvíz dostane motiv, ze kterého vychází.",
+    "unknown_icon": "Tato ikona není v sadě ikon.",
+    "unknown_picture": "Tento obrázek není mezi obrázky dodávanými s QuizDockem."
+  },
+  "background": {
+    "image_and_gradient": "Pozadí je obrázek, nebo přechod, ne obojí.",
+    "mode_required": "Zvolte, jak se má obrázek rozložit."
+  },
+  "selection": {
+    "not_found": "Sada nenalezena.",
+    "nothing_playable": "Žádný z kvízů této sady nelze hrát.",
+    "too_many_quizzes": "Sada obsahuje nejvýše 50 kvízů.",
+    "duplicate_quiz": "Kvíz se v sadě může objevit jen jednou.",
+    "quiz_not_found": "Tento kvíz nelze přidat: není váš ani s vámi sdílený.",
+    "nothing_to_save": "V této místnosti se nehrál žádný kvíz, který byste mohli uložit do sady."
+  },
+  "music": {
+    "name_invalid": "Název nastavení musí mít 1 až 60 znaků.",
+    "name_taken": "Nastavení s tímto názvem už máte.",
+    "not_found": "Toto nastavení hudby už neexistuje."
+  }
+}

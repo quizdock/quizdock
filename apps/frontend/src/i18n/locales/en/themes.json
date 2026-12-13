@@ -202,10 +202,10 @@
     "ownSounds_one": "{{count}} of the theme",
     "ownSounds_other": "{{count}} of the theme",
     "sound": {
-      "ding": "Answer received",
-      "tick": "Last seconds",
+      "ding": "Question start",
+      "tick": "Answer received",
       "countdown": "Countdown",
-      "gong": "Time up"
+      "gong": "Time's up"
     },
     "soundUpload": "Choose an effect",
     "soundsHint": "An effect the host picked for the lobby still wins; the lobby's mixer keeps the levels.",

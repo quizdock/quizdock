@@ -195,7 +195,7 @@ describe('ThemePortableService (integration)', () => {
       },
     });
     const quiz = await importQuiz(owner, zipOf(bundle({}, [styled])));
-    const row = await prisma.question.findFirstOrThrow({ where: { quizId: quiz.id } });
+    const row = await prisma.step.findFirstOrThrow({ where: { quizId: quiz.id } });
     expect(row).toMatchObject({ backgroundStyle: { mode: 'cover', blur: 4 }, textTone: 'dark' });
 
     const v8 = manifestOf((await quizzes.exportZip(quiz.id, owner.id)).zip).json;

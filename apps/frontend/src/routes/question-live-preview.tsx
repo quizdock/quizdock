@@ -6,12 +6,14 @@ import {
 } from '@quiz-dock/contracts';
 import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 import { StepLivePreview } from './step-live-preview';
-import { stepView } from './step-view';
+import { previewSteps, stepView } from './step-view';
 import { type FormValues, buildPayload } from './question-form-model';
+import { severalRightIsSet } from '@/steps/step-caps';
 
 /**
  * The question as the room will see it, while it is being written: the step preview
- * (StepLivePreview), its right answer shown on request.
+ * (StepLivePreview), on the moment asked for: its reading, its answers, its hint, its 50:50,
+ * its answer.
  */
 export function LivePreview({
   values,
@@ -20,14 +22,16 @@ export function LivePreview({
   values: FormValues;
   position?: { index: number; total: number };
 }) {
+  // As the room will play it: a hint with nothing in it is none.
+  const steps = previewSteps(previewQuestion(values));
   return (
     <StepLivePreview
-      canReveal
+      steps={steps}
       deps={[values, position.index, position.total]}
-      viewOf={({ reveal, url, theme }) => {
+      viewOf={({ step, url, theme }) => {
         const question = previewQuestion(values);
         const view = stepView([{ kind: 'question', id: question.id, question }], 0, NO_QUIZ, url, {
-          reveal,
+          step: step ?? undefined,
           theme,
         });
         // Where it stands in the quiz, as the room's band will say.
@@ -36,6 +40,8 @@ export function LivePreview({
           questionIndex: position.index,
           totalQuestions: position.total,
           question: view.question && { ...view.question, questionIndex: position.index },
+          hint: view.hint && { ...view.hint, questionIndex: position.index },
+          fifty: view.fifty && { ...view.fifty, questionIndex: position.index },
         };
       }}
     />
@@ -71,17 +77,17 @@ function previewQuestion(v: FormValues): QuizDetailDtoQuestionsItem {
     textOutline: v.background.textOutline,
     timeLimitS: p.timeLimitS ?? TIME_LIMIT_S.default,
     revealDelayS: p.revealDelayS ?? null,
-    audioTarget: p.audioTarget ?? null,
     waveformSize: v.waveformSize,
     mediaPosition: v.mediaPosition,
     mediaStyle: p.mediaStyle ?? null,
     hint: p.hint ?? null,
+    fifty: p.fifty ?? null,
     timerAfterMedia: p.timerAfterMedia ?? false,
     pointsMode: p.pointsMode ?? 'standard',
     scoring: p.scoring ?? 'standard',
     numericValue: v.numericValue == null ? null : String(v.numericValue),
     numericTolerance: v.numericTolerance == null ? null : String(v.numericTolerance),
-    multiSelect: v.type === 'image_choice' && v.multiSelect,
+    multiSelect: severalRightIsSet(v.type) && v.multiSelect,
     options: (p.options ?? []).map((o, i) => ({
       id: v.options[i]?.key ?? String(i),
       orderIndex: i,
@@ -92,6 +98,7 @@ function previewQuestion(v: FormValues): QuizDetailDtoQuestionsItem {
       shape: o.shape,
       isCorrect: o.isCorrect ?? false,
       correctOrderIndex: o.correctOrderIndex ?? null,
+      struck: o.struck ?? false,
     })),
     acceptedAnswers: (p.acceptedAnswers ?? []).map((a, i) => ({
       id: String(i),

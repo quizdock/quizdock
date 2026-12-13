@@ -47,6 +47,10 @@ function makePrisma() {
       findUnique: jest.fn(async () => null as { sha256: string } | null),
       deleteMany: jest.fn(async () => ({ count: 1 })),
     },
+    // Automatic clean-up on, unless a test turns it off (`AUTO_CLEANUP_KEY`).
+    instanceSetting: {
+      findUnique: jest.fn(async () => ({ value: 'on' }) as { value: string } | null),
+    },
     $queryRaw: jest.fn(async () => [{ used: false }]),
     $transaction: jest.fn(
       async (arg: unknown): Promise<unknown> =>
@@ -241,12 +245,9 @@ describe('MediaService', () => {
     const unused = {
       _count: {
         coverForQuizzes: 0,
-        questionVisuals: 0,
-        questionAudios: 0,
-        questionBackgrounds: 0,
-        slides: 0,
-        slideVideos: 0,
-        slideAudios: 0,
+        stepBackgrounds: 0,
+        elementVisuals: 0,
+        elementAudios: 0,
         options: 0,
       },
     };
@@ -354,13 +355,10 @@ describe('MediaService', () => {
       expect(where).not.toHaveProperty('kind');
       expect(where).toMatchObject({
         coverForQuizzes: { none: {} },
-        questionVisuals: { none: {} },
-        questionAudios: { none: {} },
-        questionBackgrounds: { none: {} },
-        slides: { none: {} },
-        // A slide's video and sound (#125) hold their media too.
-        slideVideos: { none: {} },
-        slideAudios: { none: {} },
+        // A step's background, and its elements' picture, video or sound (#125).
+        stepBackgrounds: { none: {} },
+        elementVisuals: { none: {} },
+        elementAudios: { none: {} },
         options: { none: {} },
       });
       expect(prisma.mediaAsset.delete).toHaveBeenCalledWith(
@@ -375,6 +373,33 @@ describe('MediaService', () => {
       });
       await expect(service.sweepOrphans()).resolves.toBe(0);
       expect(prisma.mediaAsset.delete).not.toHaveBeenCalled();
+    });
+
+    it('with automatic clean-up off, a save deletes nothing: the media waits in the list', async () => {
+      prisma.instanceSetting.findUnique.mockResolvedValue(null);
+      prisma.mediaAsset.findUnique.mockResolvedValue(unused);
+      await service.releaseUnused(['m1']);
+      expect(prisma.mediaAsset.delete).not.toHaveBeenCalled();
+    });
+
+    it('lists the unused media without deleting any', async () => {
+      prisma.mediaAsset.findMany.mockResolvedValue([{ id: 'old' }]);
+      prisma.mediaAsset.findUnique.mockResolvedValue(unused);
+      await expect(service.unusedMedia()).resolves.toEqual(['old']);
+      expect(prisma.mediaAsset.delete).not.toHaveBeenCalled();
+    });
+
+    it('deletes only the media named, and checks each again: one used since is kept', async () => {
+      prisma.mediaAsset.findMany.mockResolvedValue([{ id: 'a' }, { id: 'b' }]);
+      prisma.mediaAsset.findUnique
+        .mockResolvedValueOnce(unused)
+        .mockResolvedValueOnce({ _count: { ...unused._count, options: 1 } });
+      await expect(service.deleteUnused(['a', 'b'])).resolves.toEqual(['a']);
+      const { where } = (
+        prisma.mediaAsset.findMany.mock.calls[0] as unknown as [{ where: Record<string, unknown> }]
+      )[0];
+      expect(where).toMatchObject({ id: { in: ['a', 'b'] }, instance: false });
+      expect(prisma.mediaAsset.delete).toHaveBeenCalledTimes(1);
     });
 
     it('never fails the save that called it', async () => {

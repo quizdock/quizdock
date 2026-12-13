@@ -2,13 +2,14 @@ import { createHash } from 'node:crypto';
 import { NO_QUESTION_MEDIA } from '@quiz-dock/contracts';
 import { normalizeAnswer } from '../questions/dto/question-content.schema';
 import type { QuestionDto } from '../questions/dto/question.dto';
+import { slideBlocksOf } from '../slides/dto/slide-content.schema';
 import type { SlideDto } from '../slides/dto/slide.dto';
 import {
   BundleContentError,
   type ImportedAsset,
   fromBundle,
 } from '../quizzes/portable/quiz-bundle';
-import { quizBundleSchema } from '../quizzes/portable/quiz-bundle.schema';
+import { parseBundle } from '../quizzes/portable/step-bundle';
 
 /** A template's steps, in the shape of a quiz's: the editor's preview draws them as such. */
 export interface TemplateSteps {
@@ -54,9 +55,17 @@ export function templateSteps(
     if (url) media[id] = url;
     return id;
   };
-  const parsed = quizBundleSchema.safeParse(manifest);
+  let parsed: ReturnType<typeof parseBundle>;
+  try {
+    parsed = parseBundle(manifest);
+  } catch (err) {
+    // A step (version 11) this instance cannot read.
+    if (!(err instanceof BundleContentError)) throw err;
+    return { questions: [], slides: [], media, invalid: { item: err.item + 1 } };
+  }
   if (!parsed.success) {
-    const item = parsed.error.issues.find((i) => i.path[0] === 'items')?.path[1];
+    const item = parsed.error.issues.find((i) => i.path[0] === 'items' || i.path[0] === 'steps')
+      ?.path[1];
     return {
       questions: [],
       slides: [],
@@ -87,11 +96,11 @@ export function templateSteps(
     textOutline: q.textOutline,
     timeLimitS: q.timeLimitS,
     revealDelayS: q.revealDelayS ?? null,
-    audioTarget: q.audioTarget ?? null,
     waveformSize: q.waveformSize,
     mediaPosition: q.mediaPosition,
     mediaStyle: q.mediaStyle ?? null,
     hint: q.hint ?? null,
+    fifty: q.fifty ?? null,
     timerAfterMedia: q.timerAfterMedia,
     pointsMode: q.type === 'poll' ? 'none' : q.pointsMode,
     scoring: q.scoring,
@@ -108,6 +117,7 @@ export function templateSteps(
       shape: o.shape,
       isCorrect: o.isCorrect,
       correctOrderIndex: o.correctOrderIndex ?? null,
+      struck: o.struck ?? false,
     })),
     acceptedAnswers: q.acceptedAnswers.map((a, j) => ({
       id: `${questionId(i)}-a${j}`,
@@ -120,7 +130,9 @@ export function templateSteps(
     quizId: templateId,
     beforeQuestionId: s.beforeQuestion === null ? null : questionId(s.beforeQuestion),
     orderIndex: s.orderIndex,
-    blocks: s.content.blocks,
+    blocks: slideBlocksOf(s.content),
+    layout: s.content.layout ?? null,
+    zones: s.content.zones ?? null,
     mediaId: s.content.mediaId ?? null,
     gradient: s.content.gradient ?? null,
     backgroundStyle: s.content.backgroundStyle ?? null,
@@ -132,7 +144,6 @@ export function templateSteps(
     videoSound: s.content.videoSound,
     audioMediaId: s.content.audioMediaId ?? null,
     waveformSize: s.content.waveformSize,
-    audioTarget: s.content.audioTarget ?? null,
     textTone: s.content.textTone,
     textOutline: s.content.textOutline,
     displayDelayS: s.content.displayDelayS ?? null,

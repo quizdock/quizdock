@@ -143,9 +143,16 @@
     "true_false": {
       "two_options": "Vero o falso richiede esattamente 2 risposte."
     },
-    "hint_empty": "Un indizio ha bisogno di un testo o di un'immagine.",
-    "hint_two_visuals": "Un indizio mostra un'immagine o un video, non entrambi.",
-    "hint_two_sounds": "Il video di un indizio ha il suo suono: nessun altro audio con esso."
+    "hint_empty": "Un indizio ha bisogno di un testo o di un’immagine.",
+    "hint_two_visuals": "Un indizio mostra un’immagine o un video, non entrambi.",
+    "hint_two_sounds": "Il video di un indizio ha il suo suono: nessun altro audio con esso.",
+    "fifty": {
+      "not_allowed": "Un 50:50 cancella solo risposte di una scelta singola, multipla o per immagini.",
+      "struck_without": "Solo un 50:50 cancella risposte.",
+      "struck_correct": "Un 50:50 non cancella mai una risposta corretta.",
+      "none_struck": "Il 50:50 non cancella ancora nessuna risposta.",
+      "one_wrong_stays": "Un 50:50 lascia almeno una risposta sbagliata."
+    }
   },
   "validation": "Alcuni campi non sono validi.",
   "internal": "Errore interno.",
@@ -183,7 +190,14 @@
     "empty": "La slide non mostra nulla: aggiungi un titolo, un testo, un’immagine, uno sfondo o un video.",
     "not_found": "Questa slide non esiste più: è stata eliminata nel frattempo.",
     "incomplete_in_ready_quiz": "Questo quiz è pubblicato: riportalo in bozza per salvare una slide che non mostra nulla.",
-    "two_visuals": "Una slide mostra un'immagine o un video, non entrambi."
+    "two_visuals": "Una slide mostra un’immagine o un video, non entrambi.",
+    "layout_unknown": "Questo layout di slide non esiste.",
+    "layout_with_blocks": "Una slide con un layout non può avere anche blocchi propri.",
+    "zones_without_layout": "Una slide ha bisogno di un layout per disporre le sue zone.",
+    "zone_unknown": "Questo layout non ha questa zona."
+  },
+  "step": {
+    "unsupported": "Questo elemento del pacchetto contiene qualcosa che questa versione non sa leggere."
   },
   "record": {
     "not_found": "Questo elemento non esiste più: è stato eliminato nel frattempo.",
@@ -254,5 +268,10 @@
     "duplicate_quiz": "Un quiz compare una sola volta in una selezione.",
     "quiz_not_found": "Questo quiz non può essere aggiunto: non è tuo né condiviso con te.",
     "nothing_to_save": "Questa sala non ha giocato nessun quiz che tu possa tenere in una selezione."
+  },
+  "music": {
+    "name_invalid": "Il nome di un’impostazione ha da 1 a 60 caratteri.",
+    "name_taken": "Una delle tue impostazioni ha già questo nome.",
+    "not_found": "Questa impostazione musicale non esiste più."
   }
 }

@@ -258,7 +258,7 @@
     "media": {
       "upload": "Aggiungi un media a quelli dell’istanza",
       "promote": "Promuovi un file a media dell’istanza",
-      "credit": "Crediti di un media",
+      "credit": "Credito di un media",
       "remove": "Togli un media da quelli dell’istanza",
       "delete-file": "Elimina un file",
       "sweep": "Pulisci i media"
@@ -465,7 +465,7 @@
     "count_many": "{{count}} impostazioni modificate qui.",
     "count_other": "{{count}} impostazioni modificate qui.",
     "export": "Esporta come .env",
-    "exportHelp": "Per fissarle in .env (e poi annullarle qui), o per spostarle su un’altra istanza:",
+    "exportHelp": "Per fissarle in .env (e poi riprenderle da qui), o per spostarle su un’altra istanza:",
     "resetAll": "Annulla tutto"
   },
   "setup": {
@@ -484,15 +484,15 @@
     "finishedHelp": "La procedura guidata è chiusa definitivamente. Tutto ciò che è stato impostato qui potrà essere modificato in seguito dall’amministrazione, nei limiti di ADMIN_WEB_SCOPE.",
     "token": {
       "title": "Token di configurazione",
-      "help": "Chi raggiunge un'istanza nuova non deve poterla fare propria: inserisci il token di configurazione scritto nei log dell'istanza all'avvio (o fornito da `qd setup.token` nel container), oppure l'ADMIN_TOKEN dell'istanza se ne ha uno (su Render: la scheda Environment del servizio). Il token di configurazione funziona una sola volta e scade 24 ore dopo la creazione.",
+      "help": "Chi raggiunge un’istanza nuova non deve poterla fare propria: inserisci il token di configurazione scritto nei log dell’istanza all’avvio (o fornito da `qd setup.token` nel container), oppure l’ADMIN_TOKEN dell’istanza se ne ha uno (su Render: la scheda Environment del servizio). Il token di configurazione funziona una sola volta e scade 24 ore dopo la creazione.",
       "label": "Token",
       "open": "Inizia"
     },
     "public": {
-      "address": "Questa istanza è raggiunta da internet, all'indirizzo {{origin}}: non c'è una rete locale da impostare. Prova questo indirizzo da un telefono con dati mobili, poi rendilo l'indirizzo di invito.",
+      "address": "Questa istanza è raggiunta da internet, all’indirizzo {{origin}}: non c’è una rete locale da impostare. Prova questo indirizzo da un telefono con dati mobili, poi rendilo l’indirizzo di invito.",
       "access": "Raggiungibile da internet in modalità locale: chiunque abbia il suo indirizzo può prendere la postazione del conduttore e presentare quiz. Bloccala con una passphrase quando la prendi. Non tenerci nulla di privato; gli account richiedono un provider di identità (AUTH_MODE=oidc).",
-      "tokenSet": "ADMIN_TOKEN è impostato: l'amministrazione web resta chiusa a chi non lo possiede.",
-      "tokenUnset": "Senza ADMIN_TOKEN, l'amministrazione web non modifica più nulla una volta terminata la configurazione."
+      "tokenSet": "ADMIN_TOKEN è impostato: l’amministrazione web resta chiusa a chi non lo possiede.",
+      "tokenUnset": "Senza ADMIN_TOKEN, l’amministrazione web non modifica più nulla una volta terminata la configurazione."
     },
     "step": {
       "usage": {
@@ -826,7 +826,7 @@
     "APP_LOGO_URL": "Logo",
     "APP_LOGO_URL_hint": "Un file logo.svg (o .png…) nella cartella branding/, oppure un indirizzo https qui.",
     "APP_FEEDBACK_URL": "Dove portano i link per i commenti",
-    "APP_FEEDBACK_URL_hint": "I link “Diccelo” della pagina iniziale; none li nasconde.",
+    "APP_FEEDBACK_URL_hint": "I link «Diccelo» della pagina iniziale; nessuna impostazione li nasconde.",
     "logoDefault": "Quello di QuizDock, finché l’istanza non ne dà uno suo.",
     "css": "Il tuo CSS",
     "cssHint": "Un branding/override.css viene caricato per ultimo, per ciò che queste impostazioni non coprono."
@@ -858,7 +858,7 @@
       "field": "Campo"
     },
     "showcase": "Sfondi vetrina",
-    "showcaseHint": "Solo le pagine iniziale, partecipa, accesso, errore e non trovata; le pagine di lavoro restano semplici.",
+    "showcaseHint": "Solo le pagine iniziale, di entrata, di accesso, errore e non trovata; le pagine di lavoro restano semplici.",
     "mode": {
       "none": "Nessuno",
       "logo": "Logo in filigrana",
@@ -881,7 +881,7 @@
     "preview": {
       "label": "Anteprima",
       "home": "Home",
-      "join": "Partecipa",
+      "join": "Entra",
       "login": "Accedi",
       "notFound": "Non trovata",
       "quizzes": "I miei quiz",

@@ -45,3 +45,51 @@ export function quizDurationS(
   const slidesS = slides.reduce((total, s) => total + slideDisplayS(s.displayDelayS, pace), 0);
   return Math.round(questionsS + slidesS);
 }
+
+/** What a quiz's length is read from, per step (`timingsOf`). */
+export const DURATION_STEP_SELECT = {
+  type: true,
+  config: true,
+  elements: {
+    select: {
+      kind: true,
+      visualMedia: { select: { kind: true, durationMs: true } },
+      audioMedia: { select: { durationMs: true } },
+    },
+  },
+} as const;
+
+type TimedStep = {
+  type: string;
+  config: unknown;
+  elements: {
+    kind: string;
+    visualMedia: { kind: string; durationMs: number | null } | null;
+    audioMedia: { durationMs: number | null } | null;
+  }[];
+};
+
+/** A quiz's steps as `quizDurationS` reads them: its questions' timings, its slides' display. */
+export function timingsOf(steps: TimedStep[]) {
+  const configOf = (s: TimedStep) => (s.config ?? {}) as Record<string, unknown>;
+  const questions = steps
+    .filter((s) => s.type !== 'slide')
+    .map((s) => {
+      const c = configOf(s);
+      const visual = s.elements.find((e) => e.kind === 'image' || e.kind === 'video');
+      const audio = s.elements.find((e) => e.kind === 'audio');
+      return {
+        timeLimitS: (c.timeLimitS as number | undefined) ?? 20,
+        timerAfterMedia: (c.timerAfterMedia as boolean | undefined) ?? false,
+        revealDelayS: (c.revealDelayS as number | null | undefined) ?? null,
+        visualMedia: visual?.visualMedia ?? null,
+        audioMedia: audio?.audioMedia ?? null,
+      };
+    });
+  const slides = steps
+    .filter((s) => s.type === 'slide')
+    .map((s) => ({
+      displayDelayS: (configOf(s).displayDelayS as number | null | undefined) ?? null,
+    }));
+  return { questions, slides };
+}

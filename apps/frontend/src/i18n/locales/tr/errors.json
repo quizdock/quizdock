@@ -144,7 +144,14 @@
     },
     "hint_empty": "Bir ipucunun metne ya da resme ihtiyacı var.",
     "hint_two_visuals": "Bir ipucu resim ya da video gösterir, ikisini birden değil.",
-    "hint_two_sounds": "İpucunun videosunun kendi sesi var: yanında başka ses olmaz."
+    "hint_two_sounds": "İpucunun videosunun kendi sesi var: yanında başka ses olmaz.",
+    "fifty": {
+      "not_allowed": "50:50 yalnızca tek seçimli, çok seçimli veya resimli soruların cevaplarını eler.",
+      "struck_without": "Cevapları yalnızca bir 50:50 eler.",
+      "struck_correct": "50:50 hiçbir zaman doğru cevabı elemez.",
+      "none_struck": "50:50 henüz hiçbir cevabı elemiyor.",
+      "one_wrong_stays": "50:50 en az bir yanlış cevap bırakır."
+    }
   },
   "validation": "Bazı alanlar geçersiz.",
   "internal": "Dahili hata.",
@@ -182,7 +189,14 @@
     "empty": "Slayt hiçbir şey göstermiyor: başlık, metin, görsel, arka plan veya video ekleyin.",
     "not_found": "Bu slayt artık mevcut değil: bu sırada silinmiş.",
     "incomplete_in_ready_quiz": "Bu quiz yayımlanmış: hiçbir şey göstermeyen bir slaytı kaydetmek için quizi taslağa döndürün.",
-    "two_visuals": "Bir slayt resim ya da video gösterir, ikisini birden değil."
+    "two_visuals": "Bir slayt resim ya da video gösterir, ikisini birden değil.",
+    "layout_unknown": "Bu slayt yerleşimi mevcut değil.",
+    "layout_with_blocks": "Yerleşimi olan bir slaytın ayrıca kendi blokları olamaz.",
+    "zones_without_layout": "Bir slaytın bölgelerini yerleştirmek için bir yerleşim gerekir.",
+    "zone_unknown": "Bu yerleşimde böyle bir bölge yok."
+  },
+  "step": {
+    "unsupported": "Paketin bu öğesi, bu sürümün okuyamadığı bir şey içeriyor."
   },
   "record": {
     "not_found": "Bu öğe artık mevcut değil: bu arada silindi.",
@@ -253,5 +267,10 @@
     "duplicate_quiz": "Bir quiz seçkide yalnızca bir kez yer alır.",
     "quiz_not_found": "Bu quiz eklenemez: sizin değil ve sizinle paylaşılmamış.",
     "nothing_to_save": "Bu oda, bir seçkide saklayabileceğiniz hiçbir quiz oynamadı."
+  },
+  "music": {
+    "name_invalid": "Bir ayarın adı 1 ile 60 karakter arasındadır.",
+    "name_taken": "Ayarlarınızdan biri zaten bu adı taşıyor.",
+    "not_found": "Bu müzik ayarı artık yok."
   }
 }

@@ -3,6 +3,9 @@ import {
   GameState,
   type LiveQuestionMedia,
   type PublicOption,
+  type QuestionFifty,
+  type QuestionFiftyPayload,
+  type QuestionHintPayload,
   type QuestionMedia,
   type QuestionRevealPayload,
   type QuestionStartPayload,
@@ -10,7 +13,6 @@ import {
   type MediaStyle,
   type WaveformSize,
   basePointsFor,
-  normalizeAnswer,
   type ThemeValues,
 } from '@quiz-dock/contracts';
 import type { QuizItem } from '@/lib/quiz-items';
@@ -18,19 +20,54 @@ import type { MediaResolver } from '@/lib/media-url';
 import { stepBackground } from '@/lib/step-background';
 import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 import { type GameView, INITIAL_VIEW } from '../game/use-game-session';
+import { READ_DELAY_DEFAULT_MS } from './question-form-model';
 import { type StepQuiz, slideQuizFieldsOf, slideShowOf } from './quiz-stage-preview';
+import { capsOf, severalRightIsSet } from '@/steps/step-caps';
+import { answerModeModel } from './answer-mode-model';
+
+/**
+ * A moment of a question the preview stands on: its reading (or listening), its answers
+ * open, its hint out, its 50:50 struck, its answer shown.
+ */
+export type PreviewStep = 'reading' | 'answers' | 'hint' | 'fifty' | 'answer';
+
+type Timed = Pick<QuizDetailDtoQuestionsItem, 'hint' | 'fifty'>;
+
+/** When the hint and the 50:50 come out, the ones the question has, in order. */
+function timedOf(q: Timed): Array<{ step: 'hint' | 'fifty'; afterS: number }> {
+  const fifty = q.fifty as QuestionFifty | null | undefined;
+  return [
+    ...(q.hint ? [{ step: 'hint' as const, afterS: q.hint.afterS }] : []),
+    ...(fifty ? [{ step: 'fifty' as const, afterS: fifty.afterS }] : []),
+  ].sort((a, b) => a.afterS - b.afterS);
+}
+
+/**
+ * The moments a question goes through, in order: its hint's and its 50:50's only when it
+ * has them. One out from the start opens the answers with it; two out at once are one moment.
+ */
+export function previewSteps(q: Timed): PreviewStep[] {
+  const timed = timedOf(q).filter((e, i, all) => i === 0 || e.afterS !== all[i - 1].afterS);
+  const answers: PreviewStep[] = timed[0]?.afterS === 0 ? [] : ['answers'];
+  return ['reading', ...answers, ...timed.map((e) => e.step), 'answer'];
+}
 
 /**
  * A quiz's step as the live screens would receive it, with no game: the preview
  * draws the real projection and the real phone from it (UI system §3). A question
- * shows as it opens (`QUESTION_SHOW`), or with its answer (`REVEAL`).
+ * shows as it opens (`QUESTION_SHOW`), or with its answer (`REVEAL`); `step` stands it on
+ * one of its moments instead.
  */
 export function stepView(
   items: QuizItem[],
   index: number,
   quiz: StepQuiz,
   url: MediaResolver,
-  { reveal = false, theme = null }: { reveal?: boolean; theme?: ThemeValues | null } = {},
+  {
+    reveal = false,
+    theme = null,
+    step,
+  }: { reveal?: boolean; theme?: ThemeValues | null; step?: PreviewStep } = {},
 ): GameView {
   const item = items[index];
   const questionIndex = items.slice(0, index).filter((i) => i.kind === 'question').length;
@@ -53,9 +90,71 @@ export function stepView(
     return { ...base, state: GameState.SlideShow, slide: { ...slide, questionIndex } };
   }
   const question = liveQuestion(item.question, questionIndex, url);
-  return reveal
-    ? { ...base, state: GameState.Reveal, question, reveal: revealOf(item.question, question) }
-    : { ...base, state: GameState.QuestionShow, question };
+  const fifty = item.question.fifty as QuestionFifty | null | undefined;
+  if (step === 'answer' || (!step && reveal))
+    return {
+      ...base,
+      state: GameState.Reveal,
+      question,
+      reveal: revealOf(item.question, question),
+      // Its struck answers stay so under the answer, as on the screens.
+      fifty: step && fifty ? liveFifty(item.question, fifty, questionIndex) : null,
+    };
+  if (!step) return { ...base, state: GameState.QuestionShow, question };
+  const hint = item.question.hint;
+  // The time it stands at: what came out by then is shown, the hint and the 50:50 alike.
+  const atS = timedOf(item.question).find((e) => e.step === step)?.afterS ?? 0;
+  // Past the answers' opening: on the moment of an element that comes out.
+  const out = step !== 'reading' && step !== 'answers';
+  return {
+    ...base,
+    state: GameState.QuestionShow,
+    question,
+    stillAtS: step === 'reading' ? -readingS(item.question) : atS,
+    hint: out && hint && hint.afterS <= atS ? liveHint(hint, questionIndex, url) : null,
+    fifty:
+      out && fifty && fifty.afterS <= atS ? liveFifty(item.question, fifty, questionIndex) : null,
+  };
+}
+
+/** The 50:50 as `question:hint` carries it (kind `fifty`): the answers the author struck. */
+function liveFifty(
+  q: QuizDetailDtoQuestionsItem,
+  fifty: QuestionFifty,
+  questionIndex: number,
+): QuestionFiftyPayload {
+  return {
+    kind: 'fifty',
+    questionIndex,
+    struck: q.options.filter((o) => o.struck && !o.isCorrect).map((o) => o.id),
+    penaltyPct: fifty.penaltyPct,
+    revealedAt: Date.now(),
+  };
+}
+
+/** How long before the answers open: the media's length when they wait for it, else the reading. */
+function readingS(q: QuizDetailDtoQuestionsItem): number {
+  const media = q.media as QuestionMedia | null;
+  const ms = q.timerAfterMedia ? media?.audio?.durationMs : null;
+  return Math.ceil((ms ?? READ_DELAY_DEFAULT_MS) / 1000);
+}
+
+/** The hint as `question:hint` carries it, shown on the projection; it plays nothing here. */
+function liveHint(
+  hint: NonNullable<QuizDetailDtoQuestionsItem['hint']>,
+  questionIndex: number,
+  url: MediaResolver,
+): QuestionHintPayload {
+  return {
+    kind: 'hint',
+    questionIndex,
+    text: hint.text ?? '',
+    ...(hint.imageMediaId ? { image: { url: url(hint.imageMediaId) } } : {}),
+    ...(hint.videoMediaId ? { video: { url: url(hint.videoMediaId), gainDb: 0 } } : {}),
+    penaltyPct: hint.penaltyPct,
+    revealedAt: Date.now(),
+    shown: true,
+  };
 }
 
 /**
@@ -94,22 +193,20 @@ function liveQuestion(
     type: q.type as QuestionStartPayload['type'],
     prompt: q.prompt,
     media: live,
-    ...(live.audio || live.visual?.kind === 'video'
-      ? { audioTarget: q.audioTarget ?? AUDIO_TARGET_DEFAULT }
-      : {}),
+    ...(live.audio || live.visual?.kind === 'video' ? { audioTarget: AUDIO_TARGET_DEFAULT } : {}),
     options:
       q.options.length > 0
         ? q.options.map(
             (o): PublicOption => ({
               id: o.id,
-              text: q.type === 'image_choice' ? null : o.text,
+              text: capsOf(q).mediaOptions ? null : o.text,
               color: o.color as PublicOption['color'],
               shape: o.shape as PublicOption['shape'],
               media: o.mediaId ? { url: url(o.mediaId), kind: 'image', alt: o.alt } : null,
             }),
           )
         : undefined,
-    multiSelect: q.type === 'image_choice' ? q.multiSelect : undefined,
+    multiSelect: severalRightIsSet(q.type) ? q.multiSelect : undefined,
     timeLimitS: q.timeLimitS,
     basePoints: basePointsFor(q.pointsMode),
     scoring: q.scoring as QuestionStartPayload['scoring'],
@@ -161,25 +258,12 @@ function revealOf(
   q: QuizDetailDtoQuestionsItem,
   live: QuestionStartPayload,
 ): QuestionRevealPayload {
-  const byOption = q.type !== 'ordering' && q.type !== 'numeric' && q.type !== 'text_input';
-  const reveal: QuestionRevealPayload = {
-    distribution: byOption
-      ? Object.fromEntries((live.options ?? []).map((o) => [o.id, 0]))
-      : { correct: 0, incorrect: 0 },
+  const caps = capsOf(q);
+  return {
+    // What is right, as its answer mode says it.
+    ...answerModeModel(caps.answerMode).reveal(q, live, caps),
     ...(q.answerExplanation ? { answerExplanation: q.answerExplanation } : {}),
   };
-  if (q.type === 'ordering') {
-    reveal.correctValue = [...q.options]
-      .sort((a, b) => (a.correctOrderIndex ?? 0) - (b.correctOrderIndex ?? 0))
-      .map((o) => o.id);
-  } else if (q.type === 'numeric') {
-    if (q.numericValue != null) reveal.correctValue = Number(q.numericValue);
-  } else if (q.type === 'text_input') {
-    reveal.correctValue = q.acceptedAnswers.map((a) => a.normalized || normalizeAnswer(a.text));
-  } else if (q.type !== 'poll') {
-    reveal.correctOptionIds = q.options.filter((o) => o.isCorrect).map((o) => o.id);
-  }
-  return reveal;
 }
 
 function liveStyle(style: MediaStyle, image: boolean): { style?: MediaStyle } {

@@ -1,11 +1,9 @@
-import type { Prisma } from '@prisma/client';
+import type { Prisma, Quiz } from '@prisma/client';
 import {
   mediaStyleSchema,
+  type StepZones,
+  questionFiftySchema,
   questionHintSchema,
-  AUDIO_TARGET_DEFAULT,
-  type AudioTarget,
-  LOUDNESS_TARGET_LUFS,
-  type LoudnessTarget,
   MEDIA_TAIL_DEFAULT_S,
 } from '@quiz-dock/contracts';
 import { ZodError } from 'zod';
@@ -13,7 +11,13 @@ import {
   type QuestionContent,
   questionContentSchema,
 } from '../../questions/dto/question-content.schema';
-import { QUESTION_MEDIA_INCLUDE } from '../../questions/question-media';
+import {
+  loadStepRows,
+  type QuestionView,
+  type SlideView,
+  splitSteps,
+  type StepRow,
+} from '../../steps/step-rows';
 import { type SlideContent, slideContentSchema } from '../../slides/dto/slide-content.schema';
 import {
   BUNDLE_FORMAT,
@@ -28,20 +32,31 @@ import {
 import { instanceLanguage } from '../../common/instance-language';
 import { mediaUrl } from '../../media/media.config';
 
-/** Rows needed to export a quiz, in the shape `prisma.quiz.findFirst` returns with this include. */
-export const EXPORT_INCLUDE = {
-  questions: {
-    orderBy: { orderIndex: 'asc' },
-    include: {
-      options: { orderBy: { orderIndex: 'asc' } },
-      acceptedAnswers: true,
-      ...QUESTION_MEDIA_INCLUDE,
-    },
-  },
-  slides: { orderBy: { orderIndex: 'asc' } },
-} satisfies Prisma.QuizInclude;
+/**
+ * A quiz with what its export reads: its steps as its questions and slides, and as
+ * they are stored (`steps`), for what only a step holds (`step-bundle.ts`).
+ */
+export type ExportableQuiz = Quiz & {
+  questions: QuestionView[];
+  slides: SlideView[];
+  steps?: StepRow[];
+};
 
-export type ExportableQuiz = Prisma.QuizGetPayload<{ include: typeof EXPORT_INCLUDE }>;
+/** The quizzes matching `where`, ready to export (their steps read). */
+export async function loadExportable(
+  db: Pick<Prisma.TransactionClient, 'quiz' | 'step'>,
+  where: Prisma.QuizWhereInput,
+): Promise<ExportableQuiz[]> {
+  const quizzes = await db.quiz.findMany({ where });
+  const steps = await loadStepRows(
+    db,
+    quizzes.map((q) => q.id),
+  );
+  return quizzes.map((q) => {
+    const rows = steps.get(q.id)!;
+    return { ...q, ...splitSteps(rows), steps: rows };
+  });
+}
 
 /** Inline images typed in Markdown fields point at the media route (`components/markdown.tsx`). */
 const MEDIA_URL_RE = /\/api\/v1\/media\/([0-9A-Za-z]{26})/g;
@@ -92,13 +107,13 @@ function walkBlocks(blocks: unknown, visit: (b: Record<string, unknown>) => void
 // Export: rows → bundle
 // ---------------------------------------------------------------------------
 
-type PathFor = (mediaId: string) => string;
+export type PathFor = (mediaId: string) => string;
 
-function mdOut(text: string, pathFor: PathFor): string {
+export function mdOut(text: string, pathFor: PathFor): string {
   return text.replace(MEDIA_URL_RE, (_m, id: string) => pathFor(id));
 }
 
-function blocksOut(blocks: unknown, pathFor: PathFor): unknown {
+export function blocksOut(blocks: unknown, pathFor: PathFor): unknown {
   if (Array.isArray(blocks)) return blocks.map((b) => blocksOut(b, pathFor));
   if (!blocks || typeof blocks !== 'object') return blocks;
   const b = blocks as Record<string, unknown>;
@@ -151,6 +166,13 @@ export function collectMediaIds(quiz: ExportableQuiz): Set<string> {
       if (b.type === 'text' && typeof b.md === 'string') scan(b.md);
     });
   }
+  // What an element holds that no question nor slide says (a kind of later).
+  for (const step of quiz.steps ?? []) {
+    for (const element of step.elements) {
+      add(element.visualMediaId);
+      add(element.audioMediaId);
+    }
+  }
   return ids;
 }
 
@@ -198,6 +220,26 @@ function stepBackgroundIn(it: {
   };
 }
 
+/** A step's answers, as a bundle says them. */
+export function optionsOut(
+  options: StepRow['options'],
+  pathFor: PathFor,
+): NonNullable<QuestionBundleItem['options']> {
+  return options.map((o) => {
+    const out: NonNullable<QuestionBundleItem['options']>[number] = {
+      color: o.color,
+      shape: o.shape,
+      isCorrect: o.isCorrect,
+    };
+    if (o.text) out.text = mdOut(o.text, pathFor);
+    if (o.mediaId) out.media = pathFor(o.mediaId);
+    if (o.alt) out.alt = o.alt;
+    if (o.correctOrderIndex !== null) out.correctOrderIndex = o.correctOrderIndex;
+    if (o.struck) out.struck = true;
+    return out;
+  });
+}
+
 function questionOut(
   q: ExportableQuiz['questions'][number],
   pathFor: PathFor,
@@ -234,7 +276,6 @@ function questionOut(
   }
   if (q.scoring !== 'standard') item.scoring = q.scoring;
   if (q.revealDelayS !== null) item.revealDelayS = q.revealDelayS;
-  if (q.audioTarget) item.audioTarget = q.audioTarget;
   if (q.waveformSize && q.waveformSize !== 'M') item.waveformSize = q.waveformSize;
   if (q.mediaPosition && q.mediaPosition !== 'bottom') item.mediaPosition = q.mediaPosition;
   const style = mediaStyleSchema.safeParse(q.mediaStyle ?? {});
@@ -250,24 +291,13 @@ function questionOut(
       ...(audioMediaId ? { audio: pathFor(audioMediaId) } : {}),
     };
   }
+  const fifty = questionFiftySchema.safeParse(q.fifty);
+  if (fifty.success) item.fifty = fifty.data;
   if (q.timerAfterMedia) item.timerAfterMedia = true;
   if (q.numericValue !== null) item.numericValue = Number(q.numericValue);
   if (q.numericTolerance !== null) item.numericTolerance = Number(q.numericTolerance);
   if (q.multiSelect) item.multiSelect = true;
-  if (q.options.length > 0) {
-    item.options = q.options.map((o) => {
-      const out: NonNullable<QuestionBundleItem['options']>[number] = {
-        color: o.color,
-        shape: o.shape,
-        isCorrect: o.isCorrect,
-      };
-      if (o.text) out.text = mdOut(o.text, pathFor);
-      if (o.mediaId) out.media = pathFor(o.mediaId);
-      if (o.alt) out.alt = o.alt;
-      if (o.correctOrderIndex !== null) out.correctOrderIndex = o.correctOrderIndex;
-      return out;
-    });
-  }
+  if (q.options.length > 0) item.options = optionsOut(q.options, pathFor);
   if (q.acceptedAnswers.length > 0) item.acceptedAnswers = q.acceptedAnswers.map((a) => a.text);
   return item;
 }
@@ -313,7 +343,6 @@ function slideOut(
     if (s.waveformSize !== 'hidden') item.waveformSize = s.waveformSize;
   }
   if (s.displayDelayS !== null) item.displayDelayS = s.displayDelayS;
-  if (s.audioTarget) item.audioTarget = s.audioTarget;
   return item;
 }
 
@@ -346,31 +375,39 @@ export function toBundle(
   return {
     format: BUNDLE_FORMAT,
     version: bundleVersionOf(items, options.theme),
-    quiz: {
-      slug: slugOf(quiz),
-      namespace: quiz.namespace,
-      revision: quiz.revision,
-      updatedAt: quiz.updatedAt.toISOString(),
-      title: quiz.title,
-      description: quiz.description ? mdOut(quiz.description, pathFor) : null,
-      language: quiz.language,
-      domain: quiz.domain,
-      tags: quiz.tags,
-      license: quiz.license,
-      feedbackEnabled: quiz.feedbackEnabled,
-      mediaTailS: quiz.mediaTailS,
-      loudnessTargetLufs: quiz.loudnessTargetLufs as LoudnessTarget,
-      audioTarget: quiz.audioTarget,
-      cover: quiz.coverMediaId ? pathFor(quiz.coverMediaId) : null,
-    },
-    media: Object.fromEntries(
-      Object.entries(mediaMeta)
-        .map(([path, meta]) => [path, compactMeta(meta)] as const)
-        .filter(([, meta]) => Object.keys(meta).length > 0),
-    ),
+    quiz: quizOut(quiz, pathFor),
+    media: mediaOut(mediaMeta),
     ...(options.theme ? { theme: options.theme } : {}),
     items,
   };
+}
+
+/** What a bundle says of the quiz itself, whatever its version. */
+export function quizOut(quiz: Quiz, pathFor: PathFor) {
+  return {
+    slug: slugOf(quiz),
+    namespace: quiz.namespace,
+    revision: quiz.revision,
+    updatedAt: quiz.updatedAt.toISOString(),
+    title: quiz.title,
+    description: quiz.description ? mdOut(quiz.description, pathFor) : null,
+    language: quiz.language,
+    domain: quiz.domain,
+    tags: quiz.tags,
+    license: quiz.license,
+    feedbackEnabled: quiz.feedbackEnabled,
+    mediaTailS: quiz.mediaTailS,
+    cover: quiz.coverMediaId ? pathFor(quiz.coverMediaId) : null,
+  };
+}
+
+/** What a bundle says of its media files, the empty entries left out. */
+export function mediaOut(mediaMeta: Record<string, BundleMediaMeta>) {
+  return Object.fromEntries(
+    Object.entries(mediaMeta)
+      .map(([path, meta]) => [path, compactMeta(meta)] as const)
+      .filter(([, meta]) => Object.keys(meta).length > 0),
+  );
 }
 
 /** A media entry without its empty fields (an image with no alt has none left). */
@@ -400,8 +437,6 @@ export interface ImportedQuiz {
   language: string;
   feedbackEnabled: boolean;
   mediaTailS: number;
-  loudnessTargetLufs: LoudnessTarget;
-  audioTarget: AudioTarget;
   coverMediaId: string | null;
   /** Store fields, defaulted when the bundle predates them (`docs/quiz-bundle.md`). */
   slug: string;
@@ -411,8 +446,47 @@ export interface ImportedQuiz {
   tags: string[];
   license: string | null;
   questions: QuestionContent[];
-  /** `beforeQuestion` indexes `questions`; `null` anchors the slide at the end. */
-  slides: { content: SlideContent; beforeQuestion: number | null; orderIndex: number }[];
+  /** Each question's layout (version 11), by its index; absent when none has one. */
+  questionLayouts?: Array<string | null>;
+  /**
+   * `beforeQuestion` indexes `questions`; `null` anchors the slide at the end.
+   * `layout`: one kept beside its blocks (version 11); a slide laid out by its layout
+   * says it in its content, with its zones.
+   */
+  slides: {
+    content: SlideContent;
+    beforeQuestion: number | null;
+    orderIndex: number;
+    layout?: string;
+  }[];
+}
+
+/**
+ * A manifest as the import reads it: its questions and slides. One written as steps
+ * (version 11) is brought to them (`step-bundle.ts`), each step's layout kept beside,
+ * and the zones of a slide its layout lays out (null for every other step).
+ */
+export type ItemsBundle = QuizBundle & {
+  layouts?: Array<string | null>;
+  zones?: Array<StepZones | null>;
+};
+
+/** A layout's zones, their Markdown's files resolved to the media uploaded for them. */
+function zonesIn(zones: StepZones, idFor: IdFor): StepZones {
+  const md = (text: string | undefined) => (text ? mdIn(text, idFor) : text);
+  return {
+    ...zones,
+    ...(zones.text !== undefined ? { text: md(zones.text) } : {}),
+    ...(zones.source !== undefined ? { source: md(zones.source) } : {}),
+    ...(zones.columns
+      ? {
+          columns: zones.columns.map((column) => ({
+            ...column,
+            ...(column.text !== undefined ? { text: md(column.text) } : {}),
+          })),
+        }
+      : {}),
+  };
 }
 
 function mdIn(text: string, idFor: IdFor): string {
@@ -517,16 +591,24 @@ function parseOrThrow<T>(parse: () => T, item: number): T {
  * content schemas so a hand-written bundle obeys the same rules as the builder.
  */
 export function fromBundle(
-  bundle: QuizBundle,
+  bundle: ItemsBundle,
   idFor: IdFor,
   /** Kind of each uploaded media (a question's visual may be an image or a video). */
   kindFor: (path: string) => ImportedAsset['kind'] = () => 'image',
 ): ImportedQuiz {
   const questions: QuestionContent[] = [];
   const slides: ImportedQuiz['slides'] = [];
-  let pending: SlideContent[] = [];
+  const questionLayouts: Array<string | null> = [];
+  let pending: { content: SlideContent; layout: string | null }[] = [];
+  const placed = (
+    { content, layout }: (typeof pending)[number],
+    beforeQuestion: number | null,
+    orderIndex: number,
+  ) => ({ content, beforeQuestion, orderIndex, ...(layout ? { layout } : {}) });
   bundle.items.forEach((it, index) => {
+    const layout = bundle.layouts?.[index] ?? null;
     if (it.kind === 'slide') {
+      const zones = bundle.zones?.[index] ?? null;
       // A video holds a video, a sound a sound (#125); the one-sound rule is the schema's.
       if (
         (it.video && kindFor(it.video) !== 'video') ||
@@ -539,6 +621,8 @@ export function fromBundle(
         () =>
           slideContentSchema.parse({
             blocks: blocksIn(it.blocks ?? [], idFor),
+            // Laid out by its layout (version 11): its zones are its content.
+            ...(zones ? { layout, zones: zonesIn(zones, idFor) } : {}),
             mediaId: bg.image ? idFor(bg.image) : null,
             gradient: bg.gradient ?? null,
             backgroundStyle: bg.style,
@@ -550,14 +634,13 @@ export function fromBundle(
             videoSound: it.videoSound,
             audioMediaId: it.audio ? idFor(it.audio) : null,
             waveformSize: it.waveformSize,
-            audioTarget: it.audioTarget ?? null,
             textTone: bg.textTone,
             textOutline: it.textOutline,
             displayDelayS: it.displayDelayS,
           }),
         index,
       );
-      pending.push(content);
+      pending.push({ content, layout: zones ? null : layout });
       return;
     }
     // An answer's media is a picture.
@@ -579,7 +662,6 @@ export function fromBundle(
           textOutline: it.textOutline,
           timeLimitS: it.timeLimitS,
           revealDelayS: it.revealDelayS,
-          audioTarget: it.audioTarget ?? null,
           waveformSize: it.waveformSize,
           mediaPosition: it.mediaPosition,
           mediaStyle: it.mediaStyle ?? null,
@@ -593,6 +675,7 @@ export function fromBundle(
                 audioMediaId: it.hint.audio ? idFor(it.hint.audio) : null,
               }
             : null,
+          fifty: it.fifty ?? null,
           timerAfterMedia: it.timerAfterMedia,
           pointsMode: it.pointsMode,
           scoring: it.scoring,
@@ -607,20 +690,20 @@ export function fromBundle(
             shape: o.shape,
             isCorrect: o.isCorrect,
             correctOrderIndex: o.correctOrderIndex,
+            struck: !!o.struck,
           })),
           acceptedAnswers: (it.acceptedAnswers ?? []).map((text) => ({ text })),
         }),
       index,
     );
-    pending.forEach((content, orderIndex) =>
-      slides.push({ content, beforeQuestion: questions.length, orderIndex }),
+    pending.forEach((slide, orderIndex) =>
+      slides.push(placed(slide, questions.length, orderIndex)),
     );
     pending = [];
     questions.push(q);
+    questionLayouts.push(layout);
   });
-  pending.forEach((content, orderIndex) =>
-    slides.push({ content, beforeQuestion: null, orderIndex }),
-  );
+  pending.forEach((slide, orderIndex) => slides.push(placed(slide, null, orderIndex)));
   const { quiz } = bundle;
   return {
     title: quiz.title,
@@ -628,8 +711,6 @@ export function fromBundle(
     language: quiz.language ?? instanceLanguage(),
     feedbackEnabled: quiz.feedbackEnabled ?? true,
     mediaTailS: quiz.mediaTailS ?? MEDIA_TAIL_DEFAULT_S,
-    loudnessTargetLufs: quiz.loudnessTargetLufs ?? LOUDNESS_TARGET_LUFS,
-    audioTarget: quiz.audioTarget ?? AUDIO_TARGET_DEFAULT,
     coverMediaId: quiz.cover ? idFor(quiz.cover) : null,
     slug: quiz.slug ?? slugOf({ slug: null, title: quiz.title }),
     namespace: quiz.namespace ?? null,
@@ -638,6 +719,7 @@ export function fromBundle(
     tags: quiz.tags ?? [],
     license: quiz.license ?? null,
     questions,
+    ...(questionLayouts.some(Boolean) ? { questionLayouts } : {}),
     slides,
   };
 }

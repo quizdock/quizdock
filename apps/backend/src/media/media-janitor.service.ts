@@ -23,15 +23,30 @@ export interface SweepResult {
 export interface LastSweep extends SweepResult {
   /** ISO time the pass ended. */
   at: string;
+  /** The hourly pass with automatic clean-up on, or an administrator. */
+  by: 'auto' | 'admin';
 }
+
+/** What an administrator confirmed from the clean-up list. */
+export interface Review {
+  /** The unused media ticked. */
+  media: string[];
+  /** Whether the files on disk nothing points to go too. */
+  files: boolean;
+}
+
+/** `scheduled`: the hourly pass; `all`: everything unused, now; `review`: what was ticked. */
+type Pass = { kind: 'scheduled' } | { kind: 'all' } | { kind: 'review'; picked: Review };
 
 /**
  * The media housekeeping job: every hour, and once at start-up for whatever an
  * earlier run left behind, it moves the files of older media under their blob
- * name, deletes the media nothing uses any more, then the blobs no media holds
- * and the files on disk nothing points to. A save still releases the media it
- * replaced right away (`MediaService.releaseUnused`); this job catches the rest.
- * It deletes nothing while the database holds a newer release's data (a rollback).
+ * name and reads the sizes not read yet. It deletes only when an administrator
+ * asks — what they ticked in the clean-up list (`review`), or everything unused
+ * (`run(true)`) — or, once they turned automatic clean-up on, at each hourly
+ * pass: the media nothing uses any more, then the blobs no media holds and the
+ * files on disk nothing points to. It deletes nothing while the database holds
+ * a newer release's data (a rollback).
  */
 @Injectable()
 export class MediaJanitor implements OnModuleDestroy {
@@ -76,11 +91,22 @@ export class MediaJanitor implements OnModuleDestroy {
 
   /**
    * One pass, unless another instance had this hour's or one is running. Asked
-   * for by an administrator (`now`), it skips the hourly turn but still waits
-   * for no other pass to run. Never throws.
+   * for by an administrator (`now`), it deletes everything unused and skips the
+   * hourly turn, but still waits for no other pass to run. Never throws.
    */
   async run(now = false): Promise<SweepResult | null> {
-    const pass = this.pass(now);
+    return this.track(this.pass(now ? { kind: 'all' } : { kind: 'scheduled' }));
+  }
+
+  /**
+   * Deletes what an administrator ticked in the clean-up list, each media checked
+   * again first. `null` when another pass is running. Never throws.
+   */
+  async review(picked: Review): Promise<(SweepResult & { deleted: string[] }) | null> {
+    return this.track(this.pass({ kind: 'review', picked }));
+  }
+
+  private async track<T>(pass: Promise<T>): Promise<T> {
     this.current = pass;
     try {
       return await pass;
@@ -89,10 +115,10 @@ export class MediaJanitor implements OnModuleDestroy {
     }
   }
 
-  private async pass(now: boolean): Promise<SweepResult | null> {
+  private async pass(mode: Pass): Promise<(SweepResult & { deleted: string[] }) | null> {
     let running = false;
     try {
-      if (!now) {
+      if (mode.kind === 'scheduled') {
         const turn = await this.redis.set(
           MEDIA_SWEEP_LOCK,
           '1',
@@ -105,10 +131,19 @@ export class MediaJanitor implements OnModuleDestroy {
       running =
         (await this.redis.set(MEDIA_SWEEP_RUNNING, '1', 'PX', RUNNING_TTL_MS, 'NX')) !== null;
       if (!running) return null;
-      const adopted = await this.adoptLegacyFiles();
-      await this.media
-        .fillDimensions()
-        .catch((err: Error) => this.log.warn(`Reading media sizes skipped: ${err.message}`));
+      // The work that deletes nothing belongs to the passes that are not a review.
+      const adopted = mode.kind === 'review' ? 0 : await this.adoptLegacyFiles();
+      if (mode.kind !== 'review') {
+        await this.media
+          .fillDimensions()
+          .catch((err: Error) => this.log.warn(`Reading media sizes skipped: ${err.message}`));
+      }
+      // Off by default: then the hourly pass deletes nothing, and leaves no last clean-up.
+      if (mode.kind === 'scheduled' && !(await this.media.autoCleanup())) {
+        if (adopted > 0)
+          this.log.log(`Media sweep: ${adopted} older files moved to shared storage`);
+        return { adopted, media: 0, blobs: 0, files: 0, deleted: [] };
+      }
       // After a rollback, a newer release's data may hold media this one sees as unused.
       const newer = await this.media.newerData();
       if (newer.length > 0) {
@@ -117,19 +152,29 @@ export class MediaJanitor implements OnModuleDestroy {
         );
       }
       const paused = newer.length > 0;
-      const media = paused ? 0 : await this.media.sweepOrphans();
-      const blobs = paused ? 0 : await this.media.sweepUnusedBlobs();
-      const files = paused ? 0 : await this.media.purgeStrayFiles();
+      const deleted = paused
+        ? []
+        : mode.kind === 'review'
+          ? await this.media.deleteUnused(mode.picked.media)
+          : await this.media.deleteUnused(await this.media.unusedMedia());
+      const files = !paused && (mode.kind !== 'review' || mode.picked.files);
+      const blobs = files ? await this.media.sweepUnusedBlobs() : 0;
+      const stray = files ? await this.media.purgeStrayFiles() : 0;
+      const media = deleted.length;
       if (adopted > 0) this.log.log(`Media sweep: ${adopted} older files moved to shared storage`);
-      if (media + blobs + files > 0) {
+      if (media + blobs + stray > 0) {
         this.log.log(
-          `Media sweep: ${media} unused media, ${blobs} unused files, ${files} stray files deleted`,
+          `Media sweep: ${media} unused media, ${blobs} unused files, ${stray} stray files deleted`,
         );
       }
-      const result = { adopted, media, blobs, files };
-      const last: LastSweep = { ...result, at: new Date().toISOString() };
+      const result = { adopted, media, blobs, files: stray };
+      const last: LastSweep = {
+        ...result,
+        at: new Date().toISOString(),
+        by: mode.kind === 'scheduled' ? 'auto' : 'admin',
+      };
       await this.redis.set(MEDIA_SWEEP_LAST, JSON.stringify(last));
-      return result;
+      return { ...result, deleted };
     } catch (err) {
       this.log.warn(`Media sweep skipped: ${(err as Error).message}`);
       return null;

@@ -5,7 +5,7 @@ import { GameService } from './game.service';
 import { answerStats } from './player-stats';
 import type { RankedPlayer } from './results';
 import { buildRevealCommon } from './reveal';
-import type { AnswerRecord, GameMeta, QuizSnapshot } from './game.types';
+import type { AnswerRecord, GameMeta, QuestionHintStats, QuizSnapshot } from './game.types';
 
 /**
  * Rétention par défaut d'une session archivée (suivi individuel). Valeur de départ
@@ -80,12 +80,22 @@ export class SessionArchiveService {
       const lastShown = opts.interrupted
         ? Math.max(meta.currentIndex, 0)
         : snapshot.questions.length - 1;
-      const questionStats = this.buildQuestionStats(snapshot, answersByIndex).filter(
+      const hintsAt = await this.game.hintsAt(meta.id);
+      const questionStats = this.buildQuestionStats(snapshot, answersByIndex, hintsAt).filter(
         (s) => s.orderIndex <= lastShown,
       );
       const playerAgg = this.aggregatePlayers(ranked, snapshot, answersByIndex);
 
       await this.prisma.$transaction(async (tx) => {
+        // The game played the quiz as frozen at its start; a question deleted since has no
+        // step to point to (its results read the snapshot). Those still there are held
+        // until the archive is written: none is deleted under it.
+        const ids = snapshot.questions.map((q) => q.id);
+        const held = await tx.$queryRaw<{ id: string }[]>`
+          SELECT "id" FROM "step" WHERE "id" = ANY(${ids}::char(26)[]) FOR KEY SHARE`;
+        const stepOf = (id: string | null | undefined) =>
+          held.some((s) => s.id === id) ? (id as string) : null;
+
         const created = await tx.gameSessionLog.create({ data: session });
 
         // Résultats par participant : créés un à un pour récupérer les id (rattachement
@@ -104,7 +114,11 @@ export class SessionArchiveService {
 
         if (questionStats.length > 0) {
           await tx.questionResultStat.createMany({
-            data: questionStats.map((s) => ({ sessionLogId: created.id, ...s })),
+            data: questionStats.map((s) => ({
+              sessionLogId: created.id,
+              ...s,
+              stepId: stepOf(s.stepId),
+            })),
           });
         }
 
@@ -118,7 +132,11 @@ export class SessionArchiveService {
           // In batches, one after the other: one large insert is split by Prisma into
           // queries sent at once on the transaction's single connection.
           for (let i = 0; i < answerRows.length; i += ANSWER_BATCH) {
-            await tx.answerLog.createMany({ data: answerRows.slice(i, i + ANSWER_BATCH) });
+            await tx.answerLog.createMany({
+              data: answerRows
+                .slice(i, i + ANSWER_BATCH)
+                .map((row) => ({ ...row, stepId: stepOf(row.stepId) })),
+            });
           }
         }
         // A large room with every answer kept takes seconds: past Prisma's default 5 s,
@@ -191,6 +209,7 @@ export class SessionArchiveService {
   private buildQuestionStats(
     snapshot: QuizSnapshot,
     answersByIndex: Map<number, Map<string, AnswerRecord>>,
+    hintsAt: Map<string, number> = new Map(),
   ): Omit<Prisma.QuestionResultStatUncheckedCreateInput, 'sessionLogId'>[] {
     return snapshot.questions.map((q) => {
       const recs = [...(answersByIndex.get(q.orderIndex)?.values() ?? [])];
@@ -198,13 +217,14 @@ export class SessionArchiveService {
       const totalMs = recs.reduce((sum, r) => sum + r.tMs, 0);
       const { distribution } = buildRevealCommon(q, recs);
       return {
-        questionId: q.id,
+        stepId: q.id,
         orderIndex: q.orderIndex,
         correctCount: correct,
         answerCount: recs.length,
         successRate: new Prisma.Decimal(recs.length > 0 ? correct / recs.length : 0),
         avgResponseMs: recs.length > 0 ? Math.round(totalMs / recs.length) : null,
         distribution: distribution as Prisma.InputJsonValue,
+        hints: (hintStatsOf(q, recs, hintsAt) as Prisma.InputJsonValue | null) ?? Prisma.JsonNull,
       };
     });
   }
@@ -253,7 +273,7 @@ export class SessionArchiveService {
         rows.push({
           sessionLogId,
           playerResultLogId,
-          questionId: q.id,
+          stepId: q.id,
           orderIndex: q.orderIndex,
           answerValue: rec.answer as Prisma.InputJsonValue,
           isCorrect: rec.isCorrect,
@@ -265,4 +285,41 @@ export class SessionArchiveService {
     }
     return rows;
   }
+}
+
+/**
+ * What a question's hint and 50:50 cost (SPECIFICATIONS-HINTS), for its report: when each
+ * came (ms after the answers opened), how many answers came after it, the points they lost;
+ * and how many answers the 50:50 struck. Null when neither came.
+ */
+export function hintStatsOf(
+  q: QuizSnapshot['questions'][number],
+  recs: AnswerRecord[],
+  hintsAt: Map<string, number>,
+): QuestionHintStats | null {
+  const hintAt = hintsAt.get(`h${q.orderIndex}`);
+  const fiftyAt = hintsAt.get(`f${q.orderIndex}`);
+  const sum = (pick: (r: AnswerRecord) => number) => recs.reduce((n, r) => n + pick(r), 0);
+  const stats: QuestionHintStats = {
+    ...(q.hint && hintAt !== undefined
+      ? {
+          hint: {
+            atMs: hintAt,
+            after: recs.filter((r) => r.hinted).length,
+            lost: sum((r) => r.hintLost ?? 0),
+          },
+        }
+      : {}),
+    ...(q.fifty && fiftyAt !== undefined
+      ? {
+          fifty: {
+            atMs: fiftyAt,
+            after: recs.filter((r) => r.fiftied).length,
+            lost: sum((r) => r.fiftyLost ?? 0),
+            struck: q.fifty.struck.length,
+          },
+        }
+      : {}),
+  };
+  return stats.hint || stats.fifty ? stats : null;
 }

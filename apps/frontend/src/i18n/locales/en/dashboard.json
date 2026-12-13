@@ -94,10 +94,41 @@
         "empty_database": "The database holds no media but the volume holds files: nothing is purged. Check that the database and the media volume belong together.",
         "database_older": "Some media have lost their file: the database looks older than the media volume (restored alone?). Stored files are kept until they match."
       },
-      "lastRun": "Last pass {{ago}}",
-      "neverRun": "No pass yet since the backend started.",
-      "runNow": "Run now",
-      "done": "Done: {{adopted}} moved, {{media}} media, {{blobs}} files and {{files}} stray files deleted.",
+      "lastRun": {
+        "auto": "Last clean-up {{ago}}, automatic",
+        "admin": "Last clean-up {{ago}}, by an administrator",
+        "unknown": "Last clean-up {{ago}}"
+      },
+      "neverRun": "No clean-up yet.",
+      "review": "Review and clean up…",
+      "auto": {
+        "label": "Automatic clean-up",
+        "on": "On: every hour, what nothing uses is deleted without asking.",
+        "off": "Off: nothing is deleted until you review the list.",
+        "confirmTitle": "Clean up without asking?",
+        "risk": "Every hour, the media nothing has used for a day are deleted without being shown to you first.",
+        "forGood": "Deleted for good: no copy is kept, nothing brings them back.",
+        "confirm": "Turn on",
+        "keepOff": "Keep it off",
+        "failed": "The setting could not be changed."
+      },
+      "list": {
+        "title": "Media nothing uses",
+        "hint": "Untick what to keep. A media used again since this list opened is kept anyway.",
+        "summary": "{{picked}} of {{count}} · {{size}}",
+        "files": "Files on disk with no media",
+        "filesSummary_one": "{{count}} file · {{size}}",
+        "filesSummary_other": "{{count}} files · {{size}}",
+        "empty": "Nothing to clean up: every media is used, or still within its day of grace.",
+        "delete_one": "Delete {{count}} item · frees {{size}}",
+        "delete_other": "Delete {{count}} items · frees {{size}}",
+        "nothing": "Nothing to delete",
+        "tick": "Delete {{name}}",
+        "shared": "its file stays: another media holds it",
+        "play": "Play {{name}}",
+        "pause": "Pause {{name}}"
+      },
+      "cleaned": "Deleted: {{media}} media, {{files}} files on disk.",
       "busy": "A pass is already running: try again in a moment.",
       "failed": "The clean-up could not run."
     },

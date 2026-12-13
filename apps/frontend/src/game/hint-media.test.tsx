@@ -17,6 +17,7 @@ afterEach(() => {
 });
 
 const out = {
+  kind: 'hint' as const,
   questionIndex: 2,
   text: 'Regardez',
   penaltyPct: 25,

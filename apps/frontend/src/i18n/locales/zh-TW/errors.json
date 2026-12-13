@@ -143,7 +143,14 @@
     },
     "hint_empty": "提示需要文字或圖片。",
     "hint_two_visuals": "提示只能顯示圖片或影片，不能兩者都有。",
-    "hint_two_sounds": "提示的影片自帶聲音：不能再加其他音訊。"
+    "hint_two_sounds": "提示的影片自帶聲音：不能再加其他音訊。",
+    "fifty": {
+      "not_allowed": "50:50 只能刪去單選、多選或圖片選擇題的選項。",
+      "struck_without": "只有 50:50 能刪去選項。",
+      "struck_correct": "50:50 永遠不會刪去正確選項。",
+      "none_struck": "50:50 還沒有刪去任何選項。",
+      "one_wrong_stays": "50:50 至少保留一個錯誤選項。"
+    }
   },
   "validation": "部分欄位無效。",
   "internal": "內部錯誤。",
@@ -181,7 +188,14 @@
     "empty": "投影片沒有任何內容：請加入標題、文字、圖片、背景或影片。",
     "not_found": "此投影片已不存在：它已被刪除。",
     "incomplete_in_ready_quiz": "此測驗已發布：請先改回草稿，才能儲存不顯示任何內容的投影片。",
-    "two_visuals": "簡報只能顯示圖片或影片，不能兩者都有。"
+    "two_visuals": "簡報只能顯示圖片或影片，不能兩者都有。",
+    "layout_unknown": "此投影片版面配置不存在。",
+    "layout_with_blocks": "使用版面配置的投影片不能同時擁有自己的區塊。",
+    "zones_without_layout": "投影片需要版面配置才能放置其區域。",
+    "zone_unknown": "此版面配置沒有該區域。"
+  },
+  "step": {
+    "unsupported": "套件中的此項包含此版本無法讀取的內容。"
   },
   "record": {
     "not_found": "此項目已不存在：在此期間已被刪除。",
@@ -252,5 +266,10 @@
     "duplicate_quiz": "一個測驗在選集中只能出現一次。",
     "quiz_not_found": "無法新增該測驗：它既不是你的，也未與你分享。",
     "nothing_to_save": "這個房間沒有示範過可儲存到選集的測驗。"
+  },
+  "music": {
+    "name_invalid": "設定名稱為 1 到 60 個字元。",
+    "name_taken": "您已有同名的設定。",
+    "not_found": "此音樂設定已不存在。"
   }
 }

@@ -94,10 +94,41 @@
         "empty_database": "Veritabanında medya kaydı yok ancak veri biriminde medya dosyaları var. Dosyalar silinmeyecek. Veritabanı ve medya biriminin aynı yedeğe ait olduğunu kontrol edin.",
         "database_older": "Bazı medya kayıtlarının dosyaları eksik. Veritabanı medya biriminden daha eski olabilir. Eşleşme sağlanana kadar mevcut dosyalar silinmeyecek."
       },
-      "lastRun": "Son tarama: {{ago}}",
-      "neverRun": "Sunucu başladığından beri henüz tarama yapılmadı.",
-      "runNow": "Şimdi çalıştır",
-      "done": "Tamamlandı: {{adopted}} dosya taşındı; {{media}} medya kaydı, {{blobs}} medya dosyası ve {{files}} sahipsiz dosya silindi.",
+      "lastRun": {
+        "auto": "Son temizlik {{ago}}, otomatik",
+        "admin": "Son temizlik {{ago}}, bir yönetici tarafından",
+        "unknown": "Son temizlik {{ago}}"
+      },
+      "neverRun": "Henüz temizlik yapılmadı.",
+      "review": "Gözden geçir ve temizle…",
+      "auto": {
+        "label": "Otomatik temizlik",
+        "on": "Açık: her saat, hiçbir şeyin kullanmadığı şeyler sorulmadan silinir.",
+        "off": "Kapalı: listeyi gözden geçirene kadar hiçbir şey silinmez.",
+        "confirmTitle": "Sormadan temizlensin mi?",
+        "risk": "Her saat, bir gündür hiçbir şeyin kullanmadığı medyalar size önceden gösterilmeden silinir.",
+        "forGood": "Kalıcı olarak silinir: kopya tutulmaz, hiçbir şey onları geri getirmez.",
+        "confirm": "Aç",
+        "keepOff": "Kapalı kalsın",
+        "failed": "Ayar değiştirilemedi."
+      },
+      "list": {
+        "title": "Hiçbir şeyin kullanmadığı medyalar",
+        "hint": "Saklamak istediklerinizin işaretini kaldırın. Bu liste açıldıktan sonra yeniden kullanılan bir medya yine de saklanır.",
+        "summary": "{{count}} içinden {{picked}} · {{size}}",
+        "files": "Diskte medyası olmayan dosyalar",
+        "filesSummary_one": "{{count}} dosya · {{size}}",
+        "filesSummary_other": "{{count}} dosya · {{size}}",
+        "empty": "Temizlenecek bir şey yok: her medya kullanılıyor ya da hâlâ bekleme gününde.",
+        "delete_one": "{{count}} öğeyi sil · {{size}} boşaltır",
+        "delete_other": "{{count}} öğeyi sil · {{size}} boşaltır",
+        "nothing": "Silinecek bir şey yok",
+        "tick": "{{name}} silinsin",
+        "shared": "dosyası kalır: başka bir medya onu tutuyor",
+        "play": "{{name}} oynat",
+        "pause": "{{name}} duraklat"
+      },
+      "cleaned": "Silindi: {{media}} medya, diskte {{files}} dosya.",
       "busy": "Tarama zaten çalışıyor. Biraz sonra tekrar deneyin.",
       "failed": "Temizleme işlemi yürütülemedi."
     },

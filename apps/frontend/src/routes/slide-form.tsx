@@ -14,7 +14,6 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import type {
-  AudioTarget,
   MediaPosition,
   MediaStyle,
   WaveformSize,
@@ -23,8 +22,10 @@ import type {
   SlideGradient,
   SlideTextTone,
   BackgroundStyle,
+  StepZones,
 } from '@quiz-dock/contracts';
 import {
+  layoutBlocks,
   MEDIA_TAIL_DEFAULT_S,
   type quizVariables,
   slideContentSchema,
@@ -59,18 +60,22 @@ import {
   BlockEditor,
   SlideMediaContext,
   SortableBlock,
-  blockId,
   complete,
   holdsMedia,
 } from './slide-blocks';
-import { type SlideLayoutId, applyLayout } from './slide-layouts';
+import { PLACE_LAYOUT, type SlideLayoutId, applyLayout, blocksEmpty } from './slide-layouts';
 import { SlideLayoutsButton } from './slide-layouts-modal';
+import { layoutHoldsMedia, placeAfter, zonesToSave } from './slide-zones';
+import { SlideZonesEditor } from './slide-zones-editor';
 import { appConfig } from '../config';
 
 /** The engine's display time of a slide in automatic mode, when the instance says none. */
 const AUTO_ADVANCE_DEFAULT_S = 5;
 
 interface FormValues extends SlideMediaValue {
+  /** Its layout and every zone written (SPECIFICATIONS-STEP-MODEL §5); null: written with blocks. */
+  layout: SlideLayoutId | null;
+  zones: StepZones;
   blocks: SlideBlock[];
   mediaId: string | null;
   gradient: SlideGradient | null;
@@ -80,10 +85,13 @@ interface FormValues extends SlideMediaValue {
 }
 
 function initialValues(s?: QuizDetailDtoSlidesItem): FormValues {
+  // A new slide takes a layout; one written with blocks stays so.
+  const layout = s ? ((s.layout as SlideLayoutId | null | undefined) ?? null) : 'title';
   return {
-    blocks: (s?.blocks as SlideBlock[] | undefined) ?? [
-      { type: 'heading', id: blockId(), text: '', level: 1 },
-    ],
+    layout,
+    zones: (s?.zones as StepZones | null | undefined) ?? {},
+    // A layout's blocks are drawn from its zones: none of its own.
+    blocks: layout ? [] : ((s?.blocks as SlideBlock[] | undefined) ?? []),
     mediaId: s?.mediaId ?? null,
     gradient: (s?.gradient as SlideGradient | null | undefined) ?? null,
     imageMediaId: s?.imageMediaId ?? null,
@@ -94,7 +102,6 @@ function initialValues(s?: QuizDetailDtoSlidesItem): FormValues {
     videoSound: s?.videoSound ?? true,
     audioMediaId: s?.audioMediaId ?? null,
     waveformSize: (s?.waveformSize as WaveformSize | undefined) ?? 'hidden',
-    audioTarget: (s?.audioTarget as AudioTarget | null | undefined) ?? null,
     textTone: (s?.textTone as SlideTextTone | undefined) ?? 'light',
     textOutline: s?.textOutline ?? true,
     backgroundStyle: (s?.backgroundStyle as BackgroundStyle | null | undefined) ?? null,
@@ -161,7 +168,12 @@ export function SlideForm({
   // Draft kept in localStorage until saved or discarded (survives reload / closed tab).
   const draftKey = formDraftKey(quizId, 'slide', slide?.id ?? null);
   const [restored, setRestored] = useState(() => loadDraft<FormValues>(draftKey));
-  const [values, setValues] = useState<FormValues>(restored ?? initial);
+  // A draft kept before slides took a layout has none: it is one of blocks.
+  const [values, setValues] = useState<FormValues>(() =>
+    restored
+      ? { ...restored, layout: restored.layout ?? null, zones: restored.zones ?? {} }
+      : initial,
+  );
   const formDirty = useFormDraft(draftKey, initial, values, onDirtyChange);
   // Back to what was loaded: the draft goes with the changes.
   const discardDraft = () => {
@@ -178,7 +190,10 @@ export function SlideForm({
   };
 
   const payload = () => ({
-    blocks: complete(values.blocks),
+    // Its layout and its zones in place of blocks, or the blocks it was written with.
+    ...(values.layout
+      ? { blocks: [], layout: values.layout, zones: zonesToSave(values.layout, values.zones) }
+      : { blocks: complete(values.blocks) }),
     mediaId: values.mediaId,
     gradient: values.gradient,
     // One visual: a picture left beside a video goes.
@@ -190,7 +205,6 @@ export function SlideForm({
     videoSound: values.videoSound,
     audioMediaId: values.videoMediaId && values.videoSound ? null : values.audioMediaId,
     waveformSize: values.waveformSize,
-    audioTarget: values.audioTarget,
     textTone: values.textTone,
     textOutline: values.textOutline,
     backgroundStyle: values.backgroundStyle,
@@ -276,6 +290,54 @@ export function SlideForm({
   const issues = [...errors, ...(checked ? issuesAsWarnings(slideIssues(payload())) : [])];
   const issuesAt = (field: string) => issuesFor(issues, field);
 
+  // ── layout ──
+  // The last change of layout, to take back: nothing written is lost, its place may be.
+  const [layoutUndo, setLayoutUndo] = useState<Pick<
+    FormValues,
+    'layout' | 'zones' | 'blocks' | 'mediaPosition'
+  > | null>(null);
+  useEffect(() => {
+    if (!layoutUndo) return;
+    const timer = window.setTimeout(() => setLayoutUndo(null), UNDO_MS);
+    return () => window.clearTimeout(timer);
+  }, [layoutUndo]);
+  const laidOut = (next: Partial<FormValues>) => {
+    setLayoutUndo({
+      layout: values.layout,
+      zones: values.zones,
+      blocks: values.blocks,
+      mediaPosition: values.mediaPosition,
+    });
+    patch(next);
+  };
+  /** A layout picked: the media's place, or the arrangement the slide stores from now on. */
+  const applyPicked = (id: SlideLayoutId) => {
+    const place = PLACES.find((p) => PLACE_LAYOUT[p] === id);
+    if (place) {
+      // A slide written with blocks moves its media block; one with a layout sets the position.
+      if (!values.layout) patch(applyLayout(id, values.blocks, NO_TEXTS));
+      else if (place !== values.mediaPosition) laidOut({ mediaPosition: place });
+      return;
+    }
+    if (id === values.layout) return;
+    const empty = (zone: string | undefined) => !zone?.trim();
+    laidOut({
+      layout: id,
+      blocks: [],
+      // The welcome's words, where nothing is written yet.
+      zones:
+        id === 'welcome'
+          ? {
+              ...values.zones,
+              ...(empty(values.zones.title) ? { title: t('slideLayouts.welcomeTitle') } : {}),
+              ...(empty(values.zones.text) ? { text: t('slideLayouts.welcomeText') } : {}),
+            }
+          : values.zones,
+      mediaPosition: placeAfter(values.layout, id, values.mediaPosition),
+    });
+  };
+  const inLayout = !!values.layout && layoutHoldsMedia(values.layout);
+
   // ── blocks ──
   const removeBlock = (id: string) => {
     setUndo(values.blocks);
@@ -318,7 +380,7 @@ export function SlideForm({
       values.mediaPosition === 'behind' || values.mediaPosition === 'alone'
         ? values.mediaPosition
         : ('content' as const),
-    placed: values.blocks.some(holdsMedia),
+    placed: values.layout ? inLayout : values.blocks.some(holdsMedia),
     adopt,
   };
   const sensors = useSensors(
@@ -333,7 +395,16 @@ export function SlideForm({
   };
 
   const stage = {
-    ...slideShowOf(values, 0, quizFields),
+    ...slideShowOf(
+      values.layout
+        ? {
+            ...values,
+            blocks: layoutBlocks(values.layout, zonesToSave(values.layout, values.zones)) ?? [],
+          }
+        : values,
+      0,
+      quizFields,
+    ),
     // Its media, shown still (#125): the video's first frame, the sound's waveform when known.
     audio:
       values.audioMediaId && audioPeaks && !(values.videoMediaId && values.videoSound)
@@ -365,7 +436,6 @@ export function SlideForm({
       // The room's projection or phone, pinnable, as for a question (SPECIFICATIONS-STEP-EDITOR).
       preview={
         <StepLivePreview
-          canReveal={false}
           deps={[stage]}
           viewOf={({ theme }) => slidePreviewView({ ...stage, questionIndex: 0 }, theme)}
         />
@@ -385,43 +455,79 @@ export function SlideForm({
           <legend className="text-muted-foreground mb-2 text-xs font-semibold tracking-wider uppercase">
             {t('slideForm.blocksLegend')}
           </legend>
-          <SlideLayoutsButton blocks={values.blocks} onApply={(laid) => patch(laid)} />
-          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-            <SortableContext
-              items={values.blocks.map((b) => b.id)}
-              strategy={verticalListSortingStrategy}
-            >
-              {values.blocks.map((b) => (
-                <SortableBlock key={b.id} id={b.id} onRemove={() => removeBlock(b.id)}>
-                  <BlockEditor
-                    block={b}
-                    onChange={(next) => setBlockPlacing(b.id, next)}
-                    onRemoving={() => setUndo(values.blocks)}
-                  />
-                </SortableBlock>
-              ))}
-            </SortableContext>
-          </DndContext>
-          {undo ? (
+          {values.layout ? (
+            <div id="qf-zones" className="flex flex-col gap-3">
+              <SlideZonesEditor
+                layout={values.layout}
+                zones={values.zones}
+                mediaPosition={values.mediaPosition}
+                onZones={(zones) => patch({ zones })}
+                onLayout={applyPicked}
+              />
+            </div>
+          ) : (
+            <>
+              <SlideLayoutsButton refused={!blocksEmpty(values.blocks)} onApply={applyPicked} />
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={onDragEnd}
+              >
+                <SortableContext
+                  items={values.blocks.map((b) => b.id)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  {values.blocks.map((b) => (
+                    <SortableBlock key={b.id} id={b.id} onRemove={() => removeBlock(b.id)}>
+                      <BlockEditor
+                        block={b}
+                        onChange={(next) => setBlockPlacing(b.id, next)}
+                        onRemoving={() => setUndo(values.blocks)}
+                      />
+                    </SortableBlock>
+                  ))}
+                </SortableContext>
+              </DndContext>
+              {undo ? (
+                <div
+                  role="status"
+                  className="bg-foreground text-background flex items-center gap-3 self-center rounded-md px-3 py-1.5 text-sm"
+                >
+                  {t('slideForm.blockRemoved')}
+                  <button
+                    type="button"
+                    className="font-semibold underline"
+                    onClick={() => {
+                      patch({ blocks: undo });
+                      setUndo(null);
+                    }}
+                  >
+                    {t('slideForm.undo')}
+                  </button>
+                </div>
+              ) : null}
+            </>
+          )}
+          {layoutUndo ? (
             <div
               role="status"
               className="bg-foreground text-background flex items-center gap-3 self-center rounded-md px-3 py-1.5 text-sm"
             >
-              {t('slideForm.blockRemoved')}
+              {t('slideLayouts.changed')}
               <button
                 type="button"
                 className="font-semibold underline"
                 onClick={() => {
-                  patch({ blocks: undo });
-                  setUndo(null);
+                  patch(layoutUndo);
+                  setLayoutUndo(null);
                 }}
               >
                 {t('slideForm.undo')}
               </button>
             </div>
           ) : null}
-          <FieldMessage issues={issuesAt('blocks')} />
-          <AddBlockBar onAdd={addBlock} />
+          <FieldMessage issues={[...issuesAt('blocks'), ...issuesAt('zones')]} />
+          {values.layout ? null : <AddBlockBar onAdd={addBlock} />}
         </fieldset>
       </SlideMediaContext.Provider>
       {/* Media refusals point at the video or the sound: both lead here. */}
@@ -434,9 +540,39 @@ export function SlideForm({
             onPeaks={setAudioPeaks}
             defaultS={appConfig.autoAdvanceS ?? AUTO_ADVANCE_DEFAULT_S}
             mediaTailS={mediaTailS}
-            place={placeOf(values)}
+            // A layout that holds the media places it among its content itself.
+            place={
+              values.layout
+                ? inLayout && !OUT_OF_CONTENT.includes(values.mediaPosition)
+                  ? 'bottom'
+                  : values.mediaPosition
+                : placeOf(values)
+            }
             // The Layouts' own: the media block moved, or the position set.
-            onPlace={(place) => patch(applyLayout(PLACE_LAYOUT[place], values.blocks, NO_TEXTS))}
+            onPlace={(place) =>
+              patch(
+                values.layout
+                  ? { mediaPosition: place }
+                  : applyLayout(PLACE_LAYOUT[place], values.blocks, NO_TEXTS),
+              )
+            }
+            places={
+              values.layout
+                ? PLACES.filter(
+                    (p) => !inLayout || p === 'bottom' || OUT_OF_CONTENT.includes(p),
+                  ).map((p) => ({
+                    value: p,
+                    label:
+                      inLayout && p === 'bottom'
+                        ? t('slideLayouts.layout.mediaInLayout')
+                        : t(`questionForm.mediaPosition.${p}`),
+                    description:
+                      inLayout && p === 'bottom'
+                        ? t('slideLayouts.place.mediaInLayout')
+                        : t(`slideLayouts.place.${PLACE_LAYOUT[p]}`),
+                  }))
+                : undefined
+            }
           />
           <FieldMessage issues={[...issuesAt('audioMediaId'), ...issuesAt('videoMediaId')]} />
         </div>
@@ -459,18 +595,9 @@ export function SlideForm({
   );
 }
 
-/** The Layouts' media placements, by the place the timeline's layout shows. */
-const PLACE_LAYOUT: Record<
-  'top' | 'bottom' | 'left' | 'right' | 'behind' | 'alone',
-  SlideLayoutId
-> = {
-  top: 'mediaAbove',
-  bottom: 'mediaBelow',
-  left: 'mediaLeft',
-  right: 'mediaRight',
-  behind: 'mediaBehind',
-  alone: 'mediaOnly',
-};
+/** The media's places, and those out of the content. */
+const PLACES = ['top', 'bottom', 'left', 'right', 'behind', 'alone'] as const;
+const OUT_OF_CONTENT: MediaPosition[] = ['behind', 'alone'];
 /** Placing the media writes no text. */
 const NO_TEXTS = { welcomeTitle: '', welcomeText: '' };
 

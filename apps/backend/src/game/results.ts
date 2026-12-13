@@ -84,8 +84,8 @@ export function personalReveal(
   records: Map<string, AnswerRecord>,
   ranking: Ranking,
   playerId: string | undefined,
-  /** The question's hint penalty (%), to say what it took from an answer after it. */
-  hintPenaltyPct?: number,
+  /** The question's hint and 50:50 penalties (%), to say what each took from an answer after it. */
+  penalties: { hint?: number; fifty?: number } = {},
 ): QuestionRevealPayload {
   const you = yourLine(ranking, playerId);
   if (!you) return { ...common };
@@ -103,8 +103,11 @@ export function personalReveal(
       ...(rec?.closestRank !== undefined
         ? { closestRank: rec.closestRank, distance: rec.distance }
         : {}),
-      ...(rec?.hinted && hintPenaltyPct !== undefined
-        ? { hint: { penaltyPct: hintPenaltyPct, lost: rec.hintLost ?? 0 } }
+      ...(rec?.hinted && penalties.hint !== undefined
+        ? { hint: { penaltyPct: penalties.hint, lost: rec.hintLost ?? 0 } }
+        : {}),
+      ...(rec?.fiftied && penalties.fifty !== undefined
+        ? { fifty: { penaltyPct: penalties.fifty, lost: rec.fiftyLost ?? 0 } }
         : {}),
     },
   };

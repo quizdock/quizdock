@@ -4,6 +4,7 @@ import type { MediaService } from '../../media/media.service';
 import type { PrismaService } from '../../prisma/prisma.service';
 import { BUNDLE_VERSION } from './quiz-bundle.schema';
 import { QuizPortableService, slugify } from './quiz-portable.service';
+import { questionStep } from '../../steps/testing/step-fixtures';
 
 const OWNER = 'owner-1';
 
@@ -31,12 +32,15 @@ const zipOf = (json: unknown, files: Record<string, Uint8Array> = {}) =>
 
 function makePrisma() {
   const tx = {
-    quiz: { create: jest.fn() },
-    slide: { createMany: jest.fn() },
+    quiz: {
+      create: jest.fn<Promise<{ id: string }>, [{ data: unknown }]>(async () => ({ id: 'new' })),
+    },
+    step: { create: jest.fn() },
   };
   return {
     tx,
-    quiz: { findFirst: jest.fn(), update: jest.fn() },
+    quiz: { findMany: jest.fn(async (): Promise<unknown[]> => []), update: jest.fn() },
+    step: { findMany: jest.fn(async (): Promise<unknown[]> => []) },
     $transaction: jest.fn((fn: (t: typeof tx) => unknown) => fn(tx)),
   };
 }
@@ -68,17 +72,16 @@ describe('QuizPortableService', () => {
       prisma as unknown as PrismaService,
       media as unknown as MediaService,
     );
-    prisma.tx.quiz.create.mockImplementation(
-      ({ data }: { data: { questions: { create: unknown[] } } }) =>
-        Promise.resolve({
-          id: 'new',
-          questions: data.questions.create.map((_q, orderIndex) => ({
-            id: `nq${orderIndex}`,
-            orderIndex,
-          })),
-        }),
-    );
   });
+
+  /** The steps an import created, in their order. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const createdSteps = (): any[] =>
+    (prisma.tx.step.create.mock.calls as unknown as [{ data: unknown }][]).map((c) => c[0].data);
+  /** The media a created step's element of this kind holds. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const elementOf = (step: any, kind: string) =>
+    step.elements.createMany.data.find((e: { kind: string }) => e.kind === kind);
 
   describe('import', () => {
     it("brings back a media's credit and name with its file (#53)", async () => {
@@ -151,16 +154,11 @@ describe('QuizPortableService', () => {
         }),
         expect.anything(),
       );
-      const created = prisma.tx.quiz.create.mock.calls[0][0] as {
-        data: {
-          questions: { create: { visualMediaId: string | null; audioMediaId: string | null }[] };
-        };
-      };
-      const [film, song] = created.data.questions.create;
-      expect(film.visualMediaId).toMatch(/^01ARZ/);
-      expect(film.audioMediaId).toBeNull();
-      expect(song.visualMediaId).toBeNull();
-      expect(song.audioMediaId).toMatch(/^01ARZ/);
+      const [film, song] = createdSteps();
+      expect(elementOf(film, 'video').visualMediaId).toMatch(/^01ARZ/);
+      expect(elementOf(film, 'audio')).toBeUndefined();
+      expect(elementOf(song, 'video')).toBeUndefined();
+      expect(elementOf(song, 'audio').audioMediaId).toMatch(/^01ARZ/);
     });
 
     it('refuses a sound that comes without its measures', async () => {
@@ -184,7 +182,7 @@ describe('QuizPortableService', () => {
       ).rejects.toMatchObject({ response: { code: 'import.invalid_item' } });
     });
 
-    it('uploads the media, creates a draft and anchors the slides', async () => {
+    it('uploads the media, creates a draft and puts the slide before its question', async () => {
       const buffer = zipOf(manifest(), { 'media/a.png': new Uint8Array([1, 2, 3]) });
       const quiz = await service.importBundle(OWNER, { buffer, mimetype: 'application/zip' });
 
@@ -209,12 +207,11 @@ describe('QuizPortableService', () => {
         tags: [],
         license: null,
       });
-      expect(data.questions.create[0]).toMatchObject({ orderIndex: 0, type: 'true_false' });
-      expect(data.questions.create[0].options.create).toHaveLength(2);
-      const slides = prisma.tx.slide.createMany.mock.calls[0][0].data;
-      expect(slides).toHaveLength(1);
-      expect(slides[0]).toMatchObject({ quizId: 'new', beforeQuestionId: 'nq0', orderIndex: 0 });
-      expect(JSON.stringify(slides[0].blocks)).toContain('"mediaId":"01ARZ3NDEKTSV4RRFFQ69G5FA0"');
+      const [slide, question] = createdSteps();
+      expect(slide).toMatchObject({ quizId: 'new', type: 'slide', orderIndex: 0 });
+      expect(JSON.stringify(slide.blocks)).toContain('"mediaId":"01ARZ3NDEKTSV4RRFFQ69G5FA0"');
+      expect(question).toMatchObject({ quizId: 'new', type: 'true_false', orderIndex: 1 });
+      expect(question.options.create).toHaveLength(2);
     });
 
     it('accepts a bare quiz.json when it needs no media', async () => {
@@ -222,7 +219,7 @@ describe('QuizPortableService', () => {
       const buffer = Buffer.from(JSON.stringify(json));
       await service.importBundle(OWNER, { buffer, mimetype: 'application/json' });
       expect(media.upload).not.toHaveBeenCalled();
-      expect(prisma.tx.slide.createMany).not.toHaveBeenCalled();
+      expect(createdSteps().map((st) => st.type)).toEqual(['true_false']);
     });
 
     it('keeps the Store fields of a bundle, but not its identity', async () => {
@@ -342,54 +339,34 @@ describe('QuizPortableService', () => {
 
   describe('export', () => {
     it('zips quiz.json with the media it can read, and stamps the slug', async () => {
-      prisma.quiz.findFirst.mockResolvedValue({
-        id: 'q',
-        title: 'Été à Paris !',
-        description: null,
-        coverMediaId: null,
-        language: 'fr',
-        feedbackEnabled: true,
-        slug: null,
-        namespace: null,
-        revision: 2,
-        domain: 'travel',
-        tags: ['paris'],
-        license: null,
-        updatedAt: new Date('2026-09-01T10:00:00Z'),
-        questions: [
-          {
-            id: 'q1',
-            orderIndex: 0,
-            type: 'poll',
-            prompt: 'Hi',
-            visualMediaId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
-            audioMediaId: null,
-            answerExplanation: null,
-            backgroundMediaId: null,
-            backgroundGradient: null,
-            textTone: 'light',
-            textOutline: false,
-            timeLimitS: 20,
-            revealDelayS: null,
-            pointsMode: 'none',
-            numericValue: null,
-            numericTolerance: null,
-            options: [
-              {
-                orderIndex: 0,
-                text: 'A',
-                mediaId: null,
-                color: 'red',
-                shape: 'circle',
-                isCorrect: false,
-                correctOrderIndex: null,
-              },
-            ],
-            acceptedAnswers: [],
-          },
-        ],
-        slides: [],
-      });
+      prisma.quiz.findMany.mockResolvedValue([
+        {
+          id: 'q',
+          title: 'Été à Paris !',
+          description: null,
+          coverMediaId: null,
+          language: 'fr',
+          feedbackEnabled: true,
+          slug: null,
+          namespace: null,
+          revision: 2,
+          domain: 'travel',
+          tags: ['paris'],
+          license: null,
+          updatedAt: new Date('2026-09-01T10:00:00Z'),
+        },
+      ]);
+      prisma.step.findMany.mockResolvedValue([
+        questionStep({
+          id: 'q1',
+          quizId: 'q',
+          type: 'poll',
+          prompt: 'Hi',
+          visualMediaId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+          config: { timeLimitS: 20, pointsMode: 'none' },
+          options: [{ text: 'A' }],
+        }),
+      ]);
       media.readAsset.mockResolvedValue({
         buffer: Buffer.from([9]),
         mime: 'image/jpeg',
@@ -403,7 +380,7 @@ describe('QuizPortableService', () => {
       });
 
       const { filename, zip } = await service.exportZip('q', OWNER);
-      expect(prisma.quiz.findFirst).toHaveBeenCalledWith(
+      expect(prisma.quiz.findMany).toHaveBeenCalledWith(
         expect.objectContaining({ where: { id: 'q', ownerId: OWNER } }),
       );
       // First export: the slug is derived from the title and written back. The
@@ -438,15 +415,13 @@ describe('QuizPortableService', () => {
     });
 
     it('404s on a quiz the caller does not own', async () => {
-      prisma.quiz.findFirst.mockResolvedValue(null);
       await expect(service.exportZip('x', OWNER)).rejects.toBeInstanceOf(NotFoundException);
       expect(prisma.quiz.update).not.toHaveBeenCalled();
     });
 
     it('exports any quiz when no owner is given (operator CLI)', async () => {
-      prisma.quiz.findFirst.mockResolvedValue(null);
       await expect(service.exportZip('x')).rejects.toBeInstanceOf(NotFoundException);
-      expect(prisma.quiz.findFirst).toHaveBeenCalledWith(
+      expect(prisma.quiz.findMany).toHaveBeenCalledWith(
         expect.objectContaining({ where: { id: 'x', ownerId: undefined } }),
       );
     });

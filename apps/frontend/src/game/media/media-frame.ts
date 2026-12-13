@@ -1,5 +1,6 @@
 import { type LiveQuestionMedia, parseMediaRatio, type MediaStyle } from '@quiz-dock/contracts';
 import { type CSSProperties, useState } from 'react';
+import { capsOf } from '@/steps/step-caps';
 import { serverNow } from '../clock';
 
 /** A box its frame measures itself against (container query units). */
@@ -64,4 +65,20 @@ export function revealOf(
   const revealS = question.media?.style?.revealS;
   if (!revealS || question.media?.visual?.kind !== 'image') return null;
   return { startAt: question.startedAt, durationS: revealS, paused };
+}
+
+/**
+ * A question's picture once its answer is out: sharp, its sound left out, for the room
+ * to check the answer against it — the question may have closed before its reveal was
+ * over, everyone having answered. A picture only: a video or a sound would play again
+ * over the answer. None for an image choice, whose pictures are its answers.
+ */
+export function answerPicture(question: {
+  type: string;
+  multiSelect?: boolean | null;
+  media?: LiveQuestionMedia | null;
+}): LiveQuestionMedia | null {
+  const media = question.media;
+  if (capsOf(question).mediaOptions || media?.visual?.kind !== 'image') return null;
+  return { ...media, audio: null };
 }

@@ -202,8 +202,8 @@
     "ownSounds_one": "テーマの音 {{count}} 件",
     "ownSounds_other": "テーマの音 {{count}} 件",
     "sound": {
-      "ding": "回答を受信",
-      "tick": "残り数秒",
+      "ding": "問題開始",
+      "tick": "回答受信",
       "countdown": "カウントダウン",
       "gong": "時間切れ"
     },

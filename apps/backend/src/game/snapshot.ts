@@ -1,4 +1,4 @@
-import { type MediaAsset, Prisma } from '@prisma/client';
+import type { MediaAsset, Prisma, Quiz } from '@prisma/client';
 import type {
   LiveQuestionMedia,
   OptionColor,
@@ -13,6 +13,8 @@ import type {
 } from '@quiz-dock/contracts';
 import {
   mediaStyleSchema,
+  fiftyStruck,
+  questionFiftySchema,
   questionHintSchema,
   type AudioTarget,
   LOUDNESS_TARGET_LUFS,
@@ -22,17 +24,23 @@ import {
   quizVariables,
   mediaDurationMs,
   playbackGainDb,
-  resolveAudioTarget,
   slideHasPlayback,
   slideSoundMedia,
   slideMediaHoldMs,
   SETTINGS,
 } from '@quiz-dock/contracts';
-import { QUESTION_MEDIA_INCLUDE, liveMediaOf } from '../questions/question-media';
+import { liveMediaOf } from '../questions/question-media';
 import { MEDIA_LEAD_MS } from './game.keys';
 import { settings } from '../admin/settings/settings.service';
 import { basePointsFor } from './scoring';
-import type { QuizSnapshot, SnapshotHint, SnapshotQuestion, SnapshotSlide } from './game.types';
+import { SNAPSHOT_VERSION } from './snapshot-version';
+import type {
+  QuizSnapshot,
+  SnapshotFifty,
+  SnapshotHint,
+  SnapshotQuestion,
+  SnapshotSlide,
+} from './game.types';
 import type {
   SlideBlock,
   SlideGradient,
@@ -41,27 +49,8 @@ import type {
   SlideTextTone,
 } from '@quiz-dock/contracts';
 import { mediaUrl } from '../media/media.config';
+import { type QuestionView, quizSteps, type SlideView } from '../steps/step-rows';
 
-/** Forme Prisma attendue par le constructeur de snapshot (relations incluses). */
-const quizWithContent = Prisma.validator<Prisma.QuizDefaultArgs>()({
-  include: {
-    questions: {
-      orderBy: { orderIndex: 'asc' },
-      include: {
-        ...QUESTION_MEDIA_INCLUDE,
-        backgroundMedia: true,
-        options: { orderBy: { orderIndex: 'asc' }, include: { media: true } },
-        acceptedAnswers: true,
-      },
-    },
-    slides: {
-      orderBy: { orderIndex: 'asc' },
-      include: { media: true, imageMedia: true, videoMedia: true, audioMedia: true },
-    },
-    // Its slides may name the author (`{author}`).
-    owner: { select: { displayName: true } },
-  },
-});
 /** Whether media hold a sound or a video — what a device is waited for (an image is not). */
 export function hasSoundOrVideo(media: LiveQuestionMedia | null | undefined): boolean {
   return !!media?.audio || media?.visual?.kind === 'video';
@@ -85,26 +74,27 @@ export function snapshotHasSound(snapshot: QuizSnapshot): boolean {
   return snapshot.questions.some(questionHasSound) || snapshot.slides.some(slideHasPlayback);
 }
 
-/** Which devices play this slide's sound: its own target, else the game's (#125). */
-export function slideAudioTarget(slide: SnapshotSlide, gameTarget: AudioTarget): AudioTarget {
-  return resolveAudioTarget(slide.audioTarget ?? null, gameTarget, null);
-}
+/** What a snapshot is built from: the quiz, its questions and slides, its owner's name (slides may say `{author}`). */
+export type QuizWithContent = Quiz & {
+  questions: QuestionView[];
+  slides: SlideView[];
+  owner: { displayName: string } | null;
+};
 
-/** The game's default audio target: the host's lobby choice, else the quiz's. */
-export function gameAudioTarget(
-  snapshot: QuizSnapshot,
-  sessionTarget: AudioTarget | '' | null | undefined,
-): AudioTarget {
-  return resolveAudioTarget(null, sessionTarget || null, snapshot.audioTarget);
+/**
+ * A quiz with everything its snapshot is built from: its steps read as its questions
+ * and slides (SPECIFICATIONS-STEP-MODEL §7), its owner's name. Null when none matches.
+ */
+export async function loadQuizWithContent(
+  db: Pick<Prisma.TransactionClient, 'quiz' | 'step'>,
+  where: Prisma.QuizWhereInput,
+): Promise<QuizWithContent | null> {
+  const quiz = await db.quiz.findFirst({
+    where,
+    include: { owner: { select: { displayName: true } } },
+  });
+  return quiz ? { ...quiz, ...(await quizSteps(db, quiz.id)) } : null;
 }
-
-/** Which devices play this question's sound: its own target, else the game's. */
-export function questionAudioTarget(q: SnapshotQuestion, gameTarget: AudioTarget): AudioTarget {
-  return resolveAudioTarget(q.audioTarget, gameTarget, null);
-}
-
-export type QuizWithContent = Prisma.QuizGetPayload<typeof quizWithContent>;
-export const QUIZ_SNAPSHOT_INCLUDE = quizWithContent.include;
 
 /**
  * An option's picture. `alt` travels with it (#43): the screens have no other
@@ -131,19 +121,21 @@ export function buildSnapshot(
   quiz: QuizWithContent,
   /** The media its hints hold, by id (they live in the hints, not in a relation). */
   hintMedia: Map<string, MediaAsset> = new Map(),
+  /** The room's loudness target (SPECIFICATIONS-MEDIA §11). */
+  targetLufs: number = LOUDNESS_TARGET_LUFS,
 ): QuizSnapshot {
   // A prompt naming the quiz (`{title}`, `{questions}`…) reads its current values;
   // the room's are filled by each screen.
   const variables = quizVariables(slideQuizFields(quiz));
   return {
+    version: SNAPSHOT_VERSION,
     quizId: quiz.id,
     title: quiz.title,
     description: quiz.description,
     language: quiz.language,
     feedbackEnabled: quiz.feedbackEnabled,
-    audioTarget: quiz.audioTarget,
     questions: quiz.questions.map((q): SnapshotQuestion => {
-      const media = liveMediaOf(q, quiz.loudnessTargetLufs);
+      const media = liveMediaOf(q, targetLufs);
       const durationMs = mediaDurationMs(media);
       // Listen first applies only when the media's length is known (else: the usual timing).
       const listensFirst = q.timerAfterMedia && durationMs !== null;
@@ -171,9 +163,9 @@ export function buildSnapshot(
               readDelayMs() - MEDIA_LEAD_MS,
             ),
         timerAfterMedia: listensFirst,
-        ...hintOf(q.hint, hintMedia, quiz.loudnessTargetLufs, quiz.mediaTailS),
+        ...hintOf(q.hint, hintMedia, targetLufs, quiz.mediaTailS),
+        ...fiftyOf(q.fifty, q.options),
         revealDelayS: q.revealDelayS ?? null,
-        audioTarget: q.audioTarget ?? null,
         basePoints: basePointsFor(q.pointsMode as PointsMode),
         pointsMode: q.pointsMode as PointsMode,
         scoring: q.scoring as QuestionScoring,
@@ -192,7 +184,7 @@ export function buildSnapshot(
         })),
       };
     }),
-    slides: buildSnapshotSlides(quiz),
+    slides: buildSnapshotSlides(quiz, targetLufs),
   };
 }
 
@@ -200,10 +192,10 @@ export function buildSnapshot(
  * Slides (#7) resolved onto question indexes: anchored before the question they
  * reference, or after the last one when unanchored. Sorted by (anchor, orderIndex).
  */
-function buildSnapshotSlides(quiz: QuizWithContent): SnapshotSlide[] {
+function buildSnapshotSlides(quiz: QuizWithContent, targetLufs: number): SnapshotSlide[] {
   const indexById = new Map(quiz.questions.map((q, i) => [q.id, i]));
   return orderSlides(quiz.slides, indexById, quiz.questions.length).map(({ slide, anchor }) =>
-    snapshotSlide(slide, anchor, quiz.loudnessTargetLufs, quiz.mediaTailS, slideQuizFields(quiz)),
+    snapshotSlide(slide, anchor, targetLufs, quiz.mediaTailS, slideQuizFields(quiz)),
   );
 }
 
@@ -269,7 +261,6 @@ function snapshotSlide(
     background: backdropOf(slide.media, slide.gradient, slide.backgroundStyle),
     video,
     audio,
-    audioTarget: slide.audioTarget ?? null,
     mediaHoldMs: slideMediaHoldMs({ video, audio }, mediaTailS),
     textTone: slide.textTone as SlideTextTone,
     textOutline: slide.textOutline,
@@ -330,8 +321,8 @@ function resolveBlocks(blocks: SlideBlock[], quiz: SlideQuizFields): SlideBlock[
 export function buildSlideShow(
   slide: SnapshotSlide,
   slideIndex: number,
-  /** The game's default audio target (see {@link gameAudioTarget}). */
-  gameTarget?: AudioTarget,
+  /** Which devices play the sound: the room's setting. */
+  target?: AudioTarget,
   /** When the slide's media start (server ms epoch), 0 or absent when it plays none. */
   mediaStartAt?: number,
 ): SlideShowPayload {
@@ -345,9 +336,7 @@ export function buildSlideShow(
     ...(slide.position && slide.position !== 'behind' ? { position: slide.position } : {}),
     ...(slide.style ? { style: slide.style } : {}),
     ...(slide.audio ? { audio: slide.audio } : {}),
-    ...(gameTarget && slideHasSound(slide)
-      ? { audioTarget: slideAudioTarget(slide, gameTarget) }
-      : {}),
+    ...(target && slideHasSound(slide) ? { audioTarget: target } : {}),
     ...(mediaStartAt ? { mediaStartAt } : {}),
     textTone: slide.textTone,
     textOutline: slide.textOutline,
@@ -366,8 +355,8 @@ export function buildQuestionStart(
   questionIndex: number,
   startedAt: number,
   endsAt: number,
-  /** The game's default audio target (see {@link gameAudioTarget}). */
-  gameTarget: AudioTarget,
+  /** Which devices play the sound: the room's setting. */
+  target: AudioTarget,
   /** `startedAt − mediaStartAt`, null when the question plays nothing (see `GameMeta`). */
   mediaLeadMs: number | null,
 ): QuestionStartPayload {
@@ -386,9 +375,7 @@ export function buildQuestionStart(
     type: question.type,
     prompt: question.prompt,
     media: question.media,
-    ...(questionHasSound(question)
-      ? { audioTarget: questionAudioTarget(question, gameTarget) }
-      : {}),
+    ...(questionHasSound(question) ? { audioTarget: target } : {}),
     options,
     ...(question.multiSelect ? { multiSelect: true } : {}),
     timeLimitS: question.timeLimitS,
@@ -401,6 +388,10 @@ export function buildQuestionStart(
     // When the hint comes and what it costs; its text waits for its reveal.
     ...(question.hint
       ? { hint: { afterS: question.hint.afterS, penaltyPct: question.hint.penaltyPct } }
+      : {}),
+    // So for the 50:50: the answers it strikes wait for it.
+    ...(question.fifty
+      ? { fifty: { afterS: question.fifty.afterS, penaltyPct: question.fifty.penaltyPct } }
       : {}),
     background: question.background,
     textTone: question.textTone,
@@ -417,8 +408,15 @@ export function buildQuestionStart(
  * (they carry no history). Questions are matched by id; a question deleted
  * meanwhile keeps its frozen version.
  */
-export function refreshSnapshotForm(frozen: QuizSnapshot, current: QuizWithContent): QuizSnapshot {
-  const fresh = buildSnapshot(current);
+export function refreshSnapshotForm(
+  frozen: QuizSnapshot,
+  current: QuizWithContent,
+  /** The room's loudness target: the media of the steps to come follow it (MEDIA §11). */
+  targetLufs: number = LOUDNESS_TARGET_LUFS,
+  hintMedia: Map<string, MediaAsset> = new Map(),
+): QuizSnapshot {
+  const fresh = buildSnapshot(current, hintMedia, targetLufs);
+  const gains = mediaGains(fresh);
   const freshById = new Map(fresh.questions.map((q) => [q.id, q]));
   const questions = frozen.questions.map((q): SnapshotQuestion => {
     const now = freshById.get(q.id);
@@ -430,27 +428,22 @@ export function refreshSnapshotForm(frozen: QuizSnapshot, current: QuizWithConte
       textOutline: now.textOutline,
       answerExplanation: now.answerExplanation,
       revealDelayS: now.revealDelayS,
-      audioTarget: now.audioTarget,
+      // Its media stay frozen; only their correction follows the room's target.
+      media: withGains(q.media, gains),
+      ...(q.hint ? { hint: withGains(q.hint, gains) } : {}),
     };
   });
   // Slides anchor on question ids in the editor; resolve them onto the frozen order.
   const indexById = new Map(frozen.questions.map((q, i) => [q.id, i]));
   const slides = orderSlides(current.slides, indexById, frozen.questions.length).map(
     ({ slide, anchor }) =>
-      snapshotSlide(
-        slide,
-        anchor,
-        current.loudnessTargetLufs,
-        current.mediaTailS,
-        slideQuizFields(current),
-      ),
+      snapshotSlide(slide, anchor, targetLufs, current.mediaTailS, slideQuizFields(current)),
   );
   return {
     ...frozen,
     title: fresh.title,
     description: fresh.description,
     feedbackEnabled: fresh.feedbackEnabled,
-    audioTarget: fresh.audioTarget,
     questions,
     slides,
   };
@@ -474,6 +467,20 @@ export function slideTitle(blocks: SlideBlock[]): string {
     return plain.length > 80 ? `${plain.slice(0, 79)}…` : plain;
   }
   return '';
+}
+
+/**
+ * A stored 50:50 as the game plays it: the options it strikes, by id. None when it strikes
+ * nothing it may (a right answer, or every wrong one): then it is not played.
+ */
+function fiftyOf(
+  stored: unknown,
+  options: readonly { id: string; isCorrect: boolean; struck: boolean }[],
+): { fifty?: SnapshotFifty } {
+  const parsed = questionFiftySchema.safeParse(stored);
+  const struck = parsed.success ? fiftyStruck(options) : null;
+  if (!parsed.success || !struck) return {};
+  return { fifty: { ...parsed.data, struck: struck.map((i) => options[i].id) } };
 }
 
 /** The ids of the media a stored hint holds: loaded with the quiz for its snapshot. */
@@ -531,4 +538,33 @@ function hintOf(
       ...(soundMs ? { holdMs: soundMs + tailS * 1000 } : {}),
     },
   };
+}
+
+/** Every media correction a snapshot holds, by URL (anything carrying `url` and `gainDb`). */
+function mediaGains(snapshot: QuizSnapshot): Map<string, number> {
+  const gains = new Map<string, number>();
+  const walk = (o: unknown): void => {
+    if (Array.isArray(o)) {
+      for (const x of o) walk(x);
+    } else if (o && typeof o === 'object') {
+      const r = o as Record<string, unknown>;
+      if (typeof r.url === 'string' && typeof r.gainDb === 'number') gains.set(r.url, r.gainDb);
+      for (const v of Object.values(r)) walk(v);
+    }
+  };
+  walk(snapshot.questions);
+  return gains;
+}
+
+/** `value` with each media's correction taken from `gains` (by URL); the rest as it is. */
+function withGains<T>(value: T, gains: Map<string, number>): T {
+  if (Array.isArray(value)) return value.map((x: unknown) => withGains(x, gains)) as T;
+  if (!value || typeof value !== 'object') return value;
+  const r = value as Record<string, unknown>;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(r)) out[k] = withGains(v, gains);
+  if (typeof r.url === 'string' && typeof r.gainDb === 'number' && gains.has(r.url)) {
+    out.gainDb = gains.get(r.url);
+  }
+  return out as T;
 }

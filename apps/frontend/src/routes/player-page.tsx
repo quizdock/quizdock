@@ -50,22 +50,17 @@ import {
   disconnectGame,
 } from '../game/game-client';
 import { ResultMark } from '../game/result-mark';
-import { SortableAnswer } from '../game/sortable-answer';
 import {
   ConnectionLost,
   AnswerExplanation,
   AnswerRules,
   QuestionMedia,
-  OptionGrid,
-  OptionTiles,
   QuestionClockBar,
-  RevealAnswer,
   SlideView,
   TYPE_BASE,
 } from '../game/live-components';
-import { ImageChoiceGrid } from '../game/image-choice';
 import { cn } from '@/lib/utils';
-import { BACKDROP_EDGE, BACKDROP_PANEL, Surface } from '../game/surface';
+import { Surface } from '../game/surface';
 import { LiveTheme, themeBackdrop } from '../game/theme';
 import { RevealEffect } from '../game/reveal-effect';
 import { unlockAudio } from '../game/media/audio-unlock';
@@ -74,7 +69,7 @@ import { FollowedWaveform, QuestionMediaStage } from '../game/media/question-med
 import { SlidePlaybackContext } from '../game/media/slide-media';
 import { RoomVariables } from '../game/slide-variables';
 import { anchorOf, followed } from '../game/media/followed';
-import { revealOf } from '../game/media/media-frame';
+import { answerPicture, revealOf } from '../game/media/media-frame';
 import { PhoneHint } from '../game/phone-hint';
 import { HintMedia, useHintSounding } from '../game/hint-media';
 import { RatingPanel } from '../game/rating-panel';
@@ -85,6 +80,8 @@ import { useCountdown, useQuestionClock } from '../game/use-countdown';
 import { type GameView, useGameSession } from '../game/use-game-session';
 import { getAuthMode, isAuthenticated, rememberAfterLogin } from '../auth/auth-context';
 import { Spinner } from '@/components/ui/loading';
+import { capsOf } from '@/steps/step-caps';
+import { AnswerControl, PhoneReveal, answerModeLive } from '../game/answer-modes';
 
 /**
  * The answer page's pinned bars (the clock, the tiles) over a question's background:
@@ -208,9 +205,13 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
   };
 
   const question = view.question;
-  const isMulti =
-    question?.type === 'multiple_choice' ||
-    (question?.type === 'image_choice' && !!question.multiSelect);
+  // The 50:50 out: a ticked answer it strikes is ticked no more.
+  const struckNow =
+    view.fifty?.questionIndex === question?.questionIndex ? view.fifty?.struck : null;
+  useEffect(() => {
+    if (struckNow) setSelected((prev) => prev.filter((id) => !struckNow.includes(id)));
+  }, [struckNow]);
+  const isMulti = !!question && capsOf(question).severalRight;
   const clock = useQuestionClock(view);
   // Délai de lecture (§6/§8) : la fenêtre de réponse n'ouvre qu'à `startedAt`. Avant,
   // une réponse serait rejetée par le serveur (« trop tôt ») sans être comptée — on
@@ -394,86 +395,20 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
   /** Widget de réponse selon le type de question (§4/§5.3). */
   const renderAnswerInput = () => {
     if (!question) return <p className="text-muted-foreground">{t('player.waitingQuestion')}</p>;
-    const opts = question.options ?? [];
-
-    // Saisie libre : numérique (nombre) ou texte.
-    if (question.type === 'numeric' || question.type === 'text_input') {
-      const numeric = question.type === 'numeric';
-      const valid = numeric
-        ? freeValue.trim() !== '' && Number.isFinite(Number(freeValue))
-        : freeValue.trim() !== '';
-      return (
-        <form
-          className={cn('flex w-full flex-col gap-3', BACKDROP_PANEL)}
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!valid) return;
-            submit(numeric ? Number(freeValue) : freeValue.trim());
-          }}
-        >
-          {/* Shown once the answers open (the reading shows a message instead): the
-              focus goes straight to it, the phone's keyboard with it. */}
-          <Input
-            autoFocus
-            value={freeValue}
-            onChange={(e) => setFreeValue(e.target.value)}
-            type={numeric ? 'number' : 'text'}
-            inputMode={numeric ? 'decimal' : 'text'}
-            placeholder={
-              numeric ? t('player.answerNumberPlaceholder') : t('player.answerPlaceholder')
-            }
-            className="text-center text-lg"
-          />
-          <Button type="submit" disabled={!valid}>
-            {t('player.submitAnswer')}
-          </Button>
-        </form>
-      );
-    }
-
-    // Remise en ordre : liste réordonnable (monter/descendre) puis valider.
-    if (question.type === 'ordering' && opts.length) {
-      const ordered = order.length ? order : opts.map((o) => o.id);
-      return (
-        <div className={cn('flex w-full flex-col gap-[0.75em]', BACKDROP_PANEL)}>
-          <SortableAnswer options={opts} order={ordered} onChange={setOrder} />
-          <Button type="button" onClick={() => submit(ordered)}>
-            {t('player.submitAnswer')}
-          </Button>
-        </div>
-      );
-    }
-
-    // À options (QCM unique/multi, V-F, sondage) : the tiles, in the projection's grid.
-    if (opts.length) {
-      return (
-        <>
-          {/* In the room the text is read on the projection, at the same place in the
-              same grid; a remote participant has no projection, so it is in the tiles. */}
-          {question.type === 'image_choice' ? (
-            // The pictures themselves, in the projection's order, in the room as at a
-            // distance: a phone has the room for them, and they are the answers.
-            <ImageChoiceGrid options={opts} onPick={onPick} selectedIds={selected} />
-          ) : remote ? (
-            <OptionGrid options={opts} onPick={onPick} selectedIds={selected} />
-          ) : (
-            <OptionTiles options={opts} onPick={onPick} selectedIds={selected} />
-          )}
-          {isMulti ? (
-            <Button
-              type="button"
-              className={BACKDROP_EDGE}
-              disabled={selected.length === 0}
-              onClick={() => submit(selected)}
-            >
-              {t('player.submitAnswer')}
-            </Button>
-          ) : null}
-        </>
-      );
-    }
-
-    return <p className="text-muted-foreground">{t('player.unsupportedType')}</p>;
+    // Struck by the 50:50 once it is out: grey and never picked.
+    const struckIds =
+      view.fifty?.questionIndex === question.questionIndex ? view.fifty.struck : undefined;
+    // Its mode's control: tiles to tap, an order to put right, a value to type.
+    return (
+      <AnswerControl
+        question={question}
+        draft={{ selected, order, setOrder, typed: freeValue, setTyped: setFreeValue }}
+        onPick={onPick}
+        submit={submit}
+        remote={remote}
+        struckIds={struckIds}
+      />
+    );
   };
 
   // `wide` lets a screen use a laptop's width (the reveal lays out side by side);
@@ -868,7 +803,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
     // even spacing, centred in the remaining height so nothing floats in a blank.
     return wrap(
       <div className="flex w-full flex-col items-center gap-[1.5em]">
-        {question?.type === 'poll' ? (
+        {question && !capsOf(question).graded ? (
           // A poll has no right answer: no verdict, no points — just the picture.
           <p className="text-[1.5em] font-semibold">{t('player.pollThanks')}</p>
         ) : r ? (
@@ -884,6 +819,11 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
               // What the hint took: its share, and the points it cost.
               <p className="text-warning-text text-[1em]">
                 {t('hint.penaltyApplied', { penalty: r.hint.penaltyPct, lost: r.hint.lost })}
+              </p>
+            ) : null}
+            {r.fifty ? (
+              <p className="text-warning-text text-[1em]">
+                {t('fifty.penaltyApplied', { penalty: r.fifty.penaltyPct, lost: r.fifty.lost })}
               </p>
             ) : null}
             {r.closestRank ? (
@@ -902,34 +842,18 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
         ) : (
           <p className="text-muted-foreground">{t('player.answersRevealed')}</p>
         )}
+        {/* The question's picture, sharp: the question may have closed before it was (everyone
+            answered), and the answer is checked against it. A tap opens it. */}
+        {question ? (
+          <QuestionMedia
+            media={answerPicture(question) ?? undefined}
+            zoomable
+            className="max-h-[25dvh] w-auto"
+          />
+        ) : null}
         {/* What was asked and what this participant answered, next to the right answer. */}
         {question && view.reveal ? (
-          question.options?.length && question.type !== 'ordering' ? (
-            <OptionGrid
-              options={question.options}
-              selectedIds={yourAnswer === null ? [] : [yourAnswer].flat().map(String)}
-              correctIds={view.reveal.correctOptionIds}
-              layout="list"
-            />
-          ) : (
-            <div className="flex w-full flex-col items-center gap-[0.5em]">
-              {question.type === 'ordering' && Array.isArray(yourAnswer) ? (
-                <p className="text-muted-foreground text-[0.95em]">
-                  {t('reveal.yourAnswer')}{' '}
-                  <strong>
-                    {yourAnswer
-                      .map((id) => question.options?.find((o) => o.id === id)?.text ?? id)
-                      .join(' → ')}
-                  </strong>
-                </p>
-              ) : yourAnswer !== null && !Array.isArray(yourAnswer) ? (
-                <p className="text-muted-foreground text-[0.95em]">
-                  {t('reveal.yourAnswer')} <strong>{String(yourAnswer)}</strong>
-                </p>
-              ) : null}
-              <RevealAnswer question={question} reveal={view.reveal} />
-            </div>
-          )
+          <PhoneReveal question={question} reveal={view.reveal} yourAnswer={yourAnswer} />
         ) : null}
         {view.reveal?.answerExplanation ? <AnswerExplanation reveal={view.reveal} /> : null}
         {you ? (
@@ -956,11 +880,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
     const done = !lost && refusal !== 'early' && (submitted || view.answerAccepted === true);
     // Tap tiles (QCM, V-F, poll): pinned to the bottom of the screen. Typed answers
     // and ordering stay in the flow (the keyboard would fight a pin).
-    const tiled =
-      !!question.options?.length &&
-      question.type !== 'ordering' &&
-      question.type !== 'numeric' &&
-      question.type !== 'text_input';
+    const tiled = !!question.options?.length && answerModeLive(capsOf(question).answerMode).pinned;
     // Layout en 3 zones, identique d'une question à l'autre (UX first) : le chrono
     // reste en haut, l'énoncé occupe le centre et **défile** s'il est long, la zone
     // de réponse est ancrée en bas (position constante, jamais repoussée hors écran).
@@ -1038,10 +958,12 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
           {view.hint?.questionIndex === question.questionIndex ? (
             <PhoneHint
               key={question.questionIndex}
-              text={view.hint.text}
-              image={view.hint.image}
+              text={view.hint?.questionIndex === question.questionIndex ? view.hint.text : ''}
+              image={
+                view.hint?.questionIndex === question.questionIndex ? view.hint.image : undefined
+              }
               media={
-                playsHere ? (
+                playsHere && view.hint?.questionIndex === question.questionIndex ? (
                   <HintMedia
                     hint={view.hint}
                     mode={view.paused ? 'pause' : 'play'}

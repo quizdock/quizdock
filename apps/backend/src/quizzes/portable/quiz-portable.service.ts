@@ -8,20 +8,21 @@ import { type Quiz, QuizStatus } from '@prisma/client';
 import { strFromU8, strToU8, type Zippable, zipSync } from 'fflate';
 import { MediaService } from '../../media/media.service';
 import { PrismaService } from '../../prisma/prisma.service';
-import { questionCreateData, questionMediaIds } from '../../questions/question-data';
-import { slideData } from '../../slides/slide-data';
+import { questionMediaIds, questionStepCreate } from '../../questions/question-data';
+import { slideStepCreate } from '../../slides/slide-data';
 import { archiveLimits, readArchive } from './bundle-archive';
 import {
   BundleContentError,
   collectMediaIds,
   collectMediaPaths,
-  EXPORT_INCLUDE,
+  loadExportable,
   fromBundle,
+  type ItemsBundle,
   slugify,
   slugOf,
-  toBundle,
 } from './quiz-bundle';
-import { type BundleMediaMeta, type QuizBundle, quizBundleSchema } from './quiz-bundle.schema';
+import type { BundleMediaMeta } from './quiz-bundle.schema';
+import { bundleOf, parseBundle } from './step-bundle';
 import { mediaUrl } from '../../media/media.config';
 import { type ThemeExport, ThemePortableService } from '../../themes/theme-portable.service';
 import { ThemesService } from '../../themes/themes.service';
@@ -80,10 +81,7 @@ export class QuizPortableService {
     /** What the bundle says of the quiz's theme (docs/themes.md). */
     theme: ThemeExport = 'full',
   ): Promise<{ filename: string; zip: Buffer }> {
-    const found = await this.prisma.quiz.findFirst({
-      where: { id, ownerId },
-      include: EXPORT_INCLUDE,
-    });
+    const [found] = await loadExportable(this.prisma, { id, ownerId });
     if (!found) throw new NotFoundException('quiz.not_found');
     const stamped = await this.prisma.quiz.update({
       where: { id: found.id },
@@ -128,7 +126,7 @@ export class QuizPortableService {
       },
     );
     // A media that could not be read keeps its route: harmless on re-import (rejected as missing).
-    const bundle = toBundle(
+    const bundle = bundleOf(
       quiz,
       (mediaId) => pathById.get(mediaId) ?? mediaUrl(mediaId),
       metaByPath,
@@ -203,12 +201,7 @@ export class QuizPortableService {
         (path) => kindByPath.get(path) ?? 'image',
       );
     } catch (err) {
-      if (err instanceof BundleContentError) {
-        throw new BadRequestException({
-          code: 'import.invalid_item',
-          params: { item: err.item + 1, field: err.issues[0]?.field ?? '_' },
-        });
-      }
+      if (err instanceof BundleContentError) throw invalidItem(err);
       throw err;
     }
 
@@ -227,8 +220,6 @@ export class QuizPortableService {
           language: imported.language,
           feedbackEnabled: imported.feedbackEnabled,
           mediaTailS: imported.mediaTailS,
-          loudnessTargetLufs: imported.loudnessTargetLufs,
-          audioTarget: imported.audioTarget,
           coverMediaId: imported.coverMediaId,
           themeId: theme.ref && 'id' in theme.ref ? theme.ref.id : null,
           themeBuiltin: theme.ref && 'builtin' in theme.ref ? theme.ref.builtin : null,
@@ -244,24 +235,40 @@ export class QuizPortableService {
           license: imported.license,
           status: QuizStatus.draft,
           questionCount: imported.questions.length,
-          questions: {
-            create: imported.questions.map((dto, orderIndex) =>
-              questionCreateData(dto, orderIndex, questionMediaIds(dto)),
-            ),
-          },
         },
-        include: { questions: { select: { id: true, orderIndex: true } } },
       });
-      if (imported.slides.length > 0) {
-        const idByIndex = new Map(quiz.questions.map((q) => [q.orderIndex, q.id]));
-        await tx.slide.createMany({
-          data: imported.slides.map((s) => ({
+      // The sequence: each slide before the question it names, in its order; the rest at the end.
+      const before = (question: number | null) =>
+        imported.slides
+          .filter((s) => s.beforeQuestion === question)
+          .sort((a, b) => a.orderIndex - b.orderIndex)
+          .map((s) => ({ slide: s.content, layout: s.layout }));
+      const sequence = [
+        ...imported.questions.flatMap((dto, i) => [
+          ...before(i),
+          { question: dto, layout: imported.questionLayouts?.[i] },
+        ]),
+        ...imported.slides
+          .filter(
+            (s) =>
+              s.beforeQuestion === null ||
+              s.beforeQuestion < 0 ||
+              s.beforeQuestion >= imported.questions.length,
+          )
+          .sort((a, b) => a.orderIndex - b.orderIndex)
+          .map((s) => ({ slide: s.content, layout: s.layout })),
+      ];
+      // One by one: a step's nested answers and elements are created with it.
+      for (const [orderIndex, item] of sequence.entries()) {
+        await tx.step.create({
+          data: {
             quizId: quiz.id,
-            beforeQuestionId:
-              s.beforeQuestion === null ? null : (idByIndex.get(s.beforeQuestion) ?? null),
-            orderIndex: s.orderIndex,
-            ...slideData(s.content),
-          })),
+            ...('question' in item
+              ? questionStepCreate(item.question, orderIndex, questionMediaIds(item.question))
+              : slideStepCreate(item.slide, orderIndex)),
+            // Its layout (version 11), kept as written.
+            ...(item.layout ? { layout: item.layout } : {}),
+          },
         });
       }
       return quiz;
@@ -288,14 +295,21 @@ export class QuizPortableService {
     return { manifest: strFromU8(manifest), files };
   }
 
-  private parseManifest(text: string): QuizBundle {
+  private parseManifest(text: string): ItemsBundle {
     let json: unknown;
     try {
       json = JSON.parse(text);
     } catch {
       throw new BadRequestException('import.invalid_bundle');
     }
-    const parsed = quizBundleSchema.safeParse(json);
+    let parsed: ReturnType<typeof parseBundle>;
+    try {
+      parsed = parseBundle(json);
+    } catch (err) {
+      // A step (version 11) this instance cannot read.
+      if (err instanceof BundleContentError) throw invalidItem(err);
+      throw err;
+    }
     if (!parsed.success) {
       const issue = parsed.error.issues[0];
       throw new BadRequestException({
@@ -305,4 +319,12 @@ export class QuizPortableService {
     }
     return parsed.data;
   }
+}
+
+/** An item of the manifest the import refuses: which one, and its field at fault. */
+function invalidItem(err: BundleContentError): BadRequestException {
+  return new BadRequestException({
+    code: 'import.invalid_item',
+    params: { item: err.item + 1, field: err.issues[0]?.field ?? '_' },
+  });
 }

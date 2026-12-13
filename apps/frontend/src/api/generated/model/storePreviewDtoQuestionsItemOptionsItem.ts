@@ -30,4 +30,5 @@ export type StorePreviewDtoQuestionsItemOptionsItem = {
      * @nullable
      */
   correctOrderIndex: number | null;
+  struck: boolean;
 };

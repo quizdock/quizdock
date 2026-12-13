@@ -1,15 +1,13 @@
 import {
-  type AudioTarget,
   type BackgroundStyle,
   MEDIA_POSITION_DEFAULT,
   type MediaPosition,
   type MediaStyle,
+  FIFTY_TYPES,
+  type QuestionFifty,
   type QuestionHint,
   NO_QUESTION_MEDIA,
-  OPTION_COLORS,
   OPTION_ORDER,
-  OPTION_SHAPES,
-  OPTION_TYPES,
   QUESTION_TYPES,
   type QuestionMedia,
   type QuestionTypeName,
@@ -26,12 +24,13 @@ import {
 import { useForm } from '@tanstack/react-form';
 import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 import { NO_BACKGROUND, type BackgroundValue } from './background-field';
+import { capsOf } from '@/steps/step-caps';
+import { answerModeModel } from './answer-mode-model';
 
 export type QType = QuestionTypeName;
 export const TYPES = QUESTION_TYPES;
 // Eight distinct colour+shape pairs, one per position: no two options ever look alike (max 8).
 export const PAIRS = OPTION_ORDER;
-export const SINGLE_CORRECT: QType[] = ['single_choice', 'true_false'];
 
 export interface OptionValue {
   /** Client-only stable key (drag and drop); never sent. */
@@ -45,6 +44,8 @@ export interface OptionValue {
   mediaId: string | null;
   /** Its alternative text, in the quiz's language (image choice). */
   alt: string;
+  /** Struck by the question's 50:50: a wrong answer the author chose. */
+  struck: boolean;
 }
 export interface FormValues {
   type: QType;
@@ -56,7 +57,6 @@ export interface FormValues {
   timeLimitS: number;
   revealDelayS: number | null;
   /** Which devices play its sound; null = the game's default. */
-  audioTarget: AudioTarget | null;
   /** How thick the sound's waveform is drawn on the screens. */
   waveformSize: WaveformSize;
   mediaPosition: MediaPosition;
@@ -64,6 +64,8 @@ export interface FormValues {
   mediaStyle: MediaStyle;
   /** A clue revealed during the question, for part of its points (SPECIFICATIONS-HINTS). */
   hint: QuestionHint | null;
+  /** Wrong answers struck during the question, for part of its points; which ones, on the options. */
+  fifty: QuestionFifty | null;
   /** Listen first: the timer starts when the media ends. */
   timerAfterMedia: boolean;
   pointsMode: 'standard' | 'double' | 'none' | 'fixed';
@@ -92,6 +94,7 @@ export function newOption(i: number, text = '', isCorrect = false): OptionValue 
     correctOrderIndex: i,
     mediaId: null,
     alt: '',
+    struck: false,
   };
 }
 
@@ -105,11 +108,11 @@ export function initialValues(q?: QuizDetailDtoQuestionsItem): FormValues {
       background: NO_BACKGROUND,
       timeLimitS: TIME_LIMIT_BY_TYPE.single_choice,
       revealDelayS: null,
-      audioTarget: null,
       waveformSize: WAVEFORM_SIZE_DEFAULT,
       mediaPosition: MEDIA_POSITION_DEFAULT,
       mediaStyle: {},
       hint: null,
+      fifty: null,
       timerAfterMedia: false,
       pointsMode: 'standard',
       scoring: 'standard',
@@ -134,11 +137,11 @@ export function initialValues(q?: QuizDetailDtoQuestionsItem): FormValues {
     },
     timeLimitS: q.timeLimitS,
     revealDelayS: q.revealDelayS ?? null,
-    audioTarget: (q.audioTarget as AudioTarget | null | undefined) ?? null,
     waveformSize: (q.waveformSize as WaveformSize | undefined) ?? WAVEFORM_SIZE_DEFAULT,
     mediaPosition: (q.mediaPosition as MediaPosition | undefined) ?? MEDIA_POSITION_DEFAULT,
     mediaStyle: (q.mediaStyle as MediaStyle | null | undefined) ?? {},
     hint: (q.hint as QuestionHint | null | undefined) ?? null,
+    fifty: (q.fifty as QuestionFifty | null | undefined) ?? null,
     timerAfterMedia: q.timerAfterMedia ?? false,
     // A poll is stored as 'none', which the menu does not offer: the poll's own
     // setting stays out of the form, so a change of type starts from 'standard'.
@@ -156,6 +159,7 @@ export function initialValues(q?: QuizDetailDtoQuestionsItem): FormValues {
       correctOrderIndex: o.correctOrderIndex ?? i,
       mediaId: o.mediaId ?? null,
       alt: o.alt ?? '',
+      struck: o.struck ?? false,
     })),
     acceptedAnswers: q.acceptedAnswers.map((a) => ({ text: a.text })),
   };
@@ -169,10 +173,12 @@ export function withDefaults(draft: FormValues): FormValues {
     // A draft from before the picture's options.
     mediaStyle: draft.mediaStyle ?? {},
     hint: draft.hint ?? null,
+    fifty: draft.fifty ?? null,
     options: draft.options.map((o) => ({
       ...o,
       mediaId: o.mediaId ?? null,
       alt: o.alt ?? '',
+      struck: o.struck ?? false,
     })),
   };
 }
@@ -224,8 +230,14 @@ export function mediaHasSound(media: QuestionMedia): boolean {
 /** The engine's default reading window before answers open (GAME_READ_DELAY_MS), for the hint. */
 export const READ_DELAY_DEFAULT_MS = 3000;
 
+/** The 50:50 worth sending: only on a type it strikes answers of. */
+const fiftyOf = (v: FormValues) => (v.fifty && FIFTY_TYPES.includes(v.type) ? v.fifty : null);
+/** An answer the 50:50 strikes: with one, and never a right answer. */
+const struckOf = (v: FormValues, o: OptionValue) => !!fiftyOf(v) && o.struck && !o.isCorrect;
+
 /** Construit le payload API en n'envoyant que les champs pertinents pour le type. */
 export function buildPayload(v: FormValues) {
+  const caps = capsOf(v);
   const base = {
     type: v.type,
     prompt: v.prompt,
@@ -233,7 +245,6 @@ export function buildPayload(v: FormValues) {
     timeLimitS: clampTime(v.timeLimitS),
     revealDelayS: clampReveal(v.revealDelayS),
     // Nothing to hear, nothing to target: a removed sound takes its setting with it.
-    audioTarget: mediaHasSound(v.media) ? v.audioTarget : null,
     waveformSize: v.waveformSize,
     mediaPosition: v.mediaPosition,
     mediaStyle: styleToSend(v),
@@ -249,15 +260,15 @@ export function buildPayload(v: FormValues) {
             audioMediaId: v.hint.audioMediaId ?? null,
           }
         : null,
+    fifty: fiftyOf(v),
     // Only with a media to wait for; the server also falls back when its length is unknown.
     timerAfterMedia: mediaHasSound(v.media) && v.timerAfterMedia,
     // 'none' is a poll's: a restored draft may still carry it after a change of type.
-    pointsMode:
-      v.type === 'poll'
-        ? ('none' as const)
-        : v.pointsMode === 'none'
-          ? ('standard' as const)
-          : v.pointsMode,
+    pointsMode: !caps.graded
+      ? ('none' as const)
+      : v.pointsMode === 'none'
+        ? ('standard' as const)
+        : v.pointsMode,
     scoring: scoringsFor(v.type, v.multiSelect).includes(v.scoring)
       ? v.scoring
       : ('standard' as const),
@@ -269,51 +280,11 @@ export function buildPayload(v: FormValues) {
     textTone: v.background.textTone,
     textOutline: v.background.textOutline,
   };
-  if (v.type === 'image_choice') {
-    return {
-      ...base,
-      // The answers are the pictures: no visual of the question's own.
-      media: { visual: null, audio: v.media.audio } as QuestionMedia,
-      multiSelect: v.multiSelect,
-      options: v.options.map((o) => ({
-        mediaId: o.mediaId ?? undefined,
-        alt: o.alt.trim(),
-        color: o.color as (typeof OPTION_COLORS)[number],
-        shape: o.shape as (typeof OPTION_SHAPES)[number],
-        isCorrect: o.isCorrect,
-      })),
-    };
-  }
-  if (OPTION_TYPES.includes(v.type)) {
-    return {
-      ...base,
-      options: v.options.map((o) => ({
-        text: o.text || undefined,
-        // A picture an answer already holds (an imported quiz) is kept, not lost on save.
-        mediaId: o.mediaId ?? undefined,
-        color: o.color as (typeof OPTION_COLORS)[number],
-        shape: o.shape as (typeof OPTION_SHAPES)[number],
-        isCorrect: o.isCorrect,
-        correctOrderIndex: v.type === 'ordering' ? o.correctOrderIndex : undefined,
-      })),
-    };
-  }
-  if (v.type === 'text_input') {
-    return {
-      ...base,
-      acceptedAnswers: v.acceptedAnswers
-        .filter((a) => a.text.trim())
-        .map((a) => ({ text: a.text })),
-    };
-  }
-  if (v.type === 'numeric') {
-    return {
-      ...base,
-      numericValue: v.numericValue ?? undefined,
-      numericTolerance: v.numericTolerance == null ? undefined : Math.max(0, v.numericTolerance),
-    };
-  }
-  return base;
+  // Its answers, as its mode sends them: options, accepted texts, a number.
+  return {
+    ...base,
+    ...answerModeModel(caps.answerMode).payload(v, caps, (o) => struckOf(v, o)),
+  };
 }
 
 /** The question's form, created here so that its sections share its type. */

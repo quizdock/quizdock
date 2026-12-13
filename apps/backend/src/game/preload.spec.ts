@@ -45,12 +45,8 @@ describe('mediaForDevice', () => {
 });
 
 describe('preloadFor', () => {
-  const question = (
-    media: LiveQuestionMedia,
-    audioTarget: SnapshotQuestion['audioTarget'] = null,
-  ) => ({ media, audioTarget }) as SnapshotQuestion;
+  const question = (media: LiveQuestionMedia) => ({ media }) as SnapshotQuestion;
   const snapshot = {
-    audioTarget: 'projection_remote',
     questions: [question(withSound), question({ visual: null, audio: null })],
     slides: [
       {
@@ -171,5 +167,23 @@ describe('slideMediaForDevice (#125)', () => {
       kind: 'video',
       url: '/clip.mp4',
     });
+  });
+});
+
+describe('the step after a slide', () => {
+  /** Two slides before the first question (s0, s1), one closing the quiz (s2). */
+  const quiz = {
+    questions: [{}, {}],
+    slides: [{ beforeQuestionIndex: 0 }, { beforeQuestionIndex: 0 }, { beforeQuestionIndex: 2 }],
+  } as unknown as QuizSnapshot;
+
+  it('the next slide before the same question, else that question; nothing closes the quiz', () => {
+    expect(firstStepOf(quiz, 0)).toEqual({ questionIndex: 0, slideIndex: 0 });
+    expect(stepAfterSlide(quiz, 0)).toEqual({ questionIndex: 0, slideIndex: 1 });
+    expect(stepAfterSlide(quiz, 1)).toEqual({ questionIndex: 0 });
+    expect(firstStepOf(quiz, 2)).toEqual({ questionIndex: 2, slideIndex: 2 });
+    expect(stepAfterSlide(quiz, 2)).toBeNull();
+    expect(stepAfterSlide(quiz, 3)).toBeNull();
+    expect(stepAfterSlide(quiz, -1)).toBeNull();
   });
 });

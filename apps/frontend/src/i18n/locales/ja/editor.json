@@ -21,33 +21,20 @@
   },
   "settings": {
     "title": "設定",
+    "dialogTitle": "クイズの設定",
     "titleLabel": "タイトル",
     "descriptionLabel": "説明",
     "descriptionPlaceholder": "説明（任意）…",
     "save": "保存",
     "soundLegend": "音声",
-    "soundSummary": "{{lufs}} LUFS・{{target}}・{{tail}}秒の間隔",
+    "soundTailSummary": "{{tail}}秒の間隔",
     "mediaTailLabel": "メディア後の間隔",
     "mediaTailHelp": "問題の音声や動画が制限時間より長い場合、問題の時間はメディアの終わりにこの間隔を加えた長さまで延長されます。再生の途中で切れることはありません。",
     "seconds": "秒",
-    "loudnessLabel": "音量の均一化",
-    "loudnessHelp": "再生時に、クイズのすべての音声と動画をこのレベルに揃えるため、問題ごとに音量が変わりません。ファイル自体は変更されません。",
-    "loudness": {
-      "14": "大きめ（−14 LUFS、ストリーミング）",
-      "16": "標準（−16 LUFS）",
-      "23": "控えめ（−23 LUFS、放送）"
-    },
-    "audioTargetLabel": "音声が聞こえる端末",
-    "audioTargetHelp": "クイズの音声と動画を再生する端末です。会場内の参加者は投影画面を見ているため、「すべての端末」を選ばない限りスマートフォンは無音のままです（同じ部屋で全端末が鳴るとエコーになります）。問題ごとに別の設定を選ぶこともでき、ホストはセッションごとに変更できます。",
-    "audioTarget": {
-      "projection": "投影画面のみ",
-      "projection_remote": "投影画面とリモート参加者",
-      "everyone": "すべての端末"
-    },
     "sharingLegend": "言語と共有",
     "feedbackDescription": "参加者がクイズをどう思ったか。ゲームの最後に5段階で評価し、コメントを残せます。",
     "themeDescription": "待合室から表彰台まで、プロジェクションとプレイヤーのスマートフォンでのクイズの見た目です。",
-    "soundDescription": "クイズの音声と動画の再生方法：問題ごとに同じ音量で、選んだ端末で、次へ進む前に間を置いて再生します。",
+    "soundTailDescription": "問題の音声や動画のあと、次へ進む前に置く間隔。音量レベルと音声を聞く人はルームで設定します。",
     "sharingDescription": "クイズの言語と、誰が見られるか。ライセンスとタグを付けると、テンプレートとして提供できます。",
     "sharingSummary_one": "{{license}}・タグ {{count}}件",
     "sharingSummary_other": "{{license}}・タグ {{count}}件",
@@ -270,9 +257,6 @@
     "revealDelayLabel": "正解の表示時間（秒）",
     "revealDelayPlaceholder": "自動",
     "revealDelayHint": "自動進行モードで、次に進む前に正解を画面に表示しておく時間です。空欄の場合はインスタンスの設定に従います。",
-    "audioTargetLabel": "この音声が聞こえる端末",
-    "audioTargetHint": "この問題の音声や動画を再生する端末です。「すべての端末」には会場内のスマートフォンも含まれ、同じ部屋にあるとエコーになります。",
-    "audioTargetDefault": "ルームでのクイズの設定",
     "waveformSizeLabel": "波形のサイズ",
     "waveformSizeHint": "投影画面とスマートフォンに描かれる音声波形の太さです。",
     "waveformPreview": "波形のプレビュー",
@@ -441,17 +425,19 @@
       "unknown": "長さはまだ不明です",
       "reveal": "段階的に表示：{{seconds}}秒",
       "explanation": "解説（正解と一緒に表示）",
-      "hint": "ヒント（{{seconds}} 秒から）"
+      "hint": "ヒント（{{seconds}} 秒から）",
+      "fifty": "50:50、{{seconds}} 秒から"
     },
     "label": {
       "image": "画像",
       "video": "動画",
       "reveal": "表示",
       "explanation": "解説",
-      "hint": "ヒント"
+      "hint": "ヒント",
+      "fifty": "50:50"
     },
     "add": "要素を追加",
-    "clear": "すべてのメディアを削除",
+    "clear": "タイムラインを空にする",
     "questionSettings": "問題の流れ",
     "slideSettings": "スライドの流れ",
     "minimumLabel": "最短時間（秒）",
@@ -468,7 +454,9 @@
       "explanation": "解説",
       "explanationHint": "正解と一緒に表示",
       "hint": "ヒント",
-      "hintHint": "問題の途中で出す手がかり（得点の一部と引き換え）"
+      "hintHint": "問題の途中で出す手がかり（得点の一部と引き換え）",
+      "fifty": "50:50",
+      "fiftyHint": "問題の途中で不正解の選択肢を消します。得点の一部と引き換えです"
     },
     "refused": {
       "imageChoice": "画像選択問題には独自の画像や動画を付けられません。",
@@ -483,12 +471,15 @@
       "pollExplanation": "アンケートには説明すべき正解がありません。",
       "oneExplanation": "解説は問題ごとに1つです。",
       "oneHint": "ヒントは問題ごとに1つです。",
-      "oneSlideVisual": "スライドに表示できるのは画像か動画のどちらかです。"
+      "oneSlideVisual": "スライドに表示できるのは画像か動画のどちらかです。",
+      "oneFifty": "50:50 は問題ごとに1つです。",
+      "fiftyType": "50:50 は単一選択・複数選択・画像選択の問題で選択肢を消します。",
+      "fiftyOneWrong": "50:50 には不正解の選択肢が2つ以上必要です。1つは必ず残ります。"
     },
     "clearConfirm": {
-      "title": "すべてのメディアを削除しますか？",
-      "description": "タイムラインが空になり、このステップの画像・動画・音声が外されます。保存するまでは何も失われません。",
-      "confirm": "削除"
+      "title": "タイムラインを空にしますか？",
+      "description": "このステップのすべての要素が外されます。メディアのほか、問題ではヒント、50:50、解説も外れます。保存するまでは何も失われません。",
+      "confirm": "空にする"
     },
     "layout": "レイアウト",
     "layoutNeedsVisual": "レイアウト：先に画像か動画を追加してください。",
@@ -585,7 +576,17 @@
       "alone": "ブロックの代わりに画像や動画のみ。"
     },
     "conflicts": "競合：{{n}}",
-    "conflictTip": "ヒントの音声が問題の音声と重なっています。ゲームではヒントが優先されます。"
+    "conflictTip": "ヒントの音声が問題の音声と重なっています。ゲームではヒントが優先されます。",
+    "fifty": {
+      "answers": "消す選択肢",
+      "answer": "選択肢 {{n}}",
+      "strike": "消す",
+      "struck": "消去",
+      "stays": "残る",
+      "count_one": "不正解 {{wrong}} 個のうち {{count}} 個を消去：50:50 以降、画面上でグレーになり斜線が入ります。",
+      "count_other": "不正解 {{wrong}} 個のうち {{count}} 個を消去：50:50 以降、画面上でグレーになり斜線が入ります。",
+      "rule": "50:50 の後の回答は、ヒントに加えてこの問題の得点が {{penalty}} % 減ります。連続正解ボーナスには影響しません。司会者のヒントスイッチでこれもオフになります。"
+    }
   },
   "preview": {
     "view": "プレビュー（参加者の表示）",
@@ -608,6 +609,14 @@
     "projection": "投影画面",
     "phone": "スマートフォン",
     "showAnswer": "正解を表示",
+    "moment": "問題の場面",
+    "moments": {
+      "reading": "読み上げ",
+      "answers": "解答",
+      "hint": "ヒント",
+      "fifty": "50:50",
+      "answer": "正解"
+    },
     "title": "プレビュー",
     "pin": "固定",
     "unpin": "固定を解除"
@@ -669,7 +678,12 @@
         "mine": "マイメディア",
         "instance": "グローバルメディア"
       },
-      "instanceEmpty": "管理者はまだこの種類のグローバルメディアを提供していません。"
+      "instanceEmpty": "管理者はまだこの種類のグローバルメディアを提供していません。",
+      "preview": {
+        "audio": "{{name}}を試聴",
+        "video": "{{name}}を再生"
+      },
+      "stopPreview": "停止"
     },
     "creditLabel": "クレジット",
     "creditPlaceholder": "例：写真：Lin Wei、CC BY 4.0、openverse.org",
@@ -832,7 +846,8 @@
       "mediaLeft": "メディアを左に",
       "mediaRight": "メディアを右に",
       "mediaBehind": "メディアを背後に",
-      "mediaOnly": "メディアを単独で"
+      "mediaOnly": "メディアを単独で",
+      "mediaInLayout": "レイアウト内のメディア"
     },
     "description": {
       "title": "中央揃えの見出し。",
@@ -856,6 +871,21 @@
       "mediaRight": "画像または動画をすべてのブロックの右に置きます。ブロックはそのままです。",
       "mediaBehind": "画像または動画がブロックの背後でスライド全体を覆います。",
       "mediaOnly": "画像または動画をブロックの代わりに表示します。ブロックは後のために残ります。"
+    },
+    "groupArrange": "スライドをレイアウト",
+    "change": "変更",
+    "changed": "レイアウトを変更しました。",
+    "aside": "このレイアウトに場所がありません: {{zones}}。スライドを開いている間は保持されますが、保存されません。",
+    "column": "列 {{n}}",
+    "source": "出典",
+    "place": {
+      "mediaAbove": "画像または動画をコンテンツの上に。",
+      "mediaBelow": "画像または動画をコンテンツの下に。",
+      "mediaLeft": "画像または動画を左に、コンテンツ全体の横に。",
+      "mediaRight": "画像または動画を右に、コンテンツ全体の横に。",
+      "mediaBehind": "画像または動画がスライド全体に、コンテンツの背後に。",
+      "mediaOnly": "画像または動画がコンテンツの代わりに。コンテンツは保持されます。",
+      "mediaInLayout": "画像または動画をこのレイアウトが置く場所に。"
     }
   }
 }

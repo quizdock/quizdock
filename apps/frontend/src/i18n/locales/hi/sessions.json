@@ -71,7 +71,13 @@
     "statQuestionsPlayed_one": "{{total}} में से {{count}} प्रश्न खेला गया",
     "statQuestionsPlayed_other": "{{total}} में से {{count}} प्रश्न खेले गए",
     "statSuccessOf_one": "{{total}} में से {{count}} सही उत्तर",
-    "statSuccessOf_other": "{{total}} में से {{count}} सही उत्तर"
+    "statSuccessOf_other": "{{total}} में से {{count}} सही उत्तर",
+    "thHint": "संकेत",
+    "thFifty": "50:50",
+    "hintCost_one": "{{seconds}} से. पर · बाद में {{count}} जवाब · −{{lost}} अंक",
+    "hintCost_other": "{{seconds}} से. पर · बाद में {{count}} जवाब · −{{lost}} अंक",
+    "hintStruck_one": "{{count}} कटा",
+    "hintStruck_other": "{{count}} कटे"
   },
   "player": {
     "notFound": "प्रतिभागी नहीं मिला।",

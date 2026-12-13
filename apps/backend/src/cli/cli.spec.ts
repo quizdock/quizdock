@@ -12,6 +12,7 @@ import { samplesLoad, userList, userSetRole } from './commands/users';
 import type { Output } from './output';
 import type { HostSeatService } from '../users/host-seat.service';
 import { settingsFrom } from '../admin/settings/settings.service';
+import { questionStep } from '../steps/testing/step-fixtures';
 
 function memOutput() {
   const lines: string[] = [];
@@ -379,34 +380,21 @@ describe('quiz commands', () => {
       ownerId: 'u1',
       coverMediaId: 'mOwn',
       description: null,
-      questions: [
-        {
-          visualMediaId: 'mShared',
-          audioMediaId: null,
-          backgroundMediaId: null,
-          prompt: 'Where?',
-          answerExplanation: null,
-          options: [],
-        },
-      ],
-      slides: [],
     };
-    const otherQuiz = {
-      id: 'q2',
-      coverMediaId: 'mShared',
-      description: null,
-      questions: [],
-      slides: [],
-    };
+    const steps = [questionStep({ quizId: 'q1', prompt: 'Where?', visualMediaId: 'mShared' })];
+    const otherQuiz = { id: 'q2', coverMediaId: 'mShared', description: null };
 
     function transferDb(live = false) {
       const prisma = {
         user: { findFirst: jest.fn().mockResolvedValue(bob) },
         quiz: {
-          findUnique: jest.fn().mockResolvedValue(quiz),
-          findMany: jest.fn().mockResolvedValue([otherQuiz]),
+          // The quiz itself, then the owner's other quizzes.
+          findMany: jest.fn(async ({ where }: { where: { id: unknown } }) =>
+            typeof where.id === 'string' ? (where.id === 'q1' ? [quiz] : []) : [otherQuiz],
+          ),
           update: jest.fn((args: unknown) => args),
         },
+        step: { findMany: jest.fn().mockResolvedValue(steps) },
         mediaAsset: { updateMany: jest.fn((args: unknown) => args) },
         $transaction: jest.fn(async (ops: unknown[]) => ops),
       } as unknown as Parameters<typeof quizTransfer>[1];
@@ -462,7 +450,6 @@ describe('quiz commands', () => {
     it('fails on an unknown quiz id', async () => {
       const { out } = memOutput();
       const { prisma, redis } = transferDb();
-      (prisma.quiz.findUnique as jest.Mock).mockResolvedValue(null);
       await expect(quizTransfer(out, prisma, redis, 'nope', 'bob@ex.io')).rejects.toMatchObject({
         code: 'not_found',
         exitCode: 1,

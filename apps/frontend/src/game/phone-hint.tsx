@@ -5,14 +5,14 @@ import { useTranslation } from 'react-i18next';
 /**
  * A revealed hint on a phone (SPECIFICATIONS-HINTS): a bar attached on top of the answer
  * tiles, its text unfolding upwards over the question; folded and opened again by its
- * owner alone — the projection is the host's.
+ * owner alone — the projection is the host's. A 50:50 shows on the tiles only.
  */
 export function PhoneHint({
-  text,
+  text = '',
   image,
   media,
 }: {
-  text: string;
+  text?: string;
   image?: { url: string };
   /** Its video or sound, where this phone plays the question's. */
   media?: ReactNode;

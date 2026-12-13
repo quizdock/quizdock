@@ -4,6 +4,8 @@ import { ShapeIcon } from '@/components/shape-icon';
 import { COLOR_BG, COLOR_FG, OPTION_BG_FALLBACK } from '@/lib/option-style';
 import { cn } from '@/lib/utils';
 import { BACKDROP_EDGE } from './surface';
+import { StruckCross } from './struck-cross';
+import { useTranslation } from 'react-i18next';
 
 /**
  * An answer's colour and shape over a picture: a white shape in a square of the
@@ -39,8 +41,11 @@ export function ShapeBadge({
   );
 }
 
-/** How a tile shows at the reveal: as it was, dimmed (a wrong one) or put forward (a right one). */
-export type TileState = 'idle' | 'dim' | 'correct';
+/**
+ * How a tile shows: as it was, struck by the 50:50 (grey, crossed out), or at the reveal
+ * dimmed (a wrong one) or put forward (a right one).
+ */
+export type TileState = 'idle' | 'dim' | 'correct' | 'struck';
 
 /**
  * One answer of an image choice: the picture cropped to the tile's fixed ratio
@@ -70,7 +75,10 @@ export function ImageTile({
   return (
     <div
       data-color={color}
-      data-correct={state === 'idle' ? undefined : String(state === 'correct')}
+      data-correct={
+        state === 'idle' || state === 'struck' ? undefined : String(state === 'correct')
+      }
+      data-struck={state === 'struck' || undefined}
       className={cn(
         'qd-answer relative w-full overflow-hidden rounded-[0.5em] p-[0.2em] transition-[opacity,box-shadow]',
         COLOR_BG[color] ?? OPTION_BG_FALLBACK,
@@ -84,9 +92,20 @@ export function ImageTile({
     >
       <div className="bg-muted relative size-full overflow-hidden rounded-[0.35em]">
         {src ? (
-          <img src={src} alt={alt} className="size-full object-cover" draggable={false} />
+          <img
+            src={src}
+            alt={alt}
+            className={cn('size-full object-cover', state === 'struck' && 'grayscale')}
+            draggable={false}
+          />
         ) : null}
         {state === 'dim' ? <div aria-hidden className="absolute inset-0 bg-black/65" /> : null}
+        {state === 'struck' ? (
+          <>
+            <div aria-hidden className="absolute inset-0 bg-black/45" />
+            <StruckCross className="text-white" />
+          </>
+        ) : null}
       </div>
       <ShapeBadge color={color} shape={shape} className="absolute top-[0.5em] left-[0.5em]" />
       {children ? (
@@ -136,6 +155,7 @@ export function ImageChoiceGrid({
   highlightIds,
   onPick,
   disabled,
+  struckIds,
   className,
 }: {
   options: PublicOption[];
@@ -147,8 +167,11 @@ export function ImageChoiceGrid({
   selectedIds?: string[];
   onPick?: (optionId: string) => void;
   disabled?: boolean;
+  /** Struck by the 50:50: grey, crossed out, and never picked. */
+  struckIds?: string[];
   className?: string;
 }) {
+  const { t } = useTranslation('live');
   const width = screenFitWidth(options.length);
   const grid = (
     <ul
@@ -157,8 +180,11 @@ export function ImageChoiceGrid({
       style={{ gap: `${GAP_EM}em`, ...(fit === 'screen' ? { width } : {}) }}
     >
       {options.map((o) => {
+        const struck = !correctIds && (struckIds?.includes(o.id) ?? false);
         const state: TileState = !correctIds
-          ? 'idle'
+          ? struck
+            ? 'struck'
+            : 'idle'
           : correctIds.includes(o.id)
             ? 'correct'
             : 'dim';
@@ -196,13 +222,15 @@ export function ImageChoiceGrid({
             {onPick ? (
               <button
                 type="button"
-                disabled={disabled}
+                disabled={disabled || struck}
                 aria-pressed={picked}
-                aria-label={optionLabel(o)}
+                aria-label={
+                  struck ? t('fifty.struckLabel', { answer: optionLabel(o) }) : optionLabel(o)
+                }
                 onClick={() => onPick(o.id)}
                 className={cn(
                   'block w-full rounded-[0.5em] transition',
-                  !disabled && 'cursor-pointer hover:brightness-110 active:scale-[0.98]',
+                  !disabled && !struck && 'cursor-pointer hover:brightness-110 active:scale-[0.98]',
                 )}
               >
                 {tile}

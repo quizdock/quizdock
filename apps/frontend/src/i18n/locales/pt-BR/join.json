@@ -1,1 +1,10 @@
-{}
+{
+  "title": "Entrar em um lobby",
+  "pinLabel": "PIN, 6 dígitos",
+  "continue": "Continuar",
+  "hint": "Digite o PIN exibido na tela grande",
+  "checking": "Procurando o lobby…",
+  "notFound": "Nenhum lobby aberto com esse PIN. Confira a tela grande.",
+  "locked": "Este lobby está fechado para quem chega agora; um participante que volta ainda consegue entrar.",
+  "checkedAt6": "Verificado assim que o 6.º dígito é digitado."
+}

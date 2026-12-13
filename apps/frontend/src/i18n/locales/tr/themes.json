@@ -202,10 +202,10 @@
     "ownSounds_one": "Temadan {{count}}",
     "ownSounds_other": "Temadan {{count}}",
     "sound": {
-      "ding": "Cevap alındı",
-      "tick": "Son saniyeler",
+      "ding": "Soru başlangıcı",
+      "tick": "Yanıt alındı",
       "countdown": "Geri sayım",
-      "gong": "Süre doldu"
+      "gong": "Zaman doldu"
     },
     "soundUpload": "Efekt seç",
     "soundsHint": "Sunucunun oda için seçtiği bir efekt önceliklidir; odanın mikseri seviyeleri korur.",

@@ -1,5 +1,5 @@
-import { ExternalLink, Images, Search, SearchX, Trash2, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { ExternalLink, Images, Play, Search, SearchX, Square, Trash2, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -19,6 +19,7 @@ import { Spinner } from '@/components/ui/loading';
 import { Modal } from '@/components/ui/modal';
 import { EmptyState } from '@/components/ui/empty-state';
 import { formatDate } from '@/lib/format';
+import { getMixer } from '../game/media/audio-mixer';
 
 const SEARCH_DELAY_MS = 250;
 
@@ -52,6 +53,27 @@ export function MediaLibraryDialog({
   const [q, setQ] = useState('');
   const [toDelete, setToDelete] = useState<MediaLibraryItemDto | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The one entry heard (or seen) before picking it, and how far it is played.
+  const [previewing, setPreviewing] = useState<string | null>(null);
+  const [progress, setProgress] = useState(0);
+  const preview = (id: string | null) => {
+    setProgress(0);
+    setPreviewing(id);
+  };
+
+  // Opened, the dialog is the only thing heard: what plays on the page stops (its
+  // players pause, the game's mixer holds), and the mixer comes back once it closes.
+  useEffect(() => {
+    if (!open) return;
+    document.querySelectorAll('audio, video').forEach((m) => (m as HTMLMediaElement).pause());
+    const ctx = getMixer()?.ctx;
+    const held = ctx?.state === 'running';
+    if (held) void ctx?.suspend();
+    return () => {
+      preview(null);
+      if (held) void ctx?.resume();
+    };
+  }, [open]);
 
   useEffect(() => {
     const timer = setTimeout(() => setQ(search.trim()), SEARCH_DELAY_MS);
@@ -153,14 +175,44 @@ export function MediaLibraryDialog({
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
               {items.map((item) => (
                 <li key={item.id} className="flex flex-col gap-1">
-                  <button
-                    type="button"
-                    onClick={() => onPick(item)}
-                    className="hover:ring-primary focus-visible:ring-primary bg-muted flex aspect-video items-center justify-center overflow-hidden rounded-md border hover:ring-2 focus-visible:ring-2 focus-visible:outline-none"
-                    aria-label={t('media.library.pick', { name: labelOf(item) })}
-                  >
-                    <Thumbnail item={item} />
-                  </button>
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        preview(null);
+                        onPick(item);
+                      }}
+                      className="hover:ring-primary focus-visible:ring-primary bg-muted flex aspect-video w-full items-center justify-center overflow-hidden rounded-md border hover:ring-2 focus-visible:ring-2 focus-visible:outline-none"
+                      aria-label={t('media.library.pick', { name: labelOf(item) })}
+                    >
+                      <Thumbnail
+                        item={item}
+                        playing={previewing === item.id}
+                        progress={previewing === item.id ? progress : 0}
+                        onProgress={setProgress}
+                        onEnded={() => preview(null)}
+                      />
+                    </button>
+                    {item.kind === 'image' ? null : (
+                      <button
+                        type="button"
+                        onClick={() => preview(previewing === item.id ? null : item.id)}
+                        className="focus-visible:ring-primary absolute top-1 left-1 flex size-8 items-center justify-center rounded-full bg-black/70 text-white hover:bg-black/85 focus-visible:ring-2 focus-visible:outline-none"
+                        aria-label={t(
+                          previewing === item.id
+                            ? 'media.library.stopPreview'
+                            : `media.library.preview.${item.kind}`,
+                          { name: labelOf(item) },
+                        )}
+                      >
+                        {previewing === item.id ? (
+                          <Square aria-hidden className="size-3.5 fill-current" />
+                        ) : (
+                          <Play aria-hidden className="size-4 fill-current" />
+                        )}
+                      </button>
+                    )}
+                  </div>
                   <span className="truncate text-sm" title={item.name ?? undefined}>
                     {labelOf(item)}
                   </span>
@@ -233,7 +285,39 @@ export function MediaLibraryDialog({
   );
 }
 
-function Thumbnail({ item }: { item: MediaLibraryItemDto }) {
+/**
+ * An entry's face: its image, its video's first frame, its sound's waveform. Previewed,
+ * the video plays with its sound and the waveform fills as the sound is heard.
+ */
+function Thumbnail({
+  item,
+  playing,
+  progress,
+  onProgress,
+  onEnded,
+}: {
+  item: MediaLibraryItemDto;
+  playing: boolean;
+  progress: number;
+  onProgress: (share: number) => void;
+  onEnded: () => void;
+}) {
+  const ref = useRef<HTMLMediaElement | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (playing) {
+      el.currentTime = 0;
+      Promise.resolve(el.play()).catch(() => onEnded());
+    } else {
+      el.pause();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- follows `playing` only
+  }, [playing]);
+  const follow = (e: { currentTarget: HTMLMediaElement }) => {
+    const el = e.currentTarget;
+    if (el.duration > 0) onProgress(el.currentTime / el.duration);
+  };
   if (item.kind === 'image') {
     return (
       <img src={item.url} alt={item.alt ?? ''} loading="lazy" className="size-full object-cover" />
@@ -242,11 +326,16 @@ function Thumbnail({ item }: { item: MediaLibraryItemDto }) {
   if (item.kind === 'video') {
     return (
       <span className="relative size-full">
-        {/* The first frame, fetched with the metadata only. */}
+        {/* The first frame, fetched with the metadata only; previewed, it plays heard. */}
         <video
-          src={`${item.url}#t=0.1`}
+          ref={(el) => {
+            ref.current = el;
+          }}
+          src={playing ? item.url : `${item.url}#t=0.1`}
           preload="metadata"
-          muted
+          muted={!playing}
+          playsInline
+          onEnded={onEnded}
           className="size-full object-cover"
         />
         <DurationBadge ms={item.durationMs} />
@@ -255,7 +344,17 @@ function Thumbnail({ item }: { item: MediaLibraryItemDto }) {
   }
   return (
     <span className="relative flex size-full items-center px-2">
-      <Waveform peaks={item.peaks} progress={0} size="M" className="w-full" />
+      <Waveform peaks={item.peaks} progress={progress} size="M" className="w-full" />
+      {playing ? (
+        <audio
+          ref={(el) => {
+            ref.current = el;
+          }}
+          src={item.url}
+          onTimeUpdate={follow}
+          onEnded={onEnded}
+        />
+      ) : null}
       <DurationBadge ms={item.durationMs} />
     </span>
   );

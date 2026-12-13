@@ -61,6 +61,21 @@ describe('quizTimeline', () => {
     expect(q.marks).toEqual(['audio', 'hint', 'explanation']);
   });
 
+  it('a 50:50 is drawn from its time on a type it strikes, never on another', () => {
+    const [choice, numeric] = quizTimeline(
+      [
+        question('q', { fifty: { afterS: 6, penaltyPct: 25 } }),
+        question('n', { type: 'numeric', fifty: { afterS: 6, penaltyPct: 25 } }),
+      ],
+      o,
+    );
+    expect(choice.marks).toContain('fifty');
+    const fifty = choice.elements.find((e) => e.kind === 'fifty');
+    const open = choice.phases[0].s;
+    expect(fifty?.from).toBe(open + 6);
+    expect(numeric.marks).not.toContain('fifty');
+  });
+
   it('follows the order it is given (a reorder in the editor)', () => {
     const ids = quizTimeline([question('b'), slide('a'), question('c')], o).map((s) => s.id);
     expect(ids).toEqual(['b', 'a', 'c']);

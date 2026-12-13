@@ -1,4 +1,9 @@
-import { type QuestionIssue, type QuestionTypeName, questionIssues } from '@quiz-dock/contracts';
+import {
+  type QuestionFifty,
+  type QuestionIssue,
+  type QuestionTypeName,
+  questionIssues,
+} from '@quiz-dock/contracts';
 import { validationText } from '../api/error-text';
 import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 
@@ -13,6 +18,7 @@ export function savedQuestionIssues(q: QuizDetailDtoQuestionsItem): QuestionIssu
     numericTolerance: q.numericTolerance == null ? null : Number(q.numericTolerance),
     options: q.options,
     acceptedAnswers: q.acceptedAnswers,
+    fifty: q.fifty as QuestionFifty | null | undefined,
   });
 }
 

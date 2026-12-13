@@ -7,6 +7,7 @@ import type { RedisService } from '../redis/redis.service';
 import { MediaLibraryService } from './media-library.service';
 import { MediaService } from './media.service';
 import { PNG_1X1 } from './testing/png';
+import { seedQuestions, seedSlide } from '../../test/step-seed';
 
 /** The author's library on the test database: grouping, usages, credits, guarded delete. */
 describe('MediaLibraryService (integration)', () => {
@@ -27,16 +28,13 @@ describe('MediaLibraryService (integration)', () => {
       size: buffer.length,
       originalname: name,
     });
-  const quizUsing = (mediaId: string) =>
-    prisma.quiz.create({
-      data: {
-        ownerId,
-        title: 'Library',
-        questions: {
-          create: { orderIndex: 0, type: 'single_choice', prompt: 'Q', visualMediaId: mediaId },
-        },
-      },
-    });
+  const quizUsing = async (mediaId: string) => {
+    const quiz = await prisma.quiz.create({ data: { ownerId, title: 'Library' } });
+    await seedQuestions(prisma, quiz.id, [
+      { type: 'single_choice', prompt: 'Q', visualMediaId: mediaId },
+    ]);
+    return quiz;
+  };
 
   beforeAll(async () => {
     if (!env.DATABASE_URL?.includes('_test')) {
@@ -108,7 +106,7 @@ describe('MediaLibraryService (integration)', () => {
         quizSnapshot: { questions: [{ media: { visual: { url: `/api/v1/media/${a.mediaId}` } } }] },
       },
     });
-    await prisma.question.updateMany({ where: { quizId: quiz.id }, data: { visualMediaId: null } });
+    await prisma.stepElement.deleteMany({ where: { step: { quizId: quiz.id } } });
     const [item] = await library.list(ownerId);
     expect(item).toMatchObject({ usedIn: 0, inHistory: true });
     await expect(media.remove(ownerId, a.mediaId)).rejects.toThrow(ConflictException);
@@ -169,12 +167,8 @@ describe('MediaLibraryService (integration)', () => {
     await media.setCredit(ownerId, b.mediaId, 'Photo: Chen, CC BY-SA');
     await media.setCredit(ownerId, c.mediaId, 'Not in this quiz');
     const quiz = await quizUsing(a.mediaId);
-    await prisma.slide.create({
-      data: {
-        quizId: quiz.id,
-        orderIndex: 0,
-        blocks: [{ type: 'image', mediaId: b.mediaId, size: 'medium' }],
-      },
+    await seedSlide(prisma, quiz.id, null, {
+      blocks: [{ type: 'image', mediaId: b.mediaId, size: 'medium' }],
     });
     expect(await library.creditsOf(quiz.id)).toEqual([
       'Photo: Chen, CC BY-SA',

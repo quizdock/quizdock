@@ -202,8 +202,8 @@
     "ownSounds_one": "{{count}} des Themes",
     "ownSounds_other": "{{count}} des Themes",
     "sound": {
-      "ding": "Antwort erhalten",
-      "tick": "Letzte Sekunden",
+      "ding": "Fragebeginn",
+      "tick": "Antwort eingegangen",
       "countdown": "Countdown",
       "gong": "Zeit abgelaufen"
     },

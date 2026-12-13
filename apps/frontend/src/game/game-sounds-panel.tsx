@@ -1,5 +1,19 @@
 import type { ThemeValues } from '@quiz-dock/contracts';
-import type { RoomSoundsPayload, RoomSoundsSettings } from '@quiz-dock/contracts';
+import {
+  AUDIO_TARGETS,
+  type AudioTarget,
+  FIFTY_SYNTHS,
+  type FiftySynth,
+  HINT_SYNTHS,
+  type HintSynth,
+  LOUDNESS_TARGETS,
+  type LoudnessTarget,
+  type MusicPreset,
+  type MusicSettingSummary,
+  type RoomSoundsPayload,
+  type RoomSoundsSettings,
+  presetSound,
+} from '@quiz-dock/contracts';
 import { Play, SlidersHorizontal, Volume2, VolumeX } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +27,9 @@ import { type RoomEffect, previewEffect } from './media/game-sounds';
 import { withThemeSounds } from './media/use-room-media';
 import { SimpleDialog } from './media/sound-button';
 import { formatPercent } from '@/lib/format';
+import { MEDIA_PATH } from '@/lib/media-url';
+import { MusicPeriodsControls } from './music-periods-panel';
+import { type MusicSettingActions, MusicSettingControls } from './music-setting-controls';
 
 /**
  * The room's mixer (#93): the same controls, from the console's control bar,
@@ -55,24 +72,42 @@ export function RoomSoundsButton({
   );
 }
 
+/** What each preset of the music says of when it plays (SPECIFICATIONS-MEDIA §9.3). */
+const MUSIC_WHEN: Record<MusicPreset, string> = {
+  answers: 'control.sounds.musicWhen',
+  allGameQuieter: 'control.sounds.musicWhenDuck',
+  allGame: 'control.sounds.musicWhenContinuous',
+  custom: 'control.sounds.musicWhenCustom',
+};
+
 /** The controls themselves: the effects, the track, the two levels. */
-type SoundKey = 'tickId' | 'gongId' | 'dingId' | 'countdownId' | 'musicId';
+type SoundKey = 'tickId' | 'gongId' | 'dingId' | 'countdownId' | 'hintId' | 'fiftyId';
 
 /**
  * One of the room's sounds: the built-in one (or none, for the track), or a
  * sound of the library — then the editor's own picker: upload one, take one of
  * *My sounds*, or of the instance's.
  */
-function SoundSlot({
+export function SoundSlot({
   label,
   none,
   mediaId,
   chosen,
   onChange,
   disabled = false,
+  addLabel,
+  synths,
+  synth,
+  onSynth,
 }: {
   /** Read by screen readers; the row around it says it on screen. */
   label: string;
+  /** Built-in sounds to choose between, in `none`'s place: the hint's and the 50:50's. */
+  synths?: { value: string; label: string }[];
+  synth?: string;
+  onSynth?: (value: string) => void;
+  /** The add button's text: an effect by default. */
+  addLabel?: string;
   none: string;
   mediaId: string | null;
   chosen: boolean;
@@ -87,14 +122,25 @@ function SoundSlot({
         className="h-8"
         aria-label={label}
         disabled={disabled}
-        value={fromLibrary ? 'library' : ''}
+        value={fromLibrary ? 'library' : synths ? `synth:${synth}` : ''}
         onChange={(e) => {
           const library = e.target.value === 'library';
           setFromLibrary(library);
           if (!library) onChange(null);
+          if (!library && e.target.value.startsWith('synth:')) {
+            onSynth?.(e.target.value.slice('synth:'.length));
+          }
         }}
       >
-        <option value="">{none}</option>
+        {synths ? (
+          synths.map((o) => (
+            <option key={o.value} value={`synth:${o.value}`}>
+              {o.label}
+            </option>
+          ))
+        ) : (
+          <option value="">{none}</option>
+        )}
         <option value="library">{t('control.sounds.fromLibrary')}</option>
       </Select>
       {fromLibrary && !disabled ? (
@@ -102,7 +148,7 @@ function SoundSlot({
           kind="audio"
           value={mediaId}
           withDetails={false}
-          label={t('control.sounds.addSound')}
+          label={addLabel ?? t('control.sounds.addSound')}
           onChange={(id) => onChange(id)}
         />
       ) : null}
@@ -115,12 +161,18 @@ export function GameSoundsControls({
   theme = null,
   onChange,
   part = 'all',
+  musicSettings,
+  musicActions,
 }: {
   sounds: RoomSoundsPayload;
   theme?: ThemeValues | null;
   onChange: (patch: RoomSoundsSettings) => void;
-  /** One tab's share of it: the projection's sound and its channels, or the effects. */
-  part?: 'all' | 'audio' | 'effects';
+  /** One tab's share of it: the projection's sound and its media, the music, or the effects. */
+  part?: 'all' | 'audio' | 'music' | 'effects';
+  /** The host's saved music settings, listed in the preset's selector. */
+  musicSettings?: MusicSettingSummary[] | null;
+  /** Saving, renaming and deleting them: the console's, not a remote mixer's. */
+  musicActions?: MusicSettingActions;
 }) {
   const { t } = useTranslation('live');
   const mine = useMediaControllerList({ kind: 'audio' }).data?.data ?? [];
@@ -133,14 +185,19 @@ export function GameSoundsControls({
       label: t('control.sounds.instanceMedia', { name: m.name || m.id }),
     })),
   ];
-  // The choice is kept as a URL on the screens' side: find its media back by it.
-  const idOf = (url: string | null) => options.find((o) => o.url === url)?.id ?? '';
+  // The choice is kept as a URL on the screens' side: find its media back by it. A sound
+  // just picked is a new use of its file (a new id) the list has not fetched yet: a
+  // library address holds its id.
+  const idOf = (url: string | null) =>
+    options.find((o) => o.url === url)?.id ??
+    (url?.startsWith(MEDIA_PATH) ? url.slice(MEDIA_PATH.length) : '');
   const picker = (
     label: string,
     url: string | null,
     none: string,
     key: SoundKey,
     disabled = false,
+    builtIn?: Pick<Parameters<typeof SoundSlot>[0], 'synths' | 'synth' | 'onSynth'>,
   ) => (
     <SoundSlot
       key={key}
@@ -150,15 +207,31 @@ export function GameSoundsControls({
       chosen={url !== null}
       disabled={disabled}
       onChange={(id) => onChange({ [key]: id ?? '' })}
+      {...builtIn}
     />
   );
+  // The hint's and the 50:50's built-in sounds, chosen by name in place of "built-in".
+  const builtIns: Partial<
+    Record<RoomEffect, Pick<Parameters<typeof SoundSlot>[0], 'synths' | 'synth' | 'onSynth'>>
+  > = {
+    hint: {
+      synths: HINT_SYNTHS.map((v) => ({ value: v, label: t(`control.sounds.hintSynths.${v}`) })),
+      synth: sounds.hintSynth,
+      onSynth: (v) => onChange({ hintSynth: v as HintSynth }),
+    },
+    fifty: {
+      synths: FIFTY_SYNTHS.map((v) => ({ value: v, label: t(`control.sounds.fiftySynths.${v}`) })),
+      synth: sounds.fiftySynth,
+      onSynth: (v) => onChange({ fiftySynth: v as FiftySynth }),
+    },
+  };
 
   // A channel's level on its section's title line: its mute, its fader, its value.
   const level = (
     label: string,
     value: number,
-    key: 'musicLevel' | 'sfxLevel' | 'mediaLevel',
-    muteKey: 'musicMuted' | 'sfxMuted' | 'mediaMuted',
+    key: 'sfxLevel' | 'mediaLevel' | 'musicLevel',
+    muteKey: 'sfxMuted' | 'mediaMuted' | 'musicMuted',
   ) => (
     <span className="flex min-w-0 flex-1 items-center gap-2">
       <Button
@@ -212,6 +285,8 @@ export function GameSoundsControls({
   }[] = [
     { on: 'ding', id: 'dingId', url: sounds.dingUrl },
     { on: 'tick', id: 'tickId', url: sounds.tickUrl },
+    { on: 'hint', id: 'hintId', url: sounds.hintUrl },
+    { on: 'fifty', id: 'fiftyId', url: sounds.fiftyUrl },
     { on: 'countdown', id: 'countdownId', url: sounds.countdownUrl },
     { on: 'gong', id: 'gongId', url: sounds.gongUrl },
   ];
@@ -222,13 +297,59 @@ export function GameSoundsControls({
     </h3>
   );
 
-  const audio = part !== 'effects';
-  const withEffects = part !== 'audio';
+  const audio = part === 'all' || part === 'audio';
+  const withMusic = part === 'all' || part === 'music';
+  const withEffects = part === 'all' || part === 'effects';
+  // The music by period (SPECIFICATIONS-MEDIA §9.3): a preset and its sound.
+  const musicSound = presetSound(sounds.music);
+  const preset = sounds.musicPreset;
   return (
     <div className="flex flex-col gap-4 text-sm">
       {audio ? (
         <>
-          <p className="text-muted-foreground text-xs">{t('control.sounds.hint')}</p>
+          <p className="text-muted-foreground text-xs">{t('control.sounds.audioHint')}</p>
+
+          {/* The room's own choices, for every sound it plays (SPECIFICATIONS-MEDIA §11). */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label className="flex flex-col gap-1.5">
+              <span className="text-xs font-medium">{t('control.sounds.audioTargetLabel')}</span>
+              <Select
+                aria-label={t('control.sounds.audioTargetLabel')}
+                className="h-8 min-w-0"
+                value={sounds.audioTarget}
+                onChange={(e) => onChange({ audioTarget: e.target.value as AudioTarget })}
+              >
+                {AUDIO_TARGETS.map((target) => (
+                  <option key={target} value={target}>
+                    {t(`control.audioTarget.${target}`)}
+                  </option>
+                ))}
+              </Select>
+              <span className="text-muted-foreground text-xs">
+                {t('control.sounds.audioTargetHint')}
+              </span>
+            </label>
+            <label className="flex flex-col gap-1.5">
+              <span className="text-xs font-medium">{t('control.sounds.loudnessLabel')}</span>
+              <Select
+                aria-label={t('control.sounds.loudnessLabel')}
+                className="h-8 min-w-0"
+                value={String(sounds.loudnessTargetLufs)}
+                onChange={(e) =>
+                  onChange({ loudnessTargetLufs: Number(e.target.value) as LoudnessTarget })
+                }
+              >
+                {LOUDNESS_TARGETS.map((lufs) => (
+                  <option key={lufs} value={lufs}>
+                    {t(`control.sounds.loudness.${-lufs}`)}
+                  </option>
+                ))}
+              </Select>
+              <span className="text-muted-foreground text-xs">
+                {t('control.sounds.loudnessHint')}
+              </span>
+            </label>
+          </div>
 
           {/* All of the projection's sound at once (#150): each channel keeps its setting. */}
           <label className="flex items-center gap-3 rounded-md border px-3 py-2">
@@ -252,27 +373,67 @@ export function GameSoundsControls({
               {heading('room-media', t('control.sounds.media'))}
               {level(t('control.sounds.mediaLevel'), sounds.mediaLevel, 'mediaLevel', 'mediaMuted')}
             </div>
-            <p className="text-muted-foreground -mt-1 text-xs">{t('control.sounds.mediaWhen')}</p>
+            {/* On the Audio tab, every channel side by side; each has its own tab too. */}
+            {part === 'audio' ? (
+              <>
+                <div className="flex items-center gap-3">
+                  {heading('mix-music', t('control.sounds.music'))}
+                  {level(t('control.sounds.music'), sounds.musicLevel, 'musicLevel', 'musicMuted')}
+                </div>
+                <div className="flex items-center gap-3">
+                  {heading('mix-sfx', t('control.sounds.effects'))}
+                  {level(t('control.sounds.sfxLevel'), sounds.sfxLevel, 'sfxLevel', 'sfxMuted')}
+                </div>
+              </>
+            ) : null}
+            <p className="text-muted-foreground text-xs">{t('control.sounds.mediaWhen')}</p>
           </section>
-
-          <section className="flex flex-col gap-2 border-t pt-3" aria-labelledby="room-music">
+        </>
+      ) : null}
+      {withMusic ? (
+        <>
+          <section
+            className={cn('flex flex-col gap-2', audio && 'border-t pt-3')}
+            aria-labelledby="room-music"
+          >
             <div className="flex items-center gap-3">
               {heading('room-music', t('control.sounds.music'))}
-              {level(t('control.sounds.musicLevel'), sounds.musicLevel, 'musicLevel', 'musicMuted')}
+              {level(t('control.sounds.music'), sounds.musicLevel, 'musicLevel', 'musicMuted')}
             </div>
-            <p className="text-muted-foreground -mt-1 text-xs">{t('control.sounds.musicWhen')}</p>
-            {picker(
-              t('control.sounds.musicLabel'),
-              sounds.musicUrl,
-              t('control.sounds.noMusic'),
-              'musicId',
+            {/* A preset, or a saved setting, and its sound; the periods one by one under
+             *Customize* (§9.3). */}
+            <MusicSettingControls
+              sounds={sounds}
+              settings={musicSettings ?? null}
+              onChange={onChange}
+              actions={musicActions}
+            />
+            {preset === 'custom' ? null : (
+              <div className="flex flex-col gap-1.5">
+                <span className="text-xs font-medium">{t('control.sounds.musicLabel')}</span>
+                <SoundSlot
+                  label={t('control.sounds.musicLabel')}
+                  none={t('control.sounds.noMusic')}
+                  mediaId={idOf(musicSound?.url ?? null) || null}
+                  chosen={!!musicSound}
+                  addLabel={t('control.sounds.addAudio')}
+                  onChange={(id) => onChange({ music: { preset, soundId: id ?? '' } })}
+                />
+              </div>
             )}
+            <p className="text-muted-foreground -mt-1 text-xs">{t(MUSIC_WHEN[preset])}</p>
+            <MusicPeriodsControls
+              sounds={sounds}
+              idOf={idOf}
+              nameOf={(url) => options.find((o) => o.url === url)?.label ?? null}
+              onChange={onChange}
+            />
           </section>
         </>
       ) : null}
       {withEffects ? (
         <section
-          className={cn('flex flex-col gap-2', audio && 'border-t pt-3')}
+          className={cn('flex flex-col gap-2', (audio || withMusic) && 'border-t pt-3')}
           aria-labelledby="room-sfx"
         >
           <div className="flex items-center gap-3">
@@ -311,9 +472,12 @@ export function GameSoundsControls({
                   t(`control.sounds.${e.on}Label`),
                   e.url,
                   // Without a sound of the room's own: the quiz theme's, else the built-in one.
-                  theme?.sounds[e.on] ? t('control.sounds.fromTheme') : t('control.sounds.synth'),
+                  (theme?.sounds as Partial<Record<RoomEffect, string>> | undefined)?.[e.on]
+                    ? t('control.sounds.fromTheme')
+                    : t('control.sounds.synth'),
                   e.id,
                   !sounds[e.on],
+                  builtIns[e.on],
                 )}
                 {/* When it plays, under its line: what the host needs to choose it. */}
                 <p className="text-muted-foreground col-span-3 col-start-2 -mt-1 text-xs">

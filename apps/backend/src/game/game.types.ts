@@ -1,9 +1,15 @@
 import type {
   MediaPosition,
   MediaStyle,
+  MusicPeriod,
+  MusicPeriods,
+  MusicPreset,
   QuestionHint,
   AnswerValue,
   AudioTarget,
+  FiftySynth,
+  HintSynth,
+  LoudnessTarget,
   PlayerPresence,
   GameMode,
   LiveAudio,
@@ -14,12 +20,20 @@ import type {
   PointsMode,
   QuestionScoring,
   QuestionType,
+  RoomMusicSetting,
   SessionNotice,
   SlideBackground,
   SlideVideo,
   SlideBlock,
   SlideTextTone,
   ThemeValues,
+} from '@quiz-dock/contracts';
+import {
+  AUDIO_TARGET_DEFAULT,
+  FIFTY_SYNTHS,
+  HINT_SYNTHS,
+  LOUDNESS_TARGET_LUFS,
+  silentMusic,
 } from '@quiz-dock/contracts';
 import type { GameId } from './game.keys';
 
@@ -55,9 +69,9 @@ export interface SnapshotQuestion {
   /** Listen first: the answers open when the media ends (frozen with the substance). */
   /** Its hint (SPECIFICATIONS-HINTS); absent = none. Its text never leaves before it is revealed. */
   hint?: SnapshotHint;
+  /** Its 50:50: the options it strikes, by id; absent = none. They never leave before it is revealed. */
+  fifty?: SnapshotFifty;
   timerAfterMedia?: boolean;
-  /** Which devices play its sound; null (or absent, older snapshots) = the game's default. */
-  audioTarget?: AudioTarget | null;
   /** Markdown shown at REVEAL only (#5) — never part of `question:start`. */
   answerExplanation: string | null;
   /** Optional full-cover background (image or gradient) with its text contrast. */
@@ -98,8 +112,6 @@ export interface SnapshotSlide {
   style?: MediaStyle;
   /** The slide's sound (#125); never with a video that plays its own. */
   audio?: LiveAudio | null;
-  /** Who hears the slide's sound: its own target, null = the game's (#125). */
-  audioTarget?: AudioTarget | null;
   /**
    * How long the slide stays at least in auto mode from its media's start: its
    * timed media, then the quiz's pause after it (#125); null when nothing is timed.
@@ -111,14 +123,14 @@ export interface SnapshotSlide {
 }
 
 export interface QuizSnapshot {
+  /** Its shape's version (`SNAPSHOT_VERSION`); absent on a snapshot written before it: 1. */
+  version?: number;
   quizId: string;
   title: string;
   description: string | null;
   language: string;
   /** End-of-session rating allowed (§2.11). */
   feedbackEnabled: boolean;
-  /** The quiz's default audio target (absent in snapshots from before it). */
-  audioTarget?: AudioTarget;
   questions: SnapshotQuestion[];
   /** Sorted by (beforeQuestionIndex, orderIndex). */
   slides: SnapshotSlide[];
@@ -199,23 +211,41 @@ export interface RoomSounds {
   gong: boolean;
   countdown: boolean;
   ding: boolean;
+  hint: boolean;
+  fifty: boolean;
+  hintSynth: HintSynth;
+  fiftySynth: FiftySynth;
   tickId: string;
   gongId: string;
   dingId: string;
   countdownId: string;
-  musicId: string;
+  hintId: string;
+  fiftyId: string;
   tickUrl: string | null;
   gongUrl: string | null;
   dingUrl: string | null;
   countdownUrl: string | null;
-  musicUrl: string | null;
-  musicLevel: number;
+  hintUrl: string | null;
+  fiftyUrl: string | null;
+  /** The music of each period (SPECIFICATIONS-MEDIA §9.3), its sounds with their media ids. */
+  music: MusicPeriods;
+  musicPreset: MusicPreset;
+  musicUnderStep: number;
   sfxLevel: number;
+  musicLevel: number;
   musicMuted: boolean;
   sfxMuted: boolean;
   mediaLevel: number;
   mediaMuted: boolean;
   muted: boolean;
+  /** The room's master over every bus, 0..1 (the console's volume button). */
+  masterLevel: number;
+  /** The host's saved setting the music came from (picked, then maybe changed). */
+  musicSetting: RoomMusicSetting | null;
+  /** Which devices play the room's sound (SPECIFICATIONS-MEDIA §11). */
+  audioTarget: AudioTarget;
+  /** The level every sound of the room is brought to, LUFS (§11). */
+  loudnessTargetLufs: LoudnessTarget;
 }
 
 /**
@@ -227,24 +257,39 @@ export const DEFAULT_ROOM_SOUNDS: RoomSounds = {
   gong: false,
   countdown: false,
   ding: false,
+  hint: false,
+  fifty: false,
+  hintSynth: HINT_SYNTHS[0],
+  fiftySynth: FIFTY_SYNTHS[0],
   tickId: '',
   gongId: '',
   dingId: '',
   countdownId: '',
-  musicId: '',
+  hintId: '',
+  fiftyId: '',
   tickUrl: null,
   gongUrl: null,
   dingUrl: null,
   countdownUrl: null,
-  musicUrl: null,
-  musicLevel: 0.5,
+  hintUrl: null,
+  fiftyUrl: null,
+  // No music until the host picks a sound: then it plays while players answer (#93).
+  music: silentMusic(),
+  musicPreset: 'answers',
+  // Under a step's own sound the music makes way (§9: never two sounds laid over each other).
+  musicUnderStep: 0,
   sfxLevel: 0.8,
+  musicLevel: 1,
   musicMuted: false,
   sfxMuted: false,
   // The quiz's own sound at full level: the loudness target already evens it out.
   mediaLevel: 1,
   mediaMuted: false,
   muted: false,
+  masterLevel: 1,
+  musicSetting: null,
+  audioTarget: AUDIO_TARGET_DEFAULT,
+  loudnessTargetLufs: LOUDNESS_TARGET_LUFS,
 };
 
 /** A lobby as the home page lists it (`LOBBY_LISTING`): what a passer-by needs to pick it. */
@@ -322,8 +367,6 @@ export interface GameMeta {
   mediaWaitUntil?: number;
   /** When the next quiz's lobby starts on its own (ms epoch, #198); 0 = no countdown. */
   lobbyStartAt?: number;
-  /** The host's lobby choice replacing the quiz's default audio target; empty = the quiz's. */
-  audioTarget?: AudioTarget | '';
   title: string;
   language: string;
   createdAt: number;
@@ -353,6 +396,8 @@ export interface GameMeta {
   slidePausedAt?: number;
   /** Duration (ms) of the auto-next countdown armed at `autoNextAt` (#6). */
   autoNextMs?: number;
+  /** The music period the armed auto-next leads to (SPECIFICATIONS-MEDIA §9.3), '' when none is armed. */
+  autoNextPeriod?: MusicPeriod | '';
   /** The host turned the game's hints off (SPECIFICATIONS-HINTS); on by default. */
   hintsOff?: boolean;
   /** When the current question's hint was revealed (ms epoch), 0 while it is not. */
@@ -366,6 +411,8 @@ export interface GameMeta {
    * replay. Apart from `hintRevealedAt`, which the points are reckoned from.
    */
   hintMediaShiftMs?: number;
+  /** When the current question's 50:50 was revealed (ms epoch), 0 while it is not. */
+  fiftyRevealedAt?: number;
   /** État figé avant `HOST_DISCONNECTED` (pour la reprise §7.3). */
   prevState?: string;
   /** ms de question restantes, figées quand `clockFrozen` (pause ou §7.1). */
@@ -396,6 +443,19 @@ export type SnapshotHint = QuestionHint & {
   holdMs?: number;
 };
 
+/** What a question's hint and 50:50 cost in a session (`question_result_stat.hints`). */
+export interface QuestionHintStats {
+  hint?: { atMs: number; after: number; lost: number };
+  fifty?: { atMs: number; after: number; lost: number; struck: number };
+}
+
+/** A 50:50 as the game plays it: when it comes, what it costs, the options it strikes. */
+export interface SnapshotFifty {
+  afterS: number;
+  penaltyPct: number;
+  struck: string[];
+}
+
 /** Réponse gradée stockée au submit (Redis hash `:answers:{idx}`) — REVEAL la relit. */
 export interface AnswerRecord {
   answer: AnswerValue;
@@ -413,6 +473,10 @@ export interface AnswerRecord {
   hinted?: boolean;
   /** The points the hint took from it (0 when it earned none). */
   hintLost?: number;
+  /** Given after the question's 50:50 was revealed: its points lost the 50:50's share too. */
+  fiftied?: boolean;
+  /** The points the 50:50 took from it (0 when it earned none). */
+  fiftyLost?: number;
 }
 
 /** Résultat de notation d'une soumission (sortie de la fonction pure §5). */
@@ -421,6 +485,8 @@ export interface ScoreResult {
   points: number;
   /** The points the hint took (SPECIFICATIONS-HINTS); absent without one. */
   hintLost?: number;
+  /** The points the 50:50 took; absent without one. */
+  fiftyLost?: number;
   newStreak: number;
   /** Share of the credit earned, 0..1. */
   credit: number;

@@ -145,7 +145,14 @@
     },
     "hint_empty": "Un indice a besoin d’un texte ou d’une image.",
     "hint_two_visuals": "Un indice montre une image ou une vidéo, pas les deux.",
-    "hint_two_sounds": "La vidéo d’un indice a son propre son : pas d’autre audio avec elle."
+    "hint_two_sounds": "La vidéo d’un indice a son propre son : pas d’autre audio avec elle.",
+    "fifty": {
+      "not_allowed": "Un 50:50 ne raye que des réponses d’un choix simple, multiple ou d’images.",
+      "struck_without": "Seul un 50:50 raye des réponses.",
+      "struck_correct": "Un 50:50 ne raye jamais une bonne réponse.",
+      "none_struck": "Le 50:50 ne raye encore aucune réponse.",
+      "one_wrong_stays": "Un 50:50 laisse au moins une mauvaise réponse."
+    }
   },
   "validation": "Certains champs sont invalides.",
   "internal": "Erreur interne.",
@@ -183,7 +190,14 @@
     "empty": "La diapositive n’affiche rien : ajoutez un titre, un texte, une image, un fond ou une vidéo.",
     "not_found": "Cette diapositive n’existe plus : elle a été supprimée entre-temps.",
     "incomplete_in_ready_quiz": "Ce quiz est publié : repassez-le en brouillon pour enregistrer une diapositive qui ne montre rien.",
-    "two_visuals": "Une slide montre une image ou une vidéo, pas les deux."
+    "two_visuals": "Une slide montre une image ou une vidéo, pas les deux.",
+    "layout_unknown": "Cette mise en page de diapositive n’existe pas.",
+    "layout_with_blocks": "Une diapositive avec une mise en page ne peut pas avoir aussi ses propres blocs.",
+    "zones_without_layout": "Une diapositive a besoin d’une mise en page pour placer ses zones.",
+    "zone_unknown": "Cette mise en page n’a pas cette zone."
+  },
+  "step": {
+    "unsupported": "Cet élément du bundle contient quelque chose que cette version ne sait pas lire."
   },
   "record": {
     "not_found": "Cet élément n’existe plus : il a été supprimé entre-temps.",
@@ -254,5 +268,10 @@
     "duplicate_quiz": "Un quiz n’apparaît qu’une fois dans une sélection.",
     "quiz_not_found": "Ce quiz ne peut pas être ajouté : il n’est ni à vous ni partagé avec vous.",
     "nothing_to_save": "Ce salon n’a joué aucun quiz que vous puissiez garder dans une sélection."
+  },
+  "music": {
+    "name_invalid": "Le nom d’un réglage fait de 1 à 60 caractères.",
+    "name_taken": "Un de vos réglages porte déjà ce nom.",
+    "not_found": "Ce réglage de musique n’existe plus."
   }
 }

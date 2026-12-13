@@ -5,7 +5,6 @@
  * API REST du builder de quiz et des restitutions
  * OpenAPI spec version: 0.1.0
  */
-import type { QuizDetailDtoSlidesItemAudioTarget } from './quizDetailDtoSlidesItemAudioTarget';
 import type { QuizDetailDtoSlidesItemBackgroundStyle } from './quizDetailDtoSlidesItemBackgroundStyle';
 import type { QuizDetailDtoSlidesItemBlocksItem } from './quizDetailDtoSlidesItemBlocksItem';
 import type { QuizDetailDtoSlidesItemGradient } from './quizDetailDtoSlidesItemGradient';
@@ -13,6 +12,7 @@ import type { QuizDetailDtoSlidesItemMediaPosition } from './quizDetailDtoSlides
 import type { QuizDetailDtoSlidesItemMediaStyle } from './quizDetailDtoSlidesItemMediaStyle';
 import type { QuizDetailDtoSlidesItemTextTone } from './quizDetailDtoSlidesItemTextTone';
 import type { QuizDetailDtoSlidesItemWaveformSize } from './quizDetailDtoSlidesItemWaveformSize';
+import type { QuizDetailDtoSlidesItemZones } from './quizDetailDtoSlidesItemZones';
 
 export type QuizDetailDtoSlidesItem = {
   id: string;
@@ -25,6 +25,10 @@ export type QuizDetailDtoSlidesItem = {
      */
   orderIndex: number;
   blocks: QuizDetailDtoSlidesItemBlocksItem[];
+  /** @nullable */
+  layout?: string | null;
+  /** @nullable */
+  zones?: QuizDetailDtoSlidesItemZones;
   /** @nullable */
   mediaId: string | null;
   /** @nullable */
@@ -43,8 +47,6 @@ export type QuizDetailDtoSlidesItem = {
   /** @nullable */
   audioMediaId: string | null;
   waveformSize: QuizDetailDtoSlidesItemWaveformSize;
-  /** @nullable */
-  audioTarget: QuizDetailDtoSlidesItemAudioTarget;
   textTone: QuizDetailDtoSlidesItemTextTone;
   textOutline: boolean;
   /**

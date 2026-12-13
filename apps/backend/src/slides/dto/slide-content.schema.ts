@@ -2,6 +2,7 @@
 export {
   gradientSchema,
   slideBlockSchema,
+  slideBlocksOf,
   slideContentSchema,
   type SlideContent,
   slideIssues,

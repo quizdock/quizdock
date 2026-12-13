@@ -2,6 +2,7 @@ import type { Socket } from 'socket.io-client';
 import { MEDIA_LEAD_MS } from '../../src/game/game.keys';
 import type { PrismaService } from '../../src/prisma/prisma.service';
 import { type GameContext, type GameHarness, nextEvent, settle } from '../game-harness';
+import { seedSlide } from '../step-seed';
 
 interface SlideShow {
   slideIndex: number;
@@ -52,14 +53,9 @@ export function slideMediaTests(ctx: GameContext): void {
     quiz: Record<string, unknown> = {},
   ) => {
     const seeded = await h.seedQuiz({ title: 'Slide media test', ...quiz });
-    await prisma.slide.create({
-      data: {
-        quizId: seeded.id,
-        beforeQuestionId: seeded.questions[0].id,
-        orderIndex: 0,
-        blocks: [{ type: 'heading', id: 'h', text: 'Listen', level: 1 }],
-        ...media,
-      },
+    await seedSlide(prisma, seeded.id, seeded.questions[0].id, {
+      blocks: [{ type: 'heading', id: 'h', text: 'Listen', level: 1 }],
+      ...media,
     });
     return seeded;
   };
@@ -224,10 +220,14 @@ export function slideMediaTests(ctx: GameContext): void {
   it('a video played once with its sound: it holds the slide, the host steers it, a room phone meant to hear it gets it', async () => {
     const film = await asset('video', 5_000);
     const quiz = await quizWithSlide(
-      { videoMediaId: film.id, videoLoop: false, videoSound: true, audioTarget: 'everyone' },
+      { videoMediaId: film.id, videoLoop: false, videoSound: true },
       { mediaTailS: 1 },
     );
     const { host, pin } = await open(quiz.id);
+    // The room's sound for every device (SPECIFICATIONS-MEDIA §11).
+    const set = nextEvent(host, 'room:sounds');
+    host.emit('host:sounds', { pin, audioTarget: 'everyone' });
+    await set;
     const phone = h.connect();
     const preload = nextEvent<{ slideIndex?: number; media: { visual?: { url: string } } }>(
       phone,

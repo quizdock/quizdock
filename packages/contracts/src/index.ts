@@ -17,8 +17,10 @@ export * from './question-media';
 export * from './question-content';
 export * from './quiz-terms';
 export * from './quiz-duration';
+export * from './room-music';
 export * from './slide-content';
 export * from './slide-media';
+export * from './steps';
 export * from './admin/settings';
 export * from './admin/operations';
 export * from './admin/results';
@@ -26,7 +28,16 @@ import type { ParticipantAccess } from './preferences';
 import type { ThemeValues } from './theme';
 import type { BackgroundStyle } from './background';
 import type {
+  MusicPeriod,
+  MusicPeriods,
+  MusicPreset,
+  MusicSettingSummary,
+  MusicSettings,
+  RoomMusicSetting,
+} from './room-music';
+import type {
   AudioTarget,
+  LoudnessTarget,
   LiveAudio,
   LiveQuestionMedia,
   MediaPosition,
@@ -154,8 +165,9 @@ export interface PlayerPeek {
   joinLocked: boolean;
 }
 
-/** A revealed hint (`question:hint`). */
+/** A revealed hint (`question:hint`, kind `hint`). */
 export interface QuestionHintPayload {
+  kind: 'hint';
   questionIndex: number;
   /** Its words; empty when the hint is a picture alone. */
   text: string;
@@ -174,13 +186,29 @@ export interface QuestionHintPayload {
   shown: boolean;
 }
 
+/** A revealed 50:50 (`question:hint`, kind `fifty`): the wrong answers it strikes, by option id. */
+export interface QuestionFiftyPayload {
+  kind: 'fifty';
+  questionIndex: number;
+  struck: string[];
+  penaltyPct: number;
+  /** When it was revealed (server ms epoch): the answers after it lose `penaltyPct` %. */
+  revealedAt: number;
+}
+
+/**
+ * A kind of the hint family revealed (`question:hint`), told apart by its `kind`
+ * (SPECIFICATIONS-STEP-MODEL §4): one event for every kind the host's hints switch turns off.
+ */
+export type QuestionHelpPayload = QuestionHintPayload | QuestionFiftyPayload;
+
 export interface QuestionStartPayload {
   questionIndex: number;
   type: QuestionType;
   prompt: string;
   /** Visual and sound of the question; both null when it has none. */
   media: LiveQuestionMedia;
-  /** Which devices play its sound, resolved for this game (present when it has one). */
+  /** Which devices play its sound: the room's setting (present when it has one). */
   audioTarget?: AudioTarget;
   options?: PublicOption[];
   /** image_choice: several pictures may be picked (absent = one). */
@@ -204,6 +232,11 @@ export interface QuestionStartPayload {
    * which goes out with `question:hint` when revealed.
    */
   hint?: { afterS: number; penaltyPct: number };
+  /**
+   * The question carries a 50:50: when it comes and what it costs, as the hint. Never the
+   * answers it strikes, which go out with `question:hint` (kind `fifty`) when revealed.
+   */
+  fifty?: { afterS: number; penaltyPct: number };
   /** Optional full-cover background (image or gradient), like a slide's. */
   background?: SlideBackground | null;
   textTone?: SlideTextTone;
@@ -311,7 +344,7 @@ export interface SlideShowPayload {
   style?: MediaStyle;
   /** The slide's sound (#125); never with a video that plays its own. */
   audio?: LiveAudio | null;
-  /** Which devices play the slide's sound, resolved for this game (present when it has one). */
+  /** Which devices play the slide's sound: the room's setting (present when it has one). */
   audioTarget?: AudioTarget;
   /** When every device starts the slide's videos and sound (server ms epoch; present when it has some). */
   mediaStartAt?: number;
@@ -401,6 +434,8 @@ export interface GameModePayload {
   remainingMs?: number;
   autoNextAt?: number;
   autoNextMs?: number;
+  /** The music period that auto-next leads to (SPECIFICATIONS-MEDIA §9.3). */
+  autoNextPeriod?: MusicPeriod;
 }
 
 /** Nouveau timing serveur autoritatif de la question courante (ajustement chrono). */
@@ -468,6 +503,8 @@ export interface PersonalResult {
   distance?: number;
   /** Answered after the hint: its share (%) and the points it took (SPECIFICATIONS-HINTS). */
   hint?: { penaltyPct: number; lost: number };
+  /** Answered after the 50:50: its share (%) and the points it took. */
+  fifty?: { penaltyPct: number; lost: number };
 }
 
 /** One row of the proximity ranking of a `closest` numeric question. */
@@ -514,10 +551,20 @@ export interface LeaderboardPayload {
  */
 /**
  * The room's game sounds (#93, SPECIFICATIONS-MEDIA §9): a tick at each answer,
- * a gong when a question ends, a background track while players answer. The
+ * a gong when a question ends, a music per period (§9.3). The
  * effects are synthesised unless a sample replaces them; the levels are the
  * MUSIC and SFX buses'. Played by the projection and remote participants only.
  */
+/**
+ * The built-in sounds the hint's and the 50:50's effects choose between (SPECIFICATIONS-MEDIA
+ * §9), the first the default: two rising notes in the ding's timbre, a sparkle, a pop; two
+ * strokes falling, a whoosh, a felt pen.
+ */
+export const HINT_SYNTHS = ['notes', 'sparkle', 'pop'] as const;
+export type HintSynth = (typeof HINT_SYNTHS)[number];
+export const FIFTY_SYNTHS = ['strokes', 'whoosh', 'pen'] as const;
+export type FiftySynth = (typeof FIFTY_SYNTHS)[number];
+
 export interface RoomSoundsPayload {
   tick: boolean;
   gong: boolean;
@@ -525,17 +572,31 @@ export interface RoomSoundsPayload {
   countdown: boolean;
   /** A bright ding as a question starts (not over a question with its own sound). */
   ding: boolean;
+  /** A chime as a hint comes (not over the hint's own sound or video). */
+  hint: boolean;
+  /** Two strokes as a 50:50 strikes its answers. */
+  fifty: boolean;
+  /** Which built-in sound the hint's and the 50:50's effects play, when no sample replaces it. */
+  hintSynth: HintSynth;
+  fiftySynth: FiftySynth;
   /** A sample replacing a synthesised effect (a sound of the library), null = synthesised. */
   tickUrl: string | null;
   gongUrl: string | null;
   dingUrl: string | null;
+  hintUrl: string | null;
+  fiftyUrl: string | null;
   /** The countdown's sample: its tic, and its tac played lower. */
   countdownUrl: string | null;
-  /** The background track, looped while players answer; null = none. */
-  musicUrl: string | null;
-  /** Levels of the MUSIC and SFX buses, 0..1. */
-  musicLevel: number;
+  /** The music of each period of the game (SPECIFICATIONS-MEDIA §9.3). */
+  music: MusicPeriods;
+  /** The preset the periods were filled from, or `custom`. */
+  musicPreset: MusicPreset;
+  /** The MUSIC bus's level under a question's or a slide's own sound, 0..1 (0: out). */
+  musicUnderStep: number;
+  /** The SFX bus's level, 0..1. */
   sfxLevel: number;
+  /** The MUSIC bus's level, 0..1, over each period's own volume. */
+  musicLevel: number;
   /** A bus the host switched off for the room, its level kept for when it is back. */
   musicMuted: boolean;
   sfxMuted: boolean;
@@ -544,7 +605,34 @@ export interface RoomSoundsPayload {
   mediaMuted: boolean;
   /** Every sound of the room off at once, from the console; the buses keep their settings. */
   muted: boolean;
+  /** The room's master, 0..1, over every bus: what the console's volume button sets. */
+  masterLevel: number;
+  /** The host's saved setting the music came from, null for a preset or rows set by hand. */
+  musicSetting: RoomMusicSetting | null;
+  /**
+   * Each library sound's loudness correction (dB, by URL), as a quiz's media get
+   * (`playbackGainDb`): the music and the effects all sound at the same loudness. A
+   * sound missing here plays as it is.
+   */
+  gains: Record<string, number>;
+  /** Which devices play the room's sound (SPECIFICATIONS-MEDIA §11): its setting alone. */
+  audioTarget: AudioTarget;
+  /** The level every sound of the room is brought to, LUFS (§11). */
+  loudnessTargetLufs: LoudnessTarget;
 }
+
+/**
+ * What the room hears, for the console's volume button: no projection open (`none`),
+ * one whose sound waits for its unlocking click (`locked`), one silent or playing.
+ * `level` is the projection's output on the meter's steps (0..ROOM_AUDIO_STEPS), measured there.
+ */
+export interface RoomAudioPayload {
+  state: 'none' | 'locked' | 'silent' | 'playing';
+  level: number;
+}
+
+/** The steps of the room's meter: 0 silent, 6 close to clipping. */
+export const ROOM_AUDIO_STEPS = 6;
 
 /** What the host sets (media ids, not URLs); every field optional. */
 export interface RoomSoundsSettings {
@@ -552,19 +640,29 @@ export interface RoomSoundsSettings {
   gong?: boolean;
   countdown?: boolean;
   ding?: boolean;
-  /** A media id of the library ('' = back to the synthesised effect / no track). */
+  hint?: boolean;
+  fifty?: boolean;
+  hintSynth?: HintSynth;
+  fiftySynth?: FiftySynth;
+  /** A media id of the library ('' = back to the synthesised effect). */
   tickId?: string;
   gongId?: string;
   dingId?: string;
+  hintId?: string;
+  fiftyId?: string;
   countdownId?: string;
-  musicId?: string;
-  musicLevel?: number;
+  music?: MusicSettings;
+  musicUnderStep?: number;
   sfxLevel?: number;
+  musicLevel?: number;
   musicMuted?: boolean;
   sfxMuted?: boolean;
   mediaLevel?: number;
   mediaMuted?: boolean;
   muted?: boolean;
+  masterLevel?: number;
+  audioTarget?: AudioTarget;
+  loudnessTargetLufs?: LoudnessTarget;
 }
 
 /**
@@ -681,6 +779,14 @@ export interface ClientToServerEvents {
    */
   /** The room's game sounds (#93), at any time (a volume may move mid-quiz). */
   'host:sounds': (p: { pin: string } & RoomSoundsSettings) => void;
+  /**
+   * The room's music by period saved under a name, for the host's other rooms. `replace`
+   * overwrites a setting of that name; without it, a name taken is refused
+   * (`music.name_taken`).
+   */
+  'host:music:save': (p: { pin: string; name: string; replace?: boolean }) => void;
+  'host:music:rename': (p: { pin: string; id: string; name: string }) => void;
+  'host:music:delete': (p: { pin: string; id: string }) => void;
   /** Whether the room's screens move between steps (UI system §1.8), at any time. */
   'host:motion': (p: { pin: string; on: boolean }) => void;
   /** The room on the home page's list, or off it (`LOBBY_LISTING`), at any time. */
@@ -720,14 +826,13 @@ export interface ClientToServerEvents {
    * Règle les deux autres options de session depuis le lobby, **avant** le
    * démarrage (RG-15, RG-16) : suivi individuel et nom affiché choisi. Refusé une
    * fois la partie lancée ; les joueurs connectés voient l'avis changer (`notice`).
+   * The audience's language alone changes at any time but in an ended room.
    */
   'host:options': (p: {
     pin: string;
     personalTracking?: boolean;
     pickOwnName?: boolean;
-    /** Replaces the quiz's default audio target for this game (questions with their own keep it). */
-    audioTarget?: AudioTarget;
-    /** The language of the audience's screens for the whole room (#209); '' = each quiz's. */
+    /** The language of the audience's screens for the whole room (#209); '' = each quiz's. Live too. */
     audienceLanguage?: string;
   }) => void;
   /** Bascule le rythme manuel/auto en cours de partie (§8). */
@@ -805,6 +910,8 @@ export interface ClientToServerEvents {
   'media:ready': (p: { pin: string; questionIndex: number; slideIndex?: number }) => void;
   /** The projection's playback position of the current sound (relayed to the room). */
   'media:position': (p: { pin: string } & MediaPositionPayload) => void;
+  /** The projection's sound, for the consoles' meter: unlocked or not, and its level (0..ROOM_AUDIO_STEPS). */
+  'screen:audio': (p: { pin: string; unlocked: boolean; level: number }) => void;
   ping: (p: { t0: number }) => void;
 }
 
@@ -895,11 +1002,11 @@ export interface ServerToClientEvents {
   'game:state': (p: GameStatePayload) => void;
   'question:start': (p: QuestionStartPayload) => void;
   /**
-   * The current question's hint, revealed to the whole room (SPECIFICATIONS-HINTS): at
-   * its time, when the host turns hints on late, again when the host shows or hides it
-   * on the projection (`shown`), and on (re)attach.
+   * A kind of the hint family revealed to the whole room — the hint, the 50:50 — told
+   * apart by its `kind`: at its time, again when the host shows, hides or replays a
+   * hint, and on attach.
    */
-  'question:hint': (p: QuestionHintPayload) => void;
+  'question:hint': (p: QuestionHelpPayload) => void;
   /** Whether the game's hints are on (the host's switch): on attach and when switched. */
   'game:hints': (p: { enabled: boolean }) => void;
   /** A content slide is shown (state `SLIDE_SHOW`, #7); re-sent on (re)attach. */
@@ -916,6 +1023,10 @@ export interface ServerToClientEvents {
   'room:info': (p: { name: string | null; hostName: string }) => void;
   /** The room's game sounds (#93): on attach, and when the host changes them. */
   'room:sounds': (p: RoomSoundsPayload) => void;
+  /** To the consoles: what the room hears, from its projection (`RoomAudioPayload`). */
+  'room:audio': (p: RoomAudioPayload) => void;
+  /** The host's saved music settings, to their consoles: on attaching, and on each change. */
+  'room:music-settings': (p: { settings: MusicSettingSummary[] }) => void;
   /**
    * Whether the room's screens move between steps (UI system §1.8): on attach, and
    * when the host switches it. A new room starts from the instance's `LIVE_MOTION`.
@@ -984,7 +1095,7 @@ export interface ServerToClientEvents {
     hasSound: boolean;
     /** Whether any question or slide carries a media (the lobby then says they are sent ahead). */
     hasMedia: boolean;
-    /** The game's default audio target: the host's lobby choice, else the quiz's. */
+    /** Which devices play the sound: the room's setting (SPECIFICATIONS-MEDIA §11). */
     audioTarget: AudioTarget;
     /**
      * The language of the audience's screens (#209), a BCP 47 tag: the host's choice for

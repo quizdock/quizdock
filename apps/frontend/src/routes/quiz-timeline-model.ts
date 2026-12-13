@@ -1,15 +1,18 @@
 import {
+  elementAllowed,
   type QuestionMedia,
   type QuizPace,
   type SlideBlock,
   questionDurationS,
   questionPhasesS,
   slideDisplayS,
+  stepFacts,
 } from '@quiz-dock/contracts';
+import { kindStart } from './step-timeline-model';
 import type { QuizItem } from '@/lib/quiz-items';
 
 /** What a step carries, drawn as icons on its block. */
-export type StepMark = 'image' | 'video' | 'audio' | 'hint' | 'explanation';
+export type StepMark = 'image' | 'video' | 'audio' | 'hint' | 'fifty' | 'explanation';
 
 /** One step of the quiz on its timeline, its length as the auto mode plays it. */
 export interface QuizTimelineStep {
@@ -91,6 +94,14 @@ export function quizTimeline(items: QuizItem[], pace: QuizPace): QuizTimelineSte
         }
       | null
       | undefined;
+    // A 50:50 plays only on a type it strikes answers of.
+    // What the question's type allows (a 50:50 strikes a choice's answers; a poll explains
+    // nothing): its kinds' rules say it.
+    const facts = stepFacts({ step: 'question', type: q.type, elements: [] });
+    const fifty = elementAllowed('fifty', facts)
+      ? (q.fifty as { afterS?: number } | null | undefined)
+      : null;
+    const explains = elementAllowed('explanation', facts) && !!q.answerExplanation?.trim();
     return {
       id: item.id,
       kind: 'question',
@@ -108,14 +119,15 @@ export function quizTimeline(items: QuizItem[], pace: QuizPace): QuizTimelineSte
         ...(hint?.text || hint?.imageMediaId || hint?.videoMediaId || hint?.audioMediaId
           ? (['hint'] as const)
           : []),
-        ...(q.type !== 'poll' && q.answerExplanation?.trim() ? (['explanation'] as const) : []),
+        ...(fifty ? (['fifty'] as const) : []),
+        ...(explains ? (['explanation'] as const) : []),
       ],
       elements: questionElements(
-        q.type,
         media,
         hint?.text || hint?.imageMediaId || hint?.videoMediaId || hint?.audioMediaId ? hint : null,
-        !!q.answerExplanation?.trim(),
+        explains,
         p,
+        fifty,
       ),
     };
   });
@@ -127,15 +139,17 @@ export function quizTimeline(items: QuizItem[], pace: QuizPace): QuizTimelineSte
  * hint `afterS` after the answers open, the explanation with the right answer.
  */
 function questionElements(
-  type: string,
   media: QuestionMedia,
   hint: { afterS?: number } | null | undefined,
   explains: boolean,
   p: ReturnType<typeof questionPhasesS>,
+  fifty?: { afterS?: number } | null,
 ): QuizTimelineStep['elements'] {
   const open = p.readingS;
   const closed = open + p.answersS + p.stretchS;
   const end = closed + p.shownS;
+  // The phases the elements hang on, by their kinds' anchors.
+  const at = { start: 0, answersOpen: open, answersClosed: closed, answerShown: closed };
   const out: QuizTimelineStep['elements'] = [];
   if (media.visual) {
     out.push({ kind: media.visual.kind, row: 'visual', from: 0, to: closed });
@@ -148,11 +162,23 @@ function questionElements(
     out.push({ kind: 'audio', row: 'audio', from: 0, to: Math.min(len, end) });
   }
   if (hint && typeof hint.afterS === 'number') {
-    const at = Math.min(open + hint.afterS, closed);
-    out.push({ kind: 'hint', row: 'visual', from: at, to: closed });
+    out.push({
+      kind: 'hint',
+      row: 'visual',
+      from: kindStart('hint', at, hint.afterS, closed),
+      to: closed,
+    });
   }
-  if (type !== 'poll' && explains && p.shownS > 0) {
-    out.push({ kind: 'explanation', row: 'visual', from: closed, to: end });
+  if (fifty && typeof fifty.afterS === 'number') {
+    out.push({
+      kind: 'fifty',
+      row: 'visual',
+      from: kindStart('fifty', at, fifty.afterS, closed),
+      to: closed,
+    });
+  }
+  if (explains && p.shownS > 0) {
+    out.push({ kind: 'explanation', row: 'visual', from: kindStart('explanation', at), to: end });
   }
   return out;
 }

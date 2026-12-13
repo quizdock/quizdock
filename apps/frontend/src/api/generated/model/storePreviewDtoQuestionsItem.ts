@@ -6,9 +6,9 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { StorePreviewDtoQuestionsItemAcceptedAnswersItem } from './storePreviewDtoQuestionsItemAcceptedAnswersItem';
-import type { StorePreviewDtoQuestionsItemAudioTarget } from './storePreviewDtoQuestionsItemAudioTarget';
 import type { StorePreviewDtoQuestionsItemBackgroundGradient } from './storePreviewDtoQuestionsItemBackgroundGradient';
 import type { StorePreviewDtoQuestionsItemBackgroundStyle } from './storePreviewDtoQuestionsItemBackgroundStyle';
+import type { StorePreviewDtoQuestionsItemFifty } from './storePreviewDtoQuestionsItemFifty';
 import type { StorePreviewDtoQuestionsItemHint } from './storePreviewDtoQuestionsItemHint';
 import type { StorePreviewDtoQuestionsItemMedia } from './storePreviewDtoQuestionsItemMedia';
 import type { StorePreviewDtoQuestionsItemMediaPosition } from './storePreviewDtoQuestionsItemMediaPosition';
@@ -52,14 +52,14 @@ export type StorePreviewDtoQuestionsItem = {
      * @nullable
      */
   revealDelayS: number | null;
-  /** @nullable */
-  audioTarget: StorePreviewDtoQuestionsItemAudioTarget;
   waveformSize: StorePreviewDtoQuestionsItemWaveformSize;
   mediaPosition: StorePreviewDtoQuestionsItemMediaPosition;
   /** @nullable */
   mediaStyle: StorePreviewDtoQuestionsItemMediaStyle;
   /** @nullable */
   hint: StorePreviewDtoQuestionsItemHint;
+  /** @nullable */
+  fifty: StorePreviewDtoQuestionsItemFifty;
   timerAfterMedia: boolean;
   pointsMode: StorePreviewDtoQuestionsItemPointsMode;
   scoring: StorePreviewDtoQuestionsItemScoring;

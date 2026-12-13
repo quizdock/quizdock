@@ -5,7 +5,6 @@
  * API REST du builder de quiz et des restitutions
  * OpenAPI spec version: 0.1.0
  */
-import type { StorePreviewDtoSlidesItemAudioTarget } from './storePreviewDtoSlidesItemAudioTarget';
 import type { StorePreviewDtoSlidesItemBackgroundStyle } from './storePreviewDtoSlidesItemBackgroundStyle';
 import type { StorePreviewDtoSlidesItemBlocksItem } from './storePreviewDtoSlidesItemBlocksItem';
 import type { StorePreviewDtoSlidesItemGradient } from './storePreviewDtoSlidesItemGradient';
@@ -13,6 +12,7 @@ import type { StorePreviewDtoSlidesItemMediaPosition } from './storePreviewDtoSl
 import type { StorePreviewDtoSlidesItemMediaStyle } from './storePreviewDtoSlidesItemMediaStyle';
 import type { StorePreviewDtoSlidesItemTextTone } from './storePreviewDtoSlidesItemTextTone';
 import type { StorePreviewDtoSlidesItemWaveformSize } from './storePreviewDtoSlidesItemWaveformSize';
+import type { StorePreviewDtoSlidesItemZones } from './storePreviewDtoSlidesItemZones';
 
 export type StorePreviewDtoSlidesItem = {
   id: string;
@@ -25,6 +25,10 @@ export type StorePreviewDtoSlidesItem = {
      */
   orderIndex: number;
   blocks: StorePreviewDtoSlidesItemBlocksItem[];
+  /** @nullable */
+  layout?: string | null;
+  /** @nullable */
+  zones?: StorePreviewDtoSlidesItemZones;
   /** @nullable */
   mediaId: string | null;
   /** @nullable */
@@ -43,8 +47,6 @@ export type StorePreviewDtoSlidesItem = {
   /** @nullable */
   audioMediaId: string | null;
   waveformSize: StorePreviewDtoSlidesItemWaveformSize;
-  /** @nullable */
-  audioTarget: StorePreviewDtoSlidesItemAudioTarget;
   textTone: StorePreviewDtoSlidesItemTextTone;
   textOutline: boolean;
   /**

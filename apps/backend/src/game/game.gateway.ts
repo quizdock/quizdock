@@ -13,7 +13,6 @@ import {
 } from '@nestjs/websockets';
 import type {
   AnswerValue,
-  AudioTarget,
   ClientToServerEvents,
   RoomSoundsSettings,
   GameMode,
@@ -21,8 +20,10 @@ import type {
   HostMediaCommand,
   ParticipantAccess,
   PlayerPresence,
+  RoomAudioPayload,
   ServerToClientEvents,
 } from '@quiz-dock/contracts';
+import { ROOM_AUDIO_STEPS } from '@quiz-dock/contracts';
 import type { User } from '@prisma/client';
 import type { Request } from 'express';
 import type { Server, Socket } from 'socket.io';
@@ -61,6 +62,8 @@ export interface GameSocketData {
   projection?: boolean;
   /** The code an unpaired screen shows, for the host to pair it from the console. */
   pairingCode?: string;
+  /** What the projection last said of its sound (`screen:audio`). */
+  audio?: { unlocked: boolean; level: number };
 }
 
 type GameServer = Server<ClientToServerEvents, ServerToClientEvents>;
@@ -142,6 +145,8 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
     socket.data.pin = pin;
     socket.data.isHostControl = true;
     await socket.join([pin, screensRoom(pin)]);
+    socket.emit('room:audio', await this.roomAudio(pin));
+    socket.emit('room:music-settings', { settings: await this.game.musicSettings(hostId) });
     const meta = await this.game.getMeta(pin);
     if (meta) socket.emit('notice', noticeOf(meta));
     await this.engine.announceListing(pin);
@@ -222,6 +227,10 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
     // Sommaire des questions pour la console de contrôle (carrousel d'avancement).
     // Réservé à l'hôte propriétaire : pas de fuite anti-triche (c'est son quiz).
     await this.emitOutline(socket, payload.pin);
+    socket.emit('room:audio', await this.roomAudio(payload.pin));
+    socket.emit('room:music-settings', {
+      settings: await this.game.musicSettings(this.requireHostId(socket)),
+    });
     return { ok: true };
   }
 
@@ -307,6 +316,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
     await this.engine.sendStateTo(socket, payload.pin);
     // A projection counts among the devices waited for (a participant's copy does not).
     await this.engine.broadcastReadiness(payload.pin);
+    if (projection) await this.audioToConsoles(payload.pin);
     return socket.data.pairingCode
       ? { ok: true, pairingCode: socket.data.pairingCode }
       : { ok: true };
@@ -332,6 +342,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
     delete screen.data.pairingCode;
     screen.emit('screen:paired', { token });
     await this.engine.broadcastReadiness(payload.pin);
+    await this.audioToConsoles(payload.pin);
     return { ok: true };
   }
 
@@ -512,6 +523,61 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
     await this.engine.setSounds(pin, this.requireHostId(socket), patch);
   }
 
+  /** `host:music:save`: the room's music saved under a name (SPECIFICATIONS-MEDIA §9.3). */
+  @SubscribeMessage('host:music:save')
+  async hostMusicSave(
+    @ConnectedSocket() socket: GameSocket,
+    @MessageBody() payload: { pin: string; name: string; replace?: boolean },
+  ): Promise<void> {
+    const hostId = this.requireHostId(socket);
+    await this.engine.requireHost(payload.pin, hostId);
+    const sounds = await this.game.saveMusicSetting(
+      payload.pin,
+      hostId,
+      payload.name,
+      payload.replace === true,
+    );
+    await this.engine.emitSounds(payload.pin, sounds);
+    await this.musicSettingsToConsoles(payload.pin, hostId);
+  }
+
+  @SubscribeMessage('host:music:rename')
+  async hostMusicRename(
+    @ConnectedSocket() socket: GameSocket,
+    @MessageBody() payload: { pin: string; id: string; name: string },
+  ): Promise<void> {
+    const hostId = this.requireHostId(socket);
+    await this.engine.requireHost(payload.pin, hostId);
+    const sounds = await this.game.renameMusicSetting(
+      payload.pin,
+      hostId,
+      String(payload.id),
+      payload.name,
+    );
+    if (sounds) await this.engine.emitSounds(payload.pin, sounds);
+    await this.musicSettingsToConsoles(payload.pin, hostId);
+  }
+
+  @SubscribeMessage('host:music:delete')
+  async hostMusicDelete(
+    @ConnectedSocket() socket: GameSocket,
+    @MessageBody() payload: { pin: string; id: string },
+  ): Promise<void> {
+    const hostId = this.requireHostId(socket);
+    await this.engine.requireHost(payload.pin, hostId);
+    const sounds = await this.game.deleteMusicSetting(payload.pin, hostId, String(payload.id));
+    if (sounds) await this.engine.emitSounds(payload.pin, sounds);
+    await this.musicSettingsToConsoles(payload.pin, hostId);
+  }
+
+  /** The host's saved music settings to the room's consoles. */
+  private async musicSettingsToConsoles(pin: string, hostId: string): Promise<void> {
+    const settings = await this.game.musicSettings(hostId);
+    for (const control of await this.server.in(pin).fetchSockets()) {
+      if (control.data.isHostControl) control.emit('room:music-settings', { settings });
+    }
+  }
+
   /** `host:motion`: whether the room's screens move between steps (UI system §1.8). */
   @SubscribeMessage('host:motion')
   async hostMotion(
@@ -628,7 +694,6 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
       pin: string;
       personalTracking?: boolean;
       pickOwnName?: boolean;
-      audioTarget?: AudioTarget;
       audienceLanguage?: string;
     },
   ): Promise<void> {
@@ -770,6 +835,44 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
       .emit('media:position', { questionIndex, ...slide, t, playing: playing === true });
   }
 
+  /**
+   * `screen:audio`: the projection says whether its sound is unlocked and how loud it
+   * plays (0..ROOM_AUDIO_STEPS), on change only. Relayed to the consoles for their volume button.
+   */
+  @SubscribeMessage('screen:audio')
+  async screenAudio(
+    @ConnectedSocket() socket: GameSocket,
+    @MessageBody() payload: { pin: string; unlocked: boolean; level: number },
+  ): Promise<void> {
+    const { pin, projection } = socket.data;
+    if (!pin || pin !== payload.pin || !projection) return;
+    const level = Number.isInteger(payload.level)
+      ? Math.min(ROOM_AUDIO_STEPS, Math.max(0, payload.level))
+      : 0;
+    socket.data.audio = { unlocked: payload.unlocked === true, level };
+    await this.audioToConsoles(pin);
+  }
+
+  /**
+   * What the room hears, from its projections: none open, one waiting for its unlocking
+   * click, silent, or playing at the loudest one's level.
+   */
+  private async roomAudio(pin: string): Promise<RoomAudioPayload> {
+    const screens = (await this.server.in(pin).fetchSockets()).filter((s) => s.data.projection);
+    if (screens.length === 0) return { state: 'none', level: 0 };
+    const heard = screens.map((s) => s.data.audio).filter((a) => a?.unlocked);
+    if (heard.length === 0) return { state: 'locked', level: 0 };
+    const level = Math.max(...heard.map((a) => a!.level));
+    return { state: level > 0 ? 'playing' : 'silent', level };
+  }
+
+  private async audioToConsoles(pin: string): Promise<void> {
+    const audio = await this.roomAudio(pin);
+    for (const control of await this.server.in(pin).fetchSockets()) {
+      if (control.data.isHostControl) control.emit('room:audio', audio);
+    }
+  }
+
   @SubscribeMessage('ping')
   ping(@ConnectedSocket() socket: GameSocket, @MessageBody() payload: { t0: number }): void {
     socket.emit('pong', { t0: payload.t0, t1: Date.now() });
@@ -794,8 +897,9 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
       });
       return;
     }
-    // A projection gone: one device fewer to wait for.
+    // A projection gone: one device fewer to wait for, and maybe no sound in the room.
     if (pin) await this.engine.broadcastReadiness(pin).catch(() => undefined);
+    if (pin && socket.data.projection) await this.audioToConsoles(pin).catch(() => undefined);
   }
 
   /** Exige un socket authentifié avec le rôle `host` (un administrateur sans lui est refusé). */

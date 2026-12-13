@@ -1,7 +1,9 @@
 import {
-  type AudioTarget,
+  elementRefusal,
   type MediaPosition,
   type MediaStyle,
+  mediaPositionRefusal,
+  stepFacts,
   type WaveformSize,
 } from '@quiz-dock/contracts';
 import { useState } from 'react';
@@ -10,13 +12,14 @@ import { CheckboxField } from '@/components/ui/checkbox-field';
 import { cn } from '@/lib/utils';
 import { MediaDetailsFields, MediaUpload } from './media-upload';
 import { PictureStyleEditor } from './picture-style-fields';
-import { AudioTargetField, WaveformSizeField } from './sound-fields';
+import { WaveformSizeField } from './sound-fields';
 import { DisplayTimeFields } from './slide-display-time';
 import { StepTimeline, type TimelineSelection, useAssetDurationMs } from './step-timeline';
 import {
   type AddChoice,
   AddElementModal,
   ElementPanel,
+  type LayoutChoice,
   LayoutModal,
 } from './step-timeline-editing';
 import { slideTimeline } from './step-timeline-model';
@@ -37,7 +40,6 @@ export interface SlideMediaValue {
   videoSound: boolean;
   audioMediaId: string | null;
   waveformSize: WaveformSize;
-  audioTarget: AudioTarget | null;
   displayDelayS: number | null;
 }
 
@@ -56,6 +58,7 @@ export function SlideTimelineSection({
   mediaTailS,
   place,
   onPlace,
+  places,
 }: {
   value: SlideMediaValue;
   onChange: (patch: Partial<SlideMediaValue>) => void;
@@ -70,6 +73,8 @@ export function SlideTimelineSection({
   place: (typeof SLIDE_PLACEMENTS)[number];
   /** Another place picked: the form moves the media block or sets the position. */
   onPlace: (place: (typeof SLIDE_PLACEMENTS)[number]) => void;
+  /** The places offered, when not the six of a slide written with blocks. */
+  places?: LayoutChoice<(typeof SLIDE_PLACEMENTS)[number]>[];
 }) {
   const { t } = useTranslation('editor');
   const [selected, setSelected] = useState<TimelineSelection | null>(null);
@@ -83,18 +88,19 @@ export function SlideTimelineSection({
   const audioMs = useAssetDurationMs(audioMediaId);
   const close = () => setSelected(null);
 
-  const choices: AddChoice[] = [
-    { kind: 'image', refused: visual ? t('timeline.refused.oneSlideVisual') : null },
-    { kind: 'video', refused: visual ? t('timeline.refused.oneSlideVisual') : null },
-    {
-      kind: 'audio',
-      refused: audioMediaId
-        ? t('timeline.refused.oneSlideAudio')
-        : videoTakesSound
-          ? t('timeline.refused.slideVideoSound')
-          : null,
-    },
-  ];
+  // What the rules read of the slide: its media, its video's own sound.
+  const facts = stepFacts({
+    step: 'slide',
+    type: 'slide',
+    elements: [visual, !!audioMediaId && 'audio'],
+    videoSound: videoTakesSound,
+  });
+  const refusal = (code: string | null) =>
+    code ? t(`timeline.${code}` as 'timeline.layoutNeedsVisual') : null;
+  const choices: AddChoice[] = (['image', 'video', 'audio'] as const).map((kind) => ({
+    kind,
+    refused: refusal(elementRefusal(kind, facts)),
+  }));
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -116,7 +122,7 @@ export function SlideTimelineSection({
           view: { value: view, onChange: setView },
           layout: {
             open: () => setLayingOut(true),
-            refused: visual ? null : t('timeline.layoutNeedsVisual'),
+            refused: refusal(mediaPositionRefusal(facts)),
           },
           reset:
             visual || audioMediaId || value.displayDelayS !== null
@@ -151,11 +157,14 @@ export function SlideTimelineSection({
         open={layingOut}
         // The same places as the Layouts' (SPECIFICATIONS-SLIDE-LAYOUTS).
         value={place}
-        choices={SLIDE_PLACEMENTS.map((position) => ({
-          value: position,
-          label: t(`questionForm.mediaPosition.${position}`),
-          description: t(`timeline.slideLayoutDescription.${position}`),
-        }))}
+        choices={
+          places ??
+          SLIDE_PLACEMENTS.map((position) => ({
+            value: position,
+            label: t(`questionForm.mediaPosition.${position}`),
+            description: t(`timeline.slideLayoutDescription.${position}`),
+          }))
+        }
         onApply={(position) => {
           if (position !== place) onPlace(position);
           setLayingOut(false);
@@ -262,12 +271,6 @@ export function SlideTimelineSection({
                     : t('slideForm.videoSoundHint')
                 }
               />
-              {videoTakesSound ? (
-                <AudioTargetField
-                  value={value.audioTarget}
-                  onChange={(audioTarget) => onChange({ audioTarget })}
-                />
-              ) : null}
               <PictureStyleEditor
                 value={value.mediaStyle}
                 onChange={(mediaStyle) => onChange({ mediaStyle })}
@@ -304,10 +307,6 @@ export function SlideTimelineSection({
           />
           {audioMediaId ? (
             <>
-              <AudioTargetField
-                value={value.audioTarget}
-                onChange={(audioTarget) => onChange({ audioTarget })}
-              />
               <WaveformSizeField
                 value={value.waveformSize}
                 onChange={(waveformSize) => onChange({ waveformSize })}

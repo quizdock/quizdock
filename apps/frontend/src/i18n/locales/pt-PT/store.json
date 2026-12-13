@@ -1,0 +1,53 @@
+{
+  "title": "Modelos",
+  "intro": "Quizzes que os anfitriões desta instância ofereceram como modelos. Ao levar um, colocas uma cópia independente no teu banco — tua para renomear, cortar e apresentar. Nada te é enviado depois.",
+  "emptyTitle": "Ainda sem modelos",
+  "empty": "Ainda não foi oferecido nenhum modelo nesta instância. Oferece um a partir de um quiz marcado como “pronto”.",
+  "withdraw": "Retirar",
+  "questionCount_one": "{{count}} pergunta",
+  "questionCount_many": "{{count}} perguntas",
+  "questionCount_other": "{{count}} perguntas",
+  "takeFailed": "Não foi possível obter uma cópia deste modelo.",
+  "withdrawFailed": "Não foi possível retirar este modelo.",
+  "withdrawConfirm": {
+    "title": "Retirar este modelo?",
+    "description": "Ele sai do catálogo, para que ninguém o volte a levar. As cópias que as pessoas já levaram são delas e não são tocadas."
+  },
+  "share": "Oferecer como modelo",
+  "shareConfirm": {
+    "title": "Oferecer este quiz como modelo?",
+    "description": "Uma cópia vai para o catálogo desta instância. Outros anfitriões levam a própria cópia e alteram-na como quiserem; o teu quiz nunca é modificado pelo que eles fizerem. Oferecê-lo novamente mais tarde substitui a entrada, e retirá-lo nunca remove as cópias já levadas."
+  },
+  "shared": "Oferecido como modelo (revisão {{n}}).",
+  "shareFailed": "Não foi possível oferecer este quiz como modelo.",
+  "search": "Procurar um modelo",
+  "sortBy": "Ordenar por",
+  "sortRecent": "Oferecidos recentemente",
+  "sortTitle": "Título (A–Z)",
+  "sortQuestions": "Mais perguntas",
+  "templateCount_one": "{{count}} modelo",
+  "templateCount_many": "{{count}} modelos",
+  "templateCount_other": "{{count}} modelos",
+  "noMatch": "Nenhum modelo corresponde a esta pesquisa.",
+  "sharedBy": "oferecido por {{name}} em {{date}}",
+  "backToCatalogue": "Voltar aos modelos",
+  "slideCount_one": "{{count}} slide",
+  "slideCount_many": "{{count}} slides",
+  "slideCount_other": "{{count}} slides",
+  "licence": "Licença {{name}}",
+  "notFound": "Este modelo já não está no catálogo.",
+  "takeNeedsHost": "Criar um quiz a partir de um modelo é uma ação de anfitrião.",
+  "createFrom": "Criar um quiz a partir deste",
+  "unreadable": "Este modelo não pode ser lido na íntegra: uma cópia seria recusada ({{where}}).",
+  "unreadableItem": "item {{n}}",
+  "unreadableManifest": "o seu manifesto",
+  "more": "Mais ações",
+  "community": {
+    "title": "Quizzes da comunidade",
+    "intro": "Quizzes publicados por outros autores. Verifica a fonte, a licença e as respostas antes de criares uma cópia independente.",
+    "empty": "O catálogo da comunidade está vazio.",
+    "unavailable": "Algumas fontes não puderam ser carregadas. Tenta novamente mais tarde.",
+    "source": "Fonte: {{source}}",
+    "report": "Comunicar um problema"
+  }
+}

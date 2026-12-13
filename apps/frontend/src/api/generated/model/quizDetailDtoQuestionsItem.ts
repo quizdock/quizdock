@@ -6,9 +6,9 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { QuizDetailDtoQuestionsItemAcceptedAnswersItem } from './quizDetailDtoQuestionsItemAcceptedAnswersItem';
-import type { QuizDetailDtoQuestionsItemAudioTarget } from './quizDetailDtoQuestionsItemAudioTarget';
 import type { QuizDetailDtoQuestionsItemBackgroundGradient } from './quizDetailDtoQuestionsItemBackgroundGradient';
 import type { QuizDetailDtoQuestionsItemBackgroundStyle } from './quizDetailDtoQuestionsItemBackgroundStyle';
+import type { QuizDetailDtoQuestionsItemFifty } from './quizDetailDtoQuestionsItemFifty';
 import type { QuizDetailDtoQuestionsItemHint } from './quizDetailDtoQuestionsItemHint';
 import type { QuizDetailDtoQuestionsItemMedia } from './quizDetailDtoQuestionsItemMedia';
 import type { QuizDetailDtoQuestionsItemMediaPosition } from './quizDetailDtoQuestionsItemMediaPosition';
@@ -52,14 +52,14 @@ export type QuizDetailDtoQuestionsItem = {
      * @nullable
      */
   revealDelayS: number | null;
-  /** @nullable */
-  audioTarget: QuizDetailDtoQuestionsItemAudioTarget;
   waveformSize: QuizDetailDtoQuestionsItemWaveformSize;
   mediaPosition: QuizDetailDtoQuestionsItemMediaPosition;
   /** @nullable */
   mediaStyle: QuizDetailDtoQuestionsItemMediaStyle;
   /** @nullable */
   hint: QuizDetailDtoQuestionsItemHint;
+  /** @nullable */
+  fifty: QuizDetailDtoQuestionsItemFifty;
   timerAfterMedia: boolean;
   pointsMode: QuizDetailDtoQuestionsItemPointsMode;
   scoring: QuizDetailDtoQuestionsItemScoring;

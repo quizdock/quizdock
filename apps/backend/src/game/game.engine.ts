@@ -6,11 +6,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
-  AUDIO_TARGETS,
+  AUDIO_TARGET_DEFAULT,
   LANGUAGE_RE,
-  resolveAudioTarget,
   type AnswerAck,
   type AnswerRefusal,
+  elementKinds,
   GameState,
   mediaDurationMs,
   slideHasPlayback,
@@ -29,6 +29,8 @@ import type {
   MediaPreloadPayload,
   MediaReadinessPayload,
   PlayerPresence,
+  QuestionFiftyPayload,
+  QuestionHelpPayload,
   QuestionHintPayload,
   QuestionRevealPayload,
   RoomSelectionPayload,
@@ -73,7 +75,6 @@ import {
   firstStepOf,
   preloadFor,
   snapshotHasMedia,
-  stepAfterSlide,
   stepHasPlayback,
   stepMediaForDevice,
 } from './preload';
@@ -87,22 +88,21 @@ import {
   topRows,
 } from './results';
 import { RoomTimers } from './room-timers';
+import { buildQuestionStart, buildSlideShow, hasSoundOrVideo, snapshotHasSound } from './snapshot';
 import {
-  buildQuestionStart,
-  buildSlideShow,
-  gameAudioTarget,
-  hasSoundOrVideo,
-  snapshotHasSound,
-} from './snapshot';
-import {
-  isSettled,
+  advanceKey,
+  canAdvance,
+  isLeavable,
   liveStepKey,
   mediaStepKey,
   navFor,
+  nextMusicPeriod,
   parseStepKey,
+  phaseAfter,
   playedSteps,
+  positionOf,
   slideStep,
-  standingsFollow,
+  stepAfter,
   stepKey,
   stepRef,
   waitedStep,
@@ -125,6 +125,21 @@ const defaultAutoAdvanceMs = () => settings.get(SETTINGS.GAME_AUTO_ADVANCE_MS);
 /** How long the next quiz's lobby waits before it starts on its own (#198). */
 const NEXT_QUIZ_COUNTDOWN_MS = 30_000;
 
+/**
+ * The hint family (SPECIFICATIONS-STEP-MODEL §4): the element kinds the host's hints
+ * switch turns off. One path for all — a scheduled reveal, one `question:hint` event
+ * carrying the kind, the answers after it losing its share.
+ */
+type HelpKind = 'hint' | 'fifty';
+const HELP_KINDS = elementKinds
+  .all()
+  .filter((k) => k.hint)
+  .map((k) => k.name as HelpKind);
+/** Where each kind's reveal time is kept, in the game's hash (unchanged names: a game in play resumes). */
+const REVEALED_AT = { hint: 'hintRevealedAt', fifty: 'fiftyRevealedAt' } as const;
+/** Each kind's letter in the session's report of when they came (`h3`, `f3`). */
+const REPORT_LETTER = { hint: 'h', fifty: 'f' } as const;
+
 /** The media's start derived from `startedAt`, as a payload fragment (empty when silent). */
 function mediaStartOf(
   mediaLeadMs: number | null | undefined,
@@ -144,13 +159,14 @@ function questionStartOf(
   index: number,
   startedAt: number,
   endsAt: number,
+  target: AudioTarget,
 ) {
   return buildQuestionStart(
     snapshot.questions[index],
     index,
     startedAt,
     endsAt,
-    gameAudioTarget(snapshot, meta.audioTarget),
+    target,
     meta.mediaLeadMs ?? null,
   );
 }
@@ -242,7 +258,7 @@ export class GameEngine {
           this.startOnItsOwn(ref),
         );
         armed++;
-      } else if (isSettled(meta.state) || meta.state === GameState.SlideShow) {
+      } else if (canAdvance(meta)) {
         if (meta.mode === 'auto' && !meta.paused && !meta.reviewStep) {
           await this.scheduleAutoNextIfNeeded(ref, meta);
           armed++;
@@ -291,8 +307,8 @@ export class GameEngine {
         return;
       }
       if (counting) await this.clearLobbyCountdown(ref);
-      const snapshot = await this.requireSnapshot(ref.id, true);
-      await this.enterStep(ref, snapshot, 0);
+      const snapshot = await this.requireSnapshot(ref.id, ref.pin);
+      await this.enterStep(ref, snapshot, firstStepOf(snapshot, 0));
       await this.announceListing(ref.pin);
     } catch (err) {
       await this.redis.del(lock); // nothing started: Start can be tried again
@@ -344,7 +360,8 @@ export class GameEngine {
   /**
    * `host:options` : suivi individuel et nom affiché choisi, réglés **avant** le
    * démarrage comme la capture (RG-15, RG-16) — ce que la session enregistre ne
-   * change pas en cours de route. La room revoit l'avis correspondant.
+   * change pas en cours de route. La room revoit l'avis correspondant. The audience's
+   * language is the screens', not the record's: it changes at any time but an ended room.
    */
   async setOptions(
     pin: string,
@@ -352,21 +369,21 @@ export class GameEngine {
     opts: {
       personalTracking?: boolean;
       pickOwnName?: boolean;
-      audioTarget?: AudioTarget;
       audienceLanguage?: string;
     },
   ): Promise<void> {
     const meta = await this.requireHost(pin, hostUserId);
-    if (meta.state !== GameState.Lobby) {
+    const recorded = opts.personalTracking !== undefined || opts.pickOwnName !== undefined;
+    if (recorded && meta.state !== GameState.Lobby) {
       throw new BadRequestException('session.options_locked');
+    }
+    if (meta.state === GameState.Ended) {
+      throw new BadRequestException('session.ended');
     }
     if (opts.audienceLanguage !== undefined) {
       await this.setAudienceLanguage(refOf(pin, meta), opts.audienceLanguage);
     }
-    if (opts.audioTarget !== undefined) {
-      await this.setAudioTarget(refOf(pin, meta), opts.audioTarget);
-    }
-    if (opts.personalTracking === undefined && opts.pickOwnName === undefined) return;
+    if (!recorded) return;
     // Open access (#57): guests only — nothing personal to track, no account to
     // take a name from. The console greys both out; a client insisting is refused.
     if (
@@ -415,26 +432,22 @@ export class GameEngine {
       this.game.getMeta(ref.pin),
     ]);
     if (!meta) return;
-    this.server
-      .to(ref.pin)
-      .emit('game:media', await this.mediaPayload(ref.pin, snapshot, meta.audioTarget ?? ''));
+    this.server.to(ref.pin).emit('game:media', await this.mediaPayload(ref.pin, snapshot));
   }
 
   /** What every device is told of the quiz it plays: its media, sound, and language. */
   private async mediaPayload(
     pin: string,
     snapshot: QuizSnapshot | null,
-    audioTarget: AudioTarget | '',
   ): Promise<Parameters<ServerToClientEvents['game:media']>[0]> {
-    const roomLanguage = (await this.game.getRoom(pin))?.audienceLanguage ?? '';
+    const room = await this.game.getRoom(pin);
+    const roomLanguage = room?.audienceLanguage ?? '';
     // A lobby with no quiz yet: nothing to play, the room's language if it has one.
     return {
       title: snapshot?.title ?? '',
       hasSound: !!snapshot && snapshotHasSound(snapshot),
       hasMedia: !!snapshot && snapshotHasMedia(snapshot),
-      audioTarget: snapshot
-        ? gameAudioTarget(snapshot, audioTarget)
-        : resolveAudioTarget(null, audioTarget || null, null),
+      audioTarget: room?.sounds.audioTarget ?? AUDIO_TARGET_DEFAULT,
       language: roomLanguage || snapshot?.language || '',
       roomLanguage,
       ...(snapshot?.theme ? { theme: snapshot.theme } : {}),
@@ -442,19 +455,30 @@ export class GameEngine {
   }
 
   /**
-   * The host replaces the quiz's default audio target for this game; the
-   * screens that are not players hear of it (the console shows the choice).
+   * The room's sound reaches other devices (SPECIFICATIONS-MEDIA §11): every device hears
+   * of it (a phone that never enabled sound asks for it), and the coming step's media
+   * reach the devices that now play them. The step on screen keeps its target.
    */
-  private async setAudioTarget(ref: GameRef, target: AudioTarget): Promise<void> {
-    if (!AUDIO_TARGETS.includes(target)) return; // not one of ours: nothing to change
-    const { pin } = ref;
-    await this.redis.hset(gameKeys.game(ref.id), gameHash({ audioTarget: target }));
+  async roomTargetChanged(pin: string): Promise<void> {
+    const meta = await this.game.getMeta(pin);
+    if (!meta) return;
+    const ref = refOf(pin, meta);
     const snapshot = await this.game.getSnapshot(ref.id);
+    this.server.to(pin).emit('game:media', await this.mediaPayload(pin, snapshot));
     if (!snapshot) return;
-    // Every device: a phone that never enabled sound asks for it when the quiz has some.
-    this.server.to(pin).emit('game:media', await this.mediaPayload(pin, snapshot, target));
-    // Who needs what may have changed (the phones in the room, for every device).
-    await this.emitPreload(ref, snapshot, firstStepOf(snapshot, 0));
+    const position = positionOf(meta);
+    // A step still waited for is the one to fetch; else the one after where the game stands.
+    const coming =
+      meta.state === GameState.Lobby
+        ? firstStepOf(snapshot, 0)
+        : meta.state === GameState.Podium
+          ? null
+          : position?.phase === 'mediaWait'
+            ? position.step
+            : position
+              ? stepAfter(snapshot, position.step)
+              : firstStepOf(snapshot, meta.currentIndex + 1);
+    if (coming) await this.emitPreload(ref, snapshot, coming);
     await this.sendReadiness(pin);
   }
 
@@ -471,7 +495,7 @@ export class GameEngine {
   ): Promise<void> {
     if (!step) return;
     const { pin } = ref;
-    const gameTarget = await this.gameTarget(ref.id, snapshot);
+    const gameTarget = await this.roomTarget(ref.pin);
     // The whole room: every record, read once. One device (a join): its record alone,
     // or each of 400 joins would decode the whole room again.
     const players = only ? null : await this.game.players(pin);
@@ -499,11 +523,9 @@ export class GameEngine {
    */
   private upcomingStep(meta: GameMeta, snapshot: QuizSnapshot): PreloadStep | null {
     if (meta.state === GameState.Lobby) return firstStepOf(snapshot, 0);
-    if (meta.state === GameState.Reveal || meta.state === GameState.Leaderboard) {
-      return firstStepOf(snapshot, meta.currentIndex + 1);
-    }
-    if (meta.state === GameState.SlideShow) return stepAfterSlide(snapshot, meta.slideIndex ?? -1);
-    if (meta.state === GameState.MediaLoading) return waitedStep(meta);
+    const position = positionOf(meta);
+    if (position?.phase === 'mediaWait') return position.step;
+    if (position && isLeavable(position.phase)) return stepAfter(snapshot, position.step);
     return { questionIndex: Math.max(0, meta.currentIndex) };
   }
 
@@ -564,7 +586,7 @@ export class GameEngine {
     ) {
       return null;
     }
-    const gameTarget = await this.gameTarget(ref.id, snapshot);
+    const gameTarget = await this.roomTarget(ref.pin);
     const ready = new Set(await this.redis.smembers(gameKeys.ready(ref.id, mediaStepKey(step))));
     const sockets = await this.server.in(pin).fetchSockets();
     const screens = stepHasPlayback(snapshot, step)
@@ -668,38 +690,39 @@ export class GameEngine {
     }
   }
 
-  /** The game's default audio target, read fresh (the host may change it in the lobby). */
-  private async gameTarget(gameId: GameId, snapshot: QuizSnapshot): Promise<AudioTarget> {
-    const session = await this.redis.hget(gameKeys.game(gameId), 'audioTarget');
-    return gameAudioTarget(snapshot, session as AudioTarget | null);
+  /**
+   * Which devices play the sound: the room's setting (SPECIFICATIONS-MEDIA §11), read
+   * fresh at each step, so a change applies from the next one.
+   */
+  private async roomTarget(pin: string): Promise<AudioTarget> {
+    return (await this.game.getRoom(pin))?.sounds.audioTarget ?? AUDIO_TARGET_DEFAULT;
   }
 
   /**
-   * Moves the sequence to question `index`: shows the slides anchored before it
-   * first (#7), then the question itself; past the last question, the podium.
+   * Moves the game to `step` of its sequence, a slide (#7) or a question; past the
+   * last step (null), the podium. A step that plays a sound or a video a device has
+   * not loaded is waited for first (`MEDIA_LOADING`, #125): until every such device is
+   * ready, the cap runs out, or the host starts anyway. A silent step, or a room
+   * already ready, starts at once.
    */
-  private async enterStep(ref: GameRef, snapshot: QuizSnapshot, index: number): Promise<void> {
-    const slideIndex = snapshot.slides.findIndex((s) => s.beforeQuestionIndex === index);
-    if (slideIndex >= 0) {
-      await this.showSlide(ref, snapshot, slideIndex);
-    } else if (index >= snapshot.questions.length) {
+  private async enterStep(
+    ref: GameRef,
+    snapshot: QuizSnapshot,
+    step: PreloadStep | null,
+  ): Promise<void> {
+    if (!step) {
       const meta = await this.currentMeta(ref);
       if (meta) await this.toPodium(ref, meta);
-    } else {
-      await this.beginQuestion(ref, snapshot, index);
+      return;
     }
+    if (stepHasPlayback(snapshot, step) && (await this.waitForMedia(ref, snapshot, step))) return;
+    await this.startStep(ref, snapshot, step);
   }
 
-  /**
-   * Shows content slide `slideIndex` (state `SLIDE_SHOW`, #7) — unless a device
-   * that plays its sound or video has not loaded it (#125): the room then waits
-   * first, as before a question.
-   */
-  private async showSlide(ref: GameRef, snapshot: QuizSnapshot, slideIndex: number): Promise<void> {
-    const slide = snapshot.slides[slideIndex];
-    const step = { questionIndex: slide.beforeQuestionIndex, slideIndex };
-    if (slideHasPlayback(slide) && (await this.waitForMedia(ref, snapshot, step))) return;
-    await this.startSlide(ref, snapshot, slideIndex);
+  /** Starts `step`, its media loaded or no longer waited for: the first of its phases. */
+  private async startStep(ref: GameRef, snapshot: QuizSnapshot, step: PreloadStep): Promise<void> {
+    if (step.slideIndex !== undefined) await this.startSlide(ref, snapshot, step.slideIndex);
+    else await this.startQuestion(ref, snapshot, step.questionIndex);
   }
 
   /**
@@ -750,14 +773,14 @@ export class GameEngine {
         buildSlideShow(
           slide,
           slideIndex,
-          await this.gameTarget(ref.id, snapshot),
+          await this.roomTarget(ref.pin),
           plays ? now + MEDIA_LEAD_MS : 0,
         ),
       );
     if (meta) await this.scheduleAutoNextIfNeeded(ref, meta);
     this.server.to(pin).emit('game:mode', await this.readMode(pin));
     // One step ahead: what comes after the slide loads while it shows.
-    await this.emitPreload(ref, snapshot, stepAfterSlide(snapshot, slideIndex));
+    await this.emitPreload(ref, snapshot, stepAfter(snapshot, { slideIndex }));
     await this.sendReadiness(pin);
   }
 
@@ -768,7 +791,7 @@ export class GameEngine {
     return buildSlideShow(
       slide,
       meta.slideIndex ?? 0,
-      gameAudioTarget(snapshot, meta.audioTarget),
+      await this.roomTarget(ref.pin),
       this.slideStartShown(meta),
     );
   }
@@ -782,17 +805,6 @@ export class GameEngine {
     const start = meta.slideMediaStartAt ?? 0;
     if (!start || !meta.slidePausedAt) return start;
     return start + Math.max(0, Date.now() - meta.slidePausedAt);
-  }
-
-  /**
-   * Opens question `index` — unless a device that plays its sound or video has
-   * not loaded it: the room then waits (`MEDIA_LOADING`) until every such device
-   * is ready, the cap runs out, or the host starts anyway. A silent question, or
-   * a room already ready, starts at once.
-   */
-  private async beginQuestion(ref: GameRef, snapshot: QuizSnapshot, index: number): Promise<void> {
-    if (await this.waitForMedia(ref, snapshot, { questionIndex: index })) return;
-    await this.startQuestion(ref, snapshot, index);
   }
 
   /**
@@ -854,8 +866,7 @@ export class GameEngine {
     this.timers.cancel('mediaWait', pin);
     const snapshot = await this.game.getSnapshot(ref.id);
     if (!snapshot) return;
-    if (step.slideIndex !== undefined) await this.startSlide(ref, snapshot, step.slideIndex);
-    else await this.startQuestion(ref, snapshot, step.questionIndex);
+    await this.startStep(ref, snapshot, step);
   }
 
   private async startQuestion(ref: GameRef, snapshot: QuizSnapshot, index: number): Promise<void> {
@@ -892,6 +903,7 @@ export class GameEngine {
         hintHidden: false,
         hintHiddenAt: 0,
         hintMediaShiftMs: 0,
+        fiftyRevealedAt: 0,
       }),
     );
 
@@ -912,7 +924,7 @@ export class GameEngine {
           index,
           startedAt,
           endsAt,
-          await this.gameTarget(ref.id, snapshot),
+          await this.roomTarget(ref.pin),
           mediaLeadMs,
         ),
       );
@@ -956,7 +968,7 @@ export class GameEngine {
       return; // un autre chemin a déjà révélé cette question
     }
     this.timers.cancel('reveal', pin);
-    this.timers.cancel('hint', pin);
+    this.cancelHelps(pin);
     // A count waiting for its window goes out before the reveal: the screens then show
     // every answer the reveal counts (the lock taken above closes the answers).
     if (this.answerCounts.get(pin)?.waiting) await this.sendAnswerCount(ref, index, false);
@@ -1002,13 +1014,13 @@ export class GameEngine {
       const playerId = (socket.data as { playerId?: string }).playerId;
       socket.emit(
         'question:reveal',
-        personalReveal(common, records, ranking, playerId, question.hint?.penaltyPct),
+        personalReveal(common, records, ranking, playerId, penaltiesOf(question)),
       );
       socket.emit('leaderboard', personalLeaderboard(ranking, playerId));
     }
     await this.emitHostScores(ref, sockets);
     // What comes next, fetched by every device while the leaderboard is up.
-    await this.emitPreload(ref, snapshot, firstStepOf(snapshot, index + 1));
+    await this.emitPreload(ref, snapshot, stepAfter(snapshot, { questionIndex: index }));
     await this.sendReadiness(pin);
   }
 
@@ -1103,40 +1115,22 @@ export class GameEngine {
       await this.endMediaWait(ref, waitedStep(meta));
       return;
     }
-    if (!isSettled(meta.state) && meta.state !== GameState.SlideShow) {
+    const position = positionOf(meta);
+    if (!position || !isLeavable(position.phase)) {
       throw new BadRequestException('session.reveal_required');
     }
     this.timers.cancel('autoNext', pin); // un enchaînement (auto/manuel) annule l'autre
-    // A slide gets its own lock key: it shares `currentIndex` with the question it precedes;
-    // so do the standings that follow a reveal.
-    const lockStep =
-      meta.state === GameState.SlideShow
-        ? `s${meta.slideIndex ?? 0}`
-        : meta.state === GameState.Leaderboard
-          ? `l${meta.currentIndex}`
-          : String(meta.currentIndex);
-    if (!(await this.firstThrough(gameKeys.advanceLock(meta.id, lockStep)))) {
+    if (!(await this.firstThrough(gameKeys.advanceLock(meta.id, advanceKey(position))))) {
       return; // suivant déjà déclenché (double-clic)
     }
-    const snapshot = await this.requireSnapshot(meta.id, true);
-    if (meta.state === GameState.SlideShow) {
-      // Next slide sharing the anchor, else the anchored question (or the podium).
-      const current = meta.slideIndex ?? 0;
-      const following = snapshot.slides[current + 1];
-      if (following && following.beforeQuestionIndex === meta.currentIndex) {
-        await this.showSlide(ref, snapshot, current + 1);
-      } else if (meta.currentIndex >= meta.totalQuestions) {
-        await this.toPodium(ref, meta);
-      } else {
-        await this.beginQuestion(ref, snapshot, meta.currentIndex);
-      }
-      return;
-    }
-    if (meta.state === GameState.Reveal && standingsFollow(snapshot, meta.currentIndex)) {
+    const snapshot = await this.requireSnapshot(meta.id, pin);
+    // What follows in the step, by its type: the quiz's standings after an answer shown.
+    if (phaseAfter(snapshot, position) === 'standings') {
       await this.toStandings(ref, meta, snapshot);
       return;
     }
-    await this.enterStep(ref, snapshot, meta.currentIndex + 1);
+    // The step is over: the next one of the sequence, or the podium.
+    await this.enterStep(ref, snapshot, stepAfter(snapshot, position.step));
   }
 
   /**
@@ -1186,7 +1180,7 @@ export class GameEngine {
     ) {
       throw new BadRequestException('session.review_unavailable');
     }
-    const snapshot = await this.requireSnapshot(meta.id, true);
+    const snapshot = await this.requireSnapshot(meta.id, pin);
     const ref = refOf(pin, meta);
     const played = playedSteps(meta, snapshot);
     const key = stepKey(step);
@@ -1234,7 +1228,7 @@ export class GameEngine {
       });
       socket.emit(
         'slide:show',
-        buildSlideShow(slide, step.slideIndex, gameAudioTarget(snapshot, meta.audioTarget)),
+        buildSlideShow(slide, step.slideIndex, await this.roomTarget(ref.pin)),
       );
       return;
     }
@@ -1244,7 +1238,7 @@ export class GameEngine {
     // The question itself (prompt, options) with a chrono already over, then its reveal.
     socket.emit(
       'question:start',
-      buildQuestionStart(question, index, 0, 0, gameAudioTarget(snapshot, meta.audioTarget), null),
+      buildQuestionStart(question, index, 0, 0, await this.roomTarget(ref.pin), null),
     );
     socket.emit('game:state', {
       state: GameState.Reveal,
@@ -1269,7 +1263,7 @@ export class GameEngine {
     const playerId = socket.data.playerId;
     socket.emit(
       'question:reveal',
-      personalReveal(common, records, ranking, playerId, question.hint?.penaltyPct),
+      personalReveal(common, records, ranking, playerId, penaltiesOf(question)),
     );
     socket.emit('leaderboard', personalLeaderboard(ranking, playerId));
   }
@@ -1379,7 +1373,12 @@ export class GameEngine {
     socket.emit('notice', noticeOf(meta));
     socket.emit('room:info', { name: meta.roomName || null, hostName: meta.hostName });
     const room = await this.game.getRoom(pin);
-    if (room) socket.emit('room:sounds', soundsPayload(room.sounds));
+    if (room) {
+      socket.emit(
+        'room:sounds',
+        soundsPayload(room.sounds, await this.game.soundGains(room.sounds)),
+      );
+    }
     if (room) socket.emit('room:motion', { on: room.motion });
     // Only the console switches it; the instance may list no lobby at all.
     if (room && socket.data.isHostControl) {
@@ -1390,7 +1389,7 @@ export class GameEngine {
     // Every device asks for sound at once when the quiz will need it (a phone too: the
     // next quiz of a room may play sound where the first did not). Sent with no quiz
     // too: a lobby the room went back to clears the last one's.
-    socket.emit('game:media', await this.mediaPayload(pin, snapshot, meta.audioTarget ?? ''));
+    socket.emit('game:media', await this.mediaPayload(pin, snapshot));
     // A participant back in a lobby: whether they already said they are ready (#104),
     // sent after the state (a new lobby clears the last quiz's on the phone).
     const saidReady =
@@ -1432,7 +1431,7 @@ export class GameEngine {
       await this.emitPreload(ref, snapshot, waitedStep(meta), socket);
     } else if (meta.state === GameState.SlideShow && snapshot && !meta.reviewStep) {
       // On a slide, what comes after it (a device arriving now fetches it too).
-      const next = stepAfterSlide(snapshot, meta.slideIndex ?? -1);
+      const next = stepAfter(snapshot, { slideIndex: meta.slideIndex ?? -1 });
       await this.emitPreload(ref, snapshot, next, socket);
     }
 
@@ -1461,11 +1460,19 @@ export class GameEngine {
         : { startedAt: meta.questionStartedAt, endsAt: meta.questionEndsAt };
       socket.emit(
         'question:start',
-        questionStartOf(meta, snapshot, meta.currentIndex, startedAt, endsAt),
+        questionStartOf(
+          meta,
+          snapshot,
+          meta.currentIndex,
+          startedAt,
+          endsAt,
+          await this.roomTarget(ref.pin),
+        ),
       );
-      // A hint already out, as it stands on the projection.
-      const hint = snapshot ? this.hintPayload(meta, snapshot) : null;
-      if (hint) socket.emit('question:hint', hint);
+      // The hints already out, as they stand on the projection.
+      for (const help of snapshot ? this.helpPayloads(meta, snapshot) : []) {
+        socket.emit('question:hint', help);
+      }
       // Compteur courant : sinon un (re)attache mid-question afficherait « 0/N ».
       const { answered, total } = await this.connectedProgress(ref, meta.currentIndex);
       socket.emit('answer:count', { answered, total });
@@ -1478,7 +1485,14 @@ export class GameEngine {
       // the reveal has nothing to show the answers against otherwise.
       socket.emit(
         'question:start',
-        questionStartOf(meta, snapshot, index, meta.questionStartedAt, meta.questionEndsAt),
+        questionStartOf(
+          meta,
+          snapshot,
+          index,
+          meta.questionStartedAt,
+          meta.questionEndsAt,
+          await this.roomTarget(ref.pin),
+        ),
       );
       await this.emitRevealTo(socket, ref, snapshot, index);
     } else if (meta.state === GameState.Leaderboard) {
@@ -1741,7 +1755,14 @@ export class GameEngine {
           .to(pin)
           .emit(
             'question:start',
-            questionStartOf(meta, snapshot, meta.currentIndex, startedAt, endsAt),
+            questionStartOf(
+              meta,
+              snapshot,
+              meta.currentIndex,
+              startedAt,
+              endsAt,
+              await this.roomTarget(pin),
+            ),
           );
       }
     } else {
@@ -1971,35 +1992,83 @@ export class GameEngine {
    * off, the clock is frozen, or it is out already; past its time, it comes at once.
    */
   private async armHint(ref: GameRef, meta: GameMeta, question?: SnapshotQuestion): Promise<void> {
-    this.timers.cancel('hint', ref.pin);
-    if (meta.state !== GameState.Answering || meta.clockFrozen) return;
-    if (meta.hintsOff || meta.hintRevealedAt) return;
-    const hint = (question ?? (await this.game.getSnapshot(meta.id))?.questions[meta.currentIndex])
-      ?.hint;
-    if (!hint) return;
-    const at = meta.questionStartedAt + hint.afterS * 1000;
+    this.cancelHelps(ref.pin);
+    if (meta.state !== GameState.Answering || meta.clockFrozen || meta.hintsOff) return;
+    const q = question ?? (await this.game.getSnapshot(meta.id))?.questions[meta.currentIndex];
     const index = meta.currentIndex;
-    this.timers.arm('hint', ref.pin, Math.max(0, at - Date.now()), () =>
-      this.revealHint(ref, index),
-    );
+    // Each kind of the family on its own time.
+    for (const kind of HELP_KINDS) {
+      const element = q?.[kind];
+      if (!element || meta[REVEALED_AT[kind]]) continue;
+      const delay = Math.max(0, meta.questionStartedAt + element.afterS * 1000 - Date.now());
+      this.timers.arm(kind, ref.pin, delay, () => this.revealHelp(ref, index, kind));
+    }
   }
 
-  /** The hint to the whole room, once: from then on, the answers lose its share. */
-  private async revealHint(ref: GameRef, index: number): Promise<void> {
+  /** Every timer of the hint family stops: the clock froze, the answers closed, hints off. */
+  private cancelHelps(pin: string): void {
+    for (const kind of HELP_KINDS) this.timers.cancel(kind, pin);
+  }
+
+  /**
+   * A kind of the family to the whole room, once: from then on, the answers lose its
+   * share. A hint shows from scratch, and its sound may stretch the question.
+   */
+  private async revealHelp(ref: GameRef, index: number, kind: HelpKind): Promise<void> {
     const meta = await this.currentMeta(ref);
     if (!meta || meta.state !== GameState.Answering || meta.currentIndex !== index) return;
-    if (meta.hintsOff || meta.hintRevealedAt) return;
-    const hint = (await this.game.getSnapshot(meta.id))?.questions[index]?.hint;
-    if (!hint) return;
-    const revealedAt = Date.now();
-    await this.redis.hset(gameKeys.game(meta.id), gameHash({ hintRevealedAt: revealedAt }));
-    meta.hintRevealedAt = revealedAt;
-    meta.hintHidden = false;
-    meta.hintMediaShiftMs = 0;
-    await this.stretchForHint(ref, meta, hint);
+    if (meta.hintsOff || meta[REVEALED_AT[kind]]) return;
     const snapshot = await this.game.getSnapshot(meta.id);
-    const payload = snapshot ? this.hintPayload(meta, snapshot) : null;
+    const question = snapshot?.questions[index];
+    if (!snapshot || !question?.[kind]) return;
+    const revealedAt = Date.now();
+    await this.redis.hset(
+      gameKeys.game(meta.id),
+      gameHash({ [REVEALED_AT[kind]]: revealedAt } as Partial<GameMeta>),
+    );
+    meta[REVEALED_AT[kind]] = revealedAt;
+    await this.noteHintAt(meta, `${REPORT_LETTER[kind]}${index}`, revealedAt);
+    if (kind === 'hint' && question.hint) {
+      meta.hintHidden = false;
+      meta.hintMediaShiftMs = 0;
+      await this.stretchForHint(ref, meta, question.hint);
+    }
+    const payload = this.helpPayload(kind, meta, snapshot);
     if (payload) this.server.to(ref.pin).emit('question:hint', payload);
+  }
+
+  /** A kind of the family as `question:hint` says it, once revealed. */
+  private helpPayload(
+    kind: HelpKind,
+    meta: GameMeta,
+    snapshot: QuizSnapshot,
+  ): QuestionHelpPayload | null {
+    return kind === 'hint' ? this.hintPayload(meta, snapshot) : this.fiftyPayload(meta, snapshot);
+  }
+
+  /** Every kind of the family out on the current question. */
+  private helpPayloads(meta: GameMeta, snapshot: QuizSnapshot): QuestionHelpPayload[] {
+    return HELP_KINDS.flatMap((kind) => this.helpPayload(kind, meta, snapshot) ?? []);
+  }
+
+  /** The current question's 50:50 as `question:hint` says it, once revealed. */
+  private fiftyPayload(meta: GameMeta, snapshot: QuizSnapshot): QuestionFiftyPayload | null {
+    const fifty = snapshot.questions[meta.currentIndex]?.fifty;
+    if (!fifty || !meta.fiftyRevealedAt || meta.state !== GameState.Answering) return null;
+    return {
+      kind: 'fifty',
+      questionIndex: meta.currentIndex,
+      struck: fifty.struck,
+      penaltyPct: fifty.penaltyPct,
+      revealedAt: meta.fiftyRevealedAt,
+    };
+  }
+
+  /** When a hint or a 50:50 came, after the answers opened: the session's report says it. */
+  private async noteHintAt(meta: GameMeta, field: string, revealedAt: number): Promise<void> {
+    const key = gameKeys.hintsAt(meta.id);
+    await this.redis.hset(key, field, String(Math.max(0, revealedAt - meta.questionStartedAt)));
+    await this.redis.expire(key, GAME_TTL_S);
   }
 
   /** When the hint's sound starts (server ms epoch): a moment after its reveal, moved by hiding or a replay. */
@@ -2032,6 +2101,7 @@ export class GameEngine {
     const hint = snapshot.questions[meta.currentIndex]?.hint;
     if (!hint || !meta.hintRevealedAt || meta.state !== GameState.Answering) return null;
     return {
+      kind: 'hint',
       questionIndex: meta.currentIndex,
       text: hint.text,
       ...(hint.imageUrl ? { image: { url: hint.imageUrl } } : {}),
@@ -2052,7 +2122,7 @@ export class GameEngine {
     meta.hintsOff = !enabled;
     this.server.to(pin).emit('game:hints', { enabled });
     if (enabled) await this.armHint(refOf(pin, meta), meta);
-    else this.timers.cancel('hint', pin);
+    else this.cancelHelps(pin);
   }
 
   /**
@@ -2132,10 +2202,19 @@ export class GameEngine {
     this.server.to(LISTING_WATCHERS).emit('lobbies:changed');
   }
 
+  /** The room's sounds to its screens, after a change made elsewhere (a saved setting's). */
+  async emitSounds(pin: string, sounds: RoomSounds): Promise<void> {
+    const gains = await this.game.soundGains(sounds);
+    this.server.to(pin).emit('room:sounds', soundsPayload(sounds, gains));
+  }
+
   async setSounds(pin: string, hostUserId: string, patch: RoomSoundsSettings): Promise<void> {
     await this.requireHost(pin, hostUserId);
     const sounds = await this.game.setSounds(pin, hostUserId, patch);
-    this.server.to(pin).emit('room:sounds', soundsPayload(sounds));
+    await this.emitSounds(pin, sounds);
+    // Who hears changed: the devices hear of it, and the coming step reaches the right ones.
+    // The loudness target needs nothing more: a step's media read it as the step starts.
+    if (patch.audioTarget !== undefined) await this.roomTargetChanged(pin);
   }
 
   // ── Mode / pause / chrono (§8) ─────────────────────────────────────────────
@@ -2440,8 +2519,7 @@ export class GameEngine {
   /** Construit le payload mode/pause (restant figé + deadline d'enchaînement auto). */
   private buildModePayload(meta: GameMeta): GameModePayload {
     // Countdown shown on a reveal in auto mode, or on a timed slide in any mode (#7).
-    const onTimedStep =
-      meta.mode === 'auto' && (isSettled(meta.state) || meta.state === GameState.SlideShow);
+    const onTimedStep = meta.mode === 'auto' && canAdvance(meta);
     const autoNextActive = onTimedStep && !meta.paused && (meta.autoNextAt ?? 0) > 0;
     return {
       mode: meta.mode,
@@ -2451,6 +2529,7 @@ export class GameEngine {
         ? {
             autoNextAt: meta.autoNextAt,
             autoNextMs: meta.autoNextMs || defaultAutoAdvanceMs(),
+            ...(meta.autoNextPeriod ? { autoNextPeriod: meta.autoNextPeriod } : {}),
           }
         : {}),
     };
@@ -2472,8 +2551,8 @@ export class GameEngine {
     if (meta.clockFrozen || meta.state !== GameState.Answering) return;
     const remaining = Math.max(0, meta.questionEndsAt - Date.now());
     this.timers.cancel('reveal', pin);
-    // The hint waits with the clock.
-    this.timers.cancel('hint', pin);
+    // The hint family waits with the clock.
+    this.cancelHelps(pin);
     await this.redis.hset(
       gameKeys.game(meta.id),
       gameHash({ clockFrozen: true, pausedRemainingMs: remaining }),
@@ -2494,9 +2573,15 @@ export class GameEngine {
     if (!meta.clockFrozen) return null;
     const now = Date.now();
     const { startedAt, endsAt } = resumeQuestionWindow(meta, now);
-    // A hint out already moves with the clock: its sound resumes where it was paused.
+    // The hint family out already moves with the clock: the answers after each are
+    // reckoned from where the clock stands, a hint's sound resumes where it was paused.
     const moved = startedAt - meta.questionStartedAt;
-    const hintRevealedAt = meta.hintRevealedAt ? meta.hintRevealedAt + moved : 0;
+    const revealed = Object.fromEntries(
+      HELP_KINDS.map((kind) => {
+        const at = meta[REVEALED_AT[kind]];
+        return [REVEALED_AT[kind], at ? at + moved : 0];
+      }),
+    ) as Partial<GameMeta>;
     // Hidden through the pause: the time hidden counts from where the clock stands.
     const hintHiddenAt = meta.hintHiddenAt ? meta.hintHiddenAt + moved : 0;
     await this.redis.hset(
@@ -2506,11 +2591,11 @@ export class GameEngine {
         pausedRemainingMs: null,
         questionStartedAt: startedAt,
         questionEndsAt: endsAt,
-        hintRevealedAt,
+        ...revealed,
         hintHiddenAt,
       }),
     );
-    meta.hintRevealedAt = hintRevealedAt;
+    Object.assign(meta, revealed);
     meta.hintHiddenAt = hintHiddenAt;
     meta.clockFrozen = false;
     meta.pausedRemainingMs = undefined;
@@ -2538,9 +2623,11 @@ export class GameEngine {
     const m = meta ?? (await this.currentMeta(ref));
     // Auto mode only: in manual mode the host clicks through slides and reveals alike.
     if (!m || m.paused || m.mode !== 'auto') return;
+    const position = positionOf(m);
+    if (!position || !isLeavable(position.phase)) return;
     const snapshot = await this.game.getSnapshot(ref.id);
     let delay: number;
-    if (m.state === GameState.SlideShow) {
+    if (position.phase === 'shown') {
       // Slide (#7): null = engine default, N = N seconds, 0 = the host clicks (manual override).
       const slide = snapshot?.slides[m.slideIndex ?? -1];
       const slideDelay = slide?.displayDelayS ?? null;
@@ -2550,46 +2637,39 @@ export class GameEngine {
       if (slide?.mediaHoldMs && m.slideMediaStartAt) {
         delay = Math.max(delay, m.slideMediaStartAt + slide.mediaHoldMs - Date.now());
       }
-    } else if (m.state === GameState.Reveal) {
+    } else if (position.phase === 'answerShown') {
       // Per-question override (#6), else the engine default.
       const perQuestion = snapshot?.questions[m.currentIndex]?.revealDelayS;
       delay = perQuestion ? perQuestion * 1000 : defaultAutoAdvanceMs();
-    } else if (m.state === GameState.Leaderboard) {
-      delay = defaultAutoAdvanceMs();
     } else {
-      return;
+      delay = defaultAutoAdvanceMs(); // the quiz's standings
     }
     this.timers.cancel('autoNext', pin);
     // Deadline diffusée à la console (compte à rebours + barre de progression).
     const autoNextAt = Date.now() + delay;
+    // Where it leads, for the music to fade out ahead only when the next period changes it.
+    const autoNextPeriod = snapshot ? nextMusicPeriod(m, snapshot) : '';
     m.autoNextAt = autoNextAt;
     m.autoNextMs = delay;
-    await this.redis.hset(gameKeys.game(ref.id), gameHash({ autoNextAt, autoNextMs: delay }));
+    m.autoNextPeriod = autoNextPeriod;
+    await this.redis.hset(
+      gameKeys.game(ref.id),
+      gameHash({ autoNextAt, autoNextMs: delay, autoNextPeriod }),
+    );
     const hostUserId = m.hostUserId;
-    // The timer only fires for the exact step it was armed on (question or slide).
-    const step =
-      m.state === GameState.SlideShow
-        ? `s${m.slideIndex ?? 0}`
-        : m.state === GameState.Leaderboard
-          ? `l${m.currentIndex}`
-          : m.currentIndex;
-    this.timers.arm('autoNext', pin, delay, () => this.autoAdvance(ref, hostUserId, step));
+    // The timer only fires where it was armed: this slide, this reveal, these standings.
+    const armedAt = advanceKey(position);
+    this.timers.arm('autoNext', pin, delay, () => this.autoAdvance(ref, hostUserId, armedAt));
   }
 
-  /** Timer fired: advance only if the game still sits on the step it was armed for. */
-  private async autoAdvance(
-    ref: GameRef,
-    hostUserId: string,
-    step: number | string,
-  ): Promise<void> {
+  /** Timer fired: advance only if the game still stands where it was armed. */
+  private async autoAdvance(ref: GameRef, hostUserId: string, armedAt: string): Promise<void> {
     const { pin } = ref;
     const meta = await this.currentMeta(ref);
     if (!meta || meta.paused) return;
     if (meta.mode !== 'auto') return;
-    const onSlide = meta.state === GameState.SlideShow && step === `s${meta.slideIndex ?? 0}`;
-    const onReveal = meta.state === GameState.Reveal && step === meta.currentIndex;
-    const onStandings = meta.state === GameState.Leaderboard && step === `l${meta.currentIndex}`;
-    if (!onSlide && !onReveal && !onStandings) return;
+    const position = positionOf(meta);
+    if (!position || !isLeavable(position.phase) || advanceKey(position) !== armedAt) return;
     await this.next(pin, hostUserId);
   }
 
@@ -2660,14 +2740,21 @@ export class GameEngine {
 
     // Temps serveur compensé de la latence (§6) ; latencyMs = RTT/2 (0 tant que non câblé).
     const tMs = Math.max(0, receivedAt - meta.questionStartedAt - player.latencyMs);
-    // After the hint, its share of the question's points goes (SPECIFICATIONS-HINTS).
-    const hinted = !!question.hint && !!meta.hintRevealedAt && receivedAt >= meta.hintRevealedAt;
+    // After each kind of the hint family, its share of the question's points goes
+    // (SPECIFICATIONS-HINTS): the hint's, the 50:50's, added up.
+    const after = (kind: HelpKind) => {
+      const at = meta[REVEALED_AT[kind]];
+      return !!question[kind] && !!at && receivedAt >= at;
+    };
+    const hinted = after('hint');
+    const fiftied = after('fifty');
     const score = scoreAnswer({
       question,
       answer,
       tMs,
       prevStreak: scored.streak,
       hintPenaltyPct: hinted ? (question.hint?.penaltyPct ?? 0) : 0,
+      fiftyPenaltyPct: fiftied ? (question.fifty?.penaltyPct ?? 0) : 0,
     });
     const record: AnswerRecord = {
       answer,
@@ -2677,6 +2764,7 @@ export class GameEngine {
       tMs,
       receivedAt,
       ...(hinted ? { hinted: true, hintLost: score.hintLost ?? 0 } : {}),
+      ...(fiftied ? { fiftied: true, fiftyLost: score.fiftyLost ?? 0 } : {}),
     };
 
     // Unicité : 1re réponse gagne (RG-06), tant que le reveal n'a pas commencé : il
@@ -2785,12 +2873,13 @@ export class GameEngine {
   }
 
   /**
-   * The session's snapshot; `refresh` re-reads the quiz first so the form of
-   * the steps still to come follows the editor (substance stays frozen).
+   * The session's snapshot; given the room's pin, re-reads the quiz first so the form of
+   * the steps still to come follows the editor (substance stays frozen), and their
+   * media the room's loudness target.
    */
-  private async requireSnapshot(gameId: GameId, refresh = false): Promise<QuizSnapshot> {
-    const snapshot = refresh
-      ? await this.game.refreshSnapshot(gameId)
+  private async requireSnapshot(gameId: GameId, refreshIn?: string): Promise<QuizSnapshot> {
+    const snapshot = refreshIn
+      ? await this.game.refreshSnapshot(gameId, refreshIn)
       : await this.game.getSnapshot(gameId);
     if (!snapshot) {
       throw new BadRequestException('session.snapshot_not_found');
@@ -2800,24 +2889,45 @@ export class GameEngine {
 }
 
 /** What the screens are sent of the room's sounds: URLs and levels, never media ids. */
-function soundsPayload(s: RoomSounds): RoomSoundsPayload {
+function soundsPayload(s: RoomSounds, gains: Record<string, number>): RoomSoundsPayload {
   return {
     tick: s.tick,
     gong: s.gong,
     countdown: s.countdown,
     ding: s.ding,
+    hint: s.hint,
+    fifty: s.fifty,
+    hintSynth: s.hintSynth,
+    fiftySynth: s.fiftySynth,
     tickUrl: s.tickUrl,
     gongUrl: s.gongUrl,
     dingUrl: s.dingUrl,
     countdownUrl: s.countdownUrl,
-    musicUrl: s.musicUrl,
-    musicLevel: s.musicLevel,
+    hintUrl: s.hintUrl,
+    fiftyUrl: s.fiftyUrl,
+    // The sounds' URLs only, never their media ids.
+    music: Object.fromEntries(
+      Object.entries(s.music).map(([p, row]) => [
+        p,
+        row.source.kind === 'sound'
+          ? { ...row, source: { kind: 'sound', url: row.source.url } }
+          : row,
+      ]),
+    ) as RoomSoundsPayload['music'],
+    musicPreset: s.musicPreset,
+    musicUnderStep: s.musicUnderStep,
     sfxLevel: s.sfxLevel,
+    musicLevel: s.musicLevel,
     musicMuted: s.musicMuted,
     sfxMuted: s.sfxMuted,
     mediaLevel: s.mediaLevel,
     mediaMuted: s.mediaMuted,
     muted: s.muted,
+    masterLevel: s.masterLevel,
+    musicSetting: s.musicSetting,
+    gains,
+    audioTarget: s.audioTarget,
+    loudnessTargetLufs: s.loudnessTargetLufs,
   };
 }
 
@@ -2842,4 +2952,9 @@ function requireNumber(value: unknown): asserts value is number {
   if (typeof value !== 'number' || !Number.isFinite(value)) {
     throw new BadRequestException('validation');
   }
+}
+
+/** A question's hint and 50:50 penalties (%), as a player's result says them. */
+function penaltiesOf(question: SnapshotQuestion): { hint?: number; fifty?: number } {
+  return { hint: question.hint?.penaltyPct, fifty: question.fifty?.penaltyPct };
 }

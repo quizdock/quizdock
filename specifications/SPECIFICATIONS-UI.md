@@ -82,8 +82,8 @@ The `⋯` menu: Edit · Duplicate · Archive · Delete · See past sessions.
 ```
 - The **type** shapes the answers area (true/false = 2 options; text = a list of accepted answers; numeric = a value plus a tolerance; ordering = a sequence; poll = no "right" answer).
 - **What is always in view** is what gets edited for every question: type, prompt, timing, answers. **The rest folds** (`▸`): every fold starts closed and its line says what it is set to, so a setting that differs from the norm never hides.
-- **Question media** folds as one: the *visual* (image or video, with its alternative text) and the *sound* read as two groups; the sound's group ends with *listen first* and a folded *playback* (who hears it, waveform size).
-- The quiz's own settings sit beside its description: player feedback in view, the **sound** (pause after a media, levelling, who hears it) folded on the row below. The status bar, full width, carries the one action that follows the quiz's state.
+- **Question media** folds as one: the *visual* (image or video, with its alternative text) and the *sound* read as two groups; the sound's group ends with *listen first* and a folded *playback* (waveform size; who hears it is the lobby's, MEDIA §11).
+- The quiz's own settings sit beside its description: player feedback in view, the **sound** (pause after a media; its level and who hears it are the lobby's, MEDIA §11) folded on the row below. The status bar, full width, carries the one action that follows the quiz's state.
 - Inline validation: a prompt is required, ≥ 1 right answer (RG-03), the time bounds. A field that refuses the save opens its fold, so the reason shows.
 
 ### 2.3 Previewing a question
@@ -112,8 +112,6 @@ The `⋯` menu: Edit · Duplicate · Archive · Delete · See past sessions.
 │  marc · sophie · leo · nadia · ...  (click a name to      │
 │                                      throw them out)      │
 │                                                           │
-│  Who hears the sound in this session  (quiz with sound)   │
-│  [ Projection and remote participants            ▾]       │
 │  ☐ Record all answers                                     │
 │     ⓘ The participants are told when the session starts.  │
 │  ☑ Personalised tracking                                  │
@@ -124,8 +122,7 @@ The `⋯` menu: Edit · Duplicate · Archive · Delete · See past sessions.
 │  [ Start the session ]                       [ Cancel ]   │
 └───────────────────────────────────────────────────────────┘
 ```
-> The sound comes first: who hears it replaces the quiz's setting for this session (a
-> question with its own setting keeps it). The "Record all answers" checkbox turns on
+> Who hears the sound, and how loud, are the lobby's settings, in its Audio tab (MEDIA §11). The "Record all answers" checkbox turns on
 > **full-capture mode** (RG-13); the other two are personalised tracking (RG-16) and the
 > chosen display name (RG-15). These three lock once the session has started. With media
 > in the quiz, the host is told that the devices fetch them ahead (media brief §5.3).

@@ -112,9 +112,10 @@ describe('Kahoot spreadsheet', () => {
     ).toThrow('import.bundle_too_large');
   });
   it('persists through the normal transaction with instance language and no licence', async () => {
-    const create = jest.fn().mockResolvedValue({ id: 'draft', questions: [] });
+    const create = jest.fn().mockResolvedValue({ id: 'draft' });
+    const step = { create: jest.fn() };
     const prisma = {
-      $transaction: jest.fn(async (fn: (tx: unknown) => unknown) => fn({ quiz: { create } })),
+      $transaction: jest.fn(async (fn: (tx: unknown) => unknown) => fn({ quiz: { create }, step })),
     };
     const media = { upload: jest.fn() };
     const service = new QuizPortableService(
@@ -133,6 +134,7 @@ describe('Kahoot spreadsheet', () => {
       questionCount: 1,
     });
     expect(create.mock.calls[0][0].data.language).toBeTruthy();
+    expect(step.create.mock.calls[0][0].data).toMatchObject({ quizId: 'draft', orderIndex: 0 });
     expect(media.upload).not.toHaveBeenCalled();
   });
 });

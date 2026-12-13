@@ -32,6 +32,20 @@ export const sessionListSchema = z.object({
 });
 export class SessionListDto extends createZodDto(sessionListSchema) {}
 
+/** When a question's hint came (ms after its answers opened), how many answers came after it, the points they lost. */
+const sessionHintStatSchema = z.object({
+  atMs: z.number().int(),
+  after: z.number().int(),
+  lost: z.number().int(),
+});
+
+/** What a question's hint and 50:50 cost, as archived (SPECIFICATIONS-HINTS). */
+export const sessionHintStatsSchema = z.object({
+  hint: sessionHintStatSchema.optional(),
+  /** The 50:50 also says how many answers it struck. */
+  fifty: sessionHintStatSchema.extend({ struck: z.number().int() }).optional(),
+});
+
 /** Agrégat par question dans le détail d'une session (§2.9). */
 export const sessionQuestionStatSchema = z.object({
   orderIndex: z.number().int(),
@@ -44,6 +58,10 @@ export const sessionQuestionStatSchema = z.object({
   /** 0..1 over its answers; null when not played. */
   successRate: z.number().nullable(),
   avgResponseMs: z.number().nullable(),
+  /** What its hint cost; null when none came. */
+  hint: sessionHintStatSchema.nullable(),
+  /** What its 50:50 cost; null when none came. */
+  fifty: sessionHintStatSchema.extend({ struck: z.number().int() }).nullable(),
 });
 
 /** Résultat d'un participant dans le détail d'une session (§2.8). */

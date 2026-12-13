@@ -144,7 +144,14 @@
     },
     "hint_empty": "A hint needs a text or a picture.",
     "hint_two_visuals": "A hint shows a picture or a video, not both.",
-    "hint_two_sounds": "A hint's video brings its own sound: no other sound with it."
+    "hint_two_sounds": "A hint's video brings its own sound: no other sound with it.",
+    "fifty": {
+      "not_allowed": "A 50:50 strikes answers of a single, multiple or picture choice only.",
+      "struck_without": "Only a 50:50 strikes answers.",
+      "struck_correct": "A 50:50 never strikes a right answer.",
+      "none_struck": "The 50:50 strikes no answer yet.",
+      "one_wrong_stays": "A 50:50 leaves at least one wrong answer."
+    }
   },
   "validation": "Some fields are invalid.",
   "internal": "Internal error.",
@@ -182,7 +189,14 @@
     "empty": "The slide shows nothing: add a heading, a text, an image, a background or a video.",
     "not_found": "This slide no longer exists: it was deleted meanwhile.",
     "incomplete_in_ready_quiz": "This quiz is published: move it back to draft to save a slide that shows nothing.",
-    "two_visuals": "A slide shows a picture or a video, not both."
+    "two_visuals": "A slide shows a picture or a video, not both.",
+    "layout_unknown": "This slide layout does not exist.",
+    "layout_with_blocks": "A slide with a layout cannot also have its own blocks.",
+    "zones_without_layout": "A slide needs a layout for its zones to be placed.",
+    "zone_unknown": "This layout has no such zone."
+  },
+  "step": {
+    "unsupported": "This item of the bundle holds something this version cannot read."
   },
   "record": {
     "not_found": "This item no longer exists: it was deleted meanwhile.",
@@ -253,5 +267,10 @@
     "duplicate_quiz": "A quiz appears only once in a selection.",
     "quiz_not_found": "This quiz cannot be added: it is neither yours nor shared with you.",
     "nothing_to_save": "This lobby played no quiz you can keep in a selection."
+  },
+  "music": {
+    "name_invalid": "A setting’s name takes 1 to 60 characters.",
+    "name_taken": "A setting of yours already has this name.",
+    "not_found": "This music setting no longer exists."
   }
 }

@@ -144,7 +144,14 @@
     },
     "hint_empty": "Ein Hinweis braucht einen Text oder ein Bild.",
     "hint_two_visuals": "Ein Hinweis zeigt ein Bild oder ein Video, nicht beides.",
-    "hint_two_sounds": "Das Video eines Hinweises hat eigenen Ton: kein anderes Audio dazu."
+    "hint_two_sounds": "Das Video eines Hinweises hat eigenen Ton: kein anderes Audio dazu.",
+    "fifty": {
+      "not_allowed": "Ein 50:50 streicht nur Antworten einer Einfach-, Mehrfach- oder Bildauswahl.",
+      "struck_without": "Nur ein 50:50 streicht Antworten.",
+      "struck_correct": "Ein 50:50 streicht nie eine richtige Antwort.",
+      "none_struck": "Das 50:50 streicht noch keine Antwort.",
+      "one_wrong_stays": "Ein 50:50 lässt mindestens eine falsche Antwort stehen."
+    }
   },
   "validation": "Einige Felder sind ungültig.",
   "internal": "Interner Fehler.",
@@ -182,7 +189,14 @@
     "empty": "Die Folie zeigt nichts: Fügen Sie eine Überschrift, einen Text, ein Bild, einen Hintergrund oder ein Video hinzu.",
     "not_found": "Diese Folie existiert nicht mehr: Sie wurde inzwischen gelöscht.",
     "incomplete_in_ready_quiz": "Dieses Quiz ist veröffentlicht: Setzen Sie es auf Entwurf zurück, um eine Folie zu speichern, die nichts zeigt.",
-    "two_visuals": "Eine Folie zeigt ein Bild oder ein Video, nicht beides."
+    "two_visuals": "Eine Folie zeigt ein Bild oder ein Video, nicht beides.",
+    "layout_unknown": "Dieses Folienlayout existiert nicht.",
+    "layout_with_blocks": "Eine Folie mit Layout kann nicht zusätzlich eigene Blöcke haben.",
+    "zones_without_layout": "Eine Folie braucht ein Layout, um ihre Bereiche zu platzieren.",
+    "zone_unknown": "Dieses Layout hat keinen solchen Bereich."
+  },
+  "step": {
+    "unsupported": "Dieses Element des Pakets enthält etwas, das diese Version nicht lesen kann."
   },
   "record": {
     "not_found": "Dieses Element existiert nicht mehr: Es wurde inzwischen gelöscht.",
@@ -253,5 +267,10 @@
     "duplicate_quiz": "Ein Quiz erscheint nur einmal in einer Auswahl.",
     "quiz_not_found": "Dieses Quiz kann nicht hinzugefügt werden: Es gehört weder Ihnen noch ist es mit Ihnen geteilt.",
     "nothing_to_save": "Dieser Raum hat kein Quiz gespielt, das Sie in einer Auswahl behalten können."
+  },
+  "music": {
+    "name_invalid": "Der Name einer Einstellung hat 1 bis 60 Zeichen.",
+    "name_taken": "Eine Ihrer Einstellungen trägt diesen Namen bereits.",
+    "not_found": "Diese Musikeinstellung gibt es nicht mehr."
   }
 }

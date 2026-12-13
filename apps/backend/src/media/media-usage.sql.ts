@@ -16,13 +16,11 @@ const MEDIA_ID = '([0-9A-HJKMNP-TV-Z]{26})';
 /** The relations through which a quiz, or a theme, holds a media in a slot (its foreign keys). */
 export const MEDIA_SLOTS = [
   'coverForQuizzes',
-  'questionVisuals',
-  'questionAudios',
-  'questionBackgrounds',
-  'slides',
-  'slideImages',
-  'slideVideos',
-  'slideAudios',
+  // A step's background, and its elements' media: a picture, a video, a sound, a hint's
+  // (SPECIFICATIONS-STEP-MODEL §7). The frozen question and slide rows hold none.
+  'stepBackgrounds',
+  'elementVisuals',
+  'elementAudios',
   'options',
   // A quiz theme's icons, font, sounds and picture (docs/themes.md).
   'themes',
@@ -37,31 +35,26 @@ export const MEDIA_SLOTS = [
 export const QUIZ_MEDIA_REFS = Prisma.sql`
   SELECT q.id AS quiz_id, q.cover_media_id AS media_id FROM quiz q WHERE q.cover_media_id IS NOT NULL
   UNION ALL
-  SELECT x.quiz_id, v.media_id FROM question x
-    CROSS JOIN LATERAL (VALUES (x.visual_media_id), (x.audio_media_id), (x.background_media_id)) v (media_id)
+  SELECT x.quiz_id, x.background_media_id FROM step x WHERE x.background_media_id IS NOT NULL
+  UNION ALL
+  SELECT x.quiz_id, v.media_id FROM step_element e JOIN step x ON x.id = e.step_id
+    CROSS JOIN LATERAL (VALUES (e.visual_media_id), (e.audio_media_id)) v (media_id)
     WHERE v.media_id IS NOT NULL
   UNION ALL
-  -- A hint's media (SPECIFICATIONS-HINTS), kept in the question's hint.
-  SELECT x.quiz_id, v.media_id FROM question x
-    CROSS JOIN LATERAL (VALUES (x.hint->>'imageMediaId'), (x.hint->>'videoMediaId'), (x.hint->>'audioMediaId')) v (media_id)
-    WHERE v.media_id IS NOT NULL
-  UNION ALL
-  SELECT x.quiz_id, o.media_id FROM answer_option o JOIN question x ON x.id = o.question_id
+  SELECT x.quiz_id, o.media_id FROM answer_option o JOIN step x ON x.id = o.step_id
     WHERE o.media_id IS NOT NULL
-  UNION ALL
-  SELECT s.quiz_id, v.media_id FROM slide s
-    CROSS JOIN LATERAL (VALUES (s.media_id), (s.image_media_id), (s.video_media_id), (s.audio_media_id)) v (media_id)
-    WHERE v.media_id IS NOT NULL
   UNION ALL
   SELECT q.id, r[1] FROM quiz q, regexp_matches(COALESCE(q.description, ''), ${MEDIA_ID}, 'g') r
   UNION ALL
-  SELECT x.quiz_id, r[1] FROM question x,
-    regexp_matches(x.prompt || ' ' || COALESCE(x.answer_explanation, ''), ${MEDIA_ID}, 'g') r
+  -- A question's words, a slide's blocks, an element's words (an explanation, a hint).
+  SELECT x.quiz_id, r[1] FROM step x,
+    regexp_matches(x.prompt || ' ' || COALESCE(x.blocks::text, ''), ${MEDIA_ID}, 'g') r
   UNION ALL
-  SELECT x.quiz_id, r[1] FROM answer_option o JOIN question x ON x.id = o.question_id,
-    regexp_matches(COALESCE(o.text, ''), ${MEDIA_ID}, 'g') r
+  SELECT x.quiz_id, r[1] FROM step_element e JOIN step x ON x.id = e.step_id,
+    regexp_matches(e.data::text, ${MEDIA_ID}, 'g') r
   UNION ALL
-  SELECT s.quiz_id, r[1] FROM slide s, regexp_matches(s.blocks::text, ${MEDIA_ID}, 'g') r`;
+  SELECT x.quiz_id, r[1] FROM answer_option o JOIN step x ON x.id = o.step_id,
+    regexp_matches(COALESCE(o.text, ''), ${MEDIA_ID}, 'g') r`;
 
 /** Every (archived session, media) its frozen snapshot shows, in one pass. */
 export const ARCHIVED_MEDIA_REFS = Prisma.sql`
@@ -77,9 +70,9 @@ export function shownInText(id: string): Prisma.Sql {
   const pattern = `%${id}%`;
   return Prisma.sql`(
     EXISTS (SELECT 1 FROM quiz WHERE description LIKE ${pattern})
-    OR EXISTS (SELECT 1 FROM question WHERE prompt LIKE ${pattern} OR answer_explanation LIKE ${pattern} OR hint::text LIKE ${pattern})
+    OR EXISTS (SELECT 1 FROM step WHERE prompt LIKE ${pattern} OR blocks::text LIKE ${pattern})
+    OR EXISTS (SELECT 1 FROM step_element WHERE data::text LIKE ${pattern})
     OR EXISTS (SELECT 1 FROM answer_option WHERE text LIKE ${pattern})
-    OR EXISTS (SELECT 1 FROM slide WHERE blocks::text LIKE ${pattern})
     OR EXISTS (SELECT 1 FROM game_session_log WHERE quiz_snapshot::text LIKE ${pattern})
   )`;
 }

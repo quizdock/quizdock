@@ -12,6 +12,13 @@ explanations, reveal delays, the quiz's feedback flag, and the slides in full
 (blocks, backgrounds, timing, insertions, removals). A question deleted
 meanwhile keeps its frozen version.
 
+A snapshot outlives the release that wrote it — in Redis while its game lasts, then
+archived with the session (`game_session_log.quiz_snapshot`) for the history. It
+carries the `version` of its shape (`SNAPSHOT_VERSION`, 1; absent on those written
+before it) and is read at one place, `game/snapshot-version.ts`: `readSnapshot` for
+a game, `readArchivedSnapshot` for the history, which reads its title and its
+questions' order, prompt, type and options. Nothing stored is rewritten.
+
 ## Another host's shared quiz
 
 A host may present a quiz another host shares (`quiz.shared`), as it is: `ready`,
@@ -31,7 +38,7 @@ SPECIFICATIONS-SELECTION) they own or that is shared with them. The room keeps i
 lobby (`host:back-to-lobby`) opens the next one — the first of the list the room has
 not played (`room:{pin}:played-quizzes`) — with the pace the selection gives it, its
 countdown armed when it starts on its own; nothing when none is left or it cannot be
-opened. *Change quiz* still picks any quiz. The console is sent `room:selection`: the
+opened. *Change* still picks any quiz. The console is sent `room:selection`: the
 quizzes its host may play, those played, the next one. Every game folded into the
 room's standings is also listed in order with its pace (`room:{pin}:played-order`),
 which *Save as a selection* reads. A session archived from a room its host opened from
@@ -39,10 +46,13 @@ their own selection carries `selection_id`; another host's launch never does.
 
 ## States
 
-`LOBBY → (SLIDE_SHOW | [MEDIA_LOADING →] ANSWERING → REVEAL)* → PODIUM → ENDED`,
+`LOBBY → ([MEDIA_LOADING →] SLIDE_SHOW | [MEDIA_LOADING →] ANSWERING → REVEAL [→ LEADERBOARD])* → PODIUM → ENDED`,
 plus `HOST_DISCONNECTED` (chrono frozen, 2 min to come back). `MEDIA_LOADING`
-only happens before a question whose sound or video a device has not loaded
-(see below). The host paces by
+only happens before a step, question or slide, whose sound or video a device has
+not loaded (see below). `LEADERBOARD` is the quiz's standings, after the reveal of a
+question that scores, the last one apart. The order of the steps, where the game
+stands in it and what a step goes through by its type are read in one place
+(`game/steps.ts`: `sequenceOf`, `positionOf`, `phasesOf`). The host paces by
 hand or in automatic mode (per-slide display time, per-question reveal delay,
 engine defaults `GAME_AUTO_ADVANCE_MS` / `GAME_READ_DELAY_MS`), and can pause.
 
@@ -69,10 +79,14 @@ The media brief (`specifications/SPECIFICATIONS-MEDIA.md` §5) as built:
 - **Presence** — a participant joins *in the room* or *remote*
   (`player:peek` tells the join form whether the quiz plays sound; `presence`
   on `player:join`, kept on the player record).
-- **Audio target** — which devices play a question's sound: the question's own,
-  else the host's lobby choice (`host:options.audioTarget`, stored on the
-  session), else the quiz's. Resolved into `question:start` and
-  `media:preload`; the screens get the session default in `game:media`.
+- **Audio target** — which devices play the sound: the room's setting alone
+  (`host:sounds.audioTarget`, kept with the room's sounds and from one quiz to
+  the next). Read at each step into `question:start`, `slide:show` and
+  `media:preload`; every device gets it in `game:media`, again when it changes.
+- **Loudness** — every sound the room plays is brought to the room's target
+  (`host:sounds.loudnessTargetLufs`: −14, −16 by default, −23): a quiz's media
+  through the snapshot (their gains follow the target at each step), the music
+  and the effects through `room:sounds.gains`.
 - **Preload** — `media:preload` goes to every device with only what it will
   show or play (`preload.ts`): the first question from the lobby, then the next
   one with each reveal, plus the images of the slides before it. Phones load
@@ -91,11 +105,11 @@ The media brief (`specifications/SPECIFICATIONS-MEDIA.md` §5) as built:
   device plays a sound or a video (`game:{id}:ready:{q}`), and tells the screens
   (`media:readiness`). The console's embedded tabs share the host socket and are
   not counted.
-- **Wait** — `beginQuestion` enters `MEDIA_LOADING` when a counted device is not
-  ready; it ends when all are, on `host:next`, or after `GAME_MEDIA_WAIT_S`
-  (`media:wait` carries the deadline). One way out per question
-  (`media-wait-lock`); re-armed after a restart; a host coming back starts the
-  question.
+- **Wait** — `enterStep` enters `MEDIA_LOADING` before a question or a slide that
+  plays, when a counted device is not ready; it ends when all are, on `host:next`,
+  or after `GAME_MEDIA_WAIT_S` (`media:wait` carries the deadline). One way out per
+  step (`media-wait-lock`); re-armed after a restart; a host coming back starts the
+  step.
 - **Clock** — every client estimates its offset to the server's clock from
   `ping`/`pong` (shortest round trip wins, `clock.ts`); countdowns and media starts
   compare server times with `serverNow()`.
@@ -120,7 +134,7 @@ The media brief (`specifications/SPECIFICATIONS-MEDIA.md` §5) as built:
 A question's hint (SPECIFICATIONS-HINTS) is in the snapshot whole; `question:start`
 carries only when it comes (`afterS`, after the answers open) and its `penaltyPct`,
 never its content. At that time, when the game's hints are on, the server reveals it
-to the whole room: `question:hint` with its text, picture, video or sound, `revealedAt`
+to the whole room: `question:hint` (kind `hint`) with its text, picture, video or sound, `revealedAt`
 (what the points are reckoned from, see [scoring](scoring.md)) and `shown`. Its video or
 sound starts on one instant for every device that plays it (`mediaStartAt`) and holds
 the question its length plus the quiz's pause (`question:time` moves the deadline); while
@@ -131,6 +145,13 @@ late, a hint whose time has passed comes at once), `host:hint-shown` hides or sh
 the screens (its media paused while hidden, its start moved by that time, `revealedAt`
 unchanged), `host:hint-replay` plays its media again from the start. A screen that
 attaches gets the hint as the host left it. A phone folds and unfolds it on its own.
+
+A question's 50:50 works the same way: `question:start` carries its `afterS` and
+`penaltyPct`, and at that time `question:hint` (kind `fifty`) gives the ids of the answers
+it strikes and its `revealedAt`; never which answer is right. The screens grey and cross those
+answers out — nothing else says it — and a phone takes them out of its pick. The hints switch turns it off too.
+The session report keeps, per question, when the hint and the 50:50 came, how many
+answers were given after each and the points they cost.
 
 ## Invitation address
 

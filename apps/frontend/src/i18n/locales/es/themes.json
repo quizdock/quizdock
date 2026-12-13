@@ -206,10 +206,10 @@
     "ownSounds_many": "{{count}} del tema",
     "ownSounds_other": "{{count}} del tema",
     "sound": {
-      "ding": "Respuesta recibida",
-      "tick": "Últimos segundos",
+      "ding": "Inicio de pregunta",
+      "tick": "Respuesta recibida",
       "countdown": "Cuenta atrás",
-      "gong": "Tiempo agotado"
+      "gong": "Fin del tiempo"
     },
     "soundUpload": "Elegir un efecto",
     "soundsHint": "Un efecto elegido por el anfitrión para la sala tiene prioridad; la mesa de mezclas de la sala mantiene los niveles.",

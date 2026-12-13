@@ -71,7 +71,13 @@
     "statQuestionsPlayed_one": "已進行 {{count}} / {{total}} 題",
     "statQuestionsPlayed_other": "已進行 {{count}} / {{total}} 題",
     "statSuccessOf_one": "{{total}} 個回答中 {{count}} 個正確",
-    "statSuccessOf_other": "{{total}} 個回答中 {{count}} 個正確"
+    "statSuccessOf_other": "{{total}} 個回答中 {{count}} 個正確",
+    "thHint": "提示",
+    "thFifty": "50:50",
+    "hintCost_one": "{{seconds}} 秒 · 之後 {{count}} 個回答 · −{{lost}} 分",
+    "hintCost_other": "{{seconds}} 秒 · 之後 {{count}} 個回答 · −{{lost}} 分",
+    "hintStruck_one": "刪去 {{count}} 個",
+    "hintStruck_other": "刪去 {{count}} 個"
   },
   "player": {
     "notFound": "未找到玩家。",

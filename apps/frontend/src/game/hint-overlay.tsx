@@ -5,7 +5,8 @@ import { cn } from '@/lib/utils';
 
 /**
  * A revealed hint on the projection (SPECIFICATIONS-HINTS): over the stage, in the
- * middle, readable from the back of the room, with what it costs.
+ * middle, readable from the back of the room, with what it costs. A 50:50 shows on the
+ * answers alone, struck.
  */
 export function HintOverlay({
   text,

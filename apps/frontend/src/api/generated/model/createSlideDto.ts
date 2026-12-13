@@ -5,7 +5,6 @@
  * API REST du builder de quiz et des restitutions
  * OpenAPI spec version: 0.1.0
  */
-import type { CreateSlideDtoAudioTarget } from './createSlideDtoAudioTarget';
 import type { CreateSlideDtoBackgroundStyle } from './createSlideDtoBackgroundStyle';
 import type { CreateSlideDtoBlocksItem } from './createSlideDtoBlocksItem';
 import type { CreateSlideDtoGradient } from './createSlideDtoGradient';
@@ -13,10 +12,19 @@ import type { CreateSlideDtoMediaPosition } from './createSlideDtoMediaPosition'
 import type { CreateSlideDtoMediaStyle } from './createSlideDtoMediaStyle';
 import type { CreateSlideDtoTextTone } from './createSlideDtoTextTone';
 import type { CreateSlideDtoWaveformSize } from './createSlideDtoWaveformSize';
+import type { CreateSlideDtoZones } from './createSlideDtoZones';
 
 export interface CreateSlideDto {
   /** @maxItems 30 */
   blocks?: CreateSlideDtoBlocksItem[];
+  /**
+     * @minLength 1
+     * @maxLength 80
+     * @nullable
+     */
+  layout?: string | null;
+  /** @nullable */
+  zones?: CreateSlideDtoZones;
   /**
      * @minLength 26
      * @maxLength 26
@@ -51,8 +59,6 @@ export interface CreateSlideDto {
      */
   audioMediaId?: string | null;
   waveformSize?: CreateSlideDtoWaveformSize;
-  /** @nullable */
-  audioTarget?: CreateSlideDtoAudioTarget;
   textTone?: CreateSlideDtoTextTone;
   textOutline?: boolean;
   /**

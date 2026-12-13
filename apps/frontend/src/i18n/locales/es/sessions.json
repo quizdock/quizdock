@@ -75,7 +75,15 @@
     "statQuestionsPlayed_other": "{{count}} preguntas jugadas de {{total}}",
     "statSuccessOf_one": "{{count}} respuesta correcta de {{total}}",
     "statSuccessOf_many": "{{count}} respuestas correctas de {{total}}",
-    "statSuccessOf_other": "{{count}} respuestas correctas de {{total}}"
+    "statSuccessOf_other": "{{count}} respuestas correctas de {{total}}",
+    "thHint": "Pista",
+    "thFifty": "50:50",
+    "hintCost_one": "a los {{seconds}} s · {{count}} respuesta después · −{{lost}} pts",
+    "hintCost_other": "a los {{seconds}} s · {{count}} respuestas después · −{{lost}} pts",
+    "hintStruck_one": "{{count}} tachada",
+    "hintStruck_other": "{{count}} tachadas",
+    "hintCost_many": "a los {{seconds}} s · {{count}} respuestas después · −{{lost}} pts",
+    "hintStruck_many": "{{count}} tachadas"
   },
   "player": {
     "notFound": "Jugador no encontrado.",
