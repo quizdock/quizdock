@@ -1,0 +1,72 @@
+{
+  "loading": "Načítání…",
+  "confirm": "Potvrdit",
+  "cancel": "Zrušit",
+  "close": "Zavřít",
+  "quizStatus": {
+    "draft": "Koncept",
+    "ready": "Připravený",
+    "archived": "Archivovaný"
+  },
+  "markdownEditor": {
+    "visual": "Vizuální editor",
+    "source": "Markdown",
+    "bold": "Tučné",
+    "italic": "Kurzíva",
+    "code": "Kód",
+    "codeBlock": "Blok kódu",
+    "bulletList": "Odrážkový seznam",
+    "orderedList": "Číslovaný seznam",
+    "clear": "Vymazat formátování"
+  },
+  "captureConfirm": {
+    "title": "Zapnout úplný záznam odpovědí?",
+    "description": "Uloží se každá odpověď každého účastníka i s jeho přezdívkou: jde o osobní údaje (GDPR – informujte účastníky a po skončení je smažte). Archivy relací navíc v databázi zaberou mnohem víc místa. Používejte ho jen pro sledování jednotlivců (hodnocení, certifikace).",
+    "confirmLabel": "Zapnout"
+  },
+  "draft": {
+    "restored": "Koncept obnoven – vaše neuložené změny se podařilo zachránit.",
+    "discard": "Zahodit koncept"
+  },
+  "titles": {
+    "login": "Přihlášení",
+    "dashboard": "Moje kvízy",
+    "editor": "Editor",
+    "preview": "Náhled",
+    "feedback": "Hodnocení",
+    "sessions": "Historie",
+    "session": "Místnost",
+    "player": "Účastník",
+    "control": "Konzole",
+    "screen": "Projekce",
+    "join": "Připojit se",
+    "live": "Otevřené místnosti",
+    "templates": "Šablony",
+    "profile": "Můj účet",
+    "template": "Šablona",
+    "instanceMedia": "Média instance",
+    "admin": "Administrace",
+    "setup": "Úvodní nastavení",
+    "history": "Relace",
+    "historyRoom": "Místnost",
+    "themes": "Motivy",
+    "theme": "Motiv"
+  },
+  "demo": {
+    "banner": "Veřejné demo – jeden účet moderátora sdílejí všichni návštěvníci; vše se každou hodinu maže."
+  },
+  "chromiumOnly": "Tato stránka je určena pro Chrome, Edge nebo jiný prohlížeč založený na Chromiu. V tomto prohlížeči nemusí nahrávání a přehrávání videí a audia fungovat správně.",
+  "play": "Přehrát",
+  "pause": "Pozastavit",
+  "position": "Pozice v audiu",
+  "fallback": {
+    "notFoundTitle": "Tato stránka neexistuje",
+    "notFoundText": "Odkaz může být starý, nebo bylo smazáno to, na co odkazoval.",
+    "errorTitle": "Něco se pokazilo",
+    "errorText": "Tato stránka přestala fungovat. Co jste uložili, je v bezpečí.",
+    "backHome": "Zpět na úvod",
+    "tryAgain": "Zkusit znovu"
+  },
+  "stale": "Data se nepodařilo znovu načíst: zobrazuje se poslední načtený stav.",
+  "retry": "Zkusit znovu"
+}

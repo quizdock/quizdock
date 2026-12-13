@@ -1,0 +1,10 @@
+{
+  "invalid_type": "Neplatný typ hodnoty.",
+  "too_small": "Hodnota je příliš malá nebo příliš krátká.",
+  "too_big": "Hodnota je příliš velká nebo příliš dlouhá.",
+  "invalid_format": "Neplatný formát.",
+  "invalid_value": "Tato hodnota není povolena.",
+  "unrecognized_keys": "Nerozpoznané pole.",
+  "custom": "Neplatná hodnota.",
+  "_default": "Neplatné pole."
+}
