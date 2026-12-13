@@ -1,4 +1,5 @@
 import type { BackgroundStyle, SlideGradient, SlideTextTone } from '@quiz-dock/contracts';
+import { useStepLayout } from './step-form';
 import { Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -46,6 +47,7 @@ export function BackgroundField({
   onChange: (next: BackgroundValue) => void;
 }) {
   const { t } = useTranslation('editor');
+  const { roomy } = useStepLayout();
   // The kind follows the value (a discarded draft puts it back); only "image, the file
   // still to come" has no value of its own, so it is kept here until the upload lands.
   type Kind = 'none' | 'image' | 'gradient' | 'colour';
@@ -78,6 +80,7 @@ export function BackgroundField({
 
   return (
     <Disclosure
+      defaultOpen={roomy}
       title={t('background.legend')}
       value={
         <>

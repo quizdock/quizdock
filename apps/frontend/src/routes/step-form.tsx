@@ -1,10 +1,21 @@
-import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  type RefObject,
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import { createPortal } from 'react-dom';
 import { useHotkeys } from 'react-hotkeys-hook';
 import { DraftNotice } from '@/components/draft-notice';
 import { FormActionBar } from '@/components/form-action-bar';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { MediaEditsContext, useMediaEdits } from '@/lib/media-edits';
-import type { FieldIssue } from '@/lib/question-issues';
+import { type FieldIssue, revealInForm } from '@/lib/question-issues';
+import { useMediaQuery } from '@/lib/use-media-query';
+import { cn } from '@/lib/utils';
 
 /**
  * What every step's form does the same, a question's or a slide's (SPECIFICATIONS-STEP-
@@ -75,9 +86,60 @@ export function useStepForm({
 }
 
 /**
+ * How a step's form is laid out. From `xl`, in columns: the preview and the timeline held
+ * in sight in the middle, the fields beside them, an element's drawer on top of the
+ * fields. Below, one column: the preview, the timeline and its drawer, the fields.
+ */
+interface StepLayout {
+  columns: boolean;
+  /** Where an element's drawer goes, in columns. */
+  drawer: HTMLElement | null;
+  /** Room enough (`3xl`): the fields' folds start open. */
+  roomy: boolean;
+}
+
+const StepLayoutContext = createContext<StepLayout>({
+  columns: false,
+  drawer: null,
+  roomy: false,
+});
+
+export const useStepLayout = () => useContext(StepLayoutContext);
+
+/** The width from which a step's form is laid out in columns (Tailwind's `xl`). */
+export const STEP_COLUMNS_QUERY = '(min-width: 80rem)';
+
+/** The width from which there is room to keep everything open (Tailwind's `3xl`). */
+export const ROOMY_QUERY = '(min-width: 120rem)';
+
+/**
+ * An element's drawer, opened from the timeline: beside the fields, on top of them, in
+ * columns; under its timeline otherwise.
+ */
+export function StepDrawer({ children }: { children: ReactNode }) {
+  const { drawer } = useStepLayout();
+  const box = (
+    <div data-step-drawer className="@container flex flex-col gap-1.5 empty:hidden">
+      {children}
+    </div>
+  );
+  return drawer ? createPortal(box, drawer) : box;
+}
+
+/** Brings a timeline's section (`sectionId`) into sight, out of any fold, where its drawer opens. */
+export function revealDrawer(sectionId: string) {
+  requestAnimationFrame(() => {
+    // Drawn beside the fields, it brings itself into sight (ElementPanel).
+    if (document.querySelector('[data-step-centre]')) return;
+    const section = document.getElementById(sectionId);
+    if (section) revealInForm(section);
+  });
+}
+
+/**
  * The frame of a step's form: the sticky bar (what is edited, its issues, Save), the
- * restored-draft notice, the step's preview, its fields, and the question a published
- * quiz asks before saving a step left unfinished.
+ * restored-draft notice, the step's preview and its timeline, its fields, and the question
+ * a published quiz asks before saving a step left unfinished.
  */
 export function StepFormFrame({
   step,
@@ -92,6 +154,7 @@ export function StepFormFrame({
   restored,
   onDiscardDraft,
   preview,
+  timeline,
   onFocusIn,
   askDraft,
   className,
@@ -112,6 +175,8 @@ export function StepFormFrame({
   restored: boolean;
   onDiscardDraft: () => void;
   preview: ReactNode;
+  /** The step's timeline, under its preview. */
+  timeline?: ReactNode;
   /** The focus come into the form: the form says which part of the preview it writes. */
   onFocusIn?: (el: Element) => void;
   askDraft: {
@@ -126,35 +191,68 @@ export function StepFormFrame({
   className?: string;
   children: ReactNode;
 }) {
+  const columns = useMediaQuery(STEP_COLUMNS_QUERY);
+  const roomy = useMediaQuery(ROOMY_QUERY);
+  const [drawer, setDrawer] = useState<HTMLElement | null>(null);
+  // Save sits on top, sticky: a long step pushed it out of reach, and nobody should have
+  // to look for how to keep what they just wrote.
+  const bar = (
+    <>
+      <FormActionBar
+        title={title}
+        error={error}
+        dirty={step.dirty}
+        saved={step.saved && !step.dirty}
+        busy={busy}
+        submitLabel={submitLabel}
+        issues={issues}
+        onIssue={onIssue}
+        onCancel={onCancel}
+      />
+      {restored ? <DraftNotice onDiscard={onDiscardDraft} /> : null}
+    </>
+  );
   return (
     <MediaEditsContext.Provider value={step.mediaEdits.edits}>
-      <form
-        ref={step.formRef}
-        className={className}
-        onFocusCapture={onFocusIn ? (e) => onFocusIn(e.target) : undefined}
-        onSubmit={(e) => {
-          e.preventDefault();
-          onSubmit();
-        }}
-      >
-        {/* Save sits on top, sticky: a long step pushed it out of reach, and nobody should
-            have to look for how to keep what they just wrote. */}
-        <FormActionBar
-          title={title}
-          error={error}
-          dirty={step.dirty}
-          saved={step.saved && !step.dirty}
-          busy={busy}
-          submitLabel={submitLabel}
-          issues={issues}
-          onIssue={onIssue}
-          onCancel={onCancel}
-        />
-        {restored ? <DraftNotice onDiscard={onDiscardDraft} /> : null}
-        {preview}
-        {children}
-        <ConfirmDialog {...askDraft} />
-      </form>
+      <StepLayoutContext.Provider value={{ columns, drawer: columns ? drawer : null, roomy }}>
+        <form
+          ref={step.formRef}
+          className={
+            columns
+              ? 'grid grid-cols-[minmax(0,1fr)_28rem] items-start gap-6 3xl:grid-cols-[minmax(0,1fr)_32rem]'
+              : className
+          }
+          onFocusCapture={onFocusIn ? (e) => onFocusIn(e.target) : undefined}
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSubmit();
+          }}
+        >
+          {columns ? (
+            <>
+              {/* What the room sees and when, held in sight while the fields scroll. */}
+              <div data-step-centre className="sticky top-0 flex h-dvh min-h-0 flex-col gap-3 py-3">
+                {preview}
+                {timeline}
+              </div>
+              <div className={cn(className, 'bg-muted/40 min-w-0 rounded-2xl p-4')}>
+                {bar}
+                {/* The element picked on the timeline, or in the preview: its settings first. */}
+                <div ref={setDrawer} className="contents" />
+                {children}
+              </div>
+            </>
+          ) : (
+            <>
+              {bar}
+              {preview}
+              {timeline}
+              {children}
+            </>
+          )}
+          <ConfirmDialog {...askDraft} />
+        </form>
+      </StepLayoutContext.Provider>
     </MediaEditsContext.Provider>
   );
 }

@@ -42,10 +42,15 @@ for (const name of ['localStorage', 'sessionStorage'] as const) {
 // jsdom n'implémente pas scrollTo ; TanStack Router l'appelle (scroll restoration).
 window.scrollTo = () => undefined;
 
-// jsdom has no matchMedia; the editor picks its wide (side-by-side) layout from it.
+// jsdom has no matchMedia; the editor picks its layout from it. Tests run on a laptop's
+// width (1440 px): side by side, in columns, without the room of a large screen.
+const minWidthPx = (query: string) => {
+  const m = /min-width:\s*([\d.]+)(px|rem)/.exec(query);
+  return m ? Number(m[1]) * (m[2] === 'rem' ? 16 : 1) : null;
+};
 window.matchMedia ??= (query: string) =>
   ({
-    matches: query.includes('min-width'),
+    matches: (minWidthPx(query) ?? Infinity) <= 1440,
     media: query,
     onchange: null,
     addEventListener: () => undefined,

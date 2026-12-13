@@ -817,6 +817,33 @@ describe('EditorPage', () => {
     });
   });
 
+  it('a field written folds the list to its rail; kept open, it stays', async () => {
+    mockApi([
+      {
+        method: 'GET',
+        path: '/quizzes/q1',
+        body: detail({
+          questionCount: 2,
+          questions: [q('a', 'Première', 0), q('b', 'Seconde', 1)],
+        }),
+      },
+    ]);
+    renderApp('/quizzes/q1');
+    await screen.findAllByRole('button', { name: /Première/ });
+    const fold = () => screen.queryAllByRole('button', { name: 'Réduire la liste' });
+    const unfold = () => screen.queryAllByRole('button', { name: 'Déplier la liste' });
+    expect(unfold()).toHaveLength(0);
+    // Writing the open step: the list gives it its room.
+    fireEvent.focusIn(await screen.findByLabelText('Énoncé'));
+    await waitFor(() => expect(unfold().length).toBeGreaterThan(0));
+    // Kept open, it stays while the fields are written.
+    fireEvent.click(unfold()[0]!);
+    fireEvent.focusIn(screen.getByLabelText('Énoncé'));
+    expect(unfold()).toHaveLength(0);
+    expect(fold()).toHaveLength(1);
+    expect(localStorage.getItem('editor.sidebar')).toBe('open');
+  });
+
   it('guards unsaved edits: leaving a dirty item form asks before discarding', async () => {
     mockApi([
       {

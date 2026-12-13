@@ -15,7 +15,7 @@ import { useStore } from '@tanstack/react-form';
 import { type RefObject, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FieldMessage } from '@/components/ui/field-message';
-import { type FieldIssue, revealInForm } from '@/lib/question-issues';
+import type { FieldIssue } from '@/lib/question-issues';
 import { drawerOf } from '@/steps/element-kind-ui';
 import { cn } from '@/lib/utils';
 import { appConfig } from '../config';
@@ -38,6 +38,7 @@ import {
 } from './step-timeline-editing';
 import { questionTimeline } from './step-timeline-model';
 import { useStepView } from './use-step-view';
+import { StepDrawer, revealDrawer, useStepLayout } from './step-form';
 import { type PreviewStep, previewSteps } from './step-view';
 
 /**
@@ -71,6 +72,7 @@ export function QuestionTimelineSection({
   onMoment?: (moment: PreviewStep) => void;
 }) {
   const { t } = useTranslation('editor');
+  const { columns } = useStepLayout();
   const type = useStore(form.store, (s) => s.values.type);
   const media = useStore(form.store, (s) => s.values.media);
   const timeLimitS = useStore(form.store, (s) => s.values.timeLimitS);
@@ -101,8 +103,7 @@ export function QuestionTimelineSection({
       if (!kind) return;
       setSelected(kind === 'time' ? 'time' : drawerOf(kind));
       // Its section brought into sight, out of any fold it is in.
-      const section = document.getElementById('qf-media');
-      if (section) revealInForm(section);
+      revealDrawer('qf-media');
     };
     return () => {
       openRef.current = null;
@@ -255,6 +256,7 @@ export function QuestionTimelineSection({
   return (
     <div id="qf-media" className="flex flex-col gap-1.5">
       <StepTimeline
+        fill={columns}
         model={model}
         playhead={playhead}
         edit={{
@@ -305,99 +307,101 @@ export function QuestionTimelineSection({
         }}
         onClose={() => setAdding(false)}
       />
-      {selected === 'time' ? (
-        <ElementPanel title={t('timeline.questionSettings')} onClose={() => setSelected(null)}>
-          <QuestionTimingFields
-            form={form}
-            stretchedS={stretchedS}
-            canListenFirst={canListenFirst}
-            mediaMs={mediaMs}
-            mediaTailS={mediaTailS}
-          />
-        </ElementPanel>
-      ) : editor?.Fields && (editor.opensEmpty || has) ? (
-        <ElementPanel
-          title={t(`timeline.choice.${selected as ElementKindName}`)}
-          onClose={() => setSelected(null)}
-          onRemove={
-            has
-              ? () => {
-                  editor.remove(form);
-                  setSelected(null);
-                }
-              : undefined
-          }
-        >
-          <editor.Fields form={form} timeLimitS={timeLimitS} />
-        </ElementPanel>
-      ) : selected === 'image' || selected === 'video' || selected === 'audio' ? (
-        <ElementPanel
-          title={t(`timeline.choice.${selected}`)}
-          onClose={() => setSelected(null)}
-          onRemove={
-            selected === 'audio'
-              ? audio
-                ? () => setAudio(null)
+      <StepDrawer>
+        {selected === 'time' ? (
+          <ElementPanel title={t('timeline.questionSettings')} onClose={() => setSelected(null)}>
+            <QuestionTimingFields
+              form={form}
+              stretchedS={stretchedS}
+              canListenFirst={canListenFirst}
+              mediaMs={mediaMs}
+              mediaTailS={mediaTailS}
+            />
+          </ElementPanel>
+        ) : editor?.Fields && (editor.opensEmpty || has) ? (
+          <ElementPanel
+            title={t(`timeline.choice.${selected as ElementKindName}`)}
+            onClose={() => setSelected(null)}
+            onRemove={
+              has
+                ? () => {
+                    editor.remove(form);
+                    setSelected(null);
+                  }
                 : undefined
-              : visual?.kind === selected
-                ? () => (selected === 'image' ? setImage(null) : setVideo(null))
-                : undefined
-          }
-        >
-          {/* The preview on the left, how it is shown on the right; its texts below, full width. */}
-          <div className={cn('grid items-start gap-4', styled && 'md:grid-cols-2')}>
-            <div className="flex min-w-0 flex-col gap-3">
-              {selected === 'image' ? (
-                <MediaUpload
-                  value={visual?.kind === 'image' ? visual.assetId : null}
-                  onChange={setImage}
-                  kind="image"
-                  label={t('media.addImage')}
-                  withDetails={!styled}
-                  removable={false}
-                />
-              ) : selected === 'video' ? (
-                visual?.kind === 'video' && visual.source !== 'upload' ? (
-                  // An embedded video (YouTube / Vimeo) comes with its own phase: only removed, below.
-                  <p className="text-muted-foreground text-sm">{t('timeline.embeddedVideo')}</p>
-                ) : (
+            }
+          >
+            <editor.Fields form={form} timeLimitS={timeLimitS} />
+          </ElementPanel>
+        ) : selected === 'image' || selected === 'video' || selected === 'audio' ? (
+          <ElementPanel
+            title={t(`timeline.choice.${selected}`)}
+            onClose={() => setSelected(null)}
+            onRemove={
+              selected === 'audio'
+                ? audio
+                  ? () => setAudio(null)
+                  : undefined
+                : visual?.kind === selected
+                  ? () => (selected === 'image' ? setImage(null) : setVideo(null))
+                  : undefined
+            }
+          >
+            {/* The preview on the left, how it is shown on the right; its texts below, full width. */}
+            <div className={cn('grid items-start gap-4', styled && '@xl:grid-cols-2')}>
+              <div className="flex min-w-0 flex-col gap-3">
+                {selected === 'image' ? (
                   <MediaUpload
-                    value={visual?.kind === 'video' ? visual.assetId : null}
-                    onChange={setVideo}
-                    kind="video"
-                    label={t('media.addVideo')}
+                    value={visual?.kind === 'image' ? visual.assetId : null}
+                    onChange={setImage}
+                    kind="image"
+                    label={t('media.addImage')}
                     withDetails={!styled}
                     removable={false}
                   />
-                )
-              ) : (
-                <MediaUpload
-                  value={audio?.assetId ?? null}
-                  onChange={setAudio}
-                  kind="audio"
-                  label={t('media.addAudio')}
-                  removable={false}
+                ) : selected === 'video' ? (
+                  visual?.kind === 'video' && visual.source !== 'upload' ? (
+                    // An embedded video (YouTube / Vimeo) comes with its own phase: only removed, below.
+                    <p className="text-muted-foreground text-sm">{t('timeline.embeddedVideo')}</p>
+                  ) : (
+                    <MediaUpload
+                      value={visual?.kind === 'video' ? visual.assetId : null}
+                      onChange={setVideo}
+                      kind="video"
+                      label={t('media.addVideo')}
+                      withDetails={!styled}
+                      removable={false}
+                    />
+                  )
+                ) : (
+                  <MediaUpload
+                    value={audio?.assetId ?? null}
+                    onChange={setAudio}
+                    kind="audio"
+                    label={t('media.addAudio')}
+                    removable={false}
+                  />
+                )}
+                {selected === 'audio' && audio ? (
+                  <PlaybackFields form={form} peaks={audio.peaks} />
+                ) : null}
+              </div>
+              {styled && visual ? (
+                <PictureStyleFields
+                  form={form}
+                  image={visual.kind === 'image'}
+                  behind={mediaPosition === 'behind'}
+                  timeLimitS={timeLimitS}
                 />
-              )}
-              {selected === 'audio' && audio ? (
-                <PlaybackFields form={form} peaks={audio.peaks} />
               ) : null}
             </div>
-            {styled && visual ? (
-              <PictureStyleFields
-                form={form}
-                image={visual.kind === 'image'}
-                behind={mediaPosition === 'behind'}
-                timeLimitS={timeLimitS}
-              />
+            {styled && visual && 'assetId' in visual ? (
+              <MediaDetailsFields mediaId={visual.assetId} withAlt={visual.kind === 'image'} />
             ) : null}
-          </div>
-          {styled && visual && 'assetId' in visual ? (
-            <MediaDetailsFields mediaId={visual.assetId} withAlt={visual.kind === 'image'} />
-          ) : null}
-          {selected === 'video' && hasVideo ? <PlaybackFields form={form} peaks={null} /> : null}
-        </ElementPanel>
-      ) : null}
+            {selected === 'video' && hasVideo ? <PlaybackFields form={form} peaks={null} /> : null}
+          </ElementPanel>
+        ) : null}
+      </StepDrawer>
     </div>
   );
 }

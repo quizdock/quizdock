@@ -70,13 +70,17 @@ export function StepTimeline({
   model,
   edit,
   playhead,
+  fill = false,
 }: {
   model: Model;
   edit?: TimelineEditing;
   playhead?: TimelinePlayhead;
+  /** Its rows grow into the height left under it in its column (`data-step-centre`). */
+  fill?: boolean;
 }) {
   const { t } = useTranslation('editor');
   const T = model.totalS;
+  const channel = useChannelHeight(fill);
   const pct = (s: number) => `${(Math.min(s, T) / T) * 100}%`;
   const stretched = model.actualS !== null && model.actualS > model.minimumS;
   const [confirmClear, setConfirmClear] = useState(false);
@@ -196,7 +200,10 @@ export function StepTimeline({
       {edit?.view?.value === 'list' ? (
         <StepList model={model} edit={edit} />
       ) : (
-        <div className="relative isolate grid grid-cols-[22px_1fr] gap-x-1 select-none">
+        <div
+          ref={channel.ref}
+          className="relative isolate grid grid-cols-[22px_1fr] gap-x-1 select-none"
+        >
           <span />
           <div
             data-timeline-ruler
@@ -235,16 +242,16 @@ export function StepTimeline({
           </Row>
           <div className="col-span-2" style={{ height: ROW.gap }} />
           <Row color={VISUAL} icon={<Eye />} tip={t('timeline.visualRow')}>
-            <div style={{ height: ROW.channel }} />
+            <div style={{ height: channel.height }} />
           </Row>
           <div className="col-span-2" style={{ height: ROW.gap }} />
           <Row color={AUDIO} icon={<Volume2 />} tip={t('timeline.audioRow')}>
-            <div className="relative" style={{ height: ROW.channel }}>
+            <div className="relative" style={{ height: channel.height }}>
               {/* The elements, laid over both channel rows from here; between them, a click
                   moves the playhead. */}
               <div
                 className={cn('absolute inset-x-0', playhead && 'cursor-pointer')}
-                style={{ bottom: 0, height: ROW.channel * 2 + ROW.gap }}
+                style={{ bottom: 0, height: channel.height * 2 + ROW.gap }}
                 onClick={seek}
               >
                 {model.elements.map((e, i) => (
@@ -254,6 +261,7 @@ export function StepTimeline({
                     pct={pct}
                     z={i + 1}
                     selected={edit?.selected === e.kind}
+                    rowHeight={channel.height}
                     onSelect={edit ? () => edit.onSelect(e.kind) : undefined}
                   />
                 ))}
@@ -320,6 +328,41 @@ export function StepTimeline({
       ) : null}
     </section>
   );
+}
+
+/** How tall a channel row grows at most (px), filling its column. */
+const CHANNEL_MAX = 96;
+
+/**
+ * A channel row's height: its own, or, filling its column, what the column leaves under
+ * the timeline's top, shared by its two channel rows (between their own and `CHANNEL_MAX`).
+ */
+function useChannelHeight(fill: boolean) {
+  const [grid, setGrid] = useState<HTMLDivElement | null>(null);
+  const [height, setHeight] = useState<number>(ROW.channel);
+  useEffect(() => {
+    if (!fill || !grid) {
+      setHeight(ROW.channel);
+      return;
+    }
+    const column = grid.closest<HTMLElement>('[data-step-centre]');
+    if (!column) return;
+    const measure = () => {
+      const below = parseFloat(getComputedStyle(column).paddingBottom) || 0;
+      const room = column.getBoundingClientRect().bottom - below - grid.getBoundingClientRect().top;
+      // The ruler and the time row keep their height; the gaps too.
+      const share = (room - 14 - ROW.time - 2 * ROW.gap) / 2;
+      setHeight(Math.round(Math.max(ROW.channel, Math.min(CHANNEL_MAX, share))));
+    };
+    measure();
+    // No observer (an old browser, a test's DOM): measured once.
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(column);
+    for (const child of column.children) observer.observe(child);
+    return () => observer.disconnect();
+  }, [fill, grid]);
+  return { ref: setGrid, height };
 }
 
 function Chip({
@@ -480,11 +523,14 @@ function Element({
   z,
   selected,
   onSelect,
+  rowHeight,
 }: {
   element: TimelineElement;
   pct: (s: number) => string;
   z: number;
   selected: boolean;
+  /** A channel row's height (px). */
+  rowHeight: number;
   /** Absent, the element is only drawn. */
   onSelect?: () => void;
 }) {
@@ -492,12 +538,12 @@ function Element({
   const visual = e.visualTo !== null;
   const audio = e.audioTo !== null;
   const end = Math.max(e.visualTo ?? 0, e.audioTo ?? 0);
-  const channelTop = ROW.channel + ROW.gap;
+  const channelTop = rowHeight + ROW.gap;
   const top = (visual ? 0 : channelTop) + 2 + (e.lowered ? LOWERED : 0);
-  const bottom = (audio ? channelTop + ROW.channel : ROW.channel) - 2;
+  const bottom = (audio ? channelTop + rowHeight : rowHeight) - 2;
   const height = bottom - top;
   // The split between the two rows, from the element's own top.
-  const split = ROW.channel + ROW.gap / 2 - top;
+  const split = rowHeight + ROW.gap / 2 - top;
   // How its kind is drawn: light for what shows or happens, full for a media that plays.
   const ui = elementKindUi(e.kind);
   const { soft } = ui;

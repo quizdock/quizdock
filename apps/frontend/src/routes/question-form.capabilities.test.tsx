@@ -213,7 +213,7 @@ describe('QuestionForm — its elements, by kind', () => {
 
   it('an explanation’s drawer opens to be written: nothing to take away until it is', () => {
     // The drawer, not the preview's explanation, shown with the right answer once it opens.
-    const inTimeline = () => within(document.getElementById('qf-media')!);
+    const inTimeline = () => within(document.querySelector<HTMLElement>('[data-step-drawer]')!);
     draft();
     mockApi([]);
     const first = renderForm();

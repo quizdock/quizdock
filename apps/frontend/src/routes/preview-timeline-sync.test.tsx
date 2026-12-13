@@ -96,7 +96,7 @@ describe('the preview and the timeline show the same instant', () => {
     renderForm();
     fireEvent.click(document.querySelector('[data-edit="time"]')!);
     expect(
-      within(document.getElementById('qf-media')!).getByRole('region', {
+      within(document.querySelector<HTMLElement>('[data-step-drawer]')!).getByRole('region', {
         name: 'Déroulé de la question',
       }),
     ).toBeInTheDocument();

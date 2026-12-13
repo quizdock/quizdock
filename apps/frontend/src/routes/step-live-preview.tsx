@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 import { type EditTarget, editTargetAt } from '../game/editable';
 import type { GameView } from '../game/use-game-session';
 import { RoomScreen } from './quiz-steps-preview';
+import { useStepLayout } from './step-form';
 import type { PreviewStep } from './step-view';
 
 /** What a step's preview is drawn from: the moment it stands on, and how the room resolves. */
@@ -57,6 +58,8 @@ export function StepLivePreview({
   const chosen = moment ?? own;
   const setChosen = onMoment ?? setOwn;
   const screen = useRef<HTMLDivElement>(null);
+  // In columns, it is held in sight by its column: nothing to pin.
+  const { columns } = useStepLayout();
   // The screen is drawn again as the form changes: the outline is put back on each drawing.
   useEffect(() => {
     const root = screen.current;
@@ -107,7 +110,10 @@ export function StepLivePreview({
   // <summary> cannot hold controls of its own.
   return (
     <section
-      className={cn('rounded-lg border', pinned && 'bg-background sticky top-0 z-20 shadow-md')}
+      className={cn(
+        'rounded-lg border',
+        pinned && !columns && 'bg-background sticky top-0 z-20 shadow-md',
+      )}
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 py-1 pr-1 pl-3">
         <button
@@ -144,7 +150,7 @@ export function StepLivePreview({
             options={steps.map((s) => ({ value: s, label: t(`preview.moments.${s}`) }))}
           />
         ) : null}
-        <div className="ml-auto">
+        <div className={cn('ml-auto', columns && 'hidden')}>
           <Tooltip label={pinned ? t('preview.unpin') : t('preview.pin')}>
             <Button
               type="button"
@@ -167,7 +173,10 @@ export function StepLivePreview({
           <div
             ref={screen}
             className={cn(
-              pinned && 'mx-auto w-full max-w-[calc(40dvh*16/9)]',
+              // In columns, as large as the screen's height leaves it beside the timeline.
+              columns
+                ? 'mx-auto w-full max-w-[calc((100dvh-19rem)*16/9)]'
+                : pinned && 'mx-auto w-full max-w-[calc(40dvh*16/9)]',
               // Its parts outlined under the pointer and when selected (index.css).
               onEdit && 'edit-preview',
             )}

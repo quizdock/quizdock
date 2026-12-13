@@ -1,3 +1,4 @@
+import { ROOMY_QUERY, STEP_COLUMNS_QUERY } from './step-form';
 import { LICENSE_KEYS } from '@/lib/licenses';
 import {
   DndContext,
@@ -128,7 +129,7 @@ import { EmptyState } from '@/components/ui/empty-state';
  * right. One definition, so nothing drifts by a few rem between the header
  * and the editing pane.
  */
-const PAGE_COLUMNS = 'lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[24rem_minmax(0,1fr)]';
+const PAGE_COLUMNS = 'lg:grid-cols-[16rem_minmax(0,1fr)] 3xl:grid-cols-[24rem_minmax(0,1fr)]';
 
 export function EditorPage() {
   const { t } = useTranslation(['editor', 'common']);
@@ -213,23 +214,36 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
   }, []);
   // From `lg` the open item sits next to the list; below, in a bottom sheet.
   const wide = useMediaQuery('(min-width: 1024px)');
-  // The sequence can shrink to a rail of numbers/icons; remembered per browser.
-  const [rail, setRail] = useState(() => {
+  // The sequence can shrink to a rail of numbers/icons, the whole list over it under the
+  // pointer. Below `3xl`, it does while a field of the open step is written, unless kept
+  // open; folded by hand on a screen wide enough, it stays so. Remembered per browser.
+  const roomy = useMediaQuery(ROOMY_QUERY);
+  const [sidebar, setSidebar] = useState<'auto' | 'open' | 'rail'>(() => {
     try {
-      return localStorage.getItem('editor.sidebar') === 'rail';
+      const kept = localStorage.getItem('editor.sidebar');
+      return kept === 'open' || kept === 'rail' ? kept : 'auto';
     } catch {
-      return false;
+      return 'auto';
     }
   });
-  const toggleRail = () => {
-    const next = !rail;
-    setRail(next);
+  // The step whose fields are being written: another step opened, the list comes back.
+  const [writingIn, setWritingIn] = useState<Editing>(null);
+  const rail =
+    wide &&
+    (sidebar === 'rail' ||
+      (sidebar === 'auto' && !roomy && writingIn !== null && writingIn === editing));
+  const keepOpen = (open: boolean) => {
+    const next = open ? 'open' : roomy ? 'rail' : 'auto';
+    setSidebar(next);
+    // Folded below `3xl`: now, and again whenever a field is written.
+    if (!open) setWritingIn(editing);
     try {
-      localStorage.setItem('editor.sidebar', next ? 'rail' : 'full');
+      localStorage.setItem('editor.sidebar', next);
     } catch {
       /* storage unavailable: the choice just does not persist */
     }
   };
+  const columns = useMediaQuery(STEP_COLUMNS_QUERY);
   // One button adds a step: the modal picks its type, layout and first words.
   const [adding, setAdding] = useState(false);
   const [preset, setPreset] = useState<StepPreset | null>(null);
@@ -517,6 +531,73 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
       ? t('questions.formTitle')
       : t('slides.formTitle');
 
+  // The sequence: its steps, to open, order, add.
+  const sequence = (
+    <>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-baseline gap-3">
+          <h2 className="text-lg font-semibold">
+            {t('questions.title', { count: quiz.questionCount })}
+          </h2>
+          <span className="text-muted-foreground text-xs">
+            {t('questions.itemsCount', { count: items.length })}
+          </span>
+        </div>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="hidden size-7 lg:inline-flex"
+          // Over the rail, it keeps the list open.
+          aria-label={rail ? t('questions.expandList') : t('questions.collapseList')}
+          onClick={() => keepOpen(rail)}
+        >
+          {rail ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
+        </Button>
+      </div>
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+        <SortableContext items={items.map((it) => it.id)} strategy={verticalListSortingStrategy}>
+          <ul className="flex flex-col gap-0.5">
+            {items.map((item, i) => (
+              <SortableRow key={item.id} id={item.id} handleLabel={t('questions.dragHandle')}>
+                {(handle) => (
+                  <ItemRow
+                    item={item}
+                    quiz={slideQuizFields}
+                    unfinished={unfinished.some((u) => u.item.id === item.id)}
+                    active={editing === item.id}
+                    number={questionNumber(items, i)}
+                    handle={handle}
+                    canMoveUp={i > 0 && !reordering}
+                    canMoveDown={i < items.length - 1 && !reordering}
+                    onMove={(d) => move(i, d)}
+                    onEdit={() => requestEditing(item.id)}
+                    onDelete={() => setPendingDelete(item)}
+                  />
+                )}
+              </SortableRow>
+            ))}
+            {items.length === 0 && editing === null && (
+              <li>
+                <EmptyState icon={ListOrdered}>{t('questions.empty')}</EmptyState>
+              </li>
+            )}
+          </ul>
+        </SortableContext>
+      </DndContext>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        className="mt-1 border-dashed"
+        onClick={() => setAdding(true)}
+        disabled={addingStep}
+      >
+        <Plus className="size-4" />
+        {t('stepModal.add')}
+      </Button>
+    </>
+  );
   return (
     <div className="flex w-full flex-col gap-6">
       <ChromiumNotice />
@@ -878,18 +959,22 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
       <div
         className={cn(
           'grid grid-cols-1 items-start gap-8',
-          rail && wide ? 'lg:grid-cols-[3.5rem_minmax(0,1fr)]' : PAGE_COLUMNS,
+          rail ? 'lg:grid-cols-[3.5rem_minmax(0,1fr)]' : PAGE_COLUMNS,
         )}
       >
-        {rail && wide ? (
-          <aside className="flex flex-col items-center gap-1 lg:sticky lg:top-6">
+        {rail ? (
+          <aside className="group relative z-30 flex flex-col items-center gap-1 lg:sticky lg:top-6">
+            {/* The whole list, over the step, under the pointer. */}
+            <div className="bg-background invisible absolute top-0 left-0 z-30 flex w-[16rem] flex-col gap-3 rounded-xl border p-3 shadow-lg group-focus-within:visible group-hover:visible">
+              {sequence}
+            </div>
             <Button
               type="button"
               variant="ghost"
               size="icon"
               className="size-8"
               aria-label={t('questions.expandList')}
-              onClick={toggleRail}
+              onClick={() => keepOpen(true)}
             >
               <PanelLeftOpen className="size-4" />
             </Button>
@@ -956,78 +1041,19 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
             </Button>
           </aside>
         ) : (
-          <aside className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-6">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-baseline gap-3">
-                <h2 className="text-lg font-semibold">
-                  {t('questions.title', { count: quiz.questionCount })}
-                </h2>
-                <span className="text-muted-foreground text-xs">
-                  {t('questions.itemsCount', { count: items.length })}
-                </span>
-              </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="hidden size-7 lg:inline-flex"
-                aria-label={t('questions.collapseList')}
-                onClick={toggleRail}
-              >
-                <PanelLeftClose className="size-4" />
-              </Button>
-            </div>
-            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-              <SortableContext
-                items={items.map((it) => it.id)}
-                strategy={verticalListSortingStrategy}
-              >
-                <ul className="flex flex-col gap-0.5">
-                  {items.map((item, i) => (
-                    <SortableRow key={item.id} id={item.id} handleLabel={t('questions.dragHandle')}>
-                      {(handle) => (
-                        <ItemRow
-                          item={item}
-                          quiz={slideQuizFields}
-                          unfinished={unfinished.some((u) => u.item.id === item.id)}
-                          active={editing === item.id}
-                          number={questionNumber(items, i)}
-                          handle={handle}
-                          canMoveUp={i > 0 && !reordering}
-                          canMoveDown={i < items.length - 1 && !reordering}
-                          onMove={(d) => move(i, d)}
-                          onEdit={() => requestEditing(item.id)}
-                          onDelete={() => setPendingDelete(item)}
-                        />
-                      )}
-                    </SortableRow>
-                  ))}
-                  {items.length === 0 && editing === null && (
-                    <li>
-                      <EmptyState icon={ListOrdered}>{t('questions.empty')}</EmptyState>
-                    </li>
-                  )}
-                </ul>
-              </SortableContext>
-            </DndContext>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              className="mt-1 border-dashed"
-              onClick={() => setAdding(true)}
-              disabled={addingStep}
-            >
-              <Plus className="size-4" />
-              {t('stepModal.add')}
-            </Button>
-          </aside>
+          <aside className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-6">{sequence}</aside>
         )}
 
         {wide ? (
-          <section className="min-h-[24rem] min-w-0">
+          <section
+            className="min-h-[24rem] min-w-0"
+            onFocusCapture={(e) => {
+              if (e.target instanceof Element && e.target.closest('form')) setWritingIn(editing);
+            }}
+          >
             {openForm ? (
-              <div className="bg-muted/40 rounded-2xl p-6">{openForm}</div>
+              // In columns, the step's form draws its own: the fields' column.
+              <div className={columns ? undefined : 'bg-muted/40 rounded-2xl p-6'}>{openForm}</div>
             ) : (
               <EmptyPane
                 variant={items.length === 0 ? 'empty' : 'select'}

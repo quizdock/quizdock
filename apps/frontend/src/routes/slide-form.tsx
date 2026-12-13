@@ -377,7 +377,8 @@ export function SlideForm({
       return `block:${block.getAttribute('data-block-id') ?? block.getAttribute('data-sortable-id')}`;
     }
     if (el.closest('#qf-gradient')) return 'background';
-    if (el.closest('#qf-videoMediaId')) return mediaShown.current ? 'media' : null;
+    if (el.closest('#qf-videoMediaId, [data-step-drawer]'))
+      return mediaShown.current ? 'media' : null;
     return null;
   };
   const editFromPreview = (target: EditTarget) => {
@@ -494,6 +495,63 @@ export function SlideForm({
           writing={writing}
         />
       }
+      timeline={
+        <>
+          {/* Media refusals point at the video or the sound: both lead here. */}
+          <div id="qf-videoMediaId">
+            <div id="qf-audioMediaId" className="flex flex-col gap-1.5">
+              <SlideTimelineSection
+                openRef={openMedia}
+                onShown={(media) => {
+                  mediaShown.current = media;
+                  if (media) setWriting('media');
+                  else setWriting((w) => (w === 'media' ? null : w));
+                }}
+                value={values}
+                onChange={(p) => patch(p)}
+                peaks={audioPeaks}
+                onPeaks={setAudioPeaks}
+                defaultS={appConfig.autoAdvanceS ?? AUTO_ADVANCE_DEFAULT_S}
+                mediaTailS={mediaTailS}
+                // A layout that holds the media places it among its content itself.
+                place={
+                  values.layout
+                    ? inLayout && !OUT_OF_CONTENT.includes(values.mediaPosition)
+                      ? 'bottom'
+                      : values.mediaPosition
+                    : placeOf(values)
+                }
+                // The Layouts' own: the media block moved, or the position set.
+                onPlace={(place) =>
+                  patch(
+                    values.layout
+                      ? { mediaPosition: place }
+                      : applyLayout(PLACE_LAYOUT[place], values.blocks, NO_TEXTS),
+                  )
+                }
+                places={
+                  values.layout
+                    ? PLACES.filter(
+                        (p) => !inLayout || p === 'bottom' || OUT_OF_CONTENT.includes(p),
+                      ).map((p) => ({
+                        value: p,
+                        label:
+                          inLayout && p === 'bottom'
+                            ? t('slideLayouts.layout.mediaInLayout')
+                            : t(`questionForm.mediaPosition.${p}`),
+                        description:
+                          inLayout && p === 'bottom'
+                            ? t('slideLayouts.place.mediaInLayout')
+                            : t(`slideLayouts.place.${PLACE_LAYOUT[p]}`),
+                      }))
+                    : undefined
+                }
+              />
+              <FieldMessage issues={[...issuesAt('audioMediaId'), ...issuesAt('videoMediaId')]} />
+            </div>
+          </div>
+        </>
+      }
       // The preview's own parts are not fields: a click there says itself what it writes.
       onFocusIn={(el) => {
         if (!el.closest('[data-edit]')) setWriting(writtenAt(el));
@@ -588,60 +646,6 @@ export function SlideForm({
           {values.layout ? null : <AddBlockBar onAdd={addBlock} />}
         </fieldset>
       </SlideMediaContext.Provider>
-      {/* Media refusals point at the video or the sound: both lead here. */}
-      <div id="qf-videoMediaId">
-        <div id="qf-audioMediaId" className="flex flex-col gap-1.5">
-          <SlideTimelineSection
-            openRef={openMedia}
-            onShown={(media) => {
-              mediaShown.current = media;
-              if (media) setWriting('media');
-              else setWriting((w) => (w === 'media' ? null : w));
-            }}
-            value={values}
-            onChange={(p) => patch(p)}
-            peaks={audioPeaks}
-            onPeaks={setAudioPeaks}
-            defaultS={appConfig.autoAdvanceS ?? AUTO_ADVANCE_DEFAULT_S}
-            mediaTailS={mediaTailS}
-            // A layout that holds the media places it among its content itself.
-            place={
-              values.layout
-                ? inLayout && !OUT_OF_CONTENT.includes(values.mediaPosition)
-                  ? 'bottom'
-                  : values.mediaPosition
-                : placeOf(values)
-            }
-            // The Layouts' own: the media block moved, or the position set.
-            onPlace={(place) =>
-              patch(
-                values.layout
-                  ? { mediaPosition: place }
-                  : applyLayout(PLACE_LAYOUT[place], values.blocks, NO_TEXTS),
-              )
-            }
-            places={
-              values.layout
-                ? PLACES.filter(
-                    (p) => !inLayout || p === 'bottom' || OUT_OF_CONTENT.includes(p),
-                  ).map((p) => ({
-                    value: p,
-                    label:
-                      inLayout && p === 'bottom'
-                        ? t('slideLayouts.layout.mediaInLayout')
-                        : t(`questionForm.mediaPosition.${p}`),
-                    description:
-                      inLayout && p === 'bottom'
-                        ? t('slideLayouts.place.mediaInLayout')
-                        : t(`slideLayouts.place.${PLACE_LAYOUT[p]}`),
-                  }))
-                : undefined
-            }
-          />
-          <FieldMessage issues={[...issuesAt('audioMediaId'), ...issuesAt('videoMediaId')]} />
-        </div>
-      </div>
-
       <div id="qf-gradient" className="flex flex-col gap-1.5">
         <BackgroundField
           value={{

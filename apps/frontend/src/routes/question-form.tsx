@@ -1,4 +1,5 @@
 import { KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
+import { useMediaQuery } from '@/lib/use-media-query';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import {
   MEDIA_TAIL_DEFAULT_S,
@@ -58,7 +59,7 @@ import type { PreviewStep } from './step-view';
 import { answerModeEditor } from './answer-mode-editors';
 import { PromptImageNotice } from './prompt-image-notice';
 import { LivePreview } from './question-live-preview';
-import { StepFormFrame, useStepForm } from './step-form';
+import { ROOMY_QUERY, StepFormFrame, useStepForm } from './step-form';
 import { capsOf, fixedOptionsOf, severalRightIsSet } from '@/steps/step-caps';
 import { QuestionTypeIcon, questionTypeColor } from '@/lib/question-type-icon';
 import { type StepPreset, StepTypeModal } from './step-type-modal';
@@ -103,6 +104,8 @@ export function QuestionForm({
   preset?: Extract<StepPreset, { kind: 'question' }>;
 }) {
   const { t } = useTranslation(['editor', 'common']);
+  // Room enough: the folds start open (the frame's own, which this form renders).
+  const roomy = useMediaQuery(ROOMY_QUERY);
   const contentT = useContentT(quizLanguage, 'editor');
   const queryClient = useQueryClient();
   const add = useQuestionsControllerAdd();
@@ -341,7 +344,7 @@ export function QuestionForm({
     if (row) return `option:${row.getAttribute('data-sortable-id')}`;
     if (el.closest('#qf-backgroundGradient')) return 'background';
     if (el.closest('#qf-numericValue, #qf-numericTolerance, #qf-acceptedAnswers')) return 'answer';
-    if (el.closest('#qf-media')) return drawer.current;
+    if (el.closest('#qf-media, [data-step-drawer]')) return drawer.current;
     return null;
   };
   const editFromPreview = (target: EditTarget) => {
@@ -389,6 +392,21 @@ export function QuestionForm({
           writing={writing}
           moment={moment}
           onMoment={setMoment}
+        />
+      }
+      timeline={
+        <QuestionTimelineSection
+          form={form}
+          mediaTailS={mediaTailS}
+          issues={issuesAt('media')}
+          openRef={openElement}
+          moment={moment}
+          onMoment={setMoment}
+          onShown={(part) => {
+            drawer.current = part;
+            if (part) setWriting(part);
+            else setWriting((w) => (w && TIMELINE_PARTS.has(w) ? null : w));
+          }}
         />
       }
       // The preview's own parts are not fields: a click there says itself what it writes.
@@ -484,23 +502,10 @@ export function QuestionForm({
         checked={checked}
       />
 
-      <QuestionTimelineSection
-        form={form}
-        mediaTailS={mediaTailS}
-        issues={issuesAt('media')}
-        openRef={openElement}
-        moment={moment}
-        onMoment={setMoment}
-        onShown={(part) => {
-          drawer.current = part;
-          if (part) setWriting(part);
-          else setWriting((w) => (w && TIMELINE_PARTS.has(w) ? null : w));
-        }}
-      />
-
       {/* Le barème par défaut convient presque toujours : il se lit replié. */}
       {caps.graded && (
         <Disclosure
+          defaultOpen={roomy}
           title={t('questionForm.pointsLegend')}
           value={[
             t(`questionForm.pointsMode.${pointsMode}`, {

@@ -1,4 +1,5 @@
 import { Trash2, X } from 'lucide-react';
+import { useStepLayout } from './step-form';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -90,19 +91,21 @@ export function ElementPanel({
   const { t: te } = useTranslation('editor');
   const { t } = useTranslation('common');
   const panel = useRef<HTMLDivElement>(null);
+  // In columns, it opens on top of the fields: its title in sight, under the sticky bar.
+  const { columns } = useStepLayout();
   // Opened, it comes into sight and the focus moves in: the keyboard goes on from there.
   useEffect(() => {
-    panel.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    panel.current?.scrollIntoView?.({ block: columns ? 'start' : 'nearest', behavior: 'smooth' });
     panel.current
       ?.querySelector<HTMLElement>('input, select, textarea, button:not([data-close])')
       ?.focus({ preventScroll: true });
-  }, [title]);
+  }, [title, columns]);
   return (
     <div
       ref={panel}
       role="region"
       aria-label={title}
-      className="bg-card flex flex-col gap-3 rounded-md border p-3"
+      className="bg-card flex scroll-mt-20 flex-col gap-3 rounded-md border p-3"
       onKeyDown={(e) => {
         if (e.key !== 'Escape' || e.defaultPrevented) return;
         e.preventDefault();
