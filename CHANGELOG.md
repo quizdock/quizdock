@@ -4,6 +4,51 @@ All notable changes to QuizDock are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com); versions follow
 [Semantic Versioning](https://semver.org). Generated from conventional commits.
 
+## [0.19.0] - 2026-12-07
+
+### Bug Fixes
+
+- The PIN, the settings' tabs and selects stay within a narrow screen *(console)*
+- A closed tooltip no longer widens the page into a horizontal scroll *(ui)*
+- Visible scrollbars on the dark themes *(ui)*
+- The passphrase migration's down.sql clears the hashes *(seat)*
+- The outline animations out of the qd- branding namespace *(console)*
+- The live outline row breathes, not only its icon *(console)*
+- The cast icon for projecting from another computer *(console)*
+- Fill the quiz variables on template thumbnails *(templates)*
+
+### Documentation
+
+- Retake them with the Edit button, the flow's elements and the outline's icons *(screenshots)*
+- Retaken for the console tabs and outline, and the editor *(screenshots)*
+- A locked host seat for a public instance, then Authelia *(roadmap)*
+
+### Features
+
+- The outline's steps sit on a faint ground, slightly apart, tighter on short screens *(console)*
+- The outline shows each step's picture, video or sound at the end of its line *(console)*
+- The quiz's flow places each step's media, hint and explanation in time *(editor)*
+- The outline's questions show their type's icon, as the editor's *(console)*
+- Each question in the list shows its type's icon *(editor)*
+- Narrow cards keep their buttons' icons; publishing reads as ready *(quizzes)*
+- An explicit Edit button on each own quiz's card *(quizzes)*
+- The outline says what its rows do, paused or running *(console)*
+- The outline's live step breathes, and stands still when paused *(console)*
+- Settings tabs keep the tallest tab's height, capped *(console)*
+- The room settings in tabs, audio, effects and transitions *(console)*
+- The live preview starts open and pinned *(editor)*
+- A passphrase locks the host seat, for a local mode reached from the internet *(seat)*
+- A throwaway trial starts set up with SETUP_WIZARD=skip, as the Render button does *(setup)*
+- The admin token opens the wizard, which knows an instance reached from the internet *(setup)*
+
+### Security
+
+- Minimatch 11.0.10, past the proto key cache bypass *(security)*
+
+### Contributors
+
+- Francois Chaussin
+
 ## [0.18.1] - 2026-12-07
 
 ### Bug Fixes
