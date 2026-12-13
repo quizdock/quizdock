@@ -103,7 +103,7 @@ export function QuizThemeField({
       <div
         role="radiogroup"
         aria-label={t('picker.legend')}
-        className="grid max-h-[26rem] grid-cols-2 gap-2 overflow-auto pr-1 sm:grid-cols-3"
+        className="grid max-h-[26rem] auto-rows-max grid-cols-2 gap-2 overflow-auto pr-1 sm:grid-cols-3"
       >
         {choices.map((c) => (
           <button

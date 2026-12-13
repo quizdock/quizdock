@@ -1383,7 +1383,7 @@ function HostConsole({
       >
         <div
           className={cn(
-            'flex min-w-0 flex-col gap-3 max-md:px-3 lg:min-h-0 lg:overflow-x-hidden lg:overflow-y-auto',
+            'flex min-w-0 flex-col gap-3 max-md:px-3 lg:min-h-0',
             pane !== 'stage' && 'max-md:hidden',
           )}
         >
@@ -1400,48 +1400,51 @@ function HostConsole({
             <ViewSwitch tab={tab} onTab={setTab} />
             <div className="ml-auto flex items-center gap-2">{screenButton}</div>
           </div>
-          {tab === 'screen' ? (
-            // The projection's 16:9, scaled to the column. The console's own session: a
-            // second one would re-join the room on the host's socket.
-            // In the room's language, as the projection speaks it (#209).
-            <InAudienceLanguage tag={view.language}>
-              <ScaledStage className="rounded-xl border">
-                <ScreenSurface pin={pin} view={view} socket={socket} role="preview" fit="box" />
-              </ScaledStage>
-            </InAudienceLanguage>
-          ) : tab === 'player' ? (
-            <InAudienceLanguage tag={view.language}>
-              <ParticipantPreview view={view} pin={pin} />
-            </InAudienceLanguage>
-          ) : previewed ? (
-            // The question as the room sees it, at scale: its pictures and answers keep their
-            // proportions. Under it, what only the host sees takes the height left.
-            <div className="flex min-w-0 flex-col gap-3 lg:min-h-0 lg:flex-1">
+          {/* Only what is shown scrolls: the lobby's controls above stay in sight. */}
+          <div className="flex min-w-0 flex-col gap-3 lg:min-h-0 lg:flex-1 lg:overflow-x-hidden lg:overflow-y-auto">
+            {tab === 'screen' ? (
+              // The projection's 16:9, scaled to the column. The console's own session: a
+              // second one would re-join the room on the host's socket.
+              // In the room's language, as the projection speaks it (#209).
               <InAudienceLanguage tag={view.language}>
-                <ScaledStage className="shrink-0 rounded-xl border">
+                <ScaledStage className="rounded-xl border">
                   <ScreenSurface pin={pin} view={view} socket={socket} role="preview" fit="box" />
                 </ScaledStage>
               </InAudienceLanguage>
-              <div className="flex min-h-0 flex-col gap-3 rounded-xl border p-4 lg:flex-1 lg:overflow-y-auto">
+            ) : tab === 'player' ? (
+              <InAudienceLanguage tag={view.language}>
+                <ParticipantPreview view={view} pin={pin} />
+              </InAudienceLanguage>
+            ) : previewed ? (
+              // The question as the room sees it, at scale: its pictures and answers keep their
+              // proportions. Under it, what only the host sees takes the height left.
+              <div className="flex min-w-0 flex-col gap-3 lg:min-h-0 lg:flex-1">
+                <InAudienceLanguage tag={view.language}>
+                  <ScaledStage className="shrink-0 rounded-xl border">
+                    <ScreenSurface pin={pin} view={view} socket={socket} role="preview" fit="box" />
+                  </ScaledStage>
+                </InAudienceLanguage>
+                <div className="flex min-h-0 flex-col gap-3 rounded-xl border p-4 lg:flex-1 lg:overflow-y-auto">
+                  {centre}
+                </div>
+              </div>
+            ) : (
+              // The console in the projection's 16:9, as its own preview: a slide brings its own.
+              <div
+                className={cn(
+                  'flex min-w-0 flex-col gap-5',
+                  phase === 'lobby' || state === 'SLIDE_SHOW'
+                    ? 'lg:min-h-0 lg:flex-1'
+                    : // Strictly 16:9 from a tablet up, its picture giving way so the rest fits;
+                      // on a phone it takes the height it needs.
+                      // Its answers are sized in em: on a phone a smaller base keeps their words whole.
+                      'shrink-0 rounded-xl border p-5 max-md:-mx-3 max-md:rounded-none max-md:border-x-0 max-md:px-3 max-md:text-[0.75rem] max-md:[&_.qd-answer]:gap-[0.4em] max-md:[&_.qd-answer]:px-[0.6em] md:aspect-video md:overflow-y-auto',
+                )}
+              >
                 {centre}
               </div>
-            </div>
-          ) : (
-            // The console in the projection's 16:9, as its own preview: a slide brings its own.
-            <div
-              className={cn(
-                'flex min-w-0 flex-col gap-5',
-                phase === 'lobby' || state === 'SLIDE_SHOW'
-                  ? 'lg:min-h-0 lg:flex-1'
-                  : // Strictly 16:9 from a tablet up, its picture giving way so the rest fits;
-                    // on a phone it takes the height it needs.
-                    // Its answers are sized in em: on a phone a smaller base keeps their words whole.
-                    'shrink-0 rounded-xl border p-5 max-md:-mx-3 max-md:rounded-none max-md:border-x-0 max-md:px-3 max-md:text-[0.75rem] max-md:[&_.qd-answer]:gap-[0.4em] max-md:[&_.qd-answer]:px-[0.6em] md:aspect-video md:overflow-y-auto',
-              )}
-            >
-              {centre}
-            </div>
-          )}
+            )}
+          </div>
         </div>
         {sideColumns}
         {/* Under what it drives, the centre, beside the columns going down to the end: its
@@ -1604,8 +1607,11 @@ function OutlineList({
             <span
               className={cn(
                 'grid size-6 shrink-0 place-items-center text-xs font-bold',
-                s.kind === 'slide' ? 'text-primary bg-primary/10 rounded' : 'bg-muted rounded-full',
-                current && s.kind === 'question' && 'bg-primary text-primary-foreground',
+                // A slide's mark is drawn as the editor's list draws it: grey, filled once live.
+                s.kind === 'slide'
+                  ? 'bg-muted text-muted-foreground rounded'
+                  : 'bg-muted rounded-full',
+                current && 'bg-primary text-primary-foreground',
               )}
             >
               {s.kind === 'slide' ? <LayoutTemplate className="size-3.5" /> : s.question.index + 1}
