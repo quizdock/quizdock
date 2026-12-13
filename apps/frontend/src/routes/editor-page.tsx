@@ -26,7 +26,6 @@ import {
   Check,
   Download,
   EllipsisVertical,
-  ExternalLink,
   History,
   LayoutTemplate,
   ListOrdered,
@@ -56,7 +55,7 @@ import { useTranslation } from 'react-i18next';
 import { Markdown } from '@/components/markdown';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { ArchiveQuizDialog } from '@/components/archive-quiz-dialog';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -626,15 +625,6 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
           <div className="flex flex-wrap items-center gap-1">
             {/* L'état du quiz se lit sur la même ligne que ce qu'on peut en faire. */}
             <QuizStatusBadge status={quiz.status} className="mr-2" />
-            <a
-              className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}
-              href={`/quizzes/${quiz.id}/preview`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <ExternalLink className="size-4" />
-              {t('header.preview')}
-            </a>
             {/* The rest of what can be done with the quiz, the destructive last. */}
             <Popover
               align="end"
