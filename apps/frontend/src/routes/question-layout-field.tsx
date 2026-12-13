@@ -32,7 +32,8 @@ export function useQuestionFacts(form: QuestionFormApi) {
 
 /**
  * The question's layout: where its media sits against its text, a property of its own
- * beside its type. Changed in the layouts' modal; refused, it says why.
+ * beside its type. Changed in the layouts' modal, before its media too; refused (no place
+ * for a media), it says why under it.
  */
 export function QuestionLayoutField({ form }: { form: QuestionFormApi }) {
   const { t } = useTranslation('editor');
@@ -41,7 +42,9 @@ export function QuestionLayoutField({ form }: { form: QuestionFormApi }) {
   const [open, setOpen] = useState(false);
   // Named by its words and the field's: “Change… Layout”, not the type's “Change…”.
   const buttonId = useId();
-  const code = mediaPositionRefusal(facts);
+  // Chosen before its picture or video too: it applies once one is added. Only a type
+  // whose answers take the screen (image choice) has no place for it.
+  const code = facts.capabilities.mediaOptions ? mediaPositionRefusal(facts) : null;
   const refused = code ? t(`timeline.${code}` as 'timeline.layoutNeedsVisual') : null;
   return (
     <div className="flex flex-col gap-1.5">
@@ -56,10 +59,7 @@ export function QuestionLayoutField({ form }: { form: QuestionFormApi }) {
           <span className="w-16 shrink-0">
             <LayoutSketch layout={position} />
           </span>
-          <span className="flex min-w-0 flex-col">
-            <span className="truncate text-sm">{t(`questionForm.mediaPosition.${position}`)}</span>
-            {refused ? <span className="text-muted-foreground text-xs">{refused}</span> : null}
-          </span>
+          <span className="truncate text-sm">{t(`questionForm.mediaPosition.${position}`)}</span>
         </span>
         <Button
           id={buttonId}
@@ -72,6 +72,7 @@ export function QuestionLayoutField({ form }: { form: QuestionFormApi }) {
           {t('stepModal.change')}
         </Button>
       </div>
+      {refused ? <p className="text-muted-foreground text-xs">{refused}</p> : null}
       <LayoutModal
         open={open}
         value={position}

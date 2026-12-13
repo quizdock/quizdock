@@ -38,6 +38,12 @@ const lastPost = (fetchMock: ReturnType<typeof mockApi>) => {
   return call ? JSON.parse(String((call[1] as RequestInit).body)) : null;
 };
 
+/** In columns, the timeline's Clear stands at the foot of the Element tab. */
+const clearButton = () => {
+  fireEvent.click(screen.getByRole('tab', { name: 'Élément' }));
+  return screen.getByRole('button', { name: 'Vider la timeline' });
+};
+
 describe('QuestionForm', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -710,17 +716,12 @@ describe('QuestionForm — the timeline', () => {
     expect(screen.queryByRole('region', { name: 'Audio' })).toBeNull();
   });
 
-  it('the layouts wait for a picture or a video, and say so', () => {
+  it('the layout is chosen before its picture or video, kept for when one comes', () => {
     withSound();
     mockApi([]);
     renderForm();
-    const layout = screen.getByRole('button', { name: 'Changer… Mise en page' });
-    expect(layout).toBeDisabled();
-    expect(
-      screen.getByText('Mise en page : ajoutez d’abord une image ou une vidéo.'),
-    ).toBeInTheDocument();
-    fireEvent.click(layout);
-    expect(screen.queryByRole('dialog', { name: 'Mise en page' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Changer… Mise en page' }));
+    expect(screen.getByRole('dialog', { name: 'Mise en page' })).toBeInTheDocument();
   });
 
   it('a sound opens its panel, with its waveform; clearing empties the timeline, hint too', () => {
@@ -745,7 +746,7 @@ describe('QuestionForm — the timeline', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Son, 42 s' }));
     expect(screen.getByRole('region', { name: 'Audio' })).toBeInTheDocument();
     expect(screen.getByLabelText('Taille de la forme d’onde')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Vider la timeline' }));
+    fireEvent.click(clearButton());
     // Asked first: nothing goes yet.
     expect(screen.getByRole('button', { name: 'Son, 42 s' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Vider' }));

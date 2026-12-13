@@ -32,7 +32,8 @@ import { questionTimeline } from './step-timeline-model';
 import { useStepView } from './use-step-view';
 import { useQuestionFacts } from './question-layout-field';
 import { Disclosure } from '@/components/ui/disclosure';
-import { StepDrawer, revealDrawer, useStepLayout } from './step-form';
+import { StepDrawer, revealDrawer } from './step-form';
+import { useStepLayout } from './step-layout';
 import { type PreviewStep, previewSteps } from './step-view';
 
 /**

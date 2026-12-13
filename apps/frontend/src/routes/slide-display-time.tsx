@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Disclosure } from '@/components/ui/disclosure';
-import { useStepLayout } from './step-form';
+import { useStepLayout } from './step-layout';
 
 /**
  * Auto-mode display time, the drawer of a slide's time row: null = engine default,

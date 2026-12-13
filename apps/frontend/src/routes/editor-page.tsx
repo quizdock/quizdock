@@ -1,4 +1,4 @@
-import { ROOMY_QUERY, STEP_COLUMNS_QUERY } from './step-form';
+import { ROOMY_QUERY, STEP_COLUMNS_QUERY } from './step-layout';
 import { LICENSE_KEYS } from '@/lib/licenses';
 import {
   DndContext,

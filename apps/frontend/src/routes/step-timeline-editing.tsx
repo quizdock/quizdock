@@ -1,5 +1,5 @@
 import { Trash2, X } from 'lucide-react';
-import { useStepLayout } from './step-form';
+import { useStepLayout } from './step-layout';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';

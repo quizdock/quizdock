@@ -9,6 +9,9 @@ import {
   RotateCcw,
   Volume2,
 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { createPortal } from 'react-dom';
+import { useStepLayout } from './step-layout';
 import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useState } from 'react';
 import { type TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
@@ -81,6 +84,7 @@ export function StepTimeline({
   const { t } = useTranslation('editor');
   const T = model.totalS;
   const channel = useChannelHeight(fill);
+  const { actions } = useStepLayout();
   const pct = (s: number) => `${(Math.min(s, T) / T) * 100}%`;
   const stretched = model.actualS !== null && model.actualS > model.minimumS;
   const [confirmClear, setConfirmClear] = useState(false);
@@ -185,7 +189,7 @@ export function StepTimeline({
                 onClick={() => setConfirmReset(true)}
               />
             ) : null}
-            {edit.onClear ? (
+            {edit.onClear && !actions ? (
               <Tool
                 icon={<Eraser />}
                 label={t('timeline.clear')}
@@ -312,6 +316,21 @@ export function StepTimeline({
           }}
         />
       ) : null}
+      {/* In columns, not the timeline's: at the foot of the Element tab, on all of them. */}
+      {edit?.onClear && actions
+        ? createPortal(
+            <Button
+              type="button"
+              variant="destructive-outline"
+              size="sm"
+              onClick={() => setConfirmClear(true)}
+            >
+              <Eraser />
+              {t('timeline.clear')}
+            </Button>,
+            actions,
+          )
+        : null}
       {edit?.onClear ? (
         <ConfirmDialog
           open={confirmClear}

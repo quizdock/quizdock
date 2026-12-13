@@ -25,7 +25,8 @@ import {
 } from './step-timeline-editing';
 import { slideTimeline } from './step-timeline-model';
 import { useStepView } from './use-step-view';
-import { StepDrawer, revealDrawer, useStepLayout } from './step-form';
+import { StepDrawer, revealDrawer } from './step-form';
+import { useStepLayout } from './step-layout';
 
 /** Where a slide's media goes: above or below its blocks, beside them, behind them, or alone. */
 const SLIDE_PLACEMENTS = ['top', 'bottom', 'left', 'right', 'behind', 'alone'] as const;

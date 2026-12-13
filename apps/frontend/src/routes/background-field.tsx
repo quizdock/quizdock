@@ -1,5 +1,5 @@
 import type { BackgroundStyle, SlideGradient, SlideTextTone } from '@quiz-dock/contracts';
-import { useStepLayout } from './step-form';
+import { useStepLayout } from './step-layout';
 import { Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';

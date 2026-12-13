@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 import { type EditTarget, editTargetAt } from '../game/editable';
 import type { GameView } from '../game/use-game-session';
 import { RoomScreen } from './quiz-steps-preview';
-import { useStepLayout } from './step-form';
+import { useStepLayout } from './step-layout';
 import type { PreviewStep } from './step-view';
 
 /** What a step's preview is drawn from: the moment it stands on, and how the room resolves. */

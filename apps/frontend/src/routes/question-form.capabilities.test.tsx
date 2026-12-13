@@ -72,6 +72,12 @@ const RESET = /^Revenir aux valeurs par défaut/;
 /** The hint's shape on the timeline: 15 s after the answers open, the reading before them. */
 const HINT_SHAPE = { name: 'Indice, à partir de 18 s' };
 
+/** In columns, the timeline's Clear stands at the foot of the Element tab. */
+const clearButton = () => {
+  fireEvent.click(screen.getByRole('tab', { name: 'Élément' }));
+  return screen.getByRole('button', { name: 'Vider la timeline' });
+};
+
 describe('QuestionForm — what the type offers', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -182,7 +188,7 @@ describe('QuestionForm — its elements, by kind', () => {
     renderForm();
     expect(screen.queryByRole('button', { name: RESET })).toBeNull();
     // It is on the timeline all the same, and can be cleared from it.
-    expect(screen.getByRole('button', { name: 'Vider la timeline' })).toBeInTheDocument();
+    expect(clearButton()).toBeInTheDocument();
   });
 
   it('back to the type’s defaults takes the hint away and leaves the explanation', () => {
@@ -196,7 +202,7 @@ describe('QuestionForm — its elements, by kind', () => {
     expect(screen.queryByRole('button', { name: RESET })).toBeNull();
     // Its content stays: still on the timeline, still to clear.
     expect(screen.getByRole('button', { name: /^Explication/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Vider la timeline' })).toBeInTheDocument();
+    expect(clearButton()).toBeInTheDocument();
   });
 
   it('a hint is taken away from its drawer, which closes', () => {
@@ -239,7 +245,7 @@ describe('QuestionForm — its elements, by kind', () => {
     fireEvent.click(screen.getByRole('button', HINT_SHAPE));
     expect(screen.getByRole('region', { name: 'Indice' })).toBeInTheDocument();
     // Cleared while its drawer is open: the drawer goes with it.
-    fireEvent.click(screen.getByRole('button', { name: 'Vider la timeline' }));
+    fireEvent.click(clearButton());
     fireEvent.click(screen.getByRole('button', { name: 'Vider' }));
     expect(screen.queryByRole('region', { name: 'Indice' })).toBeNull();
   });
@@ -250,7 +256,7 @@ describe('QuestionForm — its elements, by kind', () => {
     renderForm();
     expect(screen.getByRole('button', HINT_SHAPE)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Explication/ })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Vider la timeline' }));
+    fireEvent.click(clearButton());
     fireEvent.click(screen.getByRole('button', { name: 'Vider' }));
     expect(screen.queryByRole('button', HINT_SHAPE)).toBeNull();
     expect(screen.queryByRole('button', { name: /^Explication/ })).toBeNull();

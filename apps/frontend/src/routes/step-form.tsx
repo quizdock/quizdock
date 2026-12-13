@@ -1,12 +1,5 @@
-import {
-  type ReactNode,
-  type RefObject,
-  createContext,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
+import { ROOMY_QUERY, STEP_COLUMNS_QUERY, StepLayoutContext, useStepLayout } from './step-layout';
 import { createPortal, flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useHotkeys } from 'react-hotkeys-hook';
@@ -85,36 +78,6 @@ export function useStepForm({
 
   return { mediaEdits, dirty, saved, setSaved, formRef };
 }
-
-/**
- * How a step's form is laid out. From `xl`, in columns: the preview and the timeline held
- * in sight in the middle, the fields beside them, an element's drawer on top of the
- * fields. Below, one column: the preview, the timeline and its drawer, the fields.
- */
-interface StepLayout {
-  columns: boolean;
-  /** Where an element's drawer goes, in columns. */
-  drawer: HTMLElement | null;
-  /** Room enough (`3xl`): the fields' folds start open. */
-  roomy: boolean;
-  /** Brings the Element tab forward, in columns. */
-  showElement: () => void;
-}
-
-const StepLayoutContext = createContext<StepLayout>({
-  columns: false,
-  drawer: null,
-  roomy: false,
-  showElement: () => undefined,
-});
-
-export const useStepLayout = () => useContext(StepLayoutContext);
-
-/** The width from which a step's form is laid out in columns (Tailwind's `xl`). */
-export const STEP_COLUMNS_QUERY = '(min-width: 80rem)';
-
-/** The width from which there is room to keep everything open (Tailwind's `3xl`). */
-export const ROOMY_QUERY = '(min-width: 120rem)';
 
 /**
  * An element's settings, opened from the timeline or the preview (`shown`, the element):
@@ -207,6 +170,7 @@ export function StepFormFrame({
   const columns = useMediaQuery(STEP_COLUMNS_QUERY);
   const roomy = useMediaQuery(ROOMY_QUERY);
   const [drawer, setDrawer] = useState<HTMLElement | null>(null);
+  const [actions, setActions] = useState<HTMLElement | null>(null);
   // In columns, as in Gutenberg: the step's own properties, or the element picked's.
   const [tab, setTab] = useState<'step' | 'element'>('step');
   const { t } = useTranslation('editor');
@@ -277,6 +241,7 @@ export function StepFormFrame({
           drawer: columns ? drawer : null,
           roomy,
           showElement: () => setTab('element'),
+          actions: columns ? actions : null,
         }}
       >
         <form
@@ -318,6 +283,8 @@ export function StepFormFrame({
                       <p className="text-muted-foreground hidden py-6 text-center text-sm peer-empty:block">
                         {t('stepTabs.noElement')}
                       </p>
+                      {/* What acts on all the elements: under the one shown. */}
+                      <div ref={setActions} className="mt-4 flex border-t pt-3 empty:hidden" />
                     </div>
                   </div>
                 </div>
