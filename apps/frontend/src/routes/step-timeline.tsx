@@ -196,7 +196,7 @@ export function StepTimeline({
                 onClick={edit.layout.open}
               />
             ) : null}
-            {edit.reset ? (
+            {edit.reset && !tools ? (
               <Tool
                 icon={<RotateCcw />}
                 label={t('timeline.reset', { type: edit.reset.type })}
@@ -343,10 +343,20 @@ export function StepTimeline({
           }}
         />
       ) : null}
-      {/* In columns, Clear and Add stand on the preview's head, on the right. */}
+      {/* In columns, the actions on all the elements stand on the preview's head, on the
+          right: back to the type's defaults, clear all, add one. */}
       {edit && tools
         ? createPortal(
             <>
+              {edit.reset ? (
+                <Tool
+                  icon={<RotateCcw />}
+                  label={t('timeline.resetConfirm.confirm')}
+                  tip={t('timeline.reset', { type: edit.reset.type })}
+                  onClick={() => setConfirmReset(true)}
+                  labelled
+                />
+              ) : null}
               {edit.onClear ? (
                 <Tool
                   icon={<Eraser />}
