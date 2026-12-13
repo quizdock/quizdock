@@ -7,6 +7,7 @@ import {
   useSensors,
   type DragEndEvent,
 } from '@dnd-kit/core';
+import { SlideFlowSection } from './slide-display-time';
 import {
   SortableContext,
   arrayMove,
@@ -377,6 +378,7 @@ export function SlideForm({
       return `block:${block.getAttribute('data-block-id') ?? block.getAttribute('data-sortable-id')}`;
     }
     if (el.closest('#qf-gradient')) return 'background';
+    if (el.closest('#qf-flow')) return 'time';
     if (el.closest('#qf-videoMediaId, [data-step-drawer]'))
       return mediaShown.current ? 'media' : null;
     return null;
@@ -646,6 +648,11 @@ export function SlideForm({
           {values.layout ? null : <AddBlockBar onAdd={addBlock} />}
         </fieldset>
       </SlideMediaContext.Provider>
+      {/* Its flow: how long it shows before going on; the timeline's time leads here. */}
+      <SlideFlowSection
+        value={values.displayDelayS}
+        onChange={(v) => patch({ displayDelayS: v })}
+      />
       <div id="qf-gradient" className="flex flex-col gap-1.5">
         <BackgroundField
           value={{

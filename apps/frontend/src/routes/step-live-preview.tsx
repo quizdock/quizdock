@@ -79,12 +79,14 @@ export function StepLivePreview({
     (v): v is boolean => typeof v === 'boolean',
   );
   // Open at first; opened or folded, it stays so from one step to the next (this tab).
-  const [open, setOpen] = useSessionState(
+  const [kept, setOpen] = useSessionState(
     'editor:preview-open',
     true,
     (v): v is boolean => typeof v === 'boolean',
   );
   const panelId = useId();
+  // In columns it is the middle's: always open.
+  const open = columns || kept;
   // In the quiz's theme, as the room will see it.
   const theme = useQuizTheme();
   // A moment the question no longer has (its hint taken away): the one after its reading.
@@ -116,21 +118,25 @@ export function StepLivePreview({
       )}
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 py-1 pr-1 pl-3">
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={panelId}
-          onClick={() => setOpen(!open)}
-          className="flex items-center gap-2 py-1 text-sm font-medium"
-        >
-          <ChevronRight
-            className={cn(
-              'text-muted-foreground size-4 shrink-0 transition-transform',
-              open && 'rotate-90',
-            )}
-          />
-          {t('preview.title')}
-        </button>
+        {columns ? (
+          <span className="py-1 text-sm font-medium">{t('preview.title')}</span>
+        ) : (
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={panelId}
+            onClick={() => setOpen(!open)}
+            className="flex items-center gap-2 py-1 text-sm font-medium"
+          >
+            <ChevronRight
+              className={cn(
+                'text-muted-foreground size-4 shrink-0 transition-transform',
+                open && 'rotate-90',
+              )}
+            />
+            {t('preview.title')}
+          </button>
+        )}
         <Segmented
           size="sm"
           label={t('preview.device')}

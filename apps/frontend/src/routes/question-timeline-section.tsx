@@ -5,17 +5,14 @@ import {
   elementAllowed,
   type ElementKindName,
   elementRefusal,
-  mediaPositionRefusal,
-  stepFacts,
   TIME_LIMIT_BY_TYPE,
-  MEDIA_POSITIONS,
   type QuestionMedia,
 } from '@quiz-dock/contracts';
 import { useStore } from '@tanstack/react-form';
 import { type RefObject, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FieldMessage } from '@/components/ui/field-message';
-import type { FieldIssue } from '@/lib/question-issues';
+import { type FieldIssue, focusField } from '@/lib/question-issues';
 import { drawerOf } from '@/steps/element-kind-ui';
 import { cn } from '@/lib/utils';
 import { appConfig } from '../config';
@@ -30,14 +27,11 @@ import {
 import { WaveformSizeField } from './sound-fields';
 import { QuestionTimingFields } from './question-timing-section';
 import { StepTimeline, type TimelineSelection, useAssetDurationMs } from './step-timeline';
-import {
-  type AddChoice,
-  AddElementModal,
-  ElementPanel,
-  LayoutModal,
-} from './step-timeline-editing';
+import { type AddChoice, AddElementModal, ElementPanel } from './step-timeline-editing';
 import { questionTimeline } from './step-timeline-model';
 import { useStepView } from './use-step-view';
+import { useQuestionFacts } from './question-layout-field';
+import { Disclosure } from '@/components/ui/disclosure';
 import { StepDrawer, revealDrawer, useStepLayout } from './step-form';
 import { type PreviewStep, previewSteps } from './step-view';
 
@@ -80,16 +74,11 @@ export function QuestionTimelineSection({
   const [selected, setSelected] = useState<TimelineSelection | null>(null);
   const [adding, setAdding] = useState(false);
   const [view, setView] = useStepView();
-  const [layingOut, setLayingOut] = useState(false);
   const mediaPosition = useStore(form.store, (s) => s.values.mediaPosition);
   const mediaStyle = useStore(form.store, (s) => s.values.mediaStyle);
 
   const mediaMs = useMediaDurationMs(media);
   const canListenFirst = mediaHasSound(media) && mediaMs !== null;
-  const stretchedS =
-    canListenFirst && listenFirst
-      ? timeLimitS
-      : effectiveTimeLimitS(timeLimitS, mediaMs, mediaTailS, READ_DELAY_DEFAULT_MS);
   // The selected element is the visual: its options sit beside its preview.
   const styled = (selected === 'image' || selected === 'video') && media.visual?.kind === selected;
   const { visual, audio } = media;
@@ -98,10 +87,12 @@ export function QuestionTimelineSection({
   useEffect(() => {
     if (!openRef) return;
     openRef.current = (part) => {
-      // The media is its visual, or its sound; the time, the step's settings; else its kind.
+      // The time is the step's flow, among its fields; the media is its visual, or its
+      // sound; else its kind.
+      if (part === 'time') return focusField('flow');
       const kind = part === 'media' ? (visual?.kind ?? (audio && 'audio')) : part;
       if (!kind) return;
-      setSelected(kind === 'time' ? 'time' : drawerOf(kind));
+      setSelected(drawerOf(kind));
       // Its section brought into sight, out of any fold it is in.
       revealDrawer('qf-media');
     };
@@ -113,15 +104,7 @@ export function QuestionTimelineSection({
   // The drawer open is the part of the preview being written: its kind's zone says which.
   useEffect(() => {
     const zone = selected ? elementKinds.get(selected)?.zone : undefined;
-    onShown?.(
-      selected === 'time'
-        ? 'time'
-        : zone === 'media'
-          ? 'media'
-          : zone
-            ? (selected as TimelinePart)
-            : null,
-    );
+    onShown?.(zone === 'media' ? 'media' : zone ? (selected as TimelinePart) : null);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- told on a change of drawer only
   }, [selected]);
 
@@ -154,15 +137,7 @@ export function QuestionTimelineSection({
   // Its sound's length (its own, or its video's), from the library: its place on the timeline.
   const hintSoundMs = useAssetDurationMs(hint?.audioMediaId ?? hint?.videoMediaId ?? null);
   const fifty = useStore(form.store, (s) => s.values.fifty);
-  const options = useStore(form.store, (s) => s.values.options);
-  const wrongCount = options.filter((o) => !o.isCorrect).length;
-  // What the rules read of the question (SPECIFICATIONS-STEP-MODEL §6): its elements, its options.
-  const facts = stepFacts({
-    step: 'question',
-    type,
-    elements: [media.visual?.kind, media.audio && 'audio', ...carried],
-    wrongOptions: wrongCount,
-  });
+  const facts = useQuestionFacts(form);
   const refusal = (code: string | null) =>
     code ? t(`timeline.${code}` as 'timeline.layoutNeedsVisual') : null;
   // Every kind taken away by its editor, with what goes with it (one left behind by a
@@ -263,6 +238,8 @@ export function QuestionTimelineSection({
           selected,
           // A kind set in another's drawer opens that one (the reveal, its picture's).
           onSelect: (s) => {
+            // The time is the step's flow, among its fields: no drawer.
+            if (s === 'time') return focusField('flow');
             setSelected(drawerOf(s));
             const element = model.elements.find((e) => e.kind === s);
             if (!element || !playhead || !onMoment) return;
@@ -275,27 +252,9 @@ export function QuestionTimelineSection({
           reset: atDefaults
             ? null
             : { type: t(`questionType.${type}`), seconds: defaultS, run: reset },
-          layout: {
-            open: () => setLayingOut(true),
-            refused: refusal(mediaPositionRefusal(facts)),
-          },
         }}
       />
       <FieldMessage issues={issues} />
-      <LayoutModal
-        open={layingOut}
-        value={mediaPosition}
-        choices={MEDIA_POSITIONS.map((position) => ({
-          value: position,
-          label: t(`questionForm.mediaPosition.${position}`),
-          description: t(`timeline.layoutDescription.${position}`),
-        }))}
-        onApply={(position) => {
-          form.setFieldValue('mediaPosition', position);
-          setLayingOut(false);
-        }}
-        onClose={() => setLayingOut(false)}
-      />
       <AddElementModal
         open={adding}
         choices={choices}
@@ -308,17 +267,7 @@ export function QuestionTimelineSection({
         onClose={() => setAdding(false)}
       />
       <StepDrawer>
-        {selected === 'time' ? (
-          <ElementPanel title={t('timeline.questionSettings')} onClose={() => setSelected(null)}>
-            <QuestionTimingFields
-              form={form}
-              stretchedS={stretchedS}
-              canListenFirst={canListenFirst}
-              mediaMs={mediaMs}
-              mediaTailS={mediaTailS}
-            />
-          </ElementPanel>
-        ) : editor?.Fields && (editor.opensEmpty || has) ? (
+        {editor?.Fields && (editor.opensEmpty || has) ? (
           <ElementPanel
             title={t(`timeline.choice.${selected as ElementKindName}`)}
             onClose={() => setSelected(null)}
@@ -402,6 +351,49 @@ export function QuestionTimelineSection({
           </ElementPanel>
         ) : null}
       </StepDrawer>
+    </div>
+  );
+}
+
+/**
+ * The question's flow, among its fields (a property of its own, like its type: no drawer):
+ * how long it lasts, how long its answer shows. The timeline's time and the screen's timer
+ * lead here.
+ */
+export function QuestionFlowSection({
+  form,
+  mediaTailS,
+}: {
+  form: QuestionFormApi;
+  mediaTailS: number;
+}) {
+  const { t } = useTranslation('editor');
+  const media = useStore(form.store, (s) => s.values.media);
+  const timeLimitS = useStore(form.store, (s) => s.values.timeLimitS);
+  const listenFirst = useStore(form.store, (s) => s.values.timerAfterMedia);
+  const mediaMs = useMediaDurationMs(media);
+  const canListenFirst = mediaHasSound(media) && mediaMs !== null;
+  const stretchedS =
+    canListenFirst && listenFirst
+      ? timeLimitS
+      : effectiveTimeLimitS(timeLimitS, mediaMs, mediaTailS, READ_DELAY_DEFAULT_MS);
+  const { roomy } = useStepLayout();
+  // Folded like the fields around it, its length read on its line.
+  return (
+    <div id="qf-flow">
+      <Disclosure
+        defaultOpen={roomy}
+        title={t('timeline.questionSettings')}
+        value={`${timeLimitS} s`}
+      >
+        <QuestionTimingFields
+          form={form}
+          stretchedS={stretchedS}
+          canListenFirst={canListenFirst}
+          mediaMs={mediaMs}
+          mediaTailS={mediaTailS}
+        />
+      </Disclosure>
     </div>
   );
 }

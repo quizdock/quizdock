@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
+import { Disclosure } from '@/components/ui/disclosure';
+import { useStepLayout } from './step-form';
 
 /**
  * Auto-mode display time, the drawer of a slide's time row: null = engine default,
@@ -43,6 +45,33 @@ export function DisplayTimeFields({
         ) : null}
       </div>
       <p className="text-muted-foreground text-xs">{t('slideForm.displayHint')}</p>
+    </div>
+  );
+}
+
+/**
+ * The slide's flow, among its fields, folded like those around it (a property of its own:
+ * no drawer). The timeline's time leads here.
+ */
+export function SlideFlowSection({
+  value,
+  onChange,
+}: {
+  value: number | null;
+  onChange: (v: number | null) => void;
+}) {
+  const { t } = useTranslation('editor');
+  const { roomy } = useStepLayout();
+  const mode = value === null ? 'default' : value === 0 ? 'manual' : 'custom';
+  return (
+    <div id="qf-flow">
+      <Disclosure
+        defaultOpen={roomy}
+        title={t('timeline.slideSettings')}
+        value={mode === 'custom' ? `${value} s` : t(`slideForm.display.${mode}`)}
+      >
+        <DisplayTimeFields value={value} onChange={onChange} />
+      </Disclosure>
     </div>
   );
 }

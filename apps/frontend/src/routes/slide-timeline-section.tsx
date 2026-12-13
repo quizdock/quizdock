@@ -7,6 +7,7 @@ import {
   stepFacts,
   type WaveformSize,
 } from '@quiz-dock/contracts';
+import { focusField } from '@/lib/question-issues';
 import { type RefObject, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckboxField } from '@/components/ui/checkbox-field';
@@ -14,7 +15,6 @@ import { cn } from '@/lib/utils';
 import { MediaDetailsFields, MediaUpload } from './media-upload';
 import { PictureStyleEditor } from './picture-style-fields';
 import { WaveformSizeField } from './sound-fields';
-import { DisplayTimeFields } from './slide-display-time';
 import { StepTimeline, type TimelineSelection, useAssetDurationMs } from './step-timeline';
 import {
   type AddChoice,
@@ -145,7 +145,8 @@ export function SlideTimelineSection({
         })}
         edit={{
           selected,
-          onSelect: setSelected,
+          // The time is the slide's flow, among its fields: no drawer.
+          onSelect: (s) => (s === 'time' ? focusField('flow') : setSelected(s)),
           onAdd: () => setAdding(true),
           view: { value: view, onChange: setView },
           layout: {
@@ -209,14 +210,7 @@ export function SlideTimelineSection({
         onClose={() => setAdding(false)}
       />
       <StepDrawer>
-        {selected === 'time' ? (
-          <ElementPanel title={t('timeline.slideSettings')} onClose={close}>
-            <DisplayTimeFields
-              value={value.displayDelayS}
-              onChange={(v) => onChange({ displayDelayS: v })}
-            />
-          </ElementPanel>
-        ) : selected === 'image' ? (
+        {selected === 'image' ? (
           <ElementPanel
             title={t('timeline.choice.image')}
             onClose={close}

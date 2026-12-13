@@ -195,7 +195,7 @@ export function StepFormFrame({
   const roomy = useMediaQuery(ROOMY_QUERY);
   const [drawer, setDrawer] = useState<HTMLElement | null>(null);
   // Save sits on top, sticky: a long step pushed it out of reach, and nobody should have
-  // to look for how to keep what they just wrote.
+  // to look for how to keep what they just wrote. In columns, the head of the fields' card.
   const bar = (
     <>
       <FormActionBar
@@ -208,6 +208,7 @@ export function StepFormFrame({
         issues={issues}
         onIssue={onIssue}
         onCancel={onCancel}
+        header={columns}
       />
       {restored ? <DraftNotice onDiscard={onDiscardDraft} /> : null}
     </>
@@ -235,11 +236,16 @@ export function StepFormFrame({
                 {preview}
                 {timeline}
               </div>
-              <div className={cn(className, 'bg-muted/40 min-w-0 rounded-2xl p-4')}>
-                {bar}
-                {/* The element picked on the timeline, or in the preview: its settings first. */}
-                <div ref={setDrawer} className="contents" />
-                {children}
+              {/* The fields: a card of the screen's height, its head held, its body scrolled. */}
+              <div className="sticky top-0 flex h-dvh min-w-0 flex-col py-3">
+                <div className="bg-card flex min-h-0 flex-1 flex-col rounded-xl border">
+                  {bar}
+                  <div className={cn(className, 'min-h-0 flex-1 overflow-y-auto p-3')}>
+                    {/* The element picked on the timeline, or in the preview: its settings first. */}
+                    <div ref={setDrawer} className="contents" />
+                    {children}
+                  </div>
+                </div>
               </div>
             </>
           ) : (

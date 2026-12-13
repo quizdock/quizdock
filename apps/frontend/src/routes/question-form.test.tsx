@@ -215,7 +215,7 @@ describe('QuestionForm', () => {
       ).toBe(true),
     );
     // With a picture, where it sits on the big screen: below the text unless placed elsewhere.
-    fireEvent.click(await screen.findByRole('button', { name: 'Mise en page' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Changer… Mise en page' }));
     const layouts = within(screen.getByRole('dialog', { name: 'Mise en page' }));
     fireEvent.click(layouts.getByRole('button', { name: 'À gauche du texte' }));
     // Picked, it says what it gives; applied, it is the question's.
@@ -711,10 +711,11 @@ describe('QuestionForm — the timeline', () => {
     withSound();
     mockApi([]);
     renderForm();
-    const layout = screen.getByRole('button', {
-      name: 'Mise en page : ajoutez d’abord une image ou une vidéo.',
-    });
-    expect(layout).toHaveAttribute('aria-disabled', 'true');
+    const layout = screen.getByRole('button', { name: 'Changer… Mise en page' });
+    expect(layout).toBeDisabled();
+    expect(
+      screen.getByText('Mise en page : ajoutez d’abord une image ou une vidéo.'),
+    ).toBeInTheDocument();
     fireEvent.click(layout);
     expect(screen.queryByRole('dialog', { name: 'Mise en page' })).toBeNull();
   });

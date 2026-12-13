@@ -42,7 +42,7 @@ export function HintFields({
               {t('timeline.hint.textHint', { n: hint.text.length, max: HINT_TEXT_MAX })}
             </p>
             {/* A picture or a video, and a sound — one visual, one sound, as a question's. */}
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-3 @lg:grid-cols-3">
               <div className="flex flex-col gap-1.5">
                 <span className="text-sm font-medium">{t('timeline.hint.image')}</span>
                 {hint.videoMediaId ? (
@@ -92,7 +92,7 @@ export function HintFields({
             {hint.videoMediaId || hint.audioMediaId ? (
               <p className="text-muted-foreground text-xs">{t('timeline.hint.soundRule')}</p>
             ) : null}
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 @xl:grid-cols-4">
               <Label>
                 {t('timeline.hint.afterS')}
                 <Input

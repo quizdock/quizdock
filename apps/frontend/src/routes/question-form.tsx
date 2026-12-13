@@ -54,12 +54,17 @@ import {
   useQuestionFormApi,
   withDefaults,
 } from './question-form-model';
-import { QuestionTimelineSection, type TimelinePart } from './question-timeline-section';
+import {
+  QuestionTimelineSection,
+  type TimelinePart,
+  QuestionFlowSection,
+} from './question-timeline-section';
 import type { PreviewStep } from './step-view';
 import { answerModeEditor } from './answer-mode-editors';
 import { PromptImageNotice } from './prompt-image-notice';
 import { LivePreview } from './question-live-preview';
 import { ROOMY_QUERY, StepFormFrame, useStepForm } from './step-form';
+import { QuestionLayoutField } from './question-layout-field';
 import { capsOf, fixedOptionsOf, severalRightIsSet } from '@/steps/step-caps';
 import { QuestionTypeIcon, questionTypeColor } from '@/lib/question-type-icon';
 import { type StepPreset, StepTypeModal } from './step-type-modal';
@@ -343,6 +348,7 @@ export function QuestionForm({
     const row = el.closest('#qf-options [data-sortable-id]');
     if (row) return `option:${row.getAttribute('data-sortable-id')}`;
     if (el.closest('#qf-backgroundGradient')) return 'background';
+    if (el.closest('#qf-flow')) return 'time';
     if (el.closest('#qf-numericValue, #qf-numericTolerance, #qf-acceptedAnswers')) return 'answer';
     if (el.closest('#qf-media, [data-step-drawer]')) return drawer.current;
     return null;
@@ -458,6 +464,8 @@ export function QuestionForm({
       <p className="text-muted-foreground -mt-3 text-xs leading-snug">
         {t(`questionTypeHelp.${type}`)}
       </p>
+      {/* Where its media sits: a property of its own, beside its type. */}
+      <QuestionLayoutField form={form} />
       {ticksCleared ? <Notice tone="info">{t('questionForm.ticksCleared')}</Notice> : null}
 
       <form.Field name="prompt">
@@ -568,6 +576,8 @@ export function QuestionForm({
         </Disclosure>
       )}
 
+      {/* Its flow: how long it lasts, how long its answer shows; the timer leads here. */}
+      <QuestionFlowSection form={form} mediaTailS={mediaTailS} />
       <form.Field name="background">
         {(field) => (
           <div id="qf-backgroundGradient" className="flex flex-col gap-1.5">

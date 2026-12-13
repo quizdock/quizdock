@@ -91,15 +91,23 @@ describe('the preview and the timeline show the same instant', () => {
     expect(document.querySelector('[data-edit="hint"]')).toHaveAttribute('data-edit-selected');
   });
 
-  it('the timer, clicked, opens the question’s flow', () => {
+  it('the timer, clicked, goes to the question’s flow, among its fields', () => {
     draft();
     renderForm();
     fireEvent.click(document.querySelector('[data-edit="time"]')!);
-    expect(
-      within(document.querySelector<HTMLElement>('[data-step-drawer]')!).getByRole('region', {
-        name: 'Déroulé de la question',
-      }),
-    ).toBeInTheDocument();
+    const flow = document.getElementById('qf-flow')!;
+    // Folded, it opens.
+    expect(flow.querySelector('details')).toHaveProperty('open', true);
+    expect(flow).toContainElement(document.activeElement as HTMLElement);
+    // Not a drawer: nothing to close.
+    expect(document.querySelector('[data-step-drawer]')).toBeEmptyDOMElement();
+  });
+
+  it('the question’s flow written, the timer is outlined', () => {
+    draft();
+    renderForm();
+    const flow = document.getElementById('qf-flow')!;
+    fireEvent.focusIn(within(flow).getAllByRole('spinbutton')[0]!);
     expect(document.querySelector('[data-edit="time"]')).toHaveAttribute('data-edit-selected');
   });
 });

@@ -24,8 +24,11 @@ export function FormActionBar({
   issues = [],
   onIssue,
   onCancel,
+  header = false,
 }: {
   title: string;
+  /** The head of a card of its own (the step's fields in columns): not sticky, a rule under it. */
+  header?: boolean;
   /** Shown in the bar when given (a form that says its errors elsewhere leaves it out). */
   error?: string | null;
   dirty: boolean;
@@ -42,7 +45,14 @@ export function FormActionBar({
   const [confirm, setConfirm] = useState(false);
   return (
     <>
-      <div className="bg-background/95 sticky top-0 z-20 -mx-1 flex items-center gap-2 px-1 py-2 backdrop-blur">
+      <div
+        className={cn(
+          'flex items-center gap-2',
+          header
+            ? 'border-b px-3 py-2'
+            : 'bg-background/95 sticky top-0 z-20 -mx-1 px-1 py-2 backdrop-blur',
+        )}
+      >
         {/* Out of a drawer the form has no title: the bar says what is being edited. */}
         <span
           className={
