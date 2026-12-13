@@ -62,14 +62,12 @@
     "saved": "Uloženo"
   },
   "broadcast": {
-    "fullCaptureHelp": "Uchová podrobnosti odpovědí každého účastníka (individuální sledování). Zapněte před spuštěním.",
     "publish": "Publikovat (jako připravený)",
     "presenting": "Spouštění…",
     "present": "Spustit",
     "backToDraft": "Zpět do konceptu",
     "archive": "Archivovat",
-    "restore": "Obnovit",
-    "fullCaptureNext": "Úplný záznam odpovědí při příštím hraní"
+    "restore": "Obnovit"
   },
   "feedback": {
     "enableLabel": "Povolit hodnocení od účastníků",
