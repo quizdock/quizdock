@@ -427,14 +427,16 @@
       "unknown": "Duração ainda desconhecida",
       "reveal": "Revelação progressiva: {{seconds}} s",
       "explanation": "Explicação, mostrada com a resposta certa",
-      "hint": "Dica, a partir de {{seconds}} s"
+      "hint": "Dica, a partir de {{seconds}} s",
+      "fifty": "50:50, a partir de {{seconds}} s"
     },
     "label": {
       "image": "Imagem",
       "video": "Vídeo",
       "reveal": "Revelar",
       "explanation": "Explicação",
-      "hint": "Dica"
+      "hint": "Dica",
+      "fifty": "50:50"
     },
     "add": "Adicionar um elemento",
     "clear": "Remover todos os multimédia",
@@ -454,7 +456,9 @@
       "explanation": "Explicação",
       "explanationHint": "Mostrada com a resposta certa",
       "hint": "Dica",
-      "hintHint": "Uma pista durante a pergunta, em troca de parte dos pontos"
+      "hintHint": "Uma pista durante a pergunta, em troca de parte dos pontos",
+      "fifty": "50:50",
+      "fiftyHint": "Risca respostas erradas durante a pergunta, em troca de parte dos pontos"
     },
     "refused": {
       "imageChoice": "Uma escolha por imagem não tem imagem nem vídeo próprios.",
@@ -469,7 +473,10 @@
       "pollExplanation": "Um inquérito não tem resposta certa a explicar.",
       "oneExplanation": "Uma explicação por pergunta.",
       "oneHint": "Uma dica por pergunta.",
-      "oneSlideVisual": "Um slide mostra uma imagem ou um vídeo, não ambos."
+      "oneSlideVisual": "Um slide mostra uma imagem ou um vídeo, não ambos.",
+      "oneFifty": "Um 50:50 por pergunta.",
+      "fiftyType": "Um 50:50 risca respostas de uma escolha única, múltipla ou por imagem.",
+      "fiftyOneWrong": "Um 50:50 precisa de duas respostas erradas ou mais: uma fica sempre."
     },
     "clearConfirm": {
       "title": "Remover todos os multimédia?",
@@ -571,7 +578,18 @@
       "alone": "A imagem ou o vídeo sozinho, no lugar dos blocos."
     },
     "conflicts": "Conflitos: {{n}}",
-    "conflictTip": "O som da dica sobrepõe-se ao da pergunta: durante o jogo, o da dica toma o controlo."
+    "conflictTip": "O som da dica sobrepõe-se ao da pergunta: durante o jogo, o da dica toma o controlo.",
+    "fifty": {
+      "answers": "Respostas a riscar",
+      "answer": "Resposta {{n}}",
+      "strike": "Riscar",
+      "struck": "Riscada",
+      "stays": "Fica",
+      "count_one": "Respostas erradas riscadas: {{count}} de {{wrong}}, a cinzento e cortadas nos ecrãs a partir do 50:50.",
+      "count_other": "Respostas erradas riscadas: {{count}} de {{wrong}}, a cinzento e cortadas nos ecrãs a partir do 50:50.",
+      "rule": "As respostas dadas depois do 50:50 perdem {{penalty}} % dos pontos da pergunta, além dos da dica; a sequência fica intacta. O interruptor de dicas do anfitrião também o desativa.",
+      "count_many": "Respostas erradas riscadas: {{count}} de {{wrong}}, a cinzento e cortadas nos ecrãs a partir do 50:50."
+    }
   },
   "preview": {
     "view": "Pré-visualização (vista do participante)",
@@ -594,6 +612,14 @@
     "projection": "Projeção",
     "phone": "Telemóvel",
     "showAnswer": "Mostrar a resposta",
+    "moment": "Momento da pergunta",
+    "moments": {
+      "reading": "Leitura",
+      "answers": "Respostas",
+      "hint": "Dica",
+      "fifty": "50:50",
+      "answer": "Resposta"
+    },
     "title": "Pré-visualização",
     "pin": "Fixar",
     "unpin": "Desafixar"
@@ -833,7 +859,8 @@
       "mediaLeft": "Multimédia à esquerda",
       "mediaRight": "Multimédia à direita",
       "mediaBehind": "Multimédia ao fundo",
-      "mediaOnly": "Apenas multimédia"
+      "mediaOnly": "Apenas multimédia",
+      "mediaInLayout": "Multimédia no esquema"
     },
     "description": {
       "title": "Um título, centrado.",
@@ -857,6 +884,21 @@
       "mediaRight": "A imagem ou o vídeo à direita, ao lado de todos os blocos; estes ficam como estão.",
       "mediaBehind": "A imagem ou o vídeo preenche o slide, atrás dos blocos.",
       "mediaOnly": "A imagem ou o vídeo no lugar dos blocos; os blocos ficam guardados para mais tarde."
+    },
+    "groupArrange": "Dispor o slide",
+    "change": "Alterar",
+    "changed": "Esquema alterado.",
+    "aside": "Sem lugar neste esquema: {{zones}}. Posto de parte enquanto o slide estiver aberto, não é guardado.",
+    "column": "Coluna {{n}}",
+    "source": "Fonte",
+    "place": {
+      "mediaAbove": "A imagem ou o vídeo acima do conteúdo.",
+      "mediaBelow": "A imagem ou o vídeo abaixo do conteúdo.",
+      "mediaLeft": "A imagem ou o vídeo à esquerda, ao lado de todo o conteúdo.",
+      "mediaRight": "A imagem ou o vídeo à direita, ao lado de todo o conteúdo.",
+      "mediaBehind": "A imagem ou o vídeo preenche o slide, atrás do conteúdo.",
+      "mediaOnly": "A imagem ou o vídeo no lugar do conteúdo; o conteúdo fica guardado.",
+      "mediaInLayout": "A imagem ou o vídeo onde este esquema o coloca."
     }
   }
 }

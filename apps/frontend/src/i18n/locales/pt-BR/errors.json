@@ -145,7 +145,14 @@
     },
     "hint_empty": "Uma dica precisa de um texto ou de uma imagem.",
     "hint_two_visuals": "Uma dica mostra uma imagem ou um vídeo, não ambos.",
-    "hint_two_sounds": "O vídeo de uma dica traz o próprio som: não adicione outro."
+    "hint_two_sounds": "O vídeo de uma dica traz o próprio som: não adicione outro.",
+    "fifty": {
+      "not_allowed": "Um 50:50 só risca respostas de uma escolha única, múltipla ou por imagem.",
+      "struck_without": "Somente um 50:50 risca respostas.",
+      "struck_correct": "Um 50:50 nunca risca uma resposta correta.",
+      "none_struck": "O 50:50 ainda não risca nenhuma resposta.",
+      "one_wrong_stays": "Um 50:50 deixa pelo menos uma resposta errada."
+    }
   },
   "validation": "Alguns campos são inválidos.",
   "internal": "Erro interno.",
@@ -183,7 +190,14 @@
     "empty": "O slide não mostra nada: adicione um título, um texto, uma imagem, um fundo ou um vídeo.",
     "not_found": "Este slide não existe mais: foi excluído entretanto.",
     "incomplete_in_ready_quiz": "Este quiz está publicado: volte-o a rascunho para salvar um slide que não mostra nada.",
-    "two_visuals": "Um slide mostra uma imagem ou um vídeo, não ambos."
+    "two_visuals": "Um slide mostra uma imagem ou um vídeo, não ambos.",
+    "layout_unknown": "Este layout de slide não existe.",
+    "layout_with_blocks": "Um slide com layout não pode ter também blocos próprios.",
+    "zones_without_layout": "Um slide precisa de um layout para posicionar suas zonas.",
+    "zone_unknown": "Este layout não tem essa zona."
+  },
+  "step": {
+    "unsupported": "Este item do pacote contém algo que esta versão não consegue ler."
   },
   "record": {
     "not_found": "Este item não existe mais: foi excluído entretanto.",

@@ -63,10 +63,14 @@
     "participantsConnected_many": "participantes conectados",
     "participantsConnected_other": "participantes conectados",
     "outlineQuestionCount_one": "{{count}} pergunta",
+    "outlineSlideCount_one": "{{count}} slide",
+    "outlineSlideCount_many": "{{count}} slides",
     "outlineQuestionCount_many": "{{count}} perguntas",
     "outlineQuestionCount_other": "{{count}} perguntas",
+    "outlineSlideCount_other": "{{count}} slides",
     "modeAutoTooltip": "Reprodução automática: avança para a próxima pergunta automaticamente após cada resultado",
     "modeAuto": "Reprodução automática",
+    "modeAutoShort": "Auto",
     "noParticipants": "Nenhum participante conectado.",
     "remote": "Participando remotamente",
     "banTooltip": "Remover {{nickname}}",
@@ -136,6 +140,7 @@
     "mediaLate": "Ainda carregando: {{names}}",
     "startAnyway": "Começar mesmo assim",
     "changeQuiz": "Trocar de quiz",
+    "change": "Alterar",
     "changeQuizTooltip": "Trocar o quiz escolhido, antes de começar",
     "changeQuizDescription": "Ninguém jogou este quiz ainda: os participantes permanecem no lobby, que mostra o novo.",
     "closeQuiz": "Parar o quiz…",
@@ -166,6 +171,7 @@
     "participantLoading": "Pronto, carregando a mídia",
     "sounds": {
       "title": "Áudio do lobby",
+      "audioHint": "A projeção toca tudo isso. “Quem ouve o áudio” diz quais outros dispositivos também o tocam.",
       "hint": "A projeção toca tudo isso. “Quem ouve o áudio” diz quais outros dispositivos também o tocam.",
       "audioTargetLabel": "Quem ouve o áudio",
       "audioTargetHint": "Para todo o lobby: o áudio do quiz, a música e os efeitos. Alterado durante um quiz, vale a partir da próxima etapa.",
@@ -263,6 +269,21 @@
         "deleteConfirm": "Excluir “{{name}}”?",
         "deleteHint": "O lobby mantém sua música; a configuração é removida dos seus lobbies. Seus sons ficam na sua biblioteca.",
         "deleteOk": "Excluir"
+      },
+      "hintLabel": "Um efeito a cada dica",
+      "hintWhen": "Quando a dica de uma pergunta é liberada — não para uma dica que toca seu próprio som ou vídeo.",
+      "fifty": "50:50",
+      "fiftyLabel": "Um efeito a cada 50:50 que risca suas respostas",
+      "fiftyWhen": "Quando o 50:50 de uma pergunta risca as respostas erradas.",
+      "hintSynths": {
+        "notes": "Duas notas ascendentes",
+        "sparkle": "Brilho",
+        "pop": "Pop"
+      },
+      "fiftySynths": {
+        "strokes": "Dois traços",
+        "whoosh": "Sopro",
+        "pen": "Marcador"
       }
     },
     "slideVideoMuted": "O vídeo do slide é reproduzido sem som.",
@@ -340,6 +361,7 @@
     "columnRank": "Posição",
     "seeResults": "Ver os resultados",
     "stopMenu": "Mais formas de parar",
+    "stop": "Parar",
     "roomSettings": "Configurações do lobby",
     "roomTabs": {
       "audio": "Áudio",
@@ -644,5 +666,13 @@
     "penaltyApplied": "Dica: −{{penalty}} % ({{lost}} pontos a menos)",
     "imageAlt": "Imagem da dica",
     "replay": "Repetir"
+  },
+  "fifty": {
+    "struckLabel": "{{answer}} (riscada)",
+    "planned": "50:50 em {{seconds}} s · −{{penalty}} %",
+    "revealed_one": "50:50 liberado · {{count}} riscada · −{{penalty}} %",
+    "revealed_other": "50:50 liberado · {{count}} riscadas · −{{penalty}} %",
+    "penaltyApplied": "50:50: −{{penalty}} % ({{lost}} pontos a menos)",
+    "revealed_many": "50:50 liberado · {{count}} riscadas · −{{penalty}} %"
   }
 }

@@ -75,7 +75,15 @@
     "statQuestionsPlayed_other": "{{count}} perguntas jogadas de {{total}}",
     "statSuccessOf_one": "{{count}} resposta certa de {{total}}",
     "statSuccessOf_many": "{{count}} respostas certas de {{total}}",
-    "statSuccessOf_other": "{{count}} respostas certas de {{total}}"
+    "statSuccessOf_other": "{{count}} respostas certas de {{total}}",
+    "thHint": "Dica",
+    "thFifty": "50:50",
+    "hintCost_one": "aos {{seconds}} s · {{count}} resposta depois · −{{lost}} pts",
+    "hintCost_other": "aos {{seconds}} s · {{count}} respostas depois · −{{lost}} pts",
+    "hintStruck_one": "{{count}} riscada",
+    "hintStruck_other": "{{count}} riscadas",
+    "hintStruck_many": "{{count}} riscadas",
+    "hintCost_many": "aos {{seconds}} s · {{count}} respostas depois · −{{lost}} pts"
   },
   "player": {
     "notFound": "Participante não encontrado.",
