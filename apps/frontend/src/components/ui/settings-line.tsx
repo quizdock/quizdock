@@ -18,9 +18,8 @@ export interface SettingsLineItem {
 }
 
 /**
- * Secondary settings as summaries on a justified grid, each one opening the same
- * modal on its own tab: the page does not move, and the grid takes as many columns
- * as fit. The
+ * Settings as summaries on one line (wrapping when short of room), each one opening the
+ * same modal on its own tab: the page does not move. The
  * modal is as wide as its widest group and as tall as its tallest, capped, the rest
  * scrolling: the tabs never move. A setting applies as it is changed: the modal
  * only closes.
@@ -39,19 +38,14 @@ export function SettingsLine({
   const id = useId();
   const [open, setOpen] = useState<string | null>(null);
   return (
-    <div
-      className={cn(
-        'grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-2',
-        className,
-      )}
-    >
+    <div className={cn('flex flex-wrap items-center gap-1.5', className)}>
       {items.map((item) => (
         <button
           key={item.key}
           type="button"
           aria-haspopup="dialog"
           onClick={() => setOpen(item.key)}
-          className="hover:bg-accent/60 flex min-w-0 items-baseline gap-1.5 rounded-full border px-3 py-1 text-left text-sm"
+          className="hover:bg-accent/60 flex h-8 max-w-60 min-w-0 items-center gap-1.5 rounded-full border px-3 text-left text-sm"
         >
           <span className="shrink-0 font-medium">{item.title}</span>
           {item.value ? (

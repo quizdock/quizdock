@@ -83,7 +83,8 @@ async function stepMenu(step: string, item: string) {
 const openSetting = async (name: RegExp) =>
   fireEvent.click(await screen.findByRole('button', { name }));
 const FEEDBACK = /^Avis des participants/;
-const SHARING = /^Langue et partage/;
+const SHARING = /^Partage/;
+const LANGUAGE = /^Langue/;
 
 /** A step's row in the list (its ⋯ carries a label, the row does not). */
 const stepRow = (name: RegExp) =>
@@ -362,7 +363,7 @@ describe('EditorPage', () => {
       { method: 'PUT', path: '/quizzes/q1', body: detail() },
     ]);
     renderApp('/quizzes/q1');
-    await openSetting(SHARING);
+    await openSetting(LANGUAGE);
     const select = await screen.findByLabelText('Langue', { selector: 'select' });
     const options = within(select).getAllByRole('option');
     // Tests pin the UI to French: French is the instance's language, listed first.
@@ -391,7 +392,7 @@ describe('EditorPage', () => {
     const title = await screen.findByDisplayValue('Mon quiz');
     fireEvent.change(title, { target: { value: 'Mon quiz révisé' } });
     // The language is changed on its own, then the title is saved.
-    await openSetting(SHARING);
+    await openSetting(LANGUAGE);
     fireEvent.change(screen.getByLabelText('Langue', { selector: 'select' }), {
       target: { value: 'de' },
     });
@@ -510,7 +511,7 @@ describe('EditorPage', () => {
         name: 'the language',
         request: ['PUT', '/quizzes/q1'],
         act: async () => {
-          await openSetting(SHARING);
+          await openSetting(LANGUAGE);
           fireEvent.change(await screen.findByLabelText('Langue', { selector: 'select' }), {
             target: { value: 'de' },
           });
