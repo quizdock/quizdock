@@ -72,11 +72,8 @@ const RESET = /^Revenir aux valeurs par défaut/;
 /** The hint's shape on the timeline: 15 s after the answers open, the reading before them. */
 const HINT_SHAPE = { name: 'Indice, à partir de 18 s' };
 
-/** In columns, the timeline's Clear stands at the foot of the Element tab. */
-const clearButton = () => {
-  fireEvent.click(screen.getByRole('tab', { name: 'Élément' }));
-  return screen.getByRole('button', { name: 'Vider la timeline' });
-};
+/** In columns, the timeline's Clear stands on the preview's head, beside Add. */
+const clearButton = () => screen.getByRole('button', { name: 'Vider la timeline' });
 
 describe('QuestionForm — what the type offers', () => {
   afterEach(() => {

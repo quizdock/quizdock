@@ -447,6 +447,7 @@
     },
     "add": "Element hinzufügen",
     "clear": "Zeitleiste leeren",
+    "clearAll": "Alles leeren",
     "questionSettings": "Ablauf der Frage",
     "slideSettings": "Ablauf der Folie",
     "minimumLabel": "Mindestdauer (s)",

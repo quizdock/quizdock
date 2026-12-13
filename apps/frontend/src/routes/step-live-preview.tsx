@@ -59,7 +59,7 @@ export function StepLivePreview({
   const setChosen = onMoment ?? setOwn;
   const screen = useRef<HTMLDivElement>(null);
   // In columns, it is held in sight by its column: nothing to pin.
-  const { columns } = useStepLayout();
+  const { columns, setTools } = useStepLayout();
   // The screen is drawn again as the form changes: the outline is put back on each drawing.
   useEffect(() => {
     const root = screen.current;
@@ -156,6 +156,8 @@ export function StepLivePreview({
             options={steps.map((s) => ({ value: s, label: t(`preview.moments.${s}`) }))}
           />
         ) : null}
+        {/* In columns, the timeline's Add stands here, on the right. */}
+        {columns ? <div ref={setTools} className="ml-auto flex items-center" /> : null}
         <div className={cn('ml-auto', columns && 'hidden')}>
           <Tooltip label={pinned ? t('preview.unpin') : t('preview.pin')}>
             <Button

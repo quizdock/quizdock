@@ -1,4 +1,4 @@
-import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
+import { type ReactNode, type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { ROOMY_QUERY, STEP_COLUMNS_QUERY, StepLayoutContext, useStepLayout } from './step-layout';
 import { createPortal, flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -170,7 +170,8 @@ export function StepFormFrame({
   const columns = useMediaQuery(STEP_COLUMNS_QUERY);
   const roomy = useMediaQuery(ROOMY_QUERY);
   const [drawer, setDrawer] = useState<HTMLElement | null>(null);
-  const [actions, setActions] = useState<HTMLElement | null>(null);
+  const [tools, setTools] = useState<HTMLElement | null>(null);
+  const showElement = useCallback(() => setTab('element'), []);
   // In columns, as in Gutenberg: the step's own properties, or the element picked's.
   const [tab, setTab] = useState<'step' | 'element'>('step');
   const { t } = useTranslation('editor');
@@ -240,8 +241,9 @@ export function StepFormFrame({
           columns,
           drawer: columns ? drawer : null,
           roomy,
-          showElement: () => setTab('element'),
-          actions: columns ? actions : null,
+          showElement,
+          tools: columns ? tools : null,
+          setTools,
         }}
       >
         <form
@@ -283,8 +285,6 @@ export function StepFormFrame({
                       <p className="text-muted-foreground hidden py-6 text-center text-sm peer-empty:block">
                         {t('stepTabs.noElement')}
                       </p>
-                      {/* What acts on all the elements: under the one shown. */}
-                      <div ref={setActions} className="mt-4 flex border-t pt-3 empty:hidden" />
                     </div>
                   </div>
                 </div>

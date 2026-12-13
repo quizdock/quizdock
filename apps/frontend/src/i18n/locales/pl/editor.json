@@ -455,6 +455,7 @@
     },
     "add": "Dodaj element",
     "clear": "Wyczyść oś czasu",
+    "clearAll": "Wyczyść wszystko",
     "questionSettings": "Przebieg pytania",
     "slideSettings": "Przebieg slajdu",
     "minimumLabel": "Minimalny czas (s)",

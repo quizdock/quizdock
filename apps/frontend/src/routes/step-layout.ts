@@ -18,8 +18,10 @@ interface StepLayout {
   roomy: boolean;
   /** Brings the Element tab forward, in columns. */
   showElement: () => void;
-  /** Where the actions on all the elements go, in columns (the Element tab's foot). */
-  actions: HTMLElement | null;
+  /** Where the timeline's Add goes, in columns: the preview's head, on the right. */
+  tools: HTMLElement | null;
+  /** The preview's head gives that place. */
+  setTools: (el: HTMLElement | null) => void;
 }
 
 export const StepLayoutContext = createContext<StepLayout>({
@@ -27,7 +29,8 @@ export const StepLayoutContext = createContext<StepLayout>({
   drawer: null,
   roomy: false,
   showElement: () => undefined,
-  actions: null,
+  tools: null,
+  setTools: () => undefined,
 });
 
 export const useStepLayout = () => useContext(StepLayoutContext);

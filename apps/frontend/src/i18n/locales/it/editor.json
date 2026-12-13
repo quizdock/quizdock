@@ -452,6 +452,7 @@
     },
     "add": "Aggiungi un elemento",
     "clear": "Svuota la timeline",
+    "clearAll": "Svuota tutto",
     "questionSettings": "Svolgimento della domanda",
     "slideSettings": "Svolgimento della slide",
     "minimumLabel": "Durata minima (s)",

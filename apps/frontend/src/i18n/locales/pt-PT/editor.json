@@ -449,6 +449,7 @@
     },
     "add": "Adicionar um elemento",
     "clear": "Remover todos os multimédia",
+    "clearAll": "Limpar tudo",
     "questionSettings": "O desenrolar da pergunta",
     "slideSettings": "O desenrolar do slide",
     "minimumLabel": "Duração mínima (s)",

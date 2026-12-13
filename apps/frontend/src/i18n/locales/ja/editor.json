@@ -447,6 +447,7 @@
     },
     "add": "要素を追加",
     "clear": "タイムラインを空にする",
+    "clearAll": "すべてクリア",
     "questionSettings": "問題の流れ",
     "slideSettings": "スライドの流れ",
     "minimumLabel": "最短時間（秒）",

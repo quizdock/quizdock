@@ -448,6 +448,7 @@
     },
     "add": "तत्व जोड़ें",
     "clear": "टाइमलाइन खाली करें",
+    "clearAll": "सब साफ़ करें",
     "questionSettings": "प्रश्न का क्रम",
     "slideSettings": "स्लाइड का क्रम",
     "minimumLabel": "न्यूनतम अवधि (से.)",

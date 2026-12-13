@@ -445,6 +445,7 @@
     },
     "add": "Öğe ekle",
     "clear": "Zaman çizelgesini temizle",
+    "clearAll": "Tümünü temizle",
     "questionSettings": "Sorunun akışı",
     "slideSettings": "Slaytın akışı",
     "minimumLabel": "En kısa süre (sn)",

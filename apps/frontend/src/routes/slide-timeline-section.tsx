@@ -86,7 +86,7 @@ export function SlideTimelineSection({
   onShown?: (media: boolean) => void;
 }) {
   const { t } = useTranslation('editor');
-  const { columns } = useStepLayout();
+  const { columns, showElement } = useStepLayout();
   const [selected, setSelected] = useState<TimelineSelection | null>(null);
   const [adding, setAdding] = useState(false);
   const [layingOut, setLayingOut] = useState(false);
@@ -100,13 +100,15 @@ export function SlideTimelineSection({
       const kind = visual ?? (audioMediaId ? 'audio' : null);
       if (!kind) return;
       setSelected(kind);
+      // The one already picked too: its tab comes forward.
+      showElement();
       // Its section brought into sight, out of any fold it is in.
       revealDrawer('qf-audioMediaId');
     };
     return () => {
       openRef.current = null;
     };
-  }, [openRef, visual, audioMediaId]);
+  }, [openRef, visual, audioMediaId, showElement]);
   useEffect(() => {
     onShown?.(!!selected && elementKinds.get(selected)?.zone === 'media');
     // eslint-disable-next-line react-hooks/exhaustive-deps -- told on a change of drawer only
@@ -147,7 +149,11 @@ export function SlideTimelineSection({
         edit={{
           selected,
           // The time is the slide's flow, among its fields: no drawer.
-          onSelect: (s) => (s === 'time' ? focusField('flow') : setSelected(s)),
+          onSelect: (s) => {
+            if (s === 'time') return focusField('flow');
+            setSelected(s);
+            showElement();
+          },
           onAdd: () => setAdding(true),
           view: { value: view, onChange: setView },
           layout: {

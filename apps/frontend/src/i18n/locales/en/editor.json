@@ -447,6 +447,7 @@
     },
     "add": "Add an element",
     "clear": "Clear the timeline",
+    "clearAll": "Clear all",
     "questionSettings": "The question's flow",
     "slideSettings": "The slide's flow",
     "minimumLabel": "Minimum duration (s)",

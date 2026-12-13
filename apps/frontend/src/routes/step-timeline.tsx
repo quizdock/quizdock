@@ -9,7 +9,6 @@ import {
   RotateCcw,
   Volume2,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { createPortal } from 'react-dom';
 import { useStepLayout } from './step-layout';
 import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useState } from 'react';
@@ -84,7 +83,7 @@ export function StepTimeline({
   const { t } = useTranslation('editor');
   const T = model.totalS;
   const channel = useChannelHeight(fill);
-  const { actions } = useStepLayout();
+  const { tools } = useStepLayout();
   const pct = (s: number) => `${(Math.min(s, T) / T) * 100}%`;
   const stretched = model.actualS !== null && model.actualS > model.minimumS;
   const [confirmClear, setConfirmClear] = useState(false);
@@ -189,14 +188,22 @@ export function StepTimeline({
                 onClick={() => setConfirmReset(true)}
               />
             ) : null}
-            {edit.onClear && !actions ? (
+            {edit.onClear && !tools ? (
               <Tool
                 icon={<Eraser />}
                 label={t('timeline.clear')}
                 onClick={() => setConfirmClear(true)}
               />
             ) : null}
-            <Tool icon={<Plus />} label={t('timeline.add')} onClick={edit.onAdd} accent labelled />
+            {tools ? null : (
+              <Tool
+                icon={<Plus />}
+                label={t('timeline.add')}
+                onClick={edit.onAdd}
+                accent
+                labelled
+              />
+            )}
           </span>
         ) : null}
       </div>
@@ -316,19 +323,28 @@ export function StepTimeline({
           }}
         />
       ) : null}
-      {/* In columns, not the timeline's: at the foot of the Element tab, on all of them. */}
-      {edit?.onClear && actions
+      {/* In columns, Clear and Add stand on the preview's head, on the right. */}
+      {edit && tools
         ? createPortal(
-            <Button
-              type="button"
-              variant="destructive-outline"
-              size="sm"
-              onClick={() => setConfirmClear(true)}
-            >
-              <Eraser />
-              {t('timeline.clear')}
-            </Button>,
-            actions,
+            <>
+              {edit.onClear ? (
+                <Tool
+                  icon={<Eraser />}
+                  label={t('timeline.clearAll')}
+                  tip={t('timeline.clear')}
+                  onClick={() => setConfirmClear(true)}
+                  labelled
+                />
+              ) : null}
+              <Tool
+                icon={<Plus />}
+                label={t('timeline.add')}
+                onClick={edit.onAdd}
+                accent
+                labelled
+              />
+            </>,
+            tools,
           )
         : null}
       {edit?.onClear ? (
@@ -421,10 +437,13 @@ function Tool({
   disabled = false,
   accent = false,
   labelled = false,
+  tip,
   onClick,
 }: {
   icon: ReactNode;
   label: string;
+  /** Labelled, what its short label stands for: its tooltip and its name. */
+  tip?: string;
   /** Still in sight and focusable, its tooltip saying why. */
   disabled?: boolean;
   /** The timeline's main action: in the accent colour. */
@@ -436,7 +455,7 @@ function Tool({
   const button = (
     <button
       type="button"
-      aria-label={labelled ? undefined : label}
+      aria-label={labelled ? tip : label}
       aria-disabled={disabled || undefined}
       className={cn(
         'text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring grid h-6 place-items-center rounded focus-visible:ring-2 focus-visible:outline-none [&_svg]:size-4',
@@ -451,7 +470,7 @@ function Tool({
       {labelled ? label : null}
     </button>
   );
-  return labelled ? button : <Tooltip label={label}>{button}</Tooltip>;
+  return labelled && !tip ? button : <Tooltip label={tip ?? label}>{button}</Tooltip>;
 }
 
 /** A channel's row: its colour behind the icon and the lane alike. */

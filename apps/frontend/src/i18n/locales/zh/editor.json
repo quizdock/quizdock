@@ -447,6 +447,7 @@
     },
     "add": "添加元素",
     "clear": "清空时间轴",
+    "clearAll": "全部清空",
     "questionSettings": "题目流程",
     "slideSettings": "幻灯片流程",
     "minimumLabel": "最短时长（秒）",

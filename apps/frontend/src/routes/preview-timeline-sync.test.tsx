@@ -91,6 +91,27 @@ describe('the preview and the timeline show the same instant', () => {
     expect(document.querySelector('[data-edit="hint"]')).toHaveAttribute('data-edit-selected');
   });
 
+  it('an element picked brings its tab forward, the one already picked too', () => {
+    draft({
+      hint: {
+        text: 'Regardez bien',
+        imageMediaId: null,
+        videoMediaId: null,
+        audioMediaId: null,
+        afterS: 15,
+        penaltyPct: 20,
+      },
+    });
+    renderForm();
+    const tab = (name: string) => screen.getByRole('tab', { name });
+    const hint = () => screen.getByRole('button', { name: 'Indice, à partir de 18 s' });
+    fireEvent.click(hint());
+    expect(tab('Élément')).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(tab('Question'));
+    fireEvent.click(hint());
+    expect(tab('Élément')).toHaveAttribute('aria-selected', 'true');
+  });
+
   it('the timer, clicked, goes to the question’s flow, among its fields', () => {
     draft();
     renderForm();

@@ -447,6 +447,7 @@
     },
     "add": "新增元素",
     "clear": "清空時間軸",
+    "clearAll": "全部清空",
     "questionSettings": "題目流程",
     "slideSettings": "簡報流程",
     "minimumLabel": "最短時長（秒）",

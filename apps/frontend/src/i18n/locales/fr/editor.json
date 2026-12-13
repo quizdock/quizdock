@@ -451,6 +451,7 @@
     },
     "add": "Ajouter un élément",
     "clear": "Vider la timeline",
+    "clearAll": "Tout vider",
     "questionSettings": "Déroulé de la question",
     "slideSettings": "Déroulé de la slide",
     "minimumLabel": "Durée minimale (s)",

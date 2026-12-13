@@ -451,6 +451,7 @@
     },
     "add": "Añadir un elemento",
     "clear": "Vaciar la línea de tiempo",
+    "clearAll": "Vaciar todo",
     "questionSettings": "Desarrollo de la pregunta",
     "slideSettings": "Desarrollo de la diapositiva",
     "minimumLabel": "Duración mínima (s)",

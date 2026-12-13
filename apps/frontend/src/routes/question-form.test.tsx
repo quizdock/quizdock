@@ -38,11 +38,8 @@ const lastPost = (fetchMock: ReturnType<typeof mockApi>) => {
   return call ? JSON.parse(String((call[1] as RequestInit).body)) : null;
 };
 
-/** In columns, the timeline's Clear stands at the foot of the Element tab. */
-const clearButton = () => {
-  fireEvent.click(screen.getByRole('tab', { name: 'Élément' }));
-  return screen.getByRole('button', { name: 'Vider la timeline' });
-};
+/** In columns, the timeline's Clear stands on the preview's head, beside Add. */
+const clearButton = () => screen.getByRole('button', { name: 'Vider la timeline' });
 
 describe('QuestionForm', () => {
   afterEach(() => {

@@ -67,7 +67,7 @@ export function QuestionTimelineSection({
   onMoment?: (moment: PreviewStep) => void;
 }) {
   const { t } = useTranslation('editor');
-  const { columns } = useStepLayout();
+  const { columns, showElement } = useStepLayout();
   const type = useStore(form.store, (s) => s.values.type);
   const media = useStore(form.store, (s) => s.values.media);
   const timeLimitS = useStore(form.store, (s) => s.values.timeLimitS);
@@ -94,13 +94,15 @@ export function QuestionTimelineSection({
       const kind = part === 'media' ? (visual?.kind ?? (audio && 'audio')) : part;
       if (!kind) return;
       setSelected(drawerOf(kind));
+      // The one already picked too: its tab comes forward.
+      showElement();
       // Its section brought into sight, out of any fold it is in.
       revealDrawer('qf-media');
     };
     return () => {
       openRef.current = null;
     };
-  }, [openRef, visual?.kind, audio]);
+  }, [openRef, visual?.kind, audio, showElement]);
 
   // The drawer open is the part of the preview being written: its kind's zone says which.
   useEffect(() => {
@@ -242,6 +244,7 @@ export function QuestionTimelineSection({
             // The time is the step's flow, among its fields: no drawer.
             if (s === 'time') return focusField('flow');
             setSelected(drawerOf(s));
+            showElement();
             const element = model.elements.find((e) => e.kind === s);
             if (!element || !playhead || !onMoment) return;
             const to = Math.max(element.visualTo ?? 0, element.audioTo ?? 0, element.from);
