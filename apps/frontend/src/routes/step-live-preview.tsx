@@ -9,6 +9,7 @@ import { type MediaResolver, useMediaUrl } from '@/lib/media-url';
 import { useQuizTheme } from '@/lib/quiz-theme';
 import { useSessionState } from '@/lib/use-session-state';
 import { cn } from '@/lib/utils';
+import { type EditTarget, editTargetAt } from '../game/editable';
 import type { GameView } from '../game/use-game-session';
 import { RoomScreen } from './quiz-steps-preview';
 import type { PreviewStep } from './step-view';
@@ -31,12 +32,15 @@ export function StepLivePreview({
   viewOf,
   steps,
   deps,
+  onEdit,
 }: {
   viewOf: (context: PreviewContext) => GameView;
   /** A question's moments, in order; none for a slide. */
   steps?: PreviewStep[];
   /** What the view is built from: it is built again only when they change. */
   deps: unknown[];
+  /** A part of the screen clicked: the form goes to the field that writes it. */
+  onEdit?: (target: EditTarget) => void;
 }) {
   const { t } = useTranslation('editor');
   const url = useMediaUrl();
@@ -121,7 +125,25 @@ export function StepLivePreview({
       {open ? (
         <div id={panelId} className="border-t p-3">
           {/* Pinned, it leaves the form most of the screen. */}
-          <div className={cn(pinned && 'mx-auto w-full max-w-[calc(40dvh*16/9)]')}>
+          {/* What the screen shows is what the form writes: each part, clicked, goes to its field. */}
+          <div
+            className={cn(
+              pinned && 'mx-auto w-full max-w-[calc(40dvh*16/9)]',
+              onEdit &&
+                '[&_[data-edit]]:cursor-pointer [&_[data-edit]:hover]:outline-primary [&_[data-edit]:hover]:outline-2 [&_[data-edit]:hover]:outline-offset-2 [&_[data-edit]:hover]:outline-dashed',
+            )}
+            onClickCapture={
+              onEdit
+                ? (e) => {
+                    const target = editTargetAt(e.target, e.currentTarget);
+                    if (!target) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onEdit(target);
+                  }
+                : undefined
+            }
+          >
             <RoomScreen view={view} device={device} />
           </div>
         </div>

@@ -1,3 +1,4 @@
+import type { EditTarget } from '../game/editable';
 import {
   type QuestionMedia,
   TIME_LIMIT_S,
@@ -18,9 +19,12 @@ import { severalRightIsSet } from '@/steps/step-caps';
 export function LivePreview({
   values,
   position = { index: 0, total: 1 },
+  onEdit,
 }: {
   values: FormValues;
   position?: { index: number; total: number };
+  /** A part of the screen clicked: the form goes to the field that writes it. */
+  onEdit?: (target: EditTarget) => void;
 }) {
   // As the room will play it: a hint with nothing in it is none.
   const steps = previewSteps(previewQuestion(values));
@@ -28,6 +32,7 @@ export function LivePreview({
     <StepLivePreview
       steps={steps}
       deps={[values, position.index, position.total]}
+      onEdit={onEdit}
       viewOf={({ step, url, theme }) => {
         const question = previewQuestion(values);
         const view = stepView([{ kind: 'question', id: question.id, question }], 0, NO_QUIZ, url, {

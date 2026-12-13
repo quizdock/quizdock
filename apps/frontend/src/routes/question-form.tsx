@@ -61,6 +61,7 @@ import { StepFormFrame, useStepForm } from './step-form';
 import { capsOf, fixedOptionsOf, severalRightIsSet } from '@/steps/step-caps';
 import { QuestionTypeIcon, questionTypeColor } from '@/lib/question-type-icon';
 import { type StepPreset, StepTypeModal } from './step-type-modal';
+import type { EditTarget } from '../game/editable';
 
 export function QuestionForm({
   quizId,
@@ -322,6 +323,14 @@ export function QuestionForm({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // A part of the preview clicked: its field, or its element's drawer in the timeline.
+  const openElement = useRef<((part: 'media' | 'explanation') => void) | null>(null);
+  const editFromPreview = (target: EditTarget) => {
+    if (target === 'prompt') focusField('prompt', '[data-markdown-editor]');
+    else if (target.startsWith('option:')) {
+      focusField('options', `[data-sortable-id="${target.slice('option:'.length)}"]`);
+    } else if (target === 'media' || target === 'explanation') openElement.current?.(target);
+  };
   // The type changes through the step modal, its own type marked.
   const [retyping, setRetyping] = useState(false);
 
@@ -349,7 +358,7 @@ export function QuestionForm({
       onCancel={cancel}
       restored={!!restored}
       onDiscardDraft={discardDraft}
-      preview={<LivePreview values={values} position={position} />}
+      preview={<LivePreview values={values} position={position} onEdit={editFromPreview} />}
       askDraft={{
         open: askDraft,
         title: t('questionForm.moveToDraft.title'),
@@ -439,7 +448,12 @@ export function QuestionForm({
         checked={checked}
       />
 
-      <QuestionTimelineSection form={form} mediaTailS={mediaTailS} issues={issuesAt('media')} />
+      <QuestionTimelineSection
+        form={form}
+        mediaTailS={mediaTailS}
+        issues={issuesAt('media')}
+        openRef={openElement}
+      />
 
       {/* Le barème par défaut convient presque toujours : il se lit replié. */}
       {caps.graded && (

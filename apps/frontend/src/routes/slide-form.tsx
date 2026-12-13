@@ -52,6 +52,7 @@ import { BackgroundField } from './background-field';
 import { SlideTimelineSection, type SlideMediaValue } from './slide-timeline-section';
 import { StepFormFrame, useStepForm } from './step-form';
 import { StepLivePreview } from './step-live-preview';
+import type { EditTarget } from '../game/editable';
 import { slidePreviewView } from './step-view';
 import { mediaUrl } from '@/lib/media-url';
 import { slideShowOf } from './quiz-stage-preview';
@@ -364,6 +365,16 @@ export function SlideForm({
   };
   const inLayout = !!values.layout && layoutHoldsMedia(values.layout);
 
+  // A part of the preview clicked: its block's field, or the media's drawer in the timeline.
+  const openMedia = useRef<(() => void) | null>(null);
+  const editFromPreview = (target: EditTarget) => {
+    if (target === 'media') openMedia.current?.();
+    else if (target.startsWith('block:')) {
+      const id = target.slice('block:'.length);
+      focusField('blocks', `[data-block-id="${id}"], [data-sortable-id="${id}"]`);
+    }
+  };
+
   // ── blocks ──
   const removeBlock = (id: string) => {
     setUndo(values.blocks);
@@ -464,6 +475,7 @@ export function SlideForm({
         <StepLivePreview
           deps={[stage]}
           viewOf={({ theme }) => slidePreviewView({ ...stage, questionIndex: 0 }, theme)}
+          onEdit={editFromPreview}
         />
       }
       askDraft={{
@@ -560,6 +572,7 @@ export function SlideForm({
       <div id="qf-videoMediaId">
         <div id="qf-audioMediaId" className="flex flex-col gap-1.5">
           <SlideTimelineSection
+            openRef={openMedia}
             value={values}
             onChange={(p) => patch(p)}
             peaks={audioPeaks}

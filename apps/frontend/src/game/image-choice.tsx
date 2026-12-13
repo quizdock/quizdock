@@ -4,6 +4,7 @@ import { ShapeIcon } from '@/components/shape-icon';
 import { COLOR_BG, COLOR_FG, OPTION_BG_FALLBACK } from '@/lib/option-style';
 import { cn } from '@/lib/utils';
 import { BACKDROP_EDGE } from './surface';
+import { editable } from './editable';
 import { StruckCross } from './struck-cross';
 import { useTranslation } from 'react-i18next';
 
@@ -218,7 +219,7 @@ export function ImageChoiceGrid({
           </ImageTile>
         );
         return (
-          <li key={o.id}>
+          <li key={o.id} {...editable(`option:${o.id}`)}>
             {onPick ? (
               <button
                 type="button"

@@ -21,6 +21,7 @@ import { useQuestionClock } from './use-countdown';
 import type { GameView } from './use-game-session';
 import { capsOf } from '@/steps/step-caps';
 import { RevealAnswer } from './answer-modes';
+import { editable } from './editable';
 
 /**
  * What a participant sees right now, read-only, from the host's own view of the
@@ -56,7 +57,10 @@ export function ParticipantPreview({
       <div className="flex min-h-[32em] w-full flex-col gap-[0.75em] p-[1em] text-center">
         {clock ? <QuestionClockBar clock={clock} className="text-[1.25em]" /> : null}
         <div className="flex flex-1 flex-col justify-center py-[1em]">
-          <Markdown className="qd-prompt text-[1.5em] font-semibold text-balance">
+          <Markdown
+            {...editable('prompt')}
+            className="qd-prompt text-[1.5em] font-semibold text-balance"
+          >
             {q.prompt}
           </Markdown>
         </div>

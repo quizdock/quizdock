@@ -6,7 +6,7 @@ import {
   stepFacts,
   type WaveformSize,
 } from '@quiz-dock/contracts';
-import { useState } from 'react';
+import { type RefObject, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckboxField } from '@/components/ui/checkbox-field';
 import { cn } from '@/lib/utils';
@@ -59,6 +59,7 @@ export function SlideTimelineSection({
   place,
   onPlace,
   places,
+  openRef,
 }: {
   value: SlideMediaValue;
   onChange: (patch: Partial<SlideMediaValue>) => void;
@@ -75,6 +76,8 @@ export function SlideTimelineSection({
   onPlace: (place: (typeof SLIDE_PLACEMENTS)[number]) => void;
   /** The places offered, when not the six of a slide written with blocks. */
   places?: LayoutChoice<(typeof SLIDE_PLACEMENTS)[number]>[];
+  /** Where the form finds how to open the media's drawer: the preview's media clicked. */
+  openRef?: RefObject<(() => void) | null>;
 }) {
   const { t } = useTranslation('editor');
   const [selected, setSelected] = useState<TimelineSelection | null>(null);
@@ -83,6 +86,21 @@ export function SlideTimelineSection({
   const [view, setView] = useStepView();
   const { imageMediaId, videoMediaId, videoSound, audioMediaId } = value;
   const visual = imageMediaId ? 'image' : videoMediaId ? 'video' : null;
+  // The media is its visual, or its sound when it has no visual.
+  useEffect(() => {
+    if (!openRef) return;
+    openRef.current = () => {
+      const kind = visual ?? (audioMediaId ? 'audio' : null);
+      if (!kind) return;
+      setSelected(kind);
+      document
+        .getElementById('qf-audioMediaId')
+        ?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+    };
+    return () => {
+      openRef.current = null;
+    };
+  }, [openRef, visual, audioMediaId]);
   const videoTakesSound = !!videoMediaId && videoSound;
   const videoMs = useAssetDurationMs(videoMediaId);
   const audioMs = useAssetDurationMs(audioMediaId);

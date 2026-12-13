@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
 import { useFullscreen } from '@/lib/use-fullscreen';
 import { hasGameSounds, useRoomMedia } from '../game/media/use-room-media';
 import { Avatar } from '../game/avatar';
+import { editable } from '../game/editable';
 import {
   ConnectionLost,
   AnswerExplanation,
@@ -525,6 +526,7 @@ export function ScreenSurface({
       <Markdown
         role="heading"
         aria-level={1}
+        {...editable('prompt')}
         className={cn(
           'qd-prompt shrink-0 text-[2em] font-semibold',
           side ? 'text-left' : 'text-center',
@@ -684,6 +686,7 @@ export function ScreenSurface({
         <Markdown
           role="heading"
           aria-level={1}
+          {...editable('prompt')}
           className={cn(
             'qd-prompt w-full leading-tight font-semibold',
             side ? 'text-[2.1em]' : 'text-[2em]',

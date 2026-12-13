@@ -48,6 +48,7 @@ import type { QuestionClock } from './use-countdown';
 import { formatPercent } from '@/lib/format';
 import { useEscape } from '@/lib/shortcuts';
 import { capsOf, severalRightIsSet } from '@/steps/step-caps';
+import { editable } from './editable';
 
 /**
  * Typography of the live screens is set **once per surface** and everything
@@ -146,6 +147,7 @@ export function OptionGrid({
             aria-pressed={onPick ? isPicked : undefined}
             aria-disabled={struck || undefined}
             data-struck={struck || undefined}
+            {...editable(`option:${o.id}`)}
             data-color={o.color}
             data-correct={correctIds ? String(!!isCorrect) : undefined}
             data-picked={isPicked || undefined}
@@ -240,6 +242,7 @@ export function OptionKey({
       {options.map((o, i) => (
         <li
           key={o.id}
+          {...editable(`option:${o.id}`)}
           data-color={o.color}
           data-correct={correctIds ? String(correctIds.includes(o.id)) : undefined}
           data-picked={picked(o.id) || undefined}
@@ -320,6 +323,7 @@ export function OptionTiles({
             aria-disabled={struck || undefined}
             data-struck={struck || undefined}
             aria-pressed={onPick ? isPicked : undefined}
+            {...editable(`option:${o.id}`)}
             data-color={o.color}
             data-correct={correctIds ? String(!!isCorrect) : undefined}
             data-picked={isPicked || undefined}
@@ -786,6 +790,7 @@ export function AnswerExplanation({
   return (
     <section
       aria-label={t('reveal.explanation')}
+      {...editable('explanation')}
       className={cn(
         'qd-explanation w-full rounded-[0.5em] border bg-muted/40 px-[1em] py-[0.75em] text-left',
         BACKDROP_PANEL,
@@ -836,7 +841,9 @@ export function SlideView({ slide }: { slide: SlideShowPayload }) {
   const behindLayer = !behind ? null : video ? (
     <SlideVideoLayer video={video} />
   ) : picture ? (
-    <div className="absolute inset-0">{picture}</div>
+    <div className="absolute inset-0" {...editable('media')}>
+      {picture}
+    </div>
   ) : null;
   const placed =
     behind || (!video && !image) ? null : (
@@ -844,6 +851,7 @@ export function SlideView({ slide }: { slide: SlideShowPayload }) {
       <div
         className="relative min-h-0 min-w-0 flex-1 overflow-hidden rounded-[0.5em]"
         style={look.box}
+        {...editable('media')}
       >
         {video ? (
           <SlideVideoLayer
@@ -980,6 +988,7 @@ function SlideBlockView({ block }: { block: SlideLeafBlock }) {
     case 'heading':
       return block.level === 1 ? (
         <h1
+          {...editable(`block:${block.id}`)}
           className={cn(
             'text-[3em] leading-tight font-bold text-balance',
             TEXT_ALIGN[block.align ?? 'center'],
@@ -989,6 +998,7 @@ function SlideBlockView({ block }: { block: SlideLeafBlock }) {
         </h1>
       ) : (
         <h2
+          {...editable(`block:${block.id}`)}
           className={cn(
             'text-[2em] leading-snug font-semibold text-balance',
             TEXT_ALIGN[block.align ?? 'center'],
@@ -1000,6 +1010,7 @@ function SlideBlockView({ block }: { block: SlideLeafBlock }) {
     case 'text':
       return (
         <Markdown
+          {...editable(`block:${block.id}`)}
           className={cn(
             'w-full leading-relaxed',
             TEXT_ALIGN[block.align ?? 'center'],
@@ -1012,6 +1023,7 @@ function SlideBlockView({ block }: { block: SlideLeafBlock }) {
     case 'image':
       return (
         <img
+          {...editable(`block:${block.id}`)}
           src={block.url ?? mediaUrl(block.mediaId)}
           alt=""
           className={cn(

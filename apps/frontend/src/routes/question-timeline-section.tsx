@@ -11,7 +11,7 @@ import {
   type QuestionMedia,
 } from '@quiz-dock/contracts';
 import { useStore } from '@tanstack/react-form';
-import { useState } from 'react';
+import { type RefObject, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FieldMessage } from '@/components/ui/field-message';
 import type { FieldIssue } from '@/lib/question-issues';
@@ -48,11 +48,14 @@ export function QuestionTimelineSection({
   form,
   mediaTailS,
   issues,
+  openRef,
 }: {
   form: QuestionFormApi;
   /** The quiz's pause after a media. */
   mediaTailS: number;
   issues: FieldIssue[];
+  /** Where the form finds how to open an element's drawer: the preview's media, its explanation. */
+  openRef?: RefObject<((part: 'media' | 'explanation') => void) | null>;
 }) {
   const { t } = useTranslation('editor');
   const type = useStore(form.store, (s) => s.values.type);
@@ -76,6 +79,21 @@ export function QuestionTimelineSection({
   const styled = (selected === 'image' || selected === 'video') && media.visual?.kind === selected;
   const { visual, audio } = media;
   const hasVideo = visual?.kind === 'video';
+  // The media is its visual, or its sound when it has no visual.
+  useEffect(() => {
+    if (!openRef) return;
+    openRef.current = (part) => {
+      const kind = part === 'explanation' ? 'explanation' : (visual?.kind ?? (audio && 'audio'));
+      if (!kind) return;
+      setSelected(drawerOf(kind));
+      document
+        .getElementById('qf-media')
+        ?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+    };
+    return () => {
+      openRef.current = null;
+    };
+  }, [openRef, visual?.kind, audio]);
 
   const setMedia = (next: QuestionMedia) => {
     form.setFieldValue('media', next);
