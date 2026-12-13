@@ -63,14 +63,12 @@
     "saved": "Zapisano"
   },
   "broadcast": {
-    "fullCaptureHelp": "Zachowuje szczegóły odpowiedzi każdego uczestnika (śledzenie indywidualne). Włącz przed prezentacją.",
     "publish": "Opublikuj (gotowy)",
     "presenting": "Uruchamianie…",
     "present": "Prezentuj",
     "backToDraft": "Przywróć do szkicu",
     "archive": "Archiwizuj",
-    "restore": "Przywróć",
-    "fullCaptureNext": "Pełny zapis odpowiedzi przy następnym rozegraniu"
+    "restore": "Przywróć"
   },
   "feedback": {
     "enableLabel": "Zezwól uczestnikom na opinie",

@@ -61,14 +61,12 @@
     "saved": "Saved"
   },
   "broadcast": {
-    "fullCaptureHelp": "Keeps each player's answer details (individual tracking). Enable before presenting.",
     "publish": "Publish (ready)",
     "presenting": "Starting…",
     "present": "Present",
     "backToDraft": "Back to draft",
     "archive": "Archive",
-    "restore": "Restore",
-    "fullCaptureNext": "Full answer capture the next time it is played"
+    "restore": "Restore"
   },
   "feedback": {
     "enableLabel": "Allow player feedback",

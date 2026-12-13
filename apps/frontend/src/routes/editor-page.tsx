@@ -292,7 +292,6 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
   const [editingDescription, setEditingDescription] = useState(false);
   // Capture intégrale (§2.10) : conserve le détail des réponses par participant.
   // Décidée avant le lancement de la partie (fige le snapshot côté serveur).
-  const [fullCapture, setFullCapture] = useState(false);
 
   const invalidate = () =>
     Promise.all([
@@ -373,7 +372,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
     await invalidate();
   };
 
-  const onPresent = () => launch(quiz.id, { fullCapture });
+  const onPresent = () => launch(quiz.id);
 
   const onDeleteQuiz = () =>
     guarded(async () => {
@@ -908,8 +907,6 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
           quiz={quiz}
           presenting={presenting}
           presentError={presentError ?? exportError}
-          fullCapture={fullCapture}
-          onFullCapture={setFullCapture}
           onPublish={onPublish}
           onPresent={() => void onPresent()}
           onBackToDraft={() => void changeStatus('draft')}
@@ -1554,8 +1551,6 @@ function StatusBar({
   quiz,
   presenting,
   presentError,
-  fullCapture,
-  onFullCapture,
   onPublish,
   onPresent,
   onBackToDraft,
@@ -1565,8 +1560,6 @@ function StatusBar({
   quiz: QuizDetailDto;
   presenting: boolean;
   presentError: string | null;
-  fullCapture: boolean;
-  onFullCapture: (v: boolean) => void;
   onPublish: () => void;
   onPresent: () => void;
   onBackToDraft: () => void;
@@ -1574,9 +1567,6 @@ function StatusBar({
   busy: boolean;
 }) {
   const { t } = useTranslation(['editor', 'common']);
-  // Full capture keeps every answer per participant: personal data (GDPR) and a
-  // heavier archive — it is switched on knowingly, through an explanation.
-  const [confirmCapture, setConfirmCapture] = useState(false);
   // Sessions of this quiz running right now (same source as the dashboard).
   const { data: games } = useGameControllerMine({ query: { refetchInterval: 15_000 } });
   const running = (games?.data ?? []).filter((g) => g.quizId === quiz.id);
@@ -1596,27 +1586,6 @@ function StatusBar({
       ) : null}
       {quiz.status === 'ready' ? (
         <>
-          <label className="flex items-center gap-2 text-sm" title={t('broadcast.fullCaptureHelp')}>
-            <Switch
-              checked={fullCapture}
-              onCheckedChange={(checked) =>
-                checked ? setConfirmCapture(true) : onFullCapture(false)
-              }
-              aria-label={t('broadcast.fullCaptureNext')}
-            />
-            {t('broadcast.fullCaptureNext')}
-          </label>
-          <ConfirmDialog
-            open={confirmCapture}
-            title={t('common:captureConfirm.title')}
-            description={t('common:captureConfirm.description')}
-            confirmLabel={t('common:captureConfirm.confirmLabel')}
-            onCancel={() => setConfirmCapture(false)}
-            onConfirm={() => {
-              setConfirmCapture(false);
-              onFullCapture(true);
-            }}
-          />
           <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={onBackToDraft}>
             {t('broadcast.backToDraft')}
           </Button>

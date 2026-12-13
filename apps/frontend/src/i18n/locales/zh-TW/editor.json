@@ -61,14 +61,12 @@
     "saved": "已儲存"
   },
   "broadcast": {
-    "fullCaptureHelp": "保留每位玩家的回答詳細資訊（個人追蹤）。請在示範前啟用。",
     "publish": "發布（就緒）",
     "presenting": "正在啟動…",
     "present": "示範",
     "backToDraft": "退回草稿",
     "archive": "歸檔",
-    "restore": "恢復",
-    "fullCaptureNext": "下次進行時完整記錄回答"
+    "restore": "恢復"
   },
   "feedback": {
     "enableLabel": "允許參與者提供回饋",

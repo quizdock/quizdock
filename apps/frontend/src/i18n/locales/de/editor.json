@@ -61,14 +61,12 @@
     "saved": "Gespeichert"
   },
   "broadcast": {
-    "fullCaptureHelp": "Speichert die Antwortdetails jeder teilnehmenden Person (individuelle Auswertung). Vor dem Präsentieren aktivieren.",
     "publish": "Veröffentlichen (bereit)",
     "presenting": "Wird gestartet…",
     "present": "Präsentieren",
     "backToDraft": "Zurück zum Entwurf",
     "archive": "Archivieren",
-    "restore": "Wiederherstellen",
-    "fullCaptureNext": "Vollständige Antworterfassung beim nächsten Spielen"
+    "restore": "Wiederherstellen"
   },
   "feedback": {
     "enableLabel": "Bewertungen der Teilnehmenden erlauben",

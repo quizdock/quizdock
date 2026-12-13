@@ -61,14 +61,12 @@
     "saved": "已保存"
   },
   "broadcast": {
-    "fullCaptureHelp": "保留每位玩家的回答详情（个人追踪）。请在演示前启用。",
     "publish": "发布（就绪）",
     "presenting": "正在启动…",
     "present": "演示",
     "backToDraft": "退回草稿",
     "archive": "归档",
-    "restore": "恢复",
-    "fullCaptureNext": "下次进行时完整记录回答"
+    "restore": "恢复"
   },
   "feedback": {
     "enableLabel": "允许参与者评价",

@@ -61,14 +61,12 @@
     "saved": "保存しました"
   },
   "broadcast": {
-    "fullCaptureHelp": "各参加者の回答の詳細を保存します（個人ごとの追跡）。出題する前に有効にしてください。",
     "publish": "公開（準備完了）",
     "presenting": "開始中…",
     "present": "出題",
     "backToDraft": "下書きに戻す",
     "archive": "アーカイブ",
-    "restore": "復元",
-    "fullCaptureNext": "次回の実施時に全回答を記録"
+    "restore": "復元"
   },
   "feedback": {
     "enableLabel": "参加者のレビューを許可",

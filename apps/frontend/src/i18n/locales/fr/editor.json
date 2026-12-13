@@ -62,14 +62,12 @@
     "saved": "Enregistré"
   },
   "broadcast": {
-    "fullCaptureHelp": "Conserve le détail des réponses de chaque participant (suivi individuel). À activer avant de présenter.",
     "publish": "Publier (prêt)",
     "presenting": "Lancement…",
     "present": "Présenter",
     "backToDraft": "Repasser en brouillon",
     "archive": "Archiver",
-    "restore": "Restaurer",
-    "fullCaptureNext": "Capture intégrale des réponses la prochaine fois qu’il est joué"
+    "restore": "Restaurer"
   },
   "feedback": {
     "enableLabel": "Autoriser les avis des participants",

@@ -61,14 +61,12 @@
     "saved": "Kaydedildi"
   },
   "broadcast": {
-    "fullCaptureHelp": "Her katılımcının cevap ayrıntılarını tutar (bireysel izleme). Sunumdan önce etkinleştirin.",
     "publish": "Yayınla (hazır)",
     "presenting": "Başlıyor…",
     "present": "Sun",
     "backToDraft": "Taslağa geri dön",
     "archive": "Arşiv",
-    "restore": "Geri yükle",
-    "fullCaptureNext": "Bir sonraki oynatılışında tam yanıt yakalama"
+    "restore": "Geri yükle"
   },
   "feedback": {
     "enableLabel": "Katılımcı geri bildirimine izin ver",
