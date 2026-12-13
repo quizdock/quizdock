@@ -4,6 +4,7 @@ import {
   hintMediaIds,
   refreshSnapshotForm,
   slideTitle,
+  snapshotHasSound,
   type QuizWithContent,
 } from './snapshot';
 import { SNAPSHOT_VERSION } from './snapshot-version';
@@ -548,6 +549,24 @@ describe('hints in the snapshot (SPECIFICATIONS-HINTS)', () => {
       }),
       media,
     ).questions[0].hint;
+
+  it('a sound or a video in a hint alone gives the quiz a sound: the screens ask for it', () => {
+    const withHint = (hint: unknown) =>
+      snapshotHasSound(
+        buildSnapshot(
+          quiz({
+            questions: [
+              { ...baseQuestion, type: 'single_choice', pointsMode: 'standard', hint },
+            ] as never,
+          }),
+          library,
+        ),
+      );
+    expect(withHint({ text: '', audioMediaId: AUD, afterS: 5, penaltyPct: 25 })).toBe(true);
+    expect(withHint({ text: '', videoMediaId: VID, afterS: 5, penaltyPct: 25 })).toBe(true);
+    expect(withHint({ text: '', imageMediaId: IMG, afterS: 5, penaltyPct: 25 })).toBe(false);
+    expect(withHint({ text: 'Choisie en 1923', afterS: 5, penaltyPct: 25 })).toBe(false);
+  });
 
   it('names the media a hint holds, none when it is unreadable', () => {
     expect(
