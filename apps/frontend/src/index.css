@@ -480,3 +480,31 @@
     stroke-dashoffset: 0;
   }
 }
+
+/* The editor's preview (routes/step-live-preview.tsx): a part of the screen, clicked, goes to
+   its field. Two tones, a white dash on a dark ring, seen on any background; the part under
+   the pointer lighter, the one selected plainer. Not a qd-* branding hook. */
+.edit-preview :where([data-edit]) {
+  cursor: pointer;
+  --edit-ring: 2px;
+}
+.edit-preview :where([data-edit]:hover:not(:has([data-edit]:hover))) {
+  outline: var(--edit-ring) dashed rgb(255 255 255 / 0.85);
+  outline-offset: 0;
+  box-shadow: 0 0 0 var(--edit-ring) rgb(0 0 0 / 0.55);
+}
+.edit-preview :where([data-edit-selected]) {
+  --edit-ring: 3px;
+  outline: var(--edit-ring) dashed #fff;
+  outline-offset: 0;
+  box-shadow: 0 0 0 var(--edit-ring) rgb(0 0 0 / 0.8);
+}
+/* The background fills the screen: its border inside, or the frame would hide it. */
+.edit-preview
+  :where(
+    [data-edit='background']:hover:not(:has([data-edit]:hover)),
+    [data-edit='background'][data-edit-selected]
+  ) {
+  outline-offset: calc(-1 * var(--edit-ring));
+  box-shadow: inset 0 0 0 var(--edit-ring) rgb(0 0 0 / 0.7);
+}

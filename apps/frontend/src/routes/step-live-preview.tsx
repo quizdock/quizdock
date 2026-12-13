@@ -145,15 +145,8 @@ export function StepLivePreview({
             ref={screen}
             className={cn(
               pinned && 'mx-auto w-full max-w-[calc(40dvh*16/9)]',
-              onEdit && [
-                '[&_[data-edit]]:cursor-pointer',
-                // Under the pointer, only the innermost part: the background holds the others.
-                '[&_[data-edit]:hover:not(:has([data-edit]:hover))]:outline-primary/60 [&_[data-edit]:hover:not(:has([data-edit]:hover))]:outline-2 [&_[data-edit]:hover:not(:has([data-edit]:hover))]:outline-offset-2 [&_[data-edit]:hover:not(:has([data-edit]:hover))]:outline-dashed',
-                // The part selected: its own dashed border, plainer, kept under the pointer too.
-                '[&_[data-edit-selected]]:outline-primary! [&_[data-edit-selected]]:outline-[3px]! [&_[data-edit-selected]]:outline-offset-[3px] [&_[data-edit-selected]]:outline-dashed!',
-                // The background fills the screen: its border inside, or the frame would hide it.
-                "[&_[data-edit='background']]:-outline-offset-[6px]!",
-              ],
+              // Its parts outlined under the pointer and when selected (index.css).
+              onEdit && 'edit-preview',
             )}
             onClickCapture={
               onEdit
