@@ -106,6 +106,7 @@ import { type QuestionClock, useQuestionClock } from '../game/use-countdown';
 import { ChromiumNotice } from '@/components/chromium-notice';
 import { HintControls } from '../game/hint-controls';
 import { QuestionMediaStage } from '../game/media/question-media-stage';
+import { answerPicture } from '../game/media/media-frame';
 import { ParticipantPreview } from '../game/participant-preview';
 import { LiveThemeAnswers } from '../game/theme';
 import { InAudienceLanguage } from '../i18n/audience-language';
@@ -1141,6 +1142,7 @@ function HostConsole({
       : 0;
     // Looking back, the projection shows the live step, not this one: the console draws it.
     previewed = roomy && !reviewing;
+    const picture = answerPicture(question);
     centre = (
       <>
         {reviewing ? (
@@ -1155,6 +1157,16 @@ function HostConsole({
           </span>
         ) : (
           <>
+            {/* The picture as the room sees it with the answer: sharp, without its sound
+                (previewed, the projection's preview shows it). */}
+            {picture ? (
+              <QuestionMediaStage
+                key={question.questionIndex}
+                media={picture}
+                mode="still"
+                boxClassName="h-56"
+              />
+            ) : null}
             <Markdown role="heading" aria-level={2} className="text-2xl font-semibold">
               {question.prompt}
             </Markdown>

@@ -69,7 +69,7 @@ import { FollowedWaveform, QuestionMediaStage } from '../game/media/question-med
 import { SlidePlaybackContext } from '../game/media/slide-media';
 import { RoomVariables } from '../game/slide-variables';
 import { anchorOf, followed } from '../game/media/followed';
-import { revealOf } from '../game/media/media-frame';
+import { answerPicture, revealOf } from '../game/media/media-frame';
 import { PhoneHint } from '../game/phone-hint';
 import { HintMedia, useHintSounding } from '../game/hint-media';
 import { RatingPanel } from '../game/rating-panel';
@@ -842,6 +842,15 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
         ) : (
           <p className="text-muted-foreground">{t('player.answersRevealed')}</p>
         )}
+        {/* The question's picture, sharp: the question may have closed before it was (everyone
+            answered), and the answer is checked against it. A tap opens it. */}
+        {question ? (
+          <QuestionMedia
+            media={answerPicture(question) ?? undefined}
+            zoomable
+            className="max-h-[25dvh] w-auto"
+          />
+        ) : null}
         {/* What was asked and what this participant answered, next to the right answer. */}
         {question && view.reveal ? (
           <PhoneReveal question={question} reveal={view.reveal} yourAnswer={yourAnswer} />
