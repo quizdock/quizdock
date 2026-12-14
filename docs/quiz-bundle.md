@@ -50,7 +50,10 @@ Contributors changing the bundle schema or a content schema run
   no media), `POST /api/v1/quizzes/import` (multipart field `file`), or
   `qd quiz:import <file> <sub|email>`. The result is a **new draft** owned by
   the importer, with its own copies of the media. Nothing is merged or
-  overwritten.
+  overwritten. Importing the very same file again (the same bytes: a second
+  click on a store's quiz, a zip uploaded twice) opens the quiz it made the
+  first time, as long as its owner has not changed it; once changed, or
+  archived, the file makes a fresh draft.
 - **From another tool** — a Kahoot spreadsheet (`.xlsx`) imports as is, through the
   same *Import*. Anything else: a chatbot prompt writes the `quiz.json` from a PDF,
   screenshots or a spreadsheet

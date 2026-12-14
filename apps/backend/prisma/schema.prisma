@@ -248,6 +248,11 @@ model Quiz {
   /// one by its key; neither = the instance's default theme.
   themeId            String?     @map("theme_id") @db.Char(26)
   themeBuiltin       String?     @map("theme_builtin")
+  /// SHA-256 of the file this quiz was imported from (a zip from a store, an upload); null for a quiz made here.
+  importSha256       String?     @map("import_sha256") @db.Char(64)
+  /// What the quiz was right after that import: while it still is, importing the same file
+  /// again opens this quiz instead of making a second one.
+  importFingerprint  String?     @map("import_fingerprint") @db.Char(64)
   createdAt          DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt          DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
   archivedAt         DateTime?   @map("archived_at") @db.Timestamptz(6)

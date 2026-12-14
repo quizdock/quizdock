@@ -4,6 +4,7 @@ import {
   NotFoundException,
   PayloadTooLargeException,
 } from '@nestjs/common';
+import { createHash } from 'node:crypto';
 import { type Quiz, QuizStatus } from '@prisma/client';
 import { strFromU8, strToU8, type Zippable, zipSync } from 'fflate';
 import { MediaService } from '../../media/media.service';
@@ -145,6 +146,12 @@ export class QuizPortableService {
     options: { seeding?: boolean } = {},
   ): Promise<Quiz & { importReport?: KahootImportReport; importWarnings?: string[] }> {
     if (!file) throw new BadRequestException('import.file_missing');
+    // The same file again: the copy its owner already has, unless they changed it since.
+    const sha256 = createHash('sha256').update(file.buffer).digest('hex');
+    if (!options.seeding) {
+      const already = await this.untouchedImport(ownerId, sha256);
+      if (already) return already;
+    }
     const kahoot = kahootSpreadsheet(file.buffer, file.originalname);
     const unpacked = kahoot
       ? { manifest: '', files: {} as Record<string, Uint8Array> }
@@ -273,11 +280,63 @@ export class QuizPortableService {
       }
       return quiz;
     });
+    // What it is now is what the file made it: kept to tell an untouched copy later.
+    const origin = options.seeding
+      ? {}
+      : await this.prisma.quiz.update({
+          where: { id: result.id },
+          data: { importSha256: sha256, importFingerprint: await this.fingerprint(result.id) },
+        });
     return {
       ...result,
+      ...origin,
       ...(kahoot ? { importReport: kahoot.report } : {}),
       ...(theme.warnings.length ? { importWarnings: theme.warnings } : {}),
     };
+  }
+
+  /** The owner's quiz imported from this very file and left as it was, the newest; null if none. */
+  private async untouchedImport(ownerId: string, sha256: string): Promise<Quiz | null> {
+    const copies = await this.prisma.quiz.findMany({
+      where: { ownerId, importSha256: sha256, status: { not: QuizStatus.archived } },
+      orderBy: { createdAt: 'desc' },
+      take: 5,
+    });
+    for (const copy of copies) {
+      if (copy.importFingerprint === (await this.fingerprint(copy.id))) return copy;
+    }
+    return null;
+  }
+
+  /**
+   * What a quiz holds, as one hash: its settings, its steps in their order and
+   * its media by their bytes, alt text and credit. Not what changes without an
+   * edit: its slug and revision (an export or a share sets them), its status,
+   * its dates, the name a media is stored under.
+   */
+  private async fingerprint(id: string): Promise<string> {
+    const [quiz] = await loadExportable(this.prisma, { id });
+    if (!quiz) return '';
+    const ids = [...collectMediaIds(quiz)];
+    const rows = ids.length
+      ? await this.prisma.mediaAsset.findMany({
+          where: { id: { in: ids } },
+          select: { id: true, blobSha256: true, alt: true, credit: true },
+        })
+      : [];
+    const byId = new Map(rows.map((row) => [row.id, row]));
+    const pathOf = (mediaId: string) => `media/${byId.get(mediaId)?.blobSha256 ?? mediaId}`;
+    const meta: Record<string, BundleMediaMeta> = {};
+    for (const row of rows) {
+      meta[pathOf(row.id)] = { alt: row.alt, ...(row.credit ? { credit: row.credit } : {}) };
+    }
+    const bundle = bundleOf(quiz, pathOf, meta, { styles: true });
+    const held = {
+      ...bundle,
+      quiz: { ...bundle.quiz, slug: undefined, revision: undefined, updatedAt: undefined },
+      theme: [quiz.themeId, quiz.themeBuiltin],
+    };
+    return createHash('sha256').update(JSON.stringify(held)).digest('hex');
   }
 
   /** A zip (manifest + media) or a bare JSON manifest. */
