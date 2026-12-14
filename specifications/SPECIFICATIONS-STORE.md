@@ -6,7 +6,8 @@
 > [quizdock-store's SPECIFICATION.md](https://github.com/quizdock/quizdock-store/blob/main/SPECIFICATION.md); this document
 > keeps the QuizDock side and the road to opening.
 
-Status: **in preparation.** The two store repositories exist and publish, nothing points users to them yet.
+Status: **in preparation.** The store repositories exist and publish, QuizDock has its community page since
+v0.13.0 (off by default); nothing points users to them yet.
 
 ---
 
@@ -16,8 +17,8 @@ Status: **in preparation.** The two store repositories exist and publish, nothin
 - **The store is an optional satellite.** It depends on QuizDock, never the other way around. An instance without it,
   offline included (#31), loses nothing: the internal template catalogue (#39) stays the main way to share.
 - **Authors host their own quizzes**, as in Obsidian community plugins or Homebrew taps. Each author has one
-  repository created from the template [`quizdock/quizdock-extensions`](https://github.com/quizdock/quizdock-extensions)
-  and keeps that name. It holds as many quizzes as they like, **one folder per quiz** (an unzipped *Export for
+  repository created from the template [`quizdock/quizdock-store-collection`](https://github.com/quizdock/quizdock-store-collection)
+  and keeps that name: an author's collection. It holds as many quizzes as they like, **one folder per quiz** (an unzipped *Export for
   publication*). The release of that repository builds the zips and an `index.json`.
 - **The store is a registry of sources**: [`quizdock/quizdock-store`](https://github.com/quizdock/quizdock-store) lists
   index URLs. A maintainer reviews each source once, from a registration form; reports and removal are the
@@ -27,6 +28,17 @@ Status: **in preparation.** The two store repositories exist and publish, nothin
 - **Clonable**: an organisation can run a closed store on another forge or a plain web server. Nothing refers to
   `quizdock` or to GitHub URL patterns.
 - **Copy, never reference** (RG-17): an imported quiz is an independent draft that carries nothing of its origin.
+
+**Repositories.** The roles, the flows and the naming are set out at the head of
+[quizdock-store's SPECIFICATION.md](https://github.com/quizdock/quizdock-store/blob/main/SPECIFICATION.md).
+
+| Repository | Role |
+|---|---|
+| `quizdock` | Reads the registries in `QUIZ_STORE_URL`, shows the *Community* page, imports an independent copy |
+| `quizdock-store` | The store: `registry.json`, the registration form, the authors' guide, its specification, the publication action |
+| `quizdock-store-collection` | The template, and the name of every author's repository (`alice/quizdock-store-collection`) |
+| `quizdock-store-samples` | The sample quizzes, published as any author's; generated from `apps/backend/samples` at each release |
+| `quizdock.github.io` | The `/store` page and `store.json`, built from the registry |
 
 ---
 
@@ -45,6 +57,8 @@ Status: **in preparation.** The two store repositories exist and publish, nothin
 | Registration form (label `registration`) and review procedure | quizdock-store #4 | Published |
 | Themes: `themes/` folders, `.quizdock-theme.zip`, `kind` and `themes` in `index.json`; repositories renamed `quizdock-store` and `quizdock-extensions` | quizdock-store, quizdock-extensions | Published |
 | Author template (folders, workflow at `@main`) | quizdock-extensions #1–#2 | Published, marked as template |
+| The community page: `QUIZ_STORE_URL` (off by default), `QUIZ_STORE_HOSTS`, guarded downloads, sha256, preview, copy, report link | 64e71c45, 85e0edc3 | Released in v0.13.0 |
+| Author template renamed `quizdock-store-collection` (2026-12-14) | quizdock-store 6488e77 | Published |
 | End-to-end test with real exports | `fchaussin/quizdock-extensions-test` (private, kept) | Passed |
 
 The end-to-end test checked: the first run starts by itself, `contents: write` is enough for the release, a real
@@ -68,8 +82,11 @@ invalid quiz is annotated without blocking the others, and the zip from the rele
   guide points to reliable open sources.
 - **Size**: 20 MB per quiz by default (`PUBLICATION_MAX_MB` in QuizDock, `max-mb` in the action), a store rule
   rather than a format rule.
-- **Inbound flow under a whitelist** (QuizDock side, not built yet): `QUIZ_STORE_URL` lists the allowed registries;
-  emptying it closes the flow.
+- **Inbound flow under a whitelist**: `QUIZ_STORE_URL` lists the allowed registries; unset or empty, the flow is
+  closed, which is the default (85e0edc3). Instances read the registry, never an aggregate: it stays fresh and a closed
+  store has one too.
+- **The sample quizzes have one home**, `apps/backend/samples`, so an offline instance has them. Their store
+  repository is generated from it at each release, never edited by hand.
 - **A manager sees every quiz but changes none** (RG-14); whether other hosts may have a quiz stays the owner's call,
   by sharing it as a template (RG-17). No copy from the manager's read-only view.
 - **Versions of the action**: none until the store is stable; authors use `@main`. Then `0.x`, as every repository
@@ -81,35 +98,55 @@ invalid quiz is annotated without blocking the others, and the zip from the rele
 
 ## 4. The road to opening
 
-Ordered: each step makes the next one meaningful.
+Lot 0b comes before anything on GitHub. Lots 1, 2 and 3 are independent; lot 4 needs 0b, 2 and 3; lot 5 needs 1;
+lot 6b needs 4; lot 7 needs 4, 5, 6 and 6b. Themes come after the opening (lot 8).
 
-### 4.1 A QuizDock release with the prerequisites
+### 4.0 This plan
 
-With the released QuizDock, an author cannot set a licence: the store would refuse every quiz. Nothing opens before
-a release carries what is on `dev`.
+- [x] The plan agreed (2026-12-14), the delivered pieces listed in §2.
 
-- [ ] Release `dev` into `main`: #80, #81, #84, #86, #87, #90, #91.
-- [ ] The release publishes `schema/quiz-bundle.v3.json` on `main`, at its tag.
-- [ ] quizdock-store pins the schema at that tag instead of its copy, with a check that the two stay identical
-  (`publish-action/schema/SOURCE.md`).
+### 4.0b The template's name
 
-### 4.2 The store page in QuizDock
+- [x] `quizdock-extensions` renamed `quizdock-store-collection`; the store's documents, form, action and tests follow.
+- [ ] No mention of the old name left in QuizDock, the site and the translations (the locales' editor
+  `publicationExport.description`, through Weblate).
 
-Without it, a published quiz appears nowhere for users, and a contributor has no reason to publish.
+### 4.1 QuizDock reads every bundle version from a store
 
-- [ ] `QUIZ_STORE_URL`: a whitelist of registry URLs, disabled unless explicitly configured, **unset or empty closes the flow**
-  (no page, no outgoing request). Provenance shown on every entry.
-- [ ] Fetch safety: server-side only; allowed hosts are the registries' plus the ones the administrator lists (GitHub
-  release downloads redirect to a separate asset host); every redirect checked against the same list; private and
-  loopback addresses refused (SSRF against the Docker network).
-- [ ] Import: download the zip, check its `sha256` against the index, then the existing importer (new draft of the
-  importer, own media, slug reset, archive limits).
-- [ ] The page: the catalogue with filters by language and tags, licence and author shown, a preview, *Take a copy*,
-  and a *Report* link to the source's issue tracker.
-- [ ] Documented for operators in `docs/self-hosting/` (the whitelist, the hosts, how to close the flow, how to
-  point at a closed store).
+- [ ] The index takes any `bundleVersion` up to the one QuizDock exports, read from the contracts, not a fixed 6.
+- [ ] Preview and copy go through the ordinary import (`parseBundle`, steps), so the store never lags the format:
+  questions counted on the steps, media collected as the version says.
+- [ ] Tests: v9, v10 and v11 bundles built from the samples with the real archiver; a test fails if the index's
+  bound falls below the exported version.
 
-### 4.3 Checks with a brand-new GitHub account
+### 4.2 The action reads the published schemas
+
+- [ ] `publish-action/schema/` holds QuizDock's `schema/` files at the latest release tag, `SOURCE.md` naming it;
+  the supported version is the newest file's.
+- [ ] CI checks the copies are identical to the tag's.
+- [ ] A real v11 manifest (a sample) in the action's tests; `dist/` rebuilt.
+
+### 4.3 The samples publishable as they are
+
+- [ ] Each sample carries a slug and tags, its revision bumped.
+- [ ] A test: every sample passes the checks of *Export for publication* (licence, language, a tag, slug, size).
+- [ ] A versioned script writes `quizzes/<slug>.quizdock/` from `apps/backend/samples`, identical to what *Export
+  for publication* gives; the action's CLI, run on it, publishes 12 and refuses none.
+
+### 4.4 End to end, nothing opened
+
+- [ ] `quizdock/quizdock-store-samples` created from the template, its workflow on the lot 4.2 branch of the action.
+- [ ] Its release `quizzes` holds 12 zips and `index.json`.
+- [ ] A trial registry on a branch of quizdock-store; `main`'s stays empty.
+- [ ] On the dev stack, with `QUIZ_STORE_URL` on the trial registry: the 12 listed and filtered, slides previewed
+  with their layouts, a copy identical to the sample (same API output) and played, the report link right.
+- [ ] Afterwards: `QUIZ_STORE_URL` removed from the dev stack, the trial branch deleted.
+
+### 4.5 A QuizDock release with 4.1
+
+- [ ] Without it, released instances cannot read v10 and v11 quizzes. Version, tag and notes: the maintainer's call.
+
+### 4.6 Checks with a brand-new GitHub account
 
 Only a real new account can tell (the maintainer runs them):
 
@@ -118,22 +155,33 @@ Only a real new account can tell (the maintainer runs them):
 - [ ] Whether two-factor authentication is required at once or after a grace period, for an account that pushes.
 - [ ] After sign-up, GitHub brings the user back to the page they came from.
 - [ ] Whether *Use this template* proposes the template's name or leaves it empty (the guide assumes the author
-  types `quizdock-extensions`).
+  types `quizdock-store-collection`).
 
-Each answer updates the guide (`CONTRIBUTING.md`) and the ticked list in quizdock-store's specification.
+Each answer updates the guide (`CONTRIBUTING.md`), the template's README and the ticked list in quizdock-store's
+specification.
 
-### 4.4 Opening
+### 4.6b The store on the site
 
-- [ ] Remove "submissions are not open yet" from quizdock-store's README and guide.
-- [ ] Post the rewritten text of #21: the model, the contract between the repositories (the JSON Schema), the
-  app-side list.
-- [ ] Seed the registry with the sample quizzes (CC BY), published from a repository of the project, so the
-  catalogue is not empty on day one.
-- [ ] Mention the store on the website and in the README, as what a host gains (no protocol names there).
+- [ ] `quizdock.github.io/store`, built from `registry.json` and the indexes: each quiz's language, tags, licence,
+  author and source; a *Publish* part relaying the guide.
+- [ ] The same build writes `quizdock.github.io/store.json`, the merged catalogue; instances do not read it.
+- [ ] Rebuilt daily, and when `registry.json` changes. No call to a registry from a visitor's browser.
+- [ ] A source that cannot be reached does not fail the build.
 
-### 4.5 After opening
+### 4.7 Opening
 
-- [ ] Robustness at scale: a repository with many quizzes, quizzes near 20 MB, GitHub API limits on assets.
+- [ ] `quizdock-store-samples` added to `registry.json`.
+- [ ] "Submissions are not open yet" and "(in preparation)" removed from the store's repositories.
+- [ ] quizdock-store's specification says `QUIZ_STORE_URL` is off by default, and the value that turns it on.
+- [ ] The `/store` page online; the store mentioned on the website and in the README, as what a host gains (no
+  protocol names there).
+- [ ] The rewritten text of #21 posted by the maintainer.
+
+### 4.8 After opening
+
+- [ ] Themes in QuizDock's community page.
+- [ ] Robustness at scale: a repository with many quizzes, quizzes near 20 MB, GitHub API limits on assets. If many
+  sources slow the page, QuizDock may read `store.json`, re-reading the source's index for the sha256 at copy time.
 - [ ] Practise the review procedure on the first registrations and adjust the form.
 - [ ] Watch the load of moderation: one maintainer for now.
 
