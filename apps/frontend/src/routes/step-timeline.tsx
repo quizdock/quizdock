@@ -22,6 +22,7 @@ import { cn } from '@/lib/utils';
 import type { StepView } from '@quiz-dock/contracts';
 import { mediaControllerDescribe } from '../api/generated/media/media';
 import type { StepTimeline as Model, TimelineElement, TimelinePhase } from './step-timeline-model';
+import { formatSeconds } from '@/lib/format';
 
 /** Heights of the rows, in px: the elements are laid over them. */
 const ROW = { time: 18, channel: 26, gap: 3 } as const;
@@ -141,8 +142,8 @@ export function StepTimeline({
           {model.actualS === null
             ? t('timeline.manualShort')
             : stretched
-              ? `${model.minimumS} s → ${model.actualS} s`
-              : `${model.minimumS} s`}
+              ? `${formatSeconds(model.minimumS)} → ${formatSeconds(model.actualS)}`
+              : formatSeconds(model.minimumS)}
         </Chip>
         {conflicts.length > 0 ? (
           <Chip
@@ -154,10 +155,10 @@ export function StepTimeline({
           </Chip>
         ) : null}
         {knownEnd === undefined ? (
-          <Chip tip={t('timeline.total', { seconds: round(T) })}>{round(T)} s</Chip>
+          <Chip tip={t('timeline.total', { seconds: round(T) })}>{formatSeconds(round(T))}</Chip>
         ) : (
           <Chip tip={t('timeline.totalOpen', { seconds: round(knownEnd) })}>
-            {`${round(knownEnd)} s + ${t('timeline.manualShort')}`}
+            {`${formatSeconds(round(knownEnd))} + ${t('timeline.manualShort')}`}
           </Chip>
         )}
         {edit ? (
@@ -250,7 +251,7 @@ export function StepTimeline({
                 )}
                 style={{ left: pct(s) }}
               >
-                {i === ticks.length - 1 ? `${round(s)} s` : s}
+                {i === ticks.length - 1 ? formatSeconds(round(s)) : s}
               </span>
             ))}
           </div>
@@ -557,7 +558,7 @@ function Phase({ phase, pct }: { phase: TimelinePhase; pct: (s: number) => strin
           );
   const text =
     phase.kind === 'answers' || phase.kind === 'display' || phase.kind === 'answer'
-      ? `${len} s`
+      ? formatSeconds(len)
       : phase.kind === 'stretch'
         ? `+${len}`
         : phase.kind === 'manual' || phase.kind === 'answerManual'
@@ -758,7 +759,7 @@ function StepList({ model, edit }: { model: Model; edit: TimelineEditing }) {
       name: t('timeline.list.flow'),
       channels: ['time'],
       from: 0,
-      length: `${round(model.totalS)} s`,
+      length: formatSeconds(round(model.totalS)),
       note: model.phases
         .map((p) => t(`timeline.phase.${p.kind}`, { seconds: round(p.to - p.from) }))
         .join(' · '),
@@ -782,7 +783,7 @@ function StepList({ model, edit }: { model: Model; edit: TimelineEditing }) {
         length:
           seconds === null
             ? t('timeline.list.untilEnd', { seconds: round(end(e)) })
-            : `${seconds} s`,
+            : formatSeconds(seconds),
         note: stretches
           ? `${tip} · ${t('timeline.list.stretches', { seconds: round(stretch.to - stretch.from) })}`
           : tip,
@@ -849,7 +850,7 @@ function StepList({ model, edit }: { model: Model; edit: TimelineEditing }) {
                   ))}
                 </span>
               </td>
-              <td className="px-2 py-1.5">{round(r.from)} s</td>
+              <td className="px-2 py-1.5">{formatSeconds(round(r.from))}</td>
               <td className="px-2 py-1.5">{r.length}</td>
               <td className="px-2 py-1.5">{r.note}</td>
               <td className="px-2 py-1.5 text-right">

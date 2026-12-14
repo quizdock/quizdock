@@ -65,5 +65,6 @@
     "backHome": "Ana sayfaya dön"
   },
   "stale": "Yeniden okunamadı: gösterilen son okumadır.",
-  "retry": "Yeniden dene"
+  "retry": "Yeniden dene",
+  "labelValue": "{{label}}: {{value}}"
 }

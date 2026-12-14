@@ -35,7 +35,7 @@ import { sessionDetailRoute, sessionPlayerRoute, sessionsRoute } from '../router
 import { ListSkeleton, LoadFailed, PageLoading } from '@/components/ui/loading';
 import { PageTitle } from '@/components/ui/page-title';
 import { EmptyState } from '@/components/ui/empty-state';
-import { formatPercent } from '@/lib/format';
+import { formatPercent, formatSeconds } from '@/lib/format';
 
 function statusLabel(t: TFunction, status: string): string {
   return t(`status.${status}`, { defaultValue: status });
@@ -71,7 +71,7 @@ export function fmtDuration(t: TFunction, startISO: string, endISO: string): str
 }
 
 const pct = (rate: number | null) => (rate === null ? '—' : formatPercent(rate));
-const seconds = (ms: number | null) => (ms === null ? '—' : `${(ms / 1000).toFixed(1)} s`);
+const seconds = (ms: number | null) => (ms === null ? '—' : formatSeconds(ms / 1000, undefined, 1));
 
 // ── Liste de l'historique ────────────────────────────────────────────────────
 export function SessionsPage() {

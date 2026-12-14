@@ -35,6 +35,7 @@ import { Disclosure } from '@/components/ui/disclosure';
 import { StepDrawer, revealDrawer } from './step-form';
 import { useStepLayout } from './step-layout';
 import { type PreviewStep, previewSteps } from './step-view';
+import { formatSeconds } from '@/lib/format';
 
 /**
  * The question's timeline, where its media are added and its flow set
@@ -389,7 +390,7 @@ export function QuestionFlowSection({
       <Disclosure
         defaultOpen={roomy}
         title={t('timeline.questionSettings')}
-        value={`${timeLimitS} s`}
+        value={formatSeconds(timeLimitS)}
       >
         <QuestionTimingFields
           form={form}

@@ -24,6 +24,7 @@ import { QuizVariables, StepStage, slideQuizFieldsOf } from './quiz-stage-previe
 import { QuestionProperties, SlideProperties } from './step-properties';
 import { PageTitle } from '@/components/ui/page-title';
 import { EmptyState } from '@/components/ui/empty-state';
+import { formatSeconds } from '@/lib/format';
 
 /**
  * A quiz the caller may read but not change: one another host shares with the
@@ -138,9 +139,9 @@ export function QuizReadOnly({ quiz }: { quiz: QuizDetailDto }) {
                   ? `${t('slides.kind')} · ${
                       item.slide.displayDelayS === 0
                         ? t('slides.durationManual')
-                        : `${item.slide.displayDelayS ?? DEFAULT_SLIDE_SECONDS} s`
+                        : formatSeconds(item.slide.displayDelayS ?? DEFAULT_SLIDE_SECONDS)
                     }`
-                  : `${t(`questionType.${item.question.type}`, { defaultValue: item.question.type })} · ${item.question.timeLimitS} s`;
+                  : `${t(`questionType.${item.question.type}`, { defaultValue: item.question.type })} · ${formatSeconds(item.question.timeLimitS)}`;
                 return (
                   <li key={item.id}>
                     <button

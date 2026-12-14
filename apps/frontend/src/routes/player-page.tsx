@@ -30,7 +30,7 @@ import { ScreenSurface } from './screen-page';
 import { type FormEvent, useContext, useEffect, useState } from 'react';
 import { VariablesContext } from '@/lib/variables';
 import { createPortal } from 'react-dom';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Markdown } from '@/components/markdown';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -759,11 +759,12 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
             <h2 className="text-[1.5em] font-bold">{t('player.podium')}</h2>
             {view.podium?.you ? (
               <p className="text-lg">
-                {t('player.yourRank')}{' '}
-                <span className="font-semibold">
-                  {t('player.rankValue', { rank: view.podium.you.rank })}
-                </span>{' '}
-                {t('player.podiumScore', { score: view.podium.you.score })}
+                <Trans
+                  t={t}
+                  i18nKey="player.rankLine"
+                  values={{ rank: view.podium.you.rank, score: view.podium.you.score }}
+                  components={{ b: <span className="font-semibold" /> }}
+                />
               </p>
             ) : null}
             {roomLine}
@@ -858,11 +859,15 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
         {view.reveal?.answerExplanation ? <AnswerExplanation reveal={view.reveal} /> : null}
         {you ? (
           <p className="w-full border-t pt-[1em] text-[1.5em]">
-            {t('player.yourRankShort')}{' '}
-            <span className="font-bold">{t('player.rankValue', { rank: you.rank })}</span>
-            <span className="text-muted-foreground">
-              {t('player.scoreValue', { score: you.score })}
-            </span>
+            <Trans
+              t={t}
+              i18nKey="player.rankLineShort"
+              values={{ rank: you.rank, score: you.score }}
+              components={{
+                b: <span className="font-bold" />,
+                muted: <span className="text-muted-foreground" />,
+              }}
+            />
           </p>
         ) : r ? (
           <p className="text-muted-foreground">{t('player.rank', { rank: r.rank })}</p>

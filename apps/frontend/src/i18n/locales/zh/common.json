@@ -65,5 +65,6 @@
     "backHome": "返回首页"
   },
   "stale": "无法重新读取：显示的是上一次读取的内容。",
-  "retry": "重试"
+  "retry": "重试",
+  "labelValue": "{{label}}：{{value}}"
 }

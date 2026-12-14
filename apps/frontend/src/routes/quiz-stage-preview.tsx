@@ -31,6 +31,7 @@ import { VariablesContext } from '@/lib/variables';
 import { capsOf } from '@/steps/step-caps';
 import { answerModeEditor } from './answer-mode-editors';
 import { answerModeModel } from './answer-mode-model';
+import { formatSeconds } from '@/lib/format';
 
 /**
  * A quiz's steps as they will show, still: what the preview walks through and
@@ -197,7 +198,7 @@ function QuestionBody({ question }: { question: QuizDetailDtoQuestionsItem }) {
       <Markdown role="heading" aria-level={2} className="text-4xl font-semibold">
         {question.prompt}
       </Markdown>
-      <div className="text-muted-foreground text-xl">⏱ {question.timeLimitS} s</div>
+      <div className="text-muted-foreground text-xl">⏱ {formatSeconds(question.timeLimitS)}</div>
 
       {question.options.length > 0 && (
         <ul className="grid w-full grid-cols-2 gap-4 text-left">
@@ -265,7 +266,9 @@ function ImageChoicePreview({ question }: { question: QuizDetailDtoQuestionsItem
         >
           {question.prompt}
         </Markdown>
-        <div className="text-muted-foreground shrink-0 text-xl">⏱ {question.timeLimitS} s</div>
+        <div className="text-muted-foreground shrink-0 text-xl">
+          ⏱ {formatSeconds(question.timeLimitS)}
+        </div>
       </div>
       <div className="text-muted-foreground shrink-0 text-sm tracking-wide uppercase">
         {t(`questionType.${question.type}`)}

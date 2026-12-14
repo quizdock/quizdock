@@ -65,5 +65,6 @@
     "backHome": "Zpět na úvod"
   },
   "stale": "Data se nepodařilo znovu načíst: zobrazuje se poslední načtený stav.",
-  "retry": "Zkusit znovu"
+  "retry": "Zkusit znovu",
+  "labelValue": "{{label}}: {{value}}"
 }

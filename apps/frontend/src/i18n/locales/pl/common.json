@@ -65,5 +65,6 @@
     "backHome": "Wróć na stronę główną"
   },
   "stale": "Nie udało się odczytać ponownie: widać ostatni odczyt.",
-  "retry": "Spróbuj ponownie"
+  "retry": "Spróbuj ponownie",
+  "labelValue": "{{label}}: {{value}}"
 }
