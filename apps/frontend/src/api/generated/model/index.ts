@@ -345,6 +345,8 @@ export * from './storeEntryDtoFirstGradient';
 export * from './storeEntryDtoFirstKind';
 export * from './storeEntryDtoFirstSlide';
 export * from './storeEntryDtoFirstSlideBackground';
+export * from './storeEntryDtoFirstSlideImage';
+export * from './storeEntryDtoFirstSlidePosition';
 export * from './storeEntryDtoFirstSlideTextTone';
 export * from './storePreviewDto';
 export * from './storePreviewDtoAuthor';

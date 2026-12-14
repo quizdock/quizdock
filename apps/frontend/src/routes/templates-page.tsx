@@ -1,4 +1,5 @@
 import {
+  type MediaPosition,
   type SlideBackground,
   type SlideBlock,
   fillVariables,
@@ -330,6 +331,9 @@ export interface ServedSlide {
   background: SlideBackground | null;
   textTone: 'light' | 'dark';
   textOutline: boolean;
+  /** Its own picture, and where it sits against its blocks. */
+  image: { url: string; alt: string | null } | null;
+  position: MediaPosition;
 }
 
 /**
@@ -357,6 +361,8 @@ export function TemplateSlide({
             textTone: slide.textTone,
             textOutline: slide.textOutline,
             displayDelayS: null,
+            image: slide.image,
+            position: slide.position,
           }}
         />
       </VariablesContext.Provider>

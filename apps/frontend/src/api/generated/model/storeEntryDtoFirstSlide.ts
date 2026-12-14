@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { StoreEntryDtoFirstSlideBackground } from './storeEntryDtoFirstSlideBackground';
+import type { StoreEntryDtoFirstSlideImage } from './storeEntryDtoFirstSlideImage';
+import type { StoreEntryDtoFirstSlidePosition } from './storeEntryDtoFirstSlidePosition';
 import type { StoreEntryDtoFirstSlideTextTone } from './storeEntryDtoFirstSlideTextTone';
 
 /**
@@ -16,4 +18,7 @@ export type StoreEntryDtoFirstSlide = {
   background: StoreEntryDtoFirstSlideBackground;
   textTone: StoreEntryDtoFirstSlideTextTone;
   textOutline: boolean;
+  /** @nullable */
+  image: StoreEntryDtoFirstSlideImage;
+  position: StoreEntryDtoFirstSlidePosition;
 } | null;
