@@ -121,10 +121,11 @@ lot 6b needs 4; lot 7 needs 4, 5, 6 and 6b. Themes come after the opening (lot 8
 
 ### 4.2 The action reads the published schemas
 
-- [ ] `publish-action/schema/` holds QuizDock's `schema/` files at the latest release tag, `SOURCE.md` naming it;
+- [x] `publish-action/schema/` holds QuizDock's `schema/` files at the latest release tag, `SOURCE.md` naming it;
   the supported version is the newest file's.
-- [ ] CI checks the copies are identical to the tag's.
-- [ ] A real v11 manifest (a sample) in the action's tests; `dist/` rebuilt.
+- [x] CI checks the copies are identical to the tag's.
+- [x] A real v11 manifest (a sample) in the action's tests; `dist/` rebuilt.
+- [ ] The branch `feat/published-schemas` merged into the store's `main`; the samples' workflow back on `@main`.
 
 ### 4.3 The samples publishable as they are
 
@@ -135,11 +136,13 @@ lot 6b needs 4; lot 7 needs 4, 5, 6 and 6b. Themes come after the opening (lot 8
 
 ### 4.4 End to end, nothing opened
 
-- [ ] `quizdock/quizdock-store-samples` created from the template, its workflow on the lot 4.2 branch of the action.
-- [ ] Its release `quizzes` holds 12 zips and `index.json`.
-- [ ] A trial registry on a branch of quizdock-store; `main`'s stays empty.
-- [ ] On the dev stack, with `QUIZ_STORE_URL` on the trial registry: the 12 listed and filtered, slides previewed
+- [x] `quizdock/quizdock-store-samples` created from the template, its workflow on the lot 4.2 branch of the action.
+- [x] Its release `quizzes` holds 12 zips and `index.json`.
+- [x] A trial registry on a branch of quizdock-store (`trial/registry`); `main`'s stays empty.
+- [x] On the dev stack, with `QUIZ_STORE_URL` on the trial registry: the 12 listed and filtered, slides previewed
   with their layouts, a copy identical to the sample (same API output) and played, the report link right.
+  Found there: an index entry without a date (`updatedAt: null`, as the action writes for a hand-written bundle)
+  had its whole source refused; fixed in QuizDock, which goes with 4.5.
 - [ ] Afterwards: `QUIZ_STORE_URL` removed from the dev stack, the trial branch deleted.
 
 ### 4.5 A QuizDock release with 4.1
