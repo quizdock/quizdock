@@ -3,10 +3,17 @@
   "version": 11,
   "quiz": {
     "title": "Discover Italy",
+    "slug": "discover-italy",
     "description": "Sample quiz — geography, history and culture of Italy.",
     "language": "en",
     "license": "CC-BY-4.0",
-    "revision": 7,
+    "tags": [
+      "geography",
+      "history",
+      "culture",
+      "italy"
+    ],
+    "revision": 8,
     "feedbackEnabled": true,
     "cover": null
   },

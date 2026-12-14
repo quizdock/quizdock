@@ -3,10 +3,17 @@
   "version": 11,
   "quiz": {
     "title": "Discover Taiwan",
+    "slug": "discover-taiwan",
     "description": "Sample quiz — geography, history and culture of Taiwan.",
     "language": "en",
     "license": "CC-BY-4.0",
-    "revision": 9,
+    "tags": [
+      "geography",
+      "history",
+      "culture",
+      "taiwan"
+    ],
+    "revision": 10,
     "feedbackEnabled": true,
     "cover": null
   },

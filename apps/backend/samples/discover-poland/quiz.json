@@ -3,10 +3,17 @@
   "version": 11,
   "quiz": {
     "title": "Discover Poland",
+    "slug": "discover-poland",
     "description": "Sample quiz — geography, history and culture of Poland.",
     "language": "en",
     "license": "CC-BY-4.0",
-    "revision": 7,
+    "tags": [
+      "geography",
+      "history",
+      "culture",
+      "poland"
+    ],
+    "revision": 8,
     "feedbackEnabled": true,
     "cover": null
   },

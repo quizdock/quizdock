@@ -3,10 +3,17 @@
   "version": 11,
   "quiz": {
     "title": "Discover France",
+    "slug": "discover-france",
     "description": "Sample quiz — geography, history and culture of France.",
     "language": "en",
     "license": "CC-BY-4.0",
-    "revision": 9,
+    "tags": [
+      "geography",
+      "history",
+      "culture",
+      "france"
+    ],
+    "revision": 10,
     "feedbackEnabled": true,
     "cover": null
   },

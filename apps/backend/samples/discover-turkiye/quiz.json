@@ -3,10 +3,17 @@
   "version": 11,
   "quiz": {
     "title": "Discover Türkiye",
+    "slug": "discover-turkiye",
     "description": "Sample quiz — geography, history and culture of Türkiye.",
     "language": "en",
     "license": "CC-BY-4.0",
-    "revision": 9,
+    "tags": [
+      "geography",
+      "history",
+      "culture",
+      "turkiye"
+    ],
+    "revision": 10,
     "feedbackEnabled": true,
     "cover": null
   },

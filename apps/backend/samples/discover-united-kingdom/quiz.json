@@ -3,10 +3,17 @@
   "version": 11,
   "quiz": {
     "title": "Discover the United Kingdom",
+    "slug": "discover-united-kingdom",
     "description": "Sample quiz — geography, history and culture of the United Kingdom.",
     "language": "en",
     "license": "CC-BY-4.0",
-    "revision": 7,
+    "tags": [
+      "geography",
+      "history",
+      "culture",
+      "united-kingdom"
+    ],
+    "revision": 8,
     "feedbackEnabled": true,
     "cover": null
   },

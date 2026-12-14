@@ -3,10 +3,17 @@
   "version": 11,
   "quiz": {
     "title": "Discover Russia",
+    "slug": "discover-russia",
     "description": "Sample quiz — geography, history and culture of Russia.",
     "language": "en",
     "license": "CC-BY-4.0",
-    "revision": 7,
+    "tags": [
+      "geography",
+      "history",
+      "culture",
+      "russia"
+    ],
+    "revision": 8,
     "feedbackEnabled": true,
     "cover": null
   },
