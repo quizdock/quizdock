@@ -125,7 +125,7 @@ lot 6b needs 4; lot 7 needs 4, 5, 6 and 6b. Themes come after the opening (lot 8
   the supported version is the newest file's.
 - [x] CI checks the copies are identical to the tag's.
 - [x] A real v11 manifest (a sample) in the action's tests; `dist/` rebuilt.
-- [ ] The branch `feat/published-schemas` merged into the store's `main`; the samples' workflow back on `@main`.
+- [x] The branch `feat/published-schemas` merged into the store's `main`; the samples' workflow back on `@main`.
 
 ### 4.3 The samples publishable as they are
 
