@@ -59,7 +59,7 @@ export function UpdateNotice() {
 }
 
 /**
- * The newer release: which one, what to read before, what changes, and the
+ * The newer release: which one, what it brings in a sentence, what to read before, what changes, and the
  * command that installs it on the server — the web installs nothing. The
  * notice and the health page's Version card show the same.
  */
@@ -97,6 +97,8 @@ export function UpdateDetails({
         <span className="font-medium">{t('update.available', { version: latest.version })}</span>{' '}
         <span className="text-muted-foreground">{t('update.running', { current, date })}</span>
       </p>
+      {/* The release's own words, as written in its notes: plain, in their language. */}
+      {latest.announcement ? <p className="break-words">{latest.announcement}</p> : null}
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-muted-foreground">{t('update.command')}</span>
         <code className="bg-background max-w-full overflow-x-auto rounded-sm border px-2 py-1 text-xs select-all">

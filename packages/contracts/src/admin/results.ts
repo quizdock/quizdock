@@ -112,6 +112,12 @@ export interface LatestRelease {
   version: string;
   publishedAt: string;
   url: string;
+  /**
+   * What the release brings, in a sentence or two: the notes' opening lines, before
+   * their first heading, as plain text. Empty when the notes open on a heading, and
+   * absent from an answer kept since a release that did not read it.
+   */
+  announcement?: string;
   /** Its changes (*What's Changed*), one line each, without their author and link. */
   changes: string[];
   /** What to know before upgrading (*Upgrading*), Markdown inline, one item each. */

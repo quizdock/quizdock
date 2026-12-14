@@ -11,6 +11,8 @@ export const RETRY_AFTER_S = 60 * 60;
 const CACHE_KEY = 'version:latest';
 const TIMEOUT_MS = 5_000;
 const MAX_ITEMS = 40;
+/** An announcement is a sentence or two: past this, it is cut at a word. */
+export const ANNOUNCEMENT_MAX = 280;
 
 /** Where the answer is kept: Redis. */
 export interface ReleaseCache {
@@ -62,6 +64,31 @@ export function releaseItems(body: string): Pick<LatestRelease, 'changes' | 'upg
   return { changes, upgrading };
 }
 
+/**
+ * A release's announcement: what its notes say before their first heading, as
+ * one line of plain text. Marks of Markdown are dropped (a link keeps its text),
+ * nothing is laid out, and what runs past `ANNOUNCEMENT_MAX` is cut at a word.
+ */
+export function releaseAnnouncement(body: string): string {
+  const lines: string[] = [];
+  for (const raw of body.replace(/<!--[\s\S]*?-->/g, '').split(/\r?\n/)) {
+    if (/^#{1,6}\s/.test(raw)) break;
+    lines.push(raw.replace(/^\s*(?:>\s*)*(?:[*+-]\s+|\d+[.)]\s+)?/, ''));
+  }
+  const text = lines
+    .join(' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/<[^>]+>/g, '')
+    .replace(/(\*\*|__|~~|`)/g, '')
+    .replace(/(^|\s)[*_](\S(?:.*?\S)?)[*_](?=[\s.,;:!?)]|$)/g, '$1$2')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (text.length <= ANNOUNCEMENT_MAX) return text;
+  const cut = text.slice(0, ANNOUNCEMENT_MAX);
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), 1)).replace(/[\s.,;:]+$/, '')}…`;
+}
+
 /** GitHub's answer as a release, or `null` when it is not a stable one. */
 export function readRelease(json: unknown): LatestRelease | null {
   const r = json as Record<string, unknown> | null;
@@ -72,6 +99,7 @@ export function readRelease(json: unknown): LatestRelease | null {
     version: tag.replace(/^v/, ''),
     publishedAt: typeof r.published_at === 'string' ? r.published_at : '',
     url: typeof r.html_url === 'string' ? r.html_url : '',
+    announcement: releaseAnnouncement(typeof r.body === 'string' ? r.body : ''),
     ...releaseItems(typeof r.body === 'string' ? r.body : ''),
   };
 }
@@ -148,8 +176,10 @@ export async function versionStatus(
   else if (!release) out.line('Latest stable: none published.');
   else {
     out.line(`Latest stable: ${release.version}`);
-    if (updateAvailable) out.warn(`Update available: ./quizdock upgrade ${release.version}`);
-    else if (current === 'dev') out.line('A development build: not compared.');
+    if (updateAvailable) {
+      if (release.announcement) out.line(release.announcement);
+      out.warn(`Update available: ./quizdock upgrade ${release.version}`);
+    } else if (current === 'dev') out.line('A development build: not compared.');
     else out.ok('Up to date.');
   }
   return {

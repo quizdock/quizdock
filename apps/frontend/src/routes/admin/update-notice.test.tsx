@@ -50,6 +50,18 @@ describe('UpdateNotice', () => {
     expect(screen.getByText('feat(store): add optional community catalogue')).toBeInTheDocument();
   });
 
+  it("shows the release's announcement as plain text, and nothing when it has none", async () => {
+    show(status());
+    await screen.findByText('QuizDock 0.13.0 est disponible.');
+    expect(screen.queryByText(/redesigned/)).not.toBeInTheDocument();
+  });
+
+  it('shows the announcement the release carries', async () => {
+    const base = status().result.data;
+    show(status({ latest: { ...base.latest, announcement: 'The **editor** is redesigned.' } }));
+    expect(await screen.findByText('The **editor** is redesigned.')).toBeInTheDocument();
+  });
+
   it('hides a version until a newer one is out', async () => {
     show(status());
     fireEvent.click(
