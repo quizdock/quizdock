@@ -116,6 +116,9 @@ describe('Kahoot spreadsheet', () => {
     const step = { create: jest.fn() };
     const prisma = {
       $transaction: jest.fn(async (fn: (tx: unknown) => unknown) => fn({ quiz: { create }, step })),
+      // No earlier import of this file, and its origin kept once made.
+      quiz: { findMany: jest.fn().mockResolvedValue([]), update: jest.fn().mockResolvedValue({}) },
+      step: { findMany: jest.fn().mockResolvedValue([]) },
     };
     const media = { upload: jest.fn() };
     const service = new QuizPortableService(
