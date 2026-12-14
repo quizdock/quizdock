@@ -1,7 +1,7 @@
 #!/bin/sh
 # Writes the sample quizzes as a store collection's quizzes/ folder: one
 # <slug>.quizdock/ folder per sample, its quiz.json and its media, as an unzipped
-# Export for publication, plus its preview.png for the store's cards. Run at each release into quizdock/quizdock-store-samples,
+# Export for publication, plus its preview.webp for the store's cards. Run at each release into quizdock/quizdock-store-samples,
 # whose publication action then checks them, zips them and lists them.
 #
 #   tools/publish-samples/run.sh <collection-dir>

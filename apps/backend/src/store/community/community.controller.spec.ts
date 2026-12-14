@@ -14,7 +14,7 @@ describe('community host access', () => {
     list: jest.fn().mockResolvedValue({ enabled: true, entries: [], unavailable: [] }),
     preview: jest.fn().mockResolvedValue({ title: 'Quiz' }),
     readMedia: jest.fn().mockResolvedValue({ bytes: Buffer.from('image'), mime: 'image/png' }),
-    readPicture: jest.fn().mockResolvedValue(Buffer.from('image')),
+    readPicture: jest.fn().mockResolvedValue({ bytes: Buffer.from('image'), mime: 'image/webp' }),
     take: jest.fn().mockResolvedValue({ id: 'draft' }),
   };
   beforeAll(async () => {
