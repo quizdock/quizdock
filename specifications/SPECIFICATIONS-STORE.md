@@ -186,6 +186,11 @@ specification.
 - [ ] Themes in QuizDock's community page.
 - [ ] Robustness at scale: a repository with many quizzes, quizzes near 20 MB, GitHub API limits on assets. If many
   sources slow the page, QuizDock may read `store.json`, re-reading the source's index for the sha256 at copy time.
+  Tried locally (2026-12-14): 501 quizzes built in 15 s, an index of 330 kB; a quiz just under 20 MB published,
+  just over refused with what to do. Two defects fixed: the action published past the 500 quizzes QuizDock reads
+  from one source, which made the whole collection vanish (the store's branch `fix/collection-limit`); a source
+  without a homepage or an issues page was refused whole (QuizDock). Not tried: GitHub's API limits when
+  hundreds of assets are uploaded in one run, and its 1,000 assets per release.
 - [ ] Practise the review procedure on the first registrations and adjust the form.
 - [ ] Watch the load of moderation: one maintainer for now.
 
