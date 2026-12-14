@@ -65,5 +65,6 @@
     "backHome": "Back to home"
   },
   "stale": "Could not read again: what is shown is the last reading.",
-  "retry": "Try again"
+  "retry": "Try again",
+  "labelValue": "{{label}}: {{value}}"
 }

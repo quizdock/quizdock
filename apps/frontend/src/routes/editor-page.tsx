@@ -124,6 +124,7 @@ import { CheckboxField } from '@/components/ui/checkbox-field';
 import { clearDraft, formDraftKey } from '@/lib/draft-store';
 import { StaleNotice } from '@/components/ui/stale-notice';
 import { EmptyState } from '@/components/ui/empty-state';
+import { formatSeconds } from '@/lib/format';
 
 /**
  * The page has two columns, and they are the same from top to bottom: the
@@ -1321,9 +1322,9 @@ function ItemRow({
     ? `${t('slides.kind')} · ${
         item.slide.displayDelayS === 0
           ? t('slides.durationManual')
-          : `${item.slide.displayDelayS ?? DEFAULT_SLIDE_SECONDS} s`
+          : formatSeconds(item.slide.displayDelayS ?? DEFAULT_SLIDE_SECONDS)
       }`
-    : `${t(`questionType.${item.question.type}`, { defaultValue: item.question.type })} · ${item.question.timeLimitS} s`;
+    : `${t(`questionType.${item.question.type}`, { defaultValue: item.question.type })} · ${formatSeconds(item.question.timeLimitS)}`;
   return (
     <div
       className={cn(

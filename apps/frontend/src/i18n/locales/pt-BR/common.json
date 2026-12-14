@@ -65,5 +65,6 @@
     "backHome": "Voltar à página inicial"
   },
   "stale": "Não foi possível ler novamente: o que está exibido é a última leitura.",
-  "retry": "Tentar novamente"
+  "retry": "Tentar novamente",
+  "labelValue": "{{label}}: {{value}}"
 }

@@ -12,6 +12,7 @@ import { capsOf } from '@/steps/step-caps';
 import { answerModeEditor } from './answer-mode-editors';
 import { answerModeModel } from './answer-mode-model';
 import { PropertyRow as Row } from './property-row';
+import { formatSeconds } from '@/lib/format';
 
 /**
  * How a question is run, read-only: its type and what it means, its answers and
@@ -105,7 +106,10 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
           {t(`questionForm.pointsMode.${q.pointsMode}`, { defaultValue: q.pointsMode })}
           {scoringLabel ? (
             <span className="text-muted-foreground block text-xs">
-              {t('questionForm.scoringLabel')} : {scoringLabel}
+              {t('common:labelValue', {
+                label: t('questionForm.scoringLabel'),
+                value: scoringLabel,
+              })}
               {` — ${t(`questionForm.scoringHelp.${q.type}.${q.scoring}`, { defaultValue: '' })}`}
             </span>
           ) : null}
@@ -120,12 +124,14 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
           </span>
         ) : null}
         <span className="text-muted-foreground block text-xs">
-          {t('questionForm.revealDelayLabel')} :{' '}
-          {q.revealDelayS
-            ? `${q.revealDelayS} s`
-            : appConfig.autoAdvanceS
-              ? t('questionForm.revealDelayAutoValue', { seconds: appConfig.autoAdvanceS })
-              : t('questionForm.revealDelayPlaceholder')}
+          {t('common:labelValue', {
+            label: t('questionForm.revealDelayLabel'),
+            value: q.revealDelayS
+              ? formatSeconds(q.revealDelayS)
+              : appConfig.autoAdvanceS
+                ? t('questionForm.revealDelayAutoValue', { seconds: appConfig.autoAdvanceS })
+                : t('questionForm.revealDelayPlaceholder'),
+          })}
         </span>
       </Row>
 
@@ -135,14 +141,17 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
             media.visual?.kind === 'image' ? t('media.kindImage') : null,
             media.visual?.kind === 'video' ? t('media.kindVideo') : null,
             media.audio
-              ? `${t('media.audioLabel')} (${Math.round(media.audio.durationMs / 1000)} s)`
+              ? `${t('media.audioLabel')} (${formatSeconds(Math.round(media.audio.durationMs / 1000))})`
               : null,
           ]
             .filter(Boolean)
             .join(' · ')}
           {media.audio ? (
             <span className="text-muted-foreground block text-xs">
-              {`${t('questionForm.waveformSizeLabel')} : ${t(`questionForm.waveformSize.${q.waveformSize}`)}`}
+              {t('common:labelValue', {
+                label: t('questionForm.waveformSizeLabel'),
+                value: t(`questionForm.waveformSize.${q.waveformSize}`),
+              })}
             </span>
           ) : null}
         </Row>
@@ -199,7 +208,10 @@ export function SlideProperties({ slide: s }: { slide: QuizDetailDtoSlidesItem }
               .join(' · ')}
             {s.audioMediaId ? (
               <span className="text-muted-foreground block text-xs">
-                {`${t('questionForm.waveformSizeLabel')} : ${t(`questionForm.waveformSize.${s.waveformSize}`)}`}
+                {t('common:labelValue', {
+                  label: t('questionForm.waveformSizeLabel'),
+                  value: t(`questionForm.waveformSize.${s.waveformSize}`),
+                })}
               </span>
             ) : null}
           </>

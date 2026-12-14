@@ -68,7 +68,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { createPortal } from 'react-dom';
 import { useSessionState } from '@/lib/use-session-state';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Markdown } from '@/components/markdown';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -120,6 +120,7 @@ import { CheckboxField } from '@/components/ui/checkbox-field';
 import { useHotkeys } from 'react-hotkeys-hook';
 import { capsOf } from '@/steps/step-caps';
 import { RoomReveal } from '../game/answer-modes';
+import { formatSeconds } from '@/lib/format';
 
 /** Boutons d'ajustement du chrono (§8) : retire/ajoute des secondes en direct. */
 const CHRONO_STEPS = [-5, -1, 1, 5] as const;
@@ -1601,7 +1602,7 @@ function OutlineList({
                     ? t('control.slideManual')
                     : t('control.slideAuto', { seconds: s.slide.displayDelayS })
               }`
-            : `${t(`control.types.${s.question.type}`, { defaultValue: s.question.type })} · ${s.question.timeLimitS} s`;
+            : `${t(`control.types.${s.question.type}`, { defaultValue: s.question.type })} · ${formatSeconds(s.question.timeLimitS)}`;
         const body = (
           <>
             <span
@@ -1810,8 +1811,12 @@ function AutoAdvanceCountdown({ deadline, totalMs }: { deadline: number; totalMs
   return (
     <div className="flex flex-col gap-1">
       <span className="text-muted-foreground text-sm">
-        {t('control.autoNextIn')}{' '}
-        <span className="tabular-nums">{Math.ceil(remainingMs / 1000)}</span> {t('control.seconds')}
+        <Trans
+          t={t}
+          i18nKey="control.autoNextInTime"
+          values={{ time: formatSeconds(Math.ceil(remainingMs / 1000)) }}
+          components={{ n: <span className="tabular-nums" /> }}
+        />
       </span>
       <ProgressBar pct={pct} barClassName="bg-primary" />
     </div>

@@ -65,5 +65,6 @@
     "backHome": "Torna alla home"
   },
   "stale": "Impossibile aggiornare: ciò che vedi è l’ultima lettura.",
-  "retry": "Riprova"
+  "retry": "Riprova",
+  "labelValue": "{{label}}: {{value}}"
 }
