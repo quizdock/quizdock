@@ -4,6 +4,109 @@ All notable changes to QuizDock are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com); versions follow
 [Semantic Versioning](https://semver.org). Generated from conventional commits.
 
+## [0.20.0] - 2026-12-13
+
+### Bug Fixes
+
+- The lobby's controls stay in sight, a slide's mark reads, themes keep their names *(console)*
+- Complete pt-PT and pt-BR with the keys added on dev since #307 *(i18n)*
+- Review pass — register, slide, join, typographic apostrophes *(it)*
+- Say partecipanti, keep lobby as sala, typographic quotes *(it)*
+- The theme editor names its effects as the console does *(themes)*
+- A custom time's up sound plays in full when the time runs out *(sounds)*
+- The console fits a phone's width once the quiz starts *(console)*
+- The two migrations without a down, and the audio columns kept *(db)*
+- The refusal of a step a bundle cannot hold has its text *(i18n)*
+- Archive a game whose quiz lost a question while it was played *(game)*
+- A quiz's sequence is written by one writer at a time *(db)*
+- Projecting from another device, the hint says device too *(i18n)*
+- Only a sound is said to stretch the question *(editor)*
+- The saved music errors said in every language *(i18n)*
+- The answers music no longer plays on under the reveal's *(game)*
+- Before starting scrolls under its title *(game)*
+- Before starting, one list instead of two tabs *(game)*
+- The readiness line keeps the primary action on its row *(game)*
+- The room keeps the music channel's level *(game)*
+- The music's add button says audio, as the editor does *(game)*
+- The music panel as seen in the console *(game)*
+
+### Documentation
+
+- The layouts' comment says how a slide's layout is drawn *(contracts)*
+- How a stored snapshot is versioned and read *(live)*
+- The states and the media wait as the engine has them *(live)*
+- The step tables take over by expand and contract *(specs)*
+- An element kind says who triggers it and who sees it *(specs)*
+- The step model is bundle 11, the 50:50 keeping bundle 10 *(specs)*
+- Picture answers choose their arrangement, mirrored on the phone *(specs)*
+- One step model for questions and slides, with registries of types, elements and layouts *(specs)*
+- The console as it is now; screenshots at 1456 px
+- Nothing deleted without the administrator, a list to review *(media)*
+- The loudness target, a setting of the room *(media)*
+- The room's audio settings, in one place *(media)*
+- The music by period is customized in the console *(media)*
+- The background music by period, from the game sounds and the music modes *(media)*
+- The idea box gains a solo mode with an auto host and the rest of #288 *(roadmap)*
+
+### Features
+
+- Add Portuguese (pt-PT and pt-BR) *(i18n)*
+- The question's picture stays, sharp, at the reveal *(live)*
+- A slide takes a layout and is written zone by zone *(editor)*
+- Version 11 carries a slide's layout with its zones *(bundle)*
+- A slide stores its layout and what its zones hold *(slides)*
+- A slide's layout holds its zones, drawn by the blocks it lays out *(contracts)*
+- Version 11 writes a quiz as its steps *(bundle)*
+- A game's snapshot carries the version of its shape *(game)*
+- Registries of step types, element kinds and layouts, with named rules *(contracts)*
+- Columns up to the top, a transport bar, the question as the room sees it *(console)*
+- A slot in the top bar for the page's own tabs; live lobbies in the menu on a phone *(nav)*
+- The hint and the 50:50 have their own effects *(sounds)*
+- The timeline's add button says what it does *(editor)*
+- Clearing empties the whole timeline, hint and 50:50 too *(editor)*
+- The 50:50 shows on its struck answers alone *(game)*
+- The preview stands on the 50:50 too, its answers struck *(editor)*
+- Unused media deleted only once an administrator confirms *(admin)*
+- The join padlock in green while open, in red once closed *(game)*
+- The screens' language, a lobby setting live during a quiz *(game)*
+- The step list moves a step by its handle or its menu *(editor)*
+- The preview's tools on its title line *(editor)*
+- The quiz settings summaries on a justified grid *(editor)*
+- The quiz settings, one modal with a tab a group *(editor)*
+- Who hears and the sound level, the lobby's settings *(game)*
+- The room's music and effects at one loudness *(game)*
+- Save the room's music under a name, and pick it again *(game)*
+- A Music tab, and every channel's level on the Audio tab *(game)*
+- A volume button beside the room settings, with the projection's meter *(game)*
+- Hear a sound or play a video before picking it *(media)*
+- Customize the music by period, row by row *(game)*
+- The music by period, from the lobby to the podium *(game)*
+- When the background track plays, chosen per room (musicMode) *(game)*
+- A 50:50 strikes the wrong answers the author picks, with its own start and penalty *(hints)*
+- The question's preview stands on its reading, answers, hint or answer *(editor)*
+
+### Refactor
+
+- The form, the properties and the previews ask the answer mode's registries *(editor)*
+- The phone's control and the reveal come from the answer mode's registry *(live)*
+- An element kind is shown and edited from its registry *(frontend)*
+- The screens and the editor read a type's capabilities, not its name *(frontend)*
+- A sequence step is named in one place *(game)*
+- A step's phases are read from its type, one way into a step *(game)*
+- The engine reads one position, a step and its phase *(game)*
+- The engine reads one sequence of steps *(game)*
+- Questions and slides are stored as steps and elements *(db)*
+- One path and one event for the hint family *(game)*
+- Grade and reveal by answer mode, not by type name *(game)*
+- One colour per question type, shared by the timelines and the outline *(ui)*
+
+### Contributors
+
+- Francois Chaussin
+- ramoneees
+- Marián Hlaváč
+- Marián Hlaváč
+
 ## [0.19.0] - 2026-12-07
 
 ### Bug Fixes
