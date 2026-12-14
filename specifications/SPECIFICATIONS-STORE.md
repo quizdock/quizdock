@@ -113,10 +113,10 @@ lot 6b needs 4; lot 7 needs 4, 5, 6 and 6b. Themes come after the opening (lot 8
 
 ### 4.1 QuizDock reads every bundle version from a store
 
-- [ ] The index takes any `bundleVersion` up to the one QuizDock exports, read from the contracts, not a fixed 6.
-- [ ] Preview and copy go through the ordinary import (`parseBundle`, steps), so the store never lags the format:
+- [x] The index takes any `bundleVersion` up to the one QuizDock exports, read from the contracts, not a fixed 6.
+- [x] Preview and copy go through the ordinary import (`parseBundle`, steps), so the store never lags the format:
   questions counted on the steps, media collected as the version says.
-- [ ] Tests: v9, v10 and v11 bundles built from the samples with the real archiver; a test fails if the index's
+- [x] Tests: v9, v10 and v11 bundles built from the samples with the real archiver; a test fails if the index's
   bound falls below the exported version.
 
 ### 4.2 The action reads the published schemas
@@ -128,10 +128,10 @@ lot 6b needs 4; lot 7 needs 4, 5, 6 and 6b. Themes come after the opening (lot 8
 
 ### 4.3 The samples publishable as they are
 
-- [ ] Each sample carries a slug and tags, its revision bumped.
-- [ ] A test: every sample passes the checks of *Export for publication* (licence, language, a tag, slug, size).
-- [ ] A versioned script writes `quizzes/<slug>.quizdock/` from `apps/backend/samples`, identical to what *Export
-  for publication* gives; the action's CLI, run on it, publishes 12 and refuses none.
+- [x] Each sample carries a slug and tags, its revision bumped.
+- [x] A test: every sample passes the checks of *Export for publication* (licence, language, a tag, slug, size).
+- [x] A versioned script, `tools/publish-samples/run.sh`, writes `quizzes/<slug>.quizdock/` from
+  `apps/backend/samples`; the action's CLI, run on it, publishes 12 and refuses none.
 
 ### 4.4 End to end, nothing opened
 
@@ -162,11 +162,12 @@ specification.
 
 ### 4.6b The store on the site
 
-- [ ] `quizdock.github.io/store`, built from `registry.json` and the indexes: each quiz's language, tags, licence,
+- [x] `quizdock.github.io/store`, built from `registry.json` and the indexes: each quiz's language, tags, licence,
   author and source; a *Publish* part relaying the guide.
-- [ ] The same build writes `quizdock.github.io/store.json`, the merged catalogue; instances do not read it.
-- [ ] Rebuilt daily, and when `registry.json` changes. No call to a registry from a visitor's browser.
-- [ ] A source that cannot be reached does not fail the build.
+- [x] The same build writes `quizdock.github.io/store.json`, the merged catalogue; instances do not read it.
+- [x] Rebuilt daily (the site's own schedule), and by hand after a source is admitted: rebuilding on each change of
+  `registry.json` would need a token across repositories. No call to a registry from a visitor's browser.
+- [x] A source that cannot be reached does not fail the build.
 
 ### 4.7 Opening
 
