@@ -66,12 +66,21 @@ export function slideHasSound(slide: SnapshotSlide): boolean {
   return slideSoundMedia(slide) !== null;
 }
 
+/** Whether a question's hint plays a sound: its own, or its video's (SPECIFICATIONS-HINTS). */
+function hintHasSound(q: SnapshotQuestion): boolean {
+  return !!q.hint?.audio || !!q.hint?.video;
+}
+
 /**
- * Whether any question or slide plays a sound or a video: the screens ask for
- * sound, players pick a presence.
+ * Whether any question, hint or slide plays a sound or a video: the screens ask for
+ * sound, players pick a presence. A hint counts: its sound alone needs the projection's
+ * unlocking click as much as a question's.
  */
 export function snapshotHasSound(snapshot: QuizSnapshot): boolean {
-  return snapshot.questions.some(questionHasSound) || snapshot.slides.some(slideHasPlayback);
+  return (
+    snapshot.questions.some((q) => questionHasSound(q) || hintHasSound(q)) ||
+    snapshot.slides.some(slideHasPlayback)
+  );
 }
 
 /** What a snapshot is built from: the quiz, its questions and slides, its owner's name (slides may say `{author}`). */

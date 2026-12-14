@@ -18,6 +18,7 @@ import { clearPosition, readPosition, resumeAt, writePosition } from './media-po
 import { mediaFrame, type Reveal, SIZE_CONTAINER, useRevealStyle } from './media-frame';
 import { Waveform } from './waveform';
 import { serverNow } from '../clock';
+import { editable } from '../editable';
 import { ZoomableImage } from '../live-components';
 
 /**
@@ -685,7 +686,10 @@ export function QuestionMediaStage({
     />
   );
   return (
-    <div className={cn('flex w-full flex-col items-center gap-[0.75em]', className)}>
+    <div
+      {...editable('media')}
+      className={cn('flex w-full flex-col items-center gap-[0.75em]', className)}
+    >
       {visual?.kind === 'image' ? (
         // A revealing picture is not opened over the screen: it would show it sharp.
         zoomable && !revealed ? (

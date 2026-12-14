@@ -52,6 +52,7 @@ export function SortableRow({
   return (
     <Tag
       ref={setNodeRef}
+      data-sortable-id={id}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(className, isDragging && 'bg-background relative z-10 shadow-md')}
     >

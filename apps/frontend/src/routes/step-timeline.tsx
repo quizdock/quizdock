@@ -9,7 +9,10 @@ import {
   RotateCcw,
   Volume2,
 } from 'lucide-react';
-import { type CSSProperties, type ReactNode, useEffect, useState } from 'react';
+import { PANE, PANE_HEAD, PANE_TITLE } from '@/components/ui/pane';
+import { createPortal } from 'react-dom';
+import { useStepLayout } from './step-layout';
+import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useState } from 'react';
 import { type TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -32,6 +35,16 @@ const round = (s: number) => Math.round(s);
 
 /** What the drawer shows: the step's own settings, or one of its elements (one of each kind). */
 export type TimelineSelection = 'time' | TimelineElement['kind'];
+
+/**
+ * Where the preview stands on the step (a question's moment), and how a click on the
+ * timeline moves it: the timeline and the preview show the same instant.
+ */
+export interface TimelinePlayhead {
+  atS: number;
+  /** A click on the ruler or on an empty stretch of a row: the preview goes there. */
+  onSeek: (s: number) => void;
+}
 
 /** The timeline as an editor: its elements and its time row open the drawer. */
 export interface TimelineEditing {
@@ -56,9 +69,22 @@ export interface TimelineEditing {
  * picture, sound — and each element drawn once over the channels it has. With `edit`,
  * it is where the step's media are added, picked and taken away.
  */
-export function StepTimeline({ model, edit }: { model: Model; edit?: TimelineEditing }) {
+export function StepTimeline({
+  model,
+  edit,
+  playhead,
+  fill = false,
+}: {
+  model: Model;
+  edit?: TimelineEditing;
+  playhead?: TimelinePlayhead;
+  /** Its rows grow into the height left under it in its column (`data-step-centre`). */
+  fill?: boolean;
+}) {
   const { t } = useTranslation('editor');
   const T = model.totalS;
+  const channel = useChannelHeight(fill);
+  const { tools } = useStepLayout();
   const pct = (s: number) => `${(Math.min(s, T) / T) * 100}%`;
   const stretched = model.actualS !== null && model.actualS > model.minimumS;
   const [confirmClear, setConfirmClear] = useState(false);
@@ -67,15 +93,38 @@ export function StepTimeline({ model, edit }: { model: Model; edit?: TimelineEdi
   const conflicts = model.elements.filter((e) => e.conflict);
   const [confirmReset, setConfirmReset] = useState(false);
 
+  // A click at x over a row's width: the instant under it.
+  const seek = playhead
+    ? (e: MouseEvent<HTMLElement>) => {
+        if (e.target !== e.currentTarget) return;
+        const box = e.currentTarget.getBoundingClientRect();
+        if (box.width > 0) playhead.onSeek(((e.clientX - box.left) / box.width) * T);
+      }
+    : undefined;
+
   let ticks: number[] = [];
   const step = T > 60 ? 10 : 5;
   for (let s = 0; s <= T - 3; s += step) ticks.push(s);
   ticks = [...ticks, T];
 
   return (
-    <section aria-label={t('timeline.legend')} className="flex flex-col gap-1">
-      <div className="flex items-center gap-1.5 text-xs tabular-nums">
-        <span className="text-muted-foreground mr-1 font-semibold tracking-wider uppercase">
+    <section
+      aria-label={t('timeline.legend')}
+      className={cn('flex flex-col gap-1', fill && cn(PANE, 'min-h-0 flex-1 gap-2 pb-3'))}
+    >
+      <div
+        className={cn(
+          'flex items-center gap-1.5 text-xs tabular-nums',
+          fill && cn(PANE_HEAD, 'gap-1.5'),
+        )}
+      >
+        <span
+          className={
+            fill
+              ? cn(PANE_TITLE, 'mr-1')
+              : 'text-muted-foreground mr-1 font-semibold tracking-wider uppercase'
+          }
+        >
           {t('timeline.legend')}
         </span>
         <Chip
@@ -147,31 +196,51 @@ export function StepTimeline({ model, edit }: { model: Model; edit?: TimelineEdi
                 onClick={edit.layout.open}
               />
             ) : null}
-            {edit.reset ? (
+            {edit.reset && !tools ? (
               <Tool
                 icon={<RotateCcw />}
                 label={t('timeline.reset', { type: edit.reset.type })}
                 onClick={() => setConfirmReset(true)}
               />
             ) : null}
-            {edit.onClear ? (
+            {edit.onClear && !tools ? (
               <Tool
                 icon={<Eraser />}
                 label={t('timeline.clear')}
                 onClick={() => setConfirmClear(true)}
               />
             ) : null}
-            <Tool icon={<Plus />} label={t('timeline.add')} onClick={edit.onAdd} accent labelled />
+            {tools ? null : (
+              <Tool
+                icon={<Plus />}
+                label={t('timeline.add')}
+                onClick={edit.onAdd}
+                accent
+                labelled
+              />
+            )}
           </span>
         ) : null}
       </div>
 
       {edit?.view?.value === 'list' ? (
-        <StepList model={model} edit={edit} />
+        <div className={cn(fill && 'px-3')}>
+          <StepList model={model} edit={edit} />
+        </div>
       ) : (
-        <div className="relative isolate grid grid-cols-[22px_1fr] gap-x-1 select-none">
+        <div
+          ref={channel.ref}
+          className={cn(
+            'relative isolate grid grid-cols-[22px_1fr] gap-x-1 select-none',
+            fill && 'px-3',
+          )}
+        >
           <span />
-          <div className="relative h-3.5">
+          <div
+            data-timeline-ruler
+            className={cn('relative h-3.5', playhead && 'cursor-pointer')}
+            onClick={seek}
+          >
             {ticks.map((s, i) => (
               <span
                 key={s}
@@ -204,15 +273,17 @@ export function StepTimeline({ model, edit }: { model: Model; edit?: TimelineEdi
           </Row>
           <div className="col-span-2" style={{ height: ROW.gap }} />
           <Row color={VISUAL} icon={<Eye />} tip={t('timeline.visualRow')}>
-            <div style={{ height: ROW.channel }} />
+            <div style={{ height: channel.height }} />
           </Row>
           <div className="col-span-2" style={{ height: ROW.gap }} />
           <Row color={AUDIO} icon={<Volume2 />} tip={t('timeline.audioRow')}>
-            <div className="relative" style={{ height: ROW.channel }}>
-              {/* The elements, laid over both channel rows from here. */}
+            <div className="relative" style={{ height: channel.height }}>
+              {/* The elements, laid over both channel rows from here; between them, a click
+                  moves the playhead. */}
               <div
-                className="absolute inset-x-0"
-                style={{ bottom: 0, height: ROW.channel * 2 + ROW.gap }}
+                className={cn('absolute inset-x-0', playhead && 'cursor-pointer')}
+                style={{ bottom: 0, height: channel.height * 2 + ROW.gap }}
+                onClick={seek}
               >
                 {model.elements.map((e, i) => (
                   <Element
@@ -221,6 +292,7 @@ export function StepTimeline({ model, edit }: { model: Model; edit?: TimelineEdi
                     pct={pct}
                     z={i + 1}
                     selected={edit?.selected === e.kind}
+                    rowHeight={channel.height}
                     onSelect={edit ? () => edit.onSelect(e.kind) : undefined}
                   />
                 ))}
@@ -241,6 +313,21 @@ export function StepTimeline({ model, edit }: { model: Model; edit?: TimelineEdi
               />
             ))}
           </div>
+          {playhead ? (
+            // The instant the preview shows: a line across the rows, its head on the ruler.
+            <div
+              className="pointer-events-none absolute inset-y-0 right-0 left-[26px] z-30"
+              aria-hidden
+            >
+              <span
+                data-playhead={playhead.atS}
+                className="bg-primary absolute inset-y-0 w-0.5 -translate-x-1/2 transition-[left]"
+                style={{ left: pct(playhead.atS) }}
+              >
+                <span className="border-t-primary absolute -top-px left-1/2 -translate-x-1/2 border-x-[5px] border-t-[6px] border-x-transparent" />
+              </span>
+            </div>
+          ) : null}
         </div>
       )}
       {edit?.reset ? (
@@ -256,6 +343,40 @@ export function StepTimeline({ model, edit }: { model: Model; edit?: TimelineEdi
           }}
         />
       ) : null}
+      {/* In columns, the actions on all the elements stand on the preview's head, on the
+          right: back to the type's defaults, clear all, add one. */}
+      {edit && tools
+        ? createPortal(
+            <>
+              {edit.reset ? (
+                <Tool
+                  icon={<RotateCcw />}
+                  label={t('timeline.resetConfirm.confirm')}
+                  tip={t('timeline.reset', { type: edit.reset.type })}
+                  onClick={() => setConfirmReset(true)}
+                  labelled
+                />
+              ) : null}
+              {edit.onClear ? (
+                <Tool
+                  icon={<Eraser />}
+                  label={t('timeline.clearAll')}
+                  tip={t('timeline.clear')}
+                  onClick={() => setConfirmClear(true)}
+                  labelled
+                />
+              ) : null}
+              <Tool
+                icon={<Plus />}
+                label={t('timeline.add')}
+                onClick={edit.onAdd}
+                accent
+                labelled
+              />
+            </>,
+            tools,
+          )
+        : null}
       {edit?.onClear ? (
         <ConfirmDialog
           open={confirmClear}
@@ -272,6 +393,42 @@ export function StepTimeline({ model, edit }: { model: Model; edit?: TimelineEdi
       ) : null}
     </section>
   );
+}
+
+/** How tall a channel row grows at most (px), filling its column. */
+const CHANNEL_MAX = 96;
+
+/**
+ * A channel row's height: its own, or, filling its column, what the column leaves under
+ * the timeline's top, shared by its two channel rows (between their own and `CHANNEL_MAX`).
+ */
+function useChannelHeight(fill: boolean) {
+  const [grid, setGrid] = useState<HTMLDivElement | null>(null);
+  const [height, setHeight] = useState<number>(ROW.channel);
+  useEffect(() => {
+    if (!fill || !grid) {
+      setHeight(ROW.channel);
+      return;
+    }
+    const column = grid.closest<HTMLElement>('[data-step-centre]');
+    if (!column) return;
+    const measure = () => {
+      // The column's padding, and the timeline's pane: its own padding and border.
+      const below = (parseFloat(getComputedStyle(column).paddingBottom) || 0) + 13;
+      const room = column.getBoundingClientRect().bottom - below - grid.getBoundingClientRect().top;
+      // The ruler and the time row keep their height; the gaps too.
+      const share = (room - 14 - ROW.time - 2 * ROW.gap) / 2;
+      setHeight(Math.round(Math.max(ROW.channel, Math.min(CHANNEL_MAX, share))));
+    };
+    measure();
+    // No observer (an old browser, a test's DOM): measured once.
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(column);
+    for (const child of column.children) observer.observe(child);
+    return () => observer.disconnect();
+  }, [fill, grid]);
+  return { ref: setGrid, height };
 }
 
 function Chip({
@@ -311,10 +468,13 @@ function Tool({
   disabled = false,
   accent = false,
   labelled = false,
+  tip,
   onClick,
 }: {
   icon: ReactNode;
   label: string;
+  /** Labelled, what its short label stands for: its tooltip and its name. */
+  tip?: string;
   /** Still in sight and focusable, its tooltip saying why. */
   disabled?: boolean;
   /** The timeline's main action: in the accent colour. */
@@ -326,7 +486,7 @@ function Tool({
   const button = (
     <button
       type="button"
-      aria-label={labelled ? undefined : label}
+      aria-label={labelled ? tip : label}
       aria-disabled={disabled || undefined}
       className={cn(
         'text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring grid h-6 place-items-center rounded focus-visible:ring-2 focus-visible:outline-none [&_svg]:size-4',
@@ -341,7 +501,7 @@ function Tool({
       {labelled ? label : null}
     </button>
   );
-  return labelled ? button : <Tooltip label={label}>{button}</Tooltip>;
+  return labelled && !tip ? button : <Tooltip label={tip ?? label}>{button}</Tooltip>;
 }
 
 /** A channel's row: its colour behind the icon and the lane alike. */
@@ -432,11 +592,14 @@ function Element({
   z,
   selected,
   onSelect,
+  rowHeight,
 }: {
   element: TimelineElement;
   pct: (s: number) => string;
   z: number;
   selected: boolean;
+  /** A channel row's height (px). */
+  rowHeight: number;
   /** Absent, the element is only drawn. */
   onSelect?: () => void;
 }) {
@@ -444,12 +607,12 @@ function Element({
   const visual = e.visualTo !== null;
   const audio = e.audioTo !== null;
   const end = Math.max(e.visualTo ?? 0, e.audioTo ?? 0);
-  const channelTop = ROW.channel + ROW.gap;
+  const channelTop = rowHeight + ROW.gap;
   const top = (visual ? 0 : channelTop) + 2 + (e.lowered ? LOWERED : 0);
-  const bottom = (audio ? channelTop + ROW.channel : ROW.channel) - 2;
+  const bottom = (audio ? channelTop + rowHeight : rowHeight) - 2;
   const height = bottom - top;
   // The split between the two rows, from the element's own top.
-  const split = ROW.channel + ROW.gap / 2 - top;
+  const split = rowHeight + ROW.gap / 2 - top;
   // How its kind is drawn: light for what shows or happens, full for a media that plays.
   const ui = elementKindUi(e.kind);
   const { soft } = ui;

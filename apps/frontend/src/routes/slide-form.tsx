@@ -7,6 +7,7 @@ import {
   useSensors,
   type DragEndEvent,
 } from '@dnd-kit/core';
+import { SlideFlowSection } from './slide-display-time';
 import {
   SortableContext,
   arrayMove,
@@ -52,6 +53,7 @@ import { BackgroundField } from './background-field';
 import { SlideTimelineSection, type SlideMediaValue } from './slide-timeline-section';
 import { StepFormFrame, useStepForm } from './step-form';
 import { StepLivePreview } from './step-live-preview';
+import type { EditTarget } from '../game/editable';
 import { slidePreviewView } from './step-view';
 import { mediaUrl } from '@/lib/media-url';
 import { slideShowOf } from './quiz-stage-preview';
@@ -67,6 +69,7 @@ import { PLACE_LAYOUT, type SlideLayoutId, applyLayout, blocksEmpty } from './sl
 import { SlideLayoutsButton } from './slide-layouts-modal';
 import { layoutHoldsMedia, placeAfter, zonesToSave } from './slide-zones';
 import { SlideZonesEditor } from './slide-zones-editor';
+import type { StepPreset } from './step-type-modal';
 import { appConfig } from '../config';
 
 /** The engine's display time of a slide in automatic mode, when the instance says none. */
@@ -109,6 +112,31 @@ function initialValues(s?: QuizDetailDtoSlidesItem): FormValues {
   };
 }
 
+/**
+ * A slide arranged by another layout: what was written stays, the welcome's words come
+ * where nothing is written yet, the media moves where the new layout puts it.
+ */
+function arrangedAs(
+  values: FormValues,
+  id: SlideLayoutId,
+  welcome: { title: string; text: string },
+): Pick<FormValues, 'layout' | 'blocks' | 'zones' | 'mediaPosition'> {
+  const empty = (zone: string | undefined) => !zone?.trim();
+  return {
+    layout: id,
+    blocks: [],
+    zones:
+      id === 'welcome'
+        ? {
+            ...values.zones,
+            ...(empty(values.zones.title) ? { title: welcome.title } : {}),
+            ...(empty(values.zones.text) ? { text: welcome.text } : {}),
+          }
+        : values.zones,
+    mediaPosition: placeAfter(values.layout, id, values.mediaPosition),
+  };
+}
+
 /** How long a removed block can be taken back. */
 const UNDO_MS = 10_000;
 /** The server's refusal of an empty slide saved in a published quiz. */
@@ -130,6 +158,7 @@ export function SlideForm({
   saveRef,
   onDirtyChange,
   mediaTailS = MEDIA_TAIL_DEFAULT_S,
+  preset,
 }: {
   quizId: string;
   slide?: QuizDetailDtoSlidesItem;
@@ -146,8 +175,14 @@ export function SlideForm({
   onDirtyChange?: (dirty: boolean) => void;
   /** The quiz's pause after a media: a longer media holds the slide. */
   mediaTailS?: number;
+  /** A new slide's start, picked in the step modal: its layout, its first words. */
+  preset?: Extract<StepPreset, { kind: 'slide' }>;
 }) {
   const { t } = useTranslation(['editor', 'common']);
+  const welcomeWords = () => ({
+    title: t('slideLayouts.welcomeTitle'),
+    text: t('slideLayouts.welcomeText'),
+  });
   const queryClient = useQueryClient();
   const add = useSlidesControllerAdd();
   const update = useSlidesControllerUpdate();
@@ -164,15 +199,22 @@ export function SlideForm({
     return () => window.clearTimeout(timer);
   }, [undo]);
   // A save makes what was saved the new baseline: the editor stays open, clean (#195).
-  const [initial, setInitial] = useState(() => initialValues(slide));
+  // A slide started from the step modal starts with the layout picked there: only the
+  // words typed there are a change.
+  const [initial, setInitial] = useState(() => {
+    const blank = initialValues(slide);
+    return preset ? { ...blank, ...arrangedAs(blank, preset.layout, welcomeWords()) } : blank;
+  });
   // Draft kept in localStorage until saved or discarded (survives reload / closed tab).
   const draftKey = formDraftKey(quizId, 'slide', slide?.id ?? null);
-  const [restored, setRestored] = useState(() => loadDraft<FormValues>(draftKey));
+  const [restored, setRestored] = useState(() => (preset ? null : loadDraft<FormValues>(draftKey)));
   // A draft kept before slides took a layout has none: it is one of blocks.
   const [values, setValues] = useState<FormValues>(() =>
     restored
       ? { ...restored, layout: restored.layout ?? null, zones: restored.zones ?? {} }
-      : initial,
+      : preset
+        ? { ...initial, zones: { ...initial.zones, ...preset.zones } }
+        : initial,
   );
   const formDirty = useFormDraft(draftKey, initial, values, onDirtyChange);
   // Back to what was loaded: the draft goes with the changes.
@@ -320,23 +362,36 @@ export function SlideForm({
       return;
     }
     if (id === values.layout) return;
-    const empty = (zone: string | undefined) => !zone?.trim();
-    laidOut({
-      layout: id,
-      blocks: [],
-      // The welcome's words, where nothing is written yet.
-      zones:
-        id === 'welcome'
-          ? {
-              ...values.zones,
-              ...(empty(values.zones.title) ? { title: t('slideLayouts.welcomeTitle') } : {}),
-              ...(empty(values.zones.text) ? { text: t('slideLayouts.welcomeText') } : {}),
-            }
-          : values.zones,
-      mediaPosition: placeAfter(values.layout, id, values.mediaPosition),
-    });
+    laidOut(arrangedAs(values, id, welcomeWords()));
   };
   const inLayout = !!values.layout && layoutHoldsMedia(values.layout);
+
+  // A part of the preview clicked: its block's field, or the media's drawer in the timeline.
+  const openMedia = useRef<(() => void) | null>(null);
+  // The part being written, outlined in the preview: the one clicked there, or the one
+  // whose field has the focus here, or the media whose drawer is open.
+  const [writing, setWriting] = useState<EditTarget | null>(null);
+  const mediaShown = useRef(false);
+  const writtenAt = (el: Element): EditTarget | null => {
+    const block = el.closest('#qf-blocks [data-block-id], #qf-blocks [data-sortable-id]');
+    if (block) {
+      return `block:${block.getAttribute('data-block-id') ?? block.getAttribute('data-sortable-id')}`;
+    }
+    if (el.closest('#qf-gradient')) return 'background';
+    if (el.closest('#qf-flow')) return 'time';
+    if (el.closest('#qf-videoMediaId, [data-step-drawer]'))
+      return mediaShown.current ? 'media' : null;
+    return null;
+  };
+  const editFromPreview = (target: EditTarget) => {
+    setWriting(target);
+    if (target === 'media') openMedia.current?.();
+    else if (target === 'background') focusField('gradient');
+    else if (target.startsWith('block:')) {
+      const id = target.slice('block:'.length);
+      focusField('blocks', `[data-block-id="${id}"], [data-sortable-id="${id}"]`);
+    }
+  };
 
   // ── blocks ──
   const removeBlock = (id: string) => {
@@ -420,6 +475,7 @@ export function SlideForm({
 
   return (
     <StepFormFrame
+      kind="slide"
       step={step}
       className="flex flex-col gap-6"
       onSubmit={() => void submit()}
@@ -438,8 +494,71 @@ export function SlideForm({
         <StepLivePreview
           deps={[stage]}
           viewOf={({ theme }) => slidePreviewView({ ...stage, questionIndex: 0 }, theme)}
+          onEdit={editFromPreview}
+          writing={writing}
         />
       }
+      timeline={
+        <>
+          {/* Media refusals point at the video or the sound: both lead here. */}
+          <div id="qf-videoMediaId">
+            <div id="qf-audioMediaId" className="flex flex-col gap-1.5">
+              <SlideTimelineSection
+                openRef={openMedia}
+                onShown={(media) => {
+                  mediaShown.current = media;
+                  if (media) setWriting('media');
+                  else setWriting((w) => (w === 'media' ? null : w));
+                }}
+                value={values}
+                onChange={(p) => patch(p)}
+                peaks={audioPeaks}
+                onPeaks={setAudioPeaks}
+                defaultS={appConfig.autoAdvanceS ?? AUTO_ADVANCE_DEFAULT_S}
+                mediaTailS={mediaTailS}
+                // A layout that holds the media places it among its content itself.
+                place={
+                  values.layout
+                    ? inLayout && !OUT_OF_CONTENT.includes(values.mediaPosition)
+                      ? 'bottom'
+                      : values.mediaPosition
+                    : placeOf(values)
+                }
+                // The Layouts' own: the media block moved, or the position set.
+                onPlace={(place) =>
+                  patch(
+                    values.layout
+                      ? { mediaPosition: place }
+                      : applyLayout(PLACE_LAYOUT[place], values.blocks, NO_TEXTS),
+                  )
+                }
+                places={
+                  values.layout
+                    ? PLACES.filter(
+                        (p) => !inLayout || p === 'bottom' || OUT_OF_CONTENT.includes(p),
+                      ).map((p) => ({
+                        value: p,
+                        label:
+                          inLayout && p === 'bottom'
+                            ? t('slideLayouts.layout.mediaInLayout')
+                            : t(`questionForm.mediaPosition.${p}`),
+                        description:
+                          inLayout && p === 'bottom'
+                            ? t('slideLayouts.place.mediaInLayout')
+                            : t(`slideLayouts.place.${PLACE_LAYOUT[p]}`),
+                      }))
+                    : undefined
+                }
+              />
+              <FieldMessage issues={[...issuesAt('audioMediaId'), ...issuesAt('videoMediaId')]} />
+            </div>
+          </div>
+        </>
+      }
+      // The preview's own parts are not fields: a click there says itself what it writes.
+      onFocusIn={(el) => {
+        if (!el.closest('[data-edit]')) setWriting(writtenAt(el));
+      }}
       askDraft={{
         open: askDraft,
         title: t('slideForm.moveToDraft.title'),
@@ -530,54 +649,11 @@ export function SlideForm({
           {values.layout ? null : <AddBlockBar onAdd={addBlock} />}
         </fieldset>
       </SlideMediaContext.Provider>
-      {/* Media refusals point at the video or the sound: both lead here. */}
-      <div id="qf-videoMediaId">
-        <div id="qf-audioMediaId" className="flex flex-col gap-1.5">
-          <SlideTimelineSection
-            value={values}
-            onChange={(p) => patch(p)}
-            peaks={audioPeaks}
-            onPeaks={setAudioPeaks}
-            defaultS={appConfig.autoAdvanceS ?? AUTO_ADVANCE_DEFAULT_S}
-            mediaTailS={mediaTailS}
-            // A layout that holds the media places it among its content itself.
-            place={
-              values.layout
-                ? inLayout && !OUT_OF_CONTENT.includes(values.mediaPosition)
-                  ? 'bottom'
-                  : values.mediaPosition
-                : placeOf(values)
-            }
-            // The Layouts' own: the media block moved, or the position set.
-            onPlace={(place) =>
-              patch(
-                values.layout
-                  ? { mediaPosition: place }
-                  : applyLayout(PLACE_LAYOUT[place], values.blocks, NO_TEXTS),
-              )
-            }
-            places={
-              values.layout
-                ? PLACES.filter(
-                    (p) => !inLayout || p === 'bottom' || OUT_OF_CONTENT.includes(p),
-                  ).map((p) => ({
-                    value: p,
-                    label:
-                      inLayout && p === 'bottom'
-                        ? t('slideLayouts.layout.mediaInLayout')
-                        : t(`questionForm.mediaPosition.${p}`),
-                    description:
-                      inLayout && p === 'bottom'
-                        ? t('slideLayouts.place.mediaInLayout')
-                        : t(`slideLayouts.place.${PLACE_LAYOUT[p]}`),
-                  }))
-                : undefined
-            }
-          />
-          <FieldMessage issues={[...issuesAt('audioMediaId'), ...issuesAt('videoMediaId')]} />
-        </div>
-      </div>
-
+      {/* Its flow: how long it shows before going on; the timeline's time leads here. */}
+      <SlideFlowSection
+        value={values.displayDelayS}
+        onChange={(v) => patch({ displayDelayS: v })}
+      />
       <div id="qf-gradient" className="flex flex-col gap-1.5">
         <BackgroundField
           value={{

@@ -31,11 +31,11 @@
     "mediaTailLabel": "Medyadan sonra duraklatma",
     "mediaTailHelp": "Bir sorunun ses veya videosu süre sınırından uzun sürerse soru medya bitene kadar devam eder. Ardından belirlenen duraklama süresi eklenir; oynatma yarıda kesilmez.",
     "seconds": "s",
-    "sharingLegend": "Dil ve paylaşım",
+    "sharingLegend": "Paylaşım",
     "feedbackDescription": "Katılımcıların quiz hakkındaki düşünceleri: bir oyunun sonunda 5 üzerinden puan verip yorum bırakabilirler.",
     "themeDescription": "Quizin yansıtma ekranında ve oyuncuların telefonlarında görünümü, bekleme salonundan podyuma kadar.",
     "soundTailDescription": "Bir sorunun sesi veya videosundan sonra devam etmeden önceki duraklama. Ses düzeyi ve sesi kimin duyacağı odada ayarlanır.",
-    "sharingDescription": "Quizin yazıldığı dil ve onu kimlerin görebileceği. Lisans ve etiketler, onu şablon olarak sunmanızı sağlar.",
+    "sharingDescription": "Quizi kimlerin görebileceği. Lisans ve etiketler, onu şablon olarak sunmanızı sağlar.",
     "sharingSummary_one": "{{license}} · {{count}} etiket",
     "sharingSummary_other": "{{license}} · {{count}} etiket",
     "noLicense": "Lisans yok",
@@ -61,14 +61,12 @@
     "saved": "Kaydedildi"
   },
   "broadcast": {
-    "fullCaptureHelp": "Her katılımcının cevap ayrıntılarını tutar (bireysel izleme). Sunumdan önce etkinleştirin.",
     "publish": "Yayınla (hazır)",
     "presenting": "Başlıyor…",
     "present": "Sun",
     "backToDraft": "Taslağa geri dön",
     "archive": "Arşiv",
-    "restore": "Geri yükle",
-    "fullCaptureNext": "Bir sonraki oynatılışında tam yanıt yakalama"
+    "restore": "Geri yükle"
   },
   "feedback": {
     "enableLabel": "Katılımcı geri bildirimine izin ver",
@@ -108,6 +106,15 @@
     "kind": "Slayt",
     "deleteSlide": "Slaydı sil",
     "durationManual": "manuel"
+  },
+  "stepModal": {
+    "add": "Adım ekle",
+    "change": "Değiştir…",
+    "changeTitle": "Soru türünü değiştir",
+    "create": "Adımı oluştur",
+    "textLegend": "Metin, isteğe bağlı, sonra düzenlenebilir",
+    "noText": "Bu yerleşim için yazılacak bir şey yok.",
+    "slideHelp": "İki soru arasında bir sayfa: başlıklar, metin, bir görsel veya video. Cevap yok."
   },
   "slideForm": {
     "bodyPlaceholder": "Görüntülenecek metin…",
@@ -436,6 +443,7 @@
     },
     "add": "Öğe ekle",
     "clear": "Zaman çizelgesini temizle",
+    "clearAll": "Tümünü temizle",
     "questionSettings": "Sorunun akışı",
     "slideSettings": "Slaytın akışı",
     "minimumLabel": "En kısa süre (sn)",
@@ -885,5 +893,8 @@
       "mediaOnly": "Görsel veya video içeriğin yerinde; içerik saklanır.",
       "mediaInLayout": "Görsel veya video bu düzenin koyduğu yerde."
     }
+  },
+  "stepTabs": {
+    "noElement": "Seçili öğe yok. Zaman çizelgesinden veya önizlemeden birini seçin."
   }
 }

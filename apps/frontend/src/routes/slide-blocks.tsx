@@ -184,7 +184,7 @@ export function BlockEditor({
         {block.columns.map((col, i) => (
           <div key={i} className="bg-muted/40 flex min-w-0 flex-col gap-2 rounded-md p-2">
             {col.map((leaf) => (
-              <div key={leaf.id} className="flex items-start gap-1">
+              <div key={leaf.id} data-block-id={leaf.id} className="flex items-start gap-1">
                 <div className="min-w-0 flex-1">
                   <LeafEditor
                     block={leaf}

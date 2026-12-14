@@ -1,3 +1,5 @@
+import { ROOMY_QUERY, STEP_COLUMNS_QUERY } from './step-layout';
+import { PANE, PANE_BODY, PANE_HEAD, PANE_TITLE, PANE_TOP } from '@/components/ui/pane';
 import { LICENSE_KEYS } from '@/lib/licenses';
 import {
   DndContext,
@@ -25,7 +27,6 @@ import {
   Check,
   Download,
   EllipsisVertical,
-  ExternalLink,
   History,
   LayoutTemplate,
   ListOrdered,
@@ -40,6 +41,7 @@ import {
   Share2,
   Sparkles,
   Trash2,
+  Undo2,
   X,
 } from 'lucide-react';
 import {
@@ -55,13 +57,14 @@ import { useTranslation } from 'react-i18next';
 import { Markdown } from '@/components/markdown';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { ArchiveQuizDialog } from '@/components/archive-quiz-dialog';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { QuizStatusBadge } from '@/components/quiz-status-badge';
 import { MenuItem, MenuSeparator } from '@/components/ui/menu-item';
 import { Popover } from '@/components/ui/popover';
+import { Tooltip } from '@/components/ui/tooltip';
 import { Modal } from '@/components/ui/modal';
 import { savedQuestionIssues } from '@/lib/question-issues';
 import { slideIssues, TIME_LIMIT_S } from '@quiz-dock/contracts';
@@ -70,6 +73,7 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { QuestionTypeIcon } from '@/lib/question-type-icon';
+import { type StepPreset, StepTypeModal } from './step-type-modal';
 import { useLaunchSession } from '../game/use-launch-session';
 import { downloadFile } from '../api/download';
 import { apiErrorText } from '../api/http';
@@ -127,7 +131,7 @@ import { EmptyState } from '@/components/ui/empty-state';
  * right. One definition, so nothing drifts by a few rem between the header
  * and the editing pane.
  */
-const PAGE_COLUMNS = 'lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[24rem_minmax(0,1fr)]';
+const PAGE_COLUMNS = 'lg:grid-cols-[16rem_minmax(0,1fr)] 3xl:grid-cols-[24rem_minmax(0,1fr)]';
 
 export function EditorPage() {
   const { t } = useTranslation(['editor', 'common']);
@@ -191,7 +195,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
   // sheet, opened when a step is picked, never on arrival.
   const [editing, setEditing] = useState<Editing>(() =>
     window.matchMedia?.('(min-width: 1024px)').matches
-      ? (quiz.questions[0]?.id ?? quiz.slides[0]?.id ?? 'new')
+      ? (quiz.questions[0]?.id ?? quiz.slides[0]?.id ?? null)
       : null,
   );
   // Unsaved edits in the open item form: switching item or closing asks first.
@@ -212,22 +216,44 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
   }, []);
   // From `lg` the open item sits next to the list; below, in a bottom sheet.
   const wide = useMediaQuery('(min-width: 1024px)');
-  // The sequence can shrink to a rail of numbers/icons; remembered per browser.
-  const [rail, setRail] = useState(() => {
+  // The sequence can shrink to a rail of numbers/icons, the whole list over it under the
+  // pointer. Below `3xl`, it does while a field of the open step is written, unless kept
+  // open; folded by hand on a screen wide enough, it stays so. Remembered per browser.
+  const roomy = useMediaQuery(ROOMY_QUERY);
+  const [sidebar, setSidebar] = useState<'auto' | 'open' | 'rail'>(() => {
     try {
-      return localStorage.getItem('editor.sidebar') === 'rail';
+      const kept = localStorage.getItem('editor.sidebar');
+      return kept === 'open' || kept === 'rail' ? kept : 'auto';
     } catch {
-      return false;
+      return 'auto';
     }
   });
-  const toggleRail = () => {
-    const next = !rail;
-    setRail(next);
+  // The step whose fields are being written: another step opened, the list comes back.
+  const [writingIn, setWritingIn] = useState<Editing>(null);
+  const rail =
+    wide &&
+    (sidebar === 'rail' ||
+      (sidebar === 'auto' && !roomy && writingIn !== null && writingIn === editing));
+  const keepOpen = (open: boolean) => {
+    const next = open ? 'open' : roomy ? 'rail' : 'auto';
+    setSidebar(next);
+    // Folded below `3xl`: now, and again whenever a field is written.
+    if (!open) setWritingIn(editing);
     try {
-      localStorage.setItem('editor.sidebar', next ? 'rail' : 'full');
+      localStorage.setItem('editor.sidebar', next);
     } catch {
       /* storage unavailable: the choice just does not persist */
     }
+  };
+  const columns = useMediaQuery(STEP_COLUMNS_QUERY);
+  // One button adds a step: the modal picks its type, layout and first words.
+  const [adding, setAdding] = useState(false);
+  const [preset, setPreset] = useState<StepPreset | null>(null);
+  const addingStep = editing === 'new' || editing === 'new-slide';
+  const startStep = (next: StepPreset) => {
+    setAdding(false);
+    setPreset(next);
+    requestEditing(next.kind === 'slide' ? 'new-slide' : 'new');
   };
   const requestEditing = (next: Editing) => {
     if (editing !== null && formDirty && next !== editing) setPendingEdit(next);
@@ -268,7 +294,6 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
   const [editingDescription, setEditingDescription] = useState(false);
   // Capture intégrale (§2.10) : conserve le détail des réponses par participant.
   // Décidée avant le lancement de la partie (fige le snapshot côté serveur).
-  const [fullCapture, setFullCapture] = useState(false);
 
   const invalidate = () =>
     Promise.all([
@@ -349,7 +374,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
     await invalidate();
   };
 
-  const onPresent = () => launch(quiz.id, { fullCapture });
+  const onPresent = () => launch(quiz.id);
 
   const onDeleteQuiz = () =>
     guarded(async () => {
@@ -447,6 +472,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
     editing === 'new' ? (
       <QuestionForm
         key="new"
+        preset={preset?.kind === 'question' ? preset : undefined}
         quizId={quiz.id}
         quizLanguage={quiz.language}
         mediaTailS={quiz.mediaTailS}
@@ -462,6 +488,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
       <SlideForm
         mediaTailS={quiz.mediaTailS}
         key="new-slide"
+        preset={preset?.kind === 'slide' ? preset : undefined}
         quizId={quiz.id}
         quizStatus={quiz.status}
         onMoveToDraft={moveToDraft}
@@ -505,19 +532,83 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
       ? t('questions.formTitle')
       : t('slides.formTitle');
 
+  // The sequence: its steps, to open, order, add.
+  const sequence = (
+    <>
+      <div className={cn(PANE_HEAD, 'justify-between')}>
+        <div className="flex items-baseline gap-3">
+          <h2 className={PANE_TITLE}>{t('questions.title', { count: quiz.questionCount })}</h2>
+          <span className="text-muted-foreground text-xs">
+            {t('questions.itemsCount', { count: items.length })}
+          </span>
+        </div>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="hidden size-7 lg:inline-flex"
+          // Over the rail, it keeps the list open.
+          aria-label={rail ? t('questions.expandList') : t('questions.collapseList')}
+          onClick={() => keepOpen(rail)}
+        >
+          {rail ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
+        </Button>
+      </div>
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+        <SortableContext items={items.map((it) => it.id)} strategy={verticalListSortingStrategy}>
+          <ul className={cn(PANE_BODY, 'flex flex-col gap-0.5 p-2')}>
+            {items.map((item, i) => (
+              <SortableRow key={item.id} id={item.id} handleLabel={t('questions.dragHandle')}>
+                {(handle) => (
+                  <ItemRow
+                    item={item}
+                    quiz={slideQuizFields}
+                    unfinished={unfinished.some((u) => u.item.id === item.id)}
+                    active={editing === item.id}
+                    number={questionNumber(items, i)}
+                    handle={handle}
+                    canMoveUp={i > 0 && !reordering}
+                    canMoveDown={i < items.length - 1 && !reordering}
+                    onMove={(d) => move(i, d)}
+                    onEdit={() => requestEditing(item.id)}
+                    onDelete={() => setPendingDelete(item)}
+                  />
+                )}
+              </SortableRow>
+            ))}
+            {items.length === 0 && editing === null && (
+              <li>
+                <EmptyState icon={ListOrdered}>{t('questions.empty')}</EmptyState>
+              </li>
+            )}
+          </ul>
+        </SortableContext>
+      </DndContext>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        className="mx-2 mb-2 shrink-0 border-dashed"
+        onClick={() => setAdding(true)}
+        disabled={addingStep}
+      >
+        <Plus className="size-4" />
+        {t('stepModal.add')}
+      </Button>
+    </>
+  );
   return (
     <div className="flex w-full flex-col gap-6">
       <ChromiumNotice />
-      {/* Header: the quiz is the page title; the main action (publish / present) lives here. */}
-      {/* L'en-tête occupe toute la largeur : les actions ne prennent plus la moitié
-          de la ligne au formulaire, la description et ce qui l'accompagne ont enfin
-          la page entière. */}
-      <header className="flex w-full min-w-0 flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-64 flex-1 items-center gap-3">
+      {/* Two lines, nothing put away: the title, its status and what changes it, Present
+          always in its place; under it, the description and the quiz's settings. */}
+      <header className="flex w-full min-w-0 flex-col gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className="flex min-w-64 flex-1 flex-wrap items-center gap-2.5">
             <Input
               aria-label={t('settings.titleLabel')}
-              className="hover:bg-accent/60 focus-visible:bg-accent/60 -mx-2 h-auto min-w-0 flex-1 rounded-md border-0 bg-transparent px-2 text-3xl font-bold tracking-tight shadow-none focus-visible:ring-0"
+              // As wide as the title: its status follows it.
+              className="hover:bg-accent/60 focus-visible:bg-accent/60 -mx-2 h-auto w-auto max-w-full min-w-0 rounded-md border-0 bg-transparent px-2 text-2xl font-bold tracking-tight shadow-none [field-sizing:content] focus-visible:ring-0"
               value={title}
               onChange={(e) => {
                 setTitle(e.target.value);
@@ -528,20 +619,19 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
                 if (e.key === 'Enter') e.currentTarget.blur();
               }}
             />
+            {/* Its status, and beside it what changes it. */}
+            <QuizStatusBadge status={quiz.status} />
+            <StatusChange
+              quiz={quiz}
+              onPublish={onPublish}
+              onBackToDraft={() => void changeStatus('draft')}
+              onRestore={() => void changeStatus('draft')}
+              busy={transition.isPending}
+            />
             <FrameSaveState state={frameSave} />
           </div>
-          <div className="flex flex-wrap items-center gap-1">
-            {/* L'état du quiz se lit sur la même ligne que ce qu'on peut en faire. */}
-            <QuizStatusBadge status={quiz.status} className="mr-2" />
-            <a
-              className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}
-              href={`/quizzes/${quiz.id}/preview`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <ExternalLink className="size-4" />
-              {t('header.preview')}
-            </a>
+          <div className="flex flex-wrap items-center gap-2">
+            <QuizLive quiz={quiz} presenting={presenting} onPresent={() => void onPresent()} />
             {/* The rest of what can be done with the quiz, the destructive last. */}
             <Popover
               align="end"
@@ -550,11 +640,12 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
                   type="button"
                   variant="ghost"
                   size="sm"
+                  className="w-8 px-0"
+                  aria-label={t('header.more')}
                   aria-expanded={open}
                   onClick={toggle}
                 >
                   <EllipsisVertical className="size-4" />
-                  {t('header.more')}
                 </Button>
               )}
             >
@@ -632,11 +723,8 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
           </div>
         </div>
         {shareNote ? <p className="text-muted-foreground text-sm">{shareNote}</p> : null}
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
-              {t('settings.descriptionLabel')}
-            </span>
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+          <div className="flex min-w-64 flex-1 flex-col">
             {/* Du texte, rien d'autre : une description qui accepte du format
                   accepte un média, donc un identifiant local dans l'export et dans
                   le store. Elle se lit en paragraphe et s'ouvre au clic. */}
@@ -645,7 +733,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
                 aria-label={t('settings.descriptionLabel')}
                 rows={3}
                 autoFocus
-                className="max-w-(--container-content-sm)"
+                className="max-w-(--container-content-sm) text-sm"
                 placeholder={t('settings.descriptionPlaceholder')}
                 value={description}
                 onChange={(e) => {
@@ -655,9 +743,12 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
                 onBlur={commitDescription}
               />
             ) : (
+              // One line; the whole of it opens with a click.
               <button
                 type="button"
-                className="text-muted-foreground hover:bg-accent/60 -mx-2 min-h-20 max-w-(--container-content-sm) rounded-md px-2 py-1 text-left text-sm whitespace-pre-line"
+                aria-label={t('settings.descriptionLabel')}
+                title={description || undefined}
+                className="text-muted-foreground hover:bg-accent/60 -mx-2 h-8 truncate rounded-md px-2 text-left text-sm"
                 onClick={() => setEditingDescription(true)}
               >
                 {description || (
@@ -666,11 +757,9 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
               </button>
             )}
           </div>
-          {/* À droite, sous les actions, les réglages secondaires du quiz : des
-                résumés en grille justifiée, chacun ouvrant la même modale sur son onglet. */}
+          {/* The quiz's settings, each read at a glance, each opening the same modal on its tab. */}
           <SettingsLine
             title={t('settings.dialogTitle')}
-            className="lg:w-xl"
             items={[
               {
                 key: 'feedback',
@@ -735,13 +824,38 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
                 ),
               },
               {
+                key: 'language',
+                title: t('settings.languageLabel'),
+                description: t('settings.languageHelp'),
+                value: languageName(quiz.language, i18n.language),
+                content: (
+                  <label
+                    className="flex flex-wrap items-center gap-2 text-[1em]"
+                    title={t('settings.languageHelp')}
+                  >
+                    <span className="font-medium">{t('settings.languageLabel')}</span>
+                    <Select
+                      className="h-8 w-auto"
+                      value={quiz.language}
+                      disabled={update.isPending}
+                      onChange={(e) => void setLanguage(e.target.value)}
+                    >
+                      {languageOptions(quiz.language, i18n.language).map(({ code, name }) => (
+                        <option key={code} value={code}>
+                          {name}
+                        </option>
+                      ))}
+                    </Select>
+                  </label>
+                ),
+              },
+              {
                 /* The terms the quiz is shared under: required before sharing it as a template. */
                 key: 'sharing',
                 title: t('settings.sharingLegend'),
                 description: t('settings.sharingDescription'),
                 value: [
                   quiz.shared ? t('settings.sharedOn') : t('settings.sharedOff'),
-                  languageName(quiz.language, i18n.language),
                   quiz.license
                     ? t('settings.sharingSummary', {
                         license: licenseName(quiz.license),
@@ -761,24 +875,6 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
                       hint={t('settings.sharedHelp')}
                     />
                     <div className="flex flex-col items-start gap-3">
-                      <label
-                        className="flex flex-wrap items-center gap-2 text-[1em]"
-                        title={t('settings.languageHelp')}
-                      >
-                        <span className="font-medium">{t('settings.languageLabel')}</span>
-                        <Select
-                          className="h-8 w-auto"
-                          value={quiz.language}
-                          disabled={update.isPending}
-                          onChange={(e) => void setLanguage(e.target.value)}
-                        >
-                          {languageOptions(quiz.language, i18n.language).map(({ code, name }) => (
-                            <option key={code} value={code}>
-                              {name}
-                            </option>
-                          ))}
-                        </Select>
-                      </label>
                       <label
                         className="flex flex-wrap items-center gap-2 text-[1em]"
                         title={t('settings.licenseHelp')}
@@ -820,20 +916,11 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
             ]}
           />
         </div>
-        {/* Où en est le quiz, et l'action qui suit : toute la largeur, sous la
-              description et les réglages — l'accès live s'affiche ici pendant une session. */}
-        <StatusBar
-          quiz={quiz}
-          presenting={presenting}
-          presentError={presentError ?? exportError}
-          fullCapture={fullCapture}
-          onFullCapture={setFullCapture}
-          onPublish={onPublish}
-          onPresent={() => void onPresent()}
-          onBackToDraft={() => void changeStatus('draft')}
-          onRestore={() => void changeStatus('draft')}
-          busy={transition.isPending}
-        />
+        {(presentError ?? exportError) ? (
+          <p className="text-destructive text-sm" role="alert">
+            {presentError ?? exportError}
+          </p>
+        ) : null}
         {launchDialog}
         {saveError ? (
           <p className="text-destructive text-sm" role="alert">
@@ -866,22 +953,31 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
       <div
         className={cn(
           'grid grid-cols-1 items-start gap-8',
-          rail && wide ? 'lg:grid-cols-[3.5rem_minmax(0,1fr)]' : PAGE_COLUMNS,
+          rail ? 'lg:grid-cols-[3.5rem_minmax(0,1fr)]' : PAGE_COLUMNS,
         )}
       >
-        {rail && wide ? (
-          <aside className="flex flex-col items-center gap-1 lg:sticky lg:top-6">
+        {rail ? (
+          <aside className={cn('group relative z-30 flex flex-col items-center gap-1', PANE_TOP)}>
+            {/* The whole list, over the step, under the pointer. */}
+            <div
+              className={cn(
+                PANE,
+                'invisible absolute top-0 left-0 z-30 flex max-h-[calc(100dvh-3rem)] w-[16rem] flex-col shadow-lg group-focus-within:visible group-hover:visible',
+              )}
+            >
+              {sequence}
+            </div>
             <Button
               type="button"
               variant="ghost"
               size="icon"
               className="size-8"
               aria-label={t('questions.expandList')}
-              onClick={toggleRail}
+              onClick={() => keepOpen(true)}
             >
               <PanelLeftOpen className="size-4" />
             </Button>
-            <ul className="flex flex-col items-center gap-1">
+            <ul className={cn(PANE_BODY, 'flex flex-col items-center gap-1')}>
               {items.map((item, i) => {
                 const n = questionNumber(items, i);
                 const label =
@@ -935,117 +1031,32 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
               variant="outline"
               size="icon"
               className="mt-1 size-8"
-              aria-label={t('questions.add')}
-              title={t('questions.add')}
-              onClick={() => requestEditing('new')}
-              disabled={editing === 'new'}
+              aria-label={t('stepModal.add')}
+              title={t('stepModal.add')}
+              onClick={() => setAdding(true)}
+              disabled={addingStep}
             >
               <Plus className="size-4" />
             </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              className="size-8"
-              aria-label={t('slides.add')}
-              title={t('slides.add')}
-              onClick={() => requestEditing('new-slide')}
-              disabled={editing === 'new-slide'}
-            >
-              <LayoutTemplate className="size-4" />
-            </Button>
           </aside>
         ) : (
-          <aside className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-6">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-baseline gap-3">
-                <h2 className="text-lg font-semibold">
-                  {t('questions.title', { count: quiz.questionCount })}
-                </h2>
-                <span className="text-muted-foreground text-xs">
-                  {t('questions.itemsCount', { count: items.length })}
-                </span>
-              </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="hidden size-7 lg:inline-flex"
-                aria-label={t('questions.collapseList')}
-                onClick={toggleRail}
-              >
-                <PanelLeftClose className="size-4" />
-              </Button>
-            </div>
-            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-              <SortableContext
-                items={items.map((it) => it.id)}
-                strategy={verticalListSortingStrategy}
-              >
-                <ul className="flex flex-col gap-0.5">
-                  {items.map((item, i) => (
-                    <SortableRow key={item.id} id={item.id} handleLabel={t('questions.dragHandle')}>
-                      {(handle) => (
-                        <ItemRow
-                          item={item}
-                          quiz={slideQuizFields}
-                          unfinished={unfinished.some((u) => u.item.id === item.id)}
-                          active={editing === item.id}
-                          number={questionNumber(items, i)}
-                          handle={handle}
-                          canMoveUp={i > 0 && !reordering}
-                          canMoveDown={i < items.length - 1 && !reordering}
-                          onMove={(d) => move(i, d)}
-                          onEdit={() => requestEditing(item.id)}
-                          onDelete={() => setPendingDelete(item)}
-                        />
-                      )}
-                    </SortableRow>
-                  ))}
-                  {items.length === 0 && editing === null && (
-                    <li>
-                      <EmptyState icon={ListOrdered}>{t('questions.empty')}</EmptyState>
-                    </li>
-                  )}
-                </ul>
-              </SortableContext>
-            </DndContext>
-            <div className="mt-1 flex gap-1">
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className="flex-1"
-                onClick={() => requestEditing('new')}
-                disabled={editing === 'new'}
-              >
-                <Plus className="size-4" />
-                {t('questions.add')}
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className="flex-1"
-                onClick={() => requestEditing('new-slide')}
-                disabled={editing === 'new-slide'}
-              >
-                <LayoutTemplate className="size-4" />
-                {t('slides.add')}
-              </Button>
-            </div>
-          </aside>
+          <aside className={cn(PANE, 'flex min-w-0 flex-col', PANE_TOP)}>{sequence}</aside>
         )}
 
         {wide ? (
-          <section className="min-h-[24rem] min-w-0">
+          <section
+            className="min-h-[24rem] min-w-0"
+            onFocusCapture={(e) => {
+              if (e.target instanceof Element && e.target.closest('form')) setWritingIn(editing);
+            }}
+          >
             {openForm ? (
-              <div className="bg-muted/40 rounded-2xl p-6">{openForm}</div>
+              // In columns, the step's form draws its own: the fields' column.
+              <div className={columns ? undefined : 'bg-muted/40 rounded-2xl p-6'}>{openForm}</div>
             ) : (
               <EmptyPane
                 variant={items.length === 0 ? 'empty' : 'select'}
-                onAddQuestion={() => requestEditing('new')}
-                onAddSlide={() => requestEditing('new-slide')}
+                onAdd={() => setAdding(true)}
               />
             )}
           </section>
@@ -1056,6 +1067,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
         )}
       </div>
 
+      <StepTypeModal open={adding} onCreate={startStep} onClose={() => setAdding(false)} />
       <ArchiveQuizDialog
         title={archiving ? quiz.title : null}
         onCancel={() => setArchiving(false)}
@@ -1516,15 +1528,7 @@ function PublishChecklist({
  * Right pane when nothing is open: an "empty quiz" state that invites the first
  * item, or a "nothing selected" state that points at the list.
  */
-function EmptyPane({
-  variant,
-  onAddQuestion,
-  onAddSlide,
-}: {
-  variant: 'empty' | 'select';
-  onAddQuestion: () => void;
-  onAddSlide: () => void;
-}) {
+function EmptyPane({ variant, onAdd }: { variant: 'empty' | 'select'; onAdd: () => void }) {
   const { t } = useTranslation('editor');
   const Icon = variant === 'empty' ? Sparkles : MousePointerClick;
   return (
@@ -1535,16 +1539,10 @@ function EmptyPane({
       className="h-full min-h-[24rem]"
       action={
         variant === 'empty' ? (
-          <div className="flex gap-2">
-            <Button type="button" onClick={onAddQuestion}>
-              <Plus className="size-4" />
-              {t('questions.add')}
-            </Button>
-            <Button type="button" variant="outline" onClick={onAddSlide}>
-              <LayoutTemplate className="size-4" />
-              {t('slides.add')}
-            </Button>
-          </div>
+          <Button type="button" onClick={onAdd}>
+            <Plus className="size-4" />
+            {t('stepModal.add')}
+          </Button>
         ) : null
       }
     >
@@ -1554,110 +1552,98 @@ function EmptyPane({
 }
 
 /**
- * Status bar: the quiz's state with the one action that follows it, and — while
- * a session runs — the PIN and the three access screens (§4.1).
+ * Beside the status, what changes it: a draft is published, a ready quiz goes back to
+ * draft, an archived one is restored.
  */
-function StatusBar({
+function StatusChange({
   quiz,
-  presenting,
-  presentError,
-  fullCapture,
-  onFullCapture,
   onPublish,
-  onPresent,
   onBackToDraft,
   onRestore,
   busy,
 }: {
   quiz: QuizDetailDto;
-  presenting: boolean;
-  presentError: string | null;
-  fullCapture: boolean;
-  onFullCapture: (v: boolean) => void;
   onPublish: () => void;
-  onPresent: () => void;
   onBackToDraft: () => void;
   onRestore: () => void;
   busy: boolean;
 }) {
+  const { t } = useTranslation('editor');
+  if (quiz.status === 'draft')
+    return (
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        disabled={quiz.questionCount === 0 || busy}
+        onClick={onPublish}
+      >
+        {t('broadcast.publish')}
+      </Button>
+    );
+  if (quiz.status === 'ready')
+    return (
+      <Button type="button" variant="outline" size="sm" disabled={busy} onClick={onBackToDraft}>
+        <Undo2 className="size-4" />
+        {t('broadcast.backToDraft')}
+      </Button>
+    );
+  if (quiz.status === 'archived')
+    return (
+      <Button type="button" variant="outline" size="sm" disabled={busy} onClick={onRestore}>
+        {t('broadcast.restore')}
+      </Button>
+    );
+  return null;
+}
+
+/**
+ * Present, always in its place, and the lobbies playing the quiz now, each to its console
+ * (§4.1). Not ready, Present waits, saying why.
+ */
+function QuizLive({
+  quiz,
+  presenting,
+  onPresent,
+}: {
+  quiz: QuizDetailDto;
+  presenting: boolean;
+  onPresent: () => void;
+}) {
   const { t } = useTranslation(['editor', 'common']);
-  // Full capture keeps every answer per participant: personal data (GDPR) and a
-  // heavier archive — it is switched on knowingly, through an explanation.
-  const [confirmCapture, setConfirmCapture] = useState(false);
   // Sessions of this quiz running right now (same source as the dashboard).
   const { data: games } = useGameControllerMine({ query: { refetchInterval: 15_000 } });
   const running = (games?.data ?? []).filter((g) => g.quizId === quiz.id);
-
+  const ready = quiz.status === 'ready';
+  const present = (
+    <Button
+      type="button"
+      size="sm"
+      variant="main-action"
+      disabled={!ready || presenting}
+      onClick={onPresent}
+    >
+      <Play className="size-4" />
+      {presenting ? t('broadcast.presenting') : t('broadcast.present')}
+    </Button>
+  );
   return (
-    <div className="bg-muted/40 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl px-5 py-3">
-      <p className="text-muted-foreground min-w-0 flex-1 text-sm">{t(`status.${quiz.status}`)}</p>
-      {quiz.status === 'draft' ? (
-        <Button
-          type="button"
-          size="sm"
-          disabled={quiz.questionCount === 0 || busy}
-          onClick={onPublish}
-        >
-          {t('broadcast.publish')}
-        </Button>
-      ) : null}
-      {quiz.status === 'ready' ? (
-        <>
-          <label className="flex items-center gap-2 text-sm" title={t('broadcast.fullCaptureHelp')}>
-            <Switch
-              checked={fullCapture}
-              onCheckedChange={(checked) =>
-                checked ? setConfirmCapture(true) : onFullCapture(false)
-              }
-              aria-label={t('broadcast.fullCaptureNext')}
-            />
-            {t('broadcast.fullCaptureNext')}
-          </label>
-          <ConfirmDialog
-            open={confirmCapture}
-            title={t('common:captureConfirm.title')}
-            description={t('common:captureConfirm.description')}
-            confirmLabel={t('common:captureConfirm.confirmLabel')}
-            onCancel={() => setConfirmCapture(false)}
-            onConfirm={() => {
-              setConfirmCapture(false);
-              onFullCapture(true);
-            }}
-          />
-          <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={onBackToDraft}>
-            {t('broadcast.backToDraft')}
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="main-action"
-            disabled={presenting}
-            onClick={onPresent}
-          >
-            <Play className="size-4" />
-            {presenting ? t('broadcast.presenting') : t('broadcast.present')}
-          </Button>
-        </>
-      ) : null}
-      {quiz.status === 'archived' ? (
-        <Button type="button" variant="outline" size="sm" disabled={busy} onClick={onRestore}>
-          {t('broadcast.restore')}
-        </Button>
-      ) : null}
-      {presentError ? <p className="text-destructive w-full text-sm">{presentError}</p> : null}
+    <>
       {running.length > 0 ? (
-        // A quiz may be played in several sessions at once: list them, each with its console.
-        <div className="border-border/60 flex w-full flex-wrap items-center gap-x-4 gap-y-2 border-t pt-3 text-sm">
-          <span className="flex items-center gap-1.5">
-            <Radio className="text-primary size-4" />
-            {t('sessions.running', { count: running.length })}
-          </span>
+        // A quiz may be played in several lobbies at once: each with its console.
+        <span className="flex flex-wrap items-center gap-2 text-sm">
+          <Tooltip label={t('sessions.liveEditsHint')}>
+            <span className="flex items-center gap-1.5">
+              <Radio className="text-primary size-4" />
+              {t('sessions.running', { count: running.length })}
+            </span>
+          </Tooltip>
           {running.map((g) => (
             <Link
               key={g.pin}
               to="/session/$pin/console"
               params={{ pin: g.pin }}
-              className="hover:bg-accent flex items-center gap-2 rounded-md border px-2 py-1"
+              className="hover:bg-accent flex h-8 items-center gap-2 rounded-md border px-2"
             >
               <span className="font-mono tracking-widest">{g.pin}</span>
               <span className="text-muted-foreground">
@@ -1666,12 +1652,10 @@ function StatusBar({
               <MonitorPlay className="size-3.5" />
             </Link>
           ))}
-          <span className="text-muted-foreground w-full text-xs">
-            {t('sessions.liveEditsHint')}
-          </span>
-        </div>
+        </span>
       ) : null}
-    </div>
+      {ready ? present : <Tooltip label={t(`status.${quiz.status}`)}>{present}</Tooltip>}
+    </>
   );
 }
 

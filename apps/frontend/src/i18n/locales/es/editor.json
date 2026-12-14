@@ -31,11 +31,11 @@
     "mediaTailLabel": "Pausa tras un medio",
     "mediaTailHelp": "Cuando el audio o el vídeo de una pregunta dura más que su cronómetro, la pregunta se alarga hasta el final del medio más esta pausa: nada se corta a mitad.",
     "seconds": "s",
-    "sharingLegend": "Idioma y uso compartido",
+    "sharingLegend": "Uso compartido",
     "feedbackDescription": "Lo que los jugadores piensan del quiz: al final de una partida, pueden puntuarlo sobre 5 y dejar un comentario.",
     "themeDescription": "El aspecto del quiz en la proyección y en los teléfonos de los jugadores, desde la sala hasta el podio.",
     "soundTailDescription": "La pausa que se deja tras el audio o el vídeo de una pregunta antes de seguir. El nivel de sonido y quién oye el audio se ajustan en la sala.",
-    "sharingDescription": "El idioma en que está escrito el quiz y quién puede verlo. Una licencia y etiquetas te permiten ofrecerlo como plantilla.",
+    "sharingDescription": "Quién puede ver el quiz. Una licencia y etiquetas te permiten ofrecerlo como plantilla.",
     "sharingSummary_one": "{{license}} · {{count}} etiqueta",
     "sharingSummary_many": "{{license}} · {{count}} etiquetas",
     "sharingSummary_other": "{{license}} · {{count}} etiquetas",
@@ -62,14 +62,12 @@
     "saved": "Guardado"
   },
   "broadcast": {
-    "fullCaptureHelp": "Conserva el detalle de las respuestas de cada jugador (seguimiento individual). Actívalo antes de presentar.",
     "publish": "Publicar (listo)",
     "presenting": "Iniciando…",
     "present": "Presentar",
     "backToDraft": "Volver a borrador",
     "archive": "Archivar",
-    "restore": "Restaurar",
-    "fullCaptureNext": "Captura completa de respuestas la próxima vez que se juegue"
+    "restore": "Restaurar"
   },
   "feedback": {
     "enableLabel": "Permitir opiniones de los participantes",
@@ -112,6 +110,15 @@
     "kind": "Diapositiva",
     "deleteSlide": "Eliminar la diapositiva",
     "durationManual": "manual"
+  },
+  "stepModal": {
+    "add": "Añadir un paso",
+    "change": "Cambiar…",
+    "changeTitle": "Cambiar el tipo de pregunta",
+    "create": "Crear el paso",
+    "textLegend": "Texto, opcional, editable después",
+    "noText": "No hay nada que escribir para este diseño.",
+    "slideHelp": "Una página entre dos preguntas: títulos, texto, una imagen o un vídeo. Sin respuestas."
   },
   "slideForm": {
     "bodyPlaceholder": "Texto a mostrar…",
@@ -442,6 +449,7 @@
     },
     "add": "Añadir un elemento",
     "clear": "Vaciar la línea de tiempo",
+    "clearAll": "Vaciar todo",
     "questionSettings": "Desarrollo de la pregunta",
     "slideSettings": "Desarrollo de la diapositiva",
     "minimumLabel": "Duración mínima (s)",
@@ -902,5 +910,8 @@
       "mediaOnly": "La imagen o el vídeo en lugar del contenido; el contenido se conserva.",
       "mediaInLayout": "La imagen o el vídeo donde este diseño lo coloca."
     }
+  },
+  "stepTabs": {
+    "noElement": "Ningún elemento seleccionado. Elige uno en la línea de tiempo o en la vista previa."
   }
 }

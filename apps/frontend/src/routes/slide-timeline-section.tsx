@@ -1,4 +1,5 @@
 import {
+  elementKinds,
   elementRefusal,
   type MediaPosition,
   type MediaStyle,
@@ -6,14 +7,14 @@ import {
   stepFacts,
   type WaveformSize,
 } from '@quiz-dock/contracts';
-import { useState } from 'react';
+import { focusField } from '@/lib/question-issues';
+import { type RefObject, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckboxField } from '@/components/ui/checkbox-field';
 import { cn } from '@/lib/utils';
 import { MediaDetailsFields, MediaUpload } from './media-upload';
 import { PictureStyleEditor } from './picture-style-fields';
 import { WaveformSizeField } from './sound-fields';
-import { DisplayTimeFields } from './slide-display-time';
 import { StepTimeline, type TimelineSelection, useAssetDurationMs } from './step-timeline';
 import {
   type AddChoice,
@@ -24,6 +25,8 @@ import {
 } from './step-timeline-editing';
 import { slideTimeline } from './step-timeline-model';
 import { useStepView } from './use-step-view';
+import { StepDrawer, revealDrawer } from './step-form';
+import { useStepLayout } from './step-layout';
 
 /** Where a slide's media goes: above or below its blocks, beside them, behind them, or alone. */
 const SLIDE_PLACEMENTS = ['top', 'bottom', 'left', 'right', 'behind', 'alone'] as const;
@@ -59,6 +62,8 @@ export function SlideTimelineSection({
   place,
   onPlace,
   places,
+  openRef,
+  onShown,
 }: {
   value: SlideMediaValue;
   onChange: (patch: Partial<SlideMediaValue>) => void;
@@ -75,14 +80,39 @@ export function SlideTimelineSection({
   onPlace: (place: (typeof SLIDE_PLACEMENTS)[number]) => void;
   /** The places offered, when not the six of a slide written with blocks. */
   places?: LayoutChoice<(typeof SLIDE_PLACEMENTS)[number]>[];
+  /** Where the form finds how to open the media's drawer: the preview's media clicked. */
+  openRef?: RefObject<(() => void) | null>;
+  /** Whether a media's drawer is open: the part of the preview being written. */
+  onShown?: (media: boolean) => void;
 }) {
   const { t } = useTranslation('editor');
+  const { columns, showElement } = useStepLayout();
   const [selected, setSelected] = useState<TimelineSelection | null>(null);
   const [adding, setAdding] = useState(false);
   const [layingOut, setLayingOut] = useState(false);
   const [view, setView] = useStepView();
   const { imageMediaId, videoMediaId, videoSound, audioMediaId } = value;
   const visual = imageMediaId ? 'image' : videoMediaId ? 'video' : null;
+  // The media is its visual, or its sound when it has no visual.
+  useEffect(() => {
+    if (!openRef) return;
+    openRef.current = () => {
+      const kind = visual ?? (audioMediaId ? 'audio' : null);
+      if (!kind) return;
+      setSelected(kind);
+      // The one already picked too: its tab comes forward.
+      showElement();
+      // Its section brought into sight, out of any fold it is in.
+      revealDrawer('qf-audioMediaId');
+    };
+    return () => {
+      openRef.current = null;
+    };
+  }, [openRef, visual, audioMediaId, showElement]);
+  useEffect(() => {
+    onShown?.(!!selected && elementKinds.get(selected)?.zone === 'media');
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- told on a change of drawer only
+  }, [selected]);
   const videoTakesSound = !!videoMediaId && videoSound;
   const videoMs = useAssetDurationMs(videoMediaId);
   const audioMs = useAssetDurationMs(audioMediaId);
@@ -103,8 +133,10 @@ export function SlideTimelineSection({
   }));
 
   return (
-    <div className="flex flex-col gap-1.5">
+    // In columns, down to the column's foot.
+    <div className={cn('flex flex-col gap-1.5', columns && 'min-h-0 flex-1')}>
       <StepTimeline
+        fill={columns}
         model={slideTimeline({
           displayDelayS: value.displayDelayS,
           defaultS,
@@ -117,7 +149,12 @@ export function SlideTimelineSection({
         })}
         edit={{
           selected,
-          onSelect: setSelected,
+          // The time is the slide's flow, among its fields: no drawer.
+          onSelect: (s) => {
+            if (s === 'time') return focusField('flow');
+            setSelected(s);
+            showElement();
+          },
           onAdd: () => setAdding(true),
           view: { value: view, onChange: setView },
           layout: {
@@ -180,142 +217,140 @@ export function SlideTimelineSection({
         }}
         onClose={() => setAdding(false)}
       />
-      {selected === 'time' ? (
-        <ElementPanel title={t('timeline.slideSettings')} onClose={close}>
-          <DisplayTimeFields
-            value={value.displayDelayS}
-            onChange={(v) => onChange({ displayDelayS: v })}
-          />
-        </ElementPanel>
-      ) : selected === 'image' ? (
-        <ElementPanel
-          title={t('timeline.choice.image')}
-          onClose={close}
-          onRemove={
-            imageMediaId
-              ? () => {
-                  onChange({ imageMediaId: null });
-                  close();
-                }
-              : undefined
-          }
-        >
-          {/* The preview on the left, how it is shown on the right; its texts below. */}
-          <div className={cn('grid items-start gap-4', imageMediaId && 'md:grid-cols-2')}>
+      <StepDrawer shown={selected}>
+        {selected === 'image' ? (
+          <ElementPanel
+            title={t('timeline.choice.image')}
+            onClose={close}
+            onRemove={
+              imageMediaId
+                ? () => {
+                    onChange({ imageMediaId: null });
+                    close();
+                  }
+                : undefined
+            }
+          >
+            {/* The preview on the left, how it is shown on the right; its texts below. */}
+            <div className={cn('grid items-start gap-4', imageMediaId && '@xl:grid-cols-2')}>
+              <MediaUpload
+                value={imageMediaId}
+                onChange={(id) => {
+                  onChange({ imageMediaId: id });
+                  if (!id) close();
+                }}
+                kind="image"
+                label={t('media.addImage')}
+                withDetails={!imageMediaId}
+                removable={false}
+              />
+              {imageMediaId ? (
+                <PictureStyleEditor
+                  value={value.mediaStyle}
+                  onChange={(mediaStyle) => onChange({ mediaStyle })}
+                  reveal={null}
+                  behind={value.mediaPosition === 'behind'}
+                />
+              ) : null}
+            </div>
+            {imageMediaId ? <MediaDetailsFields mediaId={imageMediaId} withAlt /> : null}
+          </ElementPanel>
+        ) : selected === 'video' ? (
+          <ElementPanel
+            title={t('timeline.choice.video')}
+            onClose={close}
+            onRemove={
+              videoMediaId
+                ? () => {
+                    onChange({ videoMediaId: null });
+                    close();
+                  }
+                : undefined
+            }
+          >
             <MediaUpload
-              value={imageMediaId}
+              value={videoMediaId}
+              // Picked next to a sound, it comes muted: one sound at a time.
               onChange={(id) => {
-                onChange({ imageMediaId: id });
+                onChange({
+                  videoMediaId: id,
+                  ...(id && audioMediaId ? { videoSound: false } : {}),
+                });
                 if (!id) close();
               }}
-              kind="image"
-              label={t('media.addImage')}
-              withDetails={!imageMediaId}
+              kind="video"
+              label={t('media.addVideo')}
               removable={false}
             />
-            {imageMediaId ? (
-              <PictureStyleEditor
-                value={value.mediaStyle}
-                onChange={(mediaStyle) => onChange({ mediaStyle })}
-                reveal={null}
-                behind={value.mediaPosition === 'behind'}
-              />
+            {videoMediaId ? (
+              <>
+                {value.mediaPosition === 'behind' ? (
+                  <p className="text-muted-foreground text-xs">{t('slideForm.videoCover')}</p>
+                ) : null}
+                <CheckboxField
+                  checked={value.videoLoop}
+                  onChange={(v) => onChange({ videoLoop: v })}
+                  label={t('slideForm.videoLoop')}
+                  hint={t('slideForm.videoLoopHint')}
+                />
+                <CheckboxField
+                  checked={videoSound}
+                  // Its own sound needs the slide's to go; the builder asks before, as for a question.
+                  disabled={!!audioMediaId && !videoSound}
+                  onChange={(v) => onChange({ videoSound: v })}
+                  label={t('slideForm.videoSound')}
+                  hint={
+                    !!audioMediaId && !videoSound
+                      ? t('slideForm.audioExcludesVideoSound')
+                      : t('slideForm.videoSoundHint')
+                  }
+                />
+                <PictureStyleEditor
+                  value={value.mediaStyle}
+                  onChange={(mediaStyle) => onChange({ mediaStyle })}
+                  reveal={null}
+                  behind={value.mediaPosition === 'behind'}
+                />
+              </>
             ) : null}
-          </div>
-          {imageMediaId ? <MediaDetailsFields mediaId={imageMediaId} withAlt /> : null}
-        </ElementPanel>
-      ) : selected === 'video' ? (
-        <ElementPanel
-          title={t('timeline.choice.video')}
-          onClose={close}
-          onRemove={
-            videoMediaId
-              ? () => {
-                  onChange({ videoMediaId: null });
-                  close();
-                }
-              : undefined
-          }
-        >
-          <MediaUpload
-            value={videoMediaId}
-            // Picked next to a sound, it comes muted: one sound at a time.
-            onChange={(id) => {
-              onChange({ videoMediaId: id, ...(id && audioMediaId ? { videoSound: false } : {}) });
-              if (!id) close();
-            }}
-            kind="video"
-            label={t('media.addVideo')}
-            removable={false}
-          />
-          {videoMediaId ? (
-            <>
-              {value.mediaPosition === 'behind' ? (
-                <p className="text-muted-foreground text-xs">{t('slideForm.videoCover')}</p>
-              ) : null}
-              <CheckboxField
-                checked={value.videoLoop}
-                onChange={(v) => onChange({ videoLoop: v })}
-                label={t('slideForm.videoLoop')}
-                hint={t('slideForm.videoLoopHint')}
-              />
-              <CheckboxField
-                checked={videoSound}
-                // Its own sound needs the slide's to go; the builder asks before, as for a question.
-                disabled={!!audioMediaId && !videoSound}
-                onChange={(v) => onChange({ videoSound: v })}
-                label={t('slideForm.videoSound')}
-                hint={
-                  !!audioMediaId && !videoSound
-                    ? t('slideForm.audioExcludesVideoSound')
-                    : t('slideForm.videoSoundHint')
-                }
-              />
-              <PictureStyleEditor
-                value={value.mediaStyle}
-                onChange={(mediaStyle) => onChange({ mediaStyle })}
-                reveal={null}
-                behind={value.mediaPosition === 'behind'}
-              />
-            </>
-          ) : null}
-        </ElementPanel>
-      ) : selected === 'audio' ? (
-        <ElementPanel
-          title={t('timeline.choice.audio')}
-          onClose={close}
-          onRemove={
-            audioMediaId
-              ? () => {
-                  onChange({ audioMediaId: null });
-                  onPeaks(null);
-                  close();
-                }
-              : undefined
-          }
-        >
-          <MediaUpload
-            value={audioMediaId}
-            onChange={(id, uploaded) => {
-              onChange({ audioMediaId: id });
-              onPeaks(id ? (uploaded?.peaks ?? null) : null);
-              if (!id) close();
-            }}
-            kind="audio"
-            label={t('media.addAudio')}
-            removable={false}
-          />
-          {audioMediaId ? (
-            <>
-              <WaveformSizeField
-                value={value.waveformSize}
-                onChange={(waveformSize) => onChange({ waveformSize })}
-                peaks={peaks}
-              />
-            </>
-          ) : null}
-        </ElementPanel>
-      ) : null}
+          </ElementPanel>
+        ) : selected === 'audio' ? (
+          <ElementPanel
+            title={t('timeline.choice.audio')}
+            onClose={close}
+            onRemove={
+              audioMediaId
+                ? () => {
+                    onChange({ audioMediaId: null });
+                    onPeaks(null);
+                    close();
+                  }
+                : undefined
+            }
+          >
+            <MediaUpload
+              value={audioMediaId}
+              onChange={(id, uploaded) => {
+                onChange({ audioMediaId: id });
+                onPeaks(id ? (uploaded?.peaks ?? null) : null);
+                if (!id) close();
+              }}
+              kind="audio"
+              label={t('media.addAudio')}
+              removable={false}
+            />
+            {audioMediaId ? (
+              <>
+                <WaveformSizeField
+                  value={value.waveformSize}
+                  onChange={(waveformSize) => onChange({ waveformSize })}
+                  peaks={peaks}
+                />
+              </>
+            ) : null}
+          </ElementPanel>
+        ) : null}
+      </StepDrawer>
     </div>
   );
 }

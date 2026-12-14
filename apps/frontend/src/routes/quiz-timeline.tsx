@@ -1,3 +1,4 @@
+import { LayoutTemplate } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Tooltip } from '@/components/ui/tooltip';
 import { QuestionTypeIcon, questionTypeColor } from '@/lib/question-type-icon';
@@ -147,7 +148,10 @@ export function QuizTimeline({
                           />
                         ) : null}
                       </>
-                    ) : null}
+                    ) : (
+                      // A slide is marked as the editor's list marks it: never an empty box.
+                      <LayoutTemplate className="text-foreground/80" aria-hidden />
+                    )}
                   </span>
                   {/* What the step shows, then what it sounds, placed in its time. */}
                   {(['visual', 'audio'] as const).map((row) => (

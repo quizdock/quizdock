@@ -31,11 +31,11 @@
     "mediaTailLabel": "メディア後の間隔",
     "mediaTailHelp": "問題の音声や動画が制限時間より長い場合、問題の時間はメディアの終わりにこの間隔を加えた長さまで延長されます。再生の途中で切れることはありません。",
     "seconds": "秒",
-    "sharingLegend": "言語と共有",
+    "sharingLegend": "共有",
     "feedbackDescription": "参加者がクイズをどう思ったか。ゲームの最後に5段階で評価し、コメントを残せます。",
     "themeDescription": "待合室から表彰台まで、プロジェクションとプレイヤーのスマートフォンでのクイズの見た目です。",
     "soundTailDescription": "問題の音声や動画のあと、次へ進む前に置く間隔。音量レベルと音声を聞く人はルームで設定します。",
-    "sharingDescription": "クイズの言語と、誰が見られるか。ライセンスとタグを付けると、テンプレートとして提供できます。",
+    "sharingDescription": "誰がクイズを見られるか。ライセンスとタグを付けると、テンプレートとして提供できます。",
     "sharingSummary_one": "{{license}}・タグ {{count}}件",
     "sharingSummary_other": "{{license}}・タグ {{count}}件",
     "noLicense": "ライセンスなし",
@@ -61,14 +61,12 @@
     "saved": "保存しました"
   },
   "broadcast": {
-    "fullCaptureHelp": "各参加者の回答の詳細を保存します（個人ごとの追跡）。出題する前に有効にしてください。",
     "publish": "公開（準備完了）",
     "presenting": "開始中…",
     "present": "出題",
     "backToDraft": "下書きに戻す",
     "archive": "アーカイブ",
-    "restore": "復元",
-    "fullCaptureNext": "次回の実施時に全回答を記録"
+    "restore": "復元"
   },
   "feedback": {
     "enableLabel": "参加者のレビューを許可",
@@ -108,6 +106,15 @@
     "kind": "スライド",
     "deleteSlide": "スライドを削除",
     "durationManual": "手動"
+  },
+  "stepModal": {
+    "add": "ステップを追加",
+    "change": "変更…",
+    "changeTitle": "問題の形式を変更",
+    "create": "ステップを作成",
+    "textLegend": "テキスト（任意、後で編集可）",
+    "noText": "このレイアウトには入力する内容がありません。",
+    "slideHelp": "2つの問題の間に入るページ。見出し、テキスト、画像または動画。解答はありません。"
   },
   "slideForm": {
     "bodyPlaceholder": "表示するテキスト…",
@@ -438,6 +445,7 @@
     },
     "add": "要素を追加",
     "clear": "タイムラインを空にする",
+    "clearAll": "すべてクリア",
     "questionSettings": "問題の流れ",
     "slideSettings": "スライドの流れ",
     "minimumLabel": "最短時間（秒）",
@@ -887,5 +895,8 @@
       "mediaOnly": "画像または動画がコンテンツの代わりに。コンテンツは保持されます。",
       "mediaInLayout": "画像または動画をこのレイアウトが置く場所に。"
     }
+  },
+  "stepTabs": {
+    "noElement": "要素が選択されていません。タイムラインまたはプレビューで選択してください。"
   }
 }

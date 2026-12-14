@@ -31,11 +31,11 @@
     "mediaTailLabel": "Pauza po multimediach",
     "mediaTailHelp": "Gdy nagranie lub film pytania trwa dłużej niż jego czas, pytanie zostaje wydłużone do końca odtwarzania plus tę pauzę: nic nie jest ucinane w trakcie.",
     "seconds": "s",
-    "sharingLegend": "Język i udostępnianie",
+    "sharingLegend": "Udostępnianie",
     "feedbackDescription": "Co uczestnicy myślą o quizie: na koniec rozgrywki mogą ocenić go w skali do 5 i zostawić komentarz.",
     "themeDescription": "Wygląd quizu na projekcji i telefonach graczy, od pokoju po podium.",
     "soundTailDescription": "Pauza po dźwięku lub filmie pytania, zanim quiz pójdzie dalej. Poziom dźwięku i to, kto słyszy dźwięk, ustawia się w pokoju.",
-    "sharingDescription": "Język, w którym napisano quiz, i kto może go zobaczyć. Licencja i tagi pozwalają udostępnić go jako szablon.",
+    "sharingDescription": "Kto może zobaczyć quiz. Licencja i tagi pozwalają udostępnić go jako szablon.",
     "sharingSummary_one": "{{license}} · {{count}} tag",
     "sharingSummary_few": "{{license}} · {{count}} tagi",
     "sharingSummary_many": "{{license}} · {{count}} tagów",
@@ -63,14 +63,12 @@
     "saved": "Zapisano"
   },
   "broadcast": {
-    "fullCaptureHelp": "Zachowuje szczegóły odpowiedzi każdego uczestnika (śledzenie indywidualne). Włącz przed prezentacją.",
     "publish": "Opublikuj (gotowy)",
     "presenting": "Uruchamianie…",
     "present": "Prezentuj",
     "backToDraft": "Przywróć do szkicu",
     "archive": "Archiwizuj",
-    "restore": "Przywróć",
-    "fullCaptureNext": "Pełny zapis odpowiedzi przy następnym rozegraniu"
+    "restore": "Przywróć"
   },
   "feedback": {
     "enableLabel": "Zezwól uczestnikom na opinie",
@@ -116,6 +114,15 @@
     "kind": "Slajd",
     "deleteSlide": "Usuń slajd",
     "durationManual": "ręcznie"
+  },
+  "stepModal": {
+    "add": "Dodaj krok",
+    "change": "Zmień…",
+    "changeTitle": "Zmień typ pytania",
+    "create": "Utwórz krok",
+    "textLegend": "Tekst, opcjonalny, do zmiany później",
+    "noText": "W tym układzie nie ma nic do wpisania.",
+    "slideHelp": "Strona między dwoma pytaniami: nagłówki, tekst, obraz lub wideo. Bez odpowiedzi."
   },
   "slideForm": {
     "bodyPlaceholder": "Tekst do wyświetlenia…",
@@ -446,6 +453,7 @@
     },
     "add": "Dodaj element",
     "clear": "Wyczyść oś czasu",
+    "clearAll": "Wyczyść wszystko",
     "questionSettings": "Przebieg pytania",
     "slideSettings": "Przebieg slajdu",
     "minimumLabel": "Minimalny czas (s)",
@@ -917,5 +925,8 @@
       "mediaOnly": "Obraz lub wideo w miejscu treści; treść zostaje zachowana.",
       "mediaInLayout": "Obraz lub wideo tam, gdzie umieszcza je ten układ."
     }
+  },
+  "stepTabs": {
+    "noElement": "Nie wybrano elementu. Wybierz go na osi czasu lub w podglądzie."
   }
 }

@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import fr from '../i18n/locales/fr/editor.json';
-import { mockApi } from '../test/harness';
+import { changeType, mockApi } from '../test/harness';
 import { QuestionForm } from './question-form';
 
 const PIC = '01M3GM8JMFRA3DJ04SWWDWPPC9';
@@ -56,8 +56,6 @@ const draft = (over: Record<string, unknown> = {}) =>
       ...over,
     }),
   );
-const setType = (value: string) =>
-  fireEvent.change(screen.getByLabelText('Type'), { target: { value } });
 const openAdd = () => {
   fireEvent.click(screen.getByRole('button', { name: 'Ajouter un élément' }));
   return within(screen.getByRole('dialog', { name: 'Ajouter un élément' }));
@@ -74,6 +72,9 @@ const RESET = /^Revenir aux valeurs par défaut/;
 /** The hint's shape on the timeline: 15 s after the answers open, the reading before them. */
 const HINT_SHAPE = { name: 'Indice, à partir de 18 s' };
 
+/** In columns, the timeline's Clear stands on the preview's head, beside Add. */
+const clearButton = () => screen.getByRole('button', { name: 'Vider la timeline' });
+
 describe('QuestionForm — what the type offers', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -83,10 +84,10 @@ describe('QuestionForm — what the type offers', () => {
   it('a typed text starts with one line to fill; a number with none', () => {
     mockApi([]);
     renderForm();
-    setType('text_input');
+    changeType('text_input');
     const accepted = screen.getByText('Réponses acceptées').closest('fieldset')!;
     expect(within(accepted).getAllByRole('textbox')).toHaveLength(1);
-    setType('numeric');
+    changeType('numeric');
     expect(screen.queryByText('Réponses acceptées')).toBeNull();
     expect(screen.getByLabelText('Valeur cible')).toBeInTheDocument();
   });
@@ -96,7 +97,7 @@ describe('QuestionForm — what the type offers', () => {
     renderForm();
     expect(screen.getAllByText(fr.questionForm.pointsLegend).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('radio').length).toBeGreaterThan(0);
-    setType('poll');
+    changeType('poll');
     expect(screen.queryAllByText(fr.questionForm.pointsLegend)).toHaveLength(0);
     expect(screen.queryAllByRole('radio')).toHaveLength(0);
     expect(screen.queryAllByRole('checkbox', { name: 'Correcte' })).toHaveLength(0);
@@ -108,7 +109,7 @@ describe('QuestionForm — what the type offers', () => {
     mockApi([]);
     renderForm();
     expect(screen.getByRole('button', { name: fr.questionForm.addOption })).toBeInTheDocument();
-    setType('true_false');
+    changeType('true_false');
     expect(screen.queryByRole('button', { name: fr.questionForm.addOption })).toBeNull();
     expect(screen.getAllByRole('radio')).toHaveLength(2);
   });
@@ -117,7 +118,7 @@ describe('QuestionForm — what the type offers', () => {
     draft();
     mockApi([]);
     renderForm();
-    setType('poll');
+    changeType('poll');
     expect(screen.queryByText(fr.questionForm.ticksCleared)).toBeNull();
   });
 
@@ -125,20 +126,20 @@ describe('QuestionForm — what the type offers', () => {
     draft();
     mockApi([]);
     renderForm();
-    setType('multiple_choice');
+    changeType('multiple_choice');
     expect(screen.getByText(fr.questionForm.ticksCleared)).toBeInTheDocument();
   });
 
   it('several right pictures is the image choice’s setting: leaving the type turns it off', () => {
     mockApi([]);
     renderForm();
-    setType('image_choice');
+    changeType('image_choice');
     const several = () =>
       screen.getByRole('checkbox', { name: new RegExp(fr.questionForm.multiSelectLabel) });
     fireEvent.click(several());
     expect(several()).toBeChecked();
-    setType('single_choice');
-    setType('image_choice');
+    changeType('single_choice');
+    changeType('image_choice');
     expect(several()).not.toBeChecked();
   });
 });
@@ -184,7 +185,7 @@ describe('QuestionForm — its elements, by kind', () => {
     renderForm();
     expect(screen.queryByRole('button', { name: RESET })).toBeNull();
     // It is on the timeline all the same, and can be cleared from it.
-    expect(screen.getByRole('button', { name: 'Vider la timeline' })).toBeInTheDocument();
+    expect(clearButton()).toBeInTheDocument();
   });
 
   it('back to the type’s defaults takes the hint away and leaves the explanation', () => {
@@ -198,7 +199,7 @@ describe('QuestionForm — its elements, by kind', () => {
     expect(screen.queryByRole('button', { name: RESET })).toBeNull();
     // Its content stays: still on the timeline, still to clear.
     expect(screen.getByRole('button', { name: /^Explication/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Vider la timeline' })).toBeInTheDocument();
+    expect(clearButton()).toBeInTheDocument();
   });
 
   it('a hint is taken away from its drawer, which closes', () => {
@@ -214,20 +215,23 @@ describe('QuestionForm — its elements, by kind', () => {
   });
 
   it('an explanation’s drawer opens to be written: nothing to take away until it is', () => {
+    // The drawer, not the preview's explanation, shown with the right answer once it opens.
+    const inTimeline = () => within(document.querySelector<HTMLElement>('[data-step-drawer]')!);
     draft();
     mockApi([]);
     const first = renderForm();
     fireEvent.click(openAdd().getByRole('button', { name: /^Explication/ }));
-    const empty = within(screen.getByRole('region', { name: 'Explication' }));
+    const empty = within(inTimeline().getByRole('region', { name: 'Explication' }));
     expect(empty.queryByRole('button', { name: fr.timeline.removeElement })).toBeNull();
     first.unmount();
     draft({ answerExplanation: 'Parce que.' });
     renderForm();
     // Written, it is on the timeline: its shape opens its drawer.
     fireEvent.click(screen.getByRole('button', { name: /^Explication, affichée/ }));
-    const written = within(screen.getByRole('region', { name: 'Explication' }));
+    const written = within(inTimeline().getByRole('region', { name: 'Explication' }));
     fireEvent.click(written.getByRole('button', { name: fr.timeline.removeElement }));
-    expect(screen.queryByRole('region', { name: 'Explication' })).toBeNull();
+    // Taken away, its settings go with it.
+    expect(document.querySelector('[data-step-drawer]')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Vider la timeline' })).toBeNull();
   });
 
@@ -238,7 +242,7 @@ describe('QuestionForm — its elements, by kind', () => {
     fireEvent.click(screen.getByRole('button', HINT_SHAPE));
     expect(screen.getByRole('region', { name: 'Indice' })).toBeInTheDocument();
     // Cleared while its drawer is open: the drawer goes with it.
-    fireEvent.click(screen.getByRole('button', { name: 'Vider la timeline' }));
+    fireEvent.click(clearButton());
     fireEvent.click(screen.getByRole('button', { name: 'Vider' }));
     expect(screen.queryByRole('region', { name: 'Indice' })).toBeNull();
   });
@@ -249,7 +253,7 @@ describe('QuestionForm — its elements, by kind', () => {
     renderForm();
     expect(screen.getByRole('button', HINT_SHAPE)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Explication/ })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Vider la timeline' }));
+    fireEvent.click(clearButton());
     fireEvent.click(screen.getByRole('button', { name: 'Vider' }));
     expect(screen.queryByRole('button', HINT_SHAPE)).toBeNull();
     expect(screen.queryByRole('button', { name: /^Explication/ })).toBeNull();

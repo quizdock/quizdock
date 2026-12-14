@@ -1,3 +1,4 @@
+import type { EditTarget } from '../game/editable';
 import {
   type QuestionMedia,
   TIME_LIMIT_S,
@@ -6,7 +7,7 @@ import {
 } from '@quiz-dock/contracts';
 import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 import { StepLivePreview } from './step-live-preview';
-import { previewSteps, stepView } from './step-view';
+import { type PreviewStep, previewSteps, stepView } from './step-view';
 import { type FormValues, buildPayload } from './question-form-model';
 import { severalRightIsSet } from '@/steps/step-caps';
 
@@ -18,9 +19,19 @@ import { severalRightIsSet } from '@/steps/step-caps';
 export function LivePreview({
   values,
   position = { index: 0, total: 1 },
+  onEdit,
+  writing,
+  moment,
+  onMoment,
 }: {
   values: FormValues;
   position?: { index: number; total: number };
+  /** A part of the screen clicked: the form goes to the field that writes it. */
+  onEdit?: (target: EditTarget) => void;
+  /** The part being written, outlined. */
+  writing?: EditTarget | null;
+  moment?: PreviewStep;
+  onMoment?: (moment: PreviewStep) => void;
 }) {
   // As the room will play it: a hint with nothing in it is none.
   const steps = previewSteps(previewQuestion(values));
@@ -28,6 +39,10 @@ export function LivePreview({
     <StepLivePreview
       steps={steps}
       deps={[values, position.index, position.total]}
+      onEdit={onEdit}
+      writing={writing}
+      moment={moment}
+      onMoment={onMoment}
       viewOf={({ step, url, theme }) => {
         const question = previewQuestion(values);
         const view = stepView([{ kind: 'question', id: question.id, question }], 0, NO_QUIZ, url, {

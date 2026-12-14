@@ -31,11 +31,11 @@
     "mediaTailLabel": "Pause after a media",
     "mediaTailHelp": "When a question’s audio or video lasts longer than its timer, the question is stretched to the end of the media plus this pause: nothing is cut mid-play.",
     "seconds": "s",
-    "sharingLegend": "Language & sharing",
+    "sharingLegend": "Sharing",
     "feedbackDescription": "What players think of the quiz: at the end of a game, they can rate it out of 5 and leave a comment.",
     "themeDescription": "The look of the quiz on the projection and the players' phones, from the lobby to the podium.",
     "soundTailDescription": "The pause kept after a question's audio or video before moving on. The sound level and who hears the audio are set in the lobby.",
-    "sharingDescription": "The language the quiz is written in, and who can see it. A licence and tags let you offer it as a template.",
+    "sharingDescription": "Who can see the quiz. A licence and tags let you offer it as a template.",
     "sharingSummary_one": "{{license}} · {{count}} tag",
     "sharingSummary_other": "{{license}} · {{count}} tags",
     "noLicense": "No licence",
@@ -61,14 +61,12 @@
     "saved": "Saved"
   },
   "broadcast": {
-    "fullCaptureHelp": "Keeps each player's answer details (individual tracking). Enable before presenting.",
     "publish": "Publish (ready)",
     "presenting": "Starting…",
     "present": "Present",
     "backToDraft": "Back to draft",
     "archive": "Archive",
-    "restore": "Restore",
-    "fullCaptureNext": "Full answer capture the next time it is played"
+    "restore": "Restore"
   },
   "feedback": {
     "enableLabel": "Allow player feedback",
@@ -108,6 +106,15 @@
     "kind": "Slide",
     "deleteSlide": "Delete the slide",
     "durationManual": "manual"
+  },
+  "stepModal": {
+    "add": "Add a step",
+    "change": "Change…",
+    "changeTitle": "Change the question's type",
+    "create": "Create the step",
+    "textLegend": "Text, optional, editable later",
+    "noText": "Nothing to write for this layout.",
+    "slideHelp": "A page between two questions: headings, text, a picture or a video. No answers."
   },
   "slideForm": {
     "bodyPlaceholder": "Text to display…",
@@ -438,6 +445,7 @@
     },
     "add": "Add an element",
     "clear": "Clear the timeline",
+    "clearAll": "Clear all",
     "questionSettings": "The question's flow",
     "slideSettings": "The slide's flow",
     "minimumLabel": "Minimum duration (s)",
@@ -887,5 +895,8 @@
       "mediaOnly": "The picture or video in the content’s place; the content is kept.",
       "mediaInLayout": "The picture or video where this layout puts it."
     }
+  },
+  "stepTabs": {
+    "noElement": "No element selected. Pick one on the timeline or in the preview."
   }
 }

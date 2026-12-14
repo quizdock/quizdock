@@ -31,11 +31,11 @@
     "mediaTailLabel": "媒体播放后的停顿",
     "mediaTailHelp": "当题目的音频或视频比计时更长时，题目时间会延长到媒体结束再加上此停顿：播放不会被中途打断。",
     "seconds": "秒",
-    "sharingLegend": "语言与共享",
+    "sharingLegend": "共享",
     "feedbackDescription": "玩家对测验的看法：每局结束时，他们可以按 5 分制打分并留言。",
     "themeDescription": "测验在投影和玩家手机上的外观，从房间到领奖台。",
     "soundTailDescription": "题目的音频或视频结束后、继续之前保留的暂停。音量水平和谁能听到音频在房间中设置。",
-    "sharingDescription": "测验使用的语言，以及谁可以看到它。添加许可证和标签后，可将其作为模板提供。",
+    "sharingDescription": "谁可以看到测验。添加许可证和标签后，可将其作为模板提供。",
     "sharingSummary_one": "{{license}} · {{count}} 个标签",
     "sharingSummary_other": "{{license}} · {{count}} 个标签",
     "noLicense": "无许可协议",
@@ -61,14 +61,12 @@
     "saved": "已保存"
   },
   "broadcast": {
-    "fullCaptureHelp": "保留每位玩家的回答详情（个人追踪）。请在演示前启用。",
     "publish": "发布（就绪）",
     "presenting": "正在启动…",
     "present": "演示",
     "backToDraft": "退回草稿",
     "archive": "归档",
-    "restore": "恢复",
-    "fullCaptureNext": "下次进行时完整记录回答"
+    "restore": "恢复"
   },
   "feedback": {
     "enableLabel": "允许参与者评价",
@@ -108,6 +106,15 @@
     "kind": "幻灯片",
     "deleteSlide": "删除幻灯片",
     "durationManual": "手动"
+  },
+  "stepModal": {
+    "add": "添加步骤",
+    "change": "更改…",
+    "changeTitle": "更改题目类型",
+    "create": "创建步骤",
+    "textLegend": "文字（可选，之后可修改）",
+    "noText": "此布局无需填写文字。",
+    "slideHelp": "两道题之间的一页：标题、文字、一张图片或一段视频。没有答案。"
   },
   "slideForm": {
     "bodyPlaceholder": "要显示的文字…",
@@ -438,6 +445,7 @@
     },
     "add": "添加元素",
     "clear": "清空时间轴",
+    "clearAll": "全部清空",
     "questionSettings": "题目流程",
     "slideSettings": "幻灯片流程",
     "minimumLabel": "最短时长（秒）",
@@ -887,5 +895,8 @@
       "mediaOnly": "图片或视频取代内容；内容会保留。",
       "mediaInLayout": "图片或视频位于此版式安排的位置。"
     }
+  },
+  "stepTabs": {
+    "noElement": "未选择元素。请在时间轴或预览中选择一个。"
   }
 }

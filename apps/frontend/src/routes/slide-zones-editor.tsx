@@ -62,21 +62,23 @@ export function SlideZonesEditor({
     const ref = zoneOf(leaf.id);
     if (!ref) return null;
     return (
-      <ZoneField
-        key={leaf.id}
-        block={leaf}
-        label={names.label(ref)}
-        name={names.name(ref)}
-        onChange={(next) =>
-          onZones(
-            setZone(
-              zones,
-              ref,
-              next.type === 'heading' ? next.text : next.type === 'text' ? next.md : '',
-            ),
-          )
-        }
-      />
+      // Found by its block's id: a click on its place in the preview comes here.
+      <div key={leaf.id} data-block-id={leaf.id}>
+        <ZoneField
+          block={leaf}
+          label={names.label(ref)}
+          name={names.name(ref)}
+          onChange={(next) =>
+            onZones(
+              setZone(
+                zones,
+                ref,
+                next.type === 'heading' ? next.text : next.type === 'text' ? next.md : '',
+              ),
+            )
+          }
+        />
+      </div>
     );
   };
   const aside = asideOf(layout);

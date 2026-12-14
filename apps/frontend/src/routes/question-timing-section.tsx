@@ -34,7 +34,7 @@ export function QuestionTimingFields({
   const [clamped, setClamped] = useState<'time' | 'reveal' | null>(null);
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 @xl:grid-cols-4">
         <form.Field name="timeLimitS">
           {(field) => (
             <Label>

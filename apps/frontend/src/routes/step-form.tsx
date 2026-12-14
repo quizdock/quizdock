@@ -1,10 +1,16 @@
-import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
+import { type ReactNode, type RefObject, useCallback, useEffect, useRef, useState } from 'react';
+import { PANE, PANE_BODY, PANE_COLUMN } from '@/components/ui/pane';
+import { ROOMY_QUERY, STEP_COLUMNS_QUERY, StepLayoutContext, useStepLayout } from './step-layout';
+import { createPortal, flushSync } from 'react-dom';
+import { useTranslation } from 'react-i18next';
 import { useHotkeys } from 'react-hotkeys-hook';
 import { DraftNotice } from '@/components/draft-notice';
 import { FormActionBar } from '@/components/form-action-bar';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { MediaEditsContext, useMediaEdits } from '@/lib/media-edits';
-import type { FieldIssue } from '@/lib/question-issues';
+import { type FieldIssue, REVEAL_EVENT, revealInForm } from '@/lib/question-issues';
+import { useMediaQuery } from '@/lib/use-media-query';
+import { cn } from '@/lib/utils';
 
 /**
  * What every step's form does the same, a question's or a slide's (SPECIFICATIONS-STEP-
@@ -75,9 +81,39 @@ export function useStepForm({
 }
 
 /**
+ * An element's settings, opened from the timeline or the preview (`shown`, the element):
+ * in columns, the Element tab beside the step's, which it brings forward; under its
+ * timeline otherwise. Nothing to show, nothing drawn.
+ */
+export function StepDrawer({ shown, children }: { shown: string | null; children: ReactNode }) {
+  const { drawer, showElement } = useStepLayout();
+  useEffect(() => {
+    if (shown) showElement();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- on another element only
+  }, [shown]);
+  if (children == null || children === false) return null;
+  const box = (
+    <div data-step-drawer className="@container flex flex-col gap-1.5 empty:hidden">
+      {children}
+    </div>
+  );
+  return drawer ? createPortal(box, drawer) : box;
+}
+
+/** Brings a timeline's section (`sectionId`) into sight, out of any fold, where its drawer opens. */
+export function revealDrawer(sectionId: string) {
+  requestAnimationFrame(() => {
+    // Drawn beside the fields, it brings itself into sight (ElementPanel).
+    if (document.querySelector('[data-step-centre]')) return;
+    const section = document.getElementById(sectionId);
+    if (section) revealInForm(section);
+  });
+}
+
+/**
  * The frame of a step's form: the sticky bar (what is edited, its issues, Save), the
- * restored-draft notice, the step's preview, its fields, and the question a published
- * quiz asks before saving a step left unfinished.
+ * restored-draft notice, the step's preview and its timeline, its fields, and the question
+ * a published quiz asks before saving a step left unfinished.
  */
 export function StepFormFrame({
   step,
@@ -91,7 +127,10 @@ export function StepFormFrame({
   onSubmit,
   restored,
   onDiscardDraft,
+  kind,
   preview,
+  timeline,
+  onFocusIn,
   askDraft,
   className,
   children,
@@ -110,7 +149,13 @@ export function StepFormFrame({
   /** A draft of this step was restored from the browser. */
   restored: boolean;
   onDiscardDraft: () => void;
+  /** What the step is: its tab's name, beside the Element tab. */
+  kind: 'question' | 'slide';
   preview: ReactNode;
+  /** The step's timeline, under its preview. */
+  timeline?: ReactNode;
+  /** The focus come into the form: the form says which part of the preview it writes. */
+  onFocusIn?: (el: Element) => void;
   askDraft: {
     open: boolean;
     title: string;
@@ -123,34 +168,143 @@ export function StepFormFrame({
   className?: string;
   children: ReactNode;
 }) {
+  const columns = useMediaQuery(STEP_COLUMNS_QUERY);
+  const roomy = useMediaQuery(ROOMY_QUERY);
+  const [drawer, setDrawer] = useState<HTMLElement | null>(null);
+  const [tools, setTools] = useState<HTMLElement | null>(null);
+  const showElement = useCallback(() => setTab('element'), []);
+  // In columns, as in Gutenberg: the step's own properties, or the element picked's.
+  const [tab, setTab] = useState<'step' | 'element'>('step');
+  const { t } = useTranslation('editor');
+  // A field about to be shown (an issue, a part of the preview clicked): its tab first.
+  const formEl = step.formRef;
+  useEffect(() => {
+    const form = formEl.current;
+    if (!form || !columns) return;
+    const reveal = (e: Event) => {
+      const panel = (e.target as Element).closest('[data-step-panel]');
+      const next = panel?.getAttribute('data-step-panel');
+      if (next === 'step' || next === 'element') flushSync(() => setTab(next));
+    };
+    form.addEventListener(REVEAL_EVENT, reveal);
+    return () => form.removeEventListener(REVEAL_EVENT, reveal);
+  }, [formEl, columns]);
+  // In columns, the tabs stand in the bar, in place of its title.
+  const tabs = (
+    <div role="tablist" className="flex gap-1 self-stretch">
+      {(['step', 'element'] as const).map((id) => (
+        <button
+          key={id}
+          type="button"
+          role="tab"
+          aria-selected={tab === id}
+          onClick={() => setTab(id)}
+          className={cn(
+            '-mb-px flex items-center border-b-2 px-2 text-sm font-semibold transition-colors',
+            tab === id
+              ? 'border-primary text-foreground'
+              : 'text-muted-foreground hover:text-foreground border-transparent',
+          )}
+        >
+          {id === 'element'
+            ? t('timeline.list.element')
+            : kind === 'slide'
+              ? t('slides.formTitle')
+              : t('questions.formTitle')}
+        </button>
+      ))}
+    </div>
+  );
+  // Save sits on top, sticky: a long step pushed it out of reach, and nobody should have
+  // to look for how to keep what they just wrote. In columns, the head of the fields' card.
+  const bar = (
+    <>
+      <FormActionBar
+        title={title}
+        error={error}
+        dirty={step.dirty}
+        saved={step.saved && !step.dirty}
+        busy={busy}
+        submitLabel={submitLabel}
+        issues={issues}
+        onIssue={onIssue}
+        onCancel={onCancel}
+        header={columns}
+        lead={columns ? tabs : undefined}
+      />
+      {restored ? <DraftNotice onDiscard={onDiscardDraft} /> : null}
+    </>
+  );
   return (
     <MediaEditsContext.Provider value={step.mediaEdits.edits}>
-      <form
-        ref={step.formRef}
-        className={className}
-        onSubmit={(e) => {
-          e.preventDefault();
-          onSubmit();
+      <StepLayoutContext.Provider
+        value={{
+          columns,
+          drawer: columns ? drawer : null,
+          roomy,
+          showElement,
+          tools: columns ? tools : null,
+          setTools,
         }}
       >
-        {/* Save sits on top, sticky: a long step pushed it out of reach, and nobody should
-            have to look for how to keep what they just wrote. */}
-        <FormActionBar
-          title={title}
-          error={error}
-          dirty={step.dirty}
-          saved={step.saved && !step.dirty}
-          busy={busy}
-          submitLabel={submitLabel}
-          issues={issues}
-          onIssue={onIssue}
-          onCancel={onCancel}
-        />
-        {restored ? <DraftNotice onDiscard={onDiscardDraft} /> : null}
-        {preview}
-        {children}
-        <ConfirmDialog {...askDraft} />
-      </form>
+        <form
+          ref={step.formRef}
+          className={
+            columns
+              ? 'grid grid-cols-[minmax(0,1fr)_28rem] items-start gap-6 3xl:grid-cols-[minmax(0,1fr)_32rem]'
+              : className
+          }
+          onFocusCapture={onFocusIn ? (e) => onFocusIn(e.target) : undefined}
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSubmit();
+          }}
+        >
+          {columns ? (
+            <>
+              {/* What the room sees and when, held in sight while the fields scroll. */}
+              <div
+                data-step-centre
+                className={cn(PANE_COLUMN, 'flex min-h-0 flex-col gap-3 overflow-hidden')}
+              >
+                {preview}
+                {timeline}
+              </div>
+              {/* The fields: a card of the screen's height, its head held, its body scrolled. */}
+              <div className={cn(PANE_COLUMN, 'flex min-w-0 flex-col')}>
+                <div className={cn(PANE, 'flex min-h-0 flex-1 flex-col')}>
+                  {bar}
+                  <div className={cn(PANE_BODY, 'p-3')}>
+                    <div
+                      role="tabpanel"
+                      data-step-panel="step"
+                      hidden={tab !== 'step'}
+                      className={className}
+                    >
+                      {children}
+                    </div>
+                    {/* The element picked on the timeline, or in the preview: its settings. */}
+                    <div role="tabpanel" data-step-panel="element" hidden={tab !== 'element'}>
+                      <div ref={setDrawer} className="peer contents" />
+                      <p className="text-muted-foreground hidden py-6 text-center text-sm peer-empty:block">
+                        {t('stepTabs.noElement')}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              {bar}
+              {preview}
+              {timeline}
+              {children}
+            </>
+          )}
+          <ConfirmDialog {...askDraft} />
+        </form>
+      </StepLayoutContext.Provider>
     </MediaEditsContext.Provider>
   );
 }

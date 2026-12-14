@@ -92,7 +92,7 @@ export function FiftyFields({
             <p className="text-muted-foreground -mt-1 text-xs">
               {t('timeline.fifty.count', { count: struck, wrong })}
             </p>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 @xl:grid-cols-4">
               <Label>
                 {t('timeline.hint.afterS')}
                 <Input

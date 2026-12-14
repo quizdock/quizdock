@@ -49,20 +49,39 @@ export const issuesAsErrors = (
 export const issuesFor = (issues: FieldIssue[], field: string): FieldIssue[] =>
   issues.filter((i) => i.field === field || i.field.startsWith(`${field}.`));
 
-/** Scrolls to a field the author must see (`options.1.alt` → the options) and focuses it. */
-export function focusField(field: string) {
-  const box = document.getElementById(`qf-${field.split('.')[0]}`);
-  if (!box) return;
-  // A folded setting opens: the field must be seen.
+/** Dispatched on a field about to be shown: a hidden tab holding it opens. */
+export const REVEAL_EVENT = 'step-reveal';
+
+/**
+ * Brings an element of the form into sight: every fold it is buried in opens (a
+ * `<details>`, however deep), then it scrolls to the middle of the screen.
+ */
+export function revealInForm(el: Element) {
+  // Said to whatever holds it hidden (the step's tabs): it shows it first.
+  el.dispatchEvent(new CustomEvent(REVEAL_EVENT, { bubbles: true }));
   for (
-    let fold = box.closest('details');
+    let fold = el.closest('details');
     fold;
     fold = fold.parentElement?.closest('details') ?? null
   ) {
     fold.open = true;
   }
-  box.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
-  box
-    .querySelector<HTMLElement>('input, select, textarea, [contenteditable="true"], button')
-    ?.focus({ preventScroll: true });
+  el.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+}
+
+/** Scrolls to a field the author must see (`options.1.alt` → the options) and focuses it. */
+export function focusField(field: string, within?: string) {
+  const section = document.getElementById(`qf-${field.split('.')[0]}`);
+  // One part of the field (an answer's row): its text first, its buttons after.
+  const part = within ? section?.querySelector<HTMLElement>(within) : null;
+  const box = part ?? section;
+  if (!box) return;
+  const control =
+    (part &&
+      part.querySelector<HTMLElement>('[contenteditable="true"], input, textarea, select')) ||
+    box.querySelector<HTMLElement>('input, select, textarea, [contenteditable="true"], button');
+  // Every fold it is buried in opens, those around the field and those inside it (a
+  // background's own fold): the control must be seen before it takes the focus.
+  revealInForm(control ?? box);
+  control?.focus({ preventScroll: true });
 }

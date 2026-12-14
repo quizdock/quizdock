@@ -1,4 +1,5 @@
 import { KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
+import { useMediaQuery } from '@/lib/use-media-query';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import {
   MEDIA_TAIL_DEFAULT_S,
@@ -12,7 +13,7 @@ import {
 } from '@quiz-dock/contracts';
 import { useStore } from '@tanstack/react-form';
 import { useQueryClient } from '@tanstack/react-query';
-import { useMemo, useRef, useState, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Disclosure } from '@/components/ui/disclosure';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -20,6 +21,7 @@ import { useFormDraft } from '@/lib/use-form-draft';
 import { clearDraft, formDraftKey, loadDraft } from '@/lib/draft-store';
 import { MarkdownEditor } from '@/components/markdown-editor';
 import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { FieldMessage } from '@/components/ui/field-message';
 import {
@@ -45,7 +47,6 @@ import {
   type OptionValue,
   PAIRS,
   type QType,
-  TYPES,
   buildPayload,
   initialValues,
   newOption,
@@ -53,12 +54,25 @@ import {
   useQuestionFormApi,
   withDefaults,
 } from './question-form-model';
-import { QuestionTimelineSection } from './question-timeline-section';
+import {
+  QuestionTimelineSection,
+  type TimelinePart,
+  QuestionFlowSection,
+} from './question-timeline-section';
+import type { PreviewStep } from './step-view';
 import { answerModeEditor } from './answer-mode-editors';
 import { PromptImageNotice } from './prompt-image-notice';
 import { LivePreview } from './question-live-preview';
 import { StepFormFrame, useStepForm } from './step-form';
+import { ROOMY_QUERY } from './step-layout';
+import { QuestionLayoutField } from './question-layout-field';
 import { capsOf, fixedOptionsOf, severalRightIsSet } from '@/steps/step-caps';
+import { QuestionTypeIcon, questionTypeColor } from '@/lib/question-type-icon';
+import { type StepPreset, StepTypeModal } from './step-type-modal';
+import type { EditTarget } from '../game/editable';
+
+/** The parts of the preview written in the timeline's drawers. */
+const TIMELINE_PARTS = new Set<EditTarget>(['media', 'time', 'explanation', 'hint', 'fifty']);
 
 export function QuestionForm({
   quizId,
@@ -72,6 +86,7 @@ export function QuestionForm({
   onCreated,
   saveRef,
   onDirtyChange,
+  preset,
 }: {
   quizId: string;
   /** The quiz's language (BCP 47): the True and False it starts with are written in it. */
@@ -91,8 +106,12 @@ export function QuestionForm({
   saveRef?: RefObject<(() => Promise<boolean>) | null>;
   /** Reports unsaved edits so the parent can guard against losing them. */
   onDirtyChange?: (dirty: boolean) => void;
+  /** A new question's start, picked in the step modal: its type, its layout, its first words. */
+  preset?: Extract<StepPreset, { kind: 'question' }>;
 }) {
   const { t } = useTranslation(['editor', 'common']);
+  // Room enough: the folds start open (the frame's own, which this form renders).
+  const roomy = useMediaQuery(ROOMY_QUERY);
   const contentT = useContentT(quizLanguage, 'editor');
   const queryClient = useQueryClient();
   const add = useQuestionsControllerAdd();
@@ -115,7 +134,9 @@ export function QuestionForm({
   // Draft kept in localStorage until saved or discarded (survives reload / closed tab).
   const draftKey = formDraftKey(quizId, 'question', question?.id ?? null);
   // A draft saved before the media slots existed has no `media`: it is not restored.
+  // A question started from the step modal starts from what was picked there.
   const [restored, setRestored] = useState(() => {
+    if (preset) return null;
     const draft = loadDraft<FormValues>(draftKey);
     return draft && 'media' in draft ? withDefaults(draft) : null;
   });
@@ -300,6 +321,52 @@ export function QuestionForm({
     }
   };
 
+  // What the step modal picked, put on once as a change of type would: the type and
+  // the layout are where the question starts, only the words typed there are a change.
+  const presetApplied = useRef(false);
+  useEffect(() => {
+    if (!preset || presetApplied.current) return;
+    presetApplied.current = true;
+    if (preset.type !== form.state.values.type) onTypeChange(preset.type);
+    form.setFieldValue('mediaPosition', preset.mediaPosition);
+    setInitial({ ...form.state.values });
+    if (preset.prompt) form.setFieldValue('prompt', preset.prompt);
+    if (preset.answerExplanation) {
+      form.setFieldValue('answerExplanation', preset.answerExplanation);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // A part of the preview clicked: its field, or its element's drawer in the timeline.
+  const openElement = useRef<((part: TimelinePart) => void) | null>(null);
+  // The moment the preview shows, and the timeline's playhead with it.
+  const [moment, setMoment] = useState<PreviewStep>('answers');
+  // The part being written, outlined in the preview: the one clicked there, or the one
+  // whose field has the focus here, or whose drawer is open.
+  const [writing, setWriting] = useState<EditTarget | null>(null);
+  const drawer = useRef<TimelinePart | null>(null);
+  const writtenAt = (el: Element): EditTarget | null => {
+    if (el.closest('#qf-prompt')) return 'prompt';
+    const row = el.closest('#qf-options [data-sortable-id]');
+    if (row) return `option:${row.getAttribute('data-sortable-id')}`;
+    if (el.closest('#qf-backgroundGradient')) return 'background';
+    if (el.closest('#qf-flow')) return 'time';
+    if (el.closest('#qf-numericValue, #qf-numericTolerance, #qf-acceptedAnswers')) return 'answer';
+    if (el.closest('#qf-media, [data-step-drawer]')) return drawer.current;
+    return null;
+  };
+  const editFromPreview = (target: EditTarget) => {
+    setWriting(target);
+    if (target === 'prompt') focusField('prompt', '[data-markdown-editor]');
+    else if (target === 'background') focusField('backgroundGradient');
+    else if (target.startsWith('option:')) {
+      focusField('options', `[data-sortable-id="${target.slice('option:'.length)}"]`);
+    } else if (target === 'answer') {
+      focusField(document.getElementById('qf-numericValue') ? 'numericValue' : 'acceptedAnswers');
+    } else if (TIMELINE_PARTS.has(target)) openElement.current?.(target as TimelinePart);
+  };
+  // The type changes through the step modal, its own type marked.
+  const [retyping, setRetyping] = useState(false);
+
   const setCorrect = (index: number, checked: boolean) => {
     setTicksCleared(false);
     setOptions(
@@ -313,6 +380,7 @@ export function QuestionForm({
 
   return (
     <StepFormFrame
+      kind="question"
       step={step}
       className="flex flex-col gap-5"
       onSubmit={() => void form.handleSubmit()}
@@ -324,7 +392,35 @@ export function QuestionForm({
       onCancel={cancel}
       restored={!!restored}
       onDiscardDraft={discardDraft}
-      preview={<LivePreview values={values} position={position} />}
+      preview={
+        <LivePreview
+          values={values}
+          position={position}
+          onEdit={editFromPreview}
+          writing={writing}
+          moment={moment}
+          onMoment={setMoment}
+        />
+      }
+      timeline={
+        <QuestionTimelineSection
+          form={form}
+          mediaTailS={mediaTailS}
+          issues={issuesAt('media')}
+          openRef={openElement}
+          moment={moment}
+          onMoment={setMoment}
+          onShown={(part) => {
+            drawer.current = part;
+            if (part) setWriting(part);
+            else setWriting((w) => (w && TIMELINE_PARTS.has(w) ? null : w));
+          }}
+        />
+      }
+      // The preview's own parts are not fields: a click there says itself what it writes.
+      onFocusIn={(el) => {
+        if (!el.closest('[data-edit]')) setWriting(writtenAt(el));
+      }}
       askDraft={{
         open: askDraft,
         title: t('questionForm.moveToDraft.title'),
@@ -335,20 +431,43 @@ export function QuestionForm({
         onConfirm: () => void moveToDraftAndSave(),
       }}
     >
-      <Label>
-        {t('questionForm.typeLabel')}
-        <Select value={type} onChange={(e) => onTypeChange(e.target.value as QType)}>
-          {TYPES.map((value) => (
-            <option key={value} value={value}>
-              {t(`questionType.${value}`)}
-            </option>
-          ))}
-        </Select>
-      </Label>
+      <div className="flex flex-col gap-1.5">
+        <span id="qf-type" className="text-[1em] leading-none font-medium">
+          {t('questionForm.typeLabel')}
+        </span>
+        <div className="flex items-center gap-2">
+          <span
+            aria-labelledby="qf-type"
+            className="border-input flex h-9 min-w-0 flex-1 items-center gap-2 rounded-md border px-3 text-sm"
+          >
+            <QuestionTypeIcon
+              type={type}
+              className="size-4 shrink-0"
+              style={{ color: questionTypeColor(type) }}
+              aria-hidden
+            />
+            <span className="truncate">{t(`questionType.${type}`)}</span>
+          </span>
+          <Button type="button" variant="outline" onClick={() => setRetyping(true)}>
+            {t('stepModal.change')}
+          </Button>
+        </div>
+      </div>
+      <StepTypeModal
+        open={retyping}
+        current={type}
+        onChangeType={(next) => {
+          setRetyping(false);
+          onTypeChange(next);
+        }}
+        onClose={() => setRetyping(false)}
+      />
       {/* What this type does on screen and how it scores — the rules are not obvious. */}
       <p className="text-muted-foreground -mt-3 text-xs leading-snug">
         {t(`questionTypeHelp.${type}`)}
       </p>
+      {/* Where its media sits: a property of its own, beside its type. */}
+      <QuestionLayoutField form={form} />
       {ticksCleared ? <Notice tone="info">{t('questionForm.ticksCleared')}</Notice> : null}
 
       <form.Field name="prompt">
@@ -393,11 +512,10 @@ export function QuestionForm({
         checked={checked}
       />
 
-      <QuestionTimelineSection form={form} mediaTailS={mediaTailS} issues={issuesAt('media')} />
-
       {/* Le barème par défaut convient presque toujours : il se lit replié. */}
       {caps.graded && (
         <Disclosure
+          defaultOpen={roomy}
           title={t('questionForm.pointsLegend')}
           value={[
             t(`questionForm.pointsMode.${pointsMode}`, {
@@ -460,6 +578,8 @@ export function QuestionForm({
         </Disclosure>
       )}
 
+      {/* Its flow: how long it lasts, how long its answer shows; the timer leads here. */}
+      <QuestionFlowSection form={form} mediaTailS={mediaTailS} />
       <form.Field name="background">
         {(field) => (
           <div id="qf-backgroundGradient" className="flex flex-col gap-1.5">

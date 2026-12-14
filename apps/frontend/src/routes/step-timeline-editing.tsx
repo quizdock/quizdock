@@ -1,4 +1,5 @@
 import { Trash2, X } from 'lucide-react';
+import { useStepLayout } from './step-layout';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -90,19 +91,25 @@ export function ElementPanel({
   const { t: te } = useTranslation('editor');
   const { t } = useTranslation('common');
   const panel = useRef<HTMLDivElement>(null);
+  // In columns, it opens on top of the fields: its title in sight, under the sticky bar.
+  const { columns } = useStepLayout();
   // Opened, it comes into sight and the focus moves in: the keyboard goes on from there.
   useEffect(() => {
-    panel.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    panel.current?.scrollIntoView?.({ block: columns ? 'start' : 'nearest', behavior: 'smooth' });
     panel.current
       ?.querySelector<HTMLElement>('input, select, textarea, button:not([data-close])')
       ?.focus({ preventScroll: true });
-  }, [title]);
+  }, [title, columns]);
   return (
     <div
       ref={panel}
       role="region"
       aria-label={title}
-      className="bg-card flex flex-col gap-3 rounded-md border p-3"
+      // In columns, the tab draws the card.
+      className={cn(
+        'flex flex-col gap-3',
+        !columns && 'bg-card scroll-mt-20 rounded-md border p-3',
+      )}
       onKeyDown={(e) => {
         if (e.key !== 'Escape' || e.defaultPrevented) return;
         e.preventDefault();
@@ -111,15 +118,18 @@ export function ElementPanel({
     >
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm font-semibold">{title}</span>
-        <button
-          type="button"
-          data-close
-          aria-label={t('close')}
-          className="text-muted-foreground hover:text-foreground rounded p-1"
-          onClick={onClose}
-        >
-          <X className="size-4" />
-        </button>
+        {/* In columns it is the Element tab's: nothing to close, another tab to pick. */}
+        {columns ? null : (
+          <button
+            type="button"
+            data-close
+            aria-label={t('close')}
+            className="text-muted-foreground hover:text-foreground rounded p-1"
+            onClick={onClose}
+          >
+            <X className="size-4" />
+          </button>
+        )}
       </div>
       {children}
       {onRemove ? (
@@ -211,7 +221,7 @@ export function LayoutModal<T extends Layout>({
 }
 
 /** A small screen: the media's box against the text's lines, the answers below. */
-function LayoutSketch({ layout }: { layout: Layout }) {
+export function LayoutSketch({ layout }: { layout: Layout }) {
   const lines = (
     <span className="flex flex-1 flex-col items-center justify-center gap-1">
       <span className="bg-muted-foreground/50 h-1 w-4/5 rounded-full" />

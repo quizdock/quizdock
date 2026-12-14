@@ -31,11 +31,11 @@
     "mediaTailLabel": "Pause nach einem Medium",
     "mediaTailHelp": "Dauert das Audio oder das Video einer Frage länger als ihr Timer, wird die Frage bis zum Ende des Mediums plus diese Pause verlängert: Nichts wird mitten im Abspielen abgeschnitten.",
     "seconds": "s",
-    "sharingLegend": "Sprache & Teilen",
+    "sharingLegend": "Teilen",
     "feedbackDescription": "Was die Teilnehmenden vom Quiz halten: Am Ende einer Partie können sie es mit bis zu 5 Sternen bewerten und einen Kommentar hinterlassen.",
     "themeDescription": "Das Aussehen des Quiz auf der Projektion und den Handys der Spieler, vom Raum bis zum Podium.",
     "soundTailDescription": "Die Pause nach dem Audio oder Video einer Frage, bevor es weitergeht. Lautstärkepegel und wer das Audio hört, werden im Raum eingestellt.",
-    "sharingDescription": "Die Sprache, in der das Quiz geschrieben ist, und wer es sehen kann. Mit Lizenz und Tags können Sie es als Vorlage anbieten.",
+    "sharingDescription": "Wer das Quiz sehen kann. Mit Lizenz und Tags können Sie es als Vorlage anbieten.",
     "sharingSummary_one": "{{license}} · {{count}} Schlagwort",
     "sharingSummary_other": "{{license}} · {{count}} Schlagwörter",
     "noLicense": "Keine Lizenz",
@@ -61,14 +61,12 @@
     "saved": "Gespeichert"
   },
   "broadcast": {
-    "fullCaptureHelp": "Speichert die Antwortdetails jeder teilnehmenden Person (individuelle Auswertung). Vor dem Präsentieren aktivieren.",
     "publish": "Veröffentlichen (bereit)",
     "presenting": "Wird gestartet…",
     "present": "Präsentieren",
     "backToDraft": "Zurück zum Entwurf",
     "archive": "Archivieren",
-    "restore": "Wiederherstellen",
-    "fullCaptureNext": "Vollständige Antworterfassung beim nächsten Spielen"
+    "restore": "Wiederherstellen"
   },
   "feedback": {
     "enableLabel": "Bewertungen der Teilnehmenden erlauben",
@@ -108,6 +106,15 @@
     "kind": "Folie",
     "deleteSlide": "Folie löschen",
     "durationManual": "manuell"
+  },
+  "stepModal": {
+    "add": "Schritt hinzufügen",
+    "change": "Ändern…",
+    "changeTitle": "Fragetyp ändern",
+    "create": "Schritt erstellen",
+    "textLegend": "Text, optional, später änderbar",
+    "noText": "Für dieses Layout gibt es nichts zu schreiben.",
+    "slideHelp": "Eine Seite zwischen zwei Fragen: Überschriften, Text, ein Bild oder ein Video. Keine Antworten."
   },
   "slideForm": {
     "bodyPlaceholder": "Anzuzeigender Text…",
@@ -438,6 +445,7 @@
     },
     "add": "Element hinzufügen",
     "clear": "Zeitleiste leeren",
+    "clearAll": "Alles leeren",
     "questionSettings": "Ablauf der Frage",
     "slideSettings": "Ablauf der Folie",
     "minimumLabel": "Mindestdauer (s)",
@@ -887,5 +895,8 @@
       "mediaOnly": "Das Bild oder Video anstelle des Inhalts; der Inhalt bleibt erhalten.",
       "mediaInLayout": "Das Bild oder Video dort, wo dieses Layout es platziert."
     }
+  },
+  "stepTabs": {
+    "noElement": "Kein Element ausgewählt. Wählen Sie eines in der Zeitleiste oder in der Vorschau."
   }
 }

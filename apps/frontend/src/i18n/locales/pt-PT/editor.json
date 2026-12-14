@@ -31,11 +31,11 @@
     "mediaTailLabel": "Pausa após multimédia",
     "mediaTailHelp": "Quando o áudio ou o vídeo de uma pergunta dura mais do que o seu cronómetro, a pergunta é prolongada até ao fim do multimédia mais esta pausa: nada é cortado a meio da reprodução.",
     "seconds": "s",
-    "sharingLegend": "Idioma e partilha",
+    "sharingLegend": "Partilha",
     "feedbackDescription": "O que os participantes acham do quiz: no fim de um jogo, podem avaliá-lo de 0 a 5 e deixar um comentário.",
     "themeDescription": "O aspeto do quiz na projeção e nos telemóveis dos participantes, do lobby ao pódio.",
     "soundTailDescription": "A pausa mantida após o áudio ou o vídeo de uma pergunta antes de avançar. O nível de som e quem ouve o áudio definem-se no lobby.",
-    "sharingDescription": "A língua em que o quiz está escrito e quem o pode ver. Uma licença e etiquetas permitem-te oferecê-lo como modelo.",
+    "sharingDescription": "Quem pode ver o quiz. Uma licença e etiquetas permitem-te oferecê-lo como modelo.",
     "sharingSummary_one": "{{license}} · {{count}} etiqueta",
     "sharingSummary_many": "{{license}} · {{count}} etiquetas",
     "sharingSummary_other": "{{license}} · {{count}} etiquetas",
@@ -62,14 +62,12 @@
     "saved": "Guardado"
   },
   "broadcast": {
-    "fullCaptureHelp": "Guarda os detalhes das respostas de cada participante (registo individual). Ativa antes de apresentar.",
     "publish": "Publicar (pronto)",
     "presenting": "A iniciar…",
     "present": "Apresentar",
     "backToDraft": "Voltar ao rascunho",
     "archive": "Arquivar",
-    "restore": "Restaurar",
-    "fullCaptureNext": "Registo integral das respostas na próxima vez que for jogado"
+    "restore": "Restaurar"
   },
   "feedback": {
     "enableLabel": "Permitir comentários dos participantes",
@@ -112,6 +110,15 @@
     "kind": "Slide",
     "deleteSlide": "Eliminar o slide",
     "durationManual": "manual"
+  },
+  "stepModal": {
+    "add": "Adicionar um passo",
+    "change": "Alterar…",
+    "changeTitle": "Alterar o tipo de pergunta",
+    "create": "Criar o passo",
+    "textLegend": "Texto, opcional, editável depois",
+    "noText": "Nada a escrever para esta disposição.",
+    "slideHelp": "Uma página entre duas perguntas: títulos, texto, uma imagem ou um vídeo. Sem respostas."
   },
   "slideForm": {
     "bodyPlaceholder": "Texto a apresentar…",
@@ -440,6 +447,7 @@
     },
     "add": "Adicionar um elemento",
     "clear": "Remover todos os multimédia",
+    "clearAll": "Limpar tudo",
     "questionSettings": "O desenrolar da pergunta",
     "slideSettings": "O desenrolar do slide",
     "minimumLabel": "Duração mínima (s)",
@@ -900,5 +908,8 @@
       "mediaOnly": "A imagem ou o vídeo no lugar do conteúdo; o conteúdo fica guardado.",
       "mediaInLayout": "A imagem ou o vídeo onde este esquema o coloca."
     }
+  },
+  "stepTabs": {
+    "noElement": "Nenhum elemento selecionado. Escolha um na linha temporal ou na pré-visualização."
   }
 }
