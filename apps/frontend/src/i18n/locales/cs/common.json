@@ -13,8 +13,6 @@
     "source": "Markdown",
     "bold": "Tučné",
     "italic": "Kurzíva",
-    "code": "Kód",
-    "codeBlock": "Blok kódu",
     "bulletList": "Odrážkový seznam",
     "orderedList": "Číslovaný seznam",
     "clear": "Vymazat formátování"
@@ -64,8 +62,7 @@
     "notFoundText": "Odkaz může být starý, nebo bylo smazáno to, na co odkazoval.",
     "errorTitle": "Něco se pokazilo",
     "errorText": "Tato stránka přestala fungovat. Co jste uložili, je v bezpečí.",
-    "backHome": "Zpět na úvod",
-    "tryAgain": "Zkusit znovu"
+    "backHome": "Zpět na úvod"
   },
   "stale": "Data se nepodařilo znovu načíst: zobrazuje se poslední načtený stav.",
   "retry": "Zkusit znovu"

@@ -36,13 +36,8 @@
   "copyName": "{{name}} (cópia)",
   "newName": "O meu {{parent}}",
   "name": "Nome",
-  "startsFrom": "Começa a partir de",
-  "startsFromHint": "Um tema guarda apenas o que muda; o resto segue o tema incluído de onde parte e recorre a ele onde não pode ser utilizado.",
-  "cancel": "Cancelar",
   "create": "Criar",
-  "close": "Fechar",
   "manage": "Gerir temas…",
-  "loading": "A carregar…",
   "builtin": {
     "classic": "Clássico",
     "sober": "Sóbrio",
@@ -120,7 +115,6 @@
     "grayscale": "Tons de cinzento"
   },
   "icons": {
-    "button": "Ícone…",
     "setButton": "Escolher um conjunto de oito…",
     "title": "Ícone da resposta",
     "setTitle": "Um conjunto de oito ícones",

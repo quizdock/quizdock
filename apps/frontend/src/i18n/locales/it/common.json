@@ -13,8 +13,6 @@
     "source": "Markdown",
     "bold": "Grassetto",
     "italic": "Corsivo",
-    "code": "Codice",
-    "codeBlock": "Blocco di codice",
     "bulletList": "Elenco puntato",
     "orderedList": "Elenco numerato",
     "clear": "Cancella formattazione"
@@ -64,8 +62,7 @@
     "notFoundText": "Il link potrebbe essere vecchio, oppure ciò a cui puntava è stato eliminato.",
     "errorTitle": "Qualcosa è andato storto",
     "errorText": "Questa pagina ha smesso di funzionare. Ciò che hai salvato è al sicuro.",
-    "backHome": "Torna alla home",
-    "tryAgain": "Riprova"
+    "backHome": "Torna alla home"
   },
   "stale": "Impossibile aggiornare: ciò che vedi è l’ultima lettura.",
   "retry": "Riprova"

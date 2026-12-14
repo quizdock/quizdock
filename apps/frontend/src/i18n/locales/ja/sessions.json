@@ -80,7 +80,6 @@
     "hintStruck_other": "{{count}} 個消去"
   },
   "player": {
-    "notFound": "参加者が見つかりません。",
     "summary": "{{rank}}位・{{score}}点・{{correct}}/{{answered}}正解",
     "exportCsv": "エクスポート（CSV）",
     "session": "セッション",

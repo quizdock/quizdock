@@ -84,10 +84,10 @@ export function CallbackPage() {
         </p>
         <div className="flex flex-wrap justify-center gap-2">
           <Link to="/" className={cn(buttonVariants({ variant: 'outline' }))}>
-            {t('callback.backHome')}
+            {t('common:fallback.backHome')}
           </Link>
           <Button type="button" onClick={() => void loginOidc()}>
-            {t('callback.tryAgain')}
+            {t('common:retry')}
           </Button>
         </div>
       </CardContent>

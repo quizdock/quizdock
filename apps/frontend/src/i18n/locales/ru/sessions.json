@@ -92,7 +92,6 @@
     "hintStruck_other": "зачёркнуто {{count}}"
   },
   "player": {
-    "notFound": "Участник не найден.",
     "summary": "#{{rank}} · {{score}} оч. · {{correct}}/{{answered}} верно",
     "exportCsv": "Экспорт (CSV)",
     "session": "Сессия",

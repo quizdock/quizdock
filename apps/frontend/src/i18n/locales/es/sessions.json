@@ -86,7 +86,6 @@
     "hintStruck_many": "{{count}} tachadas"
   },
   "player": {
-    "notFound": "Jugador no encontrado.",
     "summary": "#{{rank}} · {{score}} pts · {{correct}}/{{answered}} correctas",
     "exportCsv": "Exportar (CSV)",
     "session": "Sesión",

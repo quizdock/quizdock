@@ -15,7 +15,7 @@ export function PreviewPage() {
   const { data, isLoading, error } = useQuizzesControllerGet(quizId);
 
   if (isLoading) return <PageLoading />;
-  if (error || !data) return <LoadFailed error={error} notFound={t('notFound')} />;
+  if (error || !data) return <LoadFailed error={error} notFound={t('errors:quiz.not_found')} />;
   return <QuizPreview quiz={data.data} />;
 }
 

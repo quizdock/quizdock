@@ -1,6 +1,4 @@
 {
-  "loading": "Yükleniyor…",
-  "notFound": "Quiz bulunamadı.",
   "questionType": {
     "single_choice": "Çoktan seçmeli (tek cevaplı)",
     "multiple_choice": "Çoktan seçmeli (çoklu cevap)",
@@ -20,12 +18,10 @@
     "more": "Diğer"
   },
   "settings": {
-    "title": "Ayarlar",
     "dialogTitle": "Quiz ayarları",
     "titleLabel": "Başlık",
     "descriptionLabel": "Açıklama",
     "descriptionPlaceholder": "Açıklama (isteğe bağlı)…",
-    "save": "Kaydet",
     "soundLegend": "Ses",
     "soundTailSummary": "{{tail}} sn duraklama",
     "mediaTailLabel": "Medyadan sonra duraklatma",
@@ -86,7 +82,6 @@
   },
   "questions": {
     "title": "Sorular ({{count}})",
-    "add": "Ekle",
     "moveUp": "Yukarı taşı",
     "moveDown": "Aşağı taşı",
     "deleteQuestion": "Soruyu sil",
@@ -102,7 +97,6 @@
   },
   "slides": {
     "formTitle": "Slayt",
-    "add": "Slayt ekle",
     "kind": "Slayt",
     "deleteSlide": "Slaydı sil",
     "durationManual": "manuel"
@@ -164,9 +158,6 @@
     },
     "ratio": "Sütun oranı",
     "textAlign": "Metin hizalaması",
-    "previewLegend": "Önizleme",
-    "hidePreview": "Gizle",
-    "showPreview": "Göster",
     "textSize": "Metin boyutu",
     "sizeShort": {
       "small": "S",
@@ -182,7 +173,6 @@
     "videoSound": "Ses",
     "videoSoundHint": "Videonun kendi sesini çalar. Kapalı: sessizdir ve slaytın kendine ait bir sesi olabilir.",
     "audioExcludesVideoSound": "Slaytta zaten bir ses var: aynı anda yalnızca biri çalabilir. Videonun sesini açmak için onu kaldırın.",
-    "variablesLegend": "Değişkenler",
     "variablesHint": "Başlığa veya metne bir değişken yazın: slaytın gösterildiği her yerde değeriyle değiştirilir. Quizinkiler önizlemede, odanınkiler quiz oynatıldığında dolu görünür.",
     "variablesInsert": "Değişken ekle",
     "variablesGroup": {
@@ -215,7 +205,6 @@
       "description": "Bu quiz yayımlandığı için her an sunulabilir: slaytta bir içerik olmalıdır. Bu slaytı olduğu gibi kaydetmek için quizi taslağa döndürün veya düzenlemeye devam edin."
     },
     "media": {
-      "onlyOne": "Slayt başına bir medya: zaten yerleştirildi.",
       "state": {
         "none": "Slaydın görselinin veya videosunun yeri: aşağıdaki zaman çizelgesinden bir tane ekleyin.",
         "image": "Aşağıdaki zaman çizelgesinde seçilen slayt görseli burada görünür.",
@@ -286,7 +275,6 @@
     "optionPlaceholder": "Seçenek {{index}}",
     "orderAriaLabel": "{{index}}. yanıtın doğru sıralamadaki yeri",
     "correct": "Doğru",
-    "removeOption": "{{index}} seçeneğini kaldır",
     "addOption": "Bir seçenek ekle",
     "acceptedAnswersLegend": "Kabul edilen cevaplar",
     "answerAriaLabel": "cevap {{index}}",
@@ -361,7 +349,6 @@
     "multiSelectHint": "Katılımcılar her doğru resmi işaretler ve çoktan seçmeli olarak puanlanarak gönderirler.",
     "imageCropNote": "Her resim, yansıtma ekranında göründüğü gibi, döşemesini dolduracak şekilde kırpılır.",
     "imageAdd": "Resim ekle",
-    "imageRequired": "Bu cevap için bir resim seçin.",
     "imageAltLabel": "Alternatif metin",
     "imageAltAria": "Resmin alternatif metni {{index}}",
     "imageAltPlaceholder": "Göremeyenler için resim neyi gösteriyor",
@@ -398,8 +385,7 @@
       "behind": "Metnin arkasında",
       "alone": "Yalnızca medya"
     },
-    "revealDelayAutoValue": "oto ({{seconds}} sn)",
-    "timingSummary": "{{time}} sn"
+    "revealDelayAutoValue": "oto ({{seconds}} sn)"
   },
   "timeline": {
     "legend": "Zaman çizelgesi",
@@ -595,7 +581,6 @@
     }
   },
   "preview": {
-    "view": "Önizleme (katılımcı görünümü)",
     "exitFullscreen": "Tam ekrandan çık",
     "fullscreen": "Tam ekran",
     "noQuestions": "Bu quizin henüz sorusu yok.",
@@ -634,7 +619,6 @@
     "add": "Resim ekle",
     "fileInputLabel": "Medya dosyası",
     "uploadError": "Yükleme başarısız oldu.",
-    "demoDisabled": "Demo kurulumunda medya yükleme kapalıdır.",
     "altLabel": "Alternatif metin",
     "altPlaceholder": "örneğin Kylian Mbappé Fransa formasıyla",
     "altHelp": "Görselin ne gösterdiğini açıklayın; ekran okuyucu bunu seslendirir. Görsel yalnızca dekor amaçlıysa boş bırakın.",
@@ -653,9 +637,7 @@
       "gifFirstFrame": "Animasyonlu GIF: yalnızca ilk karesi korunur."
     },
     "library": {
-      "close": "Kapat",
       "search": "Ada, alternatif metne veya kaynak bilgisine göre ara",
-      "loading": "Yükleniyor…",
       "empty": "Henüz burada hiçbir şey yok: Yüklediğiniz medya tekrar kullanılmak üzere burada tutuluyor.",
       "noMatch": "Bu aramayla eşleşen medya yok.",
       "pick": "{{name}} kullanın",

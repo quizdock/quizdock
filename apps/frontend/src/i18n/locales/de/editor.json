@@ -1,6 +1,4 @@
 {
-  "loading": "Wird geladen…",
-  "notFound": "Quiz nicht gefunden.",
   "questionType": {
     "single_choice": "Auswahl (eine Antwort)",
     "multiple_choice": "Auswahl (mehrere Antworten)",
@@ -20,12 +18,10 @@
     "more": "Mehr"
   },
   "settings": {
-    "title": "Einstellungen",
     "dialogTitle": "Quiz-Einstellungen",
     "titleLabel": "Titel",
     "descriptionLabel": "Beschreibung",
     "descriptionPlaceholder": "Beschreibung (optional)…",
-    "save": "Speichern",
     "soundLegend": "Audio",
     "soundTailSummary": "{{tail}} s Pause",
     "mediaTailLabel": "Pause nach einem Medium",
@@ -86,7 +82,6 @@
   },
   "questions": {
     "title": "Fragen ({{count}})",
-    "add": "Hinzufügen",
     "moveUp": "Nach oben",
     "moveDown": "Nach unten",
     "deleteQuestion": "Frage löschen",
@@ -102,7 +97,6 @@
   },
   "slides": {
     "formTitle": "Folie",
-    "add": "Folie hinzufügen",
     "kind": "Folie",
     "deleteSlide": "Folie löschen",
     "durationManual": "manuell"
@@ -164,9 +158,6 @@
     },
     "ratio": "Spaltenaufteilung",
     "textAlign": "Textausrichtung",
-    "previewLegend": "Vorschau",
-    "hidePreview": "Ausblenden",
-    "showPreview": "Einblenden",
     "textSize": "Textgröße",
     "sizeShort": {
       "small": "S",
@@ -182,7 +173,6 @@
     "videoSound": "Audio",
     "videoSoundHint": "Spielt das eigene Audio des Videos. Aus: stumm, und die Folie kann ein eigenes Audio haben.",
     "audioExcludesVideoSound": "Die Folie hat bereits ein Audio: jeweils nur eines. Entfernen Sie es, um das des Videos einzuschalten.",
-    "variablesLegend": "Variablen",
     "variablesHint": "In eine Überschrift oder einen Text schreiben: Sie wird überall ersetzt, wo die Folie erscheint. Die des Quiz erscheinen in der Vorschau ausgefüllt, die des Raums, sobald das Quiz gespielt wird.",
     "variablesInsert": "Variable einfügen",
     "variablesGroup": {
@@ -215,7 +205,6 @@
       "description": "Dieses Quiz ist veröffentlicht und kann daher jederzeit präsentiert werden: Eine Folie muss etwas zeigen. Setzen Sie das Quiz auf Entwurf zurück, um diese so zu speichern, oder bearbeiten Sie weiter."
     },
     "media": {
-      "onlyOne": "Ein Medium pro Folie: Es ist bereits platziert.",
       "state": {
         "none": "Wo das Bild oder Video der Folie erscheint: Fügen Sie eines in der Zeitleiste unten hinzu.",
         "image": "Das Bild der Folie, in der Zeitleiste unten gewählt, erscheint hier.",
@@ -286,7 +275,6 @@
     "optionPlaceholder": "Antwortmöglichkeit {{index}}",
     "orderAriaLabel": "Platz von Antwort {{index}} in der richtigen Reihenfolge",
     "correct": "Richtig",
-    "removeOption": "Antwortmöglichkeit {{index}} entfernen",
     "addOption": "Antwortmöglichkeit hinzufügen",
     "acceptedAnswersLegend": "Akzeptierte Antworten",
     "answerAriaLabel": "Antwort {{index}}",
@@ -361,7 +349,6 @@
     "multiSelectHint": "Teilnehmende kreuzen jedes richtige Bild an und senden dann ab — gewertet wie eine Auswahl mit mehreren Antworten.",
     "imageCropNote": "Jedes Bild wird zugeschnitten, um seine Kachel zu füllen, wie die Projektion es zeigt.",
     "imageAdd": "Bild hinzufügen",
-    "imageRequired": "Wählen Sie ein Bild für diese Antwort.",
     "imageAltLabel": "Alternativtext",
     "imageAltAria": "Alternativtext von Bild {{index}}",
     "imageAltPlaceholder": "Was das Bild zeigt, für alle, die es nicht sehen können",
@@ -400,8 +387,7 @@
       "behind": "Hinter dem Text",
       "alone": "Nur Medium"
     },
-    "revealDelayAutoValue": "auto ({{seconds}} s)",
-    "timingSummary": "{{time}} s"
+    "revealDelayAutoValue": "auto ({{seconds}} s)"
   },
   "timeline": {
     "legend": "Zeitleiste",
@@ -597,7 +583,6 @@
     }
   },
   "preview": {
-    "view": "Vorschau (Ansicht der Teilnehmenden)",
     "exitFullscreen": "Vollbild beenden",
     "fullscreen": "Vollbild",
     "noQuestions": "Dieses Quiz hat noch keine Fragen.",
@@ -636,7 +621,6 @@
     "add": "Bild hinzufügen",
     "fileInputLabel": "Mediendatei",
     "uploadError": "Upload fehlgeschlagen.",
-    "demoDisabled": "Medien-Uploads sind auf der Demo-Instanz deaktiviert.",
     "altLabel": "Alternativtext",
     "altPlaceholder": "z. B. Kylian Mbappé im Trikot der französischen Nationalmannschaft",
     "altHelp": "Wird von Screenreadern vorgelesen. Beschreiben Sie, was das Bild zeigt, wenn es einen Teil der Frage trägt; lassen Sie es leer, wenn das Bild nur Dekoration ist.",
@@ -655,9 +639,7 @@
       "gifFirstFrame": "Animiertes GIF: Nur das erste Bild wird übernommen."
     },
     "library": {
-      "close": "Schließen",
       "search": "Nach Name, Alternativtext oder Nachweis suchen",
-      "loading": "Wird geladen…",
       "empty": "Noch nichts hier: Die Medien, die Sie hochladen, werden hier zur Wiederverwendung aufbewahrt.",
       "noMatch": "Kein Medium passt zu dieser Suche.",
       "pick": "{{name}} verwenden",

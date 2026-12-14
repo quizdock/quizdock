@@ -12,8 +12,6 @@
     "source": "Markdown-märkekeel",
     "bold": "Paks kiri",
     "italic": "Kaldkiri",
-    "code": "Lähtekood",
-    "codeBlock": "Koodiplokk",
     "bulletList": "Nummerdamata loend",
     "orderedList": "Nummerdatud loend"
   },

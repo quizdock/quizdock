@@ -159,7 +159,7 @@ export function SettingEditor({ row }: { row: SettingRow; access: SettingsAccess
             disabled={busy}
             onClick={() => setDraft(draftOf(def, row.value))}
           >
-            {t('edit.cancel')}
+            {t('common:cancel')}
           </Button>
         ) : null}
       </div>

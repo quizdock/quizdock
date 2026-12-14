@@ -80,7 +80,6 @@
     "hintStruck_other": "划掉 {{count}} 个"
   },
   "player": {
-    "notFound": "未找到玩家。",
     "summary": "第 {{rank}} 名 · {{score}} 分 · {{correct}}/{{answered}} 正确",
     "exportCsv": "导出（CSV）",
     "session": "会话",

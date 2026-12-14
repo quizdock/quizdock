@@ -24,7 +24,6 @@
   "running_one": "{{count}} Raum offen",
   "running_other": "{{count}} Räume offen",
   "seatTaken": "Der Leitungsplatz ist von jemand anderem belegt: Sie können Räumen nur als Teilnehmende beitreten.",
-  "loadSamples": "Beispielquizze laden",
   "seatBackToLogin": "Zurück zur Anmeldung",
   "allSessions": "Alle Räume dieser Instanz",
   "hostedBy": "geleitet von {{name}}",
@@ -66,7 +65,6 @@
   "browseTemplates": "Vorlagen durchsuchen",
   "browseTemplatesHint": "Fertige Quizze als Ausgangspunkt für Ihre eigenen — nichts landet in Ihrer Sammlung, bevor Sie es wünschen.",
   "mediaAdmin": {
-    "loading": "Wird geladen…",
     "kind": {
       "image": "Bilder",
       "video": "Videos",
@@ -204,8 +202,7 @@
       "usages": "Verwendet",
       "credit": "Nachweis",
       "added": "Hinzugefügt",
-      "openFile": "Datei in neuem Tab öffnen",
-      "close": "Schließen"
+      "openFile": "Datei in neuem Tab öffnen"
     },
     "detail": {
       "empty": "Wählen Sie eine Datei, um sie vollständig zu sehen, wo sie verwendet wird und was sich damit tun lässt."

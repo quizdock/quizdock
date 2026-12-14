@@ -32,7 +32,6 @@
   "slideCount_one": "スライド {{count}}枚",
   "slideCount_other": "スライド {{count}}枚",
   "licence": "ライセンス：{{name}}",
-  "notFound": "このテンプレートはもうカタログにありません。",
   "takeNeedsHost": "テンプレートからクイズを作成できるのはホストだけです。",
   "createFrom": "これを元にクイズを作成",
   "unreadable": "このテンプレートは完全には読み込めないため、コピーは拒否されます（{{where}}）。",

@@ -75,7 +75,7 @@ function LibraryTheme({ themeId }: { themeId: string }) {
   const { data, error } = useThemesControllerGet(themeId);
   const theme = data?.data;
   if (error) return <p className="text-destructive">{apiErrorText(error)}</p>;
-  if (!theme) return <p className="text-muted-foreground">{t('loading')}</p>;
+  if (!theme) return <p className="text-muted-foreground">{t('common:loading')}</p>;
   return <Editor key={theme.id} theme={theme} />;
 }
 

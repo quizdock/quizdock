@@ -281,7 +281,7 @@ export function LoginPage() {
                   ) : null}
                   {seatTaken ? (
                     <p className="text-sm text-destructive" role="alert">
-                      {t('login.notHolder')}
+                      {t('errors:host_seat.not_holder')}
                     </p>
                   ) : null}
                 </>

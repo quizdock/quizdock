@@ -28,7 +28,6 @@
   "running_few": "{{count}} otevřené místnosti",
   "running_other": "{{count}} otevřených místností",
   "seatTaken": "Místo moderátora drží někdo jiný: do místností se můžete připojit jen jako účastník.",
-  "loadSamples": "Načíst ukázkové kvízy",
   "seatBackToLogin": "Zpět na přihlášení",
   "allSessions": "Všechny místnosti na této instanci",
   "hostedBy": "moderuje {{name}}",
@@ -72,7 +71,6 @@
   "browseTemplates": "Procházet šablony",
   "browseTemplatesHint": "Hotové kvízy, podle kterých si vytvoříte vlastní – do vaší sbírky se nic nepřidá, dokud o to nepožádáte.",
   "mediaAdmin": {
-    "loading": "Načítání…",
     "kind": {
       "image": "Obrázky",
       "video": "Videa",
@@ -219,8 +217,7 @@
       "usages": "Použití",
       "credit": "Zdroj",
       "added": "Přidáno",
-      "openFile": "Otevřít soubor na nové kartě",
-      "close": "Zavřít"
+      "openFile": "Otevřít soubor na nové kartě"
     },
     "detail": {
       "empty": "Vyberte soubor a uvidíte ho celý, kde se používá a co s ním lze dělat."

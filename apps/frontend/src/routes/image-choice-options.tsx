@@ -158,7 +158,7 @@ export function ImageChoiceOptions<T extends ImageOptionValue>({
                   />
                   {pictureMissing ? (
                     <p role="alert" className="text-destructive text-xs">
-                      {t('questionForm.imageRequired')}
+                      {t('errors:question.image.picture_required')}
                     </p>
                   ) : null}
                   <label className="flex flex-col gap-1 text-[1em]">

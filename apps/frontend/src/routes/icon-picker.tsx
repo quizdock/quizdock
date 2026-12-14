@@ -67,7 +67,7 @@ export function IconPicker({
   const [q, setQ] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
   const close = (
-    <Button variant="ghost" size="sm" onClick={onClose} aria-label={t('close')}>
+    <Button variant="ghost" size="sm" onClick={onClose} aria-label={t('common:close')}>
       <X className="size-4" />
     </Button>
   );

@@ -1,12 +1,6 @@
 {
   "title": "管理",
   "adminOnly": "此頁面僅供本執行個體的管理員使用。",
-  "loading": "載入中…",
-  "domains": {
-    "instance": "執行個體",
-    "quizzes": "測驗",
-    "media": "媒體"
-  },
   "sections": {
     "statistics": "統計",
     "settings": "設定",
@@ -35,8 +29,7 @@
     "changes": "新內容",
     "upgrading": "升級之前",
     "github": "在 GitHub 上查看",
-    "hide": "隱藏，直到下一個版本",
-    "close": "關閉"
+    "hide": "隱藏，直到下一個版本"
   },
   "settings": {
     "search": "搜尋設定",
@@ -337,7 +330,6 @@
     "read": "顯示",
     "write": "執行",
     "preview": "預覽",
-    "confirm": "確認",
     "confirmTitle": "確認此變更？"
   },
   "form": {
@@ -386,7 +378,6 @@
     "questions_other": "{{count}} 道題目",
     "live": "正在房間中進行（PIN {{pin}}）",
     "unreachable": "擁有者已無法存取",
-    "close": "關閉",
     "columns": {
       "quiz": "測驗",
       "owner": "擁有者",
@@ -440,7 +431,6 @@
   "edit": {
     "save": "儲存",
     "back": "還原為 .env",
-    "cancel": "取消",
     "accepts": "可接受 {{accepts}}。",
     "remove": "移除",
     "add": "新增",
@@ -711,7 +701,6 @@
       "host": "建立測驗並主持遊戲。",
       "admin": "可進入管理後台。"
     },
-    "cancel": "取消",
     "save": "儲存",
     "seat": {
       "title": "主持席位",

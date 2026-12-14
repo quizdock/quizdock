@@ -1,5 +1,4 @@
 {
-  "loading": "Laadin andmeid…",
   "preview": {
     "steps": "Sammud",
     "backToEditor": "Tagasi muutmisvaatesse",
@@ -16,7 +15,6 @@
   "questions": {
     "formTitle": "Küsimus",
     "empty": "Ühtegi küsimust pole. No lisa siis mõni!",
-    "add": "Lisa",
     "moveUp": "Liiguta ülespoole",
     "moveDown": "Liiguta allapoole",
     "deleteQuestion": "Kustuta küsimus",
@@ -27,16 +25,12 @@
   "questionForm": {
     "numericLegend": "Vastus",
     "decimalsAllowed": "Komakohad sobivad ilusti: 3.14, 0.5…",
-    "timingSummary": "{{time}} sek",
     "correct": "Õige",
     "submitUpdate": "Salvesta",
     "submitAdd": "Lisa",
     "invalidError": "Vigane küsimus."
   },
   "media": {
-    "library": {
-      "loading": "Laadin andmeid…"
-    },
     "kindImage": "Pilt",
     "kindVideo": "Video",
     "audioLabel": "Heliriba",
@@ -46,11 +40,9 @@
     "addAudio": "Lisa heliriba"
   },
   "settings": {
-    "title": "Seadistused",
     "titleLabel": "Pealkiri",
     "descriptionLabel": "Kirjeldus",
     "descriptionPlaceholder": "Kirjeldus (kui tahad lisada)…",
-    "save": "Salvesta",
     "soundLegend": "Heliriba"
   },
   "slideForm": {

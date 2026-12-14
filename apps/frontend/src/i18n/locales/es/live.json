@@ -45,7 +45,6 @@
       "projection_remote": "Proyección y participantes a distancia",
       "everyone": "Todos los dispositivos"
     },
-    "stopSession": "Cerrar la sala",
     "startTooltip": "Espera a que se conecten la mayoría de los jugadores antes de empezar",
     "start": "Iniciar el quiz",
     "hostDisconnected": "Quiz en pausa — anfitrión desconectado.",
@@ -80,7 +79,6 @@
     "banConfirm": "Banear",
     "banDuration": "Duración del baneo",
     "banMinutes": "minutos",
-    "participantsTooltip": "Jugadores (expulsar a un jugador)",
     "endTooltip": "Atención: la sala se cerrará (PIN invalidado, participantes desconectados). Acción irreversible.",
     "endConfirmTitle": "¿{{label}}?",
     "endConfirmDescription": "La sala se cerrará definitivamente: el PIN se invalida y los participantes se desconectan. Esta acción es irreversible.",
@@ -90,7 +88,6 @@
     "pause": "Pausa",
     "timeRemaining": "Tiempo restante",
     "podium": "Podio",
-    "outline": "Esquema del quiz",
     "questionDone": "finalizada",
     "questionCurrent": "en curso",
     "types": {
@@ -328,8 +325,6 @@
     "slideAuto": "{{seconds}} s",
     "slideManual": "manual",
     "motion": "Transiciones animadas",
-    "motionOn": "Activado",
-    "motionOff": "Desactivado",
     "motionOnTooltip": "Las pantallas se animan entre los pasos. Haz clic para dejarlas quietas, para un proyector lento.",
     "motionOffTooltip": "Las pantallas cambian sin transiciones. Haz clic para recuperarlas.",
     "listed": "Página de inicio",
@@ -360,7 +355,6 @@
     "noQuizYetHint": "La sala espera: elige el quiz que juega a continuación.",
     "columnRank": "Posición",
     "seeResults": "Ver los resultados",
-    "stopMenu": "Otras formas de detener",
     "stop": "Detener",
     "roomSettings": "Ajustes de la sala",
     "roomTabs": {
@@ -397,7 +391,6 @@
     "qrLabel": "Código QR para unirse",
     "exitFullscreen": "Salir de pantalla completa",
     "fullscreen": "Pantalla completa",
-    "paused": "Quiz en pausa…",
     "thanks": "¡Gracias por jugar!",
     "overallRanking": "Clasificación general",
     "leaderboard": "Clasificación",
@@ -557,7 +550,6 @@
     "send": "Enviar mi opinión"
   },
   "errors": {
-    "sessionNotFound": "Sala no encontrada o cerrada.",
     "connectionLost": "Conexión perdida. Reconectando…",
     "launchFailed": "No se pudo abrir la sala.",
     "noResponse": "El servidor no respondió, inténtalo de nuevo."

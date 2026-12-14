@@ -24,7 +24,6 @@
   "running_one": "{{count}}件のルームが開いています",
   "running_other": "{{count}}件のルームが開いています",
   "seatTaken": "ホスト席は他の人が使用中です。参加者としてルームに参加することしかできません。",
-  "loadSamples": "サンプルクイズを読み込む",
   "seatBackToLogin": "サインインに戻る",
   "allSessions": "このインスタンスのすべてのルーム",
   "hostedBy": "ホスト：{{name}}",
@@ -66,7 +65,6 @@
   "browseTemplates": "テンプレートを見る",
   "browseTemplatesHint": "自分のクイズの元にできる既製のクイズです。依頼しない限り、バンクには何も追加されません。",
   "mediaAdmin": {
-    "loading": "読み込み中…",
     "kind": {
       "image": "画像",
       "video": "動画",
@@ -202,8 +200,7 @@
       "usages": "使用",
       "credit": "クレジット",
       "added": "追加日",
-      "openFile": "新しいタブでファイルを開く",
-      "close": "閉じる"
+      "openFile": "新しいタブでファイルを開く"
     },
     "detail": {
       "empty": "ファイルを選ぶと、全体表示、使用箇所、可能な操作が表示されます。"

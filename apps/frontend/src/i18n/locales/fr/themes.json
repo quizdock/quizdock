@@ -36,13 +36,8 @@
   "copyName": "{{name}} (copie)",
   "newName": "Mon {{parent}}",
   "name": "Nom",
-  "startsFrom": "Part de",
-  "startsFromHint": "Un thème ne garde que ce qu’il change ; le reste suit le thème livré dont il part, qui sert aussi de repli quand il ne peut pas être utilisé.",
-  "cancel": "Annuler",
   "create": "Créer",
-  "close": "Fermer",
   "manage": "Gérer les thèmes…",
-  "loading": "Chargement…",
   "builtin": {
     "classic": "Classique",
     "sober": "Sobre",
@@ -120,7 +115,6 @@
     "grayscale": "Niveaux de gris"
   },
   "icons": {
-    "button": "Icône…",
     "setButton": "Choisir un jeu de huit…",
     "title": "Icône de la réponse",
     "setTitle": "Un jeu de huit icônes",

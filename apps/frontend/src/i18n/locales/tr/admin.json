@@ -1,12 +1,6 @@
 {
   "title": "Yönetim",
   "adminOnly": "Bu sayfa kurulumun yöneticileri içindir.",
-  "loading": "Yükleniyor…",
-  "domains": {
-    "instance": "Kurulum",
-    "quizzes": "Quizler",
-    "media": "Medya"
-  },
   "sections": {
     "statistics": "İstatistikler",
     "settings": "Ayarlar",
@@ -35,8 +29,7 @@
     "changes": "Yenilikler",
     "upgrading": "Güncellemeden önce",
     "github": "GitHub’da gör",
-    "hide": "Sonraki sürüme kadar gizle",
-    "close": "Kapat"
+    "hide": "Sonraki sürüme kadar gizle"
   },
   "settings": {
     "search": "Ayar arayın",
@@ -337,7 +330,6 @@
     "read": "Göster",
     "write": "Çalıştır",
     "preview": "Önizle",
-    "confirm": "Onayla",
     "confirmTitle": "Bu değişiklik onaylansın mı?"
   },
   "form": {
@@ -386,7 +378,6 @@
     "questions_other": "{{count}} soru",
     "live": "Bir odada oynatılıyor (PIN {{pin}})",
     "unreachable": "Sahibi artık erişemiyor",
-    "close": "Kapat",
     "columns": {
       "quiz": "Quiz",
       "owner": "Sahip",
@@ -440,7 +431,6 @@
   "edit": {
     "save": "Kaydet",
     "back": ".env değerine dön",
-    "cancel": "İptal",
     "accepts": "Kabul edilen: {{accepts}}.",
     "remove": "Kaldır",
     "add": "Ekle",
@@ -711,7 +701,6 @@
       "host": "Quiz oluşturur ve oyun sunar.",
       "admin": "Yönetime erişir."
     },
-    "cancel": "İptal",
     "save": "Kaydet",
     "seat": {
       "title": "Sunucu koltuğu",

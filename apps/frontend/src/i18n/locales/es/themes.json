@@ -36,13 +36,8 @@
   "copyName": "{{name}} (copia)",
   "newName": "Mi {{parent}}",
   "name": "Nombre",
-  "startsFrom": "Parte de",
-  "startsFromHint": "Un tema solo guarda lo que cambia; el resto sigue al tema incluido del que parte, que también es su respaldo cuando no puede usarse.",
-  "cancel": "Cancelar",
   "create": "Crear",
-  "close": "Cerrar",
   "manage": "Gestionar temas…",
-  "loading": "Cargando…",
   "builtin": {
     "classic": "Clásico",
     "sober": "Sobrio",
@@ -120,7 +115,6 @@
     "grayscale": "Escala de grises"
   },
   "icons": {
-    "button": "Icono…",
     "setButton": "Elegir un juego de ocho…",
     "title": "Icono de la respuesta",
     "setTitle": "Un juego de ocho iconos",

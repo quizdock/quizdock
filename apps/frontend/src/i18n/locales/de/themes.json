@@ -34,13 +34,8 @@
   "copyName": "{{name}} (Kopie)",
   "newName": "Mein {{parent}}",
   "name": "Name",
-  "startsFrom": "Basiert auf",
-  "startsFromHint": "Ein Theme speichert nur, was es ändert; der Rest folgt dem mitgelieferten Theme, auf dem es basiert und auf das es zurückfällt, wo es nicht verwendbar ist.",
-  "cancel": "Abbrechen",
   "create": "Erstellen",
-  "close": "Schließen",
   "manage": "Themes verwalten…",
-  "loading": "Wird geladen…",
   "builtin": {
     "classic": "Klassisch",
     "sober": "Schlicht",
@@ -118,7 +113,6 @@
     "grayscale": "Graustufen"
   },
   "icons": {
-    "button": "Symbol…",
     "setButton": "Einen Satz von acht wählen…",
     "title": "Symbol der Antwort",
     "setTitle": "Ein Satz von acht Symbolen",

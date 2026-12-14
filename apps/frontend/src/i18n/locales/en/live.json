@@ -45,7 +45,6 @@
       "projection_remote": "Projection and remote participants",
       "everyone": "Every device"
     },
-    "stopSession": "Close the lobby",
     "startTooltip": "Wait until most players are connected before starting",
     "start": "Start the quiz",
     "hostDisconnected": "Quiz paused — host disconnected.",
@@ -77,7 +76,6 @@
     "banConfirm": "Ban",
     "banDuration": "Ban duration",
     "banMinutes": "minutes",
-    "participantsTooltip": "Players (remove a player)",
     "endTooltip": "Warning: the lobby will be closed (PIN invalidated, participants disconnected). This cannot be undone.",
     "endConfirmTitle": "{{label}}?",
     "endConfirmDescription": "The lobby will be closed for good: the PIN is invalidated and participants are disconnected. This action cannot be undone.",
@@ -87,7 +85,6 @@
     "pause": "Pause",
     "timeRemaining": "Time remaining",
     "podium": "Podium",
-    "outline": "Quiz outline",
     "questionDone": "done",
     "questionCurrent": "in progress",
     "types": {
@@ -322,8 +319,6 @@
     "slideAuto": "{{seconds}} s",
     "slideManual": "manual",
     "motion": "Animated transitions",
-    "motionOn": "On",
-    "motionOff": "Off",
     "motionOnTooltip": "The screens move between steps. Click to keep them still, for a slow projector.",
     "motionOffTooltip": "The screens change without transitions. Click to bring the transitions back.",
     "listed": "Home page",
@@ -354,7 +349,6 @@
     "noQuizYetHint": "The lobby is waiting: choose the quiz it plays next.",
     "columnRank": "Rank",
     "seeResults": "See the results",
-    "stopMenu": "More ways to stop",
     "stop": "Stop",
     "roomSettings": "Lobby settings",
     "roomTabs": {
@@ -391,7 +385,6 @@
     "qrLabel": "QR code to join",
     "exitFullscreen": "Exit fullscreen",
     "fullscreen": "Fullscreen",
-    "paused": "Quiz paused…",
     "thanks": "Thanks for playing!",
     "overallRanking": "Overall ranking",
     "leaderboard": "Leaderboard",
@@ -546,7 +539,6 @@
     "send": "Send my feedback"
   },
   "errors": {
-    "sessionNotFound": "Lobby not found or closed.",
     "connectionLost": "Connection lost. Reconnecting…",
     "launchFailed": "Failed to open the lobby.",
     "noResponse": "The server did not respond, please try again."

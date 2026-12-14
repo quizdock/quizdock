@@ -38,7 +38,6 @@
   "slideCount_many": "{{count}} slajdów",
   "slideCount_other": "{{count}} slajdu",
   "licence": "Licencja {{name}}",
-  "notFound": "Tego szablonu nie ma już w katalogu.",
   "takeNeedsHost": "Tworzenie quizu z szablonu to działanie prowadzącego.",
   "createFrom": "Utwórz z tego quiz",
   "unreadable": "Tego szablonu nie da się odczytać w całości: kopia zostałaby odrzucona ({{where}}).",

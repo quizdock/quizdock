@@ -5,7 +5,6 @@
   "pageOf": "Leht {{page}} / {{pages}}",
   "stateLobby": "Ooteruum",
   "mediaAdmin": {
-    "loading": "Laadin andmeid…",
     "kind": {
       "image": "Pildid",
       "video": "Videod",

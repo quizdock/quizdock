@@ -1,12 +1,6 @@
 {
   "title": "Administração",
   "adminOnly": "Esta página é para os administradores da instância.",
-  "loading": "Carregando…",
-  "domains": {
-    "instance": "Instância",
-    "quizzes": "Quizzes",
-    "media": "Mídia"
-  },
   "sections": {
     "statistics": "Estatísticas",
     "settings": "Configurações",
@@ -35,8 +29,7 @@
     "changes": "Novidades",
     "upgrading": "Antes de atualizar",
     "github": "Ver no GitHub",
-    "hide": "Ocultar até a próxima versão",
-    "close": "Fechar"
+    "hide": "Ocultar até a próxima versão"
   },
   "settings": {
     "search": "Procurar uma configuração",
@@ -337,7 +330,6 @@
     "read": "Mostrar",
     "write": "Executar",
     "preview": "Pré-visualização",
-    "confirm": "Confirmar",
     "confirmTitle": "Confirmar esta alteração?"
   },
   "form": {
@@ -388,7 +380,6 @@
     "questions_other": "{{count}} perguntas",
     "live": "Em jogo (PIN {{pin}})",
     "unreachable": "O proprietário não consegue mais acessá-lo",
-    "close": "Fechar",
     "columns": {
       "quiz": "Quiz",
       "owner": "Proprietário",
@@ -442,7 +433,6 @@
   "edit": {
     "save": "Salvar",
     "back": "Voltar ao .env",
-    "cancel": "Cancelar",
     "accepts": "Aceita {{accepts}}.",
     "remove": "Remover",
     "add": "Adicionar",
@@ -724,7 +714,6 @@
       "host": "Cria quizzes e apresenta jogos.",
       "admin": "Acessa a administração."
     },
-    "cancel": "Cancelar",
     "save": "Salvar",
     "seat": {
       "title": "Lugar de anfitrião",

@@ -45,7 +45,6 @@
       "projection_remote": "Projekce a účastníci na dálku",
       "everyone": "Všechna zařízení"
     },
-    "stopSession": "Zavřít místnost",
     "startTooltip": "Před spuštěním počkejte, až se připojí většina účastníků",
     "start": "Spustit kvíz",
     "hostDisconnected": "Kvíz pozastaven – moderátor se odpojil.",
@@ -76,7 +75,6 @@
     "banConfirm": "Zablokovat",
     "banDuration": "Doba zablokování",
     "banMinutes": "min",
-    "participantsTooltip": "Účastníci (odebrání účastníka)",
     "endTooltip": "Pozor: místnost bude zavřena (PIN přestane platit, účastníci budou odpojeni). Nelze vrátit zpět.",
     "endConfirmTitle": "{{label}}?",
     "endConfirmDescription": "Místnost bude natrvalo zavřena: PIN přestane platit a účastníci budou odpojeni. Tuto akci nelze vrátit zpět.",
@@ -86,7 +84,6 @@
     "pause": "Pozastavit",
     "timeRemaining": "Zbývající čas",
     "podium": "Stupně vítězů",
-    "outline": "Osnova kvízu",
     "questionDone": "hotovo",
     "questionCurrent": "probíhá",
     "types": {
@@ -307,8 +304,6 @@
     "slideAuto": "{{seconds}} s",
     "slideManual": "ručně",
     "motion": "Animované přechody",
-    "motionOn": "Zapnuto",
-    "motionOff": "Vypnuto",
     "motionOnTooltip": "Obrazovky se mezi kroky animují. Kliknutím je zastavíte – pro pomalý projektor.",
     "motionOffTooltip": "Obrazovky se mění bez přechodů. Kliknutím přechody vrátíte.",
     "listed": "Úvodní stránka",
@@ -339,7 +334,6 @@
     "noQuizYetHint": "Místnost čeká: vyberte kvíz, který zahraje jako další.",
     "columnRank": "Pořadí",
     "seeResults": "Zobrazit výsledky",
-    "stopMenu": "Další způsoby zastavení",
     "roomSettings": "Nastavení místnosti",
     "roomTabs": {
       "audio": "Zvuk",
@@ -375,7 +369,6 @@
     "qrLabel": "QR kód pro připojení",
     "exitFullscreen": "Ukončit celou obrazovku",
     "fullscreen": "Celá obrazovka",
-    "paused": "Kvíz pozastaven…",
     "thanks": "Děkujeme za účast!",
     "overallRanking": "Celkové pořadí",
     "leaderboard": "Žebříček",
@@ -535,7 +528,6 @@
     "send": "Odeslat hodnocení"
   },
   "errors": {
-    "sessionNotFound": "Místnost nenalezena nebo je zavřená.",
     "connectionLost": "Spojení ztraceno. Obnovování…",
     "launchFailed": "Místnost se nepodařilo otevřít.",
     "noResponse": "Server neodpověděl, zkuste to prosím znovu."

@@ -1,6 +1,4 @@
 {
-  "loading": "加载中…",
-  "notFound": "未找到测验。",
   "questionType": {
     "single_choice": "单选题",
     "multiple_choice": "多选题",
@@ -20,12 +18,10 @@
     "more": "更多"
   },
   "settings": {
-    "title": "设置",
     "dialogTitle": "测验设置",
     "titleLabel": "标题",
     "descriptionLabel": "描述",
     "descriptionPlaceholder": "描述（可选）…",
-    "save": "保存",
     "soundLegend": "音频",
     "soundTailSummary": "暂停 {{tail}} 秒",
     "mediaTailLabel": "媒体播放后的停顿",
@@ -86,7 +82,6 @@
   },
   "questions": {
     "title": "题目（{{count}}）",
-    "add": "添加",
     "moveUp": "上移",
     "moveDown": "下移",
     "deleteQuestion": "删除题目",
@@ -102,7 +97,6 @@
   },
   "slides": {
     "formTitle": "幻灯片",
-    "add": "添加幻灯片",
     "kind": "幻灯片",
     "deleteSlide": "删除幻灯片",
     "durationManual": "手动"
@@ -164,9 +158,6 @@
     },
     "ratio": "分栏比例",
     "textAlign": "文字对齐",
-    "previewLegend": "预览",
-    "hidePreview": "隐藏",
-    "showPreview": "显示",
     "textSize": "文字大小",
     "sizeShort": {
       "small": "小",
@@ -182,7 +173,6 @@
     "videoSound": "音频",
     "videoSoundHint": "播放视频自带的音频。关闭：静音，幻灯片可以有自己的音频。",
     "audioExcludesVideoSound": "幻灯片已有音频：一次只能有一个。移除它才能打开视频的音频。",
-    "variablesLegend": "变量",
     "variablesHint": "写在标题或文本中：幻灯片显示时会被替换。测验的变量在预览中显示，房间的变量在进行测验时显示。",
     "variablesInsert": "插入变量",
     "variablesGroup": {
@@ -215,7 +205,6 @@
       "description": "此测验已发布，随时可以演示，幻灯片必须显示内容。改回草稿即可按原样保存，或继续编辑。"
     },
     "media": {
-      "onlyOne": "每张幻灯片只能有一个媒体：它已放置。",
       "state": {
         "none": "幻灯片图片或视频的位置：请在下方时间轴中添加。",
         "image": "在下方时间轴中设置的幻灯片图片显示在这里。",
@@ -286,7 +275,6 @@
     "optionPlaceholder": "选项 {{index}}",
     "orderAriaLabel": "答案 {{index}} 在正确顺序中的位置",
     "correct": "正确",
-    "removeOption": "移除选项 {{index}}",
     "addOption": "添加选项",
     "acceptedAnswersLegend": "可接受的答案",
     "answerAriaLabel": "答案 {{index}}",
@@ -361,7 +349,6 @@
     "multiSelectHint": "参与者勾选所有正确图片后提交——按多选题计分。",
     "imageCropNote": "每张图片会被裁剪以填满其方块，与投影显示一致。",
     "imageAdd": "添加图片",
-    "imageRequired": "请为此答案选择一张图片。",
     "imageAltLabel": "替代文字",
     "imageAltAria": "图片 {{index}} 的替代文字",
     "imageAltPlaceholder": "图片内容，供看不到图片的人使用",
@@ -400,8 +387,7 @@
       "behind": "文字后方",
       "alone": "仅媒体"
     },
-    "revealDelayAutoValue": "自动（{{seconds}} 秒）",
-    "timingSummary": "{{time}} 秒"
+    "revealDelayAutoValue": "自动（{{seconds}} 秒）"
   },
   "timeline": {
     "legend": "时间轴",
@@ -597,7 +583,6 @@
     }
   },
   "preview": {
-    "view": "预览（玩家视图）",
     "exitFullscreen": "退出全屏",
     "fullscreen": "全屏",
     "noQuestions": "该测验还没有题目。",
@@ -636,7 +621,6 @@
     "add": "添加图片",
     "fileInputLabel": "媒体文件",
     "uploadError": "上传失败。",
-    "demoDisabled": "演示实例已禁用媒体上传。",
     "altLabel": "替代文字",
     "altPlaceholder": "例如：身穿法国队球衣的姆巴佩",
     "altHelp": "供屏幕阅读器朗读。当图片本身是题目的一部分时，请描述图片内容；纯装饰性图片可留空。",
@@ -655,9 +639,7 @@
       "gifFirstFrame": "动态 GIF：只保留第一帧。"
     },
     "library": {
-      "close": "关闭",
       "search": "按名称、替代文本或署名搜索",
-      "loading": "加载中…",
       "empty": "暂无内容：你上传的媒体会保存在这里，方便再次使用。",
       "noMatch": "没有符合搜索的媒体。",
       "pick": "使用 {{name}}",

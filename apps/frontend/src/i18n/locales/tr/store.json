@@ -32,7 +32,6 @@
   "slideCount_one": "{{count}} slayt",
   "slideCount_other": "{{count}} slayt",
   "licence": "Lisans: {{name}}",
-  "notFound": "Bu şablon artık katalogda yer almıyor.",
   "takeNeedsHost": "Bir şablondan quiz oluşturmak bir sunucu eylemidir.",
   "createFrom": "Bu quizden yeni bir quiz oluştur",
   "unreadable": "Bu şablonun tamamı okunamıyor: kopyası kabul edilmez ({{where}}).",

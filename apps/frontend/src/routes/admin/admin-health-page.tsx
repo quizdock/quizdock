@@ -94,7 +94,7 @@ export function HealthPage() {
       {doctor.isError && !groups ? (
         <LoadFailed error={doctor.error} />
       ) : !groups ? (
-        <Spinner label={t('loading')} showLabel className="text-sm" />
+        <Spinner label={t('common:loading')} showLabel className="text-sm" />
       ) : (
         <>
           <div
@@ -322,7 +322,7 @@ function VersionCard({ status }: { status: VersionStatus }) {
                     className="ml-auto"
                     onClick={() => setDetails(false)}
                   >
-                    {t('update.close')}
+                    {t('common:close')}
                   </Button>
                 }
               />

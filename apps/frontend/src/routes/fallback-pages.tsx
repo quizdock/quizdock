@@ -30,7 +30,7 @@ function Fallback({
         <Link to="/" className={buttonVariants({ variant: retry ? 'outline' : 'default' })}>
           {t('fallback.backHome')}
         </Link>
-        {retry ? <Button onClick={retry}>{t('fallback.tryAgain')}</Button> : null}
+        {retry ? <Button onClick={retry}>{t('retry')}</Button> : null}
       </div>
     </section>
   );

@@ -28,7 +28,6 @@
   "running_many": "{{count}} salons ouverts",
   "running_other": "{{count}} salons ouverts",
   "seatTaken": "Le siège d’animateur est occupé par quelqu’un d’autre : vous ne pouvez rejoindre des salons qu’en tant que participant.",
-  "loadSamples": "Charger les quiz d’exemple",
   "seatBackToLogin": "Retour à la connexion",
   "allSessions": "Tous les salons de l’instance",
   "hostedBy": "animée par {{name}}",
@@ -72,7 +71,6 @@
   "browseTemplates": "Parcourir les modèles",
   "browseTemplatesHint": "Des quiz tout faits pour créer le vôtre — rien n’arrive dans votre banque sans que vous le demandiez.",
   "mediaAdmin": {
-    "loading": "Chargement…",
     "kind": {
       "image": "Images",
       "video": "Vidéos",
@@ -219,8 +217,7 @@
       "usages": "Utilisation",
       "credit": "Crédit",
       "added": "Ajouté",
-      "openFile": "Ouvrir le fichier dans un nouvel onglet",
-      "close": "Fermer"
+      "openFile": "Ouvrir le fichier dans un nouvel onglet"
     },
     "detail": {
       "empty": "Choisissez un fichier pour le voir en entier, savoir où il sert et agir dessus."

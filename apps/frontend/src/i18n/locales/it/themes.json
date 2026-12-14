@@ -36,13 +36,8 @@
   "copyName": "{{name}} (copia)",
   "newName": "Il mio {{parent}}",
   "name": "Nome",
-  "startsFrom": "Parte da",
-  "startsFromHint": "Un tema conserva solo ciò che cambia; il resto segue il tema fornito da cui parte, che fa anche da ripiego quando non può essere usato.",
-  "cancel": "Annulla",
   "create": "Crea",
-  "close": "Chiudi",
   "manage": "Gestisci i temi…",
-  "loading": "Caricamento…",
   "builtin": {
     "classic": "Classico",
     "sober": "Sobrio",
@@ -120,7 +115,6 @@
     "grayscale": "Scala di grigi"
   },
   "icons": {
-    "button": "Icona…",
     "setButton": "Scegli un set di otto…",
     "title": "Icona della risposta",
     "setTitle": "Un set di otto icone",

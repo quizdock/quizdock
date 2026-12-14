@@ -91,7 +91,7 @@ export function useOperationAction(): {
       title={pending.options.title ?? t('run.confirmTitle')}
       description={pending.answer.summary}
       destructive={pending.options.destructive}
-      confirmLabel={pending.options.confirmLabel ?? t('run.confirm')}
+      confirmLabel={pending.options.confirmLabel ?? t('common:confirm')}
       onCancel={() => {
         setPending(null);
         pending.resolve(null);

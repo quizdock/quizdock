@@ -1,6 +1,4 @@
 {
-  "loading": "Načítání…",
-  "notFound": "Kvíz nenalezen.",
   "questionType": {
     "single_choice": "Výběr z možností (jedna odpověď)",
     "multiple_choice": "Výběr z možností (více odpovědí)",
@@ -20,12 +18,10 @@
     "more": "Další"
   },
   "settings": {
-    "title": "Nastavení",
     "dialogTitle": "Nastavení kvízu",
     "titleLabel": "Název",
     "descriptionLabel": "Popis",
     "descriptionPlaceholder": "Popis (nepovinný)…",
-    "save": "Uložit",
     "soundLegend": "Audio",
     "soundTailSummary": "pauza {{tail}} s",
     "mediaTailLabel": "Pauza po médiu",
@@ -89,7 +85,6 @@
   },
   "questions": {
     "title": "Otázky ({{count}})",
-    "add": "Přidat",
     "moveUp": "Posunout nahoru",
     "moveDown": "Posunout dolů",
     "deleteQuestion": "Smazat otázku",
@@ -106,7 +101,6 @@
   },
   "slides": {
     "formTitle": "Snímek",
-    "add": "Přidat snímek",
     "kind": "Snímek",
     "deleteSlide": "Smazat snímek",
     "durationManual": "ručně"
@@ -159,9 +153,6 @@
     },
     "ratio": "Poměr sloupců",
     "textAlign": "Zarovnání textu",
-    "previewLegend": "Náhled",
-    "hidePreview": "Skrýt",
-    "showPreview": "Zobrazit",
     "textSize": "Velikost textu",
     "sizeShort": {
       "small": "S",
@@ -177,7 +168,6 @@
     "videoSound": "Zvuk",
     "videoSoundHint": "Přehraje vlastní zvuk videa. Vypnuto: video je ztlumené a snímek může mít vlastní audio.",
     "audioExcludesVideoSound": "Snímek už má audio: vždy jen jedno. Chcete-li zapnout zvuk videa, audio odeberte.",
-    "variablesLegend": "Proměnné",
     "variablesHint": "Napište proměnnou do nadpisu nebo textu: nahradí se všude, kde se snímek zobrazí. Proměnné kvízu se v náhledu zobrazí vyplněné, proměnné místnosti až při hraní kvízu.",
     "variablesInsert": "Vložit proměnnou",
     "variablesGroup": {
@@ -210,7 +200,6 @@
       "description": "Tento kvíz je publikovaný, takže ho lze kdykoli spustit: snímek musí něco zobrazovat. Chcete-li snímek uložit tak, jak je, vraťte kvíz do konceptu, nebo pokračujte v úpravách."
     },
     "media": {
-      "onlyOne": "Jedno médium na snímek: už je umístěné.",
       "state": {
         "none": "Sem přijde obrázek nebo video snímku: přidejte ho na časové ose níže.",
         "image": "Zde se zobrazí obrázek snímku nastavený na časové ose níže.",
@@ -281,7 +270,6 @@
     "optionPlaceholder": "Možnost {{index}}",
     "orderAriaLabel": "Pozice odpovědi {{index}} ve správném pořadí",
     "correct": "Správná",
-    "removeOption": "Odebrat možnost {{index}}",
     "addOption": "Přidat možnost",
     "acceptedAnswersLegend": "Přijímané odpovědi",
     "answerAriaLabel": "odpověď {{index}}",
@@ -356,7 +344,6 @@
     "multiSelectHint": "Účastníci zaškrtnou všechny správné obrázky a odešlou – boduje se jako výběr více odpovědí.",
     "imageCropNote": "Každý obrázek se ořízne tak, aby vyplnil svou dlaždici, stejně jako na projekci.",
     "imageAdd": "Přidat obrázek",
-    "imageRequired": "Vyberte pro tuto odpověď obrázek.",
     "imageAltLabel": "Alternativní text",
     "imageAltAria": "Alternativní text obrázku {{index}}",
     "imageAltPlaceholder": "Co obrázek zobrazuje, pro ty, kdo ho nevidí",
@@ -394,8 +381,7 @@
       "behind": "Za textem",
       "alone": "Jen médium"
     },
-    "revealDelayAutoValue": "auto ({{seconds}} s)",
-    "timingSummary": "{{time}} s"
+    "revealDelayAutoValue": "auto ({{seconds}} s)"
   },
   "timeline": {
     "legend": "Časová osa",
@@ -573,7 +559,6 @@
     "conflictTip": "Zvuk nápovědy překrývá zvuk otázky: při hře má přednost zvuk nápovědy."
   },
   "preview": {
-    "view": "Náhled (pohled účastníka)",
     "exitFullscreen": "Ukončit celou obrazovku",
     "fullscreen": "Celá obrazovka",
     "noQuestions": "Tento kvíz zatím nemá žádné otázky.",
@@ -604,7 +589,6 @@
     "add": "Přidat obrázek",
     "fileInputLabel": "Soubor média",
     "uploadError": "Nahrání se nezdařilo.",
-    "demoDisabled": "Na demo instanci je nahrávání médií vypnuto.",
     "altLabel": "Alternativní text",
     "altPlaceholder": "např. Kylian Mbappé v dresu Francie",
     "altHelp": "Předčítají ho čtečky obrazovky. Pokud obrázek nese část otázky, popište, co zobrazuje; je-li jen ozdobou, nechte pole prázdné.",
@@ -623,9 +607,7 @@
       "gifFirstFrame": "Animovaný GIF: zachová se jen jeho první obrázek."
     },
     "library": {
-      "close": "Zavřít",
       "search": "Hledat podle názvu, alternativního textu nebo zdroje",
-      "loading": "Načítání…",
       "empty": "Zatím tu nic není: média, která nahrajete, se tu uchovávají k dalšímu použití.",
       "noMatch": "Tomuto hledání neodpovídá žádné médium.",
       "pick": "Použít {{name}}",

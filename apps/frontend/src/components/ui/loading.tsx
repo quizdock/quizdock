@@ -112,7 +112,7 @@ export function LoadFailed({
       </p>
       {onRetry && !missing ? (
         <Button type="button" variant="outline" size="sm" onClick={onRetry}>
-          {t('fallback.tryAgain')}
+          {t('retry')}
         </Button>
       ) : null}
     </div>

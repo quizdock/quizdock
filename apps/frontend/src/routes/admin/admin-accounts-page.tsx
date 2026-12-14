@@ -85,7 +85,7 @@ export function AccountsPage() {
       {read.isError && !data ? (
         <LoadFailed error={read.error} />
       ) : !data ? (
-        <Spinner label={t('loading')} showLabel className="text-sm" />
+        <Spinner label={t('common:loading')} showLabel className="text-sm" />
       ) : data.items.length === 0 ? (
         <EmptyState icon={Users}>{t('accounts.none')}</EmptyState>
       ) : (
@@ -312,7 +312,7 @@ function RolesDialog({
         ) : null}
         <div className="flex justify-end gap-2">
           <Button type="button" variant="ghost" onClick={onClose}>
-            {t('accounts.cancel')}
+            {t('common:cancel')}
           </Button>
           <Button type="submit" disabled={busy}>
             {t('accounts.save')}

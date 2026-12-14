@@ -41,7 +41,8 @@ export function TemplatePage() {
   } = useStoreControllerPreview(templateId, { query: { retry: false } });
   if (isPending) return <PageLoading />;
   const template = data?.data;
-  if (!template) return <LoadFailed error={loadError} notFound={t('notFound')} />;
+  if (!template)
+    return <LoadFailed error={loadError} notFound={t('errors:store.entry_not_found')} />;
   // Its media live in the catalogue: the stand-in ids the server gave point there.
   const resolve = (id: string) => template.media[id] ?? mediaUrl(id);
   return (

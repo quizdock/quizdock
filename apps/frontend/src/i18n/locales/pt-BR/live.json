@@ -45,7 +45,6 @@
       "projection_remote": "Projeção e participantes remotos",
       "everyone": "Todos os dispositivos"
     },
-    "stopSession": "Fechar o lobby",
     "startTooltip": "Espere a maioria dos participantes se conectar antes de começar",
     "start": "Iniciar o quiz",
     "hostDisconnected": "Quiz pausado — anfitrião desconectado.",
@@ -80,7 +79,6 @@
     "banConfirm": "Banir",
     "banDuration": "Duração do banimento",
     "banMinutes": "minutos",
-    "participantsTooltip": "Participantes (remover um participante)",
     "endTooltip": "Atenção: o lobby será fechado (PIN invalidado, participantes desconectados). Esta ação não pode ser desfeita.",
     "endConfirmTitle": "{{label}}?",
     "endConfirmDescription": "O lobby será fechado em definitivo: o PIN é invalidado e os participantes são desconectados. Esta ação não pode ser desfeita.",
@@ -90,7 +88,6 @@
     "pause": "Pausar",
     "timeRemaining": "Tempo restante",
     "podium": "Pódio",
-    "outline": "Estrutura do quiz",
     "questionDone": "concluída",
     "questionCurrent": "em andamento",
     "types": {
@@ -328,8 +325,6 @@
     "slideAuto": "{{seconds}} s",
     "slideManual": "manual",
     "motion": "Transições animadas",
-    "motionOn": "Ativado",
-    "motionOff": "Desligado",
     "motionOnTooltip": "As telas se movem entre as etapas. Clique para mantê-las paradas, para um projetor lento.",
     "motionOffTooltip": "As telas mudam sem transições. Clique para trazer as transições de volta.",
     "listed": "Página inicial",
@@ -360,7 +355,6 @@
     "noQuizYetHint": "O lobby está esperando: escolha o quiz que ele vai jogar em seguida.",
     "columnRank": "Posição",
     "seeResults": "Ver os resultados",
-    "stopMenu": "Mais formas de parar",
     "stop": "Parar",
     "roomSettings": "Configurações do lobby",
     "roomTabs": {
@@ -397,7 +391,6 @@
     "qrLabel": "Código QR para entrar",
     "exitFullscreen": "Sair da tela cheia",
     "fullscreen": "Tela cheia",
-    "paused": "Quiz pausado…",
     "thanks": "Obrigado por jogar!",
     "overallRanking": "Classificação geral",
     "leaderboard": "Classificação",
@@ -557,7 +550,6 @@
     "send": "Enviar meu feedback"
   },
   "errors": {
-    "sessionNotFound": "Lobby não encontrado ou fechado.",
     "connectionLost": "Conexão perdida. Reconectando…",
     "launchFailed": "Falha ao abrir o lobby.",
     "noResponse": "O servidor não respondeu, tente novamente."
