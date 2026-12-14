@@ -3,7 +3,7 @@
 The vocabulary of QuizDock's interface, in every shipped locale, and the
 choices behind it. The tables below cover the original five locales; the terms
 of the later ones (Turkish, German, Hindi, Italian, Japanese, Polish, Russian,
-Portuguese) are listed after them. It extends the canonical glossary ratified in
+Portuguese, Czech) are listed after them. It extends the canonical glossary ratified in
 [ADR 0001](../../../../docs/adr/0001-i18n-et-glossaire.md) (quiz / session /
 participant / animateur / PIN) to every term the interface has grown since. Keep it in step with the `locales/*.json` files: when a term
 changes, change it here and everywhere it appears (the parity test only checks
@@ -345,6 +345,42 @@ Quotes are “…”, ordinals `{{count}}.º` (so `questionForm.place_ordinal` i
 form), seconds `s`, decimals with a comma. The three point modes read as one list
 (_Padrão / Dobrada / Fixa_). Both locales were machine-assisted, then reviewed against
 this glossary — pt-PT especially welcomes a reader from Portugal.
+
+### Czech (`cs`)
+
+| Concept                          | Czech                               | Usage                                                                                    |
+| -------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------- |
+| quiz                             | kvíz                                | The authored content, distinct from the lobby and archived session.                      |
+| my quizzes                       | Moje kvízy                          | The quiz bank.                                                                           |
+| host                             | moderátor                           | The person presenting.                                                                   |
+| host seat                        | místo moderátora                    | The single-host lock in local mode.                                                      |
+| participant                      | účastník                            | The person answering, also where en says “player”.                                       |
+| nickname                         | přezdívka                           | The name chosen when joining.                                                            |
+| lobby                            | místnost                            | The lobby joined with a PIN: several quizzes in a row and the wait between them.         |
+| session                          | relace                              | One completed quiz as shown in History.                                                  |
+| console                          | konzole                             | The host's control screen.                                                               |
+| projection                       | projekce                            | The shared screen seen in the lobby.                                                     |
+| reveal                           | odhalit                             | The action that shows correct answers.                                                   |
+| leaderboard                      | žebříček                            | Live standings.                                                                          |
+| podium                           | stupně vítězů                       | Final standings.                                                                         |
+| reviews                          | hodnocení                           | Ratings and comments from participants.                                                  |
+| history                          | historie                            | Archived sessions and results.                                                           |
+| templates                        | šablony                             | Copies offered to the instance's hosts.                                                  |
+| selection                        | sada                                | A named list of quizzes launched into a lobby.                                           |
+| theme                            | motiv                               | A quiz's look.                                                                           |
+| credit                           | zdroj                               | Where a medium comes from.                                                               |
+| question / slide / answer choice | otázka / snímek / možnost           | Quiz content.                                                                            |
+| step / element / layout          | krok / prvek / rozvržení            | A question or a slide of the sequence; what its timeline holds; how a slide is laid out. |
+| hint / 50:50                     | nápověda / 50:50 (škrtnout)         | The helps during a question; a 50:50 _škrtá_ wrong answers.                              |
+| scoring / partial credit         | bodování / částečné body            | How points are awarded.                                                                  |
+| looking back / back to live      | ohlédnutí / zpět k aktuálnímu       | Showing a played step again; nothing is replayed.                                        |
+| leave / stop / close             | opustit / zastavit / zavřít         | A participant leaves the lobby; the host stops a quiz, closes the lobby.                 |
+
+Sentences address the user with the formal _vy_ (_Zadejte PIN_, _Vyberte_); labels and
+buttons are infinitives (_Uložit_, _Zrušit_). Quotes are „…“, ordinals `{{count}}.`, points
+_b._, decimals with a comma. Every cardinal plural has the four i18next forms `_one` /
+`_few` / `_many` / `_other` (1 otázka, 2 otázky, 1,5 otázky, 5 otázek): `_many` is the
+decimal one, the noun in the genitive singular.
 
 - **quiz, not questionnaire.** Product name and common usage; "questionnaire"
   reads like a survey. Kept as `quiz` in every locale (it is a loanword in

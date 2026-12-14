@@ -14,6 +14,7 @@
   "isDefault": "Výchozí pro instanci",
   "usedIn_one": "Používá ho {{count}} kvíz",
   "usedIn_few": "Používají ho {{count}} kvízy",
+  "usedIn_many": "Používá ho {{count}} kvízu",
   "usedIn_other": "Používá ho {{count}} kvízů",
   "unused": "Nepoužitý",
   "newFrom": "Nový motiv podle tohoto",
@@ -27,6 +28,7 @@
     "default": "Je to výchozí motiv instance: nejdřív zvolte jiný výchozí.",
     "used_one": "Používá ho {{count}} kvíz: nejdřív mu dejte jiný motiv.",
     "used_few": "Používají ho {{count}} kvízy: nejdřív jim dejte jiný motiv.",
+    "used_many": "Používá ho {{count}} kvízu: nejdřív jim dejte jiný motiv.",
     "used_other": "Používá ho {{count}} kvízů: nejdřív jim dejte jiný motiv."
   },
   "noMatch": "Žádný motiv vytvořený moderátorem neodpovídá.",
@@ -146,6 +148,7 @@
   "editor": {
     "from_one": "Z motivu {{parent}} · používá ho {{count}} kvíz – změna se projeví od jeho příští hry, nikdy ne během ní.",
     "from_few": "Z motivu {{parent}} · používají ho {{count}} kvízy – změna se projeví od jejich příští hry, nikdy ne během ní.",
+    "from_many": "Z motivu {{parent}} · používá ho {{count}} kvízu – změna se projeví od jejich příští hry, nikdy ne během ní.",
     "from_other": "Z motivu {{parent}} · používá ho {{count}} kvízů – změna se projeví od jejich příští hry, nikdy ne během ní.",
     "readOnly": "Motiv uživatele {{owner}}: měnit ho může jen jeho vlastník nebo správce. Chcete-li vlastní, duplikujte ho.",
     "saving": "Ukládání…",
@@ -198,12 +201,13 @@
     "builtinSounds": "Vestavěné",
     "ownSounds_one": "Vlastní: {{count}}",
     "ownSounds_few": "Vlastní: {{count}}",
+    "ownSounds_many": "Vlastní: {{count}}",
     "ownSounds_other": "Vlastní: {{count}}",
     "sound": {
-      "ding": "Přijatá odpověď",
-      "tick": "Poslední sekundy",
+      "ding": "Začátek otázky",
+      "tick": "Přijatá odpověď",
       "countdown": "Odpočet",
-      "gong": "Konec času"
+      "gong": "Čas vypršel"
     },
     "soundUpload": "Vybrat efekt",
     "soundsHint": "Efekt, který moderátor vybral pro místnost, má stále přednost; úrovně hlasitosti řídí mixér místnosti.",

@@ -21,6 +21,7 @@ body:
         - Русский (ru)
         - Português (Portugal) (pt-PT)
         - Português (Brasil) (pt-BR)
+        - Čeština (cs)
     validations:
       required: true
   - type: textarea
