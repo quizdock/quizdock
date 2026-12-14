@@ -33,7 +33,8 @@ const registrySchema = z.object({
 const indexSchema = z.object({
   format: z.literal('quizdock/index'),
   version: z.literal(1),
-  source: identity.extend({ homepage: https.optional(), issues: https.optional() }),
+  // Null as absent: the store's CLI writes null for the ones it was not given.
+  source: identity.extend({ homepage: https.nullish(), issues: https.nullish() }),
   quizzes: z
     .array(
       z.object({

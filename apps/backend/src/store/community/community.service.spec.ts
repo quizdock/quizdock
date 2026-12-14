@@ -337,7 +337,7 @@ describe('CommunityService', () => {
         slides: sample.steps.filter((step) => step.type === 'slide').length,
       },
     ];
-    const serve = (quizzes: object[], bytes: Buffer) =>
+    const serve = (quizzes: object[], bytes: Buffer, sourceFields: object = {}) =>
       download.mockImplementation(async (url) => {
         if (url === registry)
           return json({
@@ -345,7 +345,8 @@ describe('CommunityService', () => {
             version: 1,
             sources: [{ host: 'forge.example', vendor: 'alice', index: source }],
           });
-        if (url === source) return json({ ...index, quizzes });
+        if (url === source)
+          return json({ ...index, source: { ...index.source, ...sourceFields }, quizzes });
         return bytes;
       });
     const entryOf = (c: (typeof cases)[number], title = 'Ports') => ({
@@ -395,6 +396,16 @@ describe('CommunityService', () => {
       const catalogue = await service.list();
       expect(catalogue.unavailable).toEqual([]);
       expect(catalogue.entries.map((e) => e.id)).toEqual(['forge.example/alice/ports']);
+    });
+
+    // The store's CLI writes null for a homepage or an issues page it was not given.
+    it('lists a source without a homepage or an issues page, its quizzes without a report link', async () => {
+      serve([entryOf(cases[0])], cases[0].bytes, { homepage: null, issues: null });
+      const catalogue = await service.list();
+      expect(catalogue.unavailable).toEqual([]);
+      expect(catalogue.entries).toEqual([
+        expect.objectContaining({ homepage: null, reportUrl: null }),
+      ]);
     });
 
     // A bundle's date is optional, and the store's action writes null for one without.
