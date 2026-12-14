@@ -85,6 +85,11 @@ invalid quiz is annotated without blocking the others, and the zip from the rele
 - **Inbound flow under a whitelist**: `QUIZ_STORE_URL` lists the allowed registries; unset or empty, the flow is
   closed, which is the default (85e0edc3). Instances read the registry, never an aggregate: it stays fresh and a closed
   store has one too.
+- **A store of one's own**: any registry works, the official one is only the default example. A store on the
+  operator's own network (a forge next to the instance) is read once its hosts are named in
+  `QUIZ_STORE_PRIVATE_HOSTS`: those hosts alone may answer from a private address, over plain HTTP, on any port.
+  The variable is read from `.env` only, never set from the administration, and no public host may redirect to
+  such a host. Every other host keeps the public rules.
 - **The sample quizzes have one home**, `apps/backend/samples`, so an offline instance has them. Their store
   repository is generated from it at each release, never edited by hand.
 - **A manager sees every quiz but changes none** (RG-14); whether other hosts may have a quiz stays the owner's call,

@@ -13,17 +13,24 @@ import {
 } from '../../quizzes/portable/quiz-bundle';
 import { parseBundle } from '../../quizzes/portable/step-bundle';
 import { readArchive, archiveLimits } from '../../quizzes/portable/bundle-archive';
-import { communityHosts, communityRegistries } from './community-config';
+import { communityHosts, communityPrivateHosts, communityRegistries } from './community-config';
 import { allowedArtifactUrl, sourceBase, downloadStore } from './safe-download';
 import { templateSteps } from '../store-preview';
 import { CommunityCatalogueDto, CommunityPreviewDto, communityEntrySchema } from './community.dto';
 
 const short = z.string().min(1).max(200);
+/** An HTTPS address; plain HTTP too on a host the operator declared private. */
 const https = z
   .string()
   .max(2048)
   .url()
-  .refine((v) => new URL(v).protocol === 'https:');
+  .refine((v) => {
+    const url = new URL(v);
+    return (
+      url.protocol === 'https:' ||
+      (url.protocol === 'http:' && communityPrivateHosts().has(url.hostname.toLowerCase()))
+    );
+  });
 const identity = z.object({ host: short, vendor: short });
 const registrySchema = z.object({
   format: z.literal('quizdock/registry'),
@@ -101,9 +108,17 @@ export class CommunityService {
     const entries = new Map<string, Entry>();
     const unavailable: string[] = [];
     const hosts = communityHosts();
+    const privateHosts = communityPrivateHosts();
     const deadline = Date.now() + 25_000;
     const fetchIndex = (url: string, maxBytes: number) =>
-      downloadStore(url, hosts, maxBytes, Math.max(0, deadline - Date.now()));
+      downloadStore(
+        url,
+        hosts,
+        maxBytes,
+        Math.max(0, deadline - Date.now()),
+        undefined,
+        privateHosts,
+      );
     for (const registry of communityRegistries()) {
       try {
         const sources = registrySchema.parse(
@@ -198,6 +213,7 @@ export class CommunityService {
         Math.min(entry.size, publicationMaxBytes()),
         15_000,
         entry.base,
+        communityPrivateHosts(),
       );
       if (
         bytes.length !== entry.size ||

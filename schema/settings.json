@@ -243,6 +243,15 @@
           "administration": true
         },
         {
+          "key": "QUIZ_STORE_PRIVATE_HOSTS",
+          "default": "_(none)_",
+          "level": "C1",
+          "description": "Exact host names of your own store, on your own network: a forge next to this server, for instance. These hosts, and only these, may answer from a private address, over plain HTTP and on any port; every other host keeps the public rules (HTTPS, public address). They are allowed for downloads without being listed in `QUIZ_STORE_HOSTS`. Set in `.env` only: the server reads whatever these hosts serve, so the choice is the operator's.",
+          "accepts": "comma-separated host names",
+          "applies": "restart",
+          "administration": false
+        },
+        {
           "key": "UPDATE_CHECK",
           "default": "`true`",
           "level": "C4",

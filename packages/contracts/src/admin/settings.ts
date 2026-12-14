@@ -618,6 +618,20 @@ export const SETTINGS = {
     applies: 'live',
     overridable: true,
   }),
+  QUIZ_STORE_PRIVATE_HOSTS: define({
+    key: 'QUIZ_STORE_PRIVATE_HOSTS',
+    description:
+      "Exact host names of your own store, on your own network: a forge next to this server, for instance. These hosts, and only these, may answer from a private address, over plain HTTP and on any port; every other host keeps the public rules (HTTPS, public address). They are allowed for downloads without being listed in `QUIZ_STORE_HOSTS`. Set in `.env` only: the server reads whatever these hosts serve, so the choice is the operator's.",
+    category: 'network',
+    criticality: 'C1',
+    schema: list((h) => h.toLowerCase()),
+    accepts: 'comma-separated host names',
+    default: [],
+    defaultText: '_(none)_',
+    applies: 'restart',
+    overridable: false,
+    example: 'gitea.lan',
+  }),
   UPDATE_CHECK: define({
     key: 'UPDATE_CHECK',
     description:
