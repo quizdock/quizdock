@@ -18,6 +18,7 @@ const entry = {
   reportUrl: 'https://author.example/issues/new',
   updatedAt: '2026-09-29T12:00:00Z',
   size: 100,
+  picture: false,
 };
 const host = {
   method: 'GET',
@@ -125,6 +126,41 @@ describe('community catalogue and common preview', () => {
       'Ports',
       'Atlas',
     ]);
+  });
+  it("shows a quiz's picture on its card, read through the instance, and the default otherwise", async () => {
+    const originalCreate = Object.getOwnPropertyDescriptor(URL, 'createObjectURL');
+    const originalRevoke = Object.getOwnPropertyDescriptor(URL, 'revokeObjectURL');
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: () => 'blob:quiz-picture',
+    });
+    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() });
+    try {
+      const pictured = { ...entry, key: 'b'.repeat(64), title: 'Harbours', picture: true };
+      const fetch = mockApi([
+        host,
+        { method: 'GET', path: `/community-store/${pictured.key}/picture`, body: '' },
+        {
+          method: 'GET',
+          path: '/community-store',
+          body: { enabled: true, entries: [entry, pictured], unavailable: [] },
+        },
+      ]);
+      renderApp('/community');
+      await screen.findByText('Harbours');
+      await vi.waitFor(() =>
+        expect(document.querySelector('img[src="blob:quiz-picture"]')).not.toBeNull(),
+      );
+      expect(document.querySelectorAll('img[src="/icons/quizdock.png"]')).toHaveLength(1);
+      expect(
+        fetch.mock.calls
+          .filter(([url]) => String(url).endsWith('/picture'))
+          .map(([url]) => String(url)),
+      ).toEqual([expect.stringContaining(pictured.key)]);
+    } finally {
+      if (originalCreate) Object.defineProperty(URL, 'createObjectURL', originalCreate);
+      if (originalRevoke) Object.defineProperty(URL, 'revokeObjectURL', originalRevoke);
+    }
   });
   it('creates a draft and opens its editor', async () => {
     const fetch = mockApi([

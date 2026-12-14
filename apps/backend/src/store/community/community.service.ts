@@ -60,11 +60,18 @@ const indexSchema = z.object({
         questionCount: z.number().int().min(0).max(500),
         // Optional in a bundle: the store's action writes null for a quiz without one.
         updatedAt: z.string().datetime().nullable().optional(),
+        // The picture its author published beside the zip; absent from an older index.
+        preview: https.nullish(),
       }),
     )
     .max(500),
 });
-type Entry = CommunityCatalogueDto['entries'][number] & { url: string; sha256: string; base: URL };
+type Entry = CommunityCatalogueDto['entries'][number] & {
+  url: string;
+  sha256: string;
+  base: URL;
+  preview: string | null;
+};
 interface LoadedBundle {
   bytes: Buffer;
   /** The manifest as written, for the preview, which reads it as an import does. */
@@ -76,6 +83,12 @@ interface LoadedBundle {
 const BUNDLE_CACHE_MS = 5 * 60_000;
 const BUNDLE_CACHE_BYTES = 128 * 1024 * 1024;
 const BUNDLE_CACHE_ENTRIES = 4;
+/** A quiz's picture: the store's own limit, kept a while, a few read at once. */
+const PICTURE_MAX_BYTES = 500 * 1024;
+const PICTURE_CACHE_MS = 10 * 60_000;
+const PICTURE_CACHE_ENTRIES = 100;
+const PICTURE_DOWNLOADS = 4;
+const PICTURE_WAITING = 200;
 
 @Injectable()
 export class CommunityService {
@@ -90,6 +103,10 @@ export class CommunityService {
     { expires: number; cost: number; value: LoadedBundle }
   >();
   private readonly pendingBundles = new Map<string, Promise<LoadedBundle>>();
+  private readonly pictures = new Map<string, { expires: number; bytes: Buffer }>();
+  private readonly pendingPictures = new Map<string, Promise<Buffer>>();
+  private pictureSlots = PICTURE_DOWNLOADS;
+  private readonly pictureWaiters: (() => void)[] = [];
   private pending: Promise<CommunityCatalogueDto> | null = null;
   constructor(private readonly portable: QuizPortableService) {}
 
@@ -144,6 +161,13 @@ export class CommunityService {
                     continue;
                   const base = sourceBase(source.index);
                   allowedArtifactUrl(quiz.url, base);
+                  // A picture outside its source's directory is no picture; the quiz stays.
+                  let preview: string | null = null;
+                  try {
+                    if (quiz.preview) preview = allowedArtifactUrl(quiz.preview, base).href;
+                  } catch {
+                    preview = null;
+                  }
                   const key = createHash('sha256')
                     .update(`${registry}\n${source.index}\n${quiz.id}`)
                     .digest('hex');
@@ -175,6 +199,8 @@ export class CommunityService {
                     reportUrl,
                     updatedAt: quiz.updatedAt ?? null,
                     size: quiz.size,
+                    picture: preview !== null,
+                    preview,
                     url: quiz.url,
                     sha256: quiz.sha256,
                     base,
@@ -310,6 +336,62 @@ export class CommunityService {
       coverUrl: bundle.quiz.cover ? urlOf(bundle.quiz.cover) : null,
       slideCount: steps.slides.length,
     };
+  }
+  /** The picture a quiz's author published, read through this server: a browser never contacts the store. */
+  async readPicture(key: string): Promise<Buffer> {
+    const entry = await this.entry(key);
+    if (!entry.preview) throw new NotFoundException('store.entry_not_found');
+    const url = entry.preview;
+    const now = Date.now();
+    for (const [k, cached] of this.pictures) if (cached.expires <= now) this.pictures.delete(k);
+    const cached = this.pictures.get(url);
+    if (cached) return cached.bytes;
+    const pending = this.pendingPictures.get(url);
+    if (pending) return pending;
+    const work = this.pictureSlot(async () => {
+      let bytes: Buffer;
+      try {
+        bytes = await downloadStore(
+          url,
+          communityHosts(),
+          PICTURE_MAX_BYTES,
+          10_000,
+          entry.base,
+          communityPrivateHosts(),
+        );
+      } catch {
+        throw new NotFoundException('store.entry_not_found');
+      }
+      const sniffed = sniffMedia(bytes, 'image');
+      if (!sniffed.ok || sniffed.mime !== 'image/png')
+        throw new NotFoundException('store.entry_not_found');
+      if (this.pictures.size >= PICTURE_CACHE_ENTRIES)
+        this.pictures.delete(this.pictures.keys().next().value!);
+      this.pictures.set(url, { expires: Date.now() + PICTURE_CACHE_MS, bytes });
+      return bytes;
+    });
+    this.pendingPictures.set(url, work);
+    try {
+      return await work;
+    } finally {
+      this.pendingPictures.delete(url);
+    }
+  }
+  /** A page of cards asks for its pictures together: they wait their turn rather than being refused. */
+  private async pictureSlot<T>(work: () => Promise<T>): Promise<T> {
+    if (this.pictureSlots > 0) this.pictureSlots--;
+    else {
+      if (this.pictureWaiters.length >= PICTURE_WAITING)
+        throw new HttpException('community.busy', 429);
+      await new Promise<void>((resolve) => this.pictureWaiters.push(resolve));
+    }
+    try {
+      return await work();
+    } finally {
+      const next = this.pictureWaiters.shift();
+      if (next) next();
+      else this.pictureSlots++;
+    }
   }
   async readMedia(key: string, name: string): Promise<{ bytes: Buffer; mime: string }> {
     if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$/.test(name))
