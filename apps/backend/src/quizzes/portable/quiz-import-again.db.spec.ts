@@ -24,8 +24,15 @@ describe('Importing the same file again (integration)', () => {
       { text: 'B', color: 'blue', shape: 'diamond' },
     ],
   });
+  // One file per title, built once: a zip carries the time it was made, so two
+  // built a moment apart are two files.
+  const built = new Map<string, Buffer>();
   const file = (title = 'Ports') => ({
-    buffer: Buffer.from(
+    buffer: built.get(title) ?? built.set(title, bytesOf(title)).get(title)!,
+    mimetype: 'application/zip',
+  });
+  const bytesOf = (title: string) =>
+    Buffer.from(
       zipSync({
         'quiz.json': strToU8(
           JSON.stringify({
@@ -35,9 +42,7 @@ describe('Importing the same file again (integration)', () => {
           }),
         ),
       }),
-    ),
-    mimetype: 'application/zip',
-  });
+    );
   const user = async (subject: string) =>
     (
       await prisma.user.upsert({
