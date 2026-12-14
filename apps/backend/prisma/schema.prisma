@@ -269,6 +269,7 @@ model Quiz {
   feedback       QuizFeedback[]
   selectionItems SelectionItem[]
 
+  @@index([ownerId, importSha256])
   @@index([ownerId, status])
   @@map("quiz")
 }
