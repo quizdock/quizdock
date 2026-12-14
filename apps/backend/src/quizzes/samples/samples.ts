@@ -26,7 +26,10 @@ export interface SampleBundle {
       string,
       { alt?: string | null; credit?: string | null } & Record<string, unknown>
     >;
-    items: { kind: string; type?: string }[];
+    /** Up to version 10: its questions and slides. */
+    items?: { kind: string; type?: string }[];
+    /** Version 11: its steps, a slide's type `slide`. */
+    steps?: { type: string }[];
   };
   /** The manifest as shipped, byte for byte. */
   manifestText: string;
@@ -67,5 +70,7 @@ export function loadSamples(dir = samplesDir()): SampleBundle[] {
 }
 
 /** How many questions a sample holds. */
-export const questionCountOf = (sample: SampleBundle): number =>
-  sample.manifest.items.filter((it) => it.kind === 'question').length;
+export const questionCountOf = ({ manifest }: SampleBundle): number =>
+  manifest.steps
+    ? manifest.steps.filter((step) => step.type !== 'slide').length
+    : (manifest.items ?? []).filter((it) => it.kind === 'question').length;

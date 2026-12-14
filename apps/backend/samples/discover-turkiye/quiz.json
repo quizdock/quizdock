@@ -1,47 +1,50 @@
 {
   "format": "quizdock/quiz",
-  "version": 9,
+  "version": 11,
   "quiz": {
     "title": "Discover Türkiye",
     "description": "Sample quiz — geography, history and culture of Türkiye.",
     "language": "en",
     "license": "CC-BY-4.0",
-    "revision": 8,
+    "revision": 9,
     "feedbackEnabled": true,
     "cover": null
   },
-  "items": [
+  "steps": [
     {
-      "kind": "slide",
-      "blocks": [
-        {
-          "type": "heading",
-          "id": "intro-title",
-          "text": "{title}",
-          "level": 1,
-          "align": "center"
-        },
-        {
-          "type": "text",
-          "id": "intro-text",
-          "md": "From Istanbul to Cappadocia, a few questions about Türkiye.",
-          "align": "center",
-          "size": "large"
-        }
-      ],
-      "textTone": "light",
-      "textOutline": true,
-      "backgroundImage": "media/istanbul.webp"
+      "type": "slide",
+      "layout": "welcome",
+      "zones": {
+        "title": "{title}",
+        "text": "From Istanbul to Cappadocia, a few questions about Türkiye."
+      },
+      "background": {
+        "image": "media/istanbul.webp",
+        "textTone": "light"
+      },
+      "textOutline": true
     },
     {
-      "kind": "question",
-      "timeLimitS": 20,
-      "pointsMode": "standard",
-      "scoring": "standard",
       "type": "single_choice",
       "prompt": "What is the capital of Türkiye?",
-      "media": "media/anitkabir.webp",
-      "answerExplanation": "Ankara has been the capital since 1923. Anıtkabir, in the picture, stands in Ankara.",
+      "mediaPosition": "behind",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/anitkabir.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Ankara has been the capital since 1923. Anıtkabir, in the picture, stands in Ankara."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Istanbul",
@@ -70,13 +73,21 @@
       ]
     },
     {
-      "kind": "question",
-      "timeLimitS": 10,
-      "pointsMode": "standard",
-      "scoring": "standard",
       "type": "true_false",
       "prompt": "Istanbul lies in both Europe and Asia.",
-      "answerExplanation": "The Bosphorus splits the city between two continents.",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The Bosphorus splits the city between two continents."
+          }
+        }
+      ],
       "options": [
         {
           "text": "True",
@@ -93,13 +104,21 @@
       ]
     },
     {
-      "kind": "question",
-      "timeLimitS": 20,
-      "pointsMode": "standard",
-      "scoring": "partial",
       "type": "multiple_choice",
       "prompt": "Which of these countries share a land border with Türkiye?",
-      "answerExplanation": "Türkiye has eight land neighbours; Italy is not one of them.",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "partial"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Türkiye has eight land neighbours; Italy is not one of them."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Greece",
@@ -128,30 +147,53 @@
       ]
     },
     {
-      "kind": "question",
-      "timeLimitS": 30,
-      "pointsMode": "standard",
-      "scoring": "closest",
       "type": "numeric",
       "prompt": "How high is Mount Ararat, in metres? The closest guess wins.",
-      "media": "media/agri-dagi.webp",
-      "numericValue": 5137,
-      "numericTolerance": 100,
-      "answerExplanation": "At 5,137 metres, Mount Ararat is the highest mountain in Türkiye.",
-      "hint": {
-        "text": "It is Türkiye's highest peak, a little over 5,000 m.",
-        "afterS": 15,
-        "penaltyPct": 25
-      }
+      "mediaPosition": "left",
+      "config": {
+        "timeLimitS": 30,
+        "pointsMode": "standard",
+        "scoring": "closest",
+        "numericValue": 5137,
+        "numericTolerance": 100
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/agri-dagi.webp"
+        },
+        {
+          "kind": "hint",
+          "offsetS": 15,
+          "data": {
+            "text": "It is Türkiye's highest peak, a little over 5,000 m.",
+            "penaltyPct": 25
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "At 5,137 metres, Mount Ararat is the highest mountain in Türkiye."
+          }
+        }
+      ]
     },
     {
-      "kind": "question",
-      "timeLimitS": 20,
-      "pointsMode": "standard",
-      "scoring": "standard",
       "type": "image_choice",
       "prompt": "Which one is Hagia Sophia?",
-      "answerExplanation": "Hagia Sophia was completed in 537 and was the world’s largest domed building for nearly a thousand years.",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Hagia Sophia was completed in 537 and was the world’s largest domed building for nearly a thousand years."
+          }
+        }
+      ],
       "options": [
         {
           "media": "media/taj-mahal.webp",
@@ -184,63 +226,73 @@
       ]
     },
     {
-      "kind": "question",
-      "timeLimitS": 20,
-      "pointsMode": "standard",
-      "scoring": "lenient",
       "type": "text_input",
       "prompt": "What is the city once called Constantinople named today?",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "lenient"
+      },
+      "elements": [
+        {
+          "kind": "hint",
+          "offsetS": 10,
+          "data": {
+            "text": "The Bosphorus runs through it.",
+            "penaltyPct": 25
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The Ottomans took the city in 1453; the name Istanbul became official in 1930."
+          }
+        }
+      ],
       "acceptedAnswers": [
         "Istanbul",
         "İstanbul"
-      ],
-      "answerExplanation": "The Ottomans took the city in 1453; the name Istanbul became official in 1930.",
-      "hint": {
-        "text": "The Bosphorus runs through it.",
-        "afterS": 10,
-        "penaltyPct": 25
-      }
+      ]
     },
     {
-      "kind": "slide",
-      "blocks": [
-        {
-          "type": "heading",
-          "id": "kapadokya-title",
-          "text": "Cappadocia",
-          "level": 2,
-          "align": "center"
-        },
-        {
-          "type": "media",
-          "id": "kapadokya-picture"
-        },
-        {
-          "type": "text",
-          "id": "kapadokya-text",
-          "md": "Famous for its fairy chimneys and hot-air balloons, Cappadocia lies in Central Anatolia.",
-          "align": "center"
-        }
-      ],
-      "textTone": "light",
-      "textOutline": true,
-      "backgroundGradient": {
-        "angle": 135,
-        "colors": [
-          "#9a3412",
-          "#431407"
+      "type": "slide",
+      "layout": "mediaText",
+      "zones": {
+        "columns": [
+          {},
+          {
+            "title": "Cappadocia",
+            "text": "Famous for its fairy chimneys and hot-air balloons, Cappadocia lies in Central Anatolia."
+          }
         ]
       },
-      "image": "media/kapadokya.webp",
-      "mediaPosition": "bottom"
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#9a3412",
+            "#431407"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true,
+      "mediaPosition": "bottom",
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/kapadokya.webp"
+        }
+      ]
     },
     {
-      "kind": "question",
-      "timeLimitS": 30,
-      "pointsMode": "standard",
-      "scoring": "partial",
       "type": "ordering",
       "prompt": "Put these cities in order from west to east.",
+      "config": {
+        "timeLimitS": 30,
+        "pointsMode": "standard",
+        "scoring": "partial"
+      },
       "options": [
         {
           "text": "Ankara",
@@ -273,14 +325,26 @@
       ]
     },
     {
-      "kind": "question",
-      "timeLimitS": 15,
-      "pointsMode": "standard",
-      "scoring": "standard",
       "type": "true_false",
       "prompt": "Pamukkale’s white terraces are made of snow.",
-      "media": "media/pamukkale.webp",
-      "answerExplanation": "The white terraces are travertine, left by hot springs.",
+      "mediaPosition": "right",
+      "config": {
+        "timeLimitS": 15,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/pamukkale.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The white terraces are travertine, left by hot springs."
+          }
+        }
+      ],
       "options": [
         {
           "text": "True",
@@ -297,14 +361,25 @@
       ]
     },
     {
-      "kind": "question",
-      "timeLimitS": 20,
-      "pointsMode": "standard",
-      "scoring": "standard",
       "type": "single_choice",
       "prompt": "Which anthem is this?",
-      "audio": "media/istiklal-marsi.mp3",
-      "answerExplanation": "The Independence March, with words by Mehmet Âkif Ersoy, was adopted in 1921.",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "audio",
+          "audio": "media/istiklal-marsi.mp3"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The Independence March, with words by Mehmet Âkif Ersoy, was adopted in 1921."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Independence March",
@@ -333,19 +408,35 @@
       ]
     },
     {
-      "kind": "question",
-      "timeLimitS": 20,
-      "pointsMode": "double",
-      "scoring": "standard",
       "type": "single_choice",
       "prompt": "What is the currency of Türkiye?",
-      "answerExplanation": "The Turkish lira (₺) is the official currency of Türkiye.",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "double",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "fifty",
+          "offsetS": 13,
+          "data": {
+            "penaltyPct": 50
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The Turkish lira (₺) is the official currency of Türkiye."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Euro",
           "color": "green",
           "shape": "square",
-          "isCorrect": false
+          "isCorrect": false,
+          "struck": true
         },
         {
           "text": "Turkish lira",
@@ -363,17 +454,38 @@
           "text": "Drachma",
           "color": "yellow",
           "shape": "circle",
-          "isCorrect": false
+          "isCorrect": false,
+          "struck": true
         }
       ]
     },
     {
-      "kind": "question",
-      "timeLimitS": 15,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "type": "slide",
+      "layout": "section",
+      "zones": {
+        "subtitle": "Last question",
+        "title": "Over to you"
+      },
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#9a3412",
+            "#431407"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true
+    },
+    {
       "type": "poll",
       "prompt": "Where in Türkiye would you go first?",
+      "config": {
+        "timeLimitS": 15,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
       "options": [
         {
           "text": "Istanbul",

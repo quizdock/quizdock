@@ -9304,13 +9304,43 @@
                   },
                   "textOutline": {
                     "type": "boolean"
+                  },
+                  "image": {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string"
+                      },
+                      "alt": {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "url",
+                      "alt"
+                    ],
+                    "nullable": true
+                  },
+                  "position": {
+                    "type": "string",
+                    "enum": [
+                      "bottom",
+                      "top",
+                      "left",
+                      "right",
+                      "behind",
+                      "alone"
+                    ]
                   }
                 },
                 "required": [
                   "blocks",
                   "background",
                   "textTone",
-                  "textOutline"
+                  "textOutline",
+                  "image",
+                  "position"
                 ],
                 "nullable": true
               }

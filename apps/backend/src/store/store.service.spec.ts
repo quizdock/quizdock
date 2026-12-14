@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { UserRole } from '@prisma/client';
 import { zipSync } from 'fflate';
-import { quizBundleSchema } from '../quizzes/portable/quiz-bundle.schema';
+import { parseBundle } from '../quizzes/portable/step-bundle';
 import type { PrismaService } from '../prisma/prisma.service';
 import type { QuizPortableService } from '../quizzes/portable/quiz-portable.service';
 import { StoreService } from './store.service';
@@ -213,6 +213,8 @@ describe('StoreService', () => {
       background: { url: `${base}/bg.webp` },
       textTone: 'dark',
       textOutline: true,
+      image: null,
+      position: 'behind',
     });
   });
 
@@ -321,22 +323,22 @@ describe('StoreService', () => {
     const seeded = await service.list();
     expect(seeded.length).toBeGreaterThan(0);
     expect(seeded.every((e) => e.author.name === 'fchaussin')).toBe(true);
-    // Their cards draw the intro slide itself: title, subtitle, its picture, outline.
+    // Their cards draw the intro slide itself: its zones, its picture (behind or its
+    // own), its outline.
     for (const entry of seeded) {
       // What the intro holds is the sample's content, not this test's concern.
-      expect(entry.first?.slide?.blocks.length).toBeGreaterThan(0);
-      expect(entry.first?.slide).toMatchObject({
-        background: { url: expect.stringMatching(new RegExp(`^/api/v1/store/${entry.id}/media/`)) },
-        textTone: 'light',
-        textOutline: true,
-      });
+      const slide = entry.first?.slide;
+      expect(slide?.blocks.length).toBeGreaterThan(0);
+      expect(slide).toMatchObject({ textTone: 'light', textOutline: true });
+      const picture = slide?.image?.url ?? (slide?.background as { url?: string } | null)?.url;
+      expect(picture).toMatch(new RegExp(`^/api/v1/store/${entry.id}/media/`));
     }
 
     for (const entry of seeded) {
       const manifest = JSON.parse(
         readFileSync(join(dir, entry.id, 'quiz.json'), 'utf8'),
       ) as unknown;
-      expect(quizBundleSchema.safeParse(manifest).success).toBe(true);
+      expect(parseBundle(manifest).success).toBe(true);
     }
   });
 

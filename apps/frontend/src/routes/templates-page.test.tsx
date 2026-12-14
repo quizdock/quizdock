@@ -89,6 +89,34 @@ describe('TemplatesPage (galerie)', () => {
     localStorage.clear();
   });
 
+  it('draws the slide’s own picture where its layout puts it', async () => {
+    localStorage.setItem('live.localUser', 'Marc');
+    const url = '/api/v1/store/01M4W86WJHC232704YJZVTCKF4/media/great-wall.webp';
+    const entry = {
+      ...ENTRY,
+      first: {
+        kind: 'slide',
+        text: 'Discover China',
+        media: url,
+        gradient: null,
+        slide: {
+          blocks: [{ type: 'heading', id: 'z-title', text: 'Discover China', level: 1 }],
+          background: { gradient: { angle: 135, colors: ['#991b1b', '#450a0a'] } },
+          textTone: 'light',
+          textOutline: true,
+          image: { url, alt: null },
+          position: 'behind',
+        },
+      },
+    };
+    mockApi([{ method: 'GET', path: '/store', body: [entry] }]);
+    renderApp('/templates');
+
+    expect(await screen.findByText('Discover China')).toBeInTheDocument();
+    expect(document.querySelector(`img[src="${url}"]`)).not.toBeNull();
+    localStorage.clear();
+  });
+
   it('fills the slide variables with the template’s own values, as the editor does', async () => {
     localStorage.setItem('live.localUser', 'Marc');
     const entry = {

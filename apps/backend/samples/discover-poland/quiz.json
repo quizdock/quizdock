@@ -1,47 +1,50 @@
 {
   "format": "quizdock/quiz",
-  "version": 9,
+  "version": 11,
   "quiz": {
     "title": "Discover Poland",
     "description": "Sample quiz — geography, history and culture of Poland.",
     "language": "en",
     "license": "CC-BY-4.0",
-    "revision": 6,
+    "revision": 7,
     "feedbackEnabled": true,
     "cover": null
   },
-  "items": [
+  "steps": [
     {
-      "kind": "slide",
-      "blocks": [
-        {
-          "type": "heading",
-          "id": "intro-title",
-          "text": "{title}",
-          "level": 1,
-          "align": "center"
-        },
-        {
-          "type": "text",
-          "id": "intro-text",
-          "md": "Quick questions about *Polska* — from the Baltic coast to the Tatra Mountains.",
-          "align": "center",
-          "size": "large"
-        }
-      ],
-      "textTone": "light",
-      "textOutline": true,
-      "backgroundImage": "media/krakow-square.webp"
+      "type": "slide",
+      "layout": "welcome",
+      "zones": {
+        "title": "{title}",
+        "text": "Quick questions about *Polska* — from the Baltic coast to the Tatra Mountains."
+      },
+      "background": {
+        "image": "media/krakow-square.webp",
+        "textTone": "light"
+      },
+      "textOutline": true
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "What is the capital of Poland?",
-      "answerExplanation": "Warsaw, on the Vistula, is also Poland’s largest city.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "mediaPosition": "behind",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/warsaw.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Warsaw, on the Vistula, is also Poland’s largest city."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Kraków",
@@ -67,19 +70,24 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": [],
-      "media": "media/warsaw.webp"
+      ]
     },
     {
-      "kind": "question",
       "type": "true_false",
       "prompt": "Poland has a coastline on the Baltic Sea.",
-      "answerExplanation": "Gdańsk and Gdynia are Poland’s main Baltic ports.",
-      "timeLimitS": 10,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Gdańsk and Gdynia are Poland’s main Baltic ports."
+          }
+        }
+      ],
       "options": [
         {
           "text": "True",
@@ -93,31 +101,43 @@
           "shape": "triangle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "numeric",
       "prompt": "How many provinces (voivodeships) does Poland have?",
-      "answerExplanation": "Poland has been divided into 16 voivodeships since 1999.",
-      "timeLimitS": 15,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
-      "numericValue": 16,
-      "numericTolerance": 0,
-      "options": [],
-      "acceptedAnswers": []
+      "config": {
+        "timeLimitS": 15,
+        "pointsMode": "standard",
+        "scoring": "standard",
+        "numericValue": 16,
+        "numericTolerance": 0
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Poland has been divided into 16 voivodeships since 1999."
+          }
+        }
+      ]
     },
     {
-      "kind": "question",
-      "timeLimitS": 20,
-      "pointsMode": "standard",
-      "scoring": "standard",
       "type": "image_choice",
       "prompt": "Which of these is the European bison, the żubr?",
-      "answerExplanation": "The European bison, Europe’s heaviest land animal, was returned to the wild in Białowieża Forest in the 1950s.",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The European bison, Europe’s heaviest land animal, was returned to the wild in Białowieża Forest in the 1950s."
+          }
+        }
+      ],
       "options": [
         {
           "media": "media/moose.webp",
@@ -150,14 +170,21 @@
       ]
     },
     {
-      "kind": "question",
       "type": "multiple_choice",
       "prompt": "Which of these famous people were born in what is now Poland?",
-      "answerExplanation": "Mozart was born in Salzburg, in today’s Austria.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "partial",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "partial"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Mozart was born in Salzburg, in today’s Austria."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Frédéric Chopin",
@@ -183,68 +210,89 @@
           "shape": "circle",
           "isCorrect": true
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "text_input",
       "prompt": "Which Polish city is home to Wawel Castle?",
-      "answerExplanation": "Wawel Castle, above the Vistula, was the seat of Polish kings for centuries.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "lenient",
-      "options": [],
+      "mediaPosition": "left",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "lenient"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/wawel.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Wawel Castle, above the Vistula, was the seat of Polish kings for centuries."
+          }
+        }
+      ],
       "acceptedAnswers": [
         "Kraków",
         "Krakow",
         "Cracow"
-      ],
-      "media": "media/wawel.webp"
+      ]
     },
     {
-      "kind": "slide",
-      "blocks": [
-        {
-          "type": "heading",
-          "id": "pierogi-title",
-          "text": "Pierogi",
-          "level": 2,
-          "align": "center"
-        },
-        {
-          "type": "media",
-          "id": "pierogi-picture"
-        },
-        {
-          "type": "text",
-          "id": "pierogi-text",
-          "md": "Pierogi are filled dumplings — with potato and cheese, cabbage, meat or fruit.",
-          "align": "center"
-        }
-      ],
-      "textTone": "light",
-      "textOutline": true,
-      "backgroundGradient": {
-        "angle": 135,
-        "colors": [
-          "#991b1b",
-          "#450a0a"
+      "type": "slide",
+      "layout": "textMedia",
+      "zones": {
+        "columns": [
+          {
+            "title": "Pierogi",
+            "text": "Pierogi are filled dumplings — with potato and cheese, cabbage, meat or fruit."
+          }
         ]
       },
-      "image": "media/pierogi.webp",
-      "mediaPosition": "bottom"
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#991b1b",
+            "#450a0a"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true,
+      "mediaPosition": "bottom",
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/pierogi.webp"
+        }
+      ]
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "Which river flows through both Kraków and Warsaw?",
-      "answerExplanation": "The Vistula, about 1,050 km long, is Poland’s longest river.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "hint",
+          "offsetS": 10,
+          "data": {
+            "text": "It is Poland’s longest river.",
+            "penaltyPct": 25
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The Vistula, about 1,050 km long, is Poland’s longest river."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Oder",
@@ -270,18 +318,16 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "ordering",
       "prompt": "Order these Polish cities from north to south.",
-      "answerExplanation": null,
-      "timeLimitS": 30,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "partial",
+      "config": {
+        "timeLimitS": 30,
+        "pointsMode": "standard",
+        "scoring": "partial"
+      },
       "options": [
         {
           "text": "Wrocław",
@@ -311,18 +357,36 @@
           "isCorrect": false,
           "correctOrderIndex": 1
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "Marie Curie won two Nobel Prizes. In which fields?",
-      "answerExplanation": "She won the Physics prize in 1903 and the Chemistry prize in 1911.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "double",
-      "scoring": "standard",
+      "mediaPosition": "right",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "double",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/marie-curie.webp"
+        },
+        {
+          "kind": "fifty",
+          "offsetS": 13,
+          "data": {
+            "penaltyPct": 50
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "She won the Physics prize in 1903 and the Chemistry prize in 1911."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Physics and Chemistry",
@@ -340,27 +404,34 @@
           "text": "Physics and Peace",
           "color": "blue",
           "shape": "diamond",
-          "isCorrect": false
+          "isCorrect": false,
+          "struck": true
         },
         {
           "text": "Medicine and Literature",
           "color": "yellow",
           "shape": "circle",
-          "isCorrect": false
+          "isCorrect": false,
+          "struck": true
         }
-      ],
-      "acceptedAnswers": [],
-      "media": "media/marie-curie.webp"
+      ]
     },
     {
-      "kind": "question",
       "type": "true_false",
       "prompt": "Poland’s currency is the euro.",
-      "answerExplanation": "Poland’s currency is the złoty.",
-      "timeLimitS": 10,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Poland’s currency is the złoty."
+          }
+        }
+      ],
       "options": [
         {
           "text": "True",
@@ -374,18 +445,16 @@
           "shape": "triangle",
           "isCorrect": true
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "poll",
       "prompt": "Which Polish experience would you pick?",
-      "answerExplanation": null,
-      "timeLimitS": 15,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 15,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
       "options": [
         {
           "text": "Kraków’s Old Town",
@@ -411,8 +480,33 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": []
+      ]
+    },
+    {
+      "type": "slide",
+      "layout": "titleTwoColumns",
+      "zones": {
+        "title": "Polish Nobel laureates",
+        "columns": [
+          {
+            "text": "**Marie Skłodowska-Curie** — Physics in 1903, Chemistry in 1911."
+          },
+          {
+            "text": "**Henryk Sienkiewicz** — Literature in 1905, for his epic novels."
+          }
+        ]
+      },
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#991b1b",
+            "#450a0a"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true
     }
   ],
   "media": {

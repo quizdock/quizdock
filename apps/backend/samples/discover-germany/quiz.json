@@ -1,47 +1,50 @@
 {
   "format": "quizdock/quiz",
-  "version": 9,
+  "version": 11,
   "quiz": {
     "title": "Discover Germany",
     "description": "Sample quiz — geography, history and culture of Germany.",
     "language": "en",
     "license": "CC-BY-4.0",
-    "revision": 6,
+    "revision": 7,
     "feedbackEnabled": true,
     "cover": null
   },
-  "items": [
+  "steps": [
     {
-      "kind": "slide",
-      "blocks": [
-        {
-          "type": "heading",
-          "id": "intro-title",
-          "text": "{title}",
-          "level": 1,
-          "align": "center"
-        },
-        {
-          "type": "text",
-          "id": "intro-text",
-          "md": "Quick questions about *Deutschland* — from the Baltic coast to the Bavarian Alps.",
-          "align": "center",
-          "size": "large"
-        }
-      ],
-      "textTone": "light",
-      "textOutline": true,
-      "backgroundImage": "media/brandenburg-gate-night.webp"
+      "type": "slide",
+      "layout": "welcome",
+      "zones": {
+        "title": "{title}",
+        "text": "Quick questions about *Deutschland* — from the Baltic coast to the Bavarian Alps."
+      },
+      "background": {
+        "image": "media/brandenburg-gate-night.webp",
+        "textTone": "light"
+      },
+      "textOutline": true
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "What is the capital of Germany?",
-      "answerExplanation": "Berlin became the capital of reunified Germany in 1990.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "mediaPosition": "behind",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/berlin.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Berlin became the capital of reunified Germany in 1990."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Munich",
@@ -67,19 +70,24 @@
           "shape": "circle",
           "isCorrect": true
         }
-      ],
-      "acceptedAnswers": [],
-      "media": "media/berlin.webp"
+      ]
     },
     {
-      "kind": "question",
       "type": "true_false",
       "prompt": "Germany shares a land border with nine countries.",
-      "answerExplanation": "Its neighbours are Denmark, Poland, Czechia, Austria, Switzerland, France, Luxembourg, Belgium and the Netherlands.",
-      "timeLimitS": 10,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Its neighbours are Denmark, Poland, Czechia, Austria, Switzerland, France, Luxembourg, Belgium and the Netherlands."
+          }
+        }
+      ],
       "options": [
         {
           "text": "True",
@@ -93,32 +101,48 @@
           "shape": "triangle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "numeric",
       "prompt": "How tall is the Zugspitze, the highest mountain in Germany, in metres? Closest answer wins.",
-      "answerExplanation": "The Zugspitze, on the border with Austria, rises to 2,962 m.",
-      "timeLimitS": 30,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "closest",
-      "numericValue": 2962,
-      "numericTolerance": 20,
-      "options": [],
-      "acceptedAnswers": [],
-      "media": "media/zugspitze.webp"
+      "mediaPosition": "left",
+      "config": {
+        "timeLimitS": 30,
+        "pointsMode": "standard",
+        "scoring": "closest",
+        "numericValue": 2962,
+        "numericTolerance": 20
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/zugspitze.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The Zugspitze, on the border with Austria, rises to 2,962 m."
+          }
+        }
+      ]
     },
     {
-      "kind": "question",
-      "timeLimitS": 20,
-      "pointsMode": "standard",
-      "scoring": "standard",
       "type": "image_choice",
       "prompt": "Which of these is Neuschwanstein Castle?",
-      "answerExplanation": "Neuschwanstein was built in Bavaria for King Ludwig II, from 1869.",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Neuschwanstein was built in Bavaria for King Ludwig II, from 1869."
+          }
+        }
+      ],
       "options": [
         {
           "media": "media/chambord.webp",
@@ -151,14 +175,21 @@
       ]
     },
     {
-      "kind": "question",
       "type": "multiple_choice",
       "prompt": "Which of these composers were born in Germany?",
-      "answerExplanation": "Mozart was born in Salzburg, now in Austria.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "partial",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "partial"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Mozart was born in Salzburg, now in Austria."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Johann Sebastian Bach",
@@ -184,19 +215,32 @@
           "shape": "circle",
           "isCorrect": true
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "text_input",
       "prompt": "Which German city hosts the Oktoberfest every year?",
-      "answerExplanation": "Munich’s Oktoberfest was first held in 1810, for a royal wedding.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "lenient",
-      "options": [],
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "lenient"
+      },
+      "elements": [
+        {
+          "kind": "hint",
+          "offsetS": 10,
+          "data": {
+            "text": "It is the capital of Bavaria.",
+            "penaltyPct": 25
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Munich’s Oktoberfest was first held in 1810, for a royal wedding."
+          }
+        }
+      ],
       "acceptedAnswers": [
         "Munich",
         "München",
@@ -204,47 +248,47 @@
       ]
     },
     {
-      "kind": "slide",
-      "blocks": [
-        {
-          "type": "heading",
-          "id": "market-title",
-          "text": "Christmas markets",
-          "level": 2,
-          "align": "center"
-        },
-        {
-          "type": "media",
-          "id": "market-picture"
-        },
-        {
-          "type": "text",
-          "id": "market-text",
-          "md": "Through Advent, wooden stalls fill town squares with gingerbread, candles and carols.",
-          "align": "center"
-        }
-      ],
-      "textTone": "light",
-      "textOutline": true,
-      "backgroundGradient": {
-        "angle": 135,
-        "colors": [
-          "#7f1d1d",
-          "#450a0a"
-        ]
+      "type": "slide",
+      "layout": "titleTextMedia",
+      "zones": {
+        "title": "Christmas markets",
+        "text": "Through Advent, wooden stalls fill town squares with gingerbread, candles and carols."
       },
-      "image": "media/christmas-market.webp",
-      "mediaPosition": "bottom"
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#7f1d1d",
+            "#450a0a"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true,
+      "mediaPosition": "bottom",
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/christmas-market.webp"
+        }
+      ]
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "Who printed books in Europe with movable metal type in the 15th century?",
-      "answerExplanation": "Johannes Gutenberg printed his famous Bible in Mainz in the 1450s.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Johannes Gutenberg printed his famous Bible in Mainz in the 1450s."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Martin Luther",
@@ -270,18 +314,47 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
+      "type": "slide",
+      "layout": "threeColumns",
+      "zones": {
+        "columns": [
+          {
+            "title": "Printing press",
+            "text": "Johannes Gutenberg, in Mainz, around 1450."
+          },
+          {
+            "title": "Motor car",
+            "text": "Carl Benz’s *Patent-Motorwagen*, in 1886."
+          },
+          {
+            "title": "Aspirin",
+            "text": "First made at Bayer, in 1897."
+          }
+        ]
+      },
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#7f1d1d",
+            "#450a0a"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true
+    },
+    {
       "type": "ordering",
       "prompt": "Order these German cities from north to south.",
-      "answerExplanation": null,
-      "timeLimitS": 30,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "partial",
+      "config": {
+        "timeLimitS": 30,
+        "pointsMode": "standard",
+        "scoring": "partial"
+      },
       "options": [
         {
           "text": "Munich",
@@ -311,18 +384,36 @@
           "isCorrect": false,
           "correctOrderIndex": 1
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "Which sea washes Germany’s northern coast, along with the North Sea?",
-      "answerExplanation": "The chalk cliffs of Rügen, Germany’s largest island, rise above the Baltic Sea.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "double",
-      "scoring": "standard",
+      "mediaPosition": "top",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "double",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/ruegen.webp"
+        },
+        {
+          "kind": "fifty",
+          "offsetS": 13,
+          "data": {
+            "penaltyPct": 50
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The chalk cliffs of Rügen, Germany’s largest island, rise above the Baltic Sea."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Baltic Sea",
@@ -340,27 +431,34 @@
           "text": "Adriatic Sea",
           "color": "blue",
           "shape": "diamond",
-          "isCorrect": false
+          "isCorrect": false,
+          "struck": true
         },
         {
           "text": "Mediterranean Sea",
           "color": "yellow",
           "shape": "circle",
-          "isCorrect": false
+          "isCorrect": false,
+          "struck": true
         }
-      ],
-      "acceptedAnswers": [],
-      "media": "media/ruegen.webp"
+      ]
     },
     {
-      "kind": "question",
       "type": "true_false",
       "prompt": "Hamburg is the largest city in Germany.",
-      "answerExplanation": "Berlin is the largest city in Germany; Hamburg comes second.",
-      "timeLimitS": 10,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Berlin is the largest city in Germany; Hamburg comes second."
+          }
+        }
+      ],
       "options": [
         {
           "text": "True",
@@ -374,18 +472,16 @@
           "shape": "triangle",
           "isCorrect": true
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "poll",
       "prompt": "Which German experience would you pick?",
-      "answerExplanation": null,
-      "timeLimitS": 15,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 15,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
       "options": [
         {
           "text": "A Christmas market",
@@ -411,8 +507,7 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": []
+      ]
     }
   ],
   "media": {

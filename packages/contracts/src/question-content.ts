@@ -142,8 +142,11 @@ export const questionHintSchema = z
   });
 export type QuestionHint = z.infer<typeof questionHintSchema>;
 
-/** The share of the question's points an answer given after the 50:50 loses, by default (%). */
-export const FIFTY_PENALTY_DEFAULT = 25;
+/**
+ * The share of the question's points an answer given after the 50:50 loses, by default (%):
+ * half, as it leaves the right answer one chance in two.
+ */
+export const FIFTY_PENALTY_DEFAULT = 50;
 /** The question types a 50:50 strikes answers of: graded picks with room for a wrong one to stay. */
 export const FIFTY_TYPES: readonly QuestionTypeName[] = QUESTION_TYPES.filter((type) =>
   RULES.fiftyType.test(stepFacts({ step: 'question', type, elements: [] })),

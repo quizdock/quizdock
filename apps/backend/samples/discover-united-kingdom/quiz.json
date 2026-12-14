@@ -1,47 +1,50 @@
 {
   "format": "quizdock/quiz",
-  "version": 9,
+  "version": 11,
   "quiz": {
     "title": "Discover the United Kingdom",
     "description": "Sample quiz — geography, history and culture of the United Kingdom.",
     "language": "en",
     "license": "CC-BY-4.0",
-    "revision": 6,
+    "revision": 7,
     "feedbackEnabled": true,
     "cover": null
   },
-  "items": [
+  "steps": [
     {
-      "kind": "slide",
-      "blocks": [
-        {
-          "type": "heading",
-          "id": "intro-title",
-          "text": "{title}",
-          "level": 1,
-          "align": "center"
-        },
-        {
-          "type": "text",
-          "id": "intro-text",
-          "md": "Quick questions about *Britain* — from Big Ben to the Scottish Highlands.",
-          "align": "center",
-          "size": "large"
-        }
-      ],
-      "textTone": "light",
-      "textOutline": true,
-      "backgroundImage": "media/westminster-dusk.webp"
+      "type": "slide",
+      "layout": "welcome",
+      "zones": {
+        "title": "{title}",
+        "text": "Quick questions about *Britain* — from Big Ben to the Scottish Highlands."
+      },
+      "background": {
+        "image": "media/westminster-dusk.webp",
+        "textTone": "light"
+      },
+      "textOutline": true
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "What is the capital of Scotland?",
-      "answerExplanation": "Edinburgh, crowned by its castle, is the capital of Scotland and seat of the Scottish Parliament.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "mediaPosition": "behind",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/edinburgh-castle.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Edinburgh, crowned by its castle, is the capital of Scotland and seat of the Scottish Parliament."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Glasgow",
@@ -67,19 +70,29 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": [],
-      "media": "media/edinburgh-castle.webp"
+      ]
     },
     {
-      "kind": "question",
       "type": "true_false",
       "prompt": "The Giant’s Causeway is in Scotland.",
-      "answerExplanation": "Its basalt columns line the coast of County Antrim, in Northern Ireland.",
-      "timeLimitS": 10,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "mediaPosition": "right",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/giants-causeway.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Its basalt columns line the coast of County Antrim, in Northern Ireland."
+          }
+        }
+      ],
       "options": [
         {
           "text": "True",
@@ -93,33 +106,48 @@
           "shape": "triangle",
           "isCorrect": true
         }
-      ],
-      "acceptedAnswers": [],
-      "media": "media/giants-causeway.webp"
+      ]
     },
     {
-      "kind": "question",
       "type": "numeric",
       "prompt": "How tall is Ben Nevis, the highest mountain in the UK, in metres? Closest answer wins.",
-      "answerExplanation": "Ben Nevis, in the Scottish Highlands, rises to 1,345 m.",
-      "timeLimitS": 30,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "closest",
-      "numericValue": 1345,
-      "numericTolerance": 20,
-      "options": [],
-      "acceptedAnswers": [],
-      "media": "media/ben-nevis.webp"
+      "mediaPosition": "left",
+      "config": {
+        "timeLimitS": 30,
+        "pointsMode": "standard",
+        "scoring": "closest",
+        "numericValue": 1345,
+        "numericTolerance": 20
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/ben-nevis.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Ben Nevis, in the Scottish Highlands, rises to 1,345 m."
+          }
+        }
+      ]
     },
     {
-      "kind": "question",
-      "timeLimitS": 20,
-      "pointsMode": "standard",
-      "scoring": "standard",
       "type": "image_choice",
       "prompt": "Which of these is Stonehenge?",
-      "answerExplanation": "Stonehenge, on Salisbury Plain in England, was begun around 3000 BC.",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Stonehenge, on Salisbury Plain in England, was begun around 3000 BC."
+          }
+        }
+      ],
       "options": [
         {
           "media": "media/carnac.webp",
@@ -152,14 +180,26 @@
       ]
     },
     {
-      "kind": "question",
       "type": "multiple_choice",
       "prompt": "Which of these are traditional British dishes?",
-      "answerExplanation": "Paella comes from Valencia, in Spain.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "partial",
+      "mediaPosition": "top",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "partial"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/fish-and-chips.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Paella comes from Valencia, in Spain."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Fish and chips",
@@ -185,67 +225,84 @@
           "shape": "circle",
           "isCorrect": true
         }
-      ],
-      "acceptedAnswers": [],
-      "media": "media/fish-and-chips.webp"
+      ]
     },
     {
-      "kind": "question",
       "type": "text_input",
       "prompt": "Which famous playwright was born in Stratford-upon-Avon?",
-      "answerExplanation": "William Shakespeare was born there in 1564.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "lenient",
-      "options": [],
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "lenient"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "William Shakespeare was born there in 1564."
+          }
+        }
+      ],
       "acceptedAnswers": [
         "Shakespeare",
         "William Shakespeare"
       ]
     },
     {
-      "kind": "slide",
-      "blocks": [
-        {
-          "type": "heading",
-          "id": "tea-title",
-          "text": "Time for tea",
-          "level": 2,
-          "align": "center"
-        },
-        {
-          "type": "media",
-          "id": "tea-picture"
-        },
-        {
-          "type": "text",
-          "id": "tea-text",
-          "md": "A *cream tea* — scones with clotted cream and jam — is a classic of Devon and Cornwall.",
-          "align": "center"
-        }
-      ],
-      "textTone": "light",
-      "textOutline": true,
-      "backgroundGradient": {
-        "angle": 135,
-        "colors": [
-          "#1e3a8a",
-          "#172554"
+      "type": "slide",
+      "layout": "mediaText",
+      "zones": {
+        "columns": [
+          {},
+          {
+            "title": "Time for tea",
+            "text": "A *cream tea* — scones with clotted cream and jam — is a classic of Devon and Cornwall."
+          }
         ]
       },
-      "image": "media/cream-tea.webp",
-      "mediaPosition": "bottom"
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#1e3a8a",
+            "#172554"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true,
+      "mediaPosition": "bottom",
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/cream-tea.webp"
+        }
+      ]
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "What is the longest river in the United Kingdom?",
-      "answerExplanation": "The Severn, about 350 km long, rises in Wales and flows into the Bristol Channel.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "hint",
+          "offsetS": 10,
+          "data": {
+            "text": "It rises in Wales and flows into the Bristol Channel.",
+            "penaltyPct": 25
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The Severn, about 350 km long, rises in Wales and flows into the Bristol Channel."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Thames",
@@ -271,18 +328,16 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "ordering",
       "prompt": "Order these monarchs by the start of their reign, earliest first.",
-      "answerExplanation": null,
-      "timeLimitS": 30,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "partial",
+      "config": {
+        "timeLimitS": 30,
+        "pointsMode": "standard",
+        "scoring": "partial"
+      },
       "options": [
         {
           "text": "Queen Victoria",
@@ -312,18 +367,31 @@
           "isCorrect": false,
           "correctOrderIndex": 1
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "Which of these cities is the capital of Wales?",
-      "answerExplanation": "Cardiff has been the capital of Wales since 1955.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "double",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "double",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "fifty",
+          "offsetS": 13,
+          "data": {
+            "penaltyPct": 50
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Cardiff has been the capital of Wales since 1955."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Cardiff",
@@ -341,26 +409,34 @@
           "text": "Bristol",
           "color": "blue",
           "shape": "diamond",
-          "isCorrect": false
+          "isCorrect": false,
+          "struck": true
         },
         {
           "text": "Belfast",
           "color": "yellow",
           "shape": "circle",
-          "isCorrect": false
+          "isCorrect": false,
+          "struck": true
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "true_false",
       "prompt": "The Channel Tunnel, linking England and France, opened in 1994.",
-      "answerExplanation": "It runs under the sea from Folkestone, in Kent, to Coquelles, near Calais.",
-      "timeLimitS": 10,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "It runs under the sea from Folkestone, in Kent, to Coquelles, near Calais."
+          }
+        }
+      ],
       "options": [
         {
           "text": "True",
@@ -374,18 +450,16 @@
           "shape": "triangle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "poll",
       "prompt": "Which British experience would you pick?",
-      "answerExplanation": null,
-      "timeLimitS": 15,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 15,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
       "options": [
         {
           "text": "Afternoon tea",
@@ -411,8 +485,26 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": []
+      ]
+    },
+    {
+      "type": "slide",
+      "layout": "quote",
+      "zones": {
+        "text": "Keep calm and carry on.",
+        "source": "British government poster, 1939"
+      },
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#1e3a8a",
+            "#172554"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true
     }
   ],
   "media": {

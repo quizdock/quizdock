@@ -1,10 +1,21 @@
-import { questionIssues, slideIssues } from '@quiz-dock/contracts';
-import { quizBundleSchema } from '../portable/quiz-bundle.schema';
+import { isSlideArrangement, questionIssues, slideIssues } from '@quiz-dock/contracts';
 import { collectMediaPaths, fromBundle } from '../portable/quiz-bundle';
+import { parseBundle } from '../portable/step-bundle';
 import { ulid } from 'ulid';
 import { loadSamples } from './samples';
 
 const kindOf = (path: string) => (path.endsWith('.mp3') ? 'audio' : 'image');
+
+interface Step {
+  type: string;
+  layout?: string;
+  zones?: Record<string, unknown>;
+  background?: { image?: string };
+  elements?: { kind: string; visual?: string; audio?: string }[];
+}
+const stepsOf = (manifest: unknown) => (manifest as { steps: Step[] }).steps;
+/** What helps a participant on a question: its hint or its 50:50. */
+const AIDS = ['hint', 'fifty'];
 
 describe('the shipped samples', () => {
   const samples = loadSamples();
@@ -27,11 +38,13 @@ describe('the shipped samples', () => {
   });
 
   describe.each(samples.map((s) => [s.key, s] as const))('%s', (_key, sample) => {
-    const parsed = quizBundleSchema.safeParse(sample.manifest);
+    const parsed = parseBundle(sample.manifest);
+    const read = parsed.success ? parsed.data : undefined;
 
     it('is a bundle the importer takes, every step complete (a ready quiz)', () => {
-      expect(parsed.error?.issues ?? null).toBeNull();
-      const bundle = parsed.data!;
+      expect(parsed.success ? null : parsed.error.issues).toBeNull();
+      const bundle = read!;
+      expect(sample.manifest.version).toBe(11);
       const ids = new Map<string, string>();
       const idFor = (path: string) => ids.get(path) ?? ids.set(path, ulid()).get(path)!;
       let imported;
@@ -53,7 +66,7 @@ describe('the shipped samples', () => {
 
     it('shows every question type, a picture and a slide with media', () => {
       const types = new Set(
-        sample.manifest.items.flatMap((it) => (it.kind === 'question' && it.type ? [it.type] : [])),
+        stepsOf(sample.manifest).flatMap((step) => (step.type === 'slide' ? [] : [step.type])),
       );
       expect([...types].sort()).toEqual([
         'image_choice',
@@ -67,8 +80,35 @@ describe('the shipped samples', () => {
       ]);
     });
 
+    it('opens on its title and its welcome over its picture, as every sample does', () => {
+      const [first] = stepsOf(sample.manifest);
+      expect(first).toMatchObject({
+        type: 'slide',
+        layout: 'welcome',
+        zones: { title: '{title}', text: expect.any(String) },
+        background: { image: expect.stringMatching(/^media\//) },
+      });
+      expect(first.elements ?? []).toEqual([]);
+    });
+
+    it('lays every slide out by a layout', () => {
+      const slides = stepsOf(sample.manifest).filter((step) => step.type === 'slide');
+      expect(slides.filter((step) => !step.layout || !isSlideArrangement(step.layout))).toEqual([]);
+    });
+
+    it('helps on a few questions, one aid at most each, a hint by its text alone', () => {
+      const questions = stepsOf(sample.manifest).filter((step) => step.type !== 'slide');
+      const aids = questions.map((q) => (q.elements ?? []).filter((e) => AIDS.includes(e.kind)));
+      expect(aids.filter((a) => a.length > 1)).toEqual([]);
+      const helped = aids.filter((a) => a.length === 1).length;
+      expect(helped).toBeGreaterThanOrEqual(2);
+      expect(helped).toBeLessThanOrEqual(questions.length / 3);
+      const hints = aids.flat().filter((e) => e.kind === 'hint');
+      expect(hints.filter((h) => h.visual || h.audio)).toEqual([]);
+    });
+
     it('ships exactly the media it uses, each credited, the pictures described', () => {
-      const used = collectMediaPaths(parsed.data!);
+      const used = collectMediaPaths(read!);
       expect([...used].sort()).toEqual(Object.keys(sample.files).sort());
       for (const path of used) {
         const meta = sample.manifest.media?.[path];

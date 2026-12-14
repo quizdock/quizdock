@@ -1,47 +1,50 @@
 {
   "format": "quizdock/quiz",
-  "version": 9,
+  "version": 11,
   "quiz": {
     "title": "Discover China",
     "description": "Sample quiz — geography, history and culture of China.",
     "language": "en",
     "license": "CC-BY-4.0",
-    "revision": 6,
+    "revision": 7,
     "feedbackEnabled": true,
     "cover": null
   },
-  "items": [
+  "steps": [
     {
-      "kind": "slide",
-      "blocks": [
-        {
-          "type": "heading",
-          "id": "intro-title",
-          "text": "{title}",
-          "level": 1,
-          "align": "center"
-        },
-        {
-          "type": "text",
-          "id": "intro-text",
-          "md": "Quick questions about *Zhōngguó* — from the Great Wall to the Yangtze.",
-          "align": "center",
-          "size": "large"
-        }
-      ],
-      "textTone": "light",
-      "textOutline": true,
-      "backgroundImage": "media/great-wall.webp"
+      "type": "slide",
+      "layout": "welcome",
+      "zones": {
+        "title": "{title}",
+        "text": "Quick questions about *Zhōngguó* — from the Great Wall to the Yangtze."
+      },
+      "background": {
+        "image": "media/great-wall.webp",
+        "textTone": "light"
+      },
+      "textOutline": true
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "What is the capital of China?",
-      "answerExplanation": "Beijing, in the north, is home to the Forbidden City and the Temple of Heaven.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "mediaPosition": "behind",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/temple-of-heaven.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Beijing, in the north, is home to the Forbidden City and the Temple of Heaven."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Shanghai",
@@ -67,19 +70,29 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": [],
-      "media": "media/temple-of-heaven.webp"
+      ]
     },
     {
-      "kind": "question",
       "type": "true_false",
       "prompt": "The Yangtze is the longest river in Asia.",
-      "answerExplanation": "It flows about 6,300 km and reaches the sea at Shanghai.",
-      "timeLimitS": 10,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "mediaPosition": "right",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/yangtze.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "It flows about 6,300 km and reaches the sea at Shanghai."
+          }
+        }
+      ],
       "options": [
         {
           "text": "True",
@@ -93,32 +106,43 @@
           "shape": "triangle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": [],
-      "media": "media/yangtze.webp"
+      ]
     },
     {
-      "kind": "question",
       "type": "numeric",
       "prompt": "How many animals make up the Chinese zodiac?",
-      "answerExplanation": "The cycle runs from the Rat to the Pig, one animal for each year.",
-      "timeLimitS": 15,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
-      "numericValue": 12,
-      "numericTolerance": 0,
-      "options": [],
-      "acceptedAnswers": []
+      "config": {
+        "timeLimitS": 15,
+        "pointsMode": "standard",
+        "scoring": "standard",
+        "numericValue": 12,
+        "numericTolerance": 0
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The cycle runs from the Rat to the Pig, one animal for each year."
+          }
+        }
+      ]
     },
     {
-      "kind": "question",
-      "timeLimitS": 20,
-      "pointsMode": "standard",
-      "scoring": "standard",
       "type": "image_choice",
       "prompt": "Which of these is the Terracotta Army?",
-      "answerExplanation": "The clay soldiers were buried near Xi’an more than 2,200 years ago.",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The clay soldiers were buried near Xi’an more than 2,200 years ago."
+          }
+        }
+      ],
       "options": [
         {
           "media": "media/moai.webp",
@@ -151,14 +175,21 @@
       ]
     },
     {
-      "kind": "question",
       "type": "multiple_choice",
       "prompt": "Which of these were invented in ancient China?",
-      "answerExplanation": "The telescope was first made in the Netherlands, around 1608.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The telescope was first made in the Netherlands, around 1608."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Paper",
@@ -184,73 +215,94 @@
           "shape": "circle",
           "isCorrect": true
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "text_input",
       "prompt": "Name this bamboo-eating bear, found in the wild only in China.",
-      "answerExplanation": "Wild giant pandas live in the mountain forests of central China.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "lenient",
-      "options": [],
+      "mediaPosition": "left",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "lenient"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/panda.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Wild giant pandas live in the mountain forests of central China."
+          }
+        }
+      ],
       "acceptedAnswers": [
         "Giant panda",
         "Panda"
-      ],
-      "media": "media/panda.webp"
+      ]
     },
     {
-      "kind": "slide",
-      "blocks": [
-        {
-          "type": "heading",
-          "id": "palace-title",
-          "text": "The Forbidden City",
-          "level": 2,
-          "align": "center"
-        },
-        {
-          "type": "media",
-          "id": "palace-picture"
-        },
-        {
-          "type": "text",
-          "id": "palace-text",
-          "md": "Beijing’s *Forbidden City* was the palace of China’s emperors for nearly 500 years.",
-          "align": "center"
-        }
-      ],
-      "textTone": "light",
-      "textOutline": true,
-      "backgroundGradient": {
-        "angle": 135,
-        "colors": [
-          "#991b1b",
-          "#450a0a"
+      "type": "slide",
+      "layout": "textMedia",
+      "zones": {
+        "columns": [
+          {
+            "title": "The Forbidden City",
+            "text": "Beijing’s *Forbidden City* was the palace of China’s emperors for nearly 500 years."
+          }
         ]
       },
-      "image": "media/forbidden-city.webp",
-      "mediaPosition": "bottom"
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#991b1b",
+            "#450a0a"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true,
+      "mediaPosition": "bottom",
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/forbidden-city.webp"
+        }
+      ]
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "Whose teachings are collected in the Analects?",
-      "answerExplanation": "The Analects gather the sayings of Confucius, who lived around 551–479 BC.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "fifty",
+          "offsetS": 13,
+          "data": {
+            "penaltyPct": 50
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The Analects gather the sayings of Confucius, who lived around 551–479 BC."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Laozi",
           "color": "green",
           "shape": "square",
-          "isCorrect": false
+          "isCorrect": false,
+          "struck": true
         },
         {
           "text": "Mencius",
@@ -268,20 +320,19 @@
           "text": "Sun Tzu",
           "color": "yellow",
           "shape": "circle",
-          "isCorrect": false
+          "isCorrect": false,
+          "struck": true
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "ordering",
       "prompt": "Order these Chinese dynasties, oldest first.",
-      "answerExplanation": null,
-      "timeLimitS": 30,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "partial",
+      "config": {
+        "timeLimitS": 30,
+        "pointsMode": "standard",
+        "scoring": "partial"
+      },
       "options": [
         {
           "text": "Ming",
@@ -311,18 +362,32 @@
           "isCorrect": false,
           "correctOrderIndex": 1
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "Who was the first emperor of a unified China?",
-      "answerExplanation": "Qin Shi Huang unified China in 221 BC and founded the Qin dynasty.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "double",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "double",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "hint",
+          "offsetS": 10,
+          "data": {
+            "text": "His terracotta army guards his tomb near Xi’an.",
+            "penaltyPct": 25
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Qin Shi Huang unified China in 221 BC and founded the Qin dynasty."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Qin Shi Huang",
@@ -348,18 +413,24 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "true_false",
       "prompt": "The Great Wall of China can be seen with the naked eye from the Moon.",
-      "answerExplanation": "The wall is far too narrow — it is hard to spot even from low orbit.",
-      "timeLimitS": 10,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The wall is far too narrow — it is hard to spot even from low orbit."
+          }
+        }
+      ],
       "options": [
         {
           "text": "True",
@@ -373,18 +444,16 @@
           "shape": "triangle",
           "isCorrect": true
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "poll",
       "prompt": "Which Chinese experience would you pick?",
-      "answerExplanation": null,
-      "timeLimitS": 15,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 15,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
       "options": [
         {
           "text": "Walking the Great Wall",
@@ -410,8 +479,26 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": []
+      ]
+    },
+    {
+      "type": "slide",
+      "layout": "quote",
+      "zones": {
+        "text": "A journey of a thousand miles begins with a single step.",
+        "source": "Laozi, *Tao Te Ching*"
+      },
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#991b1b",
+            "#450a0a"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true
     }
   ],
   "media": {
