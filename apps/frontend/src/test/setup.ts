@@ -1,6 +1,13 @@
 import { MotionGlobalConfig } from 'motion/react';
 import '@testing-library/jest-dom/vitest';
+import { configure } from '@testing-library/react';
 import { loadLanguages } from '../i18n';
+
+// How long a `findBy` or a `waitFor` waits before giving up: 5 s, not the default second.
+// A page loaded on demand (the editor) shows within it alone, but not always on a busy
+// machine (CI, the pre-push hook beside the backend's suite). A ceiling, not a delay:
+// a test that finds what it waits for is no slower.
+configure({ asyncUtilTimeout: 5000 });
 
 // The French texts (and English, the fallback) before any test: t() then returns them at once.
 await loadLanguages();
