@@ -4,6 +4,37 @@ All notable changes to QuizDock are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com); versions follow
 [Semantic Versioning](https://semver.org). Generated from conventional commits.
 
+## [0.20.1] - 2026-12-14
+
+### Bug Fixes
+
+- A hint's sound or video gives the quiz a sound, so the screens ask for it *(game)*
+- A slide is marked with its icon in the quiz's flow, never an empty box *(editor)*
+
+### Features
+
+- A release announces itself in a sentence, read from the opening of its notes *(admin)*
+- Back to the type's defaults joins Clear all on the preview's head *(editor)*
+- The editor's head in two lines, nothing put away *(editor)*
+- Full answer capture leaves the editor, chosen in the lobby *(editor)*
+- The three columns are panes of one height, one head and one line *(editor)*
+- The preview's head holds Clear all and Add; a pick shows its tab *(editor)*
+- The layout is chosen before its media; Clear goes to the Element tab *(editor)*
+- The fields' card has two tabs, the step's and its element's *(editor)*
+- The editor's head drops its Preview link, the step's own preview in sight *(editor)*
+- A step's fields are a card of their own; its layout and flow are fields *(editor)*
+- A step is edited in columns, its preview and timeline held in sight *(editor)*
+- The timeline's playhead stands on the preview's moment *(editor)*
+- The preview outlines what the form writes, on the moment that shows it *(editor)*
+- The preview's outlines in two tones, seen on any background *(editor)*
+- The preview's background goes to its fold, the part clicked stays outlined *(editor)*
+- A part of the preview, clicked, goes to the field that writes it *(editor)*
+- One "Add a step" button opens a modal for the type, the layout and the first words *(editor)*
+
+### Contributors
+
+- Francois Chaussin
+
 ## [0.20.0] - 2026-12-13
 
 ### Bug Fixes
