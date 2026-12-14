@@ -27,6 +27,7 @@ const LANGUAGE_OPTION: Record<string, string> = {
   ru: 'Русский (ru)',
   'pt-PT': 'Português (Portugal) (pt-PT)',
   'pt-BR': 'Português (Brasil) (pt-BR)',
+  cs: 'Čeština (cs)',
 };
 
 /** Browsers, most specific first (Edge and Chrome both say "Chrome"; Chrome says "Safari"). */
