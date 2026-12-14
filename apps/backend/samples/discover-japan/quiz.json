@@ -1,47 +1,50 @@
 {
   "format": "quizdock/quiz",
-  "version": 9,
+  "version": 11,
   "quiz": {
     "title": "Discover Japan",
     "description": "Sample quiz — geography, history and culture of Japan.",
     "language": "en",
     "license": "CC-BY-4.0",
-    "revision": 6,
+    "revision": 7,
     "feedbackEnabled": true,
     "cover": null
   },
-  "items": [
+  "steps": [
     {
-      "kind": "slide",
-      "blocks": [
-        {
-          "type": "heading",
-          "id": "intro-title",
-          "text": "{title}",
-          "level": 1,
-          "align": "center"
-        },
-        {
-          "type": "text",
-          "id": "intro-text",
-          "md": "Quick questions about *Nippon* — from Hokkaido’s snow to Okinawa’s beaches.",
-          "align": "center",
-          "size": "large"
-        }
-      ],
-      "textTone": "light",
-      "textOutline": true,
-      "backgroundImage": "media/mount-fuji.webp"
+      "type": "slide",
+      "layout": "welcome",
+      "zones": {
+        "title": "{title}",
+        "text": "Quick questions about *Nippon* — from Hokkaido’s snow to Okinawa’s beaches."
+      },
+      "background": {
+        "image": "media/mount-fuji.webp",
+        "textTone": "light"
+      },
+      "textOutline": true
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "What is the capital of Japan?",
-      "answerExplanation": "Tokyo, formerly called Edo, became the capital in 1868.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "mediaPosition": "left",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/tokyo.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Tokyo, formerly called Edo, became the capital in 1868."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Osaka",
@@ -67,19 +70,24 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": [],
-      "media": "media/tokyo.webp"
+      ]
     },
     {
-      "kind": "question",
       "type": "true_false",
       "prompt": "Japan is made up of more than 6,000 islands.",
-      "answerExplanation": "Honshu, Hokkaido, Kyushu and Shikoku are the four largest of them.",
-      "timeLimitS": 10,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Honshu, Hokkaido, Kyushu and Shikoku are the four largest of them."
+          }
+        }
+      ],
       "options": [
         {
           "text": "True",
@@ -93,36 +101,51 @@
           "shape": "triangle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "numeric",
       "prompt": "How high is Mount Fuji, in metres? Closest answer wins.",
-      "answerExplanation": "Mount Fuji, an active volcano, rises to 3,776 m; it last erupted in 1707.",
-      "timeLimitS": 30,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "closest",
-      "numericValue": 3776,
-      "numericTolerance": 50,
-      "options": [],
-      "acceptedAnswers": [],
-      "hint": {
-        "text": "It is a little under 3,800 m high.",
-        "afterS": 15,
-        "penaltyPct": 25
-      }
+      "config": {
+        "timeLimitS": 30,
+        "pointsMode": "standard",
+        "scoring": "closest",
+        "numericValue": 3776,
+        "numericTolerance": 50
+      },
+      "elements": [
+        {
+          "kind": "hint",
+          "offsetS": 15,
+          "data": {
+            "text": "It is a little under 3,800 m high.",
+            "penaltyPct": 25
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Mount Fuji, an active volcano, rises to 3,776 m; it last erupted in 1707."
+          }
+        }
+      ]
     },
     {
-      "kind": "question",
-      "timeLimitS": 20,
-      "pointsMode": "standard",
-      "scoring": "standard",
       "type": "image_choice",
       "prompt": "Which of these temples is Kyoto’s Golden Pavilion?",
-      "answerExplanation": "The upper floors of Kinkaku-ji are covered in gold leaf.",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The upper floors of Kinkaku-ji are covered in gold leaf."
+          }
+        }
+      ],
       "options": [
         {
           "media": "media/wat-arun.webp",
@@ -155,14 +178,26 @@
       ]
     },
     {
-      "kind": "question",
       "type": "multiple_choice",
       "prompt": "Which of these are Japanese dishes?",
-      "answerExplanation": "Kimchi, spicy fermented cabbage, comes from Korea.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "mediaPosition": "right",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/sushi.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Kimchi, spicy fermented cabbage, comes from Korea."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Sushi",
@@ -188,72 +223,90 @@
           "shape": "circle",
           "isCorrect": true
         }
-      ],
-      "acceptedAnswers": [],
-      "media": "media/sushi.webp"
+      ]
     },
     {
-      "kind": "question",
       "type": "text_input",
       "prompt": "What is Japan’s high-speed “bullet train” called?",
-      "answerExplanation": "The first line, between Tokyo and Osaka, opened in 1964.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "lenient",
-      "options": [],
-      "acceptedAnswers": [
-        "Shinkansen"
-      ],
-      "media": "media/shinkansen.webp",
-      "hint": {
-        "text": "The name means “new trunk line”.",
-        "afterS": 10,
-        "penaltyPct": 25
-      }
-    },
-    {
-      "kind": "slide",
-      "blocks": [
+      "mediaPosition": "behind",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "lenient"
+      },
+      "elements": [
         {
-          "type": "heading",
-          "id": "sakura-title",
-          "text": "Cherry blossom time",
-          "level": 2,
-          "align": "center"
+          "kind": "image",
+          "visual": "media/shinkansen.webp"
         },
         {
-          "type": "media",
-          "id": "sakura-picture"
+          "kind": "hint",
+          "offsetS": 10,
+          "data": {
+            "text": "The name means “new trunk line”.",
+            "penaltyPct": 25
+          }
         },
         {
-          "type": "text",
-          "id": "sakura-text",
-          "md": "Every spring, friends gather under the *sakura* for *hanami* — flower-viewing picnics.",
-          "align": "center"
+          "kind": "explanation",
+          "data": {
+            "text": "The first line, between Tokyo and Osaka, opened in 1964."
+          }
         }
       ],
-      "textTone": "light",
-      "textOutline": true,
-      "backgroundGradient": {
-        "angle": 135,
-        "colors": [
-          "#9d174d",
-          "#3b0764"
-        ]
-      },
-      "image": "media/cherry-blossoms.webp",
-      "mediaPosition": "bottom"
+      "acceptedAnswers": [
+        "Shinkansen"
+      ]
     },
     {
-      "kind": "question",
+      "type": "slide",
+      "layout": "titleTextMedia",
+      "zones": {
+        "title": "Cherry blossom time",
+        "text": "Every spring, friends gather under the *sakura* for *hanami* — flower-viewing picnics."
+      },
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#9d174d",
+            "#3b0764"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true,
+      "mediaPosition": "bottom",
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/cherry-blossoms.webp"
+        }
+      ]
+    },
+    {
       "type": "single_choice",
       "prompt": "What is the longest river in Japan?",
-      "answerExplanation": "The Shinano runs 367 km through Nagano and Niigata prefectures.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "fifty",
+          "offsetS": 13,
+          "data": {
+            "penaltyPct": 50
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The Shinano runs 367 km through Nagano and Niigata prefectures."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Tone",
@@ -265,13 +318,15 @@
           "text": "Ishikari",
           "color": "red",
           "shape": "triangle",
-          "isCorrect": false
+          "isCorrect": false,
+          "struck": true
         },
         {
           "text": "Kiso",
           "color": "blue",
           "shape": "diamond",
-          "isCorrect": false
+          "isCorrect": false,
+          "struck": true
         },
         {
           "text": "Shinano",
@@ -279,18 +334,16 @@
           "shape": "circle",
           "isCorrect": true
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "ordering",
       "prompt": "Order these periods of Japanese history, oldest first.",
-      "answerExplanation": null,
-      "timeLimitS": 30,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "partial",
+      "config": {
+        "timeLimitS": 30,
+        "pointsMode": "standard",
+        "scoring": "partial"
+      },
       "options": [
         {
           "text": "Edo",
@@ -320,18 +373,29 @@
           "isCorrect": false,
           "correctOrderIndex": 0
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "Which city was Japan’s imperial capital for more than a thousand years?",
-      "answerExplanation": "Then called Heian-kyō, Kyoto was the emperors’ seat from 794 to 1868.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "double",
-      "scoring": "standard",
+      "mediaPosition": "top",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "double",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/kyoto.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Then called Heian-kyō, Kyoto was the emperors’ seat from 794 to 1868."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Kyoto",
@@ -357,19 +421,24 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": [],
-      "media": "media/kyoto.webp"
+      ]
     },
     {
-      "kind": "question",
       "type": "true_false",
       "prompt": "Japanese is written with a single script.",
-      "answerExplanation": "Japanese mixes kanji with two syllabaries, hiragana and katakana.",
-      "timeLimitS": 10,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Japanese mixes kanji with two syllabaries, hiragana and katakana."
+          }
+        }
+      ],
       "options": [
         {
           "text": "True",
@@ -383,18 +452,16 @@
           "shape": "triangle",
           "isCorrect": true
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "poll",
       "prompt": "Which Japanese experience would you pick?",
-      "answerExplanation": null,
-      "timeLimitS": 15,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 15,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
       "options": [
         {
           "text": "Soaking in an onsen",
@@ -420,8 +487,26 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": []
+      ]
+    },
+    {
+      "type": "slide",
+      "layout": "quote",
+      "zones": {
+        "text": "Fall seven times, stand up eight.",
+        "source": "Japanese proverb"
+      },
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#9d174d",
+            "#3b0764"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true
     }
   ],
   "media": {

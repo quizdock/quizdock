@@ -1,47 +1,50 @@
 {
   "format": "quizdock/quiz",
-  "version": 9,
+  "version": 11,
   "quiz": {
     "title": "Discover Spain",
     "description": "Sample quiz — geography, history and culture of Spain.",
     "language": "en",
     "license": "CC-BY-4.0",
-    "revision": 6,
+    "revision": 7,
     "feedbackEnabled": true,
     "cover": null
   },
-  "items": [
+  "steps": [
     {
-      "kind": "slide",
-      "blocks": [
-        {
-          "type": "heading",
-          "id": "intro-title",
-          "text": "{title}",
-          "level": 1,
-          "align": "center"
-        },
-        {
-          "type": "text",
-          "id": "intro-text",
-          "md": "Quick questions about *España* — from the Pyrenees to the Canary Islands.",
-          "align": "center",
-          "size": "large"
-        }
-      ],
-      "textTone": "light",
-      "textOutline": true,
-      "backgroundImage": "media/seville.webp"
+      "type": "slide",
+      "layout": "welcome",
+      "zones": {
+        "title": "{title}",
+        "text": "Quick questions about *España* — from the Pyrenees to the Canary Islands."
+      },
+      "background": {
+        "image": "media/seville.webp",
+        "textTone": "light"
+      },
+      "textOutline": true
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "What is the capital of Spain?",
-      "answerExplanation": "Madrid, in the centre of the Iberian Peninsula, is the largest city in Spain.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "mediaPosition": "behind",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/madrid.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Madrid, in the centre of the Iberian Peninsula, is the largest city in Spain."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Barcelona",
@@ -67,19 +70,24 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": [],
-      "media": "media/madrid.webp"
+      ]
     },
     {
-      "kind": "question",
       "type": "true_false",
       "prompt": "The Canary Islands lie in the Mediterranean Sea.",
-      "answerExplanation": "The Canary Islands lie in the Atlantic Ocean, off the northwest coast of Africa.",
-      "timeLimitS": 10,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The Canary Islands lie in the Atlantic Ocean, off the northwest coast of Africa."
+          }
+        }
+      ],
       "options": [
         {
           "text": "True",
@@ -93,32 +101,48 @@
           "shape": "triangle",
           "isCorrect": true
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "numeric",
       "prompt": "How tall is Mount Teide, the highest mountain in Spain, in metres? Closest answer wins.",
-      "answerExplanation": "Teide, a volcano on Tenerife, rises to 3,715 m.",
-      "timeLimitS": 30,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "closest",
-      "numericValue": 3715,
-      "numericTolerance": 20,
-      "options": [],
-      "acceptedAnswers": [],
-      "media": "media/teide.webp"
+      "mediaPosition": "right",
+      "config": {
+        "timeLimitS": 30,
+        "pointsMode": "standard",
+        "scoring": "closest",
+        "numericValue": 3715,
+        "numericTolerance": 20
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/teide.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Teide, a volcano on Tenerife, rises to 3,715 m."
+          }
+        }
+      ]
     },
     {
-      "kind": "question",
-      "timeLimitS": 20,
-      "pointsMode": "standard",
-      "scoring": "standard",
       "type": "image_choice",
       "prompt": "Which of these is the Sagrada Família?",
-      "answerExplanation": "Gaudí’s basilica in Barcelona has been under construction since 1882.",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Gaudí’s basilica in Barcelona has been under construction since 1882."
+          }
+        }
+      ],
       "options": [
         {
           "media": "media/milan-cathedral.webp",
@@ -151,14 +175,26 @@
       ]
     },
     {
-      "kind": "question",
       "type": "multiple_choice",
       "prompt": "Which of these are traditional Spanish dishes?",
-      "answerExplanation": "Goulash is a stew from Hungary.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "partial",
+      "mediaPosition": "left",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "partial"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/paella.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Goulash is a stew from Hungary."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Paella",
@@ -184,67 +220,84 @@
           "shape": "circle",
           "isCorrect": true
         }
-      ],
-      "acceptedAnswers": [],
-      "media": "media/paella.webp"
+      ]
     },
     {
-      "kind": "question",
       "type": "text_input",
       "prompt": "Which Spanish painter, born in Málaga, co-founded Cubism?",
-      "answerExplanation": "Pablo Picasso was born in Málaga in 1881 and co-founded Cubism with Georges Braque.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "lenient",
-      "options": [],
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "lenient"
+      },
+      "elements": [
+        {
+          "kind": "hint",
+          "offsetS": 10,
+          "data": {
+            "text": "He painted *Guernica* in 1937.",
+            "penaltyPct": 25
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Pablo Picasso was born in Málaga in 1881 and co-founded Cubism with Georges Braque."
+          }
+        }
+      ],
       "acceptedAnswers": [
         "Picasso",
         "Pablo Picasso"
       ]
     },
     {
-      "kind": "slide",
-      "blocks": [
-        {
-          "type": "heading",
-          "id": "flamenco-title",
-          "text": "Flamenco",
-          "level": 2,
-          "align": "center"
-        },
-        {
-          "type": "media",
-          "id": "flamenco-picture"
-        },
-        {
-          "type": "text",
-          "id": "flamenco-text",
-          "md": "Born in Andalusia, flamenco joined UNESCO’s list of intangible heritage in 2010.",
-          "align": "center"
-        }
-      ],
-      "textTone": "light",
-      "textOutline": true,
-      "backgroundGradient": {
-        "angle": 135,
-        "colors": [
-          "#9a3412",
-          "#431407"
-        ]
+      "type": "slide",
+      "layout": "titleTextMedia",
+      "zones": {
+        "title": "Flamenco",
+        "text": "Born in Andalusia, flamenco joined UNESCO’s list of intangible heritage in 2010."
       },
-      "image": "media/flamenco.webp",
-      "mediaPosition": "bottom"
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#9a3412",
+            "#431407"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true,
+      "mediaPosition": "bottom",
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/flamenco.webp"
+        }
+      ]
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "Which palace and fortress overlooks the city of Granada?",
-      "answerExplanation": "The Alhambra was built mainly by the Nasrid dynasty in the 13th and 14th centuries.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "mediaPosition": "top",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/alhambra.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The Alhambra was built mainly by the Nasrid dynasty in the 13th and 14th centuries."
+          }
+        }
+      ],
       "options": [
         {
           "text": "El Escorial",
@@ -270,19 +323,16 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": [],
-      "media": "media/alhambra.webp"
+      ]
     },
     {
-      "kind": "question",
       "type": "ordering",
       "prompt": "Order these Spanish cities from north to south.",
-      "answerExplanation": null,
-      "timeLimitS": 30,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "partial",
+      "config": {
+        "timeLimitS": 30,
+        "pointsMode": "standard",
+        "scoring": "partial"
+      },
       "options": [
         {
           "text": "Seville",
@@ -312,24 +362,38 @@
           "isCorrect": false,
           "correctOrderIndex": 1
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "Which Spanish city hosted the 1992 Summer Olympics?",
-      "answerExplanation": "Barcelona hosted the Games in 1992, the same year Seville held a World’s Fair.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "double",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "double",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "fifty",
+          "offsetS": 13,
+          "data": {
+            "penaltyPct": 50
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Barcelona hosted the Games in 1992, the same year Seville held a World’s Fair."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Seville",
           "color": "green",
           "shape": "square",
-          "isCorrect": false
+          "isCorrect": false,
+          "struck": true
         },
         {
           "text": "Madrid",
@@ -341,7 +405,8 @@
           "text": "Valencia",
           "color": "blue",
           "shape": "diamond",
-          "isCorrect": false
+          "isCorrect": false,
+          "struck": true
         },
         {
           "text": "Barcelona",
@@ -349,18 +414,24 @@
           "shape": "circle",
           "isCorrect": true
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "true_false",
       "prompt": "Don Quixote was written by Miguel de Cervantes.",
-      "answerExplanation": "The first part of the novel was published in 1605.",
-      "timeLimitS": 10,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The first part of the novel was published in 1605."
+          }
+        }
+      ],
       "options": [
         {
           "text": "True",
@@ -374,18 +445,16 @@
           "shape": "triangle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "poll",
       "prompt": "Which Spanish experience would you pick?",
-      "answerExplanation": null,
-      "timeLimitS": 15,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 15,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
       "options": [
         {
           "text": "A tapas tour",
@@ -411,8 +480,26 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": []
+      ]
+    },
+    {
+      "type": "slide",
+      "layout": "quote",
+      "zones": {
+        "text": "Traveller, there is no road; the road is made by walking.",
+        "source": "Antonio Machado, *Campos de Castilla*, 1912"
+      },
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#9a3412",
+            "#431407"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true
     }
   ],
   "media": {

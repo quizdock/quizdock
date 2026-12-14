@@ -1,47 +1,50 @@
 {
   "format": "quizdock/quiz",
-  "version": 9,
+  "version": 11,
   "quiz": {
     "title": "Discover India",
     "description": "Sample quiz — geography, history and culture of India.",
     "language": "en",
     "license": "CC-BY-4.0",
-    "revision": 6,
+    "revision": 7,
     "feedbackEnabled": true,
     "cover": null
   },
-  "items": [
+  "steps": [
     {
-      "kind": "slide",
-      "blocks": [
-        {
-          "type": "heading",
-          "id": "intro-title",
-          "text": "{title}",
-          "level": 1,
-          "align": "center"
-        },
-        {
-          "type": "text",
-          "id": "intro-text",
-          "md": "Quick questions about *Bhārat* — from the Himalayas to the backwaters of Kerala.",
-          "align": "center",
-          "size": "large"
-        }
-      ],
-      "textTone": "light",
-      "textOutline": true,
-      "backgroundImage": "media/taj-mahal.webp"
+      "type": "slide",
+      "layout": "welcome",
+      "zones": {
+        "title": "{title}",
+        "text": "Quick questions about *Bhārat* — from the Himalayas to the backwaters of Kerala."
+      },
+      "background": {
+        "image": "media/taj-mahal.webp",
+        "textTone": "light"
+      },
+      "textOutline": true
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "What is the capital of India?",
-      "answerExplanation": "New Delhi, part of the vast Delhi metropolis, is the seat of India’s government.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "mediaPosition": "right",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/india-gate.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "New Delhi, part of the vast Delhi metropolis, is the seat of India’s government."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Mumbai",
@@ -67,19 +70,24 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": [],
-      "media": "media/india-gate.webp"
+      ]
     },
     {
-      "kind": "question",
       "type": "true_false",
       "prompt": "The Bengal tiger is India’s national animal.",
-      "answerExplanation": "India is home to most of the world’s wild tigers.",
-      "timeLimitS": 10,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "India is home to most of the world’s wild tigers."
+          }
+        }
+      ],
       "options": [
         {
           "text": "True",
@@ -93,32 +101,48 @@
           "shape": "triangle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "numeric",
       "prompt": "How tall is the Qutb Minar, in metres? Closest answer wins.",
-      "answerExplanation": "Begun around 1200 in Delhi, the red-sandstone tower rises about 73 m.",
-      "timeLimitS": 30,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "closest",
-      "numericValue": 73,
-      "numericTolerance": 2,
-      "options": [],
-      "acceptedAnswers": [],
-      "media": "media/qutb-minar.webp"
+      "mediaPosition": "left",
+      "config": {
+        "timeLimitS": 30,
+        "pointsMode": "standard",
+        "scoring": "closest",
+        "numericValue": 73,
+        "numericTolerance": 2
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/qutb-minar.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Begun around 1200 in Delhi, the red-sandstone tower rises about 73 m."
+          }
+        }
+      ]
     },
     {
-      "kind": "question",
-      "timeLimitS": 20,
-      "pointsMode": "standard",
-      "scoring": "standard",
       "type": "image_choice",
       "prompt": "Which of these monuments is the Taj Mahal?",
-      "answerExplanation": "Emperor Shah Jahan built it in Agra in the 17th century, in memory of his wife Mumtaz Mahal.",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Emperor Shah Jahan built it in Agra in the 17th century, in memory of his wife Mumtaz Mahal."
+          }
+        }
+      ],
       "options": [
         {
           "media": "media/sacre-coeur.webp",
@@ -151,14 +175,26 @@
       ]
     },
     {
-      "kind": "question",
       "type": "multiple_choice",
       "prompt": "Which of these are Indian dishes?",
-      "answerExplanation": "Paella is a rice dish from Valencia, in Spain.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "mediaPosition": "top",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/thali.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Paella is a rice dish from Valencia, in Spain."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Biryani",
@@ -184,68 +220,87 @@
           "shape": "circle",
           "isCorrect": true
         }
-      ],
-      "acceptedAnswers": [],
-      "media": "media/thali.webp"
+      ]
     },
     {
-      "kind": "question",
       "type": "text_input",
       "prompt": "Which sacred river flows past the ghats of Varanasi?",
-      "answerExplanation": "Pilgrims bathe in the Ganges — the Ganga — from Varanasi’s riverside steps.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "lenient",
-      "options": [],
+      "mediaPosition": "behind",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "lenient"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/varanasi.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Pilgrims bathe in the Ganges — the Ganga — from Varanasi’s riverside steps."
+          }
+        }
+      ],
       "acceptedAnswers": [
         "Ganges",
         "Ganga"
-      ],
-      "media": "media/varanasi.webp"
+      ]
     },
     {
-      "kind": "slide",
-      "blocks": [
-        {
-          "type": "heading",
-          "id": "tea-title",
-          "text": "Tea country",
-          "level": 2,
-          "align": "center"
-        },
-        {
-          "type": "media",
-          "id": "tea-picture"
-        },
-        {
-          "type": "text",
-          "id": "tea-text",
-          "md": "In the Himalayan foothills, *Darjeeling* gives its name to one of the world’s most famous teas.",
-          "align": "center"
-        }
-      ],
-      "textTone": "light",
-      "textOutline": true,
-      "backgroundGradient": {
-        "angle": 135,
-        "colors": [
-          "#166534",
-          "#052e16"
+      "type": "slide",
+      "layout": "textMedia",
+      "zones": {
+        "columns": [
+          {
+            "title": "Tea country",
+            "text": "In the Himalayan foothills, *Darjeeling* gives its name to one of the world’s most famous teas."
+          }
         ]
       },
-      "image": "media/darjeeling-tea.webp",
-      "mediaPosition": "bottom"
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#166534",
+            "#052e16"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true,
+      "mediaPosition": "bottom",
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/darjeeling-tea.webp"
+        }
+      ]
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "Which desert lies in north-western India?",
-      "answerExplanation": "The Thar, or Great Indian Desert, covers a large part of Rajasthan.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "fifty",
+          "offsetS": 13,
+          "data": {
+            "penaltyPct": 50
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The Thar, or Great Indian Desert, covers a large part of Rajasthan."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Gobi",
@@ -257,7 +312,8 @@
           "text": "Kalahari",
           "color": "red",
           "shape": "triangle",
-          "isCorrect": false
+          "isCorrect": false,
+          "struck": true
         },
         {
           "text": "Thar",
@@ -269,20 +325,19 @@
           "text": "Atacama",
           "color": "yellow",
           "shape": "circle",
-          "isCorrect": false
+          "isCorrect": false,
+          "struck": true
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "ordering",
       "prompt": "Order these Indian cities from north to south.",
-      "answerExplanation": null,
-      "timeLimitS": 30,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "partial",
+      "config": {
+        "timeLimitS": 30,
+        "pointsMode": "standard",
+        "scoring": "partial"
+      },
       "options": [
         {
           "text": "Kochi",
@@ -312,18 +367,32 @@
           "isCorrect": false,
           "correctOrderIndex": 1
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "Which Indian city is the home of Bollywood?",
-      "answerExplanation": "The name blends Bombay, Mumbai’s former name, with Hollywood.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "double",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "double",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "hint",
+          "offsetS": 10,
+          "data": {
+            "text": "The B stands for its former name, Bombay.",
+            "penaltyPct": 25
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The name blends Bombay, Mumbai’s former name, with Hollywood."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Chennai",
@@ -349,18 +418,24 @@
           "shape": "circle",
           "isCorrect": true
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "true_false",
       "prompt": "The Ganges flows into the Arabian Sea.",
-      "answerExplanation": "The Ganges ends in the Bay of Bengal, through a vast delta.",
-      "timeLimitS": 10,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The Ganges ends in the Bay of Bengal, through a vast delta."
+          }
+        }
+      ],
       "options": [
         {
           "text": "True",
@@ -374,18 +449,16 @@
           "shape": "triangle",
           "isCorrect": true
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "poll",
       "prompt": "Which Indian experience would you pick?",
-      "answerExplanation": null,
-      "timeLimitS": 15,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 15,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
       "options": [
         {
           "text": "Sunrise at the Taj Mahal",
@@ -411,8 +484,26 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": []
+      ]
+    },
+    {
+      "type": "slide",
+      "layout": "quote",
+      "zones": {
+        "text": "Satyameva Jayate — truth alone triumphs.",
+        "source": "India’s national motto, from the *Mundaka Upanishad*"
+      },
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#166534",
+            "#052e16"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true
     }
   ],
   "media": {
