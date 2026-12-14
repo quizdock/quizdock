@@ -433,9 +433,9 @@ describe('CommunityService', () => {
         expect(entry).toMatchObject({ picture: true });
         expect(entry).not.toHaveProperty('preview');
         download.mockImplementation(async (url) => (url === picture ? png : Buffer.alloc(0)));
-        expect(await service.readPicture(entry.key)).toEqual(png);
+        expect(await service.readPicture(entry.key)).toEqual({ bytes: png, mime: 'image/png' });
         // Kept: a second card showing it asks the store nothing.
-        expect(await service.readPicture(entry.key)).toEqual(png);
+        expect(await service.readPicture(entry.key)).toEqual({ bytes: png, mime: 'image/png' });
         expect(download.mock.calls.filter(([url]) => url === picture)).toHaveLength(1);
       });
       it.each([
@@ -451,7 +451,7 @@ describe('CommunityService', () => {
           'store.entry_not_found',
         );
       });
-      it('is refused when what the store serves is not a PNG', async () => {
+      it('is refused when what the store serves is neither WebP nor PNG', async () => {
         serve([{ ...entryOf(cases[0]), preview: picture }], cases[0].bytes);
         const [entry] = (await service.list()).entries;
         download.mockImplementation(async () => Buffer.from('<svg onload="x"/>'));

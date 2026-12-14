@@ -2504,7 +2504,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The picture the quiz's author published, a PNG."
+            "description": "The picture the quiz's author published, WebP or PNG."
           }
         },
         "tags": [

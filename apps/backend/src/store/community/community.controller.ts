@@ -22,13 +22,13 @@ export class CommunityController {
     return this.store.preview(key);
   }
   @Get(':key/picture')
-  @ApiOkResponse({ description: "The picture the quiz's author published, a PNG." })
+  @ApiOkResponse({ description: "The picture the quiz's author published, WebP or PNG." })
   async picture(
     @Param('key') key: string,
     @Res({ passthrough: true }) res: Response,
   ): Promise<StreamableFile> {
-    const bytes = await this.store.readPicture(key);
-    res.set({ ...mediaHeaders('image/png'), 'Cache-Control': 'private, max-age=300' });
+    const { bytes, mime } = await this.store.readPicture(key);
+    res.set({ ...mediaHeaders(mime), 'Cache-Control': 'private, max-age=300' });
     return new StreamableFile(bytes);
   }
   @Get(':key/media/:name')

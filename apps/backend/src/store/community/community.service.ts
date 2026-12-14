@@ -85,6 +85,11 @@ const BUNDLE_CACHE_BYTES = 128 * 1024 * 1024;
 const BUNDLE_CACHE_ENTRIES = 4;
 /** A quiz's picture: the store's own limit, kept a while, a few read at once. */
 const PICTURE_MAX_BYTES = 500 * 1024;
+const PICTURE_TYPES = ['image/webp', 'image/png'];
+interface Picture {
+  bytes: Buffer;
+  mime: string;
+}
 const PICTURE_CACHE_MS = 10 * 60_000;
 const PICTURE_CACHE_ENTRIES = 100;
 const PICTURE_DOWNLOADS = 4;
@@ -103,8 +108,8 @@ export class CommunityService {
     { expires: number; cost: number; value: LoadedBundle }
   >();
   private readonly pendingBundles = new Map<string, Promise<LoadedBundle>>();
-  private readonly pictures = new Map<string, { expires: number; bytes: Buffer }>();
-  private readonly pendingPictures = new Map<string, Promise<Buffer>>();
+  private readonly pictures = new Map<string, { expires: number; value: Picture }>();
+  private readonly pendingPictures = new Map<string, Promise<Picture>>();
   private pictureSlots = PICTURE_DOWNLOADS;
   private readonly pictureWaiters: (() => void)[] = [];
   private pending: Promise<CommunityCatalogueDto> | null = null;
@@ -338,14 +343,14 @@ export class CommunityService {
     };
   }
   /** The picture a quiz's author published, read through this server: a browser never contacts the store. */
-  async readPicture(key: string): Promise<Buffer> {
+  async readPicture(key: string): Promise<Picture> {
     const entry = await this.entry(key);
     if (!entry.preview) throw new NotFoundException('store.entry_not_found');
     const url = entry.preview;
     const now = Date.now();
     for (const [k, cached] of this.pictures) if (cached.expires <= now) this.pictures.delete(k);
     const cached = this.pictures.get(url);
-    if (cached) return cached.bytes;
+    if (cached) return cached.value;
     const pending = this.pendingPictures.get(url);
     if (pending) return pending;
     const work = this.pictureSlot(async () => {
@@ -363,12 +368,13 @@ export class CommunityService {
         throw new NotFoundException('store.entry_not_found');
       }
       const sniffed = sniffMedia(bytes, 'image');
-      if (!sniffed.ok || sniffed.mime !== 'image/png')
+      if (!sniffed.ok || !PICTURE_TYPES.includes(sniffed.mime))
         throw new NotFoundException('store.entry_not_found');
+      const value = { bytes, mime: sniffed.mime };
       if (this.pictures.size >= PICTURE_CACHE_ENTRIES)
         this.pictures.delete(this.pictures.keys().next().value!);
-      this.pictures.set(url, { expires: Date.now() + PICTURE_CACHE_MS, bytes });
-      return bytes;
+      this.pictures.set(url, { expires: Date.now() + PICTURE_CACHE_MS, value });
+      return value;
     });
     this.pendingPictures.set(url, work);
     try {

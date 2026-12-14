@@ -90,7 +90,7 @@ invalid quiz is annotated without blocking the others, and the zip from the rele
   `QUIZ_STORE_PRIVATE_HOSTS`: those hosts alone may answer from a private address, over plain HTTP, on any port.
   The variable is read from `.env` only, never set from the administration, and no public host may redirect to
   such a host. Every other host keeps the public rules.
-- **A quiz's picture**: an author may put a `preview.png` next to `quiz.json`; the store's action publishes it
+- **A quiz's picture**: an author may put a `preview.webp` (or `preview.png`) next to `quiz.json`; the store's action publishes it
   beside the zip and the index names it (`preview`). The community page shows it on the card, cropped, read
   through the instance so that a browser never contacts the store, and shows the app's own icon without one.
   The published samples carry theirs, made from their opening picture by `tools/publish-samples`.
