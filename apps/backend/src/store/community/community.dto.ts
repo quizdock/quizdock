@@ -15,7 +15,7 @@ export const communityEntrySchema = z.object({
   source: z.string(),
   homepage: z.string().nullable(),
   reportUrl: z.string().nullable(),
-  updatedAt: z.string(),
+  updatedAt: z.string().nullable(),
   size: z.number().int(),
 });
 export class CommunityCatalogueDto extends createZodDto(

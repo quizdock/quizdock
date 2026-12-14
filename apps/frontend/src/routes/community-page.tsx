@@ -51,7 +51,8 @@ export function CommunityPage() {
       ? a.title.localeCompare(b.title, i18n.language)
       : sort === 'questions'
         ? b.questionCount - a.questionCount
-        : b.updatedAt.localeCompare(a.updatedAt),
+        : // A quiz without a date goes after the dated ones.
+          (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''),
   );
   const pages = Math.max(1, Math.ceil(filtered.length / 20));
   const current = Math.min(page, pages);

@@ -396,6 +396,19 @@ describe('CommunityService', () => {
       expect(catalogue.unavailable).toEqual([]);
       expect(catalogue.entries.map((e) => e.id)).toEqual(['forge.example/alice/ports']);
     });
+
+    // A bundle's date is optional, and the store's action writes null for one without.
+    it.each([
+      ['null', { updatedAt: null }],
+      ['absent', { updatedAt: undefined }],
+    ])('lists a quiz whose date is %s, as a hand-written bundle has none', async (_label, date) => {
+      serve([{ ...entryOf(cases[0]), ...date }], cases[0].bytes);
+      const catalogue = await service.list();
+      expect(catalogue.unavailable).toEqual([]);
+      expect(catalogue.entries).toEqual([
+        expect.objectContaining({ id: 'forge.example/alice/ports', updatedAt: null }),
+      ]);
+    });
   });
   it('rejects arbitrary import keys without downloading an artifact', async () => {
     await expect(service.take('host', 'arbitrary-url')).rejects.toThrow('store.entry_not_found');

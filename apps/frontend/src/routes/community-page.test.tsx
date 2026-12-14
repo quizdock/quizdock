@@ -109,6 +109,23 @@ describe('community catalogue and common preview', () => {
     expect(screen.getByRole('button', { name: 'Projection' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Téléphone/ })).toBeInTheDocument();
   });
+  it('lists a quiz without a date after the dated ones', async () => {
+    const undated = { ...entry, key: 'b'.repeat(64), title: 'Atlas', updatedAt: null };
+    mockApi([
+      host,
+      {
+        method: 'GET',
+        path: /\/community-store$/,
+        body: { enabled: true, entries: [undated, entry], unavailable: [] },
+      },
+    ]);
+    renderApp('/community');
+    await screen.findByText('Atlas');
+    expect(screen.getAllByText(/^(Ports|Atlas)$/).map((title) => title.textContent)).toEqual([
+      'Ports',
+      'Atlas',
+    ]);
+  });
   it('creates a draft and opens its editor', async () => {
     const fetch = mockApi([
       host,

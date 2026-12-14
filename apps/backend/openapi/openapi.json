@@ -10739,7 +10739,8 @@
                   "nullable": true
                 },
                 "updatedAt": {
-                  "type": "string"
+                  "type": "string",
+                  "nullable": true
                 },
                 "size": {
                   "type": "integer",
@@ -10830,7 +10831,8 @@
             "nullable": true
           },
           "updatedAt": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "size": {
             "type": "integer",

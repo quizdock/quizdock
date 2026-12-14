@@ -50,7 +50,8 @@ const indexSchema = z.object({
         tags: z.array(short).max(20),
         license: z.enum(['CC0-1.0', 'CC-BY-4.0', 'CC-BY-SA-4.0']),
         questionCount: z.number().int().min(0).max(500),
-        updatedAt: z.string().datetime(),
+        // Optional in a bundle: the store's action writes null for a quiz without one.
+        updatedAt: z.string().datetime().nullable().optional(),
       }),
     )
     .max(500),
@@ -156,7 +157,7 @@ export class CommunityService {
                     source: source.index,
                     homepage: index.source.homepage ?? null,
                     reportUrl,
-                    updatedAt: quiz.updatedAt,
+                    updatedAt: quiz.updatedAt ?? null,
                     size: quiz.size,
                     url: quiz.url,
                     sha256: quiz.sha256,
