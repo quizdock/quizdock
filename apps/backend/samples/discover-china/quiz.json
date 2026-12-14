@@ -3,10 +3,17 @@
   "version": 11,
   "quiz": {
     "title": "Discover China",
+    "slug": "discover-china",
     "description": "Sample quiz — geography, history and culture of China.",
     "language": "en",
     "license": "CC-BY-4.0",
-    "revision": 7,
+    "tags": [
+      "geography",
+      "history",
+      "culture",
+      "china"
+    ],
+    "revision": 8,
     "feedbackEnabled": true,
     "cover": null
   },

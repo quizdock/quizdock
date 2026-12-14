@@ -3,10 +3,17 @@
   "version": 11,
   "quiz": {
     "title": "Discover Japan",
+    "slug": "discover-japan",
     "description": "Sample quiz — geography, history and culture of Japan.",
     "language": "en",
     "license": "CC-BY-4.0",
-    "revision": 7,
+    "tags": [
+      "geography",
+      "history",
+      "culture",
+      "japan"
+    ],
+    "revision": 8,
     "feedbackEnabled": true,
     "cover": null
   },

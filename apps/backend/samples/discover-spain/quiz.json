@@ -3,10 +3,17 @@
   "version": 11,
   "quiz": {
     "title": "Discover Spain",
+    "slug": "discover-spain",
     "description": "Sample quiz — geography, history and culture of Spain.",
     "language": "en",
     "license": "CC-BY-4.0",
-    "revision": 7,
+    "tags": [
+      "geography",
+      "history",
+      "culture",
+      "spain"
+    ],
+    "revision": 8,
     "feedbackEnabled": true,
     "cover": null
   },

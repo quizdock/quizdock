@@ -1,4 +1,14 @@
-import { isSlideArrangement, questionIssues, slideIssues } from '@quiz-dock/contracts';
+import {
+  isQuizLicense,
+  isSlideArrangement,
+  LANGUAGE_RE,
+  questionIssues,
+  slideIssues,
+} from '@quiz-dock/contracts';
+import { readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { publicationMaxBytes } from '../portable/quiz-publication.service';
+import { slugSchema, tagSchema } from '../portable/quiz-bundle.schema';
 import { collectMediaPaths, fromBundle } from '../portable/quiz-bundle';
 import { parseBundle } from '../portable/step-bundle';
 import { ulid } from 'ulid';
@@ -40,6 +50,28 @@ describe('the shipped samples', () => {
   describe.each(samples.map((s) => [s.key, s] as const))('%s', (_key, sample) => {
     const parsed = parseBundle(sample.manifest);
     const read = parsed.success ? parsed.data : undefined;
+
+    it('passes the checks of Export for publication, so a store takes it as it is', () => {
+      const quiz = sample.manifest.quiz as typeof sample.manifest.quiz & {
+        slug?: string;
+        tags?: string[];
+      };
+      // Its slug is its folder's name: its identity in the store, from one release to the next.
+      expect(quiz.slug).toBe(sample.key);
+      expect(slugSchema.safeParse(quiz.slug).success).toBe(true);
+      expect(isQuizLicense(quiz.license)).toBe(true);
+      expect(quiz.language).toMatch(LANGUAGE_RE);
+      expect(quiz.tags?.length).toBeGreaterThan(0);
+      for (const tag of quiz.tags ?? []) expect(tagSchema.safeParse(tag).success).toBe(true);
+      const dir = join(__dirname, '../../../samples', sample.key);
+      const size = (path: string): number =>
+        statSync(path).isDirectory()
+          ? readdirSync(path).reduce((n, name) => n + size(join(path, name)), 0)
+          : statSync(path).size;
+      expect(size(dir)).toBeLessThanOrEqual(publicationMaxBytes());
+      for (const [path, meta] of Object.entries(sample.manifest.media ?? {}))
+        expect({ path, credit: Boolean(meta.credit?.trim()) }).toEqual({ path, credit: true });
+    });
 
     it('is a bundle the importer takes, every step complete (a ready quiz)', () => {
       expect(parsed.success ? null : parsed.error.issues).toBeNull();

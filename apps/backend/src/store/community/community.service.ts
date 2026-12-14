@@ -5,8 +5,13 @@ import { z } from 'zod';
 import { strFromU8 } from 'fflate';
 import { QuizPortableService } from '../../quizzes/portable/quiz-portable.service';
 import { publicationMaxBytes } from '../../quizzes/portable/quiz-publication.service';
-import { quizBundleSchema, type QuizBundle } from '../../quizzes/portable/quiz-bundle.schema';
-import { collectMediaPaths, fromBundle } from '../../quizzes/portable/quiz-bundle';
+import { BUNDLE_VERSION } from '../../quizzes/portable/quiz-bundle.schema';
+import {
+  collectMediaPaths,
+  fromBundle,
+  type ItemsBundle,
+} from '../../quizzes/portable/quiz-bundle';
+import { parseBundle } from '../../quizzes/portable/step-bundle';
 import { readArchive, archiveLimits } from '../../quizzes/portable/bundle-archive';
 import { communityHosts, communityRegistries } from './community-config';
 import { allowedArtifactUrl, sourceBase, downloadStore } from './safe-download';
@@ -28,7 +33,8 @@ const registrySchema = z.object({
 const indexSchema = z.object({
   format: z.literal('quizdock/index'),
   version: z.literal(1),
-  source: identity.extend({ homepage: https.optional(), issues: https.optional() }),
+  // Null as absent: the store's CLI writes null for the ones it was not given.
+  source: identity.extend({ homepage: https.nullish(), issues: https.nullish() }),
   quizzes: z
     .array(
       z.object({
@@ -37,14 +43,16 @@ const indexSchema = z.object({
         url: https,
         sha256: z.string().regex(/^[a-f0-9]{64}$/),
         size: z.number().int().positive(),
-        bundleVersion: z.number().int().min(1).max(6),
+        // Any version: one this instance cannot read yet is left out alone, not its source.
+        bundleVersion: z.number().int().min(1),
         title: short,
         description: z.string().max(4000).nullable().optional(),
         language: short,
         tags: z.array(short).max(20),
         license: z.enum(['CC0-1.0', 'CC-BY-4.0', 'CC-BY-SA-4.0']),
         questionCount: z.number().int().min(0).max(500),
-        updatedAt: z.string().datetime(),
+        // Optional in a bundle: the store's action writes null for a quiz without one.
+        updatedAt: z.string().datetime().nullable().optional(),
       }),
     )
     .max(500),
@@ -52,7 +60,9 @@ const indexSchema = z.object({
 type Entry = CommunityCatalogueDto['entries'][number] & { url: string; sha256: string; base: URL };
 interface LoadedBundle {
   bytes: Buffer;
-  bundle: QuizBundle;
+  /** The manifest as written, for the preview, which reads it as an import does. */
+  manifest: unknown;
+  bundle: ItemsBundle;
   files: Record<string, Uint8Array>;
   mediaTypes: Map<string, Extract<SniffResult, { ok: true }>>;
 }
@@ -113,7 +123,8 @@ export class CommunityService {
                 for (const quiz of index.quizzes) {
                   if (
                     quiz.id !== `${source.host}/${source.vendor}/${quiz.slug}` ||
-                    quiz.size > publicationMaxBytes()
+                    quiz.size > publicationMaxBytes() ||
+                    quiz.bundleVersion > BUNDLE_VERSION
                   )
                     continue;
                   const base = sourceBase(source.index);
@@ -147,7 +158,7 @@ export class CommunityService {
                     source: source.index,
                     homepage: index.source.homepage ?? null,
                     reportUrl,
-                    updatedAt: quiz.updatedAt,
+                    updatedAt: quiz.updatedAt ?? null,
                     size: quiz.size,
                     url: quiz.url,
                     sha256: quiz.sha256,
@@ -198,7 +209,11 @@ export class CommunityService {
         maxCompressionRatio: 1000,
       });
       if (!files['quiz.json']) throw new Error('No manifest');
-      const bundle = quizBundleSchema.parse(JSON.parse(strFromU8(files['quiz.json'])));
+      // Read as the ordinary import reads it, whatever the version, steps included.
+      const manifest: unknown = JSON.parse(strFromU8(files['quiz.json']));
+      const parsed = parseBundle(manifest);
+      if (!parsed.success) throw new Error('Invalid manifest');
+      const bundle = parsed.data;
       if (
         bundle.quiz.title !== entry.title ||
         bundle.quiz.language !== entry.language ||
@@ -218,7 +233,7 @@ export class CommunityService {
         () => '01ARZ3NDEKTSV4RRFFQ69G5FAV',
         (path) => mediaTypes.get(path)?.kind ?? 'image',
       );
-      return { bytes, bundle, files, mediaTypes };
+      return { bytes, manifest, bundle, files, mediaTypes };
     } catch {
       throw new BadRequestException('community.download_failed');
     }
@@ -267,12 +282,12 @@ export class CommunityService {
   }
   async preview(key: string): Promise<CommunityPreviewDto> {
     const entry = await this.entry(key);
-    const { bundle, mediaTypes } = await this.download(entry);
+    const { manifest, bundle, mediaTypes } = await this.download(entry);
     const urlOf = (path: string) =>
       mediaTypes.has(path)
         ? `/api/v1/community-store/${key}/media/${encodeURIComponent(path.slice(6))}`
         : null;
-    const steps = templateSteps(bundle, key, urlOf);
+    const steps = templateSteps(manifest, key, urlOf);
     return {
       ...communityEntrySchema.parse(entry),
       ...steps,
