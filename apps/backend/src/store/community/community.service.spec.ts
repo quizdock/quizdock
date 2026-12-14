@@ -420,6 +420,44 @@ describe('CommunityService', () => {
         expect.objectContaining({ id: 'forge.example/alice/ports', updatedAt: null }),
       ]);
     });
+
+    describe("a quiz's picture", () => {
+      const png = Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+        'base64',
+      );
+      const picture = 'https://author.example/ports.quizdock.preview.png';
+      it('is announced when published beside the zip, and read through this server', async () => {
+        serve([{ ...entryOf(cases[0]), preview: picture }], cases[0].bytes);
+        const [entry] = (await service.list()).entries;
+        expect(entry).toMatchObject({ picture: true });
+        expect(entry).not.toHaveProperty('preview');
+        download.mockImplementation(async (url) => (url === picture ? png : Buffer.alloc(0)));
+        expect(await service.readPicture(entry.key)).toEqual(png);
+        // Kept: a second card showing it asks the store nothing.
+        expect(await service.readPicture(entry.key)).toEqual(png);
+        expect(download.mock.calls.filter(([url]) => url === picture)).toHaveLength(1);
+      });
+      it.each([
+        ['absent', undefined],
+        ['null', null],
+        ['outside its source', 'https://elsewhere.example/ports.png'],
+      ])('is none when %s, the quiz still listed', async (_label, preview) => {
+        serve([{ ...entryOf(cases[0]), preview }], cases[0].bytes);
+        const catalogue = await service.list();
+        expect(catalogue.unavailable).toEqual([]);
+        expect(catalogue.entries[0]).toMatchObject({ picture: false });
+        await expect(service.readPicture(catalogue.entries[0].key)).rejects.toThrow(
+          'store.entry_not_found',
+        );
+      });
+      it('is refused when what the store serves is not a PNG', async () => {
+        serve([{ ...entryOf(cases[0]), preview: picture }], cases[0].bytes);
+        const [entry] = (await service.list()).entries;
+        download.mockImplementation(async () => Buffer.from('<svg onload="x"/>'));
+        await expect(service.readPicture(entry.key)).rejects.toThrow('store.entry_not_found');
+      });
+    });
   });
   it('rejects arbitrary import keys without downloading an artifact', async () => {
     await expect(service.take('host', 'arbitrary-url')).rejects.toThrow('store.entry_not_found');

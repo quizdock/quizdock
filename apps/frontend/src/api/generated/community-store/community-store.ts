@@ -265,6 +265,112 @@ export function useCommunityControllerPreview<TData = Awaited<ReturnType<typeof 
 
 
 
+export type communityControllerPictureResponse200 = {
+  data: void
+  status: 200
+}
+
+export type communityControllerPictureResponseSuccess = (communityControllerPictureResponse200) & {
+  headers: Headers;
+};
+;
+
+export type communityControllerPictureResponse = (communityControllerPictureResponseSuccess)
+
+export const getCommunityControllerPictureUrl = (key: string,) => {
+
+
+
+
+  return `/api/v1/community-store/${key}/picture`
+}
+
+export const communityControllerPicture = async (key: string, options?: Parameters<typeof customFetch>[1]): Promise<communityControllerPictureResponse> => {
+
+  return customFetch<communityControllerPictureResponse>(getCommunityControllerPictureUrl(key),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getCommunityControllerPictureQueryKey = (key: string,) => {
+    return [
+    `/api/v1/community-store/${key}/picture`
+    ] as const;
+    }
+
+
+export const getCommunityControllerPictureQueryOptions = <TData = Awaited<ReturnType<typeof communityControllerPicture>>, TError = unknown>(key: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof communityControllerPicture>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCommunityControllerPictureQueryKey(key);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof communityControllerPicture>>> = ({ signal }) => communityControllerPicture(key, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: key !== null && key !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof communityControllerPicture>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CommunityControllerPictureQueryResult = NonNullable<Awaited<ReturnType<typeof communityControllerPicture>>>
+export type CommunityControllerPictureQueryError = unknown
+
+
+export function useCommunityControllerPicture<TData = Awaited<ReturnType<typeof communityControllerPicture>>, TError = unknown>(
+ key: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof communityControllerPicture>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof communityControllerPicture>>,
+          TError,
+          Awaited<ReturnType<typeof communityControllerPicture>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCommunityControllerPicture<TData = Awaited<ReturnType<typeof communityControllerPicture>>, TError = unknown>(
+ key: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof communityControllerPicture>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof communityControllerPicture>>,
+          TError,
+          Awaited<ReturnType<typeof communityControllerPicture>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCommunityControllerPicture<TData = Awaited<ReturnType<typeof communityControllerPicture>>, TError = unknown>(
+ key: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof communityControllerPicture>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useCommunityControllerPicture<TData = Awaited<ReturnType<typeof communityControllerPicture>>, TError = unknown>(
+ key: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof communityControllerPicture>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCommunityControllerPictureQueryOptions(key,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export type communityControllerMediaResponse200 = {
   data: void
   status: 200

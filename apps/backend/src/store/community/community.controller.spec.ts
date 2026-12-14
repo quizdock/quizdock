@@ -14,6 +14,7 @@ describe('community host access', () => {
     list: jest.fn().mockResolvedValue({ enabled: true, entries: [], unavailable: [] }),
     preview: jest.fn().mockResolvedValue({ title: 'Quiz' }),
     readMedia: jest.fn().mockResolvedValue({ bytes: Buffer.from('image'), mime: 'image/png' }),
+    readPicture: jest.fn().mockResolvedValue(Buffer.from('image')),
     take: jest.fn().mockResolvedValue({ id: 'draft' }),
   };
   beforeAll(async () => {
@@ -53,6 +54,7 @@ describe('community host access', () => {
       '/community-store',
       '/community-store/key',
       '/community-store/key/media/image.png',
+      '/community-store/key/picture',
     ]) {
       const call = request(app.getHttpServer()).get(path);
       if (role) call.set('X-Test-Role', role);

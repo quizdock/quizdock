@@ -2489,6 +2489,29 @@
         ]
       }
     },
+    "/api/v1/community-store/{key}/picture": {
+      "get": {
+        "operationId": "CommunityController_picture",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The picture the quiz's author published, a PNG."
+          }
+        },
+        "tags": [
+          "community-store"
+        ]
+      }
+    },
     "/api/v1/community-store/{key}/media/{name}": {
       "get": {
         "operationId": "CommunityController_media",
@@ -10746,6 +10769,9 @@
                   "type": "integer",
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
+                },
+                "picture": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -10763,7 +10789,8 @@
                 "homepage",
                 "reportUrl",
                 "updatedAt",
-                "size"
+                "size",
+                "picture"
               ]
             }
           },
@@ -10838,6 +10865,9 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
+          },
+          "picture": {
+            "type": "boolean"
           },
           "questions": {
             "type": "array",
@@ -12079,6 +12109,7 @@
           "reportUrl",
           "updatedAt",
           "size",
+          "picture",
           "questions",
           "slides",
           "media",

@@ -34,4 +34,5 @@ export type CommunityCatalogueDtoEntriesItem = {
      * @maximum 9007199254740991
      */
   size: number;
+  picture: boolean;
 };
