@@ -2,7 +2,8 @@
 
 Creating a version tag starts everything, automated by
 [`.github/workflows/release.yml`](../.github/workflows/release.yml). Two things stay by
-hand: choosing the number (below), and the release notes' **Upgrading** section.
+hand: choosing the number (below), and the release notes' announcement and **Upgrading**
+section.
 
 ## Cut a release
 
@@ -51,6 +52,14 @@ throwaway databases of a Postgres server:
 ```bash
 DATABASE_URL=postgresql://… pnpm --filter @quiz-dock/backend release:check vX.Y.Z
 ```
+
+## Write the announcement
+
+The release notes may open, before their first heading, with a sentence or two saying what
+the release brings. The administration's update notice and `quizdock status` show them to
+an instance that runs an older release, as plain text: no list, no link, no emphasis, and
+at most 280 characters, cut at a word beyond. Notes that open on a heading announce
+nothing.
 
 ## Write the Upgrading section
 
