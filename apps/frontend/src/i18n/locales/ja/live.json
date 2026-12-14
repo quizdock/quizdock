@@ -45,7 +45,6 @@
       "projection_remote": "投影画面とリモート参加者",
       "everyone": "すべての端末"
     },
-    "stopSession": "ルームを閉じる",
     "startTooltip": "参加者の大半が接続するまで待ってから開始してください",
     "start": "クイズを開始",
     "hostDisconnected": "クイズを一時停止中：ホストの接続が切れました。",
@@ -77,7 +76,6 @@
     "banConfirm": "追放",
     "banDuration": "追放期間",
     "banMinutes": "分",
-    "participantsTooltip": "参加者（参加者を退出させる）",
     "endTooltip": "注意：ルームが閉じられます（PIN は無効になり、参加者の接続は切断されます）。元に戻せません。",
     "endConfirmTitle": "{{label}}？",
     "endConfirmDescription": "ルームは完全に閉じられます。PIN は無効になり、参加者の接続は切断されます。この操作は元に戻せません。",
@@ -87,7 +85,6 @@
     "pause": "一時停止",
     "timeRemaining": "残り時間",
     "podium": "表彰台",
-    "outline": "クイズの構成",
     "questionDone": "完了",
     "questionCurrent": "進行中",
     "types": {
@@ -322,8 +319,6 @@
     "slideAuto": "{{seconds}}秒",
     "slideManual": "手動",
     "motion": "アニメーション付きの切り替え",
-    "motionOn": "オン",
-    "motionOff": "オフ",
     "motionOnTooltip": "ステップ間で画面が動きます。クリックすると、遅いプロジェクター向けに静止させます。",
     "motionOffTooltip": "画面はトランジションなしで切り替わります。クリックするとトランジションを戻します。",
     "listed": "ホームページ",
@@ -354,7 +349,6 @@
     "noQuizYetHint": "ルームは待っています。次に実施するクイズを選んでください。",
     "columnRank": "順位",
     "seeResults": "結果を見る",
-    "stopMenu": "その他の停止方法",
     "stop": "停止",
     "roomSettings": "ロビーの設定",
     "roomTabs": {
@@ -391,7 +385,6 @@
     "qrLabel": "参加用 QR コード",
     "exitFullscreen": "全画面表示を終了",
     "fullscreen": "全画面表示",
-    "paused": "クイズを一時停止中…",
     "thanks": "ご参加ありがとうございました！",
     "overallRanking": "総合順位",
     "leaderboard": "ランキング",
@@ -546,7 +539,6 @@
     "send": "フィードバックを送信"
   },
   "errors": {
-    "sessionNotFound": "ルームが見つからないか、閉じられています。",
     "connectionLost": "接続が切れました。再接続中…",
     "launchFailed": "ルームを開けませんでした。",
     "noResponse": "サーバーから応答がありません。もう一度お試しください。"

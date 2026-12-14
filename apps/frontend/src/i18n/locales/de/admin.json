@@ -1,12 +1,6 @@
 {
   "title": "Administration",
   "adminOnly": "Diese Seite ist für die Administration der Instanz.",
-  "loading": "Wird geladen…",
-  "domains": {
-    "instance": "Instanz",
-    "quizzes": "Quizze",
-    "media": "Medien"
-  },
   "sections": {
     "statistics": "Statistiken",
     "settings": "Einstellungen",
@@ -35,8 +29,7 @@
     "changes": "Neuigkeiten",
     "upgrading": "Vor dem Upgrade",
     "github": "Auf GitHub ansehen",
-    "hide": "Bis zur nächsten Version ausblenden",
-    "close": "Schließen"
+    "hide": "Bis zur nächsten Version ausblenden"
   },
   "settings": {
     "search": "Einstellung suchen",
@@ -337,7 +330,6 @@
     "read": "Anzeigen",
     "write": "Ausführen",
     "preview": "Vorschau",
-    "confirm": "Bestätigen",
     "confirmTitle": "Diese Änderung bestätigen?"
   },
   "form": {
@@ -386,7 +378,6 @@
     "questions_other": "{{count}} Fragen",
     "live": "Wird gespielt (PIN {{pin}})",
     "unreachable": "Besitzer erreicht es nicht mehr",
-    "close": "Schließen",
     "columns": {
       "quiz": "Quiz",
       "owner": "Besitzer",
@@ -440,7 +431,6 @@
   "edit": {
     "save": "Speichern",
     "back": "Zurück zu .env",
-    "cancel": "Abbrechen",
     "accepts": "Akzeptiert {{accepts}}.",
     "remove": "Entfernen",
     "add": "Hinzufügen",
@@ -711,7 +701,6 @@
       "host": "Erstellt Quizze und leitet sie.",
       "admin": "Hat Zugang zur Administration."
     },
-    "cancel": "Abbrechen",
     "save": "Speichern",
     "seat": {
       "title": "Leitungsplatz",

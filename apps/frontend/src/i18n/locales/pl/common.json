@@ -13,8 +13,6 @@
     "source": "Markdown",
     "bold": "Pogrubienie",
     "italic": "Kursywa",
-    "code": "Kod",
-    "codeBlock": "Blok kodu",
     "bulletList": "Lista punktowana",
     "orderedList": "Lista numerowana",
     "clear": "Wyczyść formatowanie"
@@ -64,8 +62,7 @@
     "notFoundText": "Link może być nieaktualny albo to, do czego prowadził, zostało usunięte.",
     "errorTitle": "Coś poszło nie tak",
     "errorText": "Ta strona przestała działać. To, co zapisano, jest bezpieczne.",
-    "backHome": "Wróć na stronę główną",
-    "tryAgain": "Spróbuj ponownie"
+    "backHome": "Wróć na stronę główną"
   },
   "stale": "Nie udało się odczytać ponownie: widać ostatni odczyt.",
   "retry": "Spróbuj ponownie"

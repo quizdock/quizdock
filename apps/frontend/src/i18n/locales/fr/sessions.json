@@ -86,7 +86,6 @@
     "hintStruck_many": "{{count}} rayées"
   },
   "player": {
-    "notFound": "Participant introuvable.",
     "summary": "{{rank}}ᵉ · {{score}} pts · {{correct}}/{{answered}} bonnes",
     "exportCsv": "Exporter (CSV)",
     "session": "Session",

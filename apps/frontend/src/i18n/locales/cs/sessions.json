@@ -78,7 +78,6 @@
     "statSuccessOf_other": "Správné odpovědi: {{count}} z {{total}}"
   },
   "player": {
-    "notFound": "Účastník nenalezen.",
     "summary": "{{rank}}. místo · {{score}} b. · správně {{correct}}/{{answered}}",
     "exportCsv": "Exportovat (CSV)",
     "session": "Relace",

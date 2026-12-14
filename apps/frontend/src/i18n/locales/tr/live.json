@@ -45,7 +45,6 @@
       "projection_remote": "Yansıtma ekranı ve uzak katılımcılar",
       "everyone": "Her cihaz"
     },
-    "stopSession": "Odayı kapat",
     "startTooltip": "Başlamadan önce çoğu katılımcının bağlanmasını bekleyin",
     "start": "Quizi başlat",
     "hostDisconnected": "Sunucunun bağlantısı kesildi; quiz duraklatıldı.",
@@ -77,7 +76,6 @@
     "banConfirm": "Yasak",
     "banDuration": "Yasaklanma süresi",
     "banMinutes": "dakika",
-    "participantsTooltip": "Katılımcılar (bir katılımcıyı kaldır)",
     "endTooltip": "Uyarı: oda kapatılacak (PIN geçersiz kılınır, katılımcıların bağlantısı kesilir). Bu işlem geri alınamaz.",
     "endConfirmTitle": "{{label}}?",
     "endConfirmDescription": "Oda tamamen kapatılacak: PIN geçersiz kılınacak ve katılımcıların bağlantısı kesilecek. Bu eylem geri alınamaz.",
@@ -87,7 +85,6 @@
     "pause": "Duraklat",
     "timeRemaining": "Kalan süre",
     "podium": "Podyum",
-    "outline": "Quiz taslağı",
     "questionDone": "bitti",
     "questionCurrent": "devam ediyor",
     "types": {
@@ -322,8 +319,6 @@
     "slideAuto": "{{seconds}} sn",
     "slideManual": "elle",
     "motion": "Animasyonlu geçişler",
-    "motionOn": "Açık",
-    "motionOff": "Kapalı",
     "motionOnTooltip": "Ekranlar adımlar arasında hareket eder. Yavaş bir projeksiyon cihazı için sabitlemek üzere tıkla.",
     "motionOffTooltip": "Ekranlar geçiş olmadan değişir. Geçişleri geri getirmek için tıkla.",
     "listed": "Ana sayfa",
@@ -354,7 +349,6 @@
     "noQuizYetHint": "Oda bekliyor: sıradaki quizi seçin.",
     "columnRank": "Sıra",
     "seeResults": "Sonuçları gör",
-    "stopMenu": "Diğer durdurma seçenekleri",
     "stop": "Durdur",
     "roomSettings": "Lobi ayarları",
     "roomTabs": {
@@ -391,7 +385,6 @@
     "qrLabel": "Katılmak için QR kodu",
     "exitFullscreen": "Tam ekrandan çık",
     "fullscreen": "Tam ekran",
-    "paused": "Quiz duraklatıldı…",
     "thanks": "Oynadığınız için teşekkürler!",
     "overallRanking": "Genel sıralama",
     "leaderboard": "Sıralama",
@@ -546,7 +539,6 @@
     "send": "Geri bildirimimi gönder"
   },
   "errors": {
-    "sessionNotFound": "Oda bulunamadı veya kapatıldı.",
     "connectionLost": "Bağlantı kesildi. Yeniden bağlanılıyor…",
     "launchFailed": "Oda açılamadı.",
     "noResponse": "Sunucu yanıt vermedi, lütfen tekrar deneyin."

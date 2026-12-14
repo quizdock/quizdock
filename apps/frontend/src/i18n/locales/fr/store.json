@@ -35,7 +35,6 @@
   "slideCount_many": "{{count}} diapositives",
   "slideCount_other": "{{count}} diapositives",
   "licence": "Licence {{name}}",
-  "notFound": "Ce modèle n’est plus dans le catalogue.",
   "takeNeedsHost": "Créer un quiz à partir d’un modèle est une action d’animateur.",
   "createFrom": "Créer un quiz à partir de ceci",
   "unreadable": "Ce modèle ne se lit pas en entier : une copie serait refusée ({{where}}).",

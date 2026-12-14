@@ -1,12 +1,6 @@
 {
   "title": "Amministrazione",
   "adminOnly": "Questa pagina è riservata agli amministratori dell’istanza.",
-  "loading": "Caricamento…",
-  "domains": {
-    "instance": "Istanza",
-    "quizzes": "Quiz",
-    "media": "Media"
-  },
   "sections": {
     "statistics": "Statistiche",
     "settings": "Impostazioni",
@@ -35,8 +29,7 @@
     "changes": "Novità",
     "upgrading": "Prima di aggiornare",
     "github": "Vedi su GitHub",
-    "hide": "Nascondi fino alla prossima versione",
-    "close": "Chiudi"
+    "hide": "Nascondi fino alla prossima versione"
   },
   "settings": {
     "search": "Cerca un’impostazione",
@@ -337,7 +330,6 @@
     "read": "Mostra",
     "write": "Esegui",
     "preview": "Anteprima",
-    "confirm": "Conferma",
     "confirmTitle": "Confermare questa modifica?"
   },
   "form": {
@@ -388,7 +380,6 @@
     "questions_other": "{{count}} domande",
     "live": "In gioco (PIN {{pin}})",
     "unreachable": "Il proprietario non può più raggiungerlo",
-    "close": "Chiudi",
     "columns": {
       "quiz": "Quiz",
       "owner": "Proprietario",
@@ -442,7 +433,6 @@
   "edit": {
     "save": "Salva",
     "back": "Torna a .env",
-    "cancel": "Annulla",
     "accepts": "Accetta {{accepts}}.",
     "remove": "Rimuovi",
     "add": "Aggiungi",
@@ -724,7 +714,6 @@
       "host": "Crea quiz e conduce partite.",
       "admin": "Accede all’amministrazione."
     },
-    "cancel": "Annulla",
     "save": "Salva",
     "seat": {
       "title": "Postazione del conduttore",

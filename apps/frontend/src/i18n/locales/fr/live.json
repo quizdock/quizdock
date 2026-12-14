@@ -45,7 +45,6 @@
       "projection_remote": "Projection et participants à distance",
       "everyone": "Tous les appareils"
     },
-    "stopSession": "Fermer le salon",
     "startTooltip": "Attendez que le maximum de participants soient connectés avant de démarrer",
     "start": "Démarrer le quiz",
     "hostDisconnected": "Quiz en pause — animateur déconnecté.",
@@ -80,7 +79,6 @@
     "banConfirm": "Bannir",
     "banDuration": "Durée du ban",
     "banMinutes": "minutes",
-    "participantsTooltip": "Participants (exclure un participant)",
     "endTooltip": "Attention : le salon sera fermé (PIN invalidé, participants déconnectés). Action irréversible.",
     "endConfirmTitle": "{{label}} ?",
     "endConfirmDescription": "Le salon sera fermé définitivement : le PIN est invalidé et les participants sont déconnectés. Cette action est irréversible.",
@@ -90,7 +88,6 @@
     "pause": "Pause",
     "timeRemaining": "Temps restant",
     "podium": "Podium",
-    "outline": "Déroulé du quiz",
     "questionDone": "terminée",
     "questionCurrent": "en cours",
     "types": {
@@ -328,8 +325,6 @@
     "slideAuto": "{{seconds}} s",
     "slideManual": "manuel",
     "motion": "Transitions animées",
-    "motionOn": "Activées",
-    "motionOff": "Désactivées",
     "motionOnTooltip": "Les écrans s’animent entre les étapes. Cliquer pour les figer, pour un projecteur lent.",
     "motionOffTooltip": "Les écrans changent sans transition. Cliquer pour remettre les transitions.",
     "listed": "Page d'accueil",
@@ -360,7 +355,6 @@
     "noQuizYetHint": "Le salon attend : choisissez le quiz qu’il joue ensuite.",
     "columnRank": "Rang",
     "seeResults": "Voir les résultats",
-    "stopMenu": "Autres façons d’arrêter",
     "stop": "Arrêter",
     "roomSettings": "Réglages du salon",
     "roomTabs": {
@@ -397,7 +391,6 @@
     "qrLabel": "QR code pour rejoindre",
     "exitFullscreen": "Quitter le plein écran",
     "fullscreen": "Plein écran",
-    "paused": "Quiz en pause…",
     "thanks": "Merci d’avoir joué !",
     "overallRanking": "Classement général",
     "leaderboard": "Classement",
@@ -557,7 +550,6 @@
     "send": "Envoyer mon avis"
   },
   "errors": {
-    "sessionNotFound": "Salon introuvable ou fermé.",
     "connectionLost": "Connexion perdue. Reconnexion en cours…",
     "launchFailed": "Échec de l’ouverture du salon.",
     "noResponse": "Le serveur n’a pas répondu, réessayez."

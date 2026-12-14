@@ -1,12 +1,6 @@
 {
   "title": "管理",
   "adminOnly": "此页面仅供本实例的管理员使用。",
-  "loading": "加载中…",
-  "domains": {
-    "instance": "实例",
-    "quizzes": "测验",
-    "media": "媒体"
-  },
   "sections": {
     "statistics": "统计",
     "settings": "设置",
@@ -35,8 +29,7 @@
     "changes": "新内容",
     "upgrading": "升级之前",
     "github": "在 GitHub 上查看",
-    "hide": "隐藏，直到下一个版本",
-    "close": "关闭"
+    "hide": "隐藏，直到下一个版本"
   },
   "settings": {
     "search": "搜索设置",
@@ -337,7 +330,6 @@
     "read": "显示",
     "write": "运行",
     "preview": "预览",
-    "confirm": "确认",
     "confirmTitle": "确认此更改？"
   },
   "form": {
@@ -386,7 +378,6 @@
     "questions_other": "{{count}} 道题目",
     "live": "正在房间中进行（PIN {{pin}}）",
     "unreachable": "所有者已无法访问",
-    "close": "关闭",
     "columns": {
       "quiz": "测验",
       "owner": "所有者",
@@ -440,7 +431,6 @@
   "edit": {
     "save": "保存",
     "back": "恢复为 .env",
-    "cancel": "取消",
     "accepts": "可接受 {{accepts}}。",
     "remove": "移除",
     "add": "添加",
@@ -711,7 +701,6 @@
       "host": "创建测验并主持游戏。",
       "admin": "可进入管理后台。"
     },
-    "cancel": "取消",
     "save": "保存",
     "seat": {
       "title": "主持席位",

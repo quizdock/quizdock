@@ -34,13 +34,8 @@
   "copyName": "{{name}}（コピー）",
   "newName": "私の{{parent}}",
   "name": "名前",
-  "startsFrom": "ベース",
-  "startsFromHint": "テーマは変更した部分だけを保存します。残りはベースの付属テーマに従い、使えない場合もそのテーマに戻ります。",
-  "cancel": "キャンセル",
   "create": "作成",
-  "close": "閉じる",
   "manage": "テーマを管理…",
-  "loading": "読み込み中…",
   "builtin": {
     "classic": "クラシック",
     "sober": "シンプル",
@@ -118,7 +113,6 @@
     "grayscale": "グレースケール"
   },
   "icons": {
-    "button": "アイコン…",
     "setButton": "8 個セットを選ぶ…",
     "title": "回答のアイコン",
     "setTitle": "8 個のアイコンのセット",

@@ -1,5 +1,4 @@
 {
-  "loading": "Laadin andmeid…",
   "title": "Haldus",
   "setup": {
     "signInLink": "Logi sisse",
@@ -59,10 +58,6 @@
     "owner": "Omanik",
     "status": "Olek",
     "questions": "Küsimused"
-  },
-  "domains": {
-    "quizzes": "Viktoriinid",
-    "media": "Meedium"
   },
   "sections": {
     "quizzes": "Viktoriinid",

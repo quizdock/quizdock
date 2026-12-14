@@ -26,7 +26,8 @@ export function CommunityPreviewPage() {
   const preview = useCommunityControllerPreview(key, { query: { enabled: isHost, retry: false } });
   if (!isHost) return <Notice tone="warning">{t('takeNeedsHost')}</Notice>;
   if (preview.isPending) return <PageLoading />;
-  if (!preview.data) return <LoadFailed error={preview.error} notFound={t('notFound')} />;
+  if (!preview.data)
+    return <LoadFailed error={preview.error} notFound={t('errors:store.entry_not_found')} />;
   return <CommunityPreview key={key} entry={preview.data.data} />;
 }
 

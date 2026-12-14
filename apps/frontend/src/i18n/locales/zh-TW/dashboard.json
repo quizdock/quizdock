@@ -24,7 +24,6 @@
   "running_one": "{{count}} 個房間開放中",
   "running_other": "{{count}} 個房間開放中",
   "seatTaken": "主持人席位已被他人佔用：你只能以參與者身分加入房間。",
-  "loadSamples": "載入範例測驗",
   "seatBackToLogin": "返回登入",
   "allSessions": "本執行個體的所有房間",
   "hostedBy": "由 {{name}} 主持",
@@ -66,7 +65,6 @@
   "browseTemplates": "瀏覽範本庫",
   "browseTemplatesHint": "現成的測驗，可據此建立自己的；不主動取用則不會進入你的題庫。",
   "mediaAdmin": {
-    "loading": "載入中…",
     "kind": {
       "image": "圖片",
       "video": "影片",
@@ -202,8 +200,7 @@
       "usages": "使用情況",
       "credit": "出處",
       "added": "新增時間",
-      "openFile": "在新分頁中開啟檔案",
-      "close": "關閉"
+      "openFile": "在新分頁中開啟檔案"
     },
     "detail": {
       "empty": "選擇一個檔案，查看完整內容、使用位置以及可執行的操作。"

@@ -70,7 +70,7 @@ export function SettingsPage({
   );
 
   if (list.isError && !data) return <LoadFailed error={list.error} />;
-  if (!data) return <Spinner label={t('loading')} showLabel className="text-sm" />;
+  if (!data) return <Spinner label={t('common:loading')} showLabel className="text-sm" />;
 
   const toggle = (f: SettingFilter) =>
     setFilters((prev) => {

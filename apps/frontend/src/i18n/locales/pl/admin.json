@@ -1,12 +1,6 @@
 {
   "title": "Administracja",
   "adminOnly": "Ta strona jest przeznaczona dla administratorów instancji.",
-  "loading": "Wczytywanie…",
-  "domains": {
-    "instance": "Instancja",
-    "quizzes": "Quizy",
-    "media": "Multimedia"
-  },
   "sections": {
     "statistics": "Statystyki",
     "settings": "Ustawienia",
@@ -35,8 +29,7 @@
     "changes": "Co nowego",
     "upgrading": "Przed aktualizacją",
     "github": "Zobacz na GitHubie",
-    "hide": "Ukryj do następnej wersji",
-    "close": "Zamknij"
+    "hide": "Ukryj do następnej wersji"
   },
   "settings": {
     "search": "Szukaj ustawienia",
@@ -337,7 +330,6 @@
     "read": "Pokaż",
     "write": "Uruchom",
     "preview": "Podgląd",
-    "confirm": "Potwierdź",
     "confirmTitle": "Potwierdzić tę zmianę?"
   },
   "form": {
@@ -390,7 +382,6 @@
     "questions_other": "{{count}} pytania",
     "live": "Rozgrywany (PIN {{pin}})",
     "unreachable": "Właściciel nie ma już do niego dostępu",
-    "close": "Zamknij",
     "columns": {
       "quiz": "Quiz",
       "owner": "Właściciel",
@@ -444,7 +435,6 @@
   "edit": {
     "save": "Zapisz",
     "back": "Wróć do .env",
-    "cancel": "Anuluj",
     "accepts": "Przyjmuje {{accepts}}.",
     "remove": "Usuń",
     "add": "Dodaj",
@@ -737,7 +727,6 @@
       "host": "Tworzy quizy i prowadzi gry.",
       "admin": "Ma dostęp do administracji."
     },
-    "cancel": "Anuluj",
     "save": "Zapisz",
     "seat": {
       "title": "Miejsce prowadzącego",

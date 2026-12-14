@@ -80,7 +80,6 @@
     "hintStruck_other": "{{count}} gestrichen"
   },
   "player": {
-    "notFound": "Teilnehmende Person nicht gefunden.",
     "summary": "#{{rank}} · {{score}} Pkt. · {{correct}}/{{answered}} richtig",
     "exportCsv": "Exportieren (CSV)",
     "session": "Sitzung",

@@ -1,12 +1,6 @@
 {
   "title": "Administration",
   "adminOnly": "Cette page est réservée aux administrateurs de l’instance.",
-  "loading": "Chargement…",
-  "domains": {
-    "instance": "Instance",
-    "quizzes": "Quiz",
-    "media": "Médias"
-  },
   "sections": {
     "statistics": "Statistiques",
     "settings": "Réglages",
@@ -35,8 +29,7 @@
     "changes": "Nouveautés",
     "upgrading": "Avant de mettre à jour",
     "github": "Voir sur GitHub",
-    "hide": "Masquer jusqu’à la prochaine version",
-    "close": "Fermer"
+    "hide": "Masquer jusqu’à la prochaine version"
   },
   "settings": {
     "search": "Chercher un réglage",
@@ -337,7 +330,6 @@
     "read": "Afficher",
     "write": "Exécuter",
     "preview": "Aperçu",
-    "confirm": "Confirmer",
     "confirmTitle": "Confirmer ce changement ?"
   },
   "form": {
@@ -388,7 +380,6 @@
     "questions_other": "{{count}} questions",
     "live": "En cours dans un salon (PIN {{pin}})",
     "unreachable": "Son propriétaire n’y a plus accès",
-    "close": "Fermer",
     "columns": {
       "quiz": "Quiz",
       "owner": "Propriétaire",
@@ -442,7 +433,6 @@
   "edit": {
     "save": "Enregistrer",
     "back": "Revenir à .env",
-    "cancel": "Annuler",
     "accepts": "Accepte {{accepts}}.",
     "remove": "Retirer",
     "add": "Ajouter",
@@ -724,7 +714,6 @@
       "host": "Crée des quiz et anime des parties.",
       "admin": "Accède à l’administration."
     },
-    "cancel": "Annuler",
     "save": "Enregistrer",
     "seat": {
       "title": "Place d’animateur",

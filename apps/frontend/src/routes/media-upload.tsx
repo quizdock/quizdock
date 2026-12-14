@@ -144,7 +144,7 @@ export function MediaUpload({
   };
 
   if (getDemo()) {
-    return <p className="text-muted-foreground text-sm">{t('media.demoDisabled')}</p>;
+    return <p className="text-muted-foreground text-sm">{t('errors:media.demo_disabled')}</p>;
   }
   const Icon = ADD_ICON[kind];
   const src = value ? mediaUrl(value) : null;

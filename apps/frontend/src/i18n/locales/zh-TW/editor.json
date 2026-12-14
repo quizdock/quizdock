@@ -1,6 +1,4 @@
 {
-  "loading": "載入中…",
-  "notFound": "未找到測驗。",
   "questionType": {
     "single_choice": "單選題",
     "multiple_choice": "多選題",
@@ -20,12 +18,10 @@
     "more": "更多"
   },
   "settings": {
-    "title": "設定",
     "dialogTitle": "測驗設定",
     "titleLabel": "標題",
     "descriptionLabel": "簡介",
     "descriptionPlaceholder": "簡介（可選）…",
-    "save": "儲存",
     "soundLegend": "音訊",
     "soundTailSummary": "暫停 {{tail}} 秒",
     "mediaTailLabel": "媒體播放後的停頓",
@@ -86,7 +82,6 @@
   },
   "questions": {
     "title": "題目（{{count}}）",
-    "add": "新增",
     "moveUp": "上移",
     "moveDown": "下移",
     "deleteQuestion": "刪除題目",
@@ -102,7 +97,6 @@
   },
   "slides": {
     "formTitle": "簡報",
-    "add": "新增簡報",
     "kind": "簡報",
     "deleteSlide": "刪除簡報",
     "durationManual": "手動"
@@ -164,9 +158,6 @@
     },
     "ratio": "分欄比例",
     "textAlign": "文字對齊",
-    "previewLegend": "預覽",
-    "hidePreview": "隱藏",
-    "showPreview": "顯示",
     "textSize": "文字大小",
     "sizeShort": {
       "small": "小",
@@ -182,7 +173,6 @@
     "videoSound": "音訊",
     "videoSoundHint": "播放影片本身的音訊。關閉：靜音，簡報可以有自己的音訊。",
     "audioExcludesVideoSound": "簡報已有音訊：一次只能有一個。移除它才能開啟影片的音訊。",
-    "variablesLegend": "變數",
     "variablesHint": "寫在標題或文字中：簡報顯示時會被替換。測驗的變數在預覽中顯示，房間的變數在進行測驗時顯示。",
     "variablesInsert": "插入變數",
     "variablesGroup": {
@@ -215,7 +205,6 @@
       "description": "此測驗已發布，隨時可以演示，投影片必須顯示內容。改回草稿即可照原樣儲存，或繼續編輯。"
     },
     "media": {
-      "onlyOne": "每張簡報只能有一個媒體：它已放置。",
       "state": {
         "none": "簡報圖片或影片的位置：請在下方時間軸中新增。",
         "image": "在下方時間軸中設定的簡報圖片會顯示在這裡。",
@@ -286,7 +275,6 @@
     "optionPlaceholder": "選項 {{index}}",
     "orderAriaLabel": "答案 {{index}} 在正確順序中的位置",
     "correct": "正確",
-    "removeOption": "移除選項 {{index}}",
     "addOption": "新增選項",
     "acceptedAnswersLegend": "可接受的答案",
     "answerAriaLabel": "答案 {{index}}",
@@ -361,7 +349,6 @@
     "multiSelectHint": "參與者勾選所有正確圖片後送出——依多選題計分。",
     "imageCropNote": "每張圖片會裁切以填滿其方塊，與投影顯示一致。",
     "imageAdd": "新增圖片",
-    "imageRequired": "請為此答案選擇一張圖片。",
     "imageAltLabel": "替代文字",
     "imageAltAria": "圖片 {{index}} 的替代文字",
     "imageAltPlaceholder": "圖片內容，供看不到圖片的人使用",
@@ -400,8 +387,7 @@
       "behind": "文字後方",
       "alone": "僅媒體"
     },
-    "revealDelayAutoValue": "自動（{{seconds}} 秒）",
-    "timingSummary": "{{time}} 秒"
+    "revealDelayAutoValue": "自動（{{seconds}} 秒）"
   },
   "timeline": {
     "legend": "時間軸",
@@ -597,7 +583,6 @@
     }
   },
   "preview": {
-    "view": "預覽（玩家視角）",
     "exitFullscreen": "退出全螢幕",
     "fullscreen": "全螢幕",
     "noQuestions": "該測驗還沒有題目。",
@@ -636,7 +621,6 @@
     "add": "新增圖片",
     "fileInputLabel": "媒體檔案",
     "uploadError": "上傳失敗。",
-    "demoDisabled": "示範實例已停用媒體上傳。",
     "altLabel": "替代文字",
     "altPlaceholder": "例如：身穿法國隊球衣的姆巴佩",
     "altHelp": "供螢幕閱讀器朗讀。當圖片本身是題目的一部分時，請描述圖片內容；純裝飾性圖片可留空。",
@@ -655,9 +639,7 @@
       "gifFirstFrame": "動態 GIF：只保留第一格畫面。"
     },
     "library": {
-      "close": "關閉",
       "search": "依名稱、替代文字或出處搜尋",
-      "loading": "載入中…",
       "empty": "目前沒有內容：你上傳的媒體會保留在這裡，方便再次使用。",
       "noMatch": "沒有符合搜尋的媒體。",
       "pick": "使用 {{name}}",

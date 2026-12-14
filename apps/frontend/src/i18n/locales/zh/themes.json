@@ -34,13 +34,8 @@
   "copyName": "{{name}}（副本）",
   "newName": "我的{{parent}}",
   "name": "名称",
-  "startsFrom": "基于",
-  "startsFromHint": "主题只保存它改动的部分；其余沿用其基础的自带主题，无法使用时也会回退到该主题。",
-  "cancel": "取消",
   "create": "创建",
-  "close": "关闭",
   "manage": "管理主题…",
-  "loading": "加载中…",
   "builtin": {
     "classic": "经典",
     "sober": "简洁",
@@ -118,7 +113,6 @@
     "grayscale": "灰度"
   },
   "icons": {
-    "button": "图标…",
     "setButton": "选择八个一组…",
     "title": "答案的图标",
     "setTitle": "一组八个图标",

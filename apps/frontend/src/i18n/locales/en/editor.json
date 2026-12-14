@@ -1,6 +1,4 @@
 {
-  "loading": "Loading…",
-  "notFound": "Quiz not found.",
   "questionType": {
     "single_choice": "Multiple choice (single answer)",
     "multiple_choice": "Multiple choice (multiple answers)",
@@ -20,12 +18,10 @@
     "more": "More"
   },
   "settings": {
-    "title": "Settings",
     "dialogTitle": "Quiz settings",
     "titleLabel": "Title",
     "descriptionLabel": "Description",
     "descriptionPlaceholder": "Description (optional)…",
-    "save": "Save",
     "soundLegend": "Audio",
     "soundTailSummary": "{{tail}} s pause",
     "mediaTailLabel": "Pause after a media",
@@ -86,7 +82,6 @@
   },
   "questions": {
     "title": "Questions ({{count}})",
-    "add": "Add",
     "moveUp": "Move up",
     "moveDown": "Move down",
     "deleteQuestion": "Delete question",
@@ -102,7 +97,6 @@
   },
   "slides": {
     "formTitle": "Slide",
-    "add": "Add a slide",
     "kind": "Slide",
     "deleteSlide": "Delete the slide",
     "durationManual": "manual"
@@ -164,9 +158,6 @@
     },
     "ratio": "Column split",
     "textAlign": "Text alignment",
-    "previewLegend": "Preview",
-    "hidePreview": "Hide",
-    "showPreview": "Show",
     "textSize": "Text size",
     "sizeShort": {
       "small": "S",
@@ -182,7 +173,6 @@
     "videoSound": "Audio",
     "videoSoundHint": "Plays the video’s own audio. Off: muted, and the slide can have an audio of its own.",
     "audioExcludesVideoSound": "The slide already has an audio: one at a time. Remove it to turn the video’s on.",
-    "variablesLegend": "Variables",
     "variablesHint": "Write one in a heading or a text: it is replaced wherever the slide shows. The quiz’s appear filled in the preview, the lobby’s once the quiz is played.",
     "variablesInsert": "Insert a variable",
     "variablesGroup": {
@@ -215,7 +205,6 @@
       "description": "This quiz is published, so it can be presented at any time: a slide must show something. Move the quiz back to draft to save this one as it is, or keep editing."
     },
     "media": {
-      "onlyOne": "One media per slide: it is placed already.",
       "state": {
         "none": "Where the slide’s picture or video goes: add one on the timeline below.",
         "image": "The slide’s picture, set on the timeline below, shows here.",
@@ -286,7 +275,6 @@
     "optionPlaceholder": "Choice {{index}}",
     "orderAriaLabel": "Place of answer {{index}} in the right order",
     "correct": "Correct",
-    "removeOption": "Remove choice {{index}}",
     "addOption": "Add a choice",
     "acceptedAnswersLegend": "Accepted answers",
     "answerAriaLabel": "answer {{index}}",
@@ -361,7 +349,6 @@
     "multiSelectHint": "Participants tick every right picture, then submit — scored like a multiple choice.",
     "imageCropNote": "Each picture is cropped to fill its tile, as the projection shows it.",
     "imageAdd": "Add a picture",
-    "imageRequired": "Choose a picture for this answer.",
     "imageAltLabel": "Alternative text",
     "imageAltAria": "Alternative text of picture {{index}}",
     "imageAltPlaceholder": "What the picture shows, for whoever cannot see it",
@@ -400,8 +387,7 @@
       "behind": "Behind the text",
       "alone": "Media alone"
     },
-    "revealDelayAutoValue": "auto ({{seconds}} s)",
-    "timingSummary": "{{time}} s"
+    "revealDelayAutoValue": "auto ({{seconds}} s)"
   },
   "timeline": {
     "legend": "Timeline",
@@ -597,7 +583,6 @@
     }
   },
   "preview": {
-    "view": "Preview (player view)",
     "exitFullscreen": "Exit fullscreen",
     "fullscreen": "Fullscreen",
     "noQuestions": "This quiz has no questions yet.",
@@ -636,7 +621,6 @@
     "add": "Add an image",
     "fileInputLabel": "Media file",
     "uploadError": "Upload failed.",
-    "demoDisabled": "Media uploads are disabled on the demo instance.",
     "altLabel": "Alternative text",
     "altPlaceholder": "e.g. Kylian Mbappé in a France shirt",
     "altHelp": "Read aloud by screen readers. Describe what the image shows when it carries part of the question; leave it empty when the image is decoration.",
@@ -655,9 +639,7 @@
       "gifFirstFrame": "Animated GIF: only its first frame is kept."
     },
     "library": {
-      "close": "Close",
       "search": "Search by name, alt text or credit",
-      "loading": "Loading…",
       "empty": "Nothing here yet: the media you upload are kept here, to use again.",
       "noMatch": "No media matches this search.",
       "pick": "Use {{name}}",

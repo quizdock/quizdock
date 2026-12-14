@@ -25,7 +25,7 @@ export function AdminStatsPage() {
   const locale = i18n.language;
 
   if (live.isError && !stats) return <LoadFailed error={live.error} />;
-  if (!stats) return <Spinner label={t('loading')} showLabel className="text-sm" />;
+  if (!stats) return <Spinner label={t('common:loading')} showLabel className="text-sm" />;
   const { totals, instance } = stats;
 
   return (
@@ -150,7 +150,7 @@ function HistorySection() {
       {read.isError && !history ? (
         <LoadFailed error={read.error} />
       ) : !history ? (
-        <Spinner label={t('loading')} showLabel className="text-sm" />
+        <Spinner label={t('common:loading')} showLabel className="text-sm" />
       ) : history.totals.games === 0 ? (
         <EmptyState icon={History}>{t('stats.history.none')}</EmptyState>
       ) : (

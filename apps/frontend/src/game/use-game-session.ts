@@ -308,7 +308,7 @@ const PER_QUIZ: Partial<GameView> = {
  * Read when the error shows, not from `useTranslation`: this hook renders no
  * text, and a change of language must not subscribe the view again (audit F8).
  */
-const sessionNotFound = () => i18next.t('live:errors.sessionNotFound');
+const sessionNotFound = () => i18next.t('errors:session.not_found');
 
 /** Why the room turned this screen away: no such room, or its own reason (not the host…). */
 const refusedText = (res: unknown) => {

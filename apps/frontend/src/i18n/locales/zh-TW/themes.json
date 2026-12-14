@@ -34,13 +34,8 @@
   "copyName": "{{name}}（副本）",
   "newName": "我的{{parent}}",
   "name": "名稱",
-  "startsFrom": "基於",
-  "startsFromHint": "主題只儲存它變更的部分；其餘沿用其基礎的內建主題，無法使用時也會回退到該主題。",
-  "cancel": "取消",
   "create": "建立",
-  "close": "關閉",
   "manage": "管理主題…",
-  "loading": "載入中…",
   "builtin": {
     "classic": "經典",
     "sober": "簡潔",
@@ -118,7 +113,6 @@
     "grayscale": "灰階"
   },
   "icons": {
-    "button": "圖示…",
     "setButton": "選擇八個一組…",
     "title": "答案的圖示",
     "setTitle": "一組八個圖示",

@@ -34,13 +34,8 @@
   "copyName": "{{name}} (kopya)",
   "newName": "Benim {{parent}}",
   "name": "Ad",
-  "startsFrom": "Temeli",
-  "startsFromHint": "Bir tema yalnızca değiştirdiğini saklar; geri kalanı temel aldığı hazır temayı izler, kullanılamadığında da ona döner.",
-  "cancel": "İptal",
   "create": "Oluştur",
-  "close": "Kapat",
   "manage": "Temaları yönet…",
-  "loading": "Yükleniyor…",
   "builtin": {
     "classic": "Klasik",
     "sober": "Sade",
@@ -118,7 +113,6 @@
     "grayscale": "Gri tonlama"
   },
   "icons": {
-    "button": "Simge…",
     "setButton": "Sekizli bir set seç…",
     "title": "Cevabın simgesi",
     "setTitle": "Sekiz simgelik bir set",

@@ -45,7 +45,6 @@
       "projection_remote": "Projekcja i zdalni uczestnicy",
       "everyone": "Każde urządzenie"
     },
-    "stopSession": "Zamknij pokój",
     "startTooltip": "Przed startem poczekaj, aż połączy się większość uczestników",
     "start": "Rozpocznij quiz",
     "hostDisconnected": "Quiz wstrzymany — prowadzący rozłączony.",
@@ -83,7 +82,6 @@
     "banConfirm": "Zablokuj",
     "banDuration": "Czas blokady",
     "banMinutes": "minuty",
-    "participantsTooltip": "Uczestnicy (usuń uczestnika)",
     "endTooltip": "Uwaga: pokój zostanie zamknięty (PIN unieważniony, uczestnicy rozłączeni). Tego nie można cofnąć.",
     "endConfirmTitle": "{{label}}?",
     "endConfirmDescription": "Pokój zostanie zamknięty na dobre: PIN zostanie unieważniony, a uczestnicy rozłączeni. Tej operacji nie można cofnąć.",
@@ -93,7 +91,6 @@
     "pause": "Wstrzymaj",
     "timeRemaining": "Pozostały czas",
     "podium": "Podium",
-    "outline": "Plan quizu",
     "questionDone": "zakończone",
     "questionCurrent": "w toku",
     "types": {
@@ -334,8 +331,6 @@
     "slideAuto": "{{seconds}} s",
     "slideManual": "ręcznie",
     "motion": "Animowane przejścia",
-    "motionOn": "Wł.",
-    "motionOff": "Wył.",
     "motionOnTooltip": "Ekrany są animowane między krokami. Kliknij, aby je unieruchomić, dla wolnego projektora.",
     "motionOffTooltip": "Ekrany zmieniają się bez przejść. Kliknij, aby przywrócić przejścia.",
     "listed": "Strona główna",
@@ -366,7 +361,6 @@
     "noQuizYetHint": "Pokój czeka: wybierz quiz, który rozegra jako następny.",
     "columnRank": "Miejsce",
     "seeResults": "Zobacz wyniki",
-    "stopMenu": "Inne sposoby zatrzymania",
     "stop": "Zatrzymaj",
     "roomSettings": "Ustawienia poczekalni",
     "roomTabs": {
@@ -403,7 +397,6 @@
     "qrLabel": "Kod QR do dołączenia",
     "exitFullscreen": "Zamknij pełny ekran",
     "fullscreen": "Pełny ekran",
-    "paused": "Quiz wstrzymany…",
     "thanks": "Dziękujemy za grę!",
     "overallRanking": "Ranking ogólny",
     "leaderboard": "Ranking",
@@ -568,7 +561,6 @@
     "send": "Wyślij opinię"
   },
   "errors": {
-    "sessionNotFound": "Nie znaleziono pokoju albo jest zamknięty.",
     "connectionLost": "Utracono połączenie. Ponowne łączenie…",
     "launchFailed": "Nie udało się otworzyć pokoju.",
     "noResponse": "Serwer nie odpowiedział, spróbuj ponownie."

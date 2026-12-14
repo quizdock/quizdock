@@ -28,7 +28,6 @@
   "running_many": "{{count}} sale aperte",
   "running_other": "{{count}} sale aperte",
   "seatTaken": "La postazione del conduttore è occupata da qualcun altro: puoi entrare nelle sale solo come partecipante.",
-  "loadSamples": "Carica i quiz di esempio",
   "seatBackToLogin": "Torna all’accesso",
   "allSessions": "Tutte le sale di questa istanza",
   "hostedBy": "condotta da {{name}}",
@@ -72,7 +71,6 @@
   "browseTemplates": "Sfoglia i modelli",
   "browseTemplatesHint": "Quiz già pronti da cui creare i tuoi — nulla viene aggiunto alla tua raccolta finché non lo chiedi.",
   "mediaAdmin": {
-    "loading": "Caricamento…",
     "kind": {
       "image": "Immagini",
       "video": "Video",
@@ -219,8 +217,7 @@
       "usages": "Usato",
       "credit": "Credito",
       "added": "Aggiunto",
-      "openFile": "Apri il file in una nuova scheda",
-      "close": "Chiudi"
+      "openFile": "Apri il file in una nuova scheda"
     },
     "detail": {
       "empty": "Scegli un file per vederlo per intero, dove è usato e cosa se ne può fare."

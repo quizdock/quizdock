@@ -32,7 +32,6 @@
   "slideCount_one": "{{count}} Folie",
   "slideCount_other": "{{count}} Folien",
   "licence": "Lizenz {{name}}",
-  "notFound": "Diese Vorlage ist nicht mehr im Katalog.",
   "takeNeedsHost": "Ein Quiz aus einer Vorlage zu erstellen ist Sache der Quizleitung.",
   "createFrom": "Quiz daraus erstellen",
   "unreadable": "Diese Vorlage kann nicht vollständig gelesen werden: Eine Kopie würde abgelehnt ({{where}}).",

@@ -13,8 +13,6 @@
     "source": "Markdown",
     "bold": "Negrito",
     "italic": "Itálico",
-    "code": "Código",
-    "codeBlock": "Bloco de código",
     "bulletList": "Lista com marcas",
     "orderedList": "Lista numerada",
     "clear": "Limpar formatação"
@@ -64,8 +62,7 @@
     "notFoundText": "A ligação pode ser antiga ou o que indicava foi eliminado.",
     "errorTitle": "Algo correu mal",
     "errorText": "Esta página deixou de funcionar. O que guardaste está a salvo.",
-    "backHome": "Voltar ao início",
-    "tryAgain": "Tentar novamente"
+    "backHome": "Voltar ao início"
   },
   "stale": "Não foi possível ler de novo: o que está mostrado é a última leitura.",
   "retry": "Tentar novamente"

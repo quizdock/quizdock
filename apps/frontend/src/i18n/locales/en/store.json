@@ -32,7 +32,6 @@
   "slideCount_one": "{{count}} slide",
   "slideCount_other": "{{count}} slides",
   "licence": "Licence {{name}}",
-  "notFound": "This template is no longer in the catalogue.",
   "takeNeedsHost": "Creating a quiz from a template is a host action.",
   "createFrom": "Create a quiz from this",
   "unreadable": "This template cannot be read whole: a copy would be refused ({{where}}).",

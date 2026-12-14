@@ -80,7 +80,6 @@
     "hintStruck_other": "{{count}} struck"
   },
   "player": {
-    "notFound": "Player not found.",
     "summary": "#{{rank}} · {{score}} pts · {{correct}}/{{answered}} correct",
     "exportCsv": "Export (CSV)",
     "session": "Session",

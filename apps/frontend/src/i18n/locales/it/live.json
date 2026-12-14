@@ -45,7 +45,6 @@
       "projection_remote": "Proiezione e partecipanti a distanza",
       "everyone": "Tutti i dispositivi"
     },
-    "stopSession": "Chiudi la sala",
     "startTooltip": "Attendi che la maggior parte dei partecipanti sia connessa prima di iniziare",
     "start": "Avvia il quiz",
     "hostDisconnected": "Quiz in pausa — conduttore disconnesso.",
@@ -80,7 +79,6 @@
     "banConfirm": "Espelli",
     "banDuration": "Durata dell’espulsione",
     "banMinutes": "minuti",
-    "participantsTooltip": "Partecipanti (rimuovi un partecipante)",
     "endTooltip": "Attenzione: la sala verrà chiusa (PIN invalidato, partecipanti disconnessi). Non si può annullare.",
     "endConfirmTitle": "{{label}}?",
     "endConfirmDescription": "La sala verrà chiusa definitivamente: il PIN viene invalidato e i partecipanti vengono disconnessi. Questa azione non può essere annullata.",
@@ -90,7 +88,6 @@
     "pause": "Pausa",
     "timeRemaining": "Tempo rimanente",
     "podium": "Podio",
-    "outline": "Struttura del quiz",
     "questionDone": "fatta",
     "questionCurrent": "in corso",
     "types": {
@@ -328,8 +325,6 @@
     "slideAuto": "{{seconds}} s",
     "slideManual": "manuale",
     "motion": "Transizioni animate",
-    "motionOn": "Attivo",
-    "motionOff": "Disattivo",
     "motionOnTooltip": "Le schermate si muovono tra un passaggio e l’altro. Clicca per tenerle ferme, per un proiettore lento.",
     "motionOffTooltip": "Le schermate cambiano senza transizioni. Clicca per riattivare le transizioni.",
     "listed": "Pagina iniziale",
@@ -360,7 +355,6 @@
     "noQuizYetHint": "La sala aspetta: scegli il quiz che giocherà dopo.",
     "columnRank": "Posizione",
     "seeResults": "Vedi i risultati",
-    "stopMenu": "Altri modi per interrompere",
     "stop": "Interrompi",
     "roomSettings": "Impostazioni della sala",
     "roomTabs": {
@@ -397,7 +391,6 @@
     "qrLabel": "Codice QR per entrare",
     "exitFullscreen": "Esci da schermo intero",
     "fullscreen": "Schermo intero",
-    "paused": "Quiz in pausa…",
     "thanks": "Grazie per aver giocato!",
     "overallRanking": "Classifica generale",
     "leaderboard": "Classifica",
@@ -557,7 +550,6 @@
     "send": "Invia la mia recensione"
   },
   "errors": {
-    "sessionNotFound": "Sala non trovata o chiusa.",
     "connectionLost": "Connessione persa. Riconnessione…",
     "launchFailed": "Impossibile aprire la sala.",
     "noResponse": "Il server non ha risposto, riprova."

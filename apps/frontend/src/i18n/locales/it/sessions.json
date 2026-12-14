@@ -86,7 +86,6 @@
     "hintStruck_many": "{{count}} cancellate"
   },
   "player": {
-    "notFound": "Partecipante non trovato.",
     "summary": "#{{rank}} · {{score}} pt · {{correct}}/{{answered}} corrette",
     "exportCsv": "Esporta (CSV)",
     "session": "Sessione",

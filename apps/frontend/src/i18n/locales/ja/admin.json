@@ -1,12 +1,6 @@
 {
   "title": "管理",
   "adminOnly": "このページはインスタンスの管理者専用です。",
-  "loading": "読み込み中…",
-  "domains": {
-    "instance": "インスタンス",
-    "quizzes": "クイズ",
-    "media": "メディア"
-  },
   "sections": {
     "statistics": "統計",
     "settings": "設定",
@@ -35,8 +29,7 @@
     "changes": "新機能",
     "upgrading": "アップグレードの前に",
     "github": "GitHub で見る",
-    "hide": "次のバージョンまで非表示",
-    "close": "閉じる"
+    "hide": "次のバージョンまで非表示"
   },
   "settings": {
     "search": "設定を検索",
@@ -337,7 +330,6 @@
     "read": "表示",
     "write": "実行",
     "preview": "プレビュー",
-    "confirm": "確認",
     "confirmTitle": "この変更を確定しますか？"
   },
   "form": {
@@ -386,7 +378,6 @@
     "questions_other": "{{count}}問",
     "live": "実施中（PIN {{pin}}）",
     "unreachable": "所有者がアクセスできなくなっています",
-    "close": "閉じる",
     "columns": {
       "quiz": "クイズ",
       "owner": "所有者",
@@ -440,7 +431,6 @@
   "edit": {
     "save": "保存",
     "back": ".env の値に戻す",
-    "cancel": "キャンセル",
     "accepts": "受け付ける値：{{accepts}}。",
     "remove": "削除",
     "add": "追加",
@@ -711,7 +701,6 @@
       "host": "クイズを作成し、ホストを務めます。",
       "admin": "管理画面にアクセスできます。"
     },
-    "cancel": "キャンセル",
     "save": "保存",
     "seat": {
       "title": "ホスト席",

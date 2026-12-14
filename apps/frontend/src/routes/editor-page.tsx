@@ -141,7 +141,7 @@ export function EditorPage() {
   if (isLoading) return <PageLoading />;
   // Only when there is nothing to show: a reading again that fails (on focus, after
   // a save) keeps the open editor, and what is typed in it.
-  if (!data) return <LoadFailed error={error} notFound={t('notFound')} />;
+  if (!data) return <LoadFailed error={error} notFound={t('errors:quiz.not_found')} />;
   const stale = error ? <StaleNotice onRetry={() => void refetch()} /> : null;
   // Another host's quiz, opened by a manager: read, never changed (#82).
   if (!data.data.editable) {

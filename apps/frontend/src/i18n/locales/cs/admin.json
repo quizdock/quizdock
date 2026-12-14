@@ -1,12 +1,6 @@
 {
   "title": "Administrace",
   "adminOnly": "Tato stránka je určena správcům instance.",
-  "loading": "Načítání…",
-  "domains": {
-    "instance": "Instance",
-    "quizzes": "Kvízy",
-    "media": "Média"
-  },
   "sections": {
     "statistics": "Statistiky",
     "settings": "Nastavení",
@@ -35,8 +29,7 @@
     "changes": "Co je nového",
     "upgrading": "Před aktualizací",
     "github": "Zobrazit na GitHubu",
-    "hide": "Skrýt do další verze",
-    "close": "Zavřít"
+    "hide": "Skrýt do další verze"
   },
   "settings": {
     "search": "Hledat nastavení",
@@ -337,7 +330,6 @@
     "read": "Zobrazit",
     "write": "Spustit",
     "preview": "Náhled",
-    "confirm": "Potvrdit",
     "confirmTitle": "Potvrdit tuto změnu?"
   },
   "form": {
@@ -388,7 +380,6 @@
     "questions_other": "{{count}} otázek",
     "live": "Právě se hraje (PIN {{pin}})",
     "unreachable": "Vlastník se k němu už nedostane",
-    "close": "Zavřít",
     "columns": {
       "quiz": "Kvíz",
       "owner": "Vlastník",
@@ -442,7 +433,6 @@
   "edit": {
     "save": "Uložit",
     "back": "Vrátit na hodnotu z .env",
-    "cancel": "Zrušit",
     "accepts": "Přijímá {{accepts}}.",
     "remove": "Odebrat",
     "add": "Přidat",
@@ -724,7 +714,6 @@
       "host": "Vytváří kvízy a moderuje hry.",
       "admin": "Má přístup do administrace."
     },
-    "cancel": "Zrušit",
     "save": "Uložit",
     "seat": {
       "title": "Místo moderátora",

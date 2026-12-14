@@ -32,7 +32,6 @@
   "slideCount_one": "{{count}} 張投影片",
   "slideCount_other": "{{count}} 張投影片",
   "licence": "授權 {{name}}",
-  "notFound": "該範本已不在目錄中。",
   "takeNeedsHost": "以範本建立測驗是主持人的操作。",
   "createFrom": "以此建立測驗",
   "unreadable": "此範本無法完整讀取：建立副本會被拒絕（{{where}}）。",

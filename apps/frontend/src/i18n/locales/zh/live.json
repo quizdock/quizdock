@@ -45,7 +45,6 @@
       "projection_remote": "投影和远程参与者",
       "everyone": "所有设备"
     },
-    "stopSession": "关闭房间",
     "startTooltip": "请等待大多数玩家连接后再开始",
     "start": "开始测验",
     "hostDisconnected": "测验已暂停 — 主持人已断开连接。",
@@ -77,7 +76,6 @@
     "banConfirm": "封禁",
     "banDuration": "封禁时长",
     "banMinutes": "分钟",
-    "participantsTooltip": "玩家（移除某位玩家）",
     "endTooltip": "注意：房间将被关闭（PIN 失效，参与者断开连接）。此操作不可撤销。",
     "endConfirmTitle": "{{label}}？",
     "endConfirmDescription": "房间将被永久关闭：PIN 失效，参与者被断开连接。此操作不可撤销。",
@@ -87,7 +85,6 @@
     "pause": "暂停",
     "timeRemaining": "剩余时间",
     "podium": "领奖台",
-    "outline": "测验大纲",
     "questionDone": "已完成",
     "questionCurrent": "进行中",
     "types": {
@@ -322,8 +319,6 @@
     "slideAuto": "{{seconds}} 秒",
     "slideManual": "手动",
     "motion": "动画过渡",
-    "motionOn": "开",
-    "motionOff": "关",
     "motionOnTooltip": "屏幕在各步骤之间有过渡动画。点击可关闭，适合较慢的投影设备。",
     "motionOffTooltip": "屏幕切换时没有过渡动画。点击可重新开启。",
     "listed": "首页",
@@ -354,7 +349,6 @@
     "noQuizYetHint": "房间正在等待：请选择接下来进行的测验。",
     "columnRank": "排名",
     "seeResults": "查看结果",
-    "stopMenu": "其他停止方式",
     "stop": "停止",
     "roomSettings": "大厅设置",
     "roomTabs": {
@@ -391,7 +385,6 @@
     "qrLabel": "加入用二维码",
     "exitFullscreen": "退出全屏",
     "fullscreen": "全屏",
-    "paused": "测验已暂停…",
     "thanks": "感谢参与！",
     "overallRanking": "总排名",
     "leaderboard": "排行榜",
@@ -546,7 +539,6 @@
     "send": "提交评价"
   },
   "errors": {
-    "sessionNotFound": "未找到房间或房间已关闭。",
     "connectionLost": "连接已断开，正在重新连接…",
     "launchFailed": "打开房间失败。",
     "noResponse": "服务器未响应，请重试。"

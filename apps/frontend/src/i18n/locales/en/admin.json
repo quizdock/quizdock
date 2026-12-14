@@ -1,12 +1,6 @@
 {
   "title": "Administration",
   "adminOnly": "This page is for the instance's administrators.",
-  "loading": "Loading…",
-  "domains": {
-    "instance": "Instance",
-    "quizzes": "Quizzes",
-    "media": "Media"
-  },
   "sections": {
     "statistics": "Statistics",
     "settings": "Settings",
@@ -35,8 +29,7 @@
     "changes": "What's new",
     "upgrading": "Before upgrading",
     "github": "See on GitHub",
-    "hide": "Hide until the next version",
-    "close": "Close"
+    "hide": "Hide until the next version"
   },
   "settings": {
     "search": "Search a setting",
@@ -337,7 +330,6 @@
     "read": "Show",
     "write": "Run",
     "preview": "Preview",
-    "confirm": "Confirm",
     "confirmTitle": "Confirm this change?"
   },
   "form": {
@@ -386,7 +378,6 @@
     "questions_other": "{{count}} questions",
     "live": "Being played (PIN {{pin}})",
     "unreachable": "Owner can no longer reach it",
-    "close": "Close",
     "columns": {
       "quiz": "Quiz",
       "owner": "Owner",
@@ -440,7 +431,6 @@
   "edit": {
     "save": "Save",
     "back": "Back to .env",
-    "cancel": "Cancel",
     "accepts": "Accepts {{accepts}}.",
     "remove": "Remove",
     "add": "Add",
@@ -711,7 +701,6 @@
       "host": "Creates quizzes and hosts games.",
       "admin": "Reaches the administration."
     },
-    "cancel": "Cancel",
     "save": "Save",
     "seat": {
       "title": "Host seat",

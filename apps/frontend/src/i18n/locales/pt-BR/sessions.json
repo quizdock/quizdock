@@ -86,7 +86,6 @@
     "hintCost_many": "em {{seconds}} s · {{count}} respostas depois · −{{lost}} pts"
   },
   "player": {
-    "notFound": "Participante não encontrado.",
     "summary": "#{{rank}}.º · {{score}} pts · {{correct}}/{{answered}} corretas",
     "exportCsv": "Exportar (CSV)",
     "session": "Sessão",

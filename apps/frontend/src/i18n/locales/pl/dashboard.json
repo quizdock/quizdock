@@ -32,7 +32,6 @@
   "running_many": "{{count}} otwartych pokojów",
   "running_other": "{{count}} otwartego pokoju",
   "seatTaken": "Miejsce prowadzącego zajmuje ktoś inny: możesz dołączać do pokojów tylko jako uczestnik.",
-  "loadSamples": "Wczytaj przykładowe quizy",
   "seatBackToLogin": "Wróć do logowania",
   "allSessions": "Wszystkie pokoje tej instancji",
   "hostedBy": "prowadzi: {{name}}",
@@ -78,7 +77,6 @@
   "browseTemplates": "Przeglądaj szablony",
   "browseTemplatesHint": "Gotowe quizy, z których utworzysz własne — nic nie trafia do twojego banku, dopóki o to nie poprosisz.",
   "mediaAdmin": {
-    "loading": "Wczytywanie…",
     "kind": {
       "image": "Obrazy",
       "video": "Filmy",
@@ -234,8 +232,7 @@
       "usages": "Użycia",
       "credit": "Autorstwo",
       "added": "Dodano",
-      "openFile": "Otwórz plik w nowej karcie",
-      "close": "Zamknij"
+      "openFile": "Otwórz plik w nowej karcie"
     },
     "detail": {
       "empty": "Wybierz plik, aby zobaczyć go w całości, gdzie jest używany i co można z nim zrobić."

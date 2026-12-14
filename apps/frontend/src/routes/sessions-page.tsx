@@ -628,7 +628,7 @@ export function SessionPlayerPage() {
   const p = data?.data;
 
   if (isLoading) return <PageLoading />;
-  if (error || !p) return <LoadFailed error={error} notFound={t('player.notFound')} />;
+  if (error || !p) return <LoadFailed error={error} notFound={t('errors:participant.not_found')} />;
 
   const hasAnswers = p.fullCapture && p.answers.length > 0;
   const exportPlayer = () => {

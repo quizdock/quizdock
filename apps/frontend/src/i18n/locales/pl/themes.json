@@ -38,13 +38,8 @@
   "copyName": "{{name}} (kopia)",
   "newName": "Mój {{parent}}",
   "name": "Nazwa",
-  "startsFrom": "Bazuje na",
-  "startsFromHint": "Motyw zapisuje tylko to, co zmienia; reszta podąża za dostarczonym motywem, na którym bazuje i do którego wraca, gdy nie da się go użyć.",
-  "cancel": "Anuluj",
   "create": "Utwórz",
-  "close": "Zamknij",
   "manage": "Zarządzaj motywami…",
-  "loading": "Ładowanie…",
   "builtin": {
     "classic": "Klasyczny",
     "sober": "Stonowany",
@@ -122,7 +117,6 @@
     "grayscale": "Skala szarości"
   },
   "icons": {
-    "button": "Ikona…",
     "setButton": "Wybierz zestaw ośmiu…",
     "title": "Ikona odpowiedzi",
     "setTitle": "Zestaw ośmiu ikon",

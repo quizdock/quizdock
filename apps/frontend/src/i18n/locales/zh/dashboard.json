@@ -24,7 +24,6 @@
   "running_one": "{{count}} 个房间开放中",
   "running_other": "{{count}} 个房间开放中",
   "seatTaken": "主持人席位已被他人占用：你只能以参与者身份加入房间。",
-  "loadSamples": "加载示例测验",
   "seatBackToLogin": "返回登录",
   "allSessions": "本实例的所有房间",
   "hostedBy": "由 {{name}} 主持",
@@ -66,7 +65,6 @@
   "browseTemplates": "浏览模板库",
   "browseTemplatesHint": "现成的测验，可据此创建自己的；不主动取用则不会进入你的题库。",
   "mediaAdmin": {
-    "loading": "加载中…",
     "kind": {
       "image": "图片",
       "video": "视频",
@@ -202,8 +200,7 @@
       "usages": "使用情况",
       "credit": "署名",
       "added": "添加时间",
-      "openFile": "在新标签页中打开文件",
-      "close": "关闭"
+      "openFile": "在新标签页中打开文件"
     },
     "detail": {
       "empty": "选择一个文件，查看完整内容、使用位置以及可执行的操作。"
