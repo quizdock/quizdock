@@ -51,7 +51,7 @@ import { type GameView, useGameSession } from '../game/use-game-session';
 import type { GameSocket } from '../game/game-client';
 import { type LiveQuestionMedia, playsSound } from '@quiz-dock/contracts';
 import { capsOf } from '@/steps/step-caps';
-import { RoomReveal } from '../game/answer-modes';
+import { RoomReveal, answerModeLive } from '../game/answer-modes';
 
 /**
  * The states where the question is on screen, drawn on its background. Not the wait
@@ -523,7 +523,7 @@ export function ScreenSurface({
     const side = !!picture && (position === 'left' || position === 'right');
     // Give the chart the same reduced outer padding as a picture.
     const caps = capsOf(question);
-    compact = !!picture || (caps.answerMode === 'pick' && !caps.mediaOptions);
+    compact = !!picture || (!!answerModeLive(caps.answerMode).projectedChart && !caps.mediaOptions);
     const prompt = (
       <Markdown
         role="heading"

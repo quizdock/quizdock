@@ -70,6 +70,8 @@ export interface AnswerModeLive {
   pinned: boolean;
   /** The answer revealed, where a screen has no drawing of its own for it. */
   Reveal: ComponentType<RevealProps>;
+  /** Leave space for a chart above the projected text answers. */
+  projectedChart?: boolean;
   /** Its own reveal on the room's screens, the projection and the console. */
   RoomReveal?: ComponentType<RevealProps & { surface: 'screen' | 'console' }>;
   /** Its own reveal on the phone, the participant's answer in it. */
@@ -308,6 +310,7 @@ const BUILT_IN: Record<'pick' | 'order' | 'input', AnswerModeLive> = {
     Control: PickControl,
     pinned: true,
     Reveal: PickReveal,
+    projectedChart: true,
     RoomReveal: PickRoomReveal,
     PhoneReveal: PickPhoneReveal,
   },
