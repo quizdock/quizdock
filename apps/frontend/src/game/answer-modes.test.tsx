@@ -256,9 +256,7 @@ describe('the answer revealed, by answer mode', () => {
         reveal={reveal({ correctValue: ['Paris', 'Paname'] })}
       />,
     );
-    expect(several.container.textContent).toBe(
-      `${fr.reveal.goodAnswer} Paris${fr.reveal.or}Paname`,
-    );
+    expect(several.container.textContent).toBe(`${fr.reveal.goodAnswer} Paris ou Paname`);
   });
 
   it('a numeric answer lists the closest ones under it', () => {

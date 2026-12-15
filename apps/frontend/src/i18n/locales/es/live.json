@@ -526,7 +526,6 @@
     "goodOrder": "Orden correcto:",
     "goodAnswer": "Respuesta correcta:",
     "correctOption": "respuesta correcta",
-    "or": " o ",
     "closestTitle": "Respuestas más cercanas",
     "closestDistance": "±{{distance}}",
     "yourPick": "tú",
