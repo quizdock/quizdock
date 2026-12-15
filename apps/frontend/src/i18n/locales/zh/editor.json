@@ -282,6 +282,7 @@
     "addAnswer": "添加答案",
     "numericValueLabel": "目标值",
     "numericToleranceLabel": "容差 ±",
+    "numericToleranceShown": "(容差 ± {{value}})",
     "submitUpdate": "保存",
     "submitAdd": "添加",
     "invalidError": "题目无效。",

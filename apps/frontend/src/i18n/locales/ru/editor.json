@@ -290,6 +290,7 @@
     "addAnswer": "Добавить ответ",
     "numericValueLabel": "Целевое значение",
     "numericToleranceLabel": "Допуск ±",
+    "numericToleranceShown": "(Допуск ± {{value}})",
     "submitUpdate": "Сохранить",
     "submitAdd": "Добавить",
     "invalidError": "Недопустимый вопрос.",

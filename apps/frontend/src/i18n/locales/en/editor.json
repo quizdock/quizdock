@@ -282,6 +282,7 @@
     "addAnswer": "Add an answer",
     "numericValueLabel": "Target value",
     "numericToleranceLabel": "Tolerance ±",
+    "numericToleranceShown": "(Tolerance ± {{value}})",
     "submitUpdate": "Save",
     "submitAdd": "Add",
     "invalidError": "Invalid question.",

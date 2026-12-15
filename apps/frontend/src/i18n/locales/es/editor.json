@@ -286,6 +286,7 @@
     "addAnswer": "Añadir una respuesta",
     "numericValueLabel": "Valor objetivo",
     "numericToleranceLabel": "Tolerancia ±",
+    "numericToleranceShown": "(Tolerancia ± {{value}})",
     "submitUpdate": "Guardar",
     "submitAdd": "Añadir",
     "invalidError": "Pregunta no válida.",

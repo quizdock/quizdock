@@ -286,6 +286,7 @@
     "addAnswer": "Aggiungi una risposta",
     "numericValueLabel": "Valore da trovare",
     "numericToleranceLabel": "Tolleranza ±",
+    "numericToleranceShown": "(Tolleranza ± {{value}})",
     "submitUpdate": "Salva",
     "submitAdd": "Aggiungi",
     "invalidError": "Domanda non valida.",

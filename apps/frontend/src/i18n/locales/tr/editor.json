@@ -282,6 +282,7 @@
     "addAnswer": "Yanıt ekleyin",
     "numericValueLabel": "Hedef değer",
     "numericToleranceLabel": "Tolerans ±",
+    "numericToleranceShown": "(Tolerans ± {{value}})",
     "submitUpdate": "Kaydet",
     "submitAdd": "Ekle",
     "invalidError": "Geçersiz soru.",

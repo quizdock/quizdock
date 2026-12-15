@@ -290,6 +290,7 @@
     "addAnswer": "Dodaj odpowiedź",
     "numericValueLabel": "Wartość docelowa",
     "numericToleranceLabel": "Tolerancja ±",
+    "numericToleranceShown": "(Tolerancja ± {{value}})",
     "submitUpdate": "Zapisz",
     "submitAdd": "Dodaj",
     "invalidError": "Nieprawidłowe pytanie.",

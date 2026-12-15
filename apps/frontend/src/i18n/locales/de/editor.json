@@ -282,6 +282,7 @@
     "addAnswer": "Antwort hinzufügen",
     "numericValueLabel": "Zielwert",
     "numericToleranceLabel": "Toleranz ±",
+    "numericToleranceShown": "(Toleranz ± {{value}})",
     "submitUpdate": "Speichern",
     "submitAdd": "Hinzufügen",
     "invalidError": "Ungültige Frage.",

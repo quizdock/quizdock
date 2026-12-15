@@ -282,6 +282,7 @@
     "addAnswer": "新增答案",
     "numericValueLabel": "目標值",
     "numericToleranceLabel": "誤差 ±",
+    "numericToleranceShown": "(誤差 ± {{value}})",
     "submitUpdate": "儲存",
     "submitAdd": "新增",
     "invalidError": "題目無效。",

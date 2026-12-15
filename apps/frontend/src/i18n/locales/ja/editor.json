@@ -282,6 +282,7 @@
     "addAnswer": "答えを追加",
     "numericValueLabel": "目標値",
     "numericToleranceLabel": "許容誤差 ±",
+    "numericToleranceShown": "(許容誤差 ± {{value}})",
     "submitUpdate": "保存",
     "submitAdd": "追加",
     "invalidError": "問題が無効です。",
