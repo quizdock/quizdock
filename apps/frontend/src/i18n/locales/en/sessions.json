@@ -29,7 +29,7 @@
     "fallbackTitle": "Session",
     "exportCsv": "Export (CSV)",
     "history": "History",
-    "statParticipants": "Players",
+    "statParticipants": "Participants",
     "statSuccessRate": "Overall success",
     "statQuestions": "Questions",
     "questionResultsTitle": "Results by question",
@@ -38,7 +38,7 @@
     "thAnswers": "Answers",
     "thSuccessRate": "Success",
     "thAvgTime": "Avg. time",
-    "participantsTitle": "Players",
+    "participantsTitle": "Participants",
     "noPersonalTracking": "No individual result was recorded for this session: personalised tracking was off — only the group’s overall results are kept.",
     "thRank": "Rank",
     "thNickname": "Nickname",
@@ -103,7 +103,7 @@
       "time": "Time (s)",
       "yes": "yes",
       "no": "no",
-      "filenameLabel": "player"
+      "filenameLabel": "participant"
     }
   },
   "gatherings": {

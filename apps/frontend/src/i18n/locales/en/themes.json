@@ -1,12 +1,12 @@
 {
   "title": "Themes",
-  "intro": "The look of a quiz on the projection and the players' phones, from the lobby to the podium. Every host may use every theme; its owner and the administrators change it.",
+  "intro": "The look of a quiz on the projection and the participants' phones, from the lobby to the podium. Every host may use every theme; its owner and the administrators change it.",
   "import": "Import",
   "new": "New theme",
   "search": "Search by name",
   "accessibleOnly": "Accessible only",
   "accessible": "Accessible",
-  "accessibleHint": "Contrasts and marks checked for every player",
+  "accessibleHint": "Contrasts and marks checked for every participant",
   "shipped": "Shipped with QuizDock · {{n}}",
   "library": "Made by the hosts · {{n}}",
   "shippedMeta": "Shipped with QuizDock · read-only",
@@ -76,7 +76,7 @@
     "slot_background_contrast": "The answers stand out from the background (3:1)",
     "accent_background_contrast": "The accent stands out from the background (3:1)",
     "slots_distinct": "The eight answer colours look different",
-    "slots_distinct_color_vision": "The first four stay apart for colour-blind players",
+    "slots_distinct_color_vision": "The first four stay apart for colour-blind participants",
     "icons_distinct": "The eight icons are different"
   },
   "preview": {
@@ -211,7 +211,7 @@
       "festive": "Festive"
     },
     "confetti": "confetti",
-    "confettiLabel": "Confetti for the players who found the answer",
+    "confettiLabel": "Confetti for the participants who found the answer",
     "motionHint": "The lobby's Animations switch and each device's reduced motion always win.",
     "accessibility": "Accessibility",
     "checksMet": "{{met}} of {{total}} checks met",

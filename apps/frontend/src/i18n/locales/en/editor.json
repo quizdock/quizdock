@@ -28,15 +28,15 @@
     "mediaTailHelp": "When a question’s audio or video lasts longer than its timer, the question is stretched to the end of the media plus this pause: nothing is cut mid-play.",
     "seconds": "s",
     "sharingLegend": "Sharing",
-    "feedbackDescription": "What players think of the quiz: at the end of a game, they can rate it out of 5 and leave a comment.",
-    "themeDescription": "The look of the quiz on the projection and the players' phones, from the lobby to the podium.",
+    "feedbackDescription": "What participants think of the quiz: at the end of a game, they can rate it out of 5 and leave a comment.",
+    "themeDescription": "The look of the quiz on the projection and the participants' phones, from the lobby to the podium.",
     "soundTailDescription": "The pause kept after a question's audio or video before moving on. The sound level and who hears the audio are set in the lobby.",
     "sharingDescription": "Who can see the quiz. A licence and tags let you offer it as a template.",
     "sharingSummary_one": "{{license}} · {{count}} tag",
     "sharingSummary_other": "{{license}} · {{count}} tags",
     "noLicense": "No licence",
     "languageLabel": "Language",
-    "languageHelp": "The language the quiz is written in. Players see it in the templates, and a store filters by it.",
+    "languageHelp": "The language the quiz is written in. Hosts see it in the templates, and a store filters by it.",
     "licenseLabel": "Licence",
     "licenseHelp": "The terms others may reuse the quiz under. Required to offer it as a template. You must hold the rights to its content and media.",
     "license": {
@@ -65,9 +65,9 @@
     "restore": "Restore"
   },
   "feedback": {
-    "enableLabel": "Allow player feedback",
+    "enableLabel": "Allow participant feedback",
     "enableHelp": "A rating panel is offered at the end of the quiz, every time it is played.",
-    "title": "Player feedback",
+    "title": "Participant feedback",
     "off": "Off",
     "empty": "No feedback yet.",
     "anonymous": "Anonymous",
@@ -717,8 +717,8 @@
   "sessions": {
     "running_one": "{{count}} lobby is playing it",
     "running_other": "{{count}} lobbies are playing it",
-    "players_one": "{{count}} player",
-    "players_other": "{{count}} players",
+    "players_one": "{{count}} participant",
+    "players_other": "{{count}} participants",
     "liveEditsHint": "Layout and presentation edits (backgrounds, contrast, explanations, slides) reach the lobbies playing it at their next step; questions and answers stay as launched."
   },
   "publication": {

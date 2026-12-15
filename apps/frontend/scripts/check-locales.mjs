@@ -12,10 +12,10 @@
  * locale is only required to provide the CLDR plural categories of its language
  * (e.g. `zh` has no `_one`). No file is ever modified.
  *
- * Exit code: 1 when keys are missing or placeholders differ (CI gate); identical
- * values are informational unless `--strict` is passed. A locale the app does
- * not ship yet (absent from `supportedLngs`, a translation in progress on
- * Weblate) may miss keys: English stands in until it is complete and listed. `LOCALES_DIR` overrides
+ * Exit code: 1 when a locale has a key `en` does not, or placeholders differ (CI gate).
+ * A missing key is reported, never blocking: the repository writes English, Weblate
+ * writes the translations, and English stands in until a translator fills the key.
+ * Identical values are informational unless `--strict` is passed. `LOCALES_DIR` overrides
  * the folder (self-test on a scratch copy).
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -100,6 +100,7 @@ const isLanguageNeutral = (value) => !/[\p{L}]{2,}/u.test(value.replace(PLACEHOL
 const report = [];
 let hardFailures = 0;
 let softFindings = 0;
+let untranslated = 0;
 
 const h = (level, text) => report.push(`${'#'.repeat(level)} ${text}`, '');
 const table = (headers, rows) => {
@@ -178,12 +179,13 @@ for (const lang of locales.filter((l) => l !== REFERENCE)) {
   }
 
   const inProgress = !shipped.has(lang);
-  hardFailures += (inProgress ? 0 : missing.length) + extra.length + placeholderDiffs.length;
+  hardFailures += extra.length + placeholderDiffs.length;
   softFindings += identical.length;
+  untranslated += inProgress ? 0 : missing.length;
 
   h(
     2,
-    `\`${lang}\`${inProgress ? ' (in progress, not shipped: missing keys allowed)' : ''} — ${missing.length} missing, ${extra.length} extra, ${placeholderDiffs.length} placeholder mismatch(es), ${identical.length} identical to English`,
+    `\`${lang}\`${inProgress ? ' (in progress, not shipped)' : ''} — ${missing.length} missing, ${extra.length} extra, ${placeholderDiffs.length} placeholder mismatch(es), ${identical.length} identical to English`,
   );
   h(3, `Missing in \`${lang}\` (present in \`${REFERENCE}\`)`);
   table(['namespace', 'key'], missing);
@@ -198,10 +200,13 @@ for (const lang of locales.filter((l) => l !== REFERENCE)) {
 h(2, 'Result');
 report.push(
   hardFailures
-    ? `❌ ${hardFailures} blocking issue(s) (missing/extra keys, placeholder mismatches).`
+    ? `❌ ${hardFailures} blocking issue(s) (extra keys, placeholder mismatches).`
     : '✅ Keys and placeholders are consistent across locales.',
   softFindings
     ? `ℹ️ ${softFindings} value(s) identical to English${strict ? ' (blocking with --strict)' : ''}.`
+    : '',
+  untranslated
+    ? `ℹ️ ${untranslated} key(s) not translated yet in shipped languages: English shows until Weblate fills them.`
     : '',
   '',
 );

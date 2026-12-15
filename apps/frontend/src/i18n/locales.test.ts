@@ -53,24 +53,22 @@ function expectedKeys(
 }
 
 /**
- * Every language must carry the keys of `en`, namespace by namespace, with the
- * plural forms of its own grammar: a missing key silently falls back to English
- * ("6th"), an orphan one is dead weight.
+ * No language carries a key `en` does not have, beyond the plural forms of its own
+ * grammar: an orphan key is dead weight. A missing one is not checked here: English
+ * stands in until Weblate fills it, and `i18n:check` lists it.
  */
-describe('locale key parity', () => {
+describe('locale keys', () => {
   const reference = resources.en as Record<string, unknown>;
 
   for (const lang of supportedLngs) {
     if (lang === 'en') continue;
-    it(`${lang} matches en`, () => {
+    it(`${lang} has no key en lacks`, () => {
       const translated = resources[lang] as Record<string, unknown>;
       const problems: string[] = [];
       for (const [ns, enDict] of Object.entries(reference)) {
-        const { required, allowed } = expectedKeys(flatKeys(enDict), lang);
+        const { allowed } = expectedKeys(flatKeys(enDict), lang);
         const langKeys = new Set(flatKeys(translated[ns] ?? {}));
-        const missing = [...required].filter((k) => !langKeys.has(k));
         const extra = [...langKeys].filter((k) => !allowed.has(k));
-        if (missing.length) problems.push(`${ns}: missing ${missing.join(', ')}`);
         if (extra.length) problems.push(`${ns}: extra ${extra.join(', ')}`);
       }
       expect(problems, `${lang} differs from en:\n${problems.join('\n')}`).toEqual([]);
