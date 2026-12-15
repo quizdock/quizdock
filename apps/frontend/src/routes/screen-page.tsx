@@ -521,7 +521,9 @@ export function ScreenSurface({
     const picture = answerPicture(question);
     const position = picture?.position ?? 'bottom';
     const side = !!picture && (position === 'left' || position === 'right');
-    compact = !!picture;
+    // Give the chart the same reduced outer padding as a picture.
+    const caps = capsOf(question);
+    compact = !!picture || (caps.answerMode === 'pick' && !caps.mediaOptions);
     const prompt = (
       <Markdown
         role="heading"
@@ -577,7 +579,7 @@ export function ScreenSurface({
             {pictureStage}
           </>
         )}
-        {/* Its mode's reveal: a choice's answers stay where they were, each with its count. */}
+        {/* Each mode owns its reveal, including how the projection shows counts. */}
         {reveal ? <RoomReveal question={question} reveal={reveal} surface="screen" /> : null}
         {reveal ? <AnswerExplanation reveal={reveal} className="max-w-[48em]" /> : null}
       </div>

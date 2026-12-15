@@ -91,6 +91,7 @@ export function OptionGrid({
   highlightIds,
   disabled,
   counts,
+  projection,
   struckIds,
   layout = 'tiles',
 }: {
@@ -112,6 +113,8 @@ export function OptionGrid({
    * the others turn a low-contrast grey — never see-through.
    */
   counts?: Record<string, number>;
+  /** The projection shows counts in the chart and keeps every tile in colour. */
+  projection?: 'chart' | 'compact';
   /** Struck by the 50:50: grey, crossed out, and never picked. */
   struckIds?: string[];
   /** `tiles`: the coloured tiles. `list` (a participant's reveal): the answers one under the other. */
@@ -125,6 +128,7 @@ export function OptionGrid({
   }
   const many = options.length > 4;
   const long = options.some((o) => (o.text ?? '').length > OPTION_TILE_MAX_CHARS);
+  const chart = projection === 'chart';
   const gauges = counts && correctIds;
   const total = gauges ? Object.values(counts).reduce((a, b) => a + b, 0) : 0;
   return (
@@ -154,8 +158,9 @@ export function OptionGrid({
             className={cn(
               'qd-answer flex items-center gap-[0.6em] rounded-[0.75em] px-[0.9em] py-[0.45em] text-left leading-[1em] font-semibold shadow transition [text-shadow:none]',
               COLOR_FG[o.color] ?? 'text-white',
-              // Five answers and more: lower tiles, so four rows still leave room above.
-              many ? 'min-h-[2.6em]' : 'min-h-[3.25em]',
+              // Keep room for the chart or additional rows of answers.
+              many || projection ? 'min-h-[2.6em]' : 'min-h-[3.25em]',
+              projection && '@max-[34rem]:flex-col @max-[34rem]:gap-[0.25em]',
               long ? 'text-[0.95em]' : many ? 'text-[1em]' : 'text-[1.125em]',
               lastOdd(i, options.length),
               COLOR_BG[o.color] ?? OPTION_BG_FALLBACK,
@@ -166,8 +171,8 @@ export function OptionGrid({
               struck && 'bg-answer-off text-answer-off-text relative font-medium shadow-none',
               // Greyed, not see-through: a faded tile would melt into a background.
               dimmed && !gauges && 'brightness-75 grayscale',
-              gauges && !isCorrect && 'text-answer-off-text font-medium',
-              isPicked ? PICKED_RING : BACKDROP_EDGE,
+              gauges && !chart && !isCorrect && 'text-answer-off-text font-medium',
+              isPicked || (chart && isCorrect) ? PICKED_RING : BACKDROP_EDGE,
               isHinted && 'outline-success outline outline-2 outline-offset-2',
             )}
             aria-label={
@@ -177,7 +182,9 @@ export function OptionGrid({
                   ? t('fifty.struckLabel', { answer: optionLabel(o) })
                   : optionLabel(o)
             }
-            style={gauges ? { background: gaugeFill(o.color, pct, !!isCorrect) } : undefined}
+            style={
+              gauges && !chart ? { background: gaugeFill(o.color, pct, !!isCorrect) } : undefined
+            }
           >
             {struck ? <StruckCross /> : null}
             <span aria-hidden className="shrink-0 text-[1.35em] leading-none">
@@ -193,8 +200,14 @@ export function OptionGrid({
             ) : null}
             {isCorrect ? <CorrectMark className={gauges ? undefined : 'ml-auto'} /> : null}
             {gauges ? (
-              <span className="ml-auto shrink-0 text-right leading-none tabular-nums">
-                {n}
+              <span
+                className={cn(
+                  'ml-auto shrink-0 text-right leading-none tabular-nums',
+                  projection && '@max-[34rem]:mx-auto',
+                )}
+              >
+                {/* Reserve the count's width so showing the chart cannot reflow the grid. */}
+                <span className={chart ? 'invisible' : undefined}>{n}</span>
                 <span className="ml-[0.4em] text-[0.65em] font-medium opacity-85">
                   {formatPercent(pct / 100)}
                 </span>

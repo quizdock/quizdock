@@ -28,7 +28,7 @@
 ### 1.4 Contrast
 - On a question or slide background, the two-layer rule of #130 applies (text with a halo; UI on an opaque support with a two-tone edge; local palette through `data-scheme` and the `on-backdrop:` variant).
 - **Field outlines reach 3:1** against the page (WCAG 1.4.11): the `--input` token goes to about `oklch(0.6 0 0)`; `--border` stays for decorative separators.
-- A wrong or inactive answer is **greyed at low contrast, never made transparent**; the right answer keeps its colour and a two-tone ✓ mark.
+- Except for the projected chart below, a wrong or inactive answer is **greyed at low contrast, never made transparent**; the right answer keeps its colour and a two-tone ✓ mark.
 
 ### 1.5 Validation — permissive, constrain only when there is no other choice
 | Level | What | What the author sees |
@@ -79,7 +79,9 @@ The live screens (projection, phones) move between steps; the rest of the app do
 
 ### 2.2 Projection
 - **Top band** (every phase): where the game is ("Question 1 / 10", room, quiz), the clock in the centre, the join reminder (address, PIN, small QR) on the right while the room is open to newcomers.
-- **Stage**: the prompt always at the top, same size at the question and the reveal; at the reveal **the tiles stay in place**, each filled in proportion to its answers with its count and percentage; wrong ones in low-contrast grey.
+- **Stage**: the prompt always at the top, same size at the question and the reveal; the reveal keeps the answer grid in reading order.
+  - For text choices with room above the grid, show a vertical bar per option on a common baseline, scaled to the largest count. Show the count above each bar (including zero) and its shape below. Keep all bars and tiles in their answer colours, percentages on the tiles and a tick and outline on each correct tile. Bars rise only with full motion.
+  - When the question keeps a picture or the chart would crowd the answers or explanation, use the compact gauges: each tile shows its count and percentage, wrong answers in low-contrast grey. Picture choices keep their own layout.
 - **Bottom band**: the room's status in large type ("12 / 14 answered", "9 / 14 found it", "11 ready", "Paused", "Waiting for the host").
 - A real **leaderboard** screen (the top three apart, then score bars down to the tenth, as many as the screen holds); looking back and pause are visible to the room; *Waiting for the host…* is distinct from *Paused*.
 - Only exception to the frame: a **slide** (the author's full-screen composition) keeps just a "Join · PIN" chip.

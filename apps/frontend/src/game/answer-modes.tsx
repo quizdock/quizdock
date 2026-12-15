@@ -10,6 +10,8 @@ import { Input } from '@/components/ui/input';
 import { formatOr } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { capsOf } from '@/steps/step-caps';
+import { answerPicture } from './media/media-frame';
+import { ProjectedChoice } from './projected-choice';
 import { ImageChoiceGrid } from './image-choice';
 import { ClosestList, Distribution, OptionGrid, OptionTiles } from './live-components';
 import { SortableAnswer } from './sortable-answer';
@@ -252,6 +254,9 @@ function PickRoomReveal({
     );
   }
   if (!question.options?.length) return <PickReveal question={question} reveal={reveal} />;
+  if (surface === 'screen' && !answerPicture(question)) {
+    return <ProjectedChoice options={question.options} reveal={reveal} />;
+  }
   const grid = (
     <OptionGrid options={question.options} correctIds={correct} counts={reveal.distribution} />
   );

@@ -6,8 +6,9 @@ import {
   type QuestionStartPayload,
   stepTypes,
 } from '@quiz-dock/contracts';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { MotionRoot } from './motion/motion-root';
 import fr from '../i18n/locales/fr/live.json';
 import {
   type AnswerDraft,
@@ -296,7 +297,10 @@ describe('the answer revealed on the room’s screens', () => {
       <RoomReveal question={question('single_choice')} reveal={reveal()} surface="screen" />,
     );
     expect(counted(projected.container)).toEqual(['true', 'false', 'false']);
-    expect(projected.container.firstElementChild).toHaveClass('w-full', 'text-[1.2em]');
+    expect(projected.container.querySelector('.qd-answers')?.parentElement).toHaveClass(
+      'w-full',
+      'text-[1.2em]',
+    );
     expect(projected.container.querySelector('.qd-distribution')).toBeNull();
     projected.unmount();
     const console_ = render(
@@ -304,6 +308,65 @@ describe('the answer revealed on the room’s screens', () => {
     );
     expect(counted(console_.container)).toEqual(['true', 'false', 'false']);
     expect(console_.container.firstElementChild).toHaveClass('qd-answers');
+  });
+
+  it('compares counts from a common baseline and falls back when the grid needs the space', async () => {
+    let measure!: () => void;
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          measure = callback;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    try {
+      const { container, rerender } = render(
+        <RoomReveal question={question('single_choice')} reveal={reveal()} surface="screen" />,
+        { wrapper: MotionRoot },
+      );
+      const area = container.firstElementChild as HTMLElement;
+      area.style.fontSize = '20px';
+      Object.defineProperties(area, {
+        clientWidth: { value: 800 },
+        clientHeight: { value: 500 },
+      });
+      const tiles = container.querySelector('.qd-answers')!.parentElement!;
+      let height = 200;
+      Object.defineProperty(tiles, 'offsetHeight', { get: () => height });
+      act(() => measure());
+      const chart = () => container.querySelector('.qd-answer-chart');
+      expect([...chart()!.children].map((bar) => bar.textContent)).toEqual(['3', '1', '0']);
+      await waitFor(() =>
+        expect(chart()!.querySelector('.bg-answer-red')).toHaveStyle({ height: '100%' }),
+      );
+      expect(chart()!.querySelector('.bg-answer-yellow')).toHaveStyle({ height: '0%' });
+      expect(tiles.querySelector('[data-color="blue"]')).toHaveAttribute('aria-label', 'Lyon · 1');
+      expect(tiles.querySelector('[data-color="blue"]')).toHaveTextContent('25');
+      expect(tiles.querySelector('[data-color="blue"]')).not.toHaveClass('text-answer-off-text');
+
+      rerender(
+        <RoomReveal
+          question={question('poll')}
+          reveal={reveal({ distribution: {}, correctOptionIds: [] })}
+          surface="screen"
+        />,
+      );
+      expect(chart()).toHaveTextContent('000');
+      await waitFor(() =>
+        expect(chart()!.querySelector('.bg-answer-red')).toHaveStyle({ height: '0%' }),
+      );
+      expect(tiles.querySelector('[data-correct="true"]')).toBeNull();
+
+      height = 410;
+      act(() => measure());
+      expect(chart()).toBeNull();
+      expect(tiles.querySelector('[data-color="blue"]')).toHaveClass('text-answer-off-text');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('pictures stay where they were: fitted to the projection, narrow on the console', () => {
