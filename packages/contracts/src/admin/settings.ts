@@ -591,7 +591,7 @@ export const SETTINGS = {
   QUIZ_STORE_URL: define({
     key: 'QUIZ_STORE_URL',
     description:
-      'Comma-separated registry URLs of the community catalogue. Leave unset or empty to hide the community page and prevent all outgoing store requests. Enabling contacts the listed services from the server: its IP is visible, no user data is sent.',
+      'Comma-separated registry URLs of the community store. Leave unset or empty to hide the community page and prevent all outgoing store requests. Enabling contacts the listed services from the server: its IP is visible, no user data is sent.',
     category: 'network',
     criticality: 'C2',
     schema: list(),
@@ -636,7 +636,7 @@ export const SETTINGS = {
   UPDATE_CHECK: define({
     key: 'UPDATE_CHECK',
     description:
-      "The administration and `quizdock status` say when a newer stable release of QuizDock is out: the server asks GitHub (`api.github.com`) once a day, an hour later after a failure. Nothing is installed: the update stays `./quizdock upgrade`. GitHub sees the server's IP and, in the request's User-Agent, its version; nothing else is sent.",
+      "The administration and `quizdock status` say when a newer stable release of QuizDock is out: the server asks GitHub (`api.github.com`) once a day, an hour later after a failure. Nothing is installed: the update stays `./quizdock upgrade`. Once the instance runs a release, its notes are read once a week too, for the *What’s new* card its hosts and administrators see until they close it. GitHub sees the server's IP and, in the request's User-Agent, its version; nothing else is sent.",
     category: 'network',
     criticality: 'C4',
     schema: flag(),
@@ -694,7 +694,7 @@ export const SETTINGS = {
   STORE_DIR: define({
     key: 'STORE_DIR',
     description:
-      'Where the **catalogue of shared templates** lives: `index.json` plus one folder per template, in the bundle format. Its own volume, like `MEDIA_DIR` — **back it up with the database**, it is not in PostgreSQL. The sample quizzes are seeded here at start.',
+      'Where the **store** of this instance lives: `index.json` plus one folder per quiz, in the bundle format. Its own volume, like `MEDIA_DIR` — **back it up with the database**, it is not in PostgreSQL. The sample quizzes are seeded here at start.',
     category: 'storage',
     criticality: 'C1',
     schema: text(),
