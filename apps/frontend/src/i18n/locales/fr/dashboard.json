@@ -193,7 +193,7 @@
       "inCatalog": "Ce fichier fait partie des médias globaux : le supprimer retire aussi les copies que les animateurs en ont prises, et leurs quiz le perdent. Pour ne plus le proposer sans toucher aux quiz, retirez-le plutôt depuis la vue Global."
     },
     "instance": {
-      "help": "Fournis à tous les animateurs, qui les trouvent sous « Médias globaux » dans leur bibliothèque. Jamais nettoyés ; en retirer un ne casse aucun quiz. Pas de texte alternatif ici : l’hôte l’écrit pour son quiz, dans sa langue.",
+      "help": "Fournis à tous les animateurs, qui les trouvent sous « Médias globaux » dans leur bibliothèque. Jamais nettoyés ; en retirer un ne casse aucun quiz. Pas de texte alternatif ici : l’animateur l’écrit pour son quiz, dans sa langue.",
       "addFailed": "Le média n’a pas pu être ajouté.",
       "empty": "Aucun média global pour l’instant : déposez-en ci-dessus, ou ajoutez-en depuis la vue Tous.",
       "credit": "Crédit (auteur, licence, source)",
