@@ -290,6 +290,7 @@
     "addAnswer": "Přidat odpověď",
     "numericValueLabel": "Cílová hodnota",
     "numericToleranceLabel": "Tolerance ±",
+    "numericToleranceShown": "(Tolerance ± {{value}})",
     "submitUpdate": "Uložit",
     "submitAdd": "Přidat",
     "invalidError": "Neplatná otázka.",

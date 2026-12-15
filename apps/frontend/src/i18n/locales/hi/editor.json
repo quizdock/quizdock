@@ -282,6 +282,7 @@
     "addAnswer": "उत्तर जोड़ें",
     "numericValueLabel": "लक्ष्य मान",
     "numericToleranceLabel": "छूट ±",
+    "numericToleranceShown": "(छूट ± {{value}})",
     "submitUpdate": "सेव करें",
     "submitAdd": "जोड़ें",
     "invalidError": "प्रश्न अमान्य है।",
