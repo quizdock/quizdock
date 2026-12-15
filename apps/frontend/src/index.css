@@ -54,6 +54,8 @@
   --timeline-visual: oklch(0.55 0.2 255);
   --timeline-audio: oklch(0.55 0.14 155);
   --timeline-slide: oklch(0.62 0.12 185);
+  /* An explanation, after the answer: the same green in the step and quiz timelines. */
+  --timeline-explanation: oklch(0.6 0.17 150);
   /* A question's type, by its colour: its icon, and its block in the quiz's timeline. */
   --question-single-choice: oklch(0.55 0.17 262);
   --question-multiple-choice: oklch(0.55 0.17 300);
@@ -128,6 +130,7 @@
   --timeline-visual: oklch(0.72 0.15 255);
   --timeline-audio: oklch(0.75 0.14 155);
   --timeline-slide: oklch(0.7 0.11 185);
+  --timeline-explanation: oklch(0.7 0.17 150);
   --question-single-choice: oklch(0.72 0.14 262);
   --question-multiple-choice: oklch(0.72 0.14 300);
   --question-true-false: oklch(0.72 0.14 145);
@@ -220,6 +223,7 @@
   --color-timeline-visual: var(--timeline-visual);
   --color-timeline-audio: var(--timeline-audio);
   --color-timeline-slide: var(--timeline-slide);
+  --color-timeline-explanation: var(--timeline-explanation);
   --color-answer-red: var(--answer-red);
   --color-answer-blue: var(--answer-blue);
   --color-answer-yellow: var(--answer-yellow);
