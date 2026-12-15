@@ -304,6 +304,24 @@
           "administration": false
         },
         {
+          "key": "RESTORE_POINTS_DIR",
+          "default": "`/data/restore-points` (Compose); unset in the standalone image",
+          "level": "C1",
+          "description": "Where the restore points `quizdock upgrade` keeps are mounted, read and written by the administration (list, delete, download, upload). Set by the Compose files; unset, the administration shows none.",
+          "accepts": "a path",
+          "applies": "restart",
+          "administration": false
+        },
+        {
+          "key": "QUIZDOCK_RESTORE_POINTS",
+          "default": "`0`",
+          "level": "C1",
+          "description": "How many restore points `quizdock upgrade` keeps, in `backups/restore-points/`: an upgrade that changes the release keeps its backup there, named after the release it leaves, and deletes the older ones once the new release runs. `quizdock rollback` goes back through one: the database, media and store as they were, what was entered since lost. Files unchanged since the previous point are hard links, not copies. `0`: none, the upgrade keeps a plain backup. Compose modes only; the administration reads it to say so.",
+          "accepts": "a number of restore points",
+          "applies": "restart",
+          "administration": false
+        },
+        {
           "key": "SAMPLES_DIR",
           "default": "`/app/samples` (images)",
           "level": "C1",

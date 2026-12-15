@@ -1,0 +1,178 @@
+import { randomBytes } from 'node:crypto';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  PayloadTooLargeException,
+  UnprocessableEntityException,
+} from '@nestjs/common';
+import { type EnteredSince, type RestorePointsStatus, SETTINGS } from '@quiz-dock/contracts';
+import { z } from 'zod';
+import { PrismaService } from '../../prisma/prisma.service';
+import { RedisService } from '../../redis/redis.service';
+import {
+  deletePoint,
+  diskOf,
+  listPoints,
+  POINT_NAME,
+  receiveArchive,
+  RestorePointError,
+} from '../restore-points/restore-points';
+import { settings } from '../settings/settings.service';
+import { type AdminOperation, defineOperation, done, OperationError } from './operation';
+
+/** A download is fetched by its ticket within this time, once. */
+export const TICKET_TTL_S = 60;
+export const ticketKey = (ticket: string) => `restore-points:ticket:${ticket}`;
+/** The largest archive the browser sends; a larger one is copied on the server. */
+export const UPLOAD_MAX_BYTES = 256 * 1024 * 1024;
+/** What an upload leaves free on the disk, at least. */
+const FREE_MARGIN = 0.1;
+
+const name = z.string().regex(POINT_NAME);
+
+/** The folder of the restore points, when the Compose files mount it. */
+export const restorePointsDir = (): string | null =>
+  settings.get(SETTINGS.RESTORE_POINTS_DIR) || null;
+
+/** A refusal of the library, as the API answers it (its code for the page's message). */
+function refusal(err: unknown): never {
+  if (!(err instanceof RestorePointError)) throw err;
+  const body = { code: err.code };
+  switch (err.code) {
+    case 'restore_points.not_found':
+      throw new NotFoundException(body);
+    case 'restore_points.exists':
+      throw new ConflictException(body);
+    case 'restore_points.no_room':
+      throw new PayloadTooLargeException(body);
+    default:
+      throw new UnprocessableEntityException(body);
+  }
+}
+
+/**
+ * The restore points in the administration (SPECIFICATIONS-ROLLBACK §7, lots 2
+ * and 3): listed with what going back through each loses, deleted, downloaded
+ * as a signed archive, received back. The rollback itself stays a terminal
+ * command: nothing here starts one.
+ */
+@Injectable()
+export class RestorePointsOperations {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly redis: RedisService,
+  ) {}
+
+  /** What was entered since a date: what a rollback through a point taken then loses. */
+  private async since(at: Date): Promise<EnteredSince> {
+    const after = { gt: at };
+    const [quizzesChanged, quizzesCreated, sessions, accounts, media] = await Promise.all([
+      this.prisma.quiz.count({ where: { updatedAt: after } }),
+      this.prisma.quiz.count({ where: { createdAt: after } }),
+      this.prisma.gameSessionLog.count({ where: { startedAt: after } }),
+      this.prisma.user.count({ where: { createdAt: after } }),
+      this.prisma.mediaAsset.count({ where: { createdAt: after } }),
+    ]);
+    return { quizzesChanged, quizzesCreated, sessions, accounts, media };
+  }
+
+  async status(): Promise<RestorePointsStatus> {
+    const keep = settings.get(SETTINGS.QUIZDOCK_RESTORE_POINTS);
+    if (settings.get(SETTINGS.QUIZDOCK_FLAVOR) === 'standalone') {
+      return { state: 'standalone', keep: 0, points: [], disk: null };
+    }
+    const root = restorePointsDir();
+    if (!root) return { state: 'off', keep, points: [], disk: null };
+    const points = await Promise.all(
+      (await listPoints(root)).map(async (p) => ({
+        name: p.name,
+        release: p.release,
+        tag: p.tag,
+        takenAt: p.takenAt.toISOString(),
+        bytes: p.bytes,
+        ownBytes: p.ownBytes,
+        since: await this.since(p.takenAt),
+      })),
+    );
+    return { state: keep > 0 ? 'on' : 'off', keep, points, disk: await diskOf(root) };
+  }
+
+  private root(): string {
+    const root = restorePointsDir();
+    if (!root) throw new OperationError('not_found', 'No restore points on this instance.');
+    return root;
+  }
+
+  list(): AdminOperation[] {
+    return [
+      defineOperation({
+        id: 'restore-points.list',
+        domain: 'instance',
+        category: 'health',
+        effect: 'read',
+        summary:
+          'The restore points upgrades kept, with what going back through each loses, and the disk they are on.',
+        params: z.object({}),
+        run: async () => done(await this.status()),
+      }),
+      defineOperation({
+        id: 'restore-points.delete',
+        domain: 'instance',
+        category: 'health',
+        effect: 'destructive',
+        summary:
+          'Deletes a restore point: going back to its release through it is no longer possible.',
+        describe: ({ name }) =>
+          `Delete the restore point ${name}: going back to ${POINT_NAME.exec(name)?.[3] ?? 'its release'} through it is no longer possible.`,
+        params: z.object({ name }),
+        run: async (_ctx, { name }) => {
+          await deletePoint(this.root(), name).catch(refusal);
+          return done();
+        },
+      }),
+      defineOperation({
+        id: 'restore-points.download',
+        domain: 'instance',
+        category: 'health',
+        // It hands the whole database out: audited as a change is.
+        effect: 'write',
+        summary:
+          'A one-time link to download a restore point as an archive signed by this instance (the environment left out).',
+        params: z.object({ name }),
+        run: async (_ctx, { name }) => {
+          const points = await listPoints(this.root());
+          if (!points.some((p) => p.name === name))
+            refusal(new RestorePointError('restore_points.not_found'));
+          const ticket = randomBytes(24).toString('base64url');
+          await this.redis.set(ticketKey(ticket), name, 'EX', TICKET_TTL_S);
+          return done({ ticket, expiresInS: TICKET_TTL_S });
+        },
+      }),
+      defineOperation({
+        id: 'restore-points.upload',
+        domain: 'instance',
+        category: 'health',
+        effect: 'write',
+        summary:
+          'Takes back a restore point this instance downloaded, if its signature checks out and the disk has the room.',
+        params: z.object({ archive: z.string().optional() }),
+        upload: {
+          param: 'archive',
+          maxBytes: () => UPLOAD_MAX_BYTES,
+          tooLarge: 'restore_points.too_large',
+        },
+        timeoutMs: 10 * 60_000,
+        run: async (ctx) => {
+          const file = ctx.attachments.file as { buffer: Buffer } | undefined;
+          if (!file) throw new OperationError('invalid_params', 'An archive is needed.');
+          const root = this.root();
+          const disk = await diskOf(root);
+          const room = disk ? Math.max(0, disk.freeBytes - disk.totalBytes * FREE_MARGIN) : 0;
+          const got = await receiveArchive(root, file.buffer, room).catch(refusal);
+          return done(got);
+        },
+      }),
+    ];
+  }
+}

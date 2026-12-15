@@ -110,10 +110,13 @@ On the server, in the instance's folder:
 ./quizdock doctor            # checks the configuration, database, migrations, Redis, folders, OIDC
 ./quizdock backup            # database dump + media + store + .env
 ./quizdock upgrade 0.13.1    # backup, pull, restart with the migrations, then doctor
+./quizdock rollback 0.13.0   # back to the release an upgrade left, through its restore point
 ```
 
 A newer release is also announced in the web administration, with its notes and the
-command to run. Nothing is installed from the web. Details:
+command to run. Nothing is installed from the web. With `QUIZDOCK_RESTORE_POINTS` above
+`0`, each upgrade that changes the release keeps a restore point; the administration lists
+them, with what going back loses, and downloads, deletes or takes them back. Details:
 [CLI](https://quizdock.github.io/docs/operator/cli/) ·
 [upgrade](https://quizdock.github.io/docs/operator/upgrade/).
 

@@ -17,6 +17,7 @@ import type { AdminOperation } from './operations/operation';
 import { SettingsOperations } from './operations/settings.operations';
 import { StatsOperations } from './operations/stats.operations';
 import { VersionOperations } from './operations/version.operations';
+import { RestorePointsOperations } from './operations/restore-points.operations';
 import { AccountsOperations } from './operations/accounts.operations';
 import { LookOperations } from './operations/look.operations';
 import { LookModule } from '../look/look.module';
@@ -37,6 +38,7 @@ const OPERATION_GROUPS = [
   StatsOperations,
   AccountsOperations,
   VersionOperations,
+  RestorePointsOperations,
   LookOperations,
 ];
 

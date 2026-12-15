@@ -705,6 +705,33 @@ export const SETTINGS = {
     applies: 'restart',
     overridable: false,
   }),
+  RESTORE_POINTS_DIR: define({
+    key: 'RESTORE_POINTS_DIR',
+    description:
+      'Where the restore points `quizdock upgrade` keeps are mounted, read and written by the administration (list, delete, download, upload). Set by the Compose files; unset, the administration shows none.',
+    category: 'storage',
+    criticality: 'C1',
+    schema: text(),
+    accepts: 'a path',
+    default: null as string | null,
+    defaultText: '`/data/restore-points` (Compose); unset in the standalone image',
+    allowEmpty: true,
+    applies: 'restart',
+    overridable: false,
+  }),
+  QUIZDOCK_RESTORE_POINTS: define({
+    key: 'QUIZDOCK_RESTORE_POINTS',
+    description:
+      'How many restore points `quizdock upgrade` keeps, in `backups/restore-points/`: an upgrade that changes the release keeps its backup there, named after the release it leaves, and deletes the older ones once the new release runs. `quizdock rollback` goes back through one: the database, media and store as they were, what was entered since lost. Files unchanged since the previous point are hard links, not copies. `0`: none, the upgrade keeps a plain backup. Compose modes only; the administration reads it to say so.',
+    category: 'storage',
+    criticality: 'C1',
+    schema: number(),
+    bounds: z.number().int().min(0).max(50),
+    accepts: 'a number of restore points',
+    default: 0,
+    applies: 'restart',
+    overridable: false,
+  }),
   SAMPLES_DIR: define({
     key: 'SAMPLES_DIR',
     description:
@@ -1092,14 +1119,6 @@ export const DEPLOYMENT_VARIABLES: DeploymentVariable[] = [
     criticality: 'C1',
     defaultText: '`compose`',
     description: 'What the `quizdock` script runs: `compose`, `standalone` or `full`.',
-  },
-  {
-    key: 'QUIZDOCK_RESTORE_POINTS',
-    readBy: 'script',
-    criticality: 'C1',
-    defaultText: '`0`',
-    description:
-      'How many restore points `quizdock upgrade` keeps, in `backups/restore-points/`: an upgrade that changes the release keeps its backup there, named after the release it leaves, and deletes the older ones once the new release runs. `quizdock rollback` goes back through one: the database, media and store as they were, what was entered since lost. Files unchanged since the previous point are hard links, not copies. `0`: none, the upgrade keeps a plain backup. Compose modes only.',
   },
   {
     key: 'QUIZDOCK_PREVIOUS_TAG',
