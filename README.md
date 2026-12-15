@@ -134,7 +134,9 @@ administration. [Administration](https://quizdock.github.io/docs/admin/overview/
   in step; each player gets a generated [Multiavatar](https://multiavatar.com) avatar.
 - **Made for the big screen** — bright, high-contrast projection screens, with
   separate projection and control windows; manual or automatic pacing.
-- **A real quiz builder** — eight question types (single/multi choice, true-false,
+- **A real quiz builder** — the steps beside the open one, its preview and its fields side
+  by side on a wide screen, a click on the preview to edit what it shows, a new step picked
+  by type and layout from one dialog; eight question types (single/multi choice, true-false,
   text, numeric, reorder, poll, and image choice — pictures as the answers), images with
   alternative text, Markdown everywhere, content
   slides between questions, backgrounds, answer explanations at the reveal. Each step's
@@ -160,7 +162,9 @@ administration. [Administration](https://quizdock.github.io/docs/admin/overview/
 - **Hints** — a question can carry a hint, a text, a picture, a sound or a video, revealed
   to the whole room at its place on the timeline; the answers given after it lose a share
   of the question's points, set per question, never the streak bonus. The host switches
-  hints off or on during the game and hides or replays them on the projection.
+  hints off or on during the game and hides or replays them on the projection. A choice
+  question can carry a 50:50 too: at its time, it strikes wrong answers the author marked,
+  never every wrong one, with its own share of the points.
 - **Scoring that rewards speed** — time-weighted points, streak bonuses, the standings
   after each question, final podium; per-question rules (*closest answer wins*, partial
   credit, typo-tolerant text, double or fixed points).

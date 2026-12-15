@@ -44,7 +44,10 @@ from this origin only, no frames, plus a logo served elsewhere (`APP_LOGO_URL`).
 OIDC provider needs no exception: the backend talks to it, the browser only navigates
 there. No
 inline script and no `eval`; `'wasm-unsafe-eval'` and `blob:` workers for the in-browser
-media converter; `object-src 'none'`, `frame-ancestors 'self'`. The API (`/api`, Swagger
+media converter; `img-src https:` (the Markdown editor may show a web image while it
+is typed; the rendered Markdown keeps the application's own media only);
+`connect-src` adds the public demo's statistics endpoint (`DEMO_STATS_URL`) when
+`DEMO_MODE` and `DEMO_STATS_TOKEN` are set; `object-src 'none'`, `frame-ancestors 'self'`. The API (`/api`, Swagger
 included) and the socket are left out. What stays loose, and why, is in
 [`../tech-debt.md`](../tech-debt.md).
 

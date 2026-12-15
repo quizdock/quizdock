@@ -75,7 +75,7 @@ are drawn through a mask (`ShapeIcon`). A step without a background of its own i
 on the theme's (`themeBackdrop`); a plain white background with dark text is the page
 itself, so Classic draws nothing.
 
-A step's own background (`background_style` on `question` and `slide`) is laid the
+A step's own background (`background_style` on `step`) is laid the
 same way: a picture by its mode, a gradient, or a plain colour.
 
 ## Accessibility

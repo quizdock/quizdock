@@ -122,8 +122,9 @@ Before that measure, the analysis read the code:
 - It multiplies the **rooms** an instance holds, **not the players of one
   room**: a room's actions must stay in order, or the locks and the sync break.
 - Days of work. Worth it only if several large rooms at once on one instance
-  become a need. The load test would first get a multi-room mode to decide on
-  figures.
+  become a need. The load test has a multi-room mode (`load-test.mjs --rooms`):
+  60 rooms of 30 on one core stay under 100 ms at the p95
+  ([load testing](load-testing.md)).
 
 ### Not planned
 
@@ -140,7 +141,7 @@ Before that measure, the analysis read the code:
 3. ~~3.0.~~ Done (lot 5b). ~~3.3.~~ Done.
 4. ~~The sizing table measured again and published in the
    [sizing guide](https://quizdock.github.io/docs/operator/sizing/).~~ Done, measured cold, 3.0 included.
-5. 3.4 only on a confirmed need, after a multi-room measure.
+5. 3.4 only on a confirmed need (the multi-room measure is done).
 
 ## 5. Also noted
 
