@@ -10,6 +10,10 @@
 Status: **draft** (2026-12-15). Nothing is built. The estimates are the author's, in working days for one
 developer, and are not commitments. The open points of §10 come before any code.
 
+**Not to be started yet** (maintainer's decision, 2026-12-16). This work begins only once QuizDock has had a
+stable version for several weeks. It is a precondition, not a preference: the slots and their data become a
+promise to plugin authors, and a base still moving under them would break every plugin at each release.
+
 ---
 
 ## 1. Why
@@ -325,6 +329,9 @@ settings, tab *Screens*, for the answers revealed.
 ---
 
 ## 11. Lots and milestones
+
+**Precondition for every lot, lot 0 included**: a version of QuizDock that has been stable for several weeks (see
+the status at the head of this brief).
 
 Each lot is a branch from `dev`, merged once green. Lots 1 and 2 change no screen. A lot with a new screen starts
 with a mock the maintainer validates.
