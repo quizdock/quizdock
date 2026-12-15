@@ -18,7 +18,7 @@
     "empty": "Le quiz ne comporte aucune question.",
     "requires_question": "Un quiz doit comporter au moins une question pour passer à « prêt » (RG-02).",
     "transition_forbidden": "Transition d’état interdite : {{from}} → {{target}}.",
-    "in_use": "Ce quiz est en cours dans un salon : fermez d’abord le salon.",
+    "in_use": "Ce quiz est en cours dans un salon : fermez d’abord le salon.",
     "item_not_in_quiz": "Cet élément n’appartient plus à ce quiz : rechargez la page.",
     "reorder_incomplete": "L’ordre envoyé ne contient pas tous les éléments : rechargez la page et réessayez.",
     "incomplete_one": "1 étape est inachevée : complétez-la pour publier le quiz.",
@@ -82,7 +82,7 @@
     "too_long": "Trop long pour tenir dans la limite de {{maxMb}} Mo de ce type de média, même compressé. Raccourcissez-le d’abord.",
     "canceled": "Conversion annulée.",
     "in_use": "Ce média est encore utilisé par un quiz ou une partie : retirez-le d’abord de là.",
-    "playing": "Un salon joue ce média en ce moment : réessayez une fois qu’il sera fermé.",
+    "playing": "Un salon joue ce média en ce moment : réessayez une fois qu’il sera fermé.",
     "not_adopted_yet": "Ce fichier est en cours de déplacement vers le stockage partagé : réessayez dans un instant.",
     "embed_bounds": "Le début et la fin de la vidéo ne vont pas : la fin doit venir après le début."
   },
