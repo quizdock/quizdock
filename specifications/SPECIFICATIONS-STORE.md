@@ -185,8 +185,8 @@ specification.
 
 ### 4.7 Opening
 
-- [ ] `quizdock-store-samples` added to `registry.json`.
-- [ ] "Submissions are not open yet" and "(in preparation)" removed from the store's repositories.
+- [x] `quizdock-store-samples` added to `registry.json`.
+- [x] "Submissions are not open yet" and "(in preparation)" removed from the store's repositories.
 - [x] quizdock-store's specification says `QUIZ_STORE_URL` is off by default, and the value that turns it on.
 - [ ] The `/store` page online; the store mentioned on the website and in the README, as what a host gains (no
   protocol names there).
