@@ -1,4 +1,4 @@
-import { Check, Globe } from 'lucide-react';
+import { Check, Languages } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Popover } from '@/components/ui/popover';
 import { Select } from '@/components/ui/select';
@@ -12,7 +12,10 @@ export function LanguageMenuRow() {
   const { language, set } = usePersonalLanguage();
   return (
     <label className="flex items-center justify-between gap-3 px-2 py-1.5 text-sm">
-      <span>{t('nav.language')}</span>
+      <span className="flex items-center gap-2">
+        <Languages aria-hidden className="size-4" />
+        {t('nav.language')}
+      </span>
       <Select
         className="h-8 w-auto max-w-48"
         value={language ?? ''}
@@ -32,10 +35,10 @@ export function LanguageMenuRow() {
 }
 
 /**
- * A globe in the bar, for someone without an account (and a player in a game): the
+ * The language sign (文A) in the bar, for someone without an account (and a player in a game): the
  * languages in their own words, the one shown ticked.
  */
-export function LanguageGlobe({ className }: { className?: string }) {
+export function LanguageButton({ className }: { className?: string }) {
   const { t, i18n } = useTranslation('auth');
   const { set } = usePersonalLanguage();
   const shown = i18n.language;
@@ -55,7 +58,7 @@ export function LanguageGlobe({ className }: { className?: string }) {
             className,
           )}
         >
-          <Globe aria-hidden className="size-4" />
+          <Languages aria-hidden className="size-4" />
           <span className="uppercase">{shown}</span>
         </button>
       )}

@@ -7,7 +7,7 @@ import { BrandLogo } from '@/components/brand-logo';
 import { useAuth } from '../auth/auth-context';
 import { useInterfaceLanguage } from '../i18n/interface-language';
 import { usePersonalLanguage } from '@/lib/personal-language';
-import { LanguageGlobe } from '@/components/language-switch';
+import { LanguageButton } from '@/components/language-switch';
 import { APP_NAME, getDemo } from '../config';
 import { cn } from '@/lib/utils';
 import { useParticipantViewport } from '@/lib/use-participant-viewport';
@@ -133,7 +133,7 @@ export function RootLayout() {
           )}
           {shell === 'participant' ? (
             <span className="flex flex-wrap items-center gap-2">
-              <LanguageGlobe />
+              <LanguageButton />
               {/* Filled by the player page (avatar, nickname, Leave) through a portal. */}
               <div id="participant-topbar" className="flex items-center gap-2" />
             </span>
@@ -147,7 +147,7 @@ export function RootLayout() {
             />
           ) : (
             <span className="flex items-center gap-3">
-              <LanguageGlobe />
+              <LanguageButton />
               <Link to="/login" className="text-sm hover:underline">
                 {t('nav.loginLink')}
               </Link>
