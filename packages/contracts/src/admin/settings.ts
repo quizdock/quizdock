@@ -1094,6 +1094,22 @@ export const DEPLOYMENT_VARIABLES: DeploymentVariable[] = [
     description: 'What the `quizdock` script runs: `compose`, `standalone` or `full`.',
   },
   {
+    key: 'QUIZDOCK_RESTORE_POINTS',
+    readBy: 'script',
+    criticality: 'C1',
+    defaultText: '`0`',
+    description:
+      'How many restore points `quizdock upgrade` keeps, in `backups/restore-points/`: an upgrade that changes the release keeps its backup there, named after the release it leaves, and deletes the older ones once the new release runs. `quizdock rollback` goes back through one: the database, media and store as they were, what was entered since lost. Files unchanged since the previous point are hard links, not copies. `0`: none, the upgrade keeps a plain backup. Compose modes only.',
+  },
+  {
+    key: 'QUIZDOCK_PREVIOUS_TAG',
+    readBy: 'script',
+    criticality: 'C1',
+    defaultText: 'written by `quizdock upgrade`',
+    description:
+      'The image tag the last upgrade left: what `quizdock rollback` goes back to when given none. Removed by the rollback.',
+  },
+  {
     key: 'QUIZDOCK_IAM',
     readBy: 'script',
     criticality: 'C1',
