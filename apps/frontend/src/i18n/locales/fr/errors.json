@@ -81,7 +81,7 @@
     "cannot_convert_audio": "Ce navigateur ne sait pas convertir cet audio en AAC. Essayez un autre navigateur, ou convertissez-le d’abord avec Audacity (audacityteam.org).",
     "too_long": "Trop long pour tenir dans la limite de {{maxMb}} Mo de ce type de média, même compressé. Raccourcissez-le d’abord.",
     "canceled": "Conversion annulée.",
-    "in_use": "Ce média est encore utilisé par un quiz ou une partie : retirez-le d’abord de là.",
+    "in_use": "Ce média est encore utilisé par un quiz ou une session : retirez-le d’abord de là.",
     "playing": "Un salon joue ce média en ce moment : réessayez une fois qu’il sera fermé.",
     "not_adopted_yet": "Ce fichier est en cours de déplacement vers le stockage partagé : réessayez dans un instant.",
     "embed_bounds": "Le début et la fin de la vidéo ne vont pas : la fin doit venir après le début."
