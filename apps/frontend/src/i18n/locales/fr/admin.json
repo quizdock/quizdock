@@ -104,7 +104,7 @@
   },
   "appliesHelp": {
     "live": "À sa prochaine utilisation : un quiz en cours la suit.",
-    "next-room": "Dans les salons ouverts après la modification ; un salon en cours garde la sienne.",
+    "next-room": "Dans les salons ouverts après la modification ; un salon en cours garde la sienne.",
     "restart": "Lu une seule fois au démarrage : l’instance doit redémarrer."
   },
   "readOnly": {
@@ -446,7 +446,7 @@
     "noLinks": "Aucune médiathèque : l’éditeur n’en affiche aucune (une instance sans Internet).",
     "saved": {
       "live": "Enregistré : s’applique dès maintenant.",
-      "next-room": "Enregistré : s’applique aux salons ouverts à partir de maintenant.",
+      "next-room": "Enregistré : s’applique aux salons ouverts à partir de maintenant.",
       "restart": "Enregistré : s’applique au prochain redémarrage."
     }
   },
