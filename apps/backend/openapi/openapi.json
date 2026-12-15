@@ -118,6 +118,32 @@
         ]
       }
     },
+    "/api/v1/me/whats-new": {
+      "get": {
+        "operationId": "MeController_whatsNew",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsNewResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
     "/api/v1/auth/config": {
       "get": {
         "operationId": "AuthConfigController_config",
@@ -3760,6 +3786,10 @@
               "timeline",
               "list"
             ]
+          },
+          "whatsNewSeen": {
+            "type": "string",
+            "maxLength": 40
           }
         }
       },
@@ -3789,9 +3819,65 @@
               null
             ],
             "nullable": true
+          },
+          "whatsNewSeen": {
+            "type": "string",
+            "maxLength": 40,
+            "nullable": true
           }
         },
         "additionalProperties": false
+      },
+      "WhatsNewResponseDto": {
+        "type": "object",
+        "properties": {
+          "news": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "string"
+              },
+              "publishedAt": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "announcement": {
+                "type": "string"
+              },
+              "highlights": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "lead": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "lead",
+                    "text"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "version",
+              "publishedAt",
+              "url",
+              "announcement",
+              "highlights"
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "news"
+        ]
       },
       "AuthConfigDto": {
         "type": "object",

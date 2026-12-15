@@ -1,0 +1,561 @@
+{
+  "format": "quizdock/quiz",
+  "version": 11,
+  "quiz": {
+    "title": "Discover Czechia",
+    "slug": "discover-czechia",
+    "description": "Sample quiz — geography, history and culture of Czechia.",
+    "language": "en",
+    "license": "CC-BY-4.0",
+    "tags": [
+      "geography",
+      "history",
+      "culture",
+      "czechia"
+    ],
+    "revision": 1,
+    "feedbackEnabled": true,
+    "cover": null
+  },
+  "steps": [
+    {
+      "type": "slide",
+      "layout": "welcome",
+      "zones": {
+        "title": "{title}",
+        "text": "Quick questions about *Česko* — from Prague’s bridges to the hills of Moravia."
+      },
+      "background": {
+        "image": "media/prague.webp",
+        "textTone": "light"
+      },
+      "textOutline": true
+    },
+    {
+      "type": "single_choice",
+      "prompt": "What is the capital of Czechia?",
+      "mediaPosition": "behind",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/prague-castle.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Prague is also the largest city; Bratislava is the capital of Slovakia."
+          }
+        }
+      ],
+      "options": [
+        {
+          "text": "Brno",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": false
+        },
+        {
+          "text": "Prague",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": true
+        },
+        {
+          "text": "Bratislava",
+          "color": "blue",
+          "shape": "diamond",
+          "isCorrect": false
+        },
+        {
+          "text": "Ostrava",
+          "color": "yellow",
+          "shape": "circle",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "type": "true_false",
+      "prompt": "Czechia has no coastline.",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Czechia is landlocked, between Germany, Poland, Slovakia and Austria."
+          }
+        }
+      ],
+      "options": [
+        {
+          "text": "True",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": true
+        },
+        {
+          "text": "False",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "type": "numeric",
+      "prompt": "In which year did Czechoslovakia split into Czechia and Slovakia?",
+      "config": {
+        "timeLimitS": 15,
+        "pointsMode": "standard",
+        "scoring": "standard",
+        "numericValue": 1993,
+        "numericTolerance": 0
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The split took effect on 1 January 1993, peacefully — the “Velvet Divorce”."
+          }
+        }
+      ]
+    },
+    {
+      "type": "image_choice",
+      "prompt": "Which of these is the Charles Bridge in Prague?",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The Charles Bridge, begun in 1357, is lined with thirty statues."
+          }
+        }
+      ],
+      "options": [
+        {
+          "media": "media/ponte-vecchio.webp",
+          "alt": "A bridge lined with small houses over a green river",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": false
+        },
+        {
+          "media": "media/tower-bridge.webp",
+          "alt": "A bridge between two tall towers linked by high walkways",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false
+        },
+        {
+          "media": "media/charles-bridge.webp",
+          "alt": "A stone bridge lined with statues, with a gate tower at its end",
+          "color": "blue",
+          "shape": "diamond",
+          "isCorrect": true
+        },
+        {
+          "media": "media/stari-most.webp",
+          "alt": "A single high stone arch over a fast river",
+          "color": "yellow",
+          "shape": "circle",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "prompt": "Which of these famous people were born in what is now Czechia?",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "partial"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Beethoven was born in Bonn, in today’s Germany; Freud was born in Příbor, in Moravia."
+          }
+        }
+      ],
+      "options": [
+        {
+          "text": "Franz Kafka",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": true
+        },
+        {
+          "text": "Antonín Dvořák",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": true
+        },
+        {
+          "text": "Ludwig van Beethoven",
+          "color": "blue",
+          "shape": "diamond",
+          "isCorrect": false
+        },
+        {
+          "text": "Sigmund Freud",
+          "color": "yellow",
+          "shape": "circle",
+          "isCorrect": true
+        }
+      ]
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which river flows through Prague?",
+      "mediaPosition": "right",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "lenient"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/vltava.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The Vltava, Moldau in German, is Czechia’s longest river."
+          }
+        }
+      ],
+      "acceptedAnswers": [
+        "Vltava",
+        "Moldau"
+      ]
+    },
+    {
+      "type": "slide",
+      "layout": "titleTextMedia",
+      "zones": {
+        "title": "Český Krumlov",
+        "text": "A castle town on a bend of the Vltava, on UNESCO’s World Heritage List since 1992."
+      },
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#1e40af",
+            "#172554"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true,
+      "mediaPosition": "bottom",
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/krumlov.webp"
+        }
+      ]
+    },
+    {
+      "type": "single_choice",
+      "prompt": "What is the currency of Czechia?",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "hint",
+          "offsetS": 10,
+          "data": {
+            "text": "Its name means “crown”.",
+            "penaltyPct": 25
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Czechia pays in Czech koruna; it has not adopted the euro."
+          }
+        }
+      ],
+      "options": [
+        {
+          "text": "Euro",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": false
+        },
+        {
+          "text": "Złoty",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false
+        },
+        {
+          "text": "Forint",
+          "color": "blue",
+          "shape": "diamond",
+          "isCorrect": false
+        },
+        {
+          "text": "Koruna",
+          "color": "yellow",
+          "shape": "circle",
+          "isCorrect": true
+        }
+      ]
+    },
+    {
+      "type": "ordering",
+      "prompt": "Order these Czech cities from west to east.",
+      "config": {
+        "timeLimitS": 30,
+        "pointsMode": "standard",
+        "scoring": "partial"
+      },
+      "options": [
+        {
+          "text": "Brno",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": false,
+          "correctOrderIndex": 2
+        },
+        {
+          "text": "Plzeň",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false,
+          "correctOrderIndex": 0
+        },
+        {
+          "text": "Ostrava",
+          "color": "blue",
+          "shape": "diamond",
+          "isCorrect": false,
+          "correctOrderIndex": 3
+        },
+        {
+          "text": "Prague",
+          "color": "yellow",
+          "shape": "circle",
+          "isCorrect": false,
+          "correctOrderIndex": 1
+        }
+      ]
+    },
+    {
+      "type": "single_choice",
+      "prompt": "Which Czech composer wrote the symphony “From the New World”?",
+      "mediaPosition": "left",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "double",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/dvorak.webp"
+        },
+        {
+          "kind": "fifty",
+          "offsetS": 13,
+          "data": {
+            "penaltyPct": 50
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Dvořák wrote his Ninth Symphony in 1893, while he lived in the United States."
+          }
+        }
+      ],
+      "options": [
+        {
+          "text": "Bedřich Smetana",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": false
+        },
+        {
+          "text": "Antonín Dvořák",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": true
+        },
+        {
+          "text": "Leoš Janáček",
+          "color": "blue",
+          "shape": "diamond",
+          "isCorrect": false,
+          "struck": true
+        },
+        {
+          "text": "Gustav Mahler",
+          "color": "yellow",
+          "shape": "circle",
+          "isCorrect": false,
+          "struck": true
+        }
+      ]
+    },
+    {
+      "type": "true_false",
+      "prompt": "The word “robot” comes from a Czech play.",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "It first appeared in Karel Čapek’s play *R.U.R.*, in 1920; his brother Josef coined it."
+          }
+        }
+      ],
+      "options": [
+        {
+          "text": "True",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": true
+        },
+        {
+          "text": "False",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "type": "poll",
+      "prompt": "Which Czech experience would you pick?",
+      "config": {
+        "timeLimitS": 15,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "options": [
+        {
+          "text": "Prague’s Old Town",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": false
+        },
+        {
+          "text": "Český Krumlov",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false
+        },
+        {
+          "text": "Bohemian Switzerland",
+          "color": "blue",
+          "shape": "diamond",
+          "isCorrect": false
+        },
+        {
+          "text": "The spa towns of West Bohemia",
+          "color": "yellow",
+          "shape": "circle",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "type": "slide",
+      "layout": "titleTwoColumns",
+      "zones": {
+        "title": "Czech inventions",
+        "columns": [
+          {
+            "text": "**Soft contact lenses** — made by Otto Wichterle in 1961."
+          },
+          {
+            "text": "**Sugar cubes** — first pressed in Dačice in 1843."
+          }
+        ]
+      },
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#1e40af",
+            "#172554"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true
+    }
+  ],
+  "media": {
+    "media/prague.webp": {
+      "name": "prague.webp",
+      "alt": "Prague Castle and the Lesser Town above the Vltava",
+      "credit": "Angela Stefanoni · CC BY 3.0 · Wikimedia Commons"
+    },
+    "media/prague-castle.webp": {
+      "name": "prague-castle.webp",
+      "alt": "The Gothic towers of the Old Town Square in Prague",
+      "credit": "Giorgio Galeotti · CC BY 4.0 · Wikimedia Commons"
+    },
+    "media/ponte-vecchio.webp": {
+      "name": "ponte-vecchio.webp",
+      "alt": "A bridge lined with small houses over a green river",
+      "credit": "Greg_FOT · CC BY 2.0 · Wikimedia Commons"
+    },
+    "media/tower-bridge.webp": {
+      "name": "tower-bridge.webp",
+      "alt": "A bridge between two tall towers linked by high walkways",
+      "credit": "GillyBerlin · CC BY 2.0 · Wikimedia Commons"
+    },
+    "media/charles-bridge.webp": {
+      "name": "charles-bridge.webp",
+      "alt": "A stone bridge lined with statues, with a gate tower at its end",
+      "credit": "Estec GmbH, Billig Hotel in Prag · CC BY 3.0 · Wikimedia Commons"
+    },
+    "media/stari-most.webp": {
+      "name": "stari-most.webp",
+      "alt": "A single high stone arch over a fast river",
+      "credit": "Ptibi · CC BY 3.0 · Wikimedia Commons"
+    },
+    "media/vltava.webp": {
+      "name": "vltava.webp",
+      "alt": "Towers and domes of Prague along the river bank",
+      "credit": "Jim Linwood · CC BY 2.0 · Wikimedia Commons"
+    },
+    "media/krumlov.webp": {
+      "name": "krumlov.webp",
+      "alt": "The castle tower of Český Krumlov above the old town at dusk",
+      "credit": "Marco Almbauer · Public domain · Wikimedia Commons"
+    },
+    "media/dvorak.webp": {
+      "name": "dvorak.webp",
+      "alt": "Antonín Dvořák, bearded, in a portrait photograph",
+      "credit": "Unknown author · Public domain · Wikimedia Commons"
+    }
+  }
+}

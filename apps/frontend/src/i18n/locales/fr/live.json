@@ -578,7 +578,7 @@
   },
   "media": {
     "enableSound": "Activer le son",
-    "unlockHint": "Cliquez n’importe où dans cette fenêtre : le navigateur n’autorise le son qu’après un clic ici même, pas dans la console. Une fois suffit pour tout le salon.",
+    "unlockHint": "Cliquez n’importe où dans cette fenêtre : le navigateur n’autorise le son qu’après un clic ici même, pas dans la console. Une fois suffit pour tout le salon.",
     "soundBlocked": "Son bloqué par le navigateur",
     "videoMuted": "Vidéo lancée sans le son (bloqué par le navigateur)",
     "slow": "Le média n’est pas encore chargé…",

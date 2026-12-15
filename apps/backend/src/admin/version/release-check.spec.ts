@@ -1,5 +1,7 @@
 import {
   CHECK_EVERY_S,
+  NOTES_KEPT_S,
+  RELEASE_BY_TAG_URL,
   RELEASES_URL,
   RETRY_AFTER_S,
   ReleaseCheck,
@@ -7,8 +9,10 @@ import {
   isNewer,
   readRelease,
   releaseAnnouncement,
+  releaseHighlights,
   releaseItems,
   versionStatus,
+  whatsNew,
 } from './release-check';
 
 const BODY = `## What's Changed
@@ -211,5 +215,76 @@ describe('versionStatus', () => {
     const check = new ReleaseCheck(memoryRedis(), answering(500), now);
     const status = await versionStatus(true, check, '0.13.0');
     expect(status).toMatchObject({ check: 'failed', updateAvailable: false });
+  });
+});
+
+const NOTES = `Czech joins the languages, and a store can be connected.
+
+## Highlights
+
+- **Czech.** The interface is available in Czech (#315 by @marianhlavac).
+- **No duplicate on import.** The same file opens your [copy](https://example.org).
+- A line without a lead, \`code\` kept as text.
+
+## Fixes
+
+- Not a highlight.`;
+
+const NOTES_RELEASE = { ...RELEASE, tag_name: 'v0.21.0', body: NOTES };
+
+describe('releaseHighlights', () => {
+  it('reads the Highlights items as plain text, a bold opening as their lead', () => {
+    expect(releaseHighlights(NOTES)).toEqual([
+      { lead: 'Czech.', text: 'The interface is available in Czech (#315 by @marianhlavac).' },
+      { lead: 'No duplicate on import.', text: 'The same file opens your copy.' },
+      { lead: '', text: 'A line without a lead, code kept as text.' },
+    ]);
+  });
+
+  it('is empty when the notes have no Highlights', () => {
+    expect(releaseHighlights(BODY)).toEqual([]);
+  });
+});
+
+describe('whatsNew', () => {
+  const before = new Date('2026-10-01T00:00:00Z');
+
+  it('gives the running release its news, asked once a week', async () => {
+    const redis = memoryRedis();
+    const fetchFn = answering(200, NOTES_RELEASE);
+    const check = new ReleaseCheck(redis, fetchFn);
+    const news = await whatsNew(true, check, before, '0.21.0');
+    await whatsNew(true, check, before, '0.21.0');
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    expect(fetchFn).toHaveBeenCalledWith(RELEASE_BY_TAG_URL('0.21.0'), expect.anything());
+    expect([...redis.ttl.values()]).toEqual([NOTES_KEPT_S]);
+    expect(news).toMatchObject({
+      version: '0.21.0',
+      announcement: 'Czech joins the languages, and a store can be connected.',
+      highlights: [{ lead: 'Czech.' }, { lead: 'No duplicate on import.' }, { lead: '' }],
+    });
+  });
+
+  it('has nothing for an account that arrived after the release', async () => {
+    const check = new ReleaseCheck(memoryRedis(), answering(200, NOTES_RELEASE));
+    await expect(
+      whatsNew(true, check, new Date('2026-10-05T00:00:00Z'), '0.21.0'),
+    ).resolves.toBeNull();
+  });
+
+  it('asks nothing for a dev build, a release candidate, or with the check off', async () => {
+    const fetchFn = answering(200, NOTES_RELEASE);
+    const check = new ReleaseCheck(memoryRedis(), fetchFn);
+    await expect(whatsNew(true, check, before, 'dev')).resolves.toBeNull();
+    await expect(whatsNew(true, check, before, '0.21.0-rc.1')).resolves.toBeNull();
+    await expect(whatsNew(false, check, before, '0.21.0')).resolves.toBeNull();
+    expect(fetchFn).not.toHaveBeenCalled();
+  });
+
+  it('keeps a failure an hour, and has nothing to show meanwhile', async () => {
+    const redis = memoryRedis();
+    const check = new ReleaseCheck(redis, answering(503));
+    await expect(whatsNew(true, check, before, '0.21.0')).resolves.toBeNull();
+    expect([...redis.ttl.values()]).toEqual([RETRY_AFTER_S]);
   });
 });

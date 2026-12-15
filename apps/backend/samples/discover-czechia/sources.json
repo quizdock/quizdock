@@ -1,0 +1,84 @@
+{
+  "media": [
+    {
+      "file": "prague.webp",
+      "commons": "File:Praha, Malá Strana a Hradčany z Alšova nábřeží - panoramio.jpg",
+      "alt": "Prague Castle and the Lesser Town above the Vltava",
+      "license": "CC BY 3.0",
+      "author": "Angela Stefanoni",
+      "page": "https://commons.wikimedia.org/wiki/File:Praha,_Mal%C3%A1_Strana_a_Hrad%C4%8Dany_z_Al%C5%A1ova_n%C3%A1b%C5%99e%C5%BE%C3%AD_-_panoramio.jpg"
+    },
+    {
+      "file": "prague-castle.webp",
+      "commons": "File:Staroměstské náměstí - Prague, Czech Republic - May 18, 2019.jpg",
+      "alt": "The Gothic towers of the Old Town Square in Prague",
+      "license": "CC BY 4.0",
+      "author": "Giorgio Galeotti",
+      "page": "https://commons.wikimedia.org/wiki/File:Starom%C4%9Bstsk%C3%A9_n%C3%A1m%C4%9Bst%C3%AD_-_Prague,_Czech_Republic_-_May_18,_2019.jpg"
+    },
+    {
+      "file": "ponte-vecchio.webp",
+      "commons": "File:Ponte Vecchio gregmen 2016.jpg",
+      "alt": "A bridge lined with small houses over a green river",
+      "width": 640,
+      "square": true,
+      "license": "CC BY 2.0",
+      "author": "Greg_FOT",
+      "page": "https://commons.wikimedia.org/wiki/File:Ponte_Vecchio_gregmen_2016.jpg"
+    },
+    {
+      "file": "tower-bridge.webp",
+      "commons": "File:A view of Tower Bridge on Thames river.jpg",
+      "alt": "A bridge between two tall towers linked by high walkways",
+      "width": 640,
+      "square": true,
+      "license": "CC BY 2.0",
+      "author": "GillyBerlin",
+      "page": "https://commons.wikimedia.org/wiki/File:A_view_of_Tower_Bridge_on_Thames_river.jpg"
+    },
+    {
+      "file": "charles-bridge.webp",
+      "commons": "File:Prague charles bridge morning.jpg",
+      "alt": "A stone bridge lined with statues, with a gate tower at its end",
+      "width": 640,
+      "square": true,
+      "license": "CC BY 3.0",
+      "author": "Estec GmbH, Billig Hotel in Prag",
+      "page": "https://commons.wikimedia.org/wiki/File:Prague_charles_bridge_morning.jpg"
+    },
+    {
+      "file": "stari-most.webp",
+      "commons": "File:Mostar stari most - panoramio (1).jpg",
+      "alt": "A single high stone arch over a fast river",
+      "width": 640,
+      "square": true,
+      "license": "CC BY 3.0",
+      "author": "Ptibi",
+      "page": "https://commons.wikimedia.org/wiki/File:Mostar_stari_most_-_panoramio_(1).jpg"
+    },
+    {
+      "file": "vltava.webp",
+      "commons": "File:Smetana Embankment, Prague detail.jpg",
+      "alt": "Towers and domes of Prague along the river bank",
+      "license": "CC BY 2.0",
+      "author": "Jim Linwood",
+      "page": "https://commons.wikimedia.org/wiki/File:Smetana_Embankment,_Prague_detail.jpg"
+    },
+    {
+      "file": "krumlov.webp",
+      "commons": "File:Schloss Český Krumlov bei Nacht.jpg",
+      "alt": "The castle tower of Český Krumlov above the old town at dusk",
+      "license": "Public domain",
+      "author": "Marco Almbauer",
+      "page": "https://commons.wikimedia.org/wiki/File:Schloss_%C4%8Cesk%C3%BD_Krumlov_bei_Nacht.jpg"
+    },
+    {
+      "file": "dvorak.webp",
+      "commons": "File:Dvorak.jpg",
+      "alt": "Antonín Dvořák, bearded, in a portrait photograph",
+      "license": "Public domain",
+      "author": "Unknown author",
+      "page": "https://commons.wikimedia.org/wiki/File:Dvorak.jpg"
+    }
+  ]
+}

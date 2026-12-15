@@ -172,13 +172,13 @@
     "TRUST_PROXY": "Trusted proxies",
     "APP_PUBLIC_URL": "Public address",
     "HOST_LAN_IPS": "Local network addresses",
-    "QUIZ_STORE_URL": "Community catalogues",
+    "QUIZ_STORE_URL": "Community stores",
     "QUIZ_STORE_HOSTS": "Hosts allowed for downloads",
     "UPDATE_CHECK": "Check for new versions",
     "DATABASE_URL": "Database",
     "REDIS_URL": "Redis",
     "MEDIA_DIR": "Media folder",
-    "STORE_DIR": "Templates folder",
+    "STORE_DIR": "Store folder",
     "SAMPLES_DIR": "Sample quizzes folder",
     "CLIENT_DIR": "Web application folder",
     "MEDIA_MAX_BYTES": "Largest image",
@@ -359,6 +359,24 @@
     "failed": "Failed.",
     "demo_read_only": "Public demo: read only."
   },
+  "store": {
+    "title": "Community store",
+    "intro": "Hosts take quizzes other authors publish.",
+    "official": "The official store",
+    "others": "Other stores",
+    "othersMax_one": "(up to {{count}})",
+    "othersMax_other": "(up to {{count}})",
+    "otherLabel": "Address of another store",
+    "add": "Add",
+    "remove": "Remove {{url}}",
+    "noteOn": "The server reads these stores, and downloads a quiz only when a host takes it. Its address is visible to them; no user data is sent. Hosts see it at their next page load.",
+    "noteOff": "Off: the instance makes no request to any store.",
+    "scopeHelp": "To change it here, set ADMIN_WEB_SCOPE=write in the server’s .env, then restart.",
+    "confirmTitle": "Change the community store?",
+    "confirmOn_one": "The server will read this store from now on.",
+    "confirmOn_other": "The server will read these {{count}} stores from now on.",
+    "confirmOff": "The server will stop reading any store. The copies hosts already took stay theirs."
+  },
   "quizzes": {
     "search": "Search a quiz",
     "owner": "Owner",
@@ -508,7 +526,7 @@
       },
       "content": {
         "title": "Content",
-        "help": "The sample quizzes, ready to present, for a host's bank."
+        "help": "The sample quizzes, ready to present, for a host's quizzes."
       },
       "summary": {
         "title": "Summary",
@@ -543,7 +561,7 @@
       "oidcAdmin": "With an identity provider, the administrator role comes from it (or from `qd user:set-role`)."
     },
     "content": {
-      "samples": "An account (its subject — local:<name> in local mode — or its e-mail): the sample quizzes go to its bank."
+      "samples": "An account (its subject — local:<name> in local mode — or its e-mail): the sample quizzes go to that account."
     },
     "summary": {
       "set": "Set apart from the defaults",
@@ -863,5 +881,68 @@
       "dark": "Always dark"
     },
     "colorModeHint": "Each device follows its system, or what its person picks in the account menu; forced, the menu no longer offers it. The live screens are not concerned: the quiz theme dresses them."
+  },
+  "restore": {
+    "title": "Restore points",
+    "kept_one": "{{count}} kept · QUIZDOCK_RESTORE_POINTS",
+    "kept_other": "{{count}} kept · QUIZDOCK_RESTORE_POINTS",
+    "intro": "Each upgrade that changes the release keeps the database, media and store as they were. Files unchanged from one point to the next are stored once.",
+    "standalone": "Going back to an earlier release: the one-container image keeps no restore points; `./quizdock restore` brings back a backup.",
+    "off": "Going back to an earlier release: no restore points are kept. Set QUIZDOCK_RESTORE_POINTS=2 in .env for the next upgrades to keep some.",
+    "noneYet": "No restore point yet: the next upgrade that changes the release keeps one.",
+    "goBack": "Go back",
+    "reach_one": "A restore point takes this instance back to {{releases}}.",
+    "reach_other": "Restore points take this instance back to {{releases}}.",
+    "release": "Release",
+    "option": "{{release}} — before the upgrade of {{date}}",
+    "how": "How to go back",
+    "backTo": "Go back to {{release}}",
+    "loses": "The restore point was taken on {{date}}. What was entered since is",
+    "lost": "lost:",
+    "since": {
+      "quizzes_one": "{{count}} quiz changed, {{created}} of them created",
+      "quizzes_other": "{{count}} quizzes changed, {{created}} of them created",
+      "sessions_one": "{{count}} session played",
+      "sessions_other": "{{count}} sessions played",
+      "accounts_one": "{{count}} account created",
+      "accounts_other": "{{count}} accounts created",
+      "media_one": "{{count}} media uploaded",
+      "media_other": "{{count}} media uploaded"
+    },
+    "approximate": "Approximate counts: deletions and some changes are not counted.",
+    "onServer": "Going back is done on the server, in the folder QuizDock was installed in:",
+    "what": "It takes a backup first, stops QuizDock, puts back the database, media and store of the point, then starts {{release}} again. The administration starts nothing.",
+    "copy": "Copy",
+    "col": {
+      "release": "Goes back to",
+      "taken": "Taken",
+      "size": "Size",
+      "own": "Its own",
+      "actions": "Actions"
+    },
+    "download": "Download",
+    "delete": "Delete",
+    "deleteTitle": "Delete the restore point of {{date}}?",
+    "deleteOnly": "It is the only way back to {{release}}: once deleted, going back to it is no longer possible. It frees {{own}} (the rest is shared with another point). Download it first to keep a copy.",
+    "deleteOne": "It frees {{own}} of {{bytes}} (the rest is shared with another point). Another point still goes back to {{release}}.",
+    "diskLabel": "Restore points: {{used}}; free: {{free}} of {{total}}",
+    "legendPoints": "Restore points, {{size}}",
+    "legendRest": "Rest of the disk",
+    "legendFree": "{{free}} free of {{total}}",
+    "upload": "Upload a restore point",
+    "uploadHint": "Only one this instance produced, if the disk has room.",
+    "downloadTitle": "Download the restore point of {{date}}",
+    "sensitive": "This archive holds",
+    "sensitiveWhat": "the whole database: accounts, quizzes, results.",
+    "sensitiveKeep": "Keep it where only administrators reach it.",
+    "downloadWhat": "One archive, built as it downloads (about {{size}}). The .env file is left out; the archive is signed by this instance, which alone takes it back.",
+    "uploadTitle": "Upload a restore point",
+    "uploadWhat": "An archive downloaded from this administration becomes a restore point again.",
+    "uploadOther": "Refused if another instance downloaded it, or if it was changed since.",
+    "uploadRoom": "Refused if the disk lacks the room ({{free}} free now).",
+    "uploadRoomUnknown": "Refused if the disk lacks the room.",
+    "uploadLarge": "Too large for the browser: extract it into backups/restore-points/ on the server.",
+    "choose": "Choose the archive",
+    "uploading": "Uploading…"
   }
 }

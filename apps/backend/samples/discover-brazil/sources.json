@@ -1,0 +1,84 @@
+{
+  "media": [
+    {
+      "file": "rio.webp",
+      "commons": "File:Sugarloaf mountain in Rio de Janeiro edit.jpg",
+      "alt": "Sugarloaf Mountain above the bay, with its cable car",
+      "license": "CC BY 2.0",
+      "author": "Helder Ribeiro from Campinas, Brazil.",
+      "page": "https://commons.wikimedia.org/wiki/File:Sugarloaf_mountain_in_Rio_de_Janeiro_edit.jpg"
+    },
+    {
+      "file": "brasilia.webp",
+      "commons": "File:Congresso Nacional - panoramio.jpg",
+      "alt": "The twin towers and domes of the National Congress in Brasília",
+      "license": "CC BY 3.0",
+      "author": "Ray Fernandes",
+      "page": "https://commons.wikimedia.org/wiki/File:Congresso_Nacional_-_panoramio.jpg"
+    },
+    {
+      "file": "macaw.webp",
+      "commons": "File:Ara macao (preening).jpg",
+      "alt": "A large red parrot with blue and yellow wings",
+      "width": 640,
+      "square": true,
+      "license": "CC BY 3.0",
+      "author": "Hamilton Furtado",
+      "page": "https://commons.wikimedia.org/wiki/File:Ara_macao_(preening).jpg"
+    },
+    {
+      "file": "toucan.webp",
+      "commons": "File:Ramphastos toco by anagoria.JPG",
+      "alt": "A black bird with a white throat and a huge orange beak",
+      "width": 640,
+      "square": true,
+      "license": "CC BY 3.0",
+      "author": "Anagoria",
+      "page": "https://commons.wikimedia.org/wiki/File:Ramphastos_toco_by_anagoria.JPG"
+    },
+    {
+      "file": "puffin.webp",
+      "commons": "File:Puffin Latrabjarg Iceland.jpg",
+      "alt": "A small black and white seabird with a striped orange beak",
+      "width": 640,
+      "square": true,
+      "license": "CC BY 3.0",
+      "author": "Boaworm",
+      "page": "https://commons.wikimedia.org/wiki/File:Puffin_Latrabjarg_Iceland.jpg"
+    },
+    {
+      "file": "hornbill.webp",
+      "commons": "File:Buceros bicornis -Köln Zoo-8a.jpg",
+      "alt": "A large black bird with a curved beak topped by a horn-like casque",
+      "width": 640,
+      "square": true,
+      "license": "CC BY 2.0",
+      "author": "Crosa",
+      "page": "https://commons.wikimedia.org/wiki/File:Buceros_bicornis_-K%C3%B6ln_Zoo-8a.jpg"
+    },
+    {
+      "file": "christ.webp",
+      "commons": "File:Christ the Redeemer on Corcovado mountain.jpg",
+      "alt": "The statue of Christ the Redeemer against the sky",
+      "license": "CC BY 2.0",
+      "author": "AHLN",
+      "page": "https://commons.wikimedia.org/wiki/File:Christ_the_Redeemer_on_Corcovado_mountain.jpg"
+    },
+    {
+      "file": "amazon.webp",
+      "commons": "File:Amazon rainforest manaus APA Margem Esquerda do Rio Negro - panoramio.jpg",
+      "alt": "Rainforest stretching to the horizon along a river",
+      "license": "CC BY 3.0",
+      "author": "James Martins",
+      "page": "https://commons.wikimedia.org/wiki/File:Amazon_rainforest_manaus_APA_Margem_Esquerda_do_Rio_Negro_-_panoramio.jpg"
+    },
+    {
+      "file": "pele.webp",
+      "commons": "File:Pelé 1960.jpg",
+      "alt": "Pelé running with the ball in a match, in 1960",
+      "license": "Public domain",
+      "author": "AFP/SCANPIX",
+      "page": "https://commons.wikimedia.org/wiki/File:Pel%C3%A9_1960.jpg"
+    }
+  ]
+}

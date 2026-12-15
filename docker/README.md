@@ -64,10 +64,10 @@ Details: [choose a deployment](https://quizdock.github.io/docs/operator/choose-a
 | Database (quizzes, accounts, results) | `/data/postgres` in the `quizdock` volume | `pgdata` volume (PostgreSQL 16) |
 | Live game state | inside the container (Redis) | `redisdata` volume (Redis 7) |
 | Media | `/data/media` | `mediadata` volume, `/data/media` |
-| Shared templates | `/data/store` | `storedata` volume, `/data/store` |
+| Store | `/data/store` | `storedata` volume, `/data/store` |
 | Configuration | `docker run -e …` / `--env-file` | `.env` next to the script |
 
-Back up the media and templates with the database: they are not in PostgreSQL.
+Back up the media and the store with the database: they are not in PostgreSQL.
 `./quizdock backup` does all of it.
 
 ## Configuration
@@ -108,12 +108,15 @@ On the server, in the instance's folder:
 ```sh
 ./quizdock status            # containers, health, the version running and the latest release
 ./quizdock doctor            # checks the configuration, database, migrations, Redis, folders, OIDC
-./quizdock backup            # database dump + media + templates + .env
+./quizdock backup            # database dump + media + store + .env
 ./quizdock upgrade 0.13.1    # backup, pull, restart with the migrations, then doctor
+./quizdock rollback 0.13.0   # back to the release an upgrade left, through its restore point
 ```
 
 A newer release is also announced in the web administration, with its notes and the
-command to run. Nothing is installed from the web. Details:
+command to run. Nothing is installed from the web. With `QUIZDOCK_RESTORE_POINTS` above
+`0`, each upgrade that changes the release keeps a restore point; the administration lists
+them, with what going back loses, and downloads, deletes or takes them back. Details:
 [CLI](https://quizdock.github.io/docs/operator/cli/) ·
 [upgrade](https://quizdock.github.io/docs/operator/upgrade/).
 

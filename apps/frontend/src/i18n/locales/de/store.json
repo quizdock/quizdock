@@ -39,9 +39,6 @@
   "unreadableManifest": "ihr Manifest",
   "more": "Weitere Aktionen",
   "community": {
-    "title": "Community-Quizze",
-    "intro": "Von anderen Autorinnen und Autoren veröffentlichte Quizze. Prüfen Sie Quelle, Lizenz und Antworten, bevor Sie eine unabhängige Kopie übernehmen.",
-    "empty": "Der Community-Katalog ist leer.",
     "unavailable": "Einige Quellen konnten nicht geladen werden. Bitte später erneut versuchen.",
     "source": "Quelle: {{source}}",
     "report": "Problem melden"

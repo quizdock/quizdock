@@ -124,6 +124,63 @@ export interface LatestRelease {
   upgrading: string[];
 }
 
+/** One item of a release's *Highlights*: its bold lead, when it has one, and the rest. */
+export interface ReleaseHighlight {
+  lead: string;
+  text: string;
+}
+
+/**
+ * What the release this instance runs brought (`GET /me/whats-new`): the notes'
+ * opening and their *Highlights*, as plain text, in the notes' language.
+ */
+export interface WhatsNew {
+  version: string;
+  publishedAt: string;
+  url: string;
+  announcement: string;
+  highlights: ReleaseHighlight[];
+}
+
+/** What was entered since a restore point was taken: what going back through it loses. */
+export interface EnteredSince {
+  quizzesChanged: number;
+  quizzesCreated: number;
+  sessions: number;
+  accounts: number;
+  media: number;
+}
+
+/** A restore point an upgrade kept (SPECIFICATIONS-ROLLBACK §2). */
+export interface RestorePoint {
+  /** Its folder: `20261215-104212-0.20.1`. */
+  name: string;
+  /** The release it goes back to, as the app said it ran. */
+  release: string;
+  /** The image tag `./quizdock rollback` takes to go back. */
+  tag: string;
+  /** When it was taken (ISO). */
+  takenAt: string;
+  /** Every file it holds, shared ones included. */
+  bytes: number;
+  /** What deleting it frees: the files no other point shares. */
+  ownBytes: number;
+  since: EnteredSince;
+}
+
+/**
+ * The instance's restore points: `off` without any kept (`QUIZDOCK_RESTORE_POINTS=0`),
+ * `standalone` in the one-container image, which has none.
+ */
+export interface RestorePointsStatus {
+  state: 'on' | 'off' | 'standalone';
+  /** How many upgrades keep (`QUIZDOCK_RESTORE_POINTS`). */
+  keep: number;
+  points: RestorePoint[];
+  /** The disk the restore points are on; `null` when it cannot be read. */
+  disk: { freeBytes: number; totalBytes: number } | null;
+}
+
 /** The version this instance runs, and whether a newer one is out (`UPDATE_CHECK`). */
 export interface VersionStatus {
   /** `0.13.0`, or `dev` for an image built without a version. */
@@ -264,6 +321,8 @@ export interface OperationResults {
   'health.doctor': { output: OutputEntry[] };
   'migrations.status': MigrationsStatus;
   'version.check': VersionStatus;
+  'restore-points.list': RestorePointsStatus;
+  'restore-points.download': { ticket: string; expiresInS: number };
   'users.search': AccountsPage;
   'quizzes.search': QuizSearchPage;
   'stats.live': LiveStats;

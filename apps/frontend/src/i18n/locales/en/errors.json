@@ -85,6 +85,15 @@
     "not_adopted_yet": "This file is being moved to shared storage: try again in a moment.",
     "embed_bounds": "The video's start and end don't fit: the end must come after the start."
   },
+  "restore_points": {
+    "not_found": "This restore point is no longer on the server.",
+    "exists": "A restore point of that name is already on the server.",
+    "no_room": "The disk lacks the room for this restore point.",
+    "archive_invalid": "This file is not a restore point QuizDock wrote.",
+    "not_ours": "This restore point was not downloaded from this instance, or was changed since: on a rebuilt server, `./quizdock restore` in the terminal.",
+    "too_large": "Too large for the browser (at most {{maxMb}} MB): extract it into backups/restore-points/ on the server.",
+    "link_expired": "This download link has expired: ask for the download again."
+  },
   "import": {
     "file_missing": "Missing file (“file” field).",
     "invalid_bundle": "Not a QuizDock bundle (quiz.json + media/, zipped).",
@@ -167,13 +176,13 @@
     "too_many_attempts": "Too many wrong passphrases: try again in 15 minutes."
   },
   "store": {
-    "demo_disabled": "Templates cannot be offered on a demo instance.",
-    "not_ready": "Only a quiz marked “ready” can be offered as a template.",
-    "license_required": "Set a licence before offering it as a template: a template is meant to be reused, so the terms travel with it.",
-    "entry_not_found": "This template is no longer in the catalogue.",
-    "not_yours": "Only its author, or an administrator, can withdraw a template.",
-    "invalid_id": "Invalid template identifier.",
-    "index_unreadable": "The catalogue index cannot be read; ask your administrator."
+    "demo_disabled": "Quizzes cannot be offered to the store on a demo instance.",
+    "not_ready": "Only a quiz marked “ready” can be offered to the store.",
+    "license_required": "Set a licence before offering it to the store: a quiz there is meant to be reused, so the terms travel with it.",
+    "entry_not_found": "This quiz is no longer in the store.",
+    "not_yours": "Only its author, or an administrator, can withdraw a quiz from the store.",
+    "invalid_id": "Invalid store entry identifier.",
+    "index_unreadable": "The store index cannot be read; ask your administrator."
   },
   "publication": {
     "slug_invalid": "The short name must be lowercase letters, digits and dashes.",

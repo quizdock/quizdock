@@ -94,6 +94,10 @@ export interface SettingPreset<T> {
   requires?: { key: 'AUTH_MODE'; value: string };
 }
 
+/** The community store QuizDock runs: what the administration turns on in one switch. */
+export const OFFICIAL_STORE_URL =
+  'https://raw.githubusercontent.com/quizdock/quizdock-store/main/registry.json';
+
 export const PRESET_AXES: PresetAxis[] = [
   { id: 'internet', levels: ['connected', 'offline'], standard: 'connected' },
   { id: 'audience', levels: ['colleagues', 'class', 'public'], standard: 'colleagues' },
@@ -591,7 +595,7 @@ export const SETTINGS = {
   QUIZ_STORE_URL: define({
     key: 'QUIZ_STORE_URL',
     description:
-      'Comma-separated registry URLs of the community catalogue. Leave unset or empty to hide the community page and prevent all outgoing store requests. Enabling contacts the listed services from the server: its IP is visible, no user data is sent.',
+      'Comma-separated registry URLs of the community store. Leave unset or empty to hide the community page and prevent all outgoing store requests. Enabling contacts the listed services from the server: its IP is visible, no user data is sent.',
     category: 'network',
     criticality: 'C2',
     schema: list(),
@@ -602,9 +606,11 @@ export const SETTINGS = {
     accepts: 'up to five comma-separated `http(s)://` URLs',
     default: [],
     defaultText: '_(disabled)_',
+    // Empty turns it off, over a `.env` that turns it on.
+    allowEmpty: true,
     applies: 'live',
     overridable: true,
-    example: 'https://raw.githubusercontent.com/quizdock/quizdock-store/main/registry.json',
+    example: OFFICIAL_STORE_URL,
   }),
   QUIZ_STORE_HOSTS: define({
     key: 'QUIZ_STORE_HOSTS',
@@ -636,7 +642,7 @@ export const SETTINGS = {
   UPDATE_CHECK: define({
     key: 'UPDATE_CHECK',
     description:
-      "The administration and `quizdock status` say when a newer stable release of QuizDock is out: the server asks GitHub (`api.github.com`) once a day, an hour later after a failure. Nothing is installed: the update stays `./quizdock upgrade`. GitHub sees the server's IP and, in the request's User-Agent, its version; nothing else is sent.",
+      "The administration and `quizdock status` say when a newer stable release of QuizDock is out: the server asks GitHub (`api.github.com`) once a day, an hour later after a failure. Nothing is installed: the update stays `./quizdock upgrade`. Once the instance runs a release, its notes are read once a week too, for the *What’s new* card its hosts and administrators see until they close it. GitHub sees the server's IP and, in the request's User-Agent, its version; nothing else is sent.",
     category: 'network',
     criticality: 'C4',
     schema: flag(),
@@ -694,7 +700,7 @@ export const SETTINGS = {
   STORE_DIR: define({
     key: 'STORE_DIR',
     description:
-      'Where the **catalogue of shared templates** lives: `index.json` plus one folder per template, in the bundle format. Its own volume, like `MEDIA_DIR` — **back it up with the database**, it is not in PostgreSQL. The sample quizzes are seeded here at start.',
+      'Where the **store** of this instance lives: `index.json` plus one folder per quiz, in the bundle format. Its own volume, like `MEDIA_DIR` — **back it up with the database**, it is not in PostgreSQL. The sample quizzes are seeded here at start.',
     category: 'storage',
     criticality: 'C1',
     schema: text(),
@@ -702,6 +708,33 @@ export const SETTINGS = {
     default: '.store',
     defaultText: '`/data/store` (images)',
     allowEmpty: true,
+    applies: 'restart',
+    overridable: false,
+  }),
+  RESTORE_POINTS_DIR: define({
+    key: 'RESTORE_POINTS_DIR',
+    description:
+      'Where the restore points `quizdock upgrade` keeps are mounted, read and written by the administration (list, delete, download, upload). Set by the Compose files; unset, the administration shows none.',
+    category: 'storage',
+    criticality: 'C1',
+    schema: text(),
+    accepts: 'a path',
+    default: null as string | null,
+    defaultText: '`/data/restore-points` (Compose); unset in the standalone image',
+    allowEmpty: true,
+    applies: 'restart',
+    overridable: false,
+  }),
+  QUIZDOCK_RESTORE_POINTS: define({
+    key: 'QUIZDOCK_RESTORE_POINTS',
+    description:
+      'How many restore points `quizdock upgrade` keeps, in `backups/restore-points/`: an upgrade that changes the release keeps its backup there, named after the release it leaves, and deletes the older ones once the new release runs. `quizdock rollback` goes back through one: the database, media and store as they were, what was entered since lost. Files unchanged since the previous point are hard links, not copies. `0`: none, the upgrade keeps a plain backup. Compose modes only; the administration reads it to say so.',
+    category: 'storage',
+    criticality: 'C1',
+    schema: number(),
+    bounds: z.number().int().min(0).max(50),
+    accepts: 'a number of restore points',
+    default: 0,
     applies: 'restart',
     overridable: false,
   }),
@@ -1092,6 +1125,14 @@ export const DEPLOYMENT_VARIABLES: DeploymentVariable[] = [
     criticality: 'C1',
     defaultText: '`compose`',
     description: 'What the `quizdock` script runs: `compose`, `standalone` or `full`.',
+  },
+  {
+    key: 'QUIZDOCK_PREVIOUS_TAG',
+    readBy: 'script',
+    criticality: 'C1',
+    defaultText: 'written by `quizdock upgrade`',
+    description:
+      'The image tag the last upgrade left: what `quizdock rollback` goes back to when given none. Removed by the rollback.',
   },
   {
     key: 'QUIZDOCK_IAM',

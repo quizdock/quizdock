@@ -37,6 +37,7 @@ Read them in this order to discover the project:
 | 21 | **[SPECIFICATIONS-ROLLBACK.md](./SPECIFICATIONS-ROLLBACK.md)** | Version rollback (draft, groundwork on `dev`): a `down.sql` per migration leaving ghosts, three minors back, restore points as fallback, release checks; the admin says and gives the command, the server runs it | DevOps, backend, product |
 | 22 | **[SPECIFICATIONS-SLIDE-LAYOUTS.md](./SPECIFICATIONS-SLIDE-LAYOUTS.md)** | Slide layouts (built on a branch): the media set on the timeline as a question's, a Media block placing it among the blocks, ready-made layouts, no migration | Product, frontend |
 | 23 | **[SPECIFICATIONS-STEP-MODEL.md](./SPECIFICATIONS-STEP-MODEL.md)** | The step model (draft): questions and slides as steps of one model, step types, elements and layouts described once in registries, capabilities, dependencies and anchors in time, open to third-party extensions, the blocks kept as a legacy fallback until v1.0, six lots | Backend, frontend, product |
+| 24 | **[SPECIFICATIONS-PLUGINS.md](./SPECIFICATIONS-PLUGINS.md)** | Plugins (draft): a display added by choice in a named slot of a live screen, a folder with a manifest and a custom element, what exists and what to clean up first, trust, plugins in the store, #322 as the example, lots and estimates | Product, frontend, backend |
 
 > The documents refer to one another (for instance `technique §5`, `RG-13`, `données §2.10`). Any change of behaviour must update **the document it concerns, in the same commit** (see the "test & document" policy, technique §18).
 

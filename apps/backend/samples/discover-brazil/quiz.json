@@ -1,0 +1,567 @@
+{
+  "format": "quizdock/quiz",
+  "version": 11,
+  "quiz": {
+    "title": "Discover Brazil",
+    "slug": "discover-brazil",
+    "description": "Sample quiz — geography, history and culture of Brazil.",
+    "language": "en",
+    "license": "CC-BY-4.0",
+    "tags": [
+      "geography",
+      "history",
+      "culture",
+      "brazil"
+    ],
+    "revision": 1,
+    "feedbackEnabled": true,
+    "cover": null
+  },
+  "steps": [
+    {
+      "type": "slide",
+      "layout": "welcome",
+      "zones": {
+        "title": "{title}",
+        "text": "Quick questions about *Brasil* — from the Amazon to the beaches of Rio."
+      },
+      "background": {
+        "image": "media/rio.webp",
+        "textTone": "light"
+      },
+      "textOutline": true
+    },
+    {
+      "type": "single_choice",
+      "prompt": "What is the capital of Brazil?",
+      "mediaPosition": "behind",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/brasilia.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Brasília, built from scratch, replaced Rio de Janeiro as the capital in 1960."
+          }
+        }
+      ],
+      "options": [
+        {
+          "text": "Rio de Janeiro",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": false
+        },
+        {
+          "text": "São Paulo",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false
+        },
+        {
+          "text": "Salvador",
+          "color": "blue",
+          "shape": "diamond",
+          "isCorrect": false
+        },
+        {
+          "text": "Brasília",
+          "color": "yellow",
+          "shape": "circle",
+          "isCorrect": true
+        }
+      ]
+    },
+    {
+      "type": "true_false",
+      "prompt": "Brazil’s official language is Spanish.",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Brazil’s official language is Portuguese."
+          }
+        }
+      ],
+      "options": [
+        {
+          "text": "True",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": false
+        },
+        {
+          "text": "False",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": true
+        }
+      ]
+    },
+    {
+      "type": "numeric",
+      "prompt": "How many states does Brazil have?",
+      "config": {
+        "timeLimitS": 15,
+        "pointsMode": "standard",
+        "scoring": "standard",
+        "numericValue": 26,
+        "numericTolerance": 0
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Brazil has 26 states, plus the Federal District around Brasília."
+          }
+        }
+      ]
+    },
+    {
+      "type": "image_choice",
+      "prompt": "Which of these birds is a toucan?",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The toco toucan lives in Brazil’s forests and savannas; hornbills live in Africa and Asia."
+          }
+        }
+      ],
+      "options": [
+        {
+          "media": "media/macaw.webp",
+          "alt": "A large red parrot with blue and yellow wings",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": false
+        },
+        {
+          "media": "media/toucan.webp",
+          "alt": "A black bird with a white throat and a huge orange beak",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": true
+        },
+        {
+          "media": "media/puffin.webp",
+          "alt": "A small black and white seabird with a striped orange beak",
+          "color": "blue",
+          "shape": "diamond",
+          "isCorrect": false
+        },
+        {
+          "media": "media/hornbill.webp",
+          "alt": "A large black bird with a curved beak topped by a horn-like casque",
+          "color": "yellow",
+          "shape": "circle",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "prompt": "Which of these countries share a border with Brazil?",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "partial"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Chile and Ecuador are the only South American countries that do not border Brazil."
+          }
+        }
+      ],
+      "options": [
+        {
+          "text": "Argentina",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": true
+        },
+        {
+          "text": "Chile",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false
+        },
+        {
+          "text": "Peru",
+          "color": "blue",
+          "shape": "diamond",
+          "isCorrect": true
+        },
+        {
+          "text": "Colombia",
+          "color": "yellow",
+          "shape": "circle",
+          "isCorrect": true
+        }
+      ]
+    },
+    {
+      "type": "text_input",
+      "prompt": "What is the name of the statue that overlooks Rio de Janeiro from Corcovado?",
+      "mediaPosition": "left",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "lenient"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/christ.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Christ the Redeemer, finished in 1931, stands about 30 m tall."
+          }
+        }
+      ],
+      "acceptedAnswers": [
+        "Christ the Redeemer",
+        "Cristo Redentor",
+        "Christ Redeemer"
+      ]
+    },
+    {
+      "type": "slide",
+      "layout": "textMedia",
+      "zones": {
+        "columns": [
+          {
+            "title": "The Amazon",
+            "text": "About 60% of the Amazon rainforest, the largest tropical rainforest on Earth, lies in Brazil."
+          }
+        ]
+      },
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#15803d",
+            "#052e16"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true,
+      "mediaPosition": "bottom",
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/amazon.webp"
+        }
+      ]
+    },
+    {
+      "type": "single_choice",
+      "prompt": "Which river carries more water than any other in the world?",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "hint",
+          "offsetS": 10,
+          "data": {
+            "text": "It shares its name with a rainforest.",
+            "penaltyPct": 25
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The Amazon carries about a fifth of all the river water that reaches the oceans."
+          }
+        }
+      ],
+      "options": [
+        {
+          "text": "Nile",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": false
+        },
+        {
+          "text": "Amazon",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": true
+        },
+        {
+          "text": "Paraná",
+          "color": "blue",
+          "shape": "diamond",
+          "isCorrect": false
+        },
+        {
+          "text": "Mississippi",
+          "color": "yellow",
+          "shape": "circle",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "type": "ordering",
+      "prompt": "Order these Brazilian cities from north to south.",
+      "config": {
+        "timeLimitS": 30,
+        "pointsMode": "standard",
+        "scoring": "partial"
+      },
+      "options": [
+        {
+          "text": "Rio de Janeiro",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": false,
+          "correctOrderIndex": 2
+        },
+        {
+          "text": "Manaus",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false,
+          "correctOrderIndex": 0
+        },
+        {
+          "text": "Porto Alegre",
+          "color": "blue",
+          "shape": "diamond",
+          "isCorrect": false,
+          "correctOrderIndex": 3
+        },
+        {
+          "text": "Salvador",
+          "color": "yellow",
+          "shape": "circle",
+          "isCorrect": false,
+          "correctOrderIndex": 1
+        }
+      ]
+    },
+    {
+      "type": "single_choice",
+      "prompt": "How many times has Brazil won the men’s FIFA World Cup?",
+      "mediaPosition": "right",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "double",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/pele.webp"
+        },
+        {
+          "kind": "fifty",
+          "offsetS": 13,
+          "data": {
+            "penaltyPct": 50
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Brazil won in 1958, 1962, 1970, 1994 and 2002 — Pelé won the first three."
+          }
+        }
+      ],
+      "options": [
+        {
+          "text": "3",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": false,
+          "struck": true
+        },
+        {
+          "text": "4",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false
+        },
+        {
+          "text": "5",
+          "color": "blue",
+          "shape": "diamond",
+          "isCorrect": true
+        },
+        {
+          "text": "6",
+          "color": "yellow",
+          "shape": "circle",
+          "isCorrect": false,
+          "struck": true
+        }
+      ]
+    },
+    {
+      "type": "true_false",
+      "prompt": "Rio’s Carnival takes place just before Lent.",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Carnival ends on Ash Wednesday, the first day of Lent."
+          }
+        }
+      ],
+      "options": [
+        {
+          "text": "True",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": true
+        },
+        {
+          "text": "False",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "type": "poll",
+      "prompt": "Which Brazilian experience would you pick?",
+      "config": {
+        "timeLimitS": 15,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "options": [
+        {
+          "text": "Carnival in Rio",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": false
+        },
+        {
+          "text": "The Iguaçu Falls",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false
+        },
+        {
+          "text": "The Amazon rainforest",
+          "color": "blue",
+          "shape": "diamond",
+          "isCorrect": false
+        },
+        {
+          "text": "The beaches of Bahia",
+          "color": "yellow",
+          "shape": "circle",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "type": "slide",
+      "layout": "twoColumns",
+      "zones": {
+        "columns": [
+          {
+            "title": "Iguaçu Falls",
+            "text": "About 275 waterfalls on the border with Argentina."
+          },
+          {
+            "title": "Pantanal",
+            "text": "The largest tropical wetland on Earth, home to jaguars and caimans."
+          }
+        ]
+      },
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#15803d",
+            "#052e16"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true
+    }
+  ],
+  "media": {
+    "media/rio.webp": {
+      "name": "rio.webp",
+      "alt": "Sugarloaf Mountain above the bay, with its cable car",
+      "credit": "Helder Ribeiro from Campinas, Brazil. · CC BY 2.0 · Wikimedia Commons"
+    },
+    "media/brasilia.webp": {
+      "name": "brasilia.webp",
+      "alt": "The twin towers and domes of the National Congress in Brasília",
+      "credit": "Ray Fernandes · CC BY 3.0 · Wikimedia Commons"
+    },
+    "media/macaw.webp": {
+      "name": "macaw.webp",
+      "alt": "A large red parrot with blue and yellow wings",
+      "credit": "Hamilton Furtado · CC BY 3.0 · Wikimedia Commons"
+    },
+    "media/toucan.webp": {
+      "name": "toucan.webp",
+      "alt": "A black bird with a white throat and a huge orange beak",
+      "credit": "Anagoria · CC BY 3.0 · Wikimedia Commons"
+    },
+    "media/puffin.webp": {
+      "name": "puffin.webp",
+      "alt": "A small black and white seabird with a striped orange beak",
+      "credit": "Boaworm · CC BY 3.0 · Wikimedia Commons"
+    },
+    "media/hornbill.webp": {
+      "name": "hornbill.webp",
+      "alt": "A large black bird with a curved beak topped by a horn-like casque",
+      "credit": "Crosa · CC BY 2.0 · Wikimedia Commons"
+    },
+    "media/christ.webp": {
+      "name": "christ.webp",
+      "alt": "The statue of Christ the Redeemer against the sky",
+      "credit": "AHLN · CC BY 2.0 · Wikimedia Commons"
+    },
+    "media/amazon.webp": {
+      "name": "amazon.webp",
+      "alt": "Rainforest stretching to the horizon along a river",
+      "credit": "James Martins · CC BY 3.0 · Wikimedia Commons"
+    },
+    "media/pele.webp": {
+      "name": "pele.webp",
+      "alt": "Pelé running with the ball in a match, in 1960",
+      "credit": "AFP/SCANPIX · Public domain · Wikimedia Commons"
+    }
+  }
+}

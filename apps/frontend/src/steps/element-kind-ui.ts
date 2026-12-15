@@ -54,6 +54,7 @@ export interface ElementKindUi {
 const VISUAL = 'var(--timeline-visual)';
 const AUDIO = 'var(--timeline-audio)';
 const HELP = 'var(--warning)';
+const EXPLANATION = 'var(--timeline-explanation)';
 
 const BUILT_IN: Record<ElementKindName, ElementKindUi> = {
   image: {
@@ -65,7 +66,7 @@ const BUILT_IN: Record<ElementKindName, ElementKindUi> = {
   },
   video: {
     icon: Video,
-    color: 'var(--primary)',
+    color: VISUAL,
     mark: { color: VISUAL, moment: false },
     soft: false,
     tip: (e, t) =>
@@ -117,8 +118,8 @@ const BUILT_IN: Record<ElementKindName, ElementKindUi> = {
   },
   explanation: {
     icon: MessageCircle,
-    color: 'var(--answer-pink)',
-    mark: { color: 'var(--success)', moment: true },
+    color: EXPLANATION,
+    mark: { color: EXPLANATION, moment: true },
     soft: true,
     tip: (_e, t) => t('timeline.element.explanation'),
   },

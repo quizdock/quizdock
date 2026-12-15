@@ -115,11 +115,11 @@ describe('the + of a step’s timeline lists each kind with its icon and colour'
       .map((b) => b.querySelector<HTMLElement>('span[aria-hidden]')!.style.color);
     expect(colours).toEqual([
       'var(--timeline-visual)',
-      'var(--primary)',
+      'var(--timeline-visual)',
       'var(--timeline-time)',
       'var(--warning)',
       'var(--warning)',
-      'var(--answer-pink)',
+      'var(--timeline-explanation)',
       'var(--timeline-audio)',
     ]);
   });
@@ -168,7 +168,7 @@ describe('the quiz’s timeline marks each element as its kind says', () => {
       { moment: false, background: mix('var(--timeline-visual)', 70) },
       { moment: true, background: mix('var(--warning)', 45) },
       { moment: true, background: mix('var(--warning)', 45) },
-      { moment: true, background: mix('var(--success)', 45) },
+      { moment: true, background: mix('var(--timeline-explanation)', 45) },
       { moment: false, background: mix('var(--timeline-audio)', 70) },
     ]);
   });

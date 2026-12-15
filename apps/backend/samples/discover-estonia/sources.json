@@ -1,0 +1,84 @@
+{
+  "media": [
+    {
+      "file": "tallinn.webp",
+      "commons": "File:City covered in snow (Unsplash).jpg",
+      "alt": "The towers of Tallinn’s Old Town under snow",
+      "license": "CC0",
+      "author": "Ilya Orehov iliched",
+      "page": "https://commons.wikimedia.org/wiki/File:City_covered_in_snow_(Unsplash).jpg"
+    },
+    {
+      "file": "tallinn-square.webp",
+      "commons": "File:Tallinn-old town(2005-20-08).02.jpg",
+      "alt": "Tallinn’s Town Hall Square, with the Gothic town hall",
+      "license": "Public domain",
+      "author": "Unknown author",
+      "page": "https://commons.wikimedia.org/wiki/File:Tallinn-old_town(2005-20-08).02.jpg"
+    },
+    {
+      "file": "robin.webp",
+      "commons": "File:Erithacus rubecula -Netherlands-8.jpg",
+      "alt": "A small brown bird with an orange-red breast",
+      "width": 640,
+      "square": true,
+      "license": "CC BY 2.0",
+      "author": "Arjan Haverkamp",
+      "page": "https://commons.wikimedia.org/wiki/File:Erithacus_rubecula_-Netherlands-8.jpg"
+    },
+    {
+      "file": "magpie.webp",
+      "commons": "File:Pica pica (no).JPG",
+      "alt": "A black and white bird with a long tail",
+      "width": 640,
+      "square": true,
+      "license": "CC BY 3.0",
+      "author": "Arnstein Rønning",
+      "page": "https://commons.wikimedia.org/wiki/File:Pica_pica_(no).JPG"
+    },
+    {
+      "file": "kingfisher.webp",
+      "commons": "File:Common kingfisher on a branch facing right.jpg",
+      "alt": "A small bright blue and orange bird with a long beak",
+      "width": 640,
+      "square": true,
+      "license": "CC BY 2.0",
+      "author": "Alexis LOURS",
+      "page": "https://commons.wikimedia.org/wiki/File:Common_kingfisher_on_a_branch_facing_right.jpg"
+    },
+    {
+      "file": "swallow.webp",
+      "commons": "File:Hirundo rustica(Barn Swallow) am.JPG",
+      "alt": "A slender blue-black bird with a red throat and forked tail",
+      "width": 640,
+      "square": true,
+      "license": "CC BY 3.0",
+      "author": "Artur Mikołajewski",
+      "page": "https://commons.wikimedia.org/wiki/File:Hirundo_rustica(Barn_Swallow)_am.JPG"
+    },
+    {
+      "file": "tartu.webp",
+      "commons": "File:Flickr - blind.willow - Tartu, the Main Building of the University of Tartu.jpg",
+      "alt": "The white columned main building of the University of Tartu",
+      "license": "CC BY 2.0",
+      "author": "blind.willow from Warszawa, Polska",
+      "page": "https://commons.wikimedia.org/wiki/File:Flickr_-_blind.willow_-_Tartu,_the_Main_Building_of_the_University_of_Tartu.jpg"
+    },
+    {
+      "file": "song-festival.webp",
+      "commons": "File:Estonian Song Festival Stage 2019.jpg",
+      "alt": "A huge crowd before the arched stage of the Song Festival grounds",
+      "license": "CC BY 2.0",
+      "author": "Steve Jurvetson",
+      "page": "https://commons.wikimedia.org/wiki/File:Estonian_Song_Festival_Stage_2019.jpg"
+    },
+    {
+      "file": "kalevipoeg.webp",
+      "commons": "File:TKM 2797B Kristjan Raud - Kalevipoeg ja Vanapagan.jpg",
+      "alt": "A drawing of Kalevipoeg wrestling the devil Vanapagan",
+      "license": "Public domain",
+      "author": "Kristjan Raud",
+      "page": "https://commons.wikimedia.org/wiki/File:TKM_2797B_Kristjan_Raud_-_Kalevipoeg_ja_Vanapagan.jpg"
+    }
+  ]
+}

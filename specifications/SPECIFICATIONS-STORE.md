@@ -154,11 +154,11 @@ lot 6b needs 4; lot 7 needs 4, 5, 6 and 6b. Themes come after the opening (lot 8
   with their layouts, a copy identical to the sample (same API output) and played, the report link right.
   Found there: an index entry without a date (`updatedAt: null`, as the action writes for a hand-written bundle)
   had its whole source refused; fixed in QuizDock, which goes with 4.5.
-- [ ] Afterwards: `QUIZ_STORE_URL` removed from the dev stack, the trial branch deleted.
+- [x] Afterwards: `QUIZ_STORE_URL` removed from the dev stack, the trial branch deleted.
 
 ### 4.5 A QuizDock release with 4.1
 
-- [ ] Without it, released instances cannot read v10 and v11 quizzes. Version, tag and notes: the maintainer's call.
+- [x] Without it, released instances cannot read v10 and v11 quizzes. Shipped in 0.21.0. Version, tag and notes: the maintainer's call.
 
 ### 4.6 Checks with a brand-new GitHub account
 
@@ -185,9 +185,9 @@ specification.
 
 ### 4.7 Opening
 
-- [ ] `quizdock-store-samples` added to `registry.json`.
-- [ ] "Submissions are not open yet" and "(in preparation)" removed from the store's repositories.
-- [ ] quizdock-store's specification says `QUIZ_STORE_URL` is off by default, and the value that turns it on.
+- [x] `quizdock-store-samples` added to `registry.json`.
+- [x] "Submissions are not open yet" and "(in preparation)" removed from the store's repositories.
+- [x] quizdock-store's specification says `QUIZ_STORE_URL` is off by default, and the value that turns it on.
 - [ ] The `/store` page online; the store mentioned on the website and in the README, as what a host gains (no
   protocol names there).
 - [ ] The rewritten text of #21 posted by the maintainer.

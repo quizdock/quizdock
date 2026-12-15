@@ -1,0 +1,559 @@
+{
+  "format": "quizdock/quiz",
+  "version": 11,
+  "quiz": {
+    "title": "Discover Portugal",
+    "slug": "discover-portugal",
+    "description": "Sample quiz — geography, history and culture of Portugal.",
+    "language": "en",
+    "license": "CC-BY-4.0",
+    "tags": [
+      "geography",
+      "history",
+      "culture",
+      "portugal"
+    ],
+    "revision": 1,
+    "feedbackEnabled": true,
+    "cover": null
+  },
+  "steps": [
+    {
+      "type": "slide",
+      "layout": "welcome",
+      "zones": {
+        "title": "{title}",
+        "text": "Quick questions about *Portugal* — from Lisbon’s hills to the Atlantic islands."
+      },
+      "background": {
+        "image": "media/lisbon.webp",
+        "textTone": "light"
+      },
+      "textOutline": true
+    },
+    {
+      "type": "single_choice",
+      "prompt": "What is the capital of Portugal?",
+      "mediaPosition": "right",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/praca-comercio.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Lisbon, on the Tagus estuary, is also Portugal’s largest city."
+          }
+        }
+      ],
+      "options": [
+        {
+          "text": "Lisbon",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": true
+        },
+        {
+          "text": "Porto",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false
+        },
+        {
+          "text": "Coimbra",
+          "color": "blue",
+          "shape": "diamond",
+          "isCorrect": false
+        },
+        {
+          "text": "Madrid",
+          "color": "yellow",
+          "shape": "circle",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "type": "true_false",
+      "prompt": "Portugal shares a land border with only one country.",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Its only neighbour by land is Spain."
+          }
+        }
+      ],
+      "options": [
+        {
+          "text": "True",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": true
+        },
+        {
+          "text": "False",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "type": "numeric",
+      "prompt": "In which year did Vasco da Gama first reach India by sea?",
+      "config": {
+        "timeLimitS": 15,
+        "pointsMode": "standard",
+        "scoring": "standard",
+        "numericValue": 1498,
+        "numericTolerance": 0
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "He sailed around Africa and reached Calicut, in India, in 1498."
+          }
+        }
+      ]
+    },
+    {
+      "type": "image_choice",
+      "prompt": "Which of these is the Belém Tower in Lisbon?",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The Belém Tower, finished around 1519, guarded the mouth of the Tagus."
+          }
+        }
+      ],
+      "options": [
+        {
+          "media": "media/torre-del-oro.webp",
+          "alt": "A twelve-sided golden tower beside a river",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": false
+        },
+        {
+          "media": "media/castel-santangelo.webp",
+          "alt": "A round fortress with a bridge lined with statues",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false
+        },
+        {
+          "media": "media/white-tower.webp",
+          "alt": "A square white keep with four corner turrets",
+          "color": "blue",
+          "shape": "diamond",
+          "isCorrect": false
+        },
+        {
+          "media": "media/belem.webp",
+          "alt": "An ornate stone tower with lookout turrets, at the water’s edge",
+          "color": "yellow",
+          "shape": "circle",
+          "isCorrect": true
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "prompt": "Which of these islands belong to Portugal?",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "partial"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The Canary Islands are Spanish; Cape Verde has been independent since 1975."
+          }
+        }
+      ],
+      "options": [
+        {
+          "text": "Madeira",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": true
+        },
+        {
+          "text": "The Canary Islands",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false
+        },
+        {
+          "text": "The Azores",
+          "color": "blue",
+          "shape": "diamond",
+          "isCorrect": true
+        },
+        {
+          "text": "Cape Verde",
+          "color": "yellow",
+          "shape": "circle",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which river flows through Porto?",
+      "mediaPosition": "behind",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "lenient"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/porto.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The Douro rises in Spain and meets the Atlantic at Porto."
+          }
+        }
+      ],
+      "acceptedAnswers": [
+        "Douro",
+        "Duero"
+      ]
+    },
+    {
+      "type": "slide",
+      "layout": "mediaText",
+      "zones": {
+        "columns": [
+          {},
+          {
+            "title": "Pastéis de nata",
+            "text": "Custard tarts in crisp pastry, first baked by the monks of the Jerónimos Monastery in Belém."
+          }
+        ]
+      },
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#b91c1c",
+            "#14532d"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true,
+      "mediaPosition": "bottom",
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/pastel-de-nata.webp"
+        }
+      ]
+    },
+    {
+      "type": "single_choice",
+      "prompt": "What is the name of Portugal’s traditional song of longing?",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "hint",
+          "offsetS": 10,
+          "data": {
+            "text": "Its name comes from the Latin for “fate”.",
+            "penaltyPct": 25
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Fado was added to UNESCO’s list of intangible heritage in 2011."
+          }
+        }
+      ],
+      "options": [
+        {
+          "text": "Flamenco",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": false
+        },
+        {
+          "text": "Fado",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": true
+        },
+        {
+          "text": "Tango",
+          "color": "blue",
+          "shape": "diamond",
+          "isCorrect": false
+        },
+        {
+          "text": "Morna",
+          "color": "yellow",
+          "shape": "circle",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "type": "ordering",
+      "prompt": "Order these Portuguese cities from north to south.",
+      "config": {
+        "timeLimitS": 30,
+        "pointsMode": "standard",
+        "scoring": "partial"
+      },
+      "options": [
+        {
+          "text": "Lisbon",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": false,
+          "correctOrderIndex": 2
+        },
+        {
+          "text": "Braga",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false,
+          "correctOrderIndex": 0
+        },
+        {
+          "text": "Faro",
+          "color": "blue",
+          "shape": "diamond",
+          "isCorrect": false,
+          "correctOrderIndex": 3
+        },
+        {
+          "text": "Porto",
+          "color": "yellow",
+          "shape": "circle",
+          "isCorrect": false,
+          "correctOrderIndex": 1
+        }
+      ]
+    },
+    {
+      "type": "single_choice",
+      "prompt": "Which Portuguese navigator led the first voyage around the world (1519–1522)?",
+      "mediaPosition": "left",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "double",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/magellan.webp"
+        },
+        {
+          "kind": "fifty",
+          "offsetS": 13,
+          "data": {
+            "penaltyPct": 50
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Magellan died on the way, in the Philippines; Juan Sebastián Elcano brought the last ship home."
+          }
+        }
+      ],
+      "options": [
+        {
+          "text": "Vasco da Gama",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": false
+        },
+        {
+          "text": "Bartolomeu Dias",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false,
+          "struck": true
+        },
+        {
+          "text": "Pedro Álvares Cabral",
+          "color": "blue",
+          "shape": "diamond",
+          "isCorrect": false,
+          "struck": true
+        },
+        {
+          "text": "Ferdinand Magellan",
+          "color": "yellow",
+          "shape": "circle",
+          "isCorrect": true
+        }
+      ]
+    },
+    {
+      "type": "true_false",
+      "prompt": "Portugal is the world’s largest producer of cork.",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Portugal produces about half of the world’s cork."
+          }
+        }
+      ],
+      "options": [
+        {
+          "text": "True",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": true
+        },
+        {
+          "text": "False",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "type": "poll",
+      "prompt": "Which Portuguese experience would you pick?",
+      "config": {
+        "timeLimitS": 15,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "options": [
+        {
+          "text": "Lisbon’s trams",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": false
+        },
+        {
+          "text": "Porto by the Douro",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false
+        },
+        {
+          "text": "The Algarve coast",
+          "color": "blue",
+          "shape": "diamond",
+          "isCorrect": false
+        },
+        {
+          "text": "The palaces of Sintra",
+          "color": "yellow",
+          "shape": "circle",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "type": "slide",
+      "layout": "quote",
+      "zones": {
+        "text": "To be great, be whole.",
+        "source": "Fernando Pessoa, as Ricardo Reis"
+      },
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#b91c1c",
+            "#14532d"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true
+    }
+  ],
+  "media": {
+    "media/lisbon.webp": {
+      "name": "lisbon.webp",
+      "alt": "A yellow tram in a Lisbon street",
+      "credit": "Николай Максимович · CC BY 3.0 · Wikimedia Commons"
+    },
+    "media/praca-comercio.webp": {
+      "name": "praca-comercio.webp",
+      "alt": "Lisbon’s Praça do Comércio, with its statue and triumphal arch",
+      "credit": "Felix König · CC BY 3.0 · Wikimedia Commons"
+    },
+    "media/torre-del-oro.webp": {
+      "name": "torre-del-oro.webp",
+      "alt": "A twelve-sided golden tower beside a river",
+      "credit": "Michal Osmenda from Brussels, Belgium · CC BY 2.0 · Wikimedia Commons"
+    },
+    "media/castel-santangelo.webp": {
+      "name": "castel-santangelo.webp",
+      "alt": "A round fortress with a bridge lined with statues",
+      "credit": "Jean-Pol GRANDMONT · CC BY 3.0 · Wikimedia Commons"
+    },
+    "media/white-tower.webp": {
+      "name": "white-tower.webp",
+      "alt": "A square white keep with four corner turrets",
+      "credit": "ktanaka · CC BY 3.0 · Wikimedia Commons"
+    },
+    "media/belem.webp": {
+      "name": "belem.webp",
+      "alt": "An ornate stone tower with lookout turrets, at the water’s edge",
+      "credit": "Neil · CC BY 2.0 · Wikimedia Commons"
+    },
+    "media/porto.webp": {
+      "name": "porto.webp",
+      "alt": "The iron arch of the Dom Luís I bridge over the Douro in Porto",
+      "credit": "Małgorzata Kaczor · CC BY 3.0 · Wikimedia Commons"
+    },
+    "media/pastel-de-nata.webp": {
+      "name": "pastel-de-nata.webp",
+      "alt": "A tray of custard tarts with scorched tops",
+      "credit": "fw42 from Germany · CC BY 2.0 · Wikimedia Commons"
+    },
+    "media/magellan.webp": {
+      "name": "magellan.webp",
+      "alt": "A painted portrait of Ferdinand Magellan",
+      "credit": "Unknown author · Public domain · Wikimedia Commons"
+    }
+  }
+}

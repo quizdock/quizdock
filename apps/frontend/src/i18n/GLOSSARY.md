@@ -30,6 +30,10 @@ every language, then the style of each one. It extends the vocabulary ratified i
   has none) nor _feedback_; **reviews**: participants rating a quiz.
 - **looking back / back to live**: the host showing a played step again; nothing is
   replayed.
+- **store** (fr _store_): the quizzes hosts offer on the instance, and the
+  **community store**, the ones offered from repositories, which an instance may
+  read. The software sense, as in App Store or KDE Store: a place to find and take
+  things, free here. Never a shop's word (fr _boutique_, _magasin_): nothing is sold.
 - **scoring** is how an answer earns points; **points** (standard, double, fixed)
   the amount.
 - **Variables and tags**: keep `{{variables}}` and `<tags>` exactly as written, and

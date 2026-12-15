@@ -65,6 +65,15 @@ an instance that runs an older release, as plain text: no list, no link, no emph
 at most 280 characters, cut at a word beyond. Notes that open on a heading announce
 nothing.
 
+## Write the Highlights section
+
+Once an instance runs the release, its hosts and administrators find a *What's new* card on
+their quizzes and above the administration, until they close it: the announcement, then
+the items of the notes' **Highlights** section, as plain text. An item that opens on a bold
+phrase (`- **Czech.** The interface…`) shows it as its lead. Only accounts created before
+the release was published see it, and only when the instance asks GitHub
+(`UPDATE_CHECK`); a development build or a release candidate shows nothing.
+
 ## Write the Upgrading section
 
 When a release adds migrations or changes what an operator does, edit the GitHub release

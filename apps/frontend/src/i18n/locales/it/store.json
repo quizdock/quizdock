@@ -42,9 +42,6 @@
   "unreadableManifest": "il suo manifest",
   "more": "Altre azioni",
   "community": {
-    "title": "Quiz della comunità",
-    "intro": "Quiz pubblicati da altri autori. Controlla la fonte, la licenza e le risposte prima di prenderne una copia indipendente.",
-    "empty": "Il catalogo della comunità è vuoto.",
     "unavailable": "Alcune fonti non sono state caricate. Riprova più tardi.",
     "source": "Fonte: {{source}}",
     "report": "Segnala un problema"
