@@ -470,6 +470,81 @@ cmd_backup() {
   info "done: $(du -sh "$dir" | cut -f1) — database.sql, media/, store/, env$( [ "$(mode)" = full ] && printf ', %s.sql' "$(iam)" )"
 }
 
+# `docker cp` keeps the copied files' owner from the host: media and store go back
+# to the app's own user, or it could not replace nor delete them. The app image
+# has no shell: the bundled PostgreSQL's image does it on the same volumes.
+give_data_to_app() {
+  case "$(mode)" in
+    compose | full)
+      app="$(compose ps -aq quizdock)"
+      owner="$(docker image inspect --format '{{.Config.User}}' "$(docker inspect --format '{{.Image}}' "$app")")"
+      [ -n "$owner" ] || return 0
+      docker run --rm --volumes-from "$app" --user 0 --entrypoint chown \
+        "$(docker inspect --format '{{.Config.Image}}' "$(compose ps -aq postgres)")" \
+        -R "$owner" /data/media /data/store ;;
+    standalone)
+      docker exec -u 0 "$CONTAINER" chown -R quizdock:quizdock /data/media /data/store ;;
+  esac
+}
+
+set_env() { # set_env KEY [value] — no value removes the key
+  grep -v "^$1=" "$ENV_FILE" >"$ENV_FILE.tmp" || true
+  [ $# -lt 2 ] || say "$1=$2" >>"$ENV_FILE.tmp"
+  mv "$ENV_FILE.tmp" "$ENV_FILE"
+}
+
+# --- restore points (QUIZDOCK_RESTORE_POINTS) --------------------------------
+# An upgrade that changes the release keeps its backup as a restore point, named
+# after the release it leaves, so that `rollback` can go back to it. Compose
+# modes only: the standalone container has none.
+
+RESTORE_ROOT="$BACKUP_ROOT/restore-points"
+
+restore_points() { env_get QUIZDOCK_RESTORE_POINTS 0; }
+
+# The version the app says it runs (`/health`), or its image tag if it says none.
+running_version() {
+  v="$(curl -fs "http://localhost:$(http_port)/health" 2>/dev/null | sed -n 's/.*"version":"\([^"]*\)".*/\1/p')"
+  printf '%s' "${v:-$(tag)}"
+}
+
+# The restore points, oldest first: their names open on the date they were taken.
+list_restore_points() {
+  for p in "$RESTORE_ROOT"/*/; do [ -d "$p" ] && printf '%s\n' "${p%/}"; done
+}
+
+# What a restore point shares with the one before it: a media or store file
+# unchanged since (media are named by their hash) is a hard link to the earlier
+# copy, not a second one.
+link_unchanged() { # link_unchanged <restore point>
+  previous="$(list_restore_points | grep -vxF "$1" | tail -n1)"
+  [ -n "$previous" ] || return 0
+  for d in media store; do
+    [ -d "$1/$d" ] && [ -d "$previous/$d" ] || continue
+    (cd "$1/$d" && find . -type f) | while IFS= read -r f; do
+      if [ -f "$previous/$d/$f" ] && cmp -s "$1/$d/$f" "$previous/$d/$f"; then
+        ln -f "$previous/$d/$f" "$1/$d/$f"
+      fi
+    done
+  done
+}
+
+# Keeps the newest QUIZDOCK_RESTORE_POINTS, deletes the older ones.
+prune_restore_points() {
+  keep="$(restore_points)"
+  list_restore_points | sort -r | tail -n "+$((keep + 1))" | while IFS= read -r old; do
+    info "deleting the restore point $old"
+    rm -rf "$old"
+  done
+}
+
+# The newest restore point that goes back to the image tag given.
+restore_point_for() { # restore_point_for <tag>
+  list_restore_points | sort -r | while IFS= read -r p; do
+    if [ "$(cat "$p/tag" 2>/dev/null)" = "$1" ]; then printf '%s' "$p"; break; fi
+  done
+}
+
 cmd_restore() {
   need_docker; need_init
   dir="${1:-}"
@@ -502,6 +577,7 @@ cmd_restore() {
         info "restoring the store"
         compose cp "$dir/store/." quizdock:/data/store
       fi
+      give_data_to_app
       info "starting the app"
       compose up -d quizdock >/dev/null
       ;;
@@ -516,6 +592,7 @@ cmd_restore() {
         info "restoring the store"
         docker cp "$dir/store/." "$CONTAINER:/data/store"
       fi
+      give_data_to_app
       info "restarting"
       docker restart "$CONTAINER" >/dev/null
       ;;
@@ -606,12 +683,24 @@ SQL
 cmd_upgrade() {
   need_docker; need_init
   new_tag="${1:-$(tag)}"
-  info "upgrade to $IMAGE:$new_tag (current: $(tag))"
-  say "Migrations are applied automatically and cannot be rolled back: a backup is taken first."
-  cmd_backup
-  if [ "$new_tag" != "$(tag)" ]; then
-    # Persist the tag so that later `up` uses it.
-    grep -v '^QUIZDOCK_TAG=' "$ENV_FILE" >"$ENV_FILE.tmp" && say "QUIZDOCK_TAG=$new_tag" >>"$ENV_FILE.tmp" && mv "$ENV_FILE.tmp" "$ENV_FILE"
+  old_tag="$(tag)"
+  info "upgrade to $IMAGE:$new_tag (current: $old_tag)"
+  point=""
+  if [ "$(mode)" != standalone ] && [ "$(restore_points)" -gt 0 ] && [ "$new_tag" != "$old_tag" ]; then
+    # Named after the release it leaves; `tag` says which image goes back to it.
+    point="$RESTORE_ROOT/$(date +%Y%m%d-%H%M%S)-$(running_version)"
+    say "Migrations are applied automatically: a restore point is kept first, \`$0 rollback\` goes back to it."
+    cmd_backup "$point"
+    printf '%s\n' "$old_tag" >"$point/tag"
+    link_unchanged "$point"
+  else
+    say "Migrations are applied automatically and cannot be rolled back: a backup is taken first."
+    cmd_backup
+  fi
+  if [ "$new_tag" != "$old_tag" ]; then
+    # Persist the tag so that later `up` uses it, and the one left for `rollback`.
+    set_env QUIZDOCK_TAG "$new_tag"
+    set_env QUIZDOCK_PREVIOUS_TAG "$old_tag"
   fi
   case "$(mode)" in
     compose | full)
@@ -634,8 +723,57 @@ cmd_upgrade() {
       cmd_up
       ;;
   esac
-  wait_healthy "http://localhost:$(http_port)/health" 120 || warn "app not healthy yet — check \`$0 logs\`."
+  if wait_healthy "http://localhost:$(http_port)/health" 120; then
+    # The older restore points go only once the new release runs.
+    if [ -n "$point" ]; then
+      prune_restore_points
+      info "restore points: $(du -sh "$RESTORE_ROOT" | cut -f1) in $RESTORE_ROOT ($(restore_points) kept at most)"
+    fi
+  else
+    warn "app not healthy yet — check \`$0 logs\`."
+  fi
   info "post-upgrade check"
+  admin doctor
+}
+
+# Goes back to the release an upgrade left, through the restore point it kept:
+# the database, media and store as they were then. What was entered since is
+# lost, and said; a backup of the current state is taken first. The deployment
+# files and the infrastructure (PostgreSQL, Redis, the identity provider) stay.
+cmd_rollback() {
+  need_docker; need_init
+  [ "$(mode)" != standalone ] || die "no rollback in standalone mode: \`$0 restore\` with the backup taken before the upgrade."
+  target="${1:-$(env_get QUIZDOCK_PREVIOUS_TAG)}"
+  [ -n "$target" ] || die "usage: $0 rollback [tag] — no previous release is known (QUIZDOCK_PREVIOUS_TAG)."
+  [ "$target" != "$(tag)" ] || die "$target is the release running."
+  point="$(restore_point_for "$target")"
+  if [ -z "$point" ]; then
+    die "no restore point goes back to $target (QUIZDOCK_RESTORE_POINTS=$(restore_points)): \`$0 restore\` with the backup taken before the upgrade."
+  fi
+  info "rollback to $IMAGE:$target (current: $(tag)), through $point"
+  warn "this REPLACES the database, media and store with those of the restore point: what was entered since it was taken is lost."
+  confirm "Continue?"
+  cmd_backup
+  user="$(env_get POSTGRES_USER live)"; db="$(env_get POSTGRES_DB quizdock)"
+  info "stopping the app"
+  compose stop quizdock >/dev/null
+  info "restoring the database"
+  # Emptied first: the newer release's tables would otherwise survive the dump's
+  # own drops, and keep some of them from running.
+  compose exec -T postgres psql -q -v ON_ERROR_STOP=1 -U "$user" -d "$db" -c \
+    'DROP SCHEMA public CASCADE; CREATE SCHEMA public; ALTER SCHEMA public OWNER TO pg_database_owner; GRANT USAGE ON SCHEMA public TO PUBLIC;' >/dev/null
+  compose exec -T postgres psql -q -v ON_ERROR_STOP=1 -U "$user" -d "$db" <"$point/database.sql" >/dev/null
+  info "restoring media and store"
+  compose cp "$point/media/." quizdock:/data/media
+  compose cp "$point/store/." quizdock:/data/store
+  give_data_to_app
+  set_env QUIZDOCK_TAG "$target"
+  set_env QUIZDOCK_PREVIOUS_TAG
+  info "starting $target"
+  compose pull quizdock
+  compose up -d
+  wait_healthy "http://localhost:$(http_port)/health" 120 || warn "app not healthy yet — check \`$0 logs\`."
+  info "post-rollback check"
   admin doctor
 }
 
@@ -657,7 +795,9 @@ Install & run
 Maintenance
   backup [dir]          Database dump + media + env → $BACKUP_ROOT/quizdock-<date>/
   restore <dir>         Replace database + media from a backup (asks confirmation)
-  upgrade [tag]         backup → pull → restart (migrations) → doctor
+  upgrade [tag]         backup (or restore point) → pull → restart (migrations) → doctor
+  rollback [tag]        Back to the release an upgrade left, through its restore point
+                        (QUIZDOCK_RESTORE_POINTS; asks confirmation)
   db:roles              Give QuizDock (and Keycloak) a database role of its own,
                         on an install made before 0.13.2 (backup first)
 
@@ -679,6 +819,7 @@ Administration (relayed to the CLI inside the container)
   admin <command…>      Any other in-image command (\`admin help\`)
 
 Environment: QUIZDOCK_IMAGE, QUIZDOCK_COMPOSE_FILE, QUIZDOCK_ENV_FILE, QUIZDOCK_BACKUP_DIR.
+In $ENV_FILE: QUIZDOCK_RESTORE_POINTS (how many restore points upgrades keep; 0 = none).
 EOF
 }
 
@@ -694,6 +835,7 @@ case "$cmd" in
   backup) cmd_backup "$@" ;;
   restore) cmd_restore "$@" ;;
   upgrade) cmd_upgrade "$@" ;;
+  rollback) cmd_rollback "$@" ;;
   db:roles) cmd_db_roles ;;
   doctor)
     need_docker; need_init; check_secrets; admin doctor "$@" ;;
