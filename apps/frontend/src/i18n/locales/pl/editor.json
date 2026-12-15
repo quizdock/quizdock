@@ -1,6 +1,4 @@
 {
-  "loading": "Wczytywanie…",
-  "notFound": "Nie znaleziono quizu.",
   "questionType": {
     "single_choice": "Wybór (jedna odpowiedź)",
     "multiple_choice": "Wybór (wiele odpowiedzi)",
@@ -20,12 +18,10 @@
     "more": "Więcej"
   },
   "settings": {
-    "title": "Ustawienia",
     "dialogTitle": "Ustawienia quizu",
     "titleLabel": "Tytuł",
     "descriptionLabel": "Opis",
     "descriptionPlaceholder": "Opis (opcjonalnie)…",
-    "save": "Zapisz",
     "soundLegend": "Dźwięk",
     "soundTailSummary": "pauza {{tail}} s",
     "mediaTailLabel": "Pauza po multimediach",
@@ -92,7 +88,6 @@
   },
   "questions": {
     "title": "Pytania ({{count}})",
-    "add": "Dodaj",
     "moveUp": "Przenieś w górę",
     "moveDown": "Przenieś w dół",
     "deleteQuestion": "Usuń pytanie",
@@ -110,7 +105,6 @@
   },
   "slides": {
     "formTitle": "Slajd",
-    "add": "Dodaj slajd",
     "kind": "Slajd",
     "deleteSlide": "Usuń slajd",
     "durationManual": "ręcznie"
@@ -172,9 +166,6 @@
     },
     "ratio": "Podział kolumn",
     "textAlign": "Wyrównanie tekstu",
-    "previewLegend": "Podgląd",
-    "hidePreview": "Ukryj",
-    "showPreview": "Pokaż",
     "textSize": "Rozmiar tekstu",
     "sizeShort": {
       "small": "S",
@@ -190,7 +181,6 @@
     "videoSound": "Dźwięk",
     "videoSoundHint": "Odtwarza dźwięk filmu. Wyłączone: wyciszony, a slajd może mieć własne nagranie.",
     "audioExcludesVideoSound": "Slajd ma już nagranie: jedno naraz. Usuń je, aby włączyć dźwięk filmu.",
-    "variablesLegend": "Zmienne",
     "variablesHint": "Wpisz zmienną w nagłówku lub tekście: zostanie zastąpiona wszędzie, gdzie slajd jest wyświetlany. Zmienne quizu są wypełnione w podglądzie, zmienne pokoju — gdy quiz jest rozgrywany.",
     "variablesInsert": "Wstaw zmienną",
     "variablesGroup": {
@@ -223,7 +213,6 @@
       "description": "Ten quiz jest opublikowany, więc można go zaprezentować w każdej chwili: slajd musi coś pokazywać. Przywróć quiz do szkicu, aby zapisać ten slajd w obecnej postaci, albo kontynuuj edycję."
     },
     "media": {
-      "onlyOne": "Jedno medium na slajd: jest już umieszczone.",
       "state": {
         "none": "Miejsce obrazu lub wideo slajdu: dodaj je na osi czasu poniżej.",
         "image": "Obraz slajdu, wybrany na osi czasu poniżej, pojawia się tutaj.",
@@ -294,7 +283,6 @@
     "optionPlaceholder": "Wariant {{index}}",
     "orderAriaLabel": "Miejsce odpowiedzi {{index}} we właściwej kolejności",
     "correct": "Poprawna",
-    "removeOption": "Usuń wariant {{index}}",
     "addOption": "Dodaj wariant",
     "acceptedAnswersLegend": "Akceptowane odpowiedzi",
     "answerAriaLabel": "odpowiedź {{index}}",
@@ -302,6 +290,7 @@
     "addAnswer": "Dodaj odpowiedź",
     "numericValueLabel": "Wartość docelowa",
     "numericToleranceLabel": "Tolerancja ±",
+    "numericToleranceShown": "(Tolerancja ± {{value}})",
     "submitUpdate": "Zapisz",
     "submitAdd": "Dodaj",
     "invalidError": "Nieprawidłowe pytanie.",
@@ -369,7 +358,6 @@
     "multiSelectHint": "Uczestnicy zaznaczają każdy poprawny obraz, a potem wysyłają — punktowane jak wybór wielokrotny.",
     "imageCropNote": "Każdy obraz jest przycinany, aby wypełnić swój kafelek, tak jak pokazuje go projekcja.",
     "imageAdd": "Dodaj obraz",
-    "imageRequired": "Wybierz obraz dla tej odpowiedzi.",
     "imageAltLabel": "Tekst alternatywny",
     "imageAltAria": "Tekst alternatywny obrazu {{index}}",
     "imageAltPlaceholder": "Co przedstawia obraz, dla osób, które go nie widzą",
@@ -408,8 +396,7 @@
       "behind": "Za tekstem",
       "alone": "Samo medium"
     },
-    "revealDelayAutoValue": "auto ({{seconds}} s)",
-    "timingSummary": "{{time}} s"
+    "revealDelayAutoValue": "auto ({{seconds}} s)"
   },
   "timeline": {
     "legend": "Oś czasu",
@@ -607,7 +594,6 @@
     }
   },
   "preview": {
-    "view": "Podgląd (widok uczestnika)",
     "exitFullscreen": "Zamknij pełny ekran",
     "fullscreen": "Pełny ekran",
     "noQuestions": "Ten quiz nie ma jeszcze pytań.",
@@ -646,7 +632,6 @@
     "add": "Dodaj obraz",
     "fileInputLabel": "Plik multimedialny",
     "uploadError": "Przesyłanie nie powiodło się.",
-    "demoDisabled": "Przesyłanie multimediów jest wyłączone na instancji demo.",
     "altLabel": "Tekst alternatywny",
     "altPlaceholder": "np. Robert Lewandowski w koszulce reprezentacji Polski",
     "altHelp": "Odczytywany na głos przez czytniki ekranu. Opisz, co przedstawia obraz, gdy jest częścią pytania; zostaw puste, gdy obraz jest dekoracją.",
@@ -665,9 +650,7 @@
       "gifFirstFrame": "Animowany GIF: zachowano tylko pierwszą klatkę."
     },
     "library": {
-      "close": "Zamknij",
       "search": "Szukaj po nazwie, tekście alternatywnym lub autorstwie",
-      "loading": "Wczytywanie…",
       "empty": "Na razie nic tu nie ma: przesłane przez ciebie multimedia są tu przechowywane do ponownego użycia.",
       "noMatch": "Żaden materiał nie pasuje do wyszukiwania.",
       "pick": "Użyj {{name}}",

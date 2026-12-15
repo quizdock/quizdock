@@ -80,7 +80,6 @@
     "hintStruck_other": "{{count}} elendi"
   },
   "player": {
-    "notFound": "Katılımcı bulunamadı.",
     "summary": "#{{rank}} · {{score}} puan · {{correct}}/{{answered}} doğru",
     "exportCsv": "Dışa aktar (CSV)",
     "session": "Oturum",

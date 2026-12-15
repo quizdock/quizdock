@@ -13,8 +13,6 @@
     "source": "Markdown",
     "bold": "粗体",
     "italic": "斜体",
-    "code": "代码",
-    "codeBlock": "代码块",
     "bulletList": "无序列表",
     "orderedList": "有序列表",
     "clear": "清除格式"
@@ -64,9 +62,9 @@
     "notFoundText": "链接可能已过期，或其指向的内容已被删除。",
     "errorTitle": "出了点问题",
     "errorText": "此页面已停止运行。已保存的内容是安全的。",
-    "backHome": "返回首页",
-    "tryAgain": "重试"
+    "backHome": "返回首页"
   },
   "stale": "无法重新读取：显示的是上一次读取的内容。",
-  "retry": "重试"
+  "retry": "重试",
+  "labelValue": "{{label}}：{{value}}"
 }

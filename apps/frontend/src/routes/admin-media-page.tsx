@@ -148,7 +148,7 @@ function Overview() {
   };
 
   if (overview.isError && !data) return <LoadFailed error={overview.error} />;
-  if (!data) return <Spinner label={t('mediaAdmin.loading')} showLabel className="text-sm" />;
+  if (!data) return <Spinner label={t('common:loading')} showLabel className="text-sm" />;
   const { cleanup } = data;
   return (
     <div className="grid gap-4 md:grid-cols-2">
@@ -360,7 +360,7 @@ function CleanupDialog({
       {list.isError && !data ? (
         <LoadFailed error={list.error} />
       ) : !data ? (
-        <Spinner label={t('mediaAdmin.loading')} showLabel className="text-sm" />
+        <Spinner label={t('common:loading')} showLabel className="text-sm" />
       ) : media.length === 0 && data.files.count === 0 ? (
         <p className="text-muted-foreground text-sm">{t('mediaAdmin.cleanup.list.empty')}</p>
       ) : (
@@ -894,7 +894,7 @@ function Files() {
       {files.isError && !list ? (
         <LoadFailed error={files.error} />
       ) : !list ? (
-        <Spinner label={t('mediaAdmin.loading')} showLabel className="text-sm" />
+        <Spinner label={t('common:loading')} showLabel className="text-sm" />
       ) : list.items.length === 0 ? (
         scope === 'global' && !q ? (
           <EmptyState icon={ImagePlus}>{t('mediaAdmin.instance.empty')}</EmptyState>
@@ -1100,7 +1100,7 @@ function BulkDeleteDialog({
       onConfirm={() => onConfirm(deletable)}
     >
       {!ready ? (
-        <Spinner label={t('mediaAdmin.loading')} showLabel className="text-sm" />
+        <Spinner label={t('common:loading')} showLabel className="text-sm" />
       ) : (
         <div className="flex flex-col gap-2 text-sm">
           {playing.length ? (
@@ -1272,7 +1272,7 @@ function FileDetail({
           </h2>
           <Button type="button" variant="ghost" size="sm" onClick={onClose}>
             <X className="size-4" />
-            <span className="sr-only">{t('mediaAdmin.preview.close')}</span>
+            <span className="sr-only">{t('common:close')}</span>
           </Button>
         </div>
       ) : null}
@@ -1496,7 +1496,7 @@ function DeleteFileDialog({
       onConfirm={() => void confirm()}
     >
       {!info ? (
-        <Spinner label={t('mediaAdmin.loading')} showLabel className="text-sm" />
+        <Spinner label={t('common:loading')} showLabel className="text-sm" />
       ) : (
         <div className="flex flex-col gap-2 text-sm">
           {info.playing ? (

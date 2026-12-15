@@ -1,47 +1,57 @@
 {
   "format": "quizdock/quiz",
-  "version": 9,
+  "version": 11,
   "quiz": {
     "title": "Discover France",
+    "slug": "discover-france",
     "description": "Sample quiz — geography, history and culture of France.",
     "language": "en",
     "license": "CC-BY-4.0",
-    "revision": 8,
+    "tags": [
+      "geography",
+      "history",
+      "culture",
+      "france"
+    ],
+    "revision": 10,
     "feedbackEnabled": true,
     "cover": null
   },
-  "items": [
+  "steps": [
     {
-      "kind": "slide",
-      "blocks": [
-        {
-          "type": "heading",
-          "id": "intro-title",
-          "text": "{title}",
-          "level": 1,
-          "align": "center"
-        },
-        {
-          "type": "text",
-          "id": "intro-text",
-          "md": "Quick questions about *l’Hexagone* — from the Alps to the Atlantic.",
-          "align": "center",
-          "size": "large"
-        }
-      ],
-      "textTone": "light",
-      "textOutline": true,
-      "backgroundImage": "media/eiffel-night.webp"
+      "type": "slide",
+      "layout": "welcome",
+      "zones": {
+        "title": "{title}",
+        "text": "Quick questions about *l’Hexagone* — from the Alps to the Atlantic."
+      },
+      "background": {
+        "image": "media/eiffel-night.webp",
+        "textTone": "light"
+      },
+      "textOutline": true
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "What is the capital of France?",
-      "answerExplanation": "Paris has been the capital since the late 10th century.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "mediaPosition": "left",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/paris.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Paris has been the capital since the late 10th century."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Lyon",
@@ -67,19 +77,24 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": [],
-      "media": "media/paris.webp"
+      ]
     },
     {
-      "kind": "question",
       "type": "true_false",
       "prompt": "France shares a land border with Spain.",
-      "answerExplanation": "The Pyrenees form the border between the two countries.",
-      "timeLimitS": 10,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The Pyrenees form the border between the two countries."
+          }
+        }
+      ],
       "options": [
         {
           "text": "True",
@@ -93,18 +108,24 @@
           "shape": "triangle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "multiple_choice",
       "prompt": "Which of these rivers flow through France?",
-      "answerExplanation": "The Danube rises in Germany and never enters France.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "partial",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "partial"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The Danube rises in Germany and never enters France."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Loire",
@@ -130,37 +151,56 @@
           "shape": "circle",
           "isCorrect": true
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "numeric",
       "prompt": "How tall is the Eiffel Tower, in metres? Closest answer wins.",
-      "answerExplanation": "It stands at about 330 m including its antennas.",
-      "timeLimitS": 30,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "closest",
-      "numericValue": 330,
-      "numericTolerance": 5,
-      "options": [],
-      "acceptedAnswers": [],
-      "media": "media/eiffel.webp",
-      "hint": {
-        "text": "It was the tallest structure in the world until 1930.",
-        "afterS": 15,
-        "penaltyPct": 25
-      }
+      "mediaPosition": "right",
+      "config": {
+        "timeLimitS": 30,
+        "pointsMode": "standard",
+        "scoring": "closest",
+        "numericValue": 330,
+        "numericTolerance": 5
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/eiffel.webp"
+        },
+        {
+          "kind": "hint",
+          "offsetS": 15,
+          "data": {
+            "text": "It was the tallest structure in the world until 1930.",
+            "penaltyPct": 25
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "It stands at about 330 m including its antennas."
+          }
+        }
+      ]
     },
     {
-      "kind": "question",
-      "timeLimitS": 20,
-      "pointsMode": "standard",
-      "scoring": "standard",
       "type": "image_choice",
       "prompt": "Which of these is the Mont-Saint-Michel?",
-      "answerExplanation": "The abbey stands on a tidal island between Normandy and Brittany.",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The abbey stands on a tidal island between Normandy and Brittany."
+          }
+        }
+      ],
       "options": [
         {
           "media": "media/chambord.webp",
@@ -193,28 +233,49 @@
       ]
     },
     {
-      "kind": "question",
       "type": "text_input",
       "prompt": "Which French city is famous for its annual film festival?",
-      "answerExplanation": "The Cannes Film Festival has been held since 1946.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
-      "options": [],
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The Cannes Film Festival has been held since 1946."
+          }
+        }
+      ],
       "acceptedAnswers": [
         "Cannes"
       ]
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "In which year did the French Revolution begin?",
-      "answerExplanation": "The storming of the Bastille took place on 14 July 1789.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "hint",
+          "offsetS": 10,
+          "data": {
+            "text": "The Bastille fell on 14 July of that year.",
+            "penaltyPct": 25
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The storming of the Bastille took place on 14 July 1789."
+          }
+        }
+      ],
       "options": [
         {
           "text": "1776",
@@ -240,56 +301,47 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": [],
-      "hint": {
-        "text": "The Bastille fell on 14 July of that year.",
-        "afterS": 10,
-        "penaltyPct": 25
-      }
+      ]
     },
     {
-      "kind": "slide",
-      "blocks": [
-        {
-          "type": "heading",
-          "id": "lavender-title",
-          "text": "Lavender season",
-          "level": 2,
-          "align": "center"
-        },
-        {
-          "type": "media",
-          "id": "lavender-picture"
-        },
-        {
-          "type": "text",
-          "id": "lavender-text",
-          "md": "In Provence, the lavender fields bloom from mid-June to early August.",
-          "align": "center"
-        }
-      ],
-      "textTone": "light",
-      "textOutline": true,
-      "backgroundGradient": {
-        "angle": 135,
-        "colors": [
-          "#4c1d95",
-          "#1e1b4b"
+      "type": "slide",
+      "layout": "mediaText",
+      "zones": {
+        "columns": [
+          {},
+          {
+            "title": "Lavender season",
+            "text": "In Provence, the lavender fields bloom from mid-June to early August."
+          }
         ]
       },
-      "image": "media/lavender.webp",
-      "mediaPosition": "bottom"
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#4c1d95",
+            "#1e1b4b"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true,
+      "mediaPosition": "bottom",
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/lavender.webp"
+        }
+      ]
     },
     {
-      "kind": "question",
       "type": "ordering",
       "prompt": "Order these French cities from north to south.",
-      "answerExplanation": null,
-      "timeLimitS": 30,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 30,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
       "options": [
         {
           "text": "Marseille",
@@ -319,24 +371,43 @@
           "isCorrect": false,
           "correctOrderIndex": 1
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "Which cheese is traditionally made in the Jura mountains?",
-      "answerExplanation": "Comté is an aged cow’s-milk cheese from the Jura Massif.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "double",
-      "scoring": "standard",
+      "mediaPosition": "top",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "double",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/comte-cellar.webp"
+        },
+        {
+          "kind": "fifty",
+          "offsetS": 13,
+          "data": {
+            "penaltyPct": 50
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Comté is an aged cow’s-milk cheese from the Jura Massif."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Camembert",
           "color": "green",
           "shape": "square",
-          "isCorrect": false
+          "isCorrect": false,
+          "struck": true
         },
         {
           "text": "Roquefort",
@@ -354,21 +425,31 @@
           "text": "Brie",
           "color": "yellow",
           "shape": "circle",
-          "isCorrect": false
+          "isCorrect": false,
+          "struck": true
         }
-      ],
-      "acceptedAnswers": [],
-      "media": "media/comte-cellar.webp"
+      ]
     },
     {
-      "kind": "question",
-      "timeLimitS": 20,
-      "pointsMode": "standard",
-      "scoring": "standard",
       "type": "single_choice",
       "prompt": "Which anthem is this?",
-      "audio": "media/marseillaise.mp3",
-      "answerExplanation": "*La Marseillaise*, written in 1792, became the national anthem in 1795.",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "audio",
+          "audio": "media/marseillaise.mp3"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "*La Marseillaise*, written in 1792, became the national anthem in 1795."
+          }
+        }
+      ],
       "options": [
         {
           "text": "La Marseillaise",
@@ -397,14 +478,21 @@
       ]
     },
     {
-      "kind": "question",
       "type": "true_false",
       "prompt": "The Tour de France has been raced every single year since 1903.",
-      "answerExplanation": "It was suspended during both World Wars.",
-      "timeLimitS": 10,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "It was suspended during both World Wars."
+          }
+        }
+      ],
       "options": [
         {
           "text": "True",
@@ -418,18 +506,35 @@
           "shape": "triangle",
           "isCorrect": true
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
+      "type": "slide",
+      "layout": "section",
+      "zones": {
+        "subtitle": "Last question",
+        "title": "No wrong answer"
+      },
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#4c1d95",
+            "#1e1b4b"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true
+    },
+    {
       "type": "poll",
       "prompt": "Which French region would you visit first?",
-      "answerExplanation": null,
-      "timeLimitS": 15,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 15,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
       "options": [
         {
           "text": "Brittany",
@@ -455,8 +560,7 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": []
+      ]
     }
   ],
   "media": {

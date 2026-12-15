@@ -207,7 +207,7 @@ describe('AdminMediaPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Supprimer night-market.webp' }));
     const dialog = await screen.findByRole('dialog', { name: 'Supprimer ce fichier ?' });
     expect(await within(dialog).findByText('« Discover Taiwan » (Billy)')).toBeInTheDocument();
-    expect(within(dialog).getByText('3 parties archivées')).toBeInTheDocument();
+    expect(within(dialog).getByText('3 sessions archivées')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Supprimer' }));
     await waitFor(() =>
       expect(

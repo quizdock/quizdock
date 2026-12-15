@@ -1,12 +1,12 @@
 {
   "title": "Themes",
-  "intro": "The look of a quiz on the projection and the players' phones, from the lobby to the podium. Every host may use every theme; its owner and the administrators change it.",
+  "intro": "The look of a quiz on the projection and the participants' phones, from the lobby to the podium. Every host may use every theme; its owner and the administrators change it.",
   "import": "Import",
   "new": "New theme",
   "search": "Search by name",
   "accessibleOnly": "Accessible only",
   "accessible": "Accessible",
-  "accessibleHint": "Contrasts and marks checked for every player",
+  "accessibleHint": "Contrasts and marks checked for every participant",
   "shipped": "Shipped with QuizDock · {{n}}",
   "library": "Made by the hosts · {{n}}",
   "shippedMeta": "Shipped with QuizDock · read-only",
@@ -34,13 +34,8 @@
   "copyName": "{{name}} (copy)",
   "newName": "My {{parent}}",
   "name": "Name",
-  "startsFrom": "Starts from",
-  "startsFromHint": "A theme stores only what it changes; the rest follows the shipped theme it starts from, and it falls back to it where it cannot be used.",
-  "cancel": "Cancel",
   "create": "Create",
-  "close": "Close",
   "manage": "Manage themes…",
-  "loading": "Loading…",
   "builtin": {
     "classic": "Classic",
     "sober": "Sober",
@@ -81,7 +76,7 @@
     "slot_background_contrast": "The answers stand out from the background (3:1)",
     "accent_background_contrast": "The accent stands out from the background (3:1)",
     "slots_distinct": "The eight answer colours look different",
-    "slots_distinct_color_vision": "The first four stay apart for colour-blind players",
+    "slots_distinct_color_vision": "The first four stay apart for colour-blind participants",
     "icons_distinct": "The eight icons are different"
   },
   "preview": {
@@ -118,7 +113,6 @@
     "grayscale": "Greyscale"
   },
   "icons": {
-    "button": "Icon…",
     "setButton": "Choose a set of eight…",
     "title": "Icon of the answer",
     "setTitle": "A set of eight icons",
@@ -217,7 +211,7 @@
       "festive": "Festive"
     },
     "confetti": "confetti",
-    "confettiLabel": "Confetti for the players who found the answer",
+    "confettiLabel": "Confetti for the participants who found the answer",
     "motionHint": "The lobby's Animations switch and each device's reduced motion always win.",
     "accessibility": "Accessibility",
     "checksMet": "{{met}} of {{total}} checks met",

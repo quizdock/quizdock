@@ -436,7 +436,7 @@ describe('ControlPage: the room’s next quiz (#89)', () => {
     // Every quiz the room played is marked, and can be left out.
     expect(screen.getByRole('option', { name: /Round three/ })).toHaveTextContent('déjà joué');
     expect(screen.getByRole('option', { name: /Round two/ })).not.toHaveTextContent('déjà joué');
-    const played = screen.getByRole('combobox', { name: 'Joués dans cette room' });
+    const played = screen.getByRole('combobox', { name: 'Joués dans ce salon' });
     fireEvent.change(played, { target: { value: 'fresh' } });
     expect(screen.queryByRole('option', { name: /Round three/ })).toBeNull();
     fireEvent.change(played, { target: { value: '' } });

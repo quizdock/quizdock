@@ -13,8 +13,6 @@
     "source": "Markdown",
     "bold": "Negrita",
     "italic": "Cursiva",
-    "code": "Código",
-    "codeBlock": "Bloque de código",
     "bulletList": "Lista con viñetas",
     "orderedList": "Lista numerada",
     "clear": "Borrar el formato"
@@ -64,9 +62,9 @@
     "notFoundText": "Puede que el enlace sea antiguo o que lo que señalaba se haya eliminado.",
     "errorTitle": "Algo ha salido mal",
     "errorText": "Esta página ha dejado de funcionar. Lo que guardaste está a salvo.",
-    "backHome": "Volver al inicio",
-    "tryAgain": "Reintentar"
+    "backHome": "Volver al inicio"
   },
   "stale": "No se pudo volver a leer: lo que se muestra es la última lectura.",
-  "retry": "Reintentar"
+  "retry": "Reintentar",
+  "labelValue": "{{label}}: {{value}}"
 }

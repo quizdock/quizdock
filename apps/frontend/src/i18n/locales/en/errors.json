@@ -48,7 +48,7 @@
     "step_not_played": "This step has not been played yet."
   },
   "participant": {
-    "not_found": "Player not found."
+    "not_found": "Participant not found."
   },
   "nickname": {
     "taken": "This nickname is already taken in this lobby.",

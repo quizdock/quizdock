@@ -13,8 +13,6 @@
     "source": "Markdown",
     "bold": "Gras",
     "italic": "Italique",
-    "code": "Code",
-    "codeBlock": "Bloc de code",
     "bulletList": "Liste à puces",
     "orderedList": "Liste numérotée",
     "clear": "Effacer la mise en forme"
@@ -47,7 +45,7 @@
     "instanceMedia": "Médias de l’instance",
     "admin": "Administration",
     "setup": "Mise en service",
-    "history": "Séances",
+    "history": "Sessions",
     "historyRoom": "Salon",
     "themes": "Thèmes",
     "theme": "Thème"
@@ -64,9 +62,9 @@
     "notFoundText": "Le lien est peut-être ancien, ou ce qu’il désignait a été supprimé.",
     "errorTitle": "Quelque chose s’est mal passé",
     "errorText": "Cette page a cessé de fonctionner. Ce que vous avez enregistré est en sécurité.",
-    "backHome": "Retour à l’accueil",
-    "tryAgain": "Réessayer"
+    "backHome": "Retour à l’accueil"
   },
   "stale": "Impossible de relire : ce qui est affiché est la dernière lecture.",
-  "retry": "Réessayer"
+  "retry": "Réessayer",
+  "labelValue": "{{label}} : {{value}}"
 }

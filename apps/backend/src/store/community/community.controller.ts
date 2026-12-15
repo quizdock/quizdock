@@ -21,6 +21,16 @@ export class CommunityController {
   preview(@Param('key') key: string) {
     return this.store.preview(key);
   }
+  @Get(':key/picture')
+  @ApiOkResponse({ description: "The picture the quiz's author published, WebP or PNG." })
+  async picture(
+    @Param('key') key: string,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StreamableFile> {
+    const { bytes, mime } = await this.store.readPicture(key);
+    res.set({ ...mediaHeaders(mime), 'Cache-Control': 'private, max-age=300' });
+    return new StreamableFile(bytes);
+  }
   @Get(':key/media/:name')
   @ApiOkResponse({ description: 'Verified media from the cached community bundle.' })
   async media(

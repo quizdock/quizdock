@@ -28,7 +28,6 @@
   "running_many": "{{count}} salas abiertas",
   "running_other": "{{count}} salas abiertas",
   "seatTaken": "El puesto de anfitrión lo ocupa otra persona: solo puedes unirte a salas como participante.",
-  "loadSamples": "Cargar los quizzes de ejemplo",
   "seatBackToLogin": "Volver al inicio de sesión",
   "allSessions": "Todas las salas de esta instancia",
   "hostedBy": "presentada por {{name}}",
@@ -72,7 +71,6 @@
   "browseTemplates": "Explorar las plantillas",
   "browseTemplatesHint": "Quizzes listos para crear el tuyo; nada llega a tu banco sin que lo pidas.",
   "mediaAdmin": {
-    "loading": "Cargando…",
     "kind": {
       "image": "Imágenes",
       "video": "Vídeos",
@@ -219,8 +217,7 @@
       "usages": "Uso",
       "credit": "Crédito",
       "added": "Añadido",
-      "openFile": "Abrir el archivo en una pestaña nueva",
-      "close": "Cerrar"
+      "openFile": "Abrir el archivo en una pestaña nueva"
     },
     "detail": {
       "empty": "Elija un archivo para verlo completo, saber dónde se usa y actuar sobre él."

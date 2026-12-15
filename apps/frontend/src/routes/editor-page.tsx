@@ -124,6 +124,7 @@ import { CheckboxField } from '@/components/ui/checkbox-field';
 import { clearDraft, formDraftKey } from '@/lib/draft-store';
 import { StaleNotice } from '@/components/ui/stale-notice';
 import { EmptyState } from '@/components/ui/empty-state';
+import { formatSeconds } from '@/lib/format';
 
 /**
  * The page has two columns, and they are the same from top to bottom: the
@@ -141,7 +142,7 @@ export function EditorPage() {
   if (isLoading) return <PageLoading />;
   // Only when there is nothing to show: a reading again that fails (on focus, after
   // a save) keeps the open editor, and what is typed in it.
-  if (!data) return <LoadFailed error={error} notFound={t('notFound')} />;
+  if (!data) return <LoadFailed error={error} notFound={t('errors:quiz.not_found')} />;
   const stale = error ? <StaleNotice onRetry={() => void refetch()} /> : null;
   // Another host's quiz, opened by a manager: read, never changed (#82).
   if (!data.data.editable) {
@@ -1321,9 +1322,9 @@ function ItemRow({
     ? `${t('slides.kind')} · ${
         item.slide.displayDelayS === 0
           ? t('slides.durationManual')
-          : `${item.slide.displayDelayS ?? DEFAULT_SLIDE_SECONDS} s`
+          : formatSeconds(item.slide.displayDelayS ?? DEFAULT_SLIDE_SECONDS)
       }`
-    : `${t(`questionType.${item.question.type}`, { defaultValue: item.question.type })} · ${item.question.timeLimitS} s`;
+    : `${t(`questionType.${item.question.type}`, { defaultValue: item.question.type })} · ${formatSeconds(item.question.timeLimitS)}`;
   return (
     <div
       className={cn(

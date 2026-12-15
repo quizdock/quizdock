@@ -62,7 +62,7 @@ screenshots; the live screens and their miniatures stay light.
 
 ## 6. Community store
 
-Done on the store's side: the author template is `quizdock/quizdock-extensions` (a `themes/<slug>/`
+Done on the store's side: the author template is `quizdock/quizdock-store-collection` (a `themes/<slug>/`
 folder next to `quizzes/`), the registry `quizdock/quizdock-store`; the publication action builds the
 theme zips and lists them in `index.json` (`kind`, `themes`), checking the theme's licence (CC0, CC BY,
 CC BY-SA) and an imported font's (OFL or the same three), credits a warning.

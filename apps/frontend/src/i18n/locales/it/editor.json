@@ -1,6 +1,4 @@
 {
-  "loading": "Caricamento…",
-  "notFound": "Quiz non trovato.",
   "questionType": {
     "single_choice": "Scelta multipla (una risposta)",
     "multiple_choice": "Scelta multipla (più risposte)",
@@ -20,12 +18,10 @@
     "more": "Altro"
   },
   "settings": {
-    "title": "Impostazioni",
     "dialogTitle": "Impostazioni del quiz",
     "titleLabel": "Titolo",
     "descriptionLabel": "Descrizione",
     "descriptionPlaceholder": "Descrizione (facoltativa)…",
-    "save": "Salva",
     "soundLegend": "Audio",
     "soundTailSummary": "pausa di {{tail}} s",
     "mediaTailLabel": "Pausa dopo un media",
@@ -89,7 +85,6 @@
   },
   "questions": {
     "title": "Domande ({{count}})",
-    "add": "Aggiungi",
     "moveUp": "Sposta su",
     "moveDown": "Sposta giù",
     "deleteQuestion": "Elimina la domanda",
@@ -106,7 +101,6 @@
   },
   "slides": {
     "formTitle": "Slide",
-    "add": "Aggiungi una slide",
     "kind": "Slide",
     "deleteSlide": "Elimina la slide",
     "durationManual": "manuale"
@@ -168,9 +162,6 @@
     },
     "ratio": "Divisione delle colonne",
     "textAlign": "Allineamento del testo",
-    "previewLegend": "Anteprima",
-    "hidePreview": "Nascondi",
-    "showPreview": "Mostra",
     "textSize": "Dimensione del testo",
     "sizeShort": {
       "small": "S",
@@ -186,7 +177,6 @@
     "videoSound": "Audio",
     "videoSoundHint": "Riproduce l’audio del video stesso. Disattivato: muto, e la slide può avere un audio proprio.",
     "audioExcludesVideoSound": "La slide ha già un audio: uno alla volta. Rimuovilo per attivare quello del video.",
-    "variablesLegend": "Variabili",
     "variablesHint": "Scrivine una in un titolo o in un testo: viene sostituita ovunque la slide venga mostrata. Quelle del quiz appaiono compilate nell’anteprima, quelle della sala quando il quiz viene giocato.",
     "variablesInsert": "Inserisci una variabile",
     "variablesGroup": {
@@ -219,7 +209,6 @@
       "description": "Questo quiz è pubblicato, quindi può essere presentato in qualsiasi momento: una slide deve mostrare qualcosa. Riporta il quiz in bozza per salvarla così com’è, oppure continua a modificarla."
     },
     "media": {
-      "onlyOne": "Un media per slide: è già posizionato.",
       "state": {
         "none": "Dove va l’immagine o il video della slide: aggiungine uno nella timeline qui sotto.",
         "image": "L’immagine della slide, scelta nella timeline qui sotto, appare qui.",
@@ -290,7 +279,6 @@
     "optionPlaceholder": "Scelta {{index}}",
     "orderAriaLabel": "Posizione della risposta {{index}} nell’ordine corretto",
     "correct": "Corretta",
-    "removeOption": "Rimuovi la scelta {{index}}",
     "addOption": "Aggiungi una scelta",
     "acceptedAnswersLegend": "Risposte accettate",
     "answerAriaLabel": "risposta {{index}}",
@@ -298,6 +286,7 @@
     "addAnswer": "Aggiungi una risposta",
     "numericValueLabel": "Valore da trovare",
     "numericToleranceLabel": "Tolleranza ±",
+    "numericToleranceShown": "(Tolleranza ± {{value}})",
     "submitUpdate": "Salva",
     "submitAdd": "Aggiungi",
     "invalidError": "Domanda non valida.",
@@ -365,7 +354,6 @@
     "multiSelectHint": "I partecipanti spuntano tutte le immagini corrette, poi inviano — punteggio come per una scelta multipla.",
     "imageCropNote": "Ogni immagine viene ritagliata per riempire il suo riquadro, come la mostra la proiezione.",
     "imageAdd": "Aggiungi un’immagine",
-    "imageRequired": "Scegli un’immagine per questa risposta.",
     "imageAltLabel": "Testo alternativo",
     "imageAltAria": "Testo alternativo dell’immagine {{index}}",
     "imageAltPlaceholder": "Cosa mostra l’immagine, per chi non può vederla",
@@ -405,8 +393,7 @@
       "behind": "Dietro il testo",
       "alone": "Solo media"
     },
-    "revealDelayAutoValue": "auto ({{seconds}} s)",
-    "timingSummary": "{{time}} s"
+    "revealDelayAutoValue": "auto ({{seconds}} s)"
   },
   "timeline": {
     "legend": "Timeline",
@@ -603,7 +590,6 @@
     }
   },
   "preview": {
-    "view": "Anteprima (vista del partecipante)",
     "exitFullscreen": "Esci da schermo intero",
     "fullscreen": "Schermo intero",
     "noQuestions": "Questo quiz non ha ancora domande.",
@@ -642,7 +628,6 @@
     "add": "Aggiungi un’immagine",
     "fileInputLabel": "File media",
     "uploadError": "Caricamento non riuscito.",
-    "demoDisabled": "Il caricamento dei media è disattivato sull’istanza demo.",
     "altLabel": "Testo alternativo",
     "altPlaceholder": "es. Kylian Mbappé con la maglia della Francia",
     "altHelp": "Letto ad alta voce dagli screen reader. Descrivi cosa mostra l’immagine quando porta una parte della domanda; lascialo vuoto quando l’immagine è decorativa.",
@@ -661,9 +646,7 @@
       "gifFirstFrame": "GIF animata: viene conservato solo il primo fotogramma."
     },
     "library": {
-      "close": "Chiudi",
       "search": "Cerca per nome, testo alternativo o crediti",
-      "loading": "Caricamento…",
       "empty": "Ancora niente qui: i media che carichi vengono conservati qui, per riutilizzarli.",
       "noMatch": "Nessun media corrisponde a questa ricerca.",
       "pick": "Usa {{name}}",

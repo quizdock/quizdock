@@ -13,8 +13,6 @@
     "source": "Markdown",
     "bold": "太字",
     "italic": "斜体",
-    "code": "コード",
-    "codeBlock": "コードブロック",
     "bulletList": "箇条書き",
     "orderedList": "番号付きリスト",
     "clear": "書式をクリア"
@@ -64,9 +62,9 @@
     "notFoundText": "リンクが古いか、リンク先が削除された可能性があります。",
     "errorTitle": "エラーが発生しました",
     "errorText": "このページが動作を停止しました。保存した内容は無事です。",
-    "backHome": "ホームに戻る",
-    "tryAgain": "再試行"
+    "backHome": "ホームに戻る"
   },
   "stale": "再読み込みできませんでした。表示されているのは最後に読み込んだ内容です。",
-  "retry": "再試行"
+  "retry": "再試行",
+  "labelValue": "{{label}}：{{value}}"
 }

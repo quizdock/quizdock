@@ -1,5 +1,8 @@
 import { createHash } from 'node:crypto';
-import { strToU8, zipSync } from 'fflate';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { strToU8, unzipSync, zipSync } from 'fflate';
+import { BUNDLE_VERSION } from '../../quizzes/portable/quiz-bundle.schema';
 import { downloadStore } from './safe-download';
 import { CommunityService } from './community.service';
 import type { QuizPortableService } from '../../quizzes/portable/quiz-portable.service';
@@ -58,6 +61,8 @@ const index = {
   ],
 };
 const json = (v: unknown) => Buffer.from(JSON.stringify(v));
+const strFromZip = (bytes: Buffer) =>
+  Buffer.from(unzipSync(new Uint8Array(bytes))['quiz.json']).toString('utf8');
 describe('CommunityService', () => {
   const env = process.env;
   let service: CommunityService;
@@ -304,6 +309,155 @@ describe('CommunityService', () => {
         : json({ invalid: true }),
     );
     expect(await service.list()).toEqual({ enabled: true, entries: [], unavailable: [source] });
+  });
+  describe('reads a quiz of any version a QuizDock exports', () => {
+    const samples = join(__dirname, '../../../samples/discover-china');
+    const sample = JSON.parse(readFileSync(join(samples, 'quiz.json'), 'utf8')) as {
+      version: number;
+      steps: { type: string }[];
+    };
+    const zip = (manifest: unknown, media: Record<string, Uint8Array> = {}) =>
+      Buffer.from(zipSync({ 'quiz.json': strToU8(JSON.stringify(manifest)), ...media }));
+    const legacy = JSON.parse(strFromZip(archive)) as Record<string, unknown>;
+    const cases = [
+      { version: 9, bytes: zip({ ...legacy, version: 9 }), questions: 1, slides: 0 },
+      { version: 10, bytes: zip({ ...legacy, version: 10 }), questions: 1, slides: 0 },
+      {
+        version: sample.version,
+        bytes: zip(
+          sample,
+          Object.fromEntries(
+            readdirSync(join(samples, 'media')).map((name) => [
+              `media/${name}`,
+              new Uint8Array(readFileSync(join(samples, 'media', name))),
+            ]),
+          ),
+        ),
+        questions: sample.steps.filter((step) => step.type !== 'slide').length,
+        slides: sample.steps.filter((step) => step.type === 'slide').length,
+      },
+    ];
+    const serve = (quizzes: object[], bytes: Buffer, sourceFields: object = {}) =>
+      download.mockImplementation(async (url) => {
+        if (url === registry)
+          return json({
+            format: 'quizdock/registry',
+            version: 1,
+            sources: [{ host: 'forge.example', vendor: 'alice', index: source }],
+          });
+        if (url === source)
+          return json({ ...index, source: { ...index.source, ...sourceFields }, quizzes });
+        return bytes;
+      });
+    const entryOf = (c: (typeof cases)[number], title = 'Ports') => ({
+      ...index.quizzes[0],
+      sha256: createHash('sha256').update(c.bytes).digest('hex'),
+      size: c.bytes.length,
+      bundleVersion: c.version,
+      title,
+      questionCount: c.questions,
+    });
+
+    it('the samples are written in the version QuizDock exports', () => {
+      expect(sample.version).toBe(BUNDLE_VERSION);
+    });
+
+    it.each(cases)('version $version: listed, previewed and taken', async (c) => {
+      const title = c.version === sample.version ? 'Discover China' : 'Ports';
+      serve([{ ...entryOf(c, title), language: 'en', license: 'CC-BY-4.0' }], c.bytes);
+      if (c.version !== sample.version) serve([entryOf(c)], c.bytes);
+      const [entry] = (await service.list()).entries;
+      expect(entry).toBeDefined();
+      const preview = await service.preview(entry.key);
+      expect(preview.invalid).toBeNull();
+      expect(preview.questions).toHaveLength(c.questions);
+      expect(preview.slides).toHaveLength(c.slides);
+      portable.importBundle.mockResolvedValue({ id: 'copy' });
+      await service.take('host', entry.key);
+      expect(portable.importBundle).toHaveBeenCalledWith('host', {
+        buffer: c.bytes,
+        mimetype: 'application/zip',
+      });
+    });
+
+    it('leaves out alone a quiz of a version this instance cannot read yet', async () => {
+      serve(
+        [
+          entryOf(cases[0]),
+          {
+            ...entryOf(cases[0]),
+            id: 'forge.example/alice/later',
+            slug: 'later',
+            bundleVersion: BUNDLE_VERSION + 1,
+          },
+        ],
+        cases[0].bytes,
+      );
+      const catalogue = await service.list();
+      expect(catalogue.unavailable).toEqual([]);
+      expect(catalogue.entries.map((e) => e.id)).toEqual(['forge.example/alice/ports']);
+    });
+
+    // The store's CLI writes null for a homepage or an issues page it was not given.
+    it('lists a source without a homepage or an issues page, its quizzes without a report link', async () => {
+      serve([entryOf(cases[0])], cases[0].bytes, { homepage: null, issues: null });
+      const catalogue = await service.list();
+      expect(catalogue.unavailable).toEqual([]);
+      expect(catalogue.entries).toEqual([
+        expect.objectContaining({ homepage: null, reportUrl: null }),
+      ]);
+    });
+
+    // A bundle's date is optional, and the store's action writes null for one without.
+    it.each([
+      ['null', { updatedAt: null }],
+      ['absent', { updatedAt: undefined }],
+    ])('lists a quiz whose date is %s, as a hand-written bundle has none', async (_label, date) => {
+      serve([{ ...entryOf(cases[0]), ...date }], cases[0].bytes);
+      const catalogue = await service.list();
+      expect(catalogue.unavailable).toEqual([]);
+      expect(catalogue.entries).toEqual([
+        expect.objectContaining({ id: 'forge.example/alice/ports', updatedAt: null }),
+      ]);
+    });
+
+    describe("a quiz's picture", () => {
+      const png = Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+        'base64',
+      );
+      const picture = 'https://author.example/ports.quizdock.preview.png';
+      it('is announced when published beside the zip, and read through this server', async () => {
+        serve([{ ...entryOf(cases[0]), preview: picture }], cases[0].bytes);
+        const [entry] = (await service.list()).entries;
+        expect(entry).toMatchObject({ picture: true });
+        expect(entry).not.toHaveProperty('preview');
+        download.mockImplementation(async (url) => (url === picture ? png : Buffer.alloc(0)));
+        expect(await service.readPicture(entry.key)).toEqual({ bytes: png, mime: 'image/png' });
+        // Kept: a second card showing it asks the store nothing.
+        expect(await service.readPicture(entry.key)).toEqual({ bytes: png, mime: 'image/png' });
+        expect(download.mock.calls.filter(([url]) => url === picture)).toHaveLength(1);
+      });
+      it.each([
+        ['absent', undefined],
+        ['null', null],
+        ['outside its source', 'https://elsewhere.example/ports.png'],
+      ])('is none when %s, the quiz still listed', async (_label, preview) => {
+        serve([{ ...entryOf(cases[0]), preview }], cases[0].bytes);
+        const catalogue = await service.list();
+        expect(catalogue.unavailable).toEqual([]);
+        expect(catalogue.entries[0]).toMatchObject({ picture: false });
+        await expect(service.readPicture(catalogue.entries[0].key)).rejects.toThrow(
+          'store.entry_not_found',
+        );
+      });
+      it('is refused when what the store serves is neither WebP nor PNG', async () => {
+        serve([{ ...entryOf(cases[0]), preview: picture }], cases[0].bytes);
+        const [entry] = (await service.list()).entries;
+        download.mockImplementation(async () => Buffer.from('<svg onload="x"/>'));
+        await expect(service.readPicture(entry.key)).rejects.toThrow('store.entry_not_found');
+      });
+    });
   });
   it('rejects arbitrary import keys without downloading an artifact', async () => {
     await expect(service.take('host', 'arbitrary-url')).rejects.toThrow('store.entry_not_found');

@@ -24,7 +24,15 @@ Thanks for helping! A few things make a pull request easy to take in.
   `LIVE_CHECK_STACK=dev` runs it on the dev stack, through its identity provider when it
   is in OIDC.
 - Code, comments, commits and documentation are in English; user-facing text
-  goes through the translations, in every language of `apps/frontend/src/i18n/locales`.
+  goes through the translations: add it to `apps/frontend/src/i18n/locales/en` only.
+  Translators write the other languages on [Weblate](https://hosted.weblate.org/engage/quizdock/),
+  and English shows until they do; `i18n:check` lists what is left.
+  A sentence is one string, its variables (`{{name}}`) and markup (`<b>…</b>`, through
+  `<Trans>`) inside it, never pieces joined in the code: word order changes from one
+  language to the next. Units go through `formatSeconds`, `formatBytes`… of
+  `src/lib/format.ts` (Intl), a "label: value" line through `common:labelValue`, a
+  generic action (Cancel, Close, Loading…, Try again) through its `common:` key, and an
+  error the backend names through `errors:`.
 - A database migration ships a `down.sql` beside its `migration.sql`, and runs again
   over what that down leaves: the rules are in
   [SPECIFICATIONS-ROLLBACK §3](specifications/SPECIFICATIONS-ROLLBACK.md);

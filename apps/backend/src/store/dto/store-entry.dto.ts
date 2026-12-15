@@ -1,3 +1,4 @@
+import { MEDIA_POSITIONS } from '@quiz-dock/contracts';
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 
@@ -13,6 +14,10 @@ export const servedSlideSchema = z.object({
     .nullable(),
   textTone: z.enum(['light', 'dark']),
   textOutline: z.boolean(),
+  /** The slide's own picture, served by the catalogue, drawn where `position` puts it. */
+  image: z.object({ url: z.string(), alt: z.string().nullable() }).nullable(),
+  /** Where its picture sits against its blocks. */
+  position: z.enum(MEDIA_POSITIONS),
 });
 
 /** One template in the catalogue (#39) — what browsing shows without opening a bundle. */

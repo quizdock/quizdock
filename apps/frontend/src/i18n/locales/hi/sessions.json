@@ -80,7 +80,6 @@
     "hintStruck_other": "{{count}} कटे"
   },
   "player": {
-    "notFound": "प्रतिभागी नहीं मिला।",
     "summary": "#{{rank}} · {{score}} अंक · {{correct}}/{{answered}} सही",
     "exportCsv": "एक्सपोर्ट करें (CSV)",
     "session": "सत्र",

@@ -1,6 +1,4 @@
 {
-  "loading": "Chargement…",
-  "notFound": "Quiz introuvable.",
   "questionType": {
     "single_choice": "QCM (réponse unique)",
     "multiple_choice": "QCM (multi-réponses)",
@@ -20,20 +18,18 @@
     "more": "Plus"
   },
   "settings": {
-    "title": "Réglages",
     "dialogTitle": "Réglages du quiz",
     "titleLabel": "Titre",
     "descriptionLabel": "Description",
     "descriptionPlaceholder": "Description (facultative)…",
-    "save": "Enregistrer",
     "soundLegend": "Audio",
     "soundTailSummary": "pause de {{tail}} s",
     "mediaTailLabel": "Pause après un média",
     "mediaTailHelp": "Quand l’audio ou la vidéo d’une question dure plus longtemps que son chrono, la question est prolongée jusqu’à la fin du média plus cette pause : aucune lecture n’est coupée en cours.",
     "seconds": "s",
     "sharingLegend": "Partage",
-    "feedbackDescription": "Ce que les participants pensent du quiz : à la fin d’une partie, ils peuvent le noter sur 5 et laisser un commentaire.",
-    "themeDescription": "L’apparence du quiz sur la projection et les téléphones des joueurs, du salon au podium.",
+    "feedbackDescription": "Ce que les participants pensent du quiz : à la fin d’une partie, ils peuvent le noter sur 5 et laisser un commentaire.",
+    "themeDescription": "L’apparence du quiz sur la projection et les téléphones des participants, du salon au podium.",
     "soundTailDescription": "La pause gardée après l’audio ou la vidéo d’une question, avant de passer à la suite. Le niveau sonore et qui entend l’audio se règlent dans le salon.",
     "sharingDescription": "Qui peut voir le quiz. Une licence et des tags permettent de le proposer comme modèle.",
     "sharingSummary_one": "{{license}} · {{count}} tag",
@@ -41,7 +37,7 @@
     "sharingSummary_other": "{{license}} · {{count}} tags",
     "noLicense": "Aucune licence",
     "languageLabel": "Langue",
-    "languageHelp": "La langue dans laquelle le quiz est rédigé. Les joueurs la voient dans les modèles, et un catalogue filtre par elle.",
+    "languageHelp": "La langue dans laquelle le quiz est rédigé. Les animateurs la voient dans les modèles, et un catalogue filtre par elle.",
     "licenseLabel": "Licence",
     "licenseHelp": "Les conditions auxquelles d’autres peuvent réutiliser le quiz. Obligatoire pour le proposer comme modèle. Vous devez détenir les droits sur son contenu et ses médias.",
     "license": {
@@ -89,7 +85,6 @@
   },
   "questions": {
     "title": "Questions ({{count}})",
-    "add": "Ajouter",
     "moveUp": "Monter",
     "moveDown": "Descendre",
     "deleteQuestion": "Supprimer la question",
@@ -106,7 +101,6 @@
   },
   "slides": {
     "formTitle": "Slide",
-    "add": "Ajouter une slide",
     "kind": "Slide",
     "deleteSlide": "Supprimer la slide",
     "durationManual": "manuel"
@@ -168,9 +162,6 @@
     },
     "ratio": "Répartition des colonnes",
     "textAlign": "Alignement du texte",
-    "previewLegend": "Aperçu",
-    "hidePreview": "Masquer",
-    "showPreview": "Afficher",
     "textSize": "Taille du texte",
     "sizeShort": {
       "small": "S",
@@ -186,8 +177,7 @@
     "videoSound": "Audio",
     "videoSoundHint": "Joue l’audio de la vidéo. Désactivé : muette, et la slide peut avoir son propre audio.",
     "audioExcludesVideoSound": "La slide a déjà un audio : un seul à la fois. Retirez-le pour activer celui de la vidéo.",
-    "variablesLegend": "Variables",
-    "variablesHint": "À écrire dans un titre ou un texte : elle est remplacée partout où la slide s’affiche. Celles du quiz apparaissent dans l’aperçu, celles du salon quand le quiz est joué.",
+    "variablesHint": "À écrire dans un titre ou un texte : elle est remplacée partout où la slide s’affiche. Celles du quiz apparaissent dans l’aperçu, celles du salon quand le quiz est joué.",
     "variablesInsert": "Insérer une variable",
     "variablesGroup": {
       "quiz": "Quiz",
@@ -215,11 +205,10 @@
     "undo": "Rétablir",
     "emptySkipped": "Vide — ignoré à l’enregistrement.",
     "moveToDraft": {
-      "title": "Enregistrer cette diapositive vide ?",
-      "description": "Ce quiz est publié : il peut être présenté à tout moment, et une diapositive doit montrer quelque chose. Repassez le quiz en brouillon pour enregistrer celle-ci telle quelle, ou continuez à la modifier."
+      "title": "Enregistrer cette slide vide ?",
+      "description": "Ce quiz est publié : il peut être présenté à tout moment, et une slide doit montrer quelque chose. Repassez le quiz en brouillon pour enregistrer celle-ci telle quelle, ou continuez à la modifier."
     },
     "media": {
-      "onlyOne": "Un média par slide : il est déjà placé.",
       "state": {
         "none": "Où va l’image ou la vidéo de la slide : ajoutez-en une dans la timeline ci-dessous.",
         "image": "L’image de la slide, choisie dans la timeline ci-dessous, s’affiche ici.",
@@ -290,7 +279,6 @@
     "optionPlaceholder": "Choix {{index}}",
     "orderAriaLabel": "Place de la réponse {{index}} dans le bon ordre",
     "correct": "Correcte",
-    "removeOption": "Retirer le choix {{index}}",
     "addOption": "Ajouter un choix",
     "acceptedAnswersLegend": "Réponses acceptées",
     "answerAriaLabel": "réponse {{index}}",
@@ -298,6 +286,7 @@
     "addAnswer": "Ajouter une réponse",
     "numericValueLabel": "Valeur cible",
     "numericToleranceLabel": "Tolérance ±",
+    "numericToleranceShown": "(Tolérance ± {{value}})",
     "submitUpdate": "Enregistrer",
     "submitAdd": "Ajouter",
     "invalidError": "Question invalide.",
@@ -365,7 +354,6 @@
     "multiSelectHint": "Les participants cochent toutes les bonnes images puis valident — noté comme un QCM multi-réponses.",
     "imageCropNote": "Chaque image est recadrée pour remplir sa tuile, comme la projection l’affiche.",
     "imageAdd": "Ajouter une image",
-    "imageRequired": "Choisissez une image pour cette réponse.",
     "imageAltLabel": "Texte alternatif",
     "imageAltAria": "Texte alternatif de l’image {{index}}",
     "imageAltPlaceholder": "Ce que montre l’image, pour qui ne la voit pas",
@@ -404,8 +392,7 @@
       "behind": "Derrière le texte",
       "alone": "Média seul"
     },
-    "revealDelayAutoValue": "auto ({{seconds}} s)",
-    "timingSummary": "{{time}} s"
+    "revealDelayAutoValue": "auto ({{seconds}} s)"
   },
   "timeline": {
     "legend": "Timeline",
@@ -602,7 +589,6 @@
     }
   },
   "preview": {
-    "view": "Aperçu (vue participant)",
     "exitFullscreen": "Quitter le plein écran",
     "fullscreen": "Plein écran",
     "noQuestions": "Ce quiz n’a pas encore de question.",
@@ -641,7 +627,6 @@
     "add": "Ajouter une image",
     "fileInputLabel": "Fichier média",
     "uploadError": "Échec de l’upload.",
-    "demoDisabled": "L'envoi de médias est désactivé sur l'instance de démo.",
     "altLabel": "Texte alternatif",
     "altPlaceholder": "ex. Kylian Mbappé en maillot de l’équipe de France",
     "altHelp": "Lu par les lecteurs d’écran. Décrivez ce que montre l’image quand elle porte une partie de la question ; laissez vide si elle est décorative.",
@@ -660,9 +645,7 @@
       "gifFirstFrame": "GIF animé : seule sa première image est conservée."
     },
     "library": {
-      "close": "Fermer",
       "search": "Chercher par nom, texte alternatif ou crédit",
-      "loading": "Chargement…",
       "empty": "Rien pour l’instant : les médias que vous envoyez sont gardés ici, pour resservir.",
       "noMatch": "Aucun média ne correspond à cette recherche.",
       "pick": "Utiliser {{name}}",
@@ -742,10 +725,10 @@
     "running_one": "{{count}} salon le joue",
     "running_many": "{{count}} salons le jouent",
     "running_other": "{{count}} salons le jouent",
-    "players_one": "{{count}} joueur",
-    "players_many": "{{count}} joueurs",
-    "players_other": "{{count}} joueurs",
-    "liveEditsHint": "Les modifications de forme (fonds, contraste, explications, slides) s’appliquent aux salons qui le jouent dès l’étape suivante ; questions et réponses restent telles que lancées."
+    "players_one": "{{count}} participant",
+    "players_many": "{{count}} participants",
+    "players_other": "{{count}} participants",
+    "liveEditsHint": "Les modifications de forme (fonds, contraste, explications, slides) s’appliquent aux salons qui le jouent dès l’étape suivante ; questions et réponses restent telles que lancées."
   },
   "publication": {
     "open": "Exporter pour publication",

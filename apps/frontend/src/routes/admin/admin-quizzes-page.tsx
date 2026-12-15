@@ -129,7 +129,7 @@ export function AdminQuizzesPage() {
       {search.isError && !data ? (
         <LoadFailed error={search.error} />
       ) : !data ? (
-        <Spinner label={t('loading')} showLabel className="text-sm" />
+        <Spinner label={t('common:loading')} showLabel className="text-sm" />
       ) : data.items.length === 0 ? (
         <EmptyState icon={SearchX}>{t('quizzes.none')}</EmptyState>
       ) : (
@@ -246,7 +246,7 @@ function PageActions() {
               className="self-end"
               onClick={() => setOpen(null)}
             >
-              {t('quizzes.close')}
+              {t('common:close')}
             </Button>
           </div>
         ) : null}
@@ -444,7 +444,7 @@ function TransferDialog({
         ) : null}
         <div className="flex justify-end gap-2">
           <Button type="button" variant="outline" onClick={onClose}>
-            {t('edit.cancel')}
+            {t('common:cancel')}
           </Button>
           <Button type="submit" disabled={!to || busy}>
             {t('quizzes.actions.transfer')}

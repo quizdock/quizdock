@@ -53,6 +53,10 @@ throwaway databases of a Postgres server:
 DATABASE_URL=postgresql://… pnpm --filter @quiz-dock/backend release:check vX.Y.Z
 ```
 
+`rollback:check`, with the same `DATABASE_URL`, checks that each migration ships its
+`down.sql` and that the release before it rolls back to its own schema; CI runs it on
+pushes to `main` and `dev` and on pull requests.
+
 ## Write the announcement
 
 The release notes may open, before their first heading, with a sentence or two saying what
@@ -104,6 +108,7 @@ enforced by commitlint). The type/scope drive the changelog grouping:
    | `tools/live-check/run.sh` | a live screen changed: a room played for real, its pictures kept |
    | `tools/screenshots/run.sh` | a screen changed: the screenshots the README, the site and Docker Hub show |
    | `tools/sample-media/run.sh` | a sample quiz's media list changed: its files fetched and prepared |
+   | `tools/publish-samples/run.sh` | every release: the samples written into the store collection (`quizdock/quizdock-store-samples`) |
 3. **`dev` goes into `main` with a merge commit**, never a squash, so that `main` keeps
    `dev` in its history. If `main` has commits `dev` lacks, merge it into `dev` first.
 4. **CI is green on `main`**: the release does not wait for it.

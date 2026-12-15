@@ -7,8 +7,8 @@
   "activeSessions": "Open lobbies",
   "live_one": "{{count}} live",
   "live_other": "{{count}} live",
-  "playerCount_one": "{{count}} player",
-  "playerCount_other": "{{count}} players",
+  "playerCount_one": "{{count}} participant",
+  "playerCount_other": "{{count}} participants",
   "resume": "Resume",
   "stop": "Close the lobby…",
   "stopConfirmTitle": "Close the lobby?",
@@ -24,7 +24,6 @@
   "running_one": "{{count}} lobby open",
   "running_other": "{{count}} lobbies open",
   "seatTaken": "The host seat is held by someone else: you can only join lobbies as a participant.",
-  "loadSamples": "Load the sample quizzes",
   "seatBackToLogin": "Back to sign-in",
   "allSessions": "All lobbies on this instance",
   "hostedBy": "hosted by {{name}}",
@@ -66,7 +65,6 @@
   "browseTemplates": "Browse the templates",
   "browseTemplatesHint": "Ready-made quizzes to create yours from — nothing is added to your bank until you ask.",
   "mediaAdmin": {
-    "loading": "Loading…",
     "kind": {
       "image": "Images",
       "video": "Videos",
@@ -204,8 +202,7 @@
       "usages": "Used",
       "credit": "Credit",
       "added": "Added",
-      "openFile": "Open the file in a new tab",
-      "close": "Close"
+      "openFile": "Open the file in a new tab"
     },
     "detail": {
       "empty": "Choose a file to see it in full, where it is used and what can be done to it."

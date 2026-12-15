@@ -2489,6 +2489,29 @@
         ]
       }
     },
+    "/api/v1/community-store/{key}/picture": {
+      "get": {
+        "operationId": "CommunityController_picture",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The picture the quiz's author published, WebP or PNG."
+          }
+        },
+        "tags": [
+          "community-store"
+        ]
+      }
+    },
     "/api/v1/community-store/{key}/media/{name}": {
       "get": {
         "operationId": "CommunityController_media",
@@ -9304,13 +9327,43 @@
                   },
                   "textOutline": {
                     "type": "boolean"
+                  },
+                  "image": {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string"
+                      },
+                      "alt": {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "url",
+                      "alt"
+                    ],
+                    "nullable": true
+                  },
+                  "position": {
+                    "type": "string",
+                    "enum": [
+                      "bottom",
+                      "top",
+                      "left",
+                      "right",
+                      "behind",
+                      "alone"
+                    ]
                   }
                 },
                 "required": [
                   "blocks",
                   "background",
                   "textTone",
-                  "textOutline"
+                  "textOutline",
+                  "image",
+                  "position"
                 ],
                 "nullable": true
               }
@@ -10709,12 +10762,16 @@
                   "nullable": true
                 },
                 "updatedAt": {
-                  "type": "string"
+                  "type": "string",
+                  "nullable": true
                 },
                 "size": {
                   "type": "integer",
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
+                },
+                "picture": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -10732,7 +10789,8 @@
                 "homepage",
                 "reportUrl",
                 "updatedAt",
-                "size"
+                "size",
+                "picture"
               ]
             }
           },
@@ -10800,12 +10858,16 @@
             "nullable": true
           },
           "updatedAt": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "size": {
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
+          },
+          "picture": {
+            "type": "boolean"
           },
           "questions": {
             "type": "array",
@@ -12047,6 +12109,7 @@
           "reportUrl",
           "updatedAt",
           "size",
+          "picture",
           "questions",
           "slides",
           "media",

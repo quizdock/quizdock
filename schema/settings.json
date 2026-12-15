@@ -18,7 +18,7 @@
           "default": "`en`",
           "level": "C4",
           "description": "UI language for the instance, by default (no browser detection): anyone may pick their own, kept in their account or on their device; the projection speaks the quiz's language or the lobby's, and so does a player's phone unless they picked theirs. New quizzes start in this language; each quiz can be set to another in its settings.",
-          "accepts": "`en` · `fr` · `es` · `zh` · `zh-TW` · `tr` · `de` · `hi` · `it` · `ja` · `pl` · `ru` · `pt-PT` · `pt-BR`",
+          "accepts": "`en` · `fr` · `es` · `zh` · `zh-TW` · `tr` · `de` · `hi` · `it` · `ja` · `pl` · `ru` · `pt-PT` · `pt-BR` · `cs`",
           "applies": "live",
           "administration": true
         },
@@ -241,6 +241,15 @@
           "accepts": "comma-separated host names",
           "applies": "live",
           "administration": true
+        },
+        {
+          "key": "QUIZ_STORE_PRIVATE_HOSTS",
+          "default": "_(none)_",
+          "level": "C1",
+          "description": "Exact host names of your own store, on your own network: a forge next to this server, for instance. These hosts, and only these, may answer from a private address, over plain HTTP and on any port; every other host keeps the public rules (HTTPS, public address). They are allowed for downloads without being listed in `QUIZ_STORE_HOSTS`. Set in `.env` only: the server reads whatever these hosts serve, so the choice is the operator's.",
+          "accepts": "comma-separated host names",
+          "applies": "restart",
+          "administration": false
         },
         {
           "key": "UPDATE_CHECK",

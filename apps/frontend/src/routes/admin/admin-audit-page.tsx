@@ -68,7 +68,7 @@ export function AuditPage() {
       {audit.isError && !audit.data ? (
         <LoadFailed error={audit.error} />
       ) : !audit.data ? (
-        <Spinner label={t('loading')} showLabel className="text-sm" />
+        <Spinner label={t('common:loading')} showLabel className="text-sm" />
       ) : entries.length === 0 ? (
         <EmptyState icon={ScrollText}>{t('audit.empty')}</EmptyState>
       ) : (

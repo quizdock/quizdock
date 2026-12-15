@@ -1,12 +1,12 @@
 {
   "title": "Thèmes",
-  "intro": "L’apparence d’un quiz sur la projection et les téléphones des joueurs, du salon au podium. Tout animateur peut utiliser tous les thèmes ; seuls leur propriétaire et les administrateurs les modifient.",
+  "intro": "L’apparence d’un quiz sur la projection et les téléphones des participants, du salon au podium. Tout animateur peut utiliser tous les thèmes ; seuls leur propriétaire et les administrateurs les modifient.",
   "import": "Importer",
   "new": "Nouveau thème",
   "search": "Chercher par nom",
   "accessibleOnly": "Accessibles seulement",
   "accessible": "Accessible",
-  "accessibleHint": "Contrastes et repères vérifiés pour tous les joueurs",
+  "accessibleHint": "Contrastes et repères vérifiés pour tous les participants",
   "shipped": "Livrés avec QuizDock · {{n}}",
   "library": "Créés par les animateurs · {{n}}",
   "shippedMeta": "Livré avec QuizDock · lecture seule",
@@ -36,13 +36,8 @@
   "copyName": "{{name}} (copie)",
   "newName": "Mon {{parent}}",
   "name": "Nom",
-  "startsFrom": "Part de",
-  "startsFromHint": "Un thème ne garde que ce qu’il change ; le reste suit le thème livré dont il part, qui sert aussi de repli quand il ne peut pas être utilisé.",
-  "cancel": "Annuler",
   "create": "Créer",
-  "close": "Fermer",
   "manage": "Gérer les thèmes…",
-  "loading": "Chargement…",
   "builtin": {
     "classic": "Classique",
     "sober": "Sobre",
@@ -120,7 +115,6 @@
     "grayscale": "Niveaux de gris"
   },
   "icons": {
-    "button": "Icône…",
     "setButton": "Choisir un jeu de huit…",
     "title": "Icône de la réponse",
     "setTitle": "Un jeu de huit icônes",
@@ -221,7 +215,7 @@
       "festive": "Festif"
     },
     "confetti": "confettis",
-    "confettiLabel": "Des confettis pour les joueurs qui ont trouvé",
+    "confettiLabel": "Des confettis pour les participants qui ont trouvé",
     "motionHint": "L’interrupteur Animations du salon et la réduction des animations de chaque appareil gardent toujours la main.",
     "accessibility": "Accessibilité",
     "checksMet": "{{met}} vérifications sur {{total}}",

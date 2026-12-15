@@ -27,10 +27,12 @@ export type CommunityCatalogueDtoEntriesItem = {
   homepage: string | null;
   /** @nullable */
   reportUrl: string | null;
-  updatedAt: string;
+  /** @nullable */
+  updatedAt: string | null;
   /**
      * @minimum -9007199254740991
      * @maximum 9007199254740991
      */
   size: number;
+  picture: boolean;
 };

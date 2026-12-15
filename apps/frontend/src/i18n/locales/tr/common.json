@@ -13,8 +13,6 @@
     "source": "Markdown",
     "bold": "Kalın",
     "italic": "italik",
-    "code": "Kod",
-    "codeBlock": "Kod bloğu",
     "bulletList": "Madde işaretli liste",
     "orderedList": "Numaralı liste",
     "clear": "Biçimlendirmeyi temizle"
@@ -64,9 +62,9 @@
     "notFoundText": "Bağlantı eski olabilir veya bağlantının hedefi silinmiş olabilir.",
     "errorTitle": "Bir sorun oluştu",
     "errorText": "Bu sayfa çalışmayı durdurdu. Kaydettiğiniz veriler güvende.",
-    "backHome": "Ana sayfaya dön",
-    "tryAgain": "Yeniden dene"
+    "backHome": "Ana sayfaya dön"
   },
   "stale": "Yeniden okunamadı: gösterilen son okumadır.",
-  "retry": "Yeniden dene"
+  "retry": "Yeniden dene",
+  "labelValue": "{{label}}: {{value}}"
 }

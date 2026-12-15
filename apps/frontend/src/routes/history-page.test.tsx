@@ -64,7 +64,7 @@ describe('History by gathering', () => {
     fireEvent.click(screen.getByText('Fractions · Géométrie'));
     expect(await screen.findByRole('link', { name: 'Géométrie' })).toBeInTheDocument();
     // Back to the sessions: the page's own link, beside the top bar's.
-    expect(screen.getAllByRole('link', { name: 'Séances' })).toHaveLength(2);
+    expect(screen.getAllByRole('link', { name: 'Sessions' })).toHaveLength(2);
   });
 
   it('a room’s card saves its archived quizzes as a selection', async () => {

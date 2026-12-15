@@ -32,7 +32,6 @@
   "slideCount_one": "{{count}} 张幻灯片",
   "slideCount_other": "{{count}} 张幻灯片",
   "licence": "许可协议 {{name}}",
-  "notFound": "该模板已不在目录中。",
   "takeNeedsHost": "以模板创建测验是主持人的操作。",
   "createFrom": "以此创建测验",
   "unreadable": "此模板无法完整读取：创建副本会被拒绝（{{where}}）。",

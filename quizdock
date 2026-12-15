@@ -242,7 +242,7 @@ cmd_init() {
   fi
   info "QuizDock setup ($want_mode mode)"
   ask app_name "Application name" "QuizDock"
-  ask app_lang "Instance language (en, fr, es, zh, zh-TW, tr, de, hi, it, ja, pl, ru, pt-PT, pt-BR)" "en"
+  ask app_lang "Instance language (en, fr, es, zh, zh-TW, tr, de, hi, it, ja, pl, ru, pt-PT, pt-BR, cs)" "en"
   ask port "HTTP port on this host" "18080"
   if [ "$want_mode" = full ]; then
     auth_mode=oidc
@@ -350,7 +350,11 @@ cmd_init() {
     base="$(files_url latest)"
     for pair in $(deployment_files "$want_mode" "$want_iam"); do
       info "fetching ${pair#*:}"
-      fetch_file "$base" "${pair%%:*}" "${pair#*:}" || die "could not download ${pair%%:*} from $base"
+      if ! fetch_file "$base" "${pair%%:*}" "${pair#*:}"; then
+        # Offline (an air-gapped host), a file already in place is kept, as at upgrade.
+        [ -f "${pair#*:}" ] || die "could not download ${pair%%:*} from $base"
+        warn "could not download ${pair%%:*} from $base: the file in place is kept."
+      fi
     done
   fi
   say

@@ -50,7 +50,10 @@ Contributors changing the bundle schema or a content schema run
   no media), `POST /api/v1/quizzes/import` (multipart field `file`), or
   `qd quiz:import <file> <sub|email>`. The result is a **new draft** owned by
   the importer, with its own copies of the media. Nothing is merged or
-  overwritten.
+  overwritten. Importing the very same file again (the same bytes: a second
+  click on a store's quiz, a zip uploaded twice) opens the quiz it made the
+  first time, as long as its owner has not changed it; once changed, or
+  archived, the file makes a fresh draft.
 - **From another tool** — a Kahoot spreadsheet (`.xlsx`) imports as is, through the
   same *Import*. Anything else: a chatbot prompt writes the `quiz.json` from a PDF,
   screenshots or a spreadsheet
@@ -107,8 +110,8 @@ Contributors changing the bundle schema or a content schema run
       "timeLimitS": 20,
       "pointsMode": "standard",
       "options": [
-        { "text": "Paris", "color": "red", "shape": "triangle", "isCorrect": true },
-        { "text": "Lyon", "color": "blue", "shape": "diamond" }
+        { "text": "Paris", "color": "green", "shape": "square", "isCorrect": true },
+        { "text": "Lyon", "color": "red", "shape": "triangle" }
       ]
     },
     { "kind": "question", "type": "text_input", "prompt": "Capital of Italy?", "acceptedAnswers": ["Rome", "Roma"] },
@@ -181,7 +184,7 @@ Contributors changing the bundle schema or a content schema run
   as a cover. An export writes it only for a step laid by a style.
 - `theme` (version 8, top level): the quiz's look on the live screens. Either
   `{ "builtin": "<key>" }`, a theme shipped with QuizDock (`classic`, `sober`, `kids`,
-  `festive`, `night`, `high-contrast`, `halloween`, `christmas`, `new-year`, `easter`,
+  `festive`, `night`, `high-contrast`, `high-contrast-light`, `halloween`, `christmas`, `new-year`, `easter`,
   `summer`), or a whole theme: `name`, `parent` (a shipped key), `overrides` (what it
   changes: `background`, `slots` by colour name with their `color` and `icon`,
   `accent`, `font` — `{ "builtin": "<key>" }` or `{ "file", "license" }` —, `sounds`,
@@ -243,8 +246,8 @@ writes it as its **steps**, as the database holds them: `steps` takes the place 
         { "kind": "explanation", "data": { "text": "On the Seine." } }
       ],
       "options": [
-        { "text": "Paris", "color": "red", "shape": "triangle", "isCorrect": true },
-        { "text": "Lyon", "color": "blue", "shape": "diamond" }
+        { "text": "Paris", "color": "green", "shape": "square", "isCorrect": true },
+        { "text": "Lyon", "color": "red", "shape": "triangle" }
       ]
     }
   ]
@@ -260,7 +263,9 @@ A step:
   no layout lays it out.
 - `layout`: how its zones are arranged; absent, its type's own. A slide under one of
   the layouts below and without `blocks` is laid out by it, and `zones` is its
-  content. On any other step it is kept as written.
+  content. On any other step it is kept as written, and so are the layouts that
+  only place a slide's media against its blocks (`mediaAbove`, `mediaBelow`,
+  `mediaLeft`, `mediaRight`, `mediaBehind`, `mediaOnly`).
 - `zones`: what the places of a slide's layout hold — `title` and `subtitle`
   (plain text, 200 characters), `text` and `source` (Markdown, 5000), and `columns`,
   each with a `title` and a `text`. A place left out is empty. A slide's picture or

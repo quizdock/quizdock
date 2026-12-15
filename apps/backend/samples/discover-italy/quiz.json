@@ -1,47 +1,57 @@
 {
   "format": "quizdock/quiz",
-  "version": 9,
+  "version": 11,
   "quiz": {
     "title": "Discover Italy",
+    "slug": "discover-italy",
     "description": "Sample quiz — geography, history and culture of Italy.",
     "language": "en",
     "license": "CC-BY-4.0",
-    "revision": 6,
+    "tags": [
+      "geography",
+      "history",
+      "culture",
+      "italy"
+    ],
+    "revision": 8,
     "feedbackEnabled": true,
     "cover": null
   },
-  "items": [
+  "steps": [
     {
-      "kind": "slide",
-      "blocks": [
-        {
-          "type": "heading",
-          "id": "intro-title",
-          "text": "{title}",
-          "level": 1,
-          "align": "center"
-        },
-        {
-          "type": "text",
-          "id": "intro-text",
-          "md": "Quick questions about *il Bel Paese* — from the Alps to Sicily.",
-          "align": "center",
-          "size": "large"
-        }
-      ],
-      "textTone": "light",
-      "textOutline": true,
-      "backgroundImage": "media/colosseum.webp"
+      "type": "slide",
+      "layout": "welcome",
+      "zones": {
+        "title": "{title}",
+        "text": "Quick questions about *il Bel Paese* — from the Alps to Sicily."
+      },
+      "background": {
+        "image": "media/colosseum.webp",
+        "textTone": "light"
+      },
+      "textOutline": true
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "What is the capital of Italy?",
-      "answerExplanation": "Rome, on the Tiber, has been Italy’s capital since 1871.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "mediaPosition": "behind",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/rome.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Rome, on the Tiber, has been Italy’s capital since 1871."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Milan",
@@ -67,19 +77,24 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": [],
-      "media": "media/rome.webp"
+      ]
     },
     {
-      "kind": "question",
       "type": "true_false",
       "prompt": "Italy completely surrounds two independent countries.",
-      "answerExplanation": "San Marino and Vatican City are both enclaves within Italy.",
-      "timeLimitS": 10,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "San Marino and Vatican City are both enclaves within Italy."
+          }
+        }
+      ],
       "options": [
         {
           "text": "True",
@@ -93,37 +108,56 @@
           "shape": "triangle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "numeric",
       "prompt": "In which year AD did Vesuvius bury Pompeii? Closest answer wins.",
-      "answerExplanation": "The eruption of AD 79 buried Pompeii under metres of ash.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "closest",
-      "numericValue": 79,
-      "numericTolerance": 0,
-      "options": [],
-      "acceptedAnswers": [],
-      "media": "media/vesuvius.webp",
-      "hint": {
-        "text": "It was in the first century, under Emperor Titus.",
-        "afterS": 10,
-        "penaltyPct": 25
-      }
+      "mediaPosition": "left",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "closest",
+        "numericValue": 79,
+        "numericTolerance": 0
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/vesuvius.webp"
+        },
+        {
+          "kind": "hint",
+          "offsetS": 10,
+          "data": {
+            "text": "It was in the first century, under Emperor Titus.",
+            "penaltyPct": 25
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The eruption of AD 79 buried Pompeii under metres of ash."
+          }
+        }
+      ]
     },
     {
-      "kind": "question",
-      "timeLimitS": 20,
-      "pointsMode": "standard",
-      "scoring": "standard",
       "type": "image_choice",
       "prompt": "Which of these is the Leaning Tower of Pisa?",
-      "answerExplanation": "The tower began to lean during its construction in the 12th century, on soft ground.",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The tower began to lean during its construction in the 12th century, on soft ground."
+          }
+        }
+      ],
       "options": [
         {
           "media": "media/big-ben.webp",
@@ -156,14 +190,21 @@
       ]
     },
     {
-      "kind": "question",
       "type": "multiple_choice",
       "prompt": "Which of these islands belong to Italy?",
-      "answerExplanation": "Corsica, just north of Sardinia, belongs to France.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "partial",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "partial"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Corsica, just north of Sardinia, belongs to France."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Sicily",
@@ -189,67 +230,94 @@
           "shape": "circle",
           "isCorrect": true
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "text_input",
       "prompt": "Which Italian city is built on more than 100 small islands in a lagoon?",
-      "answerExplanation": "Venice’s islands are linked by around 400 bridges.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "lenient",
-      "options": [],
+      "mediaPosition": "right",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "lenient"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/venice.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Venice’s islands are linked by around 400 bridges."
+          }
+        }
+      ],
       "acceptedAnswers": [
         "Venice",
         "Venezia"
-      ],
-      "media": "media/venice.webp"
+      ]
     },
     {
-      "kind": "slide",
-      "blocks": [
-        {
-          "type": "heading",
-          "id": "pizza-title",
-          "text": "Born in Naples",
-          "level": 2,
-          "align": "center"
-        },
-        {
-          "type": "media",
-          "id": "pizza-picture"
-        },
-        {
-          "type": "text",
-          "id": "pizza-text",
-          "md": "Pizza Margherita wears the colours of the Italian flag: tomato, mozzarella and basil.",
-          "align": "center"
-        }
-      ],
-      "textTone": "light",
-      "textOutline": true,
-      "backgroundGradient": {
-        "angle": 135,
-        "colors": [
-          "#166534",
-          "#7f1d1d"
+      "type": "slide",
+      "layout": "mediaText",
+      "zones": {
+        "columns": [
+          {},
+          {
+            "title": "Born in Naples",
+            "text": "Pizza Margherita wears the colours of the Italian flag: tomato, mozzarella and basil."
+          }
         ]
       },
-      "image": "media/pizza.webp",
-      "mediaPosition": "bottom"
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#166534",
+            "#7f1d1d"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true,
+      "mediaPosition": "bottom",
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/pizza.webp"
+        }
+      ]
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "Who painted the ceiling of the Sistine Chapel?",
-      "answerExplanation": "Michelangelo painted it between 1508 and 1512.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "mediaPosition": "top",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/sistine-ceiling.webp"
+        },
+        {
+          "kind": "hint",
+          "offsetS": 10,
+          "data": {
+            "text": "He also sculpted the David in Florence.",
+            "penaltyPct": 25
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Michelangelo painted it between 1508 and 1512."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Raphael",
@@ -275,24 +343,16 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": [],
-      "media": "media/sistine-ceiling.webp",
-      "hint": {
-        "text": "He also sculpted the David in Florence.",
-        "afterS": 10,
-        "penaltyPct": 25
-      }
+      ]
     },
     {
-      "kind": "question",
       "type": "ordering",
       "prompt": "Order these Italian cities from north to south.",
-      "answerExplanation": null,
-      "timeLimitS": 30,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "partial",
+      "config": {
+        "timeLimitS": 30,
+        "pointsMode": "standard",
+        "scoring": "partial"
+      },
       "options": [
         {
           "text": "Rome",
@@ -322,18 +382,31 @@
           "isCorrect": false,
           "correctOrderIndex": 1
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "Which is the longest river in Italy?",
-      "answerExplanation": "The Po flows about 650 km from the Alps to the Adriatic Sea.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "double",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "double",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "fifty",
+          "offsetS": 13,
+          "data": {
+            "penaltyPct": 50
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The Po flows about 650 km from the Alps to the Adriatic Sea."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Tiber",
@@ -345,13 +418,15 @@
           "text": "Arno",
           "color": "red",
           "shape": "triangle",
-          "isCorrect": false
+          "isCorrect": false,
+          "struck": true
         },
         {
           "text": "Adige",
           "color": "blue",
           "shape": "diamond",
-          "isCorrect": false
+          "isCorrect": false,
+          "struck": true
         },
         {
           "text": "Po",
@@ -359,18 +434,24 @@
           "shape": "circle",
           "isCorrect": true
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "In which city is the famous opera house La Scala?",
-      "answerExplanation": "La Scala opened in Milan in 1778.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "La Scala opened in Milan in 1778."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Milan",
@@ -396,18 +477,24 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "true_false",
       "prompt": "The Tiber is the river that flows through Milan.",
-      "answerExplanation": "The Tiber flows through Rome; Milan lies in the plain of the Po.",
-      "timeLimitS": 10,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The Tiber flows through Rome; Milan lies in the plain of the Po."
+          }
+        }
+      ],
       "options": [
         {
           "text": "True",
@@ -421,18 +508,16 @@
           "shape": "triangle",
           "isCorrect": true
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "poll",
       "prompt": "Which Italian treat would you pick?",
-      "answerExplanation": null,
-      "timeLimitS": 15,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 15,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
       "options": [
         {
           "text": "Pizza",
@@ -458,8 +543,25 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": []
+      ]
+    },
+    {
+      "type": "slide",
+      "layout": "title",
+      "zones": {
+        "title": "Grazie e arrivederci!"
+      },
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#166534",
+            "#7f1d1d"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true
     }
   ],
   "media": {

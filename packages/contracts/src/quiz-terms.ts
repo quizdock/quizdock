@@ -52,6 +52,7 @@ export const QUIZ_LANGUAGES = [
   'pt-BR',
   'nl',
   'pl',
+  'cs',
   'zh',
   'zh-TW',
   'tr',

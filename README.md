@@ -54,7 +54,7 @@ database. The product, its uses and its documentation are on
 - **Video and audio.** Media in questions and slides, converted in the browser, started on
   the server's clock; remote participants get them on their own device.
   [More](https://quizdock.github.io/media/)
-- **Open source, MIT.** Docker images for amd64 and arm64, fourteen interface languages.
+- **Open source, MIT.** Docker images for amd64 and arm64, fifteen interface languages.
 
 ## Quick start
 
@@ -134,7 +134,9 @@ administration. [Administration](https://quizdock.github.io/docs/admin/overview/
   in step; each player gets a generated [Multiavatar](https://multiavatar.com) avatar.
 - **Made for the big screen** — bright, high-contrast projection screens, with
   separate projection and control windows; manual or automatic pacing.
-- **A real quiz builder** — eight question types (single/multi choice, true-false,
+- **A real quiz builder** — the steps beside the open one, its preview and its fields side
+  by side on a wide screen, a click on the preview to edit what it shows, a new step picked
+  by type and layout from one dialog; eight question types (single/multi choice, true-false,
   text, numeric, reorder, poll, and image choice — pictures as the answers), images with
   alternative text, Markdown everywhere, content
   slides between questions, backgrounds, answer explanations at the reveal. Each step's
@@ -160,7 +162,9 @@ administration. [Administration](https://quizdock.github.io/docs/admin/overview/
 - **Hints** — a question can carry a hint, a text, a picture, a sound or a video, revealed
   to the whole room at its place on the timeline; the answers given after it lose a share
   of the question's points, set per question, never the streak bonus. The host switches
-  hints off or on during the game and hides or replays them on the projection.
+  hints off or on during the game and hides or replays them on the projection. A choice
+  question can carry a 50:50 too: at its time, it strikes wrong answers the author marked,
+  never every wrong one, with its own share of the points.
 - **Scoring that rewards speed** — time-weighted points, streak bonuses, the standings
   after each question, final podium; per-question rules (*closest answer wins*, partial
   credit, typo-tolerant text, double or fixed points).
@@ -169,7 +173,7 @@ administration. [Administration](https://quizdock.github.io/docs/admin/overview/
   own after 30 s or once everyone is ready, and the lobby keeps its own standings across the
   quizzes, shown live and kept in *History* with the results.
 - **Self-hosted and private** — one Docker image (`amd64` / `arm64`), no SaaS, no
-  telemetry, no ads; interface in fourteen languages (see [Translations](#translations)) —
+  telemetry, no ads; interface in fifteen languages (see [Translations](#translations)) —
   each host picks theirs, the big screen and the phones speak the
   quiz's language or the lobby's; rebrand name, logo and CSS without a rebuild.
 - **An administration in the browser** — what is played right now and the last twelve
@@ -205,7 +209,7 @@ administration. [Administration](https://quizdock.github.io/docs/admin/overview/
 - **CSV export** — overall results and per-player answer sheets.
 - **Licence, tags and language of a quiz** — set in the quiz settings and carried with it, so whoever receives a copy knows what they may do with it and what it is about.
 - **Quiz import / export** — a quiz travels as a [portable bundle](https://github.com/quizdock/quizdock/blob/main/docs/quiz-bundle.md) (`quiz.json` + `media/`, zipped): back it up, move it between instances, share it — from the app or the operator CLI. Coming from Kahoot? Its spreadsheet template imports as a draft, the rows to finish flagged. From another tool, a [chatbot prompt](https://quizdock.github.io/docs/host/import-a-quiz/) turns a PDF, screenshots or a spreadsheet into a quiz to import, and a local [MCP connector](https://quizdock.github.io/docs/operator/cli/) _(experimental)_ lets a chatbot client check the quiz and import it itself.
-- **Multilingual** — twelve languages; the instance's by default, everyone's own when they pick it (kept in their account, or on their device without one), the quiz's or the lobby's on the big screen, and on a player's phone unless they picked theirs; a [glossary](https://github.com/quizdock/quizdock/blob/main/apps/frontend/src/i18n/GLOSSARY.md) keeps the wording consistent across all of them.
+- **Multilingual** — fifteen languages; the instance's by default, everyone's own when they pick it (kept in their account, or on their device without one), the quiz's or the lobby's on the big screen, and on a player's phone unless they picked theirs; a [glossary](https://hosted.weblate.org/projects/quizdock/glossary/) and a [translation guide](https://github.com/quizdock/quizdock/blob/main/apps/frontend/src/i18n/GLOSSARY.md) keep the wording consistent across all of them.
 - **White-label** — name, logo and CSS via env + a mounted folder, no rebuild.
 - **On the home screen** — an icon and a manifest: it can be added to a phone's or a tablet's home screen, and the screen stays on during a game.
 - **Feedback** — under the version on the home page, links to report a bug, suggest a feature, fix a translation or ask a question, pre-filled with the version and the browser, and an invitation to star QuizDock on GitHub; pointed at your own repository or hidden with `APP_FEEDBACK_URL`.
@@ -230,7 +234,7 @@ auto-generated OpenAPI client (Orval) and a shared TypeScript WebSocket contract
 ## Translations
 
 QuizDock speaks English, French, Spanish, Chinese (simplified and traditional), Turkish,
-German, Hindi, Italian, Japanese, Polish, Russian and Portuguese (European and Brazilian);
+German, Hindi, Italian, Japanese, Polish, Russian, Portuguese (European and Brazilian) and Czech;
 the six from German to Russian are machine-assisted and wait for a native reviewer, and
 so does European Portuguese.
 Missing your language, or spotted an awkward word? Translate it on

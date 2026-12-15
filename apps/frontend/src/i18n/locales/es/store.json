@@ -35,7 +35,6 @@
   "slideCount_many": "{{count}} diapositivas",
   "slideCount_other": "{{count}} diapositivas",
   "licence": "Licencia {{name}}",
-  "notFound": "Esta plantilla ya no está en el catálogo.",
   "takeNeedsHost": "Crear un quiz a partir de una plantilla es una acción de anfitrión.",
   "createFrom": "Crear un quiz a partir de esto",
   "unreadable": "Esta plantilla no se puede leer entera: una copia sería rechazada ({{where}}).",

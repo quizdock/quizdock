@@ -7,6 +7,7 @@ import type { ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { formatOr } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { capsOf } from '@/steps/step-caps';
 import { ImageChoiceGrid } from './image-choice';
@@ -190,7 +191,7 @@ function PickControl({
 function ValueReveal({ reveal }: RevealProps) {
   const { t } = useTranslation('live');
   const val = reveal.correctValue;
-  const text = Array.isArray(val) ? val.join(t('reveal.or')) : (val ?? '');
+  const text = Array.isArray(val) ? formatOr(val.map(String)) : (val ?? '');
   return (
     <div className="qd-reveal flex w-full flex-col items-center gap-[0.75em]">
       <p className="text-[1.25em]">

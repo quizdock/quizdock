@@ -1,6 +1,4 @@
 {
-  "loading": "読み込み中…",
-  "notFound": "クイズが見つかりません。",
   "questionType": {
     "single_choice": "選択式（正解1つ）",
     "multiple_choice": "選択式（正解複数）",
@@ -20,12 +18,10 @@
     "more": "その他"
   },
   "settings": {
-    "title": "設定",
     "dialogTitle": "クイズの設定",
     "titleLabel": "タイトル",
     "descriptionLabel": "説明",
     "descriptionPlaceholder": "説明（任意）…",
-    "save": "保存",
     "soundLegend": "音声",
     "soundTailSummary": "{{tail}}秒の間隔",
     "mediaTailLabel": "メディア後の間隔",
@@ -86,7 +82,6 @@
   },
   "questions": {
     "title": "問題（{{count}}）",
-    "add": "追加",
     "moveUp": "上へ移動",
     "moveDown": "下へ移動",
     "deleteQuestion": "問題を削除",
@@ -102,7 +97,6 @@
   },
   "slides": {
     "formTitle": "スライド",
-    "add": "スライドを追加",
     "kind": "スライド",
     "deleteSlide": "スライドを削除",
     "durationManual": "手動"
@@ -164,9 +158,6 @@
     },
     "ratio": "列の比率",
     "textAlign": "テキストの配置",
-    "previewLegend": "プレビュー",
-    "hidePreview": "非表示",
-    "showPreview": "表示",
     "textSize": "文字サイズ",
     "sizeShort": {
       "small": "小",
@@ -182,7 +173,6 @@
     "videoSound": "音声",
     "videoSoundHint": "動画自体の音声を再生します。オフ：ミュートになり、スライドに別の音声を設定できます。",
     "audioExcludesVideoSound": "スライドにはすでに音声があります。音声は一度に1つです。動画の音声をオンにするには、その音声を削除してください。",
-    "variablesLegend": "変数",
     "variablesHint": "見出しやテキストに書くと、スライドが表示されるたびに置き換えられます。クイズの変数はプレビューで値が入り、ルームの変数はクイズの実施時に値が入ります。",
     "variablesInsert": "変数を挿入",
     "variablesGroup": {
@@ -215,7 +205,6 @@
       "description": "このクイズは公開済みで、いつでも出題できるため、スライドには何かを表示する必要があります。このまま保存するにはクイズを下書きに戻すか、編集を続けてください。"
     },
     "media": {
-      "onlyOne": "メディアはスライドに1つだけです。すでに配置されています。",
       "state": {
         "none": "スライドの画像または動画の位置です。下のタイムラインで追加してください。",
         "image": "下のタイムラインで設定したスライドの画像がここに表示されます。",
@@ -286,7 +275,6 @@
     "optionPlaceholder": "選択肢 {{index}}",
     "orderAriaLabel": "正しい順序における答え {{index}} の位置",
     "correct": "正解",
-    "removeOption": "選択肢 {{index}} を削除",
     "addOption": "選択肢を追加",
     "acceptedAnswersLegend": "正解として認める答え",
     "answerAriaLabel": "答え {{index}}",
@@ -294,6 +282,7 @@
     "addAnswer": "答えを追加",
     "numericValueLabel": "目標値",
     "numericToleranceLabel": "許容誤差 ±",
+    "numericToleranceShown": "(許容誤差 ± {{value}})",
     "submitUpdate": "保存",
     "submitAdd": "追加",
     "invalidError": "問題が無効です。",
@@ -361,7 +350,6 @@
     "multiSelectHint": "参加者は正しい画像をすべてチェックしてから送信します。複数選択の問題と同じように採点されます。",
     "imageCropNote": "各画像は、投影画面での表示と同じように、タイルいっぱいにトリミングされます。",
     "imageAdd": "画像を追加",
-    "imageRequired": "この選択肢の画像を選んでください。",
     "imageAltLabel": "代替テキスト",
     "imageAltAria": "画像 {{index}} の代替テキスト",
     "imageAltPlaceholder": "画像が見えない人のために、画像に写っているもの",
@@ -400,8 +388,7 @@
       "behind": "テキストの背後",
       "alone": "メディアのみ"
     },
-    "revealDelayAutoValue": "自動（{{seconds}}秒）",
-    "timingSummary": "{{time}}秒"
+    "revealDelayAutoValue": "自動（{{seconds}}秒）"
   },
   "timeline": {
     "legend": "タイムライン",
@@ -597,7 +584,6 @@
     }
   },
   "preview": {
-    "view": "プレビュー（参加者の表示）",
     "exitFullscreen": "全画面表示を終了",
     "fullscreen": "全画面表示",
     "noQuestions": "このクイズにはまだ問題がありません。",
@@ -636,7 +622,6 @@
     "add": "画像を追加",
     "fileInputLabel": "メディアファイル",
     "uploadError": "アップロードに失敗しました。",
-    "demoDisabled": "デモインスタンスでは、メディアのアップロードは無効です。",
     "altLabel": "代替テキスト",
     "altPlaceholder": "例：フランス代表のユニフォームを着たキリアン・エムバペ",
     "altHelp": "スクリーンリーダーで読み上げられます。画像が問題の一部を担う場合は写っている内容を説明し、装飾の場合は空欄にしてください。",
@@ -655,9 +640,7 @@
       "gifFirstFrame": "アニメーション GIF：最初のフレームのみが保持されます。"
     },
     "library": {
-      "close": "閉じる",
       "search": "名前、代替テキスト、クレジットで検索",
-      "loading": "読み込み中…",
       "empty": "まだ何もありません。アップロードしたメディアはここに保存され、再利用できます。",
       "noMatch": "この検索に一致するメディアはありません。",
       "pick": "{{name}} を使用",

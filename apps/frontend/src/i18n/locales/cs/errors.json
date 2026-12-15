@@ -23,6 +23,7 @@
     "reorder_incomplete": "V odeslaném pořadí některé položky chybí: načtěte stránku znovu a zkuste to ještě jednou.",
     "incomplete_one": "1 krok není dokončený: dokončete ho, abyste mohli kvíz publikovat.",
     "incomplete_few": "{{count}} kroky nejsou dokončené: dokončete je, abyste mohli kvíz publikovat.",
+    "incomplete_many": "{{count}} kroku není dokončeno: dokončete je, abyste mohli kvíz publikovat.",
     "incomplete_other": "{{count}} kroků není dokončeno: dokončete je, abyste mohli kvíz publikovat."
   },
   "session": {
@@ -145,7 +146,14 @@
     },
     "hint_empty": "Nápověda potřebuje text nebo obrázek.",
     "hint_two_visuals": "Nápověda ukazuje obrázek, nebo video, ne obojí.",
-    "hint_two_sounds": "Video nápovědy má vlastní zvuk: žádný další zvuk k němu nelze přidat."
+    "hint_two_sounds": "Video nápovědy má vlastní zvuk: žádný další zvuk k němu nelze přidat.",
+    "fifty": {
+      "not_allowed": "50:50 škrtá odpovědi jen u výběru z možností (jedna nebo více odpovědí) a u výběru obrázku.",
+      "struck_without": "Odpovědi škrtá jen 50:50.",
+      "struck_correct": "50:50 nikdy neškrtne správnou odpověď.",
+      "none_struck": "50:50 zatím neškrtá žádnou odpověď.",
+      "one_wrong_stays": "50:50 ponechá alespoň jednu špatnou odpověď."
+    }
   },
   "validation": "Některá pole jsou neplatná.",
   "internal": "Interní chyba.",
@@ -183,7 +191,14 @@
     "empty": "Snímek nic nezobrazuje: přidejte nadpis, text, obrázek, pozadí nebo video.",
     "not_found": "Tento snímek už neexistuje: mezitím byl smazán.",
     "incomplete_in_ready_quiz": "Tento kvíz je publikovaný: abyste mohli uložit snímek, který nic nezobrazuje, vraťte ho do konceptu.",
-    "two_visuals": "Snímek ukazuje obrázek, nebo video, ne obojí."
+    "two_visuals": "Snímek ukazuje obrázek, nebo video, ne obojí.",
+    "layout_unknown": "Toto rozvržení snímku neexistuje.",
+    "layout_with_blocks": "Snímek s rozvržením nemůže mít zároveň vlastní bloky.",
+    "zones_without_layout": "Aby šlo zóny snímku umístit, potřebuje snímek rozvržení.",
+    "zone_unknown": "Toto rozvržení takovou zónu nemá."
+  },
+  "step": {
+    "unsupported": "Tato položka balíčku obsahuje něco, co tato verze neumí přečíst."
   },
   "record": {
     "not_found": "Tato položka už neexistuje: mezitím byla smazána.",

@@ -35,7 +35,6 @@
   "slideCount_many": "{{count}} slide",
   "slideCount_other": "{{count}} slide",
   "licence": "Licenza {{name}}",
-  "notFound": "Questo modello non è più nel catalogo.",
   "takeNeedsHost": "Creare un quiz da un modello è un’azione da conduttore.",
   "createFrom": "Crea un quiz da questo",
   "unreadable": "Questo modello non può essere letto per intero: una copia verrebbe rifiutata ({{where}}).",

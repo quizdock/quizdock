@@ -19,6 +19,49 @@ export function formatBytes(bytes: number, locale: string): string {
   }).format(value);
 }
 
+/**
+ * Seconds as the language writes them (`12 s`, `12 Sek.`, `12秒`, `12 с`): the unit is never a
+ * string of ours. `digits` fixes the decimals (`1.0 s`); otherwise whole seconds stay whole.
+ */
+export function formatSeconds(
+  seconds: number,
+  locale: string = i18next.language,
+  digits?: number,
+): string {
+  return new Intl.NumberFormat(locale, {
+    style: 'unit',
+    unit: 'second',
+    unitDisplay: 'short',
+    ...(digits === undefined
+      ? { maximumFractionDigits: 1 }
+      : { minimumFractionDigits: digits, maximumFractionDigits: digits }),
+  }).format(seconds);
+}
+
+/** A length as minutes and seconds (`3 min 05 s`), or seconds alone under a minute. */
+export function formatMinutesSeconds(total: number, locale: string = i18next.language): string {
+  const m = Math.floor(total / 60);
+  const r = Math.round(total % 60);
+  if (!m) return formatSeconds(r, locale);
+  const minutes = new Intl.NumberFormat(locale, {
+    style: 'unit',
+    unit: 'minute',
+    unitDisplay: 'short',
+  }).format(m);
+  const seconds = new Intl.NumberFormat(locale, {
+    style: 'unit',
+    unit: 'second',
+    unitDisplay: 'short',
+    minimumIntegerDigits: 2,
+  }).format(r);
+  return `${minutes} ${seconds}`;
+}
+
+/** A choice between items as the language writes it: `Paris, Lyon, or Nice`, `Paris, Lyon ou Nice`. */
+export function formatOr(items: readonly string[], locale: string = i18next.language): string {
+  return new Intl.ListFormat(locale, { type: 'disjunction' }).format(items);
+}
+
 /** How long ago, in words: `23 minutes ago`, `yesterday`. */
 export function formatAgo(iso: string, locale: string, now = Date.now()): string {
   const seconds = Math.round((new Date(iso).getTime() - now) / 1000);

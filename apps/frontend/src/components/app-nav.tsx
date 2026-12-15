@@ -8,6 +8,7 @@ import { UserMenu } from '@/components/user-menu';
 import { ColorModeSwitch } from '@/components/color-mode-switch';
 import { LanguageMenuRow } from '@/components/language-switch';
 import { cn } from '@/lib/utils';
+import { getDemo } from '../config';
 import type { AuthMode } from '../auth/auth-context';
 import { useRole } from '../auth/use-role';
 import { useEscape } from '@/lib/shortcuts';
@@ -50,7 +51,8 @@ export function AppNav({ user, mode, onLogout }: NavProps) {
           <div className="flex flex-col gap-1">
             <LiveSessions stacked onNavigate={close} />
             <NavLinks stacked onNavigate={close} />
-            {mode === 'none' ? (
+            {/* On a demo the shared account's seat has nothing to show: no empty band. */}
+            {mode === 'none' && !getDemo() ? (
               <>
                 <Separator />
                 {/* Le décompte est dans la barre ; ici, de quoi le prolonger. */}

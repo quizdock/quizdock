@@ -1,16 +1,30 @@
 import { lookup } from 'node:dns/promises';
 import { request } from 'node:https';
+import { request as plainRequest } from 'node:http';
 import * as ipaddr from 'ipaddr.js';
 
-export function allowedUrl(value: string, hosts: Set<string>): URL {
+const NONE: ReadonlySet<string> = new Set();
+
+/**
+ * A store URL the server may read: HTTPS on the default port, on an allowed host.
+ * A host the operator declared private (`QUIZ_STORE_PRIVATE_HOSTS`) is their own
+ * forge on their own network: plain HTTP and any port are accepted there.
+ */
+export function allowedUrl(
+  value: string,
+  hosts: ReadonlySet<string>,
+  privateHosts: ReadonlySet<string> = NONE,
+): URL {
   const url = new URL(value);
+  const host = url.hostname.toLowerCase();
+  const own = privateHosts.has(host);
   if (
-    url.protocol !== 'https:' ||
+    !(url.protocol === 'https:' || (own && url.protocol === 'http:')) ||
     url.username ||
     url.password ||
     url.hash ||
-    (url.port && url.port !== '443') ||
-    !hosts.has(url.hostname.toLowerCase())
+    (!own && url.port && url.port !== '443') ||
+    !(hosts.has(host) || own)
   )
     throw new Error('Disallowed store URL');
   return url;
@@ -22,8 +36,9 @@ export function sourceBase(index: string): URL {
 export function allowedArtifactUrl(value: string, base: URL): URL {
   const url = new URL(value);
   const decoded = decodeURIComponent(url.pathname);
+  // The base is a URL already read, so already allowed: its origin settles the scheme, host and port.
   if (
-    url.protocol !== 'https:' ||
+    !['https:', 'http:'].includes(url.protocol) ||
     url.username ||
     url.password ||
     url.hash ||
@@ -37,8 +52,14 @@ export function allowedArtifactUrl(value: string, base: URL): URL {
 }
 
 /** The asset CDN is a transfer hop, never a source an index can name directly. */
-export function artifactRedirect(value: string, current: URL, base: URL, hosts: Set<string>): URL {
-  const url = allowedUrl(value, hosts);
+export function artifactRedirect(
+  value: string,
+  current: URL,
+  base: URL,
+  hosts: ReadonlySet<string>,
+  privateHosts: ReadonlySet<string> = NONE,
+): URL {
+  const url = allowedUrl(value, hosts, privateHosts);
   if (url.origin === base.origin) return allowedArtifactUrl(url.href, base);
   // Other origins must be explicitly allowed, and reached through the source
   // or that same transfer host; another repository on the source host is refused.
@@ -58,16 +79,20 @@ export function publicAddress(address: string): boolean {
   }
 }
 
-/** Resolve once, reject every non-public answer, and pin the checked IP to the socket (no DNS rebinding). */
+/**
+ * Resolve once, reject every non-public answer, and pin the checked IP to the socket (no DNS rebinding).
+ * A host the operator declared private may answer from a private address; no public host redirects to it.
+ */
 export async function downloadStore(
   value: string,
-  hosts: Set<string>,
+  hosts: ReadonlySet<string>,
   maxBytes: number,
   timeoutMs = 15_000,
   base?: URL,
+  privateHosts: ReadonlySet<string> = NONE,
 ): Promise<Buffer> {
   const deadline = Date.now() + Math.min(timeoutMs, 15_000);
-  let url = allowedUrl(value, hosts);
+  let url = allowedUrl(value, hosts, privateHosts);
   if (base) allowedArtifactUrl(url.href, base);
   for (let redirect = 0; redirect <= 4; redirect++) {
     if (Date.now() >= deadline) throw new Error('Store timeout');
@@ -82,7 +107,8 @@ export async function downloadStore(
         dnsTimer.unref();
       }),
     ]).finally(() => clearTimeout(dnsTimer));
-    if (!addresses.length || addresses.some((a) => !publicAddress(a.address)))
+    const own = privateHosts.has(url.hostname.toLowerCase());
+    if (!addresses.length || (!own && addresses.some((a) => !publicAddress(a.address))))
       throw new Error('Non-public store address');
     const address = addresses[0];
     const response = await new Promise<{ bytes?: Buffer; location?: string }>((resolve, reject) => {
@@ -91,7 +117,7 @@ export async function downloadStore(
         reject(new Error('Store timeout'));
         return;
       }
-      const req = request(
+      const req = (url.protocol === 'http:' ? plainRequest : request)(
         url,
         {
           agent: false,
@@ -146,7 +172,13 @@ export async function downloadStore(
     });
     if (response.bytes) return response.bytes;
     const next = new URL(response.location!, url).href;
-    url = base ? artifactRedirect(next, url, base, hosts) : allowedUrl(next, hosts);
+    const target = base
+      ? artifactRedirect(next, url, base, hosts, privateHosts)
+      : allowedUrl(next, hosts, privateHosts);
+    // The operator's network is reached from the operator's own store only.
+    if (privateHosts.has(target.hostname.toLowerCase()) && !own)
+      throw new Error('Disallowed store URL');
+    url = target;
   }
   throw new Error('Too many store redirects');
 }

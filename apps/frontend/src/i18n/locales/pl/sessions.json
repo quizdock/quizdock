@@ -92,7 +92,6 @@
     "hintStruck_other": "skreślono {{count}}"
   },
   "player": {
-    "notFound": "Nie znaleziono uczestnika.",
     "summary": "#{{rank}} · {{score}} pkt · {{correct}}/{{answered}} poprawnie",
     "exportCsv": "Eksportuj (CSV)",
     "session": "Sesja",

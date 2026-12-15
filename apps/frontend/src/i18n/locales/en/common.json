@@ -13,8 +13,6 @@
     "source": "Markdown",
     "bold": "Bold",
     "italic": "Italic",
-    "code": "Code",
-    "codeBlock": "Code block",
     "bulletList": "Bulleted list",
     "orderedList": "Numbered list",
     "clear": "Clear formatting"
@@ -64,9 +62,9 @@
     "notFoundText": "The link may be old, or what it pointed to was deleted.",
     "errorTitle": "Something went wrong",
     "errorText": "This page stopped working. What you saved is safe.",
-    "backHome": "Back to home",
-    "tryAgain": "Try again"
+    "backHome": "Back to home"
   },
   "stale": "Could not read again: what is shown is the last reading.",
-  "retry": "Try again"
+  "retry": "Try again",
+  "labelValue": "{{label}}: {{value}}"
 }

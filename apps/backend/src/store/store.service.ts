@@ -18,7 +18,8 @@ import { PrismaService } from '../prisma/prisma.service';
 import { QuizPortableService } from '../quizzes/portable/quiz-portable.service';
 import { loadSamples, questionCountOf, type SampleBundle } from '../quizzes/samples/samples';
 import { type TemplateSteps, templateSteps } from './store-preview';
-import { SETTINGS } from '@quiz-dock/contracts';
+import { parseBundle } from '../quizzes/portable/step-bundle';
+import { layoutBlocks, type MediaPosition, SETTINGS } from '@quiz-dock/contracts';
 import { settings } from '../admin/settings/settings.service';
 
 /** One entry of the catalogue, as `index.json` holds it. */
@@ -64,11 +65,15 @@ const LEGACY_SAMPLES: [string, string][] = [
   ['discover-taiwan', 'Discover Taiwan'],
 ];
 
+type Gradient = { angle: number; colors: string[] };
+
 /** Un élément de bundle, tel que l'aperçu a besoin de le lire (lecture tolérante). */
 interface BundleItem {
   kind: 'question' | 'slide';
   backgroundImage?: string | null;
-  backgroundGradient?: { angle: number; colors: string[] } | null;
+  backgroundGradient?: Gradient | null;
+  /** The background as one object (version 8): it takes the place of the three fields. */
+  background?: { image?: string; gradient?: Gradient; textTone?: 'light' | 'dark' };
   textTone?: 'light' | 'dark';
   textOutline?: boolean;
   prompt?: string;
@@ -76,7 +81,39 @@ interface BundleItem {
   timeLimitS?: number;
   media?: string;
   blocks?: unknown[];
+  /** A slide's own picture, and where it sits against its blocks. */
+  image?: string;
+  mediaPosition?: MediaPosition;
   options?: { text?: string; color?: string; shape?: string; media?: string; alt?: string }[];
+}
+
+/** A step's background picture, gradient and text tone, from either form. */
+const backgroundOf = (item: BundleItem) => ({
+  image: item.background?.image ?? item.backgroundImage ?? null,
+  gradient: item.background?.gradient ?? item.backgroundGradient ?? null,
+  textTone: item.background?.textTone ?? item.textTone ?? 'light',
+});
+
+/**
+ * A manifest's first step as an item, read as the import reads it (any version), a slide
+ * its layout lays out given the blocks its zones make: what a card shows. A manifest of
+ * items the import would refuse is still read as it is (the card is a picture, the copy
+ * says what is wrong); one of steps it cannot read gives undefined.
+ */
+function firstOfManifest(manifest: unknown): BundleItem | undefined {
+  const raw = manifest as { steps?: unknown; items?: BundleItem[] } | null;
+  let parsed: ReturnType<typeof parseBundle>;
+  try {
+    parsed = parseBundle(manifest);
+  } catch {
+    return undefined;
+  }
+  if (!parsed.success) return raw?.steps ? undefined : raw?.items?.[0];
+  const item = parsed.data.items[0] as BundleItem | undefined;
+  const layout = parsed.data.layouts?.[0];
+  const zones = parsed.data.zones?.[0];
+  if (item?.kind !== 'slide' || !layout || !zones) return item;
+  return { ...item, blocks: layoutBlocks(layout, zones) ?? [] };
 }
 
 /**
@@ -85,9 +122,11 @@ interface BundleItem {
  */
 export interface ServedSlide {
   blocks: unknown[];
-  background: { url: string } | { gradient: { angle: number; colors: string[] } } | null;
+  background: { url: string } | { gradient: Gradient } | null;
   textTone: 'light' | 'dark';
   textOutline: boolean;
+  image: { url: string; alt: string | null } | null;
+  position: MediaPosition;
 }
 
 /** Une entrée telle que l'API la rend : les chemins deviennent des URL servies. */
@@ -108,7 +147,7 @@ export type ListedEntry = Omit<StoreEntry, 'first'> & {
  * is drawn from the folder, not from the summary `index.json` kept at share time.
  */
 function served(entry: StoreEntry, item?: BundleItem): ListedEntry {
-  const first = item ? firstItemOf([item]) : entry.first;
+  const first = item ? firstItemOf(item) : entry.first;
   return {
     ...entry,
     coverUrl: mediaUrl(entry.id, entry.cover),
@@ -125,16 +164,17 @@ function served(entry: StoreEntry, item?: BundleItem): ListedEntry {
 }
 
 function servedSlide(id: string, item: BundleItem): ServedSlide {
-  const image = mediaUrl(id, item.backgroundImage);
+  const { image, gradient, textTone } = backgroundOf(item);
+  const url = mediaUrl(id, image);
+  const own = mediaUrl(id, item.image);
   return {
     blocks: servedBlocks(id, item.blocks ?? []) as unknown[],
-    background: image
-      ? { url: image }
-      : item.backgroundGradient
-        ? { gradient: item.backgroundGradient }
-        : null,
-    textTone: item.textTone ?? 'light',
+    background: url ? { url } : gradient ? { gradient } : null,
+    textTone,
     textOutline: item.textOutline ?? true,
+    image: own ? { url: own, alt: null } : null,
+    // Behind its blocks when none is said, as a slide's media always was.
+    position: item.mediaPosition ?? 'behind',
   };
 }
 
@@ -163,14 +203,14 @@ function servedBlocks(id: string, blocks: unknown): unknown {
 }
 
 /** Ce qu'une carte montre d'un modèle : son premier élément, en compact. */
-function firstItemOf(items: BundleItem[] | undefined): StoreEntry['first'] {
-  const first = (items ?? [])[0];
+function firstItemOf(first: BundleItem | undefined): StoreEntry['first'] {
   if (!first) return null;
+  const { image, gradient } = backgroundOf(first);
   return {
     kind: first.kind,
     text: first.kind === 'question' ? (first.prompt ?? '') : firstText(first.blocks),
-    media: (first.kind === 'slide' ? first.backgroundImage : first.media) ?? null,
-    gradient: first.backgroundGradient ?? null,
+    media: (first.kind === 'slide' ? (image ?? first.image) : first.media) ?? null,
+    gradient,
   };
 }
 
@@ -312,7 +352,7 @@ export class StoreService implements OnModuleInit {
       revision: quiz.revision ?? 1,
       sharedAt: new Date().toISOString(),
       cover: null,
-      first: firstItemOf(sample.manifest.items as BundleItem[]),
+      first: firstItemOf(firstOfManifest(sample.manifest)),
     };
   }
 
@@ -336,7 +376,7 @@ export class StoreService implements OnModuleInit {
     const raw = await readFile(join(this.dir, id, MANIFEST), 'utf8').catch(() => null);
     if (!raw) return undefined;
     try {
-      return (JSON.parse(raw) as { items?: BundleItem[] }).items?.[0];
+      return firstOfManifest(JSON.parse(raw));
     } catch {
       return undefined;
     }
@@ -392,11 +432,10 @@ export class StoreService implements OnModuleInit {
     // La couverture est lue dans le bundle qu'on vient d'écrire : la galerie a
     // besoin d'une vignette sans ouvrir chaque modèle.
     const manifest = await readFile(join(folder, MANIFEST), 'utf8').catch(() => null);
-    const parsed = manifest
-      ? (JSON.parse(manifest) as { quiz?: { cover?: string | null }; items?: BundleItem[] })
-      : null;
+    const parsed = manifest ? (JSON.parse(manifest) as { quiz?: { cover?: string | null } }) : null;
     const cover = parsed?.quiz?.cover ?? null;
-    const first = firstItemOf(parsed?.items);
+    const firstStep = firstOfManifest(parsed);
+    const first = firstItemOf(firstStep);
     const entry: StoreEntry = {
       id,
       title: quiz.title,
@@ -413,7 +452,7 @@ export class StoreService implements OnModuleInit {
     };
     await this.updateIndex((entries) => [...entries.filter((e) => e.id !== id), entry]);
     this.log.log(`Template shared: ${entry.title} (${id}, revision ${entry.revision})`);
-    return served(entry, parsed?.items?.[0]);
+    return served(entry, firstStep);
   }
 
   /**

@@ -79,7 +79,7 @@ function useQuizThemeChoices(value: QuizThemeValue) {
 export function useQuizThemeSummary(value: QuizThemeValue): string {
   const { t } = useTranslation('themes');
   const { currentName, currentValues } = useQuizThemeChoices(value);
-  return `${currentName}${isAccessible(currentValues) ? ` · ${t('accessible').toLowerCase()}` : ''}`;
+  return `${currentName}${isAccessible(currentValues) ? ` · ${t('accessible')}` : ''}`;
 }
 
 /**

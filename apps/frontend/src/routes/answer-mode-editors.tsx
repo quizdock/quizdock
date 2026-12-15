@@ -144,7 +144,7 @@ function InputSummary({ question: q, caps }: AnswerReadProps) {
       <PropertyRow label={t('questionForm.numericValueLabel')}>
         {q.numericValue ?? '—'}
         {q.numericTolerance && Number(q.numericTolerance) !== 0
-          ? ` (${t('questionForm.numericToleranceLabel')} ${q.numericTolerance})`
+          ? ` ${t('questionForm.numericToleranceShown', { value: q.numericTolerance })}`
           : ''}
       </PropertyRow>
     );

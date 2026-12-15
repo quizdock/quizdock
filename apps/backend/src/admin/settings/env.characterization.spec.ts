@@ -19,7 +19,11 @@ import { MediaService } from '../../media/media.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { publicationMaxBytes } from '../../quizzes/portable/quiz-publication.service';
 import { samplesDir } from '../../quizzes/samples/samples';
-import { communityHosts, communityRegistries } from '../../store/community/community-config';
+import {
+  communityHosts,
+  communityPrivateHosts,
+  communityRegistries,
+} from '../../store/community/community-config';
 import { StoreService } from '../../store/store.service';
 import { SETTINGS } from '@quiz-dock/contracts';
 import { settings, settingsFrom } from './settings.service';
@@ -568,7 +572,13 @@ describe('Game pace', () => {
 });
 
 describe('Community store', () => {
-  beforeEach(() => setEnv({ QUIZ_STORE_URL: undefined, QUIZ_STORE_HOSTS: undefined }));
+  beforeEach(() =>
+    setEnv({
+      QUIZ_STORE_URL: undefined,
+      QUIZ_STORE_HOSTS: undefined,
+      QUIZ_STORE_PRIVATE_HOSTS: undefined,
+    }),
+  );
 
   it('QUIZ_STORE_URL: none by default, split on commas, trimmed, five at most', () => {
     expect(communityRegistries()).toEqual([]);
@@ -587,5 +597,12 @@ describe('Community store', () => {
     expect([...communityHosts()]).toEqual(['cdn.example.org', 'store.example.net']);
     setEnv({ QUIZ_STORE_HOSTS: '' });
     expect([...communityHosts([])]).toEqual([]);
+  });
+
+  it('QUIZ_STORE_PRIVATE_HOSTS: none by default, lower-cased, allowed for downloads too', () => {
+    expect([...communityPrivateHosts()]).toEqual([]);
+    setEnv({ QUIZ_STORE_HOSTS: '', QUIZ_STORE_PRIVATE_HOSTS: ' Gitea.LAN ,' });
+    expect([...communityPrivateHosts()]).toEqual(['gitea.lan']);
+    expect([...communityHosts([])]).toEqual(['gitea.lan']);
   });
 });

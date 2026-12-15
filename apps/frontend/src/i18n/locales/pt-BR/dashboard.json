@@ -28,7 +28,6 @@
   "running_many": "{{count}} lobbies abertos",
   "running_other": "{{count}} lobbies abertos",
   "seatTaken": "O lugar de anfitrião está ocupado por outra pessoa: você só pode entrar em lobbies como participante.",
-  "loadSamples": "Carregar os quizzes de exemplo",
   "seatBackToLogin": "Voltar ao login",
   "allSessions": "Todos os lobbies desta instância",
   "hostedBy": "apresentado por {{name}}",
@@ -72,7 +71,6 @@
   "browseTemplates": "Explorar os modelos",
   "browseTemplatesHint": "Quizzes prontos para criar os seus — nada é adicionado ao seu banco de quizzes até você pedir.",
   "mediaAdmin": {
-    "loading": "Carregando…",
     "kind": {
       "image": "Imagens",
       "video": "Vídeos",
@@ -219,8 +217,7 @@
       "usages": "Em uso",
       "credit": "Crédito",
       "added": "Adicionado",
-      "openFile": "Abrir o arquivo em uma nova aba",
-      "close": "Fechar"
+      "openFile": "Abrir o arquivo em uma nova aba"
     },
     "detail": {
       "empty": "Escolha um arquivo para vê-lo por completo, onde ele é usado e o que pode ser feito com ele."

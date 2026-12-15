@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, CopyPlus, Globe, LayoutGrid, List as ListIcon, SearchX } from 'lucide-react';
@@ -19,7 +19,7 @@ import {
   useCommunityControllerTake,
 } from '../api/generated/community-store/community-store';
 import { getQuizzesControllerListQueryKey } from '../api/generated/quizzes/quizzes';
-import { apiErrorText } from '../api/http';
+import { apiErrorText, getAuthHeaders } from '../api/http';
 import { useRole } from '../auth/use-role';
 import { hasCommunityStore } from '../config';
 import { fold } from '@/lib/text';
@@ -51,7 +51,8 @@ export function CommunityPage() {
       ? a.title.localeCompare(b.title, i18n.language)
       : sort === 'questions'
         ? b.questionCount - a.questionCount
-        : b.updatedAt.localeCompare(a.updatedAt),
+        : // A quiz without a date goes after the dated ones.
+          (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''),
   );
   const pages = Math.max(1, Math.ceil(filtered.length / 20));
   const current = Math.min(page, pages);
@@ -212,6 +213,7 @@ export function CommunityPage() {
                   key={entry.key}
                   className="hover:bg-accent/60 relative flex flex-col overflow-hidden rounded-lg border transition-colors"
                 >
+                  <CommunityPicture entryKey={entry.picture ? entry.key : null} />
                   <span className="flex flex-1 flex-col gap-2 p-4">
                     {titleLink}
                     {entry.description ? (
@@ -241,5 +243,50 @@ export function CommunityPage() {
         </>
       ) : null}
     </section>
+  );
+}
+
+/** Shown for a quiz without a picture of its own, or whose picture cannot be read. */
+const DEFAULT_PICTURE = '/icons/quizdock.png';
+
+/**
+ * A quiz's picture on its card, cropped to the frame. It is read through this
+ * instance, with the host's own headers (an img src cannot add them), so the
+ * browser never contacts the store; the default stands in until it arrives.
+ */
+function CommunityPicture({ entryKey }: { entryKey: string | null }) {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!entryKey) return;
+    const abort = new AbortController();
+    let created: string | null = null;
+    fetch(`/api/v1/community-store/${entryKey}/picture`, {
+      headers: getAuthHeaders(),
+      credentials: 'same-origin',
+      signal: abort.signal,
+    })
+      .then((response) => (response.ok ? response.blob() : null))
+      .then((blob) => {
+        if (!blob || abort.signal.aborted) return;
+        created = URL.createObjectURL(blob);
+        setUrl(created);
+      })
+      .catch(() => {
+        /* The default picture stays. */
+      });
+    return () => {
+      abort.abort();
+      if (created) URL.revokeObjectURL(created);
+      setUrl(null);
+    };
+  }, [entryKey]);
+  return (
+    <span className="bg-muted flex aspect-video items-center justify-center overflow-hidden">
+      {url ? (
+        <img src={url} alt="" className="size-full object-cover" />
+      ) : (
+        <img src={DEFAULT_PICTURE} alt="" className="size-16 rounded-xl opacity-80" />
+      )}
+    </span>
   );
 }

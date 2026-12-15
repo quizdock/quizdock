@@ -1,12 +1,6 @@
 {
   "title": "Administration",
   "adminOnly": "This page is for the instance's administrators.",
-  "loading": "Loading…",
-  "domains": {
-    "instance": "Instance",
-    "quizzes": "Quizzes",
-    "media": "Media"
-  },
   "sections": {
     "statistics": "Statistics",
     "settings": "Settings",
@@ -35,8 +29,7 @@
     "changes": "What's new",
     "upgrading": "Before upgrading",
     "github": "See on GitHub",
-    "hide": "Hide until the next version",
-    "close": "Close"
+    "hide": "Hide until the next version"
   },
   "settings": {
     "search": "Search a setting",
@@ -337,7 +330,6 @@
     "read": "Show",
     "write": "Run",
     "preview": "Preview",
-    "confirm": "Confirm",
     "confirmTitle": "Confirm this change?"
   },
   "form": {
@@ -386,7 +378,6 @@
     "questions_other": "{{count}} questions",
     "live": "Being played (PIN {{pin}})",
     "unreachable": "Owner can no longer reach it",
-    "close": "Close",
     "columns": {
       "quiz": "Quiz",
       "owner": "Owner",
@@ -440,7 +431,6 @@
   "edit": {
     "save": "Save",
     "back": "Back to .env",
-    "cancel": "Cancel",
     "accepts": "Accepts {{accepts}}.",
     "remove": "Remove",
     "add": "Add",
@@ -624,7 +614,7 @@
       "updated": "Updated at {{time}}",
       "stale": "Could not be read again — figures from {{ago}}",
       "games": "Games under way",
-      "players": "Players connected",
+      "players": "Participants connected",
       "none": "No game is being played right now.",
       "lobby_one": "{{count}} in the lobby",
       "lobby_other": "{{count}} in the lobby",
@@ -635,7 +625,7 @@
       "quiz": "Quiz",
       "host": "Host",
       "progress": "Where it is",
-      "players": "Players",
+      "players": "Participants",
       "since": "Opened",
       "month": "Month"
     },
@@ -667,9 +657,9 @@
       "title": "Over the last 12 months",
       "none": "No game has been played in the last 12 months.",
       "games": "Games",
-      "players": "Players",
+      "players": "Participants",
       "success": "Success rate",
-      "withAccount": "Players with an account",
+      "withAccount": "Participants with an account",
       "accounts_one": "{{count}} with an account",
       "accounts_other": "{{count}} with an account",
       "guests_one": "{{count}} guest",
@@ -711,7 +701,6 @@
       "host": "Creates quizzes and hosts games.",
       "admin": "Reaches the administration."
     },
-    "cancel": "Cancel",
     "save": "Save",
     "seat": {
       "title": "Host seat",

@@ -1,47 +1,52 @@
 {
   "format": "quizdock/quiz",
-  "version": 9,
+  "version": 11,
   "quiz": {
     "title": "Discover Russia",
+    "slug": "discover-russia",
     "description": "Sample quiz — geography, history and culture of Russia.",
     "language": "en",
     "license": "CC-BY-4.0",
-    "revision": 6,
+    "tags": [
+      "geography",
+      "history",
+      "culture",
+      "russia"
+    ],
+    "revision": 8,
     "feedbackEnabled": true,
     "cover": null
   },
-  "items": [
+  "steps": [
     {
-      "kind": "slide",
-      "blocks": [
-        {
-          "type": "heading",
-          "id": "intro-title",
-          "text": "{title}",
-          "level": 1,
-          "align": "center"
-        },
-        {
-          "type": "text",
-          "id": "intro-text",
-          "md": "Quick questions about the world’s largest country — from the Baltic to the Pacific.",
-          "align": "center",
-          "size": "large"
-        }
-      ],
-      "textTone": "light",
-      "textOutline": true,
-      "backgroundImage": "media/peterhof.webp"
+      "type": "slide",
+      "layout": "welcome",
+      "zones": {
+        "title": "{title}",
+        "text": "Quick questions about the world’s largest country — from the Baltic to the Pacific."
+      },
+      "background": {
+        "image": "media/peterhof.webp",
+        "textTone": "light"
+      },
+      "textOutline": true
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "What is the capital of Russia?",
-      "answerExplanation": "Moscow, on the Moskva River, is the largest city in Russia.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Moscow, on the Moskva River, is the largest city in Russia."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Saint Petersburg",
@@ -67,18 +72,24 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "true_false",
       "prompt": "Russia is the largest country in the world by area.",
-      "answerExplanation": "It covers about 17 million km², spanning Eastern Europe and northern Asia.",
-      "timeLimitS": 10,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "It covers about 17 million km², spanning Eastern Europe and northern Asia."
+          }
+        }
+      ],
       "options": [
         {
           "text": "True",
@@ -92,32 +103,48 @@
           "shape": "triangle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "numeric",
       "prompt": "In which year did Peter the Great found Saint Petersburg? Closest answer wins.",
-      "answerExplanation": "Peter the Great founded the city on the Neva in 1703.",
-      "timeLimitS": 30,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "closest",
-      "numericValue": 1703,
-      "numericTolerance": 5,
-      "options": [],
-      "acceptedAnswers": [],
-      "media": "media/saint-petersburg.webp"
+      "mediaPosition": "right",
+      "config": {
+        "timeLimitS": 30,
+        "pointsMode": "standard",
+        "scoring": "closest",
+        "numericValue": 1703,
+        "numericTolerance": 5
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/saint-petersburg.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Peter the Great founded the city on the Neva in 1703."
+          }
+        }
+      ]
     },
     {
-      "kind": "question",
-      "timeLimitS": 20,
-      "pointsMode": "standard",
-      "scoring": "standard",
       "type": "image_choice",
       "prompt": "Which of these is Saint Basil’s Cathedral?",
-      "answerExplanation": "Saint Basil’s, on Moscow’s Red Square, was built between 1555 and 1561.",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Saint Basil’s, on Moscow’s Red Square, was built between 1555 and 1561."
+          }
+        }
+      ],
       "options": [
         {
           "media": "media/sagrada-familia.webp",
@@ -150,14 +177,21 @@
       ]
     },
     {
-      "kind": "question",
       "type": "multiple_choice",
       "prompt": "Which of these writers were Russian?",
-      "answerExplanation": "Charles Dickens was English; Pushkin is often called the founder of modern Russian literature.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "partial",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "partial"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Charles Dickens was English; Pushkin is often called the founder of modern Russian literature."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Leo Tolstoy",
@@ -183,67 +217,88 @@
           "shape": "circle",
           "isCorrect": true
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "text_input",
       "prompt": "What is the name of the world’s deepest lake, in Siberia?",
-      "answerExplanation": "Lake Baikal is also the world’s oldest lake, more than 20 million years old.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "lenient",
-      "options": [],
+      "mediaPosition": "behind",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "lenient"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/baikal.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Lake Baikal is also the world’s oldest lake, more than 20 million years old."
+          }
+        }
+      ],
       "acceptedAnswers": [
         "Baikal",
         "Lake Baikal"
-      ],
-      "media": "media/baikal.webp"
+      ]
     },
     {
-      "kind": "slide",
-      "blocks": [
-        {
-          "type": "heading",
-          "id": "matryoshka-title",
-          "text": "Matryoshka",
-          "level": 2,
-          "align": "center"
-        },
-        {
-          "type": "media",
-          "id": "matryoshka-picture"
-        },
-        {
-          "type": "text",
-          "id": "matryoshka-text",
-          "md": "Matryoshka dolls nest one inside another — the first set was made in the 1890s.",
-          "align": "center"
-        }
-      ],
-      "textTone": "light",
-      "textOutline": true,
-      "backgroundGradient": {
-        "angle": 135,
-        "colors": [
-          "#b91c1c",
-          "#422006"
+      "type": "slide",
+      "layout": "mediaText",
+      "zones": {
+        "columns": [
+          {},
+          {
+            "title": "Matryoshka",
+            "text": "Matryoshka dolls nest one inside another — the first set was made in the 1890s."
+          }
         ]
       },
-      "image": "media/matryoshka.webp",
-      "mediaPosition": "bottom"
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#b91c1c",
+            "#422006"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true,
+      "mediaPosition": "bottom",
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/matryoshka.webp"
+        }
+      ]
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "Into which sea does the Volga, Europe’s longest river, flow?",
-      "answerExplanation": "The Volga runs about 3,500 km before reaching the Caspian Sea.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "fifty",
+          "offsetS": 13,
+          "data": {
+            "penaltyPct": 50
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The Volga runs about 3,500 km before reaching the Caspian Sea."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Black Sea",
@@ -255,13 +310,15 @@
           "text": "Baltic Sea",
           "color": "red",
           "shape": "triangle",
-          "isCorrect": false
+          "isCorrect": false,
+          "struck": true
         },
         {
           "text": "White Sea",
           "color": "blue",
           "shape": "diamond",
-          "isCorrect": false
+          "isCorrect": false,
+          "struck": true
         },
         {
           "text": "Caspian Sea",
@@ -269,18 +326,16 @@
           "shape": "circle",
           "isCorrect": true
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "ordering",
       "prompt": "Order these Russian cities from west to east.",
-      "answerExplanation": null,
-      "timeLimitS": 30,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "partial",
+      "config": {
+        "timeLimitS": 30,
+        "pointsMode": "standard",
+        "scoring": "partial"
+      },
       "options": [
         {
           "text": "Novosibirsk",
@@ -310,18 +365,32 @@
           "isCorrect": false,
           "correctOrderIndex": 1
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "single_choice",
       "prompt": "Which composer wrote the ballet Swan Lake?",
-      "answerExplanation": "Tchaikovsky’s Swan Lake premiered at the Bolshoi Theatre in Moscow in 1877.",
-      "timeLimitS": 20,
-      "revealDelayS": null,
-      "pointsMode": "double",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "double",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "hint",
+          "offsetS": 10,
+          "data": {
+            "text": "He also wrote *The Nutcracker*.",
+            "penaltyPct": 25
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Tchaikovsky’s Swan Lake premiered at the Bolshoi Theatre in Moscow in 1877."
+          }
+        }
+      ],
       "options": [
         {
           "text": "Tchaikovsky",
@@ -347,18 +416,24 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "true_false",
       "prompt": "Siberia lies west of the Ural Mountains.",
-      "answerExplanation": "The Urals divide European Russia from Siberia, which lies to the east.",
-      "timeLimitS": 10,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The Urals divide European Russia from Siberia, which lies to the east."
+          }
+        }
+      ],
       "options": [
         {
           "text": "True",
@@ -372,18 +447,16 @@
           "shape": "triangle",
           "isCorrect": true
         }
-      ],
-      "acceptedAnswers": []
+      ]
     },
     {
-      "kind": "question",
       "type": "poll",
       "prompt": "Which Russian experience would you pick?",
-      "answerExplanation": null,
-      "timeLimitS": 15,
-      "revealDelayS": null,
-      "pointsMode": "standard",
-      "scoring": "standard",
+      "config": {
+        "timeLimitS": 15,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
       "options": [
         {
           "text": "The Trans-Siberian Railway",
@@ -409,8 +482,34 @@
           "shape": "circle",
           "isCorrect": false
         }
-      ],
-      "acceptedAnswers": []
+      ]
+    },
+    {
+      "type": "slide",
+      "layout": "twoColumns",
+      "zones": {
+        "columns": [
+          {
+            "title": "Lake Baikal",
+            "text": "The deepest lake on Earth, more than 1,600 m deep — and the oldest."
+          },
+          {
+            "title": "Trans-Siberian Railway",
+            "text": "About 9,300 km from Moscow to Vladivostok, the longest railway line in the world."
+          }
+        ]
+      },
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#b91c1c",
+            "#422006"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true
     }
   ],
   "media": {

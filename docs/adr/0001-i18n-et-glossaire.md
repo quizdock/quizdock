@@ -3,6 +3,10 @@
 - **Status**: implemented (Phases 1–3 shipped on 2026-06-24) — glossary ratified 2026-06-24.
   A later phase (renaming the project and the code identifiers) is still pending.
 - **Date**: 2026-06-24
+- **Note (2026-12-15)**: the project rename was done by [ADR 0003](0003-rename-quizdock.md); the
+  code identifiers keep their names. The words of each language are now in the
+  [Weblate glossary](https://hosted.weblate.org/projects/quizdock/glossary/), and `GLOSSARY.md`
+  holds the shared rules and each language's style.
 - **Context**: the domain vocabulary is inconsistent between the README (a "training" register:
   *formateur* / *apprenant* / *session*) and the code (a "game" register: *joueur* / *partie* /
   *game*). At the same time the whole UI chrome is hard-coded French, and the backend leaks French

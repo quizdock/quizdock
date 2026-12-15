@@ -5,6 +5,7 @@ import { QuestionTypeIcon, questionTypeColor } from '@/lib/question-type-icon';
 import { elementKindUi } from '@/steps/element-kind-ui';
 import { cn } from '@/lib/utils';
 import type { QuizTimelineStep } from './quiz-timeline-model';
+import { formatMinutesSeconds } from '@/lib/format';
 
 const mix = (color: string, percent: number) =>
   `color-mix(in oklab, ${color} ${percent}%, var(--card))`;
@@ -19,12 +20,7 @@ const PHASE_FILL: Record<QuizTimelineStep['phases'][number]['kind'], string> = {
   display: mix('var(--timeline-slide)', 80),
 };
 
-/** `m min ss s`, or `ss s` under a minute. */
-function clock(s: number): string {
-  const m = Math.floor(s / 60);
-  const r = Math.round(s % 60);
-  return m ? `${m} min ${String(r).padStart(2, '0')} s` : `${r} s`;
-}
+const clock = (s: number) => formatMinutesSeconds(s);
 
 /**
  * The whole quiz as the auto mode plays it (SPECIFICATIONS-QUESTION-TIMELINE): one block

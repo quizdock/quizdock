@@ -74,7 +74,7 @@ The community store (#21) is in preparation and changes neither.
   names the move from draft to ready (*Publish to present*).
 - The store, when it opens, is one more source of the *Templates* page, not a third verb.
 
-Every locale and the glossary (`apps/frontend/src/i18n/GLOSSARY.md`) change together.
+Every locale follows the Weblate glossary and the translation guide (`apps/frontend/src/i18n/GLOSSARY.md`).
 
 ## 5. Tests
 

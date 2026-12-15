@@ -1,12 +1,6 @@
 {
   "title": "Administration",
   "adminOnly": "Cette page est réservée aux administrateurs de l’instance.",
-  "loading": "Chargement…",
-  "domains": {
-    "instance": "Instance",
-    "quizzes": "Quiz",
-    "media": "Médias"
-  },
   "sections": {
     "statistics": "Statistiques",
     "settings": "Réglages",
@@ -35,8 +29,7 @@
     "changes": "Nouveautés",
     "upgrading": "Avant de mettre à jour",
     "github": "Voir sur GitHub",
-    "hide": "Masquer jusqu’à la prochaine version",
-    "close": "Fermer"
+    "hide": "Masquer jusqu’à la prochaine version"
   },
   "settings": {
     "search": "Chercher un réglage",
@@ -111,7 +104,7 @@
   },
   "appliesHelp": {
     "live": "À sa prochaine utilisation : un quiz en cours la suit.",
-    "next-room": "Dans les salons ouverts après la modification ; un salon en cours garde la sienne.",
+    "next-room": "Dans les salons ouverts après la modification ; un salon en cours garde la sienne.",
     "restart": "Lu une seule fois au démarrage : l’instance doit redémarrer."
   },
   "readOnly": {
@@ -220,8 +213,8 @@
       "check": "Version"
     },
     "seat": {
-      "status": "Siège hôte",
-      "release": "Libérer le siège hôte"
+      "status": "Siège d’animateur",
+      "release": "Libérer le siège d’animateur"
     },
     "users": {
       "list": "Comptes",
@@ -337,7 +330,6 @@
     "read": "Afficher",
     "write": "Exécuter",
     "preview": "Aperçu",
-    "confirm": "Confirmer",
     "confirmTitle": "Confirmer ce changement ?"
   },
   "form": {
@@ -388,7 +380,6 @@
     "questions_other": "{{count}} questions",
     "live": "En cours dans un salon (PIN {{pin}})",
     "unreachable": "Son propriétaire n’y a plus accès",
-    "close": "Fermer",
     "columns": {
       "quiz": "Quiz",
       "owner": "Propriétaire",
@@ -442,7 +433,6 @@
   "edit": {
     "save": "Enregistrer",
     "back": "Revenir à .env",
-    "cancel": "Annuler",
     "accepts": "Accepte {{accepts}}.",
     "remove": "Retirer",
     "add": "Ajouter",
@@ -456,7 +446,7 @@
     "noLinks": "Aucune médiathèque : l’éditeur n’en affiche aucune (une instance sans Internet).",
     "saved": {
       "live": "Enregistré : s’applique dès maintenant.",
-      "next-room": "Enregistré : s’applique aux salons ouverts à partir de maintenant.",
+      "next-room": "Enregistré : s’applique aux salons ouverts à partir de maintenant.",
       "restart": "Enregistré : s’applique au prochain redémarrage."
     }
   },
@@ -627,7 +617,7 @@
       "updated": "Mis à jour à {{time}}",
       "stale": "Lecture impossible — chiffres d’il y a {{ago}}",
       "games": "Parties en cours",
-      "players": "Joueurs connectés",
+      "players": "Participants connectés",
       "none": "Aucune partie en cours.",
       "lobby_one": "{{count}} au salon",
       "lobby_many": "{{count}} au salon",
@@ -640,7 +630,7 @@
       "quiz": "Quiz",
       "host": "Animateur",
       "progress": "Avancement",
-      "players": "Joueurs",
+      "players": "Participants",
       "since": "Ouverte",
       "month": "Mois"
     },
@@ -677,9 +667,9 @@
       "title": "Sur les 12 derniers mois",
       "none": "Aucune partie jouée sur les 12 derniers mois.",
       "games": "Parties",
-      "players": "Joueurs",
+      "players": "Participants",
       "success": "Taux de réussite",
-      "withAccount": "Joueurs avec un compte",
+      "withAccount": "Participants avec un compte",
       "accounts_one": "{{count}} avec un compte",
       "accounts_many": "{{count}} avec un compte",
       "accounts_other": "{{count}} avec un compte",
@@ -724,10 +714,9 @@
       "host": "Crée des quiz et anime des parties.",
       "admin": "Accède à l’administration."
     },
-    "cancel": "Annuler",
     "save": "Enregistrer",
     "seat": {
-      "title": "Place d’animateur",
+      "title": "Siège d’animateur",
       "held": "Tenue par {{name}}, {{since}}",
       "free": "Libre : le prochain qui la prend anime.",
       "release": "Libérer la place"

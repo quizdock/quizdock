@@ -2,6 +2,7 @@ import { EventEmitter } from 'node:events';
 import { PassThrough } from 'node:stream';
 import { lookup } from 'node:dns/promises';
 import { request } from 'node:https';
+import { request as plainRequest } from 'node:http';
 import {
   allowedUrl,
   downloadStore,
@@ -11,11 +12,18 @@ import {
 } from './safe-download';
 jest.mock('node:dns/promises', () => ({ lookup: jest.fn() }));
 jest.mock('node:https', () => ({ request: jest.fn() }));
+jest.mock('node:http', () => ({ request: jest.fn() }));
 const dns = jest.mocked(lookup);
 const http = jest.mocked(request);
+const plain = jest.mocked(plainRequest);
 const hosts = new Set(['store.example', 'assets.example']);
-function respond(statusCode: number, body: string, headers: Record<string, string> = {}) {
-  http.mockImplementationOnce(((
+function respond(
+  statusCode: number,
+  body: string,
+  headers: Record<string, string> = {},
+  transport = http,
+) {
+  transport.mockImplementationOnce(((
     _url: unknown,
     _options: unknown,
     callback: (res: unknown) => void,
@@ -98,6 +106,63 @@ describe('store downloads', () => {
     await expect(downloadStore('https://store.example/a', hosts, 10)).rejects.toThrow('Non-public');
     expect(http).not.toHaveBeenCalled();
   });
+  describe('a host the operator declared private', () => {
+    const lan = new Set(['gitea.lan']);
+    const all = new Set([...hosts, ...lan]);
+    it.each(['http://gitea.lan:3000/a', 'https://gitea.lan:8443/a', 'https://gitea.lan/a'])(
+      'accepts %s',
+      (value) => expect(allowedUrl(value, all, lan).href).toBe(value),
+    );
+    it.each(['ftp://gitea.lan/a', 'http://user:pass@gitea.lan/a', 'http://other.lan/a'])(
+      'still refuses %s',
+      (value) => expect(() => allowedUrl(value, all, lan)).toThrow(),
+    );
+    it('is read on a private address, over plain HTTP', async () => {
+      dns.mockResolvedValueOnce([{ address: '192.168.1.20', family: 4 }] as never);
+      respond(200, 'index', {}, plain);
+      await expect(
+        downloadStore('http://gitea.lan:3000/a', all, 10, 15_000, undefined, lan),
+      ).resolves.toEqual(Buffer.from('index'));
+      expect(http).not.toHaveBeenCalled();
+    });
+    it('leaves every other host under the public rules', async () => {
+      dns.mockResolvedValueOnce([{ address: '192.168.1.20', family: 4 }] as never);
+      await expect(
+        downloadStore('https://store.example/a', all, 10, 15_000, undefined, lan),
+      ).rejects.toThrow('Non-public');
+      expect(() => allowedUrl('http://store.example/a', all, lan)).toThrow();
+    });
+    it('is never reached by a redirect from a public host', async () => {
+      respond(302, '', { location: 'http://gitea.lan:3000/secret' });
+      await expect(
+        downloadStore('https://store.example/a', all, 10, 15_000, undefined, lan),
+      ).rejects.toThrow('Disallowed');
+      expect(plain).not.toHaveBeenCalled();
+    });
+    it('keeps a bundle within its source directory', () => {
+      const base = sourceBase(
+        'http://gitea.lan:3000/alice/quizzes/releases/download/quizzes/index.json',
+      );
+      expect(
+        allowedArtifactUrl(
+          'http://gitea.lan:3000/alice/quizzes/releases/download/quizzes/a.zip',
+          base,
+        ).pathname,
+      ).toMatch(/a\.zip$/);
+      expect(() =>
+        allowedArtifactUrl(
+          'http://gitea.lan:3000/bob/quizzes/releases/download/quizzes/a.zip',
+          base,
+        ),
+      ).toThrow();
+      expect(() =>
+        allowedArtifactUrl(
+          'https://gitea.lan:3000/alice/quizzes/releases/download/quizzes/a.zip',
+          base,
+        ),
+      ).toThrow();
+    });
+  });
   it('follows an allowed redirect and resolves its target again', async () => {
     respond(302, '', { location: 'https://assets.example/a' });
     respond(200, 'quiz');
@@ -112,14 +177,14 @@ describe('store downloads', () => {
     expect(http).toHaveBeenCalledTimes(1);
   });
   it.each([
-    'https://github.com/bob/quizdock-extensions/releases/download/quizzes/a.zip',
-    'https://github.com/alice/quizdock-extensions-evil/releases/download/quizzes/a.zip',
-    'https://github.com/alice/quizdock-extensions/releases/download/quizzes/../other/a.zip',
-    'https://github.com/alice/quizdock-extensions/releases/download/quizzes/%2f..%2fother/a.zip',
+    'https://github.com/bob/quizdock-store-collection/releases/download/quizzes/a.zip',
+    'https://github.com/alice/quizdock-store-collection-evil/releases/download/quizzes/a.zip',
+    'https://github.com/alice/quizdock-store-collection/releases/download/quizzes/../other/a.zip',
+    'https://github.com/alice/quizdock-store-collection/releases/download/quizzes/%2f..%2fother/a.zip',
     'https://assets.example/a.zip',
   ])('refuses a bundle outside the source directory: %s', (value) => {
     const base = sourceBase(
-      'https://github.com/alice/quizdock-extensions/releases/download/quizzes/index.json',
+      'https://github.com/alice/quizdock-store-collection/releases/download/quizzes/index.json',
     );
     expect(() => allowedArtifactUrl(value, base)).toThrow();
   });

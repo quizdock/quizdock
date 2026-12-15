@@ -3,6 +3,7 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Disclosure } from '@/components/ui/disclosure';
 import { useStepLayout } from './step-layout';
+import { formatSeconds } from '@/lib/format';
 
 /**
  * Auto-mode display time, the drawer of a slide's time row: null = engine default,
@@ -68,7 +69,11 @@ export function SlideFlowSection({
       <Disclosure
         defaultOpen={roomy}
         title={t('timeline.slideSettings')}
-        value={mode === 'custom' ? `${value} s` : t(`slideForm.display.${mode}`)}
+        value={
+          mode === 'custom' && value !== null
+            ? formatSeconds(value)
+            : t(`slideForm.display.${mode}`)
+        }
       >
         <DisplayTimeFields value={value} onChange={onChange} />
       </Disclosure>

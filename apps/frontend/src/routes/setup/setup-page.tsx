@@ -86,7 +86,7 @@ export function SetupPage() {
   const data = status.data?.data;
 
   if (status.isError && !data) return <LoadFailed error={status.error} />;
-  if (!data) return <Spinner label={t('loading')} showLabel className="text-sm" />;
+  if (!data) return <Spinner label={t('common:loading')} showLabel className="text-sm" />;
   return (
     <div className="content-lg flex flex-col gap-6">
       <PageTitle>{t('setup.title')}</PageTitle>
@@ -216,7 +216,8 @@ function Wizard({ authMode, onLost }: { authMode: 'none' | 'oidc'; onLost: () =>
     );
   }
   if (list.isError && !list.data) return <LoadFailed error={list.error} />;
-  if (!list.data?.data) return <Spinner label={t('loading')} showLabel className="text-sm" />;
+  if (!list.data?.data)
+    return <Spinner label={t('common:loading')} showLabel className="text-sm" />;
   const data = list.data.data;
 
   return (
@@ -327,7 +328,7 @@ function HealthStep({
   onAgain: () => void;
 }) {
   const { t } = useTranslation('admin');
-  if (!groups) return <Spinner label={t('loading')} showLabel className="text-sm" />;
+  if (!groups) return <Spinner label={t('common:loading')} showLabel className="text-sm" />;
   return (
     <div className="flex flex-col gap-3">
       {blocked ? <Notice>{t('setup.blocked')}</Notice> : null}

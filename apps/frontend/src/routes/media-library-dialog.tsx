@@ -120,7 +120,7 @@ export function MediaLibraryDialog({
           </h2>
           <Button type="button" variant="ghost" size="sm" onClick={onClose}>
             <X className="size-4" />
-            <span className="sr-only">{t('media.library.close')}</span>
+            <span className="sr-only">{t('common:close')}</span>
           </Button>
         </header>
 
@@ -162,7 +162,7 @@ export function MediaLibraryDialog({
 
         <div className="min-h-24 overflow-y-auto">
           {list.isLoading ? (
-            <Spinner label={t('media.library.loading')} showLabel className="text-sm" />
+            <Spinner label={t('common:loading')} showLabel className="text-sm" />
           ) : items.length === 0 ? (
             <EmptyState icon={q ? SearchX : Images}>
               {q

@@ -158,7 +158,7 @@ describe('SlideForm (UI system §3)', () => {
       target: { value: ' ' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Ajouter' }));
-    expect(await screen.findByText('Enregistrer cette diapositive vide ?')).toBeInTheDocument();
+    expect(await screen.findByText('Enregistrer cette slide vide ?')).toBeInTheDocument();
     expect(posted(fetchMock)).toHaveLength(0);
   });
 });

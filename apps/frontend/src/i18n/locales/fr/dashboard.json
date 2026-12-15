@@ -13,7 +13,7 @@
   "playerCount_other": "{{count}} participants",
   "resume": "Reprendre",
   "stop": "Fermer le salon…",
-  "stopConfirmTitle": "Fermer le salon ?",
+  "stopConfirmTitle": "Fermer le salon ?",
   "stopConfirmDescription": "Le salon sera fermé pour tous les participants connectés.",
   "stopConfirmLabel": "Fermer le salon",
   "loadError": "Impossible de charger les quiz.",
@@ -27,8 +27,7 @@
   "running_one": "{{count}} salon ouvert",
   "running_many": "{{count}} salons ouverts",
   "running_other": "{{count}} salons ouverts",
-  "seatTaken": "Le siège d’animateur est occupé par quelqu’un d’autre : vous ne pouvez rejoindre des salons qu’en tant que participant.",
-  "loadSamples": "Charger les quiz d’exemple",
+  "seatTaken": "Le siège d’animateur est occupé par quelqu’un d’autre : vous ne pouvez rejoindre des salons qu’en tant que participant.",
   "seatBackToLogin": "Retour à la connexion",
   "allSessions": "Tous les salons de l’instance",
   "hostedBy": "animée par {{name}}",
@@ -72,7 +71,6 @@
   "browseTemplates": "Parcourir les modèles",
   "browseTemplatesHint": "Des quiz tout faits pour créer le vôtre — rien n’arrive dans votre banque sans que vous le demandiez.",
   "mediaAdmin": {
-    "loading": "Chargement…",
     "kind": {
       "image": "Images",
       "video": "Vidéos",
@@ -183,25 +181,25 @@
       "confirm": "Supprimer",
       "usedBy": "Utilisé par :",
       "quiz": "« {{title}} » ({{owner}})",
-      "sessions_one": "{{count}} partie archivée",
-      "sessions_many": "{{count}} parties archivées",
-      "sessions_other": "{{count}} parties archivées",
+      "sessions_one": "{{count}} session archivée",
+      "sessions_many": "{{count}} sessions archivées",
+      "sessions_other": "{{count}} sessions archivées",
       "unused": "Rien ne l’utilise.",
-      "playing": "Un salon le joue : impossible de le supprimer avant sa fermeture.",
+      "playing": "Un salon le joue : impossible de le supprimer avant sa fermeture.",
       "failed": "Le fichier n’a pas pu être supprimé.",
       "quizzesLose": "Les questions perdent ce média.",
       "resultsLose": "Les résultats passés ne l’affichent plus.",
       "everyCopy": "Toutes les copies de ce fichier partent, quel qu’en soit le propriétaire.",
-      "inCatalog": "Ce fichier fait partie des médias globaux : le supprimer retire aussi les copies que les hôtes en ont prises, et leurs quiz le perdent. Pour ne plus le proposer sans toucher aux quiz, retirez-le plutôt depuis la vue Global."
+      "inCatalog": "Ce fichier fait partie des médias globaux : le supprimer retire aussi les copies que les animateurs en ont prises, et leurs quiz le perdent. Pour ne plus le proposer sans toucher aux quiz, retirez-le plutôt depuis la vue Global."
     },
     "instance": {
-      "help": "Fournis à tous les hôtes, qui les trouvent sous « Médias globaux » dans leur bibliothèque. Jamais nettoyés ; en retirer un ne casse aucun quiz. Pas de texte alternatif ici : l’hôte l’écrit pour son quiz, dans sa langue.",
+      "help": "Fournis à tous les animateurs, qui les trouvent sous « Médias globaux » dans leur bibliothèque. Jamais nettoyés ; en retirer un ne casse aucun quiz. Pas de texte alternatif ici : l’animateur l’écrit pour son quiz, dans sa langue.",
       "addFailed": "Le média n’a pas pu être ajouté.",
       "empty": "Aucun média global pour l’instant : déposez-en ci-dessus, ou ajoutez-en depuis la vue Tous.",
       "credit": "Crédit (auteur, licence, source)",
       "remove": "Retirer",
       "removeTitle": "Retirer ce média global ?",
-      "removeDescription": "Les hôtes ne le trouvent plus dans leur bibliothèque. Les quiz qui l’utilisent gardent leur copie.",
+      "removeDescription": "Les animateurs ne le trouvent plus dans leur bibliothèque. Les quiz qui l’utilisent gardent leur copie.",
       "removeFailed": "Le média n’a pas pu être retiré.",
       "saveFailed": "La modification n’a pas pu être enregistrée.",
       "drop": "Déposez ici des images, vidéos ou fichiers audio, plusieurs à la fois.",
@@ -219,8 +217,7 @@
       "usages": "Utilisation",
       "credit": "Crédit",
       "added": "Ajouté",
-      "openFile": "Ouvrir le fichier dans un nouvel onglet",
-      "close": "Fermer"
+      "openFile": "Ouvrir le fichier dans un nouvel onglet"
     },
     "detail": {
       "empty": "Choisissez un fichier pour le voir en entier, savoir où il sert et agir dessus."

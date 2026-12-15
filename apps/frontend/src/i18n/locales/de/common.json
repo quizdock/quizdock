@@ -13,8 +13,6 @@
     "source": "Markdown",
     "bold": "Fett",
     "italic": "Kursiv",
-    "code": "Code",
-    "codeBlock": "Codeblock",
     "bulletList": "Aufzählung",
     "orderedList": "Nummerierte Liste",
     "clear": "Formatierung entfernen"
@@ -64,9 +62,9 @@
     "notFoundText": "Der Link ist vielleicht veraltet, oder das Ziel wurde gelöscht.",
     "errorTitle": "Etwas ist schiefgelaufen",
     "errorText": "Diese Seite funktioniert nicht mehr. Was Sie gespeichert haben, ist sicher.",
-    "backHome": "Zur Startseite",
-    "tryAgain": "Erneut versuchen"
+    "backHome": "Zur Startseite"
   },
   "stale": "Erneutes Lesen fehlgeschlagen: Angezeigt wird der zuletzt gelesene Stand.",
-  "retry": "Erneut versuchen"
+  "retry": "Erneut versuchen",
+  "labelValue": "{{label}}: {{value}}"
 }

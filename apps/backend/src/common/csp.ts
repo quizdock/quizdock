@@ -20,7 +20,8 @@ function originOf(url: string | undefined): string | null {
  *
  * - `'wasm-unsafe-eval'` and `worker-src blob:`: the in-browser converter encodes
  *   AAC in WebAssembly, in a worker started from a blob.
- * - `img-src https:`: an author's Markdown may show an image from the web.
+ * - `img-src https:`: the Markdown editor may show a web image while it is typed;
+ *   the rendered Markdown keeps the application's own media only.
  * - `style-src 'unsafe-inline'`: style attributes and the few style tags libraries
  *   insert; no script runs inline, and script is what the policy guards.
  */
