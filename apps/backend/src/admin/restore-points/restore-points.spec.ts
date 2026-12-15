@@ -243,10 +243,17 @@ describe('restore points', () => {
     await receiveArchive(root, zip, 10_000);
     // The umask lent for the writing is given back.
     expect(process.umask()).toBe(umask);
+    const group = (await stat(root)).gid;
     for (const dir of ['', 'media', 'store', 'store/01X']) {
-      expect((await stat(join(root, NEW, dir))).mode & 0o7777).toBe(0o2770);
+      const s = await stat(join(root, NEW, dir));
+      expect(s.mode & 0o777).toBe(0o770);
+      expect(s.gid).toBe(group);
+      // Linux passes the setgid bit down; BSD (macOS) gives the folder's group without it.
+      if (process.platform === 'linux') expect(s.mode & 0o2000).toBe(0o2000);
     }
-    expect((await stat(join(root, NEW, 'database.sql'))).mode & 0o777).toBe(0o660);
+    const dump = await stat(join(root, NEW, 'database.sql'));
+    expect(dump.mode & 0o777).toBe(0o660);
+    expect(dump.gid).toBe(group);
   });
 
   it('allows the dumps, tag, taken, media and store, nothing else', () => {
