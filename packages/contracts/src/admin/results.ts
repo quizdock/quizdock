@@ -124,6 +124,24 @@ export interface LatestRelease {
   upgrading: string[];
 }
 
+/** One item of a release's *Highlights*: its bold lead, when it has one, and the rest. */
+export interface ReleaseHighlight {
+  lead: string;
+  text: string;
+}
+
+/**
+ * What the release this instance runs brought (`GET /me/whats-new`): the notes'
+ * opening and their *Highlights*, as plain text, in the notes' language.
+ */
+export interface WhatsNew {
+  version: string;
+  publishedAt: string;
+  url: string;
+  announcement: string;
+  highlights: ReleaseHighlight[];
+}
+
 /** The version this instance runs, and whether a newer one is out (`UPDATE_CHECK`). */
 export interface VersionStatus {
   /** `0.13.0`, or `dev` for an image built without a version. */

@@ -66,5 +66,9 @@
   },
   "stale": "Could not read again: what is shown is the last reading.",
   "retry": "Try again",
-  "labelValue": "{{label}}: {{value}}"
+  "labelValue": "{{label}}: {{value}}",
+  "whatsNew": {
+    "title": "What’s new in {{version}}",
+    "notes": "Release notes"
+  }
 }

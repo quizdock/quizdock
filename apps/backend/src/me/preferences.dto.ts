@@ -19,6 +19,7 @@ export const updatePreferencesSchema = z
     participantAccess: z.enum(PARTICIPANT_ACCESS).nullable().optional(),
     language: z.string().regex(LANGUAGE_RE).max(10).nullable().optional(),
     stepView: z.enum(STEP_VIEWS).nullable().optional(),
+    whatsNewSeen: z.string().max(40).nullable().optional(),
   })
   .strict();
 

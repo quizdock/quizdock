@@ -16,4 +16,6 @@ export interface UserPreferencesDto {
      */
   language?: string;
   stepView?: UserPreferencesDtoStepView;
+  /** @maxLength 40 */
+  whatsNewSeen?: string;
 }

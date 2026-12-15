@@ -539,3 +539,6 @@ export * from './userPreferencesDto';
 export * from './userPreferencesDtoParticipantAccess';
 export * from './userPreferencesDtoStepView';
 export * from './userRole';
+export * from './whatsNewResponseDto';
+export * from './whatsNewResponseDtoNews';
+export * from './whatsNewResponseDtoNewsHighlightsItem';

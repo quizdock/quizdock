@@ -27,7 +27,8 @@ import type {
 import type {
   MeResponseDto,
   UpdatePreferencesDto,
-  UserPreferencesDto
+  UserPreferencesDto,
+  WhatsNewResponseDto
 } from '../model';
 
 import { customFetch } from '../../http';
@@ -357,3 +358,109 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getMeControllerUpdatePreferencesMutationOptions(options), queryClient);
     }
+    export type meControllerWhatsNewResponse200 = {
+  data: WhatsNewResponseDto
+  status: 200
+}
+
+export type meControllerWhatsNewResponseSuccess = (meControllerWhatsNewResponse200) & {
+  headers: Headers;
+};
+;
+
+export type meControllerWhatsNewResponse = (meControllerWhatsNewResponseSuccess)
+
+export const getMeControllerWhatsNewUrl = () => {
+
+
+
+
+  return `/api/v1/me/whats-new`
+}
+
+export const meControllerWhatsNew = async ( options?: Parameters<typeof customFetch>[1]): Promise<meControllerWhatsNewResponse> => {
+
+  return customFetch<meControllerWhatsNewResponse>(getMeControllerWhatsNewUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getMeControllerWhatsNewQueryKey = () => {
+    return [
+    `/api/v1/me/whats-new`
+    ] as const;
+    }
+
+
+export const getMeControllerWhatsNewQueryOptions = <TData = Awaited<ReturnType<typeof meControllerWhatsNew>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meControllerWhatsNew>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMeControllerWhatsNewQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof meControllerWhatsNew>>> = ({ signal }) => meControllerWhatsNew({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof meControllerWhatsNew>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MeControllerWhatsNewQueryResult = NonNullable<Awaited<ReturnType<typeof meControllerWhatsNew>>>
+export type MeControllerWhatsNewQueryError = unknown
+
+
+export function useMeControllerWhatsNew<TData = Awaited<ReturnType<typeof meControllerWhatsNew>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof meControllerWhatsNew>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof meControllerWhatsNew>>,
+          TError,
+          Awaited<ReturnType<typeof meControllerWhatsNew>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMeControllerWhatsNew<TData = Awaited<ReturnType<typeof meControllerWhatsNew>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meControllerWhatsNew>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof meControllerWhatsNew>>,
+          TError,
+          Awaited<ReturnType<typeof meControllerWhatsNew>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMeControllerWhatsNew<TData = Awaited<ReturnType<typeof meControllerWhatsNew>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meControllerWhatsNew>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useMeControllerWhatsNew<TData = Awaited<ReturnType<typeof meControllerWhatsNew>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meControllerWhatsNew>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMeControllerWhatsNewQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+

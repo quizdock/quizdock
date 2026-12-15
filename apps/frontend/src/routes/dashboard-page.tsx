@@ -62,6 +62,7 @@ import { ApiError, apiErrorText } from '../api/http';
 import { ListSkeleton } from '@/components/ui/loading';
 import { mediaUrl } from '@/lib/media-url';
 import { EmptyState } from '@/components/ui/empty-state';
+import { WhatsNewCard } from '@/components/whats-new-card';
 
 /** Rows per page: enough to scan, short enough to stay on one screen. */
 const PAGE_SIZE = 20;
@@ -289,6 +290,7 @@ export function DashboardPage() {
           </div>
         }
       />
+      <WhatsNewCard />
       {importQuiz.error ? (
         <p className="text-destructive text-sm" role="alert">
           {apiErrorText(importQuiz.error, t('importError'))}

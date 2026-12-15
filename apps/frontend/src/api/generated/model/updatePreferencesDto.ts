@@ -19,4 +19,9 @@ export interface UpdatePreferencesDto {
   language?: string | null;
   /** @nullable */
   stepView?: UpdatePreferencesDtoStepView;
+  /**
+     * @maxLength 40
+     * @nullable
+     */
+  whatsNewSeen?: string | null;
 }
