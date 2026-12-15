@@ -62,8 +62,8 @@
   "seeAllSessions": "See all lobbies",
   "allQuizzes": "All quizzes",
   "ownedBy": "by {{name}}",
-  "browseTemplates": "Browse the templates",
-  "browseTemplatesHint": "Ready-made quizzes to create yours from — nothing is added to your bank until you ask.",
+  "browseTemplates": "Browse the store",
+  "browseTemplatesHint": "Ready-made quizzes to create yours from — nothing is added to your quizzes until you ask.",
   "mediaAdmin": {
     "kind": {
       "image": "Images",
@@ -243,7 +243,7 @@
   "quizActions": "Actions for “{{title}}”",
   "results": "Results",
   "newQuizBlank": "Blank quiz",
-  "newQuizFromTemplate": "From a template…",
+  "newQuizFromTemplate": "From the store…",
   "newQuizImport": "Import a file…",
   "duration": "≈ {{n}} min",
   "durationHint": "Estimated length in auto mode"
