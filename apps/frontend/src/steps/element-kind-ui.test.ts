@@ -56,12 +56,17 @@ describe('how the screens show an element kind (SPECIFICATIONS-STEP-MODEL §4)',
     );
     expect(drawn).toEqual({
       image: ['Image', 'var(--timeline-visual)', 'var(--timeline-visual) length', 'soft'],
-      video: ['Video', 'var(--primary)', 'var(--timeline-visual) length', 'full'],
+      video: ['Video', 'var(--timeline-visual)', 'var(--timeline-visual) length', 'full'],
       audio: ['Music', 'var(--timeline-audio)', 'var(--timeline-audio) length', 'full'],
       reveal: ['Sparkles', 'var(--timeline-time)', null, 'soft'],
       hint: ['Lightbulb', 'var(--warning)', 'var(--warning) moment', 'soft'],
       fifty: ['CircleSlash2', 'var(--warning)', 'var(--warning) moment', 'soft'],
-      explanation: ['MessageCircle', 'var(--answer-pink)', 'var(--success) moment', 'soft'],
+      explanation: [
+        'MessageCircle',
+        'var(--timeline-explanation)',
+        'var(--timeline-explanation) moment',
+        'soft',
+      ],
     });
   });
 
