@@ -229,6 +229,15 @@ async function takeSamples() {
   return quizzes;
 }
 
+// A step opened from the quiz's flow, whose boxes name every step whatever the list shows.
+async function openStep(page, name) {
+  await page
+    .getByRole('region', { name: "The quiz's flow" })
+    .getByRole('button', { name })
+    .first()
+    .click();
+}
+
 async function authoring(browser, quizzes) {
   const context = await browser.newContext({ viewport: DESKTOP, locale: 'en-US' });
   await context.addInitScript((user) => localStorage.setItem('live.localUser', user), HOST);
@@ -247,20 +256,11 @@ async function authoring(browser, quizzes) {
   await shot(page, 'templates');
 
   await page.goto(`${URL}/quizzes/${quizzes.france}`);
-  await page
-    .getByText('How tall is the Eiffel Tower', { exact: false })
-    .filter({ visible: true })
-    .first()
-    .click();
+  await openStep(page, /How tall is the Eiffel Tower/);
   await shot(page, 'editor');
   // The library opens from a question without a picture yet, through its timeline.
-  // (The quiz's flow repeats each step's title in hidden tips: the list's own is clicked.)
   await attempt('media-library', async () => {
-    await page
-      .getByText('France shares a land border', { exact: false })
-      .filter({ visible: true })
-      .first()
-      .click();
+    await openStep(page, /France shares a land border/);
     await page.getByRole('button', { name: 'Add an element' }).first().click();
     await page
       .getByRole('dialog')
@@ -275,7 +275,7 @@ async function authoring(browser, quizzes) {
 
   // A question's timeline: its sound, its explanation, the flow drawn to scale.
   await attempt('editor-timeline', async () => {
-    await page.getByText('Which anthem is this?').filter({ visible: true }).first().click();
+    await openStep(page, /Which anthem is this\?/);
     await page
       .getByRole('region', { name: 'Timeline' })
       .first()
@@ -285,11 +285,7 @@ async function authoring(browser, quizzes) {
 
   // A question's hint (the sample quizzes carry a few): its fields, under its timeline.
   await attempt('editor-hint', async () => {
-    await page
-      .getByText('How tall is the Eiffel Tower', { exact: false })
-      .filter({ visible: true })
-      .first()
-      .click();
+    await openStep(page, /How tall is the Eiffel Tower/);
     const timeline = page.getByRole('region', { name: 'Timeline' }).first();
     await timeline.getByRole('button', { name: /Hint/ }).first().click();
     await timeline.evaluate((el) => el.scrollIntoView({ block: 'start' }));
@@ -297,15 +293,11 @@ async function authoring(browser, quizzes) {
   });
 
   await attempt('editor-image-choice', async () => {
-    await page
-      .getByText('Which of these is the Mont-Saint-Michel?')
-      .filter({ visible: true })
-      .first()
-      .click();
+    await openStep(page, /Which of these is the Mont-Saint-Michel\?/);
     await shot(page, 'editor-image-choice');
   });
   await attempt('editor-slide', async () => {
-    await page.getByText('Lavender season').filter({ visible: true }).first().click();
+    await openStep(page, /Lavender season/);
     await shot(page, 'editor-slide');
   });
   // A text's variables: the quiz's with what they read, the lobby's described.
@@ -314,11 +306,11 @@ async function authoring(browser, quizzes) {
     await shot(page, 'editor-slide-variables');
     await page.keyboard.press('Escape');
   });
-  // The slide's ready-made layouts, a media placement picked.
+  // The slide's layouts, another one picked (not applied).
   await attempt('editor-slide-layouts', async () => {
-    await page.getByRole('button', { name: 'Layouts', exact: true }).first().click();
+    await page.getByRole('button', { name: 'Change', exact: true }).first().click();
     const modal = page.getByRole('dialog', { name: 'Slide layouts' });
-    await modal.getByRole('button', { name: 'Media right' }).click();
+    await modal.getByRole('button', { name: 'Title, two columns', exact: true }).click();
     await shot(page, 'editor-slide-layouts');
     await page.keyboard.press('Escape');
   });
