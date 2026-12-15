@@ -60,7 +60,7 @@ describe('TemplatesPage (galerie)', () => {
     localStorage.clear();
   });
 
-  it('dessine la première diapositive telle qu’à l’écran, pas seulement son titre', async () => {
+  it('dessine la première slide telle qu’à l’écran, pas seulement son titre', async () => {
     localStorage.setItem('live.localUser', 'Marc');
     const entry = {
       ...ENTRY,

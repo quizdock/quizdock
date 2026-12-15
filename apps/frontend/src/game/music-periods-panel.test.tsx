@@ -80,7 +80,7 @@ describe('the music by period (SPECIFICATIONS-MEDIA §9.3)', () => {
 
   it('sends a row change as a patch of its period', () => {
     const onChange = setup(followed());
-    fireEvent.change(screen.getByRole('combobox', { name: 'Musique de Diapositive' }), {
+    fireEvent.change(screen.getByRole('combobox', { name: 'Musique de Slide' }), {
       target: { value: 'like:answers' },
     });
     expect(onChange).toHaveBeenCalledWith({
@@ -109,7 +109,7 @@ describe('the music by period (SPECIFICATIONS-MEDIA §9.3)', () => {
     const onChange = setup(followed());
     expect(screen.getByText('coupée')).toBeTruthy();
     fireEvent.change(
-      screen.getByRole('slider', { name: 'Sous le son d’une question ou d’une diapositive' }),
+      screen.getByRole('slider', { name: 'Sous le son d’une question ou d’une slide' }),
       { target: { value: '30' } },
     );
     expect(onChange).toHaveBeenCalledWith({ musicUnderStep: 0.3 });
