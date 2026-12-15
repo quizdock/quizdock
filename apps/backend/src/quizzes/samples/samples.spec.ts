@@ -32,13 +32,17 @@ describe('the shipped samples', () => {
 
   it('all in English', () => {
     expect(samples.map((s) => [s.key, s.manifest.quiz.language])).toEqual([
+      ['discover-brazil', 'en'],
       ['discover-china', 'en'],
+      ['discover-czechia', 'en'],
+      ['discover-estonia', 'en'],
       ['discover-france', 'en'],
       ['discover-germany', 'en'],
       ['discover-india', 'en'],
       ['discover-italy', 'en'],
       ['discover-japan', 'en'],
       ['discover-poland', 'en'],
+      ['discover-portugal', 'en'],
       ['discover-russia', 'en'],
       ['discover-spain', 'en'],
       ['discover-taiwan', 'en'],

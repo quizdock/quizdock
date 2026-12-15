@@ -346,13 +346,17 @@ describe('StoreService', () => {
     const titles = async (service: StoreService) =>
       (await service.list()).map((e) => e.title).sort();
     const SAMPLES = [
+      'Discover Brazil',
       'Discover China',
+      'Discover Czechia',
+      'Discover Estonia',
       'Discover France',
       'Discover Germany',
       'Discover India',
       'Discover Italy',
       'Discover Japan',
       'Discover Poland',
+      'Discover Portugal',
       'Discover Russia',
       'Discover Spain',
       'Discover Taiwan',
@@ -366,6 +370,8 @@ describe('StoreService', () => {
       await service.onModuleInit();
       const seeded = await service.list();
       expect(seeded.map((e) => e.language)).toEqual(SAMPLES.map(() => 'en'));
+      // Each with its tags, for the store's tag filter.
+      expect(seeded.filter((e) => !e.tags.includes('geography')).map((e) => e.title)).toEqual([]);
       for (const entry of seeded) {
         expect(existsSync(join(dir, entry.id, 'media'))).toBe(true);
         const istanbul = await service.readMedia(entry.id, 'istanbul.webp').catch(() => null);

@@ -1,0 +1,84 @@
+{
+  "media": [
+    {
+      "file": "lisbon.webp",
+      "commons": "File:Tram №28 Estrela - Martim Moniz, Alfama, Largo Graça, Lisboa, Portugal - panoramio.jpg",
+      "alt": "A yellow tram in a Lisbon street",
+      "license": "CC BY 3.0",
+      "author": "Николай Максимович",
+      "page": "https://commons.wikimedia.org/wiki/File:Tram_%E2%84%9628_Estrela_-_Martim_Moniz,_Alfama,_Largo_Gra%C3%A7a,_Lisboa,_Portugal_-_panoramio.jpg"
+    },
+    {
+      "file": "praca-comercio.webp",
+      "commons": "File:Praça do Comércio Lissabon September 2014.jpg",
+      "alt": "Lisbon’s Praça do Comércio, with its statue and triumphal arch",
+      "license": "CC BY 3.0",
+      "author": "Felix König",
+      "page": "https://commons.wikimedia.org/wiki/File:Pra%C3%A7a_do_Com%C3%A9rcio_Lissabon_September_2014.jpg"
+    },
+    {
+      "file": "torre-del-oro.webp",
+      "commons": "File:Torre del Oro, Seville (6931825448).jpg",
+      "alt": "A twelve-sided golden tower beside a river",
+      "width": 640,
+      "square": true,
+      "license": "CC BY 2.0",
+      "author": "Michal Osmenda from Brussels, Belgium",
+      "page": "https://commons.wikimedia.org/wiki/File:Torre_del_Oro,_Seville_(6931825448).jpg"
+    },
+    {
+      "file": "castel-santangelo.webp",
+      "commons": "File:0 Castel Sant'Angelo - Rome (1).JPG",
+      "alt": "A round fortress with a bridge lined with statues",
+      "width": 640,
+      "square": true,
+      "license": "CC BY 3.0",
+      "author": "Jean-Pol GRANDMONT",
+      "page": "https://commons.wikimedia.org/wiki/File:0_Castel_Sant%27Angelo_-_Rome_(1).JPG"
+    },
+    {
+      "file": "white-tower.webp",
+      "commons": "File:Tower of London - panoramio (6).jpg",
+      "alt": "A square white keep with four corner turrets",
+      "width": 640,
+      "square": true,
+      "license": "CC BY 3.0",
+      "author": "ktanaka",
+      "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_-_panoramio_(6).jpg"
+    },
+    {
+      "file": "belem.webp",
+      "commons": "File:Belem Tower (46384128782).jpg",
+      "alt": "An ornate stone tower with lookout turrets, at the water’s edge",
+      "width": 640,
+      "square": true,
+      "license": "CC BY 2.0",
+      "author": "Neil",
+      "page": "https://commons.wikimedia.org/wiki/File:Belem_Tower_(46384128782).jpg"
+    },
+    {
+      "file": "porto.webp",
+      "commons": "File:Ponte Dom Luis I.jpg",
+      "alt": "The iron arch of the Dom Luís I bridge over the Douro in Porto",
+      "license": "CC BY 3.0",
+      "author": "Małgorzata Kaczor",
+      "page": "https://commons.wikimedia.org/wiki/File:Ponte_Dom_Luis_I.jpg"
+    },
+    {
+      "file": "pastel-de-nata.webp",
+      "commons": "File:Pastel de nata (18616473070).jpg",
+      "alt": "A tray of custard tarts with scorched tops",
+      "license": "CC BY 2.0",
+      "author": "fw42 from Germany",
+      "page": "https://commons.wikimedia.org/wiki/File:Pastel_de_nata_(18616473070).jpg"
+    },
+    {
+      "file": "magellan.webp",
+      "commons": "File:Ferdinand Magellan.jpg",
+      "alt": "A painted portrait of Ferdinand Magellan",
+      "license": "Public domain",
+      "author": "Unknown author",
+      "page": "https://commons.wikimedia.org/wiki/File:Ferdinand_Magellan.jpg"
+    }
+  ]
+}

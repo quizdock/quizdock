@@ -1,0 +1,571 @@
+{
+  "format": "quizdock/quiz",
+  "version": 11,
+  "quiz": {
+    "title": "Discover Estonia",
+    "slug": "discover-estonia",
+    "description": "Sample quiz — geography, history and culture of Estonia.",
+    "language": "en",
+    "license": "CC-BY-4.0",
+    "tags": [
+      "geography",
+      "history",
+      "culture",
+      "estonia"
+    ],
+    "revision": 1,
+    "feedbackEnabled": true,
+    "cover": null
+  },
+  "steps": [
+    {
+      "type": "slide",
+      "layout": "welcome",
+      "zones": {
+        "title": "{title}",
+        "text": "Quick questions about *Eesti* — from Tallinn’s towers to the islands of the Baltic."
+      },
+      "background": {
+        "image": "media/tallinn.webp",
+        "textTone": "light"
+      },
+      "textOutline": true
+    },
+    {
+      "type": "single_choice",
+      "prompt": "What is the capital of Estonia?",
+      "mediaPosition": "top",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/tallinn-square.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Riga and Vilnius are the capitals of Latvia and Lithuania."
+          }
+        }
+      ],
+      "options": [
+        {
+          "text": "Tartu",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": false
+        },
+        {
+          "text": "Riga",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false
+        },
+        {
+          "text": "Tallinn",
+          "color": "blue",
+          "shape": "diamond",
+          "isCorrect": true
+        },
+        {
+          "text": "Vilnius",
+          "color": "yellow",
+          "shape": "circle",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "type": "true_false",
+      "prompt": "Estonia uses the euro.",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Estonia adopted the euro in 2011."
+          }
+        }
+      ],
+      "options": [
+        {
+          "text": "True",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": true
+        },
+        {
+          "text": "False",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "type": "numeric",
+      "prompt": "In which year did Estonia join the European Union?",
+      "config": {
+        "timeLimitS": 15,
+        "pointsMode": "standard",
+        "scoring": "standard",
+        "numericValue": 2004,
+        "numericTolerance": 0
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Estonia joined the EU, and NATO, in 2004."
+          }
+        }
+      ]
+    },
+    {
+      "type": "image_choice",
+      "prompt": "Which of these is the barn swallow, Estonia’s national bird?",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The barn swallow comes back to Estonia every spring."
+          }
+        }
+      ],
+      "options": [
+        {
+          "media": "media/robin.webp",
+          "alt": "A small brown bird with an orange-red breast",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": false
+        },
+        {
+          "media": "media/magpie.webp",
+          "alt": "A black and white bird with a long tail",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false
+        },
+        {
+          "media": "media/kingfisher.webp",
+          "alt": "A small bright blue and orange bird with a long beak",
+          "color": "blue",
+          "shape": "diamond",
+          "isCorrect": false
+        },
+        {
+          "media": "media/swallow.webp",
+          "alt": "A slender blue-black bird with a red throat and forked tail",
+          "color": "yellow",
+          "shape": "circle",
+          "isCorrect": true
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "prompt": "Which of these countries share a land border with Estonia?",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "partial"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Finland lies across the Gulf of Finland; Lithuania borders Latvia, not Estonia."
+          }
+        }
+      ],
+      "options": [
+        {
+          "text": "Latvia",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": true
+        },
+        {
+          "text": "Finland",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false
+        },
+        {
+          "text": "Russia",
+          "color": "blue",
+          "shape": "diamond",
+          "isCorrect": true
+        },
+        {
+          "text": "Lithuania",
+          "color": "yellow",
+          "shape": "circle",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "type": "text_input",
+      "prompt": "Which Estonian city is home to the country’s oldest university?",
+      "mediaPosition": "left",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "lenient"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/tartu.webp"
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "The University of Tartu was founded in 1632."
+          }
+        }
+      ],
+      "acceptedAnswers": [
+        "Tartu",
+        "Dorpat"
+      ]
+    },
+    {
+      "type": "slide",
+      "layout": "mediaText",
+      "zones": {
+        "columns": [
+          {},
+          {
+            "title": "The Song Festival",
+            "text": "First held in Tartu in 1869, it now gathers tens of thousands of singers in Tallinn every five years."
+          }
+        ]
+      },
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#0369a1",
+            "#0c4a6e"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true,
+      "mediaPosition": "bottom",
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/song-festival.webp"
+        }
+      ]
+    },
+    {
+      "type": "single_choice",
+      "prompt": "What is Estonia’s largest island?",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "hint",
+          "offsetS": 10,
+          "data": {
+            "text": "Its name means “island land”.",
+            "penaltyPct": 25
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Saaremaa is Estonia’s largest island; Gotland belongs to Sweden."
+          }
+        }
+      ],
+      "options": [
+        {
+          "text": "Saaremaa",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": true
+        },
+        {
+          "text": "Hiiumaa",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false
+        },
+        {
+          "text": "Muhu",
+          "color": "blue",
+          "shape": "diamond",
+          "isCorrect": false
+        },
+        {
+          "text": "Gotland",
+          "color": "yellow",
+          "shape": "circle",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "type": "ordering",
+      "prompt": "Order these capitals from north to south.",
+      "config": {
+        "timeLimitS": 30,
+        "pointsMode": "standard",
+        "scoring": "partial"
+      },
+      "options": [
+        {
+          "text": "Riga",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": false,
+          "correctOrderIndex": 2
+        },
+        {
+          "text": "Helsinki",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false,
+          "correctOrderIndex": 0
+        },
+        {
+          "text": "Vilnius",
+          "color": "blue",
+          "shape": "diamond",
+          "isCorrect": false,
+          "correctOrderIndex": 3
+        },
+        {
+          "text": "Tallinn",
+          "color": "yellow",
+          "shape": "circle",
+          "isCorrect": false,
+          "correctOrderIndex": 1
+        }
+      ]
+    },
+    {
+      "type": "single_choice",
+      "prompt": "What is the name of Estonia’s national epic?",
+      "mediaPosition": "right",
+      "config": {
+        "timeLimitS": 20,
+        "pointsMode": "double",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "image",
+          "visual": "media/kalevipoeg.webp"
+        },
+        {
+          "kind": "fifty",
+          "offsetS": 13,
+          "data": {
+            "penaltyPct": 50
+          }
+        },
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "*Kalevipoeg*, by Friedrich Reinhold Kreutzwald, was first published between 1857 and 1861."
+          }
+        }
+      ],
+      "options": [
+        {
+          "text": "Kalevala",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": false,
+          "struck": true
+        },
+        {
+          "text": "Lāčplēsis",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false
+        },
+        {
+          "text": "Kalevipoeg",
+          "color": "blue",
+          "shape": "diamond",
+          "isCorrect": true
+        },
+        {
+          "text": "Beowulf",
+          "color": "yellow",
+          "shape": "circle",
+          "isCorrect": false,
+          "struck": true
+        }
+      ]
+    },
+    {
+      "type": "true_false",
+      "prompt": "Estonia was the first country to let voters elect its parliament online.",
+      "config": {
+        "timeLimitS": 10,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "elements": [
+        {
+          "kind": "explanation",
+          "data": {
+            "text": "Estonians first voted online in a parliamentary election in 2007."
+          }
+        }
+      ],
+      "options": [
+        {
+          "text": "True",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": true
+        },
+        {
+          "text": "False",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "type": "poll",
+      "prompt": "Which Estonian experience would you pick?",
+      "config": {
+        "timeLimitS": 15,
+        "pointsMode": "standard",
+        "scoring": "standard"
+      },
+      "options": [
+        {
+          "text": "Tallinn’s Old Town",
+          "color": "green",
+          "shape": "square",
+          "isCorrect": false
+        },
+        {
+          "text": "The bogs of Lahemaa",
+          "color": "red",
+          "shape": "triangle",
+          "isCorrect": false
+        },
+        {
+          "text": "The island of Saaremaa",
+          "color": "blue",
+          "shape": "diamond",
+          "isCorrect": false
+        },
+        {
+          "text": "A smoke sauna",
+          "color": "yellow",
+          "shape": "circle",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "type": "slide",
+      "layout": "threeColumns",
+      "zones": {
+        "columns": [
+          {
+            "title": "e-Residency",
+            "text": "Since 2014, anyone can apply for a digital Estonian identity."
+          },
+          {
+            "title": "i-Voting",
+            "text": "Voting online in national elections, since 2007."
+          },
+          {
+            "title": "Skype",
+            "text": "Built by Estonian engineers, launched in 2003."
+          }
+        ]
+      },
+      "background": {
+        "gradient": {
+          "angle": 135,
+          "colors": [
+            "#0369a1",
+            "#0c4a6e"
+          ]
+        },
+        "textTone": "light"
+      },
+      "textOutline": true
+    }
+  ],
+  "media": {
+    "media/tallinn.webp": {
+      "name": "tallinn.webp",
+      "alt": "The towers of Tallinn’s Old Town under snow",
+      "credit": "Ilya Orehov iliched · CC0 · Wikimedia Commons"
+    },
+    "media/tallinn-square.webp": {
+      "name": "tallinn-square.webp",
+      "alt": "Tallinn’s Town Hall Square, with the Gothic town hall",
+      "credit": "Unknown author · Public domain · Wikimedia Commons"
+    },
+    "media/robin.webp": {
+      "name": "robin.webp",
+      "alt": "A small brown bird with an orange-red breast",
+      "credit": "Arjan Haverkamp · CC BY 2.0 · Wikimedia Commons"
+    },
+    "media/magpie.webp": {
+      "name": "magpie.webp",
+      "alt": "A black and white bird with a long tail",
+      "credit": "Arnstein Rønning · CC BY 3.0 · Wikimedia Commons"
+    },
+    "media/kingfisher.webp": {
+      "name": "kingfisher.webp",
+      "alt": "A small bright blue and orange bird with a long beak",
+      "credit": "Alexis LOURS · CC BY 2.0 · Wikimedia Commons"
+    },
+    "media/swallow.webp": {
+      "name": "swallow.webp",
+      "alt": "A slender blue-black bird with a red throat and forked tail",
+      "credit": "Artur Mikołajewski · CC BY 3.0 · Wikimedia Commons"
+    },
+    "media/tartu.webp": {
+      "name": "tartu.webp",
+      "alt": "The white columned main building of the University of Tartu",
+      "credit": "blind.willow from Warszawa, Polska · CC BY 2.0 · Wikimedia Commons"
+    },
+    "media/song-festival.webp": {
+      "name": "song-festival.webp",
+      "alt": "A huge crowd before the arched stage of the Song Festival grounds",
+      "credit": "Steve Jurvetson · CC BY 2.0 · Wikimedia Commons"
+    },
+    "media/kalevipoeg.webp": {
+      "name": "kalevipoeg.webp",
+      "alt": "A drawing of Kalevipoeg wrestling the devil Vanapagan",
+      "credit": "Kristjan Raud · Public domain · Wikimedia Commons"
+    }
+  }
+}

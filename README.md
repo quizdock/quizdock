@@ -143,7 +143,7 @@ administration. [Administration](https://quizdock.github.io/docs/admin/overview/
   media are laid out on a timeline drawn to scale (or as a list), and the whole quiz's on
   another, its length estimated; a picture is framed, cropped, and can sharpen progressively
   as the answers open; a slide places its own picture as a question does. A new quiz
-  starts from a draft: an intro slide and a first question to complete. Twelve sample
+  starts from a draft: an intro slide and a first question to complete. Sixteen sample
   quizzes wait in the store, one per country, every question
   type in them, with pictures and audio from Wikimedia Commons.
 - **Video & audio** — videos and audio in questions and slides,
