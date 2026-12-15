@@ -4,6 +4,85 @@ All notable changes to QuizDock are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com); versions follow
 [Semantic Versioning](https://semver.org). Generated from conventional commits.
 
+## [0.21.0] - 2026-12-15
+
+### Bug Fixes
+
+- No empty seat band in the phone menu of a demo *(frontend)*
+- Offline, init keeps the deployment files already in place, as upgrade does *(cli)*
+- The numeric tolerance shown as one string *(l10n)*
+- Accepted answers listed as the language writes a choice *(l10n)*
+- Participant, never player, in the English interface *(l10n)*
+- Whole sentences, and units and colons the language writes *(l10n)*
+- The import origin migration ships its down.sql and can be replayed *(import)*
+- A source without a homepage or an issues page is listed *(store)*
+- A quiz without a date is listed, not its whole source refused *(store)*
+- The community page reads a quiz of any version, as the import does *(store)*
+
+### Documentation
+
+- Retaken on the redesigned editor and console *(screenshots)*
+- The img-src comment says what the Markdown renderer keeps *(backend)*
+- Bring the contributor docs and env examples in step with dev
+- The glossary page becomes the translation guide, the words live on Weblate *(l10n)*
+- One string per sentence, units through Intl, generic actions from common *(contributing)*
+- Pictures, and the store browsed in the app only *(store)*
+- What the trial at scale showed *(store)*
+- The action's schemas merged into the store's main *(store)*
+- Lots 4.2 and 4.4 ticked, what the trial found *(store)*
+- Lots 4.1, 4.3 and the store page ticked *(store)*
+- The road to opening as agreed, the template renamed quizdock-store-collection *(store)*
+
+### Features
+
+- The language sign (文A) marks the language switch and its menu row *(frontend)*
+- Release Czech (cs) *(i18n)*
+- The same file imported again opens the untouched copy, not a second quiz *(import)*
+- A quiz's picture may be WebP, the lighter format for a photograph *(store)*
+- Each published sample carries its preview.png *(samples)*
+- A quiz's picture on its card, read through the instance *(store)*
+- A store on the operator's own network, by QUIZ_STORE_PRIVATE_HOSTS *(store)*
+- The samples publishable to a store as they are, by a script *(samples)*
+- The samples laid out by the layouts, a hint or a 50:50 on a few questions *(samples)*
+- A template's card read from any version, its slide's own picture drawn *(store)*
+- A 50:50 takes half the question's points by default *(hints)*
+
+### Contributors
+
+- Francois Chaussin
+- Marián Hlaváč
+
+## [0.20.1] - 2026-12-14
+
+### Bug Fixes
+
+- A hint's sound or video gives the quiz a sound, so the screens ask for it *(game)*
+- A slide is marked with its icon in the quiz's flow, never an empty box *(editor)*
+
+### Features
+
+- A release announces itself in a sentence, read from the opening of its notes *(admin)*
+- Back to the type's defaults joins Clear all on the preview's head *(editor)*
+- The editor's head in two lines, nothing put away *(editor)*
+- Full answer capture leaves the editor, chosen in the lobby *(editor)*
+- The three columns are panes of one height, one head and one line *(editor)*
+- The preview's head holds Clear all and Add; a pick shows its tab *(editor)*
+- The layout is chosen before its media; Clear goes to the Element tab *(editor)*
+- The fields' card has two tabs, the step's and its element's *(editor)*
+- The editor's head drops its Preview link, the step's own preview in sight *(editor)*
+- A step's fields are a card of their own; its layout and flow are fields *(editor)*
+- A step is edited in columns, its preview and timeline held in sight *(editor)*
+- The timeline's playhead stands on the preview's moment *(editor)*
+- The preview outlines what the form writes, on the moment that shows it *(editor)*
+- The preview's outlines in two tones, seen on any background *(editor)*
+- The preview's background goes to its fold, the part clicked stays outlined *(editor)*
+- A part of the preview, clicked, goes to the field that writes it *(editor)*
+- One "Add a step" button opens a modal for the type, the layout and the first words *(editor)*
+
+### Contributors
+
+- Francois Chaussin
+
 ## [0.20.0] - 2026-12-13
 
 ### Bug Fixes
