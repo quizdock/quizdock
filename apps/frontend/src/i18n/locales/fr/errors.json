@@ -187,13 +187,13 @@
   "slide": {
     "two_sounds": "Une slide joue un seul audio à la fois : coupez le son de sa vidéo ou retirez son audio.",
     "background_conflict": "Un fond est une image ou un dégradé, pas les deux.",
-    "empty": "La diapositive n’affiche rien : ajoutez un titre, un texte, une image, un fond ou une vidéo.",
-    "not_found": "Cette diapositive n’existe plus : elle a été supprimée entre-temps.",
-    "incomplete_in_ready_quiz": "Ce quiz est publié : repassez-le en brouillon pour enregistrer une diapositive qui ne montre rien.",
+    "empty": "La slide n’affiche rien : ajoutez un titre, un texte, une image, un fond ou une vidéo.",
+    "not_found": "Cette slide n’existe plus : elle a été supprimée entre-temps.",
+    "incomplete_in_ready_quiz": "Ce quiz est publié : repassez-le en brouillon pour enregistrer une slide qui ne montre rien.",
     "two_visuals": "Une slide montre une image ou une vidéo, pas les deux.",
-    "layout_unknown": "Cette mise en page de diapositive n’existe pas.",
-    "layout_with_blocks": "Une diapositive avec une mise en page ne peut pas avoir aussi ses propres blocs.",
-    "zones_without_layout": "Une diapositive a besoin d’une mise en page pour placer ses zones.",
+    "layout_unknown": "Cette mise en page de slide n’existe pas.",
+    "layout_with_blocks": "Une slide avec une mise en page ne peut pas avoir aussi ses propres blocs.",
+    "zones_without_layout": "Une slide a besoin d’une mise en page pour placer ses zones.",
     "zone_unknown": "Cette mise en page n’a pas cette zone."
   },
   "step": {
