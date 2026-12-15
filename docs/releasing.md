@@ -117,7 +117,7 @@ enforced by commitlint). The type/scope drive the changelog grouping:
    | `tools/live-check/run.sh` | a live screen changed: a room played for real, its pictures kept |
    | `tools/screenshots/run.sh` | a screen changed: the screenshots the README, the site and Docker Hub show |
    | `tools/sample-media/run.sh` | a sample quiz's media list changed: its files fetched and prepared |
-   | `tools/publish-samples/run.sh` | every release: the samples published to the community catalogue (`quizdock/quizdock-store-samples`) |
+   | `tools/publish-samples/run.sh` | every release: the samples written into the store collection (`quizdock/quizdock-store-samples`) |
 3. **`dev` goes into `main` with a merge commit**, never a squash, so that `main` keeps
    `dev` in its history. If `main` has commits `dev` lacks, merge it into `dev` first.
 4. **CI is green on `main`**: the release does not wait for it.

@@ -2,14 +2,14 @@
 
 A quiz leaves and enters QuizDock as a **bundle**: a `quiz.json` manifest next
 to a `media/` folder, zipped (`<slug>.quizdock.zip`). The same layout, unzipped,
-is what a community catalogue repository holds.
+is what a Quiz Store repository holds.
 
 **JSON Schema.** The manifest is published as a JSON Schema (draft 2020-12),
 one file per manifest version, in [`schema/`](../schema/) — currently
 [`quiz-bundle.v11.json`](../schema/quiz-bundle.v11.json), which validates every
 version up to its own. It is generated from the
 importer's own schema and a test keeps the two in step, so a tool outside
-QuizDock (a community catalogue, a CI check) validates exactly what an import
+QuizDock (a community store, a CI check) validates exactly what an import
 accepts. A published version is never rewritten: a change to the format comes
 with a new manifest version and a new file. The schema is structural, like the
 first step of an import; the per-type rules of each question and slide are
@@ -35,15 +35,15 @@ Contributors changing the bundle schema or a content schema run
   `qd quiz:export <id> <file.zip>` from the operator CLI
   ([the CLI](https://quizdock.github.io/docs/operator/cli/)). An export fixes the quiz's `slug`
   (derived from the title the first time) and leaves its `revision` alone — that
-  counter moves when the quiz is *offered* to the catalogue.
+  counter moves when the quiz is *offered* to the store.
 - **Export for publication** — editor header → *Export for publication*, for a
-  community catalogue (#21). It checks first what a catalogue would refuse: the quiz
+  community store (#21). It checks first what a store would refuse: the quiz
   must be *ready*, with a licence among CC0 / CC BY / CC BY-SA, a language, at
   least one tag, and a bundle within `PUBLICATION_MAX_MB` (20 MB by default,
   the heaviest media listed when it is over). Media without a credit are listed
   as a reminder, never a block: the contributor answers for the rights. The
-  author confirms the `slug`, the name a catalogue knows the quiz by in their
-  repository; changing it later makes a new quiz for the catalogue. The file is
+  author confirms the `slug`, the name a store knows the quiz by in their
+  repository; changing it later makes a new quiz for the store. The file is
   `<slug>.quizdock.zip`. `GET /api/v1/quizzes/:id/publication` returns the
   checks, `POST /api/v1/quizzes/:id/publication/export` (`{"slug"}`) the zip.
 - **Import** — dashboard → *Import* (zip, or a bare `quiz.json` when there is
@@ -51,7 +51,7 @@ Contributors changing the bundle schema or a content schema run
   `qd quiz:import <file> <sub|email>`. The result is a **new draft** owned by
   the importer, with its own copies of the media. Nothing is merged or
   overwritten. Importing the very same file again (the same bytes: a second
-  click on a catalogue's quiz, a zip uploaded twice) opens the quiz it made the
+  click on a store's quiz, a zip uploaded twice) opens the quiz it made the
   first time, as long as its owner has not changed it; once changed, or
   archived, the file makes a fresh draft.
 - **From another tool** — a Kahoot spreadsheet (`.xlsx`) imports as is, through the
@@ -321,9 +321,9 @@ a picture with a video, an `anchor`, a setting or a file its kind or its type do
 not take, `zones` on a question, beside `blocks`, without a `layout` or under one
 that arranges no content, a zone its layout has no place for.
 
-## Catalogue fields
+## Store fields
 
-The `quiz` object carries what a catalogue will need, so bundles
+The `quiz` object carries what a store will need, so bundles
 exported today stay valid there. The licence and the tags are set in the quiz
 settings (*Sharing*); `namespace` and `domain` are not editable yet and export
 at `null`. An imported bundle keeps whatever it carried, except its identity
@@ -334,13 +334,13 @@ at `null`. An imported bundle keeps whatever it carried, except its identity
 | `version` (top level) | integer | Manifest schema version, up to `11`. An export stamps the **lowest version it needs** — `3`, `4` once a waveform is `hidden`, `5` once a slide carries a video or an audio, `6` once a question is an image choice, `7` once a question's picture or video sits above or beside its text (`mediaPosition`), `8` once the quiz carries a theme or a step a laid-out `background`, `9` once a question's picture or video sits behind its text or alone (`mediaPosition` `behind`, `alone`) or is framed (`mediaStyle`), a question has a `hint`, or a slide has its own `image`, `mediaPosition` or `mediaStyle`, `10` once a question has a `fifty`, `11` (the quiz as its `steps`, above) once a step holds what no item can say — so an instance whose importer stops at an older version still takes a quiz that uses nothing newer. Absent in the earliest bundles: read as `0`, same layout. A bundle from a newer schema is refused. |
 | `media` (top level) | object | What each media file carries beyond its bytes, keyed by the same path the items reference: an `alt`, the description read aloud by screen readers (version 2); for an audio or a video, what the editor measured (version 3) — `durationMs`, `peaks` (200 values in 0–1, the waveform the screens draw), `origin` (`upload` or `recording`), `loudnessLufs` and `peakDbfs` (the playback gain). An audio needs `durationMs` and `peaks`. Absent in a version 1 bundle, and an image with no alternative text simply has no entry. |
 | `slug` | `^[a-z0-9]+(-[a-z0-9]+)*$`, ≤ 60 | The identity that travels — never an internal id. Fixed by the owner's first export (derived from the title); the zip is named after it. Ignored on import: a copy carries nothing of its origin and gets its own slug at its first export. |
-| `namespace` | string or `null` | Reserved for a catalogue submission (`<username>/<slug>`); `null` on a local export. Ignored on import. |
-| `revision` | integer ≥ 0 | Publication counter of the quiz the bundle came from: **+1 every time it is offered** to a catalogue. An import starts the copy back at 0 — it has never been shared itself. An integer, not semver. |
+| `namespace` | string or `null` | Reserved for a Store submission (`<username>/<slug>`); `null` on a local export. Ignored on import. |
+| `revision` | integer ≥ 0 | Publication counter of the quiz the bundle came from: **+1 every time it is offered** to a store. An import starts the copy back at 0 — it has never been shared itself. An integer, not semver. |
 | `updatedAt` | ISO 8601 UTC | When the quiz was last saved (the export moment, since the export itself stamps it). Informative: ignored on import. |
 | `language` | BCP 47 | A dedicated field, never a tag. Set in the quiz settings (*Sharing*); a bundle without one imports in the instance's language (`APP_LANG`). |
-| `domain` | string or `null` | Free text until the catalogue closes the vocabulary. |
+| `domain` | string or `null` | Free text until the Store closes the vocabulary. |
 | `tags` | kebab-case strings, 5 at most | Lowercase, `^[a-z0-9]+(-[a-z0-9]+)*$`, ≤ 30 chars each. |
-| `license` | SPDX identifier or `null` | The quiz settings offer `CC0-1.0`, `CC-BY-4.0` and `CC-BY-SA-4.0`, the three a community catalogue accepts. An imported bundle may carry another identifier: it is kept. Required to share the quiz as a template. |
+| `license` | SPDX identifier or `null` | The quiz settings offer `CC0-1.0`, `CC-BY-4.0` and `CC-BY-SA-4.0`, the three a community store accepts. An imported bundle may carry another identifier: it is kept. Required to share the quiz as a template. |
 
 Every field is optional in the manifest: a bundle exported before they existed
 imports with the defaults above. Nothing about the emitting instance travels —

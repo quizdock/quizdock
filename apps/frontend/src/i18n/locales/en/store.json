@@ -1,25 +1,25 @@
 {
-  "title": "Catalogue",
-  "intro": "Quizzes the hosts of this instance have offered to the catalogue. Taking one puts an independent copy in your quizzes — yours to rename, cut and present. Nothing is pushed back to you afterwards.",
-  "emptyTitle": "The catalogue is empty",
-  "empty": "No quiz has been offered to this instance’s catalogue yet. Offer one from a quiz marked “ready”.",
+  "title": "Store",
+  "intro": "Quizzes the hosts of this instance have offered to the store. Taking one puts an independent copy in your quizzes — yours to rename, cut and present. Nothing is pushed back to you afterwards.",
+  "emptyTitle": "The store is empty",
+  "empty": "No quiz has been offered to this instance’s store yet. Offer one from a quiz marked “ready”.",
   "withdraw": "Withdraw",
   "questionCount_one": "{{count}} question",
   "questionCount_other": "{{count}} questions",
   "takeFailed": "Could not take a copy of this quiz.",
-  "withdrawFailed": "Could not withdraw this quiz from the catalogue.",
+  "withdrawFailed": "Could not withdraw this quiz from the store.",
   "withdrawConfirm": {
-    "title": "Withdraw this quiz from the catalogue?",
-    "description": "It leaves the catalogue, so nobody takes it again. The copies people already took are theirs and are not touched."
+    "title": "Withdraw this quiz from the store?",
+    "description": "It leaves the store, so nobody takes it again. The copies people already took are theirs and are not touched."
   },
-  "share": "Offer to the catalogue",
+  "share": "Offer to the store",
   "shareConfirm": {
-    "title": "Offer this quiz to the catalogue?",
-    "description": "A copy goes to this instance’s catalogue. Other hosts take their own copy and change it as they please; your quiz is never modified by what they do. Offering it again later replaces the entry, and withdrawing it never removes the copies already taken."
+    "title": "Offer this quiz to the store?",
+    "description": "A copy goes to this instance’s store. Other hosts take their own copy and change it as they please; your quiz is never modified by what they do. Offering it again later replaces the entry, and withdrawing it never removes the copies already taken."
   },
-  "shared": "Offered to the catalogue (revision {{n}}).",
-  "shareFailed": "Could not offer this quiz to the catalogue.",
-  "search": "Search the catalogue",
+  "shared": "Offered to the store (revision {{n}}).",
+  "shareFailed": "Could not offer this quiz to the store.",
+  "search": "Search the store",
   "sortBy": "Sort by",
   "sortRecent": "Recently offered",
   "sortTitle": "Title (A–Z)",
@@ -28,11 +28,11 @@
   "templateCount_other": "{{count}} quizzes",
   "noMatch": "No quiz matches this search.",
   "sharedBy": "offered by {{name}} on {{date}}",
-  "backToCatalogue": "Back to the catalogue",
+  "backToCatalogue": "Back to the store",
   "slideCount_one": "{{count}} slide",
   "slideCount_other": "{{count}} slides",
   "licence": "Licence {{name}}",
-  "takeNeedsHost": "Creating a quiz from the catalogue is a host action.",
+  "takeNeedsHost": "Creating a quiz from the store is a host action.",
   "createFrom": "Create a quiz from this",
   "unreadable": "This quiz cannot be read whole: a copy would be refused ({{where}}).",
   "unreadableItem": "item {{n}}",
@@ -41,7 +41,7 @@
   "community": {
     "title": "Community quizzes",
     "intro": "Quizzes published by other authors. Check the source, licence and answers before taking an independent copy.",
-    "empty": "The community catalogue is empty.",
+    "empty": "The community store is empty.",
     "unavailable": "Some sources could not be loaded. Try again later.",
     "source": "Source: {{source}}",
     "report": "Report a problem"

@@ -218,7 +218,7 @@
     "accessibilityHint": "Measured on the theme's colours, never declared. An accessible theme carries the badge in the library and the quiz settings; the others carry nothing. A projector shows colours its own way: these are guides, nothing is blocked.",
     "license": "Licence",
     "noLicense": "No licence",
-    "licenseHelp": "The terms others may reuse the theme under; a community catalogue needs one. You must hold the rights to its pictures, icons, effects and font."
+    "licenseHelp": "The terms others may reuse the theme under; a community store needs one. You must hold the rights to its pictures, icons, effects and font."
   },
   "picker": {
     "legend": "Theme",
