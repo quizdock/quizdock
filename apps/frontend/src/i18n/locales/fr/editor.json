@@ -177,7 +177,7 @@
     "videoSound": "Audio",
     "videoSoundHint": "Joue l’audio de la vidéo. Désactivé : muette, et la slide peut avoir son propre audio.",
     "audioExcludesVideoSound": "La slide a déjà un audio : un seul à la fois. Retirez-le pour activer celui de la vidéo.",
-    "variablesHint": "À écrire dans un titre ou un texte : elle est remplacée partout où la slide s’affiche. Celles du quiz apparaissent dans l’aperçu, celles du salon quand le quiz est joué.",
+    "variablesHint": "À écrire dans un titre ou un texte : elle est remplacée partout où la slide s’affiche. Celles du quiz apparaissent dans l’aperçu, celles du salon quand le quiz est joué.",
     "variablesInsert": "Insérer une variable",
     "variablesGroup": {
       "quiz": "Quiz",
@@ -727,7 +727,7 @@
     "players_one": "{{count}} joueur",
     "players_many": "{{count}} joueurs",
     "players_other": "{{count}} joueurs",
-    "liveEditsHint": "Les modifications de forme (fonds, contraste, explications, slides) s’appliquent aux salons qui le jouent dès l’étape suivante ; questions et réponses restent telles que lancées."
+    "liveEditsHint": "Les modifications de forme (fonds, contraste, explications, slides) s’appliquent aux salons qui le jouent dès l’étape suivante ; questions et réponses restent telles que lancées."
   },
   "publication": {
     "open": "Exporter pour publication",
