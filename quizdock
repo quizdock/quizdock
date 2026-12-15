@@ -457,7 +457,7 @@ cmd_backup() {
       fi
       # `docker cp` needs no tar inside the (distroless) app container.
       compose cp quizdock:/data/media "$dir/media" 2>/dev/null || mkdir -p "$dir/media"
-      # Shared templates live on their own volume too (#39), not in PostgreSQL.
+      # The store lives on its own volume too (#39), not in PostgreSQL.
       compose cp quizdock:/data/store "$dir/store" 2>/dev/null || mkdir -p "$dir/store"
       ;;
     standalone)
@@ -499,7 +499,7 @@ cmd_restore() {
         compose cp "$dir/media/." quizdock:/data/media
       fi
       if [ -d "$dir/store" ]; then
-        info "restoring shared templates"
+        info "restoring the store"
         compose cp "$dir/store/." quizdock:/data/store
       fi
       info "starting the app"
@@ -513,7 +513,7 @@ cmd_restore() {
         docker cp "$dir/media/." "$CONTAINER:/data/media"
       fi
       if [ -d "$dir/store" ]; then
-        info "restoring shared templates"
+        info "restoring the store"
         docker cp "$dir/store/." "$CONTAINER:/data/store"
       fi
       info "restarting"

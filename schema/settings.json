@@ -228,7 +228,7 @@
           "key": "QUIZ_STORE_URL",
           "default": "_(disabled)_",
           "level": "C2",
-          "description": "Comma-separated registry URLs of the community catalogue. Leave unset or empty to hide the community page and prevent all outgoing store requests. Enabling contacts the listed services from the server: its IP is visible, no user data is sent.",
+          "description": "Comma-separated registry URLs of the community store. Leave unset or empty to hide the community page and prevent all outgoing store requests. Enabling contacts the listed services from the server: its IP is visible, no user data is sent.",
           "accepts": "up to five comma-separated `http(s)://` URLs",
           "applies": "live",
           "administration": true
@@ -298,7 +298,7 @@
           "key": "STORE_DIR",
           "default": "`/data/store` (images)",
           "level": "C1",
-          "description": "Where the **catalogue of shared templates** lives: `index.json` plus one folder per template, in the bundle format. Its own volume, like `MEDIA_DIR` — **back it up with the database**, it is not in PostgreSQL. The sample quizzes are seeded here at start.",
+          "description": "Where the **store** of this instance lives: `index.json` plus one folder per quiz, in the bundle format. Its own volume, like `MEDIA_DIR` — **back it up with the database**, it is not in PostgreSQL. The sample quizzes are seeded here at start.",
           "accepts": "a path",
           "applies": "restart",
           "administration": false

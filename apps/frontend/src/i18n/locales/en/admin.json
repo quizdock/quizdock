@@ -172,13 +172,13 @@
     "TRUST_PROXY": "Trusted proxies",
     "APP_PUBLIC_URL": "Public address",
     "HOST_LAN_IPS": "Local network addresses",
-    "QUIZ_STORE_URL": "Community catalogues",
+    "QUIZ_STORE_URL": "Community stores",
     "QUIZ_STORE_HOSTS": "Hosts allowed for downloads",
     "UPDATE_CHECK": "Check for new versions",
     "DATABASE_URL": "Database",
     "REDIS_URL": "Redis",
     "MEDIA_DIR": "Media folder",
-    "STORE_DIR": "Templates folder",
+    "STORE_DIR": "Store folder",
     "SAMPLES_DIR": "Sample quizzes folder",
     "CLIENT_DIR": "Web application folder",
     "MEDIA_MAX_BYTES": "Largest image",
@@ -508,7 +508,7 @@
       },
       "content": {
         "title": "Content",
-        "help": "The sample quizzes, ready to present, for a host's bank."
+        "help": "The sample quizzes, ready to present, for a host's quizzes."
       },
       "summary": {
         "title": "Summary",
@@ -543,7 +543,7 @@
       "oidcAdmin": "With an identity provider, the administrator role comes from it (or from `qd user:set-role`)."
     },
     "content": {
-      "samples": "An account (its subject — local:<name> in local mode — or its e-mail): the sample quizzes go to its bank."
+      "samples": "An account (its subject — local:<name> in local mode — or its e-mail): the sample quizzes go to that account."
     },
     "summary": {
       "set": "Set apart from the defaults",
