@@ -238,9 +238,9 @@
       "withdrawTitle_one": "Retirer {{count}} média global ?",
       "withdrawTitle_many": "Retirer {{count}} médias globaux ?",
       "withdrawTitle_other": "Retirer {{count}} médias globaux ?",
-      "playing_one": "Écarté, un salon le joue : {{names}}.",
-      "playing_many": "Écartés, des salons les jouent : {{names}}.",
-      "playing_other": "Écartés, des salons les jouent : {{names}}.",
+      "playing_one": "Écarté, un salon le joue : {{names}}.",
+      "playing_many": "Écartés, des salons les jouent : {{names}}.",
+      "playing_other": "Écartés, des salons les jouent : {{names}}.",
       "unused": "Aucun n’est utilisé : rien ne casse.",
       "progress": "{{done}} sur {{total}}…"
     }
