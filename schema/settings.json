@@ -255,7 +255,7 @@
           "key": "UPDATE_CHECK",
           "default": "`true`",
           "level": "C4",
-          "description": "The administration and `quizdock status` say when a newer stable release of QuizDock is out: the server asks GitHub (`api.github.com`) once a day, an hour later after a failure. Nothing is installed: the update stays `./quizdock upgrade`. GitHub sees the server's IP and, in the request's User-Agent, its version; nothing else is sent.",
+          "description": "The administration and `quizdock status` say when a newer stable release of QuizDock is out: the server asks GitHub (`api.github.com`) once a day, an hour later after a failure. Nothing is installed: the update stays `./quizdock upgrade`. Once the instance runs a release, its notes are read once a week too, for the *What’s new* card its hosts and administrators see until they close it. GitHub sees the server's IP and, in the request's User-Agent, its version; nothing else is sent.",
           "accepts": "`true` · `false`",
           "applies": "live",
           "administration": true,

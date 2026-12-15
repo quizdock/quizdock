@@ -34,6 +34,11 @@ export const userPreferencesSchema = z.object({
   language: z.string().regex(LANGUAGE_RE).max(10).optional(),
   /** How the builder shows a step's media; absent = the timeline. */
   stepView: z.enum(STEP_VIEWS).optional(),
+  /**
+   * The release whose news the account has read and closed (`0.21.0`); the card
+   * comes back with the next one. Absent = never closed.
+   */
+  whatsNewSeen: z.string().max(40).optional(),
 });
 export type UserPreferences = z.infer<typeof userPreferencesSchema>;
 

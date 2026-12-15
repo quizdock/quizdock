@@ -10,6 +10,7 @@ import { useRole } from '../../auth/use-role';
 import { getDemo } from '../../config';
 import { setAdminToken, useAdminToken, useReadOperation } from './admin-api';
 import { UpdateNotice } from './update-notice';
+import { WhatsNewCard } from '@/components/whats-new-card';
 
 /**
  * The administration's sections, by domain (§0.1): its statistics, its home,
@@ -69,6 +70,7 @@ export function AdminLayout() {
       {/* A public demo shows its administration and changes nothing: no token to ask for. */}
       {getDemo() ? <Notice role="status">{t('demoReadOnly')}</Notice> : <TokenPrompt />}
       <UpdateNotice />
+      <WhatsNewCard />
       <Outlet />
     </div>
   );
