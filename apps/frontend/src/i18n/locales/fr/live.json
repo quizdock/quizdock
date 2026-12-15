@@ -126,7 +126,7 @@
       "https": "Cette page est servie en HTTPS : une adresse locale en http:// affichera un avertissement sur les téléphones — une adresse publique avec certificat est la voie propre.",
       "phoneTest": "Tester les adresses depuis un téléphone, et choisir celle de l’instance",
       "askAdmin": "L’adresse dont part chaque partie est choisie par l’administrateur.",
-      "docs": "Inviter les joueurs, dans la documentation"
+      "docs": "Inviter les participants, dans la documentation"
     },
     "backToLive": "Revenir au direct",
     "restartMedia": "Relancer le média depuis le début",
@@ -295,7 +295,7 @@
     },
     "sideTabs": {
       "outline": "Quiz",
-      "players": "Joueurs"
+      "players": "Participants"
     },
     "viewSwitch": "Vue",
     "lookBackPrev": "Revoir l’étape précédente",
@@ -311,7 +311,7 @@
     "statusQuizOver": "Quiz terminé",
     "beforeStarting": "Avant de commencer",
     "beforeStartingHint": "Figé pendant un quiz ; modifiable à nouveau au salon, avant le suivant.",
-    "invite": "Inviter des joueurs",
+    "invite": "Inviter des participants",
     "showQuestion": "Afficher Q{{n}}",
     "showSlide": "Afficher la slide",
     "showPodium": "Afficher le podium",
@@ -502,9 +502,9 @@
     "ready": "Je suis prêt",
     "readyDone": "Prêt — en attente de l’animateur",
     "upNext": "À suivre : {{title}}",
-    "lobbyPlayers_one": "{{count}} joueur dans le salon",
-    "lobbyPlayers_many": "{{count}} joueurs dans le salon",
-    "lobbyPlayers_other": "{{count}} joueurs dans le salon",
+    "lobbyPlayers_one": "{{count}} participant dans le salon",
+    "lobbyPlayers_many": "{{count}} participants dans le salon",
+    "lobbyPlayers_other": "{{count}} participants dans le salon",
     "lobbyReady": "{{ready}} sur {{total}} prêts",
     "notYet": "Pas encore",
     "joining": "Tu rejoins",
