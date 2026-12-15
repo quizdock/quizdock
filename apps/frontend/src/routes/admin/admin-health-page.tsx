@@ -1,4 +1,4 @@
-import type { VersionStatus } from '@quiz-dock/contracts';
+import type { RestorePointsStatus, VersionStatus } from '@quiz-dock/contracts';
 import {
   CircleAlert,
   CircleArrowUp,
@@ -19,6 +19,7 @@ import { cn } from '@/lib/utils';
 import { PhoneTests } from './phone-tests';
 import { type OutputEntry, useReadOperation } from './admin-api';
 import { UpdateDetails } from './update-notice';
+import { GoBack, RestorePointsCard } from './restore-points';
 
 type Check = {
   level: 'ok' | 'warn' | 'fail';
@@ -80,6 +81,7 @@ export function HealthPage() {
   const doctor = useReadOperation('health.doctor');
   const migrations = useReadOperation('migrations.status');
   const version = useReadOperation('version.check');
+  const restore = useReadOperation('restore-points.list');
   const list = useReadOperation('settings.list');
   const groups = doctor.data?.data ? groupChecks(doctor.data.data.output) : null;
   const checks = groups?.flatMap((g) => g.checks) ?? [];
@@ -170,7 +172,16 @@ export function HealthPage() {
                 </Disclosure>
               </section>
             ) : null}
-            {version.data?.data ? <VersionCard status={version.data.data} /> : null}
+            {version.data?.data ? (
+              <VersionCard status={version.data.data} restore={restore.data?.data ?? null} />
+            ) : null}
+            {restore.data?.data ? (
+              <RestorePointsCard
+                status={restore.data.data}
+                writable={list.data?.data?.access.scope === 'write'}
+                className="md:col-span-2 xl:col-span-3"
+              />
+            ) : null}
           </div>
         </>
       )}
@@ -245,7 +256,13 @@ function GroupMark({ checks }: { checks: Check[] }) {
  * The version the instance runs, against the latest stable release
  * (`UPDATE_CHECK`). A newer release is news, not a problem: the card stays OK.
  */
-function VersionCard({ status }: { status: VersionStatus }) {
+function VersionCard({
+  status,
+  restore,
+}: {
+  status: VersionStatus;
+  restore: RestorePointsStatus | null;
+}) {
   const { t, i18n } = useTranslation('admin');
   const { latest } = status;
   const [details, setDetails] = useState(false);
@@ -330,6 +347,7 @@ function VersionCard({ status }: { status: VersionStatus }) {
           </Modal>
         </>
       ) : null}
+      {restore ? <GoBack status={restore} /> : null}
       {status.checkedAt ? (
         <p className="text-muted-foreground text-xs">
           {t('health.version.checked', {

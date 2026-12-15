@@ -175,6 +175,8 @@ need_init() {
 }
 
 compose() {
+  # Made by the operator before Docker would make it as root (the restore points mount).
+  [ "$(mode)" = standalone ] || mkdir -p "$RESTORE_ROOT"
   if [ "$(mode)" = full ] && [ "$(iam)" = authentik ]; then
     docker compose -f "$COMPOSE_FILE" -f docker-compose.authentik.yml "$@"
   elif [ "$(mode)" = full ]; then
@@ -378,6 +380,7 @@ cmd_up() {
     compose | full)
       info "starting the stack ($COMPOSE_FILE, tag $(tag))"
       compose up -d
+      share_restore_points
       ;;
     standalone)
       if docker ps -a --format '{{.Names}}' | grep -qx "$CONTAINER"; then
@@ -501,6 +504,23 @@ set_env() { # set_env KEY [value] — no value removes the key
 RESTORE_ROOT="$BACKUP_ROOT/restore-points"
 
 restore_points() { env_get QUIZDOCK_RESTORE_POINTS 0; }
+
+# The restore points, shared by the operator and the app: the app's user owns
+# them, the operator's group reads and writes them (it keeps and prunes them,
+# the administration lists, deletes and receives them); nobody else reads them.
+share_restore_points() {
+  [ "$(mode)" != standalone ] && [ -d "$RESTORE_ROOT" ] || return 0
+  app="$(compose ps -aq quizdock)"
+  [ -n "$app" ] || return 0
+  owner="$(docker image inspect --format '{{.Config.User}}' "$(docker inspect --format '{{.Image}}' "$app")")"
+  owner="${owner%%:*}"
+  [ -n "$owner" ] || return 0
+  # Only once the app's container mounts them (a release from before has no mount).
+  docker inspect --format '{{range .Mounts}}{{.Destination}} {{end}}' "$app" | grep -q /data/restore-points || return 0
+  docker run --rm --volumes-from "$app" --user 0 --entrypoint sh \
+    "$(docker inspect --format '{{.Config.Image}}' "$(compose ps -aq postgres)")" -c \
+    "chown -R $owner:$(id -g) /data/restore-points && chmod -R u+rwX,g+rwX,o-rwx /data/restore-points && find /data/restore-points -type d -exec chmod g+s {} +; chmod 600 /data/restore-points/.signing-key 2>/dev/null || true"
+}
 
 # The version the app says it runs (`/health`), or its image tag if it says none.
 running_version() {
@@ -692,6 +712,7 @@ cmd_upgrade() {
     say "Migrations are applied automatically: a restore point is kept first, \`$0 rollback\` goes back to it."
     cmd_backup "$point"
     printf '%s\n' "$old_tag" >"$point/tag"
+    date -u +%Y-%m-%dT%H:%M:%SZ >"$point/taken"
     link_unchanged "$point"
   else
     say "Migrations are applied automatically and cannot be rolled back: a backup is taken first."
@@ -712,6 +733,7 @@ cmd_upgrade() {
       compose pull
       info "restarting with migrations"
       compose up -d
+      share_restore_points
       info "migration output:"
       compose logs --no-log-prefix migrate | tail -n 20
       ;;

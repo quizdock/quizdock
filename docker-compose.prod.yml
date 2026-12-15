@@ -200,6 +200,10 @@ services:
       REDIS_URL: redis://redis:6379
       MEDIA_DIR: /data/media
       STORE_DIR: /data/store
+      # The restore points `./quizdock upgrade` keeps (QUIZDOCK_RESTORE_POINTS), for the
+      # administration to list, delete, download and receive them.
+      RESTORE_POINTS_DIR: /data/restore-points
+      QUIZDOCK_RESTORE_POINTS: ${QUIZDOCK_RESTORE_POINTS:-0}
       MEDIA_MAX_BYTES: ${MEDIA_MAX_BYTES:-10485760}
       MEDIA_MAX_VIDEO_MB: ${MEDIA_MAX_VIDEO_MB:-50}
       MEDIA_MAX_AUDIO_MB: ${MEDIA_MAX_AUDIO_MB:-10}
@@ -257,6 +261,7 @@ services:
     volumes:
       - mediadata:/data/media
       - storedata:/data/store
+      - ${QUIZDOCK_BACKUP_DIR:-./backups}/restore-points:/data/restore-points
       # White-label des assets (optionnel) : décommente pour remplacer logo + CSS
       # par un dossier `./branding/` local. Laissé commenté → logo par défaut bundlé.
       # - ./branding:/app/client/branding:ro

@@ -18,6 +18,8 @@ export interface ActOptions {
   refresh?: boolean;
   /** How the confirmation reads, when the runner asks for one. */
   title?: string;
+  /** The confirmation's text, in place of the operation's own (English) summary. */
+  description?: string;
   confirmLabel?: string;
   destructive?: boolean;
 }
@@ -89,7 +91,7 @@ export function useOperationAction(): {
     <ConfirmDialog
       open
       title={pending.options.title ?? t('run.confirmTitle')}
-      description={pending.answer.summary}
+      description={pending.options.description ?? pending.answer.summary}
       destructive={pending.options.destructive}
       confirmLabel={pending.options.confirmLabel ?? t('common:confirm')}
       onCancel={() => {
