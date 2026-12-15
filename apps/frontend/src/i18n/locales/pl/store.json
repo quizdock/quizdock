@@ -45,9 +45,6 @@
   "unreadableManifest": "jego manifest",
   "more": "Więcej działań",
   "community": {
-    "title": "Quizy społeczności",
-    "intro": "Quizy opublikowane przez innych autorów. Sprawdź źródło, licencję i odpowiedzi, zanim weźmiesz niezależną kopię.",
-    "empty": "Katalog społeczności jest pusty.",
     "unavailable": "Nie udało się wczytać niektórych źródeł. Spróbuj ponownie później.",
     "source": "Źródło: {{source}}",
     "report": "Zgłoś problem"

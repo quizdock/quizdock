@@ -42,9 +42,6 @@
   "unreadableManifest": "o seu manifesto",
   "more": "Mais ações",
   "community": {
-    "title": "Quizzes da comunidade",
-    "intro": "Quizzes publicados por outros autores. Verifica a fonte, a licença e as respostas antes de criares uma cópia independente.",
-    "empty": "O catálogo da comunidade está vazio.",
     "unavailable": "Algumas fontes não puderam ser carregadas. Tenta novamente mais tarde.",
     "source": "Fonte: {{source}}",
     "report": "Comunicar um problema"

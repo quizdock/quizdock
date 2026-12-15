@@ -471,8 +471,26 @@
     background-position: 1.414rem 0;
   }
 }
+/* A wait of unknown length (a download the server makes): a bar that slides. */
+.indeterminate-bar {
+  position: absolute;
+  inset-block: 0;
+  width: 40%;
+  border-radius: 9999px;
+  background: var(--color-primary);
+  animation: indeterminate-bar 1.3s ease-in-out infinite;
+}
+@keyframes indeterminate-bar {
+  from {
+    left: -40%;
+  }
+  to {
+    left: 100%;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .qd-reading,
+  .indeterminate-bar,
   .qd-breathe,
   .live-step-breathe,
   .paused-blink,

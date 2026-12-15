@@ -33,6 +33,7 @@ import { useDebounced } from '@/lib/use-debounced';
 import { cn } from '@/lib/utils';
 import { saveBase64 } from '../../api/download';
 import { useCatalogue, useReadOperation } from './admin-api';
+import { CommunityStoreCard } from './community-store-card';
 import { useOperationAction } from './use-operation-action';
 import { OperationPanel } from './operation-panel';
 
@@ -77,6 +78,7 @@ export function AdminQuizzesPage() {
   return (
     <div className="flex flex-col gap-4">
       <PageActions />
+      <CommunityStoreCard />
       <div className="flex flex-wrap items-end gap-3">
         <label className="relative min-w-56 flex-1">
           <span className="sr-only">{t('quizzes.search')}</span>

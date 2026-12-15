@@ -1,6 +1,21 @@
 {
   "title": "Store",
   "intro": "Quizzes the hosts of this instance have offered to the store. Taking one puts an independent copy in your quizzes — yours to rename, cut and present. Nothing is pushed back to you afterwards.",
+  "introCommunity": "Quizzes offered on this instance and, from the community store, by other authors. Taking one puts an independent copy in your quizzes — yours to change as you please.",
+  "origin": {
+    "label": "Origin",
+    "all_one": "All · {{count}}",
+    "all_other": "All · {{count}}",
+    "local_one": "This instance · {{count}}",
+    "local_other": "This instance · {{count}}",
+    "community_one": "Community · {{count}}",
+    "community_other": "Community · {{count}}",
+    "here": "This instance"
+  },
+  "downloadCopy": "Download a copy · {{size}}",
+  "downloading": "From {{origin}}: downloading {{size}}…",
+  "downloadFailed": "Could not download this quiz. Try again later.",
+  "tryAgain": "Try again",
   "emptyTitle": "The store is empty",
   "empty": "No quiz has been offered to this instance’s store yet. Offer one from a quiz marked “ready”.",
   "withdraw": "Withdraw",
@@ -39,9 +54,6 @@
   "unreadableManifest": "its manifest",
   "more": "More actions",
   "community": {
-    "title": "Community quizzes",
-    "intro": "Quizzes published by other authors. Check the source, licence and answers before taking an independent copy.",
-    "empty": "The community store is empty.",
     "unavailable": "Some sources could not be loaded. Try again later.",
     "source": "Source: {{source}}",
     "report": "Report a problem"
