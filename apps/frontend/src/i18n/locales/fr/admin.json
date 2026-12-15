@@ -213,8 +213,8 @@
       "check": "Version"
     },
     "seat": {
-      "status": "Siège hôte",
-      "release": "Libérer le siège hôte"
+      "status": "Siège d’animateur",
+      "release": "Libérer le siège d’animateur"
     },
     "users": {
       "list": "Comptes",
@@ -716,7 +716,7 @@
     },
     "save": "Enregistrer",
     "seat": {
-      "title": "Place d’animateur",
+      "title": "Siège d’animateur",
       "held": "Tenue par {{name}}, {{since}}",
       "free": "Libre : le prochain qui la prend anime.",
       "release": "Libérer la place"
