@@ -9,6 +9,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import {
   CopyPlus,
+  Download,
+  Globe,
+  House,
   LayoutGrid,
   LibraryBig,
   List as ListIcon,
@@ -16,22 +19,28 @@ import {
   Search,
   SearchX,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, buttonVariants, twoLineButton } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Notice } from '@/components/ui/notice';
 import { Pagination } from '@/components/ui/pagination';
 import { Segmented } from '@/components/ui/segmented';
 import { FilterField } from '@/components/ui/filter-field';
 import { Select } from '@/components/ui/select';
 import { TagFilter, tagsOf } from '@/components/tag-filter';
 import { hasCommunityStore } from '../config';
+import { formatBytes } from '@/lib/format';
 import { fold } from '@/lib/text';
 import { useStoredView } from '@/lib/use-stored-view';
 import { cn } from '@/lib/utils';
 import { VariablesContext } from '@/lib/variables';
-import type { StoreEntryDto } from '../api/generated/model';
+import type { CommunityCatalogueDtoEntriesItem, StoreEntryDto } from '../api/generated/model';
 import { useStoreControllerList, useStoreControllerTake } from '../api/generated/store/store';
+import {
+  useCommunityControllerList,
+  useCommunityControllerTake,
+} from '../api/generated/community-store/community-store';
 import { getQuizzesControllerListQueryKey } from '../api/generated/quizzes/quizzes';
 import { apiErrorText } from '../api/http';
 import { useRole } from '../auth/use-role';
@@ -39,88 +48,145 @@ import { SlideStage } from '../game/slide-stage';
 import { ListSkeleton, LoadFailed } from '@/components/ui/loading';
 import { QuizzesHeader } from '@/components/quizzes-header';
 import { EmptyState } from '@/components/ui/empty-state';
+import { CommunityPicture } from './community-picture';
+import { DownloadBar, originOf } from './community-origin';
 
 const PAGE_SIZE = 20;
 
+type CommunityEntry = CommunityCatalogueDtoEntriesItem;
+
+/** A quiz of the store, from this instance or from the community store, as the list sorts it. */
+type Item =
+  | { kind: 'local'; key: string; entry: StoreEntryDto; date: string | null }
+  | { kind: 'community'; key: string; entry: CommunityEntry; date: string | null };
+
 /**
- * Le catalogue des modèles partagés sur cette instance (#39). Une liste dense,
- * comme la banque : chaque ligne dit l'essentiel — quoi, de qui, combien de
- * questions — et mène à l'aperçu, qui est ce sur quoi on décide vraiment.
+ * The store: the quizzes the hosts of this instance offered and, when the
+ * instance reads it, the community store's, in one list. Each card says where
+ * its quiz comes from; taking one from the community downloads it, and the
+ * card shows that wait and its failure where the person looks.
  */
 export function TemplatesPage() {
   const { t, i18n } = useTranslation(['store', 'dashboard', 'common']);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const list = useStoreControllerList();
-  const take = useStoreControllerTake();
   const { isHost } = useRole();
-  const [error, setError] = useState<string | null>(null);
+  const community = hasCommunityStore() && isHost;
+  const list = useStoreControllerList();
+  const remote = useCommunityControllerList({ query: { enabled: community } });
+  const take = useStoreControllerTake();
+  const download = useCommunityControllerTake();
+  // One copy at a time: the card taken says so, a failure stays on its card.
+  const [taking, setTaking] = useState<string | null>(null);
+  const [failed, setFailed] = useState<Record<string, string>>({});
 
-  const onCreate = async (id: string) => {
-    setError(null);
+  const onTake = async (item: Item) => {
+    setTaking(item.key);
+    setFailed((all) => {
+      const rest = { ...all };
+      delete rest[item.key];
+      return rest;
+    });
     try {
-      const { data: quiz } = await take.mutateAsync({ id });
+      const { data: quiz } =
+        item.kind === 'local'
+          ? await take.mutateAsync({ id: item.entry.id })
+          : await download.mutateAsync({ data: { key: item.entry.key } });
       await queryClient.invalidateQueries({ queryKey: getQuizzesControllerListQueryKey() });
       await navigate({ to: '/quizzes/$quizId', params: { quizId: quiz.id } });
     } catch (e) {
-      setError(apiErrorText(e, t('takeFailed')));
+      const fallback = item.kind === 'local' ? t('takeFailed') : t('downloadFailed');
+      setFailed((all) => ({ ...all, [item.key]: apiErrorText(e, fallback) }));
+    } finally {
+      setTaking(null);
     }
   };
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<'recent' | 'title' | 'questions'>('recent');
+  const [origin, setOrigin] = useState<'all' | 'local' | 'community'>('all');
   const [language, setLanguage] = useState('');
   const [tags, setTags] = useState<string[]>([]);
   const [page, setPage] = useState(1);
   // A gallery by default: a template is chosen on what it shows.
   const [view, setView] = useStoredView('quizdock.templates.view', 'grid');
 
-  const entries = useMemo(() => list.data?.data ?? [], [list.data]);
-  const languages = useMemo(() => [...new Set(entries.map((e) => e.language))].sort(), [entries]);
-  const allTags = useMemo(() => tagsOf(entries), [entries]);
+  const local = useMemo(() => list.data?.data ?? [], [list.data]);
+  const fromCommunity = useMemo(
+    () => (community ? (remote.data?.data.entries ?? []) : []),
+    [community, remote.data],
+  );
+  const items = useMemo<Item[]>(
+    () => [
+      ...local.map((entry) => ({
+        kind: 'local' as const,
+        key: `local:${entry.id}`,
+        entry,
+        date: entry.sharedAt,
+      })),
+      ...fromCommunity.map((entry) => ({
+        kind: 'community' as const,
+        key: `community:${entry.key}`,
+        entry,
+        date: entry.updatedAt,
+      })),
+    ],
+    [local, fromCommunity],
+  );
+  const languages = useMemo(() => [...new Set(items.map((i) => i.entry.language))].sort(), [items]);
+  const allTags = useMemo(() => tagsOf(items.map((i) => i.entry)), [items]);
   const shown = useMemo(() => {
     const needle = fold(search);
-    const kept = entries.filter(
-      (e) =>
-        (!language || e.language === language) &&
-        tags.every((tag) => e.tags.includes(tag)) &&
-        (!needle || fold(`${e.title} ${e.description ?? ''} ${e.author.name}`).includes(needle)),
-    );
+    const kept = items.filter((i) => {
+      const author = i.kind === 'local' ? i.entry.author.name : i.entry.author;
+      return (
+        (origin === 'all' || i.kind === origin) &&
+        (!language || i.entry.language === language) &&
+        tags.every((tag) => i.entry.tags.includes(tag)) &&
+        (!needle ||
+          fold(`${i.entry.title} ${i.entry.description ?? ''} ${author}`).includes(needle))
+      );
+    });
     const sorted = [...kept];
-    if (sort === 'title') sorted.sort((a, b) => a.title.localeCompare(b.title));
-    else if (sort === 'questions') sorted.sort((a, b) => b.questionCount - a.questionCount);
-    else sorted.sort((a, b) => b.sharedAt.localeCompare(a.sharedAt));
+    if (sort === 'title')
+      sorted.sort((a, b) => a.entry.title.localeCompare(b.entry.title, i18n.language));
+    else if (sort === 'questions')
+      sorted.sort((a, b) => b.entry.questionCount - a.entry.questionCount);
+    // A quiz without a date goes after the dated ones.
+    else sorted.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
     return sorted;
-  }, [entries, search, language, tags, sort]);
+  }, [items, search, origin, language, tags, sort, i18n.language]);
 
   const pageCount = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
   const current = Math.min(page, pageCount);
   const visible = shown.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
   const date = (iso: string) => new Date(iso).toLocaleDateString(i18n.language);
+  const bytes = (n: number) => formatBytes(n, i18n.language);
+  const counts = {
+    local: items.filter((i) => i.kind === 'local').length,
+    community: items.filter((i) => i.kind === 'community').length,
+  };
+  const reset = () => setPage(1);
+  const loading = list.isPending || (community && remote.isPending);
 
   return (
     <section className="flex flex-col gap-6">
       <QuizzesHeader />
       <header className="flex flex-col gap-1">
-        <p className="text-muted-foreground max-w-prose text-sm">{t('intro')}</p>
-        {hasCommunityStore() && isHost ? (
-          <Link to="/community" className="underline text-sm">
-            {t('community.title')}
-          </Link>
-        ) : null}
+        <p className="text-muted-foreground max-w-prose text-sm">
+          {community ? t('introCommunity') : t('intro')}
+        </p>
       </header>
 
-      {error ? (
-        <p className="text-destructive text-sm" role="alert">
-          {error}
-        </p>
-      ) : null}
-
-      {list.isPending ? <ListSkeleton variant="grid" rows={6} /> : null}
+      {loading && !items.length ? <ListSkeleton variant="grid" rows={6} /> : null}
 
       {list.isError ? <LoadFailed error={list.error} /> : null}
-      {list.isSuccess && entries.length === 0 ? <EmptyCatalogue /> : null}
+      {remote.isError ? <LoadFailed error={remote.error} /> : null}
+      {remote.data?.data.unavailable.length ? (
+        <Notice tone="warning">{t('community.unavailable')}</Notice>
+      ) : null}
+      {!loading && !list.isError && items.length === 0 ? <EmptyCatalogue /> : null}
 
-      {entries.length > 0 ? (
+      {items.length > 0 ? (
         <>
           <div className="flex flex-wrap items-end gap-3">
             <label className="relative min-w-[12rem] flex-1 basis-full sm:basis-auto">
@@ -130,19 +196,34 @@ export function TemplatesPage() {
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value);
-                  setPage(1);
+                  reset();
                 }}
                 placeholder={t('search')}
                 className="pl-8"
               />
             </label>
+            {counts.community > 0 ? (
+              <Segmented
+                label={t('origin.label')}
+                value={origin}
+                onChange={(v) => {
+                  setOrigin(v as typeof origin);
+                  reset();
+                }}
+                options={[
+                  { value: 'all', label: t('origin.all', { count: items.length }) },
+                  { value: 'local', label: t('origin.local', { count: counts.local }) },
+                  { value: 'community', label: t('origin.community', { count: counts.community }) },
+                ]}
+              />
+            ) : null}
             {languages.length > 1 ? (
               <FilterField label={t('dashboard:filterLanguage')}>
                 <Select
                   value={language}
                   onChange={(e) => {
                     setLanguage(e.target.value);
-                    setPage(1);
+                    reset();
                   }}
                 >
                   <option value="">{t('dashboard:languageAll')}</option>
@@ -159,7 +240,7 @@ export function TemplatesPage() {
                 value={sort}
                 onChange={(e) => {
                   setSort(e.target.value as typeof sort);
-                  setPage(1);
+                  reset();
                 }}
               >
                 <option value="recent">{t('sortRecent')}</option>
@@ -183,7 +264,7 @@ export function TemplatesPage() {
             selected={tags}
             onChange={(next) => {
               setTags(next);
-              setPage(1);
+              reset();
             }}
           />
           <p className="text-muted-foreground text-sm" role="status">
@@ -192,86 +273,131 @@ export function TemplatesPage() {
         </>
       ) : null}
 
-      {entries.length > 0 && shown.length === 0 ? (
+      {items.length > 0 && shown.length === 0 ? (
         <EmptyState icon={SearchX}>{t('noMatch')}</EmptyState>
       ) : null}
 
-      {/* Une galerie : on choisit un modèle sur ce qu'il montre, pas sur une ligne
-          de texte. La vignette, à défaut de couverture, reste une surface neutre
-          plutôt qu'un trou. */}
       <ul
         className={
           view === 'grid' ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3' : 'flex flex-col gap-2'
         }
       >
-        {visible.map((entry) => {
+        {visible.map((item) => {
+          const isLocal = item.kind === 'local';
+          const from = isLocal ? null : originOf(item.entry);
+          const size = isLocal ? '' : bytes(item.entry.size);
           // As a quiz's card in My quizzes: the whole card hovers, its title's link covers
           // it, the action above it its own button.
-          const titleLink = (
+          const titleLink = isLocal ? (
             <Link
               to="/templates/$templateId"
-              params={{ templateId: entry.id }}
+              params={{ templateId: item.entry.id }}
               className="min-w-0 truncate font-semibold after:absolute after:inset-0 after:content-['']"
             >
-              {entry.title}
+              {item.entry.title}
+            </Link>
+          ) : (
+            <Link
+              to="/community/$key"
+              params={{ key: item.entry.key }}
+              className="min-w-0 truncate font-semibold after:absolute after:inset-0 after:content-['']"
+            >
+              {item.entry.title}
             </Link>
           );
+          const chip = (
+            <span
+              className={cn(
+                'inline-flex w-fit max-w-full items-center gap-1 truncate rounded-full px-2 py-0.5 text-xs font-semibold',
+                isLocal ? 'bg-primary text-primary-foreground' : 'bg-card border',
+              )}
+            >
+              {isLocal ? (
+                <House aria-hidden className="size-3 shrink-0" />
+              ) : (
+                <Globe aria-hidden className="size-3 shrink-0" />
+              )}
+              <span className="truncate">{isLocal ? t('origin.here') : from!.label}</span>
+            </span>
+          );
           const facts = (
-            <span className="text-muted-foreground flex flex-wrap items-center gap-x-1 text-xs">
-              <span>{t('questionCount', { count: entry.questionCount })}</span>
-              <span>· {entry.language.toUpperCase()}</span>
-              <span>
-                · {t('sharedBy', { name: entry.author.name, date: date(entry.sharedAt) })}
+            <span className="text-muted-foreground flex flex-col gap-0.5 text-xs">
+              <span className="flex flex-wrap items-center gap-x-1">
+                <span>{t('questionCount', { count: item.entry.questionCount })}</span>
+                <span>· {item.entry.language.toUpperCase()}</span>
+                {isLocal ? null : <span>· {t('licence', { name: item.entry.license })}</span>}
+              </span>
+              <span className="break-all">
+                {isLocal
+                  ? t('sharedBy', {
+                      name: item.entry.author.name,
+                      date: date(item.entry.sharedAt),
+                    })
+                  : (from!.repository ?? item.entry.author)}
               </span>
             </span>
           );
-          // The action is on the card: a template is used without being opened.
           const action = isHost ? (
-            <span className="relative z-10 flex items-center justify-end gap-2">
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className={twoLineButton}
-                disabled={take.isPending}
-                onClick={() => void onCreate(entry.id)}
-              >
-                <CopyPlus className="size-4 shrink-0" />
-                {t('createFrom')}
-              </Button>
-            </span>
+            <TakeAction
+              busy={taking === item.key}
+              disabled={taking !== null}
+              error={failed[item.key] ?? null}
+              downloading={isLocal ? null : t('downloading', { size, origin: from!.label })}
+              onTake={() => void onTake(item)}
+            >
+              {isLocal ? (
+                <>
+                  <CopyPlus aria-hidden className="size-4 shrink-0" />
+                  {t('createFrom')}
+                </>
+              ) : (
+                <>
+                  <Download aria-hidden className="size-4 shrink-0" />
+                  {t('downloadCopy', { size })}
+                </>
+              )}
+            </TakeAction>
           ) : null;
+          const picture = isLocal ? (
+            <TemplateThumb entry={item.entry} />
+          ) : (
+            <CommunityPicture entryKey={item.entry.picture ? item.entry.key : null} />
+          );
           return view === 'grid' ? (
             <li
-              key={entry.id}
+              key={item.key}
               className="hover:bg-accent/60 relative flex flex-col overflow-hidden rounded-lg border transition-colors"
             >
-              <TemplateThumb entry={entry} />
+              <span className="relative block">
+                {picture}
+                <span className="absolute top-2 left-2 flex max-w-[calc(100%-1rem)]">{chip}</span>
+              </span>
               <span className="flex flex-1 flex-col gap-2 p-4">
                 {titleLink}
-                {entry.description ? (
+                {item.entry.description ? (
                   <span className="text-muted-foreground line-clamp-2 text-sm">
-                    {entry.description}
+                    {item.entry.description}
                   </span>
                 ) : null}
                 <span className="mt-auto pt-1">{facts}</span>
               </span>
-              {action ? <span className="flex justify-end border-t p-3">{action}</span> : null}
+              {action ? <span className="flex flex-col border-t p-3">{action}</span> : null}
             </li>
           ) : (
             <li
-              key={entry.id}
+              key={item.key}
               className="hover:bg-accent/60 relative flex flex-col gap-3 rounded-lg border p-3 transition-colors sm:flex-row sm:items-center sm:gap-4"
             >
               {/* Its first step, as the grid shows it, small. */}
               <span className="hidden w-32 shrink-0 overflow-hidden rounded-md border sm:block">
-                <TemplateThumb entry={entry} />
+                {picture}
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-1">
+                {chip}
                 {titleLink}
                 {facts}
               </span>
-              {action}
+              {action ? <span className="flex flex-col sm:w-72">{action}</span> : null}
             </li>
           );
         })}
@@ -279,6 +405,56 @@ export function TemplatesPage() {
 
       <Pagination page={current} pages={pageCount} onChange={setPage} />
     </section>
+  );
+}
+
+/**
+ * A card's action: its button; while the copy is made, a wait the server cannot
+ * measure (a bar that slides, for a download); after a failure, why, and again.
+ */
+function TakeAction({
+  busy,
+  disabled,
+  error,
+  downloading,
+  onTake,
+  children,
+}: {
+  busy: boolean;
+  disabled: boolean;
+  error: string | null;
+  /** What a download says while it runs; none for a copy made on the instance. */
+  downloading: string | null;
+  onTake: () => void;
+  children: ReactNode;
+}) {
+  const { t } = useTranslation('store');
+  if (busy && downloading) return <DownloadBar label={downloading} />;
+  if (error) {
+    return (
+      <span className="relative z-10 flex items-center justify-between gap-3">
+        <span role="alert" className="text-destructive text-sm">
+          {error}
+        </span>
+        <Button type="button" size="sm" variant="outline" disabled={disabled} onClick={onTake}>
+          {t('tryAgain')}
+        </Button>
+      </span>
+    );
+  }
+  return (
+    <span className="relative z-10 flex items-center justify-end gap-2">
+      <Button
+        type="button"
+        size="sm"
+        variant={downloading ? 'default' : 'outline'}
+        className={twoLineButton}
+        disabled={disabled}
+        onClick={onTake}
+      >
+        {children}
+      </Button>
+    </span>
   );
 }
 

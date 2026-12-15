@@ -94,6 +94,10 @@ export interface SettingPreset<T> {
   requires?: { key: 'AUTH_MODE'; value: string };
 }
 
+/** The community store QuizDock runs: what the administration turns on in one switch. */
+export const OFFICIAL_STORE_URL =
+  'https://raw.githubusercontent.com/quizdock/quizdock-store/main/registry.json';
+
 export const PRESET_AXES: PresetAxis[] = [
   { id: 'internet', levels: ['connected', 'offline'], standard: 'connected' },
   { id: 'audience', levels: ['colleagues', 'class', 'public'], standard: 'colleagues' },
@@ -602,9 +606,11 @@ export const SETTINGS = {
     accepts: 'up to five comma-separated `http(s)://` URLs',
     default: [],
     defaultText: '_(disabled)_',
+    // Empty turns it off, over a `.env` that turns it on.
+    allowEmpty: true,
     applies: 'live',
     overridable: true,
-    example: 'https://raw.githubusercontent.com/quizdock/quizdock-store/main/registry.json',
+    example: OFFICIAL_STORE_URL,
   }),
   QUIZ_STORE_HOSTS: define({
     key: 'QUIZ_STORE_HOSTS',

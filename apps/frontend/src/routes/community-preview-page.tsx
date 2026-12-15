@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, CopyPlus } from 'lucide-react';
+import { ArrowLeft, Download, Globe } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { LoadFailed, PageLoading } from '@/components/ui/loading';
@@ -18,6 +18,8 @@ import { useRole } from '../auth/use-role';
 import { communityPreviewRoute } from '../router';
 import type { CommunityPreviewDto } from '../api/generated/model';
 import { QuizStepsPreview } from './quiz-steps-preview';
+import { DownloadBar, originOf } from './community-origin';
+import { formatBytes } from '@/lib/format';
 
 export function CommunityPreviewPage() {
   const { t } = useTranslation('store');
@@ -32,7 +34,7 @@ export function CommunityPreviewPage() {
 }
 
 function CommunityPreview({ entry }: { entry: CommunityPreviewDto }) {
-  const { t } = useTranslation('store');
+  const { t, i18n } = useTranslation('store');
   const navigate = useNavigate();
   const client = useQueryClient();
   const take = useCommunityControllerTake();
@@ -90,21 +92,35 @@ function CommunityPreview({ entry }: { entry: CommunityPreviewDto }) {
       /* The error remains next to the action. */
     }
   };
+  const from = originOf(entry);
+  const size = formatBytes(entry.size, i18n.language);
   const header = (
     <header className="flex flex-col gap-3">
-      <Link to="/community" className="text-muted-foreground flex w-fit items-center gap-1 text-sm">
+      <Link to="/templates" className="text-muted-foreground flex w-fit items-center gap-1 text-sm">
         <ArrowLeft className="size-4" />
-        {t('community.title')}
+        {t('backToCatalogue')}
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <PageTitle>{entry.title}</PageTitle>
-        <Button onClick={() => void create()} disabled={take.isPending || !!entry.invalid}>
-          <CopyPlus className="size-4" />
-          {t('createFrom')}
-        </Button>
+        {take.isPending ? (
+          <span className="w-72 max-w-full">
+            <DownloadBar label={t('downloading', { size, origin: from.label })} />
+          </span>
+        ) : (
+          <Button onClick={() => void create()} disabled={!!entry.invalid}>
+            <Download className="size-4" />
+            {t('downloadCopy', { size })}
+          </Button>
+        )}
       </div>
-      <p className="text-muted-foreground text-sm">
-        {entry.author} · {t('licence', { name: entry.license })}
+      <p className="text-muted-foreground flex flex-wrap items-center gap-x-2 text-sm">
+        <span className="bg-card text-foreground inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold">
+          <Globe aria-hidden className="size-3" />
+          {from.label}
+        </span>
+        <span>
+          {from.repository ?? entry.author} · {t('licence', { name: entry.license })}
+        </span>
       </p>
       <div className="flex flex-wrap gap-4 text-sm">
         <a

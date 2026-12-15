@@ -20,6 +20,19 @@ const entry = {
   size: 100,
   picture: false,
 };
+const LOCAL = {
+  id: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+  title: 'Ports du monde',
+  description: null,
+  language: 'fr',
+  tags: [],
+  questionCount: 10,
+  license: 'CC-BY-4.0',
+  coverUrl: null,
+  author: { name: 'Alice', subject: 'local:alice' },
+  revision: 2,
+  sharedAt: '2026-09-23T08:00:00.000Z',
+};
 const host = {
   method: 'GET',
   path: '/me',
@@ -69,7 +82,7 @@ const preview = {
   media: {},
   invalid: null,
 };
-describe('community catalogue and common preview', () => {
+describe('the store with the community store, and the community preview', () => {
   beforeEach(() => {
     localStorage.setItem('live.localUser', 'Marc');
     configureCommunityStore(true);
@@ -90,7 +103,7 @@ describe('community catalogue and common preview', () => {
       },
       { method: 'GET', path: `/community-store/${entry.key}`, body: preview },
     ]);
-    renderApp('/community');
+    renderApp('/templates');
     expect(await screen.findByText('Ports')).toBeInTheDocument();
     expect(screen.getByText(/Licence CC0-1.0/)).toBeInTheDocument();
     fireEvent.change(screen.getByRole('textbox', { name: 'Rechercher un modèle' }), {
@@ -120,7 +133,7 @@ describe('community catalogue and common preview', () => {
         body: { enabled: true, entries: [undated, entry], unavailable: [] },
       },
     ]);
-    renderApp('/community');
+    renderApp('/templates');
     await screen.findByText('Atlas');
     expect(screen.getAllByText(/^(Ports|Atlas)$/).map((title) => title.textContent)).toEqual([
       'Ports',
@@ -146,7 +159,7 @@ describe('community catalogue and common preview', () => {
           body: { enabled: true, entries: [entry, pictured], unavailable: [] },
         },
       ]);
-      renderApp('/community');
+      renderApp('/templates');
       await screen.findByText('Harbours');
       await vi.waitFor(() =>
         expect(document.querySelector('img[src="blob:quiz-picture"]')).not.toBeNull(),
@@ -172,8 +185,8 @@ describe('community catalogue and common preview', () => {
       },
       { method: 'POST', path: '/community-store/take', body: { id: 'copy' } },
     ]);
-    const { router } = renderApp('/community');
-    fireEvent.click(await screen.findByRole('button', { name: /Créer un quiz/ }));
+    const { router } = renderApp('/templates');
+    fireEvent.click(await screen.findByRole('button', { name: /Download a copy/ }));
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/quizzes/copy'));
     expect(
       fetch.mock.calls.some(
@@ -182,17 +195,110 @@ describe('community catalogue and common preview', () => {
     ).toBe(true);
   });
   it('does not request community content for a player', async () => {
-    const fetch = mockApi([{ ...host, body: { id: 'player', roles: ['player'] } }]);
-    renderApp('/community');
-    expect(
-      await screen.findByText('Créer un quiz à partir d’un modèle est une action d’animateur.'),
-    ).toBeInTheDocument();
+    const fetch = mockApi([
+      { ...host, body: { id: 'player', roles: ['player'] } },
+      { method: 'GET', path: '/store', body: [] },
+    ]);
+    renderApp('/templates');
+    expect(await screen.findByText('Aucun modèle pour l’instant')).toBeInTheDocument();
     expect(fetch.mock.calls.some(([url]) => String(url).includes('community-store'))).toBe(false);
+  });
+  it('lists the instance’s quizzes and the community’s together, each saying where it comes from', async () => {
+    const fromGithub = {
+      ...entry,
+      key: 'c'.repeat(64),
+      title: 'Discover China',
+      source:
+        'https://github.com/quizdock/quizdock-store-samples/releases/download/quizzes/index.json',
+      size: 900_640,
+    };
+    mockApi([
+      host,
+      { method: 'GET', path: '/store', body: [LOCAL] },
+      {
+        method: 'GET',
+        path: /\/community-store$/,
+        body: { enabled: true, entries: [entry, fromGithub], unavailable: [] },
+      },
+    ]);
+    renderApp('/templates');
+    expect(await screen.findByText('Discover China')).toBeInTheDocument();
+    expect(screen.getByText('Ports du monde')).toBeInTheDocument();
+    // The forge and its account on the card, the repository under the title.
+    expect(screen.getByText('github.com/quizdock')).toBeInTheDocument();
+    expect(screen.getByText('quizdock/quizdock-store-samples')).toBeInTheDocument();
+    expect(screen.getByText('author.example')).toBeInTheDocument();
+    expect(screen.getAllByText('This instance').length).toBeGreaterThan(0);
+    // A local quiz is copied, a community one downloaded, its size said.
+    expect(screen.getByRole('button', { name: /Download a copy · 901\sko/ })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /Créer un quiz/ })).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: /Community · 2/ }));
+    expect(screen.queryByText('Ports du monde')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /This instance · 1/ }));
+    expect(screen.queryByText('Discover China')).not.toBeInTheDocument();
+    expect(screen.getByText('Ports du monde')).toBeInTheDocument();
+  });
+  it('shows the download while it runs, and its failure on its card, to try again', async () => {
+    let fail = true;
+    let release: () => void = () => undefined;
+    const fetch = mockApi([
+      host,
+      { method: 'GET', path: '/store', body: [] },
+      {
+        method: 'GET',
+        path: /\/community-store$/,
+        body: { enabled: true, entries: [entry], unavailable: [] },
+      },
+    ]);
+    const answer = fetch.getMockImplementation()!;
+    fetch.mockImplementation((url, init) => {
+      if (String(url).endsWith('/community-store/take')) {
+        return new Promise((resolve) => {
+          release = () =>
+            resolve(
+              fail
+                ? new Response(JSON.stringify({ code: 'store.unavailable' }), { status: 502 })
+                : new Response(JSON.stringify({ id: 'copy' }), {
+                    status: 201,
+                    headers: { 'Content-Type': 'application/json' },
+                  }),
+            );
+        });
+      }
+      return answer(url, init);
+    });
+    const { router } = renderApp('/templates');
+    fireEvent.click(await screen.findByRole('button', { name: /Download a copy/ }));
+    expect(
+      await screen.findByRole('progressbar', { name: /From author.example: downloading 100\s?o/ }),
+    ).toBeInTheDocument();
+    release();
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    fail = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await screen.findByRole('progressbar');
+    release();
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/quizzes/copy'));
+  });
+  it('sends the old community page to the store', async () => {
+    mockApi([
+      host,
+      { method: 'GET', path: '/store', body: [] },
+      {
+        method: 'GET',
+        path: /\/community-store$/,
+        body: { enabled: true, entries: [entry], unavailable: [] },
+      },
+    ]);
+    const { router } = renderApp('/community');
+    await screen.findByText('Ports');
+    expect(router.state.location.pathname).toBe('/templates');
   });
   it('redirects to internal templates without a community request when disabled', async () => {
     configureCommunityStore(false);
     const fetch = mockApi([host, { method: 'GET', path: '/store', body: [] }]);
-    renderApp('/community');
+    renderApp('/templates');
     expect(await screen.findByText('Aucun modèle pour l’instant')).toBeInTheDocument();
     expect(fetch.mock.calls.some(([url]) => String(url).includes('community-store'))).toBe(false);
   });

@@ -359,6 +359,24 @@
     "failed": "Failed.",
     "demo_read_only": "Public demo: read only."
   },
+  "store": {
+    "title": "Community store",
+    "intro": "Hosts take quizzes other authors publish.",
+    "official": "The official store",
+    "others": "Other stores",
+    "othersMax_one": "(up to {{count}})",
+    "othersMax_other": "(up to {{count}})",
+    "otherLabel": "Address of another store",
+    "add": "Add",
+    "remove": "Remove {{url}}",
+    "noteOn": "The server reads these stores, and downloads a quiz only when a host takes it. Its address is visible to them; no user data is sent. Hosts see it at their next page load.",
+    "noteOff": "Off: the instance makes no request to any store.",
+    "scopeHelp": "To change it here, set ADMIN_WEB_SCOPE=write in the server’s .env, then restart.",
+    "confirmTitle": "Change the community store?",
+    "confirmOn_one": "The server will read this store from now on.",
+    "confirmOn_other": "The server will read these {{count}} stores from now on.",
+    "confirmOff": "The server will stop reading any store. The copies hosts already took stay theirs."
+  },
   "quizzes": {
     "search": "Search a quiz",
     "owner": "Owner",

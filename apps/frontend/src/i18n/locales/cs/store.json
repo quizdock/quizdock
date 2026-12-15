@@ -45,9 +45,6 @@
   "unreadableManifest": "její manifest",
   "more": "Další akce",
   "community": {
-    "title": "Komunitní kvízy",
-    "intro": "Kvízy zveřejněné jinými autory. Než si vezmete nezávislou kopii, zkontrolujte zdroj, licenci a odpovědi.",
-    "empty": "Komunitní katalog je prázdný.",
     "unavailable": "Některé zdroje se nepodařilo načíst. Zkuste to později.",
     "source": "Zdroj: {{source}}",
     "report": "Nahlásit problém"

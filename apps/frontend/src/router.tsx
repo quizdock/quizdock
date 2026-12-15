@@ -151,9 +151,10 @@ export const communityRoute = createRoute({
   path: '/community',
   beforeLoad: (ctx) => {
     requireAuth(ctx);
-    if (!hasCommunityStore()) throw redirect({ to: '/templates' });
+    throw redirect({ to: '/templates' });
   },
-  component: lazyRouteComponent(() => import('./routes/community-page'), 'CommunityPage'),
+  // The community store's quizzes are in the store's own list now.
+  component: () => null,
 });
 
 export const communityPreviewRoute = createRoute({
