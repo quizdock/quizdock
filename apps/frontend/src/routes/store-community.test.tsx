@@ -250,8 +250,11 @@ describe('the store with the community store, and the community preview', () => 
         body: { enabled: true, entries: [entry], unavailable: [] },
       },
     ]);
-    const answer = fetch.getMockImplementation()!;
-    fetch.mockImplementation((url, init) => {
+    const answer = fetch.getMockImplementation() as (
+      url: string,
+      init?: RequestInit,
+    ) => Promise<Response>;
+    fetch.mockImplementation((url: string, init?: RequestInit) => {
       if (String(url).endsWith('/community-store/take')) {
         return new Promise((resolve) => {
           release = () =>
