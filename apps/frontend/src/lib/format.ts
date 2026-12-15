@@ -57,6 +57,11 @@ export function formatMinutesSeconds(total: number, locale: string = i18next.lan
   return `${minutes} ${seconds}`;
 }
 
+/** A choice between items as the language writes it: `Paris, Lyon, or Nice`, `Paris, Lyon ou Nice`. */
+export function formatOr(items: readonly string[], locale: string = i18next.language): string {
+  return new Intl.ListFormat(locale, { type: 'disjunction' }).format(items);
+}
+
 /** How long ago, in words: `23 minutes ago`, `yesterday`. */
 export function formatAgo(iso: string, locale: string, now = Date.now()): string {
   const seconds = Math.round((new Date(iso).getTime() - now) / 1000);
