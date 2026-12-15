@@ -535,7 +535,7 @@ describe('PlayerPage (client participant)', () => {
       });
       renderApp('/join/771122');
       expect(await screen.findByText(/À suivre : Capitales/)).toBeInTheDocument();
-      expect(screen.getByText(/5 joueurs dans le salon/)).toBeInTheDocument();
+      expect(screen.getByText(/5 participants dans le salon/)).toBeInTheDocument();
       expect(screen.getByText(/2 sur 5 prêts/)).toBeInTheDocument();
     });
 
@@ -547,7 +547,7 @@ describe('PlayerPage (client participant)', () => {
         lobbyCount: { ready: 0, total: 5 },
       });
       renderApp('/join/771122');
-      expect(await screen.findByText(/5 joueurs dans le salon/)).toBeInTheDocument();
+      expect(await screen.findByText(/5 participants dans le salon/)).toBeInTheDocument();
       expect(screen.queryByText(/sur 5 prêts/)).not.toBeInTheDocument();
     });
 
