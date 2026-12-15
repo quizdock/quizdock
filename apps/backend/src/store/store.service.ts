@@ -345,7 +345,7 @@ export class StoreService implements OnModuleInit {
       title: quiz.title,
       description: quiz.description ?? null,
       language: quiz.language ?? 'en',
-      tags: [],
+      tags: quiz.tags ?? [],
       questionCount: questionCountOf(sample),
       license: quiz.license ?? SAMPLE_LICENSE,
       author: { name: SAMPLE_AUTHOR, subject: SAMPLE_SUBJECT },

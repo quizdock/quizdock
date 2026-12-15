@@ -20,6 +20,7 @@ export interface SampleBundle {
       description?: string | null;
       language?: string | null;
       license?: string | null;
+      tags?: string[];
       revision?: number;
     };
     media?: Record<
