@@ -62,7 +62,7 @@
   "seeAllSessions": "See all lobbies",
   "allQuizzes": "All quizzes",
   "ownedBy": "by {{name}}",
-  "browseTemplates": "Browse the store",
+  "browseTemplates": "Browse the catalogue",
   "browseTemplatesHint": "Ready-made quizzes to create yours from — nothing is added to your quizzes until you ask.",
   "mediaAdmin": {
     "kind": {
@@ -243,7 +243,7 @@
   "quizActions": "Actions for “{{title}}”",
   "results": "Results",
   "newQuizBlank": "Blank quiz",
-  "newQuizFromTemplate": "From the store…",
+  "newQuizFromTemplate": "From the catalogue…",
   "newQuizImport": "Import a file…",
   "duration": "≈ {{n}} min",
   "durationHint": "Estimated length in auto mode"

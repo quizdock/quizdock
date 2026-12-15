@@ -591,7 +591,7 @@ export const SETTINGS = {
   QUIZ_STORE_URL: define({
     key: 'QUIZ_STORE_URL',
     description:
-      'Comma-separated registry URLs of the community store. Leave unset or empty to hide the community page and prevent all outgoing store requests. Enabling contacts the listed services from the server: its IP is visible, no user data is sent.',
+      'Comma-separated registry URLs of the community catalogue. Leave unset or empty to hide the community page and prevent all outgoing catalogue requests. Enabling contacts the listed services from the server: its IP is visible, no user data is sent.',
     category: 'network',
     criticality: 'C2',
     schema: list(),
@@ -622,7 +622,7 @@ export const SETTINGS = {
   QUIZ_STORE_PRIVATE_HOSTS: define({
     key: 'QUIZ_STORE_PRIVATE_HOSTS',
     description:
-      "Exact host names of your own store, on your own network: a forge next to this server, for instance. These hosts, and only these, may answer from a private address, over plain HTTP and on any port; every other host keeps the public rules (HTTPS, public address). They are allowed for downloads without being listed in `QUIZ_STORE_HOSTS`. Set in `.env` only: the server reads whatever these hosts serve, so the choice is the operator's.",
+      "Exact host names of your own catalogue, on your own network: a forge next to this server, for instance. These hosts, and only these, may answer from a private address, over plain HTTP and on any port; every other host keeps the public rules (HTTPS, public address). They are allowed for downloads without being listed in `QUIZ_STORE_HOSTS`. Set in `.env` only: the server reads whatever these hosts serve, so the choice is the operator's.",
     category: 'network',
     criticality: 'C1',
     schema: list((h) => h.toLowerCase()),
@@ -694,7 +694,7 @@ export const SETTINGS = {
   STORE_DIR: define({
     key: 'STORE_DIR',
     description:
-      'Where the **store** of this instance lives: `index.json` plus one folder per quiz, in the bundle format. Its own volume, like `MEDIA_DIR` — **back it up with the database**, it is not in PostgreSQL. The sample quizzes are seeded here at start.',
+      'Where the **catalogue** of this instance lives: `index.json` plus one folder per quiz, in the bundle format. Its own volume, like `MEDIA_DIR` — **back it up with the database**, it is not in PostgreSQL. The sample quizzes are seeded here at start.',
     category: 'storage',
     criticality: 'C1',
     schema: text(),
@@ -722,7 +722,7 @@ export const SETTINGS = {
   QUIZDOCK_RESTORE_POINTS: define({
     key: 'QUIZDOCK_RESTORE_POINTS',
     description:
-      'How many restore points `quizdock upgrade` keeps, in `backups/restore-points/`: an upgrade that changes the release keeps its backup there, named after the release it leaves, and deletes the older ones once the new release runs. `quizdock rollback` goes back through one: the database, media and store as they were, what was entered since lost. Files unchanged since the previous point are hard links, not copies. `0`: none, the upgrade keeps a plain backup. Compose modes only; the administration reads it to say so.',
+      'How many restore points `quizdock upgrade` keeps, in `backups/restore-points/`: an upgrade that changes the release keeps its backup there, named after the release it leaves, and deletes the older ones once the new release runs. `quizdock rollback` goes back through one: the database, media and catalogue as they were, what was entered since lost. Files unchanged since the previous point are hard links, not copies. `0`: none, the upgrade keeps a plain backup. Compose modes only; the administration reads it to say so.',
     category: 'storage',
     criticality: 'C1',
     schema: number(),
@@ -827,7 +827,7 @@ export const SETTINGS = {
   PUBLICATION_MAX_MB: define({
     key: 'PUBLICATION_MAX_MB',
     description:
-      "Largest bundle the editor's *Export for publication* allows, in MB: the limit of the community store, kept under GitHub's 25 MB web-upload limit. An organisation running its own store may set another.",
+      "Largest bundle the editor's *Export for publication* allows, in MB: the limit of the community catalogue, kept under GitHub's 25 MB web-upload limit. An organisation running its own catalogue may set another.",
     category: 'limits',
     criticality: 'C3',
     schema: number({ positive: true }),

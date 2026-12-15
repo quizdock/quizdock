@@ -594,7 +594,7 @@ cmd_restore() {
         compose cp "$dir/media/." quizdock:/data/media
       fi
       if [ -d "$dir/store" ]; then
-        info "restoring the store"
+        info "restoring the catalogue"
         compose cp "$dir/store/." quizdock:/data/store
       fi
       give_data_to_app
@@ -609,7 +609,7 @@ cmd_restore() {
         docker cp "$dir/media/." "$CONTAINER:/data/media"
       fi
       if [ -d "$dir/store" ]; then
-        info "restoring the store"
+        info "restoring the catalogue"
         docker cp "$dir/store/." "$CONTAINER:/data/store"
       fi
       give_data_to_app
@@ -785,7 +785,7 @@ cmd_rollback() {
   compose exec -T postgres psql -q -v ON_ERROR_STOP=1 -U "$user" -d "$db" -c \
     'DROP SCHEMA public CASCADE; CREATE SCHEMA public; ALTER SCHEMA public OWNER TO pg_database_owner; GRANT USAGE ON SCHEMA public TO PUBLIC;' >/dev/null
   compose exec -T postgres psql -q -v ON_ERROR_STOP=1 -U "$user" -d "$db" <"$point/database.sql" >/dev/null
-  info "restoring media and store"
+  info "restoring media and catalogue"
   compose cp "$point/media/." quizdock:/data/media
   compose cp "$point/store/." quizdock:/data/store
   give_data_to_app

@@ -30,6 +30,9 @@ every language, then the style of each one. It extends the vocabulary ratified i
   has none) nor _feedback_; **reviews**: participants rating a quiz.
 - **looking back / back to live**: the host showing a played step again; nothing is
   replayed.
+- **catalogue** (fr _catalogue_): the quizzes hosts offer on the instance, and the
+  **community catalogue**, the ones offered from repositories, which an instance may
+  read. Never a shop's word (_store_, _marketplace_): nothing is sold.
 - **scoring** is how an answer earns points; **points** (standard, double, fixed)
   the amount.
 - **Variables and tags**: keep `{{variables}}` and `<tags>` exactly as written, and
