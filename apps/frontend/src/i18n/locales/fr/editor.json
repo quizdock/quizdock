@@ -205,8 +205,8 @@
     "undo": "Rétablir",
     "emptySkipped": "Vide — ignoré à l’enregistrement.",
     "moveToDraft": {
-      "title": "Enregistrer cette diapositive vide ?",
-      "description": "Ce quiz est publié : il peut être présenté à tout moment, et une diapositive doit montrer quelque chose. Repassez le quiz en brouillon pour enregistrer celle-ci telle quelle, ou continuez à la modifier."
+      "title": "Enregistrer cette slide vide ?",
+      "description": "Ce quiz est publié : il peut être présenté à tout moment, et une slide doit montrer quelque chose. Repassez le quiz en brouillon pour enregistrer celle-ci telle quelle, ou continuez à la modifier."
     },
     "media": {
       "state": {
