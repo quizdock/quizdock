@@ -1,17 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import { createReadStream } from 'node:fs';
-import {
-  chmod,
-  lstat,
-  mkdir,
-  open,
-  readdir,
-  readFile,
-  rename,
-  rm,
-  statfs,
-  writeFile,
-} from 'node:fs/promises';
+import { createReadStream, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { lstat, readdir, readFile, rename, rm, statfs, writeFile } from 'node:fs/promises';
 import { join, posix } from 'node:path';
 import type { Writable } from 'node:stream';
 import { unzipSync, Zip, ZipDeflate, ZipPassThrough } from 'fflate';
@@ -320,17 +309,8 @@ export async function receiveArchive(
   }
   // Written aside, moved in place whole: a half-written point is never listed.
   const tmp = join(root, `.upload-${randomBytes(6).toString('hex')}`);
-  await mkdir(tmp, { mode: DIR_MODE });
+  writeAside(tmp, names.slice(1, -1), files);
   try {
-    await chmod(tmp, DIR_MODE);
-    for (const path of names.slice(1, -1)) await writeInside(tmp, path, files[path]);
-    // An empty folder leaves no entry in a zip: `rollback` copies both, so both are there.
-    for (const dir of ['media', 'store']) {
-      await mkdir(join(tmp, dir), { mode: DIR_MODE }).catch((e: NodeJS.ErrnoException) => {
-        if (e.code !== 'EEXIST') throw e;
-      });
-      await chmod(join(tmp, dir), DIR_MODE);
-    }
     await rename(tmp, dest);
   } catch (err) {
     await rm(tmp, { recursive: true, force: true });
@@ -339,23 +319,29 @@ export async function receiveArchive(
   return { name, bytes: total };
 }
 
-/** Writes a file under `dir`, its folders made, readable and writable by the operator's group. */
-async function writeInside(dir: string, path: string, data: Uint8Array): Promise<void> {
-  const parts = path.split('/');
-  let at = dir;
-  for (const part of parts.slice(0, -1)) {
-    at = join(at, part);
-    await mkdir(at, { mode: DIR_MODE }).catch((e: NodeJS.ErrnoException) => {
-      if (e.code !== 'EEXIST') throw e;
-    });
-    await chmod(at, DIR_MODE);
-  }
-  const target = join(dir, ...parts);
-  const handle = await open(target, 'wx', FILE_MODE);
+/**
+ * Writes a point's files under `tmp`, for the operator's group as much as for
+ * the app: the folders inherit the group of the restore points' folder (its
+ * setgid bit, which the script sets) and the files are made group-writable by
+ * the umask alone. Never a `chmod`: the kernel drops the setgid bit of one the
+ * app, outside that group, changes. Synchronous, so the umask lent here never
+ * reaches a file another request makes meanwhile.
+ */
+function writeAside(tmp: string, paths: string[], files: Record<string, Uint8Array>): void {
+  const umask = process.umask(0o007);
   try {
-    await handle.writeFile(data);
+    mkdirSync(tmp, { mode: DIR_MODE });
+    // An empty folder leaves no entry in a zip: `rollback` copies both, so both are there.
+    for (const dir of ['media', 'store']) mkdirSync(join(tmp, dir), { mode: DIR_MODE });
+    for (const path of paths) {
+      const parts = path.split('/');
+      mkdirSync(join(tmp, ...parts.slice(0, -1)), { recursive: true, mode: DIR_MODE });
+      writeFileSync(join(tmp, ...parts), files[path], { mode: FILE_MODE, flag: 'wx' });
+    }
+  } catch (err) {
+    rmSync(tmp, { recursive: true, force: true });
+    throw err;
   } finally {
-    await handle.close();
+    process.umask(umask);
   }
-  await chmod(target, FILE_MODE);
 }

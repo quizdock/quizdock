@@ -1,4 +1,5 @@
 import {
+  chmod,
   link,
   mkdir,
   mkdtemp,
@@ -236,9 +237,15 @@ describe('restore points', () => {
   it('writes a received point for the operator group, never for others', async () => {
     const zip = await archiveOf(root, NEW);
     await deletePoint(root, NEW);
+    // As the script leaves it: the operator's group, inherited by what is made inside.
+    await chmod(root, 0o2770);
+    const umask = process.umask();
     await receiveArchive(root, zip, 10_000);
-    expect((await stat(join(root, NEW))).mode & 0o777).toBe(0o770);
-    expect((await stat(join(root, NEW, 'store/01X'))).mode & 0o777).toBe(0o770);
+    // The umask lent for the writing is given back.
+    expect(process.umask()).toBe(umask);
+    for (const dir of ['', 'media', 'store', 'store/01X']) {
+      expect((await stat(join(root, NEW, dir))).mode & 0o7777).toBe(0o2770);
+    }
     expect((await stat(join(root, NEW, 'database.sql'))).mode & 0o777).toBe(0o660);
   });
 
