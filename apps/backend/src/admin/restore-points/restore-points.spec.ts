@@ -1,8 +1,18 @@
-import { link, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import {
+  link,
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  stat,
+  symlink,
+  writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
-import { strToU8, unzipSync, zipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import {
   allowed,
   deletePoint,
@@ -146,6 +156,90 @@ describe('restore points', () => {
     const zip = await archiveOf(root, NEW);
     await deletePoint(root, NEW);
     expect(await code(receiveArchive(root, zip, 10))).toBe('restore_points.no_room');
+  });
+
+  it('leaves a link out of the archive, and never follows it', async () => {
+    await symlink('/etc/passwd', join(root, NEW, 'media/passwd'));
+    const names = Object.keys(unzipSync(await archiveOf(root, NEW)));
+    expect(names).not.toContain('media/passwd');
+    // Not counted in its size either.
+    expect((await listPoints(root))[0].bytes).toBe(49);
+  });
+
+  it('never deletes through a link named like a point', async () => {
+    const elsewhere = await mkdtemp(join(tmpdir(), 'rp-else-'));
+    try {
+      await writeFile(join(elsewhere, 'keep'), 'x');
+      await symlink(elsewhere, join(root, '20990101-000000-9.9.9'));
+      expect(await code(deletePoint(root, '20990101-000000-9.9.9'))).toBe(
+        'restore_points.not_found',
+      );
+      expect(await readdir(elsewhere)).toEqual(['keep']);
+      expect((await listPoints(root)).map((p) => p.name)).toEqual([NEW, OLD]);
+    } finally {
+      await rm(elsewhere, { recursive: true, force: true });
+    }
+  });
+
+  it('lists neither an upload under way, nor the key, nor a file named like a point', async () => {
+    await mkdir(join(root, '.upload-abc'));
+    await writeFile(join(root, '.signing-key'), 'k');
+    await writeFile(join(root, '20990101-000000-9.9.9'), 'x');
+    expect((await listPoints(root)).map((p) => p.name)).toEqual([NEW, OLD]);
+  });
+
+  it('refuses an archive that lies about its sizes', async () => {
+    const zip = await archiveOf(root, NEW);
+    await deletePoint(root, NEW);
+    // Every size field of the archive says 1 byte: the room check is fooled, not the unpacking.
+    const lying = Buffer.from(zip);
+    for (let i = 0; i < lying.length - 4; i++) {
+      const sig = lying.readUInt32LE(i);
+      if (sig === 0x04034b50) lying.writeUInt32LE(1, i + 22);
+      if (sig === 0x02014b50) lying.writeUInt32LE(1, i + 24);
+    }
+    expect(await code(receiveArchive(root, lying, 10_000))).toMatch(/archive_invalid|not_ours/);
+    expect(await listPoints(root)).toHaveLength(1);
+  });
+
+  it('refuses a signature over other entries, or none', async () => {
+    const files = unzipSync(await archiveOf(root, NEW));
+    await deletePoint(root, NEW);
+    const { signature, ...unsigned } = files;
+    expect(await code(receiveArchive(root, zipSync(unsigned), 10_000))).toBe(
+      'restore_points.archive_invalid',
+    );
+    const fewer = { ...files };
+    delete fewer.tag;
+    delete fewer.signature;
+    expect(await code(receiveArchive(root, zipSync({ ...fewer, signature }), 10_000))).toBe(
+      'restore_points.not_ours',
+    );
+    // A name of its own in the description: signed over, so refused as changed.
+    const meta = JSON.parse(strFromU8(files['restore-point.json'])) as Record<string, unknown>;
+    files['restore-point.json'] = strToU8(
+      JSON.stringify({ ...meta, name: '20990101-000000-9.9.9' }),
+    );
+    expect(await code(receiveArchive(root, zipSync(files), 10_000))).toBe(
+      'restore_points.not_ours',
+    );
+  });
+
+  it('keeps one signing key, private', async () => {
+    await archiveOf(root, NEW);
+    const key = await readFile(join(root, '.signing-key'), 'utf8');
+    await archiveOf(root, OLD);
+    expect(await readFile(join(root, '.signing-key'), 'utf8')).toBe(key);
+    expect((await stat(join(root, '.signing-key'))).mode & 0o777).toBe(0o600);
+  });
+
+  it('writes a received point for the operator group, never for others', async () => {
+    const zip = await archiveOf(root, NEW);
+    await deletePoint(root, NEW);
+    await receiveArchive(root, zip, 10_000);
+    expect((await stat(join(root, NEW))).mode & 0o777).toBe(0o770);
+    expect((await stat(join(root, NEW, 'store/01X'))).mode & 0o777).toBe(0o770);
+    expect((await stat(join(root, NEW, 'database.sql'))).mode & 0o777).toBe(0o660);
   });
 
   it('allows the dumps, tag, taken, media and store, nothing else', () => {

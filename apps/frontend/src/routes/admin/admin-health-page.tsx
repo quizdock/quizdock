@@ -178,6 +178,7 @@ export function HealthPage() {
             {restore.data?.data ? (
               <RestorePointsCard
                 status={restore.data.data}
+                writable={list.data?.data?.access.scope === 'write'}
                 className="md:col-span-2 xl:col-span-3"
               />
             ) : null}

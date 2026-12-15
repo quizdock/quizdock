@@ -163,9 +163,12 @@ function HowBack({
  */
 export function RestorePointsCard({
   status,
+  writable,
   className,
 }: {
   status: RestorePointsStatus;
+  /** `ADMIN_WEB_SCOPE=write`: the instance operations run from the web. */
+  writable: boolean;
   className?: string;
 }) {
   const { t } = useTranslation('admin');
@@ -238,6 +241,7 @@ export function RestorePointsCard({
                         type="button"
                         size="sm"
                         variant="ghost"
+                        disabled={!writable}
                         onClick={() => setDialog({ kind: 'download', point: p })}
                       >
                         <Download aria-hidden className="size-4" />
@@ -247,7 +251,7 @@ export function RestorePointsCard({
                         type="button"
                         size="sm"
                         variant="ghost"
-                        disabled={action.busy}
+                        disabled={!writable || action.busy}
                         onClick={() => remove(p)}
                       >
                         <Trash2 aria-hidden className="text-destructive size-4" />
@@ -303,6 +307,7 @@ export function RestorePointsCard({
           type="button"
           size="sm"
           variant="outline"
+          disabled={!writable}
           onClick={() => setDialog({ kind: 'upload' })}
         >
           <Upload aria-hidden className="size-4" />
@@ -310,6 +315,9 @@ export function RestorePointsCard({
         </Button>
         <span className="text-muted-foreground text-xs">{t('restore.uploadHint')}</span>
       </div>
+      {!writable ? (
+        <p className="text-muted-foreground text-xs">{t('refusals.scope_read')}</p>
+      ) : null}
       {action.error && !dialog ? (
         <p className="text-destructive text-sm" role="alert">
           {action.error}
