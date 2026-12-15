@@ -63,7 +63,7 @@
       "thisSession": "cette session",
       "standingsTitle": "Classement du salon",
       "standingsNote": "Cumulé sur les quiz archivés du salon.",
-      "noPersonalTracking": "Pas de classement du salon : au moins une de ses sessions n’a pas suivi les participants individuellement.",
+      "noPersonalTracking": "Pas de classement du salon : au moins une de ses sessions n’a pas suivi les participants individuellement.",
       "thQuizzes": "Quiz",
       "exportCsv": "Exporter le classement (CSV)",
       "csvFilename": "salon",
@@ -114,7 +114,7 @@
   },
   "gatherings": {
     "title": "Sessions",
-    "intro": "Ce que vous avez joué, salon par salon : un salon qui a enchaîné plusieurs quiz tient sur une ligne, son classement sur une page ; un quiz joué seul mène à son bilan.",
+    "intro": "Ce que vous avez joué, salon par salon : un salon qui a enchaîné plusieurs quiz tient sur une ligne, son classement sur une page ; un quiz joué seul mène à son bilan.",
     "none": "Rien de joué pour l’instant : présentez un quiz, ses résultats arrivent ici.",
     "thRoom": "Salon",
     "thQuizzes": "Quiz",
