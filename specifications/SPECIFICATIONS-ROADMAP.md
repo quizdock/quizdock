@@ -303,6 +303,57 @@ The effort is given relatively (S/M/L) **because the dates depend on the team's 
 
 It feeds the `0.x` releases to come (the "open series" section), following the priorities and whatever emerges — **without being tied to a release milestone**:
 
-**Team** mode · a **solo mode with an auto host** (each answer and its time recorded; sessions between a start and an end date; one leaderboard for all participants) · **sharing** and a public library · an aggregated **admin dashboard** · **AsyncAPI** for the WS · AI question generation · an **avatar generator** (multiavatar: a deterministic avatar derived from the nickname, shown in the lobby, the leaderboard and the podium — cosmetic and client-side, with no effect on the live contract) · **microphone recording** of a question's sound (in-browser capture over HTTPS, auto-trim of the silences, MP3 encoded client-side — set aside from the media brief, its phase 2, until its value is clearer; the requirements are in [SPECIFICATIONS-MEDIA.md §3](./SPECIFICATIONS-MEDIA.md)) · **YouTube / Vimeo videos** in questions (behind a switch off by default — set aside from the media brief, its phase 3, as it breaks the no-tracking promise; see [SPECIFICATIONS-MEDIA.md §4](./SPECIFICATIONS-MEDIA.md)) · a **selection** — a prepared series of quizzes, where the multi-quiz room (#89) improvises one live: a named, saved, replayable, shareable ordered list of quizzes, launched into a room (it takes over the playlist first planned in #89; the draft is [SPECIFICATIONS-SELECTION.md](./SPECIFICATIONS-SELECTION.md)) · **media error messages** for remote devices (a media that fails to load on a phone, the wait cap reached — see [SPECIFICATIONS-MEDIA.md §5.5](./SPECIFICATIONS-MEDIA.md)) · a **room vote** to reveal a hint and a **random 50:50** drawn by the server (#288, [SPECIFICATIONS-HINTS.md](./SPECIFICATIONS-HINTS.md)) · **Authelia** as a light identity provider offered by `quizdock init` beside Keycloak and Authentik — OpenID Connect, a single small binary with a users file, for a Compose install that wants accounts without Keycloak's weight (not for the one-click Render trial: it needs its own service, its own address and its storage; that trial relies on the host seat's passphrase). Details: métier §4 / §13. · a **plugin API**, so that options outside the core are added and turned on by choice rather than built in: a variant display such as the answer distribution as a vertical bar chart on the projector (#322, PR #323), which brings QuizDock closer to Kahoot without making it better and is less compact than the current display — to be studied first: the extension points (projection, phone, editor), what a plugin may read, how it is installed and how it survives an upgrade. · an **MCP connector that reads and edits** a host's quizzes, not only imports a new one: tools to list, read, add, change, move and remove steps over the existing stdio connector, the format guide extended to hints, 50:50 and multiple selection, then a complete guide so a chatbot builds a bundle with its media ([SPECIFICATIONS-MCP.md](./SPECIFICATIONS-MCP.md)) · a **library search in the media picker** (Openverse first), off by default and turned on by the administrator, the credit filled in from the result, the server downloading only from a fixed list of hosts ([SPECIFICATIONS-MEDIA-LIBRARY.md §6 bis](./SPECIFICATIONS-MEDIA-LIBRARY.md)).
+**Team** mode · **AsyncAPI** for the WS · AI question generation · **microphone recording** of a question's sound (in-browser capture over HTTPS, auto-trim of the silences, MP3 encoded client-side — set aside from the media brief, its phase 2, until its value is clearer; the requirements are in [SPECIFICATIONS-MEDIA.md §3](./SPECIFICATIONS-MEDIA.md)) · **YouTube / Vimeo videos** in questions (behind a switch off by default — set aside from the media brief, its phase 3, as it breaks the no-tracking promise; see [SPECIFICATIONS-MEDIA.md §4](./SPECIFICATIONS-MEDIA.md)) · **media error messages** for remote devices (a media that fails to load on a phone, the wait cap reached — see [SPECIFICATIONS-MEDIA.md §5.5](./SPECIFICATIONS-MEDIA.md)) · a **room vote** to reveal a hint and a **random 50:50** drawn by the server (#288, [SPECIFICATIONS-HINTS.md](./SPECIFICATIONS-HINTS.md)) · **Authelia** as a light identity provider offered by `quizdock init` beside Keycloak and Authentik — OpenID Connect, a single small binary with a users file, for a Compose install that wants accounts without Keycloak's weight (not for the one-click Render trial: it needs its own service, its own address and its storage; that trial relies on the host seat's passphrase). Details: métier §4 / §13. · a **plugin API**, so that options outside the core are added and turned on by choice rather than built in: a variant display such as the answer distribution as a vertical bar chart on the projector (#322, PR #323), which brings QuizDock closer to Kahoot without making it better and is less compact than the current display — to be studied first: the extension points (projection, phone, editor), what a plugin may read, how it is installed and how it survives an upgrade. · an **MCP connector that reads and edits** a host's quizzes, not only imports a new one: tools to list, read, add, change, move and remove steps over the existing stdio connector, the format guide extended to hints, 50:50 and multiple selection, then a complete guide so a chatbot builds a bundle with its media ([SPECIFICATIONS-MCP.md](./SPECIFICATIONS-MCP.md)) · a **library search in the media picker** (Openverse first), off by default and turned on by the administrator, the credit filled in from the result, the server downloading only from a fixed list of hosts ([SPECIFICATIONS-MEDIA-LIBRARY.md §6 bis](./SPECIFICATIONS-MEDIA-LIBRARY.md)).
+
+### Needs raised by teaching in lecture halls
+
+Needs, not designs. The extension API comes first ([SPECIFICATIONS-PLUGINS.md](./SPECIFICATIONS-PLUGINS.md)):
+what below belongs in the core and what becomes an extension, bundled or from the community, is decided once
+it exists.
+
+#### 7.1 Scientific and technical subjects
+
+- **Formulas** (mathematics, chemistry) in a prompt, an option, an explanation, a slide.
+- **Code** with syntax colouring, and **tables**: the Markdown renders code blocks today, uncoloured, and no table.
+- **Numeric answers**: a relative tolerance beside the absolute one, a unit, powers of ten typed on a phone.
+- An answer that is an **expression** (a formula, an equation).
+
+#### 7.2 Lecture interaction
+
+Ungraded formats, beside the poll:
+
+- an **open answer**, shown as a list or a **word cloud**;
+- a **scale** (agreement, satisfaction), shown as a distribution;
+- a moderated **question wall**: participants ask at any moment, vote for the questions they share, and the
+  host chooses what reaches the projection.
+
+#### 7.3 Large audiences
+
+One room is measured fluid to about 1,500 participants on one core (docs/dev/performance-roadmap.md). What a
+lecture hall of 300 to 500 still raises:
+
+- the **wrong-PIN limit counts per address**, and a hall may reach the server from a single one;
+- **measures never taken**: a real Wi-Fi network, media under load, the archive of a large session, the Redis
+  memory of a room past 400 participants (performance roadmap §5);
+- a **stated capacity**: no cap exists today;
+- **moderation at that size**: the nickname filter (FIN-BACK-2), removing several participants at once.
+
+#### 7.4 Institutions
+
+- **Groups** between the host and the instance (a department, a teaching team), with templates shared within
+  a group, still by copy (RG-17).
+- **A co-host** on a session (a teaching assistant), who moderates and can take over.
+- **A question bank**: reusing single questions, not only whole quizzes; importing existing banks.
+- **Learning platforms**: starting a session from one and sending results back.
+- **Follow-up across sessions**: a participant's results over a course, and the aggregated indicators the
+  session manager expects (métier §1, Epic D).
+- *Not here*: several hosts editing one quiz. A quiz has one owner and circulates by copy (RG-17); co-editing
+  would reopen that rule.
+
+#### 7.5 Self-paced mode
+
+A quiz left open between two dates, each participant going through it alone — the solo mode with an auto host
+of the first backlog: each answer and its time recorded, one leaderboard for all participants. Open: who may
+take part, how many attempts, whether time still scores, when the right answers show.
 
 > This list is not exhaustive: new features will appear during development and will join it.

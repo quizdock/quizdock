@@ -212,7 +212,7 @@ differs:
 - A session hangs off **one quiz** and **one host**.
 - A unique 6-digit **PIN**, used once, invalidated when the session ends.
 - A session left in the **LOBBY** without starting expires (30 min) so the PIN is freed.
-- Capacity: **10 to 200** participants per session.
+- Capacity: no cap set by the application. One session is measured fluid to about **1,500** participants on one core (docs/dev/performance-roadmap.md); the first target was 10 to 200.
 - **Individual mode** only: one score per participant, no grouping.
 
 ### 8.3 Taking part
