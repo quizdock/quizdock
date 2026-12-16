@@ -204,6 +204,11 @@ specification.
   hundreds of assets are uploaded in one run, and its 1,000 assets per release.
 - [ ] Practise the review procedure on the first registrations and adjust the form.
 - [ ] Watch the load of moderation: one maintainer for now.
+- [x] Moderation an author cannot bypass (2026-12-16): the report link opens the registry's `reports` tracker,
+  never the source's; instances leave out the quizzes in the registry's `takedowns` file (by id, or one version by
+  sha256); `banned.json` stays on the store's side, where its CI refuses a registry listing a banned account. See
+  the store's specification, *Moderation*. Branches `feat/store-moderation` (QuizDock) and `feat/moderation`
+  (quizdock-store); the site's `store.json` should leave out the takedowns too.
 
 ---
 
