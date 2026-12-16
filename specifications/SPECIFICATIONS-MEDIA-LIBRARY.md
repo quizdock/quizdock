@@ -153,7 +153,37 @@ licence (Pexels, Pixabay…) are left for an instance to add.
 CC-BY and CC-BY-SA require **crediting the author**, hence a free-text **credit** on the asset (author, licence,
 source). The credits of every media a quiz uses (slots, options, slides, images typed in text) are listed on its
 preview page and, frozen in the session snapshot, shown in small print under the podium: the audience sees the
-attribution. Importing by URL or through these libraries' APIs is not in scope (idea box).
+attribution. Importing by any URL is not in scope; searching one library from the picker is drafted in §6 bis.
+
+---
+
+## 6 bis. Searching a library from the picker (draft)
+
+Status: **draft** (2026-12-16), nothing built. It reopens the "outgoing links only" rule of §6 for one case, and
+only by the administrator's choice.
+
+- **Off by default.** A setting of the administration turns it on, with a text that says what it means: the
+  server calls the library, and what authors type in the search leaves the instance. Off, §6 stands as written
+  and the picker keeps its outgoing links.
+- **One library first: [Openverse](https://openverse.org/)**, whose API covers images and sounds from several
+  sources (Wikimedia Commons among them) and returns the author, the licence and the source of each result.
+- **In the picker**: a search field, results as thumbnails with their licence, a licence filter. Picking a result
+  brings the file into the author's media as an upload does, through the same converter, with the **credit
+  filled in** from the result (author, licence, source), editable afterwards.
+- **No free address.** The server takes a result's id and resolves it itself; it downloads only from a fixed list
+  of hosts, with the size and type limits of an upload. No address typed by an author or supplied by a tool is
+  ever fetched.
+- **Nothing reaches the audience's devices**: the file is stored in the instance like any other, and no page
+  loads anything from the library.
+- When the library does not answer, the search says so and the outgoing links remain.
+
+To settle before any code: the API's terms and quotas (anonymous use, a registered application, what a
+self-hosted instance may do) read in its documentation; which hosts the files come from, since results point to
+their original sources; the licences offered by default (non-commercial and no-derivatives ones are a question
+for a quiz offered to the store); whether the thumbnails are proxied or loaded by the author's browser.
+
+The MCP connector builds on this search to attach media
+([SPECIFICATIONS-MCP.md §6](./SPECIFICATIONS-MCP.md)).
 
 ---
 
@@ -242,6 +272,6 @@ Asked for once the page existed:
 
 ## 10. Idea box
 
-- Import by URL or through a library's API (needs an SSRF guard and breaks offline use).
+- Import by any URL (needs an SSRF guard and breaks offline use). Searching one library is drafted in §6 bis.
 - AVIF, once browsers encode it natively.
 - Animated GIF converted into a looping silent video.
