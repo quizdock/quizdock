@@ -1,6 +1,12 @@
 import { sniffMedia, type SniffResult } from '@quiz-dock/contracts';
 import { createHash } from 'node:crypto';
-import { BadRequestException, Injectable, NotFoundException, HttpException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  HttpException,
+} from '@nestjs/common';
 import { z } from 'zod';
 import { strFromU8 } from 'fflate';
 import { QuizPortableService } from '../../quizzes/portable/quiz-portable.service';
@@ -36,7 +42,33 @@ const registrySchema = z.object({
   format: z.literal('quizdock/registry'),
   version: z.literal(1),
   sources: z.array(identity.extend({ index: https })).max(100),
+  // Where a user reports a quiz: the store's own issue tracker, never a source's.
+  reports: https.nullish(),
+  // The quizzes the store took down, without removing their source.
+  takedowns: https.nullish(),
 });
+/**
+ * A store's takedowns: a quiz by its id, every version, or one version by its sha256,
+ * so the author's fixed version comes back by itself.
+ */
+const takedownsSchema = z.object({
+  format: z.literal('quizdock/takedowns'),
+  version: z.literal(1),
+  quizzes: z
+    .array(
+      z.object({
+        id: z.string().max(600),
+        sha256: z
+          .string()
+          .regex(/^[a-f0-9]{64}$/)
+          .nullish(),
+      }),
+    )
+    .max(10_000),
+});
+type Takedowns = z.infer<typeof takedownsSchema>['quizzes'];
+const takenDown = (takedowns: Takedowns, id: string, sha256: string) =>
+  takedowns.some((t) => t.id === id && (!t.sha256 || t.sha256 === sha256));
 const indexSchema = z.object({
   format: z.literal('quizdock/index'),
   version: z.literal(1),
@@ -97,6 +129,7 @@ const PICTURE_WAITING = 200;
 
 @Injectable()
 export class CommunityService {
+  private readonly logger = new Logger(CommunityService.name);
   private snapshot: {
     expires: number;
     catalogue: CommunityCatalogueDto;
@@ -143,9 +176,23 @@ export class CommunityService {
       );
     for (const registry of communityRegistries()) {
       try {
-        const sources = registrySchema.parse(
+        const read = registrySchema.parse(
           JSON.parse((await fetchIndex(registry, 1024 * 1024)).toString('utf8')),
-        ).sources;
+        );
+        const sources = read.sources;
+        // Unreadable takedowns leave the store open: the failure is logged, never shown.
+        let takedowns: Takedowns = [];
+        if (read.takedowns) {
+          try {
+            takedowns = takedownsSchema.parse(
+              JSON.parse((await fetchIndex(read.takedowns, 2 * 1024 * 1024)).toString('utf8')),
+            ).quizzes;
+          } catch (error) {
+            this.logger.warn(
+              `Takedowns unreadable for ${registry}: ${error instanceof Error ? error.message : String(error)}`,
+            );
+          }
+        }
         const queue = [...sources];
         await Promise.all(
           Array.from({ length: Math.min(4, sources.length) }, async () => {
@@ -161,7 +208,8 @@ export class CommunityService {
                   if (
                     quiz.id !== `${source.host}/${source.vendor}/${quiz.slug}` ||
                     quiz.size > publicationMaxBytes() ||
-                    quiz.bundleVersion > BUNDLE_VERSION
+                    quiz.bundleVersion > BUNDLE_VERSION ||
+                    takenDown(takedowns, quiz.id, quiz.sha256)
                   )
                     continue;
                   const base = sourceBase(source.index);
@@ -177,8 +225,8 @@ export class CommunityService {
                     .update(`${registry}\n${source.index}\n${quiz.id}`)
                     .digest('hex');
                   let reportUrl: string | null = null;
-                  if (index.source.issues) {
-                    const report = new URL(index.source.issues);
+                  if (read.reports) {
+                    const report = new URL(read.reports);
                     report.pathname = report.pathname.replace(/\/$/, '') + '/new';
                     report.searchParams.set('title', `Report: ${quiz.id}`);
                     report.searchParams.set(

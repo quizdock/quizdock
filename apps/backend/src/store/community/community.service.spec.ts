@@ -13,6 +13,8 @@ jest.mock('./safe-download', () => ({
 const download = jest.mocked(downloadStore);
 const registry = 'https://store.example/registry.json';
 const source = 'https://author.example/index.json';
+const storeIssues = 'https://store.example/issues';
+const takedownsUrl = 'https://store.example/takedowns.json';
 const archive = Buffer.from(
   zipSync({
     'quiz.json': strToU8(
@@ -81,6 +83,7 @@ describe('CommunityService', () => {
           format: 'quizdock/registry',
           version: 1,
           sources: [{ host: 'forge.example', vendor: 'alice', index: source }],
+          reports: storeIssues,
         });
       if (url === source) return json(index);
       return archive;
@@ -269,10 +272,74 @@ describe('CommunityService', () => {
     expect(a).toEqual(b);
     expect(download).toHaveBeenCalledTimes(2);
     expect(a.entries[0]).toMatchObject({ author: 'alice', registry, source, license: 'CC0-1.0' });
-    expect(a.entries[0].reportUrl).toContain('issues/new?title=');
+    expect(a.entries[0].reportUrl).toMatch(/^https:\/\/store\.example\/issues\/new\?title=/);
     expect(a.entries[0]).not.toHaveProperty('url');
     await service.list();
     expect(download).toHaveBeenCalledTimes(2);
+  });
+  it('has no report link when the registry names no place for reports', async () => {
+    download.mockImplementation(async (url) =>
+      url === registry
+        ? json({
+            format: 'quizdock/registry',
+            version: 1,
+            sources: [{ host: 'forge.example', vendor: 'alice', index: source }],
+          })
+        : url === source
+          ? json(index)
+          : archive,
+    );
+    expect((await service.list()).entries[0].reportUrl).toBeNull();
+  });
+  describe('takedowns', () => {
+    const later = { ...index.quizzes[0], id: 'forge.example/alice/later', slug: 'later' };
+    const serveTakedowns = (takedowns: () => Promise<Buffer>) =>
+      download.mockImplementation(async (url) => {
+        if (url === registry)
+          return json({
+            format: 'quizdock/registry',
+            version: 1,
+            sources: [{ host: 'forge.example', vendor: 'alice', index: source }],
+            reports: storeIssues,
+            takedowns: takedownsUrl,
+          });
+        if (url === takedownsUrl) return takedowns();
+        if (url === source) return json({ ...index, quizzes: [index.quizzes[0], later] });
+        return archive;
+      });
+    const list = (quizzes: object[]) => json({ format: 'quizdock/takedowns', version: 1, quizzes });
+
+    it('leaves out a quiz taken down by its id, and keeps its source', async () => {
+      serveTakedowns(async () => list([{ id: 'forge.example/alice/ports' }]));
+      const catalogue = await service.list();
+      expect(catalogue.entries.map((e) => e.id)).toEqual(['forge.example/alice/later']);
+      expect(catalogue.unavailable).toEqual([]);
+    });
+    it('takes down one version by its sha256, so a fixed one comes back', async () => {
+      serveTakedowns(async () =>
+        list([{ id: 'forge.example/alice/ports', sha256: 'f'.repeat(64) }]),
+      );
+      expect((await service.list()).entries.map((e) => e.id)).toEqual([
+        'forge.example/alice/ports',
+        'forge.example/alice/later',
+      ]);
+      service = new CommunityService(portable as unknown as QuizPortableService);
+      serveTakedowns(async () =>
+        list([{ id: 'forge.example/alice/ports', sha256: index.quizzes[0].sha256 }]),
+      );
+      expect((await service.list()).entries.map((e) => e.id)).toEqual([
+        'forge.example/alice/later',
+      ]);
+    });
+    it.each([
+      ['unreachable', async () => Promise.reject(new Error('down'))],
+      ['not a takedowns file', async () => json({ format: 'other' })],
+    ])('keeps the store open when the takedowns are %s', async (_label, takedowns) => {
+      serveTakedowns(takedowns);
+      const catalogue = await service.list();
+      expect(catalogue.entries).toHaveLength(2);
+      expect(catalogue.unavailable).toEqual([]);
+    });
   });
   it('checks the checksum then delegates persistence to the existing importer', async () => {
     const entry = (await service.list()).entries[0];
@@ -344,6 +411,7 @@ describe('CommunityService', () => {
             format: 'quizdock/registry',
             version: 1,
             sources: [{ host: 'forge.example', vendor: 'alice', index: source }],
+            reports: storeIssues,
           });
         if (url === source)
           return json({ ...index, source: { ...index.source, ...sourceFields }, quizzes });
@@ -399,13 +467,12 @@ describe('CommunityService', () => {
     });
 
     // The store's CLI writes null for a homepage or an issues page it was not given.
-    it('lists a source without a homepage or an issues page, its quizzes without a report link', async () => {
+    it("lists a source without a homepage or an issues page, reports still going to the store's", async () => {
       serve([entryOf(cases[0])], cases[0].bytes, { homepage: null, issues: null });
       const catalogue = await service.list();
       expect(catalogue.unavailable).toEqual([]);
-      expect(catalogue.entries).toEqual([
-        expect.objectContaining({ homepage: null, reportUrl: null }),
-      ]);
+      expect(catalogue.entries).toEqual([expect.objectContaining({ homepage: null })]);
+      expect(catalogue.entries[0].reportUrl).toMatch(/^https:\/\/store\.example\/issues\/new/);
     });
 
     // A bundle's date is optional, and the store's action writes null for one without.
