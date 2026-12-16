@@ -4,6 +4,44 @@ All notable changes to QuizDock are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com); versions follow
 [Semantic Versioning](https://semver.org). Generated from conventional commits.
 
+## [0.22.0] - 2026-12-16
+
+### Bug Fixes
+
+- A shipped sample keeps its tags, for the store's tag filter *(store)*
+- One colour per element kind, the same in every timeline *(editor)*
+- A restore point taken back stays readable by the operator's group *(admin)*
+
+### Documentation
+
+- The store in one list, its admin switch, the new samples *(screenshots)*
+- An MCP connector that reads and edits quizzes, and a library search in the media picker *(specs)*
+- Plugins wait for a version stable for several weeks *(specs)*
+- Plugins, a display added by choice in a named slot of a live screen *(specs)*
+- A plugin API among the candidate features, for options outside the core *(specs)*
+- Where to ask about the store *(readme)*
+- The store opened, its first source the samples *(specs)*
+- The store's road ticked where it stands, 0.21.0 included *(specs)*
+- The store and the What's new card said in the settings registry *(settings)*
+
+### Features
+
+- Four new countries, Brazil, Czechia, Estonia and Portugal, for the new languages *(samples)*
+- One list for the instance's quizzes and the community's, each with its origin *(store)*
+- The catalogue, not the store: nothing is sold *(i18n)*
+- Restore points in the administration, listed, deleted, downloaded and taken back *(admin)*
+- Restore points, and ./quizdock rollback back to the release an upgrade left *(cli)*
+- A What's new card shows the running release's highlights to hosts and administrators
+- The store replaces templates, catalogue and bank in the English wording *(i18n)*
+
+### Reverts
+
+- The store again, not the catalogue *(i18n)*
+
+### Contributors
+
+- Francois Chaussin
+
 ## [0.21.0] - 2026-12-15
 
 ### Bug Fixes
