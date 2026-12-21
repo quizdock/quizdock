@@ -105,6 +105,8 @@ export interface GameView {
   joinLocked: boolean;
   /** False for another host's shared quiz presented as it is: nothing of the game is kept. */
   keepResults: boolean;
+  /** A solo game (SPECIFICATIONS-SOLO): the host plays alone, with no console. Absent: no. */
+  solo?: boolean;
   /** Renseigné si l'hôte a banni ce joueur (durée en minutes) — son client l'affiche. */
   kicked: { minutes: number } | null;
   /** The live connection is down (reconnecting): what shows may be out of date. */
@@ -232,6 +234,7 @@ export const INITIAL_VIEW: GameView = {
   participantAccess: 'account',
   joinLocked: false,
   keepResults: true,
+  solo: false,
   kicked: null,
   connectionLost: false,
   mode: 'manual',
@@ -576,6 +579,7 @@ export function useGameSession(pin: string, role: LiveRole, opts: { follow?: boo
         participantAccess: p.participantAccess,
         joinLocked: p.joinLocked,
         keepResults: p.keepResults !== false,
+        solo: p.solo === true,
       });
     // Banni par l'hôte : on purge la session locale (pas d'auto-reconnexion) et on
     // bascule la vue en écran d'exclusion.

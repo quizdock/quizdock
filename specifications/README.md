@@ -39,6 +39,7 @@ Read them in this order to discover the project:
 | 23 | **[SPECIFICATIONS-STEP-MODEL.md](./SPECIFICATIONS-STEP-MODEL.md)** | The step model (draft): questions and slides as steps of one model, step types, elements and layouts described once in registries, capabilities, dependencies and anchors in time, open to third-party extensions, the blocks kept as a legacy fallback until v1.0, six lots | Backend, frontend, product |
 | 24 | **[SPECIFICATIONS-PLUGINS.md](./SPECIFICATIONS-PLUGINS.md)** | Plugins (draft): a display added by choice in a named slot of a live screen, a folder with a manifest and a custom element, what exists and what to clean up first, trust, plugins in the store, #322 as the example, lots and estimates | Product, frontend, backend |
 | 25 | **[SPECIFICATIONS-MCP.md](./SPECIFICATIONS-MCP.md)** | MCP connector (draft): a chatbot reads and edits a host's quizzes over the stdio connector, the format guide extended, a bundle with media built by a chatbot, media attached from an open library; three lots, open points | Product, backend |
+| 26 | **[SPECIFICATIONS-SOLO.md](./SPECIFICATIONS-SOLO.md)** | Playing alone (draft): a host plays a quiz alone on one device, auto pace, no console, nothing kept; the participant's device stands for the host | Product, backend, frontend |
 
 > The documents refer to one another (for instance `technique §5`, `RG-13`, `données §2.10`). Any change of behaviour must update **the document it concerns, in the same commit** (see the "test & document" policy, technique §18).
 

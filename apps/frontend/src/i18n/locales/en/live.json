@@ -509,6 +509,14 @@
       "question": "New question: {{prompt}}",
       "saved": "Your answer is saved.",
       "pending": "Your answer will be sent when the connection is back."
+    },
+    "solo": {
+      "done": "Quiz over",
+      "score": "Your score: <b>{{score}} pts</b>",
+      "again": "Play again",
+      "back": "Back to my quizzes",
+      "leaveTitle": "Stop the game?",
+      "leaveDescription": "The game stops here and nothing of it is kept."
     }
   },
   "reveal": {

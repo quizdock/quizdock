@@ -30,6 +30,22 @@ still reach the quiz, with `quiz_feedback.nickname` null. The owner may edit,
 unshare or delete the quiz meanwhile: the game plays its snapshot to the end, and
 a rating after a deletion is refused.
 
+## A solo game
+
+A host may play a quiz alone (`solo:start { quizId }`, the same quizzes as
+`host:create`). The room opens with `solo` on its hash, unlisted, out of the host's
+games in progress, its game at the auto pace and `keepResults: false`; the host
+joins it as its one participant (`remote` presence, their display name), the room
+then closes (`joinLocked`) and the first step starts. The ack is `player:join`'s;
+the page follows the game as a participant, and `notice.solo` tells it.
+
+That participant's device stands for the host: `countHostSockets` counts a socket
+marked `soloHost`, so its disconnection starts the host's grace
+(`HOST_DISCONNECTED`, then the end after the window), and `player:reconnect` on a
+solo room marks the socket again and resumes the game as `host:attach` does. The
+quiz's standings after a reveal are skipped; the podium ends the game at once,
+nothing archived.
+
 ## A room opened from a selection
 
 A host may open a room from a selection (`host:create { selectionId }`,

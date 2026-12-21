@@ -753,6 +753,15 @@ export interface ClientToServerEvents {
     },
     ack: (res: { pin: string }) => void,
   ) => void;
+  /**
+   * The host plays `quizId` alone (SPECIFICATIONS-SOLO): a closed room opens with them as
+   * its one participant, from this socket, and its first step starts at once. Answers as
+   * `player:join`; the page then follows it as a participant (`player:reconnect`).
+   */
+  'solo:start': (
+    p: { quizId: string },
+    ack: (res: { pin: string; sessionToken: string; playerId: string; nickname: string }) => void,
+  ) => void;
   /** Rebinde un hôte authentifié propriétaire à sa partie (reconnexion / 2ᵉ fenêtre de contrôle). */
   'host:attach': (p: { pin: string }, ack: (res: { ok: boolean }) => void) => void;
   'host:start': (p: { pin: string }) => void;
@@ -929,6 +938,11 @@ export interface SessionNotice {
    * recorded (capture and tracking then false too). Absent from older servers: true.
    */
   keepResults?: boolean;
+  /**
+   * A solo game (SPECIFICATIONS-SOLO): the host plays alone, at the auto pace, with no
+   * console; nothing is kept. Absent otherwise.
+   */
+  solo?: boolean;
 }
 
 /** The room waits for media before a step (a question, or the slide `slideIndex`), until `until`. */

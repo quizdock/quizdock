@@ -251,6 +251,8 @@ export class GameService {
       personalTracking?: boolean;
       pickOwnName?: boolean;
       participantAccess?: ParticipantAccess;
+      /** A solo game (SPECIFICATIONS-SOLO): auto pace, unlisted, nothing kept; see `createSoloSession`. */
+      solo?: boolean;
     },
   ): Promise<CreateSessionResult> {
     // Open access is the admin's to allow (#57): a client asking for it anyway is refused.
@@ -286,7 +288,10 @@ export class GameService {
       motion: liveMotionDefault(),
       audienceLanguage: '',
       selectionId: first ? dto.selectionId : '',
-      listed: listsLobbies(),
+      // A solo game is nobody else's to find.
+      listed: !dto.solo && listsLobbies(),
+      // Written for a solo room only: any other room's hash stays as it was.
+      ...(dto.solo ? { solo: true } : {}),
       hostName:
         (
           await this.prisma.user.findUnique({
@@ -299,14 +304,38 @@ export class GameService {
     const pipe = this.redis.multi();
     pipe.hset(gameKeys.room(pin), roomHash(room));
     pipe.expire(gameKeys.room(pin), GAME_TTL_S);
-    this.writeGame(pipe, gameId, snapshot, { mode: first?.mode ?? 'manual' });
-    // Index des parties en cours de l'hôte (reprise depuis le dashboard §6.2).
-    pipe.sadd(gameKeys.hostGames(hostUserId), pin);
-    pipe.expire(gameKeys.hostGames(hostUserId), GAME_TTL_S);
+    // Solo: the game runs on its own and keeps nothing (no archive, no rating).
+    this.writeGame(
+      pipe,
+      gameId,
+      snapshot,
+      dto.solo ? { mode: 'auto', keepResults: false } : { mode: first?.mode ?? 'manual' },
+    );
+    // Index des parties en cours de l'hôte (reprise depuis le dashboard §6.2). Not a
+    // solo game: it has no console to resume, its participant's device is its host.
+    if (!dto.solo) {
+      pipe.sadd(gameKeys.hostGames(hostUserId), pin);
+      pipe.expire(gameKeys.hostGames(hostUserId), GAME_TTL_S);
+    }
     if (room.listed) pipe.sadd(gameKeys.listedRooms(), pin);
     await pipe.exec();
 
     return { pin };
+  }
+
+  /**
+   * A solo game (SPECIFICATIONS-SOLO): a room of `quizId` with the host as its one
+   * participant, following from their device (`remote`: the whole question there),
+   * then closed to anyone else. The caller starts it.
+   */
+  async createSoloSession(
+    host: { id: string; displayName: string },
+    quizId: string,
+  ): Promise<JoinSessionResult> {
+    const { pin } = await this.createSession(host.id, { quizId, solo: true });
+    const joined = await this.joinSession(pin, host.displayName, host, undefined, 'remote');
+    await this.redis.hset(gameKeys.room(pin), roomHash({ joinLocked: true }));
+    return joined;
   }
 
   /**
@@ -453,7 +482,7 @@ export class GameService {
     pipe: ReturnType<RedisService['multi']>,
     gameId: GameId,
     snapshot: QuizSnapshot | null,
-    carried: Pick<GameFields, 'mode'> = { mode: 'manual' },
+    carried: Pick<GameFields, 'mode'> & { keepResults?: boolean } = { mode: 'manual' },
   ): void {
     const game: GameFields = {
       // No quiz yet: '' (the host picks one in the lobby).
@@ -477,7 +506,7 @@ export class GameService {
       slideIndex: -1,
       slideMediaStartAt: 0,
       slidePausedAt: 0,
-      keepResults: snapshot?.borrowed !== true,
+      keepResults: carried.keepResults !== false && snapshot?.borrowed !== true,
     };
     pipe.hset(gameKeys.game(gameId), gameHash(game));
     pipe.expire(gameKeys.game(gameId), GAME_TTL_S);
@@ -658,6 +687,7 @@ export class GameService {
       joinLocked: room.joinLocked,
       joinBaseUrl: room.joinBaseUrl,
       ...(room.selectionId ? { selectionId: room.selectionId } : {}),
+      ...(room.solo ? { solo: true } : {}),
     };
   }
 

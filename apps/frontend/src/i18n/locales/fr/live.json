@@ -519,6 +519,14 @@
       "question": "Nouvelle question : {{prompt}}",
       "saved": "Votre réponse est enregistrée.",
       "pending": "Votre réponse partira au retour de la connexion."
+    },
+    "solo": {
+      "done": "Quiz terminé",
+      "score": "Ton score : <b>{{score}} pts</b>",
+      "again": "Rejouer",
+      "back": "Retour à mes quiz",
+      "leaveTitle": "Arrêter la partie ?",
+      "leaveDescription": "La partie s’arrête ici et rien n’en est gardé."
     }
   },
   "reveal": {

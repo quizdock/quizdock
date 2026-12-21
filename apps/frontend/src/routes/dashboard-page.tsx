@@ -22,6 +22,7 @@ import {
   Sparkles,
   Trash2,
   Upload,
+  UserRound,
 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { isString, isStrings, useSessionState } from '@/lib/use-session-state';
@@ -75,7 +76,13 @@ export function DashboardPage() {
   const importQuiz = useQuizzesControllerImportQuiz();
   const navigate = useNavigate();
   const fileInput = useRef<HTMLInputElement>(null);
-  const { launch, isLaunching, error: launchError, dialog: launchDialog } = useLaunchSession();
+  const {
+    launch,
+    playAlone,
+    isLaunching,
+    error: launchError,
+    dialog: launchDialog,
+  } = useLaunchSession();
   const { copy, copying, copyError } = useCopyQuiz();
   // Un gestionnaire lit l'instance ; s'il n'anime pas, il ne crée, n'importe ni ne
   // présente rien. Un compte qui cumule garde tout (RG-14).
@@ -573,6 +580,16 @@ export function DashboardPage() {
                   status === 'archived' ? setPendingArchive(quiz) : void setStatus(quiz, status)
                 }
                 onDelete={() => setPendingDelete(quiz)}
+                // Whatever the host may present, they may play alone (SPECIFICATIONS-SOLO).
+                onPlayAlone={
+                  !managerOnly &&
+                  quiz.status === 'ready' &&
+                  quiz.questionCount > 0 &&
+                  (!readOnly || quiz.shared) &&
+                  !isLaunching
+                    ? () => void playAlone(quiz.id)
+                    : undefined
+                }
               />
             </span>
           );
@@ -728,18 +745,21 @@ function QuizFacts({ quiz, date }: { quiz: QuizDto; date: (iso: string) => strin
   );
 }
 
-/** A quiz card's ⋮: preview, history, archive or restore, then delete. */
+/** A quiz card's ⋮: play alone, preview, history, archive or restore, then delete. */
 function QuizMenu({
   quiz,
   own,
   onStatus,
   onDelete,
+  onPlayAlone,
 }: {
   quiz: QuizDto;
   /** The caller's own quiz: they may archive and delete it. */
   own: boolean;
   onStatus: (status: 'draft' | 'archived') => void;
   onDelete: () => void;
+  /** Absent when the caller may not play it (not ready, not theirs to present). */
+  onPlayAlone?: () => void;
 }) {
   const { t } = useTranslation(['dashboard', 'editor']);
   const navigate = useNavigate();
@@ -762,6 +782,17 @@ function QuizMenu({
     >
       {(close) => (
         <div className="flex min-w-48 flex-col">
+          {onPlayAlone ? (
+            <MenuItem
+              onClick={() => {
+                close();
+                onPlayAlone();
+              }}
+            >
+              <UserRound className="size-4" />
+              {t('playAlone')}
+            </MenuItem>
+          ) : null}
           <MenuItem
             onClick={() => {
               close();

@@ -64,6 +64,8 @@ export interface GameSocketData {
   pairingCode?: string;
   /** What the projection last said of its sound (`screen:audio`). */
   audio?: { unlocked: boolean; level: number };
+  /** A solo game's participant (SPECIFICATIONS-SOLO): this device stands for the host. */
+  soloHost?: boolean;
 }
 
 type GameServer = Server<ClientToServerEvents, ServerToClientEvents>;
@@ -151,6 +153,32 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
     if (meta) socket.emit('notice', noticeOf(meta));
     await this.engine.announceListing(pin);
     return { pin };
+  }
+
+  /**
+   * `solo:start` (SPECIFICATIONS-SOLO): the host plays `quizId` alone. The room opens
+   * closed, the host joins it as its participant from this socket, and the first step
+   * starts at once. Answers as `player:join` does, for the page to reconnect later.
+   */
+  @SubscribeMessage('solo:start')
+  async soloStart(
+    @ConnectedSocket() socket: GameSocket,
+    @MessageBody() payload: { quizId: string },
+  ): Promise<{ pin: string; sessionToken: string; playerId: string; nickname: string }> {
+    const host = this.requireHost(socket);
+    if (typeof payload?.quizId !== 'string') throw new WsException('validation');
+    const res = await this.game.createSoloSession(host, payload.quizId);
+    socket.data.pin = res.pin;
+    socket.data.playerId = res.playerId;
+    socket.data.soloHost = true;
+    await socket.join(res.pin);
+    await this.engine.start(res.pin, host.id);
+    return {
+      pin: res.pin,
+      sessionToken: res.sessionToken,
+      playerId: res.playerId,
+      nickname: res.nickname,
+    };
   }
 
   /**
@@ -382,6 +410,12 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
     socket.data.pin = session.pin;
     socket.data.playerId = session.playerId;
     await socket.join(session.pin);
+    // A solo game's participant is its host too: back, the host's grace ends, and a
+    // game frozen meanwhile resumes (SPECIFICATIONS-SOLO §2).
+    if (meta.solo) {
+      socket.data.soloHost = true;
+      await this.engine.onHostAttached(session.pin);
+    }
     this.server.to(screensRoom(session.pin)).emit('player:joined', {
       playerId: session.playerId,
       nickname: record.nickname,
@@ -884,11 +918,16 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
    * fenêtre de contrôle, délai de grâce puis `HOST_DISCONNECTED`.
    */
   async handleDisconnect(socket: GameSocket): Promise<void> {
-    const { pin, playerId, user, isHostControl } = socket.data;
+    const { pin, playerId, user, isHostControl, soloHost } = socket.data;
     if (pin && playerId) {
       await this.engine.handlePlayerDisconnect(pin, playerId).catch((err: Error) => {
         this.log.warn(`handlePlayerDisconnect ${pin}/${playerId}: ${err.message}`);
       });
+      if (soloHost) {
+        await this.engine.handleSoloDisconnect(pin).catch((err: Error) => {
+          this.log.warn(`handleSoloDisconnect ${pin}: ${err.message}`);
+        });
+      }
       return;
     }
     if (pin && isHostControl && user) {

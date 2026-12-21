@@ -189,6 +189,23 @@ export async function createSession(
 }
 
 /**
+ * The host plays `quizId` alone (SPECIFICATIONS-SOLO): the room opens with them as its
+ * participant, on a host socket, and the seat is kept as a player's, for the
+ * participant's page to follow it (`player:reconnect`) and come back after a reload.
+ */
+export async function startSolo(quizId: string): Promise<{ pin: string }> {
+  const s = await connectHost();
+  const res = await emitWithAckOrError<{
+    pin: string;
+    sessionToken: string;
+    playerId: string;
+    nickname: string;
+  }>(s, 'solo:start', { quizId });
+  savePlayerSession(res);
+  return { pin: res.pin };
+}
+
+/**
  * Joueur : rejoint la partie `pin`, renvoie le jeton de session + playerId.
  * **Réutilise le socket existant** (`ensureGameSocket`) — celui sur lequel le hook
  * a posé ses listeners : sinon le `player:join` partirait sur un 2ᵉ socket et la
