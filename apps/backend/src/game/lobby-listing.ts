@@ -12,3 +12,12 @@ export const LISTING_WATCHERS = 'lobby-listing';
 export function listsLobbies(): boolean {
   return settings.get(SETTINGS.LOBBY_LISTING) === 'listed';
 }
+
+/**
+ * Whether the home page lists the quizzes their hosts offer to play alone
+ * (`SOLO_LISTING=listed`, SPECIFICATIONS-SOLO). Back to `unlisted`, the list
+ * empties and a visitor can start none.
+ */
+export function listsSoloQuizzes(): boolean {
+  return settings.get(SETTINGS.SOLO_LISTING) === 'listed';
+}

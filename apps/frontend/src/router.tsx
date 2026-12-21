@@ -341,6 +341,17 @@ export const joinScreenRoute = createRoute({
   component: FollowScreenPage,
 });
 
+/**
+ * A quiz offered on the home page, to play alone (SPECIFICATIONS-SOLO): the same
+ * access rules as joining a lobby.
+ */
+export const playAloneRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/play/$quizId',
+  beforeLoad: requireAuthWhenOidc,
+  component: lazyRouteComponent(() => import('./routes/play-alone-page'), 'PlayAlonePage'),
+});
+
 /** The setup wizard of a fresh instance (SPECIFICATIONS-ADMIN §3.8): public, behind its token. */
 export const setupRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -467,6 +478,7 @@ export const routeTree = rootRoute.addChildren([
   joinRoute,
   joinWithPinRoute,
   joinScreenRoute,
+  playAloneRoute,
   ...legacyRedirects,
 ]);
 

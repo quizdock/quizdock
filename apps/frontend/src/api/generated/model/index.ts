@@ -338,6 +338,8 @@ export * from './slideDtoTextTone';
 export * from './slideDtoWaveformSize';
 export * from './slideDtoZones';
 export * from './slideDtoZonesColumnsItem';
+export * from './soloListingDto';
+export * from './soloListingDtoQuizzesItem';
 export * from './storeEntryDto';
 export * from './storeEntryDtoAuthor';
 export * from './storeEntryDtoFirst';

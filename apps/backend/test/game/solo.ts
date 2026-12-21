@@ -1,5 +1,7 @@
 import type { Socket } from 'socket.io-client';
 import type { SessionNotice } from '@quiz-dock/contracts';
+import { RedisService } from '../../src/redis/redis.service';
+import { SOLO_STARTS_MAX } from '../../src/game/solo-starts';
 import { type GameContext, nextEvent, settle, stateEvent } from '../game-harness';
 
 type QuestionStart = { startedAt: number; options: Array<{ id: string; text: string }> };
@@ -78,11 +80,78 @@ export function soloTests(ctx: GameContext): void {
     });
   });
 
-  it('needs a host', async () => {
+  it('a visitor plays no quiz that is not offered on the home page', async () => {
     const guest = connect();
-    expect(await guest.emitWithAck('solo:start', { quizId: ctx.quizId })).toMatchObject({
+    expect(
+      await guest.emitWithAck('solo:start', { quizId: ctx.quizId, nickname: 'Zoé' }),
+    ).toMatchObject({
       ok: false,
-      error: { code: 'host.auth_required' },
+      error: { code: 'quiz.not_found' },
     });
+  });
+
+  describe('offered on the home page (SOLO_LISTING)', () => {
+    const env = process.env;
+    let offeredId: string;
+    const listing = async () =>
+      (await (await fetch(`http://127.0.0.1:${ctx.h.port}/games/solo`)).json()) as {
+        listing: boolean;
+        quizzes: Array<{ id: string; title: string; questionCount: number; durationS: number }>;
+      };
+
+    beforeAll(async () => {
+      offeredId = (await ctx.h.seedQuiz({ title: 'Offered alone', soloListed: true })).id;
+    });
+    beforeEach(async () => {
+      const redis = ctx.h.app.get(RedisService);
+      for (const key of await redis.scanKeys('solo-starts:*')) await redis.del(key);
+    });
+    afterEach(() => {
+      process.env = env;
+    });
+
+    it('lists nothing, and lets no visitor in, while the instance lists none', async () => {
+      expect(await listing()).toEqual({ listing: false, quizzes: [] });
+      const guest = connect();
+      expect(
+        await guest.emitWithAck('solo:start', { quizId: offeredId, nickname: 'Zoé' }),
+      ).toMatchObject({
+        ok: false,
+        error: { code: 'quiz.not_found' },
+      });
+    });
+
+    it('lists the quizzes offered, and a visitor plays one under a nickname', async () => {
+      process.env = { ...env, SOLO_LISTING: 'listed' };
+      const { listing: on, quizzes } = await listing();
+      expect(on).toBe(true);
+      expect(quizzes.map((q) => q.id)).toEqual([offeredId]);
+      expect(quizzes[0]).toMatchObject({ title: 'Offered alone', questionCount: 1 });
+      expect(quizzes[0].durationS).toBeGreaterThan(0);
+
+      const guest = connect();
+      const first = nextEvent(guest, 'question:start');
+      const res = (await guest.emitWithAck('solo:start', {
+        quizId: offeredId,
+        nickname: 'Zoé',
+      })) as SoloStarted;
+      expect(res.nickname).toBe('Zoé');
+      await first;
+    });
+
+    it('counts the starts of an address', async () => {
+      process.env = { ...env, SOLO_LISTING: 'listed' };
+      const guest = connect();
+      for (let i = 0; i < SOLO_STARTS_MAX; i++) {
+        const res = await guest.emitWithAck('solo:start', { quizId: offeredId, nickname: `P${i}` });
+        expect(res).toHaveProperty('pin');
+      }
+      expect(
+        await guest.emitWithAck('solo:start', { quizId: offeredId, nickname: 'Again' }),
+      ).toMatchObject({
+        ok: false,
+        error: { code: 'solo.too_many_starts' },
+      });
+    }, 30_000);
   });
 }

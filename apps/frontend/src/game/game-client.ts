@@ -189,18 +189,22 @@ export async function createSession(
 }
 
 /**
- * The host plays `quizId` alone (SPECIFICATIONS-SOLO): the room opens with them as its
- * participant, on a host socket, and the seat is kept as a player's, for the
- * participant's page to follow it (`player:reconnect`) and come back after a reload.
+ * `quizId` played alone (SPECIFICATIONS-SOLO): the room opens with the caller as its
+ * participant, and the seat is kept as a player's, for the participant's page to
+ * follow it (`player:reconnect`) and come back after a reload. A host plays on a host
+ * socket; anyone else on a participant's, under `nickname` when no account names them.
  */
-export async function startSolo(quizId: string): Promise<{ pin: string }> {
-  const s = await connectHost();
+export async function startSolo(
+  quizId: string,
+  as: { host: true } | { host: false; nickname?: string } = { host: true },
+): Promise<{ pin: string }> {
+  const s = as.host ? await connectHost() : connectPlayer();
   const res = await emitWithAckOrError<{
     pin: string;
     sessionToken: string;
     playerId: string;
     nickname: string;
-  }>(s, 'solo:start', { quizId });
+  }>(s, 'solo:start', as.host || !as.nickname ? { quizId } : { quizId, nickname: as.nickname });
   savePlayerSession(res);
   return { pin: res.pin };
 }

@@ -33,6 +33,11 @@ export interface AppConfig {
   liveMotion?: boolean;
   /** A reveal's time in auto mode when its question sets none (`GAME_AUTO_ADVANCE_MS`), s. */
   autoAdvanceS?: number;
+  /**
+   * Whether the home page lists the quizzes offered to play alone (`SOLO_LISTING`,
+   * SPECIFICATIONS-SOLO): the editor then offers each quiz the choice.
+   */
+  soloListing?: boolean;
   /** The public demo counting its audience: where its pages send their time on page. */
   demoDurationUrl?: string;
   /** The instance's look (THEMING lot 2): absent from an older backend. */

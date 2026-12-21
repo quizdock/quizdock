@@ -525,6 +525,7 @@
       "score": "Ton score : <b>{{score}} pts</b>",
       "again": "Rejouer",
       "back": "Retour à mes quiz",
+      "home": "Retour à l’accueil",
       "leaveTitle": "Arrêter la partie ?",
       "leaveDescription": "La partie s’arrête ici et rien n’en est gardé."
     }

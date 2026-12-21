@@ -2986,6 +2986,32 @@
         ]
       }
     },
+    "/api/v1/games/solo": {
+      "get": {
+        "operationId": "GameController_solo",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SoloListingDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "games"
+        ]
+      }
+    },
     "/api/v1/games/join-addresses": {
       "get": {
         "operationId": "GameController_joinAddresses",
@@ -4202,6 +4228,9 @@
           "shared": {
             "type": "boolean"
           },
+          "soloListed": {
+            "type": "boolean"
+          },
           "editable": {
             "type": "boolean"
           },
@@ -4245,6 +4274,7 @@
           "license",
           "tags",
           "shared",
+          "soloListed",
           "createdAt",
           "updatedAt",
           "archivedAt"
@@ -4365,6 +4395,9 @@
           "shared": {
             "type": "boolean"
           },
+          "soloListed": {
+            "type": "boolean"
+          },
           "editable": {
             "type": "boolean"
           },
@@ -4469,6 +4502,7 @@
           "license",
           "tags",
           "shared",
+          "soloListed",
           "createdAt",
           "updatedAt",
           "archivedAt"
@@ -4713,6 +4747,9 @@
             }
           },
           "shared": {
+            "type": "boolean"
+          },
+          "soloListed": {
             "type": "boolean"
           },
           "editable": {
@@ -5951,6 +5988,7 @@
           "license",
           "tags",
           "shared",
+          "soloListed",
           "editable",
           "createdAt",
           "updatedAt",
@@ -6637,6 +6675,9 @@
             "nullable": true
           },
           "shared": {
+            "type": "boolean"
+          },
+          "soloListed": {
             "type": "boolean"
           },
           "tags": {
@@ -15810,6 +15851,66 @@
         "required": [
           "listing",
           "lobbies"
+        ]
+      },
+      "SoloListingDto": {
+        "type": "object",
+        "properties": {
+          "listing": {
+            "type": "boolean"
+          },
+          "quizzes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "coverMediaId": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "language": {
+                  "type": "string"
+                },
+                "questionCount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "durationS": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "ownerName": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "description",
+                "coverMediaId",
+                "language",
+                "questionCount",
+                "durationS",
+                "ownerName"
+              ]
+            }
+          }
+        },
+        "required": [
+          "listing",
+          "quizzes"
         ]
       },
       "JoinAddressesDto": {

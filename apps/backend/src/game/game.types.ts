@@ -311,6 +311,19 @@ export interface ListedLobby {
   participantAccess: ParticipantAccess;
 }
 
+/** A quiz the home page offers to play alone (`SOLO_LISTING`, SPECIFICATIONS-SOLO). */
+export interface ListedSoloQuiz {
+  id: string;
+  title: string;
+  description: string | null;
+  coverMediaId: string | null;
+  language: string;
+  questionCount: number;
+  /** Its length at the auto pace, estimated (s), as the library says it. */
+  durationS: number;
+  ownerName: string;
+}
+
 /** The room fields, as the game view (`GameMeta`) carries them. */
 export const ROOM_FIELDS = [
   'roomId',

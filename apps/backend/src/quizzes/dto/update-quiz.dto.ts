@@ -27,6 +27,8 @@ export const updateQuizSchema = z.object({
   license: z.enum(QUIZ_LICENSES).nullable().optional(),
   /** Shared with the instance's other hosts: read-only for them, to copy from. */
   shared: z.boolean().optional(),
+  /** Offered to play alone from the home page (SPECIFICATIONS-SOLO). */
+  soloListed: z.boolean().optional(),
   /** Replaces the whole list; duplicates are dropped. */
   tags: z
     .array(z.string().regex(TAG_RE).max(TAG_MAX_LENGTH))

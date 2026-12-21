@@ -515,6 +515,7 @@
       "score": "Your score: <b>{{score}} pts</b>",
       "again": "Play again",
       "back": "Back to my quizzes",
+      "home": "Back to the home page",
       "leaveTitle": "Stop the game?",
       "leaveDescription": "The game stops here and nothing of it is kept."
     }

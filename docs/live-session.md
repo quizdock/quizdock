@@ -33,7 +33,12 @@ a rating after a deletion is refused.
 ## A solo game
 
 A host may play a quiz alone (`solo:start { quizId }`, the same quizzes as
-`host:create`). The room opens with `solo` on its hash, unlisted, out of the host's
+`host:create`). With `SOLO_LISTING=listed`, a quiz its owner offers
+(`quiz.solo_listed`, ready, with a question) is listed on the home page
+(`GET /games/solo`) and anyone who may join a lobby plays it alone
+(`solo:start { quizId, nickname }`): the room is the owner's, open access under
+OIDC only where `ALLOW_ANONYMOUS_PARTICIPANTS` allows it. `SoloStarts` counts the
+starts of an address (20 a minute, `solo.too_many_starts`). The room opens with `solo` on its hash, unlisted, out of the host's
 games in progress, its game at the auto pace and `keepResults: false`; the host
 joins it as its one participant (`remote` presence, their display name), the room
 then closes (`joinLocked`) and the first step starts. The ack is `player:join`'s;

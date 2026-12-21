@@ -754,12 +754,14 @@ export interface ClientToServerEvents {
     ack: (res: { pin: string }) => void,
   ) => void;
   /**
-   * The host plays `quizId` alone (SPECIFICATIONS-SOLO): a closed room opens with them as
-   * its one participant, from this socket, and its first step starts at once. Answers as
+   * `quizId` played alone (SPECIFICATIONS-SOLO): a host's own (or shared) quiz, or one
+   * offered on the home page (`SOLO_LISTING`), for anyone who may join a lobby, under
+   * `nickname` when no account names them. A closed room opens with the caller as its
+   * one participant, from this socket, and its first step starts at once. Answers as
    * `player:join`; the page then follows it as a participant (`player:reconnect`).
    */
   'solo:start': (
-    p: { quizId: string },
+    p: { quizId: string; nickname?: string },
     ack: (res: { pin: string; sessionToken: string; playerId: string; nickname: string }) => void,
   ) => void;
   /** Rebinde un hôte authentifié propriétaire à sa partie (reconnexion / 2ᵉ fenêtre de contrôle). */

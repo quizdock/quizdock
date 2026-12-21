@@ -81,6 +81,7 @@ import { roomLabel } from '../game/room-components';
 import { useCountdown, useQuestionClock } from '../game/use-countdown';
 import { type GameView, useGameSession } from '../game/use-game-session';
 import { getAuthMode, isAuthenticated, rememberAfterLogin } from '../auth/auth-context';
+import { useRole } from '../auth/use-role';
 import { Spinner } from '@/components/ui/loading';
 import { capsOf } from '@/steps/step-caps';
 import { AnswerControl, PhoneReveal, answerModeLive } from '../game/answer-modes';
@@ -118,11 +119,6 @@ function trackingNotice(
  */
 export function PlayerPage() {
   const { pin } = useParams({ from: '/join/$pin' });
-  // Another PIN on the same page (a solo game played again): everything starts afresh.
-  return <PlayerRoom key={pin} pin={pin} />;
-}
-
-function PlayerRoom({ pin }: { pin: string }) {
   const session = useGameSession(pin, 'player');
   // Once in the game, the interface speaks the audience's language (#209).
   useAudienceLanguage(session.view.language, true);
@@ -174,6 +170,9 @@ function PlayerAnnouncer({ view }: { view: ReturnType<typeof useGameSession>['vi
 function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof useGameSession> }) {
   const { t } = useTranslation('live');
   const { view, socket, markJoined, markReady, showOnScreen } = session;
+  // A solo game leads back where it came from: a host's quizzes, or the home page.
+  const { isHost } = useRole();
+  const soloHome = isHost ? '/quizzes' : '/';
   const [nickname, setNickname] = useState(() => loadPlayerSession()?.nickname ?? loadNickname());
   const [joining, setJoining] = useState(false);
   // Asked only when the quiz plays sound: a remote player then gets it on their device.
@@ -385,7 +384,10 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
     setError(null);
     setJoining(true);
     try {
-      const { pin: next } = await startSolo(quizId);
+      const { pin: next } = await startSolo(
+        quizId,
+        isHost ? { host: true } : { host: false, nickname: nickname.trim() || undefined },
+      );
       await navigate({ to: '/join/$pin', params: { pin: next } });
     } catch (err) {
       setError(err instanceof Error ? err.message : t('player.joinFailed'));
@@ -489,7 +491,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
                 clearPlayerSession();
                 disconnectGame();
                 // A solo game was the host's: back to their quizzes, not to a PIN form.
-                void navigate({ to: view.solo ? '/quizzes' : '/join' });
+                void navigate({ to: view.solo ? soloHome : '/join' });
               }}
             />
           </>,
@@ -803,8 +805,8 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
               {t('player.solo.again')}
             </Button>
           ) : null}
-          <Link to="/quizzes" className={cn(buttonVariants({ variant: 'outline' }), 'w-full')}>
-            {t('player.solo.back')}
+          <Link to={soloHome} className={cn(buttonVariants({ variant: 'outline' }), 'w-full')}>
+            {t(isHost ? 'player.solo.back' : 'player.solo.home')}
           </Link>
         </div>
       </>,

@@ -1,6 +1,8 @@
 import { randomBytes, randomInt } from 'node:crypto';
 import { liveMotionDefault } from './live-motion';
-import { listsLobbies } from './lobby-listing';
+import { listsLobbies, listsSoloQuizzes } from './lobby-listing';
+import { DURATION_STEP_SELECT, quizDurationS, timingsOf } from '../quizzes/quiz-duration';
+import { settings } from '../admin/settings/settings.service';
 import {
   BadRequestException,
   ConflictException,
@@ -39,6 +41,7 @@ import {
   type PlayerPeek,
   type PlayerPresence,
   type RoomSoundsSettings,
+  SETTINGS,
   themeWithUrls,
 } from '@quiz-dock/contracts';
 import { type MediaAsset, Prisma, QuizStatus } from '@prisma/client';
@@ -66,6 +69,7 @@ import type {
   GameFields,
   GameMeta,
   ListedLobby,
+  ListedSoloQuiz,
   PlayerRecord,
   PlayerScore,
   QuizSnapshot,
@@ -324,18 +328,79 @@ export class GameService {
   }
 
   /**
-   * A solo game (SPECIFICATIONS-SOLO): a room of `quizId` with the host as its one
+   * A solo game (SPECIFICATIONS-SOLO): a room of `quizId` with `player` as its one
    * participant, following from their device (`remote`: the whole question there),
    * then closed to anyone else. The caller starts it.
+   *
+   * A quiz offered on the home page (`soloListed`, while `SOLO_LISTING=listed`) is
+   * anyone's to play who may join a lobby: the room is its owner's, and a visitor
+   * without an account gets in under OIDC only where open games are allowed. Any
+   * other quiz is a host's own, or shared with them, as for `host:create`.
    */
   async createSoloSession(
-    host: { id: string; displayName: string },
+    player: { id: string; displayName: string } | null,
     quizId: string,
+    opts: { host: boolean; nickname?: string },
   ): Promise<JoinSessionResult> {
-    const { pin } = await this.createSession(host.id, { quizId, solo: true });
-    const joined = await this.joinSession(pin, host.displayName, host, undefined, 'remote');
+    const offered = listsSoloQuizzes()
+      ? await this.prisma.quiz.findFirst({
+          where: { id: quizId, soloListed: true, status: QuizStatus.ready },
+          select: { ownerId: true },
+        })
+      : null;
+    const hostUserId = offered?.ownerId ?? (opts.host && player ? player.id : null);
+    if (!hostUserId) throw new NotFoundException('quiz.not_found');
+    // A visitor without an account where accounts are the rule: open games only.
+    let participantAccess: ParticipantAccess = 'account';
+    if (isOidcMode() && !player) {
+      if (!allowsAnonymousParticipants()) throw new UnauthorizedException('auth.required');
+      participantAccess = 'open';
+    }
+    const { pin } = await this.createSession(hostUserId, {
+      quizId,
+      solo: true,
+      participantAccess,
+    });
+    const name = opts.nickname ?? player?.displayName ?? '';
+    const joined = await this.joinSession(pin, name, player, undefined, 'remote');
     await this.redis.hset(gameKeys.room(pin), roomHash({ joinLocked: true }));
     return joined;
+  }
+
+  /**
+   * The quizzes the home page offers to play alone (`SOLO_LISTING`, SPECIFICATIONS-SOLO):
+   * ready, with a question, their host's choice. Nothing while the instance lists none.
+   */
+  async listedSoloQuizzes(): Promise<ListedSoloQuiz[]> {
+    if (!listsSoloQuizzes()) return [];
+    const rows = await this.prisma.quiz.findMany({
+      where: { soloListed: true, status: QuizStatus.ready, questionCount: { gt: 0 } },
+      orderBy: { updatedAt: 'desc' },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        coverMediaId: true,
+        language: true,
+        questionCount: true,
+        mediaTailS: true,
+        owner: { select: { displayName: true } },
+        steps: { select: DURATION_STEP_SELECT },
+      },
+    });
+    const autoAdvanceMs = settings.get(SETTINGS.GAME_AUTO_ADVANCE_MS);
+    return rows.map(({ owner, steps, mediaTailS, ...quiz }) => {
+      const { questions, slides } = timingsOf(steps);
+      return {
+        ...quiz,
+        ownerName: owner.displayName,
+        durationS: quizDurationS(questions, slides, {
+          readMs: settings.get(SETTINGS.GAME_READ_DELAY_MS),
+          tailS: mediaTailS,
+          autoAdvanceS: autoAdvanceMs ? Math.round(autoAdvanceMs / 1000) : null,
+        }),
+      };
+    });
   }
 
   /**

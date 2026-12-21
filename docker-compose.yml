@@ -123,6 +123,8 @@ services:
       ALLOW_ANONYMOUS_PARTICIPANTS: ${ALLOW_ANONYMOUS_PARTICIPANTS:-false}
       # The home page lists the open lobbies, joined in one click.
       LOBBY_LISTING: ${LOBBY_LISTING:-unlisted}
+      # The home page lists the quizzes their hosts offer to play alone.
+      SOLO_LISTING: ${SOLO_LISTING:-unlisted}
     depends_on:
       postgres:
         condition: service_healthy

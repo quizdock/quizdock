@@ -43,6 +43,7 @@ import {
 } from '../auth/oidc/session-cookie';
 import { clientIp } from '../common/trust-proxy';
 import { PinAttempts } from './pin-attempts';
+import { SoloStarts } from './solo-starts';
 import { WsExceptionFilter } from './ws-exception.filter';
 import { slideTitle } from './snapshot';
 import { isAnswerValue } from './scoring';
@@ -90,6 +91,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
     private readonly game: GameService,
     private readonly engine: GameEngine,
     private readonly pins: PinAttempts,
+    private readonly soloStarts: SoloStarts,
   ) {}
 
   /**
@@ -156,23 +158,34 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
   }
 
   /**
-   * `solo:start` (SPECIFICATIONS-SOLO): the host plays `quizId` alone. The room opens
-   * closed, the host joins it as its participant from this socket, and the first step
-   * starts at once. Answers as `player:join` does, for the page to reconnect later.
+   * `solo:start` (SPECIFICATIONS-SOLO): `quizId` played alone. A host plays any quiz
+   * they may present; anyone who may join a lobby plays a quiz offered on the home
+   * page, under `nickname` when no account names them. The room opens closed, the
+   * caller joins it as its participant from this socket, and the first step starts at
+   * once. Answers as `player:join` does, for the page to reconnect later. Starts are
+   * counted per address.
    */
   @SubscribeMessage('solo:start')
   async soloStart(
     @ConnectedSocket() socket: GameSocket,
-    @MessageBody() payload: { quizId: string },
+    @MessageBody() payload: { quizId: string; nickname?: string },
   ): Promise<{ pin: string; sessionToken: string; playerId: string; nickname: string }> {
-    const host = this.requireHost(socket);
     if (typeof payload?.quizId !== 'string') throw new WsException('validation');
-    const res = await this.game.createSoloSession(host, payload.quizId);
+    if (payload.nickname !== undefined && typeof payload.nickname !== 'string') {
+      throw new WsException('validation');
+    }
+    const user = socket.data.user ?? null;
+    await this.soloStarts.take(ipOf(socket));
+    const res = await this.game.createSoloSession(user, payload.quizId, {
+      host: !!user && isHost(user.roles),
+      nickname: payload.nickname,
+    });
     socket.data.pin = res.pin;
     socket.data.playerId = res.playerId;
     socket.data.soloHost = true;
     await socket.join(res.pin);
-    await this.engine.start(res.pin, host.id);
+    const meta = await this.game.getMeta(res.pin);
+    if (meta) await this.engine.start(res.pin, meta.hostUserId);
     return {
       pin: res.pin,
       sessionToken: res.sessionToken,

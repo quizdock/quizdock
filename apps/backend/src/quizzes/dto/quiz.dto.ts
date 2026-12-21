@@ -24,6 +24,8 @@ export const quizSchema = z.object({
   tags: z.array(z.string()),
   /** Shared with the instance's other hosts (read-only for them, to copy from). */
   shared: z.boolean(),
+  /** Offered to play alone from the home page (SPECIFICATIONS-SOLO, `SOLO_LISTING`). */
+  soloListed: z.boolean(),
   /** Whether the caller may edit it: theirs. Absent on the answers that do not say. */
   editable: z.boolean().optional(),
   /** Nom du propriétaire — un quiz d'un autre (partagé, ou la vue d'un gestionnaire, RG-14). */
