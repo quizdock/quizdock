@@ -7,7 +7,8 @@
 > It refines the step types of [SPECIFICATIONS-STEP-MODEL.md](./SPECIFICATIONS-STEP-MODEL.md) §3 and answers its
 > open question §11 (where third-party code may run).
 
-Status: **draft** (2026-12-22). Direction validated; the library is chosen by a prototype (§9, lot P). Lot 0 done.
+Status: **draft** (2026-12-22). Direction validated. Lot 0 done; lot P (the prototype) passed, verdict in
+`prototypes/qti/README.md`, on the `proto/qti` branch.
 
 ---
 
@@ -146,7 +147,7 @@ rest and says it cannot be presented (condition 2).
 | Lot | Contents |
 |---|---|
 | 0 | **Done** (2026-12-22): the inventory (§10); the backend's guard test against a type's name |
-| P | **Prototype, which decides the library.** Four interactions: multiple choice, order, match, hotspot. For each: import an item's XML, validate it, grade in Node without a DOM, render in React, an invalid attempt refused, and a check that nothing of the key reaches the client. On a branch, thrown away or kept by its verdict. Candidate: QFlowLearn `@longsightgroup/qti3-core` (MIT, TypeScript, no runtime dependency, Node scoring, 0.14.0 on 2026-12-21; one company, no 1EdTech certification claimed) |
+| P | **Passed** (2026-12-22, `prototypes/qti/`): the four interactions validate, grade in Node, refuse an invalid answer, render in React and leak nothing; the library does not check answers against their interaction, the adapter does. **Prototype, which decides the library.** Four interactions: multiple choice, order, match, hotspot. For each: import an item's XML, validate it, grade in Node without a DOM, render in React, an invalid attempt refused, and a check that nothing of the key reaches the client. On a branch, thrown away or kept by its verdict. Candidate: QFlowLearn `@longsightgroup/qti3-core` (MIT, TypeScript, no runtime dependency, Node scoring, 0.14.0 on 2026-12-21; one company, no 1EdTech certification claimed) |
 | 1 | The adapter's interface in the contracts (parse, validate, safe view, score), its implementation, the conformance matrix started; the engine grades today's questions through items generated from their rows (no data change) |
 | 2 | Storage: the item as the source of truth, the migration and its `down.sql`; the credit in `answer_log`; bundle and snapshot versions |
 | 3 | Live contract: the safe view at the start, answers by response declaration, the reveal and the distribution by response; screens keyed by interaction |
