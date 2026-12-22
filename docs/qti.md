@@ -1,0 +1,113 @@
+# QTI 3: how answers are graded
+
+Every question is graded by a **QTI 3** engine (1EdTech Question & Test Interoperability), behind an adapter of
+QuizDock's own. The design and the lots to come are in
+[SPECIFICATIONS-ANSWER-MODEL.md](../specifications/SPECIFICATIONS-ANSWER-MODEL.md); this page says what the code
+does today.
+
+Today the items are **written from the question's rows** each time an answer is graded: nothing is stored as QTI
+yet, the database, the bundle, the snapshot and the live payloads are unchanged.
+
+## The border
+
+| Where | What |
+|---|---|
+| `packages/contracts/src/qti.ts` | the adapter's types: `QtiRuntime` (`validate`, `candidateView`, `score`), `CandidateItem`, `QtiScore`, `QtiIssue`, `QtiResponseValue` |
+| `apps/backend/src/qti/qti-runtime.ts` | `qtiRuntime`: the engine QuizDock grades with |
+| `apps/backend/src/qti/qflowlearn-runtime.ts` | its implementation, **the only file that imports the library** |
+| `apps/backend/src/qti/question-item.ts` | today's questions as QTI items (`questionItem`), an answer as the item's response (`responseOf`) |
+| `apps/backend/src/qti/quizdock-operators.ts` | QuizDock's custom operators and its text rules (normalising, typos) |
+| `apps/backend/src/game/scoring.ts` | `creditFor`: the question's item, graded by `qtiRuntime.score` |
+
+`qti-border.spec.ts` fails if any other file of the backend, the contracts or the frontend imports the library.
+
+## The library
+
+[`@longsightgroup/qti3-core`](https://github.com/QFlowLearn/qti3) (QFlowLearn, MIT), pinned to **0.14.0**: parsing,
+validation, the candidate-safe XML, response checks and response processing, in Node, without a DOM or a network
+(the standard templates are built in).
+
+- **It ships ES modules with an `import` condition only.** A pnpm patch
+  (`patches/@longsightgroup__qti3-core@0.14.0.patch`, declared in `pnpm-workspace.yaml`) adds a `default` condition,
+  so the CommonJS backend loads it through Node's `require(esm)`, and a top-level `types`, for TypeScript's `node`
+  resolution. Jest turns it into CommonJS, as it does `jose` (`apps/backend/jest.config.js`). The Dockerfiles copy
+  `patches/` before installing.
+- **Upgrading it**: change the pinned version, redo the patch (`pnpm patch`, `pnpm patch-commit`), and run
+  `src/qti` and `src/game/scoring.spec.ts`. The patch goes once the package exports a `require` or `default`
+  condition.
+
+## Items from questions
+
+`questionItem` writes one item per question, by its answer mode and capabilities (never its type's name):
+
+| Today's type | Interaction | Response | Response processing |
+|---|---|---|---|
+| single choice, true or false, image choice (one) | `qti-choice-interaction`, `max-choices="1"` | single identifier | `match_correct` |
+| multiple choice, image choice (several) | `qti-choice-interaction`, `max-choices="0"` | multiple identifier | `match_correct`; `partial`: `map_response`, +1 per right option, −1 per wrong one, lower bound 0 |
+| ordering | `qti-order-interaction` | ordered identifier | `match_correct`; `partial`: +1 per position where `qti-index` of the response matches the correct one's |
+| text input | `qti-text-entry-interaction` | single string | `qti-member` of `quizdock.normalize(RESPONSE)` among the normalised accepted answers; `lenient`: else `quizdock.nearMember` |
+| numeric | `qti-text-entry-interaction` | single float | `qti-equal` with the correct response, `absolute` tolerance (or `exact`) |
+| poll | `qti-choice-interaction` | single identifier | none: no correct response |
+
+- An option's QTI identifier is `C_` + its id: a QTI identifier may not start with a digit, a ULID may.
+- Texts (the prompt, the options) are written as escaped text, a picture option as an `img`.
+- A draft without a key (no right option, no target, no accepted answer) gets no correct response and no
+  processing: it grades nothing.
+- `closest` (numeric) ranks the room at the reveal, outside QTI (`rankClosest`); its item only says whether an
+  answer is exact.
+
+## Grading
+
+`qtiRuntime.score(item, { RESPONSE })`:
+
+1. **Checks the response** against its declaration and its interaction with the library's
+   `validateQtiResponseVariables` (cardinality, base type, a known choice, minimum and maximum, a complete order, a
+   pair's direction, `match-max`), then refuses a choice given twice (QTI lets a `multiple` container repeat a
+   value; the screens never send one). A refused response earns nothing (`accepted: false`).
+2. **Runs the response processing**, QuizDock's custom operators registered by their class.
+3. **Gives the credit**: the item's `SCORE` over the `SCORE` its correct response earns, clamped to 0..1. One rule
+   for every processing; the points, the speed, the hint and the streak then apply to it as before
+   ([scoring.md](scoring.md)).
+
+Parsed items are kept by their XML (256 at most, the oldest dropped first): a question is parsed once, not once per
+answer.
+
+## Custom operators
+
+QTI does not say how QuizDock compares texts. Two `qti-custom-operator`s, under QuizDock's classes, say it:
+
+| Class | Takes | Gives |
+|---|---|---|
+| `quizdock.normalize` | a text | the text without accents nor case, spaces collapsed and trimmed (`normalizeAnswer`) |
+| `quizdock.nearMember` | a normalised text, a list of texts | whether it is within 1 edit of one of them (5 letters or fewer), 2 beyond |
+
+Another engine leaves an operator it does not know to NULL: such an item graded elsewhere earns nothing.
+
+## The conformance matrix
+
+What QuizDock does with each QTI part. A **yes** is proved by a test (`apps/backend/src/qti/*.spec.ts`); a lot of
+the [specification](../specifications/SPECIFICATIONS-ANSWER-MODEL.md) fills the rest.
+
+| Interaction | Import | Validate | Render (live) | Grade on the server | Export without loss |
+|---|---|---|---|---|---|
+| `qti-choice-interaction` (single, multiple, pictures) | no | yes | no¹ | yes | no |
+| `qti-order-interaction` | no | yes | no¹ | yes | no |
+| `qti-text-entry-interaction` (string, float) | no | yes | no¹ | yes | no |
+| `qti-match-interaction` | no | yes | no | yes | no |
+| `qti-hotspot-interaction` | no | yes | no | yes | no |
+
+¹ The live screens draw today's questions from their rows, not from the item: rendering from the candidate view
+comes with the live contract (lot 3).
+
+| Response processing | Grade on the server |
+|---|---|
+| `match_correct` | yes |
+| `map_response` | yes |
+| `map_response_point` | not tested |
+| conditions with `qti-match`, `qti-index`, `qti-member`, `qti-equal` (tolerance), `qti-sum` | yes |
+| `quizdock.normalize`, `quizdock.nearMember` | yes |
+| an unknown custom operator | NULL, as QTI says |
+
+**The candidate view** (`candidateView`) is built from the library's candidate-safe XML alone (no correct response,
+mapping nor processing): the tests check, for the four interactions and today's fourteen presets, that nothing of
+the key reaches it and that the options keep the author's order.

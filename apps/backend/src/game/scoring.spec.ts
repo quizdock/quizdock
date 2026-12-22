@@ -1,13 +1,12 @@
 import { OptionColor, OptionShape, PointsMode, QuestionType } from '@quiz-dock/contracts';
 import type { AnswerValue, SnapshotOption, SnapshotQuestion } from './game.types';
+import { editDistance, lenientMatch } from '../qti/quizdock-operators';
 import {
   basePointsFor,
   creditFor,
-  editDistance,
   gradeAnswer,
   isAnswerValue,
   isDeferred,
-  lenientMatch,
   rankClosest,
   scoreAnswer,
   streakBonus,

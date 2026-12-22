@@ -7,8 +7,8 @@
 > It refines the step types of [SPECIFICATIONS-STEP-MODEL.md](./SPECIFICATIONS-STEP-MODEL.md) §3 and answers its
 > open question §11 (where third-party code may run).
 
-Status: **draft** (2026-12-22). Direction validated. Lot 0 done; lot P (the prototype) passed, verdict in
-`prototypes/qti/README.md`, on the `proto/qti` branch.
+Status: **draft** (2026-12-22). Direction validated. Lots 0, P and 1 done: every question is graded by the QTI
+engine through the adapter ([docs/qti.md](../docs/qti.md), with the conformance matrix).
 
 ---
 
@@ -119,7 +119,7 @@ What QTI does not say, said explicitly, never hidden in a standard element:
 
 ## 7. The conformance matrix
 
-QuizDock keeps its own matrix, in `docs/` once built: a library's conformance does not make the integration's. For
+QuizDock keeps its own matrix, in [docs/qti.md](../docs/qti.md): a library's conformance does not make the integration's. For
 each QTI interaction, and each processing template:
 
 | Interaction | Import | Validate | Render (live) | Grade on the server | Export without loss |
@@ -147,8 +147,8 @@ rest and says it cannot be presented (condition 2).
 | Lot | Contents |
 |---|---|
 | 0 | **Done** (2026-12-22): the inventory (§10); the backend's guard test against a type's name |
-| P | **Passed** (2026-12-22, `prototypes/qti/`): the four interactions validate, grade in Node, refuse an invalid answer, render in React and leak nothing; the library does not check answers against their interaction, the adapter does. **Prototype, which decides the library.** Four interactions: multiple choice, order, match, hotspot. For each: import an item's XML, validate it, grade in Node without a DOM, render in React, an invalid attempt refused, and a check that nothing of the key reaches the client. On a branch, thrown away or kept by its verdict. Candidate: QFlowLearn `@longsightgroup/qti3-core` (MIT, TypeScript, no runtime dependency, Node scoring, 0.14.0 on 2026-12-21; one company, no 1EdTech certification claimed) |
-| 1 | The adapter's interface in the contracts (parse, validate, safe view, score), its implementation, the conformance matrix started; the engine grades today's questions through items generated from their rows (no data change) |
+| P | **Passed** (2026-12-22; the prototype is in the history, commit 246f388b, its items kept as the runtime's tests): the four interactions validate, grade in Node, refuse an invalid answer (the library's `validateQtiResponseVariables`; QuizDock adds only a choice given twice), render in React and leak nothing. **Prototype, which decides the library.** Four interactions: multiple choice, order, match, hotspot. For each: import an item's XML, validate it, grade in Node without a DOM, render in React, an invalid attempt refused, and a check that nothing of the key reaches the client. On a branch, thrown away or kept by its verdict. Candidate: QFlowLearn `@longsightgroup/qti3-core` (MIT, TypeScript, no runtime dependency, Node scoring, 0.14.0 on 2026-12-21; one company, no 1EdTech certification claimed) |
+| 1 | **Done** (2026-12-22): the adapter's border in the contracts (`qti.ts`), its implementation (`apps/backend/src/qti/`), today's eight types written as items and graded through it, the existing scoring tests passing unchanged. The adapter's interface in the contracts (parse, validate, safe view, score), its implementation, the conformance matrix started; the engine grades today's questions through items generated from their rows (no data change) |
 | 2 | Storage: the item as the source of truth, the migration and its `down.sql`; the credit in `answer_log`; bundle and snapshot versions |
 | 3 | Live contract: the safe view at the start, answers by response declaration, the reveal and the distribution by response; screens keyed by interaction |
 | 4 | Editor: fields by interaction, writing the item; QTI package import and export |

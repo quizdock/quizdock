@@ -1,7 +1,9 @@
 # Scoring
 
 How an answer earns points (`apps/backend/src/game/scoring.ts`, pure functions
-covered by golden tests).
+covered by golden tests). Whether an answer is right, and its share of credit, is
+graded by the QTI 3 engine on the question's item ([qti.md](qti.md)); the points
+below apply to that credit.
 
 ## Base
 
