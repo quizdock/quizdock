@@ -429,6 +429,40 @@ describe('scoring variants', () => {
       ['far', 6, 100, false],
     ]);
   });
+
+  it('grades a lone answer by its relative error, never as the first of one', () => {
+    const q = question({
+      type: QuestionType.Numeric,
+      scoring: 'closest',
+      numericValue: 1000,
+      numericTolerance: 0,
+    });
+    const alone = (answer: number) => rankClosest(q, [{ key: 'me', answer }])[0];
+    expect(alone(1000)).toMatchObject({ rank: 1, points: 1000, exact: true });
+    expect(alone(960).points).toBe(750); // 4 % off
+    expect(alone(1050).points).toBe(750); // 5 % off, the step's bound
+    expect(alone(920).points).toBe(500);
+    expect(alone(800).points).toBe(300);
+    expect(alone(500).points).toBe(100);
+    // A text beside it is left out: the number is still alone.
+    expect(
+      rankClosest(q, [
+        { key: 'me', answer: 500 },
+        { key: 't', answer: 'x' },
+      ])[0].points,
+    ).toBe(100);
+  });
+
+  it('gives a lone answer to a target of 0 the tail unless within the tolerance', () => {
+    const q = question({
+      type: QuestionType.Numeric,
+      scoring: 'closest',
+      numericValue: 0,
+      numericTolerance: 1,
+    });
+    expect(rankClosest(q, [{ key: 'me', answer: 1 }])[0].points).toBe(1000);
+    expect(rankClosest(q, [{ key: 'me', answer: 2 }])[0].points).toBe(100);
+  });
 });
 
 // ─── image_choice: scored as the choice it is ─────────────────────────────────
