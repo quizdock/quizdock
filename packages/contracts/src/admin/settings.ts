@@ -404,6 +404,18 @@ export const SETTINGS = {
     applies: 'next-room',
     overridable: true,
   }),
+  SOLO_LISTING: define({
+    key: 'SOLO_LISTING',
+    description:
+      'Whether the home page lists, under the open lobbies, the quizzes their hosts offer to play alone, started in one click by any visitor allowed to join a lobby: `listed`. Each host chooses, quiz by quiz, in its settings; a solo game keeps nothing. `unlisted`: none is listed, and a visitor cannot start one.',
+    category: 'access',
+    criticality: 'C3',
+    schema: oneOf(['unlisted', 'listed'] as const, (raw) => raw.trim().toLowerCase()),
+    accepts: '`unlisted` · `listed`',
+    default: 'unlisted' as 'unlisted' | 'listed',
+    applies: 'live',
+    overridable: true,
+  }),
   OIDC_ISSUER: define({
     key: 'OIDC_ISSUER',
     description:

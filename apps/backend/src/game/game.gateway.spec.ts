@@ -8,6 +8,7 @@ import { roomTests } from '../../test/game/room';
 import { sharedPlayTests } from '../../test/game/shared-play';
 import { selectionTests } from '../../test/game/selection';
 import { slideMediaTests } from '../../test/game/slide-media';
+import { soloTests } from '../../test/game/solo';
 import { timingTests } from '../../test/game/timing';
 
 /**
@@ -40,4 +41,5 @@ describe('GameGateway (intégration socket)', () => {
   describe('shared play', () => sharedPlayTests(ctx));
   describe('selection', () => selectionTests(ctx));
   describe('slide media', () => slideMediaTests(ctx));
+  describe('solo', () => soloTests(ctx));
 });

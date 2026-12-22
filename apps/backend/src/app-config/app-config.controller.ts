@@ -1,3 +1,4 @@
+import { listsSoloQuizzes } from '../game/lobby-listing';
 import { access, readFile } from 'node:fs/promises';
 import { liveMotionDefault } from '../game/live-motion';
 import { demoStatsTarget } from '../demo/demo-stats';
@@ -56,6 +57,8 @@ export class AppConfigController {
       feedbackUrl,
       liveMotion,
       autoAdvanceS,
+      // Quizzes offered to play alone from the home page: the editor offers the choice.
+      ...(listsSoloQuizzes() ? { soloListing: true } : {}),
       // The instance's look (THEMING lot 2), applied by every page before it draws.
       ...(this.look ? { look: await this.look.resolved() } : {}),
     });

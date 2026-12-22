@@ -273,5 +273,8 @@
     "name_invalid": "Le nom d’un réglage fait de 1 à 60 caractères.",
     "name_taken": "Un de vos réglages porte déjà ce nom.",
     "not_found": "Ce réglage de musique n’existe plus."
+  },
+  "solo": {
+    "too_many_starts": "Trop de parties solo lancées depuis cette adresse. Réessayez dans une minute."
   }
 }

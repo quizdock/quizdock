@@ -479,6 +479,7 @@ export class QuizzesService {
         license: dto.license,
         tags: dto.tags,
         shared: dto.shared,
+        soloListed: dto.soloListed,
       },
     });
     // A replaced or dropped cover leaves with its file, unless something else holds it.

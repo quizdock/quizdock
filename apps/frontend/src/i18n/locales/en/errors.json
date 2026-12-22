@@ -281,5 +281,8 @@
     "name_invalid": "A setting’s name takes 1 to 60 characters.",
     "name_taken": "A setting of yours already has this name.",
     "not_found": "This music setting no longer exists."
+  },
+  "solo": {
+    "too_many_starts": "Too many solo games started from this address. Try again in a minute."
   }
 }

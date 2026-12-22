@@ -7,12 +7,13 @@ import { GameEngine } from './game.engine';
 import { GameGateway } from './game.gateway';
 import { GameStateModule } from './game-state.module';
 import { PinAttempts } from './pin-attempts';
+import { SoloStarts } from './solo-starts';
 import { SessionArchiveService } from './session-archive.service';
 
 // PrismaModule / RedisModule sont @Global → injectables sans réimport.
 @Module({
   imports: [AuthModule, UsersModule, MediaModule, GameStateModule],
   controllers: [GameController],
-  providers: [GameGateway, GameEngine, SessionArchiveService, PinAttempts],
+  providers: [GameGateway, GameEngine, SessionArchiveService, PinAttempts, SoloStarts],
 })
 export class GameModule {}

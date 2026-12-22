@@ -6,6 +6,7 @@ import type { GameEngine } from './game.engine';
 import { GameGateway, type GameSocketData } from './game.gateway';
 import type { GameService } from './game.service';
 import type { PinAttempts } from './pin-attempts';
+import type { SoloStarts } from './solo-starts';
 
 /**
  * `player:join` at the gateway: the socket's account goes to the service, which
@@ -40,6 +41,7 @@ describe('GameGateway.playerJoin', () => {
       game as unknown as GameService,
       engine as unknown as GameEngine,
       limiter as unknown as PinAttempts,
+      {} as SoloStarts,
     );
     gateway.server = { to: () => ({ emit: jest.fn() }) } as never;
     const socket = {

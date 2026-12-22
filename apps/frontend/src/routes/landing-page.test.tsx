@@ -106,7 +106,7 @@ describe('LandingPage — the open lobbies (LOBBY_LISTING)', () => {
       },
     ]);
     renderApp('/');
-    expect(await screen.findByRole('heading', { name: 'Salons ouverts' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Salons en direct' })).toBeInTheDocument();
     const first = screen.getByRole('link', { name: /Salon de Ada/ });
     expect(first).toHaveAttribute('href', '/join/482913');
     expect(first).toHaveTextContent('En attente');
@@ -129,7 +129,7 @@ describe('LandingPage — the open lobbies (LOBBY_LISTING)', () => {
     mockApi([{ path: '/games/listed', body: { listing: false, lobbies: [] } }]);
     renderApp('/');
     expect(await screen.findByText(/Rejoindre un salon/i)).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Salons ouverts' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Salons en direct' })).toBeNull();
   });
 });
 

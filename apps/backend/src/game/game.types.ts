@@ -203,6 +203,11 @@ export interface RoomMeta {
   selectionId?: string;
   /** Listed on the home page (`LOBBY_LISTING`); the host takes it off, or back, at any time. */
   listed: boolean;
+  /**
+   * A solo game (SPECIFICATIONS-SOLO): the host is its one participant, with no console;
+   * that participant's device stands for the host. Absent on older rooms: false.
+   */
+  solo?: boolean;
 }
 
 /** The room's game sounds as kept: the host's choices (media ids) and their URLs. */
@@ -306,6 +311,19 @@ export interface ListedLobby {
   participantAccess: ParticipantAccess;
 }
 
+/** A quiz the home page offers to play alone (`SOLO_LISTING`, SPECIFICATIONS-SOLO). */
+export interface ListedSoloQuiz {
+  id: string;
+  title: string;
+  description: string | null;
+  coverMediaId: string | null;
+  language: string;
+  questionCount: number;
+  /** Its length at the auto pace, estimated (s), as the library says it. */
+  durationS: number;
+  ownerName: string;
+}
+
 /** The room fields, as the game view (`GameMeta`) carries them. */
 export const ROOM_FIELDS = [
   'roomId',
@@ -326,6 +344,7 @@ export const ROOM_FIELDS = [
   'audienceLanguage',
   'selectionId',
   'listed',
+  'solo',
 ] as const;
 
 /**
@@ -357,6 +376,8 @@ export interface GameMeta {
   participantAccess: ParticipantAccess;
   /** Closed to new participants by the host (reconnections still get in). */
   joinLocked: boolean;
+  /** A solo game (SPECIFICATIONS-SOLO), from the room. */
+  solo?: boolean;
   /**
    * `questionStartedAt − mediaStartAt` for the current question, null when it plays
    * nothing: kept as a distance so a pause, which moves `questionStartedAt`, moves
@@ -509,6 +530,7 @@ export function noticeOf(
     | 'participantAccess'
     | 'joinLocked'
     | 'keepResults'
+    | 'solo'
   >,
 ): SessionNotice {
   // A game that keeps nothing captures and tracks nothing, whatever the room chose.
@@ -520,5 +542,6 @@ export function noticeOf(
     participantAccess: meta.participantAccess,
     joinLocked: meta.joinLocked,
     keepResults,
+    ...(meta.solo ? { solo: true } : {}),
   };
 }

@@ -712,7 +712,10 @@ export class GameEngine {
   ): Promise<void> {
     if (!step) {
       const meta = await this.currentMeta(ref);
-      if (meta) await this.toPodium(ref, meta);
+      if (!meta) return;
+      await this.toPodium(ref, meta);
+      // A solo game ends there: nobody waits for a next quiz, and it keeps nothing.
+      if (meta.solo) await this.end(ref.pin, meta.hostUserId);
       return;
     }
     if (stepHasPlayback(snapshot, step) && (await this.waitForMedia(ref, snapshot, step))) return;
@@ -1125,7 +1128,8 @@ export class GameEngine {
     }
     const snapshot = await this.requireSnapshot(meta.id, pin);
     // What follows in the step, by its type: the quiz's standings after an answer shown.
-    if (phaseAfter(snapshot, position) === 'standings') {
+    // Not in a solo game: one participant has no one to be ranked against.
+    if (phaseAfter(snapshot, position) === 'standings' && !meta.solo) {
       await this.toStandings(ref, meta, snapshot);
       return;
     }
@@ -1779,13 +1783,22 @@ export class GameEngine {
     this.server.to(pin).emit('game:mode', this.buildModePayload(meta));
   }
 
-  /** Compte les sockets de **contrôle hôte** encore présents dans la room (mono-instance v1). */
+  /**
+   * Compte les sockets de **contrôle hôte** encore présents dans la room (mono-instance v1).
+   * In a solo game, its participant's device counts as one (SPECIFICATIONS-SOLO §2).
+   */
   private async countHostSockets(pin: string, hostUserId: string): Promise<number> {
     const sockets = await this.server.in(pin).fetchSockets();
     return sockets.filter((s) => {
-      const d = s.data as { isHostControl?: boolean; user?: { id?: string } };
-      return d.isHostControl === true && d.user?.id === hostUserId;
+      const d = s.data as { isHostControl?: boolean; soloHost?: boolean; user?: { id?: string } };
+      return d.soloHost === true || (d.isHostControl === true && d.user?.id === hostUserId);
     }).length;
+  }
+
+  /** A solo game's device gone: it stood for the host, so the host's grace starts. */
+  async handleSoloDisconnect(pin: string): Promise<void> {
+    const meta = await this.game.getMeta(pin);
+    if (meta?.solo) await this.handleHostDisconnect(pin, meta.hostUserId);
   }
 
   /** `host:end` : termine la partie (tout état → ENDED) et invalide le PIN (§7). */
