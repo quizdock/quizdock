@@ -199,14 +199,15 @@ response's parameters, the editor showing them as today.
 | 5 | Proof: one new interaction built only from the parts, `hotspot` (a `point` response, a `zone` key) or `match` |
 | Later | Interactions brought by extensions (SPECIFICATIONS-PLUGINS, once its display slots are in place) |
 
-## 11. Open questions
+## 11. To come (decided 2026-12-22)
 
-- **Should a response have several parts?** A choice with a free "other" field needs two (an identifier and a text);
-  STEP-MODEL §3 accepted the risk of leaving it out. QTI allows several declarations per item. Left out until a type
-  needs it.
-- **Should an extension ever run its own grading code on the server?** The operators cover what can be compared; a
-  grading they cannot express would need third-party code, sandboxed (WebAssembly) and turned on by the
-  administrator. Not built; the expression model leaves room for it as one more operator. To reopen when an
-  extension needs it.
+- **A response in several parts**, as QTI allows several declarations per item: a choice with a free "other" field
+  needs two (an identifier and a text); STEP-MODEL §3 had accepted the risk of leaving it out. For a later
+  specification, when a type needs it.
+- **Third-party grading code on the server**, sandboxed (WebAssembly) and turned on by the administrator, for a
+  grading the operators cannot express. Not now; the expression model leaves room for it as one more operator.
+
+## 12. Open questions
+
 - **Which absolute scale does a lone `rank` answer get?** The share by relative error, its steps and whether the
   tolerance widens them: to set with the numeric scoring (SPECIFICATIONS.md §5).
