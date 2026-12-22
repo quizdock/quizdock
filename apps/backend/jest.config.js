@@ -4,13 +4,18 @@ const { availableParallelism } = require('node:os');
 module.exports = {
   preset: 'ts-jest',
   testEnvironment: 'node',
-  // jose ships ES modules only (from v6): ts-jest turns them into CommonJS for the tests.
-  // The built server needs nothing: Node loads them through require(esm).
+  // jose and the QTI engine ship ES modules only: ts-jest turns them into CommonJS for the
+  // tests. The built server needs nothing: Node loads them through require(esm).
   transform: {
     '^.+\\.ts$': 'ts-jest',
-    '/jose/.+\\.js$': ['ts-jest', { tsconfig: { allowJs: true }, diagnostics: false }],
+    '/(jose|@longsightgroup/qti3-core)/.+\\.js$': [
+      'ts-jest',
+      { tsconfig: { allowJs: true }, diagnostics: false },
+    ],
   },
-  transformIgnorePatterns: ['/node_modules/(?!(\\.pnpm/jose@[^/]+/node_modules/)?jose/)'],
+  transformIgnorePatterns: [
+    '/node_modules/(?!(\\.pnpm/(jose|@longsightgroup\\+qti3-core)@[^/]+/node_modules/)?(jose|@longsightgroup/qti3-core)/)',
+  ],
   rootDir: 'src',
   testRegex: '.*\\.spec\\.ts$',
   moduleNameMapper: {

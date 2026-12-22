@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma, type Quiz, QuizStatus, SessionStatus } from '@prisma/client';
-import { SETTINGS } from '@quiz-dock/contracts';
+import { SETTINGS, capabilitiesOf } from '@quiz-dock/contracts';
 import { isManager, type RoleSet } from '../auth/roles';
 import { livePinOf } from '../game/game.keys';
 import { type ArchivedOption, readArchivedSnapshot } from '../game/snapshot-version';
@@ -609,7 +609,7 @@ function renderAnswer(
     return i >= 0 ? label(i) : id;
   };
   if (Array.isArray(value)) {
-    const sep = question?.type === 'ordering' ? ' → ' : ', ';
+    const sep = capabilitiesOf(question?.type ?? '').answerMode === 'order' ? ' → ' : ', ';
     return value.map((v) => (typeof v === 'string' ? optText(v) : String(v))).join(sep);
   }
   if (typeof value === 'string') {

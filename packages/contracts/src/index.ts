@@ -15,6 +15,7 @@ export * from './media-sniff';
 export * from './preferences';
 export * from './question-media';
 export * from './question-content';
+export * from './qti';
 export * from './quiz-terms';
 export * from './quiz-duration';
 export * from './room-music';

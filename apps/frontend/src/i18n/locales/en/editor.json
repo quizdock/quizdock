@@ -323,7 +323,7 @@
       },
       "text_input": {
         "standard": "Exact match, once case and accents are set aside.",
-        "lenient": "Tolerate typos: one edit up to 5 letters, two beyond (after case/accent normalisation)."
+        "lenient": "Tolerate typos: none up to 3 letters, one edit up to 5, two beyond (after case/accent normalisation)."
       },
       "numeric": {
         "standard": "Within the tolerance counts as right; points scale with speed.",
