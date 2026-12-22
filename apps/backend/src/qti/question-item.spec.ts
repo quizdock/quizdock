@@ -1,5 +1,5 @@
 import { OptionColor, OptionShape, QuestionType, type Scoring } from '@quiz-dock/contracts';
-import type { SnapshotOption, SnapshotQuestion } from '../game/game.types';
+import type { AnswerValue, SnapshotOption, SnapshotQuestion } from '../game/game.types';
 import { questionItem, RESPONSE, responseOf } from './question-item';
 import { qtiRuntime } from './qti-runtime';
 
@@ -172,17 +172,83 @@ describe('today’s questions as QTI 3 items', () => {
     );
   });
 
-  it('a draft without a key grades nothing, and breaks nothing', () => {
-    for (const q of [
-      question({ options: three([]) }),
-      question({ type: QuestionType.Ordering, options: three([]) }),
-      question({ type: QuestionType.TextInput }),
-      question({ type: QuestionType.Numeric }),
-    ]) {
+  it.each<[string, SnapshotQuestion, AnswerValue]>([
+    ['a single choice', question({ options: three([]) }), ids[0]],
+    [
+      'a multiple choice',
+      question({ type: QuestionType.MultipleChoice, options: three([]) }),
+      [ids[0]],
+    ],
+    [
+      'a partial multiple choice',
+      question({
+        type: QuestionType.MultipleChoice,
+        scoring: 'partial' as Scoring,
+        options: three([]),
+      }),
+      [ids[0]],
+    ],
+    ['an ordering', question({ type: QuestionType.Ordering, options: three([]) }), ids],
+    ['a text', question({ type: QuestionType.TextInput }), 'x'],
+    ['a number', question({ type: QuestionType.Numeric }), 1],
+  ])(
+    'a draft without a key, %s: a fitting answer is taken and grades nothing',
+    (_label, q, answer) => {
       const xml = questionItem(q)!;
       expect(qtiRuntime.validate(xml).ok).toBe(true);
-      const answer = q.options.length ? q.options.map((o) => o.id) : 'x';
-      expect(qtiRuntime.score(xml, { [RESPONSE]: responseOf(q, answer) }).credit).toBe(0);
-    }
+      // No key, no processing: nothing in the item can grade.
+      expect(xml).not.toContain('qti-correct-response');
+      expect(xml).not.toContain('qti-response-processing');
+      expect(qtiRuntime.score(xml, { [RESPONSE]: responseOf(q, answer) })).toMatchObject({
+        accepted: true,
+        credit: 0,
+      });
+    },
+  );
+
+  it.each([' ', '\n\t ', '\u0007\u001B', ''])(
+    'a prompt with nothing to read (%j) still gives a gradable item',
+    (prompt) => {
+      const q = question({ prompt, options: three([1]) });
+      const xml = questionItem(q)!;
+      expect(qtiRuntime.validate(xml).ok).toBe(true);
+      expect(qtiRuntime.score(xml, { [RESPONSE]: responseOf(q, ids[1]) }).credit).toBe(1);
+    },
+  );
+
+  it('an accepted answer that normalises to nothing accepts nothing, the others still do', () => {
+    const q = question({
+      type: QuestionType.TextInput,
+      acceptedAnswersNormalized: ['', 'paris'],
+    });
+    const xml = questionItem(q)!;
+    expect(qtiRuntime.score(xml, { [RESPONSE]: 'Paris' }).credit).toBe(1);
+    expect(qtiRuntime.score(xml, { [RESPONSE]: 'Lyon' }).credit).toBe(0);
+    // Nothing but empty ones: no key at all.
+    const none = question({ type: QuestionType.TextInput, acceptedAnswersNormalized: [''] });
+    expect(questionItem(none)).not.toContain('qti-response-processing');
+  });
+
+  it('shows an image choice’s pictures on its choices, a typed question in the item’s text', () => {
+    const image = qtiRuntime.candidateView(
+      questionItem(question({ type: QuestionType.ImageChoice, options: pictures([2]) }))!,
+    ).item!;
+    expect(image.interactions[0].picture).toBeUndefined();
+    expect(image.interactions[0].choices.map((c) => c.picture)).toEqual([
+      { src: '/media/0.webp', alt: 'Picture 0' },
+      { src: '/media/1.webp', alt: 'Picture 1' },
+      { src: '/media/2.webp', alt: 'Picture 2' },
+    ]);
+    const text = qtiRuntime.candidateView(
+      questionItem(
+        question({
+          type: QuestionType.TextInput,
+          prompt: 'Capital of France?',
+          acceptedAnswersNormalized: ['paris'],
+        }),
+      )!,
+    ).item!;
+    expect(text.interactions[0]).toMatchObject({ kind: 'textEntry', prompt: '' });
+    expect(text.text).toBe('Capital of France?');
   });
 });

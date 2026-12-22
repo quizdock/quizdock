@@ -52,7 +52,9 @@ validation, the candidate-safe XML, response checks and response processing, in 
 - An option's QTI identifier is `C_` + its id: a QTI identifier may not start with a digit, a ULID may.
 - Texts (the prompt, the options) are written as escaped text, a picture option as an `img`.
 - A draft without a key (no right option, no target, no accepted answer) gets no correct response and no
-  processing: it grades nothing.
+  processing: it grades nothing. An accepted answer that normalises to nothing (a lone accent) is left out.
+- The item's title is the prompt, or the question's id when the prompt holds nothing to read (QTI refuses a blank
+  title). Characters XML cannot hold (control characters, lone surrogates) are dropped from every text.
 - `closest` (numeric) ranks the room at the reveal, outside QTI (`rankClosest`); its item only says whether an
   answer is exact.
 
@@ -62,8 +64,9 @@ validation, the candidate-safe XML, response checks and response processing, in 
 
 1. **Checks the response** against its declaration and its interaction with the library's
    `validateQtiResponseVariables` (cardinality, base type, a known choice, minimum and maximum, a complete order, a
-   pair's direction, `match-max`), then refuses a choice given twice (QTI lets a `multiple` container repeat a
-   value; the screens never send one). A refused response earns nothing (`accepted: false`).
+   pair's direction, `match-max`), then adds two refusals of QuizDock's own: a choice given twice (QTI lets a
+   `multiple` container repeat a value) and a number given as a text (QTI would read `"0.8"` as a float, and the
+   processing then fails on it). A refused response earns nothing (`accepted: false`).
 2. **Runs the response processing**, QuizDock's custom operators registered by their class.
 3. **Gives the credit**: the item's `SCORE` over the `SCORE` its correct response earns, clamped to 0..1. One rule
    for every processing; the points, the speed, the hint and the streak then apply to it as before
@@ -96,8 +99,7 @@ the [specification](../specifications/SPECIFICATIONS-ANSWER-MODEL.md) fills the 
 | `qti-match-interaction` | no | yes | no | yes | no |
 | `qti-hotspot-interaction` | no | yes | no | yes | no |
 
-¹ The live screens draw today's questions from their rows, not from the item: rendering from the candidate view
-comes with the live contract (lot 3).
+¹ The live screens draw today's questions from their rows, not from the item.
 
 | Response processing | Grade on the server |
 |---|---|
@@ -110,4 +112,7 @@ comes with the live contract (lot 3).
 
 **The candidate view** (`candidateView`) is built from the library's candidate-safe XML alone (no correct response,
 mapping nor processing): the tests check, for the four interactions and today's fourteen presets, that nothing of
-the key reaches it and that the options keep the author's order.
+the key reaches it and that the options keep the author's order. It gives each interaction its prompt, its choices
+(a picture choice with its picture, a match's two sides, a hotspot's areas on the interaction's picture) and the
+number of choices the engine allows, QTI's defaults applied; the question of a text entry, which has no prompt of
+its own, is in the item's `text`. No screen reads it yet.

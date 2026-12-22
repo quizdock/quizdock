@@ -26,12 +26,14 @@ const choiceId = (optionId: string) => `C_${optionId}`;
  * author's text that carried one would make the item unreadable, and every answer to it
  * worthless. They go; a participant could not type them anyway.
  */
-// eslint-disable-next-line no-control-regex -- these are the control characters XML forbids
+/* eslint-disable no-control-regex -- these are the control characters XML forbids */
 const NOT_XML =
   /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+/* eslint-enable no-control-regex */
 
+const clean = (s: string) => s.replace(NOT_XML, '');
 const escapeText = (s: string) =>
-  s.replace(NOT_XML, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  clean(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escapeAttr = (s: string) => escapeText(s).replace(/"/g, '&quot;');
 
 const value = (baseType: string, v: string) =>
@@ -53,6 +55,12 @@ interface Parts {
   processing?: { template: string } | { rules: string };
 }
 
+/**
+ * An item's title, which QTI requires: the prompt, or the question's id when the prompt
+ * holds nothing to read (a question that is only a media, a prompt of spaces).
+ */
+const title = (q: SnapshotQuestion) => clean(q.prompt).trim() || q.id;
+
 function item(q: SnapshotQuestion, p: Parts): string {
   const correct = p.correct.length
     ? `<qti-correct-response>${p.correct.map((v) => `<qti-value>${escapeText(v)}</qti-value>`).join('')}</qti-correct-response>`
@@ -72,7 +80,7 @@ function item(q: SnapshotQuestion, p: Parts): string {
       : `<qti-response-processing>${p.processing.rules}</qti-response-processing>`;
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    `<qti-assessment-item xmlns="${NS}" identifier="Q_${escapeAttr(q.id)}" title="${escapeAttr(q.prompt || q.id)}" adaptive="false" time-dependent="false">`,
+    `<qti-assessment-item xmlns="${NS}" identifier="Q_${escapeAttr(q.id)}" title="${escapeAttr(title(q))}" adaptive="false" time-dependent="false">`,
     `<qti-response-declaration identifier="${RESPONSE}" cardinality="${p.cardinality}" base-type="${p.baseType}">${correct}${mapping}</qti-response-declaration>`,
     '<qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>',
     `<qti-item-body>${p.body}</qti-item-body>`,
@@ -92,7 +100,7 @@ const choices = (q: SnapshotQuestion) =>
   q.options
     .map(
       (o) =>
-        `<qti-simple-choice identifier="${choiceId(o.id)}">${choiceContent(o)}</qti-simple-choice>`,
+        `<qti-simple-choice identifier="${escapeAttr(choiceId(o.id))}">${choiceContent(o)}</qti-simple-choice>`,
     )
     .join('');
 
@@ -101,9 +109,14 @@ function pickItem(q: SnapshotQuestion, caps: Capabilities, scoring: Scoring): st
   const right = q.options.filter((o) => o.isCorrect).map((o) => choiceId(o.id));
   const several = caps.severalRight;
   const body = `<qti-choice-interaction response-identifier="${RESPONSE}" max-choices="${several ? 0 : 1}">${prompt(q)}${choices(q)}</qti-choice-interaction>`;
-  // A poll has no key: its answers are counted, never graded.
-  if (!caps.graded) {
-    return item(q, { cardinality: 'single', baseType: 'identifier', correct: [], body });
+  // A poll has no key, nor a draft without a right option: answers counted, never graded.
+  if (!caps.graded || right.length === 0) {
+    return item(q, {
+      cardinality: several ? 'multiple' : 'single',
+      baseType: 'identifier',
+      correct: [],
+      body,
+    });
   }
   if (!several) {
     return item(q, {
@@ -167,7 +180,9 @@ const entry = `<p><qti-text-entry-interaction response-identifier="${RESPONSE}"/
  * `lenient` takes one within a typo or two (`quizdock.nearMember`).
  */
 function textItem(q: SnapshotQuestion, scoring: Scoring): string {
-  const accepted = q.acceptedAnswersNormalized;
+  // An accepted answer that normalises to nothing (a lone accent) accepts nothing: QTI
+  // reads an empty text as no value, and the first one left is the declared key.
+  const accepted = q.acceptedAnswersNormalized.map(clean).filter((t) => t !== '');
   const normalized = `<qti-custom-operator class="${QUIZDOCK_OPERATORS.normalize}">${variable}</qti-custom-operator>`;
   const texts = `<qti-multiple>${accepted.map((t) => value('string', t)).join('')}</qti-multiple>`;
   const near =

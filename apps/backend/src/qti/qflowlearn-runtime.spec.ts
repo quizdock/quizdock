@@ -168,6 +168,48 @@ describe('the QTI runtime’s border', () => {
         <qti-set-outcome-value identifier="SCORE"><qti-base-value base-type="float">1</qti-base-value></qti-set-outcome-value>
       </qti-response-if></qti-response-condition></qti-response-processing>`,
     );
-    expect(qti.score(xml, { RESPONSE: 'LIGHTHOUSE' }).score).toBe(0);
+    // Taken and graded to nothing, the correct response included: not a refusal.
+    expect(qti.score(xml, { RESPONSE: 'LIGHTHOUSE' })).toMatchObject({
+      accepted: true,
+      score: 0,
+      maxScore: 0,
+      credit: 0,
+    });
+  });
+
+  it('says the limit the engine enforces: one choice when the item writes none', () => {
+    const xml = itemXml('hotspot').replace(' max-choices="1"', '');
+    expect(qti.candidateView(xml).item!.interactions[0].maxChoices).toBe(1);
+    expect(qti.score(xml, { RESPONSE: 'LIGHTHOUSE' }).credit).toBe(1);
+    // An order places its three choices; a match takes what it writes.
+    expect(qti.candidateView(itemXml('order')).item!.interactions[0].maxChoices).toBe(3);
+    expect(qti.candidateView(itemXml('match')).item!.interactions[0].maxChoices).toBe(3);
+  });
+
+  it('reports a warning once, the item still valid', () => {
+    const xml = itemXml('hotspot').replace(
+      '<qti-item-body>',
+      '<qti-item-body><div class="qti-layout-row"><div class="qti-layout-col13">x</div></div>',
+    );
+    const v = qti.validate(xml);
+    expect(v.ok).toBe(true);
+    expect(v.issues.map((i) => [i.severity, i.code])).toEqual([
+      ['warning', 'item.sharedVocabulary.layoutColumnInvalid'],
+    ]);
+  });
+
+  it('takes a number as a number: a text for a float is refused before any grading', () => {
+    const xml = itemXml('hotspot')
+      .replace('base-type="identifier"', 'base-type="float"')
+      .replace('<qti-value>LIGHTHOUSE</qti-value>', '<qti-value>0.8</qti-value>')
+      .replace(
+        /<qti-hotspot-interaction[\s\S]*<\/qti-hotspot-interaction>/,
+        '<p><qti-text-entry-interaction response-identifier="RESPONSE"/></p>',
+      );
+    expect(qti.validate(xml).ok).toBe(true);
+    expect(qti.score(xml, { RESPONSE: 0.8 }).credit).toBe(1);
+    const asText = qti.score(xml, { RESPONSE: '0.8' });
+    expect(asText).toMatchObject({ accepted: false, credit: 0 });
+    expect(asText.issues.map((i) => i.code)).toEqual(['response.baseType']);
   });
 });

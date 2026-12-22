@@ -19,6 +19,8 @@ export interface QtiIssue {
 export interface CandidateChoice {
   id: string;
   text: string;
+  /** Its picture, when its content is one (its `text` is then the picture's alternative). */
+  picture?: { src: string; alt: string };
   /** A match's side: 0 the sources, 1 the targets. */
   set?: 0 | 1;
   /** A hotspot's area on its interaction's picture, in the picture's coordinates. */
@@ -33,10 +35,15 @@ export interface CandidateInteraction {
   /** The response declaration's cardinality and base type, as QTI says them. */
   cardinality: string;
   baseType: string;
+  /** Its own prompt; empty for an interaction set in the item's text (a text entry). */
   prompt: string;
-  /** At most this many choices or associations; 0: no limit. */
+  /**
+   * At most this many choices or associations, QTI's defaults applied (an order: the
+   * choices it places); 0: no limit.
+   */
   maxChoices: number;
   choices: CandidateChoice[];
+  /** The picture it is answered on (a hotspot's); none for an interaction without one. */
   picture?: { src: string; width: number; height: number; alt: string };
 }
 
@@ -47,6 +54,8 @@ export interface CandidateInteraction {
 export interface CandidateItem {
   id: string;
   title: string;
+  /** The body's text, flattened: where an interaction without a prompt has its question. */
+  text: string;
   interactions: CandidateInteraction[];
 }
 

@@ -1,9 +1,10 @@
 import {
   buildQtiDeliverySafeXml,
   createItemSession,
+  maximumAllowedResponses,
   parseQtiXml,
-  validateAssessmentItem,
   validateQtiResponseVariables,
+  type QtiContentNode,
   type QtiCustomOperatorRegistry,
   type QtiDiagnostic,
   type QtiDocument,
@@ -82,46 +83,83 @@ function maxScoreOf(parsed: Parsed, doc: QtiDocument): number {
 
 /** Base types whose containers name choices: one cannot be given twice. */
 const CHOSEN = new Set(['identifier', 'pair', 'directedPair']);
+const NUMERIC = new Set(['float', 'integer']);
+
+const refusal = (code: string, message: string): QtiIssue => ({ code, severity: 'error', message });
 
 /**
- * QuizDock's own check on top of QTI's: a choice picked twice is refused. A QTI
- * `multiple` container may repeat a value, and `map_response` counts it once; the
- * screens never send one, so a repeat is a client's error.
+ * QuizDock's own checks on top of QTI's, on what its screens never send:
+ * - a choice picked twice: a QTI `multiple` container may repeat a value, and
+ *   `map_response` counts it once;
+ * - a number given as a text: QTI reads "0.8" as a float, the response processing then
+ *   fails on it. At this border a number is a number.
  */
-function repeats(doc: QtiDocument, responses: Record<string, QtiResponseValue>): QtiIssue[] {
+function ownIssues(doc: QtiDocument, responses: Record<string, QtiResponseValue>): QtiIssue[] {
   return doc.item.responseDeclarations.flatMap((d) => {
     const value = responses[d.identifier];
-    if (!Array.isArray(value) || !CHOSEN.has(d.baseType ?? '')) return [];
-    if (new Set(value.map(String)).size === value.length) return [];
-    return [
-      {
-        code: 'response.repeated',
-        severity: 'error' as const,
-        message: `${d.identifier} gives the same value twice.`,
-      },
-    ];
+    if (value === null || value === undefined) return [];
+    const values = Array.isArray(value) ? value : [value];
+    if (NUMERIC.has(d.baseType ?? '') && values.some((v) => typeof v !== 'number')) {
+      return [refusal('response.baseType', `${d.identifier} takes numbers, not texts.`)];
+    }
+    if (CHOSEN.has(d.baseType ?? '') && new Set(values.map(String)).size !== values.length) {
+      return [refusal('response.repeated', `${d.identifier} gives the same value twice.`)];
+    }
+    return [];
   });
 }
 
+/** Interactions answered on a picture of their own: the others have none. */
+const GRAPHIC = new Set([
+  'hotspot',
+  'selectPoint',
+  'graphicOrder',
+  'graphicAssociate',
+  'graphicGapMatch',
+  'positionObject',
+]);
+
+const withPicture = <T>(p: T | undefined) => (p ? { picture: p } : {});
+
+/** A choice's picture: the first image of its content. */
+function pictureOf(
+  content: readonly QtiContentNode[] | undefined,
+): { src: string; alt: string } | undefined {
+  for (const node of content ?? []) {
+    if (node.kind !== 'element') continue;
+    if (node.qtiName === 'img' && node.attributes.src) {
+      return { src: node.attributes.src, alt: node.attributes.alt ?? '' };
+    }
+    const inner = pictureOf(node.children);
+    if (inner) return inner;
+  }
+  return undefined;
+}
+
 function interactionOf(i: QtiInteraction): CandidateInteraction {
-  const picture = i.object
-    ? {
-        src: i.object.data ?? '',
-        width: Number(i.object.width ?? 0),
-        height: Number(i.object.height ?? 0),
-        alt: i.object.text.trim(),
-      }
-    : undefined;
+  // The picture an interaction is answered on. A choice interaction's `object` is its
+  // first choice's image, which is the choice's own.
+  const stage =
+    i.object && GRAPHIC.has(i.type)
+      ? {
+          src: i.object.data ?? '',
+          width: Number(i.object.width ?? 0),
+          height: Number(i.object.height ?? 0),
+          alt: i.object.text.trim(),
+        }
+      : undefined;
   return {
     kind: i.type,
     responseId: i.responseIdentifier ?? '',
     cardinality: i.responseCardinality ?? '',
     baseType: i.responseBaseType ?? '',
     prompt: i.prompt ?? '',
-    maxChoices: Number(i.attributes['max-choices'] ?? i.attributes['max-associations'] ?? 0),
+    // The limit the engine enforces, QTI's defaults included (one choice when none is written).
+    maxChoices: maximumAllowedResponses(i) ?? 0,
     choices: i.choices.map((c) => ({
       id: c.identifier,
       text: c.text.trim(),
+      ...withPicture(pictureOf(c.content)),
       ...(c.role === 'matchSource' ? { set: 0 as const } : {}),
       ...(c.role === 'matchTarget' ? { set: 1 as const } : {}),
       ...(c.role === 'hotspot'
@@ -133,7 +171,7 @@ function interactionOf(i: QtiInteraction): CandidateInteraction {
           }
         : {}),
     })),
-    ...(picture ? { picture } : {}),
+    ...withPicture(stage),
   };
 }
 
@@ -147,10 +185,9 @@ const refused = (found: QtiIssue[]): QtiScore => ({
 
 export const qflowlearnRuntime: QtiRuntime = {
   validate(xml) {
+    // Parsing validates the item too: its diagnostics are the whole verdict.
     const parsed = parse(xml);
-    if (!parsed.doc) return { ok: false, issues: parsed.issues };
-    const all = [...parsed.issues, ...issues(validateAssessmentItem(parsed.doc).diagnostics)];
-    return { ok: !hasError(all), issues: all };
+    return { ok: !!parsed.doc && !hasError(parsed.issues), issues: parsed.issues };
   },
 
   candidateView(xml) {
@@ -166,6 +203,7 @@ export const qflowlearnRuntime: QtiRuntime = {
     const view: CandidateItem = {
       id: item.identifier,
       title: item.title ?? '',
+      text: item.bodyText.trim(),
       interactions: item.interactions.map(interactionOf),
     };
     return { ok: true, issues: found, item: view };
@@ -178,7 +216,7 @@ export const qflowlearnRuntime: QtiRuntime = {
     // The response checked against its declaration and its interaction first: a value
     // outside them is refused, never graded.
     const checked = validateQtiResponseVariables({ item: doc.item, responses });
-    const found = [...issues(checked.diagnostics), ...repeats(doc, responses)];
+    const found = [...issues(checked.diagnostics), ...ownIssues(doc, responses)];
     if (hasError(found)) return refused(found);
     const session = createItemSession(doc, undefined, { customOperators: operators });
     for (const [id, value] of Object.entries(responses)) {
