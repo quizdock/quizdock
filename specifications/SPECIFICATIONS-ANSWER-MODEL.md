@@ -147,9 +147,14 @@ response's parameters, the editor showing them as today.
 - **The choices** keep a table (today `answer_option`), generalised: its set, its content, its media (one foreign key,
   so the media usage keeps reading one slot), the interaction's presentation. `is_correct` and
   `correct_order_index` leave it for the key.
-- **The answer key** in its own column or table, apart from the configuration, so the API and the bundle can treat
-  the secret apart. `accepted_answer` either becomes part of it or stays as the `text` key's rows (its `normalized`
-  index serves the lookups): to decide (§11).
+- **The answer key** is one JSON column of its own (`step.answer_key`, JSONB), apart from the configuration, so the
+  API and the bundle treat the secret apart. It is validated by the response's JSON Schema; that the values it cites
+  exist (a choice's id, a pair's two ids) is checked at the step's boundary on every save, like today's "one right
+  option ticked" (STEP-MODEL §2: the step is the aggregate). Decided 2026-12-22, over rows: a key takes the
+  response's shape (a point, zones, pairs, a sequence), which rows would need a table per shape to hold; the grading
+  reads the frozen snapshot in memory, never the database.
+- **`accepted_answer` joins the key**: the `text` key holds the accepted texts with their normalised form. No query
+  reads its `normalized` index today; its writes are the only use.
 - **Expand, then contract** (SPECIFICATIONS-ROLLBACK): the old columns stay frozen and `@deprecated` for the window,
   the `down.sql` rebuilds them from the presets, and a step a preset cannot express says what becomes of it.
 - **The bundle** gets a new version holding the three parts; an import reads every earlier version and converts it.
@@ -157,13 +162,25 @@ response's parameters, the editor showing them as today.
 - **The snapshot** gets a new version, with its upcaster; archived sessions are never rewritten. `answer_log.answer_value`
   is already JSON and keeps any shape.
 
+## 9 bis. Statistics
+
+- **Statistics read the answers, never the key.** What was right is what the key said when the step was played: an
+  author who corrects a key afterwards must not rewrite the history. The verdict is frozen in the log, as today
+  (`answer_log.is_correct`, `points_awarded`).
+- **The log keeps the credit**: `answer_log` gains the credit the processing gave (0 to 1). A boolean loses what a
+  partial grading said.
+- **A read model when the queries need it**: statistics across sessions and quizzes (the wrong choice most often
+  picked, a choice's success over time) read a derived table, one row per answered value (the session, the step, the
+  value, its credit), filled at archiving and rebuildable from `answer_log`. It is not built before a screen needs it;
+  until then JSONB queries over the log answer the occasional question.
+
 ## 10. Lots
 
 | Lot | Contents |
 |---|---|
 | 0 | Inventory: every place that reads a mode, an option's key or `correctOptionIds`, from the engine to the report and the MCP guide; a guard test that no code outside a descriptor names a type |
 | 1 | Contracts: the response declaration, the processing catalogue and the presets; the engine validates and grades through them. No data change: the presets read today's columns |
-| 2 | Storage: the answer key apart, the choices generalised, the migration and its `down.sql`; bundle and snapshot versions |
+| 2 | Storage: the answer key as JSON, `accepted_answer` into it, the choices generalised, the credit in `answer_log`, the migration and its `down.sql`; bundle and snapshot versions |
 | 3 | Live contract: start, answer and reveal payloads by response; the distribution by value; the screens' components keyed by interaction |
 | 4 | Editor: fields by interaction and processing; the scorings shown as processing options |
 | 5 | Proof: one new interaction built only from the parts, `hotspot` (a `point` response, a `zone` key) or `match` |
@@ -171,8 +188,6 @@ response's parameters, the editor showing them as today.
 
 ## 11. Open questions
 
-- **The answer key's storage**: one JSON column validated by the response's schema, or rows (a key value per row,
-  indexed). The text key's normalised lookups lean towards rows; the generic shape towards JSON.
 - **Hybrid answers** (a choice with a free "other" field) were accepted as a risk in STEP-MODEL §3. A response made of
   several declarations, as QTI allows, would remove it; it is left out until a type needs it.
 - **What an extension may add to the catalogue**: nothing (a new grading is proposed to QuizDock), or a processing
