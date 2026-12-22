@@ -1,7 +1,16 @@
 import { Prisma } from '@prisma/client';
+import { ulid } from 'ulid';
+import { storedItem } from '../qti/question-item';
 import type { questionData } from '../questions/question-data';
 import type { slideData } from '../slides/slide-data';
-import { type QuestionConfig, type SlideConfig, SLIDE_TYPE, type StepRow } from './step-rows';
+import {
+  isQuestionStep,
+  type QuestionConfig,
+  questionOf,
+  type SlideConfig,
+  SLIDE_TYPE,
+  type StepRow,
+} from './step-rows';
 
 /**
  * A question's or a slide's columns, as every path writing one builds them
@@ -150,10 +159,19 @@ export function slideElements(s: SlideColumns): Prisma.StepElementCreateManyStep
   return ordered(elements);
 }
 
+/** A stored step's item, written from its rows; null for a slide. */
+export const itemOfRows = (step: StepRow): string | null =>
+  isQuestionStep(step) ? storedItem(questionOf(step, 0)) : null;
+
 /** A stored step, to be created again in another quiz (a copy): the same, under new ids. */
 export function copiedStep(step: StepRow, orderIndex: number) {
   const json = (v: Prisma.JsonValue | null) => (v === null ? Prisma.JsonNull : v);
+  // Its item names the step and its options: written again with the copy's own ids.
+  const id = ulid();
+  const options = step.options.map((o) => ({ ...o, id: ulid() }));
   return {
+    id,
+    item: itemOfRows({ ...step, id, options }),
     orderIndex,
     type: step.type,
     prompt: step.prompt,
@@ -182,7 +200,8 @@ export function copiedStep(step: StepRow, orderIndex: number) {
     },
     options: {
       createMany: {
-        data: step.options.map((o) => ({
+        data: options.map((o) => ({
+          id: o.id,
           orderIndex: o.orderIndex,
           text: o.text,
           mediaId: o.mediaId,

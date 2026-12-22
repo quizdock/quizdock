@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Prisma, SessionStatus } from '@prisma/client';
+import { capabilitiesOf } from '@quiz-dock/contracts';
 import { PrismaService } from '../prisma/prisma.service';
 import { GameService } from './game.service';
 import { answerStats } from './player-stats';
@@ -27,7 +28,7 @@ const SESSION_RETENTION_DAYS = 365;
  * joué (lobby vide / aucune réponse).
  */
 
-/** Answer rows per insert: well under Postgres' 65 535 bound parameters (10 per row). */
+/** Answer rows per insert: well under Postgres' 65 535 bound parameters (11 per row). */
 const ANSWER_BATCH = 3000;
 /** Time an archive may take, and wait for a connection. */
 const ARCHIVE_TRANSACTION = { timeout: 60_000, maxWait: 10_000 };
@@ -277,6 +278,7 @@ export class SessionArchiveService {
           orderIndex: q.orderIndex,
           answerValue: rec.answer as Prisma.InputJsonValue,
           isCorrect: rec.isCorrect,
+          credit: creditOf(q, rec),
           pointsAwarded: rec.pointsAwarded,
           responseMs: rec.tMs,
           receivedAt: new Date(rec.receivedAt),
@@ -285,6 +287,12 @@ export class SessionArchiveService {
     }
     return rows;
   }
+}
+
+/** The share of the credit an answer earned; null when nothing was graded (a poll). */
+export function creditOf(q: QuizSnapshot['questions'][number], rec: AnswerRecord): number | null {
+  if (!capabilitiesOf(q.type, { multiSelect: q.multiSelect }).graded) return null;
+  return rec.credit ?? (rec.isCorrect ? 1 : null);
 }
 
 /**
