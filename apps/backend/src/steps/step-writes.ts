@@ -1,16 +1,9 @@
 import { Prisma } from '@prisma/client';
 import { ulid } from 'ulid';
-import { storedItem } from '../qti/question-item';
 import type { questionData } from '../questions/question-data';
 import type { slideData } from '../slides/slide-data';
-import {
-  isQuestionStep,
-  type QuestionConfig,
-  questionOf,
-  type SlideConfig,
-  SLIDE_TYPE,
-  type StepRow,
-} from './step-rows';
+import { type QuestionConfig, type SlideConfig, SLIDE_TYPE, type StepRow } from './step-rows';
+import { itemOfRows } from './step-item';
 
 /**
  * A question's or a slide's columns, as every path writing one builds them
@@ -158,10 +151,6 @@ export function slideElements(s: SlideColumns): Prisma.StepElementCreateManyStep
   }
   return ordered(elements);
 }
-
-/** A stored step's item, written from its rows; null for a slide. */
-export const itemOfRows = (step: StepRow): string | null =>
-  isQuestionStep(step) ? storedItem(questionOf(step, 0)) : null;
 
 /** A stored step, to be created again in another quiz (a copy): the same, under new ids. */
 export function copiedStep(step: StepRow, orderIndex: number) {

@@ -1,15 +1,17 @@
-import { strToU8, zipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { questionContentSchema } from '@quiz-dock/contracts';
+import { creditFor } from '../game/scoring';
+import { buildSnapshot, loadQuizWithContent } from '../game/snapshot';
 import { MediaService } from '../media/media.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { readPreset } from '../qti/preset-item';
-import { QuestionsService } from '../questions/questions.service';
+import { QuestionsService, toQuestionOutput } from '../questions/questions.service';
 import { QuizPortableService } from '../quizzes/portable/quiz-portable.service';
 import { QuizzesService } from '../quizzes/quizzes.service';
 import type { RedisService } from '../redis/redis.service';
 import { StepItemsService } from './step-items.service';
-import { STEP_INCLUDE } from './step-rows';
-import { itemOfRows } from './step-writes';
+import { quizSteps, STEP_INCLUDE } from './step-rows';
+import { itemOfRows } from './step-item';
 
 /**
  * A question's item is written wherever its rows are, and says the same
@@ -64,6 +66,9 @@ describe('Questions stored with their items (integration)', () => {
       orderBy: { orderIndex: 'asc' },
       include: STEP_INCLUDE,
     });
+
+  /** The quiz's questions as the editor is sent them. */
+  const listed = async () => (await quizSteps(prisma, quizId)).questions.map(toQuestionOutput);
 
   /** Each question of a quiz has an item, which its rows would write the same. */
   async function expectItems(id: string): Promise<void> {
@@ -156,6 +161,83 @@ describe('Questions stored with their items (integration)', () => {
     });
     expect((await stepsOf(quiz.id)).map((s) => s.type)).toEqual(['slide', 'true_false']);
     await expectItems(quiz.id);
+  });
+
+  it('is what the editor, a game, an export and a copy read, whatever the old columns say', async () => {
+    const read = async () => {
+      const list = await listed();
+      const snapshot = buildSnapshot((await loadQuizWithContent(prisma, { id: quizId }))!);
+      const { zip } = await portable.exportZip(quizId, ownerId);
+      const manifest = JSON.parse(strFromU8(unzipSync(zip)['quiz.json'])) as { items: unknown };
+      return { list, snapshot, items: manifest.items };
+    };
+    const before = await read();
+    // The old columns made wrong: only the item still knows.
+    await prisma.$executeRaw`
+      UPDATE answer_option o SET text = 'wrong', is_correct = is_correct <> (s.type LIKE '%_choice'),
+        correct_order_index = CASE WHEN correct_order_index IS NULL THEN NULL ELSE 2 - correct_order_index END
+      FROM step s WHERE s.id = o.step_id AND s.quiz_id = ${quizId}`;
+    await prisma.$executeRaw`
+      UPDATE accepted_answer a SET text = 'wrong', normalized = 'wrong'
+      FROM step s WHERE s.id = a.step_id AND s.quiz_id = ${quizId}`;
+    await prisma.$executeRaw`
+      UPDATE step SET prompt = 'wrong', config = config || CASE WHEN type = 'numeric'
+        THEN '{"numericValue": 99, "numericTolerance": 7}'::jsonb ELSE '{"scoring": "standard"}'::jsonb END
+      WHERE quiz_id = ${quizId}`;
+    const after = await read();
+    const plain = (x: unknown) => JSON.parse(JSON.stringify(x)) as unknown;
+    // An accepted answer's own id was its row's, which no longer says it.
+    const noIds = (l: typeof before.list) =>
+      l.map((q) => ({ ...q, acceptedAnswers: q.acceptedAnswers.map((a) => a.text) }));
+    expect(plain(noIds(after.list))).toEqual(plain(noIds(before.list)));
+    expect(plain(after.snapshot)).toEqual(plain(before.snapshot));
+    expect(plain(after.items)).toEqual(plain(before.items));
+
+    // A copy takes the item's words, and writes the old columns right again.
+    const copy = await quizzes.duplicate(ownerId, quizId);
+    await expectItems(copy.id);
+    expect((await stepsOf(copy.id)).map((s) => s.prompt)).toEqual(CONTENTS.map((c) => c.prompt));
+
+    // And a game grades with it.
+    const [single, , , text] = after.snapshot.questions;
+    expect(creditFor(single, single.options[1].id)).toBe(1);
+    expect(creditFor(single, single.options[0].id)).toBe(0);
+    expect(creditFor(text, 'ville lumiere')).toBe(1);
+    expect(creditFor(text, 'wrong')).toBe(0);
+  });
+
+  it('is never in what the editor is sent', async () => {
+    const [first] = await listed();
+    expect(first).not.toHaveProperty('item');
+    expect(JSON.stringify(await listed())).not.toContain('qti-');
+  });
+
+  it('gives way to the rows when a release that keeps none has replaced the options', async () => {
+    const [first] = await stepsOf(quizId);
+    // What such a release does on a save: new options, the item left as it was.
+    await prisma.answerOption.deleteMany({ where: { stepId: first.id } });
+    await prisma.step.update({
+      where: { id: first.id },
+      data: {
+        prompt: 'Edited there',
+        options: {
+          create: [0, 1, 2].map((orderIndex) => ({
+            orderIndex,
+            text: `New ${orderIndex}`,
+            color: 'red' as const,
+            shape: 'circle' as const,
+            isCorrect: orderIndex === 0,
+          })),
+        },
+      },
+    });
+    const [read] = await listed();
+    expect(read.prompt).toBe('Edited there');
+    expect(read.options.map((o) => [o.text, o.isCorrect])).toEqual([
+      ['New 0', true],
+      ['New 1', false],
+      ['New 2', false],
+    ]);
   });
 
   it('writes the missing ones at the start, and leaves everything else as it is', async () => {

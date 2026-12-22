@@ -617,7 +617,7 @@ describe('QuizzesService', () => {
         makeQuiz({ title: 'Orig', questionCount: 1 } as unknown as Quiz),
       );
       prisma.step.findMany.mockResolvedValue([
-        questionStep({ id: 'a', options: [{ text: 'a', isCorrect: true }] }),
+        questionStep({ id: 'a', quizId: 'q1', options: [{ text: 'a', isCorrect: true }] }),
       ]);
       prisma.quiz.create.mockResolvedValue(makeQuiz({ id: 'copy' } as unknown as Quiz));
       await service.duplicate(OWNER, 'q1');

@@ -64,7 +64,7 @@ const capabilities = (question: SnapshotQuestion) =>
  * answer that does not fit the item, or a step without an answer mode, earns nothing.
  */
 export function creditFor(question: SnapshotQuestion, answer: AnswerValue): number {
-  const item = questionItem(question);
+  const item = question.item ?? questionItem(question);
   if (!item) return 0;
   const result = qtiRuntime.score(item, { [RESPONSE]: responseOf(question, answer) });
   return result.accepted ? result.credit : 0;

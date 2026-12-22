@@ -89,6 +89,11 @@ export interface SnapshotQuestion {
   numericTolerance: number | null;
   /** Réponses acceptées **normalisées** (type `text_input`) — secret serveur. */
   acceptedAnswersNormalized: string[];
+  /**
+   * Its QTI item, what its answers are graded on — server secret, its key included. Absent
+   * in a snapshot from before it: written from the fields here.
+   */
+  item?: string;
   /** image_choice: several pictures may be right (absent = one, older snapshots). */
   multiSelect?: boolean;
   options: SnapshotOption[];

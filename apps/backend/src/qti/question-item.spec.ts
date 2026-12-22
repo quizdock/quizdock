@@ -1,7 +1,7 @@
 import { OptionColor, OptionShape, QuestionType, type Scoring } from '@quiz-dock/contracts';
 import type { AnswerValue, SnapshotOption, SnapshotQuestion } from '../game/game.types';
 import { RESPONSE } from './preset-item';
-import { questionItem, responseOf } from './question-item';
+import { questionItem, responseOf, storedItem } from './question-item';
 import { qtiRuntime } from './qti-runtime';
 
 // ULIDs, as the database gives them: they start with a digit, which a QTI identifier may not.
@@ -156,6 +156,29 @@ describe('today’s questions as QTI 3 items', () => {
       acceptedAnswersNormalized: ['paris'],
     });
     expect(qtiRuntime.score(questionItem(text)!, { [RESPONSE]: 'Paris' }).credit).toBe(1);
+  });
+
+  it('still plays a question made ready before a rule it breaks', () => {
+    // Two right options where one is allowed, a target without a tolerance: as they are
+    // stored, the engine refuses them; a game writes an item it takes.
+    const two = question({ options: three([1, 2]) });
+    const bare = question({ type: QuestionType.Numeric, numericValue: 7 });
+    for (const [q, answer] of [
+      [two, ids[1]],
+      [bare, 7],
+    ] as const) {
+      const xml = questionItem(q)!;
+      expect(qtiRuntime.validate(xml).ok).toBe(true);
+      expect(qtiRuntime.score(xml, { [RESPONSE]: responseOf(q, answer) }).credit).toBe(1);
+      const stored = storedItem({
+        ...q,
+        scoring: 'standard',
+        multiSelect: false,
+        options: q.options.map((o) => ({ ...o, mediaId: null, alt: null })),
+        acceptedAnswers: [],
+      })!;
+      expect(qtiRuntime.validate(stored).ok).toBe(false);
+    }
   });
 
   it('gives no item to a step without answers', () => {

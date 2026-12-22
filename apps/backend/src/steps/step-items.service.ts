@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { SLIDE_TYPE, STEP_INCLUDE } from './step-rows';
-import { itemOfRows } from './step-writes';
+import { itemOfRows } from './step-item';
 
 /** Questions written at a time: a short transaction, a bounded memory. */
 const BATCH = 200;

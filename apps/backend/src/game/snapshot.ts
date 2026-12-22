@@ -33,6 +33,7 @@ import { liveMediaOf } from '../questions/question-media';
 import { MEDIA_LEAD_MS } from './game.keys';
 import { settings } from '../admin/settings/settings.service';
 import { basePointsFor } from './scoring';
+import { qtiRuntime } from '../qti/qti-runtime';
 import { SNAPSHOT_VERSION } from './snapshot-version';
 import type {
   QuizSnapshot,
@@ -182,6 +183,7 @@ export function buildSnapshot(
         numericTolerance: q.numericTolerance === null ? null : Number(q.numericTolerance),
         acceptedAnswersNormalized: q.acceptedAnswers.map((a) => a.normalized),
         ...(q.multiSelect ? { multiSelect: true } : {}),
+        ...gradedItemOf(q),
         options: q.options.map((o) => ({
           id: o.id,
           text: o.text,
@@ -195,6 +197,14 @@ export function buildSnapshot(
     }),
     slides: buildSnapshotSlides(quiz, targetLufs),
   };
+}
+
+/**
+ * A question's stored item, frozen to grade its answers on. One the engine would refuse
+ * (a quiz made ready before a rule it breaks) is left out: the game writes one it takes.
+ */
+function gradedItemOf(q: QuestionView): { item?: string } {
+  return q.item && qtiRuntime.validate(q.item).ok ? { item: q.item } : {};
 }
 
 /**
