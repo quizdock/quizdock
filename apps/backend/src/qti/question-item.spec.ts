@@ -1,6 +1,7 @@
 import { OptionColor, OptionShape, QuestionType, type Scoring } from '@quiz-dock/contracts';
 import type { AnswerValue, SnapshotOption, SnapshotQuestion } from '../game/game.types';
-import { questionItem, RESPONSE, responseOf } from './question-item';
+import { RESPONSE } from './preset-item';
+import { questionItem, responseOf } from './question-item';
 import { qtiRuntime } from './qti-runtime';
 
 // ULIDs, as the database gives them: they start with a digit, which a QTI identifier may not.
@@ -196,9 +197,8 @@ describe('today’s questions as QTI 3 items', () => {
     (_label, q, answer) => {
       const xml = questionItem(q)!;
       expect(qtiRuntime.validate(xml).ok).toBe(true);
-      // No key, no processing: nothing in the item can grade.
+      // How it would grade is kept for its author; without a key, it grades nothing.
       expect(xml).not.toContain('qti-correct-response');
-      expect(xml).not.toContain('qti-response-processing');
       expect(qtiRuntime.score(xml, { [RESPONSE]: responseOf(q, answer) })).toMatchObject({
         accepted: true,
         credit: 0,
@@ -224,9 +224,24 @@ describe('today’s questions as QTI 3 items', () => {
     const xml = questionItem(q)!;
     expect(qtiRuntime.score(xml, { [RESPONSE]: 'Paris' }).credit).toBe(1);
     expect(qtiRuntime.score(xml, { [RESPONSE]: 'Lyon' }).credit).toBe(0);
-    // Nothing but empty ones: no key at all.
-    const none = question({ type: QuestionType.TextInput, acceptedAnswersNormalized: [''] });
-    expect(questionItem(none)).not.toContain('qti-response-processing');
+    // Nothing but empty ones: no key at all, and nothing is right.
+    const none = questionItem(
+      question({ type: QuestionType.TextInput, acceptedAnswersNormalized: [''] }),
+    )!;
+    expect(none).not.toContain('qti-correct-response');
+    expect(qtiRuntime.score(none, { [RESPONSE]: '\u0301' }).credit).toBe(0);
+  });
+
+  it('compares both sides normalised: the item may hold the author’s spelling', () => {
+    const q = question({
+      type: QuestionType.TextInput,
+      acceptedAnswersNormalized: ['Ville  Lumière', 'İstanbul'],
+    });
+    const xml = questionItem(q)!;
+    for (const answer of ['ville lumiere', 'VILLE LUMIÈRE', 'İstanbul', 'istanbul']) {
+      expect([answer, qtiRuntime.score(xml, { [RESPONSE]: answer }).credit]).toEqual([answer, 1]);
+    }
+    expect(qtiRuntime.score(xml, { [RESPONSE]: 'ville' }).credit).toBe(0);
   });
 
   it('shows an image choice’s pictures on its choices, a typed question in the item’s text', () => {

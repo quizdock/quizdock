@@ -1,0 +1,341 @@
+import {
+  type Capabilities,
+  type QtiElement,
+  type Scoring,
+  capabilitiesOf,
+  normalizeAnswer,
+  scoringsOf,
+  stepTypes,
+} from '@quiz-dock/contracts';
+import { qtiRuntime } from './qti-runtime';
+import { QUIZDOCK_OPERATORS } from './quizdock-operators';
+
+/**
+ * QuizDock's presets (SPECIFICATIONS-ANSWER-MODEL §5): each of today's question types as
+ * one QTI 3 item, written and read back here, side by side. What is written is read back
+ * the same (§8 bis), a draft's missing parts included. Both read the capabilities, never
+ * a type's name.
+ */
+
+/** What an item holds of a question: its text, its choices, its key, how it is graded. */
+export interface ItemQuestion {
+  id: string;
+  /** The preset it is written by; the item itself cannot tell a true or false from a single choice. */
+  type: string;
+  prompt: string;
+  /** `closest` ranks a room, outside the item: here it reads `standard`. */
+  scoring: Exclude<Scoring, 'closest'>;
+  /** Where the author sets it, whether several choices may be right. */
+  multiSelect: boolean;
+  numericValue: number | null;
+  /** Null in a draft that has not set it. */
+  numericTolerance: number | null;
+  options: ItemOption[];
+  /** As the author spelled them. */
+  acceptedAnswers: string[];
+}
+
+export interface ItemOption {
+  id: string;
+  text: string;
+  /** Its picture and the words for it; an empty `src` in a draft that only has the words. */
+  picture: { src: string; alt: string } | null;
+  isCorrect: boolean;
+  correctOrderIndex: number | null;
+}
+
+const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
+const TEMPLATES = 'https://purl.imsglobal.org/spec/qti/v3p0/rptemplates';
+const MATCH_CORRECT = `${TEMPLATES}/match_correct.xml`;
+const MAP_RESPONSE = `${TEMPLATES}/map_response.xml`;
+/** The one response of a preset's item. */
+export const RESPONSE = 'RESPONSE';
+
+/** A QTI identifier is an NCName: an option's id (a ULID) may start with a digit. */
+const CHOICE = 'C_';
+const ITEM = 'Q_';
+export const choiceId = (optionId: string) => `${CHOICE}${optionId}`;
+
+/**
+ * Characters XML 1.0 cannot hold (most control characters, unpaired surrogates): an
+ * author's text that carried one would make the item unreadable, and every answer to it
+ * worthless. They go; a participant could not type them anyway.
+ */
+/* eslint-disable no-control-regex -- these are the control characters XML forbids */
+const NOT_XML =
+  /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+/* eslint-enable no-control-regex */
+
+/** A text as an item can hold it. */
+export const cleanText = (s: string) => s.replace(NOT_XML, '');
+/** A bare carriage return would be read back as a line feed. */
+const escapeText = (s: string) =>
+  cleanText(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\r/g, '&#13;');
+/** An attribute's line breaks and tabs would be read back as spaces. */
+const escapeAttr = (s: string) =>
+  escapeText(s).replace(/"/g, '&quot;').replace(/\n/g, '&#10;').replace(/\t/g, '&#9;');
+
+const setScore = (expression: string) =>
+  `<qti-set-outcome-value identifier="SCORE">${expression}</qti-set-outcome-value>`;
+const ONE = '<qti-base-value base-type="float">1</qti-base-value>';
+const variable = `<qti-variable identifier="${RESPONSE}"/>`;
+const key = `<qti-correct identifier="${RESPONSE}"/>`;
+
+// ─── Writing ─────────────────────────────────────────────────────────────────
+
+interface Parts {
+  cardinality: 'single' | 'multiple' | 'ordered';
+  baseType: 'identifier' | 'string' | 'float';
+  /** The correct response's values; none: the item has no key (a poll, a draft). */
+  correct: string[];
+  /** `qti-mapping` entries, by value. */
+  mapping?: [string, number][];
+  body: string;
+  /** A standard template, or a processing of its own; none: a poll, never graded. */
+  processing?: { template: string } | { rules: string };
+}
+
+/**
+ * An item's title, which QTI requires: the prompt, or the question's id when the prompt
+ * holds nothing to read (a question that is only a media, a prompt of spaces).
+ */
+const title = (q: ItemQuestion) => cleanText(q.prompt).trim() || q.id;
+
+function item(q: ItemQuestion, p: Parts): string {
+  const correct = p.correct.length
+    ? `<qti-correct-response>${p.correct.map((v) => `<qti-value>${escapeText(v)}</qti-value>`).join('')}</qti-correct-response>`
+    : '';
+  const mapping = p.mapping?.length
+    ? `<qti-mapping lower-bound="0" default-value="0">${p.mapping
+        .map(
+          ([value, mapped]) =>
+            `<qti-map-entry map-key="${escapeAttr(value)}" mapped-value="${mapped}"/>`,
+        )
+        .join('')}</qti-mapping>`
+    : '';
+  const processing = !p.processing
+    ? ''
+    : 'template' in p.processing
+      ? `<qti-response-processing template="${p.processing.template}"/>`
+      : `<qti-response-processing>${p.processing.rules}</qti-response-processing>`;
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    `<qti-assessment-item xmlns="${NS}" identifier="${escapeAttr(ITEM + q.id)}" title="${escapeAttr(title(q))}" adaptive="false" time-dependent="false">`,
+    `<qti-response-declaration identifier="${RESPONSE}" cardinality="${p.cardinality}" base-type="${p.baseType}">${correct}${mapping}</qti-response-declaration>`,
+    '<qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>',
+    `<qti-item-body>${p.body}</qti-item-body>`,
+    processing,
+    '</qti-assessment-item>',
+  ].join('\n');
+}
+
+const prompt = (q: ItemQuestion) => `<qti-prompt>${escapeText(q.prompt)}</qti-prompt>`;
+
+const choices = (q: ItemQuestion) =>
+  q.options
+    .map((o) => {
+      const picture = o.picture
+        ? `<img src="${escapeAttr(o.picture.src)}" alt="${escapeAttr(o.picture.alt)}"/>`
+        : '';
+      return `<qti-simple-choice identifier="${escapeAttr(choiceId(o.id))}">${escapeText(o.text)}${picture}</qti-simple-choice>`;
+    })
+    .join('');
+
+/** Choosing options: one (`match_correct`), or several, all or nothing or each one counted. */
+function pickItem(q: ItemQuestion, caps: Capabilities): string {
+  const several = caps.severalRight;
+  const parts: Parts = {
+    cardinality: several ? 'multiple' : 'single',
+    baseType: 'identifier',
+    correct: [],
+    body: `<qti-choice-interaction response-identifier="${RESPONSE}" max-choices="${several ? 0 : 1}">${prompt(q)}${choices(q)}</qti-choice-interaction>`,
+  };
+  // A poll has no key: its answers are counted, never graded.
+  if (!caps.graded) return item(q, parts);
+  // `partial`: each right tick earns one, each wrong tick takes one back, never below 0.
+  const partial = q.scoring === 'partial';
+  return item(q, {
+    ...parts,
+    correct: q.options.filter((o) => o.isCorrect).map((o) => choiceId(o.id)),
+    ...(partial ? { mapping: q.options.map((o) => [choiceId(o.id), o.isCorrect ? 1 : -1]) } : {}),
+    processing: { template: partial ? MAP_RESPONSE : MATCH_CORRECT },
+  });
+}
+
+/** Ordering the options: the whole sequence, or (`partial`) one for each in its place. */
+function orderItem(q: ItemQuestion): string {
+  const placed = q.options.every((o) => o.correctOrderIndex !== null);
+  const correct = placed
+    ? [...q.options]
+        .sort((a, b) => a.correctOrderIndex! - b.correctOrderIndex!)
+        .map((o) => choiceId(o.id))
+    : [];
+  const inPlace = correct
+    .map(
+      (_, i) =>
+        `<qti-response-condition><qti-response-if><qti-match><qti-index n="${i + 1}">${variable}</qti-index><qti-index n="${i + 1}">${key}</qti-index></qti-match>${setScore(`<qti-sum><qti-variable identifier="SCORE"/>${ONE}</qti-sum>`)}</qti-response-if></qti-response-condition>`,
+    )
+    .join('');
+  return item(q, {
+    cardinality: 'ordered',
+    baseType: 'identifier',
+    correct,
+    body: `<qti-order-interaction response-identifier="${RESPONSE}">${prompt(q)}${choices(q)}</qti-order-interaction>`,
+    processing: q.scoring === 'partial' ? { rules: inPlace } : { template: MATCH_CORRECT },
+  });
+}
+
+/** A typed value under its question: its base type is the response declaration's. */
+const typed = (q: ItemQuestion) =>
+  `<p>${escapeText(q.prompt)}</p><p><qti-text-entry-interaction response-identifier="${RESPONSE}"/></p>`;
+
+const operator = (name: string, operands: string) =>
+  `<qti-custom-operator class="${name}">${operands}</qti-custom-operator>`;
+
+/**
+ * A text among the accepted ones, as QuizDock compares texts (`quizdock.normalize`, on
+ * both sides: the item keeps the author's spelling); `lenient` takes one within a typo or
+ * two (`quizdock.nearMember`).
+ */
+function textItem(q: ItemQuestion): string {
+  const answer = operator(QUIZDOCK_OPERATORS.normalize, variable);
+  const accepted = operator(
+    QUIZDOCK_OPERATORS.normalize,
+    `<qti-multiple>${q.acceptedAnswers
+      .map((t) => `<qti-base-value base-type="string">${escapeText(t)}</qti-base-value>`)
+      .join('')}</qti-multiple>`,
+  );
+  const near =
+    q.scoring === 'lenient'
+      ? `<qti-response-else-if>${operator(QUIZDOCK_OPERATORS.nearMember, answer + accepted)}${setScore(ONE)}</qti-response-else-if>`
+      : '';
+  // One that normalises to nothing (a lone accent) accepts nothing: never the key.
+  const first = q.acceptedAnswers.find((t) => normalizeAnswer(cleanText(t)) !== '');
+  return item(q, {
+    cardinality: 'single',
+    baseType: 'string',
+    correct: first === undefined ? [] : [first],
+    body: typed(q),
+    processing: {
+      rules: `<qti-response-condition><qti-response-if><qti-member>${answer}${accepted}</qti-member>${setScore(ONE)}</qti-response-if>${near}</qti-response-condition>`,
+    },
+  });
+}
+
+/** A number within the tolerance of the target (`closest` ranks the room at the reveal, apart). */
+function numberItem(q: ItemQuestion): string {
+  const tolerance = q.numericTolerance;
+  // Not set yet, in a draft: said as such, which QTI holds for incomplete, as it is.
+  const mode =
+    tolerance === null
+      ? 'tolerance-mode="absolute"'
+      : tolerance === 0
+        ? 'tolerance-mode="exact"'
+        : `tolerance-mode="absolute" tolerance="${tolerance}"`;
+  return item(q, {
+    cardinality: 'single',
+    baseType: 'float',
+    correct: q.numericValue === null ? [] : [String(q.numericValue)],
+    body: typed(q),
+    processing: {
+      rules: `<qti-response-condition><qti-response-if><qti-equal ${mode}>${variable}${key}</qti-equal>${setScore(ONE)}</qti-response-if></qti-response-condition>`,
+    },
+  });
+}
+
+/** A question as its preset's item, by its answer mode; null for a step that takes no answer. */
+export function writePreset(q: ItemQuestion): string | null {
+  const caps = capabilitiesOf(q.type, { multiSelect: q.multiSelect });
+  if (caps.answerMode === 'pick') return pickItem(q, caps);
+  if (caps.answerMode === 'order') return orderItem(q);
+  if (caps.answerMode === 'input') return caps.inputType === 'number' ? numberItem(q) : textItem(q);
+  return null;
+}
+
+// ─── Reading back ────────────────────────────────────────────────────────────
+
+const all = (e: QtiElement | undefined, name: string): QtiElement[] =>
+  (e?.children ?? []).flatMap((c) => [...(c.name === name ? [c] : []), ...all(c, name)]);
+const first = (e: QtiElement | undefined, name: string) => all(e, name)[0];
+
+/**
+ * An item as the question of a type, or null when it is not that type's preset: another
+ * tool's item, one edited by hand. Recognised by writing it again, to the byte, so that
+ * a question read here never loses a part of its item.
+ */
+export function readPreset(xml: string, type: string): ItemQuestion | null {
+  const root = qtiRuntime.read(xml);
+  if (root?.name !== 'qti-assessment-item') return null;
+  const q = questionIn(root, type);
+  return writePreset(q) === xml ? q : null;
+}
+
+function questionIn(root: QtiElement, type: string): ItemQuestion {
+  const declaration = first(root, 'qti-response-declaration');
+  const correct = all(first(declaration, 'qti-correct-response'), 'qti-value').map((v) => v.text);
+  const configurable = stepTypes.get(type)?.options?.severalRight === 'configurable';
+  const multiSelect = configurable && declaration?.attributes.cardinality === 'multiple';
+  const caps = capabilitiesOf(type, { multiSelect });
+  const body = first(root, 'qti-item-body');
+  const processing = first(root, 'qti-response-processing');
+  const order = caps.answerMode === 'order';
+  const number = caps.inputType === 'number';
+  const equal = first(processing, 'qti-equal')?.attributes;
+  return {
+    id: (root.attributes.identifier ?? '').slice(ITEM.length),
+    type,
+    prompt: first(body, caps.options ? 'qti-prompt' : 'p')?.text ?? '',
+    scoring: scoringIn(processing, caps),
+    multiSelect,
+    numericValue: number && correct.length > 0 ? Number(correct[0]) : null,
+    numericTolerance: !number
+      ? null
+      : equal?.['tolerance-mode'] === 'exact'
+        ? 0
+        : equal?.tolerance === undefined
+          ? null
+          : Number(equal.tolerance),
+    options: all(body, 'qti-simple-choice').map((c) => {
+      const identifier = c.attributes.identifier ?? '';
+      const place = correct.indexOf(identifier);
+      const img = first(c, 'img')?.attributes;
+      return {
+        id: identifier.slice(CHOICE.length),
+        text: c.text,
+        picture: img ? { src: img.src ?? '', alt: img.alt ?? '' } : null,
+        isCorrect: !order && place >= 0,
+        correctOrderIndex: order && place >= 0 ? place : null,
+      };
+    }),
+    // The first list of texts: `lenient` says the same one again.
+    acceptedAnswers:
+      caps.inputType === 'text'
+        ? all(first(processing, 'qti-multiple'), 'qti-base-value').map((v) => v.text)
+        : [],
+  };
+}
+
+function scoringIn(
+  processing: QtiElement | undefined,
+  caps: Capabilities,
+): ItemQuestion['scoring'] {
+  if (!processing) return 'standard';
+  if (caps.answerMode === 'input') {
+    return first(processing, 'qti-response-else-if') ? 'lenient' : 'standard';
+  }
+  return processing.attributes.template === MATCH_CORRECT ? 'standard' : 'partial';
+}
+
+/** The scoring an item says: one its type offers, `closest` left to the room. */
+export function itemScoring(
+  type: string,
+  multiSelect: boolean,
+  scoring: Scoring | undefined,
+): ItemQuestion['scoring'] {
+  if (!scoring || scoring === 'closest') return 'standard';
+  return scoringsOf(type, { multiSelect }).includes(scoring) ? scoring : 'standard';
+}

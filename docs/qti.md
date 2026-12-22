@@ -12,10 +12,11 @@ yet, the database, the bundle, the snapshot and the live payloads are unchanged.
 
 | Where | What |
 |---|---|
-| `packages/contracts/src/qti.ts` | the adapter's types: `QtiRuntime` (`validate`, `candidateView`, `score`), `CandidateItem`, `QtiScore`, `QtiIssue`, `QtiResponseValue` |
+| `packages/contracts/src/qti.ts` | the adapter's types: `QtiRuntime` (`validate`, `read`, `candidateView`, `score`), `CandidateItem`, `QtiScore`, `QtiIssue`, `QtiResponseValue` |
 | `apps/backend/src/qti/qti-runtime.ts` | `qtiRuntime`: the engine QuizDock grades with |
 | `apps/backend/src/qti/qflowlearn-runtime.ts` | its implementation, **the only file that imports the library** |
-| `apps/backend/src/qti/question-item.ts` | today's questions as QTI items (`questionItem`), an answer as the item's response (`responseOf`) |
+| `apps/backend/src/qti/preset-item.ts` | the presets: a question type written as its item (`writePreset`) and read back (`readPreset`) |
+| `apps/backend/src/qti/question-item.ts` | what a preset is written from: a game's frozen question (`questionItem`) or a question's rows (`itemQuestionOf`); an answer as the item's response (`responseOf`) |
 | `apps/backend/src/qti/quizdock-operators.ts` | QuizDock's custom operators and its text rules (normalising, typos) |
 | `apps/backend/src/game/scoring.ts` | `creditFor`: the question's item, graded by `qtiRuntime.score` |
 
@@ -45,18 +46,29 @@ validation, the candidate-safe XML, response checks and response processing, in 
 | single choice, true or false, image choice (one) | `qti-choice-interaction`, `max-choices="1"` | single identifier | `match_correct` |
 | multiple choice, image choice (several) | `qti-choice-interaction`, `max-choices="0"` | multiple identifier | `match_correct`; `partial`: `map_response`, +1 per right option, −1 per wrong one, lower bound 0 |
 | ordering | `qti-order-interaction` | ordered identifier | `match_correct`; `partial`: +1 per position where `qti-index` of the response matches the correct one's |
-| text input | `qti-text-entry-interaction` | single string | `qti-member` of `quizdock.normalize(RESPONSE)` among the normalised accepted answers; `lenient`: else `quizdock.nearMember` |
+| text input | `qti-text-entry-interaction` | single string | `qti-member` of `quizdock.normalize(RESPONSE)` among `quizdock.normalize` of the accepted answers; `lenient`: else `quizdock.nearMember` |
 | numeric | `qti-text-entry-interaction` | single float | `qti-equal` with the correct response, `absolute` tolerance (or `exact`) |
 | poll | `qti-choice-interaction` | single identifier | none: no correct response |
 
 - An option's QTI identifier is `C_` + its id: a QTI identifier may not start with a digit, a ULID may.
 - Texts (the prompt, the options) are written as escaped text, a picture option as an `img`.
-- A draft without a key (no right option, no target, no accepted answer) gets no correct response and no
-  processing: it grades nothing. An accepted answer that normalises to nothing (a lone accent) is left out.
+- A draft without a key (no right option, no target, no accepted answer) gets no correct response: it grades
+  nothing. How it would grade (partial, lenient, a tolerance) is still written. An accepted answer that normalises
+  to nothing (a lone accent) is never the key.
 - The item's title is the prompt, or the question's id when the prompt holds nothing to read (QTI refuses a blank
   title). Characters XML cannot hold (control characters, lone surrogates) are dropped from every text.
 - `closest` (numeric) ranks the room at the reveal, outside QTI (`rankClosest`); its item only says whether an
   answer is exact.
+
+### Read back
+
+`readPreset(xml, type)` gives the question an item was written from, as its author typed it. It reads the item's
+elements (`qtiRuntime.read`, key included, server only), not the library's shortened texts. It then writes the
+question again and gives null unless the result is the same XML: an item from another tool, or one edited, is never
+taken for a preset and cut down to it. An incomplete draft is read back too, though the engine finds it invalid.
+
+`preset-item.spec.ts` checks it on every type, setting and scoring with awkward texts, and on every question of the
+shipped samples. Nothing calls `readPreset` in the application today.
 
 ## Grading
 
@@ -81,7 +93,7 @@ QTI does not say how QuizDock compares texts. Two `qti-custom-operator`s, under 
 
 | Class | Takes | Gives |
 |---|---|---|
-| `quizdock.normalize` | a text | the text without accents nor case, spaces collapsed and trimmed (`normalizeAnswer`) |
+| `quizdock.normalize` | a text, or a list of texts | each without accents nor case, spaces collapsed and trimmed (`normalizeAnswer`, applied twice: "İ" needs it); in a list, one left with nothing is dropped |
 | `quizdock.nearMember` | a normalised text, a list of texts | whether it is one of them within a typo: no edit for a text of 3 characters or fewer, 1 up to 5, 2 beyond |
 
 Another engine leaves an operator it does not know to NULL: such an item graded elsewhere earns nothing.

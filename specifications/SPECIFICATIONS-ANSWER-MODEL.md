@@ -142,7 +142,7 @@ rest and says it cannot be presented (condition 2).
 - **Expand, then contract** (SPECIFICATIONS-ROLLBACK): the old columns stay frozen and `@deprecated` for the window;
   the `down.sql` rebuilds them from the items QuizDock's presets can express, and says what becomes of the others.
 
-## 8 bis. Lot 2: the storage plan (proposed 2026-12-23, to validate)
+## 8 bis. Lot 2: the storage plan (validated 2026-12-23; step 2a done)
 
 Checked on the code and on `qti3-core` 0.14.0 before writing it. It departs from §8 on three points, marked **≠ §8**.
 
@@ -193,7 +193,7 @@ the first question it cannot hold (lot 4 or 5).
 
 | Step | Contents | Changes the data |
 |---|---|---|
-| 2a | Reading an item back into a question; the write-read-write test over the presets, drafts and shipped samples | no |
+| 2a | **Done** (2026-12-23). Reading an item back into a question; the write-read-write test over the presets, drafts and shipped samples | no |
 | 2b | The migration and its `down.sql`; every write path writes the item and the old columns; the startup pass; the log's credit | adds |
 | 2c | The item is read: editor, export, copy, store preview, snapshot 2, grading | no |
 
@@ -210,7 +210,7 @@ rows compared one by one, before 2c is merged.
 | 0 | **Done** (2026-12-22): the inventory (§10); the backend's guard test against a type's name |
 | P | **Passed** (2026-12-22; the prototype is in the history, commit 246f388b, its items kept as the runtime's tests): the four interactions validate, grade in Node, refuse an invalid answer (the library's `validateQtiResponseVariables`; QuizDock adds only a choice given twice), render in React and leak nothing. **Prototype, which decides the library.** Four interactions: multiple choice, order, match, hotspot. For each: import an item's XML, validate it, grade in Node without a DOM, render in React, an invalid attempt refused, and a check that nothing of the key reaches the client. On a branch, thrown away or kept by its verdict. Candidate: QFlowLearn `@longsightgroup/qti3-core` (MIT, TypeScript, no runtime dependency, Node scoring, 0.14.0 on 2026-12-21; one company, no 1EdTech certification claimed) |
 | 1 | **Done** (2026-12-22): the adapter's border in the contracts (`qti.ts`), its implementation (`apps/backend/src/qti/`), today's eight types written as items and graded through it, the existing scoring tests passing unchanged. The adapter's interface in the contracts (parse, validate, safe view, score), its implementation, the conformance matrix started; the engine grades today's questions through items generated from their rows (no data change) |
-| 2 | Storage: the item as the source of truth, the migration and its `down.sql`; the credit in `answer_log`; bundle and snapshot versions |
+| 2 | **Under way** (§8 bis). Storage: the item as the source of truth, the migration and its `down.sql`; the credit in `answer_log`; bundle and snapshot versions |
 | 3 | Live contract: the safe view at the start, answers by response declaration, the reveal and the distribution by response; screens keyed by interaction |
 | 4 | Editor: fields by interaction, writing the item; QTI package import and export |
 | 5 | A first new interaction end to end (match or hotspot), from the prototype |

@@ -4,7 +4,8 @@ import {
   PointsMode,
   basePointsFor as basePointsOf,
 } from '@quiz-dock/contracts';
-import { questionItem, RESPONSE, responseOf } from '../qti/question-item';
+import { RESPONSE } from '../qti/preset-item';
+import { questionItem, responseOf } from '../qti/question-item';
 import { qtiRuntime } from '../qti/qti-runtime';
 import type { AnswerValue, ScoreResult, SnapshotQuestion } from './game.types';
 
