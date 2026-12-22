@@ -82,7 +82,7 @@ QTI does not say how QuizDock compares texts. Two `qti-custom-operator`s, under 
 | Class | Takes | Gives |
 |---|---|---|
 | `quizdock.normalize` | a text | the text without accents nor case, spaces collapsed and trimmed (`normalizeAnswer`) |
-| `quizdock.nearMember` | a normalised text, a list of texts | whether it is within 1 edit of one of them (5 letters or fewer), 2 beyond |
+| `quizdock.nearMember` | a normalised text, a list of texts | whether it is one of them within a typo: no edit for a text of 3 characters or fewer, 1 up to 5, 2 beyond |
 
 Another engine leaves an operator it does not know to NULL: such an item graded elsewhere earns nothing.
 

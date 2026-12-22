@@ -368,8 +368,18 @@ describe('scoring variants', () => {
     expect(creditFor(strict, [o[0].id, o[1].id, o[3].id, o[2].id])).toBe(0);
   });
 
-  it('text_input lenient: one typo up to 5 letters, two beyond; standard stays exact', () => {
+  it('text_input lenient: no typo up to 3 letters, one up to 5, two beyond; standard stays exact', () => {
     expect(editDistance('paris', 'pariss')).toBe(1);
+    // Up to 3 characters a typo is another answer: exact only.
+    expect(lenientMatch('8', '7')).toBe(false);
+    expect(lenientMatch('13', '12')).toBe(false);
+    expect(lenientMatch('abd', 'abc')).toBe(false);
+    expect(lenientMatch('ab', 'abc')).toBe(false);
+    expect(lenientMatch('abc', 'abc')).toBe(true);
+    // From 4 characters, one edit.
+    expect(lenientMatch('abcf', 'abcd')).toBe(true);
+    expect(lenientMatch('abc', 'abcd')).toBe(true);
+    expect(lenientMatch('abff', 'abcd')).toBe(false);
     expect(lenientMatch('pari', 'paris')).toBe(true);
     expect(lenientMatch('pris', 'paris')).toBe(true);
     expect(lenientMatch('lyon', 'paris')).toBe(false);
@@ -386,6 +396,15 @@ describe('scoring variants', () => {
     const strict = question({ type: QuestionType.TextInput, acceptedAnswersNormalized: ['paris'] });
     expect(creditFor(lenient, 'Pariss')).toBe(1);
     expect(creditFor(strict, 'Pariss')).toBe(0);
+    const short = question({
+      type: QuestionType.TextInput,
+      scoring: 'lenient',
+      acceptedAnswersNormalized: ['7', 'oui'],
+    });
+    expect(creditFor(short, '7')).toBe(1);
+    expect(creditFor(short, '8')).toBe(0);
+    expect(creditFor(short, 'Oui')).toBe(1);
+    expect(creditFor(short, 'ouo')).toBe(0);
   });
 
   it('fixed points mode: full base points whatever the speed', () => {
