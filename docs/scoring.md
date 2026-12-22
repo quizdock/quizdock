@@ -32,8 +32,11 @@ breaks. Full credit behaves like a right answer.
 **Closest wins** (numeric) is settled at the reveal, once every answer is
 known: answers are ranked by distance to the target (ties share a rank).
 Exact (within the tolerance) = full base points; otherwise 100 / 75 / 50 /
-30 % by rank, 10 % beyond the fourth. No speed bonus — precision is the
-game. The reveal shows the ranking (nickname, value, distance, points) and
+30 % by rank, 10 % beyond the fourth. A lone numeric answer (a solo game,
+a room where one participant answered) has no one to be ranked against: it
+is graded by its error relative to the target instead, 75 % up to 5 % off,
+50 % up to 10 %, 30 % up to 25 %, 10 % beyond; with a target of 0, 10 %
+unless within the tolerance. No speed bonus — precision is the game. The reveal shows the ranking (nickname, value, distance, points) and
 each participant sees their own rank and distance.
 
 ## Hints (SPECIFICATIONS-HINTS)

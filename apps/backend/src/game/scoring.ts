@@ -181,6 +181,22 @@ export function isDeferred(question: SnapshotQuestion): boolean {
 /** Share of the base points by proximity rank (1 = closest); exact answers get everything. */
 export const CLOSEST_RANK_SHARE = [1, 0.75, 0.5, 0.3] as const;
 export const CLOSEST_TAIL_SHARE = 0.1;
+/**
+ * A lone answer has no one to be ranked against: the same steps, by its error relative to
+ * the target (5 % off → 75 %, 10 % → 50 %, 25 % → 30 %), the tail beyond.
+ */
+export const CLOSEST_ALONE_STEPS = [
+  { error: 0.05, share: 0.75 },
+  { error: 0.1, share: 0.5 },
+  { error: 0.25, share: 0.3 },
+] as const;
+
+/** A lone answer's share: by its relative error; a target of 0 has none, only the tail. */
+function aloneShare(distance: number, target: number): number {
+  if (target === 0) return CLOSEST_TAIL_SHARE;
+  const error = distance / Math.abs(target);
+  return CLOSEST_ALONE_STEPS.find((s) => error <= s.error)?.share ?? CLOSEST_TAIL_SHARE;
+}
 
 export interface ClosestEntry<T> {
   key: T;
@@ -194,8 +210,10 @@ export interface ClosestEntry<T> {
 /**
  * Ranks numeric answers from the closest to the farthest and settles their
  * points: exact (within the tolerance) = full base points; otherwise a share
- * by rank (ties share the rank), 10 % beyond the fourth. No speed bonus —
- * precision is the game. Non-numeric answers are left out (0 point).
+ * by rank (ties share the rank), 10 % beyond the fourth. A lone answer (a solo
+ * game, a room where one answered) is graded by its relative error instead: first
+ * of one is no rank. No speed bonus — precision is the game. Non-numeric answers
+ * are left out (0 point).
  */
 export function rankClosest<T>(
   question: SnapshotQuestion,
@@ -219,7 +237,11 @@ export function rankClosest<T>(
   numeric.forEach((a, i) => {
     const rank = i > 0 && numeric[i - 1].distance === a.distance ? out[i - 1].rank : i + 1;
     const exact = a.distance <= tol;
-    const share = exact ? 1 : (CLOSEST_RANK_SHARE[rank - 1] ?? CLOSEST_TAIL_SHARE);
+    const share = exact
+      ? 1
+      : numeric.length === 1
+        ? aloneShare(a.distance, target)
+        : (CLOSEST_RANK_SHARE[rank - 1] ?? CLOSEST_TAIL_SHARE);
     out.push({
       ...a,
       rank,
