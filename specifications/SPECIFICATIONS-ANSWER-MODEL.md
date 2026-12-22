@@ -204,6 +204,64 @@ the first question it cannot hold (lot 4 or 5).
 read back equals its rows; today's scoring and engine tests unchanged; a copy of a real database migrated, item and
 rows compared one by one, before 2c is merged.
 
+## 8 ter. Lot 3: the live contract (proposed 2026-12-23, to validate)
+
+**Today** a live question assumes options: `question:start` sends `options` and `multiSelect`, `question:reveal`
+sends `correctOptionIds` or `correctValue` by type, and a count by option or by right and wrong. The screens find the
+rest from the type's name (`capsOf(question)`). A match or a hotspot fits nowhere. 21 files on each side read these
+fields, and 32 test files.
+
+**What is sent instead**
+
+| Message | Gains | Loses |
+|---|---|---|
+| `question:start` | `interaction`: the item's candidate view (kind, prompt aside, choices, their pictures, areas or sides, how many may be picked), its response's cardinality and base type, and whether it is graded | `options`, `multiSelect` |
+| `player:submit` | nothing: a text, a number, or a list of either already says every base type | nothing |
+| `question:reveal` | `correct`: the right values, in order when the order counts; `tally`: how many answered, how many were right, and the count of each value where values can be counted | `correctOptionIds`, `correctValue`, `distribution` |
+| `game:outline` (the console alone) | `correct`, the same shape | `correctOptionIds` |
+
+- **`type` stays**, for what is said to people (its name, its icon, its rules line). No screen decides on it what to
+  draw or to send.
+- **A choice keeps its colour and shape** beside the item's words, where it has them. An interaction without tiles
+  has none.
+- **Choices are named as the item names them** (`C_…` for a preset). A hotspot or an imported item has identifiers of
+  its own, so this is the one naming that fits all. An archived session keeps the names it was played with, its
+  answers and its snapshot alike: old histories read as before.
+- **QuizDock's own stays apart**: `closest` (the room's ranking), the hint, the 50:50, `yourResult`.
+
+**On the server**, the payloads and the tally come from the item through the adapter: no branch by answer mode is
+left in the engine. An answer that does not fit the item is **refused**, where it is graded 0 today (§3); no screen
+sends one.
+
+**On the screens**, the registry of answer modes is keyed by the interaction's kind (`choice`, `order`, `textEntry`):
+the control on the phone, the reveal on each surface. A kind without a component says so, on every screen, and the
+game goes on. The editor's previews build the same payload.
+
+**The snapshot** gains the interaction and the right values, and keeps its old fields, still written: an older
+release reads them after a rollback, for a game in progress and for the history's labels. As in lot 2, a snapshot
+without the new fields has the old ones to write them from.
+
+**A page left open across an upgrade** would read messages it does not know: a phone in a game in progress, a
+projection. Nothing handles that today. The page tells the server its version when it connects; when they differ, it
+reloads itself once and takes its place back, as after any reload.
+
+**A bug this fixes**: *N / M found it*, on the projection and the console, adds up ticks. On a multiple choice with
+two right options that four people all found, it says 8 / 8. `tally` counts people.
+
+**Steps**, each merged once green; no release between 3a and 3c:
+
+| Step | Contents | Seen |
+|---|---|---|
+| 3a | Contracts and server: the new fields beside the old ones, from the item; the refusal; the snapshot | nothing |
+| 3b | Screens and previews read the new fields; the registry by interaction; the *found it* count | the count, on multiple choices |
+| 3c | The old fields leave the messages; the reload on another version; the plugins' brief (`screen.reveal.answers`, `answerModes`) follows | nothing |
+
+**Proof expected**: the same eight-type game as lot 2's, with the same scores; the live screens compared before and
+after, phone, projection and console, in a browser, for each type; and a `match` and a `hotspot` put in a test game's
+snapshot, played to the reveal by a server that has no code naming them.
+
+**Left out**: drawing a match or a hotspot (lot 5), and creating one (lot 4).
+
 ## 9. Lots
 
 | Lot | Contents |
