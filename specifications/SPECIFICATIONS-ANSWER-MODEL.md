@@ -106,7 +106,7 @@ check part of it). An answer outside its declaration is refused, never graded 0 
 
 - **Deferred processing**: `rank` needs every answer and `host` needs the host, so both run at the reveal (as
   `closest` does today: `isDeferred`, `rankClosest`). A template says whether it is deferred; the engine handles
-  both cases once. In an auto-paced game (solo, a remote game), `host` has no one to mark: a step with it cannot be
+  both cases once. In an auto-paced game (solo, or a game set to auto), `host` has no one to mark: a step with it cannot be
   presented there.
 - **A ranking alone**: with one answer, `rank` grades it by its distance to the key on an absolute scale (a share of
   the points falling with the relative error), never as the first of one. Today a lone `closest` answer is ranked
