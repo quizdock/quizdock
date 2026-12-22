@@ -128,6 +128,13 @@ export function questionLoopTests(ctx: GameContext): void {
     const host = connect({ localUser: 'Animateur' });
     const { pin } = await host.emitWithAck('host:create', { quizId });
     const player = connect();
+    // Everything either device is sent: a question's item holds its key, and never leaves.
+    const sent: string[] = [];
+    for (const device of [player, host]) {
+      device.onAny((event: string, ...args: unknown[]) =>
+        sent.push(`${event} ${JSON.stringify(args)}`),
+      );
+    }
     await player.emitWithAck('player:join', { pin, nickname: 'Eve' });
 
     const revealP = new Promise<{
@@ -159,6 +166,8 @@ export function questionLoopTests(ctx: GameContext): void {
     const podium = await podiumP;
     expect(podium.you?.rank).toBe(1);
     expect(podium.you?.score).toBeGreaterThan(0);
+    expect(sent.length).toBeGreaterThan(5);
+    expect(sent.filter((message) => /qti-|"item"/.test(message))).toEqual([]);
   }, 15_000);
 
   it('host:review shows a played question again (no replay), host:next resumes the live position', async () => {

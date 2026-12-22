@@ -5,8 +5,8 @@ QuizDock's own. The design and the lots to come are in
 [SPECIFICATIONS-ANSWER-MODEL.md](../specifications/SPECIFICATIONS-ANSWER-MODEL.md); this page says what the code
 does today.
 
-A question's item is **stored** beside its columns ([below](#stored-items)), but not read yet: an answer is graded
-on an item written from the game's frozen question. The bundle, the snapshot and the live payloads hold no QTI.
+A question's item is **stored** ([below](#stored-items)): the editor, the exports, the copies and the games read its
+words, its choices and its key there, and a game grades on it. The bundle and the live payloads hold no QTI.
 
 ## The border
 
@@ -18,6 +18,7 @@ on an item written from the game's frozen question. The bundle, the snapshot and
 | `apps/backend/src/qti/preset-item.ts` | the presets: a question type written as its item (`writePreset`) and read back (`readPreset`) |
 | `apps/backend/src/qti/question-item.ts` | what a preset is written from: a game's frozen question (`questionItem`) or a question's rows (`itemQuestionOf`); an answer as the item's response (`responseOf`) |
 | `apps/backend/src/qti/quizdock-operators.ts` | QuizDock's custom operators and its text rules (normalising, typos) |
+| `apps/backend/src/steps/step-item.ts` | a stored question read from its item (`withItem`), its item written from its rows (`itemOfRows`) |
 | `apps/backend/src/game/scoring.ts` | `creditFor`: the question's item, graded by `qtiRuntime.score` |
 
 `qti-border.spec.ts` fails if any other file of the backend, the contracts or the frontend imports the library.
@@ -68,7 +69,7 @@ question again and gives null unless the result is the same XML: an item from an
 taken for a preset and cut down to it. An incomplete draft is read back too, though the engine finds it invalid.
 
 `preset-item.spec.ts` checks it on every type, setting and scoring with awkward texts, and on every question of the
-shipped samples. Nothing calls `readPreset` in the application today.
+shipped samples.
 
 ## Stored items
 
@@ -78,7 +79,15 @@ shipped samples. Nothing calls `readPreset` in the application today.
   say the same (`answer_option`, `accepted_answer`, `step.prompt`, the numeric fields of `step.config`). Creating,
   importing and editing go through `questionAnswers` (`questions/question-data.ts`), a copy through `copiedStep`
   (`steps/step-writes.ts`), which names the copy's own options.
-- **The application reads the columns**, not the item.
+- **The item is what is read.** `withItem` (`steps/step-item.ts`) puts what it says in place of the columns, for every
+  reader at once (`loadStepRows`). Colours, shapes, pictures, what a 50:50 strikes, times, points and `closest` are
+  not the item's: they stay the columns'.
+- **The columns are read in two cases**, for a question still without an item, and when the item's options are not
+  the stored ones (an older release edited it without the rollback command; logged as a warning). An edit made that
+  way to a prompt, a number or an accepted answer alone is not seen: go back with `./quizdock rollback`.
+- **A game freezes the item** in its snapshot (`SnapshotQuestion.item`). It is written from the frozen fields instead
+  when the snapshot has none (a game in progress across the upgrade) or when the engine refuses the stored one (a
+  quiz made ready before a rule it breaks).
 - **A missing item is written at the start** (`StepItemsService`), in batches, while the server already answers: the
   questions from before the column, or those a rollback emptied. A question saved meanwhile keeps its own item;
   `updated_at` does not move. What a stop interrupts, the next start resumes.

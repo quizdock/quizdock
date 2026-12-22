@@ -6,8 +6,10 @@ import {
   quizSteps,
   sequenceOf,
   type SlideView,
+  STEP_INCLUDE,
   withQuestionAdded,
 } from '../src/steps/step-rows';
+import { itemOfRows } from '../src/steps/step-item';
 import {
   questionElements,
   questionStepColumns,
@@ -107,6 +109,12 @@ async function visualKindOf(db: Db, id: string | null): Promise<'image' | 'video
   return media?.kind === 'video' ? 'video' : media?.kind === 'image' ? 'image' : null;
 }
 
+/** Writes a question's item from the rows just written, as the services do with them. */
+async function writeItem(db: Db, stepId: string): Promise<void> {
+  const step = await db.step.findUniqueOrThrow({ where: { id: stepId }, include: STEP_INCLUDE });
+  await db.step.update({ where: { id: stepId }, data: { item: itemOfRows(step) } });
+}
+
 /** Writes a question's columns over a step (its elements replaced). */
 async function writeQuestion(db: Db, stepId: string, columns: QuestionColumns): Promise<void> {
   await db.step.update({
@@ -121,6 +129,7 @@ async function writeQuestion(db: Db, stepId: string, columns: QuestionColumns): 
       },
     },
   });
+  await writeItem(db, stepId);
 }
 
 /** Adds questions at the end of a quiz, in their order (before the slides closing it). */
@@ -153,6 +162,7 @@ export async function seedQuestions(
       },
       select: { id: true, type: true, orderIndex: true },
     });
+    await writeItem(db, created.id);
     order = withQuestionAdded(steps, created.id);
     steps = order.map((id) => (id === created.id ? created : steps.find((s) => s.id === id)!));
   }

@@ -32,7 +32,7 @@ import { questionElements, questionStepColumns } from '../steps/step-writes';
 export function toQuestionOutput(q: QuestionView) {
   const { visualMedia, audioMedia, options, acceptedAnswers, ...rest } = q;
   return {
-    ...without(rest, 'backgroundMedia'),
+    ...without(rest, 'backgroundMedia', 'item'),
     options: options.map((o) => without(o, 'media', 'stepId')),
     acceptedAnswers: acceptedAnswers.map((a) => without(a, 'stepId')),
     media: questionMediaOf({ visualMedia, audioMedia }),

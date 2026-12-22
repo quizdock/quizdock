@@ -16,7 +16,7 @@ import { questionMediaHeld, storedQuestionIssues } from '../questions/question-d
 import { slideIssues } from '../slides/dto/slide-content.schema';
 import { toQuestionOutput } from '../questions/questions.service';
 import { toSlideOutput } from '../slides/slides.service';
-import { quizSteps, STEP_INCLUDE } from '../steps/step-rows';
+import { loadStepRows, quizSteps } from '../steps/step-rows';
 import { copiedStep } from '../steps/step-writes';
 import { RedisService } from '../redis/redis.service';
 import { slideMediaIds } from '../slides/slide-media';
@@ -435,11 +435,7 @@ export class QuizzesService {
     if (!src) {
       throw new NotFoundException('quiz.not_found');
     }
-    const steps = await this.prisma.step.findMany({
-      where: { quizId: id },
-      orderBy: { orderIndex: 'asc' },
-      include: STEP_INCLUDE,
-    });
+    const steps = (await loadStepRows(this.prisma, [id])).get(id)!;
     // The quiz and its steps in one go: a copy is whole, or not made.
     return this.prisma.$transaction(async (tx) => {
       const copy = await tx.quiz.create({

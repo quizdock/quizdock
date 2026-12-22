@@ -8,9 +8,14 @@ import { choiceId, cleanText, type ItemQuestion, itemScoring, writePreset } from
  * game's frozen question, which the engine grades with, or from a question's rows.
  */
 
-/** A game's question as its item; null for a step that takes no answer. */
+/**
+ * A game's question as an item the engine takes, when its snapshot holds none; null for a
+ * step that takes no answer. A question from before a rule it breaks still plays: one
+ * right option where only one may be, no tolerance for none.
+ */
 export function questionItem(q: SnapshotQuestion): string | null {
   const caps = capabilitiesOf(q.type, { multiSelect: q.multiSelect });
+  const theRight = caps.severalRight ? undefined : q.options.find((o) => o.isCorrect);
   return writePreset({
     id: q.id,
     type: q.type,
@@ -18,13 +23,12 @@ export function questionItem(q: SnapshotQuestion): string | null {
     scoring: itemScoring(q.type, !!q.multiSelect, q.scoring),
     multiSelect: !!q.multiSelect,
     numericValue: q.numericValue,
-    // A game plays complete questions: none set is none allowed.
     numericTolerance: caps.inputType === 'number' ? (q.numericTolerance ?? 0) : null,
     options: q.options.map((o) => ({
       id: o.id,
       text: o.text ?? '',
       picture: o.media ? { src: o.media.url, alt: o.media.alt ?? '' } : null,
-      isCorrect: o.isCorrect,
+      isCorrect: caps.severalRight ? o.isCorrect : o === theRight,
       correctOrderIndex: o.correctOrderIndex,
     })),
     acceptedAnswers: q.acceptedAnswersNormalized,
