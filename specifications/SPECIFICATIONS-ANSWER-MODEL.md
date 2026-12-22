@@ -142,7 +142,7 @@ rest and says it cannot be presented (condition 2).
 - **Expand, then contract** (SPECIFICATIONS-ROLLBACK): the old columns stay frozen and `@deprecated` for the window;
   the `down.sql` rebuilds them from the items QuizDock's presets can express, and says what becomes of the others.
 
-## 8 bis. Lot 2: the storage plan (validated 2026-12-23; step 2a done)
+## 8 bis. Lot 2: the storage plan (validated 2026-12-23; steps 2a and 2b done)
 
 Checked on the code and on `qti3-core` 0.14.0 before writing it. It departs from §8 on three points, marked **≠ §8**.
 
@@ -172,10 +172,10 @@ be **readable**; what is played must be **valid**: the draft / ready split the e
   log cannot tell).
 - **≠ §8: the old columns are still written**, not frozen: `answer_option.text`, `is_correct`, `correct_order_index`,
   `alt`, `accepted_answer` and the numeric fields of `step.config` are written from the item in the same transaction,
-  marked `@deprecated` (ROLLBACK §3, *a column no longer read stays, still written*). Freezing them would need a
+  marked `@deprecated` once 2c no longer reads them (ROLLBACK §3, *a column no longer read stays, still written*). Freezing them would need a
   `down.sql` that parses XML in SQL.
-- **Items are written by the app, not by SQL**: a NULL item is written from its rows when read, and a pass at startup
-  fills the rest in batches. An interrupted pass resumes; nothing waits for it.
+- **Items are written by the app, not by SQL**: a pass at startup writes the missing ones, in batches. An
+  interrupted pass resumes; nothing waits for it. From 2c on, one still missing is written from its rows when read.
 - **`down.sql` empties `step.item`** for today's types. The older release finds its columns up to date and may edit
   them; an upgrade again writes the items from what it left. Nothing is lost either way. A type the columns cannot
   hold (lot 5) settles its own rollback in its own migration.
@@ -194,7 +194,7 @@ the first question it cannot hold (lot 4 or 5).
 | Step | Contents | Changes the data |
 |---|---|---|
 | 2a | **Done** (2026-12-23). Reading an item back into a question; the write-read-write test over the presets, drafts and shipped samples | no |
-| 2b | The migration and its `down.sql`; every write path writes the item and the old columns; the startup pass; the log's credit | adds |
+| 2b | **Done** (2026-12-23; on the development database, 258 items out of 258 say what their columns say). The migration and its `down.sql`; every write path writes the item and the old columns; the startup pass; the log's credit | adds |
 | 2c | The item is read: editor, export, copy, store preview, snapshot 2, grading | no |
 
 2b can ship without 2c: the item is then written and compared, not yet trusted.

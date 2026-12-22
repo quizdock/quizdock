@@ -461,8 +461,11 @@ model Step {
   orderIndex         Int           @map("order_index")
   /// A step type of the registry (`single_choice`, `slide`…): open to extensions, so a text.
   type               String
-  /// A question's words; empty on a slide.
+  /// A question's words; empty on a slide. Its item says them too: written together.
   prompt             String        @default("")
+  /// A question as its QTI 3 item (SPECIFICATIONS-ANSWER-MODEL §8 bis), its key included: never sent
+  /// to a participant. Null on a slide, or until the application has written it.
+  item               String?
   /// A layout of the registry; null: its type's own.
   layout             String?
   /// Where its visual sits: one axis every layout shares (§5).
@@ -703,6 +706,8 @@ model AnswerLog {
   orderIndex        Int      @map("order_index")
   answerValue       Json     @map("answer_value")
   isCorrect         Boolean  @map("is_correct")
+  /// Share of the credit it earned, 0 to 1; null: not graded (a poll), or not known (an older log).
+  credit            Decimal? @db.Decimal(6, 5)
   pointsAwarded     Int      @default(0) @map("points_awarded")
   responseMs        Int      @map("response_ms")
   receivedAt        DateTime @map("received_at") @db.Timestamptz(6)

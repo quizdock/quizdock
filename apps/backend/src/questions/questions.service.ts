@@ -4,8 +4,7 @@ import { type MediaKind, QuizStatus } from '@prisma/client';
 import { MediaService } from '../media/media.service';
 import { PrismaService } from '../prisma/prisma.service';
 import {
-  acceptedAnswersData,
-  optionsData,
+  questionAnswers,
   questionData,
   questionMediaHeld,
   questionStepCreate,
@@ -113,18 +112,19 @@ export class QuestionsService {
       ...hintAssets(current.hint as QuestionContent['hint']).keys(),
     ]);
     const data = questionData(dto);
-    const options = optionsData(dto);
+    const { item, options, acceptedAnswers } = questionAnswers(questionId, dto);
     const columns = { ...data, ...media };
     await this.prisma.step.update({
       where: { id: questionId },
       data: {
         ...questionStepColumns(columns),
+        item,
         elements: {
           deleteMany: {},
           createMany: { data: questionElements(columns, visualKindOf(dto)) },
         },
         options: { deleteMany: {}, create: options },
-        acceptedAnswers: { deleteMany: {}, create: acceptedAnswersData(dto) },
+        acceptedAnswers: { deleteMany: {}, create: acceptedAnswers },
       },
     });
     const question = await this.questionView(questionId);

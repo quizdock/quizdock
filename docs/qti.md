@@ -5,8 +5,8 @@ QuizDock's own. The design and the lots to come are in
 [SPECIFICATIONS-ANSWER-MODEL.md](../specifications/SPECIFICATIONS-ANSWER-MODEL.md); this page says what the code
 does today.
 
-Today the items are **written from the question's rows** each time an answer is graded: nothing is stored as QTI
-yet, the database, the bundle, the snapshot and the live payloads are unchanged.
+A question's item is **stored** beside its columns ([below](#stored-items)), but not read yet: an answer is graded
+on an item written from the game's frozen question. The bundle, the snapshot and the live payloads hold no QTI.
 
 ## The border
 
@@ -69,6 +69,25 @@ taken for a preset and cut down to it. An incomplete draft is read back too, tho
 
 `preset-item.spec.ts` checks it on every type, setting and scoring with awkward texts, and on every question of the
 shipped samples. Nothing calls `readPreset` in the application today.
+
+## Stored items
+
+`step.item` holds a question's item, its key included: it never leaves the server. A slide has none.
+
+- **Every write of a question writes both**, from one content and in one statement: its item, and the columns that
+  say the same (`answer_option`, `accepted_answer`, `step.prompt`, the numeric fields of `step.config`). Creating,
+  importing and editing go through `questionAnswers` (`questions/question-data.ts`), a copy through `copiedStep`
+  (`steps/step-writes.ts`), which names the copy's own options.
+- **The application reads the columns**, not the item.
+- **A missing item is written at the start** (`StepItemsService`), in batches, while the server already answers: the
+  questions from before the column, or those a rollback emptied. A question saved meanwhile keeps its own item;
+  `updated_at` does not move. What a stop interrupts, the next start resumes.
+- **A rollback empties the items** (`down.sql`): the older release edits the columns alone, and a stale item would
+  undo its edits on the next upgrade.
+- **A picture** is written `media/<asset id>`, never by its URL.
+
+`answer_log.credit` keeps the share of the credit an answer earned, 0 to 1. It is null for a poll, and for a wrong
+answer logged before the column, which may have earned a part.
 
 ## Grading
 

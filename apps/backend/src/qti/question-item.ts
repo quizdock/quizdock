@@ -81,6 +81,9 @@ export function itemQuestionOf(q: ItemRows): ItemQuestion {
   };
 }
 
+/** A question's item as it is stored, written from its rows; null for a step without answers. */
+export const storedItem = (q: ItemRows): string | null => writePreset(itemQuestionOf(q));
+
 /** A participant's answer as the item's response: options by their QTI identifiers. */
 export function responseOf(q: SnapshotQuestion, answer: AnswerValue): QtiResponseValue {
   const caps = capabilitiesOf(q.type, { multiSelect: q.multiSelect });
