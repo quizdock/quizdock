@@ -318,12 +318,17 @@ async function main() {
   // ── 1. First lobby: the participants table, the audience language option.
   await shot(consolePage, 'console-lobby-first');
   check(await consolePage.getByRole('table').isVisible(), 'console: participants as a table');
-  // The lobby's settings come in two tabs: the screens' language in the second.
-  await consolePage.getByRole('tab', { name: 'Screens and audio' }).click();
+  // The screens' language is in the lobby's settings, behind the gear, under Screens.
+  const screensSettings = async () => {
+    await consolePage.getByRole('button', { name: 'Lobby settings' }).click();
+    await consolePage.getByRole('tab', { name: 'Screens', exact: true }).click();
+  };
+  await screensSettings();
   check(
     await consolePage.getByLabel('Interface language').isVisible(),
     'console: the audience language option in the lobby',
   );
+  await consolePage.keyboard.press('Escape');
   check((await consolePage.getByRole('timer').count()) === 0, 'first lobby: no countdown');
   await shot(screen, 'projection-lobby-first');
 
@@ -342,7 +347,7 @@ async function main() {
   await viewTab('Projection').click();
   await shot(consolePage, 'console-projection-tab');
   check(
-    await consolePage.getByRole('tab', { name: /Outline/ }).isVisible(),
+    await consolePage.getByRole('tab', { name: /^Quiz/ }).isVisible(),
     'console projection view: the outline and the players stay beside it',
   );
   await viewTab('Participant').click();
@@ -404,6 +409,12 @@ async function main() {
   await consolePage.getByRole('button', { name: 'Total' }).click();
   await shot(consolePage, 'console-table-sorted-total');
 
+  // The transport bar's Stop opens a menu: stopping the quiz, or ending the session.
+  const stopMenu = async () => {
+    await consolePage.getByRole('button', { name: 'Stop', exact: true }).click();
+    await consolePage.getByRole('button', { name: /Stop the quiz/ }).click();
+  };
+
   // ── 3. Stop the quiz mid-way, its scores kept: back to a lobby with no quiz.
   await consolePage
     .getByRole('button', { name: /Show Q|Next/ })
@@ -411,7 +422,7 @@ async function main() {
     .click()
     .catch(() => undefined);
   await sleep(1500);
-  await consolePage.getByRole('button', { name: /Stop the quiz/ }).click();
+  await stopMenu();
   const dialog = consolePage.getByRole('dialog');
   await dialog.waitFor();
   await shot(consolePage, 'console-stop-dialog');
@@ -479,7 +490,7 @@ async function main() {
   await shot(consolePage, 'console-lobby-countdown-stopped');
 
   // ── 5. The room's choice of language for the audience's screens.
-  await consolePage.getByRole('tab', { name: 'Screens and audio' }).click();
+  await screensSettings();
   await consolePage.getByLabel('Interface language').selectOption('fr');
   await sleep(1500);
   const lang2 = await screen.evaluate(() => document.documentElement.lang);
@@ -487,6 +498,7 @@ async function main() {
   await shot(screen, 'projection-room-language-fr');
   await shot(phone, 'phone-room-language-fr');
   await consolePage.getByLabel('Interface language').selectOption('');
+  await consolePage.keyboard.press('Escape');
 
   // ── 6. The host's own language, from the profile.
   await api('PATCH', '/me/preferences', { language: 'fr' });
@@ -529,7 +541,7 @@ async function main() {
   await consolePage.getByRole('switch', { name: 'Autoplay' }).click();
 
   // ── 8. The host lost during the next quiz's countdown: told, then counting again.
-  await consolePage.getByRole('button', { name: /Stop the quiz/ }).click();
+  await stopMenu();
   await consolePage.getByRole('dialog').getByRole('button', { name: 'Stop the quiz' }).click();
   await consolePage.getByRole('button', { name: 'Choose the quiz' }).click();
   const picker2 = consolePage.getByRole('combobox', { name: 'Quiz' });
