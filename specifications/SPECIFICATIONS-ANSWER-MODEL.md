@@ -201,6 +201,35 @@ response's parameters, the editor showing them as today.
 | 5 | Proof: one new interaction built only from the parts, `hotspot` (a `point` response, a `zone` key) or `match` |
 | Later | Interactions brought by extensions (SPECIFICATIONS-PLUGINS, once its display slots are in place) |
 
+## 10 bis. Inventory (lot 0, 2026-12-22)
+
+What reads a mode, an option's key, a type's own field (`multiSelect`, `numericValue`, `numericTolerance`,
+`acceptedAnswers`, `scoring`) or the reveal's `correctOptionIds` / `correctValue`, tests excluded. The later lots go
+through these files.
+
+- **Contracts**: `question-content.ts` (the schema, the completeness rules, `SCORING_BY_TYPE`, `FIFTY_TYPES`,
+  `OPTION_TYPES`), `steps/step-types.ts` (the descriptors, `capabilitiesOf`), `steps/rules.ts`, `index.ts` (the
+  `QuestionType` enum, `AnswerValue`, `PublicOption`, the start and reveal payloads), `image-choice.ts`.
+- **Engine**: `game/scoring.ts` (the three graders, `closest`), `game/reveal.ts` (key and distribution),
+  `game/snapshot.ts`, `game/game.types.ts` (`SnapshotQuestion`), `game/game.engine.ts` (deferred settling),
+  `game/steps.ts`, `game/results.ts`, `game/player-stats.ts`, `game/session-archive.service.ts`,
+  `game/game.gateway.ts`.
+- **Writing and reading steps**: `questions/question-data.ts`, `questions/dto/question.dto.ts`,
+  `questions/questions.service.ts`, `steps/step-rows.ts`, `steps/step-writes.ts`, `quizzes/quizzes.service.ts` (an
+  answer said in words), `quizzes/dto/quiz-session.dto.ts`.
+- **Formats**: `quizzes/portable/quiz-bundle.ts`, `quiz-bundle.schema.ts`, `step-bundle.ts`, `step-bundle.schema.ts`,
+  `bundle-guide.ts` (the guide the MCP connector serves), `kahoot-spreadsheet.ts` (the import); `store/store-preview.ts`.
+- **Editor**: `routes/question-form-model.ts`, `answer-mode-model.ts`, `question-form.tsx`, `answer-mode-editors.tsx`,
+  `question-answer-sections.tsx`, `image-choice-options.tsx`, `fifty-fields.tsx`, `step-properties.tsx`,
+  `step-type-modal.tsx`, `quiz-starter.ts`, `lib/question-issues.ts`, `steps/step-caps.ts`.
+- **Live screens and previews**: `game/answer-modes.tsx`, `game/live-components.tsx`, `game/participant-preview.tsx`,
+  `game/theme-preview.tsx`, `game/media/media-frame.ts`, `routes/player-page.tsx`, `screen-page.tsx`,
+  `control-page.tsx`, `quiz-stage-preview.tsx`, `question-live-preview.tsx`, `step-view.ts`.
+- **Reports**: `routes/sessions-page.tsx`, `admin/admin-stats-page.tsx`.
+- **Type names tested**: none left. The frontend's guard (`steps/step-caps.test.ts`) had one; the backend now has its
+  twin (`steps/type-names.spec.ts`), the bundle's two format files excepted (the public names are the format's). The
+  last six tests (`question-data.ts`, `store-preview.ts`, `quizzes.service.ts`) read the capabilities.
+
 ## 11. To come (decided 2026-12-22)
 
 - **A response in several parts**, as QTI allows several declarations per item: a choice with a free "other" field

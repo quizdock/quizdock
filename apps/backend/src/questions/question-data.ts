@@ -1,5 +1,10 @@
 import { Prisma } from '@prisma/client';
-import { questionFiftySchema, type QuestionIssue } from '@quiz-dock/contracts';
+import {
+  capabilitiesOf,
+  questionFiftySchema,
+  stepTypes,
+  type QuestionIssue,
+} from '@quiz-dock/contracts';
 import type { QuestionContent } from './dto/question-content.schema';
 import { normalizeAnswer, questionIssues } from './dto/question-content.schema';
 import { questionElements, questionStepColumns } from '../steps/step-writes';
@@ -11,7 +16,8 @@ import { questionElements, questionStepColumns } from '../steps/step-writes';
 
 /** The question's own columns (its media slots aside: resolved by their caller). */
 export function questionData(dto: QuestionContent) {
-  const isNumeric = dto.type === 'numeric';
+  const caps = capabilitiesOf(dto.type);
+  const isNumeric = caps.inputType === 'number';
   return {
     type: dto.type,
     prompt: dto.prompt,
@@ -29,13 +35,15 @@ export function questionData(dto: QuestionContent) {
     hint: dto.hint ?? Prisma.JsonNull,
     fifty: dto.fifty ?? Prisma.JsonNull,
     timerAfterMedia: dto.timerAfterMedia,
-    // Un sondage ne rapporte aucun point (technique §4).
-    pointsMode: dto.type === 'poll' ? 'none' : dto.pointsMode,
+    // A step without a right answer (a poll) earns no points (technique §4).
+    pointsMode: caps.graded ? dto.pointsMode : 'none',
     scoring: dto.scoring,
     // A draft may leave them unset: null, not "unchanged" on an update.
     numericValue: isNumeric ? (dto.numericValue ?? null) : null,
     numericTolerance: isNumeric ? (dto.numericTolerance ?? null) : null,
-    multiSelect: dto.type === 'image_choice' && dto.multiSelect,
+    // Kept only where the author sets it; elsewhere the type says it.
+    multiSelect:
+      stepTypes.get(dto.type)?.options?.severalRight === 'configurable' && dto.multiSelect,
   };
 }
 

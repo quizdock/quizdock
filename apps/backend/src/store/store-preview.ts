@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { NO_QUESTION_MEDIA } from '@quiz-dock/contracts';
+import { NO_QUESTION_MEDIA, capabilitiesOf } from '@quiz-dock/contracts';
 import { normalizeAnswer } from '../questions/dto/question-content.schema';
 import type { QuestionDto } from '../questions/dto/question.dto';
 import { slideBlocksOf } from '../slides/dto/slide-content.schema';
@@ -102,7 +102,7 @@ export function templateSteps(
     hint: q.hint ?? null,
     fifty: q.fifty ?? null,
     timerAfterMedia: q.timerAfterMedia,
-    pointsMode: q.type === 'poll' ? 'none' : q.pointsMode,
+    pointsMode: capabilitiesOf(q.type).graded ? q.pointsMode : 'none',
     scoring: q.scoring,
     numericValue: q.numericValue == null ? null : String(q.numericValue),
     numericTolerance: q.numericTolerance == null ? null : String(q.numericTolerance),
