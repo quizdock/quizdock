@@ -2,6 +2,7 @@ import {
   buildQtiDeliverySafeXml,
   createItemSession,
   maximumAllowedResponses,
+  parseQtiPackageXmlTree,
   parseQtiXml,
   validateQtiResponseVariables,
   type QtiContentNode,
@@ -9,11 +10,13 @@ import {
   type QtiDiagnostic,
   type QtiDocument,
   type QtiInteraction,
+  type QtiPackageXmlNode,
   type QtiValue,
 } from '@longsightgroup/qti3-core';
 import type {
   CandidateInteraction,
   CandidateItem,
+  QtiElement,
   QtiIssue,
   QtiResponseValue,
   QtiRuntime,
@@ -175,6 +178,13 @@ function interactionOf(i: QtiInteraction): CandidateInteraction {
   };
 }
 
+const elementOf = (node: QtiPackageXmlNode): QtiElement => ({
+  name: node.localName,
+  attributes: node.attributes,
+  children: node.children.map(elementOf),
+  text: node.text,
+});
+
 const refused = (found: QtiIssue[]): QtiScore => ({
   accepted: false,
   issues: found,
@@ -188,6 +198,11 @@ export const qflowlearnRuntime: QtiRuntime = {
     // Parsing validates the item too: its diagnostics are the whole verdict.
     const parsed = parse(xml);
     return { ok: !!parsed.doc && !hasError(parsed.issues), issues: parsed.issues };
+  },
+
+  read(xml) {
+    const { root, errors } = parseQtiPackageXmlTree(xml);
+    return root && errors.length === 0 ? elementOf(root) : null;
   },
 
   candidateView(xml) {

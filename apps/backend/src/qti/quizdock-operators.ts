@@ -6,7 +6,7 @@ import { normalizeAnswer } from '@quiz-dock/contracts';
  * them (the operator gives NULL there); QuizDock's runtime evaluates them with these.
  */
 export const QUIZDOCK_OPERATORS = {
-  /** A text as QuizDock compares it: no accents, no case, single spaces, trimmed. */
+  /** A text, or each of a list's, as QuizDock compares it: no accents, no case, single spaces, trimmed. */
   normalize: 'quizdock.normalize',
   /** A normalised text within a typo or two of one of the texts given (`lenient`). */
   nearMember: 'quizdock.nearMember',
@@ -39,10 +39,21 @@ export function lenientMatch(normalizedAnswer: string, accepted: string): boolea
   return editDistance(normalizedAnswer, accepted) <= tolerance;
 }
 
-/** `quizdock.normalize(text)`: the text normalised; NULL for anything but a text. */
-export function normalizeOperator(values: readonly unknown[]): string | null {
-  const [text] = values;
-  return typeof text === 'string' ? normalizeAnswer(text) : null;
+/**
+ * A text normalised for good: once is not always enough ("İ" lowercases to an "i" and a
+ * combining dot, which only a second pass drops), and a text may come normalised already.
+ */
+const normalized = (text: string) => normalizeAnswer(normalizeAnswer(text));
+
+/**
+ * `quizdock.normalize(value)`: a text normalised, or each of a list's, those left with
+ * nothing dropped (QTI reads an empty text as no value); NULL for anything else.
+ */
+export function normalizeOperator(values: readonly unknown[]): string | string[] | null {
+  const [value] = values;
+  if (typeof value === 'string') return normalized(value);
+  if (!Array.isArray(value)) return null;
+  return value.flatMap((t) => (typeof t === 'string' ? normalized(t) || [] : []));
 }
 
 /** `quizdock.nearMember(text, texts)`: whether the text is one of them within a typo (`lenientMatch`). */

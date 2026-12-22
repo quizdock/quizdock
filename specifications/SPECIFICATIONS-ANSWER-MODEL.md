@@ -142,6 +142,67 @@ rest and says it cannot be presented (condition 2).
 - **Expand, then contract** (SPECIFICATIONS-ROLLBACK): the old columns stay frozen and `@deprecated` for the window;
   the `down.sql` rebuilds them from the items QuizDock's presets can express, and says what becomes of the others.
 
+## 8 bis. Lot 2: the storage plan (validated 2026-12-23; step 2a done)
+
+Checked on the code and on `qti3-core` 0.14.0 before writing it. It departs from §8 on three points, marked **≠ §8**.
+
+**Where each fact lives**
+
+| Fact | Home |
+|---|---|
+| Prompt, choices' texts and order, key, tolerance, partial, lenient, accepted answers | the item (`step.item`, XML, text column) |
+| A choice's colour, shape, 50:50 strike, picture (its foreign key, one media slot) | `answer_option`, one row per choice, for good |
+| Time, points mode, `closest` (a room's rule), media, hint, layout | `step` and `step_element`, as today |
+| `step.prompt` | derived from the item, written with it: the lists and the media usage read it |
+
+- **An accepted answer keeps its author's spelling** in the item; `quizdock.normalize` applies to both sides. Today's
+  generated items hold the normalised texts only, which would lose it.
+- **A picture is referenced** as `media/<asset id>`, never by its URL.
+- **Texts are read from the content nodes.** The library's `prompt` and `text` collapse spaces and line breaks, and
+  give an empty choice its identifier; the nodes give the text as written.
+- **A preset is recognised by writing it again**: an item is one of QuizDock's presets when reading it, then writing
+  it, gives the same XML. Any other item is kept whole and never rewritten through a preset (condition 2).
+
+**Drafts.** A choice question without options is not valid QTI, but the library still reads it. What is stored must
+be **readable**; what is played must be **valid**: the draft / ready split the editor already has.
+
+**The migration: expand only**
+
+- `step.item` (nullable text) and `answer_log.credit` (nullable decimal: 1 where the answer was right, NULL where the
+  log cannot tell).
+- **≠ §8: the old columns are still written**, not frozen: `answer_option.text`, `is_correct`, `correct_order_index`,
+  `alt`, `accepted_answer` and the numeric fields of `step.config` are written from the item in the same transaction,
+  marked `@deprecated` (ROLLBACK §3, *a column no longer read stays, still written*). Freezing them would need a
+  `down.sql` that parses XML in SQL.
+- **Items are written by the app, not by SQL**: a NULL item is written from its rows when read, and a pass at startup
+  fills the rest in batches. An interrupted pass resumes; nothing waits for it.
+- **`down.sql` empties `step.item`** for today's types. The older release finds its columns up to date and may edit
+  them; an upgrade again writes the items from what it left. Nothing is lost either way. A type the columns cannot
+  hold (lot 5) settles its own rollback in its own migration.
+- **The drop** of the old columns is a later migration, once every release of the window has the mark.
+
+**Snapshot, version 2**: each question gains its item, grading reads it; the fields the screens read stay until lot 3.
+A version 1 snapshot (a game in progress across the upgrade, an archive) is brought up by writing its items. After a
+rollback, the older release reads a version 2 as it is (0.20 on): its fields are all there.
+
+**≠ §8: the bundle stays at version 11.** Lot 2 stores nothing version 11 cannot say, and an instance refuses a version
+it does not know: raising it now would shut older instances out of the store's new quizzes for no gain. It rises with
+the first question it cannot hold (lot 4 or 5).
+
+**Steps**, each merged once green:
+
+| Step | Contents | Changes the data |
+|---|---|---|
+| 2a | **Done** (2026-12-23). Reading an item back into a question; the write-read-write test over the presets, drafts and shipped samples | no |
+| 2b | The migration and its `down.sql`; every write path writes the item and the old columns; the startup pass; the log's credit | adds |
+| 2c | The item is read: editor, export, copy, store preview, snapshot 2, grading | no |
+
+2b can ship without 2c: the item is then written and compared, not yet trusted.
+
+**Proof expected**: the rollback check (upgrade, down, upgrade again) on seeded quizzes; for each question, the item
+read back equals its rows; today's scoring and engine tests unchanged; a copy of a real database migrated, item and
+rows compared one by one, before 2c is merged.
+
 ## 9. Lots
 
 | Lot | Contents |
@@ -149,7 +210,7 @@ rest and says it cannot be presented (condition 2).
 | 0 | **Done** (2026-12-22): the inventory (§10); the backend's guard test against a type's name |
 | P | **Passed** (2026-12-22; the prototype is in the history, commit 246f388b, its items kept as the runtime's tests): the four interactions validate, grade in Node, refuse an invalid answer (the library's `validateQtiResponseVariables`; QuizDock adds only a choice given twice), render in React and leak nothing. **Prototype, which decides the library.** Four interactions: multiple choice, order, match, hotspot. For each: import an item's XML, validate it, grade in Node without a DOM, render in React, an invalid attempt refused, and a check that nothing of the key reaches the client. On a branch, thrown away or kept by its verdict. Candidate: QFlowLearn `@longsightgroup/qti3-core` (MIT, TypeScript, no runtime dependency, Node scoring, 0.14.0 on 2026-12-21; one company, no 1EdTech certification claimed) |
 | 1 | **Done** (2026-12-22): the adapter's border in the contracts (`qti.ts`), its implementation (`apps/backend/src/qti/`), today's eight types written as items and graded through it, the existing scoring tests passing unchanged. The adapter's interface in the contracts (parse, validate, safe view, score), its implementation, the conformance matrix started; the engine grades today's questions through items generated from their rows (no data change) |
-| 2 | Storage: the item as the source of truth, the migration and its `down.sql`; the credit in `answer_log`; bundle and snapshot versions |
+| 2 | **Under way** (§8 bis). Storage: the item as the source of truth, the migration and its `down.sql`; the credit in `answer_log`; bundle and snapshot versions |
 | 3 | Live contract: the safe view at the start, answers by response declaration, the reveal and the distribution by response; screens keyed by interaction |
 | 4 | Editor: fields by interaction, writing the item; QTI package import and export |
 | 5 | A first new interaction end to end (match or hotspot), from the prototype |

@@ -72,10 +72,24 @@ export interface QtiScore {
   credit: number;
 }
 
+/** An element of an item, as its XML says it: QTI's own names, no library's. */
+export interface QtiElement {
+  name: string;
+  attributes: Record<string, string>;
+  children: QtiElement[];
+  /** Its own text, as written: spaces and line breaks kept, its children's left out. */
+  text: string;
+}
+
 /** The QTI engine as QuizDock uses it: on the server only. */
 export interface QtiRuntime {
   /** Parses and validates a full item. */
   validate(xml: string): { ok: boolean; issues: QtiIssue[] };
+  /**
+   * A full item as its elements, its key included: for the server, never for a
+   * participant. Null when it is not XML; an incomplete item (a draft's) is still read.
+   */
+  read(xml: string): QtiElement | null;
   /** The candidate-safe view of an item: what the start of a step may send. */
   candidateView(xml: string): { ok: boolean; issues: QtiIssue[]; item?: CandidateItem };
   /** Grades responses, by response identifier, against a full item. */
