@@ -45,10 +45,11 @@ registries are open and namespaced, the graders and the live components are regi
   defaults.
 - **The response is data.** Its shape is declared, never coded: the engine validates, stores, counts and reveals any
   answer from its declaration.
-- **Grading is declarative.** A processing is a template from a catalogue QuizDock provides, with parameters. The
-  server runs no one else's code.
+- **Grading is declarative.** A processing is an expression over operators QuizDock provides (§5), written as data.
+  The server evaluates it and runs no one else's code.
 - **Third-party code runs in the browsers only.** An extension brings interactions (the control on the phone, the
-  reveal, the editor's fields); it grades with the catalogue. This settles STEP-MODEL §11.
+  reveal, the editor's fields), free code; it grades with expressions of its own over QuizDock's operators. This
+  settles STEP-MODEL §11.
 - **The answer key is a secret apart.** It is stored apart from what the participants receive, and leaves the server
   only at the reveal (as today for the numeric target and the accepted answers).
 - **Points stay QuizDock's.** A processing gives a credit, 0 to 1. The base points, the speed weighting, the hint's
@@ -84,7 +85,12 @@ check part of it). An answer outside its declaration is refused, never graded 0 
 
 - **The answer key** is in the response's shape: one identifier, a set, a sequence, accepted texts, a number, a
   zone on a picture (a circle or a polygon in the picture's coordinates), a set of pairs.
-- **A processing** turns an answer and the key into a credit. The catalogue, each with its parameters:
+- **A processing** turns an answer and the key into a credit. It is an **expression** over a set of **operators**
+  QuizDock provides (comparisons, set membership, sums and bounds, a distance, a normalised text, a point inside a
+  zone, conditions), written in JSON and checked by a schema, as QTI's response processing is. An extension composes
+  its own processing from them; the server evaluates the expression and runs no third-party code.
+- **The templates** are expressions written once, with parameters, so that an author or a preset names one rather
+  than writing it:
 
   | Template | Credit | Today |
   |---|---|---|
@@ -95,10 +101,17 @@ check part of it). An answer outside its declaration is refused, never graded 0 
   | `tolerance` | a number within the key's tolerance | numeric: `standard` |
   | `zone` | a point inside one of the key's zones | (new: a point on a picture) |
   | `rank` | settled at the reveal, by distance to the key among every answer | numeric: `closest` |
+  | `host` | the host marks each answer right or wrong at the reveal | (new: a drawing, a free answer) |
   | none | no credit: the answers are counted, never right or wrong | poll |
 
-- **Deferred processing**: `rank` needs every answer, so it runs at the reveal (as `closest` does today:
-  `isDeferred`, `rankClosest`). A template says whether it is deferred; the engine handles both cases once.
+- **Deferred processing**: `rank` needs every answer and `host` needs the host, so both run at the reveal (as
+  `closest` does today: `isDeferred`, `rankClosest`). A template says whether it is deferred; the engine handles
+  both cases once. In an auto-paced game (solo, a remote game), `host` has no one to mark: a step with it cannot be
+  presented there.
+- **A ranking alone**: with one answer, `rank` grades it by its distance to the key on an absolute scale (a share of
+  the points falling with the relative error), never as the first of one. Today a lone `closest` answer is ranked
+  first and earns the full points whatever its value (`rankClosest`, `CLOSEST_RANK_SHARE[0]`), which a solo game
+  shows.
 - **Graded** is derived: a step is graded when it has a key and a processing.
 
 ## 6. The interaction
@@ -188,9 +201,12 @@ response's parameters, the editor showing them as today.
 
 ## 11. Open questions
 
-- **Hybrid answers** (a choice with a free "other" field) were accepted as a risk in STEP-MODEL §3. A response made of
-  several declarations, as QTI allows, would remove it; it is left out until a type needs it.
-- **What an extension may add to the catalogue**: nothing (a new grading is proposed to QuizDock), or a processing
-  composed of the templates' operators. The first keeps the server simple; the second may come later.
-- **The participant's control in solo mode** reads the same interaction; whether a deferred processing (`rank`) has a
-  meaning there is to check (SPECIFICATIONS-SOLO).
+- **Should a response have several parts?** A choice with a free "other" field needs two (an identifier and a text);
+  STEP-MODEL §3 accepted the risk of leaving it out. QTI allows several declarations per item. Left out until a type
+  needs it.
+- **Should an extension ever run its own grading code on the server?** The operators cover what can be compared; a
+  grading they cannot express would need third-party code, sandboxed (WebAssembly) and turned on by the
+  administrator. Not built; the expression model leaves room for it as one more operator. To reopen when an
+  extension needs it.
+- **Which absolute scale does a lone `rank` answer get?** The share by relative error, its steps and whether the
+  tolerance widens them: to set with the numeric scoring (SPECIFICATIONS.md §5).
