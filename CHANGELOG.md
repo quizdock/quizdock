@@ -4,6 +4,23 @@ All notable changes to QuizDock are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com); versions follow
 [Semantic Versioning](https://semver.org). Generated from conventional commits.
 
+## [0.23.0] - 2026-12-22
+
+### Features
+
+- Quizzes offered to play alone, listed on the home page *(home)*
+- Play a quiz alone *(live)*
+- Reports go to the registry's tracker, takedowns leave a quiz out *(store)*
+
+### Security
+
+- Mysql2 3.25+, past the SQL injection under NO_BACKSLASH_ESCAPES (GHSA-f763-mv98-7rv9) *(security)*
+- Vite 6.4.6, past the dev server remote code execution (GHSA-p4f5-76q4-ffq7) *(security)*
+
+### Contributors
+
+- Francois Chaussin
+
 ## [0.22.0] - 2026-12-16
 
 ### Bug Fixes
