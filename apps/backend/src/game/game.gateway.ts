@@ -43,6 +43,7 @@ import {
 } from '../auth/oidc/session-cookie';
 import { clientIp } from '../common/trust-proxy';
 import { PinAttempts } from './pin-attempts';
+import { SoloStarts } from './solo-starts';
 import { WsExceptionFilter } from './ws-exception.filter';
 import { slideTitle } from './snapshot';
 import { isAnswerValue } from './scoring';
@@ -64,6 +65,8 @@ export interface GameSocketData {
   pairingCode?: string;
   /** What the projection last said of its sound (`screen:audio`). */
   audio?: { unlocked: boolean; level: number };
+  /** A solo game's participant (SPECIFICATIONS-SOLO): this device stands for the host. */
+  soloHost?: boolean;
 }
 
 type GameServer = Server<ClientToServerEvents, ServerToClientEvents>;
@@ -88,6 +91,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
     private readonly game: GameService,
     private readonly engine: GameEngine,
     private readonly pins: PinAttempts,
+    private readonly soloStarts: SoloStarts,
   ) {}
 
   /**
@@ -151,6 +155,43 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
     if (meta) socket.emit('notice', noticeOf(meta));
     await this.engine.announceListing(pin);
     return { pin };
+  }
+
+  /**
+   * `solo:start` (SPECIFICATIONS-SOLO): `quizId` played alone. A host plays any quiz
+   * they may present; anyone who may join a lobby plays a quiz offered on the home
+   * page, under `nickname` when no account names them. The room opens closed, the
+   * caller joins it as its participant from this socket, and the first step starts at
+   * once. Answers as `player:join` does, for the page to reconnect later. Starts are
+   * counted per address.
+   */
+  @SubscribeMessage('solo:start')
+  async soloStart(
+    @ConnectedSocket() socket: GameSocket,
+    @MessageBody() payload: { quizId: string; nickname?: string },
+  ): Promise<{ pin: string; sessionToken: string; playerId: string; nickname: string }> {
+    if (typeof payload?.quizId !== 'string') throw new WsException('validation');
+    if (payload.nickname !== undefined && typeof payload.nickname !== 'string') {
+      throw new WsException('validation');
+    }
+    const user = socket.data.user ?? null;
+    await this.soloStarts.take(ipOf(socket));
+    const res = await this.game.createSoloSession(user, payload.quizId, {
+      host: !!user && isHost(user.roles),
+      nickname: payload.nickname,
+    });
+    socket.data.pin = res.pin;
+    socket.data.playerId = res.playerId;
+    socket.data.soloHost = true;
+    await socket.join(res.pin);
+    const meta = await this.game.getMeta(res.pin);
+    if (meta) await this.engine.start(res.pin, meta.hostUserId);
+    return {
+      pin: res.pin,
+      sessionToken: res.sessionToken,
+      playerId: res.playerId,
+      nickname: res.nickname,
+    };
   }
 
   /**
@@ -382,6 +423,12 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
     socket.data.pin = session.pin;
     socket.data.playerId = session.playerId;
     await socket.join(session.pin);
+    // A solo game's participant is its host too: back, the host's grace ends, and a
+    // game frozen meanwhile resumes (SPECIFICATIONS-SOLO §2).
+    if (meta.solo) {
+      socket.data.soloHost = true;
+      await this.engine.onHostAttached(session.pin);
+    }
     this.server.to(screensRoom(session.pin)).emit('player:joined', {
       playerId: session.playerId,
       nickname: record.nickname,
@@ -884,11 +931,16 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
    * fenêtre de contrôle, délai de grâce puis `HOST_DISCONNECTED`.
    */
   async handleDisconnect(socket: GameSocket): Promise<void> {
-    const { pin, playerId, user, isHostControl } = socket.data;
+    const { pin, playerId, user, isHostControl, soloHost } = socket.data;
     if (pin && playerId) {
       await this.engine.handlePlayerDisconnect(pin, playerId).catch((err: Error) => {
         this.log.warn(`handlePlayerDisconnect ${pin}/${playerId}: ${err.message}`);
       });
+      if (soloHost) {
+        await this.engine.handleSoloDisconnect(pin).catch((err: Error) => {
+          this.log.warn(`handleSoloDisconnect ${pin}: ${err.message}`);
+        });
+      }
       return;
     }
     if (pin && isHostControl && user) {

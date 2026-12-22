@@ -217,6 +217,9 @@ model Quiz {
   /// Shared with the instance's other hosts: listed in their bank, read-only, to copy from
   /// ("Create from this"). Off by default: a private quiz is the owner's alone.
   shared             Boolean     @default(false)
+  /// Offered to play alone from the home page (SPECIFICATIONS-SOLO), while the instance
+  /// lists such quizzes (`SOLO_LISTING`). Off by default; never travels in a bundle.
+  soloListed         Boolean     @default(false) @map("solo_listed")
   language           String      @default("fr")
   questionCount      Int         @default(0) @map("question_count")
   /// Quiz Store identity (docs/quiz-bundle.md): kebab-case, taken from an imported bundle or set at first export.

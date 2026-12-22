@@ -27,7 +27,8 @@ import type {
 import type {
   ActiveGameDto,
   JoinAddressesDto,
-  LobbyListingDto
+  LobbyListingDto,
+  SoloListingDto
 } from '../model';
 
 import { customFetch } from '../../http';
@@ -253,6 +254,112 @@ export function useGameControllerListed<TData = Awaited<ReturnType<typeof gameCo
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGameControllerListedQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type gameControllerSoloResponse200 = {
+  data: SoloListingDto
+  status: 200
+}
+
+export type gameControllerSoloResponseSuccess = (gameControllerSoloResponse200) & {
+  headers: Headers;
+};
+;
+
+export type gameControllerSoloResponse = (gameControllerSoloResponseSuccess)
+
+export const getGameControllerSoloUrl = () => {
+
+
+
+
+  return `/api/v1/games/solo`
+}
+
+export const gameControllerSolo = async ( options?: Parameters<typeof customFetch>[1]): Promise<gameControllerSoloResponse> => {
+
+  return customFetch<gameControllerSoloResponse>(getGameControllerSoloUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGameControllerSoloQueryKey = () => {
+    return [
+    `/api/v1/games/solo`
+    ] as const;
+    }
+
+
+export const getGameControllerSoloQueryOptions = <TData = Awaited<ReturnType<typeof gameControllerSolo>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof gameControllerSolo>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGameControllerSoloQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof gameControllerSolo>>> = ({ signal }) => gameControllerSolo({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof gameControllerSolo>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GameControllerSoloQueryResult = NonNullable<Awaited<ReturnType<typeof gameControllerSolo>>>
+export type GameControllerSoloQueryError = unknown
+
+
+export function useGameControllerSolo<TData = Awaited<ReturnType<typeof gameControllerSolo>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof gameControllerSolo>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof gameControllerSolo>>,
+          TError,
+          Awaited<ReturnType<typeof gameControllerSolo>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGameControllerSolo<TData = Awaited<ReturnType<typeof gameControllerSolo>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof gameControllerSolo>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof gameControllerSolo>>,
+          TError,
+          Awaited<ReturnType<typeof gameControllerSolo>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGameControllerSolo<TData = Awaited<ReturnType<typeof gameControllerSolo>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof gameControllerSolo>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGameControllerSolo<TData = Awaited<ReturnType<typeof gameControllerSolo>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof gameControllerSolo>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGameControllerSoloQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

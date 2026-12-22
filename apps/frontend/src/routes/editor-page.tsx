@@ -357,6 +357,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
   const setLicense = (license: (typeof QUIZ_LICENSES)[number] | null) => saveSettings({ license });
   const setLanguage = (language: string) => saveSettings({ language });
   const setShared = (shared: boolean) => saveSettings({ shared });
+  const setSoloListed = (soloListed: boolean) => saveSettings({ soloListed });
   const setTags = (tags: string[]) => saveSettings({ tags });
   const setMediaTailS = (mediaTailS: number) => saveSettings({ mediaTailS });
   const setTheme = (theme: { builtin?: string; id?: string } | null) =>
@@ -857,6 +858,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
                 description: t('settings.sharingDescription'),
                 value: [
                   quiz.shared ? t('settings.sharedOn') : t('settings.sharedOff'),
+                  ...(quiz.soloListed ? [t('settings.soloListedOn')] : []),
                   quiz.license
                     ? t('settings.sharingSummary', {
                         license: licenseName(quiz.license),
@@ -875,6 +877,17 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
                       label={t('settings.sharedLabel')}
                       hint={t('settings.sharedHelp')}
                     />
+                    {/* Offered on the home page to play alone, where the instance lists such quizzes. */}
+                    {appConfig.soloListing || quiz.soloListed ? (
+                      <CheckboxField
+                        className="mb-2"
+                        checked={quiz.soloListed}
+                        disabled={update.isPending}
+                        onChange={(soloListed) => void setSoloListed(soloListed)}
+                        label={t('settings.soloListedLabel')}
+                        hint={t('settings.soloListedHelp')}
+                      />
+                    ) : null}
                     <div className="flex flex-col items-start gap-3">
                       <label
                         className="flex flex-wrap items-center gap-2 text-[1em]"

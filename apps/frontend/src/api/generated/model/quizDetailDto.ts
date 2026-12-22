@@ -39,6 +39,7 @@ export interface QuizDetailDto {
   license: string | null;
   tags: string[];
   shared: boolean;
+  soloListed: boolean;
   editable: boolean;
   ownerName?: string;
   /**

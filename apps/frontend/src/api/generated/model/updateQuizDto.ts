@@ -41,6 +41,7 @@ export interface UpdateQuizDto {
   /** @nullable */
   license?: UpdateQuizDtoLicense;
   shared?: boolean;
+  soloListed?: boolean;
   /**
      * @maxItems 5
      * @items.maxLength 30

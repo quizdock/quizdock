@@ -62,6 +62,7 @@ export function deserializeRoom(raw: Record<string, string>): RoomMeta {
     selectionId: raw.selectionId ?? '',
     // A room opened before the instance listed lobbies stays off the list.
     listed: raw.listed === '1',
+    solo: raw.solo === '1',
   };
 }
 

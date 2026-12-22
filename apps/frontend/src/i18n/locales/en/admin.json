@@ -159,6 +159,7 @@
     "DEMO_MODE": "Public demo",
     "ALLOW_ANONYMOUS_PARTICIPANTS": "Participants without an account",
     "LOBBY_LISTING": "Open lobbies on the home page",
+    "SOLO_LISTING": "Quizzes to play alone on the home page",
     "OIDC_ISSUER": "Identity provider (issuer)",
     "OIDC_CLIENT_ID": "Client identifier",
     "OIDC_CLIENT_SECRET": "Client secret",

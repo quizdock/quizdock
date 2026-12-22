@@ -8,7 +8,8 @@ import { CurrentUser } from '../auth/current-user.decorator';
 import { ActiveGameDto, activeGameSchema } from './dto/active-game.dto';
 import { JoinAddressesDto } from './dto/join-addresses.dto';
 import { LobbyListingDto, lobbyListingSchema } from './dto/listed-lobby.dto';
-import { listsLobbies } from './lobby-listing';
+import { listsLobbies, listsSoloQuizzes } from './lobby-listing';
+import { SoloListingDto, soloListingSchema } from './dto/solo-quiz.dto';
 import { Public } from '../auth/public.decorator';
 import { GameEngine } from './game.engine';
 import { GameService } from './game.service';
@@ -65,6 +66,20 @@ export class GameController {
     return lobbyListingSchema.parse({
       listing: listsLobbies(),
       lobbies: await this.games.listedLobbies(),
+    });
+  }
+
+  /**
+   * The quizzes the home page offers to play alone (`SOLO_LISTING`, SPECIFICATIONS-SOLO),
+   * for anyone: `solo:start` plays one. None while the instance lists none.
+   */
+  @Get('solo')
+  @Public()
+  @ApiOkResponse({ type: SoloListingDto })
+  async solo(): Promise<SoloListingDto> {
+    return soloListingSchema.parse({
+      listing: listsSoloQuizzes(),
+      quizzes: await this.games.listedSoloQuizzes(),
     });
   }
 

@@ -12,6 +12,7 @@ import {
   Check,
   Loader2,
   PartyPopper,
+  RotateCcw,
   Trophy,
   ListChecks,
   LogIn,
@@ -48,6 +49,7 @@ import {
   type SessionPeek,
   saveAvatarSeed,
   disconnectGame,
+  startSolo,
 } from '../game/game-client';
 import { ResultMark } from '../game/result-mark';
 import {
@@ -79,6 +81,7 @@ import { roomLabel } from '../game/room-components';
 import { useCountdown, useQuestionClock } from '../game/use-countdown';
 import { type GameView, useGameSession } from '../game/use-game-session';
 import { getAuthMode, isAuthenticated, rememberAfterLogin } from '../auth/auth-context';
+import { useRole } from '../auth/use-role';
 import { Spinner } from '@/components/ui/loading';
 import { capsOf } from '@/steps/step-caps';
 import { AnswerControl, PhoneReveal, answerModeLive } from '../game/answer-modes';
@@ -167,6 +170,9 @@ function PlayerAnnouncer({ view }: { view: ReturnType<typeof useGameSession>['vi
 function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof useGameSession> }) {
   const { t } = useTranslation('live');
   const { view, socket, markJoined, markReady, showOnScreen } = session;
+  // A solo game leads back where it came from: a host's quizzes, or the home page.
+  const { isHost } = useRole();
+  const soloHome = isHost ? '/quizzes' : '/';
   const [nickname, setNickname] = useState(() => loadPlayerSession()?.nickname ?? loadNickname());
   const [joining, setJoining] = useState(false);
   // Asked only when the quiz plays sound: a remote player then gets it on their device.
@@ -373,6 +379,22 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
     setSharedLink(url);
   };
 
+  /** A solo game played again: another one, on its own PIN. */
+  const playAgain = async (quizId: string) => {
+    setError(null);
+    setJoining(true);
+    try {
+      const { pin: next } = await startSolo(
+        quizId,
+        isHost ? { host: true } : { host: false, nickname: nickname.trim() || undefined },
+      );
+      await navigate({ to: '/join/$pin', params: { pin: next } });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t('player.joinFailed'));
+      setJoining(false);
+    }
+  };
+
   const submit = (answer: string | string[] | number) => {
     setSubmitted(true);
     setSent(answer);
@@ -458,15 +480,18 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
             <ConfirmDialog
               open={confirmLeave}
               destructive
-              title={t('player.leaveConfirmTitle')}
-              description={t('player.leaveConfirmDescription')}
+              title={t(view.solo ? 'player.solo.leaveTitle' : 'player.leaveConfirmTitle')}
+              description={t(
+                view.solo ? 'player.solo.leaveDescription' : 'player.leaveConfirmDescription',
+              )}
               confirmLabel={t('player.leave')}
               onCancel={() => setConfirmLeave(false)}
               onConfirm={() => {
                 setConfirmLeave(false);
                 clearPlayerSession();
                 disconnectGame();
-                void navigate({ to: '/join' });
+                // A solo game was the host's: back to their quizzes, not to a PIN form.
+                void navigate({ to: view.solo ? soloHome : '/join' });
               }}
             />
           </>,
@@ -749,6 +774,44 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
   // Fin de partie (podium ou terminée) : on propose de noter le quiz. Les deux états
   // partagent la même structure pour que le panneau d'avis (et le commentaire en
   // cours de saisie) survive à la transition PODIUM → ENDED déclenchée par l'hôte.
+  // A solo game's end (SPECIFICATIONS-SOLO): the score alone, nothing to rate or join.
+  if (view.solo && (view.state === 'PODIUM' || view.state === 'ENDED')) {
+    const quizId = view.podium?.quizId;
+    return wrap(
+      <>
+        <Trophy className="text-podium-1 size-14" aria-hidden />
+        <Avatar name={avatarName} size={72} />
+        <h2 className="text-[1.5em] font-bold">{t('player.solo.done')}</h2>
+        {view.podium?.you ? (
+          <p className="text-lg">
+            <Trans
+              t={t}
+              i18nKey="player.solo.score"
+              values={{ score: view.podium.you.score }}
+              components={{ b: <span className="font-semibold" /> }}
+            />
+          </p>
+        ) : null}
+        {error ? <p className="text-destructive">{error}</p> : null}
+        <div className="flex w-full flex-col gap-2">
+          {quizId ? (
+            <Button
+              type="button"
+              size="lg"
+              disabled={joining}
+              onClick={() => void playAgain(quizId)}
+            >
+              <RotateCcw className="size-4" />
+              {t('player.solo.again')}
+            </Button>
+          ) : null}
+          <Link to={soloHome} className={cn(buttonVariants({ variant: 'outline' }), 'w-full')}>
+            {t(isHost ? 'player.solo.back' : 'player.solo.home')}
+          </Link>
+        </div>
+      </>,
+    );
+  }
   if (view.state === 'PODIUM' || view.state === 'ENDED') {
     return wrap(
       <>
@@ -857,7 +920,17 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
           <PhoneReveal question={question} reveal={view.reveal} yourAnswer={yourAnswer} />
         ) : null}
         {view.reveal?.answerExplanation ? <AnswerExplanation reveal={view.reveal} /> : null}
-        {you ? (
+        {you && view.solo ? (
+          // Alone: no rank, the score so far.
+          <p className="w-full border-t pt-[1em] text-[1.5em]">
+            <Trans
+              t={t}
+              i18nKey="player.solo.score"
+              values={{ score: you.score }}
+              components={{ b: <span className="font-bold" /> }}
+            />
+          </p>
+        ) : you ? (
           <p className="w-full border-t pt-[1em] text-[1.5em]">
             <Trans
               t={t}
@@ -869,7 +942,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
               }}
             />
           </p>
-        ) : r ? (
+        ) : r && !view.solo ? (
           <p className="text-muted-foreground">{t('player.rank', { rank: r.rank })}</p>
         ) : null}
       </div>,
