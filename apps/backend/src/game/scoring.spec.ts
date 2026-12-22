@@ -452,6 +452,39 @@ describe('scoring variants', () => {
     ).toBe(100);
   });
 
+  it('reads decimals as decimals: the tolerance’s edge is exact, a step’s bound is in', () => {
+    const edge = question({
+      type: QuestionType.Numeric,
+      scoring: 'closest',
+      numericValue: 0.7,
+      numericTolerance: 0.1,
+    });
+    // 0.8 − 0.7 is 0.10000000000000009 in floats: still within 0.1.
+    expect(rankClosest(edge, [{ key: 'me', answer: 0.8 }])[0]).toMatchObject({
+      exact: true,
+      points: 1000,
+      distance: 0.1,
+    });
+    expect(creditFor({ ...edge, scoring: 'standard' }, 0.8)).toBe(1);
+    // Either side of the target at the same distance: one rank, not two.
+    const tied = rankClosest({ ...edge, numericTolerance: 0 }, [
+      { key: 'low', answer: 0.6 },
+      { key: 'high', answer: 0.8 },
+    ]);
+    expect(tied.map((r) => [r.rank, r.points])).toEqual([
+      [1, 1000],
+      [1, 1000],
+    ]);
+    // 5 % off 0.3, the first step's bound: 75 %, not the next step.
+    const step = question({
+      type: QuestionType.Numeric,
+      scoring: 'closest',
+      numericValue: 0.3,
+      numericTolerance: 0,
+    });
+    expect(rankClosest(step, [{ key: 'me', answer: 0.315 }])[0].points).toBe(750);
+  });
+
   it('gives a lone answer to a target of 0 the tail unless within the tolerance', () => {
     const q = question({
       type: QuestionType.Numeric,

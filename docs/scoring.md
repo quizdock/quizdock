@@ -38,8 +38,12 @@ Exact (within the tolerance) = full base points; otherwise 100 / 75 / 50 /
 a room where one participant answered) has no one to be ranked against: it
 is graded by its error relative to the target instead, 75 % up to 5 % off,
 50 % up to 10 %, 30 % up to 25 %, 10 % beyond; with a target of 0, 10 %
-unless within the tolerance. No speed bonus — precision is the game. The reveal shows the ranking (nickname, value, distance, points) and
-each participant sees their own rank and distance.
+unless within the tolerance. Exact is what the question's item says, as for
+a `standard` numeric; distances and relative errors are read as decimals (12
+significant digits), so 0.8 is within 0.1 of 0.7 and two answers either side
+of the target tie. No speed bonus — precision is the game. The reveal shows
+the ranking (nickname, value, distance, points) and each participant sees
+their own rank and distance.
 
 ## Hints (SPECIFICATIONS-HINTS)
 

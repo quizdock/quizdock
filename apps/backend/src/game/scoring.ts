@@ -87,10 +87,16 @@ export const CLOSEST_ALONE_STEPS = [
   { error: 0.25, share: 0.3 },
 ] as const;
 
+/**
+ * A number as its decimals say it: 0.8 − 0.7 is 0.1, not 0.10000000000000009. Distances
+ * and their ratios are compared to round bounds, which binary floats miss by a hair.
+ */
+const decimal = (n: number) => Number(n.toPrecision(12));
+
 /** A lone answer's share: by its relative error; a target of 0 has none, only the tail. */
 function aloneShare(distance: number, target: number): number {
   if (target === 0) return CLOSEST_TAIL_SHARE;
-  const error = distance / Math.abs(target);
+  const error = decimal(distance / Math.abs(target));
   return CLOSEST_ALONE_STEPS.find((s) => error <= s.error)?.share ?? CLOSEST_TAIL_SHARE;
 }
 
@@ -117,7 +123,6 @@ export function rankClosest<T>(
 ): ClosestEntry<T>[] {
   const target = question.numericValue;
   if (target === null) return [];
-  const tol = question.numericTolerance ?? 0;
   const numeric = answers
     .filter(
       (a): a is { key: T; answer: number } =>
@@ -126,13 +131,15 @@ export function rankClosest<T>(
     .map((a) => ({
       key: a.key,
       value: a.answer,
-      distance: Math.abs(a.answer - target),
+      distance: decimal(Math.abs(a.answer - target)),
     }))
     .sort((a, b) => a.distance - b.distance);
   const out: ClosestEntry<T>[] = [];
   numeric.forEach((a, i) => {
     const rank = i > 0 && numeric[i - 1].distance === a.distance ? out[i - 1].rank : i + 1;
-    const exact = a.distance <= tol;
+    // Exact is what the question's item says (within its tolerance): one rule with a
+    // `standard` numeric, graded by the same engine.
+    const exact = creditFor(question, a.value) === 1;
     const share = exact
       ? 1
       : numeric.length === 1
