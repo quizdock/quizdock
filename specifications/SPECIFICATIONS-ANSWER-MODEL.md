@@ -108,8 +108,10 @@ check part of it). An answer outside its declaration is refused, never graded 0 
   `closest` does today: `isDeferred`, `rankClosest`). A template says whether it is deferred; the engine handles
   both cases once. In an auto-paced game (solo, or a game set to auto), `host` has no one to mark: a step with it cannot be
   presented there.
-- **A ranking alone**: with one answer, `rank` grades it by its distance to the key on an absolute scale (a share of
-  the points falling with the relative error), never as the first of one. Today a lone `closest` answer is ranked
+- **A ranking alone**: with one answer, `rank` grades it by its distance to the key, never as the first of one. The
+  scale takes the live steps with the relative error in place of the rank (decided 2026-12-22): within the tolerance
+  100 %, up to 5 % off 75 %, up to 10 % 50 %, up to 25 % 30 %, beyond 10 %. A target of 0 has no relative error: only
+  an answer within the tolerance earns more than 10 %. Today a lone `closest` answer is ranked
   first and earns the full points whatever its value (`rankClosest`, `CLOSEST_RANK_SHARE[0]`), which a solo game
   shows.
 - **Graded** is derived: a step is graded when it has a key and a processing.
@@ -206,8 +208,3 @@ response's parameters, the editor showing them as today.
   specification, when a type needs it.
 - **Third-party grading code on the server**, sandboxed (WebAssembly) and turned on by the administrator, for a
   grading the operators cannot express. Not now; the expression model leaves room for it as one more operator.
-
-## 12. Open questions
-
-- **Which absolute scale does a lone `rank` answer get?** The share by relative error, its steps and whether the
-  tolerance widens them: to set with the numeric scoring (SPECIFICATIONS.md §5).
