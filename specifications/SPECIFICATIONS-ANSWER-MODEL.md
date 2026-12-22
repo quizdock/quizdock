@@ -196,3 +196,7 @@ through these files.
   turned on by the administrator. Not now.
 - **LTI** (1EdTech's other standard: an LMS launches QuizDock, scores back to its gradebook): a need for later, not
   part of this model.
+- **xAPI** (ADL, Apache 2.0): a session's answers exported as statements to a learning record store. No open standard
+  covers a live session with many participants (2026-12-22): the room, the timing, the points and the shared reveal
+  stay QuizDock's domain; xAPI only reports on them afterwards. Preferred to 1EdTech's Caliper, whose profiles only
+  members may write.
