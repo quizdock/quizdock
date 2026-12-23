@@ -40,7 +40,7 @@ validation, the candidate-safe XML, response checks and response processing, in 
 
 ## Items from questions
 
-`questionItem` writes one item per question, by its answer mode and capabilities (never its type's name):
+`questionItem` writes one item per question, by its interaction and capabilities (never its type's name):
 
 | Today's type | Interaction | Response | Response processing |
 |---|---|---|---|
@@ -176,6 +176,18 @@ the key reaches it and that the options keep the author's order. It gives each i
 (a picture choice with its picture, a match's two sides, a hotspot's areas on the interaction's picture) and the
 number of choices the engine allows, QTI's defaults applied; the question of a text entry, which has no prompt of
 its own, is in the item's `text`.
+
+**An interaction is declared once in each place that knows it**, by its QTI name:
+
+| Where | Says |
+|---|---|
+| `steps/interactions.ts` (contracts) | the fields of a question it reads, what a draft may not hold, what is missing to play it |
+| `qti/preset-item.ts` (backend) | how it is written as an item and read back |
+| `routes/interaction-model.ts`, `routes/interaction-editors.tsx` (frontend) | what the form sends and previews; its fields |
+| `game/live-interactions.tsx` (frontend) | the phone's control and the reveal |
+
+The rest asks which fields a question has (`capabilitiesOf(type).fields`), never the interaction's name: guard tests
+refuse it on both sides.
 
 **On the screens**, a question is drawn from its `interaction`, never from its type. `game/live-interactions.tsx`
 (frontend) holds one entry per QTI kind (`choice`, `order`, `textEntry`): the phone's control, the answers while the

@@ -16,15 +16,13 @@ export function interactionOf(
   several = false,
 ): LiveInteraction {
   const caps = capsOf({ type, multiSelect: several });
-  const kinds: Record<string, string> = { pick: 'choice', order: 'order', input: 'textEntry' };
-  const baseTypes: Record<string, string> = { number: 'float', text: 'string' };
-  const kind = kinds[caps.answerMode ?? ''] ?? type;
-  const order = kind === 'order';
+  const order = caps.fields.has('correctOrderIndex');
   return {
-    kind,
+    // A type from elsewhere stands for an interaction of its name.
+    kind: caps.interaction ?? type,
     responseId: 'RESPONSE',
     cardinality: order ? 'ordered' : caps.severalRight ? 'multiple' : 'single',
-    baseType: baseTypes[caps.inputType ?? ''] ?? 'identifier',
+    baseType: caps.baseType ?? 'identifier',
     maxChoices: order ? choices.length : caps.severalRight ? 0 : 1,
     choices: choices.map((c) => ({ text: '', ...c }) as LiveChoice),
     graded: caps.graded,

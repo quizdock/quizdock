@@ -90,13 +90,13 @@ everything on the console.
 
 ### 3.2 The registries
 
-Lot 6 of the step model left one registry per thing an answer mode or an element kind brings. Four have a
-`register…` function that refuses a duplicate (`registerInteractionLive`, `registerAnswerModeModel`,
-`registerAnswerModeEditor`, `registerElementKindUi`); none is called outside its tests. `question-element-editors`
-is a static literal. Two guard tests refuse a mode's or a kind's name tested outside the registries. The contracts
+Lot 6 of the step model left one registry per thing an interaction or an element kind brings. Four have a
+`register…` function that refuses a duplicate (`registerInteractionLive`, `registerInteractionModel`,
+`registerInteractionEditor`, `registerElementKindUi`); none is called outside its tests. `question-element-editors`
+is a static literal. Two guard tests refuse an interaction's or a kind's name tested outside the registries. The contracts
 hold open registries with namespaced identifiers (`vendor.name`) for step types, element kinds and layouts.
 
-The editor's registries are keyed by answer mode, the live screens' by QTI interaction; they hold React components:
+The registries are keyed by QTI interaction and hold React components:
 they answer "how does this play", not "which display did this room choose". A slot is a different axis; §5 adds it beside them.
 
 ### 3.3 What reaches a display

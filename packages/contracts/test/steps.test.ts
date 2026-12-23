@@ -80,14 +80,15 @@ describe('step types', () => {
     expect(scoringsFor('image_choice', true)).toEqual(['partial']);
     expect(capabilitiesOf('multiple_choice').severalRight).toBe(true);
     expect(capabilitiesOf('slide')).toMatchObject({
-      answerMode: null,
+      interaction: null,
+      baseType: null,
       graded: false,
       options: false,
     });
   });
 
   it('offers nothing for an unknown type, without throwing', () => {
-    expect(capabilitiesOf('acme.hotspot')).toMatchObject({ answerMode: null, options: false });
+    expect(capabilitiesOf('acme.hotspot')).toMatchObject({ interaction: null, options: false });
   });
 });
 

@@ -263,7 +263,7 @@ describe('a question as the preview sends it to the live screens', () => {
     expect(at('hint').fifty).not.toBeNull();
   });
 
-  it('reveals what its answer mode says is right, with its explanation', () => {
+  it('reveals what its interaction says is right, with its explanation', () => {
     expect(sent(question({ answerExplanation: 'Because.' }), true).reveal).toEqual({
       correct: ['a'],
       tally: { answered: 0, right: 0, counts: { a: 0, b: 0, c: 0 } },

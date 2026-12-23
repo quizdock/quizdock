@@ -54,7 +54,7 @@ export function isAnswerValue(v: unknown): v is AnswerValue {
  * `partial` (several right options, ordering) counts the right elements, `lenient`
  * (text) tolerates typos. Numeric `closest` is graded at reveal, once every answer is
  * known — here it only tells whether the answer is exact (within the tolerance). An
- * answer that does not fit the item, or a step without an answer mode, earns nothing.
+ * answer that does not fit the item, or a step without an interaction, earns nothing.
  */
 export function creditFor(question: SnapshotQuestion, answer: AnswerValue): number {
   return gradeOf(question, answer)?.credit ?? 0;

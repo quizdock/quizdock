@@ -22,7 +22,8 @@ import { type GameView, INITIAL_VIEW } from '../game/use-game-session';
 import { READ_DELAY_DEFAULT_MS } from './question-form-model';
 import { type StepQuiz, slideQuizFieldsOf, slideShowOf } from './quiz-stage-preview';
 import { capsOf } from '@/steps/step-caps';
-import { answerModeModel } from './answer-mode-model';
+import { countsEachChoice } from '../game/interaction';
+import { interactionModel } from './interaction-model';
 
 /**
  * A moment of a question the preview stands on: its reading (or listening), its answers
@@ -172,10 +173,10 @@ export function slidePreviewView(slide: GameView['slide'], theme: ThemeValues | 
   };
 }
 
-/** How it is answered and what is right, as its answer mode says them. */
+/** How it is answered and what is right, as its interaction says them. */
 function answersOf(q: QuizDetailDtoQuestionsItem, url: MediaResolver) {
   const caps = capsOf(q);
-  return answerModeModel(caps.answerMode).live(q, caps, url);
+  return interactionModel(caps.interaction).live(q, caps, url);
 }
 
 /** The question as `question:start` carries it. */
@@ -249,13 +250,14 @@ function liveMedia(
 /** The answer as `question:reveal` carries it, nobody having answered (the server's rule). */
 function revealOf(q: QuizDetailDtoQuestionsItem, url: MediaResolver): QuestionRevealPayload {
   const { interaction, correct } = answersOf(q, url);
-  const counted = interaction.baseType === 'identifier' && interaction.cardinality !== 'ordered';
   return {
     correct,
     tally: {
       answered: 0,
       right: 0,
-      ...(counted ? { counts: Object.fromEntries(interaction.choices.map((c) => [c.id, 0])) } : {}),
+      ...(countsEachChoice(interaction)
+        ? { counts: Object.fromEntries(interaction.choices.map((c) => [c.id, 0])) }
+        : {}),
     },
     ...(q.answerExplanation ? { answerExplanation: q.answerExplanation } : {}),
   };

@@ -184,7 +184,7 @@ describe('the phases of a step, by its type (SPECIFICATIONS-STEP-MODEL §3)', ()
     slides: [{ beforeQuestionIndex: 0 }],
   } as unknown as QuizSnapshot;
 
-  it('with an answer mode: the answers, the answer, the standings when they follow', () => {
+  it('with an interaction: the answers, the answer, the standings when they follow', () => {
     expect(phasesOf(quiz, { questionIndex: 0 })).toEqual([
       'answersOpen',
       'answerShown',

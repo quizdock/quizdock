@@ -605,7 +605,7 @@ function renderAnswer(
     return i >= 0 ? label(i) : id;
   };
   if (Array.isArray(value)) {
-    const sep = capabilitiesOf(question?.type ?? '').answerMode === 'order' ? ' → ' : ', ';
+    const sep = capabilitiesOf(question?.type ?? '').fields.has('correctOrderIndex') ? ' → ' : ', ';
     return value.map((v) => (typeof v === 'string' ? optText(v) : String(v))).join(sep);
   }
   if (typeof value === 'string') {

@@ -22,11 +22,11 @@ import {
 } from './question-form-model';
 
 /**
- * An answer mode's components in the editor (SPECIFICATIONS-STEP-MODEL §3): its answers'
+ * An interaction's components in the editor (SPECIFICATIONS-ANSWER-MODEL §8 quater): its answers'
  * fields in the question's form, its own rows in the question's properties, its own
- * line on the stage's preview. A mode is said here once; the form and the read-only
+ * line on the stage's preview. An interaction is said here once; the form and the read-only
  * views ask this. What it sends and how its options read in a list is its model's
- * (`answer-mode-model`).
+ * (`interaction-model`).
  */
 
 export interface AnswerFieldsProps {
@@ -53,7 +53,7 @@ export interface AnswerReadProps {
   caps: Capabilities;
 }
 
-export interface AnswerModeEditor {
+export interface InteractionEditor {
   /** Its answers' fields in the question's form. */
   Fields: ComponentType<AnswerFieldsProps>;
   /** What a question changed to it starts with, when it must not start empty. */
@@ -121,40 +121,40 @@ function OptionsFields(props: AnswerFieldsProps) {
   );
 }
 
-/** A typed answer: the texts accepted, or the number and its tolerance. */
-function InputFields({ form, caps, issues }: AnswerFieldsProps) {
-  if (caps.inputType === 'text') {
-    return <AcceptedAnswersSection form={form} issues={issuesFor(issues, 'acceptedAnswers')} />;
-  }
-  if (caps.inputType === 'number') return <NumericSection form={form} issues={issues} />;
-  return null;
+/** The texts accepted, one a line. */
+function TextFields({ form, issues }: AnswerFieldsProps) {
+  return <AcceptedAnswersSection form={form} issues={issuesFor(issues, 'acceptedAnswers')} />;
 }
 
-function InputSummary({ question: q, caps }: AnswerReadProps) {
+function TextSummary({ question: q }: AnswerReadProps) {
   const { t } = useTranslation('editor');
-  if (caps.inputType === 'text') {
-    return (
-      <PropertyRow label={t('questionForm.acceptedAnswersLegend')}>
-        {q.acceptedAnswers.map((a) => a.text).join(' · ') || '—'}
-      </PropertyRow>
-    );
-  }
-  if (caps.inputType === 'number') {
-    return (
-      <PropertyRow label={t('questionForm.numericValueLabel')}>
-        {q.numericValue ?? '—'}
-        {q.numericTolerance && Number(q.numericTolerance) !== 0
-          ? ` ${t('questionForm.numericToleranceShown', { value: q.numericTolerance })}`
-          : ''}
-      </PropertyRow>
-    );
-  }
-  return null;
+  return (
+    <PropertyRow label={t('questionForm.acceptedAnswersLegend')}>
+      {q.acceptedAnswers.map((a) => a.text).join(' · ') || '—'}
+    </PropertyRow>
+  );
 }
 
-function InputStage({ question, caps }: AnswerReadProps) {
+/** The number expected and its tolerance. */
+function NumberFields({ form, issues }: AnswerFieldsProps) {
+  return <NumericSection form={form} issues={issues} />;
+}
+
+function NumberSummary({ question: q }: AnswerReadProps) {
   const { t } = useTranslation('editor');
-  if (caps.inputType !== 'number' || question.numericValue == null) return null;
+  return (
+    <PropertyRow label={t('questionForm.numericValueLabel')}>
+      {q.numericValue ?? '—'}
+      {q.numericTolerance && Number(q.numericTolerance) !== 0
+        ? ` ${t('questionForm.numericToleranceShown', { value: q.numericTolerance })}`
+        : ''}
+    </PropertyRow>
+  );
+}
+
+function NumberStage({ question }: AnswerReadProps) {
+  const { t } = useTranslation('editor');
+  if (question.numericValue == null) return null;
   return (
     <div className="text-lg text-muted-foreground">
       {t('preview.numericTarget', {
@@ -165,34 +165,54 @@ function InputStage({ question, caps }: AnswerReadProps) {
   );
 }
 
-const BUILT_IN: Record<'pick' | 'order' | 'input', AnswerModeEditor> = {
-  pick: { Fields: OptionsFields },
-  order: { Fields: OptionsFields },
-  input: {
-    Fields: InputFields,
-    // A typed text starts with one line to fill.
-    starts: (form, caps) => {
-      if (caps.inputType === 'text' && form.state.values.acceptedAnswers.length === 0) {
+/** A typed answer, by what is typed. */
+const TYPED: Record<string, InteractionEditor> = {
+  string: {
+    Fields: TextFields,
+    // It starts with one line to fill.
+    starts: (form) => {
+      if (form.state.values.acceptedAnswers.length === 0) {
         form.setFieldValue('acceptedAnswers', [{ text: '' }]);
       }
     },
-    Summary: InputSummary,
-    Stage: InputStage,
+    Summary: TextSummary,
+  },
+  float: { Fields: NumberFields, Summary: NumberSummary, Stage: NumberStage },
+};
+const typedOf = (caps: Capabilities): InteractionEditor => TYPED[caps.baseType ?? ''] ?? UNKNOWN;
+
+const BUILT_IN: Record<'choice' | 'order' | 'textEntry', InteractionEditor> = {
+  choice: { Fields: OptionsFields },
+  order: { Fields: OptionsFields },
+  textEntry: {
+    Fields: (props) => {
+      const { Fields } = typedOf(props.caps);
+      return <Fields {...props} />;
+    },
+    starts: (form, caps) => typedOf(caps).starts?.(form, caps),
+    Summary: (props) => {
+      const { Summary } = typedOf(props.caps);
+      return Summary ? <Summary {...props} /> : null;
+    },
+    Stage: (props) => {
+      const { Stage } = typedOf(props.caps);
+      return Stage ? <Stage {...props} /> : null;
+    },
   },
 };
 
-const registered = new Map<string, AnswerModeEditor>(Object.entries(BUILT_IN));
+const registered = new Map<string, InteractionEditor>(Object.entries(BUILT_IN));
 
-/** Adds a mode's components; a name already taken is refused. */
-export function registerAnswerModeEditor(mode: string, editor: AnswerModeEditor): void {
-  if (registered.has(mode)) throw new Error(`answer mode: "${mode}" is already registered`);
-  registered.set(mode, editor);
+/** Adds an interaction's components; one already taken is refused. */
+export function registerInteractionEditor(kind: string, editor: InteractionEditor): void {
+  if (registered.has(kind)) throw new Error(`interaction: "${kind}" is already registered`);
+  registered.set(kind, editor);
 }
 
-/** A mode the editor was not told of: nothing of its own to fill or to show. */
-const UNKNOWN: AnswerModeEditor = { Fields: () => null };
+/** An interaction the editor was not told of: nothing of its own to fill or to show. */
+const UNKNOWN: InteractionEditor = { Fields: () => null };
 
-/** A mode's components in the editor, by its name. */
-export function answerModeEditor(mode: string | null): AnswerModeEditor {
-  return (mode && registered.get(mode)) || UNKNOWN;
+/** An interaction's components in the editor, by its kind. */
+export function interactionEditor(kind: string | null): InteractionEditor {
+  return (kind && registered.get(kind)) || UNKNOWN;
 }

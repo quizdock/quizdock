@@ -7,7 +7,7 @@ import {
   WAVEFORM_SIZES,
   questionMediaSchema,
 } from './question-media';
-import { capabilitiesOf, scoringsOf, stepFacts, stepTypes } from './steps';
+import { capabilitiesOf, interactions, scoringsOf, stepFacts, stepTypes } from './steps';
 import { RULES } from './steps/rules';
 
 /**
@@ -281,10 +281,10 @@ export const questionContentSchema = z
     if (!caps.options && d.options.length > 0) {
       add({ message: 'question.options.not_allowed', path: ['options'] });
     }
-    if (caps.inputType !== 'text' && d.acceptedAnswers.length > 0) {
+    if (!caps.fields.has('acceptedAnswers') && d.acceptedAnswers.length > 0) {
       add({ message: 'question.accepted_answers.not_allowed', path: ['acceptedAnswers'] });
     }
-    if (caps.inputType !== 'number' && (d.numericValue != null || d.numericTolerance != null)) {
+    if (!caps.fields.has('numeric') && (d.numericValue != null || d.numericTolerance != null)) {
       add({ message: 'question.numeric.not_allowed', path: ['numericValue'] });
     }
     if (stepTypes.get(d.type)?.options?.severalRight !== 'configurable' && d.multiSelect) {
@@ -302,13 +302,10 @@ export const questionContentSchema = z
     if (caps.fixedOptions !== null && d.options.length > caps.fixedOptions) {
       add({ message: 'question.true_false.two_options', path: ['options'] });
     }
-    if (caps.answerMode === 'order') {
-      // Positions are chosen by swapping them: always a permutation of 0..n-1.
-      const idx = d.options.map((o) => o.correctOrderIndex);
-      const sorted = [...idx].sort((a, b) => (a ?? -1) - (b ?? -1));
-      if (!sorted.every((v, i) => v === i)) {
-        add({ message: 'question.ordering.positions', path: ['options'] });
-      }
+    // What its interaction refuses of its own fields.
+    const interaction = interactions.get(caps.interaction ?? '');
+    for (const { code, path } of interaction?.refused?.(d, caps) ?? []) {
+      add({ message: code, path });
     }
     if (caps.mediaOptions) {
       d.options.forEach((o, i) => {
@@ -368,7 +365,6 @@ export function questionIssues(q: QuestionCompletenessInput): QuestionIssue[] {
   const issues: QuestionIssue[] = [];
   const miss = (issue: QuestionIssue) => issues.push(issue);
   const options = q.options ?? [];
-  const correct = options.filter((o) => o.isCorrect).length;
 
   if (!q.prompt.trim() && !q.media?.visual && !q.media?.audio) {
     miss({ code: 'question.prompt.required', path: ['prompt'] });
@@ -384,15 +380,8 @@ export function questionIssues(q: QuestionCompletenessInput): QuestionIssue[] {
   ) {
     miss({ code: 'question.image.count', path: ['options'] });
   }
-  // A graded pick has its right answers: one, or some when several may be right.
-  if (caps.answerMode === 'pick' && caps.graded) {
-    if (caps.severalRight ? correct < 1 : correct !== 1) {
-      miss({
-        code: caps.severalRight ? 'question.options.some_correct' : 'question.options.one_correct',
-        path: ['options'],
-      });
-    }
-  }
+  // What its interaction needs: a choice's right answers, a text's accepted ones, a number.
+  issues.push(...(interactions.get(caps.interaction ?? '')?.missing?.(q, caps) ?? []));
   if (caps.mediaOptions) {
     options.forEach((o, i) => {
       if (!o.mediaId)
@@ -400,17 +389,6 @@ export function questionIssues(q: QuestionCompletenessInput): QuestionIssue[] {
       if (!o.alt?.trim())
         miss({ code: 'question.image.alt_required', path: ['options', i, 'alt'] });
     });
-  }
-  if (caps.inputType === 'text' && !(q.acceptedAnswers ?? []).some((a) => a.text.trim())) {
-    miss({ code: 'question.accepted_answers.required', path: ['acceptedAnswers'] });
-  }
-  if (caps.inputType === 'number') {
-    if (q.numericValue == null) {
-      miss({ code: 'question.numeric.value_required', path: ['numericValue'] });
-    }
-    if (q.numericTolerance == null) {
-      miss({ code: 'question.numeric.tolerance_required', path: ['numericTolerance'] });
-    }
   }
   if (q.fifty) {
     const wrong = options.filter((o) => !o.isCorrect).length;

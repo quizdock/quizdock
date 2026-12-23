@@ -9,8 +9,8 @@ import type { QuizDetailDtoQuestionsItem, QuizDetailDtoSlidesItem } from '../api
 import { ShapeIcon } from '@/components/shape-icon';
 import { mediaUrl } from '@/lib/media-url';
 import { capsOf } from '@/steps/step-caps';
-import { answerModeEditor } from './answer-mode-editors';
-import { answerModeModel } from './answer-mode-model';
+import { interactionEditor } from './interaction-editors';
+import { interactionModel } from './interaction-model';
 import { PropertyRow as Row } from './property-row';
 import { formatSeconds } from '@/lib/format';
 
@@ -24,9 +24,9 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
   const media = q.media;
   // The wrong answers greyed, when the question has right ones (not a poll, not an order).
   const caps = capsOf(q);
-  const mode = answerModeModel(caps.answerMode);
-  const { Summary } = answerModeEditor(caps.answerMode);
-  const markWrong = mode.marksWrong && q.options.some((o) => o.isCorrect);
+  const model = interactionModel(caps.interaction);
+  const { Summary } = interactionEditor(caps.interaction);
+  const markWrong = model.marksWrong && q.options.some((o) => o.isCorrect);
   // The types that have a scoring variant name theirs; the others have none to show.
   const scoringLabel = t(`questionForm.scoring.${q.type}.${q.scoring}`, { defaultValue: '' });
   return (
@@ -43,7 +43,7 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
           <ul className="flex flex-col gap-1">
             {[...q.options]
               .sort((a, b) =>
-                mode.ranked
+                model.ranked
                   ? (a.correctOrderIndex ?? 0) - (b.correctOrderIndex ?? 0)
                   : a.orderIndex - b.orderIndex,
               )
@@ -67,7 +67,7 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
                       style={{ aspectRatio: TILE_RATIO }}
                     />
                   ) : null}
-                  {mode.ranked && o.correctOrderIndex != null ? (
+                  {model.ranked && o.correctOrderIndex != null ? (
                     <span className="text-muted-foreground tabular-nums">
                       {o.correctOrderIndex + 1}.
                     </span>
@@ -90,7 +90,7 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
                 </li>
               ))}
           </ul>
-          {mode.ranked ? (
+          {model.ranked ? (
             <span className="text-muted-foreground mt-1 block text-xs">
               {t('readOnly.props.orderShown')}
             </span>
@@ -98,7 +98,7 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
         </Row>
       ) : null}
 
-      {/* What its mode has besides options: accepted texts, a number. */}
+      {/* What its interaction has besides options: accepted texts, a number. */}
       {Summary ? <Summary question={q} caps={caps} /> : null}
 
       {caps.graded ? (
