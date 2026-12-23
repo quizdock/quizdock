@@ -4,7 +4,10 @@ import { RedisService } from '../../src/redis/redis.service';
 import { SOLO_STARTS_MAX } from '../../src/game/solo-starts';
 import { type GameContext, nextEvent, settle, stateEvent } from '../game-harness';
 
-type QuestionStart = { startedAt: number; options: Array<{ id: string; text: string }> };
+type QuestionStart = {
+  startedAt: number;
+  interaction: { choices: Array<{ id: string; text: string }> };
+};
 type SoloStarted = { pin: string; sessionToken: string; playerId: string; nickname: string };
 
 /**
@@ -47,7 +50,7 @@ export function soloTests(ctx: GameContext): void {
     const podium = nextEvent<{ you?: { score: number } }>(host, 'game:podium');
     const ended = stateEvent(host, 'ENDED');
     await settle(Math.max(0, q.startedAt - Date.now()) + 50);
-    const paris = q.options.find((o) => o.text === 'Paris')!.id;
+    const paris = q.interaction.choices.find((o) => o.text === 'Paris')!.id;
     host.emit('player:submit', { pin: res.pin, questionIndex: 0, answer: paris });
     // No one clicks: the reveal, then the auto pace, lead to the podium.
     expect((await podium).you?.score).toBeGreaterThan(0);

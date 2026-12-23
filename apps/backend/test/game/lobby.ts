@@ -25,6 +25,19 @@ export function lobbyTests(ctx: GameContext): void {
     expect(typeof pong.t1).toBe('number');
   }, 15_000);
 
+  it('says its version to each device as it connects', async () => {
+    const before = process.env.APP_VERSION;
+    process.env.APP_VERSION = 'v9.8.7';
+    try {
+      const socket = connect();
+      const said = await new Promise((resolve) => socket.on('server:version', resolve));
+      expect(said).toEqual({ version: '9.8.7' });
+    } finally {
+      if (before === undefined) delete process.env.APP_VERSION;
+      else process.env.APP_VERSION = before;
+    }
+  }, 15_000);
+
   it('a refused request that waits for its answer gets the refusal as that answer', async () => {
     const host = connect({ localUser: 'Animateur' });
     expect(await host.emitWithAck('host:attach', { pin: '999999' })).toMatchObject({

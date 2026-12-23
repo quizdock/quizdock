@@ -266,10 +266,10 @@ function ChoiceRoomReveal({
   // The tiles filled in proportion to their answers, larger on the projection.
   return surface === 'screen' ? (
     <div className="w-full text-[1.2em]">
-      <OptionGrid {...marks} />
+      <OptionGrid {...marks} answered={reveal.tally.answered} />
     </div>
   ) : (
-    <OptionGrid {...marks} />
+    <OptionGrid {...marks} answered={reveal.tally.answered} />
   );
 }
 

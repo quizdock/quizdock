@@ -322,6 +322,24 @@ describe('the answer revealed, by interaction', () => {
 });
 
 describe('the answer revealed on the room’s screens', () => {
+  it('each count is a share of the people, who may have given several', () => {
+    // Five people: four gave the first two, one the third.
+    const several = revealed(
+      ['o0', 'o1'],
+      { o0: 4, o1: 4, o2: 1 },
+      { tally: { answered: 5, right: 4, counts: { o0: 4, o1: 4, o2: 1 } } },
+    );
+    const q = question('multiple_choice');
+    const room = render(<RoomReveal question={q} reveal={several} surface="screen" />);
+    const shares = [...room.container.querySelectorAll('.qd-answer .tabular-nums > span')];
+    expect(shares.map((el) => el.textContent?.replace(/\s/g, ''))).toEqual(['80%', '80%', '20%']);
+    room.unmount();
+    const { container } = render(<RevealAnswer question={q} reveal={several} />);
+    expect(
+      [...container.querySelectorAll<HTMLElement>('[data-fill]')].map((bar) => bar.style.width),
+    ).toEqual(['80%', '80%', '20%']);
+  });
+
   const counted = (container: HTMLElement) =>
     [...container.querySelectorAll('[data-correct]')].map((el) => el.getAttribute('data-correct'));
 

@@ -139,7 +139,7 @@ async function bots(pin) {
     await new Promise((r) => s.on('connect', r));
     await s.emitWithAck('player:join', { pin, nickname, presence: 'room' });
     s.on('question:start', (q) => {
-      const ids = (q.options ?? []).map((o) => o.id);
+      const ids = q.interaction.choices.map((c) => c.id);
       const answer =
         q.type === 'numeric'
           ? 300 + i

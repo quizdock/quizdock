@@ -91,6 +91,7 @@ export function OptionGrid({
   highlightIds,
   disabled,
   counts,
+  answered = 0,
   struckIds,
   layout = 'tiles',
 }: {
@@ -108,10 +109,12 @@ export function OptionGrid({
   disabled?: boolean;
   /**
    * The reveal as gauges (UI system §2.2): with `correctIds`, each tile fills in
-   * proportion to its answers and shows the count; the right one keeps its colour,
+   * proportion to those who gave it and shows the count; the right one keeps its colour,
    * the others turn a low-contrast grey — never see-through.
    */
   counts?: Record<string, number>;
+  /** How many people answered: what each count is a share of. */
+  answered?: number;
   /** Struck by the 50:50: grey, crossed out, and never picked. */
   struckIds?: string[];
   /** `tiles`: the coloured tiles. `list` (a participant's reveal): the answers one under the other. */
@@ -126,7 +129,6 @@ export function OptionGrid({
   const many = options.length > 4;
   const long = options.some((o) => o.text.length > OPTION_TILE_MAX_CHARS);
   const gauges = counts && correctIds;
-  const total = gauges ? Object.values(counts).reduce((a, b) => a + b, 0) : 0;
   return (
     <div className={cn('qd-answers', ANSWER_GRID)}>
       {options.map((o, i) => {
@@ -137,7 +139,7 @@ export function OptionGrid({
         const dimmed = correctIds && !isCorrect; // au reveal, estompe les mauvaises
         const Tag = onPick ? 'button' : 'div';
         const n = counts?.[o.id] ?? 0;
-        const pct = total > 0 ? Math.round((n / total) * 100) : 0;
+        const pct = answered > 0 ? Math.round((n / answered) * 100) : 0;
         return (
           <Tag
             key={o.id}
@@ -404,7 +406,8 @@ export function Distribution({
   reveal: QuestionRevealPayload;
 }) {
   const counts = reveal.tally.counts ?? {};
-  const total = Object.values(counts).reduce((a, b) => a + b, 0) || 1;
+  // Of the people, not of the ticks: several may be given.
+  const total = reveal.tally.answered || 1;
   // Nothing right to mark (a poll): no answer steps back.
   const marked = reveal.correct.length > 0;
   const ref = useRef<HTMLUListElement>(null);

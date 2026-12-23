@@ -138,16 +138,6 @@ export type PlayerPresence = 'room' | 'remote';
 /** Réponse d'un joueur : option(s), texte, nombre, ou séquence d'ordre. */
 export type AnswerValue = string | string[] | number;
 
-/** Option telle qu'EXPOSÉE au joueur — JAMAIS de flag correct (anti-triche §7). */
-export interface PublicOption {
-  id: string;
-  text?: string | null;
-  color: OptionColor;
-  shape: OptionShape;
-  /** `alt` is what the author wrote for screen readers (#43); null = none. */
-  media?: { url: string; kind: 'image'; alt?: string | null } | null;
-}
-
 /** A participant's nickname, in characters: what the server takes and the phone counts. */
 export const NICKNAME_MIN = 2;
 export const NICKNAME_MAX = 20;
@@ -247,10 +237,6 @@ export interface QuestionStartPayload {
   media: LiveQuestionMedia;
   /** Which devices play its sound: the room's setting (present when it has one). */
   audioTarget?: AudioTarget;
-  /** @deprecated Read by no screen: `interaction` says it. Leaves the message with step 3c. */
-  options?: PublicOption[];
-  /** @deprecated As `options`. */
-  multiSelect?: boolean;
   timeLimitS: number;
   basePoints: number;
   /** Scoring rule of the question (so the rules line and the reveal can explain it). */
@@ -498,8 +484,6 @@ export interface OutlineQuestion {
   timeLimitS: number;
   /** Its right values, as its reveal will say them. */
   correct: LiveValue[];
-  /** @deprecated Read by no screen: `correct` says it. Leaves the message with step 3c. */
-  correctOptionIds?: string[];
   /** What it shows and plays, so the host sees a video or a sound coming. */
   media?: OutlineMedia[];
 }
@@ -567,14 +551,8 @@ export interface QuestionRevealPayload {
    */
   correct: LiveValue[];
   tally: AnswerTally;
-  /** @deprecated Read by no screen: `correct` says it. Leaves the message with step 3c. */
-  correctOptionIds?: string[];
-  /** @deprecated As `correctOptionIds`. */
-  correctValue?: number | string | string[];
   /** Markdown explanation of the answer (#5); only ever sent at reveal. */
   answerExplanation?: string;
-  /** @deprecated Read by no screen: `tally` says it. Leaves the message with step 3c. */
-  distribution?: Record<string, number>;
   /** Numeric `closest`: answers from the closest to the farthest (top 10). */
   closest?: ClosestRow[];
   yourResult?: PersonalResult;
@@ -1044,6 +1022,11 @@ export interface AnswerAck {
 }
 
 export interface ServerToClientEvents {
+  /**
+   * The server's release, said on each connection: a page of another one, left open across
+   * an upgrade, reloads itself.
+   */
+  'server:version': (p: { version: string }) => void;
   /**
    * Avis de transparence (§2.10, RG-16) : ce que la session enregistre. Les deux
    * drapeaux décident du texte affiché aux participants.
