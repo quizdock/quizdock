@@ -263,7 +263,7 @@ snapshot, played to the reveal by a server that has no code naming them.
 
 **Left out**: drawing a match or a hotspot (lot 5), and creating one (lot 4).
 
-## 8 quater. Lot 4: the editor by interaction, QTI in and out (plan, to validate)
+## 8 quater. Lot 4: the editor by interaction, QTI in and out (plan; the import's rules settled)
 
 Checked on the code, on `qti3-core` 0.14.0 and on what the other tools publish (2026-12-23). It departs from the
 sections above on three points, marked **≠**.
@@ -293,11 +293,14 @@ lot 3: its completeness rules (contracts), its writing and reading as an item (s
 **4b. Import.** The *Import* button also takes a QTI 3 package (a zip with `imsmanifest.xml`) or a lone item. It makes a
 draft quiz, its questions in the test's order, and a report, as the Kahoot import does.
 
-- **≠ §3 (condition 2) and §7: an imported item becomes an ordinary question, or is not imported.** It becomes one when
-  a QuizDock type says exactly what it asks, its answers and its grading: it is then edited like any other. Otherwise
-  the report names it and says why (an interaction not available yet, several interactions in one item, weighted
-  answers, a formula). Keeping an item QuizDock can neither present nor edit would bring ghost questions into the
-  lists, the bundle and every rollback, for a file its author still has.
+- **≠ §3 (condition 2) and §7: an imported item becomes an ordinary question, or is not imported** (settled
+  2026-12-23). Three cases:
+  - a QuizDock type says all of it: an ordinary question, edited like any other;
+  - only its grading differs (*york* worth half a point): imported with the nearest grading, and the report says what
+    changed, question by question. The import is a draft its author reads anyway;
+  - it cannot be asked as it is (an interaction not available yet, several interactions in one item, a formula, values
+    drawn at random): not imported, named in the report with the reason. Keeping it would bring ghost questions into
+    the lists, the bundle and every rollback, for a file its author still has.
 - **What does not change the question is dropped and said**: feedback by choice, shuffling, metadata. One feedback for the whole
   item becomes the explanation. Bold, italics, lists and code become Markdown.
 - **The item's picture or sound** goes to the question's media, its choices' pictures to an image choice. Nothing is
@@ -305,7 +308,10 @@ draft quiz, its questions in the test's order, and a report, as the Kahoot impor
 - **The file is hostile until read**: today's archive limits, no DTD, the media checked by content as any upload.
 
 **4c. QTI 2.1 and 2.2 at the door.** The elements are renamed to QTI 3's and the item goes through 4b; QTI 3 stays the only
-format stored. What has no counterpart is refused by name. QTI 1.2, another model altogether, stays out.
+format stored (settled 2026-12-23). What has no counterpart is refused by name. QTI 1.2, another model altogether,
+stays out. Tried with a throwaway converter on 1EdTech's 57 public 2.2 examples: 45 are read, each with the
+interactions and the best score of its official QTI 3 version; 3 fail on their rubric blocks; the library refuses the
+other 9 in QTI 3 too. Not tried yet: 2.1, and files exported by TAO or Canvas.
 
 **4d. Export.** Beside today's export, *QTI 3 package*: a test in the quiz's order, one item per question, the media.
 
@@ -384,6 +390,11 @@ through these files.
 
 ## 11. To come
 
+- **An inactive question** (FC, 2026-12-23; for a later release): set aside without being deleted, greyed at its place
+  in the editor's list, without a number, absent from the quiz's timeline and never played. Useful on its own; an
+  import could then bring an unfinished question inactive, with its reason. To settle first: the numbering and the
+  question count, what makes a quiz ready, playing alone, the bundle, and a rollback, since an older release would play
+  it.
 - **A response in several parts** (QTI allows several response declarations per item: a choice with a free "other"
   field). STEP-MODEL §3 accepted the risk of leaving it out; for a later specification, when a type needs it.
 - **Third-party grading code on the server** (`qti-custom-operator` implemented by an extension), sandboxed and
