@@ -98,7 +98,7 @@ describe('the preview’s moments of a question', () => {
     });
     expect(view(q, 'answer')).toMatchObject({
       state: GameState.Reveal,
-      reveal: { correctOptionIds: ['a'], answerExplanation: 'Construite pour 1889.' },
+      reveal: { correct: ['a'], answerExplanation: 'Construite pour 1889.' },
     });
   });
 

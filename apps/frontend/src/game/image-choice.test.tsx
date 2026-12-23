@@ -1,18 +1,20 @@
-import { OptionColor, OptionShape, type PublicOption } from '@quiz-dock/contracts';
+import { OptionColor, OptionShape, type LiveChoice } from '@quiz-dock/contracts';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { ImageChoiceGrid, optionLabel, screenFitWidth } from './image-choice';
+import { ImageChoiceGrid, screenFitWidth } from './image-choice';
+import { choiceLabel } from './interaction';
 import { Distribution } from './live-components';
+import { revealed } from '../test/live';
 
 const COLORS = [OptionColor.Red, OptionColor.Blue, OptionColor.Yellow, OptionColor.Green];
 const SHAPES = [OptionShape.Triangle, OptionShape.Diamond, OptionShape.Circle, OptionShape.Square];
-const pictures = (count: number): PublicOption[] =>
+const pictures = (count: number): LiveChoice[] =>
   Array.from({ length: count }, (_, i) => ({
     id: `o${i}`,
-    text: null,
+    text: '',
     color: COLORS[i],
     shape: SHAPES[i],
-    media: { url: `/api/v1/media/p${i}`, kind: 'image', alt: `Picture ${i}` },
+    picture: { src: `/api/v1/media/p${i}`, alt: `Picture ${i}` },
   }));
 
 describe('ImageChoiceGrid', () => {
@@ -69,17 +71,12 @@ describe('ImageChoiceGrid', () => {
 
 describe('a picture answer elsewhere', () => {
   it('is named by its alt, never by its colour alone', () => {
-    expect(optionLabel(pictures(1)[0])).toBe('Picture 0');
-    expect(optionLabel({ text: null, color: OptionColor.Red, media: null })).toBe('red');
+    expect(choiceLabel(pictures(1)[0])).toBe('Picture 0');
+    expect(choiceLabel({ text: '', color: OptionColor.Red })).toBe('red');
   });
 
   it('shows its picture and its alt in the distribution', () => {
-    render(
-      <Distribution
-        options={pictures(2)}
-        reveal={{ distribution: { o0: 1, o1: 2 }, correctOptionIds: ['o0'] } as never}
-      />,
-    );
+    render(<Distribution options={pictures(2)} reveal={revealed(['o0'], { o0: 1, o1: 2 })} />);
     expect(screen.getByText('Picture 1')).toBeInTheDocument();
     expect(screen.getAllByRole('presentation').map((img) => img.getAttribute('src'))).toEqual([
       '/api/v1/media/p0',

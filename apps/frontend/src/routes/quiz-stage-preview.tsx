@@ -3,7 +3,6 @@ import {
   type MediaStyle,
   type SlideBlock,
   type SlideShowPayload,
-  type PublicOption,
   fillSlideBlocks,
   quizVariables,
 } from '@quiz-dock/contracts';
@@ -249,13 +248,8 @@ function QuestionBody({ question }: { question: QuizDetailDtoQuestionsItem }) {
 function ImageChoicePreview({ question }: { question: QuizDetailDtoQuestionsItem }) {
   const { t } = useTranslation('editor');
   const url = useMediaUrl();
-  const options = question.options.map((o) => ({
-    id: o.id,
-    text: null,
-    color: o.color as PublicOption['color'],
-    shape: o.shape as PublicOption['shape'],
-    media: o.mediaId ? { url: url(o.mediaId), kind: 'image' as const, alt: o.alt ?? null } : null,
-  }));
+  const caps = capsOf(question);
+  const { interaction, correct } = answerModeModel(caps.answerMode).live(question, caps, url);
   return (
     <article className="flex h-full w-full flex-col gap-4 p-10 text-left">
       <div className="flex shrink-0 items-center gap-6">
@@ -279,8 +273,8 @@ function ImageChoicePreview({ question }: { question: QuizDetailDtoQuestionsItem
       <ImageChoiceGrid
         fit="screen"
         className="flex-1 text-2xl"
-        options={options}
-        correctIds={question.options.filter((o) => o.isCorrect).map((o) => o.id)}
+        options={interaction.choices}
+        correctIds={correct.map(String)}
       />
     </article>
   );

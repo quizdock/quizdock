@@ -175,4 +175,10 @@ mapping nor processing): the tests check, for the four interactions and today's 
 the key reaches it and that the options keep the author's order. It gives each interaction its prompt, its choices
 (a picture choice with its picture, a match's two sides, a hotspot's areas on the interaction's picture) and the
 number of choices the engine allows, QTI's defaults applied; the question of a text entry, which has no prompt of
-its own, is in the item's `text`. No screen reads it yet.
+its own, is in the item's `text`.
+
+**On the screens**, a question is drawn from its `interaction`, never from its type. `game/live-interactions.tsx`
+(frontend) holds one entry per QTI kind (`choice`, `order`, `textEntry`): the phone's control, the answers while the
+question runs, the reveal on each screen. A kind without an entry (a match, a hotspot) says on every screen that it
+is not supported, and the game goes on. *N found it* counts people, from the reveal's `tally`. The editor's previews
+build the same payload from the question being written (`answer-mode-model.ts`).

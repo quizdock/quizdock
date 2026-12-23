@@ -241,15 +241,15 @@ export interface QuestionStartPayload {
   questionIndex: number;
   /** What the question is called; how it is answered is its `interaction`. */
   type: QuestionType;
-  /** Optional while the screens still read `options` (step 3a). */
-  interaction?: LiveInteraction;
+  interaction: LiveInteraction;
   prompt: string;
   /** Visual and sound of the question; both null when it has none. */
   media: LiveQuestionMedia;
   /** Which devices play its sound: the room's setting (present when it has one). */
   audioTarget?: AudioTarget;
+  /** @deprecated Read by no screen: `interaction` says it. Leaves the message with step 3c. */
   options?: PublicOption[];
-  /** image_choice: several pictures may be picked (absent = one). */
+  /** @deprecated As `options`. */
   multiSelect?: boolean;
   timeLimitS: number;
   basePoints: number;
@@ -488,8 +488,8 @@ export interface QuestionTimePayload {
 /**
  * Une question du sommaire de contrôle. Le sommaire est **réservé à la console
  * hôte** (jamais diffusé aux joueurs/projection), donc il peut porter la clé de
- * correction — `correctOptionIds` permet à l'animateur de voir la bonne réponse
- * en direct (vide pour les types sans option : numérique/texte/sondage/ordre).
+ * correction — `correct` permet à l'animateur de voir la bonne réponse en direct
+ * (vide pour un sondage).
  */
 export interface OutlineQuestion {
   index: number;
@@ -497,8 +497,9 @@ export interface OutlineQuestion {
   prompt: string;
   timeLimitS: number;
   /** Its right values, as its reveal will say them. */
-  correct?: LiveValue[];
-  correctOptionIds: string[];
+  correct: LiveValue[];
+  /** @deprecated Read by no screen: `correct` says it. Leaves the message with step 3c. */
+  correctOptionIds?: string[];
   /** What it shows and plays, so the host sees a video or a sound coming. */
   media?: OutlineMedia[];
 }
@@ -562,15 +563,18 @@ export interface ClosestRow {
 export interface QuestionRevealPayload {
   /**
    * The right values, in their order when it counts, every accepted one for a text; empty
-   * for a poll. Optional while the screens still read the fields below (step 3a).
+   * for a poll.
    */
-  correct?: LiveValue[];
-  tally?: AnswerTally;
+  correct: LiveValue[];
+  tally: AnswerTally;
+  /** @deprecated Read by no screen: `correct` says it. Leaves the message with step 3c. */
   correctOptionIds?: string[];
+  /** @deprecated As `correctOptionIds`. */
   correctValue?: number | string | string[];
   /** Markdown explanation of the answer (#5); only ever sent at reveal. */
   answerExplanation?: string;
-  distribution: Record<string, number>;
+  /** @deprecated Read by no screen: `tally` says it. Leaves the message with step 3c. */
+  distribution?: Record<string, number>;
   /** Numeric `closest`: answers from the closest to the farthest (top 10). */
   closest?: ClosestRow[];
   yourResult?: PersonalResult;

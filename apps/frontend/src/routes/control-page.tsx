@@ -3,7 +3,6 @@ import { RoomVolumeButton } from '../game/room-volume-button';
 import { SimpleDialog } from '../game/media/sound-button';
 import { languageName, supportedLngs } from '../i18n/languages';
 import { appConfig } from '../config';
-import { ImageChoiceGrid, optionLabel } from '../game/image-choice';
 import {
   LobbyCountdown,
   BackToLobbyButton,
@@ -97,7 +96,6 @@ import {
   ConnectionLost,
   AnswerExplanation,
   LeaderboardList,
-  OptionGrid,
   Podium,
   SlideView,
   timeTone,
@@ -118,8 +116,8 @@ import { ScreenSurface } from './screen-page';
 import { PageLoading } from '@/components/ui/loading';
 import { CheckboxField } from '@/components/ui/checkbox-field';
 import { useHotkeys } from 'react-hotkeys-hook';
-import { capsOf } from '@/steps/step-caps';
-import { RoomReveal } from '../game/answer-modes';
+import { choiceLabel, foundBy, rightChoices } from '../game/interaction';
+import { Answers, RoomReveal } from '../game/live-interactions';
 import { formatSeconds } from '@/lib/format';
 
 /** Boutons d'ajustement du chrono (§8) : retire/ajoute des secondes en direct. */
@@ -1136,11 +1134,7 @@ function HostConsole({
   } else if ((state === 'REVEAL' || state === 'LEADERBOARD') && view.question) {
     const question = view.question;
     const reveal = view.reveal;
-    const correct = reveal?.correctOptionIds ?? [];
-    const found = reveal ? correct.reduce((sum, id) => sum + (reveal.distribution[id] ?? 0), 0) : 0;
-    const answeredTotal = reveal
-      ? Object.values(reveal.distribution).reduce((a, b) => a + b, 0)
-      : 0;
+    const found = foundBy(question, reveal);
     // Looking back, the projection shows the live step, not this one: the console draws it.
     previewed = roomy && !reviewing;
     const picture = answerPicture(question);
@@ -1188,14 +1182,12 @@ function HostConsole({
     status = reviewing
       ? t('control.statusLookingBack')
       : (autoStatus ??
-        (correct.length && answeredTotal
-          ? t('control.statusFound', { count: found, total: answeredTotal })
-          : null));
+        (found ? t('control.statusFound', { count: found.right, total: found.answered }) : null));
     // The quiz's standings come next (#198), as the server has it: not after the last
     // question nor after a poll.
     const standingsNext =
       state === 'REVEAL' &&
-      capsOf(question).graded &&
+      question.interaction.graded &&
       question.basePoints > 0 &&
       question.questionIndex + 1 < view.totalQuestions;
     primary = reviewing ? (
@@ -1220,13 +1212,14 @@ function HostConsole({
       : timeTone(timePct / 100, view.paused);
     const answeredPct = totalPlayers > 0 ? (answered / totalPlayers) * 100 : 0;
     // The answer key, for the host only (the outline carries it; never sent to players).
-    const correctIds = view.outline.find((q) => q.index === view.questionIndex)?.correctOptionIds;
+    const correct = view.outline.find((q) => q.index === view.questionIndex)?.correct;
+    const correctIds = view.question ? rightChoices(view.question.interaction, correct) : [];
     // Struck by the 50:50 once it is out, as the room sees them.
     const fiftyStruck =
       view.fifty && view.fifty.questionIndex === view.question?.questionIndex
         ? view.fifty.struck
         : undefined;
-    const key = (view.question?.options ?? []).filter((o) => correctIds?.includes(o.id));
+    const key = (view.question?.interaction.choices ?? []).filter((c) => correctIds.includes(c.id));
     previewed = roomy;
     centre = (
       <article className="flex flex-col gap-4 md:min-h-0 md:flex-1 md:gap-3">
@@ -1292,22 +1285,14 @@ function HostConsole({
               {view.question?.prompt}
             </Markdown>
             <LiveThemeAnswers theme={view.theme}>
-              {view.question && capsOf(view.question).mediaOptions ? (
-                <ImageChoiceGrid
-                  options={view.question.options ?? []}
-                  highlightIds={correctIds}
-                  struckIds={fiftyStruck}
-                  className="max-w-xl"
-                />
-              ) : view.question?.options?.length ? (
-                <OptionGrid
-                  options={view.question.options}
+              {view.question ? (
+                <Answers
+                  question={view.question}
+                  surface="console"
                   highlightIds={correctIds}
                   struckIds={fiftyStruck}
                 />
-              ) : (
-                <p className="text-muted-foreground text-sm">{t('control.freeAnswer')}</p>
-              )}
+              ) : null}
             </LiveThemeAnswers>
           </>
         )}
@@ -1315,7 +1300,7 @@ function HostConsole({
           <p className="text-sm">
             <span className="text-muted-foreground">{t('control.answerKey')}</span>{' '}
             <span className="text-success-text font-semibold">
-              {key.map((o) => optionLabel(o)).join(' · ')}
+              {key.map((c) => choiceLabel(c)).join(' · ')}
             </span>
           </p>
         ) : null}

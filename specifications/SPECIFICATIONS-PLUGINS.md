@@ -76,7 +76,7 @@ Zones whose props are already contract payloads only (with translations, theme a
 
 | Zone | Component | Data |
 |---|---|---|
-| Answer revealed, room screens | `RoomReveal` (`game/answer-modes.tsx`) | `QuestionStartPayload`, `QuestionRevealPayload`, the surface |
+| Answer revealed, room screens | `RoomReveal` (`game/live-interactions.tsx`) | `QuestionStartPayload`, `QuestionRevealPayload`, the surface |
 | Answer revealed, phone | `PhoneReveal` | the same, and the participant's answer |
 | Leaderboard | `StandingsBoard`, `LeaderboardList` | `LeaderboardRow[]` |
 | Podium | `Podium` | `LeaderboardRow[]` |
@@ -91,13 +91,13 @@ everything on the console.
 ### 3.2 The registries
 
 Lot 6 of the step model left one registry per thing an answer mode or an element kind brings. Four have a
-`register…` function that refuses a duplicate (`registerAnswerModeLive`, `registerAnswerModeModel`,
+`register…` function that refuses a duplicate (`registerInteractionLive`, `registerAnswerModeModel`,
 `registerAnswerModeEditor`, `registerElementKindUi`); none is called outside its tests. `question-element-editors`
 is a static literal. Two guard tests refuse a mode's or a kind's name tested outside the registries. The contracts
 hold open registries with namespaced identifiers (`vendor.name`) for step types, element kinds and layouts.
 
-The registries are keyed by answer mode and hold React components: they answer "how does this mode play", not "which
-display did this room choose". A slot is a different axis; §5 adds it beside them.
+The editor's registries are keyed by answer mode, the live screens' by QTI interaction; they hold React components:
+they answer "how does this play", not "which display did this room choose". A slot is a different axis; §5 adds it beside them.
 
 ### 3.3 What reaches a display
 

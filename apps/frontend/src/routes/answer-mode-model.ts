@@ -2,19 +2,21 @@ import {
   type Capabilities,
   type OPTION_COLORS,
   type OPTION_SHAPES,
+  type LiveChoice,
+  type LiveInteraction,
+  type LiveValue,
   type QuestionMedia,
-  type QuestionRevealPayload,
-  type QuestionStartPayload,
   normalizeAnswer,
 } from '@quiz-dock/contracts';
+import type { MediaResolver } from '@/lib/media-url';
 import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 import type { FormValues, OptionValue } from './question-form-model';
 
 /**
  * What the editor knows of an answer mode besides its components
- * (SPECIFICATIONS-STEP-MODEL §3): what the question's form sends of its answers, the
- * right answer as its preview reveals it, how its options read in a list. A mode is
- * said here once; the form's model, the preview and the lists ask this.
+ * (SPECIFICATIONS-STEP-MODEL §3): what the question's form sends of its answers, how it
+ * is answered and what is right as its preview shows them, how its options read in a
+ * list. A mode is said here once; the form's model, the preview and the lists ask this.
  */
 
 /** An option as the form sends it. */
@@ -41,11 +43,11 @@ export interface AnswerPayload {
   numericTolerance?: number;
 }
 
-/** The right answer as `question:reveal` carries it. */
-export type AnswerReveal = Pick<
-  QuestionRevealPayload,
-  'distribution' | 'correctValue' | 'correctOptionIds'
->;
+/** How a question is answered and what is right, as a game's messages carry them. */
+export interface AnswerLive {
+  interaction: LiveInteraction;
+  correct: LiveValue[];
+}
 
 export interface AnswerModeModel {
   /** Its options have a right order: a list shows them in it, each with its rank. */
@@ -58,12 +60,8 @@ export interface AnswerModeModel {
     caps: Capabilities,
     struck: (o: OptionValue) => boolean,
   ) => AnswerPayload;
-  /** The right answer, nobody having answered (the server's rule). */
-  reveal: (
-    q: QuizDetailDtoQuestionsItem,
-    live: QuestionStartPayload,
-    caps: Capabilities,
-  ) => AnswerReveal;
+  /** What the server reads from the question's item, for the preview (its options by their ids). */
+  live: (q: QuizDetailDtoQuestionsItem, caps: Capabilities, url: MediaResolver) => AnswerLive;
 }
 
 /** The options a type has, as pictures or as texts; `ranked` sends their right order too. */
@@ -103,29 +101,62 @@ function optionsPayload(
   };
 }
 
-/** Right or wrong, with no option to count the answers by. */
-const RIGHT_OR_WRONG = () => ({ correct: 0, incorrect: 0 });
+/** The options as live choices; a picture still to choose is there, empty: its tile is drawn. */
+const liveChoices = (
+  q: QuizDetailDtoQuestionsItem,
+  caps: Capabilities,
+  url: MediaResolver,
+): LiveChoice[] =>
+  q.options.map((o) => ({
+    id: o.id,
+    text: caps.mediaOptions ? '' : (o.text ?? ''),
+    color: o.color as LiveChoice['color'],
+    shape: o.shape as LiveChoice['shape'],
+    ...(o.mediaId || caps.mediaOptions
+      ? { picture: { src: o.mediaId ? url(o.mediaId) : '', alt: o.alt ?? '' } }
+      : {}),
+  }));
+
+const interaction = (
+  over: Partial<LiveInteraction> & Pick<LiveInteraction, 'kind'>,
+): LiveInteraction => ({
+  responseId: 'RESPONSE',
+  cardinality: 'single',
+  baseType: 'identifier',
+  maxChoices: 1,
+  choices: [],
+  graded: true,
+  ...over,
+});
 
 const BUILT_IN: Record<'pick' | 'order' | 'input', AnswerModeModel> = {
   pick: {
     ranked: false,
     marksWrong: true,
     payload: (v, caps, struck) => optionsPayload(v, caps, struck, false),
-    reveal: (q, live, caps) => ({
-      distribution: Object.fromEntries((live.options ?? []).map((o) => [o.id, 0])),
+    live: (q, caps, url) => ({
+      interaction: interaction({
+        kind: 'choice',
+        ...(caps.severalRight ? { cardinality: 'multiple', maxChoices: 0 } : {}),
+        choices: liveChoices(q, caps, url),
+        graded: caps.graded,
+      }),
       // Ungraded (a poll), no option is the right one.
-      ...(caps.graded
-        ? { correctOptionIds: q.options.filter((o) => o.isCorrect).map((o) => o.id) }
-        : {}),
+      correct: caps.graded ? q.options.filter((o) => o.isCorrect).map((o) => o.id) : [],
     }),
   },
   order: {
     ranked: true,
     marksWrong: false,
     payload: (v, caps, struck) => optionsPayload(v, caps, struck, true),
-    reveal: (q) => ({
-      distribution: RIGHT_OR_WRONG(),
-      correctValue: [...q.options]
+    live: (q, caps, url) => ({
+      interaction: interaction({
+        kind: 'order',
+        cardinality: 'ordered',
+        maxChoices: q.options.length,
+        choices: liveChoices(q, caps, url),
+      }),
+      correct: [...q.options]
         .sort((a, b) => (a.correctOrderIndex ?? 0) - (b.correctOrderIndex ?? 0))
         .map((o) => o.id),
     }),
@@ -150,18 +181,16 @@ const BUILT_IN: Record<'pick' | 'order' | 'input', AnswerModeModel> = {
       }
       return {};
     },
-    reveal: (q, _live, caps) => ({
-      distribution: RIGHT_OR_WRONG(),
-      ...(caps.inputType === 'number'
-        ? q.numericValue != null
-          ? { correctValue: Number(q.numericValue) }
-          : {}
-        : caps.inputType === 'text'
-          ? {
-              correctValue: q.acceptedAnswers.map((a) => a.normalized || normalizeAnswer(a.text)),
-            }
-          : {}),
-    }),
+    live: (q, caps) => {
+      const numeric = caps.inputType === 'number';
+      const target = q.numericValue != null ? [Number(q.numericValue)] : [];
+      return {
+        interaction: interaction({ kind: 'textEntry', baseType: numeric ? 'float' : 'string' }),
+        correct: numeric
+          ? target
+          : q.acceptedAnswers.map((a) => a.normalized || normalizeAnswer(a.text)),
+      };
+    },
   },
 };
 
@@ -173,12 +202,12 @@ export function registerAnswerModeModel(mode: string, model: AnswerModeModel): v
   registered.set(mode, model);
 }
 
-/** A mode the editor was not told of: it sends no answers and reveals none. */
+/** A mode the editor was not told of: it sends no answers, and its preview says it cannot draw it. */
 const UNKNOWN: AnswerModeModel = {
   ranked: false,
   marksWrong: false,
   payload: () => ({}),
-  reveal: () => ({ distribution: RIGHT_OR_WRONG() }),
+  live: () => ({ interaction: interaction({ kind: '', graded: false }), correct: [] }),
 };
 
 /** What the editor knows of a mode, by its name. */

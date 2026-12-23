@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GameView } from '../game/use-game-session';
 import live from '../i18n/locales/fr/live.json';
 import { renderApp } from '../test/harness';
+import { interactionOf, revealed } from '../test/live';
 
 const { fakeSocket, hookState } = vi.hoisted(() => ({
   fakeSocket: { emit: vi.fn(), once: vi.fn(), off: vi.fn() },
@@ -33,24 +34,23 @@ const OPTIONS = ['Alpha', 'Beta', 'Gamma'].map((text, i) => ({
 }));
 const PICTURES = OPTIONS.slice(0, 2).map((o, i) => ({
   ...o,
-  text: null,
-  media: { url: `/api/v1/media/p${i}`, kind: 'image', alt: `Picture ${i}` },
+  text: '',
+  picture: { src: `/api/v1/media/p${i}`, alt: `Picture ${i}` },
 }));
-const question = (type: string, over: Record<string, unknown> = {}) => {
+const question = (type: string, choices = OPTIONS as Parameters<typeof interactionOf>[1]) => {
   const now = Date.now();
   return {
     questionIndex: 0,
     type,
     prompt: 'La question ?',
-    options: OPTIONS,
+    interaction: interactionOf(type, choices),
     startedAt: now - 2_000,
     endsAt: now + 18_000,
     timeLimitS: 20,
     basePoints: 1000,
-    ...over,
   } as never;
 };
-const REVEAL = { distribution: { Alpha: 2, Beta: 1 }, correctOptionIds: ['Alpha'] } as never;
+const REVEAL = revealed(['Alpha'], { Alpha: 2, Beta: 1 });
 const alts = () =>
   screen
     .queryAllByRole('img')
@@ -68,7 +68,7 @@ describe('the console, by what the question’s type offers', () => {
   it('pictures to pick are shown as the answers while the question is played', async () => {
     hookState.value = view({
       state: GameState.Answering,
-      question: question('image_choice', { options: PICTURES }),
+      question: question('image_choice', PICTURES),
     });
     renderApp('/session/482913/console');
     await screen.findAllByText('La question ?');
@@ -78,7 +78,7 @@ describe('the console, by what the question’s type offers', () => {
   it('at the reveal the pictures stay where they were, the right one marked', async () => {
     hookState.value = view({
       state: GameState.Reveal,
-      question: question('image_choice', { options: PICTURES }),
+      question: question('image_choice', PICTURES),
       reveal: REVEAL,
     });
     const { container } = renderApp('/session/482913/console');
@@ -101,7 +101,7 @@ describe('the console, by what the question’s type offers', () => {
     hookState.value = view({
       state: GameState.Reveal,
       question: question('ordering'),
-      reveal: { distribution: {}, correctValue: ['Gamma', 'Alpha', 'Beta'] } as never,
+      reveal: revealed(['Gamma', 'Alpha', 'Beta']),
     });
     renderApp('/session/482913/console');
     expect(await screen.findByText('Gamma → Alpha → Beta')).toBeInTheDocument();
@@ -126,7 +126,7 @@ describe('the console, by what the question’s type offers', () => {
     hookState.value = view({
       state: GameState.Reveal,
       question: question('ordering'),
-      reveal: { distribution: {}, correctValue: ['Gamma', 'Alpha', 'Beta'] } as never,
+      reveal: revealed(['Gamma', 'Alpha', 'Beta']),
       nav: back,
     });
     const order = renderApp('/session/482913/console');
@@ -134,7 +134,7 @@ describe('the console, by what the question’s type offers', () => {
     order.unmount();
     hookState.value = view({
       state: GameState.Reveal,
-      question: question('image_choice', { options: PICTURES }),
+      question: question('image_choice', PICTURES),
       reveal: REVEAL,
       nav: back,
     });
@@ -156,10 +156,39 @@ describe('the console, by what the question’s type offers', () => {
     hookState.value = view({
       state: GameState.Reveal,
       question: question('poll'),
-      reveal: { distribution: { Alpha: 2, Beta: 1 } } as never,
+      reveal: revealed([], { Alpha: 2, Beta: 1 }),
     });
     renderApp('/session/482913/console');
     await screen.findAllByText('La question ?');
     expect(screen.queryByRole('button', standings)).toBeNull();
+  });
+
+  it('says how many people found it, never how many right ticks', async () => {
+    const tally = { answered: 4, right: 3, counts: { Alpha: 4, Beta: 3, Gamma: 1 } };
+    hookState.value = view({
+      state: GameState.Reveal,
+      question: question('multiple_choice'),
+      reveal: revealed(['Alpha', 'Beta'], {}, { tally }),
+    });
+    renderApp('/session/482913/console');
+    const said = live.control.statusFound_other.replace('{{count}}', '3').replace('{{total}}', '4');
+    expect(await screen.findByText(said)).toBeInTheDocument();
+  });
+
+  it('tells the host the right choices while they are played, not an order’s', async () => {
+    const played = (type: string, correct: string[]) => {
+      hookState.value = view({
+        state: GameState.Answering,
+        question: question(type),
+        outline: [{ index: 0, type: type as never, prompt: '', timeLimitS: 20, correct }],
+      });
+      return renderApp('/session/482913/console');
+    };
+    const choice = played('multiple_choice', ['Alpha', 'Gamma']);
+    expect(await screen.findByText('Alpha · Gamma')).toBeInTheDocument();
+    choice.unmount();
+    played('ordering', ['Gamma', 'Alpha', 'Beta']);
+    await screen.findAllByText('La question ?');
+    expect(screen.queryByText(live.control.answerKey)).toBeNull();
   });
 });

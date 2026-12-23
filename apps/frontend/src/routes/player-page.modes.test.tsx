@@ -3,6 +3,7 @@ import { screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { GameView } from '../game/use-game-session';
 import { renderApp } from '../test/harness';
+import { interactionOf, revealed } from '../test/live';
 import { resetMixerForTests } from '../game/media/audio-mixer';
 
 const { fakeSocket, hookState } = vi.hoisted(() => ({
@@ -61,17 +62,16 @@ const OPTIONS = ['Alpha', 'Beta', 'Gamma'].map((text, i) => ({
   color: ['red', 'blue', 'yellow'][i],
   shape: ['triangle', 'diamond', 'circle'][i],
 }));
-const question = (type: string, over: Record<string, unknown> = {}) => {
+const question = (type: string, choices = OPTIONS as Parameters<typeof interactionOf>[1]) => {
   const now = Date.now();
   return {
     questionIndex: 0,
     type,
     prompt: 'La question ?',
-    options: OPTIONS,
+    interaction: interactionOf(type, choices),
     startedAt: now - 1_000,
     endsAt: now + 20_000,
     timeLimitS: 20,
-    ...over,
   } as never;
 };
 
@@ -82,11 +82,11 @@ describe('the phone, by what the question’s type offers', () => {
   });
 
   /** The zone the answer's control sits in, under the prompt. */
-  const answerZone = async (type: string, over: Record<string, unknown> = {}) => {
+  const answerZone = async (type: string, choices?: []) => {
     hookState.value = view({
       state: GameState.Answering,
       questionIndex: 0,
-      question: question(type, over),
+      question: question(type, choices),
     });
     const { container, unmount } = renderApp('/join/771122');
     await screen.findByText('La question ?');
@@ -107,8 +107,8 @@ describe('the phone, by what the question’s type offers', () => {
 
   it('an order to put right and a typed answer stay in the flow: the keyboard would fight a pin', async () => {
     expect(await answerZone('ordering')).toBe(false);
-    expect(await answerZone('numeric', { options: undefined })).toBe(false);
-    expect(await answerZone('text_input', { options: undefined })).toBe(false);
+    expect(await answerZone('numeric', [])).toBe(false);
+    expect(await answerZone('text_input', [])).toBe(false);
   });
 
   it('a poll has no right answer: its reveal thanks, with no verdict', async () => {
@@ -116,7 +116,7 @@ describe('the phone, by what the question’s type offers', () => {
       state: GameState.Reveal,
       questionIndex: 0,
       question: question('poll'),
-      reveal: { distribution: { Alpha: 2, Beta: 1 } } as never,
+      reveal: revealed([], { Alpha: 2, Beta: 1 }),
       result: { correct: false, points: 0, totalScore: 0, rank: 1 } as never,
     });
     renderApp('/join/771122');
@@ -128,7 +128,7 @@ describe('the phone, by what the question’s type offers', () => {
       state: GameState.Reveal,
       questionIndex: 0,
       question: question('single_choice'),
-      reveal: { distribution: { Alpha: 2 }, correctOptionIds: ['Alpha'] } as never,
+      reveal: revealed(['Alpha'], { Alpha: 2 }),
     });
     const choice = renderApp('/join/771122');
     await screen.findByText('Réponses révélées…');
@@ -139,7 +139,7 @@ describe('the phone, by what the question’s type offers', () => {
       state: GameState.Reveal,
       questionIndex: 0,
       question: question('ordering'),
-      reveal: { distribution: {}, correctValue: ['Gamma', 'Alpha', 'Beta'] } as never,
+      reveal: revealed(['Gamma', 'Alpha', 'Beta']),
     });
     const order = renderApp('/join/771122');
     expect(await screen.findByText('Gamma → Alpha → Beta')).toBeInTheDocument();
@@ -147,8 +147,8 @@ describe('the phone, by what the question’s type offers', () => {
     hookState.value = view({
       state: GameState.Reveal,
       questionIndex: 0,
-      question: question('numeric', { options: undefined }),
-      reveal: { distribution: {}, correctValue: 42 } as never,
+      question: question('numeric', []),
+      reveal: revealed([42]),
     });
     renderApp('/join/771122');
     expect(await screen.findByText('42')).toBeInTheDocument();
@@ -159,7 +159,7 @@ describe('the phone, by what the question’s type offers', () => {
       state: GameState.Reveal,
       questionIndex: 0,
       question: question('single_choice'),
-      reveal: { distribution: { Alpha: 2 }, correctOptionIds: ['Alpha'] } as never,
+      reveal: revealed(['Alpha'], { Alpha: 2 }),
     });
     renderApp('/join/771122');
     expect(await screen.findByText('Réponses révélées…')).toBeInTheDocument();

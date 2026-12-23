@@ -1,10 +1,11 @@
-import { type PublicOption, TILE_RATIO } from '@quiz-dock/contracts';
+import { type LiveChoice, TILE_RATIO } from '@quiz-dock/contracts';
 import type { ReactNode } from 'react';
 import { ShapeIcon } from '@/components/shape-icon';
 import { COLOR_BG, COLOR_FG, OPTION_BG_FALLBACK } from '@/lib/option-style';
 import { cn } from '@/lib/utils';
 import { BACKDROP_EDGE } from './surface';
 import { editable } from './editable';
+import { choiceLabel } from './interaction';
 import { StruckCross } from './struck-cross';
 import { useTranslation } from 'react-i18next';
 
@@ -18,8 +19,8 @@ export function ShapeBadge({
   shape,
   className,
 }: {
-  color: string;
-  shape: string;
+  color?: string;
+  shape?: string;
   className?: string;
 }) {
   return (
@@ -27,9 +28,9 @@ export function ShapeBadge({
       aria-hidden
       className={cn(
         'inline-flex size-[1.8em] shrink-0 items-center justify-center rounded-[0.3em]',
-        COLOR_FG[color] ?? 'text-white',
+        COLOR_FG[color ?? ''] ?? 'text-white',
         'shadow-[0_0_0_0.12em_rgb(255_255_255/0.9),0_0.1em_0.5em_rgb(0_0_0/0.55)]',
-        COLOR_BG[color] ?? OPTION_BG_FALLBACK,
+        COLOR_BG[color ?? ''] ?? OPTION_BG_FALLBACK,
         className,
       )}
     >
@@ -66,8 +67,8 @@ export function ImageTile({
   /** The picture's URL; none yet (editor) leaves the tile empty, framed and badged. */
   src: string | null;
   alt: string;
-  color: string;
-  shape: string;
+  color?: string;
+  shape?: string;
   state?: TileState;
   className?: string;
   /** Laid over the picture, bottom right: a count, a tick. */
@@ -82,7 +83,7 @@ export function ImageTile({
       data-struck={state === 'struck' || undefined}
       className={cn(
         'qd-answer relative w-full overflow-hidden rounded-[0.5em] p-[0.2em] transition-[opacity,box-shadow]',
-        COLOR_BG[color] ?? OPTION_BG_FALLBACK,
+        COLOR_BG[color ?? ''] ?? OPTION_BG_FALLBACK,
         // Put forward whatever the page behind: a ring in the success colour, clear of the frame.
         state === 'correct'
           ? 'ring-success ring-offset-background ring-[0.25em] ring-offset-[0.2em]'
@@ -117,10 +118,6 @@ export function ImageTile({
     </div>
   );
 }
-
-/** What names an answer to whoever cannot see it: its text, else its picture's alt, else its colour. */
-export const optionLabel = (o: Pick<PublicOption, 'text' | 'color' | 'media'>): string =>
-  o.text || o.media?.alt || o.color;
 
 /** Gap between tiles, in em (the grid's size is worked out with it). */
 const GAP_EM = 0.6;
@@ -159,7 +156,7 @@ export function ImageChoiceGrid({
   struckIds,
   className,
 }: {
-  options: PublicOption[];
+  options: LiveChoice[];
   fit?: 'screen' | 'width';
   correctIds?: string[];
   counts?: Record<string, number>;
@@ -192,8 +189,8 @@ export function ImageChoiceGrid({
         const picked = selectedIds?.includes(o.id) ?? false;
         const tile = (
           <ImageTile
-            src={o.media?.url ?? null}
-            alt={o.media?.alt ?? ''}
+            src={o.picture?.src || null}
+            alt={o.picture?.alt ?? ''}
             color={o.color}
             shape={o.shape}
             state={state}
@@ -226,7 +223,7 @@ export function ImageChoiceGrid({
                 disabled={disabled || struck}
                 aria-pressed={picked}
                 aria-label={
-                  struck ? t('fifty.struckLabel', { answer: optionLabel(o) }) : optionLabel(o)
+                  struck ? t('fifty.struckLabel', { answer: choiceLabel(o) }) : choiceLabel(o)
                 }
                 onClick={() => onPick(o.id)}
                 className={cn(

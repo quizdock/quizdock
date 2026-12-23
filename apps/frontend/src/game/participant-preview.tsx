@@ -1,11 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { Markdown } from '@/components/markdown';
-import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import {
   AnswerExplanation,
   AnswerRules,
-  OptionTiles,
   Podium,
   QuestionClockBar,
   SlideView,
@@ -14,13 +12,11 @@ import {
 import { LiveTheme, themeBackdrop } from './theme';
 import { RoomVariables } from './slide-variables';
 import { Surface } from './surface';
-import { ImageChoiceGrid } from './image-choice';
 import { OpeningCountdown } from './opening-countdown';
 import { PhoneHint } from './phone-hint';
 import { useQuestionClock } from './use-countdown';
 import type { GameView } from './use-game-session';
-import { capsOf } from '@/steps/step-caps';
-import { RevealAnswer } from './answer-modes';
+import { Answers, RevealAnswer } from './live-interactions';
 import { editable } from './editable';
 
 /**
@@ -74,12 +70,8 @@ export function ParticipantPreview({
             label={q.listenFirst ? t('player.listenFirst') : t('player.readQuestion')}
             paused
           />
-        ) : capsOf(q).mediaOptions ? (
-          <ImageChoiceGrid options={q.options ?? []} disabled />
-        ) : q.options?.length ? (
-          <OptionTiles options={q.options} disabled />
         ) : (
-          <Input disabled placeholder={t('player.answerPlaceholder')} className="text-center" />
+          <Answers question={q} surface="phone" />
         )}
       </div>
     );
