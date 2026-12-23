@@ -18,8 +18,9 @@ export interface QtiIssue {
 /** A choice as a participant's screen sees it: never whether it is right. */
 export interface CandidateChoice {
   id: string;
+  /** Its words, as written; empty for a picture alone. */
   text: string;
-  /** Its picture, when its content is one (its `text` is then the picture's alternative). */
+  /** Its picture, when its content holds one, and the words for it. */
   picture?: { src: string; alt: string };
   /** A match's side: 0 the sources, 1 the targets. */
   set?: 0 | 1;
@@ -92,6 +93,8 @@ export interface QtiRuntime {
   read(xml: string): QtiElement | null;
   /** The candidate-safe view of an item: what the start of a step may send. */
   candidateView(xml: string): { ok: boolean; issues: QtiIssue[]; item?: CandidateItem };
+  /** The correct responses of a full item, by response identifier: the server's alone until a reveal. */
+  correctResponses(xml: string): Record<string, QtiResponseValue>;
   /** Grades responses, by response identifier, against a full item. */
   score(xml: string, responses: Record<string, QtiResponseValue>): QtiScore;
 }

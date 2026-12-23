@@ -2769,6 +2769,8 @@ export class GameEngine {
       hintPenaltyPct: hinted ? (question.hint?.penaltyPct ?? 0) : 0,
       fiftyPenaltyPct: fiftied ? (question.fifty?.penaltyPct ?? 0) : 0,
     });
+    // Refused, never counted as wrong: no screen of ours sends one, so it is a bug's.
+    if (score.refused) return reject('unknown');
     const record: AnswerRecord = {
       answer,
       isCorrect: score.correct,

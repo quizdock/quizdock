@@ -1,12 +1,12 @@
 import {
   GameState,
-  capabilitiesOf,
   stepTypes,
   type GameStatePayload,
   type GameStep,
   type MusicPeriod,
 } from '@quiz-dock/contracts';
 import type { GameMeta, QuizSnapshot } from './game.types';
+import { isGraded } from './live-question';
 import type { PreloadStep } from './preload';
 
 /**
@@ -189,7 +189,7 @@ export function standingsFollow(snapshot: QuizSnapshot, index: number): boolean 
   return (
     index + 1 < snapshot.questions.length &&
     question !== undefined &&
-    capabilitiesOf(question.type).graded &&
+    isGraded(question) &&
     question.basePoints > 0
   );
 }

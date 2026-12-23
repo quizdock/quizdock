@@ -1,13 +1,9 @@
-import {
-  capabilitiesOf,
-  OPTIONS_MAX,
-  PointsMode,
-  basePointsFor as basePointsOf,
-} from '@quiz-dock/contracts';
+import { PointsMode, basePointsFor as basePointsOf } from '@quiz-dock/contracts';
 import { RESPONSE } from '../qti/preset-item';
 import { questionItem, responseOf } from '../qti/question-item';
 import { qtiRuntime } from '../qti/qti-runtime';
 import type { AnswerValue, ScoreResult, SnapshotQuestion } from './game.types';
+import { isGraded } from './live-question';
 
 /**
  * Cœur produit : notation d'une réponse (SPECIFICATIONS §5).
@@ -32,8 +28,9 @@ export function gradeAnswer(question: SnapshotQuestion, answer: AnswerValue): bo
 
 /** Longest text answer taken in: far beyond any accepted answer (200), short of abuse. */
 export const ANSWER_TEXT_MAX = 1000;
-/** An option id (a ULID), with room to spare. */
-const OPTION_ID_MAX = 64;
+/** Values in one answer, and the length of each (a pair names two choices): far beyond any question's. */
+const ANSWER_VALUES_MAX = 64;
+const ANSWER_NAME_MAX = 256;
 
 const isAnswerText = (v: unknown, max: number): v is string =>
   typeof v === 'string' && v.length <= max && !v.includes('\u0000');
@@ -46,14 +43,10 @@ const isAnswerText = (v: unknown, max: number): v is string =>
 export function isAnswerValue(v: unknown): v is AnswerValue {
   if (typeof v === 'number') return Number.isFinite(v);
   if (Array.isArray(v)) {
-    return v.length <= OPTIONS_MAX && v.every((id) => isAnswerText(id, OPTION_ID_MAX));
+    return v.length <= ANSWER_VALUES_MAX && v.every((id) => isAnswerText(id, ANSWER_NAME_MAX));
   }
   return isAnswerText(v, ANSWER_TEXT_MAX);
 }
-
-/** What a question offers, its configuration read (an image choice's several right pictures). */
-const capabilities = (question: SnapshotQuestion) =>
-  capabilitiesOf(question.type, { multiSelect: question.multiSelect });
 
 /**
  * Share of the credit an answer earns, 0..1 (§4), graded by the QTI engine on the
@@ -64,15 +57,21 @@ const capabilities = (question: SnapshotQuestion) =>
  * answer that does not fit the item, or a step without an answer mode, earns nothing.
  */
 export function creditFor(question: SnapshotQuestion, answer: AnswerValue): number {
+  return gradeOf(question, answer)?.credit ?? 0;
+}
+
+/** An answer graded on the question's item; null when it does not fit it. */
+function gradeOf(question: SnapshotQuestion, answer: AnswerValue): { credit: number } | null {
   const item = question.item ?? questionItem(question);
-  if (!item) return 0;
-  const result = qtiRuntime.score(item, { [RESPONSE]: responseOf(question, answer) });
-  return result.accepted ? result.credit : 0;
+  if (!item) return null;
+  const response = question.interaction?.responseId ?? RESPONSE;
+  const result = qtiRuntime.score(item, { [response]: responseOf(question, answer) });
+  return result.accepted ? { credit: result.credit } : null;
 }
 
 /** Numeric `closest`: points are settled at reveal, once every answer is known. */
 export function isDeferred(question: SnapshotQuestion): boolean {
-  return capabilities(question).inputType === 'number' && question.scoring === 'closest';
+  return question.scoring === 'closest' && question.numericValue !== null;
 }
 
 /** Share of the base points by proximity rank (1 = closest); exact answers get everything. */
@@ -229,10 +228,13 @@ export function scoreAnswer(input: ScoreInput): ScoreResult {
     hintPenaltyPct = 0,
     fiftyPenaltyPct = 0,
   } = input;
-  const credit = isLate ? 0 : creditFor(question, answer);
+  const grade = isLate ? { credit: 0 } : gradeOf(question, answer);
+  // A value the question cannot take: not a wrong answer, none at all.
+  if (!grade) return { correct: false, points: 0, newStreak: prevStreak, credit: 0, refused: true };
+  const { credit } = grade;
   const correct = credit === 1;
 
-  const unscored = !capabilities(question).graded || question.basePoints === 0;
+  const unscored = !isGraded(question) || question.basePoints === 0;
   if (unscored) {
     return { correct, points: 0, newStreak: prevStreak, credit };
   }

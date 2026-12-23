@@ -1,10 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Prisma, SessionStatus } from '@prisma/client';
-import { capabilitiesOf } from '@quiz-dock/contracts';
 import { PrismaService } from '../prisma/prisma.service';
 import { GameService } from './game.service';
 import { answerStats } from './player-stats';
 import type { RankedPlayer } from './results';
+import { isGraded } from './live-question';
 import { buildRevealCommon } from './reveal';
 import type { AnswerRecord, GameMeta, QuestionHintStats, QuizSnapshot } from './game.types';
 
@@ -291,7 +291,7 @@ export class SessionArchiveService {
 
 /** The share of the credit an answer earned; null when nothing was graded (a poll). */
 export function creditOf(q: QuizSnapshot['questions'][number], rec: AnswerRecord): number | null {
-  if (!capabilitiesOf(q.type, { multiSelect: q.multiSelect }).graded) return null;
+  if (!isGraded(q)) return null;
   return rec.credit ?? (rec.isCorrect ? 1 : null);
 }
 

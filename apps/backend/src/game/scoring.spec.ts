@@ -191,7 +191,8 @@ describe('gradeAnswer', () => {
 describe('scoreAnswer', () => {
   const single = () => {
     const good = opt({ isCorrect: true });
-    return { good, q: question({ type: QuestionType.SingleChoice, options: [good, opt()] }) };
+    const bad = opt();
+    return { good, bad, q: question({ type: QuestionType.SingleChoice, options: [good, bad] }) };
   };
 
   it('bonne réponse instantanée → P_max, série = 1, pas de bonus', () => {
@@ -257,8 +258,8 @@ describe('scoreAnswer', () => {
   });
 
   it('mauvaise réponse → 0, série remise à 0', () => {
-    const { q } = single();
-    expect(scoreAnswer({ question: q, answer: 'inconnu', tMs: 0, prevStreak: 4 })).toMatchObject({
+    const { bad, q } = single();
+    expect(scoreAnswer({ question: q, answer: bad.id, tMs: 0, prevStreak: 4 })).toMatchObject({
       correct: false,
       points: 0,
       newStreak: 0,
@@ -586,8 +587,8 @@ describe('isAnswerValue', () => {
   it('refuses what is unbounded, of another shape, or holds a NUL', () => {
     expect(isAnswerValue('x'.repeat(1001))).toBe(false);
     expect(isAnswerValue('a\u0000b')).toBe(false);
-    expect(isAnswerValue(Array(9).fill('a'))).toBe(false);
-    expect(isAnswerValue(['x'.repeat(65)])).toBe(false);
+    expect(isAnswerValue(Array(65).fill('a'))).toBe(false);
+    expect(isAnswerValue(['x'.repeat(257)])).toBe(false);
     expect(isAnswerValue([1, 2])).toBe(false);
     expect(isAnswerValue(Number.NaN)).toBe(false);
     expect(isAnswerValue(Infinity)).toBe(false);

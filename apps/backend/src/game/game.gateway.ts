@@ -46,6 +46,7 @@ import { PinAttempts } from './pin-attempts';
 import { SoloStarts } from './solo-starts';
 import { WsExceptionFilter } from './ws-exception.filter';
 import { slideTitle } from './snapshot';
+import { liveOf } from './live-question';
 import { isAnswerValue } from './scoring';
 
 /** Données attachées à chaque socket de jeu. */
@@ -299,6 +300,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
         prompt: q.prompt,
         timeLimitS: q.timeLimitS,
         // Clé de correction — n'est jamais envoyée qu'à la console hôte (ce socket).
+        correct: liveOf(q).correct,
         correctOptionIds: q.options.filter((o) => o.isCorrect).map((o) => o.id),
         media: [
           ...(q.media.visual ? [q.media.visual.kind] : []),

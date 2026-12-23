@@ -6,13 +6,13 @@ QuizDock's own. The design and the lots to come are in
 does today.
 
 A question's item is **stored** ([below](#stored-items)): the editor, the exports, the copies and the games read its
-words, its choices and its key there, and a game grades on it. The bundle and the live payloads hold no QTI.
+words, its choices and its key there, and a game grades on it. The bundle holds no QTI, and no message carries an item.
 
 ## The border
 
 | Where | What |
 |---|---|
-| `packages/contracts/src/qti.ts` | the adapter's types: `QtiRuntime` (`validate`, `read`, `candidateView`, `score`), `CandidateItem`, `QtiScore`, `QtiIssue`, `QtiResponseValue` |
+| `packages/contracts/src/qti.ts` | the adapter's types: `QtiRuntime` (`validate`, `read`, `candidateView`, `correctResponses`, `score`), `CandidateItem`, `QtiScore`, `QtiIssue`, `QtiResponseValue` |
 | `apps/backend/src/qti/qti-runtime.ts` | `qtiRuntime`: the engine QuizDock grades with |
 | `apps/backend/src/qti/qflowlearn-runtime.ts` | its implementation, **the only file that imports the library** |
 | `apps/backend/src/qti/preset-item.ts` | the presets: a question type written as its item (`writePreset`) and read back (`readPreset`) |
@@ -97,6 +97,26 @@ shipped samples.
 
 `answer_log.credit` keeps the share of the credit an answer earned, 0 to 1. It is null for a poll, and for a wrong
 answer logged before the column, which may have earned a part.
+
+## In a live game
+
+A game reads how each question is answered from its item, once, when it opens (`game/live-question.ts`), and freezes
+it in its snapshot: `interaction` (the candidate view, with each choice's tile and picture address, and whether
+there is a right answer) and `correct` (the right values; every accepted text for a text). A snapshot from before
+these fields has them read from its question (`liveOf`).
+
+| Message | Holds |
+|---|---|
+| `question:start` | `interaction`, never `correct` |
+| `question:reveal` | `correct`, and `tally`: how many people answered, how many were entirely right, and the count of each choice or pair |
+| `game:outline` (the host's console alone) | `correct` |
+
+- **Options go by the item's names** (`C_…`) from the opening of the game on: answers, reveal, 50:50 and archive alike.
+- **An answer that does not fit the question is refused** (`answer:ack`, reason `unknown`), not counted as wrong: an
+  unknown choice, a text for a number, half a pair. The participant may still answer.
+- **The engine names no interaction**: the tests play a match from its item alone, over sockets, to the reveal.
+- `options`, `multiSelect`, `correctOptionIds`, `correctValue` and `distribution` are sent beside them, and are what
+  the screens read.
 
 ## Grading
 

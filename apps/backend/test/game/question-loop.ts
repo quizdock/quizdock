@@ -1,4 +1,13 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type {
+  QuestionRevealPayload,
+  QuestionStartPayload,
+  QuestionType,
+} from '@quiz-dock/contracts';
 import type { Socket } from 'socket.io-client';
+import { GameService } from '../../src/game/game.service';
+import { withLive } from '../../src/game/live-question';
 import { PrismaService } from '../../src/prisma/prisma.service';
 import { GRACE_MS } from '../../src/game/game.keys';
 import { type GameContext, nextEvent, settle, shortenTimer } from '../game-harness';
@@ -168,6 +177,46 @@ export function questionLoopTests(ctx: GameContext): void {
     expect(podium.you?.score).toBeGreaterThan(0);
     expect(sent.length).toBeGreaterThan(5);
     expect(sent.filter((message) => /qti-|"item"/.test(message))).toEqual([]);
+  }, 15_000);
+
+  it('plays an interaction no code names, a match, from its item alone', async () => {
+    const host = connect({ localUser: 'Animateur' });
+    const { pin } = await host.emitWithAck('host:create', { quizId });
+    const player = connect();
+    await player.emitWithAck('player:join', { pin, nickname: 'Mia' });
+    // The game's frozen question becomes a match: nothing can write one in a quiz yet.
+    const game = ctx.h.app.get(GameService);
+    const snapshot = (await game.getSnapshot((await game.getMeta(pin))!.id))!;
+    const item = readFileSync(join(__dirname, '../../src/qti/testing/items/match.xml'), 'utf8');
+    snapshot.questions[0] = withLive({
+      ...snapshot.questions[0],
+      type: 'acme.match' as QuestionType,
+      options: [],
+      item,
+    });
+
+    const qStart = nextEvent<QuestionStartPayload>(player, 'question:start');
+    host.emit('host:start', { pin });
+    const q = await qStart;
+    expect(q.interaction).toMatchObject({ kind: 'match', graded: true });
+    expect(q.interaction!.choices).toHaveLength(6);
+    expect(JSON.stringify(q)).not.toMatch(/FR PARIS|correct/);
+    await new Promise((r) => setTimeout(r, Math.max(0, q.startedAt - Date.now()) + 50));
+
+    // Half a pair is refused, not graded 0: the participant may still answer.
+    const ack = async (answer: string[]) => {
+      const next = nextEvent<{ accepted: boolean; reason?: string }>(player, 'answer:ack');
+      player.emit('player:submit', { pin, questionIndex: 0, answer });
+      return next;
+    };
+    expect(await ack(['FR'])).toMatchObject({ accepted: false, reason: 'unknown' });
+    const revealed = nextEvent<QuestionRevealPayload>(player, 'question:reveal');
+    expect(await ack(['FR PARIS', 'IT ROME', 'ES MADRID'])).toMatchObject({ accepted: true });
+    const reveal = await revealed;
+    expect(reveal.correct).toEqual(['FR PARIS', 'IT ROME', 'ES MADRID']);
+    expect(reveal.tally).toMatchObject({ answered: 1, right: 1 });
+    expect(reveal.yourResult).toMatchObject({ correct: true, rank: 1 });
+    expect(reveal.yourResult!.points).toBeGreaterThan(500);
   }, 15_000);
 
   it('host:review shows a played question again (no replay), host:next resumes the live position', async () => {

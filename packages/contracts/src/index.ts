@@ -9,6 +9,7 @@
  * (maps `ClientToServerEvents`/`ServerToClientEvents`) du contrat temps réel.
  */
 
+import type { CandidateChoice, CandidateInteraction } from './qti';
 export * from './background';
 export * from './image-choice';
 export * from './media-sniff';
@@ -203,9 +204,45 @@ export interface QuestionFiftyPayload {
  */
 export type QuestionHelpPayload = QuestionHintPayload | QuestionFiftyPayload;
 
+/** A choice of a live question: the item's, with the tile QuizDock draws it on. */
+export interface LiveChoice extends CandidateChoice {
+  /** Absent where the interaction has no tiles (a match, a hotspot). */
+  color?: OptionColor;
+  shape?: OptionShape;
+}
+
+/**
+ * How a live question is answered (SPECIFICATIONS-ANSWER-MODEL §8 ter): what a screen
+ * draws and sends is read here, never from the question's type.
+ */
+export interface LiveInteraction extends Omit<CandidateInteraction, 'prompt' | 'choices'> {
+  choices: LiveChoice[];
+  /** Whether it has right answers; false: the answers are only counted (a poll). */
+  graded: boolean;
+}
+
+/** A value of an answer, or of the key: a choice by its id, a pair, a text, a number. */
+export type LiveValue = string | number;
+
+/** How a question was answered, counted in people. */
+export interface AnswerTally {
+  answered: number;
+  /** Those whose answer was entirely right. */
+  right: number;
+  /**
+   * How many gave each value, where values can be told apart and counted: every choice of
+   * a choice interaction (0 included), the pairs given of a match. Several answers may add
+   * up to more than `answered`. Absent for an order, a text, a number.
+   */
+  counts?: Record<string, number>;
+}
+
 export interface QuestionStartPayload {
   questionIndex: number;
+  /** What the question is called; how it is answered is its `interaction`. */
   type: QuestionType;
+  /** Optional while the screens still read `options` (step 3a). */
+  interaction?: LiveInteraction;
   prompt: string;
   /** Visual and sound of the question; both null when it has none. */
   media: LiveQuestionMedia;
@@ -459,6 +496,8 @@ export interface OutlineQuestion {
   type: QuestionType;
   prompt: string;
   timeLimitS: number;
+  /** Its right values, as its reveal will say them. */
+  correct?: LiveValue[];
   correctOptionIds: string[];
   /** What it shows and plays, so the host sees a video or a sound coming. */
   media?: OutlineMedia[];
@@ -521,6 +560,12 @@ export interface ClosestRow {
 }
 
 export interface QuestionRevealPayload {
+  /**
+   * The right values, in their order when it counts, every accepted one for a text; empty
+   * for a poll. Optional while the screens still read the fields below (step 3a).
+   */
+  correct?: LiveValue[];
+  tally?: AnswerTally;
   correctOptionIds?: string[];
   correctValue?: number | string | string[];
   /** Markdown explanation of the answer (#5); only ever sent at reveal. */

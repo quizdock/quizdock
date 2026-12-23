@@ -139,6 +139,15 @@ function pictureOf(
   return undefined;
 }
 
+/**
+ * A content's words as written. Not the library's `text`: it collapses spaces and line
+ * breaks, and gives an empty choice its identifier.
+ */
+const wordsOf = (content: readonly QtiContentNode[] | undefined): string =>
+  (content ?? [])
+    .map((n) => (n.kind === 'text' ? n.text : n.kind === 'element' ? wordsOf(n.children) : ''))
+    .join('');
+
 function interactionOf(i: QtiInteraction): CandidateInteraction {
   // The picture an interaction is answered on. A choice interaction's `object` is its
   // first choice's image, which is the choice's own.
@@ -161,7 +170,7 @@ function interactionOf(i: QtiInteraction): CandidateInteraction {
     maxChoices: maximumAllowedResponses(i) ?? 0,
     choices: i.choices.map((c) => ({
       id: c.identifier,
-      text: c.text.trim(),
+      text: wordsOf(c.content),
       ...withPicture(pictureOf(c.content)),
       ...(c.role === 'matchSource' ? { set: 0 as const } : {}),
       ...(c.role === 'matchTarget' ? { set: 1 as const } : {}),
@@ -222,6 +231,13 @@ export const qflowlearnRuntime: QtiRuntime = {
       interactions: item.interactions.map(interactionOf),
     };
     return { ok: true, issues: found, item: view };
+  },
+
+  correctResponses(xml) {
+    const { doc } = parse(xml);
+    return doc
+      ? (createItemSession(doc).correctResponses() as Record<string, QtiResponseValue>)
+      : {};
   },
 
   score(xml, responses) {

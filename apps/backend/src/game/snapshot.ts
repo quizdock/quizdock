@@ -33,7 +33,9 @@ import { liveMediaOf } from '../questions/question-media';
 import { MEDIA_LEAD_MS } from './game.keys';
 import { settings } from '../admin/settings/settings.service';
 import { basePointsFor } from './scoring';
+import { choiceId } from '../qti/preset-item';
 import { qtiRuntime } from '../qti/qti-runtime';
+import { liveOf, withLive } from './live-question';
 import { SNAPSHOT_VERSION } from './snapshot-version';
 import type {
   QuizSnapshot,
@@ -149,7 +151,7 @@ export function buildSnapshot(
       const durationMs = mediaDurationMs(media);
       // Listen first applies only when the media's length is known (else: the usual timing).
       const listensFirst = q.timerAfterMedia && durationMs !== null;
-      return {
+      return withLive({
         id: q.id,
         orderIndex: q.orderIndex,
         type: q.type as QuestionType,
@@ -184,8 +186,9 @@ export function buildSnapshot(
         acceptedAnswersNormalized: q.acceptedAnswers.map((a) => a.normalized),
         ...(q.multiSelect ? { multiSelect: true } : {}),
         ...gradedItemOf(q),
+        // By the names their item gives them: the answers, the reveal and the archive say the same.
         options: q.options.map((o) => ({
-          id: o.id,
+          id: choiceId(o.id),
           text: o.text,
           color: o.color as OptionColor,
           shape: o.shape as OptionShape,
@@ -193,7 +196,7 @@ export function buildSnapshot(
           isCorrect: o.isCorrect,
           correctOrderIndex: o.correctOrderIndex,
         })),
-      };
+      });
     }),
     slides: buildSnapshotSlides(quiz, targetLufs),
   };
@@ -392,6 +395,7 @@ export function buildQuestionStart(
   return {
     questionIndex,
     type: question.type,
+    interaction: liveOf(question).interaction,
     prompt: question.prompt,
     media: question.media,
     ...(questionHasSound(question) ? { audioTarget: target } : {}),
@@ -499,7 +503,7 @@ function fiftyOf(
   const parsed = questionFiftySchema.safeParse(stored);
   const struck = parsed.success ? fiftyStruck(options) : null;
   if (!parsed.success || !struck) return {};
-  return { fifty: { ...parsed.data, struck: struck.map((i) => options[i].id) } };
+  return { fifty: { ...parsed.data, struck: struck.map((i) => choiceId(options[i].id)) } };
 }
 
 /** The ids of the media a stored hint holds: loaded with the quiz for its snapshot. */

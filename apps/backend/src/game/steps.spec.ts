@@ -23,6 +23,9 @@ const snapshot = {
   slides: [{ beforeQuestionIndex: 0 }, { beforeQuestionIndex: 1 }, { beforeQuestionIndex: 2 }],
 } as unknown as QuizSnapshot;
 
+/** What the sequence reads of how a question plays: whether it has a right answer. */
+const plays = (graded: boolean) => ({ interaction: { graded }, correct: [] });
+
 const at = (state: string, currentIndex: number, over: Partial<GameMeta> = {}) =>
   ({ state, currentIndex, slideIndex: -1, reviewStep: '', ...over }) as GameMeta;
 
@@ -169,10 +172,15 @@ describe('where a game stands', () => {
 });
 
 describe('the phases of a step, by its type (SPECIFICATIONS-STEP-MODEL §3)', () => {
-  const scored = { type: 'single_choice', basePoints: 1000 };
+  const scored = { type: 'single_choice', basePoints: 1000, ...plays(true) };
   /** A slide (s0), a question that scores, a poll, a type from elsewhere, the last question. */
   const quiz = {
-    questions: [scored, { type: 'poll', basePoints: 0 }, { type: 'from_the_future' }, scored],
+    questions: [
+      scored,
+      { type: 'poll', basePoints: 0, ...plays(false) },
+      { type: 'from_the_future', ...plays(true) },
+      scored,
+    ],
     slides: [{ beforeQuestionIndex: 0 }],
   } as unknown as QuizSnapshot;
 
@@ -249,12 +257,12 @@ describe('several slides before one question', () => {
 });
 
 describe("the quiz's standings (#198)", () => {
-  const scored = { type: 'single_choice', basePoints: 1000 };
+  const scored = { type: 'single_choice', basePoints: 1000, ...plays(true) };
   const quiz = {
     questions: [
       scored,
-      { type: 'poll', basePoints: 1000 },
-      { type: 'single_choice', basePoints: 0 },
+      { type: 'poll', basePoints: 1000, ...plays(false) },
+      { type: 'single_choice', basePoints: 0, ...plays(true) },
       scored,
     ],
     slides: [],
@@ -270,7 +278,7 @@ describe("the quiz's standings (#198)", () => {
 });
 
 describe('the music period auto-next leads to (SPECIFICATIONS-MEDIA §9.3)', () => {
-  const scored = { type: 'single_choice', basePoints: 1000 };
+  const scored = { type: 'single_choice', basePoints: 1000, ...plays(true) };
   const quiz = {
     questions: [scored, scored, scored],
     slides: [{ beforeQuestionIndex: 1 }, { beforeQuestionIndex: 1 }],
