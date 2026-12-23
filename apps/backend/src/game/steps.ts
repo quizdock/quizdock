@@ -133,19 +133,19 @@ export function isLeavable(phase: LivePhase): boolean {
 }
 
 /**
- * Whether a step takes answers: its type has an answer mode (SPECIFICATIONS-STEP-MODEL
+ * Whether a step takes answers: its type has an interaction (SPECIFICATIONS-STEP-MODEL
  * §3). A slide has none. A type this version does not know is played as the question
  * it was stored as.
  */
 function takesAnswers(snapshot: QuizSnapshot, step: PreloadStep): boolean {
   if (step.slideIndex !== undefined) return false;
   const type = stepTypes.get(snapshot.questions[step.questionIndex]?.type ?? '');
-  return type ? type.answerMode !== null : true;
+  return type ? type.interaction !== null : true;
 }
 
 /**
  * The phases a step goes through once its media are loaded, read from its type: with
- * an answer mode it opens its answers, shows the answer, then the quiz's standings when
+ * an interaction it opens its answers, shows the answer, then the quiz's standings when
  * they follow (#198); without one it shows, until the host or its display time moves on.
  */
 export function phasesOf(snapshot: QuizSnapshot, step: PreloadStep): LivePhase[] {

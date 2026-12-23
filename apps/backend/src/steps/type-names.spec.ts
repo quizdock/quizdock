@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
-import { QUESTION_TYPES, stepTypes } from '@quiz-dock/contracts';
+import { interactions, QUESTION_TYPES, stepTypes } from '@quiz-dock/contracts';
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -26,7 +26,7 @@ describe('no backend code tests a question type’s name', () => {
   const root = resolve(process.cwd(), 'src');
   const types = stepTypes
     .all()
-    .filter((d) => d.answerMode !== null)
+    .filter((d) => d.interaction !== null)
     .map((d) => d.name);
   const names = types.join('|');
   // Compared, switched on, or listed to be searched: a name used to decide.
@@ -53,6 +53,38 @@ describe('no backend code tests a question type’s name', () => {
           .split('\n')
           .flatMap((line, i) => (TESTED.test(line) ? [`${relative(root, file)}:${i + 1}`] : [])),
       );
+    expect(found).toEqual([]);
+  });
+});
+
+/**
+ * An interaction is said once, where its questions are written as items and read back
+ * (SPECIFICATIONS-ANSWER-MODEL §8 quater); the rest asks which fields it has a use for.
+ */
+describe('no backend code tests an interaction’s name', () => {
+  const contracts = resolve(process.cwd(), '../../packages/contracts/src');
+  const root = resolve(process.cwd(), 'src');
+  const names = interactions
+    .all()
+    .map((d) => d.name)
+    .join('|');
+  const TESTED = new RegExp(`(?:[!=]==?\\s*'(?:${names})'|case\\s+'(?:${names})'\\s*:)`);
+
+  it('knows the interactions it looks for', () => {
+    expect(names).toBe('choice|order|textEntry');
+    expect(TESTED.test(`if (caps.interaction === 'order') {`)).toBe(true);
+    expect(TESTED.test(`case 'choice':`)).toBe(true);
+    expect(TESTED.test(`caps.fields.has('isCorrect')`)).toBe(false);
+  });
+
+  it('it asks its fields or its registries instead, the contracts too', () => {
+    const found = [root, contracts].flatMap((dir) =>
+      sources(dir).flatMap((file) =>
+        readFileSync(file, 'utf8')
+          .split('\n')
+          .flatMap((line, i) => (TESTED.test(line) ? [`${relative(dir, file)}:${i + 1}`] : [])),
+      ),
+    );
     expect(found).toEqual([]);
   });
 });

@@ -78,8 +78,8 @@ function questionOf(c: (typeof CONFIGURATIONS)[number], seed: number): ItemQuest
   return base(c.type, {
     ...c,
     prompt: text(0),
-    numericValue: caps.inputType === 'number' ? [null, 0, -1.5, 1e-7, 1e21, 0.1][seed % 6] : null,
-    numericTolerance: caps.inputType === 'number' ? [null, 0, 0.1, 1e-9, 250][seed % 5] : null,
+    numericValue: caps.fields.has('numeric') ? [null, 0, -1.5, 1e-7, 1e21, 0.1][seed % 6] : null,
+    numericTolerance: caps.fields.has('numeric') ? [null, 0, 0.1, 1e-9, 250][seed % 5] : null,
     options: Array.from({ length: count }, (_, i) =>
       option({
         text: caps.mediaOptions ? '' : text(i + 1),
@@ -88,12 +88,13 @@ function questionOf(c: (typeof CONFIGURATIONS)[number], seed: number): ItemQuest
               (seed + i) % 3
             ]
           : null,
-        isCorrect: caps.answerMode === 'pick' && caps.graded && ((seed + i) * 7) % 3 === 0,
-        correctOrderIndex: caps.answerMode === 'order' ? (i * step + seed) % count : null,
+        isCorrect: caps.fields.has('isCorrect') && ((seed + i) * 7) % 3 === 0,
+        correctOrderIndex: caps.fields.has('correctOrderIndex') ? (i * step + seed) % count : null,
       }),
     ),
-    acceptedAnswers:
-      caps.inputType === 'text' ? Array.from({ length: seed % 5 }, (_, i) => text(i + 3)) : [],
+    acceptedAnswers: caps.fields.has('acceptedAnswers')
+      ? Array.from({ length: seed % 5 }, (_, i) => text(i + 3))
+      : [],
   });
 }
 

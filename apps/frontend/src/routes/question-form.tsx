@@ -60,7 +60,7 @@ import {
   QuestionFlowSection,
 } from './question-timeline-section';
 import type { PreviewStep } from './step-view';
-import { answerModeEditor } from './answer-mode-editors';
+import { interactionEditor } from './interaction-editors';
 import { PromptImageNotice } from './prompt-image-notice';
 import { LivePreview } from './question-live-preview';
 import { StepFormFrame, useStepForm } from './step-form';
@@ -242,7 +242,7 @@ export function QuestionForm({
   const multiSelect = useStore(form.store, (s) => s.values.multiSelect);
   // What the type offers, its settings read: the sections below follow it.
   const caps = capsOf({ type, multiSelect });
-  const { Fields: AnswerFields } = answerModeEditor(caps.answerMode);
+  const { Fields: AnswerFields } = interactionEditor(caps.interaction);
   const scorings = scoringsFor(type, multiSelect);
   const options = useStore(form.store, (s) => s.values.options);
   // Index of the option whose removal awaits confirmation.
@@ -294,8 +294,8 @@ export function QuestionForm({
     if (form.getFieldValue('timeLimitS') === TIME_LIMIT_BY_TYPE[type]) {
       form.setFieldValue('timeLimitS', TIME_LIMIT_BY_TYPE[next]);
     }
-    // What its mode must not start without (a typed text: one line to fill).
-    answerModeEditor(now.answerMode).starts?.(form, now);
+    // What its interaction must not start without (a typed text: one line to fill).
+    interactionEditor(now.interaction).starts?.(form, now);
     if (!severalRightIsSet(next)) form.setFieldValue('multiSelect', false);
     if (now.mediaOptions) {
       form.setFieldValue('media', {
@@ -498,7 +498,7 @@ export function QuestionForm({
         )}
       </form.Field>
 
-      {/* Its answers, as its mode has them filled: options, accepted texts, a number. */}
+      {/* Its answers, as its interaction has them filled: options, accepted texts, a number. */}
       <AnswerFields
         form={form}
         type={type}

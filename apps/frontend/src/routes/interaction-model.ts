@@ -13,10 +13,10 @@ import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 import type { FormValues, OptionValue } from './question-form-model';
 
 /**
- * What the editor knows of an answer mode besides its components
- * (SPECIFICATIONS-STEP-MODEL §3): what the question's form sends of its answers, how it
+ * What the editor knows of an interaction besides its components
+ * (SPECIFICATIONS-ANSWER-MODEL §8 quater): what the question's form sends of its answers, how it
  * is answered and what is right as its preview shows them, how its options read in a
- * list. A mode is said here once; the form's model, the preview and the lists ask this.
+ * list. An interaction is said here once; the form's model, the preview and the lists ask this.
  */
 
 /** An option as the form sends it. */
@@ -31,7 +31,7 @@ export interface OptionPayload {
   struck?: true;
 }
 
-/** What a mode sends of its answers, over the question's own fields. */
+/** What an interaction sends of its answers, over the question's own fields. */
 export interface AnswerPayload {
   options?: OptionPayload[];
   /** Whether several options may be right, where the author sets it. */
@@ -49,7 +49,7 @@ export interface AnswerLive {
   correct: LiveValue[];
 }
 
-export interface AnswerModeModel {
+export interface InteractionModel {
   /** Its options have a right order: a list shows them in it, each with its rank. */
   ranked: boolean;
   /** Its right options stand among the others: a list dims the wrong ones. */
@@ -129,8 +129,33 @@ const interaction = (
   ...over,
 });
 
-const BUILT_IN: Record<'pick' | 'order' | 'input', AnswerModeModel> = {
-  pick: {
+/** A typed answer, by what is typed. */
+const TYPED: Record<string, Pick<InteractionModel, 'payload' | 'live'>> = {
+  string: {
+    payload: (v) => ({
+      acceptedAnswers: v.acceptedAnswers
+        .filter((a) => a.text.trim())
+        .map((a) => ({ text: a.text })),
+    }),
+    live: (q) => ({
+      interaction: interaction({ kind: 'textEntry', baseType: 'string' }),
+      correct: q.acceptedAnswers.map((a) => a.normalized || normalizeAnswer(a.text)),
+    }),
+  },
+  float: {
+    payload: (v) => ({
+      numericValue: v.numericValue ?? undefined,
+      numericTolerance: v.numericTolerance == null ? undefined : Math.max(0, v.numericTolerance),
+    }),
+    live: (q) => ({
+      interaction: interaction({ kind: 'textEntry', baseType: 'float' }),
+      correct: q.numericValue != null ? [Number(q.numericValue)] : [],
+    }),
+  },
+};
+
+const BUILT_IN: Record<'choice' | 'order' | 'textEntry', InteractionModel> = {
+  choice: {
     ranked: false,
     marksWrong: true,
     payload: (v, caps, struck) => optionsPayload(v, caps, struck, false),
@@ -161,56 +186,31 @@ const BUILT_IN: Record<'pick' | 'order' | 'input', AnswerModeModel> = {
         .map((o) => o.id),
     }),
   },
-  input: {
+  textEntry: {
     ranked: false,
     marksWrong: false,
-    payload: (v, caps) => {
-      if (caps.inputType === 'text') {
-        return {
-          acceptedAnswers: v.acceptedAnswers
-            .filter((a) => a.text.trim())
-            .map((a) => ({ text: a.text })),
-        };
-      }
-      if (caps.inputType === 'number') {
-        return {
-          numericValue: v.numericValue ?? undefined,
-          numericTolerance:
-            v.numericTolerance == null ? undefined : Math.max(0, v.numericTolerance),
-        };
-      }
-      return {};
-    },
-    live: (q, caps) => {
-      const numeric = caps.inputType === 'number';
-      const target = q.numericValue != null ? [Number(q.numericValue)] : [];
-      return {
-        interaction: interaction({ kind: 'textEntry', baseType: numeric ? 'float' : 'string' }),
-        correct: numeric
-          ? target
-          : q.acceptedAnswers.map((a) => a.normalized || normalizeAnswer(a.text)),
-      };
-    },
+    payload: (v, caps, struck) => TYPED[caps.baseType ?? '']?.payload(v, caps, struck) ?? {},
+    live: (q, caps, url) => (TYPED[caps.baseType ?? ''] ?? UNKNOWN).live(q, caps, url),
   },
 };
 
-const registered = new Map<string, AnswerModeModel>(Object.entries(BUILT_IN));
+const registered = new Map<string, InteractionModel>(Object.entries(BUILT_IN));
 
-/** Adds what the editor knows of a mode; a name already taken is refused. */
-export function registerAnswerModeModel(mode: string, model: AnswerModeModel): void {
-  if (registered.has(mode)) throw new Error(`answer mode: "${mode}" is already registered`);
-  registered.set(mode, model);
+/** Adds what the editor knows of an interaction; one already taken is refused. */
+export function registerInteractionModel(kind: string, model: InteractionModel): void {
+  if (registered.has(kind)) throw new Error(`interaction: "${kind}" is already registered`);
+  registered.set(kind, model);
 }
 
-/** A mode the editor was not told of: it sends no answers, and its preview says it cannot draw it. */
-const UNKNOWN: AnswerModeModel = {
+/** An interaction the editor was not told of: it sends no answers, and its preview says it cannot draw it. */
+const UNKNOWN: InteractionModel = {
   ranked: false,
   marksWrong: false,
   payload: () => ({}),
   live: () => ({ interaction: interaction({ kind: '', graded: false }), correct: [] }),
 };
 
-/** What the editor knows of a mode, by its name. */
-export function answerModeModel(mode: string | null): AnswerModeModel {
-  return (mode && registered.get(mode)) || UNKNOWN;
+/** What the editor knows of an interaction, by its kind. */
+export function interactionModel(kind: string | null): InteractionModel {
+  return (kind && registered.get(kind)) || UNKNOWN;
 }

@@ -23,7 +23,7 @@ export function questionItem(q: SnapshotQuestion): string | null {
     scoring: itemScoring(q.type, !!q.multiSelect, q.scoring),
     multiSelect: !!q.multiSelect,
     numericValue: q.numericValue,
-    numericTolerance: caps.inputType === 'number' ? (q.numericTolerance ?? 0) : null,
+    numericTolerance: caps.fields.has('numeric') ? (q.numericTolerance ?? 0) : null,
     options: q.options.map((o) => ({
       id: o.id,
       text: o.text ?? '',
@@ -59,7 +59,7 @@ export type ItemRows = Pick<QuestionView, 'id' | 'type' | 'prompt' | 'scoring' |
 export function itemQuestionOf(q: ItemRows): ItemQuestion {
   const caps = capabilitiesOf(q.type, { multiSelect: q.multiSelect });
   const decimal = (v: { toString(): string } | null) =>
-    v === null || caps.inputType !== 'number' ? null : Number(v.toString());
+    v === null || !caps.fields.has('numeric') ? null : Number(v.toString());
   return {
     id: q.id,
     type: q.type,
@@ -76,12 +76,13 @@ export function itemQuestionOf(q: ItemRows): ItemQuestion {
             o.mediaId || o.alt
               ? { src: o.mediaId ? itemMediaSrc(o.mediaId) : '', alt: cleanText(o.alt ?? '') }
               : null,
-          isCorrect: caps.answerMode === 'pick' && caps.graded && o.isCorrect,
-          correctOrderIndex: caps.answerMode === 'order' ? o.correctOrderIndex : null,
+          isCorrect: caps.fields.has('isCorrect') && o.isCorrect,
+          correctOrderIndex: caps.fields.has('correctOrderIndex') ? o.correctOrderIndex : null,
         }))
       : [],
-    acceptedAnswers:
-      caps.inputType === 'text' ? q.acceptedAnswers.map((a) => cleanText(a.text)) : [],
+    acceptedAnswers: caps.fields.has('acceptedAnswers')
+      ? q.acceptedAnswers.map((a) => cleanText(a.text))
+      : [],
   };
 }
 

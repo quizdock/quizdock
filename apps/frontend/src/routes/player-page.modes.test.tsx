@@ -123,7 +123,7 @@ describe('the phone, by what the question’s type offers', () => {
     expect(await screen.findByText('Merci pour ton avis !')).toBeInTheDocument();
   });
 
-  it('the reveal shows the right answer as its mode says it: the options marked, an order in words', async () => {
+  it('the reveal shows the right answer as its interaction says it: the options marked, an order in words', async () => {
     hookState.value = view({
       state: GameState.Reveal,
       questionIndex: 0,

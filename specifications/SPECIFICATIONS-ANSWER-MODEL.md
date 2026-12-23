@@ -7,8 +7,8 @@
 > It refines the step types of [SPECIFICATIONS-STEP-MODEL.md](./SPECIFICATIONS-STEP-MODEL.md) §3 and answers its
 > open question §11 (where third-party code may run).
 
-Status: **draft** (2026-12-22). Direction validated. Lots 0, P and 1 done: every question is graded by the QTI
-engine through the adapter ([docs/qti.md](../docs/qti.md), with the conformance matrix).
+Status: **draft** (2026-12-23). Direction validated. Lots 0 to 3 done: every question is stored, graded and played
+from its QTI item, through the adapter ([docs/qti.md](../docs/qti.md), with the conformance matrix).
 
 ---
 
@@ -263,6 +263,84 @@ snapshot, played to the reveal by a server that has no code naming them.
 
 **Left out**: drawing a match or a hotspot (lot 5), and creating one (lot 4).
 
+## 8 quater. Lot 4: the editor by interaction, QTI in and out (plan; the import's rules settled)
+
+Checked on the code, on `qti3-core` 0.14.0 and on what the other tools publish (2026-12-23). It departs from the
+sections above on three points, marked **≠**.
+
+**What was found**
+
+- **The answer mode is still named in 16 files** outside its tests (`answerMode`, `inputType`). A new interaction
+  would add a branch to the item's writer and reader (`preset-item.ts`), the completeness rules
+  (`question-content.ts`), the form and its preview.
+- **Few tools write QTI 3.** TAO's product pages say 2.2 and 3.0, in and out. Canvas's community documentation says
+  1.2 and 2.1; Moodle's own export has none. The library refuses a 2.x item (`qti.root`).
+- **Our text items are worth nothing elsewhere as they are stored.** They compare with `quizdock.normalize`; an engine
+  without it gives 0 to every answer, the right one included (tried). The same question with QTI's own mapping
+  (`map_response`, case ignored) is graded right.
+- **The library reads a package**: manifest, items, test order, media. It neither resolves nor loads an external
+  entity.
+
+**4a. One entry per interaction.** A step type says its interaction (`choice`, `order`, `textEntry`) and its base type in
+place of its answer mode. Each place that knows an interaction holds one entry for it, as the live screens do since
+lot 3: its completeness rules (contracts), its writing and reading as an item (server), its fields and its preview
+(editor). A guard test refuses an interaction's name tested elsewhere.
+
+- **≠ §4: the server keeps writing the item**, not the editor. The editor sends fields; no XML and no second
+  validation in the browser.
+- The API, the bundle and the MCP brief do not change: the public type names stay.
+
+**4b. Import.** The *Import* button also takes a QTI 3 package (a zip with `imsmanifest.xml`) or a lone item. It makes a
+draft quiz, its questions in the test's order, and a report, as the Kahoot import does.
+
+- **≠ §3 (condition 2) and §7: an imported item becomes an ordinary question, or is not imported** (settled
+  2026-12-23). Three cases:
+  - a QuizDock type says all of it: an ordinary question, edited like any other;
+  - only its grading differs (*york* worth half a point): imported with the nearest grading, and the report says what
+    changed, question by question. The import is a draft its author reads anyway;
+  - it cannot be asked as it is (an interaction not available yet, several interactions in one item, a formula, values
+    drawn at random): not imported, named in the report with the reason. Keeping it would bring ghost questions into
+    the lists, the bundle and every rollback, for a file its author still has.
+- **What does not change the question is dropped and said**: feedback by choice, shuffling, metadata. One feedback for the whole
+  item becomes the explanation. Bold, italics, lists and code become Markdown.
+- **The item's picture or sound** goes to the question's media, its choices' pictures to an image choice. Nothing is
+  fetched from the network: a media outside the package is a reason not to import the item.
+- **The file is hostile until read**: today's archive limits, no DTD, the media checked by content as any upload.
+
+**4c. QTI 2.1 and 2.2 at the door.** The elements are renamed to QTI 3's and the item goes through 4b; QTI 3 stays the only
+format stored (settled 2026-12-23). What has no counterpart is refused by name. QTI 1.2, another model altogether,
+stays out. Tried with a throwaway converter on 1EdTech's 57 public 2.2 examples: 45 are read, each with the
+interactions and the best score of its official QTI 3 version; 3 fail on their rubric blocks; the library refuses the
+other 9 in QTI 3 too. Not tried yet: 2.1, and files exported by TAO or Canvas.
+
+**4d. Export.** Beside today's export, *QTI 3 package*: a test in the quiz's order, one item per question, the media.
+
+- **≠ §6: an export speaks standard QTI alone.** The accepted texts are written as a mapping, `lenient` as exact
+  texts, `closest` as its target and tolerance. The stored item keeps QuizDock's operators.
+- **Before downloading, it says what stays behind**: slides, times, points, hints, 50:50, layouts, theme; and, for
+  this quiz, the questions whose grading another tool will apply more strictly.
+- Our own import gives back the same question, what stays behind apart.
+
+**Data**: no migration, the bundle stays at version 11, nothing to undo on a rollback: everything stored is one of
+today's questions.
+
+| Step | Contents | Seen |
+|---|---|---|
+| 4a | **Done** (2026-12-24). One entry per interaction: contracts, server, editor | nothing |
+| 4b | Import of a QTI 3 package, its report | the import |
+| 4c | Import of QTI 2.1 and 2.2 | more files accepted |
+| 4d | Export as a QTI 3 package | the export's choice |
+
+The report and the export's choice are shown as a mock before they are built.
+
+**Proof expected**: 4a, the editor's payload and the stored item of each type identical before and after, and an
+interaction added by a test alone, from the form's fields to the stored item, with no other file touched; 4b and 4c, public sample packages
+(1EdTech's, TAO's) read, each item imported or named in the report, none missing from both; 4d, the eight types
+exported and imported again unchanged, the package validated by the library, and each item graded right with QuizDock's
+operators taken away.
+
+**Left out**: a new interaction (lot 5), QTI 1.2, importing a test's sections and rules, a question bank.
+
 ## 9. Lots
 
 | Lot | Contents |
@@ -272,7 +350,7 @@ snapshot, played to the reveal by a server that has no code naming them.
 | 1 | **Done** (2026-12-22): the adapter's border in the contracts (`qti.ts`), its implementation (`apps/backend/src/qti/`), today's eight types written as items and graded through it, the existing scoring tests passing unchanged. The adapter's interface in the contracts (parse, validate, safe view, score), its implementation, the conformance matrix started; the engine grades today's questions through items generated from their rows (no data change) |
 | 2 | **Done** (2026-12-23, §8 bis). Storage: the item as the source of truth, the migration and its `down.sql`; the credit in `answer_log`; bundle and snapshot versions |
 | 3 | **Done** (2026-12-23, §8 ter). Live contract: the safe view at the start, answers by response declaration, the reveal and the distribution by response; screens keyed by interaction |
-| 4 | Editor: fields by interaction, writing the item; QTI package import and export |
+| 4 | **Planned** (§8 quater, to validate). Editor: fields by interaction; QTI package import and export |
 | 5 | A first new interaction end to end (match or hotspot), from the prototype |
 | Later | Interactions brought by plugins as PCIs (SPECIFICATIONS-PLUGINS) |
 
@@ -312,6 +390,11 @@ through these files.
 
 ## 11. To come
 
+- **An inactive question** (FC, 2026-12-23; for a later release): set aside without being deleted, greyed at its place
+  in the editor's list, without a number, absent from the quiz's timeline and never played. Useful on its own; an
+  import could then bring an unfinished question inactive, with its reason. To settle first: the numbering and the
+  question count, what makes a quiz ready, playing alone, the bundle, and a rollback, since an older release would play
+  it.
 - **A response in several parts** (QTI allows several response declarations per item: a choice with a free "other"
   field). STEP-MODEL §3 accepted the risk of leaving it out; for a later specification, when a type needs it.
 - **Third-party grading code on the server** (`qti-custom-operator` implemented by an extension), sandboxed and

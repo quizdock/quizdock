@@ -25,7 +25,7 @@ import { useForm } from '@tanstack/react-form';
 import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 import { NO_BACKGROUND, type BackgroundValue } from './background-field';
 import { capsOf } from '@/steps/step-caps';
-import { answerModeModel } from './answer-mode-model';
+import { interactionModel } from './interaction-model';
 
 export type QType = QuestionTypeName;
 export const TYPES = QUESTION_TYPES;
@@ -280,10 +280,10 @@ export function buildPayload(v: FormValues) {
     textTone: v.background.textTone,
     textOutline: v.background.textOutline,
   };
-  // Its answers, as its mode sends them: options, accepted texts, a number.
+  // Its answers, as its interaction sends them: options, accepted texts, a number.
   return {
     ...base,
-    ...answerModeModel(caps.answerMode).payload(v, caps, (o) => struckOf(v, o)),
+    ...interactionModel(caps.interaction).payload(v, caps, (o) => struckOf(v, o)),
   };
 }
 

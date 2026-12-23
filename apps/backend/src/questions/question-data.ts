@@ -19,7 +19,7 @@ import { questionElements, questionStepColumns } from '../steps/step-writes';
 /** The question's own columns (its media slots aside: resolved by their caller). */
 export function questionData(dto: QuestionContent) {
   const caps = capabilitiesOf(dto.type);
-  const isNumeric = caps.inputType === 'number';
+  const isNumeric = caps.fields.has('numeric');
   return {
     type: dto.type,
     prompt: dto.prompt,

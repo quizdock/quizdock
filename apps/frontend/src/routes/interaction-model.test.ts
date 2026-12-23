@@ -1,8 +1,8 @@
-import { QUESTION_TYPES, stepTypes } from '@quiz-dock/contracts';
+import { interactions, QUESTION_TYPES, stepTypes } from '@quiz-dock/contracts';
 import { describe, expect, it } from 'vitest';
 import { capsOf } from '@/steps/step-caps';
 import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
-import { answerModeModel, registerAnswerModeModel } from './answer-mode-model';
+import { interactionModel, registerInteractionModel } from './interaction-model';
 import { type FormValues, buildPayload, initialValues, newOption } from './question-form-model';
 
 const ID = (c: string) => c.repeat(26);
@@ -35,39 +35,59 @@ const stored = (over: Record<string, unknown> = {}) =>
   }) as unknown as QuizDetailDtoQuestionsItem;
 const liveOf = (q: QuizDetailDtoQuestionsItem) => {
   const caps = capsOf(q);
-  return answerModeModel(caps.answerMode).live(q, caps, (id) => `/media/${id}`);
+  return interactionModel(caps.interaction).live(q, caps, (id) => `/media/${id}`);
 };
 
-describe('what the editor knows of an answer mode (SPECIFICATIONS-STEP-MODEL §3)', () => {
-  it('every mode a type answers by is known', () => {
-    const unknown = answerModeModel('acme.locate');
+describe('what the editor knows of an interaction (SPECIFICATIONS-ANSWER-MODEL §8 quater)', () => {
+  it('every interaction a type is answered by is known', () => {
+    const unknown = interactionModel('acme.locate');
     for (const d of stepTypes.all()) {
-      if (d.answerMode) expect(answerModeModel(d.answerMode), d.name).not.toBe(unknown);
+      if (d.interaction) expect(interactionModel(d.interaction), d.name).not.toBe(unknown);
     }
-    expect(answerModeModel(null)).toBe(unknown);
+    expect(interactionModel(null)).toBe(unknown);
   });
 
   it('only an order ranks its options, only a choice has wrong ones to dim', () => {
-    const facts = (mode: string) => [
-      answerModeModel(mode).ranked,
-      answerModeModel(mode).marksWrong,
+    const facts = (kind: string) => [
+      interactionModel(kind).ranked,
+      interactionModel(kind).marksWrong,
     ];
-    expect(facts('pick')).toEqual([false, true]);
+    expect(facts('choice')).toEqual([false, true]);
     expect(facts('order')).toEqual([true, false]);
-    expect(facts('input')).toEqual([false, false]);
+    expect(facts('textEntry')).toEqual([false, false]);
     expect(facts('acme.locate')).toEqual([false, false]);
   });
 
-  it('takes a new mode once: a name already taken is refused', () => {
-    const locate = { ...answerModeModel('input'), ranked: true };
-    registerAnswerModeModel('test.locate', locate);
-    expect(answerModeModel('test.locate')).toBe(locate);
-    expect(() => registerAnswerModeModel('test.locate', locate)).toThrow(/already registered/);
-    expect(() => registerAnswerModeModel('order', locate)).toThrow(/already registered/);
+  it('takes a new interaction once: one already taken is refused', () => {
+    const locate = { ...interactionModel('textEntry'), ranked: true };
+    registerInteractionModel('test.locate', locate);
+    expect(interactionModel('test.locate')).toBe(locate);
+    expect(() => registerInteractionModel('test.locate', locate)).toThrow(/already registered/);
+    expect(() => registerInteractionModel('order', locate)).toThrow(/already registered/);
   });
 });
 
-describe('what the question’s form sends of its answers, by answer mode', () => {
+describe('what the question’s form sends of its answers, by interaction', () => {
+  it('a new interaction sends its own fields once it is declared, and no other file knows it', () => {
+    interactions.register({ id: 'test.slider', name: 'slider', fields: () => ['numeric'] });
+    stepTypes.register({
+      id: 'test.test_slider',
+      name: 'test_slider',
+      step: 'question',
+      interaction: 'slider',
+      baseType: 'float',
+      graded: true,
+      scorings: [],
+      defaults: { timeLimitS: 20, icon: 'hash' },
+    });
+    registerInteractionModel('slider', {
+      ...interactionModel(null),
+      payload: (v) => ({ numericValue: v.numericValue ?? undefined }),
+    });
+    const v = values({ type: 'test_slider' as never, numericValue: 40, numericTolerance: 2 });
+    expect(answersOf(v)).toEqual({ numericValue: 40 });
+  });
+
   const option = (text: string, slot: number, isCorrect: boolean) => ({
     text,
     color: newOption(slot).color,
@@ -195,10 +215,10 @@ describe('a question as the preview plays it', () => {
   it('a type that picks or orders without options of its own sends none', () => {
     const v = values();
     const caps = { ...capsOf({ type: 'single_choice' }), options: false };
-    expect(answerModeModel('pick').payload(v, caps, () => false)).toEqual({});
-    expect(answerModeModel('order').payload(v, caps, () => false)).toEqual({});
+    expect(interactionModel('choice').payload(v, caps, () => false)).toEqual({});
+    expect(interactionModel('order').payload(v, caps, () => false)).toEqual({});
     expect(
-      answerModeModel('pick').payload(v, { ...caps, options: true }, () => false),
+      interactionModel('choice').payload(v, { ...caps, options: true }, () => false),
     ).toHaveProperty('options');
   });
 

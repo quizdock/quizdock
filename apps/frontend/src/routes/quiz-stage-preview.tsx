@@ -28,8 +28,8 @@ import { LiveTheme, themeBackdrop } from '../game/theme';
 import { Surface } from '../game/surface';
 import { VariablesContext } from '@/lib/variables';
 import { capsOf } from '@/steps/step-caps';
-import { answerModeEditor } from './answer-mode-editors';
-import { answerModeModel } from './answer-mode-model';
+import { interactionEditor } from './interaction-editors';
+import { interactionModel } from './interaction-model';
 import { formatSeconds } from '@/lib/format';
 
 /**
@@ -162,9 +162,9 @@ function QuestionBody({ question }: { question: QuizDetailDtoQuestionsItem }) {
   const { t } = useTranslation('editor');
   const url = useMediaUrl();
   const caps = capsOf(question);
-  const mode = answerModeModel(caps.answerMode);
-  const { Stage } = answerModeEditor(caps.answerMode);
-  const markWrong = mode.marksWrong && question.options.some((o) => o.isCorrect);
+  const model = interactionModel(caps.interaction);
+  const { Stage } = interactionEditor(caps.interaction);
+  const markWrong = model.marksWrong && question.options.some((o) => o.isCorrect);
   return (
     // Centred, as the projection shows a question.
     <article className="flex h-full w-full flex-col items-center justify-center gap-5 p-12 text-center">
@@ -219,7 +219,7 @@ function QuestionBody({ question }: { question: QuizDetailDtoQuestionsItem }) {
               <span className="flex-1">
                 {opt.text ?? t('preview.optionFallback', { index: opt.orderIndex + 1 })}
               </span>
-              {mode.ranked && opt.correctOrderIndex != null && (
+              {model.ranked && opt.correctOrderIndex != null && (
                 <span className="rounded-full bg-black/25 px-2">#{opt.correctOrderIndex + 1}</span>
               )}
               {opt.isCorrect && <span aria-label={t('preview.correctAnswer')}>✓</span>}
@@ -249,7 +249,7 @@ function ImageChoicePreview({ question }: { question: QuizDetailDtoQuestionsItem
   const { t } = useTranslation('editor');
   const url = useMediaUrl();
   const caps = capsOf(question);
-  const { interaction, correct } = answerModeModel(caps.answerMode).live(question, caps, url);
+  const { interaction, correct } = interactionModel(caps.interaction).live(question, caps, url);
   return (
     <article className="flex h-full w-full flex-col gap-4 p-10 text-left">
       <div className="flex shrink-0 items-center gap-6">

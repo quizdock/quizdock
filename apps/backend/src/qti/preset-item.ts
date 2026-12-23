@@ -12,7 +12,7 @@ import { QUIZDOCK_OPERATORS } from './quizdock-operators';
 
 /**
  * QuizDock's presets (SPECIFICATIONS-ANSWER-MODEL §5): each of today's question types as
- * one QTI 3 item, written and read back here, side by side. What is written is read back
+ * one QTI 3 item, written and read back here, one entry per interaction. What is written is read back
  * the same (§8 bis), a draft's missing parts included. Both read the capabilities, never
  * a type's name.
  */
@@ -148,7 +148,7 @@ const choices = (q: ItemQuestion) =>
     .join('');
 
 /** Choosing options: one (`match_correct`), or several, all or nothing or each one counted. */
-function pickItem(q: ItemQuestion, caps: Capabilities): string {
+function choiceItem(q: ItemQuestion, caps: Capabilities): string {
   const several = caps.severalRight;
   const parts: Parts = {
     cardinality: several ? 'multiple' : 'single',
@@ -249,20 +249,120 @@ function numberItem(q: ItemQuestion): string {
   });
 }
 
-/** A question as its preset's item, by its answer mode; null for a step that takes no answer. */
-export function writePreset(q: ItemQuestion): string | null {
-  const caps = capabilitiesOf(q.type, { multiSelect: q.multiSelect });
-  if (caps.answerMode === 'pick') return pickItem(q, caps);
-  if (caps.answerMode === 'order') return orderItem(q);
-  if (caps.answerMode === 'input') return caps.inputType === 'number' ? numberItem(q) : textItem(q);
-  return null;
-}
-
 // ─── Reading back ────────────────────────────────────────────────────────────
 
 const all = (e: QtiElement | undefined, name: string): QtiElement[] =>
   (e?.children ?? []).flatMap((c) => [...(c.name === name ? [c] : []), ...all(c, name)]);
 const first = (e: QtiElement | undefined, name: string) => all(e, name)[0];
+
+/** The parts of an item its preset reads its own fields in. */
+interface ItemParts {
+  body: QtiElement | undefined;
+  processing: QtiElement | undefined;
+  /** The correct response's values. */
+  correct: string[];
+}
+
+const scoringByTemplate = (processing: QtiElement | undefined): ItemQuestion['scoring'] =>
+  !processing || processing.attributes.template === MATCH_CORRECT ? 'standard' : 'partial';
+
+/** Its prompt, in the interaction or in the text before it. */
+const promptIn = (body: QtiElement | undefined, element: 'qti-prompt' | 'p') =>
+  first(body, element)?.text ?? '';
+
+/** The options as the item writes them; their part in the key is their interaction's to say. */
+const optionsIn = (
+  body: QtiElement | undefined,
+  key: (identifier: string) => Pick<ItemOption, 'isCorrect' | 'correctOrderIndex'>,
+): ItemOption[] =>
+  all(body, 'qti-simple-choice').map((c) => {
+    const identifier = c.attributes.identifier ?? '';
+    const img = first(c, 'img')?.attributes;
+    return {
+      id: identifier.slice(CHOICE.length),
+      text: c.text,
+      picture: img ? { src: img.src ?? '', alt: img.alt ?? '' } : null,
+      ...key(identifier),
+    };
+  });
+
+function numberIn({ body, processing, correct }: ItemParts): Partial<ItemQuestion> {
+  const equal = first(processing, 'qti-equal')?.attributes;
+  return {
+    prompt: promptIn(body, 'p'),
+    numericValue: correct.length > 0 ? Number(correct[0]) : null,
+    numericTolerance:
+      equal?.['tolerance-mode'] === 'exact'
+        ? 0
+        : equal?.tolerance === undefined
+          ? null
+          : Number(equal.tolerance),
+  };
+}
+
+const textIn = ({ body, processing }: ItemParts): Partial<ItemQuestion> => ({
+  prompt: promptIn(body, 'p'),
+  scoring: first(processing, 'qti-response-else-if') ? 'lenient' : 'standard',
+  // The first list of texts: `lenient` says the same one again.
+  acceptedAnswers: all(first(processing, 'qti-multiple'), 'qti-base-value').map((v) => v.text),
+});
+
+// ─── One preset per interaction ──────────────────────────────────────────────
+
+/** How an interaction's questions are written as items, and read back. */
+export interface Preset {
+  write: (q: ItemQuestion, caps: Capabilities) => string | null;
+  /** What the item says of the question; what is left out is empty. */
+  read: (parts: ItemParts, caps: Capabilities) => Partial<ItemQuestion>;
+}
+
+const BUILT_IN: Record<'choice' | 'order' | 'textEntry', Preset> = {
+  choice: {
+    write: choiceItem,
+    read: ({ body, processing, correct }) => ({
+      prompt: promptIn(body, 'qti-prompt'),
+      scoring: scoringByTemplate(processing),
+      options: optionsIn(body, (id) => ({
+        isCorrect: correct.includes(id),
+        correctOrderIndex: null,
+      })),
+    }),
+  },
+  order: {
+    write: orderItem,
+    read: ({ body, processing, correct }) => ({
+      prompt: promptIn(body, 'qti-prompt'),
+      scoring: scoringByTemplate(processing),
+      options: optionsIn(body, (id) => ({
+        isCorrect: false,
+        correctOrderIndex: correct.includes(id) ? correct.indexOf(id) : null,
+      })),
+    }),
+  },
+  // A typed answer, by what is typed.
+  textEntry: {
+    write: (q, caps) => (caps.baseType === 'float' ? numberItem(q) : textItem(q)),
+    read: (parts, caps) => (caps.baseType === 'float' ? numberIn(parts) : textIn(parts)),
+  },
+};
+
+const presets = new Map<string, Preset>(Object.entries(BUILT_IN));
+
+/** Adds an interaction's preset; one already taken is refused. */
+export function registerPreset(interaction: string, preset: Preset): void {
+  if (presets.has(interaction)) {
+    throw new Error(`interaction: "${interaction}" already has a preset`);
+  }
+  presets.set(interaction, preset);
+}
+
+const presetOf = (caps: Capabilities) => presets.get(caps.interaction ?? '');
+
+/** A question as its preset's item, by its interaction; null for a step that takes no answer. */
+export function writePreset(q: ItemQuestion): string | null {
+  const caps = capabilitiesOf(q.type, { multiSelect: q.multiSelect });
+  return presetOf(caps)?.write(q, caps) ?? null;
+}
 
 /**
  * An item as the question of a type, or null when it is not that type's preset: another
@@ -278,58 +378,26 @@ export function readPreset(xml: string, type: string): ItemQuestion | null {
 
 function questionIn(root: QtiElement, type: string): ItemQuestion {
   const declaration = first(root, 'qti-response-declaration');
-  const correct = all(first(declaration, 'qti-correct-response'), 'qti-value').map((v) => v.text);
   const configurable = stepTypes.get(type)?.options?.severalRight === 'configurable';
   const multiSelect = configurable && declaration?.attributes.cardinality === 'multiple';
   const caps = capabilitiesOf(type, { multiSelect });
-  const body = first(root, 'qti-item-body');
-  const processing = first(root, 'qti-response-processing');
-  const order = caps.answerMode === 'order';
-  const number = caps.inputType === 'number';
-  const equal = first(processing, 'qti-equal')?.attributes;
+  const parts: ItemParts = {
+    body: first(root, 'qti-item-body'),
+    processing: first(root, 'qti-response-processing'),
+    correct: all(first(declaration, 'qti-correct-response'), 'qti-value').map((v) => v.text),
+  };
   return {
     id: (root.attributes.identifier ?? '').slice(ITEM.length),
     type,
-    prompt: first(body, caps.options ? 'qti-prompt' : 'p')?.text ?? '',
-    scoring: scoringIn(processing, caps),
+    prompt: '',
+    scoring: 'standard',
     multiSelect,
-    numericValue: number && correct.length > 0 ? Number(correct[0]) : null,
-    numericTolerance: !number
-      ? null
-      : equal?.['tolerance-mode'] === 'exact'
-        ? 0
-        : equal?.tolerance === undefined
-          ? null
-          : Number(equal.tolerance),
-    options: all(body, 'qti-simple-choice').map((c) => {
-      const identifier = c.attributes.identifier ?? '';
-      const place = correct.indexOf(identifier);
-      const img = first(c, 'img')?.attributes;
-      return {
-        id: identifier.slice(CHOICE.length),
-        text: c.text,
-        picture: img ? { src: img.src ?? '', alt: img.alt ?? '' } : null,
-        isCorrect: !order && place >= 0,
-        correctOrderIndex: order && place >= 0 ? place : null,
-      };
-    }),
-    // The first list of texts: `lenient` says the same one again.
-    acceptedAnswers:
-      caps.inputType === 'text'
-        ? all(first(processing, 'qti-multiple'), 'qti-base-value').map((v) => v.text)
-        : [],
+    numericValue: null,
+    numericTolerance: null,
+    options: [],
+    acceptedAnswers: [],
+    ...presetOf(caps)?.read(parts, caps),
   };
-}
-
-function scoringIn(
-  processing: QtiElement | undefined,
-  caps: Capabilities,
-): ItemQuestion['scoring'] {
-  if (!processing) return 'standard';
-  if (caps.answerMode === 'input') {
-    return first(processing, 'qti-response-else-if') ? 'lenient' : 'standard';
-  }
-  return processing.attributes.template === MATCH_CORRECT ? 'standard' : 'partial';
 }
 
 /** The scoring an item says: one its type offers, `closest` left to the room. */

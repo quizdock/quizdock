@@ -11,13 +11,17 @@ describe('what a step offers, read by the screens and the editor (SPECIFICATIONS
 
   it.each(CASES)('%s (several right: %s) offers what its name used to say', (type, multiSelect) => {
     const caps = capsOf({ type, multiSelect });
-    expect(caps.answerMode === 'order').toBe(type === 'ordering');
-    expect(caps.answerMode === 'input').toBe(type === 'numeric' || type === 'text_input');
-    expect(caps.inputType === 'number').toBe(type === 'numeric');
-    expect(caps.inputType === 'text').toBe(type === 'text_input');
-    expect(caps.answerMode === 'pick').toBe(
-      ['single_choice', 'multiple_choice', 'true_false', 'poll', 'image_choice'].includes(type),
-    );
+    const typed = type === 'numeric' || type === 'text_input';
+    expect(caps.interaction).toBe(typed ? 'textEntry' : type === 'ordering' ? 'order' : 'choice');
+    const base: Record<string, string> = { numeric: 'float', text_input: 'string' };
+    expect(caps.baseType).toBe(base[type] ?? 'identifier');
+    const fields: Record<string, string[]> = {
+      numeric: ['numeric'],
+      text_input: ['acceptedAnswers'],
+      ordering: ['options', 'correctOrderIndex'],
+      poll: ['options'],
+    };
+    expect([...caps.fields]).toEqual(fields[type] ?? ['options', 'isCorrect']);
     expect(!caps.graded).toBe(type === 'poll');
     expect(caps.mediaOptions).toBe(type === 'image_choice');
     expect(caps.fixedOptions !== null).toBe(type === 'true_false');
@@ -35,7 +39,8 @@ describe('what a step offers, read by the screens and the editor (SPECIFICATIONS
 
   it('a type it does not know offers nothing, and breaks nothing', () => {
     expect(capsOf({ type: 'acme.hotspot' })).toMatchObject({
-      answerMode: null,
+      interaction: null,
+      baseType: null,
       graded: false,
       options: false,
       mediaOptions: false,
@@ -75,7 +80,7 @@ describe('no screen tests a question type’s name (SPECIFICATIONS-STEP-MODEL §
   const root = resolve(process.cwd(), 'src');
   const types = stepTypes
     .all()
-    .filter((d) => d.answerMode !== null)
+    .filter((d) => d.interaction !== null)
     .map((d) => d.name);
   const names = types.join('|');
   // Compared, switched on, or listed to be searched: a name used to decide.

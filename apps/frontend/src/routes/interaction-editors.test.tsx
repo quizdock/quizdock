@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { capsOf } from '@/steps/step-caps';
 import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 import fr from '../i18n/locales/fr/editor.json';
-import { answerModeEditor, registerAnswerModeEditor } from './answer-mode-editors';
+import { interactionEditor, registerInteractionEditor } from './interaction-editors';
 import { type FormValues, type QuestionFormApi, initialValues } from './question-form-model';
 
 const stored = (over: Record<string, unknown> = {}) =>
@@ -16,7 +16,7 @@ const stored = (over: Record<string, unknown> = {}) =>
     numericValue: null,
     ...over,
   }) as unknown as QuizDetailDtoQuestionsItem;
-/** The form as a mode's start reads and writes it. */
+/** The form as an interaction's start reads and writes it. */
 function formOf(over: Partial<FormValues> = {}) {
   const state = { values: { ...initialValues(), ...over } };
   const form = {
@@ -29,23 +29,23 @@ function formOf(over: Partial<FormValues> = {}) {
 }
 const summary = (q: QuizDetailDtoQuestionsItem) => {
   const caps = capsOf(q);
-  const { Summary } = answerModeEditor(caps.answerMode);
+  const { Summary } = interactionEditor(caps.interaction);
   return Summary ? render(<Summary question={q} caps={caps} />).container : null;
 };
 const stage = (q: QuizDetailDtoQuestionsItem) => {
   const caps = capsOf(q);
-  const { Stage } = answerModeEditor(caps.answerMode);
+  const { Stage } = interactionEditor(caps.interaction);
   return Stage ? render(<Stage question={q} caps={caps} />).container : null;
 };
 
-describe('an answer mode’s components in the editor (SPECIFICATIONS-STEP-MODEL §3)', () => {
-  it('every mode a type answers by has its fields in the form', () => {
-    const unknown = answerModeEditor('acme.locate');
+describe('an interaction’s components in the editor (SPECIFICATIONS-ANSWER-MODEL §8 quater)', () => {
+  it('every interaction a type is answered by has its fields in the form', () => {
+    const unknown = interactionEditor('acme.locate');
     for (const d of stepTypes.all()) {
-      if (d.answerMode) expect(answerModeEditor(d.answerMode), d.name).not.toBe(unknown);
+      if (d.interaction) expect(interactionEditor(d.interaction), d.name).not.toBe(unknown);
     }
-    expect(answerModeEditor(null)).toBe(unknown);
-    // A mode from elsewhere has nothing of its own to fill or to show.
+    expect(interactionEditor(null)).toBe(unknown);
+    // An interaction from elsewhere has nothing of its own to fill or to show.
     const Fields = unknown.Fields as unknown as ComponentType;
     expect(render(<Fields />).container.innerHTML).toBe('');
     expect(unknown.Summary).toBeUndefined();
@@ -54,25 +54,25 @@ describe('an answer mode’s components in the editor (SPECIFICATIONS-STEP-MODEL
 
   it('a type that picks or orders without options of its own has none to write', () => {
     const caps = { ...capsOf({ type: 'single_choice' }), options: false };
-    for (const mode of ['pick', 'order']) {
-      const Fields = answerModeEditor(mode).Fields as unknown as ComponentType<{ caps: unknown }>;
-      expect(render(<Fields caps={caps} />).container.innerHTML, mode).toBe('');
+    for (const kind of ['choice', 'order']) {
+      const Fields = interactionEditor(kind).Fields as unknown as ComponentType<{ caps: unknown }>;
+      expect(render(<Fields caps={caps} />).container.innerHTML, kind).toBe('');
     }
   });
 
-  it('takes a new mode once: a name already taken is refused', () => {
-    const locate = { ...answerModeEditor('input') };
-    registerAnswerModeEditor('test.locate', locate);
-    expect(answerModeEditor('test.locate')).toBe(locate);
-    expect(() => registerAnswerModeEditor('test.locate', locate)).toThrow(/already registered/);
-    expect(() => registerAnswerModeEditor('pick', locate)).toThrow(/already registered/);
+  it('takes a new interaction once: one already taken is refused', () => {
+    const locate = { ...interactionEditor('textEntry') };
+    registerInteractionEditor('test.locate', locate);
+    expect(interactionEditor('test.locate')).toBe(locate);
+    expect(() => registerInteractionEditor('test.locate', locate)).toThrow(/already registered/);
+    expect(() => registerInteractionEditor('choice', locate)).toThrow(/already registered/);
   });
 
   it('a typed text starts with one line to fill; lines already there stay', () => {
     const start = (type: string, acceptedAnswers: { text: string }[]) => {
       const { form, values } = formOf({ acceptedAnswers });
       const caps = capsOf({ type });
-      answerModeEditor(caps.answerMode).starts?.(form, caps);
+      interactionEditor(caps.interaction).starts?.(form, caps);
       return values().acceptedAnswers;
     };
     expect(start('text_input', [])).toEqual([{ text: '' }]);

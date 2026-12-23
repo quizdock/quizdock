@@ -27,7 +27,7 @@ import {
   type QuestionFormApi,
 } from './question-form-model';
 import { capsOf } from '@/steps/step-caps';
-import { answerModeModel } from './answer-mode-model';
+import { interactionModel } from './interaction-model';
 
 /** Legend of a primary section of the form; secondary groups fold in a `Disclosure`. */
 export const SECTION_LEGEND =
@@ -115,7 +115,7 @@ export function TextOptionsSection({
                 })}
               />
 
-              {answerModeModel(caps.answerMode).ranked ? (
+              {interactionModel(caps.interaction).ranked ? (
                 // Its place in the right order, from 1: taking a place swaps with its holder.
                 <Select
                   aria-label={t('questionForm.orderAriaLabel', {

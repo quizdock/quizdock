@@ -1,24 +1,26 @@
 import type { Scoring } from '../question-content';
+import {
+  type AnswerField,
+  type BaseType,
+  type InteractionKind,
+  interactions,
+} from './interactions';
 import { Registry, type Described } from './registry';
 
 /**
  * Step types (SPECIFICATIONS-STEP-MODEL §3): what a question or a slide is, said once.
- * A type declares an answer mode and a configuration; its capabilities follow from them,
+ * A type declares its interaction and a configuration; its capabilities follow from them,
  * and the element kinds and the rules read the capabilities, never the type's name.
  */
-
-/** How players answer: by choosing options, by ordering them, by typing a value. Open to more. */
-export type AnswerMode = 'pick' | 'order' | 'input' | (string & {});
-/** The value typed in an `input` mode. Open to more. */
-export type InputType = 'text' | 'number' | (string & {});
 
 export interface StepTypeDescriptor extends Described {
   /** A slide shows; a question takes answers. */
   step: 'question' | 'slide';
-  /** Null for a step without answers (a slide). */
-  answerMode: AnswerMode | null;
-  inputType?: InputType;
-  /** It has a right answer: every mode but a poll's. */
+  /** The QTI interaction it is answered by; null for a step without answers (a slide). */
+  interaction: InteractionKind | null;
+  /** What its response is made of: `identifier` when not said. */
+  baseType?: BaseType;
+  /** It has a right answer: every question but a poll. */
   graded: boolean;
   /** Its options: words or media, a fixed count, and whether several may be right. */
   options?: {
@@ -36,10 +38,13 @@ export interface StepTypeDescriptor extends Described {
 
 /** What a step of a type offers, its configuration read (`multiSelect`). */
 export interface Capabilities {
-  answerMode: AnswerMode | null;
-  inputType: InputType | null;
+  interaction: InteractionKind | null;
+  /** Null for a step without answers. */
+  baseType: BaseType | null;
   graded: boolean;
-  /** It is answered through a list of options (`pick` or `order`). */
+  /** The fields of its content that say its answers; the others mean nothing for it. */
+  fields: ReadonlySet<AnswerField>;
+  /** It is answered through a list of options. */
   options: boolean;
   severalRight: boolean;
   mediaOptions: boolean;
@@ -55,7 +60,7 @@ const builtIn = (d: Omit<StepTypeDescriptor, 'id'>) =>
 builtIn({
   name: 'single_choice',
   step: 'question',
-  answerMode: 'pick',
+  interaction: 'choice',
   graded: true,
   options: { media: false, severalRight: 'never' },
   scorings: [],
@@ -64,7 +69,7 @@ builtIn({
 builtIn({
   name: 'multiple_choice',
   step: 'question',
-  answerMode: 'pick',
+  interaction: 'choice',
   graded: true,
   options: { media: false, severalRight: 'always' },
   scorings: [{ scoring: 'partial', needs: 'severalRight' }],
@@ -73,7 +78,7 @@ builtIn({
 builtIn({
   name: 'true_false',
   step: 'question',
-  answerMode: 'pick',
+  interaction: 'choice',
   graded: true,
   options: { media: false, fixed: 2, severalRight: 'never' },
   scorings: [],
@@ -82,8 +87,8 @@ builtIn({
 builtIn({
   name: 'text_input',
   step: 'question',
-  answerMode: 'input',
-  inputType: 'text',
+  interaction: 'textEntry',
+  baseType: 'string',
   graded: true,
   scorings: [{ scoring: 'lenient' }],
   defaults: { timeLimitS: 30, icon: 'text-cursor-input' },
@@ -91,8 +96,8 @@ builtIn({
 builtIn({
   name: 'numeric',
   step: 'question',
-  answerMode: 'input',
-  inputType: 'number',
+  interaction: 'textEntry',
+  baseType: 'float',
   graded: true,
   scorings: [{ scoring: 'closest' }],
   defaults: { timeLimitS: 20, icon: 'hash' },
@@ -100,7 +105,7 @@ builtIn({
 builtIn({
   name: 'ordering',
   step: 'question',
-  answerMode: 'order',
+  interaction: 'order',
   graded: true,
   options: { media: false, severalRight: 'never' },
   scorings: [{ scoring: 'partial' }],
@@ -109,7 +114,7 @@ builtIn({
 builtIn({
   name: 'poll',
   step: 'question',
-  answerMode: 'pick',
+  interaction: 'choice',
   graded: false,
   options: { media: false, severalRight: 'never' },
   scorings: [],
@@ -118,7 +123,7 @@ builtIn({
 builtIn({
   name: 'image_choice',
   step: 'question',
-  answerMode: 'pick',
+  interaction: 'choice',
   graded: true,
   options: { media: true, severalRight: 'configurable' },
   scorings: [{ scoring: 'partial', needs: 'severalRight' }],
@@ -127,7 +132,7 @@ builtIn({
 builtIn({
   name: 'slide',
   step: 'slide',
-  answerMode: null,
+  interaction: null,
   graded: false,
   scorings: [],
   defaults: { timeLimitS: 0, icon: 'presentation' },
@@ -137,10 +142,14 @@ builtIn({
 export function capabilitiesOf(type: string, config: { multiSelect?: boolean } = {}): Capabilities {
   const d = stepTypes.get(type);
   const several = d?.options?.severalRight;
+  const interaction = d?.interaction ?? null;
+  const baseType = interaction === null ? null : (d?.baseType ?? 'identifier');
+  const graded = d?.graded ?? false;
   return {
-    answerMode: d?.answerMode ?? null,
-    inputType: d?.inputType ?? null,
-    graded: d?.graded ?? false,
+    interaction,
+    baseType,
+    graded,
+    fields: new Set(interactions.get(interaction ?? '')?.fields({ baseType, graded })),
     options: !!d?.options,
     severalRight: several === 'always' || (several === 'configurable' && !!config.multiSelect),
     mediaOptions: !!d?.options?.media,

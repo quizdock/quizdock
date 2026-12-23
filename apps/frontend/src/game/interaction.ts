@@ -27,6 +27,10 @@ export function rightChoices(i: LiveInteraction, correct: LiveValue[] | undefine
   return i.choices.filter((c) => correct?.includes(c.id)).map((c) => c.id);
 }
 
+/** Each choice is counted at the reveal; an order's are all given, a typed answer has none. */
+export const countsEachChoice = (i: LiveInteraction): boolean =>
+  i.baseType === 'identifier' && i.cardinality !== 'ordered';
+
 /**
  * How many people found the answer, of those who answered: where each value is counted (a
  * choice), once somebody answered. Null elsewhere: an order or a typed answer says only
