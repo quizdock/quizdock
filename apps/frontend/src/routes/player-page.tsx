@@ -83,8 +83,8 @@ import { type GameView, useGameSession } from '../game/use-game-session';
 import { getAuthMode, isAuthenticated, rememberAfterLogin } from '../auth/auth-context';
 import { useRole } from '../auth/use-role';
 import { Spinner } from '@/components/ui/loading';
-import { capsOf } from '@/steps/step-caps';
-import { AnswerControl, PhoneReveal, answerModeLive } from '../game/answer-modes';
+import { takesSeveral } from '../game/interaction';
+import { AnswerControl, PhoneReveal, interactionLive } from '../game/live-interactions';
 
 /**
  * The answer page's pinned bars (the clock, the tiles) over a question's background:
@@ -217,7 +217,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
   useEffect(() => {
     if (struckNow) setSelected((prev) => prev.filter((id) => !struckNow.includes(id)));
   }, [struckNow]);
-  const isMulti = !!question && capsOf(question).severalRight;
+  const isMulti = !!question && takesSeveral(question.interaction);
   const clock = useQuestionClock(view);
   // Délai de lecture (§6/§8) : la fenêtre de réponse n'ouvre qu'à `startedAt`. Avant,
   // une réponse serait rejetée par le serveur (« trop tôt ») sans être comptée — on
@@ -299,7 +299,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
   // question, pas un nouvel objet — l'hôte qui ajuste le chrono renvoie la même.
   const questionKey = question ? question.questionIndex : null;
   useEffect(() => {
-    setOrder(question?.options?.map((o) => o.id) ?? []);
+    setOrder(question?.interaction.choices.map((c) => c.id) ?? []);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset per question only
   }, [questionKey]);
 
@@ -414,13 +414,13 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
     }
   };
 
-  /** Widget de réponse selon le type de question (§4/§5.3). */
+  /** Widget de réponse selon l'interaction de la question (§4/§5.3). */
   const renderAnswerInput = () => {
     if (!question) return <p className="text-muted-foreground">{t('player.waitingQuestion')}</p>;
     // Struck by the 50:50 once it is out: grey and never picked.
     const struckIds =
       view.fifty?.questionIndex === question.questionIndex ? view.fifty.struck : undefined;
-    // Its mode's control: tiles to tap, an order to put right, a value to type.
+    // Its interaction's control: tiles to tap, an order to put right, a value to type.
     return (
       <AnswerControl
         question={question}
@@ -867,7 +867,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
     // even spacing, centred in the remaining height so nothing floats in a blank.
     return wrap(
       <div className="flex w-full flex-col items-center gap-[1.5em]">
-        {question && !capsOf(question).graded ? (
+        {question && !question.interaction.graded ? (
           // A poll has no right answer: no verdict, no points — just the picture.
           <p className="text-[1.5em] font-semibold">{t('player.pollThanks')}</p>
         ) : r ? (
@@ -958,7 +958,8 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
     const done = !lost && refusal !== 'early' && (submitted || view.answerAccepted === true);
     // Tap tiles (QCM, V-F, poll): pinned to the bottom of the screen. Typed answers
     // and ordering stay in the flow (the keyboard would fight a pin).
-    const tiled = !!question.options?.length && answerModeLive(capsOf(question).answerMode).pinned;
+    const tiled =
+      question.interaction.choices.length > 0 && interactionLive(question.interaction.kind).pinned;
     // Layout en 3 zones, identique d'une question à l'autre (UX first) : le chrono
     // reste en haut, l'énoncé occupe le centre et **défile** s'il est long, la zone
     // de réponse est ancrée en bas (position constante, jamais repoussée hors écran).

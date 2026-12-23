@@ -1,10 +1,11 @@
 import {
   OptionColor,
   OptionShape,
-  type PublicOption,
+  type LiveChoice,
+  type LiveValue,
+  QUESTION_TYPES,
   type QuestionRevealPayload,
   type QuestionStartPayload,
-  stepTypes,
 } from '@quiz-dock/contracts';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -13,38 +14,41 @@ import {
   type AnswerDraft,
   AnswerControl,
   PhoneReveal,
+  Answers,
   RevealAnswer,
   RoomReveal,
-  answerModeLive,
-  registerAnswerModeLive,
-} from './answer-modes';
+  interactionLive,
+  registerInteractionLive,
+} from './live-interactions';
+import { interactionOf, revealed } from '../test/live';
 
 const COLORS = [OptionColor.Red, OptionColor.Blue, OptionColor.Yellow, OptionColor.Green];
 const SHAPES = [OptionShape.Triangle, OptionShape.Diamond, OptionShape.Circle, OptionShape.Square];
 const TEXTS = ['Paris', 'Lyon', 'Nice', 'Lille'];
-const texts = (count = 3): PublicOption[] =>
+const texts = (count = 3): LiveChoice[] =>
   TEXTS.slice(0, count).map((text, i) => ({
     id: `o${i}`,
     text,
     color: COLORS[i],
     shape: SHAPES[i],
-    media: null,
   }));
-const pictures = (count = 2): PublicOption[] =>
+const pictures = (count = 2): LiveChoice[] =>
   texts(count).map((o, i) => ({
     ...o,
-    text: null,
-    media: { url: `/api/v1/media/p${i}`, kind: 'image', alt: `Picture ${i}` },
+    text: '',
+    picture: { src: `/api/v1/media/p${i}`, alt: `Picture ${i}` },
   }));
-const question = (type: string, over: Partial<QuestionStartPayload> = {}) =>
-  ({ questionIndex: 0, type, prompt: 'Where?', options: texts(), ...over }) as QuestionStartPayload;
-const reveal = (over: Partial<QuestionRevealPayload> = {}) =>
+/** The types answered by typing offer nothing to pick. */
+const typed = (type: string) => type === 'numeric' || type === 'text_input';
+const question = (type: string, choices = typed(type) ? [] : texts(), several = false) =>
   ({
-    distribution: { o0: 3, o1: 1 },
-    correctOptionIds: ['o0'],
-    correctValue: null,
-    ...over,
-  }) as QuestionRevealPayload;
+    questionIndex: 0,
+    type,
+    prompt: 'Where?',
+    interaction: interactionOf(type, choices, several),
+  }) as unknown as QuestionStartPayload;
+const reveal = (correct: LiveValue[] = ['o0'], over: Partial<QuestionRevealPayload> = {}) =>
+  revealed(correct, { o0: 3, o1: 1 }, over);
 const draft = (over: Partial<AnswerDraft> = {}): AnswerDraft => ({
   selected: [],
   order: [],
@@ -63,33 +67,98 @@ const control = (
 };
 const send = () => screen.getByRole('button', { name: fr.player.submitAnswer });
 
-describe('how an answer mode plays on the live screens (SPECIFICATIONS-STEP-MODEL §3)', () => {
-  it('every mode a type answers by has its own', () => {
-    const modes = [
-      ...new Set(stepTypes.all().flatMap((d) => (d.answerMode ? [d.answerMode] : []))),
-    ];
-    expect(modes.sort()).toEqual(['input', 'order', 'pick']);
-    const unknown = answerModeLive('acme.locate');
-    for (const mode of modes) expect(answerModeLive(mode), mode).not.toBe(unknown);
-    expect(answerModeLive(null)).toBe(unknown);
+describe('how an interaction plays on the live screens (SPECIFICATIONS-ANSWER-MODEL §8 ter)', () => {
+  it('every interaction QuizDock’s types are answered by has its own', () => {
+    const kinds = [...new Set(QUESTION_TYPES.map((type) => interactionOf(type).kind))];
+    expect(kinds.sort()).toEqual(['choice', 'order', 'textEntry']);
+    const unknown = interactionLive('hotspot');
+    for (const kind of kinds) expect(interactionLive(kind), kind).not.toBe(unknown);
+    // An item the server could not read has no kind.
+    expect(interactionLive('')).toBe(unknown);
   });
 
   it('only tiles to tap are pinned to the bottom of the phone', () => {
     expect(
-      ['pick', 'order', 'input', 'acme.locate'].map((mode) => answerModeLive(mode).pinned),
+      ['choice', 'order', 'textEntry', 'hotspot'].map((kind) => interactionLive(kind).pinned),
     ).toEqual([true, false, false, false]);
   });
 
-  it('takes a new mode once: a name already taken is refused', () => {
-    const locate = { ...answerModeLive('input'), pinned: true };
-    registerAnswerModeLive('test.locate', locate);
-    expect(answerModeLive('test.locate')).toBe(locate);
-    expect(() => registerAnswerModeLive('test.locate', locate)).toThrow(/already registered/);
-    expect(() => registerAnswerModeLive('pick', locate)).toThrow(/already registered/);
+  it('takes a new kind once: one already taken is refused', () => {
+    const locate = { ...interactionLive('textEntry'), pinned: true };
+    registerInteractionLive('test.locate', locate);
+    expect(interactionLive('test.locate')).toBe(locate);
+    expect(() => registerInteractionLive('test.locate', locate)).toThrow(/already registered/);
+    expect(() => registerInteractionLive('choice', locate)).toThrow(/already registered/);
+  });
+
+  it('a kind no screen draws says so everywhere, whatever it offers, and shows no raw value', () => {
+    const q = question('hotspot');
+    const right = reveal(['A1 B2']);
+    const screens = {
+      phone: <PhoneReveal question={q} reveal={right} yourAnswer="A1 B2" />,
+      projection: <RoomReveal question={q} reveal={right} surface="screen" />,
+      console: <RoomReveal question={q} reveal={right} surface="console" />,
+      preview: <RevealAnswer question={q} reveal={right} />,
+      'projection, running': <Answers question={q} surface="screen" />,
+      'console, running': <Answers question={q} surface="console" />,
+      'phone preview, running': <Answers question={q} surface="phone" />,
+    };
+    for (const [where, shown] of Object.entries(screens)) {
+      const { container, unmount } = render(shown);
+      expect(container.textContent, where).toBe(fr.player.unsupportedType);
+      unmount();
+    }
+    const { container } = control(q);
+    expect(container.textContent).toBe(fr.player.unsupportedType);
   });
 });
 
-describe('the phone’s control, by answer mode', () => {
+describe('what a screen shows of the answers while the question runs', () => {
+  const shown = (q: QuestionStartPayload, surface: 'screen' | 'console' | 'phone') => {
+    const { container, unmount } = render(
+      <Answers question={q} surface={surface} highlightIds={['o0']} struckIds={['o1']} />,
+    );
+    const seen = {
+      text: container.textContent,
+      tiles: container.querySelectorAll('.qd-answer').length,
+      pictures: container.querySelectorAll('img').length,
+      buttons: container.querySelectorAll('button').length,
+      struck: container.querySelectorAll('[data-struck]').length,
+      highlighted: container.querySelectorAll('.outline-success').length,
+      input: container.querySelectorAll('input:disabled').length,
+    };
+    unmount();
+    return seen;
+  };
+
+  it('choices are tiles in the room, the right one outlined for the host alone', () => {
+    for (const type of ['single_choice', 'ordering']) {
+      const q = question(type);
+      expect(shown(q, 'screen'), type).toMatchObject({ tiles: 3, struck: 1, highlighted: 0 });
+      expect(shown(q, 'screen').text).toContain('Paris');
+      expect(shown(q, 'console'), type).toMatchObject({ tiles: 3, struck: 1, highlighted: 1 });
+      // A phone's preview: its tiles without their words, nothing to tap.
+      expect(shown(q, 'phone'), type).toMatchObject({ tiles: 3, buttons: 0, text: '' });
+    }
+  });
+
+  it('pictures are shown on each, the right one outlined for the host alone', () => {
+    const q = question('image_choice', pictures());
+    expect(shown(q, 'screen')).toMatchObject({ pictures: 2, struck: 1, highlighted: 0 });
+    expect(shown(q, 'console')).toMatchObject({ pictures: 2, struck: 1, highlighted: 1 });
+    expect(shown(q, 'phone')).toMatchObject({ pictures: 2, buttons: 0 });
+  });
+
+  it('a typed answer says where it is given', () => {
+    for (const type of ['numeric', 'text_input']) {
+      expect(shown(question(type), 'screen').text).toBe(fr.screen.answerOnPhone);
+      expect(shown(question(type), 'console').text).toBe(fr.control.freeAnswer);
+      expect(shown(question(type), 'phone').input).toBe(1);
+    }
+  });
+});
+
+describe('the phone’s control, by interaction', () => {
   it('a choice in the room is tiles to tap, without the texts the projection shows', () => {
     const { onPick, submit } = control(question('single_choice'));
     expect(screen.queryByText('Paris')).toBeNull();
@@ -107,7 +176,7 @@ describe('the phone’s control, by answer mode', () => {
 
   it('pictures are the answers, in the room as at a distance', () => {
     for (const remote of [false, true]) {
-      const { onPick, unmount } = control(question('image_choice', { options: pictures() }), {
+      const { onPick, unmount } = control(question('image_choice', pictures()), {
         remote,
       });
       expect(screen.getAllByRole('img').map((img) => img.getAttribute('alt'))).toEqual([
@@ -134,14 +203,13 @@ describe('the phone’s control, by answer mode', () => {
   });
 
   it('several pictures to pick are sent by the button too, one picture by its tap', () => {
-    const several = control(
-      question('image_choice', { options: pictures(), multiSelect: true } as never),
-      { draft: draft({ selected: ['o1'] }) },
-    );
+    const several = control(question('image_choice', pictures(), true), {
+      draft: draft({ selected: ['o1'] }),
+    });
     fireEvent.click(send());
     expect(several.submit).toHaveBeenCalledWith(['o1']);
     several.unmount();
-    control(question('image_choice', { options: pictures() }));
+    control(question('image_choice', pictures()));
     expect(screen.queryByRole('button', { name: fr.player.submitAnswer })).toBeNull();
   });
 
@@ -170,7 +238,7 @@ describe('the phone’s control, by answer mode', () => {
   });
 
   it('a number is typed in a numeric field, and sent as a number once it is one', () => {
-    const empty = control(question('numeric', { options: undefined }));
+    const empty = control(question('numeric'));
     const field = screen.getByPlaceholderText(fr.player.answerNumberPlaceholder);
     expect(field).toHaveAttribute('type', 'number');
     expect(field).toHaveAttribute('inputmode', 'decimal');
@@ -178,7 +246,7 @@ describe('the phone’s control, by answer mode', () => {
     fireEvent.change(field, { target: { value: '4' } });
     expect(empty.draft.setTyped).toHaveBeenCalledWith('4');
     empty.unmount();
-    const { submit } = control(question('numeric', { options: undefined }), {
+    const { submit } = control(question('numeric'), {
       draft: draft({ typed: ' 42.5 ' }),
     });
     fireEvent.click(send());
@@ -186,14 +254,14 @@ describe('the phone’s control, by answer mode', () => {
   });
 
   it('a text is typed in a text field, and sent trimmed; blank, it waits', () => {
-    const blank = control(question('text_input', { options: undefined }), {
+    const blank = control(question('text_input'), {
       draft: draft({ typed: '   ' }),
     });
     const field = screen.getByPlaceholderText(fr.player.answerPlaceholder);
     expect(field).toHaveAttribute('type', 'text');
     expect(send()).toBeDisabled();
     blank.unmount();
-    const { submit } = control(question('text_input', { options: undefined }), {
+    const { submit } = control(question('text_input'), {
       draft: draft({ typed: '  Paris ' }),
     });
     fireEvent.click(send());
@@ -202,23 +270,14 @@ describe('the phone’s control, by answer mode', () => {
 
   it('a choice or an order without options cannot be answered, and says so', () => {
     for (const type of ['single_choice', 'ordering']) {
-      const { unmount } = control(question(type, { options: [] }));
+      const { unmount } = control(question(type, []));
       expect(screen.getByText(fr.player.unsupportedType)).toBeInTheDocument();
       unmount();
     }
   });
-
-  it('a type from elsewhere is tiles to tap when it has options, else says it cannot', () => {
-    const { onPick, unmount } = control(question('acme.hotspot'));
-    fireEvent.click(screen.getByRole('button', { name: 'Paris' }));
-    expect(onPick).toHaveBeenCalledWith('o0');
-    unmount();
-    control(question('acme.hotspot', { options: undefined }));
-    expect(screen.getByText(fr.player.unsupportedType)).toBeInTheDocument();
-  });
 });
 
-describe('the answer revealed, by answer mode', () => {
+describe('the answer revealed, by interaction', () => {
   it('a choice shows each option with its share of the answers', () => {
     const { container } = render(
       <RevealAnswer question={question('single_choice')} reveal={reveal()} />,
@@ -233,28 +292,17 @@ describe('the answer revealed, by answer mode', () => {
 
   it('an order says the right one by the options’ texts', () => {
     const { container } = render(
-      <RevealAnswer
-        question={question('ordering')}
-        reveal={reveal({ correctValue: ['o2', 'o0', 'o1'] })}
-      />,
+      <RevealAnswer question={question('ordering')} reveal={reveal(['o2', 'o0', 'o1'])} />,
     );
     expect(container.textContent).toBe(`${fr.reveal.goodOrder} Nice → Paris → Lyon`);
   });
 
   it('a typed answer says the right value, the accepted ones joined', () => {
-    const one = render(
-      <RevealAnswer
-        question={question('numeric', { options: undefined })}
-        reveal={reveal({ correctValue: 42 })}
-      />,
-    );
+    const one = render(<RevealAnswer question={question('numeric')} reveal={reveal([42])} />);
     expect(one.container.textContent).toBe(`${fr.reveal.goodAnswer} 42`);
     one.unmount();
     const several = render(
-      <RevealAnswer
-        question={question('text_input', { options: undefined })}
-        reveal={reveal({ correctValue: ['Paris', 'Paname'] })}
-      />,
+      <RevealAnswer question={question('text_input')} reveal={reveal(['Paris', 'Paname'])} />,
     );
     expect(several.container.textContent).toBe(`${fr.reveal.goodAnswer} Paris ou Paname`);
   });
@@ -262,28 +310,14 @@ describe('the answer revealed, by answer mode', () => {
   it('a numeric answer lists the closest ones under it', () => {
     render(
       <RevealAnswer
-        question={question('numeric', { options: undefined })}
-        reveal={reveal({
-          correctValue: 42,
+        question={question('numeric')}
+        reveal={reveal([42], {
           closest: [{ rank: 1, nickname: 'Hana', avatar: '', value: 41, distance: 1, points: 900 }],
-        } as never)}
+        })}
       />,
     );
     expect(screen.getByText(fr.reveal.closestTitle)).toBeInTheDocument();
     expect(screen.getByText('Hana')).toBeInTheDocument();
-  });
-
-  it('without options, a choice or an order still says the right value', () => {
-    for (const type of ['single_choice', 'ordering', 'acme.hotspot']) {
-      const { container, unmount } = render(
-        <RevealAnswer
-          question={question(type, { options: undefined })}
-          reveal={reveal({ correctValue: 'Paris' })}
-        />,
-      );
-      expect(container.textContent, type).toBe(`${fr.reveal.goodAnswer} Paris`);
-      unmount();
-    }
   });
 });
 
@@ -307,7 +341,7 @@ describe('the answer revealed on the room’s screens', () => {
   });
 
   it('pictures stay where they were: fitted to the projection, narrow on the console', () => {
-    const q = question('image_choice', { options: pictures() });
+    const q = question('image_choice', pictures());
     const projected = render(<RoomReveal question={q} reveal={reveal()} surface="screen" />);
     expect(screen.getAllByRole('img')).toHaveLength(2);
     expect(projected.container.querySelector('.flex-1')).not.toBeNull();
@@ -323,7 +357,7 @@ describe('the answer revealed on the room’s screens', () => {
       const order = render(
         <RoomReveal
           question={question('ordering')}
-          reveal={reveal({ correctValue: ['o1', 'o0', 'o2'] })}
+          reveal={reveal(['o1', 'o0', 'o2'])}
           surface={surface}
         />,
       );
@@ -331,8 +365,8 @@ describe('the answer revealed on the room’s screens', () => {
       order.unmount();
       const typed = render(
         <RoomReveal
-          question={question('text_input', { options: undefined })}
-          reveal={reveal({ correctValue: ['Paris'] })}
+          question={question('text_input')}
+          reveal={reveal(['Paris'])}
           surface={surface}
         />,
       );
@@ -362,7 +396,7 @@ describe('the answer revealed on the phone, with what its participant answered',
     const { container } = render(
       <PhoneReveal
         question={question('ordering')}
-        reveal={reveal({ correctValue: ['o0', 'o1', 'o2'] })}
+        reveal={reveal(['o0', 'o1', 'o2'])}
         yourAnswer={['o2', 'o1', 'o0']}
       />,
     );
@@ -373,11 +407,7 @@ describe('the answer revealed on the phone, with what its participant answered',
 
   it('a typed answer says what was sent, over the right value', () => {
     const { container } = render(
-      <PhoneReveal
-        question={question('numeric', { options: undefined })}
-        reveal={reveal({ correctValue: 42 })}
-        yourAnswer={40}
-      />,
+      <PhoneReveal question={question('numeric')} reveal={reveal([42])} yourAnswer={40} />,
     );
     expect(container.textContent).toBe(`${said('40')}${fr.reveal.goodAnswer} 42`);
   });
@@ -386,8 +416,8 @@ describe('the answer revealed on the phone, with what its participant answered',
     for (const type of ['ordering', 'text_input']) {
       const { container, unmount } = render(
         <PhoneReveal
-          question={question(type, type === 'ordering' ? {} : { options: undefined })}
-          reveal={reveal({ correctValue: ['o0', 'o1', 'o2'] })}
+          question={question(type)}
+          reveal={reveal(['o0', 'o1', 'o2'])}
           yourAnswer={null}
         />,
       );
@@ -401,7 +431,7 @@ describe('the answer revealed on the phone, with what its participant answered',
       const { container, unmount } = render(
         <PhoneReveal
           question={question('multiple_choice')}
-          reveal={reveal({ correctOptionIds: ['o0', 'o2'] })}
+          reveal={reveal(['o0', 'o2'])}
           yourAnswer={answer}
         />,
       );
@@ -413,25 +443,5 @@ describe('the answer revealed on the phone, with what its participant answered',
     };
     expect(picked(['o1', 'o2'])).toEqual([false, true, true]);
     expect(picked(null)).toEqual([false, false, false]);
-  });
-
-  it('a choice without options says the one value sent, never a list', () => {
-    const one = render(
-      <PhoneReveal
-        question={question('single_choice', { options: [] })}
-        reveal={reveal({ correctValue: 'Paris' })}
-        yourAnswer="Lyon"
-      />,
-    );
-    expect(one.container.textContent).toBe(`${said('Lyon')}${fr.reveal.goodAnswer} Paris`);
-    one.unmount();
-    const several = render(
-      <PhoneReveal
-        question={question('multiple_choice', { options: [] })}
-        reveal={reveal({ correctValue: 'Paris' })}
-        yourAnswer={['a', 'b']}
-      />,
-    );
-    expect(several.container.textContent).toBe(`${fr.reveal.goodAnswer} Paris`);
   });
 });

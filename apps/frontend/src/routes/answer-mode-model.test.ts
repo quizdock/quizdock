@@ -1,4 +1,4 @@
-import { QUESTION_TYPES, type QuestionStartPayload, stepTypes } from '@quiz-dock/contracts';
+import { QUESTION_TYPES, stepTypes } from '@quiz-dock/contracts';
 import { describe, expect, it } from 'vitest';
 import { capsOf } from '@/steps/step-caps';
 import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
@@ -33,10 +33,9 @@ const stored = (over: Record<string, unknown> = {}) =>
     numericValue: null,
     ...over,
   }) as unknown as QuizDetailDtoQuestionsItem;
-const live = { options: [{ id: 'a' }, { id: 'b' }, { id: 'c' }] } as QuestionStartPayload;
-const revealOf = (q: QuizDetailDtoQuestionsItem) => {
+const liveOf = (q: QuizDetailDtoQuestionsItem) => {
   const caps = capsOf(q);
-  return answerModeModel(caps.answerMode).reveal(q, live, caps);
+  return answerModeModel(caps.answerMode).live(q, caps, (id) => `/media/${id}`);
 };
 
 describe('what the editor knows of an answer mode (SPECIFICATIONS-STEP-MODEL §3)', () => {
@@ -192,7 +191,7 @@ describe('what the question’s form sends of its answers, by answer mode', () =
   });
 });
 
-describe('the right answer as the preview reveals it, nobody having answered', () => {
+describe('a question as the preview plays it', () => {
   it('a type that picks or orders without options of its own sends none', () => {
     const v = values();
     const caps = { ...capsOf({ type: 'single_choice' }), options: false };
@@ -203,47 +202,73 @@ describe('the right answer as the preview reveals it, nobody having answered', (
     ).toHaveProperty('options');
   });
 
-  it('a choice counts nobody on each option and says the right ones', () => {
+  it('a choice offers its options and says the right ones', () => {
     for (const type of ['single_choice', 'multiple_choice', 'true_false', 'image_choice']) {
-      expect(revealOf(stored({ type })), type).toEqual({
-        distribution: { a: 0, b: 0, c: 0 },
-        correctOptionIds: ['a', 'c'],
+      const { interaction, correct } = liveOf(stored({ type }));
+      expect(interaction, type).toMatchObject({
+        kind: 'choice',
+        cardinality: type === 'multiple_choice' ? 'multiple' : 'single',
+        maxChoices: type === 'multiple_choice' ? 0 : 1,
+        baseType: 'identifier',
+        graded: true,
       });
+      expect(interaction.choices.map((c) => c.id)).toEqual(['a', 'b', 'c']);
+      expect(correct).toEqual(['a', 'c']);
     }
+    // Where the author sets it, several may be picked.
+    expect(liveOf(stored({ type: 'image_choice', multiSelect: true })).interaction).toMatchObject({
+      cardinality: 'multiple',
+      maxChoices: 0,
+    });
   });
 
-  it('a poll counts nobody on each option and has no right one', () => {
-    expect(revealOf(stored({ type: 'poll' }))).toEqual({ distribution: { a: 0, b: 0, c: 0 } });
+  it('pictures are the answers without a text, one still to choose keeping its tile', () => {
+    const options = [
+      { id: 'a', text: 'kept from before', mediaId: 'm0', alt: 'A cat' },
+      { id: 'b', text: null, mediaId: null, alt: null },
+    ];
+    expect(liveOf(stored({ type: 'image_choice', options })).interaction.choices).toEqual([
+      { id: 'a', text: '', picture: { src: '/media/m0', alt: 'A cat' } },
+      { id: 'b', text: '', picture: { src: '', alt: '' } },
+    ]);
+    // A text choice shows its words, and its picture only when it has one.
+    expect(liveOf(stored({ options })).interaction.choices).toEqual([
+      { id: 'a', text: 'kept from before', picture: { src: '/media/m0', alt: 'A cat' } },
+      { id: 'b', text: '' },
+    ]);
+  });
+
+  it('a poll has no right one', () => {
+    const { interaction, correct } = liveOf(stored({ type: 'poll' }));
+    expect(interaction).toMatchObject({ kind: 'choice', graded: false });
+    expect(correct).toEqual([]);
   });
 
   it('an order says its options in the right order', () => {
-    expect(revealOf(stored({ type: 'ordering' }))).toEqual({
-      distribution: { correct: 0, incorrect: 0 },
-      correctValue: ['b', 'c', 'a'],
-    });
+    const { interaction, correct } = liveOf(stored({ type: 'ordering' }));
+    expect(interaction).toMatchObject({ kind: 'order', cardinality: 'ordered', maxChoices: 3 });
+    expect(interaction.choices.map((c) => c.id)).toEqual(['a', 'b', 'c']);
+    expect(correct).toEqual(['b', 'c', 'a']);
   });
 
   it('a number says its value, once it has one', () => {
-    expect(revealOf(stored({ type: 'numeric', numericValue: '42.5' }))).toEqual({
-      distribution: { correct: 0, incorrect: 0 },
-      correctValue: 42.5,
-    });
-    expect(revealOf(stored({ type: 'numeric' }))).toEqual({
-      distribution: { correct: 0, incorrect: 0 },
-    });
+    const { interaction, correct } = liveOf(stored({ type: 'numeric', numericValue: '42.5' }));
+    expect(interaction).toMatchObject({ kind: 'textEntry', baseType: 'float', choices: [] });
+    expect(correct).toEqual([42.5]);
+    expect(liveOf(stored({ type: 'numeric' })).correct).toEqual([]);
   });
 
   it('a typed text says the answers accepted, as they are compared', () => {
     const acceptedAnswers = [{ text: ' Paris ', normalized: 'paris' }, { text: 'PANAME' }];
-    expect(revealOf(stored({ type: 'text_input', acceptedAnswers }))).toEqual({
-      distribution: { correct: 0, incorrect: 0 },
-      correctValue: ['paris', 'paname'],
-    });
+    const { interaction, correct } = liveOf(stored({ type: 'text_input', acceptedAnswers }));
+    expect(interaction).toMatchObject({ kind: 'textEntry', baseType: 'string', choices: [] });
+    expect(correct).toEqual(['paris', 'paname']);
   });
 
-  it('a type from elsewhere reveals nothing as right', () => {
-    expect(revealOf(stored({ type: 'acme.hotspot' }))).toEqual({
-      distribution: { correct: 0, incorrect: 0 },
+  it('a type from elsewhere has no interaction the screens know, and nothing right', () => {
+    expect(liveOf(stored({ type: 'acme.hotspot' }))).toMatchObject({
+      interaction: { kind: '', choices: [] },
+      correct: [],
     });
   });
 });

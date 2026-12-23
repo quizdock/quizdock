@@ -3,6 +3,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { GameView } from '../game/use-game-session';
 import { mockApi, renderApp } from '../test/harness';
+import { interactionOf } from '../test/live';
 
 const { fakeSocket, hookState } = vi.hoisted(() => ({
   // `once`/`off`: an emit with an ack also listens for the server's `error`.
@@ -18,6 +19,10 @@ vi.mock('../game/use-game-session', () => ({
   },
 }));
 
+const QUESTION = {
+  prompt: 'Capitale ?',
+  interaction: interactionOf('single_choice'),
+} as never;
 const view = (partial: Partial<GameView>): GameView => ({
   status: 'ready',
   error: null,
@@ -166,7 +171,7 @@ describe('ControlPage: the Projection tab (audit F9)', () => {
         questionIndex: 0,
         type: 'single_choice',
         prompt: 'Capitale ?',
-        options: [],
+        interaction: interactionOf('single_choice'),
         media: null,
         startedAt: Date.now(),
         endsAt: Date.now() + 20_000,
@@ -198,10 +203,10 @@ describe('ControlPage: the answers in the quiz’s theme', () => {
         questionIndex: 0,
         type: 'single_choice',
         prompt: 'Capitale ?',
-        options: [
+        interaction: interactionOf('single_choice', [
           { id: 'a', text: 'Paris', color: 'green', shape: 'circle' },
           { id: 'b', text: 'Lyon', color: 'red', shape: 'square' },
-        ],
+        ]),
         media: null,
         startedAt: Date.now(),
         endsAt: Date.now() + 20_000,
@@ -509,7 +514,7 @@ describe('ControlPage (console hôte)', () => {
       state: GameState.Answering,
       questionIndex: 0,
       totalQuestions: 3,
-      question: { prompt: 'Capitale ?' } as never,
+      question: QUESTION,
       answerCount: { answered: 0, total: 1 },
     });
     renderApp('/session/482913/console');
@@ -603,6 +608,7 @@ describe('ControlPage (console hôte)', () => {
       // A 20 s question the host gave 10 s more: 15 s left of 30.
       question: {
         questionIndex: 0,
+        interaction: interactionOf('single_choice'),
         prompt: 'Capitale ?',
         timeLimitS: 20,
         startedAt: now - 15_000,
@@ -626,6 +632,7 @@ describe('ControlPage (console hôte)', () => {
       pausedRemainingMs: 7_000,
       question: {
         questionIndex: 0,
+        interaction: interactionOf('single_choice'),
         prompt: 'Capitale ?',
         timeLimitS: 20,
         startedAt: now - 13_000,
@@ -647,6 +654,7 @@ describe('ControlPage (console hôte)', () => {
       totalQuestions: 3,
       question: {
         questionIndex: 0,
+        interaction: interactionOf('single_choice'),
         prompt: 'Capitale ?',
         timeLimitS: 20,
         startedAt: now - 5_000,
@@ -667,7 +675,7 @@ describe('ControlPage (console hôte)', () => {
       state: GameState.Answering,
       questionIndex: 0,
       totalQuestions: 3,
-      question: { prompt: 'Capitale ?' } as never,
+      question: QUESTION,
       answerCount: { answered: 2, total: 3 },
     });
     renderApp('/session/482913/console');
@@ -686,7 +694,7 @@ describe('ControlPage (console hôte)', () => {
       state: GameState.Answering,
       questionIndex: 0,
       totalQuestions: 3,
-      question: { prompt: 'Capitale ?' } as never,
+      question: QUESTION,
     });
     const { unmount } = renderApp('/session/482913/console');
     await screen.findByText('Capitale ?');
@@ -793,7 +801,7 @@ describe('ControlPage (console hôte)', () => {
       state: GameState.Answering,
       questionIndex: 0,
       totalQuestions: 3,
-      question: { prompt: 'Capitale ?' } as never,
+      question: QUESTION,
       answerCount: { answered: 0, total: 1 },
       motion: true,
     });
@@ -811,14 +819,14 @@ describe('ControlPage (console hôte)', () => {
   it('the outline’s live step breathes while it runs; paused, it stands framed, its pause icon blinking', async () => {
     localStorage.setItem('live.localUser', 'Animateur');
     const outline = [
-      { index: 0, type: 'single', prompt: 'Capitale ?', timeLimitS: 20, correctOptionIds: [] },
-      { index: 1, type: 'single', prompt: 'Fleuve ?', timeLimitS: 20, correctOptionIds: [] },
+      { index: 0, type: 'single', prompt: 'Capitale ?', timeLimitS: 20, correct: [] },
+      { index: 1, type: 'single', prompt: 'Fleuve ?', timeLimitS: 20, correct: [] },
     ] as never;
     const running = view({
       state: GameState.Answering,
       questionIndex: 0,
       totalQuestions: 2,
-      question: { prompt: 'Capitale ?' } as never,
+      question: QUESTION,
       answerCount: { answered: 0, total: 1 },
       outline,
     });
@@ -846,7 +854,7 @@ describe('ControlPage (console hôte)', () => {
       state: GameState.Answering,
       questionIndex: 0,
       totalQuestions: 3,
-      question: { prompt: 'Capitale ?' } as never,
+      question: QUESTION,
       answerCount: { answered: 0, total: 1 },
       motion: true,
       sounds: {
@@ -915,7 +923,7 @@ describe('ControlPage (console hôte)', () => {
       state: GameState.Answering,
       questionIndex: 0,
       totalQuestions: 3,
-      question: { prompt: 'Capitale ?' } as never,
+      question: QUESTION,
       answerCount: { answered: 0, total: 1 },
       listed: { on: true, offered: true },
     });
@@ -950,7 +958,7 @@ describe('ControlPage (console hôte)', () => {
       state: GameState.Answering,
       questionIndex: 0,
       totalQuestions: 3,
-      question: { prompt: 'Capitale ?' } as never,
+      question: QUESTION,
       answerCount: { answered: 0, total: 1 },
       joinLocked: true,
     });

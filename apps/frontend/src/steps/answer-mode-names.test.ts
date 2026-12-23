@@ -16,17 +16,13 @@ describe('no screen tests an answer mode’s name (SPECIFICATIONS-STEP-MODEL §2
   // An answer mode, or the type of a typed answer, compared to a name.
   const TESTED = /\b(?:answerMode|inputType)\s*[!=]==?\s*'/;
   /** Where a mode is said: its own registries, which tell its typed answers apart. */
-  const REGISTRIES = [
-    'game/answer-modes.tsx',
-    'routes/answer-mode-editors.tsx',
-    'routes/answer-mode-model.ts',
-  ];
+  const REGISTRIES = ['routes/answer-mode-editors.tsx', 'routes/answer-mode-model.ts'];
 
   it('knows what it looks for', () => {
     expect(TESTED.test(`if (caps.answerMode === 'input') {`)).toBe(true);
     expect(TESTED.test(`caps.answerMode !== 'pick'`)).toBe(true);
     expect(TESTED.test(`{caps.inputType === 'number' && <NumericSection />}`)).toBe(true);
-    expect(TESTED.test(`answerModeLive(caps.answerMode).pinned`)).toBe(false);
+    expect(TESTED.test(`answerModeModel(caps.answerMode).ranked`)).toBe(false);
     for (const file of REGISTRIES) expect(statSync(join(root, file)).isFile(), file).toBe(true);
   });
 

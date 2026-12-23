@@ -8,6 +8,7 @@ import live from '../i18n/locales/fr/live.json';
 import { QuestionPreview } from './quiz-stage-preview';
 import { QuestionProperties } from './step-properties';
 import { stepView } from './step-view';
+import { interactionOf } from '../test/live';
 
 const QUIZ = { title: '', description: null, questionCount: 1, tags: [], license: null };
 const url = (id: string) => `/media/${id}`;
@@ -204,29 +205,25 @@ describe('a question on the stage’s preview, by what its type offers', () => {
 });
 
 describe('the rules said with a question, by what its type offers', () => {
-  const rules = (over: Partial<QuestionStartPayload>) =>
-    render(
-      <AnswerRules
-        question={{ type: 'single_choice', basePoints: 1000, ...over } as QuestionStartPayload}
-      />,
+  const rules = (type: string, { basePoints = 1000, several = false } = {}) => {
+    const interaction = interactionOf(type, [], several);
+    return render(
+      <AnswerRules question={{ type, basePoints, interaction } as QuestionStartPayload} />,
     ).container.textContent;
+  };
 
   it('double points are said on a graded question, never on a poll', () => {
-    expect(rules({ basePoints: 2000 })).toContain(live.rules.double);
-    expect(rules({ basePoints: 1000 })).not.toContain(live.rules.double);
-    expect(rules({ type: 'poll', basePoints: 2000 } as never)).not.toContain(live.rules.double);
+    expect(rules('single_choice', { basePoints: 2000 })).toContain(live.rules.double);
+    expect(rules('single_choice')).not.toContain(live.rules.double);
+    expect(rules('poll', { basePoints: 2000 })).not.toContain(live.rules.double);
   });
 
   it('pictures read as one to pick, or several when the author set it', () => {
-    expect(rules({ type: 'image_choice' } as never)).toBe(live.rules.image_choice);
-    expect(rules({ type: 'image_choice', multiSelect: true } as never)).toBe(
-      live.rules.image_choice_multi,
-    );
+    expect(rules('image_choice')).toBe(live.rules.image_choice);
+    expect(rules('image_choice', { several: true })).toBe(live.rules.image_choice_multi);
     // A type whose rule is fixed reads the same whatever that setting says.
-    expect(rules({ type: 'single_choice', multiSelect: true } as never)).toBe(
-      live.rules.single_choice,
-    );
-    expect(rules({ type: 'multiple_choice' } as never)).toBe(live.rules.multiple_choice);
+    expect(rules('single_choice', { several: true })).toBe(live.rules.single_choice);
+    expect(rules('multiple_choice')).toBe(live.rules.multiple_choice);
   });
 });
 
@@ -235,17 +232,11 @@ describe('a question as the preview sends it to the live screens', () => {
     stepView([{ kind: 'question', id: q.id, question: q }], 0, QUIZ, url, { reveal });
 
   it('pictures are sent without a text, each with its picture and its alternative text', () => {
-    expect(sent(pictures()).question!.options).toEqual([
-      expect.objectContaining({
-        text: null,
-        media: { url: '/media/m0', kind: 'image', alt: 'Picture 0' },
-      }),
-      expect.objectContaining({
-        text: null,
-        media: { url: '/media/m1', kind: 'image', alt: 'Picture 1' },
-      }),
+    expect(sent(pictures()).question!.interaction.choices).toEqual([
+      expect.objectContaining({ text: '', picture: { src: '/media/m0', alt: 'Picture 0' } }),
+      expect.objectContaining({ text: '', picture: { src: '/media/m1', alt: 'Picture 1' } }),
     ]);
-    expect(sent(question()).question!.options!.map((o) => o.text)).toEqual([
+    expect(sent(question()).question!.interaction.choices.map((c) => c.text)).toEqual([
       'Alpha',
       'Beta',
       'Gamma',
@@ -253,9 +244,11 @@ describe('a question as the preview sends it to the live screens', () => {
   });
 
   it('says whether several may be right only where the author sets it', () => {
-    expect(sent(pictures({ multiSelect: true })).question!.multiSelect).toBe(true);
-    expect(sent(pictures()).question!.multiSelect).toBe(false);
-    expect(sent(question({ multiSelect: true })).question!.multiSelect).toBeUndefined();
+    const cardinality = (q: QuizDetailDtoQuestionsItem) =>
+      sent(q).question!.interaction.cardinality;
+    expect(cardinality(pictures({ multiSelect: true }))).toBe('multiple');
+    expect(cardinality(pictures())).toBe('single');
+    expect(cardinality(question({ multiSelect: true }))).toBe('single');
   });
 
   it('a hint and a 50:50 out from the start wait for the answers: none while it is read', () => {
@@ -272,21 +265,24 @@ describe('a question as the preview sends it to the live screens', () => {
 
   it('reveals what its answer mode says is right, with its explanation', () => {
     expect(sent(question({ answerExplanation: 'Because.' }), true).reveal).toEqual({
-      distribution: { a: 0, b: 0, c: 0 },
-      correctOptionIds: ['a'],
+      correct: ['a'],
+      tally: { answered: 0, right: 0, counts: { a: 0, b: 0, c: 0 } },
       answerExplanation: 'Because.',
     });
     expect(sent(ordering(), true).reveal).toEqual({
-      distribution: { correct: 0, incorrect: 0 },
-      correctValue: ['b', 'c', 'a'],
+      correct: ['b', 'c', 'a'],
+      tally: { answered: 0, right: 0 },
     });
     expect(
       sent(question({ type: 'numeric', options: [], numericValue: '42' }), true).reveal,
-    ).toEqual({ distribution: { correct: 0, incorrect: 0 }, correctValue: 42 });
+    ).toEqual({ correct: [42], tally: { answered: 0, right: 0 } });
     const poll = question({
       type: 'poll',
       options: [0, 1].map((i) => option(String(i), i, { isCorrect: false })),
     });
-    expect(sent(poll, true).reveal).toEqual({ distribution: { '0': 0, '1': 0 } });
+    expect(sent(poll, true).reveal).toEqual({
+      correct: [],
+      tally: { answered: 0, right: 0, counts: { '0': 0, '1': 0 } },
+    });
   });
 });

@@ -72,7 +72,7 @@ and QTI packages to import from and export to (Moodle, Canvas, TAO…).
 - **Interactions**: `qti-choice-interaction`, `qti-order-interaction`, `qti-text-entry-interaction`, and those to
   come (`qti-match-interaction`, `qti-hotspot-interaction`, `qti-select-point-interaction`,
   `qti-slider-interaction`…). Each has QuizDock React components: the phone's control, the reveal on the projection
-  and the console, the editor's fields (today's `AnswerModeLive` and the editor's registry, keyed by QTI
+  and the console, the editor's fields (today's `InteractionLive` and the editor's registry, keyed by QTI
   interaction).
 - **Response processing**: the standard templates (`match_correct`, `map_response`, `map_response_point`) or a
   processing of its own written with QTI's operators. It sets the item's `SCORE`; QuizDock reads it as a **credit**,
@@ -204,7 +204,7 @@ the first question it cannot hold (lot 4 or 5).
 read back equals its rows; today's scoring and engine tests unchanged; a copy of a real database migrated, item and
 rows compared one by one, before 2c is merged.
 
-## 8 ter. Lot 3: the live contract (validated 2026-12-23; step 3a done)
+## 8 ter. Lot 3: the live contract (validated 2026-12-23; steps 3a and 3b done)
 
 **Today** a live question assumes options: `question:start` sends `options` and `multiSelect`, `question:reveal`
 sends `correctOptionIds` or `correctValue` by type, and a count by option or by right and wrong. The screens find the
@@ -253,7 +253,7 @@ two right options that four people all found, it says 8 / 8. `tally` counts peop
 | Step | Contents | Seen |
 |---|---|---|
 | 3a | **Done** (2026-12-23). Contracts and server: the new fields beside the old ones, from the item; the refusal; the snapshot | nothing |
-| 3b | Screens and previews read the new fields; the registry by interaction; the *found it* count | the count, on multiple choices |
+| 3b | **Done** (2026-12-23). Screens and previews read the new fields; the registry by interaction; the *found it* count | the count, on multiple choices |
 | 3c | The old fields leave the messages; the reload on another version; the plugins' brief (`screen.reveal.answers`, `answerModes`) follows | nothing |
 
 **Proof expected**: the same eight-type game as lot 2's, with the same scores; the live screens compared before and
@@ -301,7 +301,7 @@ through these files.
 - **Editor**: `routes/question-form-model.ts`, `answer-mode-model.ts`, `question-form.tsx`, `answer-mode-editors.tsx`,
   `question-answer-sections.tsx`, `image-choice-options.tsx`, `fifty-fields.tsx`, `step-properties.tsx`,
   `step-type-modal.tsx`, `quiz-starter.ts`, `lib/question-issues.ts`, `steps/step-caps.ts`.
-- **Live screens and previews**: `game/answer-modes.tsx`, `game/live-components.tsx`, `game/participant-preview.tsx`,
+- **Live screens and previews**: `game/live-interactions.tsx`, `game/live-components.tsx`, `game/participant-preview.tsx`,
   `game/theme-preview.tsx`, `game/media/media-frame.ts`, `routes/player-page.tsx`, `screen-page.tsx`,
   `control-page.tsx`, `quiz-stage-preview.tsx`, `question-live-preview.tsx`, `step-view.ts`.
 - **Reports**: `routes/sessions-page.tsx`, `admin/admin-stats-page.tsx`.

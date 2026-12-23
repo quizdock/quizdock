@@ -16,13 +16,14 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import type { PublicOption } from '@quiz-dock/contracts';
+import type { LiveChoice } from '@quiz-dock/contracts';
 import { ArrowDown, ArrowUp, GripVertical } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { COLOR_TEXT } from '@/lib/option-style';
 import { cn } from '@/lib/utils';
 import { ShapeIcon } from '@/components/shape-icon';
+import { choiceLabel } from './interaction';
 
 /**
  * Participant's ordering answer: drag and drop (pointer, touch, keyboard) with
@@ -33,7 +34,7 @@ export function SortableAnswer({
   order,
   onChange,
 }: {
-  options: PublicOption[];
+  options: LiveChoice[];
   order: string[];
   onChange: (next: string[]) => void;
 }) {
@@ -83,7 +84,7 @@ function SortableRow({
   last,
   onMove,
 }: {
-  option: PublicOption;
+  option: LiveChoice;
   index: number;
   last: boolean;
   onMove: (dir: -1 | 1) => void;
@@ -111,10 +112,10 @@ function SortableRow({
         <GripVertical className="size-[1.25em]" />
       </button>
       <span className="text-muted-foreground w-[1.5em] tabular-nums">{index + 1}.</span>
-      <span aria-hidden className={cn('text-[1.1em] leading-none', COLOR_TEXT[option.color])}>
+      <span aria-hidden className={cn('text-[1.1em] leading-none', COLOR_TEXT[option.color ?? ''])}>
         <ShapeIcon shape={option.shape} slot={option.color} />
       </span>
-      <span className="min-w-0 flex-1 text-left">{option.text ?? option.color}</span>
+      <span className="min-w-0 flex-1 text-left">{choiceLabel(option)}</span>
       <Button
         type="button"
         variant="ghost"
