@@ -83,8 +83,13 @@ describe('buildSnapshot', () => {
       }),
     );
     const opts = snap.questions[0].options;
-    expect(opts[0]).toMatchObject({ id: 'o1', isCorrect: true });
-    expect(opts[1]).toMatchObject({ id: 'o2', isCorrect: false });
+    // By the names their item gives them.
+    expect(opts[0]).toMatchObject({ id: 'C_o1', isCorrect: true });
+    expect(opts[1]).toMatchObject({ id: 'C_o2', isCorrect: false });
+    expect(snap.questions[0]).toMatchObject({
+      correct: ['C_o1'],
+      interaction: { kind: 'choice', choices: [{ id: 'C_o1', text: 'Bon' }, { id: 'C_o2' }] },
+    });
   });
 
   it('mappe média et convertit les Decimal numériques en number', () => {

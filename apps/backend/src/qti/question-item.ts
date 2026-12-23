@@ -90,8 +90,8 @@ export const storedItem = (q: ItemRows): string | null => writePreset(itemQuesti
 
 /** A participant's answer as the item's response: options by their QTI identifiers. */
 export function responseOf(q: SnapshotQuestion, answer: AnswerValue): QtiResponseValue {
-  const caps = capabilitiesOf(q.type, { multiSelect: q.multiSelect });
-  if (!caps.options) return answer;
-  const named = (v: unknown) => (typeof v === 'string' ? choiceId(v) : (v as string));
-  return Array.isArray(answer) ? answer.map(named) : named(answer);
+  const options = new Set(q.options.map((o) => o.id));
+  const named = (v: string) => (options.has(v) ? choiceId(v) : v);
+  if (Array.isArray(answer)) return answer.map(named);
+  return typeof answer === 'string' ? named(answer) : answer;
 }

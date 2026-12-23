@@ -1,4 +1,6 @@
 import type {
+  LiveInteraction,
+  LiveValue,
   MediaPosition,
   MediaStyle,
   MusicPeriod,
@@ -94,6 +96,12 @@ export interface SnapshotQuestion {
    * in a snapshot from before it: written from the fields here.
    */
   item?: string;
+  /**
+   * How it is answered, and its right values — server secret until the reveal — read from
+   * its item when the game opens. Absent in a snapshot from before them (`liveOf`).
+   */
+  interaction?: LiveInteraction;
+  correct?: LiveValue[];
   /** image_choice: several pictures may be right (absent = one, older snapshots). */
   multiSelect?: boolean;
   options: SnapshotOption[];
@@ -518,6 +526,8 @@ export interface ScoreResult {
   credit: number;
   /** Points settled later (numeric `closest`, at reveal). */
   deferred?: boolean;
+  /** The answer does not fit the question: nothing to grade, to be refused. */
+  refused?: boolean;
 }
 
 export type { AnswerValue };

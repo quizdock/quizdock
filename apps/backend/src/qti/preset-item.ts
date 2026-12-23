@@ -54,7 +54,9 @@ export const RESPONSE = 'RESPONSE';
 /** A QTI identifier is an NCName: an option's id (a ULID) may start with a digit. */
 const CHOICE = 'C_';
 const ITEM = 'Q_';
-export const choiceId = (optionId: string) => `${CHOICE}${optionId}`;
+/** A choice's identifier: an option's id, or the identifier a game's option already goes by. */
+export const choiceId = (optionId: string) =>
+  optionId.startsWith(CHOICE) ? optionId : `${CHOICE}${optionId}`;
 
 /**
  * Characters XML 1.0 cannot hold (most control characters, unpaired surrogates): an

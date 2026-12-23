@@ -204,7 +204,7 @@ the first question it cannot hold (lot 4 or 5).
 read back equals its rows; today's scoring and engine tests unchanged; a copy of a real database migrated, item and
 rows compared one by one, before 2c is merged.
 
-## 8 ter. Lot 3: the live contract (proposed 2026-12-23, to validate)
+## 8 ter. Lot 3: the live contract (validated 2026-12-23; step 3a done)
 
 **Today** a live question assumes options: `question:start` sends `options` and `multiSelect`, `question:reveal`
 sends `correctOptionIds` or `correctValue` by type, and a count by option or by right and wrong. The screens find the
@@ -252,7 +252,7 @@ two right options that four people all found, it says 8 / 8. `tally` counts peop
 
 | Step | Contents | Seen |
 |---|---|---|
-| 3a | Contracts and server: the new fields beside the old ones, from the item; the refusal; the snapshot | nothing |
+| 3a | **Done** (2026-12-23). Contracts and server: the new fields beside the old ones, from the item; the refusal; the snapshot | nothing |
 | 3b | Screens and previews read the new fields; the registry by interaction; the *found it* count | the count, on multiple choices |
 | 3c | The old fields leave the messages; the reload on another version; the plugins' brief (`screen.reveal.answers`, `answerModes`) follows | nothing |
 
@@ -270,7 +270,7 @@ snapshot, played to the reveal by a server that has no code naming them.
 | P | **Passed** (2026-12-22; the prototype is in the history, commit 246f388b, its items kept as the runtime's tests): the four interactions validate, grade in Node, refuse an invalid answer (the library's `validateQtiResponseVariables`; QuizDock adds only a choice given twice), render in React and leak nothing. **Prototype, which decides the library.** Four interactions: multiple choice, order, match, hotspot. For each: import an item's XML, validate it, grade in Node without a DOM, render in React, an invalid attempt refused, and a check that nothing of the key reaches the client. On a branch, thrown away or kept by its verdict. Candidate: QFlowLearn `@longsightgroup/qti3-core` (MIT, TypeScript, no runtime dependency, Node scoring, 0.14.0 on 2026-12-21; one company, no 1EdTech certification claimed) |
 | 1 | **Done** (2026-12-22): the adapter's border in the contracts (`qti.ts`), its implementation (`apps/backend/src/qti/`), today's eight types written as items and graded through it, the existing scoring tests passing unchanged. The adapter's interface in the contracts (parse, validate, safe view, score), its implementation, the conformance matrix started; the engine grades today's questions through items generated from their rows (no data change) |
 | 2 | **Done** (2026-12-23, §8 bis). Storage: the item as the source of truth, the migration and its `down.sql`; the credit in `answer_log`; bundle and snapshot versions |
-| 3 | Live contract: the safe view at the start, answers by response declaration, the reveal and the distribution by response; screens keyed by interaction |
+| 3 | **Under way** (§8 ter). Live contract: the safe view at the start, answers by response declaration, the reveal and the distribution by response; screens keyed by interaction |
 | 4 | Editor: fields by interaction, writing the item; QTI package import and export |
 | 5 | A first new interaction end to end (match or hotspot), from the prototype |
 | Later | Interactions brought by plugins as PCIs (SPECIFICATIONS-PLUGINS) |
