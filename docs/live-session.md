@@ -93,6 +93,12 @@ Timers live in the server process: at boot the engine re-arms them from Redis
 re-attaches (host, projection, participant) and catches up on the current
 state — including the question when attaching at a reveal.
 
+**A page left open across an upgrade** reloads itself (`game/page-version.ts`, frontend). The server says its release
+on each connection (`server:version`); a page of another release, on a game's address (`/join/…`, `/session/…`),
+reloads once the instance serves another page than its own, looked for every two seconds for five minutes, and takes
+its place back. Once per release, never while an answer waits for the connection, and never elsewhere (the editor). A
+development build is not compared.
+
 ## Media on every device
 
 The media brief (`specifications/SPECIFICATIONS-MEDIA.md` §5) as built:

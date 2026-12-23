@@ -48,9 +48,8 @@ describe('buildRevealCommon', () => {
     const bad = opt();
     const q = question({ type: QuestionType.SingleChoice, options: [good, bad] });
     const r = buildRevealCommon(q, [rec(good.id, true), rec(good.id, true), rec(bad.id)]);
-    expect(r.correctOptionIds).toEqual([good.id]);
-    expect(r.distribution).toEqual({ [good.id]: 2, [bad.id]: 1 });
-    expect(r.correctValue).toBeUndefined();
+    expect(r.correct).toEqual([good.id]);
+    expect(r.tally.counts).toEqual({ [good.id]: 2, [bad.id]: 1 });
   });
 
   it('multiple_choice : compte chaque option cochée', () => {
@@ -59,31 +58,35 @@ describe('buildRevealCommon', () => {
     const c = opt();
     const q = question({ type: QuestionType.MultipleChoice, options: [a, b, c] });
     const r = buildRevealCommon(q, [rec([a.id, b.id], true), rec([a.id, c.id])]);
-    expect(r.correctOptionIds).toEqual([a.id, b.id]);
-    expect(r.distribution).toEqual({ [a.id]: 2, [b.id]: 1, [c.id]: 1 });
+    expect(r.correct).toEqual([a.id, b.id]);
+    expect(r.tally).toEqual({
+      answered: 2,
+      right: 1,
+      counts: { [a.id]: 2, [b.id]: 1, [c.id]: 1 },
+    });
   });
 
-  it('ordering : correctValue = séquence des ids ; répartition correct/incorrect', () => {
+  it('ordering : séquence des ids ; répartition juste/total', () => {
     const o0 = opt({ correctOrderIndex: 0 });
     const o1 = opt({ correctOrderIndex: 1 });
     const q = question({ type: QuestionType.Ordering, options: [o1, o0] }); // ordre stockage mélangé
     const r = buildRevealCommon(q, [rec([o0.id, o1.id], true), rec([o1.id, o0.id])]);
-    expect(r.correctValue).toEqual([o0.id, o1.id]);
-    expect(r.distribution).toEqual({ correct: 1, incorrect: 1 });
+    expect(r.correct).toEqual([o0.id, o1.id]);
+    expect(r.tally).toEqual({ answered: 2, right: 1 });
   });
 
-  it('numeric : correctValue = cible ; répartition correct/incorrect', () => {
+  it('numeric : cible ; répartition juste/total', () => {
     const q = question({ type: QuestionType.Numeric, numericValue: 42 });
     const r = buildRevealCommon(q, [rec(42, true), rec(40)]);
-    expect(r.correctValue).toBe(42);
-    expect(r.distribution).toEqual({ correct: 1, incorrect: 1 });
+    expect(r.correct).toEqual([42]);
+    expect(r.tally).toEqual({ answered: 2, right: 1 });
   });
 
-  it('text_input : correctValue = réponses normalisées', () => {
+  it('text_input : réponses normalisées', () => {
     const q = question({ type: QuestionType.TextInput, acceptedAnswersNormalized: ['paris'] });
     const r = buildRevealCommon(q, [rec('Paris', true)]);
-    expect(r.correctValue).toEqual(['paris']);
-    expect(r.distribution).toEqual({ correct: 1, incorrect: 0 });
+    expect(r.correct).toEqual(['paris']);
+    expect(r.tally).toEqual({ answered: 1, right: 1 });
   });
 
   it('poll : aucune bonne réponse, répartition par option', () => {
@@ -91,9 +94,8 @@ describe('buildRevealCommon', () => {
     const b = opt();
     const q = question({ type: QuestionType.Poll, options: [a, b] });
     const r = buildRevealCommon(q, [rec(a.id), rec(a.id), rec(b.id)]);
-    expect(r.correctOptionIds).toBeUndefined();
-    expect(r.correctValue).toBeUndefined();
-    expect(r.distribution).toEqual({ [a.id]: 2, [b.id]: 1 });
+    expect(r.correct).toEqual([]);
+    expect(r.tally.counts).toEqual({ [a.id]: 2, [b.id]: 1 });
   });
 
   it('answerExplanation: carried at reveal when set, absent otherwise (#5)', () => {
@@ -109,8 +111,8 @@ describe('buildRevealCommon — image choice', () => {
     const bad = opt();
     const q = question({ type: QuestionType.ImageChoice, options: [good, bad] });
     const r = buildRevealCommon(q, [rec(good.id, true), rec(bad.id), rec(bad.id)]);
-    expect(r.correctOptionIds).toEqual([good.id]);
-    expect(r.distribution).toEqual({ [good.id]: 1, [bad.id]: 2 });
+    expect(r.correct).toEqual([good.id]);
+    expect(r.tally.counts).toEqual({ [good.id]: 1, [bad.id]: 2 });
   });
 
   it('multiple: every right picture, each tick counted', () => {
@@ -121,7 +123,7 @@ describe('buildRevealCommon — image choice', () => {
       options: [a, b, c, d],
     });
     const r = buildRevealCommon(q, [rec([a.id, b.id], true), rec([a.id, c.id])]);
-    expect(r.correctOptionIds).toEqual([a.id, b.id]);
-    expect(r.distribution).toEqual({ [a.id]: 2, [b.id]: 1, [c.id]: 1, [d.id]: 0 });
+    expect(r.correct).toEqual([a.id, b.id]);
+    expect(r.tally.counts).toEqual({ [a.id]: 2, [b.id]: 1, [c.id]: 1, [d.id]: 0 });
   });
 });

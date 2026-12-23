@@ -8,7 +8,11 @@ import { QuizzesService } from '../../src/quizzes/quizzes.service';
 import { type GameContext, nextEvent, settle, stateEvent } from '../game-harness';
 
 type Option = { id: string; text: string };
-type QuestionStart = { questionIndex: number; startedAt: number; options: Option[] };
+type QuestionStart = {
+  questionIndex: number;
+  startedAt: number;
+  interaction: { choices: Option[] };
+};
 
 /**
  * The room (SPECIFICATIONS-ROOM): several quizzes played one after another under
@@ -30,7 +34,7 @@ export function roomTests(ctx: GameContext): void {
     host.emit('host:start', { pin });
     const q = await starts[0];
     await settle(Math.max(0, q.startedAt - Date.now()) + 50);
-    const paris = q.options.find((o) => o.text === 'Paris')!.id;
+    const paris = q.interaction.choices.find((o) => o.text === 'Paris')!.id;
     for (const p of players) p.emit('player:submit', { pin, questionIndex: 0, answer: paris });
     return Promise.all(reveals);
   }
@@ -633,7 +637,7 @@ export function roomTests(ctx: GameContext): void {
       const q = await starts[0];
       await settle(Math.max(0, q.startedAt - Date.now()) + 50);
       answers.forEach(([p, text]) => {
-        const option = q.options.find((o) => o.text === text)!.id;
+        const option = q.interaction.choices.find((o) => o.text === text)!.id;
         p.emit('player:submit', { pin, questionIndex: 0, answer: option });
       });
       return (await Promise.all(reveals)).map((r) => r.yourResult?.points ?? 0);

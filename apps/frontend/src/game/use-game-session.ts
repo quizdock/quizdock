@@ -49,6 +49,7 @@ import {
   refusalOf,
   loadPlayerSession,
 } from './game-client';
+import { holdPage } from './page-version';
 import { getLocalUser } from '../auth/auth-context';
 
 export type LiveRole = 'host' | 'spectator' | 'player';
@@ -710,6 +711,12 @@ export function useGameSession(pin: string, role: LiveRole, opts: { follow?: boo
       s.off('connect', onConnect);
     };
   }, [pin, role, follow]);
+
+  // An answer kept while the connection is down would be lost with the page.
+  useEffect(() => {
+    holdPage(view.answerPending);
+    return () => holdPage(false);
+  }, [view.answerPending]);
 
   /** Joueur : à appeler après un `player:join` réussi pour quitter `no-session`. */
   const markJoined = () => {

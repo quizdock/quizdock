@@ -180,7 +180,7 @@ async function bots(pin) {
 
 /** A plausible answer: mostly right-looking, never all the same. */
 function answerTo(q, i) {
-  const ids = (q.options ?? []).map((o) => o.id);
+  const ids = q.interaction.choices.map((c) => c.id);
   switch (q.type) {
     case 'numeric':
       return [330, 324, 300, 350, 5137, 5000, 101][i % 7];

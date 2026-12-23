@@ -5,7 +5,7 @@ import { GameService } from './game.service';
 import { answerStats } from './player-stats';
 import type { RankedPlayer } from './results';
 import { isGraded } from './live-question';
-import { buildRevealCommon } from './reveal';
+import { tallyOf } from './reveal';
 import type { AnswerRecord, GameMeta, QuestionHintStats, QuizSnapshot } from './game.types';
 
 /**
@@ -206,7 +206,7 @@ export class SessionArchiveService {
     };
   }
 
-  /** Agrégat par question : réussite, distribution (réutilise `buildRevealCommon`). */
+  /** Agrégat par question : réussite, distribution (réutilise `tallyOf`). */
   private buildQuestionStats(
     snapshot: QuizSnapshot,
     answersByIndex: Map<number, Map<string, AnswerRecord>>,
@@ -216,7 +216,7 @@ export class SessionArchiveService {
       const recs = [...(answersByIndex.get(q.orderIndex)?.values() ?? [])];
       const correct = recs.filter((r) => r.isCorrect).length;
       const totalMs = recs.reduce((sum, r) => sum + r.tMs, 0);
-      const { distribution } = buildRevealCommon(q, recs);
+      const tally = tallyOf(q, recs);
       return {
         stepId: q.id,
         orderIndex: q.orderIndex,
@@ -224,7 +224,11 @@ export class SessionArchiveService {
         answerCount: recs.length,
         successRate: new Prisma.Decimal(recs.length > 0 ? correct / recs.length : 0),
         avgResponseMs: recs.length > 0 ? Math.round(totalMs / recs.length) : null,
-        distribution: distribution as Prisma.InputJsonValue,
+        // By value where they are counted (an option), else by right and wrong.
+        distribution: tally.counts ?? {
+          correct: tally.right,
+          incorrect: tally.answered - tally.right,
+        },
         hints: (hintStatsOf(q, recs, hintsAt) as Prisma.InputJsonValue | null) ?? Prisma.JsonNull,
       };
     });

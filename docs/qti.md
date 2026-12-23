@@ -115,8 +115,8 @@ these fields has them read from its question (`liveOf`).
 - **An answer that does not fit the question is refused** (`answer:ack`, reason `unknown`), not counted as wrong: an
   unknown choice, a text for a number, half a pair. The participant may still answer.
 - **The engine names no interaction**: the tests play a match from its item alone, over sockets, to the reveal.
-- `options`, `multiSelect`, `correctOptionIds`, `correctValue` and `distribution` are sent beside them, and are what
-  the screens read.
+- **The snapshot keeps the options and the key as rows too**, for a release from before the items to read after a
+  rollback; no message carries them.
 
 ## Grading
 
@@ -180,5 +180,6 @@ its own, is in the item's `text`.
 **On the screens**, a question is drawn from its `interaction`, never from its type. `game/live-interactions.tsx`
 (frontend) holds one entry per QTI kind (`choice`, `order`, `textEntry`): the phone's control, the answers while the
 question runs, the reveal on each screen. A kind without an entry (a match, a hotspot) says on every screen that it
-is not supported, and the game goes on. *N found it* counts people, from the reveal's `tally`. The editor's previews
+is not supported, and the game goes on. *N found it* and each choice's
+share count people, from the reveal's `tally`: with several right answers, the shares may add up to more than 100 %. The editor's previews
 build the same payload from the question being written (`answer-mode-model.ts`).

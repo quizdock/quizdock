@@ -4,7 +4,6 @@ import type {
   OptionColor,
   OptionShape,
   PointsMode,
-  PublicOption,
   QuestionScoring,
   QuestionStartPayload,
   QuestionType,
@@ -368,8 +367,8 @@ export function buildSlideShow(
 
 /**
  * Construit le payload public `question:start` (contrat §9) par **allowlist stricte**
- * (anti-triche §7) : on ne recopie QUE `{id,text,color,shape,media}` des options —
- * jamais `isCorrect`/`correctOrderIndex`, ni la cible numérique/réponses texte.
+ * (anti-triche §7) : on ne recopie QUE l'interaction, vue du candidat — jamais
+ * `correct`, l'item, les options du snapshot, ni la cible numérique/réponses texte.
  * Le secret ne fuit pas par oubli de suppression : il n'est jamais ajouté.
  */
 export function buildQuestionStart(
@@ -382,16 +381,6 @@ export function buildQuestionStart(
   /** `startedAt − mediaStartAt`, null when the question plays nothing (see `GameMeta`). */
   mediaLeadMs: number | null,
 ): QuestionStartPayload {
-  const hasOptions = question.options.length > 0;
-  const options: PublicOption[] | undefined = hasOptions
-    ? question.options.map((o) => ({
-        id: o.id,
-        text: o.text,
-        color: o.color,
-        shape: o.shape,
-        media: o.media,
-      }))
-    : undefined;
   return {
     questionIndex,
     type: question.type,
@@ -399,8 +388,6 @@ export function buildQuestionStart(
     prompt: question.prompt,
     media: question.media,
     ...(questionHasSound(question) ? { audioTarget: target } : {}),
-    options,
-    ...(question.multiSelect ? { multiSelect: true } : {}),
     timeLimitS: question.timeLimitS,
     basePoints: question.basePoints,
     scoring: question.scoring ?? 'standard',
