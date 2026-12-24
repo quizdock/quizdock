@@ -1,6 +1,7 @@
 import { createZodDto } from 'nestjs-zod';
 import { BUILTIN_THEMES } from '@quiz-dock/contracts';
 import { z } from 'zod';
+import { QTI_CHANGES, QTI_LEFT_REASONS } from '../../qti/item-import';
 import { KAHOOT_SKIP_REASONS } from '../portable/kahoot-spreadsheet';
 
 /** Représentation d'un quiz exposée par l'API (§2.2). */
@@ -41,22 +42,54 @@ export const quizSchema = z.object({
 
 export class QuizDto extends createZodDto(quizSchema) {}
 
-/** A quiz just imported; from a Kahoot sheet, with what became of each row. */
+const kahootReportSchema = z.object({
+  source: z.literal('kahoot'),
+  converted: z.number().int(),
+  incomplete: z.array(z.number().int()),
+  skipped: z.array(
+    z.object({
+      row: z.number().int(),
+      reason: z.enum(KAHOOT_SKIP_REASONS),
+    }),
+  ),
+});
+
+const qtiReportSchema = z.object({
+  source: z.literal('qti'),
+  converted: z.number().int(),
+  /** Questions that still lack something, by their place in the quiz (1, 2…). */
+  incomplete: z.array(z.number().int()),
+  /** Questions graded otherwise than in the file, and how. */
+  simplified: z.array(
+    z.object({
+      /** The question's, to open it; `question` was its place in the quiz (1, 2…). */
+      id: z.string(),
+      question: z.number().int(),
+      prompt: z.string(),
+      changes: z.array(
+        z.object({
+          code: z.enum(QTI_CHANGES),
+          answer: z.string().optional(),
+          percent: z.number().int().optional(),
+        }),
+      ),
+    }),
+  ),
+  /** Items left out, by the title the file gives them, and why. */
+  left: z.array(
+    z.object({
+      title: z.string(),
+      reason: z.enum(QTI_LEFT_REASONS),
+      /** Its interaction's QTI name, when QuizDock has none for it. */
+      interaction: z.string().optional(),
+    }),
+  ),
+});
+
+/** A quiz just imported; from a Kahoot sheet or a QTI package, with what became of each part. */
 export class QuizImportDto extends createZodDto(
   quizSchema.extend({
-    importReport: z
-      .object({
-        source: z.literal('kahoot'),
-        converted: z.number().int(),
-        incomplete: z.array(z.number().int()),
-        skipped: z.array(
-          z.object({
-            row: z.number().int(),
-            reason: z.enum(KAHOOT_SKIP_REASONS),
-          }),
-        ),
-      })
-      .optional(),
+    importReport: z.discriminatedUnion('source', [kahootReportSchema, qtiReportSchema]).optional(),
     /** What the import gave up, as domain codes (`theme.unknown`, `theme.fallback`). */
     importWarnings: z.array(z.string()).optional(),
   }),

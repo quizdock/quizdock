@@ -86,11 +86,24 @@ export async function quizImport(
   }
   out.line(`Imported "${quiz.title}" (${quiz.id}) as a draft of ${user.displayName}.`);
   if (quiz.importReport) {
-    out.line(`Kahoot: ${quiz.importReport.converted} questions converted.`);
-    if (quiz.importReport.incomplete.length)
-      out.line(`To complete before publishing: rows ${quiz.importReport.incomplete.join(', ')}`);
-    for (const skipped of quiz.importReport.skipped)
-      out.line(`Skipped row ${skipped.row}: ${skipped.reason}`);
+    const report = quiz.importReport;
+    const kahoot = report.source === 'kahoot';
+    out.line(`${kahoot ? 'Kahoot' : 'QTI'}: ${report.converted} questions converted.`);
+    if (report.incomplete.length) {
+      const where = kahoot ? 'rows' : 'questions';
+      out.line(`To complete before publishing: ${where} ${report.incomplete.join(', ')}`);
+    }
+    if (report.source === 'kahoot') {
+      for (const skipped of report.skipped)
+        out.line(`Skipped row ${skipped.row}: ${skipped.reason}`);
+    } else {
+      for (const { question, changes } of report.simplified)
+        out.line(
+          `Question ${question}, graded otherwise: ${changes.map((c) => c.code).join(', ')}`,
+        );
+      for (const { title, reason, interaction } of report.left)
+        out.line(`Left out "${title}": ${interaction ?? reason}`);
+    }
   }
 }
 

@@ -135,6 +135,30 @@ these fields has them read from its question (`liveOf`).
 Parsed items are kept by their XML (256 at most, the oldest dropped first): a question is parsed once, not once per
 answer.
 
+## Importing a package
+
+The *Import* button, the operator's CLI and the administration take a QTI 3 package (a zip with its
+`imsmanifest.xml`, at its root or one folder down) or a lone item (`.xml`). `quizzes/portable/qti-package.ts` opens it:
+the items in the order of its test, then the others in the manifest's. `qti/item-import.ts` reads each one into an
+ordinary question; it is then edited, exported and played like any other, and nothing of the original item is kept.
+
+- **How an item grades is found by grading it**, not by reading its rules, which take many forms: the engine scores
+  the same answers on the item and on the question it would become. Equal, nothing is said; otherwise the nearest of
+  QuizDock's gradings is taken and the report says what changed. A grading the engine cannot read (another tool's own
+  template) leaves the key the item gives, said too.
+- **What cannot be asked as it is is left out**, named in the report with its reason (`QTI_LEFT_REASONS`): an
+  interaction QuizDock does not have, several in one item, a formula, a table, values drawn at random, a sound or a
+  video, a picture missing from the package.
+- **Its content becomes Markdown**: paragraphs, bold, italics, lists, code; digits above or below the line become the
+  Unicode ones. One feedback for the whole item is the explanation; feedback by answer is dropped.
+- **Choices to shuffle are shuffled once**, the same way at each import: QuizDock shows choices in their order, and the
+  right one often comes first in such files. An order given in the right one is turned.
+- **A typed text** is compared QuizDock's way, the case and the accents ignored, whatever the item says.
+- **The file is not trusted**: the archive limits of any import, no DTD, no address outside the package, each picture
+  checked by its content. With no item to import, the file is refused with the list of reasons.
+
+Tried on 1EdTech's public QTI 3 packages (not shipped: their licence does not allow it).
+
 ## Custom operators
 
 QTI does not say how QuizDock compares texts. Two `qti-custom-operator`s, under QuizDock's classes, say it:
