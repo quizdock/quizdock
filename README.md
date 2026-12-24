@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/xxxxx-man99999/Quiz-dock-OUST-Version/feat/oust-english-cloud-branding/apps/frontend/public/branding/logo.svg" width="220" alt="QuizDock" />
+  <img src="https://raw.githubusercontent.com/xxxxx-man99999/Quiz-dock-OUST-Version/main/apps/frontend/public/branding/logo.svg" width="220" alt="QuizDock" />
 </p>
 
 <h1 align="center">QuizDock</h1>
