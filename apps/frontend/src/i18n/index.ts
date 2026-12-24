@@ -1,58 +1,36 @@
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { type AppLang, namespaces, resolveLang, supportedLngs } from './languages';
-/**
- * i18n — dictionnaire 100 % côté front (le backend n'émet que des codes, cf.
- * ADR 0001).
- *
- * **La langue de l'instance par défaut**, fixée via `APP_LANG` (.env → `config.js`
- * → `window.__APP_CONFIG__.lang`, comme `APP_NAME`). Pas de détection navigateur.
- * Un animateur peut choisir la sienne pour ses écrans, et les écrans du public
- * parlent la langue du quiz ou celle choisie pour le salon (#209,
- * `interface-language.ts`). Langues fournies : `en` (défaut), `fr`, `es`, `zh` (chinois simplifié),
- * `zh-TW` (chinois traditionnel), `tr` (turc), `de`, `hi`, `it`, `ja`, `pl`, `ru`, `pt-PT`, `pt-BR`, `cs`. Vocabulaire et arbitrages : `GLOSSARY.md`.
- *
- * Chaque langue est un fichier à part, chargé à la demande (audit E16) : le
- * navigateur ne télécharge que celle de l'instance, et l'anglais pour une clé qui
- * manquerait, au lieu de toutes. `loadLanguages()` les charge avant le premier
- * rendu (`main.tsx`, et le setup des tests) : `t()` reste alors synchrone.
- */
-const files = import.meta.glob<{ default: Record<string, unknown> }>('./locales/*/*.json');
 
 export { namespaces, resolveLang, supportedLngs, type AppLang, type Namespace } from './languages';
 
 const DEFAULT_LANG: AppLang = 'en';
 export const defaultNS = 'common';
+const files = import.meta.glob<{ default: Record<string, unknown> }>('./locales/en/*.json');
 
 void i18next.use(initReactI18next).init({
-  // Filled by `loadLanguages`, before the first render.
   resources: {},
-  lng: resolveLang(),
+  lng: DEFAULT_LANG,
   fallbackLng: DEFAULT_LANG,
-  supportedLngs: [...supportedLngs],
-  // `zh-TW` ne doit PAS retomber sur `zh` (simplifié) avant `en` : sans ceci
-  // i18next résout zh-TW → zh → en, et une clé manquante s'affiche en simplifié.
+  supportedLngs: ['en'],
   load: 'currentOnly',
   defaultNS,
   ns: [...namespaces],
-  interpolation: { escapeValue: false }, // React échappe déjà
-  react: { useSuspense: false }, // chargées avant le rendu → pas de Suspense
+  interpolation: { escapeValue: false },
+  react: { useSuspense: false },
 });
 
-// The page says its language, for screen readers and the browser (index.html carries the default).
-if (typeof document !== 'undefined') document.documentElement.lang = resolveLang();
+if (typeof document !== 'undefined') {
+  document.documentElement.lang = 'en';
+  document.documentElement.dir = 'ltr';
+}
 
-/** Loads the instance's language, and English for a key it would miss, into i18next. */
+/** Load the English interface dictionaries before the first render. */
 export async function loadLanguages(): Promise<void> {
-  const langs = [...new Set([resolveLang(), DEFAULT_LANG])];
-  await Promise.all(
-    langs.flatMap((lang) =>
-      namespaces.map(async (ns) => {
-        const { default: bundle } = await files[`./locales/${lang}/${ns}.json`]();
-        i18next.addResourceBundle(lang, ns, bundle, true, true);
-      }),
-    ),
-  );
+  await Promise.all(namespaces.map(async (ns) => {
+    const { default: bundle } = await files[`./locales/en/${ns}.json`]();
+    i18next.addResourceBundle('en', ns, bundle, true, true);
+  }));
 }
 
 export default i18next;
