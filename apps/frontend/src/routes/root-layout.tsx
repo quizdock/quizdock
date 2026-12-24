@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppNav } from '@/components/app-nav';
 import { BrandLogo } from '@/components/brand-logo';
+import { DemoBanner } from '@/components/demo-banner';
 import { useAuth } from '../auth/auth-context';
 import { useInterfaceLanguage } from '../i18n/interface-language';
 import { usePersonalLanguage } from '@/lib/personal-language';
@@ -155,14 +156,7 @@ export function RootLayout() {
           )}
         </div>
       </header>
-      {demo ? (
-        <p
-          role="note"
-          className="bg-warning/15 text-warning-text border-b px-6 py-1.5 text-center text-xs"
-        >
-          {t('common:demo.banner', { user: demo.user })}
-        </p>
-      ) : null}
+      {demo ? <DemoBanner user={demo.user} /> : null}
       {/* The whole width, up to a cap for UHD screens (index.css). Pages fill it;
           only the ones that would look lost in it narrow themselves (see `content-*`).
           A participant's page gets the whole viewport under the header: a question's
