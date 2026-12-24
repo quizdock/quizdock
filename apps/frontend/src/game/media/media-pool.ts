@@ -118,7 +118,11 @@ function playable(el: HTMLMediaElement): Promise<void> {
 const dedicated: Partial<Record<'video' | 'audio', HTMLMediaElement>> = {};
 const inUse = new WeakSet<HTMLMediaElement>();
 
-/** A tenth of a second of silence (8 kHz, 8-bit mono WAV): something real to start in the gesture. */
+/**
+ * A tenth of a second of silence (8 kHz, 8-bit mono WAV): something real to start
+ * in the gesture. A blob, not a `data:` URL: the pages' policy (`media-src`)
+ * refuses the latter. Made once a page, so never revoked.
+ */
 function silence(): string {
   const samples = 800;
   const bytes = new Uint8Array(44 + samples);
@@ -138,7 +142,7 @@ function silence(): string {
   ascii(36, 'data');
   view.setUint32(40, samples, true);
   bytes.fill(128, 44); // 8-bit silence sits in the middle
-  return `data:audio/wav;base64,${btoa(String.fromCharCode(...bytes))}`;
+  return URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
 }
 
 /**
@@ -152,6 +156,7 @@ export function mediaElementsClaimed(): boolean {
 
 /** Makes the phone's two elements and starts them on silence. Call it inside the click. */
 export function claimMediaElements(): void {
+  if (mediaElementsClaimed()) return;
   const src = silence();
   for (const tag of ['audio', 'video'] as const) {
     if (dedicated[tag]) continue;
