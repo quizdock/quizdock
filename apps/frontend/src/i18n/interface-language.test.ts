@@ -3,20 +3,19 @@ import { afterEach, describe, expect, it } from 'vitest';
 import './index';
 import { setInterfaceLanguage } from './interface-language';
 
-describe('the interface language (#209)', () => {
+describe('the OUST interface language', () => {
   afterEach(() => setInterfaceLanguage(null));
 
-  it('switches to a language the app speaks, loading it first, and back', async () => {
+  it('keeps English when a different language is requested', async () => {
     await setInterfaceLanguage('tr-TR');
-    expect(i18next.language).toBe('tr');
-    expect(document.documentElement.lang).toBe('tr');
+    expect(i18next.language).toBe('en');
+    expect(document.documentElement.lang).toBe('en');
+    expect(document.documentElement.dir).toBe('ltr');
     expect(i18next.t('live:control.start')).not.toBe('control.start');
-    await setInterfaceLanguage(null);
-    expect(i18next.language).toBe('fr'); // tests pin the instance to French
   });
 
-  it("falls back to the instance's for a language the app does not speak", async () => {
+  it('also keeps English for unsupported languages', async () => {
     await setInterfaceLanguage('ko');
-    expect(i18next.language).toBe('fr');
+    expect(i18next.language).toBe('en');
   });
 });
