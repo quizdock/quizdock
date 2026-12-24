@@ -137,15 +137,20 @@ answer.
 
 ## Importing a package
 
-The *Import* button, the operator's CLI and the administration take a QTI 3 package (a zip with its
-`imsmanifest.xml`, at its root or one folder down) or a lone item (`.xml`). `quizzes/portable/qti-package.ts` opens it:
+The *Import* button, the operator's CLI and the administration take a QTI package (a zip with its
+`imsmanifest.xml`, at its root or one folder down) or a lone item (`.xml`), in QTI 3, 2.2 or 2.1. `quizzes/portable/qti-package.ts` opens it:
 the items in the order of its test, then the others in the manifest's. `qti/item-import.ts` reads each one into an
 ordinary question; it is then edited, exported and played like any other, and nothing of the original item is kept.
 
+- **QTI 2.1 and 2.2 are brought to QTI 3 first** (`qti/qti2.ts`): the elements and attributes are renamed, the
+  standard templates pointed at QTI 3's, the texts left as they are; the rest of the import knows QTI 3 alone. QTI
+  1.2 is another model: the file is refused and the message says which versions to export.
 - **How an item grades is found by grading it**, not by reading its rules, which take many forms: the engine scores
   the same answers on the item and on the question it would become. Equal, nothing is said; otherwise the nearest of
   QuizDock's gradings is taken and the report says what changed. A grading the engine cannot read (another tool's own
   template) leaves the key the item gives, said too.
+- **The engine is given only what grades an item**: its declarations, its choices' names, its rules. A feedback, a
+  style or an attribute it would refuse is no reason to lose a question.
 - **What cannot be asked as it is is left out**, named in the report with its reason (`QTI_LEFT_REASONS`): an
   interaction QuizDock does not have, several in one item, a formula, a table, values drawn at random, a sound or a
   video, a picture missing from the package.
@@ -157,7 +162,9 @@ ordinary question; it is then edited, exported and played like any other, and no
 - **The file is not trusted**: the archive limits of any import, no DTD, no address outside the package, each picture
   checked by its content. With no item to import, the file is refused with the list of reasons.
 
-Tried on 1EdTech's public QTI 3 packages (not shipped: their licence does not allow it).
+Tried on 1EdTech's public QTI 3 packages, on its 2.2 examples (56 of 57 give the question their official QTI 3
+version gives, the last one differs between the two) and on a 2.1 test written by the ONYX editor. None is shipped:
+their licence does not allow it.
 
 ## Custom operators
 

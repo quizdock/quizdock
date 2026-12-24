@@ -149,6 +149,22 @@ describe('another tool’s item as a question', () => {
     expect(left(item({ body, processing: own }))).toBe('no_answer');
   });
 
+  it('what the engine would refuse of its feedback or its look does not lose the question', () => {
+    const read = imported(
+      item({
+        key: correct('B'),
+        body: `<p class="own" data-x="1">Look</p>${choices(CITIES, 'max-choices="1" data-own="x"')}`,
+        // As ONYX writes them: a feedback shown by a boolean.
+        before:
+          '<qti-outcome-declaration identifier="F" cardinality="single" base-type="boolean"/>',
+        after:
+          '<qti-modal-feedback outcome-identifier="F" identifier="true" show-hide="show">Well done.</qti-modal-feedback>',
+      }),
+    );
+    expect(right(read)).toEqual(['Lyon']);
+    expect(read).toMatchObject({ changes: [], explanation: 'Well done.' });
+  });
+
   it('choices the item shuffles are shuffled once, the same way each time, the fixed ones left', () => {
     const texts = { A: 'a', B: 'b', C: 'c', D: 'd', E: 'e', F: 'f' };
     const xml = item({

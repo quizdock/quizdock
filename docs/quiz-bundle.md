@@ -54,7 +54,7 @@ Contributors changing the bundle schema or a content schema run
   click on a store's quiz, a zip uploaded twice) opens the quiz it made the
   first time, as long as its owner has not changed it; once changed, or
   archived, the file makes a fresh draft.
-- **From another tool** — a QTI 3 package or item imports as is ([qti.md](./qti.md#importing-a-package)); so does a Kahoot spreadsheet (`.xlsx`), through the
+- **From another tool** — a QTI package or item (3, 2.2, 2.1) imports as is ([qti.md](./qti.md#importing-a-package)); so does a Kahoot spreadsheet (`.xlsx`), through the
   same *Import*. Anything else: a chatbot prompt writes the `quiz.json` from a PDF,
   screenshots or a spreadsheet
   ([import a quiz](https://quizdock.github.io/docs/host/import-a-quiz/)); an assistant

@@ -11,6 +11,7 @@ import {
   type QtiLeftReason,
 } from '../../qti/item-import';
 import type { ItemPicture } from '../../qti/item-markdown';
+import { isQti1, isQti2, toQti3 } from '../../qti/qti2';
 import {
   childNamed,
   descendants,
@@ -23,9 +24,9 @@ import { type ArchiveLimits, readArchive } from './bundle-archive';
 import { BUNDLE_FORMAT, type QuestionBundleItem, type QuizBundle } from './quiz-bundle.schema';
 
 /**
- * A QTI 3 content package (a zip with its `imsmanifest.xml`), or one item alone, as a
+ * A QTI content package (a zip with its `imsmanifest.xml`), or one item alone, as a
  * bundle to import (SPECIFICATIONS-ANSWER-MODEL §8 quater, 4b), with what became of each
- * of its items.
+ * of its items. QTI 2.1 and 2.2 are brought to QTI 3 first.
  */
 
 export interface QtiImportReport {
@@ -42,8 +43,10 @@ export interface QtiImportReport {
 const MANIFEST = 'imsmanifest.xml';
 /** The pictures a question may hold; anything else in the package is passed over. */
 const PICTURE = /\.(png|jpe?g|gif|webp|avif)$/i;
-const ITEM_TYPE = /^imsqti_item_xmlv3p\d+$/;
-const TEST_TYPE = /^imsqti_test_xmlv3p\d+$/;
+/** Resource types, of QTI 3 and of 2.x (`assessment` for a test in some 2.1 packages). */
+const ITEM_TYPE = /^imsqti_(?:apip)?item_xmlv[23]p\d+/;
+const TEST_TYPE = /^imsqti_(?:test|assessment)_xmlv[23]p\d+/;
+const QTI1_TYPE = /^imsqti_xmlv1p\d+/;
 const ITEMS_MAX = 500;
 
 interface Source {
@@ -213,6 +216,9 @@ const nameOf = (originalname: string | undefined) =>
     ?.replace(/\.[^.]+$/, '')
     .trim();
 
+/** A document as QTI 3, whichever of 2.1, 2.2 and 3 it is written in. */
+const xmlOf = (bytes: Uint8Array) => toQti3(strFromU8(bytes));
+
 /** The package's items in the order of its test, then the others in the manifest's. */
 function openPackage(files: Record<string, Uint8Array>, manifestPath: string): Source {
   const manifest = readXml(strFromU8(files[manifestPath]));
@@ -226,15 +232,18 @@ function openPackage(files: Record<string, Uint8Array>, manifestPath: string): S
       .map((r) => at(r.attributes.href ?? ''))
       .filter((path): path is string => path !== null && !!files[path]);
   const [testPath] = ofType(TEST_TYPE);
-  const test = testPath ? readXml(strFromU8(files[testPath])) : null;
+  const test = testPath ? readXml(xmlOf(files[testPath])) : null;
   const inTest = (test ? descendants(test) : [])
     .filter((e) => e.name === 'qti-assessment-item-ref')
     .map((e) => resolve(testPath, e.attributes.href ?? ''))
     .filter((path): path is string => path !== null && !!files[path]);
   const paths = [...new Set([...inTest, ...ofType(ITEM_TYPE)])];
+  if (paths.length === 0 && resources.some((r) => QTI1_TYPE.test(r.attributes.type ?? ''))) {
+    throw new BadRequestException('import.qti_version');
+  }
   return {
     title: test?.attributes.title?.trim() || titleIn(manifest),
-    items: paths.map((path) => ({ path, xml: strFromU8(files[path]) })),
+    items: paths.map((path) => ({ path, xml: xmlOf(files[path]) })),
     files,
   };
 }
@@ -272,8 +281,10 @@ function sourceOf(buffer: Buffer, limits: ArchiveLimits): Source | null {
   if (buffer.length < 4) return null;
   if (buffer.readUInt32LE(0) !== 0x04034b50) {
     const xml = buffer.toString('utf8');
-    if (!/^\uFEFF?\s*</.test(xml) || !xml.includes('qti-assessment-item')) return null;
-    return { title: '', items: [{ path: 'item.xml', xml }], files: {} };
+    if (!/^\uFEFF?\s*</.test(xml)) return null;
+    if (isQti1(xml)) throw new BadRequestException('import.qti_version');
+    if (!isQti2(xml) && !xml.includes('qti-assessment-item')) return null;
+    return { title: '', items: [{ path: 'item.xml', xml: toQti3(xml) }], files: {} };
   }
   const names: string[] = [];
   const files = readArchive(

@@ -328,7 +328,7 @@ today's questions.
 |---|---|---|
 | 4a | **Done** (2026-12-24). One entry per interaction: contracts, server, editor | nothing |
 | 4b | **Done** (2026-12-24). Import of a QTI 3 package, its report | the import |
-| 4c | Import of QTI 2.1 and 2.2 | more files accepted |
+| 4c | **Done** (2026-12-24). Import of QTI 2.1 and 2.2 | more files accepted |
 | 4d | Export as a QTI 3 package | the export's choice |
 
 The report and the export's choice are shown as a mock before they are built.

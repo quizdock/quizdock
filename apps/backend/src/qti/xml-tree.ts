@@ -69,3 +69,14 @@ export const childNamed = (e: XmlElement | undefined, name: string): XmlElement 
 /** All the text under an element, its spaces collapsed. */
 export const plainText = (e: XmlNode | undefined): string =>
   e === undefined ? '' : typeof e === 'string' ? e : e.children.map(plainText).join('');
+
+const escaped = (text: string) =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** An element written back as XML. */
+export const writeXml = (node: XmlNode): string =>
+  isElement(node)
+    ? `<${node.name}${Object.entries(node.attributes)
+        .map(([name, value]) => ` ${name}="${escaped(value)}"`)
+        .join('')}>${node.children.map(writeXml).join('')}</${node.name}>`
+    : escaped(node);
