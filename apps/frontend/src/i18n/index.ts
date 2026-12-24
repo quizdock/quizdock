@@ -1,6 +1,6 @@
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import { type AppLang, namespaces, supportedLngs } from './languages';
+import { type AppLang, namespaces, resolveLang, supportedLngs } from './languages';
 
 export { namespaces, resolveLang, supportedLngs, type AppLang, type Namespace } from './languages';
 
