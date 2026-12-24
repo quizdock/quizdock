@@ -60,6 +60,12 @@ function expectedKeys(
 describe('locale keys', () => {
   const reference = resources.en as Record<string, unknown>;
 
+  it('every shipped language has a file for each namespace', () => {
+    for (const lang of supportedLngs) {
+      for (const ns of namespaces) expect(resources[lang][ns], `${lang}/${ns}`).toBeDefined();
+    }
+  });
+
   for (const lang of supportedLngs) {
     if (lang === 'en') continue;
     it(`${lang} has no key en lacks`, () => {

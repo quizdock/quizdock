@@ -27,10 +27,12 @@ if (typeof document !== 'undefined') {
 
 /** Load the English interface dictionaries before the first render. */
 export async function loadLanguages(): Promise<void> {
-  await Promise.all(namespaces.map(async (ns) => {
-    const { default: bundle } = await files[`./locales/en/${ns}.json`]();
-    i18next.addResourceBundle('en', ns, bundle, true, true);
-  }));
+  await Promise.all(
+    namespaces.map(async (ns) => {
+      const { default: bundle } = await files[`./locales/en/${ns}.json`]();
+      i18next.addResourceBundle('en', ns, bundle, true, true);
+    }),
+  );
 }
 
 export default i18next;
