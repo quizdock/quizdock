@@ -46,6 +46,11 @@ export interface CandidateInteraction {
   choices: CandidateChoice[];
   /** The picture it is answered on (a hotspot's); none for an interaction without one. */
   picture?: { src: string; width: number; height: number; alt: string };
+  /**
+   * What its element says besides, by QTI's own attribute names (a slider's `lower-bound`):
+   * what its screens need of the fields it alone has. Absent when there is nothing.
+   */
+  settings?: Record<string, string>;
 }
 
 /**
