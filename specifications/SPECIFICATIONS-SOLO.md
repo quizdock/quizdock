@@ -30,7 +30,7 @@ Status: **draft**, built on a branch.
 ### 1.1 Offered on the home page
 
 - **The instance's choice**: `SOLO_LISTING=listed` (default `unlisted`, every image). Back to `unlisted`, the list
-  empties and a visitor can start none. A public demo (`DEMO_MODE`) always lists, and offers six of its samples.
+  empties and a visitor can start none. A public demo (`DEMO_MODE`) always lists, and offers all of its samples.
 - **The host's choice, quiz by quiz**: *Offer it on the home page, to play alone* in the quiz settings (*Sharing*
   tab), off by default (`quiz.solo_listed`). Only a `ready` quiz with a question is listed. It never travels in a
   bundle.
@@ -38,7 +38,7 @@ Status: **draft**, built on a branch.
   the instance allows participants without one (`ALLOW_ANONYMOUS_PARTICIPANTS`).
 - **On the home page**, under the open lobbies (renamed *Live lobbies*, with a line saying a host leads them): *Play
   alone*, a line saying it is at one's own pace with nothing kept, then a card per quiz (cover, title, questions,
-  length, language, *Play*). A card leads to `/play/<quizId>`: the quiz, the nickname when no account names the
+  length, language, *Play*): six at first, then *Load more*, in a frame that scrolls. A card leads to `/play/<quizId>`: the quiz, the nickname when no account names the
   player, and *Play*, whose tap also lets the device play the quiz's sound.
 - **The room is the quiz owner's**, out of their games in progress like any solo room. Starts are limited per address
   (20 a minute).

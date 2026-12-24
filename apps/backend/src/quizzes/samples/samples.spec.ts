@@ -7,7 +7,6 @@ import {
 } from '@quiz-dock/contracts';
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { DEMO_SOLO_SAMPLES } from '../../demo/demo.config';
 import { publicationMaxBytes } from '../portable/quiz-publication.service';
 import { slugSchema, tagSchema } from '../portable/quiz-bundle.schema';
 import { collectMediaPaths, fromBundle } from '../portable/quiz-bundle';
@@ -52,9 +51,12 @@ describe('the shipped samples', () => {
     ]);
   });
 
-  it('has those a public demo offers to play alone', () => {
-    const keys = samples.map((s) => s.key);
-    expect(DEMO_SOLO_SAMPLES.filter((key) => !keys.includes(key))).toEqual([]);
+  it('each has a cover, the picture its first slide opens on', () => {
+    for (const { key, manifest } of samples) {
+      const { cover } = manifest.quiz as { cover?: string | null };
+      expect([key, cover]).toEqual([key, stepsOf(manifest)[0].background?.image]);
+      expect(cover).toBeTruthy();
+    }
   });
 
   describe.each(samples.map((s) => [s.key, s] as const))('%s', (_key, sample) => {

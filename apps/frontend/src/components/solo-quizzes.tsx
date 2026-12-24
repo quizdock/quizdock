@@ -1,21 +1,29 @@
 import { Link } from '@tanstack/react-router';
-import { ListChecks, Play, UserRound } from 'lucide-react';
+import { ChevronDown, ListChecks, Play, UserRound } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGameControllerSolo } from '../api/generated/games/games';
 import type { SoloListingDtoQuizzesItem } from '../api/generated/model';
 import { mediaUrl } from '@/lib/media-url';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+
+/** How many quizzes show at first, and how many more each time. */
+const BATCH = 6;
 
 /**
  * The quizzes their hosts offer to play alone, under the open lobbies of the home
  * page (`SOLO_LISTING`, SPECIFICATIONS-SOLO): each one leads to `/play/$quizId`.
- * Nothing at all while the instance lists none, or none is offered.
+ * Nothing at all while the instance lists none, or none is offered. A long list comes
+ * by batches and scrolls in its own frame, for the page around it to stay in reach.
  */
 export function SoloQuizzes() {
   const { t } = useTranslation(['auth', 'dashboard']);
   const { data } = useGameControllerSolo({ query: { retry: false } });
   const quizzes = data?.status === 200 ? data.data.quizzes : [];
+  const [shown, setShown] = useState(BATCH);
   if (quizzes.length === 0) return null;
+  const left = quizzes.length - shown;
   return (
     <section
       className="content-md flex w-full flex-col gap-3 text-left"
@@ -28,13 +36,26 @@ export function SoloQuizzes() {
         </h2>
         <p className="text-muted-foreground text-sm">{t('landing.solo.intro')}</p>
       </div>
-      <ul className="grid gap-3 sm:grid-cols-2">
-        {quizzes.map((quiz) => (
+      {/* The margin and padding keep a card's focus ring whole inside the frame. */}
+      <ul className="-m-1 grid max-h-[60dvh] gap-3 overflow-y-auto p-1 sm:grid-cols-2">
+        {quizzes.slice(0, shown).map((quiz) => (
           <li key={quiz.id}>
             <SoloCard quiz={quiz} />
           </li>
         ))}
       </ul>
+      {left > 0 ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="self-center"
+          onClick={() => setShown(shown + BATCH)}
+        >
+          <ChevronDown className="size-4" />
+          {t('landing.solo.more', { left })}
+        </Button>
+      ) : null}
     </section>
   );
 }

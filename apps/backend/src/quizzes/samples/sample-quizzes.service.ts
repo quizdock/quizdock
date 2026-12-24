@@ -46,11 +46,11 @@ export class SampleQuizzesService implements OnApplicationBootstrap {
 
   /**
    * Creates the sample quizzes for `ownerId` (status `ready`), in folder order.
-   * `soloListed`: the keys of those offered on the home page, to play alone.
+   * `soloListed`: offered on the home page, to play alone.
    */
   async createFor(
     ownerId: string,
-    { soloListed = [] }: { soloListed?: readonly string[] } = {},
+    { soloListed = false }: { soloListed?: boolean } = {},
   ): Promise<Quiz[]> {
     const created: Quiz[] = [];
     for (const sample of loadSamples()) {
@@ -62,7 +62,7 @@ export class SampleQuizzesService implements OnApplicationBootstrap {
       created.push(
         await this.prisma.quiz.update({
           where: { id: draft.id },
-          data: { status: QuizStatus.ready, soloListed: soloListed.includes(sample.key) },
+          data: { status: QuizStatus.ready, soloListed },
         }),
       );
     }

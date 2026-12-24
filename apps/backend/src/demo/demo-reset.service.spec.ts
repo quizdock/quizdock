@@ -3,7 +3,7 @@ import type { PrismaService } from '../prisma/prisma.service';
 import type { RedisService } from '../redis/redis.service';
 import type { SampleQuizzesService } from '../quizzes/samples/sample-quizzes.service';
 import type { HostSeatService } from '../users/host-seat.service';
-import { DEMO_RESET_MAX_DEFER_MS, DEMO_SOLO_SAMPLES } from './demo.config';
+import { DEMO_RESET_MAX_DEFER_MS } from './demo.config';
 import { DemoResetService } from './demo-reset.service';
 
 /** Redis with a few game hashes: `games` maps key → state. */
@@ -68,8 +68,8 @@ describe('DemoResetService', () => {
     );
     expect(seat.claim).not.toHaveBeenCalled();
     // A blank install, but not an empty bank: the samples, to present straight away.
-    // Some of them offered on the home page, to play alone.
-    expect(samples.createFor).toHaveBeenCalledWith(demoUser.id, { soloListed: DEMO_SOLO_SAMPLES });
+    // Each offered on the home page, to play alone.
+    expect(samples.createFor).toHaveBeenCalledWith(demoUser.id, { soloListed: true });
   });
 
   it('the shared host keeps the quizzes it has: the samples come only into an empty bank', async () => {
