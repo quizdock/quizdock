@@ -3,6 +3,7 @@ import { useMediaQuery } from '@/lib/use-media-query';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import {
   MEDIA_TAIL_DEFAULT_S,
+  OPTIONS_MAX,
   TIME_LIMIT_BY_TYPE,
   type QuestionMedia,
   type QuestionCompletenessInput,
@@ -51,6 +52,7 @@ import {
   initialValues,
   newOption,
   rankPlaces,
+  scoringOf,
   useQuestionFormApi,
   withDefaults,
 } from './question-form-model';
@@ -288,11 +290,21 @@ export function QuestionForm({
     const now = capsOf({ type: next });
     const wasImages = capsOf({ type }).mediaOptions;
     // What was ticked is chosen again under the new rules: said, not silently lost.
-    setTicksCleared(options.some((o) => o.isCorrect) && now.graded && next !== type);
+    setTicksCleared(
+      options.some((o) => o.isCorrect) && now.fields.has('isCorrect') && next !== type,
+    );
     form.setFieldValue('type', next);
     // A time left at its type's default follows the new type's; one the author set stays.
     if (form.getFieldValue('timeLimitS') === TIME_LIMIT_BY_TYPE[type]) {
       form.setFieldValue('timeLimitS', TIME_LIMIT_BY_TYPE[next]);
+    }
+    // Its scoring starts as the type's does, where the one set is no choice of the author's.
+    const scoring = form.getFieldValue('scoring');
+    if (
+      scoring === scoringOf(type) ||
+      (scoring !== 'standard' && !scoringsFor(next, false).includes(scoring))
+    ) {
+      form.setFieldValue('scoring', scoringOf(next));
     }
     // What its interaction must not start without (a typed text: one line to fill).
     interactionEditor(now.interaction).starts?.(form, now);
@@ -311,8 +323,9 @@ export function QuestionForm({
       setOptions(now.options ? [newOption(0), newOption(1)] : options);
     } else {
       // The texts stay; what was right under the old rules is chosen again under the new ones.
+      // Those a type has no room for go.
       setOptions(
-        options.map((o, i) => ({
+        options.slice(0, now.maxOptions ?? OPTIONS_MAX).map((o, i) => ({
           ...o,
           isCorrect: false,
           correctOrderIndex: i,

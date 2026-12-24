@@ -17,11 +17,12 @@ export function interactionOf(
 ): LiveInteraction {
   const caps = capsOf({ type, multiSelect: several });
   const order = caps.fields.has('correctOrderIndex');
+  const pairs = caps.fields.has('match');
   return {
     // A type from elsewhere stands for an interaction of its name.
     kind: caps.interaction ?? type,
     responseId: 'RESPONSE',
-    cardinality: order ? 'ordered' : caps.severalRight ? 'multiple' : 'single',
+    cardinality: order ? 'ordered' : caps.severalRight || pairs ? 'multiple' : 'single',
     baseType: caps.baseType ?? 'identifier',
     maxChoices: order ? choices.length : caps.severalRight ? 0 : 1,
     choices: choices.map((c) => ({ text: '', ...c }) as LiveChoice),

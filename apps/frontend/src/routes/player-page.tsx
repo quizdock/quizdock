@@ -424,7 +424,14 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
     return (
       <AnswerControl
         question={question}
-        draft={{ selected, order, setOrder, typed: freeValue, setTyped: setFreeValue }}
+        draft={{
+          selected,
+          setSelected,
+          order,
+          setOrder,
+          typed: freeValue,
+          setTyped: setFreeValue,
+        }}
         onPick={onPick}
         submit={submit}
         remote={remote}
@@ -872,11 +879,15 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
           <p className="text-[1.5em] font-semibold">{t('player.pollThanks')}</p>
         ) : r ? (
           <div className="flex flex-col items-center gap-[0.5em]">
-            <ResultMark correct={r.correct} />
+            {/* A part of the answer right earned points: neither found nor missed. */}
+            {r.correct || !r.credit ? <ResultMark correct={r.correct} /> : null}
             <p
-              className={`text-[2em] font-bold ${r.correct ? 'text-success-text' : 'text-destructive'}`}
+              className={cn(
+                'text-[2em] font-bold',
+                r.correct ? 'text-success-text' : !r.credit && 'text-destructive',
+              )}
             >
-              {r.correct ? t('player.correct') : t('player.wrong')}
+              {t(r.correct ? 'player.correct' : r.credit ? 'player.partly' : 'player.wrong')}
             </p>
             <p className="text-[1.25em]">{t('player.points', { points: r.points })}</p>
             {r.hint ? (

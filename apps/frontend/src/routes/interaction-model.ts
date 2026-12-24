@@ -28,6 +28,7 @@ export interface OptionPayload {
   shape: (typeof OPTION_SHAPES)[number];
   isCorrect: boolean;
   correctOrderIndex?: number;
+  match?: string;
   struck?: true;
 }
 
@@ -96,6 +97,7 @@ function optionsPayload(
       shape: o.shape as OptionPayload['shape'],
       isCorrect: o.isCorrect,
       correctOrderIndex: ranked ? o.correctOrderIndex : undefined,
+      match: (caps.fields.has('match') && o.match) || undefined,
       struck: struck(o) || undefined,
     })),
   };
@@ -154,7 +156,10 @@ const TYPED: Record<string, Pick<InteractionModel, 'payload' | 'live'>> = {
   },
 };
 
-const BUILT_IN: Record<'choice' | 'order' | 'textEntry', InteractionModel> = {
+/** The second list's name for an option in a preview: a part of the option's row in the form. */
+const matchKey = (optionId: string) => `match:${optionId}`;
+
+const BUILT_IN: Record<'choice' | 'order' | 'match' | 'textEntry', InteractionModel> = {
   choice: {
     ranked: false,
     marksWrong: true,
@@ -185,6 +190,33 @@ const BUILT_IN: Record<'choice' | 'order' | 'textEntry', InteractionModel> = {
         .sort((a, b) => (a.correctOrderIndex ?? 0) - (b.correctOrderIndex ?? 0))
         .map((o) => o.id),
     }),
+  },
+  match: {
+    ranked: false,
+    marksWrong: false,
+    payload: (v, caps, struck) => optionsPayload(v, caps, struck, false),
+    live: (q, caps, url) => {
+      const rights = q.options.map((o) => ({
+        id: matchKey(o.id),
+        text: o.match ?? '',
+        set: 1 as const,
+      }));
+      return {
+        interaction: interaction({
+          kind: 'match',
+          cardinality: 'multiple',
+          baseType: 'directedPair',
+          maxChoices: q.options.length,
+          choices: [
+            ...liveChoices(q, caps, url).map((c) => ({ ...c, set: 0 as const })),
+            // Turned by one: no item stands beside its own. The game has its own order.
+            ...rights.slice(1),
+            ...rights.slice(0, 1),
+          ],
+        }),
+        correct: q.options.map((o) => `${o.id} ${matchKey(o.id)}`),
+      };
+    },
   },
   textEntry: {
     ranked: false,

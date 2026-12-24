@@ -33,7 +33,7 @@ describe('no screen tests an interactionâ€™s name (SPECIFICATIONS-ANSWER-MODEL Â
   const OTHERS = ['routes/admin/setting-editor.tsx'];
 
   it('knows what it looks for', () => {
-    expect(names).toBe('choice|order|textEntry');
+    expect(names).toBe('choice|order|match|textEntry');
     expect(TESTED.test(`if (caps.interaction === 'choice') {`)).toBe(true);
     expect(TESTED.test(`question.interaction.kind !== 'order'`)).toBe(true);
     expect(TESTED.test(`{caps.baseType === 'float' && <NumericSection />}`)).toBe(true);

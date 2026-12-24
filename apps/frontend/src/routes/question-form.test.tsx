@@ -6,6 +6,7 @@ import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 import { QuestionForm } from './question-form';
 import i18next from 'i18next';
 import { contentLang } from '../i18n/content-language';
+import en from '../i18n/locales/en/editor.json';
 
 function renderForm(onClose = vi.fn(), quizLanguage?: string) {
   const queryClient = new QueryClient({
@@ -162,6 +163,57 @@ describe('QuestionForm', () => {
     expect(
       lastPost(fetchMock).options.map((o: { correctOrderIndex: number }) => o.correctOrderIndex),
     ).toEqual([1, 0]);
+  });
+
+  it('matching: both sides of each pair, graded by pair, six pairs at most', async () => {
+    const fetchMock = mockApi([
+      { method: 'POST', path: '/quizzes/q1/questions', status: 201, body: {} },
+    ]);
+    const { onClose } = renderForm();
+    setMarkdownField('Énoncé', 'Quelle capitale ?');
+    changeType('matching');
+    const words = en.questionForm;
+    const side = (label: string, i: number) => label.replace('{{index}}', String(i));
+    for (const [i, [l, r]] of [
+      ['France', 'Paris'],
+      ['Italie', 'Rome'],
+    ].entries()) {
+      setMarkdownField(side(words.pairLeftAriaLabel, i + 1), l);
+      setMarkdownField(side(words.pairRightAriaLabel, i + 1), r);
+    }
+    // Nothing to tick: the pair is the right answer.
+    expect(screen.queryByRole('checkbox', { name: 'Correcte' })).toBeNull();
+    const add = () => screen.getByRole('button', { name: words.addPair });
+    for (let i = 0; i < 4; i += 1) fireEvent.click(add());
+    expect(
+      screen.getByRole('button', { name: words.addPairMax.replace('{{max}}', '6') }),
+    ).toBeDisabled();
+    fireEvent.click(screen.getByText('Ajouter'));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    const sent = lastPost(fetchMock);
+    expect(sent).toMatchObject({ type: 'matching', scoring: 'partial', timeLimitS: 45 });
+    expect(sent.options).toHaveLength(6);
+    expect(sent.options.slice(0, 2)).toMatchObject([
+      { text: 'France', match: 'Paris' },
+      { text: 'Italie', match: 'Rome' },
+    ]);
+  });
+
+  it('leaving matching: its scoring goes, the first side of its pairs stays', async () => {
+    const fetchMock = mockApi([
+      { method: 'POST', path: '/quizzes/q1/questions', status: 201, body: {} },
+    ]);
+    const { onClose } = renderForm();
+    setMarkdownField('Énoncé', 'Quelle capitale ?');
+    changeType('matching');
+    setMarkdownField(en.questionForm.pairLeftAriaLabel.replace('{{index}}', '1'), 'France');
+    changeType('poll');
+    fireEvent.click(screen.getByText('Ajouter'));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    const sent = lastPost(fetchMock);
+    expect(sent.scoring).toBe('standard');
+    expect(sent.options[0].text).toBe('France');
+    expect(sent.options[0]).not.toHaveProperty('match');
   });
 
   it('numeric: decimals are fine, and the target may wait in a draft', async () => {

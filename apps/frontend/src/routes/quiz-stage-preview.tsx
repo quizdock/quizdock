@@ -218,6 +218,7 @@ function QuestionBody({ question }: { question: QuizDetailDtoQuestionsItem }) {
               </span>
               <span className="flex-1">
                 {opt.text ?? t('preview.optionFallback', { index: opt.orderIndex + 1 })}
+                {caps.fields.has('match') ? ` → ${opt.match || '—'}` : null}
               </span>
               {model.ranked && opt.correctOrderIndex != null && (
                 <span className="rounded-full bg-black/25 px-2">#{opt.correctOrderIndex + 1}</span>

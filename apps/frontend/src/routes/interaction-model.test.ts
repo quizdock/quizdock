@@ -271,6 +271,26 @@ describe('a question as the preview plays it', () => {
     expect(correct).toEqual(['b', 'c', 'a']);
   });
 
+  it('a match says its two lists, no item beside its own, and its pairs', () => {
+    const options = ['France', 'Italy', 'Spain'].map((text, i) => ({
+      id: 'abc'[i],
+      orderIndex: i,
+      text,
+      match: ['Paris', 'Rome', null][i],
+    }));
+    const { interaction, correct } = liveOf(stored({ type: 'matching', options }));
+    expect(interaction).toMatchObject({ kind: 'match', cardinality: 'multiple', maxChoices: 3 });
+    expect(interaction.choices.map((c) => [c.set, c.id, c.text])).toEqual([
+      [0, 'a', 'France'],
+      [0, 'b', 'Italy'],
+      [0, 'c', 'Spain'],
+      [1, 'match:b', 'Rome'],
+      [1, 'match:c', ''],
+      [1, 'match:a', 'Paris'],
+    ]);
+    expect(correct).toEqual(['a match:a', 'b match:b', 'c match:c']);
+  });
+
   it('a number says its value, once it has one', () => {
     const { interaction, correct } = liveOf(stored({ type: 'numeric', numericValue: '42.5' }));
     expect(interaction).toMatchObject({ kind: 'textEntry', baseType: 'float', choices: [] });

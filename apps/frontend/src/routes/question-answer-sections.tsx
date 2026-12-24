@@ -4,7 +4,7 @@ import { ACCEPTED_ANSWERS_MAX, OPTIONS_MAX } from '@quiz-dock/contracts';
 import { useStore } from '@tanstack/react-form';
 import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowUp, EllipsisVertical, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUp, EllipsisVertical, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { MarkdownEditor } from '@/components/markdown-editor';
 import { Input } from '@/components/ui/input';
@@ -77,6 +77,9 @@ export function TextOptionsSection({
   const LEGEND = SECTION_LEGEND;
   const caps = capsOf({ type });
   const setCorrect = onCorrect;
+  // Two sides to write: an item, and the one it goes with.
+  const paired = caps.fields.has('match');
+  const max = caps.maxOptions ?? OPTIONS_MAX;
   const onOptionDragEnd = ({ active, over }: DragEndEvent) => {
     if (!over || active.id === over.id) return;
     const from = options.findIndex((o) => o.key === active.id);
@@ -86,7 +89,9 @@ export function TextOptionsSection({
 
   return (
     <fieldset id="qf-options" className="flex flex-col gap-2">
-      <legend className={LEGEND}>{t('questionForm.optionsLegend')}</legend>
+      <legend className={LEGEND}>
+        {t(paired ? 'questionForm.pairsLegend' : 'questionForm.optionsLegend')}
+      </legend>
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onOptionDragEnd}>
         <SortableContext items={options.map((o) => o.key)} strategy={verticalListSortingStrategy}>
           {options.map((opt, i) => (
@@ -100,20 +105,50 @@ export function TextOptionsSection({
               >
                 <ShapeIcon shape={opt.shape} slot={opt.color} index={i} />
               </span>
-              <MarkdownEditor
-                profile="inline"
-                aria-label={t('questionForm.optionAriaLabel', {
-                  index: i + 1,
-                })}
-                className="min-w-48 flex-1"
-                value={opt.text}
-                onChange={(text) =>
-                  setOptions(options.map((o, idx) => (idx === i ? { ...o, text } : o)))
-                }
-                placeholder={t('questionForm.optionPlaceholder', {
-                  index: i + 1,
-                })}
-              />
+              {/* Side by side, or one under the other where they do not fit: the row's
+                  menu stays at its end. */}
+              <div
+                className={cn(
+                  'flex min-w-0 flex-1 flex-wrap items-center gap-2',
+                  !paired && 'min-w-48',
+                )}
+              >
+                <MarkdownEditor
+                  profile="inline"
+                  aria-label={t(
+                    paired ? 'questionForm.pairLeftAriaLabel' : 'questionForm.optionAriaLabel',
+                    { index: i + 1 },
+                  )}
+                  className="min-w-32 flex-1"
+                  value={opt.text}
+                  onChange={(text) =>
+                    setOptions(options.map((o, idx) => (idx === i ? { ...o, text } : o)))
+                  }
+                  placeholder={t(
+                    paired ? 'questionForm.pairLeftPlaceholder' : 'questionForm.optionPlaceholder',
+                    { index: i + 1 },
+                  )}
+                />
+                {paired ? (
+                  // The other side of its pair, a part of the row the preview can point at.
+                  <div
+                    data-sortable-id={`match:${opt.key}`}
+                    className="flex min-w-32 flex-[1.25] items-center gap-2"
+                  >
+                    <ArrowRight aria-hidden className="text-muted-foreground size-4 shrink-0" />
+                    <MarkdownEditor
+                      profile="inline"
+                      aria-label={t('questionForm.pairRightAriaLabel', { index: i + 1 })}
+                      className="min-w-0 flex-1"
+                      value={opt.match}
+                      onChange={(match) =>
+                        setOptions(options.map((o, idx) => (idx === i ? { ...o, match } : o)))
+                      }
+                      placeholder={t('questionForm.pairRightPlaceholder')}
+                    />
+                  </div>
+                ) : null}
+              </div>
 
               {interactionModel(caps.interaction).ranked ? (
                 // Its place in the right order, from 1: taking a place swaps with its holder.
@@ -134,7 +169,7 @@ export function TextOptionsSection({
                     </option>
                   ))}
                 </Select>
-              ) : !caps.graded ? null : (
+              ) : !caps.fields.has('isCorrect') ? null : (
                 <CorrectToggle
                   single={!caps.severalRight}
                   checked={opt.isCorrect}
@@ -191,7 +226,7 @@ export function TextOptionsSection({
                         onClick={() => {
                           close();
                           // An empty option goes without asking; a typed one is worth a confirmation.
-                          if ((opt.text ?? '').trim()) onRemoveAsked(i);
+                          if (((opt.text ?? '') + opt.match).trim()) onRemoveAsked(i);
                           else setOptions(options.filter((_, idx) => idx !== i));
                         }}
                       >
@@ -214,15 +249,18 @@ export function TextOptionsSection({
           variant="ghost"
           size="sm"
           className="self-start"
-          disabled={options.length >= OPTIONS_MAX}
+          disabled={options.length >= max}
           onClick={() => setOptions([...options, newOption(options.length)])}
         >
           <Plus className="size-4" />
-          {options.length >= OPTIONS_MAX
-            ? t('questionForm.addOptionMax', { max: OPTIONS_MAX })
-            : t('questionForm.addOption')}
+          {options.length >= max
+            ? t(paired ? 'questionForm.addPairMax' : 'questionForm.addOptionMax', { max })
+            : t(paired ? 'questionForm.addPair' : 'questionForm.addOption')}
         </Button>
       )}
+      {paired ? (
+        <p className="text-muted-foreground text-xs">{t('questionForm.pairsHint')}</p>
+      ) : null}
     </fieldset>
   );
 }

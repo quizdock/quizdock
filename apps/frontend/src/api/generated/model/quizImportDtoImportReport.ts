@@ -47,7 +47,7 @@ export type QuizImportDtoImportReport = {
   question: number;
   prompt: string;
   changes: ({
-  code: 'answer_worth' | 'weights' | 'order_share' | 'tolerance' | 'grading';
+  code: 'answer_worth' | 'weights' | 'order_share' | 'pair_share' | 'tolerance' | 'grading';
   answer?: string;
   /**
      * @minimum -9007199254740991
@@ -58,7 +58,7 @@ export type QuizImportDtoImportReport = {
 })[];
   left: ({
   title: string;
-  reason: 'formula' | 'table' | 'random' | 'sound_or_video' | 'picture' | 'media_missing' | 'unreadable' | 'interaction' | 'several' | 'no_question' | 'shared_text' | 'steps' | 'choices' | 'choice_pictures' | 'partial_order' | 'no_answer' | 'too_long';
+  reason: 'formula' | 'table' | 'random' | 'sound_or_video' | 'picture' | 'media_missing' | 'unreadable' | 'interaction' | 'several' | 'no_question' | 'shared_text' | 'steps' | 'choices' | 'choice_pictures' | 'partial_order' | 'pairs' | 'no_answer' | 'too_long';
   interaction?: string;
 })[];
 };

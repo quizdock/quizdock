@@ -4593,6 +4593,7 @@
                                   "answer_worth",
                                   "weights",
                                   "order_share",
+                                  "pair_share",
                                   "tolerance",
                                   "grading"
                                 ]
@@ -4646,6 +4647,7 @@
                             "choices",
                             "choice_pictures",
                             "partial_order",
+                            "pairs",
                             "no_answer",
                             "too_long"
                           ]
@@ -5099,7 +5101,8 @@
                     "numeric",
                     "ordering",
                     "poll",
-                    "image_choice"
+                    "image_choice",
+                    "matching"
                   ]
                 },
                 "prompt": {
@@ -5566,6 +5569,10 @@
                         "maximum": 9007199254740991,
                         "nullable": true
                       },
+                      "match": {
+                        "type": "string",
+                        "nullable": true
+                      },
                       "struck": {
                         "type": "boolean"
                       }
@@ -5580,6 +5587,7 @@
                       "shape",
                       "isCorrect",
                       "correctOrderIndex",
+                      "match",
                       "struck"
                     ]
                   }
@@ -9917,7 +9925,8 @@
                     "numeric",
                     "ordering",
                     "poll",
-                    "image_choice"
+                    "image_choice",
+                    "matching"
                   ]
                 },
                 "prompt": {
@@ -10384,6 +10393,10 @@
                         "maximum": 9007199254740991,
                         "nullable": true
                       },
+                      "match": {
+                        "type": "string",
+                        "nullable": true
+                      },
                       "struck": {
                         "type": "boolean"
                       }
@@ -10398,6 +10411,7 @@
                       "shape",
                       "isCorrect",
                       "correctOrderIndex",
+                      "match",
                       "struck"
                     ]
                   }
@@ -11317,7 +11331,8 @@
                     "numeric",
                     "ordering",
                     "poll",
-                    "image_choice"
+                    "image_choice",
+                    "matching"
                   ]
                 },
                 "prompt": {
@@ -11784,6 +11799,10 @@
                         "maximum": 9007199254740991,
                         "nullable": true
                       },
+                      "match": {
+                        "type": "string",
+                        "nullable": true
+                      },
                       "struck": {
                         "type": "boolean"
                       }
@@ -11798,6 +11817,7 @@
                       "shape",
                       "isCorrect",
                       "correctOrderIndex",
+                      "match",
                       "struck"
                     ]
                   }
@@ -12564,6 +12584,7 @@
               "text_input",
               "numeric",
               "ordering",
+              "matching",
               "poll",
               "image_choice"
             ]
@@ -13039,6 +13060,10 @@
                   "minimum": 0,
                   "maximum": 9007199254740991
                 },
+                "match": {
+                  "type": "string",
+                  "maxLength": 500
+                },
                 "struck": {
                   "type": "boolean"
                 }
@@ -13097,7 +13122,8 @@
               "numeric",
               "ordering",
               "poll",
-              "image_choice"
+              "image_choice",
+              "matching"
             ]
           },
           "prompt": {
@@ -13564,6 +13590,10 @@
                   "maximum": 9007199254740991,
                   "nullable": true
                 },
+                "match": {
+                  "type": "string",
+                  "nullable": true
+                },
                 "struck": {
                   "type": "boolean"
                 }
@@ -13578,6 +13608,7 @@
                 "shape",
                 "isCorrect",
                 "correctOrderIndex",
+                "match",
                 "struck"
               ]
             }
@@ -13678,6 +13709,7 @@
               "text_input",
               "numeric",
               "ordering",
+              "matching",
               "poll",
               "image_choice"
             ]
@@ -14152,6 +14184,10 @@
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 9007199254740991
+                },
+                "match": {
+                  "type": "string",
+                  "maxLength": 500
                 },
                 "struck": {
                   "type": "boolean"

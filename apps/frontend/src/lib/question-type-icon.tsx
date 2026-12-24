@@ -7,6 +7,7 @@ import {
   CircleHelp,
   Hash,
   LayoutGrid,
+  Link2,
   type LucideIcon,
   type LucideProps,
   SquareCheck,
@@ -23,6 +24,7 @@ const ICONS: Record<string, LucideIcon> = {
   'arrow-down-wide-narrow': ArrowDownWideNarrow,
   'bar-chart-3': BarChart3,
   'layout-grid': LayoutGrid,
+  link: Link2,
 };
 
 /** A question type's colour (index.css): its icon's, and its blocks' faint ground. */

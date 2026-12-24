@@ -39,7 +39,11 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
       </Row>
 
       {q.options.length > 0 ? (
-        <Row label={t('questionForm.optionsLegend')}>
+        <Row
+          label={t(
+            caps.fields.has('match') ? 'questionForm.pairsLegend' : 'questionForm.optionsLegend',
+          )}
+        >
           <ul className="flex flex-col gap-1">
             {[...q.options]
               .sort((a, b) =>
@@ -80,6 +84,7 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
                     )}
                   >
                     {o.text || o.alt || t('preview.optionFallback', { index: o.orderIndex + 1 })}
+                    {caps.fields.has('match') ? ` → ${o.match || '—'}` : null}
                   </span>
                   {o.isCorrect ? (
                     <span className="text-success-text flex items-center gap-1 text-xs">

@@ -8,6 +8,7 @@ import {
   type QuestionHint,
   NO_QUESTION_MEDIA,
   OPTION_ORDER,
+  QUESTION_TYPE_INFO,
   QUESTION_TYPES,
   type QuestionMedia,
   type QuestionTypeName,
@@ -29,6 +30,8 @@ import { interactionModel } from './interaction-model';
 
 export type QType = QuestionTypeName;
 export const TYPES = QUESTION_TYPES;
+/** The scoring a new question of a type starts with. */
+export const scoringOf = (type: QType): Scoring => QUESTION_TYPE_INFO[type].scoring ?? 'standard';
 // Eight distinct colour+shape pairs, one per position: no two options ever look alike (max 8).
 export const PAIRS = OPTION_ORDER;
 
@@ -44,6 +47,8 @@ export interface OptionValue {
   mediaId: string | null;
   /** Its alternative text, in the quiz's language (image choice). */
   alt: string;
+  /** The other side of its pair (matching). */
+  match: string;
   /** Struck by the question's 50:50: a wrong answer the author chose. */
   struck: boolean;
 }
@@ -94,6 +99,7 @@ export function newOption(i: number, text = '', isCorrect = false): OptionValue 
     correctOrderIndex: i,
     mediaId: null,
     alt: '',
+    match: '',
     struck: false,
   };
 }
@@ -159,6 +165,7 @@ export function initialValues(q?: QuizDetailDtoQuestionsItem): FormValues {
       correctOrderIndex: o.correctOrderIndex ?? i,
       mediaId: o.mediaId ?? null,
       alt: o.alt ?? '',
+      match: o.match ?? '',
       struck: o.struck ?? false,
     })),
     acceptedAnswers: q.acceptedAnswers.map((a) => ({ text: a.text })),
@@ -178,6 +185,7 @@ export function withDefaults(draft: FormValues): FormValues {
       ...o,
       mediaId: o.mediaId ?? null,
       alt: o.alt ?? '',
+      match: o.match ?? '',
       struck: o.struck ?? false,
     })),
   };

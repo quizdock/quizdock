@@ -181,9 +181,10 @@ const TYPED: Record<string, InteractionEditor> = {
 };
 const typedOf = (caps: Capabilities): InteractionEditor => TYPED[caps.baseType ?? ''] ?? UNKNOWN;
 
-const BUILT_IN: Record<'choice' | 'order' | 'textEntry', InteractionEditor> = {
+const BUILT_IN: Record<'choice' | 'order' | 'match' | 'textEntry', InteractionEditor> = {
   choice: { Fields: OptionsFields },
   order: { Fields: OptionsFields },
+  match: { Fields: OptionsFields },
   textEntry: {
     Fields: (props) => {
       const { Fields } = typedOf(props.caps);

@@ -6,6 +6,7 @@
     "text_input": "Text input",
     "numeric": "Numeric",
     "ordering": "Reorder",
+    "matching": "Matching",
     "poll": "Poll",
     "image_choice": "Image choice"
   },
@@ -276,9 +277,16 @@
     "optionAriaLabel": "choice {{index}}",
     "dragOption": "Drag to reorder the choice",
     "optionPlaceholder": "Choice {{index}}",
+    "pairsLegend": "Pairs to match",
+    "pairLeftAriaLabel": "pair {{index}}, left",
+    "pairRightAriaLabel": "pair {{index}}, right",
+    "pairLeftPlaceholder": "Item {{index}}",
+    "pairRightPlaceholder": "Its match",
+    "pairsHint": "Write each pair side by side: participants see the right column mixed.",
     "orderAriaLabel": "Place of answer {{index}} in the right order",
     "correct": "Correct",
     "addOption": "Add a choice",
+    "addPair": "Add a pair",
     "acceptedAnswersLegend": "Accepted answers",
     "answerAriaLabel": "answer {{index}}",
     "removeAnswer": "Remove answer {{index}}",
@@ -296,6 +304,10 @@
         "partial": "Partial credit"
       },
       "ordering": {
+        "standard": "All or nothing",
+        "partial": "Partial credit"
+      },
+      "matching": {
         "standard": "All or nothing",
         "partial": "Partial credit"
       },
@@ -320,6 +332,10 @@
       "ordering": {
         "standard": "All or nothing: every item in its place.",
         "partial": "Partial credit: share of the elements at the right position."
+      },
+      "matching": {
+        "standard": "All or nothing: every pair right.",
+        "partial": "Partial credit: each right pair earns its share."
       },
       "text_input": {
         "standard": "Exact match, once case and accents are set aside.",
@@ -367,6 +383,7 @@
     "clampedTime": "Set to {{value}} s: a question lasts {{min}} to {{max}} s.",
     "clampedReveal": "Set to {{value}} s: the pause lasts {{min}} to {{max}} s.",
     "addOptionMax": "{{max}} answers max",
+    "addPairMax": "{{max}} pairs max",
     "addAnswerMax": "{{max}} answers max",
     "moveToDraft": {
       "title": "Save this unfinished question?",
@@ -715,6 +732,7 @@
     "text_input": "The participant types the answer. Matched against the accepted answers ignoring case, accents and extra spaces.",
     "numeric": "The participant enters a number; correct when within ± tolerance of the target.",
     "ordering": "The participant sorts the choices into the order set by the positions (#). All or nothing.",
+    "matching": "Two lists whose items go in pairs, 2 to 6: a country and its capital. The participant sees the second list mixed, and pairs them.",
     "poll": "Opinion only: no correct answer, no points; the distribution is shown at the reveal.",
     "image_choice": "The answers are pictures, 2 or 4, each with its colour and shape. One right picture, or several when set; scored like a single or multiple choice."
   },
