@@ -3,10 +3,11 @@ import {
   capabilitiesOf,
   questionFiftySchema,
   stepTypes,
+  type FieldValues,
   type QuestionIssue,
 } from '@quiz-dock/contracts';
 import { ulid } from 'ulid';
-import { storedItem } from '../qti/question-item';
+import { writtenItem } from '../qti/question-item';
 import type { QuestionContent } from './dto/question-content.schema';
 import { normalizeAnswer, questionIssues } from './dto/question-content.schema';
 import { questionElements, questionStepColumns } from '../steps/step-writes';
@@ -49,22 +50,6 @@ export function questionData(dto: QuestionContent) {
   };
 }
 
-/**
- * The places of a match's second side, by pair: mixed once, when it is written, so that
- * every screen shows the same order. Never each in front of its own, except between two:
- * always crossed would tell the answer.
- */
-export function mixedPlaces(count: number, random: () => number = Math.random): number[] {
-  const places = Array.from({ length: count }, (_, i) => i);
-  do {
-    for (let i = count - 1; i > 0; i -= 1) {
-      const j = Math.floor(random() * (i + 1));
-      [places[i], places[j]] = [places[j], places[i]];
-    }
-  } while (count > 2 && places.every((place, i) => place === i));
-  return places;
-}
-
 export function optionsData(dto: QuestionContent) {
   return dto.options.map((o, orderIndex) => ({
     // Given here, not by the database: the question's item names its options by it.
@@ -93,9 +78,8 @@ export function acceptedAnswersData(dto: QuestionContent) {
  */
 export function questionAnswers(id: string, dto: QuestionContent) {
   const options = optionsData(dto);
-  const places = mixedPlaces(options.length);
   const { type, prompt, scoring, numericValue, numericTolerance, multiSelect } = questionData(dto);
-  const item = storedItem({
+  const item = writtenItem({
     id,
     type,
     prompt,
@@ -108,9 +92,10 @@ export function questionAnswers(id: string, dto: QuestionContent) {
       text: o.text ?? null,
       mediaId: o.mediaId ?? null,
       correctOrderIndex: o.correctOrderIndex ?? null,
-      match: { text: dto.options[i].match ?? '', place: places[i] },
+      fields: dto.options[i].fields ?? {},
     })),
     acceptedAnswers: dto.acceptedAnswers,
+    fields: dto.fields ?? {},
   });
   return { item, options, acceptedAnswers: acceptedAnswersData(dto) };
 }
@@ -169,15 +154,15 @@ export function storedQuestionIssues(q: {
     alt: string | null;
     isCorrect: boolean;
     struck: boolean;
-    match?: { text: string };
+    fields?: FieldValues;
   }[];
   acceptedAnswers: { text: string }[];
+  fields?: FieldValues;
   fifty: Prisma.JsonValue;
 }): QuestionIssue[] {
   const fifty = questionFiftySchema.safeParse(q.fifty);
   return questionIssues({
     ...q,
-    options: q.options.map((o) => ({ ...o, match: o.match?.text })),
     fifty: fifty.success ? fifty.data : null,
     media: { visual: q.visualMediaId, audio: q.audioMediaId },
     numericValue: q.numericValue?.toNumber() ?? null,

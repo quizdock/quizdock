@@ -1,10 +1,15 @@
 import type { Prisma, Quiz } from '@prisma/client';
 import {
   mediaStyleSchema,
+  type FieldValues,
+  type OwnField,
   type StepZones,
   questionFiftySchema,
   questionHintSchema,
   MEDIA_TAIL_DEFAULT_S,
+  capabilitiesOf,
+  fieldsOf,
+  ownFieldsOf,
 } from '@quiz-dock/contracts';
 import { ZodError } from 'zod';
 import {
@@ -220,8 +225,33 @@ function stepBackgroundIn(it: {
   };
 }
 
+/** An interaction's own fields as a bundle says them; undefined when they say nothing. */
+export function fieldsOut(
+  type: string,
+  on: OwnField['on'],
+  values: FieldValues | undefined,
+  pathFor: PathFor,
+): FieldValues | undefined {
+  const own = ownFieldsOf(capabilitiesOf(type), on);
+  const fields = fieldsOf(values, own, (text) => mdOut(text, pathFor));
+  return Object.keys(fields).length > 0 ? fields : undefined;
+}
+
+/** A bundle's own fields read back; one the type does not have stays, for the question to refuse. */
+function fieldsIn(
+  type: string,
+  on: OwnField['on'],
+  values: FieldValues | undefined,
+  idFor: IdFor,
+): FieldValues | undefined {
+  if (!values) return undefined;
+  const own = ownFieldsOf(capabilitiesOf(type), on);
+  return { ...values, ...fieldsOf(values, own, (text) => mdIn(text, idFor)) };
+}
+
 /** A step's answers, as a bundle says them. */
 export function optionsOut(
+  type: string,
   options: StepRow['options'],
   pathFor: PathFor,
 ): NonNullable<QuestionBundleItem['options']> {
@@ -235,7 +265,8 @@ export function optionsOut(
     if (o.mediaId) out.media = pathFor(o.mediaId);
     if (o.alt) out.alt = o.alt;
     if (o.correctOrderIndex !== null) out.correctOrderIndex = o.correctOrderIndex;
-    if (o.match?.text) out.match = mdOut(o.match.text, pathFor);
+    const fields = fieldsOut(type, 'option', o.fields, pathFor);
+    if (fields) out.fields = fields;
     if (o.struck) out.struck = true;
     return out;
   });
@@ -298,7 +329,9 @@ function questionOut(
   if (q.numericValue !== null) item.numericValue = Number(q.numericValue);
   if (q.numericTolerance !== null) item.numericTolerance = Number(q.numericTolerance);
   if (q.multiSelect) item.multiSelect = true;
-  if (q.options.length > 0) item.options = optionsOut(q.options, pathFor);
+  const fields = fieldsOut(q.type, 'question', q.fields, pathFor);
+  if (fields) item.fields = fields;
+  if (q.options.length > 0) item.options = optionsOut(q.type, q.options, pathFor);
   if (q.acceptedAnswers.length > 0) item.acceptedAnswers = q.acceptedAnswers.map((a) => a.text);
   return item;
 }
@@ -691,10 +724,11 @@ export function fromBundle(
             shape: o.shape,
             isCorrect: o.isCorrect,
             correctOrderIndex: o.correctOrderIndex,
-            match: o.match ? mdIn(o.match, idFor) : undefined,
+            fields: fieldsIn(it.type, 'option', o.fields, idFor),
             struck: !!o.struck,
           })),
           acceptedAnswers: (it.acceptedAnswers ?? []).map((text) => ({ text })),
+          fields: fieldsIn(it.type, 'question', it.fields, idFor),
         }),
       index,
     );

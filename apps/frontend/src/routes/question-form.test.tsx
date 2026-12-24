@@ -194,8 +194,8 @@ describe('QuestionForm', () => {
     expect(sent).toMatchObject({ type: 'matching', scoring: 'partial', timeLimitS: 45 });
     expect(sent.options).toHaveLength(6);
     expect(sent.options.slice(0, 2)).toMatchObject([
-      { text: 'France', match: 'Paris' },
-      { text: 'Italie', match: 'Rome' },
+      { text: 'France', fields: { match: 'Paris' } },
+      { text: 'Italie', fields: { match: 'Rome' } },
     ]);
   });
 
@@ -213,7 +213,7 @@ describe('QuestionForm', () => {
     const sent = lastPost(fetchMock);
     expect(sent.scoring).toBe('standard');
     expect(sent.options[0].text).toBe('France');
-    expect(sent.options[0]).not.toHaveProperty('match');
+    expect(sent.options[0]).not.toHaveProperty('fields');
   });
 
   it('numeric: decimals are fine, and the target may wait in a draft', async () => {

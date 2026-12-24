@@ -1,10 +1,10 @@
 import { DndContext, closestCenter, useSensors, type DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, arrayMove, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { ACCEPTED_ANSWERS_MAX, OPTIONS_MAX } from '@quiz-dock/contracts';
+import { ACCEPTED_ANSWERS_MAX, type FieldValues, OPTIONS_MAX } from '@quiz-dock/contracts';
 import { useStore } from '@tanstack/react-form';
-import { type ReactNode } from 'react';
+import { type ComponentType, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowRight, ArrowUp, EllipsisVertical, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, EllipsisVertical, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { MarkdownEditor } from '@/components/markdown-editor';
 import { Input } from '@/components/ui/input';
@@ -54,6 +54,31 @@ function SortableOption({ id, children }: { id: string; children: ReactNode }) {
   );
 }
 
+/** What a list of options is called, by the keys of its words. */
+export interface OptionWords {
+  legend: string;
+  label: string;
+  placeholder: string;
+  add: string;
+  addMax: string;
+  /** Said under the list. */
+  hint?: string;
+}
+const OPTION_WORDS: OptionWords = {
+  legend: 'questionForm.optionsLegend',
+  label: 'questionForm.optionAriaLabel',
+  placeholder: 'questionForm.optionPlaceholder',
+  add: 'questionForm.addOption',
+  addMax: 'questionForm.addOptionMax',
+};
+
+/** What an interaction adds to an option's row, for the fields it alone has. */
+export type OptionPart = ComponentType<{
+  option: OptionValue;
+  index: number;
+  onChange: (fields: FieldValues) => void;
+}>;
+
 /** The text answers of a choice, a poll or an ordering: sortable, with their right ones. */
 export function TextOptionsSection({
   type,
@@ -63,6 +88,8 @@ export function TextOptionsSection({
   onRemoveAsked,
   sensors,
   issues,
+  words = OPTION_WORDS,
+  Part,
 }: {
   type: QType;
   options: OptionValue[];
@@ -72,13 +99,14 @@ export function TextOptionsSection({
   onRemoveAsked: (index: number) => void;
   sensors: ReturnType<typeof useSensors>;
   issues: FieldIssue[];
+  words?: OptionWords;
+  /** Beside each option's text. */
+  Part?: OptionPart;
 }) {
   const { t } = useTranslation(['editor', 'common']);
   const LEGEND = SECTION_LEGEND;
   const caps = capsOf({ type });
   const setCorrect = onCorrect;
-  // Two sides to write: an item, and the one it goes with.
-  const paired = caps.fields.has('match');
   const max = caps.maxOptions ?? OPTIONS_MAX;
   const onOptionDragEnd = ({ active, over }: DragEndEvent) => {
     if (!over || active.id === over.id) return;
@@ -89,9 +117,7 @@ export function TextOptionsSection({
 
   return (
     <fieldset id="qf-options" className="flex flex-col gap-2">
-      <legend className={LEGEND}>
-        {t(paired ? 'questionForm.pairsLegend' : 'questionForm.optionsLegend')}
-      </legend>
+      <legend className={LEGEND}>{t(words.legend)}</legend>
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onOptionDragEnd}>
         <SortableContext items={options.map((o) => o.key)} strategy={verticalListSortingStrategy}>
           {options.map((opt, i) => (
@@ -110,43 +136,27 @@ export function TextOptionsSection({
               <div
                 className={cn(
                   'flex min-w-0 flex-1 flex-wrap items-center gap-2',
-                  !paired && 'min-w-48',
+                  !Part && 'min-w-48',
                 )}
               >
                 <MarkdownEditor
                   profile="inline"
-                  aria-label={t(
-                    paired ? 'questionForm.pairLeftAriaLabel' : 'questionForm.optionAriaLabel',
-                    { index: i + 1 },
-                  )}
+                  aria-label={t(words.label, { index: i + 1 })}
                   className="min-w-32 flex-1"
                   value={opt.text}
                   onChange={(text) =>
                     setOptions(options.map((o, idx) => (idx === i ? { ...o, text } : o)))
                   }
-                  placeholder={t(
-                    paired ? 'questionForm.pairLeftPlaceholder' : 'questionForm.optionPlaceholder',
-                    { index: i + 1 },
-                  )}
+                  placeholder={t(words.placeholder, { index: i + 1 })}
                 />
-                {paired ? (
-                  // The other side of its pair, a part of the row the preview can point at.
-                  <div
-                    data-sortable-id={`match:${opt.key}`}
-                    className="flex min-w-32 flex-[1.25] items-center gap-2"
-                  >
-                    <ArrowRight aria-hidden className="text-muted-foreground size-4 shrink-0" />
-                    <MarkdownEditor
-                      profile="inline"
-                      aria-label={t('questionForm.pairRightAriaLabel', { index: i + 1 })}
-                      className="min-w-0 flex-1"
-                      value={opt.match}
-                      onChange={(match) =>
-                        setOptions(options.map((o, idx) => (idx === i ? { ...o, match } : o)))
-                      }
-                      placeholder={t('questionForm.pairRightPlaceholder')}
-                    />
-                  </div>
+                {Part ? (
+                  <Part
+                    option={opt}
+                    index={i}
+                    onChange={(fields) =>
+                      setOptions(options.map((o, idx) => (idx === i ? { ...o, fields } : o)))
+                    }
+                  />
                 ) : null}
               </div>
 
@@ -226,7 +236,8 @@ export function TextOptionsSection({
                         onClick={() => {
                           close();
                           // An empty option goes without asking; a typed one is worth a confirmation.
-                          if (((opt.text ?? '') + opt.match).trim()) onRemoveAsked(i);
+                          if ([opt.text, ...Object.values(opt.fields)].join('').trim())
+                            onRemoveAsked(i);
                           else setOptions(options.filter((_, idx) => idx !== i));
                         }}
                       >
@@ -253,14 +264,10 @@ export function TextOptionsSection({
           onClick={() => setOptions([...options, newOption(options.length)])}
         >
           <Plus className="size-4" />
-          {options.length >= max
-            ? t(paired ? 'questionForm.addPairMax' : 'questionForm.addOptionMax', { max })
-            : t(paired ? 'questionForm.addPair' : 'questionForm.addOption')}
+          {options.length >= max ? t(words.addMax, { max }) : t(words.add)}
         </Button>
       )}
-      {paired ? (
-        <p className="text-muted-foreground text-xs">{t('questionForm.pairsHint')}</p>
-      ) : null}
+      {words.hint ? <p className="text-muted-foreground text-xs">{t(words.hint)}</p> : null}
     </fieldset>
   );
 }

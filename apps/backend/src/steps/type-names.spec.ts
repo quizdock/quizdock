@@ -88,3 +88,43 @@ describe('no backend code tests an interaction’s name', () => {
     expect(found).toEqual([]);
   });
 });
+
+/**
+ * A field an interaction alone has is declared with it and carried by name in `fields`
+ * (SPECIFICATIONS-ANSWER-MODEL §8 sexies): where the interaction is said knows the name,
+ * nothing on the way does.
+ */
+describe('no backend code names an interaction’s own field', () => {
+  const root = resolve(process.cwd(), 'src');
+  const names = interactions
+    .all()
+    .flatMap((d) => (d.own ?? []).map((f) => f.name))
+    .join('|');
+  // Read, given or listed; not a method called (`text.match(…)`), nor a word of a longer key.
+  const NAMED = new RegExp(
+    `\\.(?:${names})\\b(?!\\()|(?<![\\w'-])(?:${names})\\??\\s*:|'(?:${names})'`,
+  );
+  /** Where an interaction is said, and the format's guide, which speaks to authors. */
+  const SAID = ['qti/item-import.ts', 'qti/preset-item.ts', 'quizzes/portable/bundle-guide.ts'];
+
+  it('knows the names it looks for', () => {
+    expect(names).toBe('match');
+    for (const line of ['o.match?.text', 'match: o.other,', `fields.has('match')`]) {
+      expect(NAMED.test(line)).toBe(true);
+    }
+    for (const line of ['xml.match(TAG)', `'match-max',`, 'fields: o.fields,']) {
+      expect(NAMED.test(line)).toBe(false);
+    }
+  });
+
+  it('it carries them by what is declared', () => {
+    const found = sources(root)
+      .filter((file) => !SAID.includes(relative(root, file)))
+      .flatMap((file) =>
+        readFileSync(file, 'utf8')
+          .split('\n')
+          .flatMap((line, i) => (NAMED.test(line) ? [`${relative(root, file)}:${i + 1}`] : [])),
+      );
+    expect(found).toEqual([]);
+  });
+});

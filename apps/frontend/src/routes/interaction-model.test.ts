@@ -276,7 +276,7 @@ describe('a question as the preview plays it', () => {
       id: 'abc'[i],
       orderIndex: i,
       text,
-      match: ['Paris', 'Rome', null][i],
+      fields: [{ match: 'Paris' }, { match: 'Rome' }, {}][i],
     }));
     const { interaction, correct } = liveOf(stored({ type: 'matching', options }));
     expect(interaction).toMatchObject({ kind: 'match', cardinality: 'multiple', maxChoices: 3 });

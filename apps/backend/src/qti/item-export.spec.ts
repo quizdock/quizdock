@@ -10,6 +10,7 @@ const option = (id: string, text: string, over: Partial<ItemQuestion['options'][
   picture: null,
   isCorrect: false,
   correctOrderIndex: null,
+  fields: {},
   ...over,
 });
 const question = (over: Partial<ItemQuestion>): ItemQuestion => ({
@@ -22,6 +23,7 @@ const question = (over: Partial<ItemQuestion>): ItemQuestion => ({
   numericTolerance: null,
   options: [],
   acceptedAnswers: [],
+  fields: {},
   ...over,
 });
 const CITIES = [
@@ -39,7 +41,8 @@ const ORDERED = CITIES.map((o, i) => ({ ...o, isCorrect: false, correctOrderInde
 const PAIRED = CITIES.map((o, i) => ({
   ...o,
   isCorrect: false,
-  match: { text: ['France *north*', 'Rhône', 'Var'][i], place: (i + 1) % 3 },
+  fields: { match: ['France *north*', 'Rhône', 'Var'][i] },
+  place: (i + 1) % 3,
 }));
 
 /** One complete question of each type, and of each of its gradings. */

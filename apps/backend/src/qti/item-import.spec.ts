@@ -257,10 +257,10 @@ describe('another tool’s item as a question', () => {
       prompt: 'Which?',
       scoring: 'standard',
     });
-    expect(read.question.options.map((o) => [o.text, o.match])).toEqual([
-      ['France', { text: 'Paris', place: 2 }],
-      ['Italy', { text: '**Rome**', place: 0 }],
-      ['Spain', { text: 'Madrid', place: 1 }],
+    expect(read.question.options.map((o) => [o.text, o.fields.match, o.place])).toEqual([
+      ['France', 'Paris', 2],
+      ['Italy', '**Rome**', 0],
+      ['Spain', 'Madrid', 1],
     ]);
     const each = mapping({ 'F P': 2, 'I R': 2, 'S M': 2 });
     const share = imported(match(CAPITALS, MAP, undefined, each));

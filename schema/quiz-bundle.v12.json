@@ -929,8 +929,17 @@
                           "minimum": -9007199254740991,
                           "maximum": 9007199254740991
                         },
-                        "match": {
-                          "type": "string"
+                        "fields": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "type": [
+                              "string",
+                              "number"
+                            ]
+                          }
                         },
                         "struck": {
                           "type": "boolean"
@@ -946,6 +955,18 @@
                     "type": "array",
                     "items": {
                       "type": "string"
+                    }
+                  },
+                  "fields": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": [
+                        "string",
+                        "number"
+                      ]
                     }
                   }
                 },
@@ -1983,8 +2004,17 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
-                    "match": {
-                      "type": "string"
+                    "fields": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": [
+                          "string",
+                          "number"
+                        ]
+                      }
                     },
                     "struck": {
                       "type": "boolean"
@@ -2000,6 +2030,18 @@
                 "type": "array",
                 "items": {
                   "type": "string"
+                }
+              },
+              "fields": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
                 }
               }
             },

@@ -5569,9 +5569,18 @@
                         "maximum": 9007199254740991,
                         "nullable": true
                       },
-                      "match": {
-                        "type": "string",
-                        "nullable": true
+                      "fields": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ]
+                        }
                       },
                       "struck": {
                         "type": "boolean"
@@ -5587,7 +5596,7 @@
                       "shape",
                       "isCorrect",
                       "correctOrderIndex",
-                      "match",
+                      "fields",
                       "struck"
                     ]
                   }
@@ -5611,6 +5620,19 @@
                       "id",
                       "text",
                       "normalized"
+                    ]
+                  }
+                },
+                "fields": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
                     ]
                   }
                 }
@@ -5642,7 +5664,8 @@
                 "numericTolerance",
                 "multiSelect",
                 "options",
-                "acceptedAnswers"
+                "acceptedAnswers",
+                "fields"
               ]
             }
           },
@@ -10393,9 +10416,18 @@
                         "maximum": 9007199254740991,
                         "nullable": true
                       },
-                      "match": {
-                        "type": "string",
-                        "nullable": true
+                      "fields": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ]
+                        }
                       },
                       "struck": {
                         "type": "boolean"
@@ -10411,7 +10443,7 @@
                       "shape",
                       "isCorrect",
                       "correctOrderIndex",
-                      "match",
+                      "fields",
                       "struck"
                     ]
                   }
@@ -10435,6 +10467,19 @@
                       "id",
                       "text",
                       "normalized"
+                    ]
+                  }
+                },
+                "fields": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
                     ]
                   }
                 }
@@ -10466,7 +10511,8 @@
                 "numericTolerance",
                 "multiSelect",
                 "options",
-                "acceptedAnswers"
+                "acceptedAnswers",
+                "fields"
               ]
             }
           },
@@ -11799,9 +11845,18 @@
                         "maximum": 9007199254740991,
                         "nullable": true
                       },
-                      "match": {
-                        "type": "string",
-                        "nullable": true
+                      "fields": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ]
+                        }
                       },
                       "struck": {
                         "type": "boolean"
@@ -11817,7 +11872,7 @@
                       "shape",
                       "isCorrect",
                       "correctOrderIndex",
-                      "match",
+                      "fields",
                       "struck"
                     ]
                   }
@@ -11841,6 +11896,19 @@
                       "id",
                       "text",
                       "normalized"
+                    ]
+                  }
+                },
+                "fields": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
                     ]
                   }
                 }
@@ -11872,7 +11940,8 @@
                 "numericTolerance",
                 "multiSelect",
                 "options",
-                "acceptedAnswers"
+                "acceptedAnswers",
+                "fields"
               ]
             }
           },
@@ -13060,9 +13129,19 @@
                   "minimum": 0,
                   "maximum": 9007199254740991
                 },
-                "match": {
-                  "type": "string",
-                  "maxLength": 500
+                "fields": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  }
                 },
                 "struck": {
                   "type": "boolean"
@@ -13089,6 +13168,20 @@
               },
               "required": [
                 "text"
+              ]
+            }
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                {
+                  "type": "number"
+                }
               ]
             }
           }
@@ -13590,9 +13683,18 @@
                   "maximum": 9007199254740991,
                   "nullable": true
                 },
-                "match": {
-                  "type": "string",
-                  "nullable": true
+                "fields": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  }
                 },
                 "struck": {
                   "type": "boolean"
@@ -13608,7 +13710,7 @@
                 "shape",
                 "isCorrect",
                 "correctOrderIndex",
-                "match",
+                "fields",
                 "struck"
               ]
             }
@@ -13632,6 +13734,19 @@
                 "id",
                 "text",
                 "normalized"
+              ]
+            }
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                }
               ]
             }
           }
@@ -13663,7 +13778,8 @@
           "numericTolerance",
           "multiSelect",
           "options",
-          "acceptedAnswers"
+          "acceptedAnswers",
+          "fields"
         ]
       },
       "ReorderQuestionsDto": {
@@ -14185,9 +14301,19 @@
                   "minimum": 0,
                   "maximum": 9007199254740991
                 },
-                "match": {
-                  "type": "string",
-                  "maxLength": 500
+                "fields": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  }
                 },
                 "struck": {
                   "type": "boolean"
@@ -14214,6 +14340,20 @@
               },
               "required": [
                 "text"
+              ]
+            }
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                {
+                  "type": "number"
+                }
               ]
             }
           }

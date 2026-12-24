@@ -228,24 +228,35 @@ the [specification](../specifications/SPECIFICATIONS-ANSWER-MODEL.md) fills the 
 mapping nor processing): the tests check, for the four interactions and today's fourteen presets, that nothing of
 the key reaches it and that the options keep the author's order. It gives each interaction its prompt, its choices
 (a picture choice with its picture, a match's two sides, a hotspot's areas on the interaction's picture) and the
-number of choices the engine allows, QTI's defaults applied; the question of a text entry, which has no prompt of
+number of choices the engine allows, QTI's defaults applied, and its element's other attributes (`settings`: a slider's
+bounds, which QTI takes from 0 up in this library); the question of a text entry, which has no prompt of
 its own, is in the item's `text`.
 
 **An interaction is declared once in each place that knows it**, by its QTI name:
 
 | Where | Says |
 |---|---|
-| `steps/interactions.ts` (contracts) | the fields of a question it reads, what a draft may not hold, what is missing to play it |
-| `qti/preset-item.ts` (backend) | how it is written as an item and read back |
+| `steps/interactions.ts` (contracts) | the fields of a question it reads, those it alone has, what a draft may not hold, what is missing to play it |
+| `qti/preset-item.ts` (backend) | how it is written as an item and read back, what it settles by itself (the order of a match's second side) |
 | `routes/interaction-model.ts`, `routes/interaction-editors.tsx` (frontend) | what the form sends and previews; its fields |
 | `game/live-interactions.tsx` (frontend) | the phone's control and the reveal |
 
 The rest asks which fields a question has (`capabilitiesOf(type).fields`), never the interaction's name: guard tests
 refuse it on both sides.
 
+**A field an interaction alone has** (a match's other side) is declared with it, in its `own`: its name, whether an
+option or the question holds it, a kind (`text`, Markdown, or `number`), its limits. Its value goes by name in
+`fields`, on the option or on the question, the same in the form, the API, the server and the bundle; the item is its
+only home. No file on the way knows its name, which the guard tests check too. The fields several interactions may use
+(`isCorrect`, `correctOrderIndex`, `acceptedAnswers`, the number) keep their own places.
+
+A type declared by the tests alone, a cursor with its two bounds (`new-interaction` specs, on both sides), goes this way
+from the editor's form to the stored item, the bundle, the phone and the reveal. Its text and its icon would still be
+QuizDock's, and the list of types is closed: the tests widen it for themselves.
+
 **On the screens**, a question is drawn from its `interaction`, never from its type. `game/live-interactions.tsx`
 (frontend) holds one entry per QTI kind (`choice`, `order`, `match`, `textEntry`): the phone's control, the answers while the
 question runs, the reveal on each screen. A kind without an entry (a hotspot) says on every screen that it
 is not supported, and the game goes on. *N found it* and each choice's
 share count people, from the reveal's `tally`: with several right answers, the shares may add up to more than 100 %. The editor's previews
-build the same payload from the question being written (`answer-mode-model.ts`).
+build the same payload from the question being written (`interaction-model.ts`).

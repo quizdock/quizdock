@@ -7,10 +7,13 @@ import { FieldMessage } from '@/components/ui/field-message';
 import { type FieldIssue, issuesFor } from '@/lib/question-issues';
 import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 import { ImageChoiceOptions } from './image-choice-options';
+import { PAIR_WORDS, PairSide } from './match-editor';
 import { PropertyRow } from './property-row';
 import {
   AcceptedAnswersSection,
   NumericSection,
+  type OptionPart,
+  type OptionWords,
   SECTION_LEGEND,
   TextOptionsSection,
 } from './question-answer-sections';
@@ -103,8 +106,9 @@ function ImageOptionsFields({
   );
 }
 
-/** Options the author writes: pictures, or texts. */
-function OptionsFields(props: AnswerFieldsProps) {
+/** Options the author writes: pictures, or texts; `Part` for the fields an interaction alone has. */
+function OptionsFields(props: AnswerFieldsProps & { words?: OptionWords; Part?: OptionPart }) {
+  const { words, Part } = props;
   const { caps, type, options, setOptions, setCorrect, onRemoveAsked, sensors, issues } = props;
   if (caps.mediaOptions) return <ImageOptionsFields {...props} />;
   if (!caps.options) return null;
@@ -117,8 +121,15 @@ function OptionsFields(props: AnswerFieldsProps) {
       onRemoveAsked={onRemoveAsked}
       sensors={sensors}
       issues={issuesFor(issues, 'options')}
+      words={words}
+      Part={Part}
     />
   );
+}
+
+/** Options that go in pairs, each with its other side. */
+function PairsFields(props: AnswerFieldsProps) {
+  return <OptionsFields {...props} words={PAIR_WORDS} Part={PairSide} />;
 }
 
 /** The texts accepted, one a line. */
@@ -184,7 +195,7 @@ const typedOf = (caps: Capabilities): InteractionEditor => TYPED[caps.baseType ?
 const BUILT_IN: Record<'choice' | 'order' | 'match' | 'textEntry', InteractionEditor> = {
   choice: { Fields: OptionsFields },
   order: { Fields: OptionsFields },
-  match: { Fields: OptionsFields },
+  match: { Fields: PairsFields },
   textEntry: {
     Fields: (props) => {
       const { Fields } = typedOf(props.caps);

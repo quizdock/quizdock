@@ -9,7 +9,14 @@ import {
   type QuestionTypeName,
 } from '@quiz-dock/contracts';
 import { ContentError, type ContentIssue, ItemContent, type ItemPicture } from './item-markdown';
-import { choiceId, type ItemQuestion, matchId, RESPONSE, writePreset } from './preset-item';
+import {
+  choiceId,
+  type ItemOption,
+  type ItemQuestion,
+  matchId,
+  RESPONSE,
+  writePreset,
+} from './preset-item';
 import { qtiRuntime } from './qti-runtime';
 import {
   childNamed,
@@ -292,6 +299,7 @@ const empty = (type: QuestionTypeName): ImportedItem['question'] => ({
   numericTolerance: null,
   options: [],
   acceptedAnswers: [],
+  fields: {},
 });
 
 const correctOf = (item: Item): string[] =>
@@ -341,7 +349,7 @@ function nearest(
 }
 
 /** The choices as options, shuffled once when the item asked for it: they are then shown as they are. */
-function choicesOf(item: Item): { id: string; text: string; picture: ItemPicture | null }[] {
+function choicesOf(item: Item): Pick<ItemOption, 'id' | 'text' | 'picture' | 'fields'>[] {
   const elements = item.interaction.children
     .filter(isElement)
     .filter((e) => e.name === 'qti-simple-choice');
@@ -366,7 +374,7 @@ function choicesOf(item: Item): { id: string; text: string; picture: ItemPicture
       : null;
   return choices.map((c) => {
     const { id, text, picture } = shuffled && !c.fixed ? shuffled.shift()! : c;
-    return { id, text, picture };
+    return { id, text, picture, fields: {} };
   });
 }
 
@@ -519,7 +527,8 @@ function readMatch(item: Item): Read {
       picture: null,
       isCorrect: false,
       correctOrderIndex: null,
-      match: { text: rights[places[i]].text, place: places[i] },
+      fields: { match: rights[places[i]].text },
+      place: places[i],
     })),
   };
   // Each pair alone, all but one, two of them crossed, and all of them.

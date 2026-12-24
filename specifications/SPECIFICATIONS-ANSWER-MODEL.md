@@ -7,7 +7,7 @@
 > It refines the step types of [SPECIFICATIONS-STEP-MODEL.md](./SPECIFICATIONS-STEP-MODEL.md) §3 and answers its
 > open question §11 (where third-party code may run).
 
-Status: **draft** (2026-12-23). Direction validated. Lots 0 to 3 done: every question is stored, graded and played
+Status: **draft** (2026-12-23). Direction validated. Lots 0 to 6 done: every question is stored, graded and played
 from its QTI item, through the adapter ([docs/qti.md](../docs/qti.md), with the conformance matrix).
 
 ---
@@ -402,6 +402,74 @@ export accepted by the official schemas; the eight other types write the same ro
 generated questions; the rollback check undoes the migration and brings the questions back; of twelve public match
 items, the one that goes one to one with texts alone is imported, the others left with their reason.
 
+## 8 sexies. Lot 6: an interaction's own fields (done)
+
+The match showed what was left closed: its one field of its own, the text on the right, was written by hand in seventeen
+files between the form and the item. An interaction must be able to declare its fields once, with nothing to change on
+their way. The match is the first case; nothing changes on a screen.
+
+**Two sorts of fields**
+
+- **Shared fields** stay as they are: `isCorrect`, `correctOrderIndex`, `acceptedAnswers`, the number and its tolerance.
+  They have columns, released formats and an older release that reads them. Any interaction may use them by name, as
+  today.
+- **Own fields**: what one interaction alone has. Declared in its descriptor, for an option (a pair's other side) or for
+  the question (a cursor's two bounds).
+
+**Declared once**, as data (STEP-MODEL §8): a name, what it is on (`option` or `question`), a kind, its limits. Two
+kinds to begin with, `text` (Markdown) and `number`; others (an area on a picture, a choice in a list) come with the
+interaction that needs them. The kind says how a value is checked, cleaned, written in a bundle with its pictures' paths,
+and recognised as empty. What a question still needs to be played stays in the interaction's `missing`.
+
+**Carried in one place, `fields`**, on the option and on the question, with the same shape everywhere: the form, the API,
+the server, the bundle.
+
+```json
+{ "text": "France", "color": "green", "shape": "square", "fields": { "match": "Paris" } }
+```
+
+- A field the interaction does not declare is refused, never dropped in silence.
+- **The match's text moves there too**, in the bundle as well: `"match": "Paris"` becomes `"fields": { "match": "Paris" }`.
+  A name of its own at the top for QuizDock's interactions, and `fields` for the others, would be two paths, the second
+  one never used by QuizDock. It was free to change: no release had written version 12 yet.
+- **The item stays their only home**: no column, no migration, and the same item for the same question as today.
+- **What the interaction settles by itself** (the mixed order of the right column) is not a field: its preset sets it when
+  the question is written, and neither the API nor the bundle shows it.
+
+**What moved to the interaction's own entry**, tested by name elsewhere before:
+
+| Before | Now |
+|---|---|
+| The right column mixed in `question-data.ts` | its preset |
+| A match's texts put in order, and its best score counted, in `item-export.ts` | its preset; the size of the item's key |
+| Version 12 asked for because options go in pairs | asked for by a type with own fields |
+| The second input, its labels, "France → Paris" in the lists (three frontend files) | its editor and its model |
+
+**Not in this lot**: the list of types stays closed (it opens with the loading of plugins), the interactions are not
+moved into modules of their own (the next step), and an import still refuses a type it does not know.
+
+**Steps**, on one branch:
+
+| Step | Contents |
+|---|---|
+| 6a | Contracts and server: the declaration, the kinds, `fields` from the API to the item; the match goes through it |
+| 6b | Formats: `fields` in version 12, its schema, its guide (the MCP brief too), the store's preview, QTI in and out |
+| 6c | Editor: `fields` in the form, the match's input and labels in its own entry |
+| 6d | The proof type, and the guard |
+
+**Proof**
+
+- **A type no file knows, end to end**: a cursor with two bounds of its own, declared in the tests alone. Written in the
+  editor's form, sent, stored, exported and imported, played on the phone and the projection, graded, revealed. Today's
+  test covers the server only, with shared fields. The closed list of types is widened for the test alone.
+- **A guard**: the name of an own field is found only in its interaction's entries.
+- **Found on the way**: the live messages carried an interaction's choices and nothing else, so a cursor's bounds would
+  never have reached a phone. An interaction's view now holds its QTI element's other attributes (`settings`), read from
+  the safe XML; today's types have none, and their messages are the same.
+- The nine types write the same rows, items and errors as before on generated questions (the match's mixed order fixed for
+  the comparison).
+- The match's screens and editor are the same, looked at again in both modes, on a phone too.
+
 ## 9. Lots
 
 | Lot | Contents |
@@ -413,6 +481,7 @@ items, the one that goes one to one with texts alone is imported, the others lef
 | 3 | **Done** (2026-12-23, §8 ter). Live contract: the safe view at the start, answers by response declaration, the reveal and the distribution by response; screens keyed by interaction |
 | 4 | **Done** (2026-12-24, §8 quater). Editor: fields by interaction; QTI package import and export |
 | 5 | **Done** (§8 quinquies). A first new interaction end to end: the match |
+| 6 | **Done** (§8 sexies). An interaction's own fields, declared once |
 | Later | Interactions brought by plugins as PCIs (SPECIFICATIONS-PLUGINS) |
 
 **Libraries reviewed** (2026-12-22): Citolab `qti-components` (certified player, GPL-3.0: excluded, QuizDock is MIT);

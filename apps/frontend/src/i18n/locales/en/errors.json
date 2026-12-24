@@ -130,8 +130,11 @@
     },
     "match": {
       "required": "Fill both sides of every pair.",
-      "repeated": "Two items of the same column say the same thing: nothing tells them apart.",
-      "not_allowed": "Only a matching question has pairs."
+      "repeated": "Two items of the same column say the same thing: nothing tells them apart."
+    },
+    "field": {
+      "not_allowed": "This type of question does not have this field.",
+      "invalid": "This value is out of bounds, or not the kind expected."
     },
     "incomplete_in_ready_quiz": "This quiz is published: move it back to draft to save an unfinished question.",
     "multi_select": {

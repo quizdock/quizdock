@@ -1,4 +1,4 @@
-import { capabilitiesOf } from '@quiz-dock/contracts';
+import { capabilitiesOf, FIELD_TEXT_MAX } from '@quiz-dock/contracts';
 import { z } from 'zod';
 import {
   OPTION_ORDER,
@@ -94,10 +94,11 @@ export const GUIDE_FIELDS = {
       'fifty',
       'timerAfterMedia',
       'multiSelect',
+      'fields',
     ],
   },
   option: {
-    described: ['text', 'color', 'shape', 'isCorrect', 'correctOrderIndex', 'match'],
+    described: ['text', 'color', 'shape', 'isCorrect', 'correctOrderIndex', 'fields'],
     left: ['media', 'alt', 'struck'],
   },
   slide: {
@@ -134,7 +135,7 @@ const TYPE_RULES: Record<QuestionType, string> = {
     'the answer is a number (a slider, a year, a count). No `options`; `numericValue` is the right number, `numericTolerance` the margin accepted on either side (0 = exact).',
   ordering: `answers to put in order (a puzzle). ${OPTIONS_MIN} to ${OPTIONS_MAX} options, in any display order, each with \`correctOrderIndex\`: its place in the right order, counted from 0, each place used once.`,
   poll: `a survey, no correct answer and no points. ${OPTIONS_MIN} to ${OPTIONS_MAX} options, none with \`isCorrect\`.`,
-  matching: `two lists whose items go in pairs (countries and their capitals). ${OPTIONS_MIN} to ${MATCHING_MAX} options, one per pair: \`text\` is the item of the first list, \`match\` the one of the second that goes with it. Every text differs from the others of its list. Write the pairs in the right order: QuizDock mixes the second list. With \`"scoring": "partial"\` each right pair counts, which is what the editor starts with.`,
+  matching: `two lists whose items go in pairs (countries and their capitals). ${OPTIONS_MIN} to ${MATCHING_MAX} options, one per pair: \`text\` is the item of the first list, \`fields.match\` the one of the second that goes with it. Every text differs from the others of its list. Write the pairs in the right order: QuizDock mixes the second list. With \`"scoring": "partial"\` each right pair counts, which is what the editor starts with.`,
 };
 
 /** What each points mode means for the players. */
@@ -207,9 +208,9 @@ export function guideExample(): z.input<typeof quizBundleSchema> {
       timeLimitS: 45,
       scoring: 'partial',
       options: [
-        opt(0, 'Titan', { match: 'Saturn' }),
-        opt(1, 'Europa', { match: 'Jupiter' }),
-        opt(2, 'Phobos', { match: 'Mars' }),
+        opt(0, 'Titan', { fields: { match: 'Saturn' } }),
+        opt(1, 'Europa', { fields: { match: 'Jupiter' } }),
+        opt(2, 'Phobos', { fields: { match: 'Mars' } }),
       ],
     },
   };
@@ -329,7 +330,7 @@ ${GUIDE_TYPES.map((t) => `- \`${t}\` — ${TYPE_RULES[t]}`).join('\n')}
 - \`text\` — Markdown, at most ${option.text.maxLength} characters.
 - \`isCorrect\` — \`true\` on the correct ones; leave it out on the others.
 - \`correctOrderIndex\` — ordering questions only.
-- \`match\` — matching questions only, Markdown, at most ${option.match.maxLength} characters.
+- \`fields\` — matching questions only: \`{ "match": "…" }\`, Markdown, at most ${FIELD_TEXT_MAX} characters.
 - \`color\` and \`shape\` go by position, never repeated within a question:
 
 ${palette}
@@ -377,7 +378,7 @@ draft to finish in the editor.
 - [ ] Every question with options has ${OPTIONS_MIN} to ${OPTIONS_MAX} of them.
 - [ ] \`single_choice\` and \`true_false\`: exactly one \`"isCorrect": true\`; \`multiple_choice\`: at least one; \`poll\`: none.
 - [ ] \`ordering\`: the \`correctOrderIndex\` values are 0 to n-1, each once.
-- [ ] \`matching\`: every option has a \`text\` and a \`match\`, none said twice in its list, ${MATCHING_MAX} options at most.
+- [ ] \`matching\`: every option has a \`text\` and a \`fields.match\`, none said twice in its list, ${MATCHING_MAX} options at most.
 - [ ] \`text_input\` has \`acceptedAnswers\` and no options; \`numeric\` has \`numericValue\` and \`numericTolerance\`, and no options.
 - [ ] Option \`color\` and \`shape\` follow the positions listed under *Options*.
 - [ ] No field from *Left out*, no Markdown image.

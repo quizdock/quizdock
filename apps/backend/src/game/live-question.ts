@@ -62,7 +62,7 @@ function readLive(q: SnapshotQuestion): LiveQuestion {
   const accepted = seen.baseType === 'string' ? q.acceptedAnswersNormalized.filter(Boolean) : [];
   const correct =
     accepted.length > 0 ? accepted : values.map((v) => (typeof v === 'string' ? nameOf(v) : v));
-  const { kind, responseId, cardinality, baseType, maxChoices, picture } = seen;
+  const { kind, responseId, cardinality, baseType, maxChoices, picture, settings } = seen;
   return {
     interaction: {
       kind,
@@ -73,6 +73,7 @@ function readLive(q: SnapshotQuestion): LiveQuestion {
       choices,
       graded: correct.length > 0,
       ...(picture ? { picture: { ...picture, src: pictureUrl(picture.src) } } : {}),
+      ...(settings ? { settings } : {}),
     },
     correct,
   };

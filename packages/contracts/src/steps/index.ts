@@ -3,6 +3,7 @@
  * layouts, the named rules they share and the anchors that place elements in time.
  */
 export * from './registry';
+export * from './fields';
 export * from './interactions';
 export * from './step-types';
 export * from './rules';

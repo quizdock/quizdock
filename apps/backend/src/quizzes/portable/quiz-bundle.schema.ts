@@ -47,7 +47,8 @@ export const BUNDLE_FORMAT = 'quizdock/quiz';
  * hint (`hint`).
  * Version 10: a question's 50:50 (`fifty`), striking the answers marked `struck`.
  * Version 11: the quiz as its steps (`steps` in place of `items`, `step-bundle.schema.ts`).
- * Version 12: matching — options in pairs, each with its other side (`match`) —, in either form.
+ * Version 12: matching — options in pairs — and the fields an interaction alone has (`fields`), on
+ * an option (a pair's other side) or a question; in either form.
  */
 export const BUNDLE_VERSION = 12;
 /** The version of a quiz written as its steps, before those of version 12. */
@@ -60,8 +61,8 @@ function slideUsesMedia(it: SlideBundleItem): boolean {
   return Boolean(it.video || it.audio);
 }
 
-/** Whether a step's answers go in pairs, which version 12 brought. */
-export const holdsPairs = (type: string) => capabilitiesOf(type).fields.has('match');
+/** Whether a type has fields of its own (`fields`), which version 12 brought. */
+export const holdsOwnFields = (type: string) => capabilitiesOf(type).own.length > 0;
 
 /**
  * The lowest version a bundle needs: an export stamps it rather than the latest,
@@ -69,7 +70,7 @@ export const holdsPairs = (type: string) => capabilitiesOf(type).fields.has('mat
  * that uses nothing newer.
  */
 export function bundleVersionOf(items: QuizBundle['items'], theme?: QuizBundle['theme']): number {
-  if (items.some((it) => it.kind === 'question' && holdsPairs(it.type))) return 12;
+  if (items.some((it) => it.kind === 'question' && holdsOwnFields(it.type))) return 12;
   if (items.some((it) => it.kind === 'question' && !!it.fifty)) return 10;
   if (
     items.some(
@@ -200,6 +201,9 @@ export const themeBlockSchema = z.union([
 ]);
 export type ThemeBlock = z.infer<typeof themeBlockSchema>;
 
+/** An interaction's own fields, by name; the question's type says which it takes. */
+export const fieldValuesBundleSchema = z.record(z.string(), z.union([z.string(), z.number()]));
+
 export const optionBundleSchema = z.object({
   text: z.string().optional(),
   media: mediaPathSchema.optional(),
@@ -209,8 +213,8 @@ export const optionBundleSchema = z.object({
   shape: z.string(),
   isCorrect: z.boolean().optional(),
   correctOrderIndex: z.number().int().optional(),
-  /** The other side of its pair (matching, version 12). */
-  match: z.string().optional(),
+  /** What its question's interaction alone has of an option (version 12): `match`, the other side of a matching pair. */
+  fields: fieldValuesBundleSchema.optional(),
   /** Struck by the question's 50:50 (version 10); absent = no. */
   struck: z.boolean().optional(),
 });
@@ -265,6 +269,8 @@ export const questionBundleSchema = z.object({
   multiSelect: z.boolean().optional(),
   options: z.array(optionBundleSchema).optional(),
   acceptedAnswers: z.array(z.string()).optional(),
+  /** What its interaction alone has of a question (version 12). */
+  fields: fieldValuesBundleSchema.optional(),
 });
 
 /** Slide blocks are validated by `slideContentSchema` after media resolution; here only the media paths matter. */

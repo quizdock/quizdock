@@ -114,6 +114,8 @@ describe('today’s questions as QTI 3 items', () => {
 
   it.each(PRESETS)('%s: its candidate view holds no key', (_label, q) => {
     const view = qtiRuntime.candidateView(questionItem(q)!);
+    // What its element says besides is another interaction's: these messages stay as they were.
+    expect(view.item!.interactions[0]).not.toHaveProperty('settings');
     expect(view.ok).toBe(true);
     const sent = JSON.stringify(view.item);
     for (const secret of [

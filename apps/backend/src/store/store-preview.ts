@@ -117,7 +117,7 @@ export function templateSteps(
       shape: o.shape,
       isCorrect: o.isCorrect,
       correctOrderIndex: o.correctOrderIndex ?? null,
-      match: o.match ?? null,
+      fields: o.fields ?? {},
       struck: o.struck ?? false,
     })),
     acceptedAnswers: q.acceptedAnswers.map((a, j) => ({
@@ -125,6 +125,7 @@ export function templateSteps(
       text: a.text,
       normalized: normalizeAnswer(a.text),
     })),
+    fields: q.fields ?? {},
   }));
   const slides: SlideDto[] = imported.slides.map((s, i) => ({
     id: `${templateId}-s${i}`,

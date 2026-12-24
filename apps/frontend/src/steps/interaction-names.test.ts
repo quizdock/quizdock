@@ -53,3 +53,41 @@ describe('no screen tests an interaction’s name (SPECIFICATIONS-ANSWER-MODEL �
     expect(found).toEqual([]);
   });
 });
+
+describe('no screen names an interaction’s own field (SPECIFICATIONS-ANSWER-MODEL §8 sexies)', () => {
+  const root = resolve(process.cwd(), 'src');
+  const names = interactions
+    .all()
+    .flatMap((d) => (d.own ?? []).map((f) => f.name))
+    .join('|');
+  // Read, given or listed; not a method called (`text.match(…)`).
+  const NAMED = new RegExp(
+    `\\.(?:${names})\\b(?!\\()|(?<![\\w'-])(?:${names})\\??\\s*:|'(?:${names})'`,
+  );
+  /** Where an interaction is said: the registries, and the match's own fields in the editor. */
+  const SAID = [
+    'game/live-interactions.tsx',
+    'routes/interaction-editors.tsx',
+    'routes/interaction-model.ts',
+    'routes/match-editor.tsx',
+  ];
+
+  it('knows what it looks for', () => {
+    expect(names).toBe('match');
+    expect(NAMED.test(`opt.match || '—'`)).toBe(true);
+    expect(NAMED.test(`match: o.match ?? '',`)).toBe(true);
+    expect(NAMED.test('path.match(/x/)')).toBe(false);
+    for (const file of SAID) expect(statSync(join(root, file)).isFile(), file).toBe(true);
+  });
+
+  it('they carry them in `fields`, whatever they are', () => {
+    const found = sources(root).flatMap((file) => {
+      const where = relative(root, file);
+      if (SAID.includes(where)) return [];
+      return readFileSync(file, 'utf8')
+        .split('\n')
+        .flatMap((line, i) => (NAMED.test(line) ? [`${where}:${i + 1}`] : []));
+    });
+    expect(found).toEqual([]);
+  });
+});

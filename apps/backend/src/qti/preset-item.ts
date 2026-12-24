@@ -1,11 +1,13 @@
 import {
   type Capabilities,
+  type FieldValues,
   type QtiElement,
   type Scoring,
   capabilitiesOf,
   normalizeAnswer,
   scoringsOf,
   stepTypes,
+  textField,
 } from '@quiz-dock/contracts';
 import { qtiRuntime } from './qti-runtime';
 import { QUIZDOCK_OPERATORS } from './quizdock-operators';
@@ -33,6 +35,8 @@ export interface ItemQuestion {
   options: ItemOption[];
   /** As the author spelled them. */
   acceptedAnswers: string[];
+  /** What its interaction alone has of a question. */
+  fields: FieldValues;
 }
 
 export interface ItemOption {
@@ -42,14 +46,10 @@ export interface ItemOption {
   picture: { src: string; alt: string } | null;
   isCorrect: boolean;
   correctOrderIndex: number | null;
-  /** The other side of its pair; absent where options have none. */
-  match?: ItemMatch;
-}
-
-/** A pair's other side: its text, and where it stands among them, 0 first. */
-export interface ItemMatch {
-  text: string;
-  place: number;
+  /** What its interaction alone has of an option. */
+  fields: FieldValues;
+  /** Where its other side stands in a second list, 0 first: settled by its preset, the author never sees it. */
+  place?: number;
 }
 
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
@@ -202,16 +202,37 @@ function orderItem(q: ItemQuestion): string {
 }
 
 /**
+ * The places of a match's second side, by pair: mixed once, when it is written, so that
+ * every screen shows the same order. Never each in front of its own, except between two:
+ * always crossed would tell the answer.
+ */
+export function mixedPlaces(count: number, random: () => number = Math.random): number[] {
+  const places = Array.from({ length: count }, (_, i) => i);
+  do {
+    for (let i = count - 1; i > 0; i -= 1) {
+      const j = Math.floor(random() * (i + 1));
+      [places[i], places[j]] = [places[j], places[i]];
+    }
+  } while (count > 2 && places.every((place, i) => place === i));
+  return places;
+}
+
+/**
  * Two lists whose items go in pairs, one to one: every pair, or (`partial`) one for each
  * right pair, a wrong one earning nothing. The second list is in the order its places say.
  */
 function matchItem(q: ItemQuestion): string {
-  const pairs = q.options.map((o) => ({ ...o, match: o.match! }));
+  const pairs = q.options.map((o, i) => ({
+    id: o.id,
+    text: o.text,
+    other: textField(o.fields, 'match'),
+    place: o.place ?? i,
+  }));
   const associable = (id: string, text: string) =>
     `<qti-simple-associable-choice identifier="${escapeAttr(id)}" match-max="1">${escapeText(text)}</qti-simple-associable-choice>`;
   const set = (choices: string[]) =>
     `<qti-simple-match-set>${choices.join('')}</qti-simple-match-set>`;
-  const correct = pairs.map((o) => `${choiceId(o.id)} ${matchId(o.match.place)}`);
+  const correct = pairs.map((o) => `${choiceId(o.id)} ${matchId(o.place)}`);
   const partial = q.scoring === 'partial';
   return item(q, {
     cardinality: 'multiple',
@@ -222,8 +243,8 @@ function matchItem(q: ItemQuestion): string {
       pairs.map((o) => associable(choiceId(o.id), o.text)),
     )}${set(
       [...pairs]
-        .sort((a, b) => a.match.place - b.match.place)
-        .map((o) => associable(matchId(o.match.place), o.match.text)),
+        .sort((a, b) => a.place - b.place)
+        .map((o) => associable(matchId(o.place), o.other)),
     )}</qti-match-interaction>`,
     processing: { template: partial ? MAP_RESPONSE : MATCH_CORRECT },
   });
@@ -320,6 +341,7 @@ const optionsIn = (
       id: identifier.slice(CHOICE.length),
       text: c.text,
       picture: img ? { src: img.src ?? '', alt: img.alt ?? '' } : null,
+      fields: {},
       ...key(identifier),
     };
   });
@@ -333,13 +355,16 @@ function pairsIn({ body, correct }: ItemParts): ItemOption[] {
   return lefts.map((left) => {
     const identifier = left.attributes.identifier ?? '';
     const place = rights.findIndex((r) => r.attributes.identifier === pairOf.get(identifier));
+    const other = rights[place]?.text;
+    const fields: FieldValues = other ? { match: other } : {};
     return {
       id: identifier.slice(CHOICE.length),
       text: left.text,
       picture: null,
       isCorrect: false,
       correctOrderIndex: null,
-      match: { text: rights[place]?.text ?? '', place },
+      fields,
+      place,
     };
   });
 }
@@ -372,6 +397,8 @@ export interface Preset {
   write: (q: ItemQuestion, caps: Capabilities) => string | null;
   /** What the item says of the question; what is left out is empty. */
   read: (parts: ItemParts, caps: Capabilities) => Partial<ItemQuestion>;
+  /** What it settles by itself when the author writes the question, once: an order drawn. */
+  settle?: (q: ItemQuestion) => ItemQuestion;
 }
 
 const BUILT_IN: Record<'choice' | 'order' | 'textEntry' | 'match', Preset> = {
@@ -398,6 +425,10 @@ const BUILT_IN: Record<'choice' | 'order' | 'textEntry' | 'match', Preset> = {
     }),
   },
   match: {
+    settle: (q) => {
+      const places = mixedPlaces(q.options.length);
+      return { ...q, options: q.options.map((o, i) => ({ ...o, place: places[i] })) };
+    },
     write: matchItem,
     read: (parts) => ({
       prompt: promptIn(parts.body, 'qti-prompt'),
@@ -428,6 +459,11 @@ const presetOf = (caps: Capabilities) => presets.get(caps.interaction ?? '');
 export function writePreset(q: ItemQuestion): string | null {
   const caps = capabilitiesOf(q.type, { multiSelect: q.multiSelect });
   return presetOf(caps)?.write(q, caps) ?? null;
+}
+
+/** A question as its author just wrote it, with what its interaction settles by itself. */
+export function settlePreset(q: ItemQuestion): ItemQuestion {
+  return presetOf(capabilitiesOf(q.type, { multiSelect: q.multiSelect }))?.settle?.(q) ?? q;
 }
 
 /**
@@ -462,6 +498,7 @@ function questionIn(root: QtiElement, type: string): ItemQuestion {
     numericTolerance: null,
     options: [],
     acceptedAnswers: [],
+    fields: {},
     ...presetOf(caps)?.read(parts, caps),
   };
 }

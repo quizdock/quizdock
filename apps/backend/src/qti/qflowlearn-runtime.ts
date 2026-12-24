@@ -148,7 +148,12 @@ const wordsOf = (content: readonly QtiContentNode[] | undefined): string =>
     .map((n) => (n.kind === 'text' ? n.text : n.kind === 'element' ? wordsOf(n.children) : ''))
     .join('');
 
+/** What the view says in its own words, and the page's attributes, which say nothing of the question. */
+const SAID =
+  /^(response-identifier|max-choices|max-associations|shuffle|id|class|label|xml:.*|xmlns.*)$/;
+
 function interactionOf(i: QtiInteraction): CandidateInteraction {
+  const settings = Object.fromEntries(Object.entries(i.attributes).filter(([k]) => !SAID.test(k)));
   // The picture an interaction is answered on. A choice interaction's `object` is its
   // first choice's image, which is the choice's own.
   const stage =
@@ -184,6 +189,7 @@ function interactionOf(i: QtiInteraction): CandidateInteraction {
         : {}),
     })),
     ...withPicture(stage),
+    ...(Object.keys(settings).length > 0 ? { settings } : {}),
   };
 }
 

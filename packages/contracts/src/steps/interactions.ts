@@ -1,11 +1,12 @@
 import type { QuestionCompletenessInput, QuestionIssue } from '../question-content';
+import { type OwnField, textField } from './fields';
 import { Registry, type Described } from './registry';
 import type { Capabilities } from './step-types';
 
 /**
  * The interactions a question is answered by (SPECIFICATIONS-ANSWER-MODEL §8 quater), by
- * their QTI names: which fields of a question's content each gives a meaning to, and what
- * it still needs to be played. Said here once: the schema, the completeness rules, the
+ * their QTI names: which fields of a question's content each gives a meaning to, those it
+ * alone has, and what it still needs to be played. Said here once: the schema, the completeness rules, the
  * server and the editor ask this, none tests an interaction's name.
  */
 
@@ -14,7 +15,7 @@ export type InteractionKind = 'choice' | 'order' | 'textEntry' | 'match' | (stri
 /** What a response is made of: a choice's name, a text, a number, two choices paired. Open to more. */
 export type BaseType = 'identifier' | 'string' | 'float' | 'directedPair' | (string & {});
 
-/** The parts of a question's content that say its answers. */
+/** The parts of a question's content that say its answers, for any interaction to use. */
 export type AnswerField =
   /** The options themselves. */
   | 'options'
@@ -22,8 +23,6 @@ export type AnswerField =
   | 'isCorrect'
   /** Each option's place in the right order. */
   | 'correctOrderIndex'
-  /** What goes with each option: the other side of its pair. */
-  | 'match'
   /** The texts accepted. */
   | 'acceptedAnswers'
   /** The number expected and its tolerance. */
@@ -38,6 +37,8 @@ interface OptionInput {
 export interface InteractionDescriptor extends Described {
   /** The fields it reads; the others are refused, and never stored. */
   fields: (type: Pick<Capabilities, 'baseType' | 'graded'>) => readonly AnswerField[];
+  /** The fields it alone has: carried in `fields`, on the options or on the question. */
+  own?: readonly OwnField[];
   /** What is wrong in its fields, even in a draft. */
   refused?: (q: { options: readonly OptionInput[] }, caps: Capabilities) => QuestionIssue[];
   /** What it still needs to be played. */
@@ -81,13 +82,17 @@ const repeated = (texts: readonly string[]) =>
 
 builtIn({
   name: 'match',
-  fields: () => ['options', 'match'],
+  fields: () => ['options'],
+  // The option's text on one side, the one it goes with on the other.
+  own: [{ name: 'match', on: 'option', kind: 'text' }],
   // Both sides of every pair, each side telling its pairs apart: two the same, and a right
   // answer would be marked wrong.
   missing: ({ options = [] }) =>
-    (['text', 'match'] as const).flatMap((side) => {
-      const texts = options.map((o) => o[side]?.trim() ?? '');
-      const issue = (code: string) => (i: number) => ({ code, path: ['options', i, side] });
+    [
+      { side: ['text'], texts: options.map((o) => o.text?.trim() ?? '') },
+      { side: ['fields', 'match'], texts: options.map((o) => textField(o.fields, 'match').trim()) },
+    ].flatMap(({ side, texts }) => {
+      const issue = (code: string) => (i: number) => ({ code, path: ['options', i, ...side] });
       return [
         ...texts.flatMap((text, i) => (text ? [] : [i])).map(issue('question.match.required')),
         ...repeated(texts).map(issue('question.match.repeated')),

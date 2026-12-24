@@ -34,8 +34,8 @@ export function toQuestionOutput(q: QuestionView) {
   return {
     ...without(rest, 'backgroundMedia', 'item'),
     options: options.map((o) => ({
-      ...without(o, 'media', 'stepId', 'match'),
-      match: o.match?.text ?? null,
+      ...without(o, 'media', 'stepId', 'place'),
+      fields: o.fields ?? {},
     })),
     acceptedAnswers: acceptedAnswers.map((a) => without(a, 'stepId')),
     media: questionMediaOf({ visualMedia, audioMedia }),

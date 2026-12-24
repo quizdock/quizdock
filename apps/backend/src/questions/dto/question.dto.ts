@@ -10,6 +10,9 @@ import {
 import { z } from 'zod';
 import { backgroundOutputFields } from '../../common/background.schema';
 
+/** The own fields of an interaction, by name: the interaction says which. */
+const fieldValuesDto = z.record(z.string(), z.union([z.string(), z.number()]));
+
 // ⚠️ DTO **builder** (animateur, propriétaire) : expose `isCorrect` /
 // `correctOrderIndex`. NE PAS réutiliser tel quel pour le payload joueur
 // `question:start` (v0.3.0) — anti-triche §7 : la bonne réponse n'est jamais
@@ -25,8 +28,8 @@ export const answerOptionSchema = z.object({
   shape: z.enum(['triangle', 'diamond', 'circle', 'square', 'star', 'hexagon', 'heart', 'cross']),
   isCorrect: z.boolean(),
   correctOrderIndex: z.number().int().nullable(),
-  /** The other side of its pair (matching). */
-  match: z.string().nullable(),
+  /** What its interaction alone has of an option (a pair's other side). */
+  fields: fieldValuesDto,
   /** Struck by the question's 50:50. */
   struck: z.boolean(),
 });
@@ -78,6 +81,8 @@ export const questionSchema = z.object({
   multiSelect: z.boolean(),
   options: z.array(answerOptionSchema),
   acceptedAnswers: z.array(acceptedAnswerSchema),
+  /** What its interaction alone has of a question. */
+  fields: fieldValuesDto,
 });
 
 export class QuestionDto extends createZodDto(questionSchema) {}

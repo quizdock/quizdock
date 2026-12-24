@@ -113,9 +113,10 @@ function previewQuestion(v: FormValues): QuizDetailDtoQuestionsItem {
       shape: o.shape,
       isCorrect: o.isCorrect ?? false,
       correctOrderIndex: o.correctOrderIndex ?? null,
-      match: o.match ?? null,
+      fields: o.fields ?? {},
       struck: o.struck ?? false,
     })),
+    fields: p.fields ?? {},
     acceptedAnswers: (p.acceptedAnswers ?? []).map((a, i) => ({
       id: String(i),
       text: a.text,

@@ -1,4 +1,5 @@
 import type { Scoring } from '../question-content';
+import type { OwnField } from './fields';
 import {
   type AnswerField,
   type BaseType,
@@ -46,6 +47,8 @@ export interface Capabilities {
   graded: boolean;
   /** The fields of its content that say its answers; the others mean nothing for it. */
   fields: ReadonlySet<AnswerField>;
+  /** The fields its interaction alone has, carried in `fields`. */
+  own: readonly OwnField[];
   /** It is answered through a list of options. */
   options: boolean;
   severalRight: boolean;
@@ -161,11 +164,13 @@ export function capabilitiesOf(type: string, config: { multiSelect?: boolean } =
   const interaction = d?.interaction ?? null;
   const baseType = interaction === null ? null : (d?.baseType ?? 'identifier');
   const graded = d?.graded ?? false;
+  const described = interactions.get(interaction ?? '');
   return {
     interaction,
     baseType,
     graded,
-    fields: new Set(interactions.get(interaction ?? '')?.fields({ baseType, graded })),
+    fields: new Set(described?.fields({ baseType, graded })),
+    own: described?.own ?? [],
     options: !!d?.options,
     severalRight: several === 'always' || (several === 'configurable' && !!config.multiSelect),
     mediaOptions: !!d?.options?.media,
@@ -173,6 +178,10 @@ export function capabilitiesOf(type: string, config: { multiSelect?: boolean } =
     maxOptions: d?.options?.max ?? null,
   };
 }
+
+/** The own fields of a type's options, or of its question. */
+export const ownFieldsOf = (caps: Capabilities, on: OwnField['on']): readonly OwnField[] =>
+  caps.own.filter((field) => field.on === on);
 
 /** The scorings a step offers besides `standard`, its configuration read. */
 export function scoringsOf(type: string, config: { multiSelect?: boolean } = {}): Scoring[] {
