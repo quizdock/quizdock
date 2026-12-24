@@ -28,28 +28,13 @@ import { mediaUrl } from '../../media/media.config';
 import { type ThemeExport, ThemePortableService } from '../../themes/theme-portable.service';
 import { ThemesService } from '../../themes/themes.service';
 
+import { EXT_BY_MIME, MIME_BY_EXT } from './media-types';
 import { kahootSpreadsheet, type KahootImportReport } from './kahoot-spreadsheet';
 import { qtiPackage, type QtiImportReport } from './qti-package';
 
 export { slugify };
 
 const MANIFEST = 'quiz.json';
-
-/** Media types a bundle may carry, by file extension (the zip has no mime). */
-const MIME_BY_EXT: Record<string, string> = {
-  png: 'image/png',
-  jpg: 'image/jpeg',
-  jpeg: 'image/jpeg',
-  gif: 'image/gif',
-  webp: 'image/webp',
-  avif: 'image/avif',
-  mp4: 'video/mp4',
-  mp3: 'audio/mpeg',
-  m4a: 'audio/mp4',
-};
-/** Reverse map; the first extension listed for a mime wins (`jpg` over `jpeg`). */
-const EXT_BY_MIME: Record<string, string> = {};
-for (const [ext, mime] of Object.entries(MIME_BY_EXT)) EXT_BY_MIME[mime] ??= ext;
 
 export interface BundleFile {
   buffer: Buffer;

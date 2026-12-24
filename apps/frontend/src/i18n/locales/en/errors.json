@@ -109,6 +109,9 @@
     "qti_version": "This file is in QTI 1.2, which QuizDock does not read. Export it as QTI 2.1, 2.2 or 3.",
     "file_too_large": "File too large to import (at most {{maxMb}} MB)."
   },
+  "export": {
+    "qti_empty": "No question of this quiz is complete: there is nothing to export."
+  },
   "question": {
     "not_in_quiz": "Question not part of the quiz.",
     "invalid_permutation": "Positions must form a permutation 0..n-1.",

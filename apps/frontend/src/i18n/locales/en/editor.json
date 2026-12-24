@@ -760,6 +760,44 @@
     "slugHelp": "How the store knows this quiz in your repository. File: {{file}}",
     "slugChanged": "Changing it from “{{previous}}” makes a new quiz for the store: delete the old file from your repository."
   },
+  "qtiExport": {
+    "open": "Export as QTI 3",
+    "title": "Export as QTI 3",
+    "description": "To use the questions in another tool. For a backup or another QuizDock, choose “Export”.",
+    "download": "Download",
+    "checking": "Checking the quiz…",
+    "failed": "Could not prepare the export.",
+    "questions_one": "1 question",
+    "questions_other": "{{count}} questions",
+    "with": "{{questions}}, with their {{parts}}",
+    "parts": {
+      "pictures": "pictures",
+      "sounds": "sounds",
+      "videos": "videos",
+      "explanations": "explanations"
+    },
+    "none": "No question can go yet",
+    "incomplete_one": "1 unfinished question will not go",
+    "incomplete_other": "{{count}} unfinished questions will not go",
+    "stricter": "Graded more strictly by another tool",
+    "question": "Question {{number}}: {{what}}",
+    "reasons": {
+      "closest": "“closest wins” becomes an answer within the margin",
+      "typos": "small typos will count as wrong"
+    },
+    "stays": "Stays in QuizDock",
+    "staying": {
+      "slides_one": "1 slide",
+      "slides_other": "{{count}} slides",
+      "time": "the times and the points",
+      "hints_one": "1 hint",
+      "hints_other": "{{count}} hints",
+      "fifties_one": "1 50:50",
+      "fifties_other": "{{count}} 50:50s",
+      "layouts": "the layouts",
+      "theme": "the theme"
+    }
+  },
   "readOnly": {
     "notice": "{{owner}}'s quiz: you can read it, not change it.",
     "presentWithoutResults": "Present\nwithout keeping results",

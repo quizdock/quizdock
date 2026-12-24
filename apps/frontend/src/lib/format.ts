@@ -62,6 +62,16 @@ export function formatOr(items: readonly string[], locale: string = i18next.lang
   return new Intl.ListFormat(locale, { type: 'disjunction' }).format(items);
 }
 
+/** Things together, in words: `pictures, sounds and explanations`. */
+export function formatAnd(items: readonly string[], locale: string = i18next.language): string {
+  return new Intl.ListFormat(locale, { type: 'conjunction' }).format(items);
+}
+
+/** Things one after the other, with no word between the last two: `a, b, c`. */
+export function formatEach(items: readonly string[], locale: string = i18next.language): string {
+  return new Intl.ListFormat(locale, { type: 'unit' }).format(items);
+}
+
 /** How long ago, in words: `23 minutes ago`, `yesterday`. */
 export function formatAgo(iso: string, locale: string, now = Date.now()): string {
   const seconds = Math.round((new Date(iso).getTime() - now) / 1000);

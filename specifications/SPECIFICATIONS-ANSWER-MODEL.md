@@ -263,7 +263,7 @@ snapshot, played to the reveal by a server that has no code naming them.
 
 **Left out**: drawing a match or a hotspot (lot 5), and creating one (lot 4).
 
-## 8 quater. Lot 4: the editor by interaction, QTI in and out (plan; the import's rules settled)
+## 8 quater. Lot 4: the editor by interaction, QTI in and out (done 2026-12-24)
 
 Checked on the code, on `qti3-core` 0.14.0 and on what the other tools publish (2026-12-23). It departs from the
 sections above on three points, marked **≠**.
@@ -329,7 +329,7 @@ today's questions.
 | 4a | **Done** (2026-12-24). One entry per interaction: contracts, server, editor | nothing |
 | 4b | **Done** (2026-12-24). Import of a QTI 3 package, its report | the import |
 | 4c | **Done** (2026-12-24). Import of QTI 2.1 and 2.2 | more files accepted |
-| 4d | Export as a QTI 3 package | the export's choice |
+| 4d | **Done** (2026-12-24). Export as a QTI 3 package | the export's choice |
 
 The report and the export's choice are shown as a mock before they are built.
 
@@ -350,7 +350,7 @@ operators taken away.
 | 1 | **Done** (2026-12-22): the adapter's border in the contracts (`qti.ts`), its implementation (`apps/backend/src/qti/`), today's eight types written as items and graded through it, the existing scoring tests passing unchanged. The adapter's interface in the contracts (parse, validate, safe view, score), its implementation, the conformance matrix started; the engine grades today's questions through items generated from their rows (no data change) |
 | 2 | **Done** (2026-12-23, §8 bis). Storage: the item as the source of truth, the migration and its `down.sql`; the credit in `answer_log`; bundle and snapshot versions |
 | 3 | **Done** (2026-12-23, §8 ter). Live contract: the safe view at the start, answers by response declaration, the reveal and the distribution by response; screens keyed by interaction |
-| 4 | **Planned** (§8 quater, to validate). Editor: fields by interaction; QTI package import and export |
+| 4 | **Done** (2026-12-24, §8 quater). Editor: fields by interaction; QTI package import and export |
 | 5 | A first new interaction end to end (match or hotspot), from the prototype |
 | Later | Interactions brought by plugins as PCIs (SPECIFICATIONS-PLUGINS) |
 
