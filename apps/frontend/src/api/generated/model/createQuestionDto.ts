@@ -8,6 +8,7 @@
 import type { CreateQuestionDtoAcceptedAnswersItem } from './createQuestionDtoAcceptedAnswersItem';
 import type { CreateQuestionDtoBackgroundGradient } from './createQuestionDtoBackgroundGradient';
 import type { CreateQuestionDtoBackgroundStyle } from './createQuestionDtoBackgroundStyle';
+import type { CreateQuestionDtoFields } from './createQuestionDtoFields';
 import type { CreateQuestionDtoFifty } from './createQuestionDtoFifty';
 import type { CreateQuestionDtoHint } from './createQuestionDtoHint';
 import type { CreateQuestionDtoMedia } from './createQuestionDtoMedia';
@@ -72,4 +73,5 @@ export interface CreateQuestionDto {
   options?: CreateQuestionDtoOptionsItem[];
   /** @maxItems 20 */
   acceptedAnswers?: CreateQuestionDtoAcceptedAnswersItem[];
+  fields?: CreateQuestionDtoFields;
 }

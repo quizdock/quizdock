@@ -7,9 +7,9 @@ import {
 import type { SnapshotQuestion } from '../game/game.types';
 import { liveOf } from '../game/live-question';
 import { tallyOf } from '../game/reveal';
-import { mixedPlaces, questionAnswers } from '../questions/question-data';
+import { questionAnswers } from '../questions/question-data';
 import { exportItem } from './item-export';
-import { readPreset, writePreset } from './preset-item';
+import { mixedPlaces, readPreset, writePreset } from './preset-item';
 import { qtiRuntime } from './qti-runtime';
 
 const ID = '01AAAAAAAAAAAAAAAAAAAAAAAA';
@@ -23,20 +23,26 @@ const content = (over: Record<string, unknown> = {}) =>
     type: 'matching',
     prompt: 'Match each country with its capital.',
     scoring: 'partial',
-    options: PAIRS.map(([text, match]) => ({ text, match, color: 'red', shape: 'circle' })),
+    options: PAIRS.map(([text, match]) => ({
+      text,
+      fields: { match },
+      color: 'red',
+      shape: 'circle',
+    })),
     ...over,
   });
 const codes = (q: QuestionContent) => questionIssues(q).map((i) => [i.code, ...i.path].join(' '));
 
 describe('a match (SPECIFICATIONS-ANSWER-MODEL §8 quinquies)', () => {
   it('takes two to six pairs, one text on each side', () => {
-    expect([...capabilitiesOf('matching').fields]).toEqual(['options', 'match']);
+    expect([...capabilitiesOf('matching').fields]).toEqual(['options']);
+    expect(capabilitiesOf('matching').own).toEqual([{ name: 'match', on: 'option', kind: 'text' }]);
     expect(codes(content())).toEqual([]);
     expect(codes(content({ options: [] }))).toEqual(['question.options.not_enough options']);
     const pairs = (n: number) =>
       Array.from({ length: n }, (_, i) => ({
         text: `l${i}`,
-        match: `r${i}`,
+        fields: { match: `r${i}` },
         color: 'red',
         shape: 'circle',
       }));
@@ -46,19 +52,21 @@ describe('a match (SPECIFICATIONS-ANSWER-MODEL §8 quinquies)', () => {
 
   it('waits for what is missing, and for texts that tell its pairs apart', () => {
     const [a, b, c] = content().options;
-    expect(codes(content({ options: [a, { ...b, match: ' ' }, { ...c, text: '' }] }))).toEqual([
+    expect(
+      codes(content({ options: [a, { ...b, fields: { match: ' ' } }, { ...c, text: '' }] })),
+    ).toEqual([
       'question.match.required options 2 text',
-      'question.match.required options 1 match',
+      'question.match.required options 1 fields match',
     ]);
-    expect(codes(content({ options: [a, b, { ...c, match: 'Paris' }] }))).toEqual([
-      'question.match.repeated options 2 match',
+    expect(codes(content({ options: [a, b, { ...c, fields: { match: 'Paris' } }] }))).toEqual([
+      'question.match.repeated options 2 fields match',
     ]);
   });
 
   it('refuses a pair on another type', () => {
     expect(() =>
       content({ type: 'single_choice', scoring: 'standard', options: content().options }),
-    ).toThrow(/question.match.not_allowed/);
+    ).toThrow(/question.field.not_allowed/);
   });
 
   it('is stored as its item, and read back the same', () => {
@@ -66,14 +74,14 @@ describe('a match (SPECIFICATIONS-ANSWER-MODEL §8 quinquies)', () => {
     expect(qtiRuntime.validate(item!)).toMatchObject({ ok: true });
     const read = readPreset(item!, 'matching')!;
     expect(read).toMatchObject({ scoring: 'partial', prompt: content().prompt });
-    expect(read.options.map((o) => [o.text, o.match!.text])).toEqual(PAIRS);
+    expect(read.options.map((o) => [o.text, o.fields.match])).toEqual(PAIRS);
     expect(read.options.map((o) => o.id)).toEqual(options.map((o) => o.id));
     // The row holds the first side alone, and no field a column lacks.
-    expect(options[0]).not.toHaveProperty('match');
+    expect(options[0]).not.toHaveProperty('fields');
   });
 
   it('is stored as a draft, its missing parts with it', () => {
-    for (const options of [[], content().options.map((o) => ({ ...o, match: undefined }))]) {
+    for (const options of [[], content().options.map((o) => ({ ...o, fields: undefined }))]) {
       const { item } = questionAnswers(ID, content({ options }));
       expect(readPreset(item!, 'matching')?.options).toHaveLength(options.length);
     }
@@ -142,7 +150,12 @@ describe('a match (SPECIFICATIONS-ANSWER-MODEL §8 quinquies)', () => {
   it('goes to another tool with both its sides, its texts as HTML', () => {
     const { item } = questionAnswers(
       ID,
-      content({ options: content().options.map((o) => ({ ...o, match: `**${o.match}**` })) }),
+      content({
+        options: content().options.map((o) => ({
+          ...o,
+          fields: { match: `**${o.fields!.match}**` },
+        })),
+      }),
     );
     const question = readPreset(item!, 'matching')!;
     const xml = exportItem({

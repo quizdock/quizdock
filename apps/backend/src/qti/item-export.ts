@@ -73,7 +73,7 @@ export function exportItem(from: ItemToExport): string | null {
   if (caps.fields.has('acceptedAnswers')) acceptTexts(root, question.acceptedAnswers);
   if (caps.graded) {
     childNamed(root, 'qti-outcome-declaration')!.attributes['normal-maximum'] = String(
-      bestScore(question),
+      bestScore(root, question.scoring),
     );
   }
   if (explanation) addExplanation(root, explanation, from.pictureSrc);
@@ -81,9 +81,10 @@ export function exportItem(from: ItemToExport): string | null {
 }
 
 /** The score its best answer earns: one, or one for each part of an answer counted by parts. */
-function bestScore(q: ItemQuestion): number {
-  if (q.scoring !== 'partial') return 1;
-  return q.options.filter((o) => o.isCorrect || o.correctOrderIndex !== null || o.match).length;
+function bestScore(root: XmlElement, scoring: string): number {
+  if (scoring !== 'partial') return 1;
+  const key = childNamed(childNamed(root, 'qti-response-declaration')!, 'qti-correct-response');
+  return key?.children.filter(isElement).length ?? 0;
 }
 
 const CHOICE = /^qti-simple-(associable-)?choice$/;
@@ -92,20 +93,13 @@ const CHOICE = /^qti-simple-(associable-)?choice$/;
 function bodyOf(body: XmlElement, { question, media, pictureSrc }: ItemToExport): XmlElement[] {
   const interaction = descendants(body).find((e) => e.name.endsWith('-interaction'))!;
   const offered = interaction.children.filter(isElement).filter((e) => e.name !== 'qti-prompt');
-  // A match offers its second side after its first, in the order its places say.
-  const texts = [
-    ...question.options.map((o) => o.text),
-    ...question.options
-      .flatMap((o) => o.match ?? [])
-      .sort((a, b) => a.place - b.place)
-      .map((m) => m.text),
-  ];
   const choices = descendants(interaction).filter((e) => CHOICE.test(e.name));
-  choices.forEach((choice, i) => {
-    // Its picture is in its place already; its words are HTML like the rest.
+  for (const choice of choices) {
+    // Its picture is in its place already; its words, Markdown in the item, are HTML like the rest.
     const pictures = choice.children.filter(isElement);
-    choice.children = [...inlineOf(texts[i]), ...pictures];
-  });
+    const words = choice.children.filter((child) => !isElement(child)).join('');
+    choice.children = [...inlineOf(words), ...pictures];
+  }
   const text = blocksOf(question.prompt, pictureSrc);
   const shown = [
     ...(media.picture ? [element('p', {}, [element('img', { ...media.picture })])] : []),

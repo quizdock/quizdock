@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { QUESTION_TYPES, capabilitiesOf, scoringsOf } from '@quiz-dock/contracts';
+import { QUESTION_TYPES, capabilitiesOf, fieldsOf, scoringsOf } from '@quiz-dock/contracts';
 import { ulid } from 'ulid';
 import { fromBundle } from '../quizzes/portable/quiz-bundle';
 import { parseBundle } from '../quizzes/portable/step-bundle';
@@ -22,6 +22,7 @@ const option = (over: Partial<ItemOption> = {}): ItemOption => ({
   picture: null,
   isCorrect: false,
   correctOrderIndex: null,
+  fields: {},
   ...over,
 });
 
@@ -35,6 +36,7 @@ const base = (type: string, over: Partial<ItemQuestion> = {}): ItemQuestion => (
   numericTolerance: null,
   options: [],
   acceptedAnswers: [],
+  fields: {},
   ...over,
 });
 
@@ -90,8 +92,9 @@ function questionOf(c: (typeof CONFIGURATIONS)[number], seed: number): ItemQuest
           : null,
         isCorrect: caps.fields.has('isCorrect') && ((seed + i) * 7) % 3 === 0,
         correctOrderIndex: caps.fields.has('correctOrderIndex') ? (i * step + seed) % count : null,
-        ...(caps.fields.has('match')
-          ? { match: { text: text(i + 4), place: (i * step + seed) % count } }
+        fields: {},
+        ...(caps.own.some((f) => f.name === 'match')
+          ? { fields: fieldsOf({ match: text(i + 4) }, caps.own), place: (i * step + seed) % count }
           : {}),
       }),
     ),

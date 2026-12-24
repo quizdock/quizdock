@@ -5,6 +5,7 @@ import {
   BUNDLE_VERSION,
   STEPS_BUNDLE_VERSION,
   mediaPathSchema,
+  fieldValuesBundleSchema,
   optionBundleSchema,
   quizBundleSchema,
   stepBackgroundBundleSchema,
@@ -55,6 +56,8 @@ export const stepBundleItemSchema = z.object({
   elements: z.array(elementBundleSchema).max(50).optional(),
   options: z.array(optionBundleSchema).optional(),
   acceptedAnswers: z.array(z.string()).optional(),
+  /** What its interaction alone has of a question (version 12). */
+  fields: fieldValuesBundleSchema.optional(),
 });
 export type StepBundleItem = z.infer<typeof stepBundleItemSchema>;
 

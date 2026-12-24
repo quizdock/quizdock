@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { CreateQuestionDtoOptionsItemColor } from './createQuestionDtoOptionsItemColor';
+import type { CreateQuestionDtoOptionsItemFields } from './createQuestionDtoOptionsItemFields';
 import type { CreateQuestionDtoOptionsItemShape } from './createQuestionDtoOptionsItemShape';
 
 export type CreateQuestionDtoOptionsItem = {
@@ -26,7 +27,6 @@ export type CreateQuestionDtoOptionsItem = {
      * @maximum 9007199254740991
      */
   correctOrderIndex?: number;
-  /** @maxLength 500 */
-  match?: string;
+  fields?: CreateQuestionDtoOptionsItemFields;
   struck?: boolean;
 };

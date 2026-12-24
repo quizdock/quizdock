@@ -1,89 +1,96 @@
 import {
   capabilitiesOf,
-  interactions,
+  questionContentSchema,
   questionIssues,
   scoringsOf,
-  stepTypes,
 } from '@quiz-dock/contracts';
-import { liveOf } from '../game/live-question';
 import type { SnapshotQuestion } from '../game/game.types';
-import type { QuestionContent } from '../questions/dto/question-content.schema';
+import { liveOf } from '../game/live-question';
 import { questionAnswers } from '../questions/question-data';
 import { readPreset, registerPreset } from './preset-item';
 import { qtiRuntime } from './qti-runtime';
+import { registerSlider, SLIDER } from './testing/slider';
 
 /**
- * What a new interaction costs (SPECIFICATIONS-ANSWER-MODEL §8 quater): its entry in each
- * registry, and nothing else. A cursor on a scale, declared here alone, goes from a
- * question's fields to its stored item, and to the game's grading.
+ * What a new interaction costs (SPECIFICATIONS-ANSWER-MODEL §8 sexies): its entry in each
+ * registry, its own fields declared there, and nothing else. A cursor on a scale, declared
+ * for the tests alone, goes from a question's fields to its stored item, and to the game's
+ * grading. `new-interaction.db.spec.ts` takes it through the database and the files.
  */
 describe('an interaction no file knows', () => {
-  const TYPE = 'test_slider';
+  beforeAll(registerSlider);
 
-  beforeAll(() => {
-    interactions.register({
-      id: 'test.slider',
-      name: 'slider',
-      fields: () => ['numeric'],
-      missing: (q) =>
-        q.numericValue == null
-          ? [{ code: 'question.numeric.value_required', path: ['numericValue'] }]
-          : [],
-    });
-    stepTypes.register({
-      id: `test.${TYPE}`,
-      name: TYPE,
-      step: 'question',
-      interaction: 'slider',
-      baseType: 'float',
-      graded: true,
-      scorings: [],
-      defaults: { timeLimitS: 20, icon: 'hash' },
-    });
-    registerPreset('slider', {
-      write: (q) =>
-        `<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="Q_${q.id}" title="t" adaptive="false" time-dependent="false"><qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="float"><qti-correct-response><qti-value>${q.numericValue}</qti-value></qti-correct-response></qti-response-declaration><qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/><qti-item-body><qti-slider-interaction response-identifier="RESPONSE" lower-bound="0" upper-bound="100"><qti-prompt>${q.prompt}</qti-prompt></qti-slider-interaction></qti-item-body><qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/></qti-assessment-item>`,
-      read: ({ body, correct }) => ({
-        prompt: body?.children[0]?.children[0]?.text ?? '',
-        numericValue: Number(correct[0]),
-      }),
-    });
-  });
-
-  const question = (numericValue?: number) =>
-    ({
-      type: TYPE,
+  const question = (over: Record<string, unknown> = {}) =>
+    questionContentSchema.parse({
+      type: SLIDER,
       prompt: 'How full?',
-      scoring: 'standard',
-      pointsMode: 'standard',
-      multiSelect: false,
-      numericValue,
-      options: [],
-      acceptedAnswers: [],
-    }) as unknown as QuestionContent;
+      numericValue: 40,
+      fields: { lower: 10, upper: 100, unit: ' % ' },
+      ...over,
+    });
+  const refused = (over: Record<string, unknown>) => {
+    try {
+      question(over);
+      return [];
+    } catch (error) {
+      const { issues } = error as { issues: { message: string; path: unknown[] }[] };
+      return issues.map((i) => [i.message, ...i.path].join(' '));
+    }
+  };
 
   it('says its fields and what it misses', () => {
-    expect([...capabilitiesOf(TYPE).fields]).toEqual(['numeric']);
-    expect(scoringsOf(TYPE)).toEqual([]);
-    expect(questionIssues(question())).toEqual([
+    expect([...capabilitiesOf(SLIDER).fields]).toEqual(['numeric']);
+    expect(capabilitiesOf(SLIDER).own.map((f) => f.name)).toEqual(['lower', 'upper', 'unit']);
+    expect(scoringsOf(SLIDER)).toEqual([]);
+    expect(questionIssues(question())).toEqual([]);
+    expect(questionIssues(question({ numericValue: undefined, fields: { upper: 5 } }))).toEqual([
       { code: 'question.numeric.value_required', path: ['numericValue'] },
+      { code: 'test.bound', path: ['fields', 'lower'] },
     ]);
-    expect(questionIssues(question(40))).toEqual([]);
+  });
+
+  it('refuses a field it does not declare, or a value it does not take', () => {
+    expect(refused({ fields: { lower: 0, step: 5 } })).toEqual([
+      'question.field.not_allowed fields step',
+    ]);
+    expect(refused({ fields: { lower: 'zero' } })).toEqual(['question.field.invalid fields lower']);
+    expect(refused({ fields: { upper: 1001 } })).toEqual(['question.field.invalid fields upper']);
+    expect(refused({ fields: { unit: 'x'.repeat(21) } })).toEqual([
+      'question.field.invalid fields unit',
+    ]);
+    // Another type has none of them, on the question or on its options.
+    expect(refused({ type: 'numeric' })).toEqual([
+      'question.field.not_allowed fields lower',
+      'question.field.not_allowed fields upper',
+      'question.field.not_allowed fields unit',
+    ]);
+    // One left empty says nothing.
+    expect(refused({ type: 'numeric', fields: { unit: ' ' } })).toEqual([]);
   });
 
   it('is stored as its item, read back, played and graded', () => {
-    const { item } = questionAnswers('01AAAAAAAAAAAAAAAAAAAAAAAA', question(40));
+    const { item } = questionAnswers('01AAAAAAAAAAAAAAAAAAAAAAAA', question());
     expect(qtiRuntime.validate(item!)).toMatchObject({ ok: true });
-    expect(readPreset(item!, TYPE)).toMatchObject({ prompt: 'How full?', numericValue: 40 });
+    expect(readPreset(item!, SLIDER)).toMatchObject({
+      prompt: 'How full?',
+      numericValue: 40,
+      fields: { lower: 10, upper: 100, unit: '%' },
+    });
     const played = {
       item,
       options: [],
       acceptedAnswersNormalized: [],
     } as unknown as SnapshotQuestion;
-    expect(liveOf(played)).toMatchObject({
-      interaction: { kind: 'slider', baseType: 'float', graded: true },
-      correct: [40],
+    // Its screens are told its bounds, and nothing of its key.
+    const { interaction, correct } = liveOf(played);
+    expect(interaction).toMatchObject({
+      kind: 'slider',
+      baseType: 'float',
+      graded: true,
+      settings: { 'lower-bound': '10', 'upper-bound': '100', 'data-unit': '%' },
     });
+    expect(JSON.stringify(interaction)).not.toContain('40');
+    expect(correct).toEqual([40]);
     expect(qtiRuntime.score(item!, { RESPONSE: 40 }).credit).toBe(1);
     expect(qtiRuntime.score(item!, { RESPONSE: 41 }).credit).toBe(0);
   });

@@ -17,7 +17,7 @@ export function interactionOf(
 ): LiveInteraction {
   const caps = capsOf({ type, multiSelect: several });
   const order = caps.fields.has('correctOrderIndex');
-  const pairs = caps.fields.has('match');
+  const pairs = caps.own.some((f) => f.on === 'option');
   return {
     // A type from elsewhere stands for an interaction of its name.
     kind: caps.interaction ?? type,

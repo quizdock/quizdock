@@ -1,7 +1,20 @@
-import { type QtiResponseValue, capabilitiesOf } from '@quiz-dock/contracts';
+import {
+  type FieldValues,
+  type QtiResponseValue,
+  capabilitiesOf,
+  fieldsOf,
+  ownFieldsOf,
+} from '@quiz-dock/contracts';
 import type { AnswerValue, SnapshotQuestion } from '../game/game.types';
 import type { QuestionView } from '../steps/step-rows';
-import { choiceId, cleanText, type ItemQuestion, itemScoring, writePreset } from './preset-item';
+import {
+  choiceId,
+  cleanText,
+  type ItemQuestion,
+  itemScoring,
+  settlePreset,
+  writePreset,
+} from './preset-item';
 
 /**
  * Today's questions as their preset's items (SPECIFICATIONS-ANSWER-MODEL §5): from a
@@ -24,14 +37,15 @@ export function questionItem(q: SnapshotQuestion): string | null {
     multiSelect: !!q.multiSelect,
     numericValue: q.numericValue,
     numericTolerance: caps.fields.has('numeric') ? (q.numericTolerance ?? 0) : null,
-    // A pair's other side is its item's alone: without one, there is nothing to answer.
-    options: q.options.map((o, place) => ({
+    // Its interaction's own fields are its item's alone: without one, they are empty.
+    fields: {},
+    options: q.options.map((o) => ({
       id: o.id,
       text: o.text ?? '',
       picture: o.media ? { src: o.media.url, alt: o.media.alt ?? '' } : null,
       isCorrect: caps.severalRight ? o.isCorrect : o === theRight,
       correctOrderIndex: o.correctOrderIndex,
-      ...(caps.fields.has('match') ? { match: { text: '', place } } : {}),
+      fields: {},
     })),
     acceptedAnswers: q.acceptedAnswersNormalized,
   });
@@ -49,9 +63,10 @@ export type ItemRows = Pick<QuestionView, 'id' | 'type' | 'prompt' | 'scoring' |
   numericTolerance: { toString(): string } | null;
   options: Pick<
     QuestionView['options'][number],
-    'id' | 'text' | 'mediaId' | 'alt' | 'isCorrect' | 'correctOrderIndex' | 'match'
+    'id' | 'text' | 'mediaId' | 'alt' | 'isCorrect' | 'correctOrderIndex' | 'fields' | 'place'
   >[];
   acceptedAnswers: { text: string }[];
+  fields?: FieldValues;
 };
 
 /**
@@ -71,7 +86,7 @@ export function itemQuestionOf(q: ItemRows): ItemQuestion {
     numericValue: decimal(q.numericValue),
     numericTolerance: decimal(q.numericTolerance),
     options: caps.options
-      ? q.options.map((o, place) => ({
+      ? q.options.map((o) => ({
           id: o.id,
           text: cleanText(o.text ?? ''),
           picture:
@@ -80,20 +95,24 @@ export function itemQuestionOf(q: ItemRows): ItemQuestion {
               : null,
           isCorrect: caps.fields.has('isCorrect') && o.isCorrect,
           correctOrderIndex: caps.fields.has('correctOrderIndex') ? o.correctOrderIndex : null,
-          // No column holds it: read from the item, and empty without one.
-          ...(caps.fields.has('match')
-            ? { match: { text: cleanText(o.match?.text ?? ''), place: o.match?.place ?? place } }
-            : {}),
+          // No column holds them: read from the item, and empty without one.
+          fields: fieldsOf(o.fields, ownFieldsOf(caps, 'option'), cleanText),
+          ...(o.place === undefined ? {} : { place: o.place }),
         }))
       : [],
     acceptedAnswers: caps.fields.has('acceptedAnswers')
       ? q.acceptedAnswers.map((a) => cleanText(a.text))
       : [],
+    fields: fieldsOf(q.fields, ownFieldsOf(caps, 'question'), cleanText),
   };
 }
 
 /** A question's item as it is stored, written from its rows; null for a step without answers. */
 export const storedItem = (q: ItemRows): string | null => writePreset(itemQuestionOf(q));
+
+/** The same from what an author just wrote, with what its interaction settles by itself. */
+export const writtenItem = (q: ItemRows): string | null =>
+  writePreset(settlePreset(itemQuestionOf(q)));
 
 /** A participant's answer as the item's response: options by their QTI identifiers. */
 export function responseOf(q: SnapshotQuestion, answer: AnswerValue): QtiResponseValue {

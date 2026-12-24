@@ -3,6 +3,7 @@ import {
   MEDIA_POSITION_DEFAULT,
   type MediaPosition,
   type MediaStyle,
+  type FieldValues,
   FIFTY_TYPES,
   type QuestionFifty,
   type QuestionHint,
@@ -26,7 +27,7 @@ import { useForm } from '@tanstack/react-form';
 import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 import { NO_BACKGROUND, type BackgroundValue } from './background-field';
 import { capsOf } from '@/steps/step-caps';
-import { interactionModel } from './interaction-model';
+import { fieldsToSend, interactionModel } from './interaction-model';
 
 export type QType = QuestionTypeName;
 export const TYPES = QUESTION_TYPES;
@@ -47,8 +48,8 @@ export interface OptionValue {
   mediaId: string | null;
   /** Its alternative text, in the quiz's language (image choice). */
   alt: string;
-  /** The other side of its pair (matching). */
-  match: string;
+  /** What its interaction alone has of an option (a pair's other side), by name. */
+  fields: FieldValues;
   /** Struck by the question's 50:50: a wrong answer the author chose. */
   struck: boolean;
 }
@@ -82,6 +83,8 @@ export interface FormValues {
   multiSelect: boolean;
   options: OptionValue[];
   acceptedAnswers: { text: string }[];
+  /** What its interaction alone has of a question, by name. */
+  fields: FieldValues;
 }
 
 // Unique across page loads too: a restored draft keeps the keys of the previous load
@@ -99,7 +102,7 @@ export function newOption(i: number, text = '', isCorrect = false): OptionValue 
     correctOrderIndex: i,
     mediaId: null,
     alt: '',
-    match: '',
+    fields: {},
     struck: false,
   };
 }
@@ -127,6 +130,7 @@ export function initialValues(q?: QuizDetailDtoQuestionsItem): FormValues {
       multiSelect: false,
       options: [newOption(0), newOption(1)],
       acceptedAnswers: [],
+      fields: {},
     };
   }
   return {
@@ -165,10 +169,11 @@ export function initialValues(q?: QuizDetailDtoQuestionsItem): FormValues {
       correctOrderIndex: o.correctOrderIndex ?? i,
       mediaId: o.mediaId ?? null,
       alt: o.alt ?? '',
-      match: o.match ?? '',
+      fields: o.fields ?? {},
       struck: o.struck ?? false,
     })),
     acceptedAnswers: q.acceptedAnswers.map((a) => ({ text: a.text })),
+    fields: q.fields ?? {},
   };
 }
 
@@ -181,11 +186,12 @@ export function withDefaults(draft: FormValues): FormValues {
     mediaStyle: draft.mediaStyle ?? {},
     hint: draft.hint ?? null,
     fifty: draft.fifty ?? null,
+    fields: draft.fields ?? {},
     options: draft.options.map((o) => ({
       ...o,
       mediaId: o.mediaId ?? null,
       alt: o.alt ?? '',
-      match: o.match ?? '',
+      fields: o.fields ?? {},
       struck: o.struck ?? false,
     })),
   };
@@ -291,6 +297,7 @@ export function buildPayload(v: FormValues) {
   // Its answers, as its interaction sends them: options, accepted texts, a number.
   return {
     ...base,
+    fields: fieldsToSend(v.fields, caps, 'question'),
     ...interactionModel(caps.interaction).payload(v, caps, (o) => struckOf(v, o)),
   };
 }

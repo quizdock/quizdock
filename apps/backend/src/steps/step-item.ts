@@ -40,6 +40,7 @@ export function withItem(step: StepRow): StepRow {
     options,
     acceptedAnswers: acceptedOf(step, item),
     config: configOf(step, item, rows),
+    fields: item.fields,
   };
 }
 
@@ -62,7 +63,8 @@ function optionsOf(
       alt: said<string | null>(o.picture?.alt ?? '', row.picture?.alt ?? '', stored.alt),
       isCorrect: said(o.isCorrect, row.isCorrect, stored.isCorrect),
       correctOrderIndex: said(o.correctOrderIndex, row.correctOrderIndex, stored.correctOrderIndex),
-      ...(o.match ? { match: o.match } : {}),
+      fields: o.fields,
+      ...(o.place === undefined ? {} : { place: o.place }),
     });
   }
   return options;

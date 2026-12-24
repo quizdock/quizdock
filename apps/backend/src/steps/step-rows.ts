@@ -1,11 +1,11 @@
 import { isDeepStrictEqual } from 'node:util';
 import {
+  type FieldValues,
   layoutBlocks,
   type QuestionTypeName,
   type StepZones,
   stepZonesSchema,
 } from '@quiz-dock/contracts';
-import type { ItemMatch } from '../qti/preset-item';
 import { withItem } from './step-item';
 import { type PointsMode, Prisma, type QuestionScoring, type WaveformSize } from '@prisma/client';
 
@@ -28,13 +28,16 @@ export const STEP_INCLUDE = {
 } satisfies Prisma.StepInclude;
 
 type StoredStep = Prisma.StepGetPayload<{ include: typeof STEP_INCLUDE }>;
-/** The other side of an option's pair, as its question's item says it: no column holds it. */
-interface Matched {
-  match?: ItemMatch;
+/** What an interaction alone has, as the question's item says it: no column holds it. */
+interface OwnFields {
+  fields?: FieldValues;
 }
-export type StepRow = Omit<StoredStep, 'options'> & {
-  options: (StoredStep['options'][number] & Matched)[];
-};
+/** The same on an option, with the place its item gives its other side. */
+interface OptionFields extends OwnFields {
+  place?: number;
+}
+export type StepRow = Omit<StoredStep, 'options'> &
+  OwnFields & { options: (StoredStep['options'][number] & OptionFields)[] };
 type ElementRow = StepRow['elements'][number];
 
 /** The columns kept for an older release only (`@deprecated`): no step holds them. */
@@ -43,7 +46,9 @@ type Kept = 'audioTarget';
 /** A question as it was stored, with every relation a reader asks for. */
 export type QuestionView = Omit<StoredQuestion, 'options' | 'type'> & {
   type: QuestionTypeName;
-  options: (StoredQuestion['options'][number] & Matched)[];
+  options: (StoredQuestion['options'][number] & OptionFields)[];
+  /** What its interaction alone has, from its item. */
+  fields: FieldValues;
   /** Its QTI item, its key included: for the server, never sent (`toQuestionOutput`). */
   item: string | null;
 };
@@ -131,6 +136,7 @@ export function questionOf(step: StepRow, orderIndex: number): QuestionView {
     type: step.type as QuestionTypeName,
     prompt: step.prompt,
     item: step.item,
+    fields: step.fields ?? {},
     visualMediaId: visual?.visualMediaId ?? null,
     audioMediaId: audio?.audioMediaId ?? null,
     answerExplanation: (objectOf(explanation?.data).text as string | undefined) ?? null,

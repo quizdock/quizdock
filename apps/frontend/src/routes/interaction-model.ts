@@ -1,12 +1,16 @@
 import {
   type Capabilities,
+  type FieldValues,
   type OPTION_COLORS,
   type OPTION_SHAPES,
   type LiveChoice,
   type LiveInteraction,
   type LiveValue,
   type QuestionMedia,
+  fieldsOf,
   normalizeAnswer,
+  ownFieldsOf,
+  textField,
 } from '@quiz-dock/contracts';
 import type { MediaResolver } from '@/lib/media-url';
 import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
@@ -28,7 +32,8 @@ export interface OptionPayload {
   shape: (typeof OPTION_SHAPES)[number];
   isCorrect: boolean;
   correctOrderIndex?: number;
-  match?: string;
+  /** What its interaction alone has of an option. */
+  fields?: FieldValues;
   struck?: true;
 }
 
@@ -55,6 +60,10 @@ export interface InteractionModel {
   ranked: boolean;
   /** Its right options stand among the others: a list dims the wrong ones. */
   marksWrong: boolean;
+  /** What its options are called over a list, by the key of its words: answers when not said. */
+  legend?: string;
+  /** What a list says of an option after its text: the other side of a pair. */
+  after?: (o: { fields?: FieldValues }) => string;
   /** What the form sends of its answers; `struck` says the options the 50:50 strikes. */
   payload: (
     v: FormValues,
@@ -63,6 +72,16 @@ export interface InteractionModel {
   ) => AnswerPayload;
   /** What the server reads from the question's item, for the preview (its options by their ids). */
   live: (q: QuizDetailDtoQuestionsItem, caps: Capabilities, url: MediaResolver) => AnswerLive;
+}
+
+/** The own fields worth sending: those the type has and the author filled. */
+export function fieldsToSend(
+  values: FieldValues,
+  caps: Capabilities,
+  on: 'option' | 'question',
+): FieldValues | undefined {
+  const fields = fieldsOf(values, ownFieldsOf(caps, on));
+  return Object.keys(fields).length > 0 ? fields : undefined;
 }
 
 /** The options a type has, as pictures or as texts; `ranked` sends their right order too. */
@@ -97,7 +116,7 @@ function optionsPayload(
       shape: o.shape as OptionPayload['shape'],
       isCorrect: o.isCorrect,
       correctOrderIndex: ranked ? o.correctOrderIndex : undefined,
-      match: (caps.fields.has('match') && o.match) || undefined,
+      fields: fieldsToSend(o.fields, caps, 'option'),
       struck: struck(o) || undefined,
     })),
   };
@@ -157,7 +176,7 @@ const TYPED: Record<string, Pick<InteractionModel, 'payload' | 'live'>> = {
 };
 
 /** The second list's name for an option in a preview: a part of the option's row in the form. */
-const matchKey = (optionId: string) => `match:${optionId}`;
+export const matchKey = (optionId: string) => `match:${optionId}`;
 
 const BUILT_IN: Record<'choice' | 'order' | 'match' | 'textEntry', InteractionModel> = {
   choice: {
@@ -194,11 +213,13 @@ const BUILT_IN: Record<'choice' | 'order' | 'match' | 'textEntry', InteractionMo
   match: {
     ranked: false,
     marksWrong: false,
+    legend: 'questionForm.pairsLegend',
+    after: (o) => ` → ${textField(o.fields, 'match') || '—'}`,
     payload: (v, caps, struck) => optionsPayload(v, caps, struck, false),
     live: (q, caps, url) => {
       const rights = q.options.map((o) => ({
         id: matchKey(o.id),
-        text: o.match ?? '',
+        text: textField(o.fields, 'match'),
         set: 1 as const,
       }));
       return {

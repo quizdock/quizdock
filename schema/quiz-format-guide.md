@@ -38,7 +38,7 @@ Every question:
 - `text_input` — the player types the answer. No `options`; `acceptedAnswers` lists the accepted spellings (case and accents are ignored when comparing).
 - `numeric` — the answer is a number (a slider, a year, a count). No `options`; `numericValue` is the right number, `numericTolerance` the margin accepted on either side (0 = exact).
 - `ordering` — answers to put in order (a puzzle). 2 to 8 options, in any display order, each with `correctOrderIndex`: its place in the right order, counted from 0, each place used once.
-- `matching` — two lists whose items go in pairs (countries and their capitals). 2 to 6 options, one per pair: `text` is the item of the first list, `match` the one of the second that goes with it. Every text differs from the others of its list. Write the pairs in the right order: QuizDock mixes the second list. With `"scoring": "partial"` each right pair counts, which is what the editor starts with.
+- `matching` — two lists whose items go in pairs (countries and their capitals). 2 to 6 options, one per pair: `text` is the item of the first list, `fields.match` the one of the second that goes with it. Every text differs from the others of its list. Write the pairs in the right order: QuizDock mixes the second list. With `"scoring": "partial"` each right pair counts, which is what the editor starts with.
 - `poll` — a survey, no correct answer and no points. 2 to 8 options, none with `isCorrect`.
 
 - `acceptedAnswers` — 1 to 200 characters each, at most 20 (plain strings).
@@ -51,7 +51,7 @@ Every question:
 - `text` — Markdown, at most 500 characters.
 - `isCorrect` — `true` on the correct ones; leave it out on the others.
 - `correctOrderIndex` — ordering questions only.
-- `match` — matching questions only, Markdown, at most 500 characters.
+- `fields` — matching questions only: `{ "match": "…" }`, Markdown, at most 500 characters.
 - `color` and `shape` go by position, never repeated within a question:
 
 1. `green` / `square`
@@ -80,7 +80,7 @@ QuizDock. Never write these fields (a zipped export carries them, with its files
 
 - the file: `media`, `theme`;
 - `quiz`: `feedbackEnabled`, `mediaTailS`, `loudnessTargetLufs`, `audioTarget`, `cover`, `slug`, `namespace`, `revision`, `updatedAt`, `domain`, `tags`, `license`;
-- a question: `media`, `audio`, `backgroundImage`, `backgroundGradient`, `background`, `textTone`, `textOutline`, `revealDelayS`, `audioTarget`, `waveformSize`, `mediaPosition`, `mediaStyle`, `hint`, `fifty`, `timerAfterMedia`, `multiSelect`;
+- a question: `media`, `audio`, `backgroundImage`, `backgroundGradient`, `background`, `textTone`, `textOutline`, `revealDelayS`, `audioTarget`, `waveformSize`, `mediaPosition`, `mediaStyle`, `hint`, `fifty`, `timerAfterMedia`, `multiSelect`, `fields`;
 - an option: `media`, `alt`, `struck`;
 - a slide: `backgroundImage`, `backgroundGradient`, `background`, `textTone`, `textOutline`, `image`, `video`, `mediaPosition`, `mediaStyle`, `videoLoop`, `videoSound`, `audio`, `waveformSize`, `audioTarget`, `displayDelayS`; block types `image`, `media`, `columns`;
 - Markdown images (`![…](…)`) anywhere.
@@ -106,7 +106,7 @@ draft to finish in the editor.
 - [ ] Every question with options has 2 to 8 of them.
 - [ ] `single_choice` and `true_false`: exactly one `"isCorrect": true`; `multiple_choice`: at least one; `poll`: none.
 - [ ] `ordering`: the `correctOrderIndex` values are 0 to n-1, each once.
-- [ ] `matching`: every option has a `text` and a `match`, none said twice in its list, 6 options at most.
+- [ ] `matching`: every option has a `text` and a `fields.match`, none said twice in its list, 6 options at most.
 - [ ] `text_input` has `acceptedAnswers` and no options; `numeric` has `numericValue` and `numericTolerance`, and no options.
 - [ ] Option `color` and `shape` follow the positions listed under *Options*.
 - [ ] No field from *Left out*, no Markdown image.
@@ -266,19 +266,25 @@ draft to finish in the editor.
           "text": "Titan",
           "color": "green",
           "shape": "square",
-          "match": "Saturn"
+          "fields": {
+            "match": "Saturn"
+          }
         },
         {
           "text": "Europa",
           "color": "red",
           "shape": "triangle",
-          "match": "Jupiter"
+          "fields": {
+            "match": "Jupiter"
+          }
         },
         {
           "text": "Phobos",
           "color": "blue",
           "shape": "diamond",
-          "match": "Mars"
+          "fields": {
+            "match": "Mars"
+          }
         }
       ]
     },

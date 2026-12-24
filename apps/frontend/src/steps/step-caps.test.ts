@@ -24,10 +24,11 @@ describe('what a step offers, read by the screens and the editor (SPECIFICATIONS
       numeric: ['numeric'],
       text_input: ['acceptedAnswers'],
       ordering: ['options', 'correctOrderIndex'],
-      matching: ['options', 'match'],
+      matching: ['options'],
       poll: ['options'],
     };
     expect([...caps.fields]).toEqual(fields[type] ?? ['options', 'isCorrect']);
+    expect(caps.own.map((f) => f.name)).toEqual(type === 'matching' ? ['match'] : []);
     expect(!caps.graded).toBe(type === 'poll');
     expect(caps.mediaOptions).toBe(type === 'image_choice');
     expect(caps.fixedOptions !== null).toBe(type === 'true_false');

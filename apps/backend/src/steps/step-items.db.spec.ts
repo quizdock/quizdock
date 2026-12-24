@@ -212,7 +212,7 @@ describe('Questions stored with their items (integration)', () => {
         list
           .map(toQuestionOutput)
           .filter((q) => q.type === 'matching')
-          .map((q) => q.options.map((o) => [o.text, o.match])),
+          .map((q) => q.options.map((o) => [o.text, o.fields.match])),
       );
     const written = [
       ['A & B', 'Rome'],
@@ -222,11 +222,16 @@ describe('Questions stored with their items (integration)', () => {
     const match = questionContentSchema.parse({
       type: 'matching',
       prompt: 'Pairs?',
-      options: written.map(([text, m]) => ({ text, match: m, color: 'red', shape: 'circle' })),
+      options: written.map(([text, m]) => ({
+        text,
+        fields: { match: m },
+        color: 'red',
+        shape: 'circle',
+      })),
     });
-    const said = written.map(([text, m]) => [text, m.trim()]);
+    const said = written.map(([text, m]) => [text, m.trim() || undefined]);
     const created = await questions.add(ownerId, quizId, match);
-    expect(created.options.map((o) => [o.text, o.match])).toEqual(said);
+    expect(created.options.map((o) => [o.text, o.fields.match])).toEqual(said);
     expect(await pairs(quizId)).toEqual([said]);
 
     const copy = await quizzes.duplicate(ownerId, quizId);
@@ -240,7 +245,10 @@ describe('Questions stored with their items (integration)', () => {
     const back = await portable.importBundle(ownerId, { buffer: zip, mimetype: 'application/zip' });
     expect(await pairs(back.id)).toEqual([said]);
 
-    const options = match.options.map((o) => ({ ...o, match: o.match || 'Lima' }));
+    const options = match.options.map((o) => ({
+      ...o,
+      fields: { match: o.fields?.match || 'Lima' },
+    }));
     await questions.update(ownerId, created.id, { ...match, options });
     expect((await pairs(quizId))[0][2]).toEqual(['D', 'Lima']);
   });

@@ -7,7 +7,17 @@ import {
   WAVEFORM_SIZES,
   questionMediaSchema,
 } from './question-media';
-import { capabilitiesOf, interactions, scoringsOf, stepFacts, stepTypes } from './steps';
+import {
+  capabilitiesOf,
+  fieldIssues,
+  type FieldValues,
+  fieldValuesSchema,
+  interactions,
+  ownFieldsOf,
+  scoringsOf,
+  stepFacts,
+  stepTypes,
+} from './steps';
 import { RULES } from './steps/rules';
 
 /**
@@ -211,8 +221,8 @@ const optionInputSchema = z.object({
   shape: z.enum(OPTION_SHAPES),
   isCorrect: z.boolean().default(false),
   correctOrderIndex: z.number().int().min(0).optional(),
-  // The other side of its pair (matching): the option's text goes with it.
-  match: z.string().trim().max(OPTION_TEXT_MAX).optional(),
+  // What its interaction alone has of an option (a pair's other side).
+  fields: fieldValuesSchema.optional(),
   // Struck by the question's 50:50: a wrong answer the author chose.
   struck: z.boolean().optional(),
 });
@@ -267,6 +277,8 @@ export const questionContentSchema = z
     multiSelect: z.boolean().default(false),
     options: z.array(optionInputSchema).max(OPTIONS_MAX).default([]),
     acceptedAnswers: z.array(acceptedAnswerInputSchema).max(ACCEPTED_ANSWERS_MAX).default([]),
+    // What its interaction alone has of a question (a scale's bounds).
+    fields: fieldValuesSchema.optional(),
   })
   .superRefine((d, ctx) => {
     const add = (issue: { message: string; path: (string | number)[] }) =>
@@ -308,9 +320,15 @@ export const questionContentSchema = z
     if (caps.maxOptions !== null && d.options.length > caps.maxOptions) {
       add({ message: 'question.options.too_many', path: ['options'] });
     }
-    if (!caps.fields.has('match') && d.options.some((o) => o.match)) {
-      add({ message: 'question.match.not_allowed', path: ['options'] });
+    // Its interaction's own fields: none it does not declare.
+    for (const { code, name } of fieldIssues(d.fields, ownFieldsOf(caps, 'question'))) {
+      add({ message: code, path: ['fields', name] });
     }
+    d.options.forEach((o, i) => {
+      for (const { code, name } of fieldIssues(o.fields, ownFieldsOf(caps, 'option'))) {
+        add({ message: code, path: ['options', i, 'fields', name] });
+      }
+    });
     // What its interaction refuses of its own fields.
     const interaction = interactions.get(caps.interaction ?? '');
     for (const { code, path } of interaction?.refused?.(d, caps) ?? []) {
@@ -347,11 +365,12 @@ export interface QuestionCompletenessInput {
     text?: string | null;
     mediaId?: string | null;
     alt?: string | null;
-    match?: string | null;
+    fields?: FieldValues | null;
     isCorrect?: boolean;
     struck?: boolean;
   }[];
   acceptedAnswers?: { text: string }[];
+  fields?: FieldValues | null;
   fifty?: QuestionFifty | null;
 }
 

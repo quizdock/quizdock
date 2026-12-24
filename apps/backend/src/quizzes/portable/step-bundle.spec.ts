@@ -410,7 +410,8 @@ describe('the version an export needs', () => {
               ...steps.flatMap((s) => s.options)[j],
               orderIndex: j,
               text,
-              match: { text: match, place: j },
+              fields: { match },
+              place: j,
               mediaId: null,
               alt: null,
               isCorrect: false,
@@ -429,7 +430,7 @@ describe('the version an export needs', () => {
       expect(bundle).toMatchObject({ version: 12, [form]: expect.any(Array) });
       const question = read(bundle).questions.find((q) => q.type === 'matching')!;
       expect(question.scoring).toBe('partial');
-      expect(question.options.map((o) => [o.text, o.match])).toEqual(pairs);
+      expect(question.options.map((o) => [o.text, o.fields?.match])).toEqual(pairs);
     }
   });
 

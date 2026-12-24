@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { OPTION_ORDER } from '@quiz-dock/contracts';
+import { type FieldValues, OPTION_ORDER } from '@quiz-dock/contracts';
 import { strFromU8 } from 'fflate';
 import { posix } from 'node:path';
 import { setImmediate } from 'node:timers/promises';
@@ -161,6 +161,9 @@ function resolve(item: string, src: string): string | null {
   return joined.startsWith('..') || joined.startsWith('/') ? null : joined;
 }
 
+/** An interaction's own fields, where there are some. */
+const held = (fields: FieldValues) => (Object.keys(fields).length > 0 ? { fields } : {});
+
 /** An imported item as a bundle's question; null when a picture of its is not in the package. */
 function bundleItem(
   { question, picture, explanation }: ImportedItem,
@@ -174,7 +177,7 @@ function bundleItem(
     shape: OPTION_ORDER[i].shape,
     isCorrect: o.isCorrect,
     ...(o.correctOrderIndex === null ? {} : { correctOrderIndex: o.correctOrderIndex }),
-    ...(o.match?.text ? { match: o.match.text } : {}),
+    ...held(o.fields),
   }));
   if (media === null || options.some((o) => o.media === null)) return null;
   return {
@@ -189,6 +192,7 @@ function bundleItem(
     ...(question.numericTolerance === null ? {} : { numericTolerance: question.numericTolerance }),
     ...(options.length > 0 ? { options: options as QuestionBundleItem['options'] } : {}),
     ...(question.acceptedAnswers.length > 0 ? { acceptedAnswers: question.acceptedAnswers } : {}),
+    ...held(question.fields),
   };
 }
 

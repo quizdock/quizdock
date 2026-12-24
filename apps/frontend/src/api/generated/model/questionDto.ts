@@ -8,6 +8,7 @@
 import type { QuestionDtoAcceptedAnswersItem } from './questionDtoAcceptedAnswersItem';
 import type { QuestionDtoBackgroundGradient } from './questionDtoBackgroundGradient';
 import type { QuestionDtoBackgroundStyle } from './questionDtoBackgroundStyle';
+import type { QuestionDtoFields } from './questionDtoFields';
 import type { QuestionDtoFifty } from './questionDtoFifty';
 import type { QuestionDtoHint } from './questionDtoHint';
 import type { QuestionDtoMedia } from './questionDtoMedia';
@@ -70,4 +71,5 @@ export interface QuestionDto {
   multiSelect: boolean;
   options: QuestionDtoOptionsItem[];
   acceptedAnswers: QuestionDtoAcceptedAnswersItem[];
+  fields: QuestionDtoFields;
 }

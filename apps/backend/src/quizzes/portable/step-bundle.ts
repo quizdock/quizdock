@@ -10,6 +10,7 @@ import {
   type ItemsBundle,
   mdOut,
   mediaOut,
+  fieldsOut,
   optionsOut,
   type PathFor,
   quizOut,
@@ -18,7 +19,7 @@ import {
 import {
   BUNDLE_FORMAT,
   BUNDLE_VERSION,
-  holdsPairs,
+  holdsOwnFields,
   type BundleMediaMeta,
   ITEMS_BUNDLE_VERSION,
   STEPS_BUNDLE_VERSION,
@@ -113,10 +114,12 @@ function stepOut(step: StepRow, pathFor: PathFor, styled: boolean): StepBundleIt
   };
   item.textOutline = step.textOutline;
   if (step.elements.length > 0) item.elements = step.elements.map((e) => elementOut(e, pathFor));
-  if (step.options.length > 0) item.options = optionsOut(step.options, pathFor);
+  if (step.options.length > 0) item.options = optionsOut(step.type, step.options, pathFor);
   if (step.acceptedAnswers.length > 0) {
     item.acceptedAnswers = step.acceptedAnswers.map((a) => a.text);
   }
+  const fields = fieldsOut(step.type, 'question', step.fields, pathFor);
+  if (fields) item.fields = fields;
   return item;
 }
 
@@ -132,7 +135,9 @@ export function toStepBundle(
   return {
     format: BUNDLE_FORMAT,
     // The lowest it needs, as for items (`bundleVersionOf`).
-    version: steps.some((step) => holdsPairs(step.type)) ? BUNDLE_VERSION : STEPS_BUNDLE_VERSION,
+    version: steps.some((step) => holdsOwnFields(step.type))
+      ? BUNDLE_VERSION
+      : STEPS_BUNDLE_VERSION,
     quiz: quizOut(quiz, pathFor),
     media: mediaOut(mediaMeta),
     ...(options.theme ? { theme: options.theme } : {}),
@@ -238,6 +243,7 @@ export function beyondItems(step: StepBundleItem): string | null {
     if (step.prompt) return 'prompt';
     if (step.options?.length) return 'options';
     if (step.acceptedAnswers?.length) return 'acceptedAnswers';
+    if (Object.keys(step.fields ?? {}).length > 0) return 'fields';
   } else {
     if (step.zones) return 'zones';
     if (step.blocks?.length) return 'blocks';
@@ -293,6 +299,7 @@ function questionItemOf(step: StepBundleItem): Json {
     multiSelect: set(config.multiSelect),
     options: step.options,
     acceptedAnswers: step.acceptedAnswers,
+    fields: step.fields,
   };
 }
 
