@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://quizdock.github.io/logo.svg" width="220" alt="QuizDock" />
+  <img src="https://raw.githubusercontent.com/xxxxx-man99999/Quiz-dock-OUST-Version/feat/oust-english-cloud-branding/apps/frontend/public/branding/logo.svg" width="220" alt="QuizDock" />
 </p>
 
 <h1 align="center">QuizDock</h1>
@@ -9,11 +9,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/quizdock/quizdock/releases"><img alt="Release" src="https://img.shields.io/github/v/release/quizdock/quizdock?logo=github&color=6f42c1" /></a>
-  <a href="https://github.com/quizdock/quizdock/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/quizdock/quizdock/ci.yml?branch=main&logo=github&label=CI" /></a>
-  <a href="https://github.com/quizdock/quizdock/actions/workflows/security.yml"><img alt="Security" src="https://img.shields.io/github/actions/workflow/status/quizdock/quizdock/security.yml?branch=main&logo=github&label=security" /></a>
+  <a href="https://github.com/xxxxx-man99999/Quiz-dock-OUST-Version/releases"><img alt="Release" src="https://img.shields.io/github/v/release/quizdock/quizdock?logo=github&color=6f42c1" /></a>
+  <a href="https://github.com/xxxxx-man99999/Quiz-dock-OUST-Version/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/quizdock/quizdock/ci.yml?branch=main&logo=github&label=CI" /></a>
+  <a href="https://github.com/xxxxx-man99999/Quiz-dock-OUST-Version/actions/workflows/security.yml"><img alt="Security" src="https://img.shields.io/github/actions/workflow/status/quizdock/quizdock/security.yml?branch=main&logo=github&label=security" /></a>
   <a href="https://hub.docker.com/r/fchaussin/quizdock"><img alt="Docker pulls" src="https://img.shields.io/docker/pulls/fchaussin/quizdock?logo=docker&logoColor=white&label=pulls" /></a>
-  <a href="https://github.com/quizdock/quizdock/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/quizdock/quizdock?color=blue" /></a>
+  <a href="https://github.com/xxxxx-man99999/Quiz-dock-OUST-Version/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/quizdock/quizdock?color=blue" /></a>
 </p>
 
 <p align="center">
@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <a href="https://render.com/deploy?repo=https://github.com/quizdock/quizdock"><img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render" /></a>
+  <a href="https://render.com/deploy?repo=https://github.com/xxxxx-man99999/Quiz-dock-OUST-Version"><img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render" /></a>
 </p>
 
 <p align="center">
