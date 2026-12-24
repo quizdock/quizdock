@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { UpdateQuestionDtoOptionsItemColor } from './updateQuestionDtoOptionsItemColor';
+import type { UpdateQuestionDtoOptionsItemFields } from './updateQuestionDtoOptionsItemFields';
 import type { UpdateQuestionDtoOptionsItemShape } from './updateQuestionDtoOptionsItemShape';
 
 export type UpdateQuestionDtoOptionsItem = {
@@ -26,5 +27,6 @@ export type UpdateQuestionDtoOptionsItem = {
      * @maximum 9007199254740991
      */
   correctOrderIndex?: number;
+  fields?: UpdateQuestionDtoOptionsItemFields;
   struck?: boolean;
 };

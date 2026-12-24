@@ -15,7 +15,7 @@ export function listsLobbies(): boolean {
 
 /**
  * Whether the home page lists the quizzes their hosts offer to play alone
- * (`SOLO_LISTING=listed`, SPECIFICATIONS-SOLO). Back to `unlisted`, the list
+ * (`SOLO_LISTING=listed`, the default; SPECIFICATIONS-SOLO). Set to `unlisted`, the list
  * empties and a visitor can start none.
  */
 export function listsSoloQuizzes(): boolean {

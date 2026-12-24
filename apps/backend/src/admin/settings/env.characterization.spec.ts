@@ -100,6 +100,7 @@ describe('Identity & branding', () => {
       feedbackUrl: '',
       liveMotion: true,
       autoAdvanceS: 5,
+      soloListing: true,
     });
   });
 

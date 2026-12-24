@@ -52,7 +52,7 @@ describe('theme preview', () => {
       theme,
     });
     const question = themePreviewView('question', theme, text);
-    expect(question.question?.options?.map((o) => o.color)).toEqual([
+    expect(question.question?.interaction.choices.map((c) => c.color)).toEqual([
       'green',
       'red',
       'blue',

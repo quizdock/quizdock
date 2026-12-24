@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { serverInteractions } from '../../interactions';
+import type { InteractionGuide } from '../../interactions/interaction';
 import {
   OPTION_ORDER,
   OPTIONS_MAX,
@@ -15,6 +17,7 @@ import {
   BUNDLE_VERSION,
   type QuizBundle,
   bundleVersionOf,
+  holdsOwnFields,
   quizBundleSchema,
 } from './quiz-bundle.schema';
 
@@ -28,14 +31,16 @@ import {
  */
 export const BUNDLE_GUIDE_FILE = 'schema/quiz-format-guide.md';
 
+/** What each interaction says of its own questions (`interactions/`). */
+const GUIDES = serverInteractions().flatMap((i) => i.guide ?? []);
+const TYPE_GUIDES = Object.assign({}, ...GUIDES.map((g) => g.types)) as InteractionGuide['types'];
 /**
- * The types a text-only file can hold: an image choice's answers are pictures,
- * which the guide leaves out (as every media).
+ * The types a text-only file can hold: an image choice's answers are pictures, which the
+ * guide leaves out (as every media).
  */
-const GUIDE_TYPES = QUESTION_TYPES.filter(
-  (t): t is Exclude<(typeof QUESTION_TYPES)[number], 'image_choice'> => t !== 'image_choice',
-);
-type QuestionType = (typeof GUIDE_TYPES)[number];
+const GUIDE_TYPES = QUESTION_TYPES.filter((type) => type in TYPE_GUIDES);
+/** Those with fields of their own, which the version depends on. */
+const OWN_FIELD_TYPES = GUIDE_TYPES.filter(holdsOwnFields);
 
 /**
  * Every field of the format is either described by the guide or left out on
@@ -92,10 +97,11 @@ export const GUIDE_FIELDS = {
       'fifty',
       'timerAfterMedia',
       'multiSelect',
+      'fields',
     ],
   },
   option: {
-    described: ['text', 'color', 'shape', 'isCorrect', 'correctOrderIndex'],
+    described: ['text', 'color', 'shape', 'isCorrect', 'correctOrderIndex', 'fields'],
     left: ['media', 'alt', 'struck'],
   },
   slide: {
@@ -121,19 +127,6 @@ export const GUIDE_FIELDS = {
   block: { described: ['heading', 'text'], left: ['image', 'media', 'columns'] },
 } as const;
 
-/** What each type asks for, beyond the fields every question shares. */
-const TYPE_RULES: Record<QuestionType, string> = {
-  single_choice: `one correct answer. ${OPTIONS_MIN} to ${OPTIONS_MAX} options, exactly one with \`"isCorrect": true\`.`,
-  multiple_choice: `several correct answers. ${OPTIONS_MIN} to ${OPTIONS_MAX} options, at least one with \`"isCorrect": true\`.`,
-  true_false: `true or false. Exactly 2 options, "True" then "False" written in the quiz's language, exactly one with \`"isCorrect": true\`.`,
-  text_input:
-    'the player types the answer. No `options`; `acceptedAnswers` lists the accepted spellings (case and accents are ignored when comparing).',
-  numeric:
-    'the answer is a number (a slider, a year, a count). No `options`; `numericValue` is the right number, `numericTolerance` the margin accepted on either side (0 = exact).',
-  ordering: `answers to put in order (a puzzle). ${OPTIONS_MIN} to ${OPTIONS_MAX} options, in any display order, each with \`correctOrderIndex\`: its place in the right order, counted from 0, each place used once.`,
-  poll: `a survey, no correct answer and no points. ${OPTIONS_MIN} to ${OPTIONS_MAX} options, none with \`isCorrect\`.`,
-};
-
 /** What each points mode means for the players. */
 const POINTS_TEXT: Record<(typeof POINTS_MODES)[number], string> = {
   standard: 'faster answers score more',
@@ -144,80 +137,24 @@ const POINTS_TEXT: Record<(typeof POINTS_MODES)[number], string> = {
 
 /** A small quiz using every type once, and a slide: the guide's example, checked by a test. */
 export function guideExample(): z.input<typeof quizBundleSchema> {
-  const opt = (i: number, text: string, extra: Record<string, unknown> = {}) => ({
-    text,
-    color: OPTION_ORDER[i].color,
-    shape: OPTION_ORDER[i].shape,
-    ...extra,
-  });
-  const byType: Record<QuestionType, Record<string, unknown>> = {
-    single_choice: {
-      prompt: 'Which planet is the largest?',
-      timeLimitS: 20,
-      options: [
-        opt(0, 'Mars'),
-        opt(1, 'Jupiter', { isCorrect: true }),
-        opt(2, 'Venus'),
-        opt(3, 'Mercury'),
-      ],
-    },
-    multiple_choice: {
-      prompt: 'Which of these are gas giants?',
-      timeLimitS: 30,
-      options: [
-        opt(0, 'Jupiter', { isCorrect: true }),
-        opt(1, 'Earth'),
-        opt(2, 'Saturn', { isCorrect: true }),
-      ],
-    },
-    true_false: {
-      prompt: 'The Sun is a star.',
-      timeLimitS: 10,
-      answerExplanation: 'A yellow dwarf, about 4.6 billion years old.',
-      options: [opt(0, 'True', { isCorrect: true }), opt(1, 'False')],
-    },
-    text_input: {
-      prompt: 'What is the name of our galaxy?',
-      pointsMode: 'double',
-      acceptedAnswers: ['Milky Way', 'The Milky Way'],
-    },
-    numeric: {
-      prompt: 'In which year did a human first walk on the Moon?',
-      numericValue: 1969,
-      numericTolerance: 0,
-    },
-    ordering: {
-      prompt: 'Put these planets in order, closest to the Sun first.',
-      timeLimitS: 60,
-      options: [
-        opt(0, 'Earth', { correctOrderIndex: 2 }),
-        opt(1, 'Mercury', { correctOrderIndex: 0 }),
-        opt(2, 'Venus', { correctOrderIndex: 1 }),
-      ],
-    },
-    poll: {
-      prompt: 'Which planet would you visit?',
-      options: [opt(0, 'Mars'), opt(1, 'Saturn'), opt(2, 'Neptune')],
-    },
-  };
   const items = [
     {
       kind: 'slide',
       blocks: [
         { type: 'heading', id: 'h1', text: 'Round 1: the planets', level: 1 },
-        { type: 'text', id: 't1', md: 'Seven questions, **double points** on the galaxy.' },
+        { type: 'text', id: 't1', md: 'Eight questions, **double points** on the galaxy.' },
       ],
     },
     ...GUIDE_TYPES.map(
       (type) =>
-        ({ kind: 'question', type, ...byType[type] }) as z.input<
+        ({ kind: 'question', type, ...TYPE_GUIDES[type].example }) as z.input<
           typeof quizBundleSchema
         >['items'][number],
     ),
   ] as z.input<typeof quizBundleSchema>['items'];
   return {
     format: BUNDLE_FORMAT,
-    // The lowest version it needs, as an export stamps it: text alone never needs the latest.
+    // The lowest version it needs, as an export stamps it.
     version: bundleVersionOf(items as QuizBundle['items']),
     quiz: { title: 'Space', language: 'en' },
     items,
@@ -249,7 +186,13 @@ const branch = (prop: JsonSchema): JsonSchema =>
   prop.anyOf ? prop.anyOf.find((b) => b.type !== 'null')! : prop;
 
 export function bundleGuideText(): string {
-  const version = guideExample().version ?? BUNDLE_VERSION;
+  const example = guideExample();
+  const version = example.version ?? BUNDLE_VERSION;
+  const plain = bundleVersionOf(
+    (example as QuizBundle).items.filter(
+      (it) => it.kind !== 'question' || !holdsOwnFields(it.type),
+    ),
+  );
   const q = jsonSchema(questionContentSchema).properties;
   const quiz = jsonSchema(quizBundleSchema).properties.quiz.properties;
   const option = q.options.items.properties;
@@ -280,6 +223,7 @@ structure is also published as a JSON Schema: ${bundleSchemaId(version)}
 { "format": "${BUNDLE_FORMAT}", "version": ${version}, "quiz": { … }, "items": [ … ] }
 \`\`\`
 
+- \`version\` — \`${version}\` with a ${OWN_FIELD_TYPES.map((t) => `\`${t}\``).join(' or ')} question; \`${plain}\` without one, which older instances read too.
 - \`quiz.title\` — required, at most ${quiz.title.maxLength} characters.
 - \`quiz.description\` — optional, Markdown.
 - \`quiz.language\` — the BCP 47 code of the quiz's language (\`en\`, \`fr\`, \`es\`, \`zh-TW\`…).
@@ -299,7 +243,7 @@ Every question:
 
 \`type\`, and what each one asks for:
 
-${GUIDE_TYPES.map((t) => `- \`${t}\` — ${TYPE_RULES[t]}`).join('\n')}
+${GUIDE_TYPES.map((t) => `- \`${t}\` — ${TYPE_GUIDES[t].rule}`).join('\n')}
 
 - \`acceptedAnswers\` — ${q.acceptedAnswers.items.properties.text.minLength} to ${q.acceptedAnswers.items.properties.text.maxLength} characters each, at most ${q.acceptedAnswers.maxItems} (plain strings).
 - \`numericTolerance\` — ${q.numericTolerance.minimum} or more.
@@ -311,6 +255,7 @@ ${GUIDE_TYPES.map((t) => `- \`${t}\` — ${TYPE_RULES[t]}`).join('\n')}
 - \`text\` — Markdown, at most ${option.text.maxLength} characters.
 - \`isCorrect\` — \`true\` on the correct ones; leave it out on the others.
 - \`correctOrderIndex\` — ordering questions only.
+${GUIDES.flatMap((g) => (g.fields ? `- ${g.fields}` : [])).join('\n')}
 - \`color\` and \`shape\` go by position, never repeated within a question:
 
 ${palette}
@@ -356,9 +301,7 @@ draft to finish in the editor.
 - [ ] Every \`timeLimitS\` is a whole number from ${time.minimum} to ${time.maximum}: a longer time is written ${time.maximum}.
 - [ ] Every \`prompt\` has ${q.prompt.maxLength} characters at most, every option \`text\` ${option.text.maxLength}.
 - [ ] Every question with options has ${OPTIONS_MIN} to ${OPTIONS_MAX} of them.
-- [ ] \`single_choice\` and \`true_false\`: exactly one \`"isCorrect": true\`; \`multiple_choice\`: at least one; \`poll\`: none.
-- [ ] \`ordering\`: the \`correctOrderIndex\` values are 0 to n-1, each once.
-- [ ] \`text_input\` has \`acceptedAnswers\` and no options; \`numeric\` has \`numericValue\` and \`numericTolerance\`, and no options.
+${GUIDES.map((g) => `- [ ] ${g.check}`).join('\n')}
 - [ ] Option \`color\` and \`shape\` follow the positions listed under *Options*.
 - [ ] No field from *Left out*, no Markdown image.
 

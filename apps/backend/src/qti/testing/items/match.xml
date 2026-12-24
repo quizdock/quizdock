@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="match" title="Capitals" adaptive="false" time-dependent="false">
+  <qti-response-declaration identifier="RESPONSE" cardinality="multiple" base-type="directedPair">
+    <qti-correct-response>
+      <qti-value>FR PARIS</qti-value>
+      <qti-value>IT ROME</qti-value>
+      <qti-value>ES MADRID</qti-value>
+    </qti-correct-response>
+    <qti-mapping default-value="0" lower-bound="0">
+      <qti-map-entry map-key="FR PARIS" mapped-value="1"/>
+      <qti-map-entry map-key="IT ROME" mapped-value="1"/>
+      <qti-map-entry map-key="ES MADRID" mapped-value="1"/>
+    </qti-mapping>
+  </qti-response-declaration>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+  <qti-item-body>
+    <qti-match-interaction response-identifier="RESPONSE" max-associations="3">
+      <qti-prompt>Match each country with its capital.</qti-prompt>
+      <qti-simple-match-set>
+        <qti-simple-associable-choice identifier="FR" match-max="1">France</qti-simple-associable-choice>
+        <qti-simple-associable-choice identifier="IT" match-max="1">Italy</qti-simple-associable-choice>
+        <qti-simple-associable-choice identifier="ES" match-max="1">Spain</qti-simple-associable-choice>
+      </qti-simple-match-set>
+      <qti-simple-match-set>
+        <qti-simple-associable-choice identifier="ROME" match-max="1">Rome</qti-simple-associable-choice>
+        <qti-simple-associable-choice identifier="MADRID" match-max="1">Madrid</qti-simple-associable-choice>
+        <qti-simple-associable-choice identifier="PARIS" match-max="1">Paris</qti-simple-associable-choice>
+      </qti-simple-match-set>
+    </qti-match-interaction>
+  </qti-item-body>
+  <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/map_response.xml"/>
+</qti-assessment-item>

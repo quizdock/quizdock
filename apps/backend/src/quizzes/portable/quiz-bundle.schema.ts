@@ -14,6 +14,7 @@ import {
   TAG_RE,
   THEME_NAME_MAX,
   backgroundStyleSchema,
+  capabilitiesOf,
   themeOverridesSchema,
 } from '@quiz-dock/contracts';
 import { z } from 'zod';
@@ -46,9 +47,13 @@ export const BUNDLE_FORMAT = 'quizdock/quiz';
  * hint (`hint`).
  * Version 10: a question's 50:50 (`fifty`), striking the answers marked `struck`.
  * Version 11: the quiz as its steps (`steps` in place of `items`, `step-bundle.schema.ts`).
+ * Version 12: matching — options in pairs — and the fields an interaction alone has (`fields`), on
+ * an option (a pair's other side) or a question; in either form.
  */
-export const BUNDLE_VERSION = 11;
-/** The last version written as questions and slides (`items`): what this schema reads. */
+export const BUNDLE_VERSION = 12;
+/** The version of a quiz written as its steps, before those of version 12. */
+export const STEPS_BUNDLE_VERSION = 11;
+/** The last version written as questions and slides (`items`) alone. */
 export const ITEMS_BUNDLE_VERSION = 10;
 
 /** Whether a slide item uses what version 5 brought: a video, a sound (#125). */
@@ -56,12 +61,16 @@ function slideUsesMedia(it: SlideBundleItem): boolean {
   return Boolean(it.video || it.audio);
 }
 
+/** Whether a type has fields of its own (`fields`), which version 12 brought. */
+export const holdsOwnFields = (type: string) => capabilitiesOf(type).own.length > 0;
+
 /**
  * The lowest version a bundle needs: an export stamps it rather than the latest,
  * so an instance whose importer stops at an older version still takes a quiz
  * that uses nothing newer.
  */
 export function bundleVersionOf(items: QuizBundle['items'], theme?: QuizBundle['theme']): number {
+  if (items.some((it) => it.kind === 'question' && holdsOwnFields(it.type))) return 12;
   if (items.some((it) => it.kind === 'question' && !!it.fifty)) return 10;
   if (
     items.some(
@@ -192,6 +201,9 @@ export const themeBlockSchema = z.union([
 ]);
 export type ThemeBlock = z.infer<typeof themeBlockSchema>;
 
+/** An interaction's own fields, by name; the question's type says which it takes. */
+export const fieldValuesBundleSchema = z.record(z.string(), z.union([z.string(), z.number()]));
+
 export const optionBundleSchema = z.object({
   text: z.string().optional(),
   media: mediaPathSchema.optional(),
@@ -201,6 +213,8 @@ export const optionBundleSchema = z.object({
   shape: z.string(),
   isCorrect: z.boolean().optional(),
   correctOrderIndex: z.number().int().optional(),
+  /** What its question's interaction alone has of an option (version 12): `match`, the other side of a matching pair. */
+  fields: fieldValuesBundleSchema.optional(),
   /** Struck by the question's 50:50 (version 10); absent = no. */
   struck: z.boolean().optional(),
 });
@@ -255,6 +269,8 @@ export const questionBundleSchema = z.object({
   multiSelect: z.boolean().optional(),
   options: z.array(optionBundleSchema).optional(),
   acceptedAnswers: z.array(z.string()).optional(),
+  /** What its interaction alone has of a question (version 12). */
+  fields: fieldValuesBundleSchema.optional(),
 });
 
 /** Slide blocks are validated by `slideContentSchema` after media resolution; here only the media paths matter. */
@@ -285,7 +301,9 @@ export const slideBundleSchema = z.object({
 
 export const quizBundleSchema = z.object({
   format: z.literal(BUNDLE_FORMAT),
-  version: z.number().int().min(0).max(ITEMS_BUNDLE_VERSION).optional(),
+  version: z
+    .union([z.number().int().min(0).max(ITEMS_BUNDLE_VERSION), z.literal(BUNDLE_VERSION)])
+    .optional(),
   quiz: z.object({
     // Not blank: written as a pattern so the published JSON Schema says it too.
     title: z.string().trim().regex(/\S/).max(200),

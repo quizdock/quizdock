@@ -68,7 +68,8 @@ describe('DemoResetService', () => {
     );
     expect(seat.claim).not.toHaveBeenCalled();
     // A blank install, but not an empty bank: the samples, to present straight away.
-    expect(samples.createFor).toHaveBeenCalledWith(demoUser.id);
+    // Each offered on the home page, to play alone.
+    expect(samples.createFor).toHaveBeenCalledWith(demoUser.id, { soloListed: true });
   });
 
   it('the shared host keeps the quizzes it has: the samples come only into an empty bank', async () => {

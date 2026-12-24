@@ -340,7 +340,7 @@ export const SETTINGS = {
   DEMO_MODE: define({
     key: 'DEMO_MODE',
     description:
-      '`true` = public demo guards: every visitor shares one host account (`demo_user`), a host and an administrator by grant; the administration is shown read-only, media uploads are refused, and everything is wiped every hour — a reset waits, at most 3 hours, while a game is played.',
+      '`true` = public demo guards: every visitor shares one host account (`demo_user`), a host and an administrator by grant; the administration is shown read-only, media uploads are refused, the home page offers sample quizzes to play alone, and everything is wiped every hour — a reset waits, at most 3 hours, while a game is played.',
     category: 'access',
     criticality: 'C1',
     schema: flag(),
@@ -407,12 +407,12 @@ export const SETTINGS = {
   SOLO_LISTING: define({
     key: 'SOLO_LISTING',
     description:
-      'Whether the home page lists, under the open lobbies, the quizzes their hosts offer to play alone, started in one click by any visitor allowed to join a lobby: `listed`. Each host chooses, quiz by quiz, in its settings; a solo game keeps nothing. `unlisted`: none is listed, and a visitor cannot start one.',
+      'Whether the home page lists, under the open lobbies, the quizzes their hosts offer to play alone, started in one click by any visitor allowed to join a lobby: `listed`. Each host chooses, quiz by quiz, in its settings (none is offered otherwise); a solo game keeps nothing. `unlisted`: none is listed, and a visitor cannot start one.',
     category: 'access',
     criticality: 'C3',
     schema: oneOf(['unlisted', 'listed'] as const, (raw) => raw.trim().toLowerCase()),
     accepts: '`unlisted` · `listed`',
-    default: 'unlisted' as 'unlisted' | 'listed',
+    default: 'listed' as 'unlisted' | 'listed',
     applies: 'live',
     overridable: true,
   }),

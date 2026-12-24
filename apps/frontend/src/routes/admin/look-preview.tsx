@@ -1,8 +1,8 @@
-import { CircleHelp } from 'lucide-react';
+import { CircleHelp, LogIn } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Segmented } from '@/components/ui/segmented';
 import { BrandLogo } from '@/components/brand-logo';
@@ -134,7 +134,10 @@ function PreviewPage({
       {full ? (
         nav(current)
       ) : (
-        <span className="text-link text-sm underline">{t('auth:nav.loginLink')}</span>
+        <span className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+          <LogIn className="size-4" aria-hidden />
+          {t('auth:landing.signIn')}
+        </span>
       )}
     </header>
   );
@@ -144,17 +147,7 @@ function PreviewPage({
       return (
         <>
           {header(false)}
-          {showcase(
-            <>
-              <h1 className="text-2xl font-bold tracking-tight">{t('auth:landing.title')}</h1>
-              {joinCard}
-              <p className="text-muted-foreground text-sm">
-                {t('auth:landing.hosting')}{' '}
-                <span className="text-link underline">{t('auth:landing.signIn')}</span>
-              </p>
-            </>,
-            'text-center',
-          )}
+          {showcase(<>{joinCard}</>, 'text-center')}
         </>
       );
     case 'join':

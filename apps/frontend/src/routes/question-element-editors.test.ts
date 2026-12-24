@@ -1,17 +1,13 @@
 import { FIFTY_PENALTY_DEFAULT, HINT_PENALTY_DEFAULT, elementKinds } from '@quiz-dock/contracts';
 import { describe, expect, it } from 'vitest';
 import { elementKindUi } from '@/steps/element-kind-ui';
+import { newOption } from '../interactions/option-values';
 import {
   QUESTION_ELEMENT_EDITORS,
   carriedKinds,
   questionElementEditor,
 } from './question-element-editors';
-import {
-  type FormValues,
-  type QuestionFormApi,
-  initialValues,
-  newOption,
-} from './question-form-model';
+import { type FormValues, type QuestionFormApi, initialValues } from './question-form-model';
 
 /** The form as an editor reads and writes it: its values, set field by field. */
 function formOf(over: Partial<FormValues> = {}) {

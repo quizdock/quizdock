@@ -136,8 +136,8 @@ administration. [Administration](https://quizdock.github.io/docs/admin/overview/
   separate projection and control windows; manual or automatic pacing.
 - **A real quiz builder** — the steps beside the open one, its preview and its fields side
   by side on a wide screen, a click on the preview to edit what it shows, a new step picked
-  by type and layout from one dialog; eight question types (single/multi choice, true-false,
-  text, numeric, reorder, poll, and image choice — pictures as the answers), images with
+  by type and layout from one dialog; nine question types (single/multi choice, true-false,
+  text, numeric, reorder, matching, poll, and image choice — pictures as the answers), images with
   alternative text, Markdown everywhere, content
   slides between questions, backgrounds, answer explanations at the reveal. Each step's
   media are laid out on a timeline drawn to scale (or as a list), and the whole quiz's on
@@ -201,7 +201,7 @@ administration. [Administration](https://quizdock.github.io/docs/admin/overview/
 - **Game effects** — a tick at each answer, a gong at the reveal, a background track from your library while players answer (never over a question's own audio); set for the lobby, kept from one quiz to the next. An audio button on every screen that plays something, a mixer for the lobby on the console, and one per device; *Without audio* for whoever prefers silence.
 - **Players without an account** — where everyone signs in, a host can still open a game to the PIN and a nickname alone, for visitors or trainees who have no account; chosen at each launch, or once and for all in *My account*.
 - **Open lobbies on the home page** — on a private instance (`LOBBY_LISTING=listed`), the lobbies open to newcomers are listed under the PIN field, joined in one click; a host takes theirs off the list at any time.
-- **Play alone** — a host plays any of their quizzes alone from the dashboard, at the auto pace, with nothing kept; with `SOLO_LISTING=listed`, the quizzes a host offers are listed on the home page for visitors to play alone too.
+- **Play alone** — a host plays any of their quizzes alone from the dashboard, at the auto pace, with nothing kept; the quizzes a host offers are listed on the home page for visitors to play alone too (`SOLO_LISTING=unlisted` turns it off).
 - **Keep the lobby to itself** — close the game to newcomers once everyone is in (or during play), remove a player, and guessing PINs is slowed down.
 - **Invitation address** — the QR code and join link point where participants can actually reach the instance (public URL, LAN IP, or any address), chosen from the console.
 - **Player feedback** — players rate the quiz (stars + optional comment) at the end; hosts see the distribution and browse the reviews. Can be switched off per quiz.
@@ -209,7 +209,7 @@ administration. [Administration](https://quizdock.github.io/docs/admin/overview/
 - **History & exploration** — browse archived sessions: per-question success rates, average times, per-player answer sheets.
 - **CSV export** — overall results and per-player answer sheets.
 - **Licence, tags and language of a quiz** — set in the quiz settings and carried with it, so whoever receives a copy knows what they may do with it and what it is about.
-- **Quiz import / export** — a quiz travels as a [portable bundle](https://github.com/quizdock/quizdock/blob/main/docs/quiz-bundle.md) (`quiz.json` + `media/`, zipped): back it up, move it between instances, share it — from the app or the operator CLI. Coming from Kahoot? Its spreadsheet template imports as a draft, the rows to finish flagged. From another tool, a [chatbot prompt](https://quizdock.github.io/docs/host/import-a-quiz/) turns a PDF, screenshots or a spreadsheet into a quiz to import, and a local [MCP connector](https://quizdock.github.io/docs/operator/cli/) _(experimental)_ lets a chatbot client check the quiz and import it itself.
+- **Quiz import / export** — a quiz travels as a [portable bundle](https://github.com/quizdock/quizdock/blob/main/docs/quiz-bundle.md) (`quiz.json` + `media/`, zipped): back it up, move it between instances, share it — from the app or the operator CLI. Coming from Kahoot? Its spreadsheet template imports as a draft, the rows to finish flagged. From a tool that exports QTI (2.1, 2.2 or 3)? Its package imports too, with a report of what changed and what was left out; a quiz's questions go out as QTI 3 the same way. From another tool, a [chatbot prompt](https://quizdock.github.io/docs/host/import-a-quiz/) turns a PDF, screenshots or a spreadsheet into a quiz to import, and a local [MCP connector](https://quizdock.github.io/docs/operator/cli/) _(experimental)_ lets a chatbot client check the quiz and import it itself.
 - **Multilingual** — fifteen languages; the instance's by default, everyone's own when they pick it (kept in their account, or on their device without one), the quiz's or the lobby's on the big screen, and on a player's phone unless they picked theirs; a [glossary](https://hosted.weblate.org/projects/quizdock/glossary/) and a [translation guide](https://github.com/quizdock/quizdock/blob/main/apps/frontend/src/i18n/GLOSSARY.md) keep the wording consistent across all of them.
 - **White-label** — name, logo and CSS via env + a mounted folder, no rebuild.
 - **On the home screen** — an icon and a manifest: it can be added to a phone's or a tablet's home screen, and the screen stays on during a game.

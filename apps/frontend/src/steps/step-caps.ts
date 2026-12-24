@@ -13,21 +13,3 @@ export function capsOf(step: { type: string; multiSelect?: boolean | null }): Ca
 export function severalRightIsSet(type: string): boolean {
   return stepTypes.get(type)?.options?.severalRight === 'configurable';
 }
-
-/**
- * The options a type's fixed list starts with, as the editor writes them: the key of
- * each one's words, in the quiz's language, and the one ticked. Null when the author
- * writes the list.
- */
-const FIXED_OPTIONS: Record<string, readonly { label: string; correct?: boolean }[]> = {
-  // "True" ticked: the most common answer is one click away.
-  true_false: [
-    { label: 'questionForm.trueOption', correct: true },
-    { label: 'questionForm.falseOption' },
-  ],
-};
-export function fixedOptionsOf(
-  type: string,
-): readonly { label: string; correct?: boolean }[] | null {
-  return capabilitiesOf(type).fixedOptions === null ? null : (FIXED_OPTIONS[type] ?? null);
-}

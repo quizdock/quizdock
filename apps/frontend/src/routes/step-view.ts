@@ -2,7 +2,6 @@ import {
   AUDIO_TARGET_DEFAULT,
   GameState,
   type LiveQuestionMedia,
-  type PublicOption,
   type QuestionFifty,
   type QuestionFiftyPayload,
   type QuestionHintPayload,
@@ -22,8 +21,9 @@ import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 import { type GameView, INITIAL_VIEW } from '../game/use-game-session';
 import { READ_DELAY_DEFAULT_MS } from './question-form-model';
 import { type StepQuiz, slideQuizFieldsOf, slideShowOf } from './quiz-stage-preview';
-import { capsOf, severalRightIsSet } from '@/steps/step-caps';
-import { answerModeModel } from './answer-mode-model';
+import { capsOf } from '@/steps/step-caps';
+import { countsEachChoice } from '../game/interaction';
+import { interactionScreens } from '../interactions/screens';
 
 /**
  * A moment of a question the preview stands on: its reading (or listening), its answers
@@ -96,7 +96,7 @@ export function stepView(
       ...base,
       state: GameState.Reveal,
       question,
-      reveal: revealOf(item.question, question),
+      reveal: revealOf(item.question, url),
       // Its struck answers stay so under the answer, as on the screens.
       fifty: step && fifty ? liveFifty(item.question, fifty, questionIndex) : null,
     };
@@ -173,6 +173,12 @@ export function slidePreviewView(slide: GameView['slide'], theme: ThemeValues | 
   };
 }
 
+/** How it is answered and what is right, as its interaction says them. */
+function answersOf(q: QuizDetailDtoQuestionsItem, url: MediaResolver) {
+  const caps = capsOf(q);
+  return interactionScreens(caps.interaction).read.live(q, caps, url);
+}
+
 /** The question as `question:start` carries it. */
 function liveQuestion(
   q: QuizDetailDtoQuestionsItem,
@@ -194,19 +200,7 @@ function liveQuestion(
     prompt: q.prompt,
     media: live,
     ...(live.audio || live.visual?.kind === 'video' ? { audioTarget: AUDIO_TARGET_DEFAULT } : {}),
-    options:
-      q.options.length > 0
-        ? q.options.map(
-            (o): PublicOption => ({
-              id: o.id,
-              text: capsOf(q).mediaOptions ? null : o.text,
-              color: o.color as PublicOption['color'],
-              shape: o.shape as PublicOption['shape'],
-              media: o.mediaId ? { url: url(o.mediaId), kind: 'image', alt: o.alt } : null,
-            }),
-          )
-        : undefined,
-    multiSelect: severalRightIsSet(q.type) ? q.multiSelect : undefined,
+    interaction: answersOf(q, url).interaction,
     timeLimitS: q.timeLimitS,
     basePoints: basePointsFor(q.pointsMode),
     scoring: q.scoring as QuestionStartPayload['scoring'],
@@ -254,14 +248,17 @@ function liveMedia(
 }
 
 /** The answer as `question:reveal` carries it, nobody having answered (the server's rule). */
-function revealOf(
-  q: QuizDetailDtoQuestionsItem,
-  live: QuestionStartPayload,
-): QuestionRevealPayload {
-  const caps = capsOf(q);
+function revealOf(q: QuizDetailDtoQuestionsItem, url: MediaResolver): QuestionRevealPayload {
+  const { interaction, correct } = answersOf(q, url);
   return {
-    // What is right, as its answer mode says it.
-    ...answerModeModel(caps.answerMode).reveal(q, live, caps),
+    correct,
+    tally: {
+      answered: 0,
+      right: 0,
+      ...(countsEachChoice(interaction)
+        ? { counts: Object.fromEntries(interaction.choices.map((c) => [c.id, 0])) }
+        : {}),
+    },
     ...(q.answerExplanation ? { answerExplanation: q.answerExplanation } : {}),
   };
 }

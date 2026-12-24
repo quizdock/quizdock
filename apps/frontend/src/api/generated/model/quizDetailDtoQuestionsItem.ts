@@ -8,6 +8,7 @@
 import type { QuizDetailDtoQuestionsItemAcceptedAnswersItem } from './quizDetailDtoQuestionsItemAcceptedAnswersItem';
 import type { QuizDetailDtoQuestionsItemBackgroundGradient } from './quizDetailDtoQuestionsItemBackgroundGradient';
 import type { QuizDetailDtoQuestionsItemBackgroundStyle } from './quizDetailDtoQuestionsItemBackgroundStyle';
+import type { QuizDetailDtoQuestionsItemFields } from './quizDetailDtoQuestionsItemFields';
 import type { QuizDetailDtoQuestionsItemFifty } from './quizDetailDtoQuestionsItemFifty';
 import type { QuizDetailDtoQuestionsItemHint } from './quizDetailDtoQuestionsItemHint';
 import type { QuizDetailDtoQuestionsItemMedia } from './quizDetailDtoQuestionsItemMedia';
@@ -70,4 +71,5 @@ export type QuizDetailDtoQuestionsItem = {
   multiSelect: boolean;
   options: QuizDetailDtoQuestionsItemOptionsItem[];
   acceptedAnswers: QuizDetailDtoQuestionsItemAcceptedAnswersItem[];
+  fields: QuizDetailDtoQuestionsItemFields;
 };

@@ -8,6 +8,7 @@
 import type { StorePreviewDtoQuestionsItemAcceptedAnswersItem } from './storePreviewDtoQuestionsItemAcceptedAnswersItem';
 import type { StorePreviewDtoQuestionsItemBackgroundGradient } from './storePreviewDtoQuestionsItemBackgroundGradient';
 import type { StorePreviewDtoQuestionsItemBackgroundStyle } from './storePreviewDtoQuestionsItemBackgroundStyle';
+import type { StorePreviewDtoQuestionsItemFields } from './storePreviewDtoQuestionsItemFields';
 import type { StorePreviewDtoQuestionsItemFifty } from './storePreviewDtoQuestionsItemFifty';
 import type { StorePreviewDtoQuestionsItemHint } from './storePreviewDtoQuestionsItemHint';
 import type { StorePreviewDtoQuestionsItemMedia } from './storePreviewDtoQuestionsItemMedia';
@@ -70,4 +71,5 @@ export type StorePreviewDtoQuestionsItem = {
   multiSelect: boolean;
   options: StorePreviewDtoQuestionsItemOptionsItem[];
   acceptedAnswers: StorePreviewDtoQuestionsItemAcceptedAnswersItem[];
+  fields: StorePreviewDtoQuestionsItemFields;
 };

@@ -60,6 +60,7 @@ import {
 } from '../api/generated/quizzes/quizzes';
 import type { QuizDto } from '../api/generated/model';
 import { ApiError, apiErrorText } from '../api/http';
+import { ImportRefused } from './import-report';
 import { ListSkeleton } from '@/components/ui/loading';
 import { mediaUrl } from '@/lib/media-url';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -164,8 +165,8 @@ export function DashboardPage() {
   const invalidateList = () =>
     queryClient.invalidateQueries({ queryKey: getQuizzesControllerListQueryKey() });
 
-  // A bundle (zip, or a bare quiz.json) or a Kahoot sheet becomes a new draft: straight
-  // to its editor, which shows what became of the sheet's rows.
+  // A bundle (zip, or a bare quiz.json), a Kahoot sheet or a QTI package becomes a new
+  // draft: straight to its editor, which shows what became of another tool's file.
   const onImportFile = (file: File | undefined) => {
     if (!file) return;
     importQuiz.mutate(
@@ -176,7 +177,7 @@ export function DashboardPage() {
           void navigate({
             to: '/quizzes/$quizId',
             params: { quizId: res.data.id },
-            state: { importReport: res.data.importReport },
+            state: { importReport: res.data.importReport, importFile: file.name },
           });
         },
       },
@@ -237,7 +238,7 @@ export function DashboardPage() {
             <input
               ref={fileInput}
               type="file"
-              accept=".zip,.json,.xlsx,application/zip,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              accept=".zip,.json,.xlsx,.xml,application/zip,application/json,application/xml,text/xml,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
               className="hidden"
               aria-label={t('import')}
               onChange={(e) => {
@@ -299,9 +300,11 @@ export function DashboardPage() {
       />
       <WhatsNewCard />
       {importQuiz.error ? (
-        <p className="text-destructive text-sm" role="alert">
-          {apiErrorText(importQuiz.error, t('importError'))}
-        </p>
+        <ImportRefused
+          error={importQuiz.error}
+          fallback={t('importError')}
+          onClose={() => importQuiz.reset()}
+        />
       ) : null}
       {/* A quiz that could not be created or copied says why (the server's reason, or a generic one). */}
       {actionError ? (

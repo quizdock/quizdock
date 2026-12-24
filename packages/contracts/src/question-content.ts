@@ -7,7 +7,17 @@ import {
   WAVEFORM_SIZES,
   questionMediaSchema,
 } from './question-media';
-import { capabilitiesOf, scoringsOf, stepFacts, stepTypes } from './steps';
+import {
+  capabilitiesOf,
+  fieldIssues,
+  type FieldValues,
+  fieldValuesSchema,
+  interactions,
+  ownFieldsOf,
+  scoringsOf,
+  stepFacts,
+  stepTypes,
+} from './steps';
 import { RULES } from './steps/rules';
 
 /**
@@ -30,6 +40,7 @@ export const QUESTION_TYPES = [
   'text_input',
   'numeric',
   'ordering',
+  'matching',
   'poll',
   'image_choice',
 ] as const;
@@ -94,7 +105,7 @@ export const TIME_LIMIT_S = { min: 5, max: 240, default: 20 } as const;
  */
 export const QUESTION_TYPE_INFO = Object.fromEntries(
   QUESTION_TYPES.map((type) => [type, stepTypes.get(type)!.defaults]),
-) as unknown as Record<QuestionTypeName, { timeLimitS: number; icon: string }>;
+) as unknown as Record<QuestionTypeName, { timeLimitS: number; scoring?: Scoring }>;
 
 /** The answer time a new question of each type starts from (see {@link QUESTION_TYPE_INFO}). */
 export const TIME_LIMIT_BY_TYPE = Object.fromEntries(
@@ -210,6 +221,8 @@ const optionInputSchema = z.object({
   shape: z.enum(OPTION_SHAPES),
   isCorrect: z.boolean().default(false),
   correctOrderIndex: z.number().int().min(0).optional(),
+  // What its interaction alone has of an option (a pair's other side).
+  fields: fieldValuesSchema.optional(),
   // Struck by the question's 50:50: a wrong answer the author chose.
   struck: z.boolean().optional(),
 });
@@ -264,6 +277,8 @@ export const questionContentSchema = z
     multiSelect: z.boolean().default(false),
     options: z.array(optionInputSchema).max(OPTIONS_MAX).default([]),
     acceptedAnswers: z.array(acceptedAnswerInputSchema).max(ACCEPTED_ANSWERS_MAX).default([]),
+    // What its interaction alone has of a question (a scale's bounds).
+    fields: fieldValuesSchema.optional(),
   })
   .superRefine((d, ctx) => {
     const add = (issue: { message: string; path: (string | number)[] }) =>
@@ -281,10 +296,10 @@ export const questionContentSchema = z
     if (!caps.options && d.options.length > 0) {
       add({ message: 'question.options.not_allowed', path: ['options'] });
     }
-    if (caps.inputType !== 'text' && d.acceptedAnswers.length > 0) {
+    if (!caps.fields.has('acceptedAnswers') && d.acceptedAnswers.length > 0) {
       add({ message: 'question.accepted_answers.not_allowed', path: ['acceptedAnswers'] });
     }
-    if (caps.inputType !== 'number' && (d.numericValue != null || d.numericTolerance != null)) {
+    if (!caps.fields.has('numeric') && (d.numericValue != null || d.numericTolerance != null)) {
       add({ message: 'question.numeric.not_allowed', path: ['numericValue'] });
     }
     if (stepTypes.get(d.type)?.options?.severalRight !== 'configurable' && d.multiSelect) {
@@ -302,13 +317,22 @@ export const questionContentSchema = z
     if (caps.fixedOptions !== null && d.options.length > caps.fixedOptions) {
       add({ message: 'question.true_false.two_options', path: ['options'] });
     }
-    if (caps.answerMode === 'order') {
-      // Positions are chosen by swapping them: always a permutation of 0..n-1.
-      const idx = d.options.map((o) => o.correctOrderIndex);
-      const sorted = [...idx].sort((a, b) => (a ?? -1) - (b ?? -1));
-      if (!sorted.every((v, i) => v === i)) {
-        add({ message: 'question.ordering.positions', path: ['options'] });
+    if (caps.maxOptions !== null && d.options.length > caps.maxOptions) {
+      add({ message: 'question.options.too_many', path: ['options'] });
+    }
+    // Its interaction's own fields: none it does not declare.
+    for (const { code, name } of fieldIssues(d.fields, ownFieldsOf(caps, 'question'))) {
+      add({ message: code, path: ['fields', name] });
+    }
+    d.options.forEach((o, i) => {
+      for (const { code, name } of fieldIssues(o.fields, ownFieldsOf(caps, 'option'))) {
+        add({ message: code, path: ['options', i, 'fields', name] });
       }
+    });
+    // What its interaction refuses of its own fields.
+    const interaction = interactions.get(caps.interaction ?? '');
+    for (const { code, path } of interaction?.refused?.(d, caps) ?? []) {
+      add({ message: code, path });
     }
     if (caps.mediaOptions) {
       d.options.forEach((o, i) => {
@@ -341,10 +365,12 @@ export interface QuestionCompletenessInput {
     text?: string | null;
     mediaId?: string | null;
     alt?: string | null;
+    fields?: FieldValues | null;
     isCorrect?: boolean;
     struck?: boolean;
   }[];
   acceptedAnswers?: { text: string }[];
+  fields?: FieldValues | null;
   fifty?: QuestionFifty | null;
 }
 
@@ -368,7 +394,6 @@ export function questionIssues(q: QuestionCompletenessInput): QuestionIssue[] {
   const issues: QuestionIssue[] = [];
   const miss = (issue: QuestionIssue) => issues.push(issue);
   const options = q.options ?? [];
-  const correct = options.filter((o) => o.isCorrect).length;
 
   if (!q.prompt.trim() && !q.media?.visual && !q.media?.audio) {
     miss({ code: 'question.prompt.required', path: ['prompt'] });
@@ -384,15 +409,8 @@ export function questionIssues(q: QuestionCompletenessInput): QuestionIssue[] {
   ) {
     miss({ code: 'question.image.count', path: ['options'] });
   }
-  // A graded pick has its right answers: one, or some when several may be right.
-  if (caps.answerMode === 'pick' && caps.graded) {
-    if (caps.severalRight ? correct < 1 : correct !== 1) {
-      miss({
-        code: caps.severalRight ? 'question.options.some_correct' : 'question.options.one_correct',
-        path: ['options'],
-      });
-    }
-  }
+  // What its interaction needs: a choice's right answers, a text's accepted ones, a number.
+  issues.push(...(interactions.get(caps.interaction ?? '')?.missing?.(q, caps) ?? []));
   if (caps.mediaOptions) {
     options.forEach((o, i) => {
       if (!o.mediaId)
@@ -400,17 +418,6 @@ export function questionIssues(q: QuestionCompletenessInput): QuestionIssue[] {
       if (!o.alt?.trim())
         miss({ code: 'question.image.alt_required', path: ['options', i, 'alt'] });
     });
-  }
-  if (caps.inputType === 'text' && !(q.acceptedAnswers ?? []).some((a) => a.text.trim())) {
-    miss({ code: 'question.accepted_answers.required', path: ['acceptedAnswers'] });
-  }
-  if (caps.inputType === 'number') {
-    if (q.numericValue == null) {
-      miss({ code: 'question.numeric.value_required', path: ['numericValue'] });
-    }
-    if (q.numericTolerance == null) {
-      miss({ code: 'question.numeric.tolerance_required', path: ['numericTolerance'] });
-    }
   }
   if (q.fifty) {
     const wrong = options.filter((o) => !o.isCorrect).length;

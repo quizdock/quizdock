@@ -1,4 +1,13 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type {
+  QuestionRevealPayload,
+  QuestionStartPayload,
+  QuestionType,
+} from '@quiz-dock/contracts';
 import type { Socket } from 'socket.io-client';
+import { GameService } from '../../src/game/game.service';
+import { withLive } from '../../src/game/live-question';
 import { PrismaService } from '../../src/prisma/prisma.service';
 import { GRACE_MS } from '../../src/game/game.keys';
 import { type GameContext, nextEvent, settle, shortenTimer } from '../game-harness';
@@ -35,7 +44,7 @@ export function questionLoopTests(ctx: GameContext): void {
       questionIndex: number;
       startedAt: number;
       endsAt: number;
-      options: Array<Record<string, unknown>>;
+      interaction: { choices: Array<Record<string, unknown>> };
     };
 
     expect(q.questionIndex).toBe(0);
@@ -44,8 +53,8 @@ export function questionLoopTests(ctx: GameContext): void {
     // Anti-cheat: the explanation (#5) is never part of question:start.
     expect(q).not.toHaveProperty('answerExplanation');
     // Anti-triche §7 : aucune option ne porte le flag correct.
-    expect(q.options).toHaveLength(2);
-    for (const o of q.options) {
+    expect(q.interaction.choices).toHaveLength(2);
+    for (const o of q.interaction.choices) {
       expect(o).not.toHaveProperty('isCorrect');
       expect(o).not.toHaveProperty('correctOrderIndex');
       expect(o.id).toBeTruthy();
@@ -74,7 +83,7 @@ export function questionLoopTests(ctx: GameContext): void {
     const qStart = nextEvent<{
       startedAt: number;
       endsAt: number;
-      options: Array<{ id: string; text: string }>;
+      interaction: { choices: Array<{ id: string; text: string }> };
     }>(player, 'question:start');
 
     // answer:ack est un event (pas un ack Socket.IO) → on les met en file.
@@ -92,7 +101,7 @@ export function questionLoopTests(ctx: GameContext): void {
 
     host.emit('host:start', { pin });
     const q = await qStart;
-    const parisId = q.options.find((o) => o.text === 'Paris')!.id;
+    const parisId = q.interaction.choices.find((o) => o.text === 'Paris')!.id;
 
     // 1.5 s left once the answers open: a loaded machine still answers in time.
     const endsAt = await shortenTimer(host, pin, q.endsAt, q.startedAt);
@@ -128,28 +137,36 @@ export function questionLoopTests(ctx: GameContext): void {
     const host = connect({ localUser: 'Animateur' });
     const { pin } = await host.emitWithAck('host:create', { quizId });
     const player = connect();
+    // Everything either device is sent: a question's item holds its key, and never leaves.
+    const sent: string[] = [];
+    for (const device of [player, host]) {
+      device.onAny((event: string, ...args: unknown[]) =>
+        sent.push(`${event} ${JSON.stringify(args)}`),
+      );
+    }
     await player.emitWithAck('player:join', { pin, nickname: 'Eve' });
 
     const revealP = new Promise<{
-      correctOptionIds?: string[];
+      correct: string[];
       yourResult?: { correct: boolean; points: number; totalScore: number; rank: number };
       answerExplanation?: string;
     }>((resolve) => player.on('question:reveal', (r) => resolve(r as never)));
     const podiumP = new Promise<{ you?: { rank: number; score: number } }>((resolve) =>
       player.on('game:podium', (p) => resolve(p as never)),
     );
-    const qStart = new Promise<{ startedAt: number; options: Array<{ id: string; text: string }> }>(
-      (resolve) => player.on('question:start', (q) => resolve(q as never)),
-    );
+    const qStart = new Promise<{
+      startedAt: number;
+      interaction: { choices: Array<{ id: string; text: string }> };
+    }>((resolve) => player.on('question:start', (q) => resolve(q as never)));
 
     host.emit('host:start', { pin });
     const q = await qStart;
-    const parisId = q.options.find((o) => o.text === 'Paris')!.id;
+    const parisId = q.interaction.choices.find((o) => o.text === 'Paris')!.id;
     await new Promise((r) => setTimeout(r, Math.max(0, q.startedAt - Date.now()) + 50));
     player.emit('player:submit', { pin, questionIndex: 0, answer: parisId });
 
     const reveal = await revealP;
-    expect(reveal.correctOptionIds).toEqual([parisId]); // bonne réponse divulguée
+    expect(reveal.correct).toEqual([parisId]); // bonne réponse divulguée
     expect(reveal.answerExplanation).toBe('Paris est la **capitale**.'); // #5
     expect(reveal.yourResult?.correct).toBe(true);
     expect(reveal.yourResult?.points).toBeGreaterThan(0);
@@ -159,6 +176,48 @@ export function questionLoopTests(ctx: GameContext): void {
     const podium = await podiumP;
     expect(podium.you?.rank).toBe(1);
     expect(podium.you?.score).toBeGreaterThan(0);
+    expect(sent.length).toBeGreaterThan(5);
+    expect(sent.filter((message) => /qti-|"item"/.test(message))).toEqual([]);
+  }, 15_000);
+
+  it('plays an interaction no code names, a match, from its item alone', async () => {
+    const host = connect({ localUser: 'Animateur' });
+    const { pin } = await host.emitWithAck('host:create', { quizId });
+    const player = connect();
+    await player.emitWithAck('player:join', { pin, nickname: 'Mia' });
+    // The game's frozen question becomes one of a type this release does not have.
+    const game = ctx.h.app.get(GameService);
+    const snapshot = (await game.getSnapshot((await game.getMeta(pin))!.id))!;
+    const item = readFileSync(join(__dirname, '../../src/qti/testing/items/match.xml'), 'utf8');
+    snapshot.questions[0] = withLive({
+      ...snapshot.questions[0],
+      type: 'acme.match' as QuestionType,
+      options: [],
+      item,
+    });
+
+    const qStart = nextEvent<QuestionStartPayload>(player, 'question:start');
+    host.emit('host:start', { pin });
+    const q = await qStart;
+    expect(q.interaction).toMatchObject({ kind: 'match', graded: true });
+    expect(q.interaction!.choices).toHaveLength(6);
+    expect(JSON.stringify(q)).not.toMatch(/FR PARIS|correct/);
+    await new Promise((r) => setTimeout(r, Math.max(0, q.startedAt - Date.now()) + 50));
+
+    // Half a pair is refused, not graded 0: the participant may still answer.
+    const ack = async (answer: string[]) => {
+      const next = nextEvent<{ accepted: boolean; reason?: string }>(player, 'answer:ack');
+      player.emit('player:submit', { pin, questionIndex: 0, answer });
+      return next;
+    };
+    expect(await ack(['FR'])).toMatchObject({ accepted: false, reason: 'unknown' });
+    const revealed = nextEvent<QuestionRevealPayload>(player, 'question:reveal');
+    expect(await ack(['FR PARIS', 'IT ROME', 'ES MADRID'])).toMatchObject({ accepted: true });
+    const reveal = await revealed;
+    expect(reveal.correct).toEqual(['FR PARIS', 'IT ROME', 'ES MADRID']);
+    expect(reveal.tally).toMatchObject({ answered: 1, right: 1 });
+    expect(reveal.yourResult).toMatchObject({ correct: true, rank: 1 });
+    expect(reveal.yourResult!.points).toBeGreaterThan(500);
   }, 15_000);
 
   it('host:review shows a played question again (no replay), host:next resumes the live position', async () => {
@@ -177,12 +236,13 @@ export function questionLoopTests(ctx: GameContext): void {
       player.once('question:reveal', () => resolve()),
     );
     const podiumP = new Promise<void>((resolve) => player.once('game:podium', () => resolve()));
-    const qStart = new Promise<{ startedAt: number; options: Array<{ id: string; text: string }> }>(
-      (resolve) => player.once('question:start', (q) => resolve(q as never)),
-    );
+    const qStart = new Promise<{
+      startedAt: number;
+      interaction: { choices: Array<{ id: string; text: string }> };
+    }>((resolve) => player.once('question:start', (q) => resolve(q as never)));
     host.emit('host:start', { pin });
     const q = await qStart;
-    const parisId = q.options.find((o) => o.text === 'Paris')!.id;
+    const parisId = q.interaction.choices.find((o) => o.text === 'Paris')!.id;
     await new Promise((r) => setTimeout(r, Math.max(0, q.startedAt - Date.now()) + 50));
     player.emit('player:submit', { pin, questionIndex: 0, answer: parisId });
     await firstReveal;
@@ -199,14 +259,14 @@ export function questionLoopTests(ctx: GameContext): void {
       player.once('question:start', (p) => resolve(p as never)),
     );
     const reviewReveal = new Promise<{
-      correctOptionIds?: string[];
+      correct: string[];
       yourResult?: { correct: boolean };
     }>((resolve) => player.once('question:reveal', (r) => resolve(r as never)));
     host.emit('host:review', { pin, questionIndex: 0 });
     const rs = await reviewStart;
     expect(rs).toMatchObject({ questionIndex: 0, endsAt: 0 }); // chrono already over: nothing to answer
     const rr = await reviewReveal;
-    expect(rr.correctOptionIds).toEqual([parisId]);
+    expect(rr.correct).toEqual([parisId]);
     expect(rr.yourResult?.correct).toBe(true);
     expect(states.at(-1)).toMatchObject({
       state: 'REVEAL',
@@ -279,9 +339,10 @@ export function questionLoopTests(ctx: GameContext): void {
     await p1.emitWithAck('player:join', { pin, nickname: 'Zoe' });
     await p2.emitWithAck('player:join', { pin, nickname: 'Yann' });
 
-    const qStart = new Promise<{ startedAt: number; options: Array<{ id: string; text: string }> }>(
-      (resolve) => p1.on('question:start', (q) => resolve(q as never)),
-    );
+    const qStart = new Promise<{
+      startedAt: number;
+      interaction: { choices: Array<{ id: string; text: string }> };
+    }>((resolve) => p1.on('question:start', (q) => resolve(q as never)));
     // Le REVEAL ne doit PAS attendre le timer (5 s) : il converge dès que les 2 ont répondu.
     const revealP = new Promise<void>((resolve) =>
       p1.on('game:state', (s) => {
@@ -291,7 +352,7 @@ export function questionLoopTests(ctx: GameContext): void {
 
     host.emit('host:start', { pin });
     const q = await qStart;
-    const lyonId = q.options.find((o) => o.text === 'Lyon')!.id; // mauvaise réponse pour tous
+    const lyonId = q.interaction.choices.find((o) => o.text === 'Lyon')!.id; // mauvaise réponse pour tous
     await new Promise((r) => setTimeout(r, Math.max(0, q.startedAt - Date.now()) + 50));
     p1.emit('player:submit', { pin, questionIndex: 0, answer: lyonId });
     p2.emit('player:submit', { pin, questionIndex: 0, answer: lyonId });
@@ -308,9 +369,10 @@ export function questionLoopTests(ctx: GameContext): void {
       const { pin } = await host.emitWithAck('host:create', { quizId });
       const player = connect();
       await player.emitWithAck('player:join', { pin, nickname: 'Solo' });
-      const qStart = new Promise<{ startedAt: number; options: Array<{ id: string }> }>((resolve) =>
-        player.on('question:start', (q) => resolve(q as never)),
-      );
+      const qStart = new Promise<{
+        startedAt: number;
+        interaction: { choices: Array<{ id: string }> };
+      }>((resolve) => player.on('question:start', (q) => resolve(q as never)));
       host.emit('host:start', { pin });
       const q = await qStart;
       await new Promise((r) => setTimeout(r, Math.max(0, q.startedAt - Date.now()) + 50));
@@ -322,7 +384,7 @@ export function questionLoopTests(ctx: GameContext): void {
           if ((st as { state: string }).state === 'REVEAL') resolve(Date.now());
         }),
       );
-      player.emit('player:submit', { pin, questionIndex: 0, answer: q.options[0].id });
+      player.emit('player:submit', { pin, questionIndex: 0, answer: q.interaction.choices[0].id });
       const gap = (await revealed) - (await counted);
       expect(gap).toBeGreaterThanOrEqual(350);
     } finally {
@@ -360,25 +422,28 @@ export function questionLoopTests(ctx: GameContext): void {
     await player.emitWithAck('player:join', { pin, nickname: 'Pix' });
     const qStart = nextEvent<{
       startedAt: number;
-      multiSelect?: boolean;
-      options: Array<{ id: string }>;
+      interaction: { cardinality: string; choices: Array<{ id: string }> };
     }>(player, 'question:start');
     const revealP = nextEvent<{
-      correctOptionIds?: string[];
-      distribution: Record<string, number>;
+      correct: string[];
+      tally: unknown;
       yourResult?: { correct: boolean; points: number };
     }>(player, 'question:reveal');
 
     host.emit('host:start', { pin });
     const q = await qStart;
-    expect(q.multiSelect).toBe(true);
-    const [a, b, c, d] = q.options.map((o) => o.id);
+    expect(q.interaction.cardinality).toBe('multiple');
+    const [a, b, c, d] = q.interaction.choices.map((o) => o.id);
     await new Promise((r) => setTimeout(r, Math.max(0, q.startedAt - Date.now()) + 50));
     player.emit('player:submit', { pin, questionIndex: 0, answer: [a, b] });
 
     const reveal = await revealP;
-    expect(reveal.correctOptionIds).toEqual([a, b]);
-    expect(reveal.distribution).toEqual({ [a]: 1, [b]: 1, [c]: 0, [d]: 0 });
+    expect(reveal.correct).toEqual([a, b]);
+    expect(reveal.tally).toEqual({
+      answered: 1,
+      right: 1,
+      counts: { [a]: 1, [b]: 1, [c]: 0, [d]: 0 },
+    });
     expect(reveal.yourResult?.correct).toBe(true);
     expect(reveal.yourResult?.points).toBeGreaterThan(0);
   }, 15_000);

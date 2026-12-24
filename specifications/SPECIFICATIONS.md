@@ -314,7 +314,7 @@ points = P_max_time * (right_ticks - wrong_ticks) / total_right   (floored at 0)
 | Event | Payload | Sender | Effect |
 |-------|---------|----------|-------|
 | `host:create` | `{ quizId, fullCapture?, personalTracking?, pickOwnName?, participantAccess? }` | the host | Creates the game and returns the PIN; the options are what the session records, how participants are named and how they get in (`account` by default, `open` only when the server allows it — fixed for the whole game) (RG-15, RG-16) |
-| `host:options` | `{ pin, personalTracking?, pickOwnName? }` | the host | Adjusts those two from the lobby, before the start (like `host:capture`) |
+| `host:options` | `{ pin, personalTracking?, pickOwnName?, audienceLanguage?, defaultPresence? }` | the host | Adjusts the first two from the lobby, before the start (like `host:capture`); the screens' language and the presence ticked ahead on the join form at any time |
 | `host:lock` | `{ pin, locked }` | the host | Closes the game to new participants, or reopens it, until it ends; reconnections still get in (RG-15) |
 | `host:start` | `{ pin }` | the host | LOBBY → QUESTION_SHOW |
 | `host:next` | `{ pin }` | the host | The next question / the podium |
@@ -328,7 +328,7 @@ points = P_max_time * (right_ticks - wrong_ticks) / total_right   (floored at 0)
 | `player:ready` | `{ pin, ready }` | a player | In the lobby (#104): ready, or not yet; the host sees one count, it never blocks the start |
 | `player:screen` | `{ pin, on }` | a player | Their phone shows the big screen (#104), or the answers again: told who comes and goes meanwhile (live §9.1) |
 | `spectator:join` | `{ pin, follow? }` | a projection | Joins read-only; `follow`: a participant's copy of the projection (#104) — never waited for, never a position source |
-| `player:peek` | `{ pin }` | a player | Before joining: whether the quiz plays sound and whether an account is needed (`participantAccess`) |
+| `player:peek` | `{ pin }` | a player | Before joining: whether the quiz plays sound, whether an account is needed (`participantAccess`), the presence ticked ahead (`defaultPresence`) |
 | `player:reconnect` | `{ sessionToken }` | a player | Takes back their seat and score |
 | `player:submit` | `{ pin, questionIndex, answer }` | a player | Submits an answer |
 | `ping` | `{ t0 }` | anyone | Measures the latency (answered by `pong`) |
@@ -338,7 +338,7 @@ points = P_max_time * (right_ticks - wrong_ticks) / total_right   (floored at 0)
 | Event | Payload | Recipients |
 |-------|---------|---------------|
 | `game:created` | `{ pin }` | the host |
-| `notice` | `{ fullCapture, personalTracking, pickOwnName, participantAccess, joinLocked }` | the room (a player on joining, before anything is collected — its wording follows the first flags and the access; the console reflects the access and the lock) |
+| `notice` | `{ fullCapture, personalTracking, pickOwnName, participantAccess, joinLocked, defaultPresence }` | the room (a player on joining, before anything is collected — its wording follows the first flags and the access; the console reflects the access and the lock) |
 | `player:joined` | `{ playerId, nickname, playerCount }` | the screens (live §9.1) |
 | `player:left` | `{ playerId, playerCount }` | the screens (live §9.1) |
 | `lobby:count` | `{ ready, total }` | the players: how many are ready in the lobby, out of how many; `ready` is 0 elsewhere (live §9.1) |

@@ -28,6 +28,7 @@ import type {
   CreateQuizDto,
   PublicationExportDto,
   PublicationReportDto,
+  QtiExportReportDto,
   QuizDetailDto,
   QuizDto,
   QuizFeedbackSummaryDto,
@@ -848,7 +849,219 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getQuizzesControllerPublicationExportMutationOptions(options), queryClient);
     }
-    export type quizzesControllerDuplicateResponse201 = {
+    export type quizzesControllerQtiReportResponse200 = {
+  data: QtiExportReportDto
+  status: 200
+}
+
+export type quizzesControllerQtiReportResponseSuccess = (quizzesControllerQtiReportResponse200) & {
+  headers: Headers;
+};
+;
+
+export type quizzesControllerQtiReportResponse = (quizzesControllerQtiReportResponseSuccess)
+
+export const getQuizzesControllerQtiReportUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/quizzes/${id}/qti`
+}
+
+export const quizzesControllerQtiReport = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<quizzesControllerQtiReportResponse> => {
+
+  return customFetch<quizzesControllerQtiReportResponse>(getQuizzesControllerQtiReportUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getQuizzesControllerQtiReportQueryKey = (id: string,) => {
+    return [
+    `/api/v1/quizzes/${id}/qti`
+    ] as const;
+    }
+
+
+export const getQuizzesControllerQtiReportQueryOptions = <TData = Awaited<ReturnType<typeof quizzesControllerQtiReport>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof quizzesControllerQtiReport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getQuizzesControllerQtiReportQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof quizzesControllerQtiReport>>> = ({ signal }) => quizzesControllerQtiReport(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof quizzesControllerQtiReport>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type QuizzesControllerQtiReportQueryResult = NonNullable<Awaited<ReturnType<typeof quizzesControllerQtiReport>>>
+export type QuizzesControllerQtiReportQueryError = unknown
+
+
+export function useQuizzesControllerQtiReport<TData = Awaited<ReturnType<typeof quizzesControllerQtiReport>>, TError = unknown>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof quizzesControllerQtiReport>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof quizzesControllerQtiReport>>,
+          TError,
+          Awaited<ReturnType<typeof quizzesControllerQtiReport>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useQuizzesControllerQtiReport<TData = Awaited<ReturnType<typeof quizzesControllerQtiReport>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof quizzesControllerQtiReport>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof quizzesControllerQtiReport>>,
+          TError,
+          Awaited<ReturnType<typeof quizzesControllerQtiReport>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useQuizzesControllerQtiReport<TData = Awaited<ReturnType<typeof quizzesControllerQtiReport>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof quizzesControllerQtiReport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useQuizzesControllerQtiReport<TData = Awaited<ReturnType<typeof quizzesControllerQtiReport>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof quizzesControllerQtiReport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getQuizzesControllerQtiReportQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type quizzesControllerQtiExportResponse200 = {
+  data: void
+  status: 200
+}
+
+export type quizzesControllerQtiExportResponseSuccess = (quizzesControllerQtiExportResponse200) & {
+  headers: Headers;
+};
+;
+
+export type quizzesControllerQtiExportResponse = (quizzesControllerQtiExportResponseSuccess)
+
+export const getQuizzesControllerQtiExportUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/quizzes/${id}/qti/export`
+}
+
+export const quizzesControllerQtiExport = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<quizzesControllerQtiExportResponse> => {
+
+  return customFetch<quizzesControllerQtiExportResponse>(getQuizzesControllerQtiExportUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getQuizzesControllerQtiExportQueryKey = (id: string,) => {
+    return [
+    `/api/v1/quizzes/${id}/qti/export`
+    ] as const;
+    }
+
+
+export const getQuizzesControllerQtiExportQueryOptions = <TData = Awaited<ReturnType<typeof quizzesControllerQtiExport>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof quizzesControllerQtiExport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getQuizzesControllerQtiExportQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof quizzesControllerQtiExport>>> = ({ signal }) => quizzesControllerQtiExport(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof quizzesControllerQtiExport>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type QuizzesControllerQtiExportQueryResult = NonNullable<Awaited<ReturnType<typeof quizzesControllerQtiExport>>>
+export type QuizzesControllerQtiExportQueryError = unknown
+
+
+export function useQuizzesControllerQtiExport<TData = Awaited<ReturnType<typeof quizzesControllerQtiExport>>, TError = unknown>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof quizzesControllerQtiExport>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof quizzesControllerQtiExport>>,
+          TError,
+          Awaited<ReturnType<typeof quizzesControllerQtiExport>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useQuizzesControllerQtiExport<TData = Awaited<ReturnType<typeof quizzesControllerQtiExport>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof quizzesControllerQtiExport>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof quizzesControllerQtiExport>>,
+          TError,
+          Awaited<ReturnType<typeof quizzesControllerQtiExport>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useQuizzesControllerQtiExport<TData = Awaited<ReturnType<typeof quizzesControllerQtiExport>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof quizzesControllerQtiExport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useQuizzesControllerQtiExport<TData = Awaited<ReturnType<typeof quizzesControllerQtiExport>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof quizzesControllerQtiExport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getQuizzesControllerQtiExportQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type quizzesControllerDuplicateResponse201 = {
   data: QuizDto
   status: 201
 }

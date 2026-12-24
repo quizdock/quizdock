@@ -62,6 +62,52 @@ describe('ProfilePage', () => {
   describe('preferences (#57)', () => {
     afterEach(() => configureAnonymousParticipants(false));
 
+    const saved = (api: ReturnType<typeof mockApi>) =>
+      api.mock.calls
+        .filter(([, init]) => (init as RequestInit)?.method === 'PATCH')
+        .map(([, init]) => JSON.parse(String((init as RequestInit).body)));
+    const prefs = (body: unknown, roles = ['host']) =>
+      mockApi([
+        { method: 'GET', path: '/me/preferences', body },
+        { method: 'PATCH', path: '/me/preferences', body: {} },
+        { method: 'GET', path: '/me', body: me({ roles }) },
+      ]);
+
+    it('shows each default lobby setting and changes it alone', async () => {
+      const api = prefs({ lobby: { audienceLanguage: 'tr', motion: false } });
+      renderApp('/profile', 'oidc', true);
+      const presence = await screen.findByLabelText('Participants');
+      await waitFor(() => expect(presence).toBeEnabled());
+      expect(presence).toHaveValue('room');
+      expect(screen.getByLabelText('Display names')).toHaveValue('account');
+      expect(screen.getByLabelText("Projection and participants' language")).toHaveValue('tr');
+      expect(screen.getByLabelText('Transitions animées')).toHaveValue('off');
+      fireEvent.change(presence, { target: { value: 'remote' } });
+      await waitFor(() =>
+        expect(saved(api)).toEqual([
+          { lobby: { defaultPresence: 'remote', audienceLanguage: 'tr', motion: false } },
+        ]),
+      );
+    });
+
+    it('back on the usual value, a lobby setting is no longer kept', async () => {
+      const api = prefs({ lobby: { defaultPresence: 'remote' } });
+      renderApp('/profile');
+      const presence = await screen.findByLabelText('Participants');
+      await waitFor(() => expect(presence).toHaveValue('remote'));
+      // Without accounts, no name to choose the origin of.
+      expect(screen.queryByLabelText('Display names')).toBeNull();
+      fireEvent.change(presence, { target: { value: 'room' } });
+      await waitFor(() => expect(saved(api)).toEqual([{ lobby: null }]));
+    });
+
+    it('has no lobby settings for an account that does not host', async () => {
+      prefs({}, ['admin']);
+      renderApp('/profile');
+      expect(await screen.findByText('Gestionnaire')).toBeInTheDocument();
+      expect(screen.queryByLabelText('Participants')).toBeNull();
+    });
+
     it('changes the participant access used at launch, back to asking too', async () => {
       configureAnonymousParticipants(true);
       const api = mockApi([

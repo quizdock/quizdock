@@ -1,12 +1,13 @@
 import { isDeepStrictEqual } from 'node:util';
-import { layoutBlocks, type StepZones, stepZonesSchema } from '@quiz-dock/contracts';
 import {
-  type PointsMode,
-  Prisma,
-  type QuestionScoring,
-  type QuestionType,
-  type WaveformSize,
-} from '@prisma/client';
+  type FieldValues,
+  layoutBlocks,
+  type QuestionTypeName,
+  type StepZones,
+  stepZonesSchema,
+} from '@quiz-dock/contracts';
+import { withItem } from './step-item';
+import { type PointsMode, Prisma, type QuestionScoring, type WaveformSize } from '@prisma/client';
 
 /**
  * The quiz's steps read back as the questions and slides every caller knows
@@ -26,14 +27,32 @@ export const STEP_INCLUDE = {
   acceptedAnswers: true,
 } satisfies Prisma.StepInclude;
 
-export type StepRow = Prisma.StepGetPayload<{ include: typeof STEP_INCLUDE }>;
+type StoredStep = Prisma.StepGetPayload<{ include: typeof STEP_INCLUDE }>;
+/** What an interaction alone has, as the question's item says it: no column holds it. */
+interface OwnFields {
+  fields?: FieldValues;
+}
+/** The same on an option, with the place its item gives its other side. */
+interface OptionFields extends OwnFields {
+  place?: number;
+}
+export type StepRow = Omit<StoredStep, 'options'> &
+  OwnFields & { options: (StoredStep['options'][number] & OptionFields)[] };
 type ElementRow = StepRow['elements'][number];
 
 /** The columns kept for an older release only (`@deprecated`): no step holds them. */
 type Kept = 'audioTarget';
 
 /** A question as it was stored, with every relation a reader asks for. */
-export type QuestionView = Omit<
+export type QuestionView = Omit<StoredQuestion, 'options' | 'type'> & {
+  type: QuestionTypeName;
+  options: (StoredQuestion['options'][number] & OptionFields)[];
+  /** What its interaction alone has, from its item. */
+  fields: FieldValues;
+  /** Its QTI item, its key included: for the server, never sent (`toQuestionOutput`). */
+  item: string | null;
+};
+type StoredQuestion = Omit<
   Prisma.QuestionGetPayload<{
     include: {
       visualMedia: true;
@@ -114,8 +133,10 @@ export function questionOf(step: StepRow, orderIndex: number): QuestionView {
     id: step.id,
     quizId: step.quizId,
     orderIndex,
-    type: step.type as QuestionType,
+    type: step.type as QuestionTypeName,
     prompt: step.prompt,
+    item: step.item,
+    fields: step.fields ?? {},
     visualMediaId: visual?.visualMediaId ?? null,
     audioMediaId: audio?.audioMediaId ?? null,
     answerExplanation: (objectOf(explanation?.data).text as string | undefined) ?? null,
@@ -244,7 +265,7 @@ export function splitSteps(steps: StepRow[]): { questions: QuestionView[]; slide
   return { questions, slides };
 }
 
-/** Reads the steps of the given quizzes as they are stored, in their order, by quiz. */
+/** Reads the steps of the given quizzes, their questions as their items say, in their order, by quiz. */
 export async function loadStepRows(
   db: Pick<Prisma.TransactionClient, 'step'>,
   quizIds: string[],
@@ -255,7 +276,7 @@ export async function loadStepRows(
     include: STEP_INCLUDE,
   });
   const byQuiz = new Map<string, StepRow[]>(quizIds.map((id) => [id, []]));
-  for (const s of steps) byQuiz.get(s.quizId)?.push(s);
+  for (const s of steps) byQuiz.get(s.quizId)?.push(withItem(s));
   return byQuiz;
 }
 

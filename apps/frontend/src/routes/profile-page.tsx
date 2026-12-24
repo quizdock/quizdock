@@ -1,4 +1,4 @@
-import type { ParticipantAccess } from '@quiz-dock/contracts';
+import type { LobbyPreferences, ParticipantAccess } from '@quiz-dock/contracts';
 import { useQueryClient } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,7 +14,7 @@ import {
 } from '../api/generated/me/me';
 import { useAuth } from '../auth/auth-context';
 import { languageName, resolveLang, supportedLngs } from '../i18n/languages';
-import { APP_NAME, allowsAnonymousParticipants, getDemo } from '../config';
+import { APP_NAME, allowsAnonymousParticipants, appConfig, getDemo } from '../config';
 import { LoadFailed, PageLoading } from '@/components/ui/loading';
 import { UserRound } from 'lucide-react';
 import { PageTitle } from '@/components/ui/page-title';
@@ -93,6 +93,7 @@ export function ProfilePage() {
               me.roles.includes('host') && mode === 'oidc' && allowsAnonymousParticipants()
             }
           />
+          {me.roles.includes('host') ? <LobbyDefaultsCard accounts={mode === 'oidc'} /> : null}
 
           {/* Le siège n'existe qu'en mode local, et seul son titulaire le voit ; sur
               une démo, il appartient pour de bon au compte partagé. */}
@@ -183,6 +184,122 @@ function PreferencesCard({ participantAccess }: { participantAccess: boolean }) 
         <p className="text-muted-foreground text-xs">{t('profile.languageHelp')}</p>
       </CardContent>
     </Card>
+  );
+}
+
+/**
+ * What the host's next lobbies open with (`preferences.lobby`), one control a setting;
+ * a lobby's console sets them too, from its own values. Back on the application's own
+ * default, a setting is no longer kept.
+ */
+function LobbyDefaultsCard({ accounts }: { accounts: boolean }) {
+  const { t, i18n } = useTranslation(['auth', 'live']);
+  const queryClient = useQueryClient();
+  const { data } = useMeControllerGetPreferences();
+  const update = useMeControllerUpdatePreferences();
+  const lobby: LobbyPreferences = data?.data.lobby ?? {};
+
+  const save = async (change: LobbyPreferences) => {
+    const kept = Object.entries({ ...lobby, ...change }).filter(([, v]) => v !== undefined);
+    await update.mutateAsync({
+      data: { lobby: kept.length ? (Object.fromEntries(kept) as LobbyPreferences) : null },
+    });
+    await queryClient.invalidateQueries({ queryKey: getMeControllerGetPreferencesQueryKey() });
+  };
+  const disabled = !data || update.isPending;
+  const onOff = (on: boolean) =>
+    t(on ? 'live:control.lobbyDefaults.on' : 'live:control.lobbyDefaults.off');
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t('live:control.lobbyDefaults.title')}</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3 text-[1em]">
+        <p className="text-muted-foreground text-xs">{t('profile.lobbyHelp')}</p>
+        <LobbySetting
+          label={t('live:control.defaultPresence')}
+          value={lobby.defaultPresence ?? 'room'}
+          disabled={disabled}
+          onChange={(v) => void save({ defaultPresence: v === 'remote' ? 'remote' : undefined })}
+        >
+          <option value="room">{t('live:player.presenceRoom')}</option>
+          <option value="remote">{t('live:player.presenceRemote')}</option>
+        </LobbySetting>
+        {/* A choice only where participants have an account to take a name from. */}
+        {accounts ? (
+          <LobbySetting
+            label={t('live:control.lobbyDefaults.names')}
+            value={lobby.pickOwnName ? 'own' : 'account'}
+            disabled={disabled}
+            onChange={(v) => void save({ pickOwnName: v === 'own' ? true : undefined })}
+          >
+            <option value="account">{t('live:control.lobbyDefaults.account')}</option>
+            <option value="own">{t('live:control.lobbyDefaults.ownName')}</option>
+          </LobbySetting>
+        ) : null}
+        <LobbySetting
+          // Not "interface language": the host's own is just above.
+          label={t('profile.lobbyLanguage')}
+          value={lobby.audienceLanguage ?? ''}
+          disabled={disabled}
+          onChange={(v) => void save({ audienceLanguage: v || undefined })}
+        >
+          <option value="">{t('live:control.audienceLanguageQuiz')}</option>
+          {supportedLngs.map((lang) => (
+            <option key={lang} value={lang}>
+              {languageName(lang, i18n.language)}
+            </option>
+          ))}
+        </LobbySetting>
+        <LobbySetting
+          label={t('live:control.motion')}
+          value={lobby.motion === undefined ? '' : lobby.motion ? 'on' : 'off'}
+          disabled={disabled}
+          onChange={(v) => void save({ motion: v === '' ? undefined : v === 'on' })}
+        >
+          <option value="">
+            {t('profile.lobbyMotionInstance', { name: onOff(appConfig.liveMotion !== false) })}
+          </option>
+          <option value="on">{onOff(true)}</option>
+          <option value="off">{onOff(false)}</option>
+        </LobbySetting>
+        {update.isError ? (
+          <p role="alert" className="text-destructive text-sm">
+            {t('live:control.lobbyDefaults.failed')}
+          </p>
+        ) : null}
+      </CardContent>
+    </Card>
+  );
+}
+
+/** One of the lobby's settings: its name over its values. */
+function LobbySetting({
+  label,
+  value,
+  disabled,
+  onChange,
+  children,
+}: {
+  label: string;
+  value: string;
+  disabled: boolean;
+  onChange: (value: string) => void;
+  children: ReactNode;
+}) {
+  return (
+    <label className="flex flex-col gap-1">
+      <span className="font-medium">{label}</span>
+      <Select
+        value={value}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value)}
+        className="max-w-xs"
+      >
+        {children}
+      </Select>
+    </label>
   );
 }
 

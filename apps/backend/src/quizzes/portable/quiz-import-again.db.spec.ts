@@ -110,7 +110,11 @@ describe('Importing the same file again (integration)', () => {
           where: { quizId: id },
           orderBy: { orderIndex: 'asc' },
         });
-        await prisma.step.update({ where: { id: step.id }, data: { prompt: 'Which port?' } });
+        // As an edit leaves it: its item no longer says the old words.
+        await prisma.step.update({
+          where: { id: step.id },
+          data: { prompt: 'Which port?', item: null },
+        });
       },
     ],
   ])('makes a fresh copy once the first has %s', async (_what, edit) => {

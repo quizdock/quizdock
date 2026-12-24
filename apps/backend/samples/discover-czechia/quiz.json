@@ -13,9 +13,9 @@
       "culture",
       "czechia"
     ],
-    "revision": 1,
+    "revision": 2,
     "feedbackEnabled": true,
-    "cover": null
+    "cover": "media/prague.webp"
   },
   "steps": [
     {

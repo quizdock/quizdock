@@ -9,12 +9,14 @@
  * (maps `ClientToServerEvents`/`ServerToClientEvents`) du contrat temps réel.
  */
 
+import type { CandidateChoice, CandidateInteraction } from './qti';
 export * from './background';
 export * from './image-choice';
 export * from './media-sniff';
 export * from './preferences';
 export * from './question-media';
 export * from './question-content';
+export * from './qti';
 export * from './quiz-terms';
 export * from './quiz-duration';
 export * from './room-music';
@@ -24,7 +26,7 @@ export * from './steps';
 export * from './admin/settings';
 export * from './admin/operations';
 export * from './admin/results';
-import type { ParticipantAccess } from './preferences';
+import type { ParticipantAccess, PlayerPresence } from './preferences';
 import type { ThemeValues } from './theme';
 import type { BackgroundStyle } from './background';
 import type {
@@ -77,6 +79,8 @@ export enum QuestionType {
   Poll = 'poll',
   /** Answers that are pictures (see image-choice.ts). */
   ImageChoice = 'image_choice',
+  /** Two lists whose items go in pairs. */
+  Matching = 'matching',
 }
 
 /** Mode de points d'une question (technique §5). */
@@ -126,25 +130,8 @@ export enum OptionShape {
 // ─── Payloads WebSocket (technique §9) ──────────────────────────────────────
 // Source de vérité du contrat temps réel, typée bout-en-bout (back + front).
 
-/**
- * Where a player follows the game from. `room`: they see the projection, their
- * device stays silent. `remote`: they get the whole question on their device.
- * Only offered when the quiz plays sound; `room` otherwise.
- */
-export type PlayerPresence = 'room' | 'remote';
-
 /** Réponse d'un joueur : option(s), texte, nombre, ou séquence d'ordre. */
 export type AnswerValue = string | string[] | number;
-
-/** Option telle qu'EXPOSÉE au joueur — JAMAIS de flag correct (anti-triche §7). */
-export interface PublicOption {
-  id: string;
-  text?: string | null;
-  color: OptionColor;
-  shape: OptionShape;
-  /** `alt` is what the author wrote for screen readers (#43); null = none. */
-  media?: { url: string; kind: 'image'; alt?: string | null } | null;
-}
 
 /** A participant's nickname, in characters: what the server takes and the phone counts. */
 export const NICKNAME_MIN = 2;
@@ -163,6 +150,8 @@ export interface PlayerPeek {
   quizTitle: string | null;
   /** Closed to newcomers by the host: a place taken back still works. */
   joinLocked: boolean;
+  /** The presence the host has ticked ahead; the participant may pick the other. */
+  defaultPresence: PlayerPresence;
 }
 
 /** A revealed hint (`question:hint`, kind `hint`). */
@@ -202,17 +191,49 @@ export interface QuestionFiftyPayload {
  */
 export type QuestionHelpPayload = QuestionHintPayload | QuestionFiftyPayload;
 
+/** A choice of a live question: the item's, with the tile QuizDock draws it on. */
+export interface LiveChoice extends CandidateChoice {
+  /** Absent where the interaction has no tiles (a match, a hotspot). */
+  color?: OptionColor;
+  shape?: OptionShape;
+}
+
+/**
+ * How a live question is answered (SPECIFICATIONS-ANSWER-MODEL §8 ter): what a screen
+ * draws and sends is read here, never from the question's type.
+ */
+export interface LiveInteraction extends Omit<CandidateInteraction, 'prompt' | 'choices'> {
+  choices: LiveChoice[];
+  /** Whether it has right answers; false: the answers are only counted (a poll). */
+  graded: boolean;
+}
+
+/** A value of an answer, or of the key: a choice by its id, a pair, a text, a number. */
+export type LiveValue = string | number;
+
+/** How a question was answered, counted in people. */
+export interface AnswerTally {
+  answered: number;
+  /** Those whose answer was entirely right. */
+  right: number;
+  /**
+   * How many gave each value, where values can be told apart and counted: every choice of
+   * a choice interaction (0 included), the pairs given of a match. Several answers may add
+   * up to more than `answered`. Absent for an order, a text, a number.
+   */
+  counts?: Record<string, number>;
+}
+
 export interface QuestionStartPayload {
   questionIndex: number;
+  /** What the question is called; how it is answered is its `interaction`. */
   type: QuestionType;
+  interaction: LiveInteraction;
   prompt: string;
   /** Visual and sound of the question; both null when it has none. */
   media: LiveQuestionMedia;
   /** Which devices play its sound: the room's setting (present when it has one). */
   audioTarget?: AudioTarget;
-  options?: PublicOption[];
-  /** image_choice: several pictures may be picked (absent = one). */
-  multiSelect?: boolean;
   timeLimitS: number;
   basePoints: number;
   /** Scoring rule of the question (so the rules line and the reveal can explain it). */
@@ -450,15 +471,16 @@ export interface QuestionTimePayload {
 /**
  * Une question du sommaire de contrôle. Le sommaire est **réservé à la console
  * hôte** (jamais diffusé aux joueurs/projection), donc il peut porter la clé de
- * correction — `correctOptionIds` permet à l'animateur de voir la bonne réponse
- * en direct (vide pour les types sans option : numérique/texte/sondage/ordre).
+ * correction — `correct` permet à l'animateur de voir la bonne réponse en direct
+ * (vide pour un sondage).
  */
 export interface OutlineQuestion {
   index: number;
   type: QuestionType;
   prompt: string;
   timeLimitS: number;
-  correctOptionIds: string[];
+  /** Its right values, as its reveal will say them. */
+  correct: LiveValue[];
   /** What it shows and plays, so the host sees a video or a sound coming. */
   media?: OutlineMedia[];
 }
@@ -520,11 +542,14 @@ export interface ClosestRow {
 }
 
 export interface QuestionRevealPayload {
-  correctOptionIds?: string[];
-  correctValue?: number | string | string[];
+  /**
+   * The right values, in their order when it counts, every accepted one for a text; empty
+   * for a poll.
+   */
+  correct: LiveValue[];
+  tally: AnswerTally;
   /** Markdown explanation of the answer (#5); only ever sent at reveal. */
   answerExplanation?: string;
-  distribution: Record<string, number>;
   /** Numeric `closest`: answers from the closest to the farthest (top 10). */
   closest?: ClosestRow[];
   yourResult?: PersonalResult;
@@ -845,6 +870,8 @@ export interface ClientToServerEvents {
     pickOwnName?: boolean;
     /** The language of the audience's screens for the whole room (#209); '' = each quiz's. Live too. */
     audienceLanguage?: string;
+    /** The presence ticked ahead on the join form. Live too: late participants read it. */
+    defaultPresence?: PlayerPresence;
   }) => void;
   /** Bascule le rythme manuel/auto en cours de partie (§8). */
   'host:mode': (p: { pin: string; mode: GameMode }) => void;
@@ -889,7 +916,7 @@ export interface ClientToServerEvents {
       nickname: string;
       authToken?: string;
       avatar?: string;
-      /** `room` when absent, and whenever the quiz plays no sound. */
+      /** `room` when absent. */
       presence?: PlayerPresence;
     },
     /**
@@ -935,6 +962,8 @@ export interface SessionNotice {
   participantAccess: ParticipantAccess;
   /** Closed to new participants by the host. */
   joinLocked: boolean;
+  /** The presence ticked ahead on the join form, chosen by the host. */
+  defaultPresence: PlayerPresence;
   /**
    * False for another host's shared quiz presented as it is: nothing of the game is
    * recorded (capture and tracking then false too). Absent from older servers: true.
@@ -994,6 +1023,11 @@ export interface AnswerAck {
 }
 
 export interface ServerToClientEvents {
+  /**
+   * The server's release, said on each connection: a page of another one, left open across
+   * an upgrade, reloads itself.
+   */
+  'server:version': (p: { version: string }) => void;
   /**
    * Avis de transparence (§2.10, RG-16) : ce que la session enregistre. Les deux
    * drapeaux décident du texte affiché aux participants.

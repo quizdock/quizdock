@@ -6,6 +6,7 @@
     "text_input": "Text input",
     "numeric": "Numeric",
     "ordering": "Reorder",
+    "matching": "Matching",
     "poll": "Poll",
     "image_choice": "Image choice"
   },
@@ -276,9 +277,16 @@
     "optionAriaLabel": "choice {{index}}",
     "dragOption": "Drag to reorder the choice",
     "optionPlaceholder": "Choice {{index}}",
+    "pairsLegend": "Pairs to match",
+    "pairLeftAriaLabel": "pair {{index}}, left",
+    "pairRightAriaLabel": "pair {{index}}, right",
+    "pairLeftPlaceholder": "Item {{index}}",
+    "pairRightPlaceholder": "Its match",
+    "pairsHint": "Write each pair side by side: participants see the right column mixed.",
     "orderAriaLabel": "Place of answer {{index}} in the right order",
     "correct": "Correct",
     "addOption": "Add a choice",
+    "addPair": "Add a pair",
     "acceptedAnswersLegend": "Accepted answers",
     "answerAriaLabel": "answer {{index}}",
     "removeAnswer": "Remove answer {{index}}",
@@ -296,6 +304,10 @@
         "partial": "Partial credit"
       },
       "ordering": {
+        "standard": "All or nothing",
+        "partial": "Partial credit"
+      },
+      "matching": {
         "standard": "All or nothing",
         "partial": "Partial credit"
       },
@@ -321,9 +333,13 @@
         "standard": "All or nothing: every item in its place.",
         "partial": "Partial credit: share of the elements at the right position."
       },
+      "matching": {
+        "standard": "All or nothing: every pair right.",
+        "partial": "Partial credit: each right pair earns its share."
+      },
       "text_input": {
         "standard": "Exact match, once case and accents are set aside.",
-        "lenient": "Tolerate typos: one edit up to 5 letters, two beyond (after case/accent normalisation)."
+        "lenient": "Tolerate typos: none up to 3 letters, one edit up to 5, two beyond (after case/accent normalisation)."
       },
       "numeric": {
         "standard": "Within the tolerance counts as right; points scale with speed.",
@@ -367,6 +383,7 @@
     "clampedTime": "Set to {{value}} s: a question lasts {{min}} to {{max}} s.",
     "clampedReveal": "Set to {{value}} s: the pause lasts {{min}} to {{max}} s.",
     "addOptionMax": "{{max}} answers max",
+    "addPairMax": "{{max}} pairs max",
     "addAnswerMax": "{{max}} answers max",
     "moveToDraft": {
       "title": "Save this unfinished question?",
@@ -434,6 +451,7 @@
       "fifty": "50:50"
     },
     "add": "Add an element",
+    "addShort": "Element",
     "clear": "Clear the timeline",
     "clearAll": "Clear all",
     "questionSettings": "The question's flow",
@@ -715,6 +733,7 @@
     "text_input": "The participant types the answer. Matched against the accepted answers ignoring case, accents and extra spaces.",
     "numeric": "The participant enters a number; correct when within ± tolerance of the target.",
     "ordering": "The participant sorts the choices into the order set by the positions (#). All or nothing.",
+    "matching": "Two lists whose items go in pairs, 2 to 6: a country and its capital. The participant sees the second list mixed, and pairs them.",
     "poll": "Opinion only: no correct answer, no points; the distribution is shown at the reveal.",
     "image_choice": "The answers are pictures, 2 or 4, each with its colour and shape. One right picture, or several when set; scored like a single or multiple choice."
   },
@@ -760,6 +779,44 @@
     "slugHelp": "How the store knows this quiz in your repository. File: {{file}}",
     "slugChanged": "Changing it from “{{previous}}” makes a new quiz for the store: delete the old file from your repository."
   },
+  "qtiExport": {
+    "open": "Export as QTI 3",
+    "title": "Export as QTI 3",
+    "description": "To use the questions in another tool. For a backup or another QuizDock, choose “Export”.",
+    "download": "Download",
+    "checking": "Checking the quiz…",
+    "failed": "Could not prepare the export.",
+    "questions_one": "1 question",
+    "questions_other": "{{count}} questions",
+    "with": "{{questions}}, with their {{parts}}",
+    "parts": {
+      "pictures": "pictures",
+      "sounds": "sounds",
+      "videos": "videos",
+      "explanations": "explanations"
+    },
+    "none": "No question can go yet",
+    "incomplete_one": "1 unfinished question will not go",
+    "incomplete_other": "{{count}} unfinished questions will not go",
+    "stricter": "Graded more strictly by another tool",
+    "question": "Question {{number}}: {{what}}",
+    "reasons": {
+      "closest": "“closest wins” becomes an answer within the margin",
+      "typos": "small typos will count as wrong"
+    },
+    "stays": "Stays in QuizDock",
+    "staying": {
+      "slides_one": "1 slide",
+      "slides_other": "{{count}} slides",
+      "time": "the times and the points",
+      "hints_one": "1 hint",
+      "hints_other": "{{count}} hints",
+      "fifties_one": "1 50:50",
+      "fifties_other": "{{count}} 50:50s",
+      "layouts": "the layouts",
+      "theme": "the theme"
+    }
+  },
   "readOnly": {
     "notice": "{{owner}}'s quiz: you can read it, not change it.",
     "presentWithoutResults": "Present\nwithout keeping results",
@@ -796,6 +853,65 @@
       "invalid_time": "a time limit outside {{min}}–{{max}} seconds",
       "formula": "formulas are not read",
       "invalid_content": "a text too long for QuizDock"
+    },
+    "qti": {
+      "imported_one": "1 question imported from “{{file}}”.",
+      "imported_other": "{{count}} questions imported from “{{file}}”.",
+      "simplified_one": "1 question to check: its grading was simplified",
+      "simplified_other": "{{count}} questions to check: their grading was simplified",
+      "question": "Question {{number}} · {{prompt}}",
+      "dropped": "Feedback given answer by answer is not brought over, and choices to shuffle were shuffled once. Time and points are those of a new question.",
+      "left_one": "1 question not imported",
+      "left_other": "{{count}} questions not imported",
+      "changes": {
+        "answer_worth": "“{{answer}}” was worth {{percent}} % of the points: it is now worth all of them.",
+        "weights": "The answers were not all worth the same: each right one now counts alike.",
+        "order_share": "An order partly right was counted another way.",
+        "pair_share": "Pairs partly right were counted another way.",
+        "tolerance": "The margin accepted could not be kept exactly: check it.",
+        "grading": "Its grading could not be read: only its right answer was kept."
+      },
+      "reasons": {
+        "formula": "a mathematical formula",
+        "table": "a table",
+        "random": "values drawn at random each time",
+        "sound_or_video": "a sound or a video",
+        "picture": "several pictures, or one of a format QuizDock does not take",
+        "media_missing": "a picture missing from the file",
+        "unreadable": "not a QTI question the engine can read",
+        "interaction": "a way to answer QuizDock does not have",
+        "several": "several questions in one",
+        "no_question": "nothing to answer",
+        "shared_text": "a text shared with other questions",
+        "steps": "a question in several steps",
+        "choices": "fewer than {{min}} choices, or more than {{max}}",
+        "choice_pictures": "answers mixing words and pictures, or other than 2 or 4 pictures",
+        "partial_order": "only some of the choices to put in order",
+        "pairs": "two lists that do not go one to one, or of more than 6 items",
+        "no_answer": "no right answer given",
+        "too_long": "a text too long for QuizDock"
+      },
+      "interactions": {
+        "associate": "pairs to make",
+        "drawing": "a drawing",
+        "endAttempt": "a button to press",
+        "extendedText": "a long answer to write",
+        "gapMatch": "words to place in a text",
+        "graphicAssociate": "areas of a picture to link",
+        "graphicGapMatch": "items to place on a picture",
+        "graphicOrder": "areas of a picture to put in order",
+        "hotspot": "an area to pick on a picture",
+        "hottext": "words to pick in a text",
+        "inlineChoice": "a choice within a sentence",
+        "match": "two lists to match",
+        "media": "a recording to play",
+        "portableCustom": "another tool’s own interaction",
+        "positionObject": "an object to place on a picture",
+        "selectPoint": "a point to place on a picture",
+        "slider": "a slider",
+        "textEntry": "an answer of a kind QuizDock does not take",
+        "upload": "a file to send"
+      }
     }
   },
   "quizTimeline": {

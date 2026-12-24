@@ -16,6 +16,7 @@ export const CreateQuestionDtoType = {
   text_input: 'text_input',
   numeric: 'numeric',
   ordering: 'ordering',
+  matching: 'matching',
   poll: 'poll',
   image_choice: 'image_choice',
 } as const;

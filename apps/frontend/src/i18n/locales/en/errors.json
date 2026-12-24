@@ -103,7 +103,14 @@
     "invalid_item": "Item {{item}} of the bundle is invalid ({{field}}).",
     "kahoot_template": "Use the original Kahoot spreadsheet template (.xlsx), with one sheet.",
     "kahoot_empty": "No valid questions found. Check row {{row}} and the Kahoot template.",
+    "qti_empty_one": "The question of this file cannot be imported.",
+    "qti_empty_other": "None of the {{count}} questions of this file can be imported.",
+    "qti_manifest": "No QTI question was found in this package.",
+    "qti_version": "This file is in QTI 1.2, which QuizDock does not read. Export it as QTI 2.1, 2.2 or 3.",
     "file_too_large": "File too large to import (at most {{maxMb}} MB)."
+  },
+  "export": {
+    "qti_empty": "No question of this quiz is complete: there is nothing to export."
   },
   "question": {
     "not_in_quiz": "Question not part of the quiz.",
@@ -121,6 +128,14 @@
       "no_visual": "An image choice has no picture or video of its own: its answers are the pictures.",
       "picture_required": "Choose a picture for this answer."
     },
+    "match": {
+      "required": "Fill both sides of every pair.",
+      "repeated": "Two items of the same column say the same thing: nothing tells them apart."
+    },
+    "field": {
+      "not_allowed": "This type of question does not have this field.",
+      "invalid": "This value is out of bounds, or not the kind expected."
+    },
     "incomplete_in_ready_quiz": "This quiz is published: move it back to draft to save an unfinished question.",
     "multi_select": {
       "not_allowed": "Several right pictures only apply to an image choice."
@@ -134,7 +149,8 @@
       "not_allowed": "This type of question has no answers to pick from.",
       "one_correct": "Tick the right answer.",
       "some_correct": "Tick at least one right answer.",
-      "not_enough": "Add at least 2 answers."
+      "not_enough": "Add at least 2 answers.",
+      "too_many": "Too many answers for this type of question."
     },
     "ordering": {
       "positions": "Each answer needs its own place in the right order."

@@ -3,6 +3,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { GameView } from '../game/use-game-session';
 import { mockApi, renderApp } from '../test/harness';
+import { interactionOf } from '../test/live';
 
 const { fakeSocket, hookState } = vi.hoisted(() => ({
   // `once`/`off`: an emit with an ack also listens for the server's `error`.
@@ -18,6 +19,10 @@ vi.mock('../game/use-game-session', () => ({
   },
 }));
 
+const QUESTION = {
+  prompt: 'Capitale ?',
+  interaction: interactionOf('single_choice'),
+} as never;
 const view = (partial: Partial<GameView>): GameView => ({
   status: 'ready',
   error: null,
@@ -43,6 +48,7 @@ const view = (partial: Partial<GameView>): GameView => ({
   pickOwnName: true,
   participantAccess: 'account',
   joinLocked: false,
+  defaultPresence: 'room',
   keepResults: true,
   kicked: null,
   connectionLost: false,
@@ -166,7 +172,7 @@ describe('ControlPage: the Projection tab (audit F9)', () => {
         questionIndex: 0,
         type: 'single_choice',
         prompt: 'Capitale ?',
-        options: [],
+        interaction: interactionOf('single_choice'),
         media: null,
         startedAt: Date.now(),
         endsAt: Date.now() + 20_000,
@@ -198,10 +204,10 @@ describe('ControlPage: the answers in the quiz’s theme', () => {
         questionIndex: 0,
         type: 'single_choice',
         prompt: 'Capitale ?',
-        options: [
+        interaction: interactionOf('single_choice', [
           { id: 'a', text: 'Paris', color: 'green', shape: 'circle' },
           { id: 'b', text: 'Lyon', color: 'red', shape: 'square' },
-        ],
+        ]),
         media: null,
         startedAt: Date.now(),
         endsAt: Date.now() + 20_000,
@@ -243,6 +249,104 @@ describe('ControlPage: the room’s name (#89)', () => {
       pin: '482913',
       name: 'Soirée quiz',
     });
+  });
+});
+
+describe('ControlPage: the lobby’s settings, kept for the next ones', () => {
+  afterEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    vi.clearAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('sets under the invitation where participants play, in the lobby only', async () => {
+    localStorage.setItem('live.localUser', 'Animateur');
+    hookState.value = view({});
+    const { unmount } = renderApp('/session/482913/console');
+    const group = await screen.findByRole('group', { name: 'Participants' });
+    expect(within(group).getByRole('button', { name: 'Dans la salle' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    fireEvent.click(within(group).getByRole('button', { name: 'À distance' }));
+    expect(fakeSocket.emit).toHaveBeenCalledWith('host:options', {
+      pin: '482913',
+      defaultPresence: 'remote',
+    });
+    unmount();
+    hookState.value = view({ state: GameState.Podium, podium: { podium: [] } });
+    renderApp('/session/482913/console');
+    await screen.findByRole('button', { name: /Retour au salon/ });
+    expect(screen.queryByRole('group', { name: 'Participants' })).toBeNull();
+  });
+
+  /** The PATCH bodies sent to the preferences. */
+  const saved = (api: ReturnType<typeof mockApi>) =>
+    api.mock.calls
+      .filter(([, init]) => (init as RequestInit)?.method === 'PATCH')
+      .map(([, init]) => JSON.parse(String((init as RequestInit).body)));
+  const openDefaults = async () => {
+    const button = await screen.findByRole('button', { name: 'Default settings…' });
+    await waitFor(() => expect(button).toBeEnabled());
+    fireEvent.click(button);
+    return within(await screen.findByRole('dialog', { name: 'My default lobby settings' }));
+  };
+
+  it('says each setting with its value, and saves only those ticked', async () => {
+    localStorage.setItem('live.localUser', 'Animateur');
+    hookState.value = view({ defaultPresence: 'remote', roomLanguage: 'tr', motion: false });
+    const api = mockApi([
+      { method: 'GET', path: '/me/preferences', body: {} },
+      { method: 'PATCH', path: '/me/preferences', body: {} },
+    ]);
+    renderApp('/session/482913/console');
+    const dialog = await openDefaults();
+    expect(saved(api)).toEqual([]); // opening saves nothing
+    // Nothing kept yet: all proposed; the names are not, without accounts.
+    const boxes = dialog.getAllByRole('checkbox');
+    expect(boxes).toHaveLength(3);
+    boxes.forEach((box) => expect(box).toBeChecked());
+    expect(dialog.getByRole('checkbox', { name: /Participants\s*À distance/ })).toBeChecked();
+    fireEvent.click(boxes[2]); // the animations
+    fireEvent.click(dialog.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(saved(api)).toEqual([{ lobby: { defaultPresence: 'remote', audienceLanguage: 'tr' } }]);
+  });
+
+  it('opens on what is kept; what this lobby does not offer stays as it was', async () => {
+    localStorage.setItem('live.localUser', 'Animateur');
+    hookState.value = view({});
+    const api = mockApi([
+      {
+        method: 'GET',
+        path: '/me/preferences',
+        body: { lobby: { defaultPresence: 'remote', pickOwnName: true } },
+      },
+      { method: 'PATCH', path: '/me/preferences', body: {} },
+    ]);
+    renderApp('/session/482913/console');
+    const dialog = await openDefaults();
+    const [presence, language, motion] = dialog.getAllByRole('checkbox');
+    expect(presence).toBeChecked();
+    expect(language).not.toBeChecked();
+    expect(motion).not.toBeChecked();
+    fireEvent.click(presence);
+    fireEvent.click(dialog.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(saved(api)).toEqual([{ lobby: { pickOwnName: true } }]));
+  });
+
+  it('says when they could not be saved, and stays open', async () => {
+    localStorage.setItem('live.localUser', 'Animateur');
+    hookState.value = view({});
+    mockApi([
+      { method: 'GET', path: '/me/preferences', body: {} },
+      { method: 'PATCH', path: '/me/preferences', status: 500, body: { code: 'internal' } },
+    ]);
+    renderApp('/session/482913/console');
+    const dialog = await openDefaults();
+    fireEvent.click(dialog.getByRole('button', { name: 'Save' }));
+    expect(await dialog.findByRole('alert')).toHaveTextContent('could not be saved');
   });
 });
 
@@ -509,7 +613,7 @@ describe('ControlPage (console hôte)', () => {
       state: GameState.Answering,
       questionIndex: 0,
       totalQuestions: 3,
-      question: { prompt: 'Capitale ?' } as never,
+      question: QUESTION,
       answerCount: { answered: 0, total: 1 },
     });
     renderApp('/session/482913/console');
@@ -603,6 +707,7 @@ describe('ControlPage (console hôte)', () => {
       // A 20 s question the host gave 10 s more: 15 s left of 30.
       question: {
         questionIndex: 0,
+        interaction: interactionOf('single_choice'),
         prompt: 'Capitale ?',
         timeLimitS: 20,
         startedAt: now - 15_000,
@@ -626,6 +731,7 @@ describe('ControlPage (console hôte)', () => {
       pausedRemainingMs: 7_000,
       question: {
         questionIndex: 0,
+        interaction: interactionOf('single_choice'),
         prompt: 'Capitale ?',
         timeLimitS: 20,
         startedAt: now - 13_000,
@@ -647,6 +753,7 @@ describe('ControlPage (console hôte)', () => {
       totalQuestions: 3,
       question: {
         questionIndex: 0,
+        interaction: interactionOf('single_choice'),
         prompt: 'Capitale ?',
         timeLimitS: 20,
         startedAt: now - 5_000,
@@ -667,7 +774,7 @@ describe('ControlPage (console hôte)', () => {
       state: GameState.Answering,
       questionIndex: 0,
       totalQuestions: 3,
-      question: { prompt: 'Capitale ?' } as never,
+      question: QUESTION,
       answerCount: { answered: 2, total: 3 },
     });
     renderApp('/session/482913/console');
@@ -686,7 +793,7 @@ describe('ControlPage (console hôte)', () => {
       state: GameState.Answering,
       questionIndex: 0,
       totalQuestions: 3,
-      question: { prompt: 'Capitale ?' } as never,
+      question: QUESTION,
     });
     const { unmount } = renderApp('/session/482913/console');
     await screen.findByText('Capitale ?');
@@ -793,7 +900,7 @@ describe('ControlPage (console hôte)', () => {
       state: GameState.Answering,
       questionIndex: 0,
       totalQuestions: 3,
-      question: { prompt: 'Capitale ?' } as never,
+      question: QUESTION,
       answerCount: { answered: 0, total: 1 },
       motion: true,
     });
@@ -811,14 +918,14 @@ describe('ControlPage (console hôte)', () => {
   it('the outline’s live step breathes while it runs; paused, it stands framed, its pause icon blinking', async () => {
     localStorage.setItem('live.localUser', 'Animateur');
     const outline = [
-      { index: 0, type: 'single', prompt: 'Capitale ?', timeLimitS: 20, correctOptionIds: [] },
-      { index: 1, type: 'single', prompt: 'Fleuve ?', timeLimitS: 20, correctOptionIds: [] },
+      { index: 0, type: 'single', prompt: 'Capitale ?', timeLimitS: 20, correct: [] },
+      { index: 1, type: 'single', prompt: 'Fleuve ?', timeLimitS: 20, correct: [] },
     ] as never;
     const running = view({
       state: GameState.Answering,
       questionIndex: 0,
       totalQuestions: 2,
-      question: { prompt: 'Capitale ?' } as never,
+      question: QUESTION,
       answerCount: { answered: 0, total: 1 },
       outline,
     });
@@ -846,7 +953,7 @@ describe('ControlPage (console hôte)', () => {
       state: GameState.Answering,
       questionIndex: 0,
       totalQuestions: 3,
-      question: { prompt: 'Capitale ?' } as never,
+      question: QUESTION,
       answerCount: { answered: 0, total: 1 },
       motion: true,
       sounds: {
@@ -915,7 +1022,7 @@ describe('ControlPage (console hôte)', () => {
       state: GameState.Answering,
       questionIndex: 0,
       totalQuestions: 3,
-      question: { prompt: 'Capitale ?' } as never,
+      question: QUESTION,
       answerCount: { answered: 0, total: 1 },
       listed: { on: true, offered: true },
     });
@@ -950,7 +1057,7 @@ describe('ControlPage (console hôte)', () => {
       state: GameState.Answering,
       questionIndex: 0,
       totalQuestions: 3,
-      question: { prompt: 'Capitale ?' } as never,
+      question: QUESTION,
       answerCount: { answered: 0, total: 1 },
       joinLocked: true,
     });

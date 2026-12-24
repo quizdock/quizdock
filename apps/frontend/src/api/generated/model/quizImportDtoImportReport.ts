@@ -5,11 +5,9 @@
  * API REST du builder de quiz et des restitutions
  * OpenAPI spec version: 0.1.0
  */
-import type { QuizImportDtoImportReportSkippedItem } from './quizImportDtoImportReportSkippedItem';
-import type { QuizImportDtoImportReportSource } from './quizImportDtoImportReportSource';
 
 export type QuizImportDtoImportReport = {
-  source: QuizImportDtoImportReportSource;
+  source: 'kahoot';
   /**
      * @minimum -9007199254740991
      * @maximum 9007199254740991
@@ -20,5 +18,47 @@ export type QuizImportDtoImportReport = {
      * @items.maximum 9007199254740991
      */
   incomplete: number[];
-  skipped: QuizImportDtoImportReportSkippedItem[];
+  skipped: ({
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  row: number;
+  reason: 'invalid_time' | 'formula' | 'invalid_content';
+})[];
+} | {
+  source: 'qti';
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  converted: number;
+  /**
+     * @items.minimum -9007199254740991
+     * @items.maximum 9007199254740991
+     */
+  incomplete: number[];
+  simplified: ({
+  id: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  question: number;
+  prompt: string;
+  changes: ({
+  code: 'answer_worth' | 'weights' | 'order_share' | 'pair_share' | 'tolerance' | 'grading';
+  answer?: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  percent?: number;
+})[];
+})[];
+  left: ({
+  title: string;
+  reason: 'formula' | 'table' | 'random' | 'sound_or_video' | 'picture' | 'media_missing' | 'unreadable' | 'interaction' | 'several' | 'no_question' | 'shared_text' | 'steps' | 'choices' | 'choice_pictures' | 'partial_order' | 'pairs' | 'no_answer' | 'too_long';
+  interaction?: string;
+})[];
 };

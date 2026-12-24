@@ -75,9 +75,10 @@ export function timingTests(ctx: GameContext): void {
     const player = connect();
     await player.emitWithAck('player:join', { pin, nickname: 'Vic' });
 
-    const qStart = new Promise<{ startedAt: number; options: Array<{ id: string; text: string }> }>(
-      (resolve) => player.on('question:start', (q) => resolve(q as never)),
-    );
+    const qStart = new Promise<{
+      startedAt: number;
+      interaction: { choices: Array<{ id: string; text: string }> };
+    }>((resolve) => player.on('question:start', (q) => resolve(q as never)));
     // Le podium doit arriver SANS que l'on émette host:next (enchaînement auto §8).
     const podiumP = new Promise<{ you?: { rank: number } }>((resolve) =>
       player.on('game:podium', (p) => resolve(p as never)),
@@ -85,7 +86,7 @@ export function timingTests(ctx: GameContext): void {
 
     host.emit('host:start', { pin });
     const q = await qStart;
-    const parisId = q.options.find((o) => o.text === 'Paris')!.id;
+    const parisId = q.interaction.choices.find((o) => o.text === 'Paris')!.id;
     await new Promise((r) => setTimeout(r, Math.max(0, q.startedAt - Date.now()) + 50));
     player.emit('player:submit', { pin, questionIndex: 0, answer: parisId }); // → REVEAL 'all'
 
@@ -121,10 +122,10 @@ export function timingTests(ctx: GameContext): void {
     const player = connect();
     await player.emitWithAck('player:join', { pin, nickname: 'Wes' });
 
-    const qStart = nextEvent<{ startedAt: number; options: Array<{ id: string; text: string }> }>(
-      player,
-      'question:start',
-    );
+    const qStart = nextEvent<{
+      startedAt: number;
+      interaction: { choices: Array<{ id: string; text: string }> };
+    }>(player, 'question:start');
     const modeP = nextEvent<{ autoNextAt?: number; autoNextMs?: number }>(host, 'game:mode', {
       where: (m) => Boolean(m.autoNextAt),
     });
@@ -133,7 +134,7 @@ export function timingTests(ctx: GameContext): void {
     host.emit('host:start', { pin });
     const q = await qStart;
     await new Promise((r) => setTimeout(r, Math.max(0, q.startedAt - Date.now()) + 50));
-    player.emit('player:submit', { pin, questionIndex: 0, answer: q.options[0].id }); // → REVEAL
+    player.emit('player:submit', { pin, questionIndex: 0, answer: q.interaction.choices[0].id }); // → REVEAL
 
     const mode = await modeP;
     expect(mode.autoNextMs).toBe(1000);
@@ -187,9 +188,10 @@ export function timingTests(ctx: GameContext): void {
       questionIndex: number;
     }> = [];
     player.on('slide:show', (s) => slides.push(s as never));
-    const qStart = new Promise<{ startedAt: number; options: Array<{ id: string }> }>((resolve) =>
-      player.on('question:start', (q) => resolve(q as never)),
-    );
+    const qStart = new Promise<{
+      startedAt: number;
+      interaction: { choices: Array<{ id: string }> };
+    }>((resolve) => player.on('question:start', (q) => resolve(q as never)));
     const podiumP = new Promise<void>((resolve) => player.on('game:podium', () => resolve()));
 
     // Start shows the intro slide, not the question.
@@ -208,7 +210,7 @@ export function timingTests(ctx: GameContext): void {
     expect(states).toEqual(['SLIDE_SHOW', 'ANSWERING']);
     await new Promise((r) => setTimeout(r, Math.max(0, q.startedAt - Date.now()) + 50));
     const revealed = stateEvent(player, 'REVEAL', 1_000); // well before the 5 s timer
-    player.emit('player:submit', { pin, questionIndex: 0, answer: q.options[0].id }); // → REVEAL
+    player.emit('player:submit', { pin, questionIndex: 0, answer: q.interaction.choices[0].id }); // → REVEAL
     await revealed;
 
     // Auto mode from here: host:next shows the closing slide, whose 1 s delay then fires alone.

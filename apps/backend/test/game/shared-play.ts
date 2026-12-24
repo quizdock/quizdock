@@ -3,7 +3,10 @@ import type { SessionNotice } from '@quiz-dock/contracts';
 import { PrismaService } from '../../src/prisma/prisma.service';
 import { type GameContext, nextEvent, settle } from '../game-harness';
 
-type QuestionStart = { startedAt: number; options: Array<{ id: string; text: string }> };
+type QuestionStart = {
+  startedAt: number;
+  interaction: { choices: Array<{ id: string; text: string }> };
+};
 
 /**
  * Another host's shared quiz, presented as it is (SPECIFICATIONS-SHARED-PLAY):
@@ -44,7 +47,7 @@ export function sharedPlayTests(ctx: GameContext): void {
     host.emit('host:start', { pin });
     const q = await start;
     await settle(Math.max(0, q.startedAt - Date.now()) + 50);
-    const paris = q.options.find((o) => o.text === 'Paris')!.id;
+    const paris = q.interaction.choices.find((o) => o.text === 'Paris')!.id;
     player.emit('player:submit', { pin, questionIndex: 0, answer: paris });
     await reveal;
   }

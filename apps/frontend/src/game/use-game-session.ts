@@ -49,6 +49,7 @@ import {
   refusalOf,
   loadPlayerSession,
 } from './game-client';
+import { holdPage } from './page-version';
 import { getLocalUser } from '../auth/auth-context';
 
 export type LiveRole = 'host' | 'spectator' | 'player';
@@ -103,6 +104,8 @@ export interface GameView {
   participantAccess: ParticipantAccess;
   /** Closed to new participants by the host. */
   joinLocked: boolean;
+  /** The presence ticked ahead on the join form, chosen by the host. */
+  defaultPresence: PlayerPresence;
   /** False for another host's shared quiz presented as it is: nothing of the game is kept. */
   keepResults: boolean;
   /** A solo game (SPECIFICATIONS-SOLO): the host plays alone, with no console. Absent: no. */
@@ -233,6 +236,7 @@ export const INITIAL_VIEW: GameView = {
   pickOwnName: true,
   participantAccess: 'account',
   joinLocked: false,
+  defaultPresence: 'room',
   keepResults: true,
   solo: false,
   kicked: null,
@@ -578,6 +582,7 @@ export function useGameSession(pin: string, role: LiveRole, opts: { follow?: boo
         pickOwnName: p.pickOwnName,
         participantAccess: p.participantAccess,
         joinLocked: p.joinLocked,
+        defaultPresence: p.defaultPresence,
         keepResults: p.keepResults !== false,
         solo: p.solo === true,
       });
@@ -710,6 +715,12 @@ export function useGameSession(pin: string, role: LiveRole, opts: { follow?: boo
       s.off('connect', onConnect);
     };
   }, [pin, role, follow]);
+
+  // An answer kept while the connection is down would be lost with the page.
+  useEffect(() => {
+    holdPage(view.answerPending);
+    return () => holdPage(false);
+  }, [view.answerPending]);
 
   /** Joueur : à appeler après un `player:join` réussi pour quitter `no-session`. */
   const markJoined = () => {

@@ -33,7 +33,7 @@ a rating after a deletion is refused.
 ## A solo game
 
 A host may play a quiz alone (`solo:start { quizId }`, the same quizzes as
-`host:create`). With `SOLO_LISTING=listed`, a quiz its owner offers
+`host:create`). Unless `SOLO_LISTING=unlisted`, a quiz its owner offers
 (`quiz.solo_listed`, ready, with a question) is listed on the home page
 (`GET /games/solo`) and anyone who may join a lobby plays it alone
 (`solo:start { quizId, nickname }`): the room is the owner's, open access under
@@ -93,13 +93,20 @@ Timers live in the server process: at boot the engine re-arms them from Redis
 re-attaches (host, projection, participant) and catches up on the current
 state — including the question when attaching at a reveal.
 
+**A page left open across an upgrade** reloads itself (`game/page-version.ts`, frontend). The server says its release
+on each connection (`server:version`); a page of another release, on a game's address (`/join/…`, `/session/…`),
+reloads once the instance serves another page than its own, looked for every two seconds for five minutes, and takes
+its place back. Once per release, never while an answer waits for the connection, and never elsewhere (the editor). A
+development build is not compared.
+
 ## Media on every device
 
 The media brief (`specifications/SPECIFICATIONS-MEDIA.md` §5) as built:
 
-- **Presence** — a participant joins *in the room* or *remote*
-  (`player:peek` tells the join form whether the quiz plays sound; `presence`
-  on `player:join`, kept on the player record).
+- **Presence** — a participant joins *in the room* or *remote* (`presence` on
+  `player:join`, kept on the player record). The host picks the one the join form
+  has ticked ahead (`host:options.defaultPresence`, on the room, under the lobby's
+  invitation; `player:peek` tells it): each participant may take the other.
 - **Audio target** — which devices play the sound: the room's setting alone
   (`host:sounds.audioTarget`, kept with the room's sounds and from one quiz to
   the next). Read at each step into `question:start`, `slide:show` and

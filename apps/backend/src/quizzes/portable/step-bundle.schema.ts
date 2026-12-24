@@ -3,14 +3,16 @@ import { z } from 'zod';
 import {
   BUNDLE_FORMAT,
   BUNDLE_VERSION,
+  STEPS_BUNDLE_VERSION,
   mediaPathSchema,
+  fieldValuesBundleSchema,
   optionBundleSchema,
   quizBundleSchema,
   stepBackgroundBundleSchema,
 } from './quiz-bundle.schema';
 
 /**
- * The bundle's version 11 (SPECIFICATIONS-STEP-MODEL §7): the quiz as its steps, each
+ * The bundle's versions 11 and 12 (SPECIFICATIONS-STEP-MODEL §7): the quiz as its steps, each
  * with its elements, as the database holds them. `steps` takes the place of `items`;
  * the quiz, its media and its theme are said as before.
  *
@@ -54,12 +56,14 @@ export const stepBundleItemSchema = z.object({
   elements: z.array(elementBundleSchema).max(50).optional(),
   options: z.array(optionBundleSchema).optional(),
   acceptedAnswers: z.array(z.string()).optional(),
+  /** What its interaction alone has of a question (version 12). */
+  fields: fieldValuesBundleSchema.optional(),
 });
 export type StepBundleItem = z.infer<typeof stepBundleItemSchema>;
 
 export const stepBundleSchema = z.object({
   format: z.literal(BUNDLE_FORMAT),
-  version: z.literal(BUNDLE_VERSION),
+  version: z.union([z.literal(STEPS_BUNDLE_VERSION), z.literal(BUNDLE_VERSION)]),
   quiz: quizBundleSchema.shape.quiz.omit({ loudnessTargetLufs: true, audioTarget: true }),
   media: quizBundleSchema.shape.media,
   theme: quizBundleSchema.shape.theme,
@@ -68,5 +72,5 @@ export const stepBundleSchema = z.object({
 });
 export type StepBundle = z.infer<typeof stepBundleSchema>;
 
-/** A manifest of any version: its questions and slides (up to 10), or its steps (11). */
+/** A manifest of any version: its questions and slides (up to 10, and 12), or its steps (11 and 12). */
 export const anyBundleSchema = z.union([quizBundleSchema, stepBundleSchema]);

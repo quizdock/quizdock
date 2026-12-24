@@ -946,7 +946,7 @@ export function mediaTests(ctx: GameContext): void {
         endsAt: number;
         mediaStartAt?: number;
         listenFirst?: boolean;
-        options: { id: string }[];
+        interaction: { choices: { id: string }[] };
       }>((resolve) => player.once('question:start', resolve));
       host.emit('host:start', { pin });
       const start = await q;
@@ -959,7 +959,11 @@ export function mediaTests(ctx: GameContext): void {
       const early = new Promise<{ accepted: boolean; reason?: string }>((resolve) =>
         player.once('answer:ack', resolve),
       );
-      player.emit('player:submit', { pin, questionIndex: 0, answer: start.options[0].id });
+      player.emit('player:submit', {
+        pin,
+        questionIndex: 0,
+        answer: start.interaction.choices[0].id,
+      });
       // Refused with its reason, so the phone asks again instead of showing it saved.
       expect(await early).toMatchObject({ accepted: false, reason: 'early' });
       // While it is listened to, the point cannot move: the answers open on a time fixed from it.

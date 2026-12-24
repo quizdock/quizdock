@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="choice-multiple" title="Planets" adaptive="false" time-dependent="false">
+  <qti-response-declaration identifier="RESPONSE" cardinality="multiple" base-type="identifier">
+    <qti-correct-response>
+      <qti-value>MARS</qti-value>
+      <qti-value>VENUS</qti-value>
+    </qti-correct-response>
+    <qti-mapping lower-bound="0" upper-bound="2" default-value="0">
+      <qti-map-entry map-key="MARS" mapped-value="1"/>
+      <qti-map-entry map-key="VENUS" mapped-value="1"/>
+      <qti-map-entry map-key="MOON" mapped-value="-1"/>
+      <qti-map-entry map-key="SUN" mapped-value="-1"/>
+    </qti-mapping>
+  </qti-response-declaration>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+  <qti-item-body>
+    <qti-choice-interaction response-identifier="RESPONSE" max-choices="0">
+      <qti-prompt>Which of these are planets?</qti-prompt>
+      <qti-simple-choice identifier="MARS">Mars</qti-simple-choice>
+      <qti-simple-choice identifier="MOON">The Moon</qti-simple-choice>
+      <qti-simple-choice identifier="VENUS">Venus</qti-simple-choice>
+      <qti-simple-choice identifier="SUN">The Sun</qti-simple-choice>
+    </qti-choice-interaction>
+  </qti-item-body>
+  <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/map_response.xml"/>
+</qti-assessment-item>

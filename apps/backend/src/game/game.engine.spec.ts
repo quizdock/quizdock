@@ -241,6 +241,8 @@ describe('GameEngine (characterization)', () => {
 
   const rightOption = async (index = 0) =>
     (await game.getSnapshot(gameId))!.questions[index].options[0].id;
+  const wrongOption = async (index = 0) =>
+    (await game.getSnapshot(gameId))!.questions[index].options[1].id;
 
   beforeAll(() => {
     if (!onTestRedis()) {
@@ -520,7 +522,7 @@ describe('GameEngine (characterization)', () => {
         p2: player('Bob'),
       });
       await engine.submit(pin, 'p2', 0, await rightOption(), t0 + 100);
-      await engine.submit(pin, 'p1', 0, 'nope', t0 + 100);
+      await engine.submit(pin, 'p1', 0, await wrongOption(), t0 + 100);
       await revealed();
       await engine.next(pin, HOST);
 
@@ -753,7 +755,7 @@ describe('GameEngine (characterization)', () => {
       expect(roomOf('answer:count').at(-1)).toEqual({ answered: 1, total: 2 });
       expect(await state()).toBe('ANSWERING');
 
-      await engine.submit(pin, 'p2', 0, 'nope', t0 + 1);
+      await engine.submit(pin, 'p2', 0, await wrongOption(), t0 + 1);
       await revealed();
       const reveals = roomOf<{ state: string }>('game:state').filter((s) => s.state === 'REVEAL');
       expect(reveals).toHaveLength(1);
@@ -768,7 +770,7 @@ describe('GameEngine (characterization)', () => {
     it('reveals once whoever gets there first (host, then all answered)', async () => {
       const t0 = await startedAt(snapshotOf([question()]), { p1: player('Ann') });
       await Promise.all([engine.reveal(pin, HOST), engine.reveal(pin, HOST)]);
-      await engine.submit(pin, 'p1', 0, 'x', t0 + 1);
+      await engine.submit(pin, 'p1', 0, await wrongOption(), t0 + 1);
       const reveals = roomOf<{ state: string }>('game:state').filter((s) => s.state === 'REVEAL');
       expect(reveals).toHaveLength(1);
     });
@@ -1031,7 +1033,7 @@ describe('GameEngine (characterization)', () => {
         p1: player('Ann'),
         p2: player('Bob'),
       });
-      await engine.submit(pin, 'p1', 0, 'x', t0 + 1);
+      await engine.submit(pin, 'p1', 0, await wrongOption(), t0 + 1);
       await engine.banPlayer(pin, HOST, 'p2', 5);
 
       expect(bob.of('kicked')).toEqual([{ minutes: 5 }]);
@@ -1053,7 +1055,7 @@ describe('GameEngine (characterization)', () => {
         p1: player('Ann'),
         p2: player('Bob'),
       });
-      await engine.submit(pin, 'p1', 0, 'x', t0 + 1);
+      await engine.submit(pin, 'p1', 0, await wrongOption(), t0 + 1);
       await engine.handlePlayerDisconnect(pin, 'p2');
       expect(roomOf('player:left')).toEqual([{ playerId: 'p2', playerCount: 1 }]);
       expect(await state()).toBe('REVEAL');
@@ -1378,7 +1380,7 @@ describe('GameEngine (characterization)', () => {
   describe('state sent to a (re)attached screen', () => {
     it('at a reveal: the question first, then the personal result and the leaderboard', async () => {
       const t0 = await startedAt(snapshotOf([question()]), { p1: player('Ann') });
-      await engine.submit(pin, 'p1', 0, 'x', t0 + 1);
+      await engine.submit(pin, 'p1', 0, await wrongOption(), t0 + 1);
       await revealed();
       const back = new FakeSocket({ playerId: 'p1' });
       await engine.sendStateTo(back, pin);
@@ -1610,6 +1612,20 @@ describe('GameEngine (characterization)', () => {
       expect((await game.getRoom(pin))!.audienceLanguage).toBe('tr');
     });
 
+    it('the presence ticked ahead on the join form: told to all, during a quiz too', async () => {
+      await seed(snapshotOf([question()]));
+      await engine.start(pin, HOST);
+      await engine.setOptions(pin, HOST, { defaultPresence: 'remote' });
+      expect((await game.getRoom(pin))!.defaultPresence).toBe('remote');
+      expect(roomOf<{ defaultPresence: string }>('notice').at(-1)!.defaultPresence).toBe('remote');
+      await engine.setOptions(pin, HOST, { defaultPresence: 'moon' as never }); // ignored
+      expect((await game.getRoom(pin))!.defaultPresence).toBe('remote');
+      await setGame({ state: 'ENDED' });
+      await expect(engine.setOptions(pin, HOST, { defaultPresence: 'room' })).rejects.toThrow(
+        'session.ended',
+      );
+    });
+
     it("the audience's language changes during a quiz too, never in an ended room", async () => {
       await seed(snapshotOf([question()]));
       await engine.start(pin, HOST);
@@ -1752,7 +1768,7 @@ describe('GameEngine (characterization)', () => {
         p2: player('Bob'),
       });
       await engine.submit(pin, 'p1', 0, await rightOption(), t0 + 1);
-      await engine.submit(pin, 'p2', 0, 'nope', t0 + 1);
+      await engine.submit(pin, 'p2', 0, await wrongOption(), t0 + 1);
       await revealed();
       await engine.next(pin, HOST); // podium
 
@@ -1939,9 +1955,9 @@ describe('GameEngine (characterization)', () => {
       const now = Date.now();
       const clock = jest.spyOn(Date, 'now').mockReturnValue(now);
       try {
-        await engine.submit(pin, 'p1', 0, 'x', t0 + 1);
-        await engine.submit(pin, 'p2', 0, 'x', t0 + 1);
-        await engine.submit(pin, 'p3', 0, 'x', t0 + 1);
+        await engine.submit(pin, 'p1', 0, await wrongOption(), t0 + 1);
+        await engine.submit(pin, 'p2', 0, await wrongOption(), t0 + 1);
+        await engine.submit(pin, 'p3', 0, await wrongOption(), t0 + 1);
       } finally {
         clock.mockRestore();
       }
@@ -1950,7 +1966,7 @@ describe('GameEngine (characterization)', () => {
       await eventually(async () => counts().length === before + 2);
       expect(counts().at(-1)).toEqual({ answered: 3, total: 4 });
       // The last one in: everyone answered, its count goes out, then the reveal.
-      await engine.submit(pin, 'p4', 0, 'x', t0 + 1);
+      await engine.submit(pin, 'p4', 0, await wrongOption(), t0 + 1);
       await revealed();
       const reveal = room.findIndex(
         ([e, p]) => e === 'game:state' && (p as { state: string }).state === 'REVEAL',
@@ -1962,8 +1978,8 @@ describe('GameEngine (characterization)', () => {
     it('the host revealing early still sends the count that was waiting', async () => {
       const players = Object.fromEntries(['p1', 'p2', 'p3'].map((id, i) => [id, player(`P${i}`)]));
       const t0 = await startedAt(snapshotOf([question()]), players);
-      await engine.submit(pin, 'p1', 0, 'x', t0 + 1);
-      await engine.submit(pin, 'p2', 0, 'x', t0 + 1);
+      await engine.submit(pin, 'p1', 0, await wrongOption(), t0 + 1);
+      await engine.submit(pin, 'p2', 0, await wrongOption(), t0 + 1);
       await engine.reveal(pin, HOST);
       await revealed();
       const reveal = room.findIndex(

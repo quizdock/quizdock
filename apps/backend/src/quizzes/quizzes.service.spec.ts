@@ -371,6 +371,23 @@ describe('QuizzesService', () => {
                 { id: 'p3', text: null, media: null },
               ],
             },
+            {
+              orderIndex: 5,
+              prompt: 'Quelle capitale ?',
+              type: 'matching',
+              options: [
+                { id: 'C_1', text: 'France' },
+                { id: 'C_2', text: 'Italie' },
+              ],
+              interaction: {
+                choices: [
+                  { id: 'C_1', text: 'France' },
+                  { id: 'C_2', text: 'Italie' },
+                  { id: 'M_1', text: 'Rome' },
+                  { id: 'M_2', text: 'Paris' },
+                ],
+              },
+            },
           ],
         },
         playerResults: [
@@ -415,6 +432,13 @@ describe('QuizzesService', () => {
             pointsAwarded: 0,
             responseMs: 2500,
           },
+          {
+            orderIndex: 5,
+            answerValue: ['C_1 M_2', 'C_2 M_9'],
+            isCorrect: false,
+            pointsAwarded: 0,
+            responseMs: 2500,
+          },
         ],
       });
       const res = await service.sessionPlayerDetail(HOST, 'q1', 's1', 'pr1');
@@ -426,6 +450,8 @@ describe('QuizzesService', () => {
         prompt: 'Lesquels sont des chats ?',
         answer: 'Un chat roux, Un chat noir, #3',
       });
+      // A pair by both its sides; one the question does not have, as it was stored.
+      expect(res.answers[5].answer).toBe('France → Paris, C_2 M_9');
       expect(res.answers[0]).toMatchObject({
         prompt: 'Capitale ?',
         answer: 'Paris',
@@ -617,7 +643,7 @@ describe('QuizzesService', () => {
         makeQuiz({ title: 'Orig', questionCount: 1 } as unknown as Quiz),
       );
       prisma.step.findMany.mockResolvedValue([
-        questionStep({ id: 'a', options: [{ text: 'a', isCorrect: true }] }),
+        questionStep({ id: 'a', quizId: 'q1', options: [{ text: 'a', isCorrect: true }] }),
       ]);
       prisma.quiz.create.mockResolvedValue(makeQuiz({ id: 'copy' } as unknown as Quiz));
       await service.duplicate(OWNER, 'q1');

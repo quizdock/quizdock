@@ -13,9 +13,9 @@
       "culture",
       "france"
     ],
-    "revision": 10,
+    "revision": 11,
     "feedbackEnabled": true,
-    "cover": null
+    "cover": "media/eiffel-night.webp"
   },
   "steps": [
     {

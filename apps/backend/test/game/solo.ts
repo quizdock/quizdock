@@ -4,7 +4,10 @@ import { RedisService } from '../../src/redis/redis.service';
 import { SOLO_STARTS_MAX } from '../../src/game/solo-starts';
 import { type GameContext, nextEvent, settle, stateEvent } from '../game-harness';
 
-type QuestionStart = { startedAt: number; options: Array<{ id: string; text: string }> };
+type QuestionStart = {
+  startedAt: number;
+  interaction: { choices: Array<{ id: string; text: string }> };
+};
 type SoloStarted = { pin: string; sessionToken: string; playerId: string; nickname: string };
 
 /**
@@ -47,7 +50,7 @@ export function soloTests(ctx: GameContext): void {
     const podium = nextEvent<{ you?: { score: number } }>(host, 'game:podium');
     const ended = stateEvent(host, 'ENDED');
     await settle(Math.max(0, q.startedAt - Date.now()) + 50);
-    const paris = q.options.find((o) => o.text === 'Paris')!.id;
+    const paris = q.interaction.choices.find((o) => o.text === 'Paris')!.id;
     host.emit('player:submit', { pin: res.pin, questionIndex: 0, answer: paris });
     // No one clicks: the reveal, then the auto pace, lead to the podium.
     expect((await podium).you?.score).toBeGreaterThan(0);
@@ -111,6 +114,7 @@ export function soloTests(ctx: GameContext): void {
     });
 
     it('lists nothing, and lets no visitor in, while the instance lists none', async () => {
+      process.env = { ...env, SOLO_LISTING: 'unlisted' };
       expect(await listing()).toEqual({ listing: false, quizzes: [] });
       const guest = connect();
       expect(
@@ -121,8 +125,7 @@ export function soloTests(ctx: GameContext): void {
       });
     });
 
-    it('lists the quizzes offered, and a visitor plays one under a nickname', async () => {
-      process.env = { ...env, SOLO_LISTING: 'listed' };
+    it('lists the quizzes offered unless told otherwise, and a visitor plays one under a nickname', async () => {
       const { listing: on, quizzes } = await listing();
       expect(on).toBe(true);
       expect(quizzes.map((q) => q.id)).toEqual([offeredId]);
@@ -140,7 +143,6 @@ export function soloTests(ctx: GameContext): void {
     });
 
     it('counts the starts of an address', async () => {
-      process.env = { ...env, SOLO_LISTING: 'listed' };
       const guest = connect();
       for (let i = 0; i < SOLO_STARTS_MAX; i++) {
         const res = await guest.emitWithAck('solo:start', { quizId: offeredId, nickname: `P${i}` });

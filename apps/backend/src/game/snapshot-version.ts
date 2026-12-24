@@ -49,12 +49,16 @@ export interface ArchivedOption {
  */
 export interface ArchivedSnapshot {
   title?: string;
-  questions?: Array<{
-    orderIndex: number;
-    prompt: string;
-    type: string;
-    options?: ArchivedOption[];
-  }>;
+  questions?: ArchivedQuestion[];
+}
+
+export interface ArchivedQuestion {
+  orderIndex: number;
+  prompt: string;
+  type: string;
+  options?: ArchivedOption[];
+  /** What it was answered by: the names a match's pairs are made of. */
+  interaction?: { choices?: { id: string; text: string }[] };
 }
 
 /** The snapshot archived with a session; empty when the session kept none. */

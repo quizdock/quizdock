@@ -31,16 +31,17 @@ export function archiveTests(ctx: GameContext): void {
     const noticeP = new Promise<{ fullCapture: boolean }>((resolve) =>
       player.on('notice', (n) => resolve(n as never)),
     );
-    const qStart = new Promise<{ startedAt: number; options: Array<{ id: string; text: string }> }>(
-      (resolve) => player.on('question:start', (q) => resolve(q as never)),
-    );
+    const qStart = new Promise<{
+      startedAt: number;
+      interaction: { choices: Array<{ id: string; text: string }> };
+    }>((resolve) => player.on('question:start', (q) => resolve(q as never)));
     const revealP = new Promise((resolve) => player.on('question:reveal', resolve));
     await player.emitWithAck('player:join', { pin, nickname: 'Zoe' });
     expect((await noticeP).fullCapture).toBe(true);
 
     host.emit('host:start', { pin });
     const q = await qStart;
-    const parisId = q.options.find((o) => o.text === 'Paris')!.id;
+    const parisId = q.interaction.choices.find((o) => o.text === 'Paris')!.id;
     await new Promise((r) => setTimeout(r, Math.max(0, q.startedAt - Date.now()) + 50));
     player.emit('player:submit', { pin, questionIndex: 0, answer: parisId });
     await revealP;

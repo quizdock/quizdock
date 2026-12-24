@@ -667,6 +667,69 @@
         ]
       }
     },
+    "/api/v1/quizzes/{id}/qti": {
+      "get": {
+        "operationId": "QuizzesController_qtiReport",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QtiExportReportDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "quizzes"
+        ]
+      }
+    },
+    "/api/v1/quizzes/{id}/qti/export": {
+      "get": {
+        "operationId": "QuizzesController_qtiExport",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "QTI 3 content package (imsmanifest.xml, its items, its media)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "quizzes"
+        ]
+      }
+    },
     "/api/v1/quizzes/{id}/duplicate": {
       "post": {
         "operationId": "QuizzesController_duplicate",
@@ -3816,6 +3879,29 @@
           "whatsNewSeen": {
             "type": "string",
             "maxLength": 40
+          },
+          "lobby": {
+            "type": "object",
+            "properties": {
+              "defaultPresence": {
+                "type": "string",
+                "enum": [
+                  "room",
+                  "remote"
+                ]
+              },
+              "pickOwnName": {
+                "type": "boolean"
+              },
+              "audienceLanguage": {
+                "type": "string",
+                "maxLength": 10,
+                "pattern": "^$|^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+              },
+              "motion": {
+                "type": "boolean"
+              }
+            }
           }
         }
       },
@@ -3849,6 +3935,31 @@
           "whatsNewSeen": {
             "type": "string",
             "maxLength": 40,
+            "nullable": true
+          },
+          "lobby": {
+            "type": "object",
+            "properties": {
+              "defaultPresence": {
+                "type": "string",
+                "enum": [
+                  "room",
+                  "remote"
+                ]
+              },
+              "pickOwnName": {
+                "type": "boolean"
+              },
+              "audienceLanguage": {
+                "type": "string",
+                "maxLength": 10,
+                "pattern": "^$|^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+              },
+              "motion": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
             "nullable": true
           }
         },
@@ -4425,58 +4536,189 @@
             "nullable": true
           },
           "importReport": {
-            "type": "object",
-            "properties": {
-              "source": {
-                "type": "string",
-                "enum": [
-                  "kahoot"
-                ]
-              },
-              "converted": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
-              "incomplete": {
-                "type": "array",
-                "items": {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                }
-              },
-              "skipped": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "row": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "kahoot"
+                    ]
+                  },
+                  "converted": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "incomplete": {
+                    "type": "array",
+                    "items": {
                       "type": "integer",
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
-                    },
-                    "reason": {
-                      "type": "string",
-                      "enum": [
-                        "invalid_time",
-                        "formula",
-                        "invalid_content"
+                    }
+                  },
+                  "skipped": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "row": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "reason": {
+                          "type": "string",
+                          "enum": [
+                            "invalid_time",
+                            "formula",
+                            "invalid_content"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "row",
+                        "reason"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "source",
+                  "converted",
+                  "incomplete",
+                  "skipped"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "qti"
+                    ]
+                  },
+                  "converted": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "incomplete": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "simplified": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "question": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "prompt": {
+                          "type": "string"
+                        },
+                        "changes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "code": {
+                                "type": "string",
+                                "enum": [
+                                  "answer_worth",
+                                  "weights",
+                                  "order_share",
+                                  "pair_share",
+                                  "tolerance",
+                                  "grading"
+                                ]
+                              },
+                              "answer": {
+                                "type": "string"
+                              },
+                              "percent": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "code"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "question",
+                        "prompt",
+                        "changes"
                       ]
                     }
                   },
-                  "required": [
-                    "row",
-                    "reason"
-                  ]
-                }
+                  "left": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "reason": {
+                          "type": "string",
+                          "enum": [
+                            "formula",
+                            "table",
+                            "random",
+                            "sound_or_video",
+                            "picture",
+                            "media_missing",
+                            "unreadable",
+                            "interaction",
+                            "several",
+                            "no_question",
+                            "shared_text",
+                            "steps",
+                            "choices",
+                            "choice_pictures",
+                            "partial_order",
+                            "pairs",
+                            "no_answer",
+                            "too_long"
+                          ]
+                        },
+                        "interaction": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "reason"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "source",
+                  "converted",
+                  "incomplete",
+                  "simplified",
+                  "left"
+                ]
               }
-            },
-            "required": [
-              "source",
-              "converted",
-              "incomplete",
-              "skipped"
             ]
           },
           "importWarnings": {
@@ -4669,6 +4911,109 @@
           "slug"
         ]
       },
+      "QtiExportReportDto": {
+        "type": "object",
+        "properties": {
+          "questions": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "pictures": {
+            "type": "boolean"
+          },
+          "sounds": {
+            "type": "boolean"
+          },
+          "videos": {
+            "type": "boolean"
+          },
+          "explanations": {
+            "type": "boolean"
+          },
+          "incomplete": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "question": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "issues": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "question",
+                "issues"
+              ]
+            }
+          },
+          "stricter": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "question": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "reasons": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "closest",
+                      "typos"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "question",
+                "reasons"
+              ]
+            }
+          },
+          "slides": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "hints": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "fifties": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "theme": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "questions",
+          "pictures",
+          "sounds",
+          "videos",
+          "explanations",
+          "incomplete",
+          "stricter",
+          "slides",
+          "hints",
+          "fifties",
+          "theme"
+        ]
+      },
       "QuizDetailDto": {
         "type": "object",
         "properties": {
@@ -4803,6 +5148,7 @@
                     "text_input",
                     "numeric",
                     "ordering",
+                    "matching",
                     "poll",
                     "image_choice"
                   ]
@@ -5271,6 +5617,19 @@
                         "maximum": 9007199254740991,
                         "nullable": true
                       },
+                      "fields": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ]
+                        }
+                      },
                       "struck": {
                         "type": "boolean"
                       }
@@ -5285,6 +5644,7 @@
                       "shape",
                       "isCorrect",
                       "correctOrderIndex",
+                      "fields",
                       "struck"
                     ]
                   }
@@ -5308,6 +5668,19 @@
                       "id",
                       "text",
                       "normalized"
+                    ]
+                  }
+                },
+                "fields": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
                     ]
                   }
                 }
@@ -5339,7 +5712,8 @@
                 "numericTolerance",
                 "multiSelect",
                 "options",
-                "acceptedAnswers"
+                "acceptedAnswers",
+                "fields"
               ]
             }
           },
@@ -9621,6 +9995,7 @@
                     "text_input",
                     "numeric",
                     "ordering",
+                    "matching",
                     "poll",
                     "image_choice"
                   ]
@@ -10089,6 +10464,19 @@
                         "maximum": 9007199254740991,
                         "nullable": true
                       },
+                      "fields": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ]
+                        }
+                      },
                       "struck": {
                         "type": "boolean"
                       }
@@ -10103,6 +10491,7 @@
                       "shape",
                       "isCorrect",
                       "correctOrderIndex",
+                      "fields",
                       "struck"
                     ]
                   }
@@ -10126,6 +10515,19 @@
                       "id",
                       "text",
                       "normalized"
+                    ]
+                  }
+                },
+                "fields": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
                     ]
                   }
                 }
@@ -10157,7 +10559,8 @@
                 "numericTolerance",
                 "multiSelect",
                 "options",
-                "acceptedAnswers"
+                "acceptedAnswers",
+                "fields"
               ]
             }
           },
@@ -11021,6 +11424,7 @@
                     "text_input",
                     "numeric",
                     "ordering",
+                    "matching",
                     "poll",
                     "image_choice"
                   ]
@@ -11489,6 +11893,19 @@
                         "maximum": 9007199254740991,
                         "nullable": true
                       },
+                      "fields": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ]
+                        }
+                      },
                       "struck": {
                         "type": "boolean"
                       }
@@ -11503,6 +11920,7 @@
                       "shape",
                       "isCorrect",
                       "correctOrderIndex",
+                      "fields",
                       "struck"
                     ]
                   }
@@ -11526,6 +11944,19 @@
                       "id",
                       "text",
                       "normalized"
+                    ]
+                  }
+                },
+                "fields": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
                     ]
                   }
                 }
@@ -11557,7 +11988,8 @@
                 "numericTolerance",
                 "multiSelect",
                 "options",
-                "acceptedAnswers"
+                "acceptedAnswers",
+                "fields"
               ]
             }
           },
@@ -12269,6 +12701,7 @@
               "text_input",
               "numeric",
               "ordering",
+              "matching",
               "poll",
               "image_choice"
             ]
@@ -12744,6 +13177,20 @@
                   "minimum": 0,
                   "maximum": 9007199254740991
                 },
+                "fields": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  }
+                },
                 "struck": {
                   "type": "boolean"
                 }
@@ -12769,6 +13216,20 @@
               },
               "required": [
                 "text"
+              ]
+            }
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                {
+                  "type": "number"
+                }
               ]
             }
           }
@@ -12801,6 +13262,7 @@
               "text_input",
               "numeric",
               "ordering",
+              "matching",
               "poll",
               "image_choice"
             ]
@@ -13269,6 +13731,19 @@
                   "maximum": 9007199254740991,
                   "nullable": true
                 },
+                "fields": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  }
+                },
                 "struck": {
                   "type": "boolean"
                 }
@@ -13283,6 +13758,7 @@
                 "shape",
                 "isCorrect",
                 "correctOrderIndex",
+                "fields",
                 "struck"
               ]
             }
@@ -13306,6 +13782,19 @@
                 "id",
                 "text",
                 "normalized"
+              ]
+            }
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                }
               ]
             }
           }
@@ -13337,7 +13826,8 @@
           "numericTolerance",
           "multiSelect",
           "options",
-          "acceptedAnswers"
+          "acceptedAnswers",
+          "fields"
         ]
       },
       "ReorderQuestionsDto": {
@@ -13383,6 +13873,7 @@
               "text_input",
               "numeric",
               "ordering",
+              "matching",
               "poll",
               "image_choice"
             ]
@@ -13858,6 +14349,20 @@
                   "minimum": 0,
                   "maximum": 9007199254740991
                 },
+                "fields": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  }
+                },
                 "struck": {
                   "type": "boolean"
                 }
@@ -13883,6 +14388,20 @@
               },
               "required": [
                 "text"
+              ]
+            }
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                {
+                  "type": "number"
+                }
               ]
             }
           }

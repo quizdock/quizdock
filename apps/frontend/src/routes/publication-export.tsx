@@ -1,7 +1,7 @@
 import { SLUG_MAX_LENGTH, toSlug } from '@quiz-dock/contracts';
-import { AlertTriangle, Check, X } from 'lucide-react';
-import { type ReactNode, useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CheckRow } from '@/components/ui/check-row';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Input } from '@/components/ui/input';
 import { downloadFile } from '../api/download';
@@ -98,20 +98,20 @@ function Checklist({ report }: { report: PublicationReportDto }) {
     m.name ?? t(`publication.kind.${m.kind}`);
   return (
     <ul className="flex flex-col gap-2 text-sm">
-      <Row
-        ok={!has('not_ready')}
+      <CheckRow
+        state={has('not_ready') ? 'block' : 'ok'}
         label={has('not_ready') ? t('publication.check.notReady') : t('publication.check.ready')}
       >
         {has('not_ready') ? t('publication.fix.ready') : null}
-      </Row>
-      <Row
-        ok={!has('language')}
+      </CheckRow>
+      <CheckRow
+        state={has('language') ? 'block' : 'ok'}
         label={t('publication.check.language', {
           language: languageName(report.language, i18n.language),
         })}
       />
-      <Row
-        ok={!has('license')}
+      <CheckRow
+        state={has('license') ? 'block' : 'ok'}
         label={
           has('license')
             ? t('publication.check.noLicense')
@@ -119,9 +119,9 @@ function Checklist({ report }: { report: PublicationReportDto }) {
         }
       >
         {has('license') ? t('publication.fix.settings') : null}
-      </Row>
-      <Row
-        ok={!has('tags')}
+      </CheckRow>
+      <CheckRow
+        state={has('tags') ? 'block' : 'ok'}
         label={
           has('tags')
             ? t('publication.check.noTags')
@@ -129,9 +129,9 @@ function Checklist({ report }: { report: PublicationReportDto }) {
         }
       >
         {has('tags') ? t('publication.fix.settings') : null}
-      </Row>
-      <Row
-        ok={!has('too_large')}
+      </CheckRow>
+      <CheckRow
+        state={has('too_large') ? 'block' : 'ok'}
         label={t('publication.check.size', {
           size: megabytes(report.estimatedBytes, i18n.language),
           max: megabytes(report.maxBytes, i18n.language),
@@ -149,44 +149,23 @@ function Checklist({ report }: { report: PublicationReportDto }) {
             </ul>
           </>
         ) : null}
-      </Row>
+      </CheckRow>
       {uncredited ? (
-        <Row warn label={t('publication.check.uncredited', { count: uncredited.count ?? 0 })}>
+        <CheckRow
+          state="warn"
+          label={t('publication.check.uncredited', { count: uncredited.count ?? 0 })}
+        >
           {t('publication.fix.credit')}
           <ul className="mt-1 list-disc pl-5">
             {report.uncredited.map((m) => (
               <li key={m.id}>{mediaName(m)}</li>
             ))}
           </ul>
-        </Row>
+        </CheckRow>
       ) : (
-        <Row ok label={t('publication.check.credited')} />
+        <CheckRow state="ok" label={t('publication.check.credited')} />
       )}
     </ul>
-  );
-}
-
-function Row({
-  ok = false,
-  warn = false,
-  label,
-  children,
-}: {
-  ok?: boolean;
-  warn?: boolean;
-  label: string;
-  children?: ReactNode;
-}) {
-  const Icon = warn ? AlertTriangle : ok ? Check : X;
-  const tone = warn ? 'text-warning-text' : ok ? 'text-success-text' : 'text-destructive';
-  return (
-    <li className="flex gap-2">
-      <Icon className={`mt-0.5 size-4 shrink-0 ${tone}`} aria-hidden />
-      <div className="min-w-0">
-        <span className={ok ? undefined : 'font-medium'}>{label}</span>
-        {children ? <div className="text-muted-foreground text-xs">{children}</div> : null}
-      </div>
-    </li>
   );
 }
 
