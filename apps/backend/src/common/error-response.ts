@@ -17,6 +17,8 @@ import { uploadCeiling } from '../media/media.config';
 export interface ErrorBody {
   code: string;
   params?: Record<string, string | number>;
+  /** What an import left out, item by item, when nothing could come in (`import.qti_empty`). */
+  left?: unknown[];
   errors?: { field: string; code: string }[];
 }
 
@@ -40,7 +42,11 @@ function fromPayload(payload: unknown): ErrorBody {
     const o = payload as Record<string, unknown>;
     // Forme paramétrée : throw new BadRequestException({ code, params })
     if (typeof o.code === 'string') {
-      return { code: o.code, params: o.params as ErrorBody['params'] };
+      return {
+        code: o.code,
+        params: o.params as ErrorBody['params'],
+        ...(Array.isArray(o.left) ? { left: o.left } : {}),
+      };
     }
     // Forme Nest par défaut { statusCode, message, error } : le code voyage dans `message`.
     if (typeof o.message === 'string') return { code: o.message };

@@ -103,6 +103,9 @@
     "invalid_item": "Item {{item}} of the bundle is invalid ({{field}}).",
     "kahoot_template": "Use the original Kahoot spreadsheet template (.xlsx), with one sheet.",
     "kahoot_empty": "No valid questions found. Check row {{row}} and the Kahoot template.",
+    "qti_empty_one": "The question of this file cannot be imported.",
+    "qti_empty_other": "None of the {{count}} questions of this file can be imported.",
+    "qti_manifest": "No QTI 3 question was found in this package.",
     "file_too_large": "File too large to import (at most {{maxMb}} MB)."
   },
   "question": {

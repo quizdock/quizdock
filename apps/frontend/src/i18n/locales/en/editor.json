@@ -796,6 +796,63 @@
       "invalid_time": "a time limit outside {{min}}–{{max}} seconds",
       "formula": "formulas are not read",
       "invalid_content": "a text too long for QuizDock"
+    },
+    "qti": {
+      "imported_one": "1 question imported from “{{file}}”.",
+      "imported_other": "{{count}} questions imported from “{{file}}”.",
+      "simplified_one": "1 question to check: its grading was simplified",
+      "simplified_other": "{{count}} questions to check: their grading was simplified",
+      "question": "Question {{number}} · {{prompt}}",
+      "dropped": "Feedback given answer by answer is not brought over, and choices to shuffle were shuffled once. Time and points are those of a new question.",
+      "left_one": "1 question not imported",
+      "left_other": "{{count}} questions not imported",
+      "changes": {
+        "answer_worth": "“{{answer}}” was worth {{percent}} % of the points: it is now worth all of them.",
+        "weights": "The answers were not all worth the same: each right one now counts alike.",
+        "order_share": "An order partly right was counted another way.",
+        "tolerance": "The margin accepted could not be kept exactly: check it.",
+        "grading": "Its grading could not be read: only its right answer was kept."
+      },
+      "reasons": {
+        "formula": "a mathematical formula",
+        "table": "a table",
+        "random": "values drawn at random each time",
+        "sound_or_video": "a sound or a video",
+        "picture": "several pictures, or one of a format QuizDock does not take",
+        "media_missing": "a picture missing from the file",
+        "unreadable": "not a QTI 3 question the engine can read",
+        "interaction": "a way to answer QuizDock does not have",
+        "several": "several questions in one",
+        "no_question": "nothing to answer",
+        "shared_text": "a text shared with other questions",
+        "steps": "a question in several steps",
+        "choices": "fewer than {{min}} choices, or more than {{max}}",
+        "choice_pictures": "answers mixing words and pictures, or other than 2 or 4 pictures",
+        "partial_order": "only some of the choices to put in order",
+        "no_answer": "no right answer given",
+        "too_long": "a text too long for QuizDock"
+      },
+      "interactions": {
+        "associate": "pairs to make",
+        "drawing": "a drawing",
+        "endAttempt": "a button to press",
+        "extendedText": "a long answer to write",
+        "gapMatch": "words to place in a text",
+        "graphicAssociate": "areas of a picture to link",
+        "graphicGapMatch": "items to place on a picture",
+        "graphicOrder": "areas of a picture to put in order",
+        "hotspot": "an area to pick on a picture",
+        "hottext": "words to pick in a text",
+        "inlineChoice": "a choice within a sentence",
+        "match": "two lists to match",
+        "media": "a recording to play",
+        "portableCustom": "another tool’s own interaction",
+        "positionObject": "an object to place on a picture",
+        "selectPoint": "a point to place on a picture",
+        "slider": "a slider",
+        "textEntry": "an answer of a kind QuizDock does not take",
+        "upload": "a file to send"
+      }
     }
   },
   "quizTimeline": {
