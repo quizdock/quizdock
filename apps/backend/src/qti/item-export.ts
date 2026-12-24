@@ -63,7 +63,11 @@ export function exportItem(from: ItemToExport): string | null {
   root.attributes['xml:lang'] = language;
   const body = childNamed(root, 'qti-item-body')!;
   body.children = bodyOf(body, from);
-  const title = body.children.map(plainText).join(' ').replace(/\s+/g, ' ').trim();
+  const title = blocksOf(question.prompt, from.pictureSrc)
+    .map(plainText)
+    .join(' ')
+    .replace(/\s+/g, ' ')
+    .trim();
   root.attributes.title = title ? [...title].slice(0, TITLE_MAX).join('') : question.id;
 
   if (caps.fields.has('acceptedAnswers')) acceptTexts(root, question.acceptedAnswers);
