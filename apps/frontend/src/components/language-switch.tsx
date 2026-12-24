@@ -4,5 +4,6 @@ export function LanguageMenuRow() {
 }
 
 export function LanguageButton(_props: { className?: string }) {
+  void _props;
   return null;
 }
