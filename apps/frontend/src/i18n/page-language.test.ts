@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import './index';
 
-describe('the page language', () => {
-  it("is the instance's, not the one index.html carries", () => {
-    // Tests pin the instance to French (resolveLang).
-    expect(document.documentElement.lang).toBe('fr');
+describe('the OUST page language', () => {
+  it('always starts in English and left-to-right', () => {
+    expect(document.documentElement.lang).toBe('en');
+    expect(document.documentElement.dir).toBe('ltr');
   });
 });
