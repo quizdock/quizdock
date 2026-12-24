@@ -9,7 +9,7 @@ services:
     region: frankfurt
     plan: starter
     healthCheckPath: /health/ready
-    preDeployCommand: node_modules/.bin/prisma migrate deploy
+    preDeployCommand: /nodejs/bin/node node_modules/prisma/build/index.js migrate deploy
     disk:
       name: oust-quiz-dock-data
       mountPath: /data
