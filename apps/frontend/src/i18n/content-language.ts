@@ -6,6 +6,7 @@ const files = import.meta.glob<{ default: Record<string, unknown> }>('./locales/
 
 /** OUST quizzes and every audience screen use English, regardless of source metadata. */
 export function contentLang(_tag: string): AppLang {
+  void _tag;
   return 'en';
 }
 
@@ -17,6 +18,7 @@ export async function loadNamespace(_lang: AppLang, ns: Namespace): Promise<void
 }
 
 export function useContentT(_language: string | undefined, ns: Namespace) {
+  void _language;
   const { t } = useTranslation(ns);
   return t;
 }
