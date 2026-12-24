@@ -6,16 +6,12 @@ describe('supportedLngs', () => {
     vi.resetModules();
   });
 
-  it('offers the released languages only, by default', async () => {
+  it('ships English only, including translation staging builds', async () => {
     const { supportedLngs } = await import('./languages');
-    expect(supportedLngs).toContain('fr');
-    expect(supportedLngs).not.toContain('et');
-  });
-
-  it('offers the locales in progress too on a translation staging', async () => {
+    expect(supportedLngs).toEqual(['en']);
     vi.stubEnv('VITE_LOCALES_IN_PROGRESS', 'all');
-    const { supportedLngs } = await import('./languages');
-    expect(supportedLngs).toContain('fr');
-    expect(supportedLngs).toContain('et');
+    vi.resetModules();
+    const staged = await import('./languages');
+    expect(staged.supportedLngs).toEqual(['en']);
   });
 });
