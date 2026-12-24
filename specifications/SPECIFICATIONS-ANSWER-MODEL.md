@@ -341,6 +341,56 @@ operators taken away.
 
 **Left out**: a new interaction (lot 5), QTI 1.2, importing a test's sections and rules, a question bank.
 
+## 8 quinquies. Lot 5: the match, from the editor to the game (plan, to validate)
+
+The first type QuizDock did not have. It proves the model: one entry per registry, and what the plan below adds around
+it (the storage of a new type, its way back, its bundle).
+
+**The question.** `matching`: 2 to 6 pairs, a text on the left, its text on the right. Each left goes with one right.
+The participants see the right column mixed.
+
+- **Graded by pair** (`map_response`), or all or nothing, as an ordering: *partial* is the default here, one wrong pair
+  always bringing a second one.
+- **Left out for now**: pictures in a pair, extra texts on the right, two lefts for one right. QTI says them all; a
+  later release can.
+- No 50:50: there is no wrong option to strike. The hint works as elsewhere.
+
+**Where each fact lives**
+
+| Fact | Home |
+|---|---|
+| Both texts of each pair, the key, the grading, the order of the right column | the item |
+| A pair's colour and shape | `answer_option`, one row per pair, its left text beside as for every type |
+
+- **The right column is mixed when the item is written**, once, and never in the right order: every screen then shows
+  the same one, and the live messages say nothing of the key.
+- **No column is added.** The item is the only home of the right texts: a `matching` question without its item cannot be
+  rebuilt from its rows, so the application never empties it.
+
+**On the way back** (ROLLBACK §3): an older release does not know the type. The migration's `down.sql` makes the question a
+slide with its prompt, and keeps its type and its item in ghost columns; an upgrade again gives the question back. To
+check first: what an older release shows of an archived session that played one.
+
+**The bundle rises to version 12** for a quiz that has a match, and stays at the version it needs for the others: an
+older instance refuses the first and still reads the rest. The JSON Schema, the format guide and the MCP brief
+follow.
+
+**On the screens** (a mock compares two ways of answering on a phone): the projection shows both columns, the left in the
+answers' colours; the reveal puts each right beside its left, in its colour, with how many found that pair.
+
+**Steps**, on one branch: the type shows in the editor as soon as it exists, so nothing is merged before 5c.
+
+| Step | Contents |
+|---|---|
+| 5a | Contracts and server: the type, its item written and read, the migration and its way back, the history's words |
+| 5b | Live screens: the phone's control, the projection, the console, the reveal |
+| 5c | Editor: the pairs, the preview; bundle version 12, schema and guides |
+| 5d | Import: a QTI match of one to one, 6 pairs at most, becomes one. The export has nothing to add |
+
+**Proof expected**: a match written in the editor, played on real screens, archived, exported in both formats and imported
+again; the eight types unchanged; the rollback check with a match in the data; and the list of the files touched, to
+see what a new interaction really costs.
+
 ## 9. Lots
 
 | Lot | Contents |
@@ -351,7 +401,7 @@ operators taken away.
 | 2 | **Done** (2026-12-23, §8 bis). Storage: the item as the source of truth, the migration and its `down.sql`; the credit in `answer_log`; bundle and snapshot versions |
 | 3 | **Done** (2026-12-23, §8 ter). Live contract: the safe view at the start, answers by response declaration, the reveal and the distribution by response; screens keyed by interaction |
 | 4 | **Done** (2026-12-24, §8 quater). Editor: fields by interaction; QTI package import and export |
-| 5 | A first new interaction end to end (match or hotspot), from the prototype |
+| 5 | **Planned** (§8 quinquies, to validate). A first new interaction end to end: the match |
 | Later | Interactions brought by plugins as PCIs (SPECIFICATIONS-PLUGINS) |
 
 **Libraries reviewed** (2026-12-22): Citolab `qti-components` (certified player, GPL-3.0: excluded, QuizDock is MIT);
