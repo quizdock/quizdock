@@ -9,11 +9,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/xxxxx-man99999/Quiz-dock-OUST-Version/releases"><img alt="Release" src="https://img.shields.io/github/v/release/quizdock/quizdock?logo=github&color=6f42c1" /></a>
-  <a href="https://github.com/xxxxx-man99999/Quiz-dock-OUST-Version/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/quizdock/quizdock/ci.yml?branch=main&logo=github&label=CI" /></a>
-  <a href="https://github.com/xxxxx-man99999/Quiz-dock-OUST-Version/actions/workflows/security.yml"><img alt="Security" src="https://img.shields.io/github/actions/workflow/status/quizdock/quizdock/security.yml?branch=main&logo=github&label=security" /></a>
+  <a href="https://github.com/xxxxx-man99999/Quiz-dock-OUST-Version/releases"><img alt="Release" src="https://img.shields.io/github/v/release/xxxxx-man99999/Quiz-dock-OUST-Version?logo=github&color=6f42c1" /></a>
+  <a href="https://github.com/xxxxx-man99999/Quiz-dock-OUST-Version/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/xxxxx-man99999/Quiz-dock-OUST-Version/ci.yml?branch=main&logo=github&label=CI" /></a>
+  <a href="https://github.com/xxxxx-man99999/Quiz-dock-OUST-Version/actions/workflows/security.yml"><img alt="Security" src="https://img.shields.io/github/actions/workflow/status/xxxxx-man99999/Quiz-dock-OUST-Version/security.yml?branch=main&logo=github&label=security" /></a>
   <a href="https://hub.docker.com/r/fchaussin/quizdock"><img alt="Docker pulls" src="https://img.shields.io/docker/pulls/fchaussin/quizdock?logo=docker&logoColor=white&label=pulls" /></a>
-  <a href="https://github.com/xxxxx-man99999/Quiz-dock-OUST-Version/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/quizdock/quizdock?color=blue" /></a>
+  <a href="https://github.com/xxxxx-man99999/Quiz-dock-OUST-Version/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/xxxxx-man99999/Quiz-dock-OUST-Version?color=blue" /></a>
 </p>
 
 <p align="center">
@@ -51,7 +51,7 @@ database. The product, its uses and its documentation are on
 - **Video and audio.** Media in questions and slides, converted in the browser, started on
   the server's clock; remote participants get them on their own device.
   [More](https://quizdock.github.io/media/)
-- **Open source, MIT.** Docker images for amd64 and arm64, fifteen interface languages.
+- **OUST English edition.** University branding, English-only interface and cloud-hosted services.
 
 ## Cloud deployment
 
