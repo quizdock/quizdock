@@ -176,9 +176,12 @@ Contributors changing the bundle schema or a content schema run
   hint's; single, multiple and picture choices only. The answers it strikes carry
   `struck: true`: wrong ones, at least one, never every wrong one.
 - `matching` (version 12): a question whose options go in pairs, 2 to 6 — each
-  option's `text` and, in `match`, the one it goes with in the second list, no text
-  said twice in its list. The pairs are written in the right order: the second list
-  is mixed at import.
+  option's `text` and, in `fields.match`, the one it goes with in the second list, no
+  text said twice in its list. The pairs are written in the right order: the second
+  list is mixed at import.
+- `fields` (version 12): what one kind of question alone has, by name, on an option or
+  on the question — texts (Markdown) or numbers. `match` is the only one today. A field
+  the question's type does not have is refused.
 - A step's `background` (version 8): its background as one object — `image` (a
   media path) or `gradient`, `textTone`, and how it is laid: `mode` (`watermark`
   centred, `cover` filling the screen, `contain` whole on its `color`, `pattern`

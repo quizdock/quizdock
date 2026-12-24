@@ -7,7 +7,7 @@
 > It refines the step types of [SPECIFICATIONS-STEP-MODEL.md](./SPECIFICATIONS-STEP-MODEL.md) §3 and answers its
 > open question §11 (where third-party code may run).
 
-Status: **draft** (2026-12-23). Direction validated. Lots 0 to 5 done: every question is stored, graded and played
+Status: **draft** (2026-12-23). Direction validated. Lots 0 to 6 done: every question is stored, graded and played
 from its QTI item, through the adapter ([docs/qti.md](../docs/qti.md), with the conformance matrix).
 
 ---
@@ -402,9 +402,9 @@ export accepted by the official schemas; the eight other types write the same ro
 generated questions; the rollback check undoes the migration and brings the questions back; of twelve public match
 items, the one that goes one to one with texts alone is imported, the others left with their reason.
 
-## 8 sexies. Lot 6: an interaction's own fields (proposed)
+## 8 sexies. Lot 6: an interaction's own fields (done)
 
-The match showed what is left closed: its one field of its own, the text on the right, is written by hand in seventeen
+The match showed what was left closed: its one field of its own, the text on the right, was written by hand in seventeen
 files between the form and the item. An interaction must be able to declare its fields once, with nothing to change on
 their way. The match is the first case; nothing changes on a screen.
 
@@ -431,14 +431,14 @@ the server, the bundle.
 - A field the interaction does not declare is refused, never dropped in silence.
 - **The match's text moves there too**, in the bundle as well: `"match": "Paris"` becomes `"fields": { "match": "Paris" }`.
   A name of its own at the top for QuizDock's interactions, and `fields` for the others, would be two paths, the second
-  one never used by QuizDock. **It costs nothing until a release has written version 12**: the last one stops at 11.
+  one never used by QuizDock. It was free to change: no release had written version 12 yet.
 - **The item stays their only home**: no column, no migration, and the same item for the same question as today.
 - **What the interaction settles by itself** (the mixed order of the right column) is not a field: its preset sets it when
   the question is written, and neither the API nor the bundle shows it.
 
-**What moves to the interaction's own entry**, tested by name elsewhere today:
+**What moved to the interaction's own entry**, tested by name elsewhere before:
 
-| Today | Then |
+| Before | Now |
 |---|---|
 | The right column mixed in `question-data.ts` | its preset |
 | A match's texts put in order, and its best score counted, in `item-export.ts` | its preset; the size of the item's key |
@@ -463,6 +463,9 @@ moved into modules of their own (the next step), and an import still refuses a t
   editor's form, sent, stored, exported and imported, played on the phone and the projection, graded, revealed. Today's
   test covers the server only, with shared fields. The closed list of types is widened for the test alone.
 - **A guard**: the name of an own field is found only in its interaction's entries.
+- **Found on the way**: the live messages carried an interaction's choices and nothing else, so a cursor's bounds would
+  never have reached a phone. An interaction's view now holds its QTI element's other attributes (`settings`), read from
+  the safe XML; today's types have none, and their messages are the same.
 - The nine types write the same rows, items and errors as before on generated questions (the match's mixed order fixed for
   the comparison).
 - The match's screens and editor are the same, looked at again in both modes, on a phone too.
@@ -478,7 +481,7 @@ moved into modules of their own (the next step), and an import still refuses a t
 | 3 | **Done** (2026-12-23, §8 ter). Live contract: the safe view at the start, answers by response declaration, the reveal and the distribution by response; screens keyed by interaction |
 | 4 | **Done** (2026-12-24, §8 quater). Editor: fields by interaction; QTI package import and export |
 | 5 | **Done** (§8 quinquies). A first new interaction end to end: the match |
-| 6 | **Proposed** (§8 sexies). An interaction's own fields, declared once |
+| 6 | **Done** (§8 sexies). An interaction's own fields, declared once |
 | Later | Interactions brought by plugins as PCIs (SPECIFICATIONS-PLUGINS) |
 
 **Libraries reviewed** (2026-12-22): Citolab `qti-components` (certified player, GPL-3.0: excluded, QuizDock is MIT);
