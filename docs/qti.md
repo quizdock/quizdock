@@ -15,7 +15,7 @@ words, its choices and its key there, and a game grades on it. The bundle holds 
 | `packages/contracts/src/qti.ts` | the adapter's types: `QtiRuntime` (`validate`, `read`, `candidateView`, `correctResponses`, `score`), `CandidateItem`, `QtiScore`, `QtiIssue`, `QtiResponseValue` |
 | `apps/backend/src/qti/qti-runtime.ts` | `qtiRuntime`: the engine QuizDock grades with |
 | `apps/backend/src/qti/qflowlearn-runtime.ts` | its implementation, **the only file that imports the library** |
-| `apps/backend/src/qti/preset-item.ts` | the presets: a question type written as its item (`writePreset`) and read back (`readPreset`) |
+| `apps/backend/src/qti/preset-item.ts` | the presets: a question type written as its item (`writePreset`) and read back (`readPreset`), each interaction's own part in `apps/backend/src/interactions/` |
 | `apps/backend/src/qti/question-item.ts` | what a preset is written from: a game's frozen question (`questionItem`) or a question's rows (`itemQuestionOf`); an answer as the item's response (`responseOf`) |
 | `apps/backend/src/qti/quizdock-operators.ts` | QuizDock's custom operators and its text rules (normalising, typos) |
 | `apps/backend/src/steps/step-item.ts` | a stored question read from its item (`withItem`), its item written from its rows (`itemOfRows`) |
@@ -159,7 +159,7 @@ as the same questions, those with a sound or a video aside, which the import doe
 
 The *Import* button, the operator's CLI and the administration take a QTI package (a zip with its
 `imsmanifest.xml`, at its root or one folder down) or a lone item (`.xml`), in QTI 3, 2.2 or 2.1. `quizzes/portable/qti-package.ts` opens it:
-the items in the order of its test, then the others in the manifest's. `qti/item-import.ts` reads each one into an
+the items in the order of its test, then the others in the manifest's. `qti/item-import.ts` reads each one, by its interaction, into an
 ordinary question; it is then edited, exported and played like any other, and nothing of the original item is kept.
 
 - **QTI 2.1 and 2.2 are brought to QTI 3 first** (`qti/qti2.ts`): the elements and attributes are renamed, the
@@ -234,15 +234,19 @@ its own, is in the item's `text`.
 
 **An interaction is declared once in each place that knows it**, by its QTI name:
 
-| Where | Says |
-|---|---|
-| `steps/interactions.ts` (contracts) | the fields of a question it reads, those it alone has, what a draft may not hold, what is missing to play it |
-| `qti/preset-item.ts` (backend) | how it is written as an item and read back, what it settles by itself (the order of a match's second side) |
-| `routes/interaction-model.ts`, `routes/interaction-editors.tsx` (frontend) | what the form sends and previews; its fields |
-| `game/live-interactions.tsx` (frontend) | the phone's control and the reveal |
+| Where | Its folder or file | Says |
+|---|---|---|
+| Contracts | `packages/contracts/src/interactions/<name>.ts` | the fields of a question it reads, those it alone has, what a draft may not hold, what is missing to play it; its types of question |
+| Server | `apps/backend/src/interactions/<name>/` | how it is written as an item and read back, what it settles by itself (the order of a match's second side), how another tool's item is imported, its lines of the format's guide |
+| Screens | `apps/frontend/src/interactions/<name>/screens.tsx` | the phone's control, the answers, the reveal; how a saved question reads in a list or a preview; its types' icon and hue |
+| Editor | `apps/frontend/src/interactions/<name>/editor.tsx` | its fields in the question's form, what is sent of them, what a new question starts with |
+
+The four lists that hold them (`index.ts` on the first two sides, `screens.tsx`, `editor.ts`) go through the functions
+that register one more. The phone loads the screens at once and never the editor: a test follows its imports.
 
 The rest asks which fields a question has (`capabilitiesOf(type).fields`), never the interaction's name: guard tests
-refuse it on both sides.
+refuse it out of its folders, on both sides. Its texts are the application's, under the type's name
+(`questionType.matching`), so that Weblate has them with the others; a test checks that no type misses one.
 
 **A field an interaction alone has** (a match's other side) is declared with it, in its `own`: its name, whether an
 option or the question holds it, a kind (`text`, Markdown, or `number`), its limits. Its value goes by name in
@@ -251,12 +255,12 @@ only home. No file on the way knows its name, which the guard tests check too. T
 (`isCorrect`, `correctOrderIndex`, `acceptedAnswers`, the number) keep their own places.
 
 A type declared by the tests alone, a cursor with its two bounds (`new-interaction` specs, on both sides), goes this way
-from the editor's form to the stored item, the bundle, the phone and the reveal. Its text and its icon would still be
-QuizDock's, and the list of types is closed: the tests widen it for themselves.
+from the editor's form to the stored item, the bundle, the import, the phone and the reveal, by its four entries. Its
+texts would still be QuizDock's, and the list of types is closed: the tests widen it for themselves.
 
-**On the screens**, a question is drawn from its `interaction`, never from its type. `game/live-interactions.tsx`
+**On the screens**, a question is drawn from its `interaction`, never from its type. `interactions/screens.tsx`
 (frontend) holds one entry per QTI kind (`choice`, `order`, `match`, `textEntry`): the phone's control, the answers while the
 question runs, the reveal on each screen. A kind without an entry (a hotspot) says on every screen that it
 is not supported, and the game goes on. *N found it* and each choice's
 share count people, from the reveal's `tally`: with several right answers, the shares may add up to more than 100 %. The editor's previews
-build the same payload from the question being written (`interaction-model.ts`).
+build the same payload from the question being written (`read.live` of its screens).
