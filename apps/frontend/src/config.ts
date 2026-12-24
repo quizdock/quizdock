@@ -45,7 +45,7 @@ export interface AppConfig {
 }
 
 const DEFAULTS: AppConfig = {
-  appName: 'QuizDock',
+  appName: 'OUST Quiz Dock',
   overrideCssUrl: '/branding/override.css',
   lang: 'en',
 };
@@ -59,6 +59,8 @@ declare global {
 export const appConfig: AppConfig = {
   ...DEFAULTS,
   ...(typeof window !== 'undefined' ? window.__APP_CONFIG__ : undefined),
+  // This university deployment is English-only, regardless of runtime environment settings.
+  lang: 'en',
 };
 
 /** Raccourci du nom d'app (le plus utilisé). */
