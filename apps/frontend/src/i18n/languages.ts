@@ -11,6 +11,8 @@ export type Namespace = (typeof namespaces)[number];
 export const supportedLngs = ['en'] as const;
 
 export function languageName(_tag: string, _interfaceLang: string): string {
+  void _tag;
+  void _interfaceLang;
   return 'English';
 }
 
@@ -19,5 +21,6 @@ export function resolveLang(): AppLang {
 }
 
 export function nativeName(_tag: string): string {
+  void _tag;
   return 'English';
 }
