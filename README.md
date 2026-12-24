@@ -136,8 +136,8 @@ administration. [Administration](https://quizdock.github.io/docs/admin/overview/
   separate projection and control windows; manual or automatic pacing.
 - **A real quiz builder** — the steps beside the open one, its preview and its fields side
   by side on a wide screen, a click on the preview to edit what it shows, a new step picked
-  by type and layout from one dialog; eight question types (single/multi choice, true-false,
-  text, numeric, reorder, poll, and image choice — pictures as the answers), images with
+  by type and layout from one dialog; nine question types (single/multi choice, true-false,
+  text, numeric, reorder, matching, poll, and image choice — pictures as the answers), images with
   alternative text, Markdown everywhere, content
   slides between questions, backgrounds, answer explanations at the reveal. Each step's
   media are laid out on a timeline drawn to scale (or as a list), and the whole quiz's on

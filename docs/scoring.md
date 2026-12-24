@@ -24,6 +24,7 @@ below apply to that credit.
 | single choice, true/false | right option = full credit | — |
 | multiple choice | all or nothing: the ticked set must match exactly | `partial`: `(right ticks − wrong ticks) / right answers`, never below 0 |
 | ordering | all or nothing: every element in place | `partial`: share of elements at the right position |
+| matching | all or nothing: every pair right | `partial` (a new question's default): share of right pairs |
 | text input | exact match after normalisation (case, accents, spaces) | `lenient`: Levenshtein distance to an accepted answer: none allowed up to 3 characters, ≤ 1 up to 5, ≤ 2 beyond |
 | numeric | within `numericTolerance` of the target | `closest`: see below |
 | poll | never scored | — |

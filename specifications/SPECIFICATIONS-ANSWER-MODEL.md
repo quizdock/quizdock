@@ -341,7 +341,7 @@ operators taken away.
 
 **Left out**: a new interaction (lot 5), QTI 1.2, importing a test's sections and rules, a question bank.
 
-## 8 quinquies. Lot 5: the match, from the editor to the game (plan, to validate)
+## 8 quinquies. Lot 5: the match, from the editor to the game (done)
 
 The first type QuizDock did not have. It proves the model: one entry per registry, and what the plan below adds around
 it (the storage of a new type, its way back, its bundle).
@@ -362,16 +362,17 @@ The participants see the right column mixed.
 | Both texts of each pair, the key, the grading, the order of the right column | the item |
 | A pair's colour and shape | `answer_option`, one row per pair, its left text beside as for every type |
 
-- **The right column is mixed when the item is written**, once, and never in the right order: every screen then shows
-  the same one, and the live messages say nothing of the key.
+- **The right column is mixed when the item is written**, once: every screen then shows the same one, and the live
+  messages say nothing of the key. Never each in front of its own, except between two pairs: always crossed would tell
+  the answer.
 - **No column is added.** The item is the only home of the right texts: a `matching` question without its item cannot be
   rebuilt from its rows, so the application never empties it.
 
 **On the way back** (ROLLBACK §3): an older release does not know the type. The migration's `down.sql` makes the question a
-slide with its prompt, and keeps its type and its item in ghost columns; an upgrade again gives the question back. To
-check first: what an older release shows of an archived session that played one.
+slide with its prompt, and keeps its type and its item in ghost columns; an upgrade again gives the question back. An archived session that played one keeps its figures there; the detail of
+a participant's answers shows a match's by its raw names until the upgrade.
 
-**The bundle rises to version 12** for a quiz that has a match, and stays at the version it needs for the others: an
+**The bundle rises to version 12** for a quiz that has a match, as items or as steps, and stays at the version it needs for the others: an
 older instance refuses the first and still reads the rest. The JSON Schema, the format guide and the MCP brief
 follow.
 
@@ -385,11 +386,21 @@ answers' colours; the reveal puts each right beside its left, in its colour, wit
 | 5a | Contracts and server: the type, its item written and read, the migration and its way back, the history's words |
 | 5b | Live screens: the phone's control, the projection, the console, the reveal |
 | 5c | Editor: the pairs, the preview; bundle version 12, schema and guides |
-| 5d | Import: a QTI match of one to one, 6 pairs at most, becomes one. The export has nothing to add |
+| 5d | Import: a QTI match of one to one, 6 pairs at most, becomes one. The export, thought to have nothing to add, wrote a match's texts in the wrong place |
 
-**Proof expected**: a match written in the editor, played on real screens, archived, exported in both formats and imported
-again; the eight types unchanged; the rollback check with a match in the data; and the list of the files touched, to
-see what a new interaction really costs.
+**Beside the plan**: an answer partly right says so on the phone, no longer *Missed*, for every type that gives a part of
+the points; the title of an exported item is its question alone.
+
+**What a new interaction cost.** One entry in each registry (the type, the interaction, its preset, the live screens,
+the editor's model and fields), as expected. Beside them, what no registry holds: the option's new field on its way
+from the form to the item (the contract, the API's shapes, the bundle), the format's version and its guide, the
+migration, an icon, a colour, the texts. A plugin that adds an interaction with fields of its own meets the same list:
+the field has to become generic first.
+
+**Proof**: a match written in the editor, played on real screens, exported in both formats and imported again; its
+export accepted by the official schemas; the eight other types write the same rows and items as before on 6,000
+generated questions; the rollback check undoes the migration and brings the questions back; of twelve public match
+items, the one that goes one to one with texts alone is imported, the others left with their reason.
 
 ## 9. Lots
 
@@ -401,7 +412,7 @@ see what a new interaction really costs.
 | 2 | **Done** (2026-12-23, §8 bis). Storage: the item as the source of truth, the migration and its `down.sql`; the credit in `answer_log`; bundle and snapshot versions |
 | 3 | **Done** (2026-12-23, §8 ter). Live contract: the safe view at the start, answers by response declaration, the reveal and the distribution by response; screens keyed by interaction |
 | 4 | **Done** (2026-12-24, §8 quater). Editor: fields by interaction; QTI package import and export |
-| 5 | **Planned** (§8 quinquies, to validate). A first new interaction end to end: the match |
+| 5 | **Done** (§8 quinquies). A first new interaction end to end: the match |
 | Later | Interactions brought by plugins as PCIs (SPECIFICATIONS-PLUGINS) |
 
 **Libraries reviewed** (2026-12-22): Citolab `qti-components` (certified player, GPL-3.0: excluded, QuizDock is MIT);
