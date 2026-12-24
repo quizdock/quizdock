@@ -1,10 +1,49 @@
-/*
- * White-label override stylesheet. Empty by default, and **optional**: with no
- * file here the app simply loads no override.
- *
- * Replaceable without a rebuild by mounting the branding folder (the path depends
- * on the setup: `/usr/share/nginx/html/branding` behind the split frontend image,
- * `/app/client/branding` in the single image).
- *
- * Loaded last in index.html, so it can override any style.
- */
+/* OUST visual identity: deep teal, academic gold and clean white. */
+:root {
+  --oust-teal: #0b514c;
+  --oust-teal-dark: #073b38;
+  --oust-gold: #c5a65a;
+  --oust-gold-soft: #f3ecd9;
+  --look-primary: #0b514c;
+  --look-primary-foreground: #ffffff;
+  --link-light: #0b625b;
+  --look-radius: 0.75rem;
+  --background: #fbfcfa;
+  --foreground: #172c2a;
+  --card: #ffffff;
+  --card-foreground: #172c2a;
+  --primary: #0b514c;
+  --primary-foreground: #ffffff;
+  --ring: #c5a65a;
+  --main-action: #0b625b;
+  --success-text: #17634f;
+  --border: #dce5e1;
+  --input: #8da39d;
+  --link: #0b625b;
+}
+.dark {
+  --background: #102321;
+  --foreground: #f5f7f5;
+  --card: #18312e;
+  --card-foreground: #f5f7f5;
+  --primary: #2d8b7e;
+  --primary-foreground: #ffffff;
+  --ring: #d5b96e;
+  --border: #31504b;
+  --input: #78918a;
+  --link: #e0c77e;
+  --link-dark: #e0c77e;
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: var(--background);
+  letter-spacing: -0.01em;
+}
+button, [role="button"] { transition: background-color .18s ease, border-color .18s ease, transform .18s ease; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid #c5a65a !important;
+  outline-offset: 2px;
+}
+.qd-logo { object-fit: contain; }
+::selection { background: #c5a65a55; color: #073b38; }
