@@ -259,7 +259,7 @@ export function QuestionForm({
   );
   const issuesAt = (field: string) => issuesFor(issues, field);
 
-  // Colour and shape are a pair fixed by position (red ▲, blue ◆, yellow ●, green ■):
+  // Colour and shape are a pair fixed by position (`OPTION_ORDER`):
   // nothing to choose, and removing an option re-flows the ones after it.
   // The places in the right order stay 1 to n, whatever was added or removed.
   const setOptions = (next: OptionValue[]) => {

@@ -212,7 +212,7 @@
     },
     "confetti": "confetti",
     "confettiLabel": "Confetti for the participants who found the answer",
-    "motionHint": "The lobby's Animations switch and each device's reduced motion always win.",
+    "motionHint": "The lobby's Animated transitions switch and each device's reduced motion always win.",
     "accessibility": "Accessibility",
     "checksMet": "{{met}} of {{total}} checks met",
     "accessibilityHint": "Measured on the theme's colours, never declared. An accessible theme carries the badge in the library and the quiz settings; the others carry nothing. A projector shows colours its own way: these are guides, nothing is blocked.",

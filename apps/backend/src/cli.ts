@@ -33,7 +33,7 @@ Usage: qd <command> [options]      (in the container; = node dist/cli.js)
   quiz:export <id> <file.zip|->
                     Write the quiz as a bundle (quiz.json + media/), "-" = stdout
   quiz:import <file|-> <sub|email>
-                    Create a draft from a bundle (zip or quiz.json), "-" = stdin
+                    Create a draft from a bundle, a Kahoot sheet or a QTI package, "-" = stdin
   quiz:validate <file|->
                     Validate text-only quiz.json without writing anything
   mcp [--user=<sub|email>]

@@ -395,7 +395,7 @@ export const SETTINGS = {
   LOBBY_LISTING: define({
     key: 'LOBBY_LISTING',
     description:
-      'Whether the home page lists the open lobbies under the PIN field, joined in one click: `listed`, handy on a private instance. Each lobby opened from then on is listed; its host takes it off the list, or puts it back, at any time, from the console’s header. A lobby closed to newcomers is not listed. `unlisted`: a lobby is reached by its PIN, link or QR code only. `listed` in the `:standalone` image.',
+      'Whether the home page lists the open lobbies under the PIN field, joined in one click: `listed`, handy on a private instance. Each lobby opened from then on is listed; its host takes it off the list, or puts it back, at any time, from the console’s participants column. A lobby closed to newcomers is not listed. `unlisted`: a lobby is reached by its PIN, link or QR code only. `listed` in the `:standalone` image.',
     category: 'access',
     criticality: 'C3',
     schema: oneOf(['unlisted', 'listed'] as const, (raw) => raw.trim().toLowerCase()),
@@ -941,7 +941,7 @@ export const SETTINGS = {
   LIVE_MOTION: define({
     key: 'LIVE_MOTION',
     description:
-      'Transitions between steps on the projection and the phones, as a new lobby starts: the previous background fades out, the step comes in, the standings slide. `off` for old projectors or low-end devices. The host switches it for their lobby at any time (console, *Animations*); a device asking the system to reduce motion keeps fades only.',
+      'Transitions between steps on the projection and the phones, as a new lobby starts: the previous background fades out, the step comes in, the standings slide. `off` for old projectors or low-end devices. The host switches it for their lobby at any time (console, *Animated transitions*); a device asking the system to reduce motion keeps fades only.',
     category: 'pace',
     criticality: 'C4',
     schema: oneOf(['on', 'off'] as const, (raw) => raw.trim().toLowerCase()),

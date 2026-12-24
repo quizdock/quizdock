@@ -728,11 +728,11 @@
   },
   "questionTypeHelp": {
     "single_choice": "One correct answer among 2 to 8 choices. Points scale with speed, plus a streak bonus.",
-    "multiple_choice": "Several correct answers; the participant ticks then submits. All or nothing: the ticked set must match exactly.",
+    "multiple_choice": "Several correct answers; the participant ticks then submits.",
     "true_false": "Two fixed choices, one correct. The fastest to play.",
     "text_input": "The participant types the answer. Matched against the accepted answers ignoring case, accents and extra spaces.",
     "numeric": "The participant enters a number; correct when within ± tolerance of the target.",
-    "ordering": "The participant sorts the choices into the order set by the positions (#). All or nothing.",
+    "ordering": "The participant sorts the choices into the order set by the positions (#).",
     "matching": "Two lists whose items go in pairs, 2 to 6: a country and its capital. The participant sees the second list mixed, and pairs them.",
     "poll": "Opinion only: no correct answer, no points; the distribution is shown at the reveal.",
     "image_choice": "The answers are pictures, 2 or 4, each with its colour and shape. One right picture, or several when set; scored like a single or multiple choice."
