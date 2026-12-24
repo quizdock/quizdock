@@ -451,6 +451,7 @@
       "fifty": "50:50"
     },
     "add": "Add an element",
+    "addShort": "Element",
     "clear": "Clear the timeline",
     "clearAll": "Clear all",
     "questionSettings": "The question's flow",
