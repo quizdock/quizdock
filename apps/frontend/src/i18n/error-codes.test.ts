@@ -8,11 +8,11 @@ import errors from './locales/en/errors.json';
 const root = resolve(process.cwd(), '../..');
 const sources = ['apps/backend/src', 'packages/contracts/src'].map((dir) => join(root, dir));
 
-/** Every `.ts` file under a folder, tests left out. */
+/** Every `.ts` file under a folder, tests and what they are made of (`testing/`) left out. */
 function tsFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
-    if (statSync(path).isDirectory()) return tsFiles(path);
+    if (statSync(path).isDirectory()) return name === 'testing' ? [] : tsFiles(path);
     return /\.ts$/.test(name) && !/\.(spec|test)\.ts$/.test(name) ? [path] : [];
   });
 }
