@@ -58,73 +58,59 @@ describe('no backend code tests a question type’s name', () => {
 });
 
 /**
- * An interaction is said once, where its questions are written as items and read back
- * (SPECIFICATIONS-ANSWER-MODEL §8 quater); the rest asks which fields it has a use for.
+ * All that a side knows of an interaction is in its own folder, `interactions/`
+ * (SPECIFICATIONS-ANSWER-MODEL §8 septies), its own fields' names included: the rest asks its
+ * registries, or which fields a question has.
  */
-describe('no backend code tests an interaction’s name', () => {
+describe('no backend code names an interaction, nor its own fields', () => {
   const contracts = resolve(process.cwd(), '../../packages/contracts/src');
   const root = resolve(process.cwd(), 'src');
   const names = interactions
     .all()
     .map((d) => d.name)
     .join('|');
-  const TESTED = new RegExp(`(?:[!=]==?\\s*'(?:${names})'|case\\s+'(?:${names})'\\s*:)`);
-
-  it('knows the interactions it looks for', () => {
-    expect(names).toBe('choice|order|match|textEntry');
-    expect(TESTED.test(`if (caps.interaction === 'order') {`)).toBe(true);
-    expect(TESTED.test(`case 'choice':`)).toBe(true);
-    expect(TESTED.test(`caps.fields.has('isCorrect')`)).toBe(false);
-  });
-
-  it('it asks its fields or its registries instead, the contracts too', () => {
-    const found = [root, contracts].flatMap((dir) =>
-      sources(dir).flatMap((file) =>
-        readFileSync(file, 'utf8')
-          .split('\n')
-          .flatMap((line, i) => (TESTED.test(line) ? [`${relative(dir, file)}:${i + 1}`] : [])),
-      ),
-    );
-    expect(found).toEqual([]);
-  });
-});
-
-/**
- * A field an interaction alone has is declared with it and carried by name in `fields`
- * (SPECIFICATIONS-ANSWER-MODEL §8 sexies): where the interaction is said knows the name,
- * nothing on the way does.
- */
-describe('no backend code names an interaction’s own field', () => {
-  const root = resolve(process.cwd(), 'src');
-  const names = interactions
+  const own = interactions
     .all()
     .flatMap((d) => (d.own ?? []).map((f) => f.name))
     .join('|');
-  // Read, given or listed; not a method called (`text.match(…)`), nor a word of a longer key.
+  // An interaction's name, whatever it is for; a field read, given or listed, which is not a
+  // method called (`text.match(…)`) nor a word of a longer key.
   const NAMED = new RegExp(
-    `\\.(?:${names})\\b(?!\\()|(?<![\\w'-])(?:${names})\\??\\s*:|'(?:${names})'`,
+    `'(?:${names}|${own})'|\\.(?:${own})\\b(?!\\()|(?<![\\w'-])(?:${own})\\??\\s*:`,
   );
-  /** Where an interaction is said, and the format's guide, which speaks to authors. */
-  const SAID = ['qti/item-import.ts', 'qti/preset-item.ts', 'quizzes/portable/bundle-guide.ts'];
 
   it('knows the names it looks for', () => {
-    expect(names).toBe('match');
-    for (const line of ['o.match?.text', 'match: o.other,', `fields.has('match')`]) {
+    expect([names, own]).toEqual(['choice|order|match|textEntry', 'match']);
+    for (const line of [
+      `if (caps.interaction === 'order') {`,
+      `case 'choice':`,
+      'o.match?.text',
+      'match: o.other,',
+    ]) {
       expect(NAMED.test(line)).toBe(true);
     }
-    for (const line of ['xml.match(TAG)', `'match-max',`, 'fields: o.fields,']) {
+    for (const line of [
+      `caps.fields.has('isCorrect')`,
+      'xml.match(TAG)',
+      `'match-max',`,
+      'fields: o.fields,',
+    ]) {
       expect(NAMED.test(line)).toBe(false);
     }
   });
 
-  it('it carries them by what is declared', () => {
-    const found = sources(root)
-      .filter((file) => !SAID.includes(relative(root, file)))
-      .flatMap((file) =>
-        readFileSync(file, 'utf8')
-          .split('\n')
-          .flatMap((line, i) => (NAMED.test(line) ? [`${relative(root, file)}:${i + 1}`] : [])),
-      );
+  it('they are in its folder alone, in the contracts too', () => {
+    const found = [root, contracts].flatMap((dir) =>
+      sources(dir)
+        .filter((file) => !relative(dir, file).startsWith('interactions/'))
+        .flatMap((file) =>
+          readFileSync(file, 'utf8')
+            .split('\n')
+            .flatMap((line, i) =>
+              NAMED.test(line) ? [`${relative(dir, file)}:${i + 1} ${line.trim()}`] : [],
+            ),
+        ),
+    );
     expect(found).toEqual([]);
   });
 });

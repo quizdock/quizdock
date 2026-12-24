@@ -5,7 +5,8 @@ import { ulid } from 'ulid';
 import { fromBundle } from '../quizzes/portable/quiz-bundle';
 import { parseBundle } from '../quizzes/portable/step-bundle';
 import { loadSamples } from '../quizzes/samples/samples';
-import { type ItemOption, type ItemQuestion, readPreset, writePreset } from './preset-item';
+import type { ItemOption, ItemQuestion } from './item-xml';
+import { readPreset, writePreset } from './preset-item';
 import { itemMediaId, itemQuestionOf, type ItemRows } from './question-item';
 import { qtiRuntime } from './qti-runtime';
 

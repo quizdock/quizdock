@@ -1,6 +1,7 @@
 import { capabilitiesOf } from '@quiz-dock/contracts';
 import { blocksOf, inlineOf, type PictureSrc } from './markdown-html';
-import { cleanText, type ItemQuestion, writePreset } from './preset-item';
+import { cleanText, type ItemQuestion } from './item-xml';
+import { writePreset } from './preset-item';
 import {
   childNamed,
   descendants,

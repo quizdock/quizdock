@@ -4,12 +4,8 @@ import { strFromU8 } from 'fflate';
 import { posix } from 'node:path';
 import { setImmediate } from 'node:timers/promises';
 import { questionContentSchema, questionIssues } from '../../questions/dto/question-content.schema';
-import {
-  importItem,
-  type ImportedItem,
-  type QtiChange,
-  type QtiLeftReason,
-} from '../../qti/item-import';
+import { importItem } from '../../qti/item-import';
+import type { ImportedItem, QtiChange, QtiLeftReason } from '../../qti/item-reader';
 import type { ItemPicture } from '../../qti/item-markdown';
 import { isQti1, isQti2, toQti3 } from '../../qti/qti2';
 import {

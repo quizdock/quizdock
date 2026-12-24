@@ -45,13 +45,9 @@ import { Notice } from '@/components/ui/notice';
 import {
   type FormValues,
   INCOMPLETE_IN_READY,
-  type OptionValue,
-  PAIRS,
   type QType,
   buildPayload,
   initialValues,
-  newOption,
-  rankPlaces,
   scoringOf,
   useQuestionFormApi,
   withDefaults,
@@ -62,13 +58,14 @@ import {
   QuestionFlowSection,
 } from './question-timeline-section';
 import type { PreviewStep } from './step-view';
-import { interactionEditor } from './interaction-editors';
+import { fixedOptionsOf, interactionEditor } from '../interactions/editor';
+import { newOption, type OptionValue, PAIRS, rankPlaces } from '../interactions/option-values';
 import { PromptImageNotice } from './prompt-image-notice';
 import { LivePreview } from './question-live-preview';
 import { StepFormFrame, useStepForm } from './step-form';
 import { ROOMY_QUERY } from './step-layout';
 import { QuestionLayoutField } from './question-layout-field';
-import { capsOf, fixedOptionsOf, severalRightIsSet } from '@/steps/step-caps';
+import { capsOf, severalRightIsSet } from '@/steps/step-caps';
 import { QuestionTypeIcon, questionTypeColor } from '@/lib/question-type-icon';
 import { type StepPreset, StepTypeModal } from './step-type-modal';
 import type { EditTarget } from '../game/editable';

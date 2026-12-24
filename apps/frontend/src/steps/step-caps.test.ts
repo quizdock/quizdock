@@ -2,7 +2,8 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { OPTION_TYPES, QUESTION_TYPES, stepTypes } from '@quiz-dock/contracts';
 import { describe, expect, it } from 'vitest';
-import { capsOf, fixedOptionsOf, severalRightIsSet } from './step-caps';
+import { fixedOptionsOf } from '../interactions/editor';
+import { capsOf, severalRightIsSet } from './step-caps';
 
 describe('what a step offers, read by the screens and the editor (SPECIFICATIONS-STEP-MODEL §3)', () => {
   const CASES = QUESTION_TYPES.flatMap((type) =>

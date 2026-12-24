@@ -1,6 +1,6 @@
 import { OptionColor, OptionShape, QuestionType, type Scoring } from '@quiz-dock/contracts';
 import type { AnswerValue, SnapshotOption, SnapshotQuestion } from '../game/game.types';
-import { RESPONSE } from './preset-item';
+import { RESPONSE } from './item-xml';
 import { questionItem, responseOf, storedItem } from './question-item';
 import { qtiRuntime } from './qti-runtime';
 

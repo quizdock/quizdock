@@ -1,4 +1,5 @@
-import { type ImportedItem, importItem } from './item-import';
+import { importItem } from './item-import';
+import type { ImportedItem } from './item-reader';
 import { writePreset } from './preset-item';
 import { qtiRuntime } from './qti-runtime';
 

@@ -16,7 +16,7 @@ export const takesSeveral = (i: LiveInteraction): boolean => i.cardinality !== '
 
 /** Its answers are pictures alone: they are shown large, and the question has none of its own. */
 export const answersArePictures = (i: LiveInteraction): boolean =>
-  i.kind === 'choice' && i.choices.length > 0 && i.choices.every((c) => c.picture && !c.text);
+  countsEachChoice(i) && i.choices.length > 0 && i.choices.every((c) => c.picture && !c.text);
 
 /**
  * The right choices, to mark among the others. None for an order, whose choices are all

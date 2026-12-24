@@ -1,7 +1,7 @@
 import { createZodDto } from 'nestjs-zod';
 import { BUILTIN_THEMES } from '@quiz-dock/contracts';
 import { z } from 'zod';
-import { QTI_CHANGES, QTI_LEFT_REASONS } from '../../qti/item-import';
+import { QTI_CHANGES, QTI_LEFT_REASONS } from '../../qti/item-reader';
 import { KAHOOT_SKIP_REASONS } from '../portable/kahoot-spreadsheet';
 
 /** Représentation d'un quiz exposée par l'API (§2.2). */

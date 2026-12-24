@@ -7,13 +7,15 @@ import {
 import type { SnapshotQuestion } from '../game/game.types';
 import { liveOf } from '../game/live-question';
 import { questionAnswers } from '../questions/question-data';
-import { readPreset, registerPreset } from './preset-item';
+import { serverInteraction, registerServerInteraction } from '../interactions';
+import { importItem } from './item-import';
+import { readPreset } from './preset-item';
 import { qtiRuntime } from './qti-runtime';
 import { registerSlider, SLIDER } from './testing/slider';
 
 /**
- * What a new interaction costs (SPECIFICATIONS-ANSWER-MODEL §8 sexies): its entry in each
- * registry, its own fields declared there, and nothing else. A cursor on a scale, declared
+ * What a new interaction costs (SPECIFICATIONS-ANSWER-MODEL §8 septies): one entry in the
+ * contracts and one on the server, its own fields declared there, and nothing else. A cursor on a scale, declared
  * for the tests alone, goes from a question's fields to its stored item, and to the game's
  * grading. `new-interaction.db.spec.ts` takes it through the database and the files.
  */
@@ -95,9 +97,25 @@ describe('an interaction no file knows', () => {
     expect(qtiRuntime.score(item!, { RESPONSE: 41 }).credit).toBe(0);
   });
 
-  it('is said once in each registry', () => {
-    expect(() => registerPreset('slider', { write: () => null, read: () => ({}) })).toThrow(
-      /already has a preset/,
+  it('is read from another tool’s item', () => {
+    const { item } = questionAnswers('01AAAAAAAAAAAAAAAAAAAAAAAA', question());
+    const read = importItem(item!);
+    expect(read).toMatchObject({
+      imported: {
+        question: {
+          type: SLIDER,
+          prompt: 'How full?',
+          numericValue: 40,
+          fields: { lower: 10, upper: 100 },
+        },
+        changes: [],
+      },
+    });
+  });
+
+  it('is said once', () => {
+    expect(() => registerServerInteraction(serverInteraction('slider')!)).toThrow(
+      /already registered/,
     );
   });
 });

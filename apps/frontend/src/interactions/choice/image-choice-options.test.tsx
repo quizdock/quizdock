@@ -6,12 +6,12 @@ import { ImageChoiceOptions, type ImageOptionValue } from './image-choice-option
 
 // Each answer's description comes back when the test says so, in any order.
 const pending = new Map<string, (alt: string | null) => void>();
-vi.mock('../api/generated/media/media', () => ({
+vi.mock('../../api/generated/media/media', () => ({
   mediaControllerDescribe: (id: string) =>
     new Promise((resolve) => pending.set(id, (alt) => resolve({ data: { id, alt } }))),
 }));
 // The picker: a button that hands back a picture, as the library does after its round trip.
-vi.mock('./media-upload', () => ({
+vi.mock('../../routes/media-upload', () => ({
   MediaUpload: ({ onChange, value }: { onChange: (id: string) => void; value: string | null }) => (
     <button type="button" data-value={value ?? ''} onClick={() => onChange(`pic-${Math.random()}`)}>
       pick

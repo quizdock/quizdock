@@ -105,7 +105,7 @@ export const TIME_LIMIT_S = { min: 5, max: 240, default: 20 } as const;
  */
 export const QUESTION_TYPE_INFO = Object.fromEntries(
   QUESTION_TYPES.map((type) => [type, stepTypes.get(type)!.defaults]),
-) as unknown as Record<QuestionTypeName, { timeLimitS: number; icon: string; scoring?: Scoring }>;
+) as unknown as Record<QuestionTypeName, { timeLimitS: number; scoring?: Scoring }>;
 
 /** The answer time a new question of each type starts from (see {@link QUESTION_TYPE_INFO}). */
 export const TIME_LIMIT_BY_TYPE = Object.fromEntries(

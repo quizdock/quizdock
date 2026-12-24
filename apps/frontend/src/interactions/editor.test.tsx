@@ -5,8 +5,13 @@ import { describe, expect, it } from 'vitest';
 import { capsOf } from '@/steps/step-caps';
 import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 import fr from '../i18n/locales/fr/editor.json';
-import { interactionEditor, registerInteractionEditor } from './interaction-editors';
-import { type FormValues, type QuestionFormApi, initialValues } from './question-form-model';
+import {
+  type FormValues,
+  type QuestionFormApi,
+  initialValues,
+} from '../routes/question-form-model';
+import { interactionEditor, registerInteractionEditor } from './editor';
+import { interactionScreens } from './screens';
 
 const stored = (over: Record<string, unknown> = {}) =>
   ({
@@ -29,16 +34,16 @@ function formOf(over: Partial<FormValues> = {}) {
 }
 const summary = (q: QuizDetailDtoQuestionsItem) => {
   const caps = capsOf(q);
-  const { Summary } = interactionEditor(caps.interaction);
+  const { Summary } = interactionScreens(caps.interaction).read;
   return Summary ? render(<Summary question={q} caps={caps} />).container : null;
 };
 const stage = (q: QuizDetailDtoQuestionsItem) => {
   const caps = capsOf(q);
-  const { Stage } = interactionEditor(caps.interaction);
+  const { Stage } = interactionScreens(caps.interaction).read;
   return Stage ? render(<Stage question={q} caps={caps} />).container : null;
 };
 
-describe('an interaction’s components in the editor (SPECIFICATIONS-ANSWER-MODEL §8 quater)', () => {
+describe('an interaction’s components in the editor (SPECIFICATIONS-ANSWER-MODEL §8 septies)', () => {
   it('every interaction a type is answered by has its fields in the form', () => {
     const unknown = interactionEditor('acme.locate');
     for (const d of stepTypes.all()) {
@@ -48,8 +53,7 @@ describe('an interaction’s components in the editor (SPECIFICATIONS-ANSWER-MOD
     // An interaction from elsewhere has nothing of its own to fill or to show.
     const Fields = unknown.Fields as unknown as ComponentType;
     expect(render(<Fields />).container.innerHTML).toBe('');
-    expect(unknown.Summary).toBeUndefined();
-    expect(unknown.Stage).toBeUndefined();
+    expect(unknown.payload({} as never, {} as never, () => false)).toEqual({});
   });
 
   it('a type that picks or orders without options of its own has none to write', () => {

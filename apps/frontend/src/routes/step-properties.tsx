@@ -9,8 +9,7 @@ import type { QuizDetailDtoQuestionsItem, QuizDetailDtoSlidesItem } from '../api
 import { ShapeIcon } from '@/components/shape-icon';
 import { mediaUrl } from '@/lib/media-url';
 import { capsOf } from '@/steps/step-caps';
-import { interactionEditor } from './interaction-editors';
-import { interactionModel } from './interaction-model';
+import { interactionScreens } from '../interactions/screens';
 import { PropertyRow as Row } from './property-row';
 import { formatSeconds } from '@/lib/format';
 
@@ -24,9 +23,9 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
   const media = q.media;
   // The wrong answers greyed, when the question has right ones (not a poll, not an order).
   const caps = capsOf(q);
-  const model = interactionModel(caps.interaction);
-  const { Summary } = interactionEditor(caps.interaction);
-  const markWrong = model.marksWrong && q.options.some((o) => o.isCorrect);
+  const { read } = interactionScreens(caps.interaction);
+  const { Summary } = read;
+  const markWrong = read.marksWrong && q.options.some((o) => o.isCorrect);
   // The types that have a scoring variant name theirs; the others have none to show.
   const scoringLabel = t(`questionForm.scoring.${q.type}.${q.scoring}`, { defaultValue: '' });
   return (
@@ -39,11 +38,11 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
       </Row>
 
       {q.options.length > 0 ? (
-        <Row label={t(model.legend ?? 'questionForm.optionsLegend')}>
+        <Row label={t(read.legend ?? 'questionForm.optionsLegend')}>
           <ul className="flex flex-col gap-1">
             {[...q.options]
               .sort((a, b) =>
-                model.ranked
+                read.ranked
                   ? (a.correctOrderIndex ?? 0) - (b.correctOrderIndex ?? 0)
                   : a.orderIndex - b.orderIndex,
               )
@@ -67,7 +66,7 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
                       style={{ aspectRatio: TILE_RATIO }}
                     />
                   ) : null}
-                  {model.ranked && o.correctOrderIndex != null ? (
+                  {read.ranked && o.correctOrderIndex != null ? (
                     <span className="text-muted-foreground tabular-nums">
                       {o.correctOrderIndex + 1}.
                     </span>
@@ -80,7 +79,7 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
                     )}
                   >
                     {o.text || o.alt || t('preview.optionFallback', { index: o.orderIndex + 1 })}
-                    {model.after?.(o)}
+                    {read.after?.(o)}
                   </span>
                   {o.isCorrect ? (
                     <span className="text-success-text flex items-center gap-1 text-xs">
@@ -91,7 +90,7 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
                 </li>
               ))}
           </ul>
-          {model.ranked ? (
+          {read.ranked ? (
             <span className="text-muted-foreground mt-1 block text-xs">
               {t('readOnly.props.orderShown')}
             </span>
