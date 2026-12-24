@@ -36,6 +36,11 @@ every language, then the style of each one. It extends the vocabulary ratified i
   things, free here. Never a shop's word (fr _boutique_, _magasin_): nothing is sold.
 - **scoring** is how an answer earns points; **points** (standard, double, fixed)
   the amount.
+- **Short labels**: a key ending in `Short` is the button's or the chip's text where room is
+  scarce. One word where the language allows it, and never what the icon beside it says
+  already: next to a +, `timeline.addShort` is _Element_ (fr _Élément_), not _Add_. The full
+  sentence is its neighbour (`timeline.add`), said in the tooltip and to screen readers. A
+  longer one is cut with an ellipsis on a phone.
 - **Variables and tags**: keep `{{variables}}` and `<tags>` exactly as written, and
   move them wherever the grammar needs them. Fill every plural form Weblate shows.
 - **No code shows**: error codes (`quiz.not_found`…) are translated in `errors`.

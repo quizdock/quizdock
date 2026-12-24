@@ -123,7 +123,8 @@ export function StepTimeline({
           className={
             fill
               ? cn(PANE_TITLE, 'mr-1')
-              : 'text-muted-foreground mr-1 font-semibold tracking-wider uppercase'
+              : // The smallest phones have no room for it: the section keeps its name.
+                'text-muted-foreground mr-1 font-semibold tracking-wider uppercase max-[23rem]:sr-only'
           }
         >
           {t('timeline.legend')}
@@ -162,12 +163,12 @@ export function StepTimeline({
           </Chip>
         )}
         {edit ? (
-          <span className="ml-auto flex items-center gap-0.5">
+          <span className="ml-auto flex min-w-0 items-center gap-0.5">
             {edit.view ? (
               <span
                 role="group"
                 aria-label={t('timeline.view.label')}
-                className="mr-1 inline-flex gap-0.5 rounded-md border p-0.5"
+                className="mr-1 inline-flex shrink-0 gap-0.5 rounded-md border p-0.5"
               >
                 {(['timeline', 'list'] as const).map((v) => {
                   const ViewIcon = v === 'timeline' ? GanttChart : List;
@@ -183,7 +184,8 @@ export function StepTimeline({
                       )}
                     >
                       <ViewIcon aria-hidden />
-                      {t(`timeline.view.${v}`)}
+                      {/* On a phone, its icon says it: the row's room goes to the actions. */}
+                      <span className="max-sm:sr-only">{t(`timeline.view.${v}`)}</span>
                     </button>
                   );
                 })}
@@ -214,7 +216,8 @@ export function StepTimeline({
             {tools ? null : (
               <Tool
                 icon={<Plus />}
-                label={t('timeline.add')}
+                label={t('timeline.addShort')}
+                tip={t('timeline.add')}
                 onClick={edit.onAdd}
                 accent
                 labelled
@@ -369,7 +372,8 @@ export function StepTimeline({
               ) : null}
               <Tool
                 icon={<Plus />}
-                label={t('timeline.add')}
+                label={t('timeline.addShort')}
+                tip={t('timeline.add')}
                 onClick={edit.onAdd}
                 accent
                 labelled
@@ -444,7 +448,7 @@ function Chip({
   onClick?: () => void;
 }) {
   const className = cn(
-    'rounded-full border px-2 py-px',
+    'rounded-full border px-2 py-px whitespace-nowrap',
     tone === 'warning' && 'border-warning text-warning-text',
     onClick && 'hover:bg-accent',
   );
@@ -491,7 +495,9 @@ function Tool({
       aria-disabled={disabled || undefined}
       className={cn(
         'text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring grid h-6 place-items-center rounded focus-visible:ring-2 focus-visible:outline-none [&_svg]:size-4',
-        labelled ? 'flex items-center gap-1 px-2 text-xs font-medium' : 'size-6',
+        labelled
+          ? 'flex min-w-0 items-center gap-1 px-2 text-xs font-medium [&_svg]:shrink-0'
+          : 'size-6 shrink-0',
         disabled && 'cursor-not-allowed opacity-50 hover:bg-transparent',
         accent &&
           'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground ml-0.5',
@@ -499,10 +505,17 @@ function Tool({
       onClick={disabled ? undefined : onClick}
     >
       {icon}
-      {labelled ? label : null}
+      {/* One word, cut where a narrow screen has no room for it: its name says the whole. */}
+      {labelled ? <span className="truncate">{label}</span> : null}
     </button>
   );
-  return labelled && !tip ? button : <Tooltip label={tip ?? label}>{button}</Tooltip>;
+  return labelled && !tip ? (
+    button
+  ) : (
+    <Tooltip label={tip ?? label} className={labelled ? 'min-w-0' : 'shrink-0'}>
+      {button}
+    </Tooltip>
+  );
 }
 
 /** A channel's row: its colour behind the icon and the lane alike. */
