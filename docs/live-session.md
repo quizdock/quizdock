@@ -33,7 +33,7 @@ a rating after a deletion is refused.
 ## A solo game
 
 A host may play a quiz alone (`solo:start { quizId }`, the same quizzes as
-`host:create`). With `SOLO_LISTING=listed`, a quiz its owner offers
+`host:create`). Unless `SOLO_LISTING=unlisted`, a quiz its owner offers
 (`quiz.solo_listed`, ready, with a question) is listed on the home page
 (`GET /games/solo`) and anyone who may join a lobby plays it alone
 (`solo:start { quizId, nickname }`): the room is the owner's, open access under

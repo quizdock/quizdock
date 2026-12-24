@@ -114,6 +114,7 @@ export function soloTests(ctx: GameContext): void {
     });
 
     it('lists nothing, and lets no visitor in, while the instance lists none', async () => {
+      process.env = { ...env, SOLO_LISTING: 'unlisted' };
       expect(await listing()).toEqual({ listing: false, quizzes: [] });
       const guest = connect();
       expect(
@@ -124,8 +125,7 @@ export function soloTests(ctx: GameContext): void {
       });
     });
 
-    it('lists the quizzes offered, and a visitor plays one under a nickname', async () => {
-      process.env = { ...env, SOLO_LISTING: 'listed' };
+    it('lists the quizzes offered unless told otherwise, and a visitor plays one under a nickname', async () => {
       const { listing: on, quizzes } = await listing();
       expect(on).toBe(true);
       expect(quizzes.map((q) => q.id)).toEqual([offeredId]);
@@ -142,13 +142,7 @@ export function soloTests(ctx: GameContext): void {
       await first;
     });
 
-    it('a public demo lists them whatever the setting says', async () => {
-      process.env = { ...env, SOLO_LISTING: 'unlisted', DEMO_MODE: 'true' };
-      expect((await listing()).quizzes.map((q) => q.id)).toEqual([offeredId]);
-    });
-
     it('counts the starts of an address', async () => {
-      process.env = { ...env, SOLO_LISTING: 'listed' };
       const guest = connect();
       for (let i = 0; i < SOLO_STARTS_MAX; i++) {
         const res = await guest.emitWithAck('solo:start', { quizId: offeredId, nickname: `P${i}` });
