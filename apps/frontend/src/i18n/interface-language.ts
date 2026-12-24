@@ -1,9 +1,9 @@
 import i18next from 'i18next';
 import { useEffect, useSyncExternalStore } from 'react';
-import { namespaces } from './languages';
 
 /** The OUST edition keeps every interface and audience screen in English. */
 export async function setInterfaceLanguage(_tag: string | null): Promise<void> {
+  void _tag;
   if (i18next.language !== 'en') await i18next.changeLanguage('en');
   if (typeof document !== 'undefined') {
     document.documentElement.lang = 'en';
@@ -24,6 +24,7 @@ const tell = (tag: string | null) => {
 
 /** Kept as a compatibility hook for existing game screens; room language is ignored. */
 export function useAudienceLanguage(tag: string | null | undefined, _overridable = false): void {
+  void _overridable;
   useEffect(() => {
     tell(tag ?? null);
     return () => tell(null);
@@ -32,6 +33,7 @@ export function useAudienceLanguage(tag: string | null | undefined, _overridable
 
 /** Every route is forced to English, irrespective of account or room preferences. */
 export function useInterfaceLanguage(_personal: string | null): void {
+  void _personal;
   useSyncExternalStore(subscribe, () => audienceTag);
   useEffect(() => {
     void setInterfaceLanguage(null);
