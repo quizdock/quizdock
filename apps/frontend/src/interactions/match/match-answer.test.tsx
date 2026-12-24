@@ -7,9 +7,9 @@ import {
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import i18n from '../i18n';
-import { interactionOf, revealed } from '../test/live';
-import { AnswerControl, Answers, PhoneReveal, RoomReveal } from './live-interactions';
+import i18n from '../../i18n';
+import { interactionOf, revealed } from '../../test/live';
+import { AnswerControl, Answers, PhoneReveal, RoomReveal } from '../screens';
 
 const COLORS = [OptionColor.Green, OptionColor.Red, OptionColor.Blue];
 const SHAPES = [OptionShape.Square, OptionShape.Triangle, OptionShape.Diamond];

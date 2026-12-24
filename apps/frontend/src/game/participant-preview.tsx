@@ -16,7 +16,7 @@ import { OpeningCountdown } from './opening-countdown';
 import { PhoneHint } from './phone-hint';
 import { useQuestionClock } from './use-countdown';
 import type { GameView } from './use-game-session';
-import { Answers, RevealAnswer } from './live-interactions';
+import { Answers, RevealAnswer } from '../interactions/screens';
 import { editable } from './editable';
 
 /**

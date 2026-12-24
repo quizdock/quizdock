@@ -23,7 +23,7 @@ import { READ_DELAY_DEFAULT_MS } from './question-form-model';
 import { type StepQuiz, slideQuizFieldsOf, slideShowOf } from './quiz-stage-preview';
 import { capsOf } from '@/steps/step-caps';
 import { countsEachChoice } from '../game/interaction';
-import { interactionModel } from './interaction-model';
+import { interactionScreens } from '../interactions/screens';
 
 /**
  * A moment of a question the preview stands on: its reading (or listening), its answers
@@ -176,7 +176,7 @@ export function slidePreviewView(slide: GameView['slide'], theme: ThemeValues | 
 /** How it is answered and what is right, as its interaction says them. */
 function answersOf(q: QuizDetailDtoQuestionsItem, url: MediaResolver) {
   const caps = capsOf(q);
-  return interactionModel(caps.interaction).live(q, caps, url);
+  return interactionScreens(caps.interaction).read.live(q, caps, url);
 }
 
 /** The question as `question:start` carries it. */

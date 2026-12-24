@@ -7,14 +7,8 @@ import {
 } from '@quiz-dock/contracts';
 import type { AnswerValue, SnapshotQuestion } from '../game/game.types';
 import type { QuestionView } from '../steps/step-rows';
-import {
-  choiceId,
-  cleanText,
-  type ItemQuestion,
-  itemScoring,
-  settlePreset,
-  writePreset,
-} from './preset-item';
+import { choiceId, cleanText, type ItemQuestion } from './item-xml';
+import { itemScoring, settlePreset, writePreset } from './preset-item';
 
 /**
  * Today's questions as their preset's items (SPECIFICATIONS-ANSWER-MODEL §5): from a

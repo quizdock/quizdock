@@ -1,6 +1,7 @@
 import { createZodDto } from 'nestjs-zod';
 import {
   MEDIA_POSITIONS,
+  QUESTION_TYPES,
   mediaStyleSchema,
   questionFiftySchema,
   questionHintSchema,
@@ -44,17 +45,7 @@ export const questionSchema = z.object({
   id: z.string(),
   quizId: z.string(),
   orderIndex: z.number().int(),
-  type: z.enum([
-    'single_choice',
-    'multiple_choice',
-    'true_false',
-    'text_input',
-    'numeric',
-    'ordering',
-    'poll',
-    'image_choice',
-    'matching',
-  ]),
+  type: z.enum(QUESTION_TYPES),
   prompt: z.string(),
   media: questionMediaSchema,
   answerExplanation: z.string().nullable(),

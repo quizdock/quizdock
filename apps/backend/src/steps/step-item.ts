@@ -1,7 +1,8 @@
 import { Logger } from '@nestjs/common';
 import { type Prisma } from '@prisma/client';
 import { normalizeAnswer } from '@quiz-dock/contracts';
-import { type ItemQuestion, readPreset } from '../qti/preset-item';
+import type { ItemQuestion } from '../qti/item-xml';
+import { readPreset } from '../qti/preset-item';
 import { itemQuestionOf, storedItem } from '../qti/question-item';
 import { isQuestionStep, questionOf, type StepRow } from './step-rows';
 

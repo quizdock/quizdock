@@ -2,11 +2,13 @@ import { textField } from '@quiz-dock/contracts';
 import { ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { MarkdownEditor } from '@/components/markdown-editor';
-import { matchKey } from './interaction-model';
-import type { OptionPart, OptionWords } from './question-answer-sections';
+import type { InteractionEditor } from '../editor';
+import { optionsToSend } from '../editor-parts';
+import { type OptionPart, OptionRows, type OptionWords } from '../option-rows';
+import { matchKey } from './match-key';
 
 /** A pair is written on an option's row: its first side is the option's text, its second a field of its own. */
-export const PAIR_WORDS: OptionWords = {
+const PAIR_WORDS: OptionWords = {
   legend: 'questionForm.pairsLegend',
   label: 'questionForm.pairLeftAriaLabel',
   placeholder: 'questionForm.pairLeftPlaceholder',
@@ -16,7 +18,7 @@ export const PAIR_WORDS: OptionWords = {
 };
 
 /** The other side of a pair, a part of the row the preview can point at. */
-export const PairSide: OptionPart = ({ option, index, onChange }) => {
+const PairSide: OptionPart = ({ option, index, onChange }) => {
   const { t } = useTranslation('editor');
   return (
     <div
@@ -34,4 +36,10 @@ export const PairSide: OptionPart = ({ option, index, onChange }) => {
       />
     </div>
   );
+};
+
+/** Two lists whose items go in pairs, one pair a row. */
+export const match: InteractionEditor = {
+  payload: (v, caps, struck) => optionsToSend(v, caps, struck),
+  Fields: (props) => <OptionRows {...props} words={PAIR_WORDS} Part={PairSide} />,
 };

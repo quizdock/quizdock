@@ -84,7 +84,7 @@ import { getAuthMode, isAuthenticated, rememberAfterLogin } from '../auth/auth-c
 import { useRole } from '../auth/use-role';
 import { Spinner } from '@/components/ui/loading';
 import { takesSeveral } from '../game/interaction';
-import { AnswerControl, PhoneReveal, interactionLive } from '../game/live-interactions';
+import { AnswerControl, PhoneReveal, interactionScreens } from '../interactions/screens';
 
 /**
  * The answer page's pinned bars (the clock, the tiles) over a question's background:
@@ -970,7 +970,8 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
     // Tap tiles (QCM, V-F, poll): pinned to the bottom of the screen. Typed answers
     // and ordering stay in the flow (the keyboard would fight a pin).
     const tiled =
-      question.interaction.choices.length > 0 && interactionLive(question.interaction.kind).pinned;
+      question.interaction.choices.length > 0 &&
+      interactionScreens(question.interaction.kind).pinned;
     // Layout en 3 zones, identique d'une question à l'autre (UX first) : le chrono
     // reste en haut, l'énoncé occupe le centre et **défile** s'il est long, la zone
     // de réponse est ancrée en bas (position constante, jamais repoussée hors écran).

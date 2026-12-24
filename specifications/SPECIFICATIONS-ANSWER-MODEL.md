@@ -7,7 +7,7 @@
 > It refines the step types of [SPECIFICATIONS-STEP-MODEL.md](./SPECIFICATIONS-STEP-MODEL.md) §3 and answers its
 > open question §11 (where third-party code may run).
 
-Status: **draft** (2026-12-23). Direction validated. Lots 0 to 6 done: every question is stored, graded and played
+Status: **draft** (2026-12-23). Direction validated. Lots 0 to 7 done: every question is stored, graded and played
 from its QTI item, through the adapter ([docs/qti.md](../docs/qti.md), with the conformance matrix).
 
 ---
@@ -470,6 +470,70 @@ moved into modules of their own (the next step), and an import still refuses a t
   the comparison).
 - The match's screens and editor are the same, looked at again in both modes, on a phone too.
 
+## 8 septies. Lot 7: each interaction in its own module (done)
+
+An interaction was declared in seven places: two registries in the contracts, two tables on the server (the second,
+the QTI import, took no newcomer), three registries on the screens. Each place was one file that held the four
+interactions together, with their parts mixed: `preset-item.ts`, `item-import.ts`, `live-interactions.tsx`,
+`interaction-model.ts`. This lot gives each interaction its own folder. Nothing changes for an author or a participant.
+
+**The unit is the interaction, with its types**: `choice` (single, multiple, true or false, poll, pictures), `order`
+(ordering), `textEntry` (text, number), `match` (matching). A type is only data over its interaction, not a module.
+
+**Four entries, one for each place the code runs**, in a folder `interactions/<name>/` of the same name each time:
+
+| Where | One entry says | Replaces |
+|---|---|---|
+| Contracts | its fields, what is refused and missing, its types | `interactions.ts`, `step-types.ts` |
+| Server | its item written, read back and settled; its QTI import; its lines in the format's guide | the presets, the import's readers, two tables of `bundle-guide.ts` |
+| Screens | the phone's control, the answers, the reveal; how a saved question reads in a list or a preview; its types' icon and hue | `live-interactions.tsx`, half of `interaction-model.ts`, `question-type-icon.tsx` |
+| Editor | its fields in the form, what is sent of them, what a new question starts with | `interaction-model.ts`, `interaction-editors.tsx`, `fixedOptionsOf` |
+
+- **Screens and editor are apart**: the phone loads the first at once and must never load the second. It did: the
+  dashboard, loaded with it, showed a line that came with the editor's fields. How a question *reads* therefore goes with
+  the screens, and only its form with the editor.
+- **The same way in for all**: each entry is one object, listed in one file per place and registered by the function a
+  plugin's would go through. No registration by the mere import of a file: its order would decide.
+- **The QTI import becomes open** too, like the rest: an interaction may bring its reader, or none.
+- **What several interactions use stays shared**, outside the folders: the XML tools, the option's tiles and rows, the
+  sortable list.
+
+**What stays in shared files, on purpose**
+
+- **The texts.** Weblate translates files, in every language: one more file per interaction would mean as many
+  components to set up, and translations to move. They stay under the type's name (`questionType.matching`); a test
+  checks that every type has all of its own. A plugin will add its texts under the same names when it is loaded.
+- **The list of types, its enum, the format's version numbers.** They open with the loading of plugins. The copy of the
+  list in `question.dto.ts` goes: it reads the contracts'.
+
+**Icon and colour** come to the interaction. The nine colours are one formula where the hue alone changes, in light and
+in dark: a type says its hue, the formula stays in `index.css`. The colours are the same to the digit. The icon's name
+leaves the contracts, where nothing but the screens reads it.
+
+**Steps**, on one branch, files moved before they are changed so that their history follows:
+
+| Step | Contents |
+|---|---|
+| 7a | Contracts and server |
+| 7b | Live screens, icon and colour |
+| 7c | Editor |
+| 7d | The guards, the docs |
+
+**Proof**
+
+- The same rows, items, errors, imports and exports as before on generated questions and on the public QTI samples; the
+  same JSON Schema and guide, to the byte.
+- The invented cursor needs its four entries and nothing else, its QTI import included.
+- **Guards**: an interaction's name is found in its folders alone; a live module never imports an editor's; every type
+  has its texts, its icon and its hue.
+- **The first file the phone loads went from 633 to 458 KB**, compressed: the editor is out of it.
+- **Found on the way**: the QTI import stripped an element of the attributes it did not know before grading it, a
+  cursor's bounds among them. An interaction now names those it needs.
+- The four interactions seen on real screens, light and dark, on a phone too: no difference.
+
+**After it**, what an extension still lacks is the closed list, its texts at loading, and the decision on where its server
+part runs (STEP-MODEL §11).
+
 ## 9. Lots
 
 | Lot | Contents |
@@ -482,6 +546,7 @@ moved into modules of their own (the next step), and an import still refuses a t
 | 4 | **Done** (2026-12-24, §8 quater). Editor: fields by interaction; QTI package import and export |
 | 5 | **Done** (§8 quinquies). A first new interaction end to end: the match |
 | 6 | **Done** (§8 sexies). An interaction's own fields, declared once |
+| 7 | **Done** (§8 septies). Each interaction in its own module |
 | Later | Interactions brought by plugins as PCIs (SPECIFICATIONS-PLUGINS) |
 
 **Libraries reviewed** (2026-12-22): Citolab `qti-components` (certified player, GPL-3.0: excluded, QuizDock is MIT);

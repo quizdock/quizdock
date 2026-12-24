@@ -5100,9 +5100,9 @@
                     "text_input",
                     "numeric",
                     "ordering",
+                    "matching",
                     "poll",
-                    "image_choice",
-                    "matching"
+                    "image_choice"
                   ]
                 },
                 "prompt": {
@@ -9947,9 +9947,9 @@
                     "text_input",
                     "numeric",
                     "ordering",
+                    "matching",
                     "poll",
-                    "image_choice",
-                    "matching"
+                    "image_choice"
                   ]
                 },
                 "prompt": {
@@ -11376,9 +11376,9 @@
                     "text_input",
                     "numeric",
                     "ordering",
+                    "matching",
                     "poll",
-                    "image_choice",
-                    "matching"
+                    "image_choice"
                   ]
                 },
                 "prompt": {
@@ -13214,9 +13214,9 @@
               "text_input",
               "numeric",
               "ordering",
+              "matching",
               "poll",
-              "image_choice",
-              "matching"
+              "image_choice"
             ]
           },
           "prompt": {

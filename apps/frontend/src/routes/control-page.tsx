@@ -117,7 +117,7 @@ import { PageLoading } from '@/components/ui/loading';
 import { CheckboxField } from '@/components/ui/checkbox-field';
 import { useHotkeys } from 'react-hotkeys-hook';
 import { choiceLabel, foundBy, rightChoices } from '../game/interaction';
-import { Answers, RoomReveal } from '../game/live-interactions';
+import { Answers, RoomReveal } from '../interactions/screens';
 import { formatSeconds } from '@/lib/format';
 
 /** Boutons d'ajustement du chrono (§8) : retire/ajoute des secondes en direct. */

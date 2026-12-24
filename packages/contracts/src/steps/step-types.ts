@@ -12,6 +12,7 @@ import { Registry, type Described } from './registry';
  * Step types (SPECIFICATIONS-STEP-MODEL §3): what a question or a slide is, said once.
  * A type declares its interaction and a configuration; its capabilities follow from them,
  * and the element kinds and the rules read the capabilities, never the type's name.
+ * QuizDock's own come with their interaction (`../interactions/`).
  */
 
 export interface StepTypeDescriptor extends Described {
@@ -36,7 +37,7 @@ export interface StepTypeDescriptor extends Described {
   /** Scorings besides `standard`, each with the capability it needs if any. */
   scorings: readonly { scoring: Scoring; needs?: 'severalRight' }[];
   /** Where a new step of the type starts: `standard` when its scoring is not said. */
-  defaults: { timeLimitS: number; icon: string; scoring?: Scoring };
+  defaults: { timeLimitS: number; scoring?: Scoring };
 }
 
 /** What a step of a type offers, its configuration read (`multiSelect`). */
@@ -60,102 +61,6 @@ export interface Capabilities {
 }
 
 export const stepTypes = new Registry<StepTypeDescriptor>('step type');
-
-const builtIn = (d: Omit<StepTypeDescriptor, 'id'>) =>
-  stepTypes.register({ ...d, id: `quizdock.${d.name}` });
-
-builtIn({
-  name: 'single_choice',
-  step: 'question',
-  interaction: 'choice',
-  graded: true,
-  options: { media: false, severalRight: 'never' },
-  scorings: [],
-  defaults: { timeLimitS: 20, icon: 'circle-dot' },
-});
-builtIn({
-  name: 'multiple_choice',
-  step: 'question',
-  interaction: 'choice',
-  graded: true,
-  options: { media: false, severalRight: 'always' },
-  scorings: [{ scoring: 'partial', needs: 'severalRight' }],
-  defaults: { timeLimitS: 20, icon: 'square-check' },
-});
-builtIn({
-  name: 'true_false',
-  step: 'question',
-  interaction: 'choice',
-  graded: true,
-  options: { media: false, fixed: 2, severalRight: 'never' },
-  scorings: [],
-  defaults: { timeLimitS: 10, icon: 'check-check' },
-});
-builtIn({
-  name: 'text_input',
-  step: 'question',
-  interaction: 'textEntry',
-  baseType: 'string',
-  graded: true,
-  scorings: [{ scoring: 'lenient' }],
-  defaults: { timeLimitS: 30, icon: 'text-cursor-input' },
-});
-builtIn({
-  name: 'numeric',
-  step: 'question',
-  interaction: 'textEntry',
-  baseType: 'float',
-  graded: true,
-  scorings: [{ scoring: 'closest' }],
-  defaults: { timeLimitS: 20, icon: 'hash' },
-});
-builtIn({
-  name: 'ordering',
-  step: 'question',
-  interaction: 'order',
-  graded: true,
-  options: { media: false, severalRight: 'never' },
-  scorings: [{ scoring: 'partial' }],
-  defaults: { timeLimitS: 20, icon: 'arrow-down-wide-narrow' },
-});
-builtIn({
-  name: 'matching',
-  step: 'question',
-  interaction: 'match',
-  baseType: 'directedPair',
-  graded: true,
-  // One option per pair. Six pairs are what two columns hold on a phone.
-  options: { media: false, max: 6, severalRight: 'never' },
-  scorings: [{ scoring: 'partial' }],
-  // A wrong pair always brings a second one: all or nothing would be harsh.
-  defaults: { timeLimitS: 45, icon: 'link', scoring: 'partial' },
-});
-builtIn({
-  name: 'poll',
-  step: 'question',
-  interaction: 'choice',
-  graded: false,
-  options: { media: false, severalRight: 'never' },
-  scorings: [],
-  defaults: { timeLimitS: 20, icon: 'bar-chart-3' },
-});
-builtIn({
-  name: 'image_choice',
-  step: 'question',
-  interaction: 'choice',
-  graded: true,
-  options: { media: true, severalRight: 'configurable' },
-  scorings: [{ scoring: 'partial', needs: 'severalRight' }],
-  defaults: { timeLimitS: 20, icon: 'layout-grid' },
-});
-builtIn({
-  name: 'slide',
-  step: 'slide',
-  interaction: null,
-  graded: false,
-  scorings: [],
-  defaults: { timeLimitS: 0, icon: 'presentation' },
-});
 
 /** What a type offers, its configuration read; an unknown type offers nothing. */
 export function capabilitiesOf(type: string, config: { multiSelect?: boolean } = {}): Capabilities {

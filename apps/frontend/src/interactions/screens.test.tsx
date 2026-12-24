@@ -17,9 +17,9 @@ import {
   Answers,
   RevealAnswer,
   RoomReveal,
-  interactionLive,
-  registerInteractionLive,
-} from './live-interactions';
+  interactionScreens,
+  registerInteractionScreens,
+} from './screens';
 import { interactionOf, revealed } from '../test/live';
 
 const COLORS = [OptionColor.Red, OptionColor.Blue, OptionColor.Yellow, OptionColor.Green];
@@ -72,26 +72,26 @@ describe('how an interaction plays on the live screens (SPECIFICATIONS-ANSWER-MO
   it('every interaction QuizDock’s types are answered by has its own', () => {
     const kinds = [...new Set(QUESTION_TYPES.map((type) => interactionOf(type).kind))];
     expect(kinds.sort()).toEqual(['choice', 'match', 'order', 'textEntry']);
-    const unknown = interactionLive('hotspot');
-    for (const kind of kinds) expect(interactionLive(kind), kind).not.toBe(unknown);
+    const unknown = interactionScreens('hotspot');
+    for (const kind of kinds) expect(interactionScreens(kind), kind).not.toBe(unknown);
     // An item the server could not read has no kind.
-    expect(interactionLive('')).toBe(unknown);
+    expect(interactionScreens('')).toBe(unknown);
   });
 
   it('only tiles to tap are pinned to the bottom of the phone', () => {
     expect(
       ['choice', 'match', 'order', 'textEntry', 'hotspot'].map(
-        (kind) => interactionLive(kind).pinned,
+        (kind) => interactionScreens(kind).pinned,
       ),
     ).toEqual([true, true, false, false, false]);
   });
 
   it('takes a new kind once: one already taken is refused', () => {
-    const locate = { ...interactionLive('textEntry'), pinned: true };
-    registerInteractionLive('test.locate', locate);
-    expect(interactionLive('test.locate')).toBe(locate);
-    expect(() => registerInteractionLive('test.locate', locate)).toThrow(/already registered/);
-    expect(() => registerInteractionLive('choice', locate)).toThrow(/already registered/);
+    const locate = { ...interactionScreens('textEntry'), pinned: true };
+    registerInteractionScreens('test.locate', locate);
+    expect(interactionScreens('test.locate')).toBe(locate);
+    expect(() => registerInteractionScreens('test.locate', locate)).toThrow(/already registered/);
+    expect(() => registerInteractionScreens('choice', locate)).toThrow(/already registered/);
   });
 
   it('a kind no screen draws says so everywhere, whatever it offers, and shows no raw value', () => {

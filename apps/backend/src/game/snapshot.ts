@@ -32,7 +32,7 @@ import { liveMediaOf } from '../questions/question-media';
 import { MEDIA_LEAD_MS } from './game.keys';
 import { settings } from '../admin/settings/settings.service';
 import { basePointsFor } from './scoring';
-import { choiceId } from '../qti/preset-item';
+import { choiceId } from '../qti/item-xml';
 import { qtiRuntime } from '../qti/qti-runtime';
 import { liveOf, withLive } from './live-question';
 import { SNAPSHOT_VERSION } from './snapshot-version';

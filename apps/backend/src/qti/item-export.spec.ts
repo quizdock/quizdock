@@ -1,7 +1,8 @@
 import { QUESTION_TYPES } from '@quiz-dock/contracts';
 import { exportItem, type ItemToExport } from './item-export';
-import { type ImportedItem, importItem } from './item-import';
-import type { ItemQuestion } from './preset-item';
+import { importItem } from './item-import';
+import type { ImportedItem } from './item-reader';
+import type { ItemQuestion } from './item-xml';
 import { qtiRuntime } from './qti-runtime';
 
 const option = (id: string, text: string, over: Partial<ItemQuestion['options'][number]> = {}) => ({

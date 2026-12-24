@@ -2,8 +2,10 @@ import { interactions, QUESTION_TYPES, stepTypes } from '@quiz-dock/contracts';
 import { describe, expect, it } from 'vitest';
 import { capsOf } from '@/steps/step-caps';
 import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
-import { interactionModel, registerInteractionModel } from './interaction-model';
-import { type FormValues, buildPayload, initialValues, newOption } from './question-form-model';
+import { type FormValues, buildPayload, initialValues } from '../routes/question-form-model';
+import { interactionEditor, registerInteractionEditor } from './editor';
+import { newOption } from './option-values';
+import { interactionScreens } from './screens';
 
 const ID = (c: string) => c.repeat(26);
 const values = (over: Partial<FormValues> = {}): FormValues => ({
@@ -35,35 +37,27 @@ const stored = (over: Record<string, unknown> = {}) =>
   }) as unknown as QuizDetailDtoQuestionsItem;
 const liveOf = (q: QuizDetailDtoQuestionsItem) => {
   const caps = capsOf(q);
-  return interactionModel(caps.interaction).live(q, caps, (id) => `/media/${id}`);
+  return interactionScreens(caps.interaction).read.live(q, caps, (id) => `/media/${id}`);
 };
 
-describe('what the editor knows of an interaction (SPECIFICATIONS-ANSWER-MODEL §8 quater)', () => {
+describe('how a question of an interaction is read and sent (SPECIFICATIONS-ANSWER-MODEL §8 septies)', () => {
   it('every interaction a type is answered by is known', () => {
-    const unknown = interactionModel('acme.locate');
+    const unknown = interactionScreens('acme.locate');
     for (const d of stepTypes.all()) {
-      if (d.interaction) expect(interactionModel(d.interaction), d.name).not.toBe(unknown);
+      if (d.interaction) expect(interactionScreens(d.interaction), d.name).not.toBe(unknown);
     }
-    expect(interactionModel(null)).toBe(unknown);
+    expect(interactionScreens(null)).toBe(unknown);
   });
 
   it('only an order ranks its options, only a choice has wrong ones to dim', () => {
     const facts = (kind: string) => [
-      interactionModel(kind).ranked,
-      interactionModel(kind).marksWrong,
+      !!interactionScreens(kind).read.ranked,
+      !!interactionScreens(kind).read.marksWrong,
     ];
     expect(facts('choice')).toEqual([false, true]);
     expect(facts('order')).toEqual([true, false]);
     expect(facts('textEntry')).toEqual([false, false]);
     expect(facts('acme.locate')).toEqual([false, false]);
-  });
-
-  it('takes a new interaction once: one already taken is refused', () => {
-    const locate = { ...interactionModel('textEntry'), ranked: true };
-    registerInteractionModel('test.locate', locate);
-    expect(interactionModel('test.locate')).toBe(locate);
-    expect(() => registerInteractionModel('test.locate', locate)).toThrow(/already registered/);
-    expect(() => registerInteractionModel('order', locate)).toThrow(/already registered/);
   });
 });
 
@@ -78,10 +72,10 @@ describe('what the question’s form sends of its answers, by interaction', () =
       baseType: 'float',
       graded: true,
       scorings: [],
-      defaults: { timeLimitS: 20, icon: 'hash' },
+      defaults: { timeLimitS: 20 },
     });
-    registerInteractionModel('slider', {
-      ...interactionModel(null),
+    registerInteractionEditor('slider', {
+      ...interactionEditor(null),
       payload: (v) => ({ numericValue: v.numericValue ?? undefined }),
     });
     const v = values({ type: 'test_slider' as never, numericValue: 40, numericTolerance: 2 });
@@ -215,10 +209,10 @@ describe('a question as the preview plays it', () => {
   it('a type that picks or orders without options of its own sends none', () => {
     const v = values();
     const caps = { ...capsOf({ type: 'single_choice' }), options: false };
-    expect(interactionModel('choice').payload(v, caps, () => false)).toEqual({});
-    expect(interactionModel('order').payload(v, caps, () => false)).toEqual({});
+    expect(interactionEditor('choice').payload(v, caps, () => false)).toEqual({});
+    expect(interactionEditor('order').payload(v, caps, () => false)).toEqual({});
     expect(
-      interactionModel('choice').payload(v, { ...caps, options: true }, () => false),
+      interactionEditor('choice').payload(v, { ...caps, options: true }, () => false),
     ).toHaveProperty('options');
   });
 

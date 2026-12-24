@@ -1,6 +1,6 @@
 import type { LiveChoice, LiveInteraction, LiveValue } from '@quiz-dock/contracts';
 import { mediaUrl } from '../media/media.config';
-import { choiceId } from '../qti/preset-item';
+import { choiceId } from '../qti/item-xml';
 import { itemMediaId, questionItem } from '../qti/question-item';
 import { qtiRuntime } from '../qti/qti-runtime';
 import type { SnapshotQuestion } from './game.types';

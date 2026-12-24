@@ -9,7 +9,8 @@ import { liveOf } from '../game/live-question';
 import { tallyOf } from '../game/reveal';
 import { questionAnswers } from '../questions/question-data';
 import { exportItem } from './item-export';
-import { mixedPlaces, readPreset, writePreset } from './preset-item';
+import { mixedPlaces } from '../interactions/match/preset';
+import { readPreset, writePreset } from './preset-item';
 import { qtiRuntime } from './qti-runtime';
 
 const ID = '01AAAAAAAAAAAAAAAAAAAAAAAA';

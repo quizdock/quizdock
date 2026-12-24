@@ -49,7 +49,7 @@ import { type GameView, useGameSession } from '../game/use-game-session';
 import type { GameSocket } from '../game/game-client';
 import { type LiveQuestionMedia, playsSound } from '@quiz-dock/contracts';
 import { foundBy } from '../game/interaction';
-import { Answers, RoomReveal } from '../game/live-interactions';
+import { Answers, RoomReveal } from '../interactions/screens';
 
 /**
  * The states where the question is on screen, drawn on its background. Not the wait

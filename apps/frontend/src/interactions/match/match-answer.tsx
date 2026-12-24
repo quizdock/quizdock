@@ -5,9 +5,9 @@ import { Markdown } from '@/components/markdown';
 import { ShapeIcon } from '@/components/shape-icon';
 import { COLOR_BG, COLOR_FG, COLOR_TEXT, OPTION_BG_FALLBACK } from '@/lib/option-style';
 import { cn } from '@/lib/utils';
-import { editable } from './editable';
-import { choiceLabel } from './interaction';
-import { BACKDROP_EDGE, BACKDROP_PANEL, PICKED_RING } from './surface';
+import { editable } from '../../game/editable';
+import { choiceLabel } from '../../game/interaction';
+import { BACKDROP_EDGE, BACKDROP_PANEL, PICKED_RING } from '../../game/surface';
 
 /**
  * Two lists whose items go in pairs, on the live screens (SPECIFICATIONS-ANSWER-MODEL §8
