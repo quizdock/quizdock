@@ -30,7 +30,7 @@ Status: **draft**, built on a branch.
 ### 1.1 Offered on the home page
 
 - **The instance's choice**: `SOLO_LISTING=listed` (default `unlisted`, every image). Back to `unlisted`, the list
-  empties and a visitor can start none.
+  empties and a visitor can start none. A public demo (`DEMO_MODE`) always lists, and offers six of its samples.
 - **The host's choice, quiz by quiz**: *Offer it on the home page, to play alone* in the quiz settings (*Sharing*
   tab), off by default (`quiz.solo_listed`). Only a `ready` quiz with a question is listed. It never travels in a
   bundle.

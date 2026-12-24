@@ -44,8 +44,14 @@ export class SampleQuizzesService implements OnApplicationBootstrap {
     private readonly media: MediaService,
   ) {}
 
-  /** Creates the sample quizzes for `ownerId` (status `ready`), in folder order. */
-  async createFor(ownerId: string): Promise<Quiz[]> {
+  /**
+   * Creates the sample quizzes for `ownerId` (status `ready`), in folder order.
+   * `soloListed`: the keys of those offered on the home page, to play alone.
+   */
+  async createFor(
+    ownerId: string,
+    { soloListed = [] }: { soloListed?: readonly string[] } = {},
+  ): Promise<Quiz[]> {
     const created: Quiz[] = [];
     for (const sample of loadSamples()) {
       const draft = await this.portable.importBundle(
@@ -56,7 +62,7 @@ export class SampleQuizzesService implements OnApplicationBootstrap {
       created.push(
         await this.prisma.quiz.update({
           where: { id: draft.id },
-          data: { status: QuizStatus.ready },
+          data: { status: QuizStatus.ready, soloListed: soloListed.includes(sample.key) },
         }),
       );
     }

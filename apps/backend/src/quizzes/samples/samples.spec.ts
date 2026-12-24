@@ -7,6 +7,7 @@ import {
 } from '@quiz-dock/contracts';
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { DEMO_SOLO_SAMPLES } from '../../demo/demo.config';
 import { publicationMaxBytes } from '../portable/quiz-publication.service';
 import { slugSchema, tagSchema } from '../portable/quiz-bundle.schema';
 import { collectMediaPaths, fromBundle } from '../portable/quiz-bundle';
@@ -49,6 +50,11 @@ describe('the shipped samples', () => {
       ['discover-turkiye', 'en'],
       ['discover-united-kingdom', 'en'],
     ]);
+  });
+
+  it('has those a public demo offers to play alone', () => {
+    const keys = samples.map((s) => s.key);
+    expect(DEMO_SOLO_SAMPLES.filter((key) => !keys.includes(key))).toEqual([]);
   });
 
   describe.each(samples.map((s) => [s.key, s] as const))('%s', (_key, sample) => {

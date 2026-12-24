@@ -142,6 +142,11 @@ export function soloTests(ctx: GameContext): void {
       await first;
     });
 
+    it('a public demo lists them whatever the setting says', async () => {
+      process.env = { ...env, SOLO_LISTING: 'unlisted', DEMO_MODE: 'true' };
+      expect((await listing()).quizzes.map((q) => q.id)).toEqual([offeredId]);
+    });
+
     it('counts the starts of an address', async () => {
       process.env = { ...env, SOLO_LISTING: 'listed' };
       const guest = connect();

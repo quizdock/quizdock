@@ -17,6 +17,19 @@ export const isDemoMode = (): boolean => settings.get(SETTINGS.DEMO_MODE);
  */
 export const DEMO_USER = 'demo_user';
 
+/**
+ * The samples a demo offers to play alone on its home page: a few, for the page to
+ * stay short on a phone; the others wait in the shared bank.
+ */
+export const DEMO_SOLO_SAMPLES: readonly string[] = [
+  'discover-brazil',
+  'discover-france',
+  'discover-india',
+  'discover-italy',
+  'discover-japan',
+  'discover-spain',
+];
+
 /** The reset runs this often… */
 export const DEMO_RESET_INTERVAL_MS = 60 * 60_000;
 

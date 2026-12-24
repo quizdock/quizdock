@@ -12,6 +12,7 @@ import { HostSeatService } from '../users/host-seat.service';
 import {
   DEMO_RESET_INTERVAL_MS,
   DEMO_RESET_MAX_DEFER_MS,
+  DEMO_SOLO_SAMPLES,
   DEMO_USER,
   isDemoMode,
 } from './demo.config';
@@ -101,7 +102,8 @@ export class DemoResetService implements OnModuleInit, OnModuleDestroy {
   /**
    * The shared account, a host and an administrator by grant — the administration is
    * there to be seen, read-only —, with the sample quizzes in its bank: a visitor has
-   * something to present straight away. Granted host, it needs no seat (RG-14).
+   * something to present straight away, and a few to play alone from the home page.
+   * Granted host, it needs no seat (RG-14).
    */
   async seatDemoHost(): Promise<void> {
     let user = await this.seat.provision(localPrincipal(DEMO_USER));
@@ -117,7 +119,7 @@ export class DemoResetService implements OnModuleInit, OnModuleDestroy {
     }
     if ((await this.prisma.quiz.count({ where: { ownerId: user.id } })) > 0) return;
     await this.samples
-      .createFor(user.id)
+      .createFor(user.id, { soloListed: DEMO_SOLO_SAMPLES })
       .catch((err: unknown) => this.log.error(`Demo samples not created: ${String(err)}`));
   }
 }
