@@ -7,7 +7,7 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     region: frankfurt
-    plan: starter
+    plan: 0.5c-512mb
     healthCheckPath: /health/ready
     preDeployCommand: /nodejs/bin/node node_modules/prisma/build/index.js migrate deploy
     disk:
@@ -46,7 +46,8 @@ services:
   - type: keyvalue
     name: oust-quiz-dock-redis
     region: frankfurt
-    plan: starter
+    plan: 256mb
+    persistenceMode: journal-snapshot
     maxmemoryPolicy: noeviction
     ipAllowList: [] # Private network only; do not expose Redis publicly
 
@@ -54,5 +55,6 @@ databases:
   - name: oust-quiz-dock-db
     databaseName: quizdock
     user: quizdock
-    plan: basic-256mb
+    plan: 0.1c-256mb
     region: frankfurt
+    ipAllowList: [] # Database is reachable only from Render's private network
