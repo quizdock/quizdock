@@ -1,6 +1,5 @@
 # OUST Quiz Dock — persistent cloud deployment on Render.
-# The web app, managed PostgreSQL, managed Redis and uploaded media all live in
-# the cloud. No localhost server or Docker installation is required on a user's device.
+# Users access the public URL; the application, database, Redis and media stay in the cloud.
 services:
   - type: web
     name: oust-quiz-dock
@@ -41,35 +40,18 @@ services:
         value: /data/media
       - key: STORE_DIR
         value: /data/store
-      - key: APP_PUBLIC_URL
-        fromService:
-          type: web
-          name: oust-quiz-dock
-          property: host
       - key: TRUST_PROXY
         value: 'true'
-
-  - type: pserv
-    name: oust-quiz-dock-db
-    runtime: image
-    image:
-      url: docker.io/postgres:16-alpine
-    plan: basic-256mb
-    region: frankfurt
-    disk:
-      name: oust-quiz-dock-postgres
-      mountPath: /var/lib/postgresql/data
-      sizeGB: 1
-    envVars:
-      - key: POSTGRES_DB
-        value: quizdock
-      - key: POSTGRES_USER
-        value: quizdock
-      - key: POSTGRES_PASSWORD
-        generateValue: true
 
   - type: keyvalue
     name: oust-quiz-dock-redis
     region: frankfurt
     plan: starter
     maxmemoryPolicy: noeviction
+
+databases:
+  - name: oust-quiz-dock-db
+    databaseName: quizdock
+    user: quizdock
+    plan: basic-256mb
+    region: frankfurt
