@@ -48,6 +48,7 @@ services:
     region: frankfurt
     plan: starter
     maxmemoryPolicy: noeviction
+    ipAllowList: [] # Private network only; do not expose Redis publicly
 
 databases:
   - name: oust-quiz-dock-db
