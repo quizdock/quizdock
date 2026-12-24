@@ -1,13 +1,13 @@
 import { isDeepStrictEqual } from 'node:util';
-import { layoutBlocks, type StepZones, stepZonesSchema } from '@quiz-dock/contracts';
-import { withItem } from './step-item';
 import {
-  type PointsMode,
-  Prisma,
-  type QuestionScoring,
-  type QuestionType,
-  type WaveformSize,
-} from '@prisma/client';
+  layoutBlocks,
+  type QuestionTypeName,
+  type StepZones,
+  stepZonesSchema,
+} from '@quiz-dock/contracts';
+import type { ItemMatch } from '../qti/preset-item';
+import { withItem } from './step-item';
+import { type PointsMode, Prisma, type QuestionScoring, type WaveformSize } from '@prisma/client';
 
 /**
  * The quiz's steps read back as the questions and slides every caller knows
@@ -27,14 +27,23 @@ export const STEP_INCLUDE = {
   acceptedAnswers: true,
 } satisfies Prisma.StepInclude;
 
-export type StepRow = Prisma.StepGetPayload<{ include: typeof STEP_INCLUDE }>;
+type StoredStep = Prisma.StepGetPayload<{ include: typeof STEP_INCLUDE }>;
+/** The other side of an option's pair, as its question's item says it: no column holds it. */
+interface Matched {
+  match?: ItemMatch;
+}
+export type StepRow = Omit<StoredStep, 'options'> & {
+  options: (StoredStep['options'][number] & Matched)[];
+};
 type ElementRow = StepRow['elements'][number];
 
 /** The columns kept for an older release only (`@deprecated`): no step holds them. */
 type Kept = 'audioTarget';
 
 /** A question as it was stored, with every relation a reader asks for. */
-export type QuestionView = StoredQuestion & {
+export type QuestionView = Omit<StoredQuestion, 'options' | 'type'> & {
+  type: QuestionTypeName;
+  options: (StoredQuestion['options'][number] & Matched)[];
   /** Its QTI item, its key included: for the server, never sent (`toQuestionOutput`). */
   item: string | null;
 };
@@ -119,7 +128,7 @@ export function questionOf(step: StepRow, orderIndex: number): QuestionView {
     id: step.id,
     quizId: step.quizId,
     orderIndex,
-    type: step.type as QuestionType,
+    type: step.type as QuestionTypeName,
     prompt: step.prompt,
     item: step.item,
     visualMediaId: visual?.visualMediaId ?? null,

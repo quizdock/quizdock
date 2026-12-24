@@ -27,13 +27,15 @@ export interface StepTypeDescriptor extends Described {
     media: boolean;
     /** Always the same count (a true or false: two). */
     fixed?: number;
+    /** At most this many, where a screen holds fewer than usual. */
+    max?: number;
     /** Several right options: never, always, or as the author sets it (`multiSelect`). */
     severalRight: 'never' | 'always' | 'configurable';
   };
   /** Scorings besides `standard`, each with the capability it needs if any. */
   scorings: readonly { scoring: Scoring; needs?: 'severalRight' }[];
-  /** Where a new step of the type starts. */
-  defaults: { timeLimitS: number; icon: string };
+  /** Where a new step of the type starts: `standard` when its scoring is not said. */
+  defaults: { timeLimitS: number; icon: string; scoring?: Scoring };
 }
 
 /** What a step of a type offers, its configuration read (`multiSelect`). */
@@ -50,6 +52,8 @@ export interface Capabilities {
   mediaOptions: boolean;
   /** At most this many options; null when the author sets the count. */
   fixedOptions: number | null;
+  /** At most this many options of its own; null for the usual limit. */
+  maxOptions: number | null;
 }
 
 export const stepTypes = new Registry<StepTypeDescriptor>('step type');
@@ -112,6 +116,18 @@ builtIn({
   defaults: { timeLimitS: 20, icon: 'arrow-down-wide-narrow' },
 });
 builtIn({
+  name: 'matching',
+  step: 'question',
+  interaction: 'match',
+  baseType: 'directedPair',
+  graded: true,
+  // One option per pair. Six pairs are what two columns hold on a phone.
+  options: { media: false, max: 6, severalRight: 'never' },
+  scorings: [{ scoring: 'partial' }],
+  // A wrong pair always brings a second one: all or nothing would be harsh.
+  defaults: { timeLimitS: 45, icon: 'link', scoring: 'partial' },
+});
+builtIn({
   name: 'poll',
   step: 'question',
   interaction: 'choice',
@@ -154,6 +170,7 @@ export function capabilitiesOf(type: string, config: { multiSelect?: boolean } =
     severalRight: several === 'always' || (several === 'configurable' && !!config.multiSelect),
     mediaOptions: !!d?.options?.media,
     fixedOptions: d?.options?.fixed ?? null,
+    maxOptions: d?.options?.max ?? null,
   };
 }
 

@@ -30,6 +30,7 @@ export const QUESTION_TYPES = [
   'text_input',
   'numeric',
   'ordering',
+  'matching',
   'poll',
   'image_choice',
 ] as const;
@@ -94,7 +95,7 @@ export const TIME_LIMIT_S = { min: 5, max: 240, default: 20 } as const;
  */
 export const QUESTION_TYPE_INFO = Object.fromEntries(
   QUESTION_TYPES.map((type) => [type, stepTypes.get(type)!.defaults]),
-) as unknown as Record<QuestionTypeName, { timeLimitS: number; icon: string }>;
+) as unknown as Record<QuestionTypeName, { timeLimitS: number; icon: string; scoring?: Scoring }>;
 
 /** The answer time a new question of each type starts from (see {@link QUESTION_TYPE_INFO}). */
 export const TIME_LIMIT_BY_TYPE = Object.fromEntries(
@@ -210,6 +211,8 @@ const optionInputSchema = z.object({
   shape: z.enum(OPTION_SHAPES),
   isCorrect: z.boolean().default(false),
   correctOrderIndex: z.number().int().min(0).optional(),
+  // The other side of its pair (matching): the option's text goes with it.
+  match: z.string().trim().max(OPTION_TEXT_MAX).optional(),
   // Struck by the question's 50:50: a wrong answer the author chose.
   struck: z.boolean().optional(),
 });
@@ -302,6 +305,12 @@ export const questionContentSchema = z
     if (caps.fixedOptions !== null && d.options.length > caps.fixedOptions) {
       add({ message: 'question.true_false.two_options', path: ['options'] });
     }
+    if (caps.maxOptions !== null && d.options.length > caps.maxOptions) {
+      add({ message: 'question.options.too_many', path: ['options'] });
+    }
+    if (!caps.fields.has('match') && d.options.some((o) => o.match)) {
+      add({ message: 'question.match.not_allowed', path: ['options'] });
+    }
     // What its interaction refuses of its own fields.
     const interaction = interactions.get(caps.interaction ?? '');
     for (const { code, path } of interaction?.refused?.(d, caps) ?? []) {
@@ -338,6 +347,7 @@ export interface QuestionCompletenessInput {
     text?: string | null;
     mediaId?: string | null;
     alt?: string | null;
+    match?: string | null;
     isCorrect?: boolean;
     struck?: boolean;
   }[];

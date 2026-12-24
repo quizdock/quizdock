@@ -1,3 +1,4 @@
+import { capabilitiesOf } from '@quiz-dock/contracts';
 import { z } from 'zod';
 import {
   OPTION_ORDER,
@@ -36,6 +37,7 @@ const GUIDE_TYPES = QUESTION_TYPES.filter(
   (t): t is Exclude<(typeof QUESTION_TYPES)[number], 'image_choice'> => t !== 'image_choice',
 );
 type QuestionType = (typeof GUIDE_TYPES)[number];
+const MATCHING_MAX = capabilitiesOf('matching').maxOptions!;
 
 /**
  * Every field of the format is either described by the guide or left out on
@@ -95,7 +97,7 @@ export const GUIDE_FIELDS = {
     ],
   },
   option: {
-    described: ['text', 'color', 'shape', 'isCorrect', 'correctOrderIndex'],
+    described: ['text', 'color', 'shape', 'isCorrect', 'correctOrderIndex', 'match'],
     left: ['media', 'alt', 'struck'],
   },
   slide: {
@@ -132,6 +134,7 @@ const TYPE_RULES: Record<QuestionType, string> = {
     'the answer is a number (a slider, a year, a count). No `options`; `numericValue` is the right number, `numericTolerance` the margin accepted on either side (0 = exact).',
   ordering: `answers to put in order (a puzzle). ${OPTIONS_MIN} to ${OPTIONS_MAX} options, in any display order, each with \`correctOrderIndex\`: its place in the right order, counted from 0, each place used once.`,
   poll: `a survey, no correct answer and no points. ${OPTIONS_MIN} to ${OPTIONS_MAX} options, none with \`isCorrect\`.`,
+  matching: `two lists whose items go in pairs (countries and their capitals). ${OPTIONS_MIN} to ${MATCHING_MAX} options, one per pair: \`text\` is the item of the first list, \`match\` the one of the second that goes with it. Every text differs from the others of its list. Write the pairs in the right order: QuizDock mixes the second list. With \`"scoring": "partial"\` each right pair counts, which is what the editor starts with.`,
 };
 
 /** What each points mode means for the players. */
@@ -199,13 +202,23 @@ export function guideExample(): z.input<typeof quizBundleSchema> {
       prompt: 'Which planet would you visit?',
       options: [opt(0, 'Mars'), opt(1, 'Saturn'), opt(2, 'Neptune')],
     },
+    matching: {
+      prompt: 'Match each moon with its planet.',
+      timeLimitS: 45,
+      scoring: 'partial',
+      options: [
+        opt(0, 'Titan', { match: 'Saturn' }),
+        opt(1, 'Europa', { match: 'Jupiter' }),
+        opt(2, 'Phobos', { match: 'Mars' }),
+      ],
+    },
   };
   const items = [
     {
       kind: 'slide',
       blocks: [
         { type: 'heading', id: 'h1', text: 'Round 1: the planets', level: 1 },
-        { type: 'text', id: 't1', md: 'Seven questions, **double points** on the galaxy.' },
+        { type: 'text', id: 't1', md: 'Eight questions, **double points** on the galaxy.' },
       ],
     },
     ...GUIDE_TYPES.map(
@@ -217,7 +230,7 @@ export function guideExample(): z.input<typeof quizBundleSchema> {
   ] as z.input<typeof quizBundleSchema>['items'];
   return {
     format: BUNDLE_FORMAT,
-    // The lowest version it needs, as an export stamps it: text alone never needs the latest.
+    // The lowest version it needs, as an export stamps it.
     version: bundleVersionOf(items as QuizBundle['items']),
     quiz: { title: 'Space', language: 'en' },
     items,
@@ -249,7 +262,11 @@ const branch = (prop: JsonSchema): JsonSchema =>
   prop.anyOf ? prop.anyOf.find((b) => b.type !== 'null')! : prop;
 
 export function bundleGuideText(): string {
-  const version = guideExample().version ?? BUNDLE_VERSION;
+  const example = guideExample();
+  const version = example.version ?? BUNDLE_VERSION;
+  const plain = bundleVersionOf(
+    (example as QuizBundle).items.filter((it) => it.kind !== 'question' || it.type !== 'matching'),
+  );
   const q = jsonSchema(questionContentSchema).properties;
   const quiz = jsonSchema(quizBundleSchema).properties.quiz.properties;
   const option = q.options.items.properties;
@@ -280,6 +297,7 @@ structure is also published as a JSON Schema: ${bundleSchemaId(version)}
 { "format": "${BUNDLE_FORMAT}", "version": ${version}, "quiz": { … }, "items": [ … ] }
 \`\`\`
 
+- \`version\` — \`${version}\` with a \`matching\` question; \`${plain}\` without one, which older instances read too.
 - \`quiz.title\` — required, at most ${quiz.title.maxLength} characters.
 - \`quiz.description\` — optional, Markdown.
 - \`quiz.language\` — the BCP 47 code of the quiz's language (\`en\`, \`fr\`, \`es\`, \`zh-TW\`…).
@@ -311,6 +329,7 @@ ${GUIDE_TYPES.map((t) => `- \`${t}\` — ${TYPE_RULES[t]}`).join('\n')}
 - \`text\` — Markdown, at most ${option.text.maxLength} characters.
 - \`isCorrect\` — \`true\` on the correct ones; leave it out on the others.
 - \`correctOrderIndex\` — ordering questions only.
+- \`match\` — matching questions only, Markdown, at most ${option.match.maxLength} characters.
 - \`color\` and \`shape\` go by position, never repeated within a question:
 
 ${palette}
@@ -358,6 +377,7 @@ draft to finish in the editor.
 - [ ] Every question with options has ${OPTIONS_MIN} to ${OPTIONS_MAX} of them.
 - [ ] \`single_choice\` and \`true_false\`: exactly one \`"isCorrect": true\`; \`multiple_choice\`: at least one; \`poll\`: none.
 - [ ] \`ordering\`: the \`correctOrderIndex\` values are 0 to n-1, each once.
+- [ ] \`matching\`: every option has a \`text\` and a \`match\`, none said twice in its list, ${MATCHING_MAX} options at most.
 - [ ] \`text_input\` has \`acceptedAnswers\` and no options; \`numeric\` has \`numericValue\` and \`numericTolerance\`, and no options.
 - [ ] Option \`color\` and \`shape\` follow the positions listed under *Options*.
 - [ ] No field from *Left out*, no Markdown image.

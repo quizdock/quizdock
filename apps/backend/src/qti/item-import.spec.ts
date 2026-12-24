@@ -226,6 +226,64 @@ describe('another tool’s item as a question', () => {
     );
   });
 
+  const match = (rights: string[], processing = MATCH, key = ['F P', 'I R', 'S M'], more = '') =>
+    item({
+      cardinality: 'multiple',
+      base: 'directedPair',
+      key: correct(...key) + more,
+      processing,
+      body: `<qti-match-interaction response-identifier="RESPONSE" max-associations="3"><qti-prompt>Which?</qti-prompt>${[
+        ['F:France', 'I:Italy', 'S:Spain'],
+        rights,
+      ]
+        .map(
+          (set) =>
+            `<qti-simple-match-set>${set
+              .map((c) => c.split(':'))
+              .map(
+                ([id, text]) =>
+                  `<qti-simple-associable-choice identifier="${id}" match-max="1">${text}</qti-simple-associable-choice>`,
+              )
+              .join('')}</qti-simple-match-set>`,
+        )
+        .join('')}</qti-match-interaction>`,
+    });
+  const CAPITALS = ['R:<b>Rome</b>', 'M:Madrid', 'P:Paris'];
+
+  it('two lists that go one to one are a match, graded whole or by pair', () => {
+    const read = imported(match(CAPITALS));
+    expect(read.question).toMatchObject({
+      type: 'matching',
+      prompt: 'Which?',
+      scoring: 'standard',
+    });
+    expect(read.question.options.map((o) => [o.text, o.match])).toEqual([
+      ['France', { text: 'Paris', place: 2 }],
+      ['Italy', { text: '**Rome**', place: 0 }],
+      ['Spain', { text: 'Madrid', place: 1 }],
+    ]);
+    const each = mapping({ 'F P': 2, 'I R': 2, 'S M': 2 });
+    const share = imported(match(CAPITALS, MAP, undefined, each));
+    expect(share.question.scoring).toBe('partial');
+    expect([read.changes, share.changes]).toEqual([[], []]);
+    const uneven = mapping({ 'F P': 1, 'I R': 1, 'S M': 4 });
+    expect(imported(match(CAPITALS, MAP, undefined, uneven))).toMatchObject({
+      question: { scoring: 'partial' },
+      changes: [{ code: 'pair_share' }],
+    });
+  });
+
+  it('two lists that do not go one to one are left', () => {
+    // One too many on the right; two for the same one; one with none.
+    expect(left(match([...CAPITALS, 'B:Berlin']))).toBe('pairs');
+    expect(left(match(CAPITALS, MATCH, ['F P', 'I P', 'S M']))).toBe('pairs');
+    expect(left(match(CAPITALS, MATCH, ['F P', 'I R']))).toBe('pairs');
+    expect(left(match(CAPITALS, MATCH, []))).toBe('no_answer');
+    expect(left(match(['R:<img src="r.png" alt="Rome"/>', 'M:Madrid', 'P:Paris']))).toBe(
+      'choice_pictures',
+    );
+  });
+
   it('a typed text accepts what the item accepts, and says what was worth less', () => {
     const read = imported(
       item({

@@ -25,6 +25,8 @@ export const answerOptionSchema = z.object({
   shape: z.enum(['triangle', 'diamond', 'circle', 'square', 'star', 'hexagon', 'heart', 'cross']),
   isCorrect: z.boolean(),
   correctOrderIndex: z.number().int().nullable(),
+  /** The other side of its pair (matching). */
+  match: z.string().nullable(),
   /** Struck by the question's 50:50. */
   struck: z.boolean(),
 });
@@ -48,6 +50,7 @@ export const questionSchema = z.object({
     'ordering',
     'poll',
     'image_choice',
+    'matching',
   ]),
   prompt: z.string(),
   media: questionMediaSchema,

@@ -79,6 +79,8 @@ export enum QuestionType {
   Poll = 'poll',
   /** Answers that are pictures (see image-choice.ts). */
   ImageChoice = 'image_choice',
+  /** Two lists whose items go in pairs. */
+  Matching = 'matching',
 }
 
 /** Mode de points d'une question (technique §5). */

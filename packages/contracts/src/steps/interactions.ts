@@ -10,9 +10,9 @@ import type { Capabilities } from './step-types';
  */
 
 /** An interaction's QTI name. Open to more. */
-export type InteractionKind = 'choice' | 'order' | 'textEntry' | (string & {});
-/** What a response is made of: a choice's name, a text, a number. Open to more. */
-export type BaseType = 'identifier' | 'string' | 'float' | (string & {});
+export type InteractionKind = 'choice' | 'order' | 'textEntry' | 'match' | (string & {});
+/** What a response is made of: a choice's name, a text, a number, two choices paired. Open to more. */
+export type BaseType = 'identifier' | 'string' | 'float' | 'directedPair' | (string & {});
 
 /** The parts of a question's content that say its answers. */
 export type AnswerField =
@@ -22,6 +22,8 @@ export type AnswerField =
   | 'isCorrect'
   /** Each option's place in the right order. */
   | 'correctOrderIndex'
+  /** What goes with each option: the other side of its pair. */
+  | 'match'
   /** The texts accepted. */
   | 'acceptedAnswers'
   /** The number expected and its tolerance. */
@@ -71,6 +73,26 @@ builtIn({
       ? []
       : [{ code: 'question.ordering.positions', path: ['options'] }];
   },
+});
+
+/** The options whose text on one side is another's too: nothing tells them apart. */
+const repeated = (texts: readonly string[]) =>
+  texts.flatMap((text, i) => (text && texts.indexOf(text) !== i ? [i] : []));
+
+builtIn({
+  name: 'match',
+  fields: () => ['options', 'match'],
+  // Both sides of every pair, each side telling its pairs apart: two the same, and a right
+  // answer would be marked wrong.
+  missing: ({ options = [] }) =>
+    (['text', 'match'] as const).flatMap((side) => {
+      const texts = options.map((o) => o[side]?.trim() ?? '');
+      const issue = (code: string) => (i: number) => ({ code, path: ['options', i, side] });
+      return [
+        ...texts.flatMap((text, i) => (text ? [] : [i])).map(issue('question.match.required')),
+        ...repeated(texts).map(issue('question.match.repeated')),
+      ];
+    }),
 });
 
 /** A typed answer, by what is typed. */

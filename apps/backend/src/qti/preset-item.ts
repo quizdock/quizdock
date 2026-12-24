@@ -42,6 +42,14 @@ export interface ItemOption {
   picture: { src: string; alt: string } | null;
   isCorrect: boolean;
   correctOrderIndex: number | null;
+  /** The other side of its pair; absent where options have none. */
+  match?: ItemMatch;
+}
+
+/** A pair's other side: its text, and where it stands among them, 0 first. */
+export interface ItemMatch {
+  text: string;
+  place: number;
 }
 
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
@@ -57,6 +65,8 @@ const ITEM = 'Q_';
 /** A choice's identifier: an option's id, or the identifier a game's option already goes by. */
 export const choiceId = (optionId: string) =>
   optionId.startsWith(CHOICE) ? optionId : `${CHOICE}${optionId}`;
+/** The other side of a pair, by its place in its column: its name says nothing of its pair. */
+export const matchId = (place: number) => `M_${place + 1}`;
 
 /**
  * Characters XML 1.0 cannot hold (most control characters, unpaired surrogates): an
@@ -91,7 +101,7 @@ const key = `<qti-correct identifier="${RESPONSE}"/>`;
 
 interface Parts {
   cardinality: 'single' | 'multiple' | 'ordered';
-  baseType: 'identifier' | 'string' | 'float';
+  baseType: 'identifier' | 'string' | 'float' | 'directedPair';
   /** The correct response's values; none: the item has no key (a poll, a draft). */
   correct: string[];
   /** `qti-mapping` entries, by value. */
@@ -191,6 +201,34 @@ function orderItem(q: ItemQuestion): string {
   });
 }
 
+/**
+ * Two lists whose items go in pairs, one to one: every pair, or (`partial`) one for each
+ * right pair, a wrong one earning nothing. The second list is in the order its places say.
+ */
+function matchItem(q: ItemQuestion): string {
+  const pairs = q.options.map((o) => ({ ...o, match: o.match! }));
+  const associable = (id: string, text: string) =>
+    `<qti-simple-associable-choice identifier="${escapeAttr(id)}" match-max="1">${escapeText(text)}</qti-simple-associable-choice>`;
+  const set = (choices: string[]) =>
+    `<qti-simple-match-set>${choices.join('')}</qti-simple-match-set>`;
+  const correct = pairs.map((o) => `${choiceId(o.id)} ${matchId(o.match.place)}`);
+  const partial = q.scoring === 'partial';
+  return item(q, {
+    cardinality: 'multiple',
+    baseType: 'directedPair',
+    correct,
+    ...(partial ? { mapping: correct.map((pair) => [pair, 1]) } : {}),
+    body: `<qti-match-interaction response-identifier="${RESPONSE}" max-associations="${pairs.length}">${prompt(q)}${set(
+      pairs.map((o) => associable(choiceId(o.id), o.text)),
+    )}${set(
+      [...pairs]
+        .sort((a, b) => a.match.place - b.match.place)
+        .map((o) => associable(matchId(o.match.place), o.match.text)),
+    )}</qti-match-interaction>`,
+    processing: { template: partial ? MAP_RESPONSE : MATCH_CORRECT },
+  });
+}
+
 /** A typed value under its question: its base type is the response declaration's. */
 const typed = (q: ItemQuestion) =>
   `<p>${escapeText(q.prompt)}</p><p><qti-text-entry-interaction response-identifier="${RESPONSE}"/></p>`;
@@ -286,6 +324,26 @@ const optionsIn = (
     };
   });
 
+/** The pairs of a match, each by its first side, in that side's order. */
+function pairsIn({ body, correct }: ItemParts): ItemOption[] {
+  const [lefts = [], rights = []] = all(body, 'qti-simple-match-set').map((set) =>
+    all(set, 'qti-simple-associable-choice'),
+  );
+  const pairOf = new Map(correct.map((pair) => pair.split(' ') as [string, string]));
+  return lefts.map((left) => {
+    const identifier = left.attributes.identifier ?? '';
+    const place = rights.findIndex((r) => r.attributes.identifier === pairOf.get(identifier));
+    return {
+      id: identifier.slice(CHOICE.length),
+      text: left.text,
+      picture: null,
+      isCorrect: false,
+      correctOrderIndex: null,
+      match: { text: rights[place]?.text ?? '', place },
+    };
+  });
+}
+
 function numberIn({ body, processing, correct }: ItemParts): Partial<ItemQuestion> {
   const equal = first(processing, 'qti-equal')?.attributes;
   return {
@@ -316,7 +374,7 @@ export interface Preset {
   read: (parts: ItemParts, caps: Capabilities) => Partial<ItemQuestion>;
 }
 
-const BUILT_IN: Record<'choice' | 'order' | 'textEntry', Preset> = {
+const BUILT_IN: Record<'choice' | 'order' | 'textEntry' | 'match', Preset> = {
   choice: {
     write: choiceItem,
     read: ({ body, processing, correct }) => ({
@@ -337,6 +395,14 @@ const BUILT_IN: Record<'choice' | 'order' | 'textEntry', Preset> = {
         isCorrect: false,
         correctOrderIndex: correct.includes(id) ? correct.indexOf(id) : null,
       })),
+    }),
+  },
+  match: {
+    write: matchItem,
+    read: (parts) => ({
+      prompt: promptIn(parts.body, 'qti-prompt'),
+      scoring: scoringByTemplate(parts.processing),
+      options: pairsIn(parts),
     }),
   },
   // A typed answer, by what is typed.

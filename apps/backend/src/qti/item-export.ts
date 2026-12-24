@@ -79,17 +79,28 @@ export function exportItem(from: ItemToExport): string | null {
 /** The score its best answer earns: one, or one for each part of an answer counted by parts. */
 function bestScore(q: ItemQuestion): number {
   if (q.scoring !== 'partial') return 1;
-  return q.options.filter((o) => o.isCorrect || o.correctOrderIndex !== null).length;
+  return q.options.filter((o) => o.isCorrect || o.correctOrderIndex !== null || o.match).length;
 }
+
+const CHOICE = /^qti-simple-(associable-)?choice$/;
 
 /** The question's text and media, then its interaction. */
 function bodyOf(body: XmlElement, { question, media, pictureSrc }: ItemToExport): XmlElement[] {
   const interaction = descendants(body).find((e) => e.name.endsWith('-interaction'))!;
-  const choices = interaction.children.filter(isElement).filter((e) => e.name !== 'qti-prompt');
+  const offered = interaction.children.filter(isElement).filter((e) => e.name !== 'qti-prompt');
+  // A match offers its second side after its first, in the order its places say.
+  const texts = [
+    ...question.options.map((o) => o.text),
+    ...question.options
+      .flatMap((o) => o.match ?? [])
+      .sort((a, b) => a.place - b.place)
+      .map((m) => m.text),
+  ];
+  const choices = descendants(interaction).filter((e) => CHOICE.test(e.name));
   choices.forEach((choice, i) => {
     // Its picture is in its place already; its words are HTML like the rest.
     const pictures = choice.children.filter(isElement);
-    choice.children = [...inlineOf(question.options[i].text), ...pictures];
+    choice.children = [...inlineOf(texts[i]), ...pictures];
   });
   const text = blocksOf(question.prompt, pictureSrc);
   const shown = [
@@ -98,13 +109,13 @@ function bodyOf(body: XmlElement, { question, media, pictureSrc }: ItemToExport)
     ...(media.video ? [recording('video', media.video)] : []),
   ];
   // A typed answer stands in a paragraph, after the question.
-  if (choices.length === 0) return [...text, ...shown, element('p', {}, [interaction])];
+  if (offered.length === 0) return [...text, ...shown, element('p', {}, [interaction])];
   // One paragraph is the interaction's own prompt, which holds no block.
   const [only] = text;
   const asPrompt = text.length === 1 && only.name === 'p';
   interaction.children = [
     ...(asPrompt ? [element('qti-prompt', {}, only.children)] : []),
-    ...choices,
+    ...offered,
   ];
   return [...(asPrompt ? [] : text), ...shown, interaction];
 }

@@ -848,6 +848,7 @@
         "answer_worth": "“{{answer}}” was worth {{percent}} % of the points: it is now worth all of them.",
         "weights": "The answers were not all worth the same: each right one now counts alike.",
         "order_share": "An order partly right was counted another way.",
+        "pair_share": "Pairs partly right were counted another way.",
         "tolerance": "The margin accepted could not be kept exactly: check it.",
         "grading": "Its grading could not be read: only its right answer was kept."
       },
@@ -867,6 +868,7 @@
         "choices": "fewer than {{min}} choices, or more than {{max}}",
         "choice_pictures": "answers mixing words and pictures, or other than 2 or 4 pictures",
         "partial_order": "only some of the choices to put in order",
+        "pairs": "two lists that do not go one to one, or of more than 6 items",
         "no_answer": "no right answer given",
         "too_long": "a text too long for QuizDock"
       },

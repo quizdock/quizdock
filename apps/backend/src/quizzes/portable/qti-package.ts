@@ -174,6 +174,7 @@ function bundleItem(
     shape: OPTION_ORDER[i].shape,
     isCorrect: o.isCorrect,
     ...(o.correctOrderIndex === null ? {} : { correctOrderIndex: o.correctOrderIndex }),
+    ...(o.match?.text ? { match: o.match.text } : {}),
   }));
   if (media === null || options.some((o) => o.media === null)) return null;
   return {

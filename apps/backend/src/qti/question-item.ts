@@ -24,12 +24,14 @@ export function questionItem(q: SnapshotQuestion): string | null {
     multiSelect: !!q.multiSelect,
     numericValue: q.numericValue,
     numericTolerance: caps.fields.has('numeric') ? (q.numericTolerance ?? 0) : null,
-    options: q.options.map((o) => ({
+    // A pair's other side is its item's alone: without one, there is nothing to answer.
+    options: q.options.map((o, place) => ({
       id: o.id,
       text: o.text ?? '',
       picture: o.media ? { src: o.media.url, alt: o.media.alt ?? '' } : null,
       isCorrect: caps.severalRight ? o.isCorrect : o === theRight,
       correctOrderIndex: o.correctOrderIndex,
+      ...(caps.fields.has('match') ? { match: { text: '', place } } : {}),
     })),
     acceptedAnswers: q.acceptedAnswersNormalized,
   });
@@ -47,7 +49,7 @@ export type ItemRows = Pick<QuestionView, 'id' | 'type' | 'prompt' | 'scoring' |
   numericTolerance: { toString(): string } | null;
   options: Pick<
     QuestionView['options'][number],
-    'id' | 'text' | 'mediaId' | 'alt' | 'isCorrect' | 'correctOrderIndex'
+    'id' | 'text' | 'mediaId' | 'alt' | 'isCorrect' | 'correctOrderIndex' | 'match'
   >[];
   acceptedAnswers: { text: string }[];
 };
@@ -69,7 +71,7 @@ export function itemQuestionOf(q: ItemRows): ItemQuestion {
     numericValue: decimal(q.numericValue),
     numericTolerance: decimal(q.numericTolerance),
     options: caps.options
-      ? q.options.map((o) => ({
+      ? q.options.map((o, place) => ({
           id: o.id,
           text: cleanText(o.text ?? ''),
           picture:
@@ -78,6 +80,10 @@ export function itemQuestionOf(q: ItemRows): ItemQuestion {
               : null,
           isCorrect: caps.fields.has('isCorrect') && o.isCorrect,
           correctOrderIndex: caps.fields.has('correctOrderIndex') ? o.correctOrderIndex : null,
+          // No column holds it: read from the item, and empty without one.
+          ...(caps.fields.has('match')
+            ? { match: { text: cleanText(o.match?.text ?? ''), place: o.match?.place ?? place } }
+            : {}),
         }))
       : [],
     acceptedAnswers: caps.fields.has('acceptedAnswers')

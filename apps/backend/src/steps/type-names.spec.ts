@@ -71,7 +71,7 @@ describe('no backend code tests an interaction’s name', () => {
   const TESTED = new RegExp(`(?:[!=]==?\\s*'(?:${names})'|case\\s+'(?:${names})'\\s*:)`);
 
   it('knows the interactions it looks for', () => {
-    expect(names).toBe('choice|order|textEntry');
+    expect(names).toBe('choice|order|match|textEntry');
     expect(TESTED.test(`if (caps.interaction === 'order') {`)).toBe(true);
     expect(TESTED.test(`case 'choice':`)).toBe(true);
     expect(TESTED.test(`caps.fields.has('isCorrect')`)).toBe(false);

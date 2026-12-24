@@ -90,6 +90,9 @@ function questionOf(c: (typeof CONFIGURATIONS)[number], seed: number): ItemQuest
           : null,
         isCorrect: caps.fields.has('isCorrect') && ((seed + i) * 7) % 3 === 0,
         correctOrderIndex: caps.fields.has('correctOrderIndex') ? (i * step + seed) % count : null,
+        ...(caps.fields.has('match')
+          ? { match: { text: text(i + 4), place: (i * step + seed) % count } }
+          : {}),
       }),
     ),
     acceptedAnswers: caps.fields.has('acceptedAnswers')
