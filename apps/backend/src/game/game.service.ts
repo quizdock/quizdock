@@ -35,11 +35,13 @@ import {
   isMusicPreset,
   presetSound,
   settleMusicPointers,
+  type LobbyPreferences,
   type ParticipantAccess,
   NICKNAME_MAX,
   NICKNAME_MIN,
   type PlayerPeek,
   type PlayerPresence,
+  readPreferences,
   type RoomSoundsSettings,
   SETTINGS,
   themeWithUrls,
@@ -271,6 +273,12 @@ export class GameService {
     const roomId = randomBytes(16).toString('hex');
     const pin = await this.allocatePin(roomId);
     const gameId = newGameId();
+    const host = await this.prisma.user.findUnique({
+      where: { id: hostUserId },
+      select: { displayName: true, preferences: true },
+    });
+    // What the host keeps for their lobbies; a solo game has no lobby to set.
+    const kept: LobbyPreferences = dto.solo ? {} : (readPreferences(host?.preferences).lobby ?? {});
 
     const room: RoomMeta = {
       roomId,
@@ -282,27 +290,22 @@ export class GameService {
       // Open access: guests only, so nothing personal to track and no account to
       // take a name from.
       personalTracking: !open && dto.personalTracking !== false,
-      pickOwnName: open || (dto.pickOwnName ?? !isOidcMode()),
+      pickOwnName: open || (dto.pickOwnName ?? (!isOidcMode() || kept.pickOwnName === true)),
       participantAccess: open ? 'open' : 'account',
       joinLocked: false,
+      defaultPresence: kept.defaultPresence ?? 'room',
       joinBaseUrl: '',
       openedAt: Date.now(),
       name: '',
       sounds: DEFAULT_ROOM_SOUNDS,
-      motion: liveMotionDefault(),
-      audienceLanguage: '',
+      motion: kept.motion ?? liveMotionDefault(),
+      audienceLanguage: kept.audienceLanguage ?? '',
       selectionId: first ? dto.selectionId : '',
       // A solo game is nobody else's to find.
       listed: !dto.solo && listsLobbies(),
       // Written for a solo room only: any other room's hash stays as it was.
       ...(dto.solo ? { solo: true } : {}),
-      hostName:
-        (
-          await this.prisma.user.findUnique({
-            where: { id: hostUserId },
-            select: { displayName: true },
-          })
-        )?.displayName ?? '',
+      hostName: host?.displayName ?? '',
     };
 
     const pipe = this.redis.multi();
@@ -691,6 +694,7 @@ export class GameService {
       hostName: meta.hostName || null,
       quizTitle: snapshot?.title ?? null,
       joinLocked: meta.joinLocked,
+      defaultPresence: meta.defaultPresence,
     };
   }
 
@@ -750,6 +754,7 @@ export class GameService {
       pickOwnName: room.pickOwnName,
       participantAccess: room.participantAccess,
       joinLocked: room.joinLocked,
+      defaultPresence: room.defaultPresence,
       joinBaseUrl: room.joinBaseUrl,
       ...(room.selectionId ? { selectionId: room.selectionId } : {}),
       ...(room.solo ? { solo: true } : {}),

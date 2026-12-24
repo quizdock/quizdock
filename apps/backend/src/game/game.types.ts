@@ -198,6 +198,8 @@ export interface RoomMeta {
   pickOwnName: boolean;
   participantAccess: ParticipantAccess;
   joinLocked: boolean;
+  /** The presence ticked ahead on the join form; each participant may pick the other. */
+  defaultPresence: PlayerPresence;
   /** Base URL of the invitations (QR, link) chosen by the host; '' = each screen's own origin. */
   joinBaseUrl: string;
   /** When the room opened (ms epoch); each game keeps its own `createdAt`. */
@@ -348,6 +350,7 @@ export const ROOM_FIELDS = [
   'pickOwnName',
   'participantAccess',
   'joinLocked',
+  'defaultPresence',
   'joinBaseUrl',
   'openedAt',
   'name',
@@ -389,6 +392,8 @@ export interface GameMeta {
   participantAccess: ParticipantAccess;
   /** Closed to new participants by the host (reconnections still get in). */
   joinLocked: boolean;
+  /** The presence ticked ahead on the join form, from the room. */
+  defaultPresence: PlayerPresence;
   /** A solo game (SPECIFICATIONS-SOLO), from the room. */
   solo?: boolean;
   /**
@@ -544,6 +549,7 @@ export function noticeOf(
     | 'pickOwnName'
     | 'participantAccess'
     | 'joinLocked'
+    | 'defaultPresence'
     | 'keepResults'
     | 'solo'
   >,
@@ -556,6 +562,7 @@ export function noticeOf(
     pickOwnName: meta.pickOwnName,
     participantAccess: meta.participantAccess,
     joinLocked: meta.joinLocked,
+    defaultPresence: meta.defaultPresence,
     keepResults,
     ...(meta.solo ? { solo: true } : {}),
   };

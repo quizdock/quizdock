@@ -39,6 +39,7 @@ const view = (partial: Partial<GameView>): GameView => ({
   pickOwnName: true,
   participantAccess: 'account',
   joinLocked: false,
+  defaultPresence: 'room',
   keepResults: true,
   kicked: null,
   connectionLost: false,

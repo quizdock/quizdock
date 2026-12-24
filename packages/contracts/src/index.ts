@@ -26,7 +26,7 @@ export * from './steps';
 export * from './admin/settings';
 export * from './admin/operations';
 export * from './admin/results';
-import type { ParticipantAccess } from './preferences';
+import type { ParticipantAccess, PlayerPresence } from './preferences';
 import type { ThemeValues } from './theme';
 import type { BackgroundStyle } from './background';
 import type {
@@ -130,13 +130,6 @@ export enum OptionShape {
 // ─── Payloads WebSocket (technique §9) ──────────────────────────────────────
 // Source de vérité du contrat temps réel, typée bout-en-bout (back + front).
 
-/**
- * Where a player follows the game from. `room`: they see the projection, their
- * device stays silent. `remote`: they get the whole question on their device.
- * Only offered when the quiz plays sound; `room` otherwise.
- */
-export type PlayerPresence = 'room' | 'remote';
-
 /** Réponse d'un joueur : option(s), texte, nombre, ou séquence d'ordre. */
 export type AnswerValue = string | string[] | number;
 
@@ -157,6 +150,8 @@ export interface PlayerPeek {
   quizTitle: string | null;
   /** Closed to newcomers by the host: a place taken back still works. */
   joinLocked: boolean;
+  /** The presence the host has ticked ahead; the participant may pick the other. */
+  defaultPresence: PlayerPresence;
 }
 
 /** A revealed hint (`question:hint`, kind `hint`). */
@@ -875,6 +870,8 @@ export interface ClientToServerEvents {
     pickOwnName?: boolean;
     /** The language of the audience's screens for the whole room (#209); '' = each quiz's. Live too. */
     audienceLanguage?: string;
+    /** The presence ticked ahead on the join form. Live too: late participants read it. */
+    defaultPresence?: PlayerPresence;
   }) => void;
   /** Bascule le rythme manuel/auto en cours de partie (§8). */
   'host:mode': (p: { pin: string; mode: GameMode }) => void;
@@ -919,7 +916,7 @@ export interface ClientToServerEvents {
       nickname: string;
       authToken?: string;
       avatar?: string;
-      /** `room` when absent, and whenever the quiz plays no sound. */
+      /** `room` when absent. */
       presence?: PlayerPresence;
     },
     /**
@@ -965,6 +962,8 @@ export interface SessionNotice {
   participantAccess: ParticipantAccess;
   /** Closed to new participants by the host. */
   joinLocked: boolean;
+  /** The presence ticked ahead on the join form, chosen by the host. */
+  defaultPresence: PlayerPresence;
   /**
    * False for another host's shared quiz presented as it is: nothing of the game is
    * recorded (capture and tracking then false too). Absent from older servers: true.

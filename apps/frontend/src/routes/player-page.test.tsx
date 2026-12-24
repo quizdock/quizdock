@@ -41,7 +41,11 @@ const joinSession = vi.fn();
 const disconnectGame = vi.fn();
 const loadPlayerSession = vi.fn();
 const peekSession = vi.fn(() =>
-  Promise.resolve({ hasSound: false, participantAccess: 'account' as 'account' | 'open' }),
+  Promise.resolve<{
+    hasSound: boolean;
+    participantAccess: 'account' | 'open';
+    defaultPresence?: 'room' | 'remote';
+  }>({ hasSound: false, participantAccess: 'account' }),
 );
 
 vi.mock('../game/use-game-session', () => ({
@@ -92,6 +96,7 @@ const view = (partial: Partial<GameView>): GameView => ({
   pickOwnName: true,
   participantAccess: 'account',
   joinLocked: false,
+  defaultPresence: 'room',
   keepResults: true,
   kicked: null,
   connectionLost: false,
@@ -186,6 +191,27 @@ describe('PlayerPage (client participant)', () => {
     );
     // The click itself started the phone's media elements (iOS plays sound only from them).
     expect(claimMediaElements).toHaveBeenCalled();
+  });
+
+  it('the host ticked "remote" ahead: it is what joining sends, unless changed', async () => {
+    hookState.value = view({ status: 'no-session' });
+    const remoteLobby = () =>
+      peekSession.mockResolvedValueOnce({
+        hasSound: false,
+        participantAccess: 'account',
+        defaultPresence: 'remote',
+      });
+    remoteLobby();
+    joinSession.mockResolvedValue({ sessionToken: 't', playerId: 'p1', nickname: 'Alice' });
+    renderApp('/join/771122');
+    await waitFor(() => expect(screen.getByRole('radio', { name: /À distance/ })).toBeChecked());
+    fireEvent.change(screen.getByPlaceholderText('Votre pseudo'), { target: { value: 'Alice' } });
+    fireEvent.click(screen.getByRole('button', { name: /Rejoindre le salon/ }));
+    await waitFor(() =>
+      expect(joinSession).toHaveBeenCalledWith('771122', 'Alice', undefined, 'remote'),
+    );
+    fireEvent.click(screen.getByRole('radio', { name: /Dans la salle/ }));
+    expect(screen.getByRole('radio', { name: /Dans la salle/ })).toBeChecked();
   });
 
   it('listen first: the phone says to listen, and counts down to the answers', async () => {
