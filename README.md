@@ -5,7 +5,7 @@
 <h1 align="center">QuizDock</h1>
 
 <p align="center">
-  <strong>Open-source live quiz platform you can run on your own infrastructure.</strong>
+  <strong>University-branded interactive quiz platform for Obour University for Science and Technology.</strong>
 </p>
 
 <p align="center">
@@ -13,7 +13,6 @@
   <a href="https://github.com/quizdock/quizdock/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/quizdock/quizdock/ci.yml?branch=main&logo=github&label=CI" /></a>
   <a href="https://github.com/quizdock/quizdock/actions/workflows/security.yml"><img alt="Security" src="https://img.shields.io/github/actions/workflow/status/quizdock/quizdock/security.yml?branch=main&logo=github&label=security" /></a>
   <a href="https://hub.docker.com/r/fchaussin/quizdock"><img alt="Docker pulls" src="https://img.shields.io/docker/pulls/fchaussin/quizdock?logo=docker&logoColor=white&label=pulls" /></a>
-  <a href="https://hosted.weblate.org/engage/quizdock/"><img alt="Translation status" src="https://hosted.weblate.org/widget/quizdock/svg-badge.svg" /></a>
   <a href="https://github.com/quizdock/quizdock/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/quizdock/quizdock?color=blue" /></a>
 </p>
 
@@ -48,36 +47,28 @@ database. The product, its uses and its documentation are on
 - **Real time, measured.** The server sets every start and deadline and stamps every
   answer on arrival; the benchmarks are published with their method and limits.
   [More](https://quizdock.github.io/real-time/)
-- **From a classroom to an organisation.** Local mode first, then your OpenID Connect
-  provider with the same image: roles, a web administration, lockable settings, an audit
-  trail. [More](https://quizdock.github.io/enterprise/)
+- **From a classroom to an organisation.** Role-aware administration and organisation sign-in can be enabled with an OpenID Connect identity provider. [More](https://quizdock.github.io/enterprise/)
 - **Video and audio.** Media in questions and slides, converted in the browser, started on
   the server's clock; remote participants get them on their own device.
   [More](https://quizdock.github.io/media/)
 - **Open source, MIT.** Docker images for amd64 and arm64, fifteen interface languages.
 
-## Quick start
+## Cloud deployment
 
-The recommended way, with Docker Compose, PostgreSQL and Redis:
+The OUST edition is designed to run as a hosted web application. Students, instructors
+and administrators open the Render URL in a browser; no local server, terminal, Docker
+Desktop or local database is needed on their devices.
 
-```sh
-curl -fsSLO https://raw.githubusercontent.com/quizdock/quizdock/main/quizdock
-chmod +x quizdock
-./quizdock init
-./quizdock up
-```
+1. Open the repository on GitHub and choose **Deploy to Render** (or create a new Render
+   Blueprint from this repository).
+2. Render provisions the web service, PostgreSQL database, Redis service and persistent
+   media storage from `render.yaml`.
+3. Wait for the deployment and open the service's public URL.
 
-Or one container to try it, at `http://localhost:18080`:
-
-```sh
-docker run -p 18080:3000 -v quizdock:/data fchaussin/quizdock:standalone
-```
-
-Or without installing anything, the live demo or your own instance on Render in one
-click: [try QuizDock](https://quizdock.github.io/docs/try/).
-
-Other setups, OIDC and the full option with a bundled Keycloak or Authentik:
-[choose a deployment](https://quizdock.github.io/docs/operator/choose-a-deployment/).
+The current blueprint uses Render's paid persistent services. A free ephemeral instance
+is deliberately not used because it can lose uploaded media and application state when it
+restarts. The initial blueprint uses the single-host access mode; connect the university's
+OpenID Connect provider before enabling individual staff/student accounts.
 
 ## Screenshots
 
