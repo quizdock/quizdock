@@ -820,7 +820,7 @@
         "sound_or_video": "a sound or a video",
         "picture": "several pictures, or one of a format QuizDock does not take",
         "media_missing": "a picture missing from the file",
-        "unreadable": "not a QTI 3 question the engine can read",
+        "unreadable": "not a QTI question the engine can read",
         "interaction": "a way to answer QuizDock does not have",
         "several": "several questions in one",
         "no_question": "nothing to answer",

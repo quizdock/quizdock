@@ -132,6 +132,40 @@ describe('a QTI package as a quiz', () => {
     });
   });
 
+  it.each([
+    ['2.1', 'imsqti_item_xmlv2p1', 'imsqti_assessment_xmlv2p1'],
+    ['2.2', 'imsqti_item_xmlv2p2', 'imsqti_test_xmlv2p2'],
+  ])('a QTI %s package is read as one of QTI 3', async (_, itemType, testType) => {
+    const old = (title: string) =>
+      `<assessmentItem xmlns="http://www.imsglobal.org/xsd/imsqti_v2p1" identifier="i" title="${title}" adaptive="false" timeDependent="false"><responseDeclaration identifier="RESPONSE" cardinality="single" baseType="identifier"><correctResponse><value>A</value></correctResponse></responseDeclaration><outcomeDeclaration identifier="SCORE" cardinality="single" baseType="float"/><itemBody><choiceInteraction responseIdentifier="RESPONSE" shuffle="false" maxChoices="1"><prompt>${title}?</prompt><simpleChoice identifier="A">a</simpleChoice><simpleChoice identifier="B">b</simpleChoice></choiceInteraction></itemBody><responseProcessing template="http://www.imsglobal.org/question/qti_v2p1/rptemplates/match_correct"/></assessmentItem>`;
+    const quiz = await open({
+      'imsmanifest.xml': manifest(
+        resource('a.xml', itemType) + resource('b.xml', itemType) + resource('t.xml', testType),
+      ),
+      'a.xml': old('A'),
+      'b.xml': old('B'),
+      't.xml':
+        '<assessmentTest xmlns="http://www.imsglobal.org/xsd/imsqti_v2p1" identifier="t" title="Old test"><testPart><assessmentSection><assessmentItemRef identifier="1" href="b.xml"/></assessmentSection></testPart></assessmentTest>',
+    });
+    expect(quiz.report()).toMatchObject({ converted: 2, simplified: [], left: [] });
+    expect(quiz.bundle()).toMatchObject({
+      quiz: { title: 'Old test' },
+      items: [{ prompt: 'B?' }, { prompt: 'A?' }],
+    });
+    const alone = await qtiPackage(Buffer.from(old('A')), 'a.xml', LIMITS);
+    expect(alone!.report().converted).toBe(1);
+  });
+
+  it('says that QTI 1.2 is not read, rather than that nothing was found', async () => {
+    const old = '<questestinterop><assessment ident="a" title="t"/></questestinterop>';
+    await expect(
+      open({ 'imsmanifest.xml': manifest(resource('a.xml', 'imsqti_xmlv1p2')), 'a.xml': old }),
+    ).rejects.toThrow('import.qti_version');
+    await expect(qtiPackage(Buffer.from(old), 'a.xml', LIMITS)).rejects.toThrow(
+      'import.qti_version',
+    );
+  });
+
   it('leaves the other files to their own import, and refuses a package without items', async () => {
     expect(await qtiPackage(zip({ 'quiz.json': '{}' }), 'q.zip', LIMITS)).toBeNull();
     expect(await qtiPackage(Buffer.from('{"format":"x"}'), 'quiz.json', LIMITS)).toBeNull();
