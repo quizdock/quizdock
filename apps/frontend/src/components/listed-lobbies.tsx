@@ -55,7 +55,7 @@ export function ListedLobbies() {
   if (lobbies.length === 0) return null;
   return (
     <section
-      className="content-md flex w-full flex-col gap-3 text-left"
+      className="flex w-full max-w-5xl flex-col gap-3 text-left"
       aria-labelledby="listed-lobbies"
     >
       {/* Told apart from the quizzes to play alone below (SPECIFICATIONS-SOLO): a host leads these. */}

@@ -1,5 +1,6 @@
 import { Link, Outlet, useLocation, useMatches, useNavigate } from '@tanstack/react-router';
 import { useColorModeFor } from '@/lib/color-mode';
+import { LogIn } from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppNav } from '@/components/app-nav';
@@ -10,6 +11,7 @@ import { useInterfaceLanguage } from '../i18n/interface-language';
 import { usePersonalLanguage } from '@/lib/personal-language';
 import { LanguageButton } from '@/components/language-switch';
 import { APP_NAME, getDemo } from '../config';
+import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useParticipantViewport } from '@/lib/use-participant-viewport';
 
@@ -149,8 +151,11 @@ export function RootLayout() {
           ) : (
             <span className="flex items-center gap-3">
               <LanguageButton />
-              <Link to="/login" className="text-sm hover:underline">
-                {t('nav.loginLink')}
+              {/* The hosts' way in, on every page; on a phone, the button says it alone. */}
+              <Link to="/login" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+                <LogIn className="size-4" aria-hidden />
+                <span className="text-muted-foreground max-sm:hidden">{t('landing.hosting')}</span>
+                {t('landing.signIn')}
               </Link>
             </span>
           )}
@@ -170,6 +175,8 @@ export function RootLayout() {
                 routeId === '/join' ? 'overflow-y-auto overscroll-y-contain' : 'overflow-hidden',
               )
             : 'content-shell flex-1 px-6 py-6 lg:px-10',
+          // The home page fills the window: its footer stays at the bottom.
+          routeId === '/' && 'flex flex-col',
         )}
       >
         <Outlet />

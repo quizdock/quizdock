@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { ChevronDown, ListChecks, Play, UserRound } from 'lucide-react';
+import { ChevronDown, ListChecks, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGameControllerSolo } from '../api/generated/games/games';
@@ -26,7 +26,7 @@ export function SoloQuizzes() {
   const left = quizzes.length - shown;
   return (
     <section
-      className="content-md flex w-full flex-col gap-3 text-left"
+      className="flex w-full max-w-5xl flex-col gap-3 text-left"
       aria-labelledby="solo-quizzes"
     >
       <div className="flex flex-col gap-1">
@@ -36,8 +36,9 @@ export function SoloQuizzes() {
         </h2>
         <p className="text-muted-foreground text-sm">{t('landing.solo.intro')}</p>
       </div>
-      {/* The margin and padding keep a card's focus ring whole inside the frame. */}
-      <ul className="-m-1 grid max-h-[60dvh] gap-3 overflow-y-auto p-1 sm:grid-cols-2">
+      {/* The frame's height cuts a card short: there is more to scroll to. The margin and
+          padding keep a card's focus ring whole inside it. */}
+      <ul className="-m-1 grid max-h-[26rem] auto-rows-max gap-3 overflow-y-auto p-1 sm:grid-cols-2 lg:grid-cols-3">
         {quizzes.slice(0, shown).map((quiz) => (
           <li key={quiz.id}>
             <SoloCard quiz={quiz} />
@@ -67,16 +68,15 @@ function SoloCard({ quiz }: { quiz: SoloListingDtoQuizzesItem }) {
     <Link
       to="/play/$quizId"
       params={{ quizId: quiz.id }}
-      className="bg-card hover:border-primary focus-visible:ring-ring flex h-full gap-3 rounded-lg border p-3 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+      className="bg-card hover:border-primary focus-visible:ring-ring flex h-full overflow-hidden rounded-lg border transition-colors sm:flex-col focus-visible:ring-2 focus-visible:outline-none"
     >
-      <SoloCover coverMediaId={quiz.coverMediaId} className="h-16 w-28 shrink-0 rounded-md" />
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
+      <SoloCover
+        coverMediaId={quiz.coverMediaId}
+        className="h-20 w-28 shrink-0 border-0 sm:aspect-video sm:h-auto sm:w-full"
+      />
+      <span className="flex min-w-0 flex-1 flex-col justify-center gap-1 px-3 py-2.5">
         <span className="truncate font-semibold">{quiz.title}</span>
         <span className="text-muted-foreground text-xs">{soloFacts(t, quiz)}</span>
-        <span className="text-link mt-auto flex items-center gap-1.5 text-sm font-semibold">
-          <Play className="size-3.5 fill-current" aria-hidden />
-          {t('landing.solo.play')}
-        </span>
       </span>
     </Link>
   );
