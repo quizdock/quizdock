@@ -12,13 +12,19 @@ describe('what a step offers, read by the screens and the editor (SPECIFICATIONS
   it.each(CASES)('%s (several right: %s) offers what its name used to say', (type, multiSelect) => {
     const caps = capsOf({ type, multiSelect });
     const typed = type === 'numeric' || type === 'text_input';
-    expect(caps.interaction).toBe(typed ? 'textEntry' : type === 'ordering' ? 'order' : 'choice');
-    const base: Record<string, string> = { numeric: 'float', text_input: 'string' };
+    const others: Record<string, string> = { ordering: 'order', matching: 'match' };
+    expect(caps.interaction).toBe(typed ? 'textEntry' : (others[type] ?? 'choice'));
+    const base: Record<string, string> = {
+      numeric: 'float',
+      text_input: 'string',
+      matching: 'directedPair',
+    };
     expect(caps.baseType).toBe(base[type] ?? 'identifier');
     const fields: Record<string, string[]> = {
       numeric: ['numeric'],
       text_input: ['acceptedAnswers'],
       ordering: ['options', 'correctOrderIndex'],
+      matching: ['options', 'match'],
       poll: ['options'],
     };
     expect([...caps.fields]).toEqual(fields[type] ?? ['options', 'isCorrect']);

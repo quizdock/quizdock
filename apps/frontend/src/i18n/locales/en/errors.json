@@ -128,6 +128,11 @@
       "no_visual": "An image choice has no picture or video of its own: its answers are the pictures.",
       "picture_required": "Choose a picture for this answer."
     },
+    "match": {
+      "required": "Fill both sides of every pair.",
+      "repeated": "Two items of the same column say the same thing: nothing tells them apart.",
+      "not_allowed": "Only a matching question has pairs."
+    },
     "incomplete_in_ready_quiz": "This quiz is published: move it back to draft to save an unfinished question.",
     "multi_select": {
       "not_allowed": "Several right pictures only apply to an image choice."
@@ -141,7 +146,8 @@
       "not_allowed": "This type of question has no answers to pick from.",
       "one_correct": "Tick the right answer.",
       "some_correct": "Tick at least one right answer.",
-      "not_enough": "Add at least 2 answers."
+      "not_enough": "Add at least 2 answers.",
+      "too_many": "Too many answers for this type of question."
     },
     "ordering": {
       "positions": "Each answer needs its own place in the right order."

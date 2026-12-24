@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { strToU8, unzipSync, zipSync } from 'fflate';
-import { BUNDLE_VERSION } from '../../quizzes/portable/quiz-bundle.schema';
+import { BUNDLE_VERSION, STEPS_BUNDLE_VERSION } from '../../quizzes/portable/quiz-bundle.schema';
 import { downloadStore } from './safe-download';
 import { CommunityService } from './community.service';
 import type { QuizPortableService } from '../../quizzes/portable/quiz-portable.service';
@@ -426,8 +426,8 @@ describe('CommunityService', () => {
       questionCount: c.questions,
     });
 
-    it('the samples are written in the version QuizDock exports', () => {
-      expect(sample.version).toBe(BUNDLE_VERSION);
+    it('the samples are written in the version of a quiz of steps', () => {
+      expect(sample.version).toBe(STEPS_BUNDLE_VERSION);
     });
 
     it.each(cases)('version $version: listed, previewed and taken', async (c) => {

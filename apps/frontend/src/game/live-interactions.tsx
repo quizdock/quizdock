@@ -9,6 +9,7 @@ import { editable } from './editable';
 import { ImageChoiceGrid } from './image-choice';
 import { answersArePictures, choiceLabel, takesSeveral } from './interaction';
 import { ClosestList, Distribution, OptionGrid, OptionTiles } from './live-components';
+import { MatchedRows, MatchLists, MatchPicker, MatchResult, sidesOf } from './match-answer';
 import { SortableAnswer } from './sortable-answer';
 import { BACKDROP_EDGE, BACKDROP_PANEL } from './surface';
 
@@ -28,8 +29,9 @@ export type SentAnswer = string | string[] | number;
  * which leaves the screen once the answer is sent and comes back when it is refused.
  */
 export interface AnswerDraft {
-  /** The choices ticked. */
+  /** The values given: the choices ticked, the pairs made. */
   selected: string[];
+  setSelected: (next: string[]) => void;
   /** The choices' order as it stands; empty until it is known: the choices' own. */
   order: string[];
   setOrder: (next: string[]) => void;
@@ -168,6 +170,66 @@ function ChoiceControl({ question, draft, onPick, submit, remote, struckIds }: A
         </Button>
       ) : null}
     </>
+  );
+}
+
+/** Two lists to pair: every item of the first one, then sent. */
+function MatchControl({ question, draft, submit }: AnswerControlProps) {
+  const { t } = useTranslation('live');
+  const { interaction } = question;
+  if (!interaction.choices.length) return <Unsupported />;
+  return (
+    <>
+      <MatchPicker interaction={interaction} pairs={draft.selected} onChange={draft.setSelected} />
+      <Button
+        type="button"
+        className={BACKDROP_EDGE}
+        disabled={draft.selected.length < sidesOf(interaction)[0].length}
+        onClick={() => submit(draft.selected)}
+      >
+        {t('player.submitAnswer')}
+      </Button>
+    </>
+  );
+}
+
+function MatchAnswers({ question, surface }: AnswersProps) {
+  return surface === 'screen' ? (
+    <div className="flex w-full shrink-0 flex-col items-center text-[1.2em]">
+      <MatchLists interaction={question.interaction} size={surface} />
+    </div>
+  ) : (
+    <MatchLists interaction={question.interaction} size={surface} />
+  );
+}
+
+/** Each item beside its own, with how many people paired them. */
+function MatchReveal({ question, reveal, surface }: RevealProps & { surface?: string }) {
+  return (
+    <div
+      className={cn('flex w-full flex-col items-center', surface === 'screen' && 'text-[1.2em]')}
+    >
+      <MatchedRows
+        interaction={question.interaction}
+        correct={reveal.correct}
+        counts={reveal.tally.counts}
+        answered={reveal.tally.answered}
+      />
+    </div>
+  );
+}
+
+function MatchPhoneReveal({
+  question,
+  reveal,
+  yourAnswer,
+}: RevealProps & { yourAnswer: SentAnswer | null }) {
+  return (
+    <MatchResult
+      interaction={question.interaction}
+      correct={reveal.correct}
+      yourPairs={yourAnswer === null ? null : [yourAnswer].flat().map(String)}
+    />
   );
 }
 
@@ -316,7 +378,7 @@ function ChoicePhoneReveal({
 }
 
 /** QuizDock's own, by the QTI interaction's name. */
-const BUILT_IN: Record<'choice' | 'order' | 'textEntry', InteractionLive> = {
+const BUILT_IN: Record<'choice' | 'order' | 'match' | 'textEntry', InteractionLive> = {
   choice: {
     Control: ChoiceControl,
     pinned: true,
@@ -333,6 +395,14 @@ const BUILT_IN: Record<'choice' | 'order' | 'textEntry', InteractionLive> = {
     // The order sent, by the choices' texts.
     said: (answer, question) =>
       Array.isArray(answer) ? inOrder(answer, question) : saidPlainly(answer),
+  },
+  match: {
+    Control: MatchControl,
+    pinned: true,
+    Answers: MatchAnswers,
+    Reveal: MatchReveal,
+    RoomReveal: MatchReveal,
+    PhoneReveal: MatchPhoneReveal,
   },
   textEntry: {
     Control: InputControl,

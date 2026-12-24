@@ -235,6 +235,7 @@ export function optionsOut(
     if (o.mediaId) out.media = pathFor(o.mediaId);
     if (o.alt) out.alt = o.alt;
     if (o.correctOrderIndex !== null) out.correctOrderIndex = o.correctOrderIndex;
+    if (o.match?.text) out.match = mdOut(o.match.text, pathFor);
     if (o.struck) out.struck = true;
     return out;
   });
@@ -690,6 +691,7 @@ export function fromBundle(
             shape: o.shape,
             isCorrect: o.isCorrect,
             correctOrderIndex: o.correctOrderIndex,
+            match: o.match ? mdIn(o.match, idFor) : undefined,
             struck: !!o.struck,
           })),
           acceptedAnswers: (it.acceptedAnswers ?? []).map((text) => ({ text })),

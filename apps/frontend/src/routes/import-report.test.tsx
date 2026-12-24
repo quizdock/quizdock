@@ -105,8 +105,8 @@ describe('the report of a QTI import', () => {
 
   it('every reason, change and interaction it may name has its words', () => {
     // As the server lists them (`QTI_LEFT_REASONS`, `QTI_CHANGES`).
-    expect(Object.keys(words.reasons)).toHaveLength(17);
-    expect(Object.keys(words.changes)).toHaveLength(5);
+    expect(Object.keys(words.reasons)).toHaveLength(18);
+    expect(Object.keys(words.changes)).toHaveLength(6);
   });
 
   it('closed, it does not come back', async () => {

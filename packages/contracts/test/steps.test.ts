@@ -49,6 +49,7 @@ describe('step types', () => {
       text_input: { timeLimitS: 30, icon: 'text-cursor-input' },
       numeric: { timeLimitS: 20, icon: 'hash' },
       ordering: { timeLimitS: 20, icon: 'arrow-down-wide-narrow' },
+      matching: { timeLimitS: 45, icon: 'link', scoring: 'partial' },
       poll: { timeLimitS: 20, icon: 'bar-chart-3' },
       image_choice: { timeLimitS: 20, icon: 'layout-grid' },
     });
@@ -59,6 +60,7 @@ describe('step types', () => {
       text_input: ['lenient'],
       numeric: ['closest'],
       ordering: ['partial'],
+      matching: ['partial'],
       poll: [],
       image_choice: ['partial'],
     });
@@ -67,6 +69,7 @@ describe('step types', () => {
       'multiple_choice',
       'true_false',
       'ordering',
+      'matching',
       'poll',
       'image_choice',
     ]);

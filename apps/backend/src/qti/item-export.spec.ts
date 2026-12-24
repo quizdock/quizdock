@@ -36,6 +36,12 @@ const PICTURES = CITIES.slice(0, 2).map((o, i) => ({
 }));
 const ORDERED = CITIES.map((o, i) => ({ ...o, isCorrect: false, correctOrderIndex: (i + 1) % 3 }));
 
+const PAIRED = CITIES.map((o, i) => ({
+  ...o,
+  isCorrect: false,
+  match: { text: ['France *north*', 'Rhône', 'Var'][i], place: (i + 1) % 3 },
+}));
+
 /** One complete question of each type, and of each of its gradings. */
 const SAMPLES: Record<string, ItemQuestion> = {
   single_choice: question({ options: CITIES }),
@@ -51,6 +57,8 @@ const SAMPLES: Record<string, ItemQuestion> = {
   'ordering partial': question({ type: 'ordering', scoring: 'partial', options: ORDERED }),
   text_input: question({ type: 'text_input', acceptedAnswers: ['Évian', 'Evian-les-Bains'] }),
   numeric: question({ type: 'numeric', numericValue: 42.5, numericTolerance: 2 }),
+  matching: question({ type: 'matching', options: PAIRED }),
+  'matching partial': question({ type: 'matching', scoring: 'partial', options: PAIRED }),
   poll: question({ type: 'poll', options: CITIES.map((o) => ({ ...o, isCorrect: false })) }),
 };
 const exported = (q: ItemQuestion, over: Partial<ItemToExport> = {}) =>

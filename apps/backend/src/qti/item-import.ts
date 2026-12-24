@@ -3,12 +3,13 @@ import {
   IMAGE_CHOICE_OPTION_COUNTS,
   OPTIONS_MAX,
   OPTIONS_MIN,
+  capabilitiesOf,
   normalizeAnswer,
   type QtiResponseValue,
   type QuestionTypeName,
 } from '@quiz-dock/contracts';
 import { ContentError, type ContentIssue, ItemContent, type ItemPicture } from './item-markdown';
-import { choiceId, type ItemQuestion, RESPONSE, writePreset } from './preset-item';
+import { choiceId, type ItemQuestion, matchId, RESPONSE, writePreset } from './preset-item';
 import { qtiRuntime } from './qti-runtime';
 import {
   childNamed,
@@ -48,6 +49,7 @@ export const QTI_LEFT_REASONS = [
   'choices',
   'choice_pictures',
   'partial_order',
+  'pairs',
   'no_answer',
   'too_long',
 ] as const satisfies readonly (ContentIssue | string)[];
@@ -58,6 +60,7 @@ export const QTI_CHANGES = [
   'answer_worth',
   'weights',
   'order_share',
+  'pair_share',
   'tolerance',
   'grading',
 ] as const;
@@ -168,7 +171,28 @@ function read(root: XmlElement): ImportedItem {
 }
 
 /** What of an interaction has a part in its grading. */
-const GRADING_ATTRIBUTES = ['response-identifier', 'max-choices', 'min-choices'];
+const GRADING_ATTRIBUTES = [
+  'response-identifier',
+  'max-choices',
+  'min-choices',
+  'max-associations',
+  'min-associations',
+  'identifier',
+  'match-max',
+];
+const CHOICES = ['qti-simple-choice', 'qti-simple-match-set', 'qti-simple-associable-choice'];
+
+/** An interaction, a list of its choices or one of them, by what grades it. */
+const bareOf = (e: XmlElement): XmlElement => ({
+  name: e.name,
+  attributes: Object.fromEntries(
+    Object.entries(e.attributes).filter(([name]) => GRADING_ATTRIBUTES.includes(name)),
+  ),
+  children: e.children
+    .filter(isElement)
+    .filter((c) => CHOICES.includes(c.name))
+    .map(bareOf),
+});
 
 /**
  * The item reduced to what grades it, for the engine: its declarations, its interaction
@@ -179,20 +203,7 @@ const GRADING_ATTRIBUTES = ['response-identifier', 'max-choices', 'min-choices']
 function gradable(root: XmlElement, interaction: XmlElement): string | null {
   const own = root.children.filter(isElement);
   const named = (name: string) => own.filter((e) => e.name === name);
-  const bare: XmlElement = {
-    name: interaction.name,
-    attributes: Object.fromEntries(
-      Object.entries(interaction.attributes).filter(([name]) => GRADING_ATTRIBUTES.includes(name)),
-    ),
-    children: interaction.children
-      .filter(isElement)
-      .filter((e) => e.name === 'qti-simple-choice')
-      .map((e) => ({
-        name: e.name,
-        attributes: { identifier: e.attributes.identifier ?? '' },
-        children: [],
-      })),
-  };
+  const bare = bareOf(interaction);
   const item = (rules: XmlElement[]) =>
     writeXml({
       name: 'qti-assessment-item',
@@ -267,6 +278,7 @@ type Read = Pick<ImportedItem, 'question' | 'changes'>;
 const READERS: Record<string, { read: (item: Item) => Read; gap?: boolean }> = {
   choice: { read: readChoice },
   order: { read: readOrder },
+  match: { read: readMatch },
   textEntry: { read: readTextEntry, gap: true },
 };
 
@@ -477,6 +489,71 @@ function readOrder(item: Item): Read {
   if (!credits) return { question, changes: [{ code: 'grading' }] };
   const found = nearest([question, { ...question, scoring: 'partial' }], answers, credits);
   return { question: found.question, changes: found.same ? [] : [{ code: 'order_share' }] };
+}
+
+/** Two lists whose items go one to one; several to one, or some to none, is another question. */
+function readMatch(item: Item): Read {
+  const [lefts = [], rights = []] = descendants(item.interaction)
+    .filter((e) => e.name === 'qti-simple-match-set')
+    .map((set) => set.children.filter(isElement).map(associable));
+  const pairs = correctOf(item).map((pair) => pair.split(/\s+/));
+  if (pairs.length === 0) throw new Left('no_answer');
+  const count = lefts.length;
+  const each = (side: number, ids: string[]) =>
+    pairs.length === ids.length && ids.every((id) => pairs.some((pair) => pair[side] === id));
+  if (
+    count < OPTIONS_MIN ||
+    count > capabilitiesOf('matching').maxOptions! ||
+    !each(0, idsOf(lefts)) ||
+    !each(1, idsOf(rights))
+  ) {
+    throw new Left('pairs');
+  }
+  const places = idsOf(lefts).map((id) =>
+    rights.findIndex((r) => r.id === pairs.find(([left]) => left === id)![1]),
+  );
+  const question: ImportedItem['question'] = {
+    ...empty('matching'),
+    options: lefts.map((left, i) => ({
+      ...left,
+      picture: null,
+      isCorrect: false,
+      correctOrderIndex: null,
+      match: { text: rights[places[i]].text, place: places[i] },
+    })),
+  };
+  // Each pair alone, all but one, two of them crossed, and all of them.
+  const key = lefts.map((_, i) => [i, places[i]]);
+  const crossed = (i: number) =>
+    key.map(([left, place], at) =>
+      at === i ? [left, places[i - 1]] : at === i - 1 ? [left, places[i]] : [left, place],
+    );
+  const answers = [
+    key,
+    ...key.map((pair) => [pair]),
+    ...key.map((pair) => key.filter((other) => other !== pair)),
+    ...key.slice(1).map((_, i) => crossed(i + 1)),
+  ].map((given) => ({
+    theirs: given.map(([left, place]) => `${lefts[left].id} ${rights[place].id}`),
+    ours: given.map(([left, place]) => `${choiceId(lefts[left].id)} ${matchId(place)}`),
+  }));
+  const credits = creditsOf(
+    item,
+    answers.map((a) => a.theirs),
+  );
+  if (!credits) return { question, changes: [{ code: 'grading' }] };
+  const found = nearest([question, { ...question, scoring: 'partial' }], answers, credits);
+  return { question: found.question, changes: found.same ? [] : [{ code: 'pair_share' }] };
+}
+
+const idsOf = (choices: readonly { id: string }[]) => choices.map((c) => c.id);
+
+/** An item of one of a match's lists. */
+function associable(e: XmlElement): { id: string; text: string } {
+  const content = new ItemContent();
+  const text = content.line(e.children);
+  if (content.pictures.length > 0) throw new Left('choice_pictures');
+  return { id: e.attributes.identifier ?? '', text };
 }
 
 function readTextEntry(item: Item): Read {

@@ -206,6 +206,45 @@ describe('Questions stored with their items (integration)', () => {
     expect(creditFor(text, 'wrong')).toBe(0);
   });
 
+  it('is the only home of a match’s second side: read, copied, exported and edited with it', async () => {
+    const pairs = (id: string) =>
+      quizSteps(prisma, id).then(({ questions: list }) =>
+        list
+          .map(toQuestionOutput)
+          .filter((q) => q.type === 'matching')
+          .map((q) => q.options.map((o) => [o.text, o.match])),
+      );
+    const written = [
+      ['A & B', 'Rome'],
+      ['<C>', ' **Paris**'],
+      ['D', ''],
+    ];
+    const match = questionContentSchema.parse({
+      type: 'matching',
+      prompt: 'Pairs?',
+      options: written.map(([text, m]) => ({ text, match: m, color: 'red', shape: 'circle' })),
+    });
+    const said = written.map(([text, m]) => [text, m.trim()]);
+    const created = await questions.add(ownerId, quizId, match);
+    expect(created.options.map((o) => [o.text, o.match])).toEqual(said);
+    expect(await pairs(quizId)).toEqual([said]);
+
+    const copy = await quizzes.duplicate(ownerId, quizId);
+    expect(await pairs(copy.id)).toEqual([said]);
+    const [own, theirs] = [quizId, copy.id].map((id) =>
+      stepsOf(id).then((list) => list.find((s) => s.type === 'matching')!),
+    );
+    expect((await theirs).item).not.toContain((await own).options[0].id);
+
+    const { zip } = await portable.exportZip(quizId, ownerId);
+    const back = await portable.importBundle(ownerId, { buffer: zip, mimetype: 'application/zip' });
+    expect(await pairs(back.id)).toEqual([said]);
+
+    const options = match.options.map((o) => ({ ...o, match: o.match || 'Lima' }));
+    await questions.update(ownerId, created.id, { ...match, options });
+    expect((await pairs(quizId))[0][2]).toEqual(['D', 'Lima']);
+  });
+
   it('is never in what the editor is sent', async () => {
     const [first] = await listed();
     expect(first).not.toHaveProperty('item');

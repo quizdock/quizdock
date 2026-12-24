@@ -18,4 +18,5 @@ export const QuizDetailDtoQuestionsItemType = {
   ordering: 'ordering',
   poll: 'poll',
   image_choice: 'image_choice',
+  matching: 'matching',
 } as const;

@@ -47,11 +47,15 @@ validation, the candidate-safe XML, response checks and response processing, in 
 | single choice, true or false, image choice (one) | `qti-choice-interaction`, `max-choices="1"` | single identifier | `match_correct` |
 | multiple choice, image choice (several) | `qti-choice-interaction`, `max-choices="0"` | multiple identifier | `match_correct`; `partial`: `map_response`, +1 per right option, −1 per wrong one, lower bound 0 |
 | ordering | `qti-order-interaction` | ordered identifier | `match_correct`; `partial`: +1 per position where `qti-index` of the response matches the correct one's |
+| matching | `qti-match-interaction`, each choice `match-max="1"` | multiple directedPair | `match_correct`; `partial`: `map_response`, +1 per right pair, a wrong one worth nothing |
 | text input | `qti-text-entry-interaction` | single string | `qti-member` of `quizdock.normalize(RESPONSE)` among `quizdock.normalize` of the accepted answers; `lenient`: else `quizdock.nearMember` |
 | numeric | `qti-text-entry-interaction` | single float | `qti-equal` with the correct response, `absolute` tolerance (or `exact`) |
 | poll | `qti-choice-interaction` | single identifier | none: no correct response |
 
 - An option's QTI identifier is `C_` + its id: a QTI identifier may not start with a digit, a ULID may.
+- A match's second side has no column: its texts are in the item alone, each named by its place in its list (`M_1`,
+  `M_2`…), which says nothing of its pair. The places are mixed when the question is written, never each in front of
+  its own, except between two pairs, where always crossed would tell the answer.
 - Texts (the prompt, the options) are written as escaped text, a picture option as an `img`.
 - A draft without a key (no right option, no target, no accepted answer) gets no correct response: it grades
   nothing. How it would grade (partial, lenient, a tolerance) is still written. An accepted answer that normalises
@@ -174,6 +178,8 @@ ordinary question; it is then edited, exported and played like any other, and no
   Unicode ones. One feedback for the whole item is the explanation; feedback by answer is dropped.
 - **Choices to shuffle are shuffled once**, the same way at each import: QuizDock shows choices in their order, and the
   right one often comes first in such files. An order given in the right one is turned.
+- **A match is taken when it goes one to one**, 6 pairs at most: several to one, or one left without its own, is
+  another question, left out and said.
 - **A typed text** is compared QuizDock's way, the case and the accents ignored, whatever the item says.
 - **The file is not trusted**: the archive limits of any import, no DTD, no address outside the package, each picture
   checked by its content. With no item to import, the file is refused with the list of reasons.
@@ -200,13 +206,14 @@ the [specification](../specifications/SPECIFICATIONS-ANSWER-MODEL.md) fills the 
 
 | Interaction | Import | Validate | Render (live) | Grade on the server | Export without loss |
 |---|---|---|---|---|---|
-| `qti-choice-interaction` (single, multiple, pictures) | no | yes | no¹ | yes | no |
-| `qti-order-interaction` | no | yes | no¹ | yes | no |
-| `qti-text-entry-interaction` (string, float) | no | yes | no¹ | yes | no |
-| `qti-match-interaction` | no | yes | no | yes | no |
+| `qti-choice-interaction` (single, multiple, pictures) | yes¹ | yes | yes | yes | yes |
+| `qti-order-interaction` | yes¹ | yes | yes | yes | yes |
+| `qti-text-entry-interaction` (string, float) | yes¹ | yes | yes | yes | yes² |
+| `qti-match-interaction` (one to one) | yes¹ | yes | yes | yes | yes |
 | `qti-hotspot-interaction` | no | yes | no | yes | no |
 
-¹ The live screens draw today's questions from their rows, not from the item.
+¹ As a question of QuizDock's; what it cannot ask is left out with its reason (*Importing a package*).
+² Typos tolerated and *closest wins* aside (*Exporting a package*).
 
 | Response processing | Grade on the server |
 |---|---|
@@ -237,8 +244,8 @@ The rest asks which fields a question has (`capabilitiesOf(type).fields`), never
 refuse it on both sides.
 
 **On the screens**, a question is drawn from its `interaction`, never from its type. `game/live-interactions.tsx`
-(frontend) holds one entry per QTI kind (`choice`, `order`, `textEntry`): the phone's control, the answers while the
-question runs, the reveal on each screen. A kind without an entry (a match, a hotspot) says on every screen that it
+(frontend) holds one entry per QTI kind (`choice`, `order`, `match`, `textEntry`): the phone's control, the answers while the
+question runs, the reveal on each screen. A kind without an entry (a hotspot) says on every screen that it
 is not supported, and the game goes on. *N found it* and each choice's
 share count people, from the reveal's `tally`: with several right answers, the shares may add up to more than 100 %. The editor's previews
 build the same payload from the question being written (`answer-mode-model.ts`).

@@ -30,5 +30,7 @@ export type CommunityPreviewDtoQuestionsItemOptionsItem = {
      * @nullable
      */
   correctOrderIndex: number | null;
+  /** @nullable */
+  match: string | null;
   struck: boolean;
 };

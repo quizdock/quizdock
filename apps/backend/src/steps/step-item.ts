@@ -62,6 +62,7 @@ function optionsOf(
       alt: said<string | null>(o.picture?.alt ?? '', row.picture?.alt ?? '', stored.alt),
       isCorrect: said(o.isCorrect, row.isCorrect, stored.isCorrect),
       correctOrderIndex: said(o.correctOrderIndex, row.correctOrderIndex, stored.correctOrderIndex),
+      ...(o.match ? { match: o.match } : {}),
     });
   }
   return options;

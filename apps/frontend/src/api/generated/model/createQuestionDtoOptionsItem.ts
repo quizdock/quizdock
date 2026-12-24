@@ -26,5 +26,7 @@ export type CreateQuestionDtoOptionsItem = {
      * @maximum 9007199254740991
      */
   correctOrderIndex?: number;
+  /** @maxLength 500 */
+  match?: string;
   struck?: boolean;
 };

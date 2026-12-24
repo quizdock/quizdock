@@ -117,6 +117,7 @@ export function templateSteps(
       shape: o.shape,
       isCorrect: o.isCorrect,
       correctOrderIndex: o.correctOrderIndex ?? null,
+      match: o.match ?? null,
       struck: o.struck ?? false,
     })),
     acceptedAnswers: q.acceptedAnswers.map((a, j) => ({

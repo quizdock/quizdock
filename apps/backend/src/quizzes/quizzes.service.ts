@@ -8,7 +8,7 @@ import { Prisma, type Quiz, QuizStatus, SessionStatus } from '@prisma/client';
 import { SETTINGS, capabilitiesOf } from '@quiz-dock/contracts';
 import { isManager, type RoleSet } from '../auth/roles';
 import { livePinOf } from '../game/game.keys';
-import { type ArchivedOption, readArchivedSnapshot } from '../game/snapshot-version';
+import { type ArchivedQuestion, readArchivedSnapshot } from '../game/snapshot-version';
 import { MediaService } from '../media/media.service';
 import { assertAssets, expectImage } from '../media/assert-assets';
 import { PrismaService } from '../prisma/prisma.service';
@@ -591,18 +591,21 @@ const SESSION_SUMMARY_SELECT = {
  *
  * A picture answer is named by its alt; a known option is never shown by its id.
  */
-function renderAnswer(
-  question: { type?: string; options?: ArchivedOption[] } | undefined,
-  value: unknown,
-): string {
+function renderAnswer(question: ArchivedQuestion | undefined, value: unknown): string {
   const options = question?.options ?? [];
   const label = (i: number) => {
     const o = options[i];
     return o.text || o.media?.alt || `#${i + 1}`;
   };
+  // A pair names two choices, one of which is no option: both are read from the interaction.
+  const named = new Map((question?.interaction?.choices ?? []).map((c) => [c.id, c.text]));
+  const pairText = (value: string) => {
+    const pair = value.split(' ').map((id) => named.get(id));
+    return pair.length === 2 && pair.every(Boolean) ? pair.join(' → ') : null;
+  };
   const optText = (id: string) => {
     const i = options.findIndex((o) => o.id === id);
-    return i >= 0 ? label(i) : id;
+    return i >= 0 ? label(i) : (pairText(id) ?? id);
   };
   if (Array.isArray(value)) {
     const sep = capabilitiesOf(question?.type ?? '').fields.has('correctOrderIndex') ? ' → ' : ', ';

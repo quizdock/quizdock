@@ -51,6 +51,7 @@ const reveal = (correct: LiveValue[] = ['o0'], over: Partial<QuestionRevealPaylo
   revealed(correct, { o0: 3, o1: 1 }, over);
 const draft = (over: Partial<AnswerDraft> = {}): AnswerDraft => ({
   selected: [],
+  setSelected: vi.fn(),
   order: [],
   setOrder: vi.fn(),
   typed: '',
@@ -70,7 +71,7 @@ const send = () => screen.getByRole('button', { name: fr.player.submitAnswer });
 describe('how an interaction plays on the live screens (SPECIFICATIONS-ANSWER-MODEL §8 ter)', () => {
   it('every interaction QuizDock’s types are answered by has its own', () => {
     const kinds = [...new Set(QUESTION_TYPES.map((type) => interactionOf(type).kind))];
-    expect(kinds.sort()).toEqual(['choice', 'order', 'textEntry']);
+    expect(kinds.sort()).toEqual(['choice', 'match', 'order', 'textEntry']);
     const unknown = interactionLive('hotspot');
     for (const kind of kinds) expect(interactionLive(kind), kind).not.toBe(unknown);
     // An item the server could not read has no kind.
@@ -79,8 +80,10 @@ describe('how an interaction plays on the live screens (SPECIFICATIONS-ANSWER-MO
 
   it('only tiles to tap are pinned to the bottom of the phone', () => {
     expect(
-      ['choice', 'order', 'textEntry', 'hotspot'].map((kind) => interactionLive(kind).pinned),
-    ).toEqual([true, false, false, false]);
+      ['choice', 'match', 'order', 'textEntry', 'hotspot'].map(
+        (kind) => interactionLive(kind).pinned,
+      ),
+    ).toEqual([true, true, false, false, false]);
   });
 
   it('takes a new kind once: one already taken is refused', () => {

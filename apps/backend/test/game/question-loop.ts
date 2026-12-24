@@ -185,7 +185,7 @@ export function questionLoopTests(ctx: GameContext): void {
     const { pin } = await host.emitWithAck('host:create', { quizId });
     const player = connect();
     await player.emitWithAck('player:join', { pin, nickname: 'Mia' });
-    // The game's frozen question becomes a match: nothing can write one in a quiz yet.
+    // The game's frozen question becomes one of a type this release does not have.
     const game = ctx.h.app.get(GameService);
     const snapshot = (await game.getSnapshot((await game.getMeta(pin))!.id))!;
     const item = readFileSync(join(__dirname, '../../src/qti/testing/items/match.xml'), 'utf8');
