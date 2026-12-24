@@ -101,6 +101,7 @@ describe('SessionArchiveService (integration)', () => {
       pickOwnName: true,
       participantAccess: 'account',
       joinLocked: false,
+      defaultPresence: 'room',
       title: 'Archive',
       language: 'en',
       createdAt: 1_000,

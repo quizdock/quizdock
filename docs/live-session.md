@@ -103,9 +103,10 @@ development build is not compared.
 
 The media brief (`specifications/SPECIFICATIONS-MEDIA.md` §5) as built:
 
-- **Presence** — a participant joins *in the room* or *remote*
-  (`player:peek` tells the join form whether the quiz plays sound; `presence`
-  on `player:join`, kept on the player record).
+- **Presence** — a participant joins *in the room* or *remote* (`presence` on
+  `player:join`, kept on the player record). The host picks the one the join form
+  has ticked ahead (`host:options.defaultPresence`, on the room, under the lobby's
+  invitation; `player:peek` tells it): each participant may take the other.
 - **Audio target** — which devices play the sound: the room's setting alone
   (`host:sounds.audioTarget`, kept with the room's sounds and from one quiz to
   the next). Read at each step into `question:start`, `slide:show` and

@@ -103,6 +103,22 @@
       "screen": "Projection",
       "player": "Participant"
     },
+    "defaultPresence": "Participants",
+    "defaultPresenceHelpToggle": "What does this choice do?",
+    "defaultPresenceHelp": "Ticked ahead on the join screen. Each participant can change it.",
+    "lobbyDefaults": {
+      "open": "Default settings…",
+      "title": "My default lobby settings",
+      "description": "Your next lobbies open with the settings ticked here, at this lobby's values. The others open as usual.",
+      "notKept": "Recording the answers, personalised tracking, the lobby's sounds and its music are set in each lobby.",
+      "save": "Save",
+      "failed": "These settings could not be saved.",
+      "names": "Display names",
+      "ownName": "Picked by the participants",
+      "account": "From their accounts",
+      "on": "On",
+      "off": "Off"
+    },
     "joinAddress": "Invitation address",
     "joinAddressPublic": "the instance's address",
     "joinAddressThisPage": "this page",

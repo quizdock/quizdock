@@ -179,7 +179,9 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
   const [hasSound, setHasSound] = useState(false);
   // Whose room this PIN opens, said on the nickname form (the peek tells before joining).
   const [peek, setPeek] = useState<SessionPeek | null>(null);
-  const [wantedPresence, setPresence] = useState<PlayerPresence>('room');
+  // Their own choice, else the one the host has ticked ahead.
+  const [chosenPresence, setPresence] = useState<PlayerPresence | null>(null);
+  const wantedPresence = chosenPresence ?? peek?.defaultPresence ?? 'room';
   // This device's own sound (SPECIFICATIONS-MEDIA §9.2): its mute, kept on it.
   const { muted } = useDeviceSound();
   // The big screen on this phone (#104), in place of the answers, and back.

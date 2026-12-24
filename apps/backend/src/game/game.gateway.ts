@@ -748,6 +748,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
       personalTracking?: boolean;
       pickOwnName?: boolean;
       audienceLanguage?: string;
+      defaultPresence?: PlayerPresence;
     },
   ): Promise<void> {
     await this.engine.setOptions(payload.pin, this.requireHostId(socket), payload);

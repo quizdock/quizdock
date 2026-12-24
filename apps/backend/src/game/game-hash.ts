@@ -51,6 +51,7 @@ export function deserializeRoom(raw: Record<string, string>): RoomMeta {
     pickOwnName: raw.pickOwnName === '1',
     participantAccess: raw.participantAccess === 'open' ? 'open' : 'account',
     joinLocked: raw.joinLocked === '1',
+    defaultPresence: raw.defaultPresence === 'remote' ? 'remote' : 'room',
     joinBaseUrl: raw.joinBaseUrl ?? '',
     openedAt: Number(raw.openedAt),
     name: raw.name ?? '',

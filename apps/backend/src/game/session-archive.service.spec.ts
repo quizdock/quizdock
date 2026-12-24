@@ -72,6 +72,7 @@ describe('SessionArchiveService', () => {
     pickOwnName: true,
     participantAccess: 'account',
     joinLocked: false,
+    defaultPresence: 'room',
     title: 'Q',
     language: 'fr',
     createdAt: 1_000,

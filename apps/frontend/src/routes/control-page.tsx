@@ -20,6 +20,7 @@ import {
   type OutlineQuestion,
   type OutlineMedia,
   type OutlineSlide,
+  type PlayerPresence,
   type RoomAudioPayload,
   slideSoundMedia,
 } from '@quiz-dock/contracts';
@@ -110,6 +111,8 @@ import { LiveThemeAnswers } from '../game/theme';
 import { InAudienceLanguage } from '../i18n/audience-language';
 import { ScaledStage } from '../game/slide-stage';
 import { joinBase, joinHostLabel, joinUrlFor } from '../game/join-url';
+import { DefaultLobbyButton } from '../game/default-lobby-button';
+import { DefaultPresencePicker } from '../game/default-presence-picker';
 import { JoinAddressPicker } from '../game/join-address-picker';
 import { type GameView, type RosterPlayer, useGameSession } from '../game/use-game-session';
 import { ScreenSurface } from './screen-page';
@@ -218,6 +221,7 @@ function HostConsole({
     personalTracking?: boolean;
     pickOwnName?: boolean;
     audienceLanguage?: string;
+    defaultPresence?: PlayerPresence;
   }) => socket?.emit('host:options', { pin, ...opts });
   // Le nom affiché ne peut venir d'un compte qu'en mode OIDC (RG-15).
   const authMode = getAuthMode();
@@ -490,7 +494,13 @@ function HostConsole({
   // In the lobby, the invitation fills the stage's 16:9 frame; the settings follow under it.
   const inviteFrame = (
     <div className="flex aspect-video shrink-0 items-center justify-center rounded-xl border p-5 max-md:-mx-3 max-md:rounded-none max-md:border-x-0">
-      {invite}
+      <div className="flex flex-col gap-2">
+        {invite}
+        <DefaultPresencePicker
+          value={view.defaultPresence}
+          onChange={(defaultPresence) => setOptions({ defaultPresence })}
+        />
+      </div>
     </div>
   );
 
@@ -928,7 +938,18 @@ function HostConsole({
             invitation above stays in view, the console itself does not scroll. */}
         <section className="flex flex-col gap-3 lg:min-h-48 lg:flex-1">
           <div>
-            <SectionTitle>{t('control.beforeStarting')}</SectionTitle>
+            <div className="flex items-center justify-between gap-2">
+              <SectionTitle>{t('control.beforeStarting')}</SectionTitle>
+              <DefaultLobbyButton
+                current={{
+                  defaultPresence: view.defaultPresence,
+                  audienceLanguage: view.roomLanguage,
+                  motion: view.motion ?? appConfig.liveMotion !== false,
+                  // Only where the choice exists: elsewhere, what was kept of it stays.
+                  ...(authMode === 'oidc' && !openAccess ? { pickOwnName: view.pickOwnName } : {}),
+                }}
+              />
+            </div>
             <p className="text-muted-foreground text-sm">{t('control.beforeStartingHint')}</p>
           </div>
           <div className="flex flex-col gap-3 lg:min-h-0 lg:flex-1 lg:basis-0 lg:overflow-y-auto">

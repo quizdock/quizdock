@@ -16,6 +16,34 @@ export const STEP_VIEWS = ['timeline', 'list'] as const;
 export type StepView = (typeof STEP_VIEWS)[number];
 
 /**
+ * Where a participant plays: facing the projection, or away from it — the whole
+ * question, its video and its sound, then come to their own device.
+ */
+export const PLAYER_PRESENCES = ['room', 'remote'] as const;
+export type PlayerPresence = (typeof PLAYER_PRESENCES)[number];
+
+/**
+ * The lobby settings a host keeps for their next ones (`user.preferences.lobby`),
+ * saved together from a lobby. Neither what a session records of the participants
+ * nor what belongs to one moment (the lock, the home page's list) is ever kept.
+ */
+export const lobbyPreferencesSchema = z.object({
+  /** The presence ticked ahead on the join form. */
+  defaultPresence: z.enum(PLAYER_PRESENCES).optional(),
+  /** Participants pick the name shown (RG-15); read only where they have an account. */
+  pickOwnName: z.boolean().optional(),
+  /** The language of the audience's screens (#209); '' = each quiz's. */
+  audienceLanguage: z
+    .string()
+    .regex(new RegExp(`^$|${LANGUAGE_RE.source}`))
+    .max(10)
+    .optional(),
+  /** Whether the screens move between steps. */
+  motion: z.boolean().optional(),
+});
+export type LobbyPreferences = z.infer<typeof lobbyPreferencesSchema>;
+
+/**
  * What an account remembers wherever it signs in (`user.preferences`). Only the
  * choices that follow the person live here; the layout of one screen (a folded
  * sidebar, a grid view) stays in that browser. Every key is optional: absent
@@ -39,6 +67,8 @@ export const userPreferencesSchema = z.object({
    * comes back with the next one. Absent = never closed.
    */
   whatsNewSeen: z.string().max(40).optional(),
+  /** What the host's next lobbies open with; absent = the application's defaults. */
+  lobby: lobbyPreferencesSchema.optional(),
 });
 export type UserPreferences = z.infer<typeof userPreferencesSchema>;
 

@@ -1612,6 +1612,20 @@ describe('GameEngine (characterization)', () => {
       expect((await game.getRoom(pin))!.audienceLanguage).toBe('tr');
     });
 
+    it('the presence ticked ahead on the join form: told to all, during a quiz too', async () => {
+      await seed(snapshotOf([question()]));
+      await engine.start(pin, HOST);
+      await engine.setOptions(pin, HOST, { defaultPresence: 'remote' });
+      expect((await game.getRoom(pin))!.defaultPresence).toBe('remote');
+      expect(roomOf<{ defaultPresence: string }>('notice').at(-1)!.defaultPresence).toBe('remote');
+      await engine.setOptions(pin, HOST, { defaultPresence: 'moon' as never }); // ignored
+      expect((await game.getRoom(pin))!.defaultPresence).toBe('remote');
+      await setGame({ state: 'ENDED' });
+      await expect(engine.setOptions(pin, HOST, { defaultPresence: 'room' })).rejects.toThrow(
+        'session.ended',
+      );
+    });
+
     it("the audience's language changes during a quiz too, never in an ended room", async () => {
       await seed(snapshotOf([question()]));
       await engine.start(pin, HOST);

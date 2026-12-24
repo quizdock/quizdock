@@ -3879,6 +3879,29 @@
           "whatsNewSeen": {
             "type": "string",
             "maxLength": 40
+          },
+          "lobby": {
+            "type": "object",
+            "properties": {
+              "defaultPresence": {
+                "type": "string",
+                "enum": [
+                  "room",
+                  "remote"
+                ]
+              },
+              "pickOwnName": {
+                "type": "boolean"
+              },
+              "audienceLanguage": {
+                "type": "string",
+                "maxLength": 10,
+                "pattern": "^$|^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+              },
+              "motion": {
+                "type": "boolean"
+              }
+            }
           }
         }
       },
@@ -3912,6 +3935,31 @@
           "whatsNewSeen": {
             "type": "string",
             "maxLength": 40,
+            "nullable": true
+          },
+          "lobby": {
+            "type": "object",
+            "properties": {
+              "defaultPresence": {
+                "type": "string",
+                "enum": [
+                  "room",
+                  "remote"
+                ]
+              },
+              "pickOwnName": {
+                "type": "boolean"
+              },
+              "audienceLanguage": {
+                "type": "string",
+                "maxLength": 10,
+                "pattern": "^$|^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+              },
+              "motion": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
             "nullable": true
           }
         },

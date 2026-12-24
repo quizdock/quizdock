@@ -253,6 +253,7 @@ export function lobbyTests(ctx: GameContext): void {
         hostName: 'Animateur',
         quizTitle: 'Quiz live test',
         joinLocked: false,
+        defaultPresence: 'room',
       });
     }, 15_000);
 
