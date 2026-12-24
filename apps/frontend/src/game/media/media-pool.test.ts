@@ -6,8 +6,27 @@ describe('media pool on a phone', () => {
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
     vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
     vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => undefined);
+    URL.createObjectURL = vi.fn(() => 'blob:silence'); // jsdom has none
   });
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    delete (URL as Partial<typeof URL>).createObjectURL;
+  });
+
+  it('starts them on a silence the pages’ policy lets play: a blob, never a data: URL', async () => {
+    const { claimMediaElements } = await import('./media-pool');
+    const started: string[] = [];
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(function (
+      this: HTMLMediaElement,
+    ) {
+      started.push(this.src);
+      return Promise.resolve();
+    });
+    claimMediaElements();
+    claimMediaElements(); // a second click makes nothing more
+    expect(started).toEqual(['blob:silence', 'blob:silence']);
+    expect(URL.createObjectURL).toHaveBeenCalledTimes(1);
+  });
 
   it('reuses the elements the Join click started, question after question', async () => {
     const { claimMediaElements, releaseMedia, takeMedia } = await import('./media-pool');
