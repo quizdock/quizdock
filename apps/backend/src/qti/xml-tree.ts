@@ -70,13 +70,26 @@ export const childNamed = (e: XmlElement | undefined, name: string): XmlElement 
 export const plainText = (e: XmlNode | undefined): string =>
   e === undefined ? '' : typeof e === 'string' ? e : e.children.map(plainText).join('');
 
-const escaped = (text: string) =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const escapedText = (text: string) =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\r/g, '&#13;');
+/** An attribute's line breaks and tabs would be read back as spaces. */
+const escapedAttribute = (text: string) =>
+  escapedText(text).replace(/"/g, '&quot;').replace(/\n/g, '&#10;').replace(/\t/g, '&#9;');
 
 /** An element written back as XML. */
-export const writeXml = (node: XmlNode): string =>
-  isElement(node)
-    ? `<${node.name}${Object.entries(node.attributes)
-        .map(([name, value]) => ` ${name}="${escaped(value)}"`)
-        .join('')}>${node.children.map(writeXml).join('')}</${node.name}>`
-    : escaped(node);
+export function writeXml(node: XmlNode): string {
+  if (!isElement(node)) return escapedText(node);
+  const attributes = Object.entries(node.attributes)
+    .map(([name, value]) => ` ${name}="${escapedAttribute(value)}"`)
+    .join('');
+  return node.children.length > 0
+    ? `<${node.name}${attributes}>${node.children.map(writeXml).join('')}</${node.name}>`
+    : `<${node.name}${attributes}/>`;
+}
+
+/** An element, briefly said. */
+export const element = (
+  name: string,
+  attributes: Record<string, string> = {},
+  children: XmlNode[] = [],
+): XmlElement => ({ name, attributes, children });

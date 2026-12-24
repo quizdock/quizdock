@@ -135,6 +135,22 @@ these fields has them read from its question (`liveOf`).
 Parsed items are kept by their XML (256 at most, the oldest dropped first): a question is parsed once, not once per
 answer.
 
+## Exporting a package
+
+*Export as QTI 3*, in a quiz's menu, makes a content package for another tool: `imsmanifest.xml`, a test with the
+questions in the quiz's order, one item each, their media. The ordinary export stays the backup: it keeps all of the quiz.
+
+- **An exported item is QTI alone** (`qti/item-export.ts`), not the stored one: another engine has none of QuizDock's
+  operators and would give nothing to every typed answer. The accepted texts become a mapping, the case ignored, each
+  one that has accents accepted without them too; the texts become HTML (`qti/markdown-html.ts`).
+- **What another tool grades more strictly is said first**: typos tolerated, and *closest wins*, which becomes an answer
+  within the margin. So is what stays: slides, times and points, hints, 50:50, layouts, theme.
+- **An unfinished question does not go**: it would not be a valid item.
+- **The explanation** is a modal feedback shown whatever the answer.
+
+The sixteen shipped samples export to files the official QTI 3 schemas accept (items, tests, manifests) and come back
+as the same questions, those with a sound or a video aside, which the import does not take.
+
 ## Importing a package
 
 The *Import* button, the operator's CLI and the administration take a QTI package (a zip with its

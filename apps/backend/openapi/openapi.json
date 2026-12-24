@@ -667,6 +667,69 @@
         ]
       }
     },
+    "/api/v1/quizzes/{id}/qti": {
+      "get": {
+        "operationId": "QuizzesController_qtiReport",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QtiExportReportDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "quizzes"
+        ]
+      }
+    },
+    "/api/v1/quizzes/{id}/qti/export": {
+      "get": {
+        "operationId": "QuizzesController_qtiExport",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "QTI 3 content package (imsmanifest.xml, its items, its media)."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "quizzes"
+        ]
+      }
+    },
     "/api/v1/quizzes/{id}/duplicate": {
       "post": {
         "operationId": "QuizzesController_duplicate",
@@ -4796,6 +4859,109 @@
         },
         "required": [
           "slug"
+        ]
+      },
+      "QtiExportReportDto": {
+        "type": "object",
+        "properties": {
+          "questions": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "pictures": {
+            "type": "boolean"
+          },
+          "sounds": {
+            "type": "boolean"
+          },
+          "videos": {
+            "type": "boolean"
+          },
+          "explanations": {
+            "type": "boolean"
+          },
+          "incomplete": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "question": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "issues": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "question",
+                "issues"
+              ]
+            }
+          },
+          "stricter": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "question": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "reasons": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "closest",
+                      "typos"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "question",
+                "reasons"
+              ]
+            }
+          },
+          "slides": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "hints": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "fifties": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "theme": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "questions",
+          "pictures",
+          "sounds",
+          "videos",
+          "explanations",
+          "incomplete",
+          "stricter",
+          "slides",
+          "hints",
+          "fifties",
+          "theme"
         ]
       },
       "QuizDetailDto": {

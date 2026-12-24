@@ -27,6 +27,7 @@ import {
   Check,
   Download,
   EllipsisVertical,
+  FileOutput,
   History,
   LayoutTemplate,
   ListOrdered,
@@ -94,6 +95,7 @@ import { SettingsLine } from '@/components/ui/settings-line';
 import { Drawer } from '@/components/ui/drawer';
 import { QuestionForm } from './question-form';
 import { PublicationDialog } from './publication-export';
+import { QtiExportDialog } from './qti-export';
 import { QuizReadOnly } from './quiz-read-only';
 import { SlideForm } from './slide-form';
 import { StarRow } from './feedback-page';
@@ -271,8 +273,9 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
     dialog: launchDialog,
   } = useLaunchSession();
   const [confirmDelete, setConfirmDelete] = useState(false);
-  // The ⋯ menu's two actions that ask first: their dialogs outlive the menu.
+  // The ⋯ menu's actions that ask first: their dialogs outlive the menu.
   const [publishing, setPublishing] = useState(false);
+  const [exportingQti, setExportingQti] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [shareNote, setShareNote] = useState<string | null>(null);
   // Deleting an item of the sequence asks first (a question takes its stats history with it).
@@ -674,6 +677,15 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
                   >
                     <Download className="size-4" />
                     {t('header.export')}
+                  </MenuItem>
+                  <MenuItem
+                    onClick={() => {
+                      close();
+                      setExportingQti(true);
+                    }}
+                  >
+                    <FileOutput className="size-4" />
+                    {t('qtiExport.open')}
                   </MenuItem>
                   <MenuItem
                     onClick={() => {
@@ -1184,6 +1196,9 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
         }}
         onClose={() => setChecklist(false)}
       />
+      {exportingQti ? (
+        <QtiExportDialog quizId={quiz.id} onClose={() => setExportingQti(false)} />
+      ) : null}
       {publishing ? (
         <PublicationDialog quizId={quiz.id} onClose={() => setPublishing(false)} />
       ) : null}
