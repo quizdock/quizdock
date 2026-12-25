@@ -26,6 +26,7 @@ import type {
 
 import type {
   ActiveGameDto,
+  GameControllerEndParams,
   JoinAddressesDto,
   LobbyListingDto,
   SoloListingDto
@@ -489,17 +490,26 @@ export type gameControllerEndResponseSuccess = (gameControllerEndResponse204) & 
 
 export type gameControllerEndResponse = (gameControllerEndResponseSuccess)
 
-export const getGameControllerEndUrl = (pin: string,) => {
+export const getGameControllerEndUrl = (pin: string,
+    params?: GameControllerEndParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/games/${pin}/end`
+  return stringifiedParams.length > 0 ? `/api/v1/games/${pin}/end?${stringifiedParams}` : `/api/v1/games/${pin}/end`
 }
 
-export const gameControllerEnd = async (pin: string, options?: Parameters<typeof customFetch>[1]): Promise<gameControllerEndResponse> => {
+export const gameControllerEnd = async (pin: string,
+    params?: GameControllerEndParams, options?: Parameters<typeof customFetch>[1]): Promise<gameControllerEndResponse> => {
 
-  return customFetch<gameControllerEndResponse>(getGameControllerEndUrl(pin),
+  return customFetch<gameControllerEndResponse>(getGameControllerEndUrl(pin,params),
   {
     ...options,
     method: 'POST'
@@ -529,9 +539,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof gameControllerEnd>>, GameControllerEndMutationVariables> = (props) => {
-          const {pin} = props ?? {};
+          const {pin,params} = props ?? {};
 
-          return  gameControllerEnd(pin,requestOptions)
+          return  gameControllerEnd(pin,params,requestOptions)
         }
 
 
@@ -544,7 +554,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type GameControllerEndMutationResult = NonNullable<Awaited<ReturnType<typeof gameControllerEnd>>>
 
     export type GameControllerEndMutationError = unknown
-    export type GameControllerEndMutationVariables = {pin: string}
+    export type GameControllerEndMutationVariables = {pin: string;params?: GameControllerEndParams}
 
     export const useGameControllerEnd = <TError = unknown,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof gameControllerEnd>>, TError,GameControllerEndMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
