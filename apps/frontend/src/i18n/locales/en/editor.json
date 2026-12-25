@@ -271,7 +271,8 @@
     "pointsMode": {
       "standard": "Standard",
       "double": "Double",
-      "fixed": "Fixed (no speed bonus)"
+      "fixed": "Fixed (no speed bonus)",
+      "none": "No points"
     },
     "optionsLegend": "Answer choices",
     "optionAriaLabel": "choice {{index}}",
@@ -843,6 +844,10 @@
     "toFinish_other": "{{count}} things to finish"
   },
   "importReport": {
+    "warnings": {
+      "theme_fallback": "The quiz's theme could not be imported: the shipped theme it is based on is used instead.",
+      "theme_unknown": "The quiz's theme does not exist on this instance: the default theme is used instead."
+    },
     "imported_one": "1 question imported from Kahoot.",
     "imported_other": "{{count}} questions imported from Kahoot.",
     "media": "Pictures and audio are not brought over.",

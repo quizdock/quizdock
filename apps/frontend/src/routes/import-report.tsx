@@ -24,18 +24,32 @@ interface InTheQuiz {
 }
 
 /**
+ * Arrived from a quiz bundle whose theme could not come along: what is used instead.
  * Arrived from another tool's file: how many questions came in, which ones to look at,
  * what was left out and why. It stays while the questions are gone through; closed, it
  * does not come back.
  */
 export function ImportReportNotice({ quizId, ...quiz }: { quizId: string } & InTheQuiz) {
   const navigate = useNavigate();
-  const { importReport: report, importFile: file } = useRouterState({
-    select: (s) => s.location.state,
-  });
-  if (!report) return null;
+  const { t } = useTranslation('editor');
+  const {
+    importReport: report,
+    importFile: file,
+    importWarnings: warnings,
+  } = useRouterState({ select: (s) => s.location.state });
+  if (!report && !warnings?.length) return null;
   const close = () =>
     void navigate({ to: '/quizzes/$quizId', params: { quizId }, state: {}, replace: true });
+  // A quiz bundle: the quiz came in whole, but for its theme.
+  if (!report) {
+    return (
+      <Closable tone="warning" onClose={close}>
+        {warnings?.map((code) => (
+          <p key={code}>{t(`importReport.warnings.${code.replace('.', '_')}`)}</p>
+        ))}
+      </Closable>
+    );
+  }
   return (
     <Closable tone="info" onClose={close}>
       {report.source === 'kahoot' ? (

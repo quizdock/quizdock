@@ -68,6 +68,14 @@ export interface FormValues {
   fields: FieldValues;
 }
 
+/** The points a stored question gives, as its form starts from them. */
+export function storedPointsMode(q?: QuizDetailDtoQuestionsItem): FormValues['pointsMode'] {
+  if (!q || !capsOf({ type: q.type as QType, multiSelect: q.multiSelect ?? false }).graded) {
+    return 'standard';
+  }
+  return q.pointsMode as FormValues['pointsMode'];
+}
+
 export function initialValues(q?: QuizDetailDtoQuestionsItem): FormValues {
   if (!q) {
     return {
@@ -114,9 +122,9 @@ export function initialValues(q?: QuizDetailDtoQuestionsItem): FormValues {
     hint: (q.hint as QuestionHint | null | undefined) ?? null,
     fifty: (q.fifty as QuestionFifty | null | undefined) ?? null,
     timerAfterMedia: q.timerAfterMedia ?? false,
-    // A poll is stored as 'none', which the menu does not offer: the poll's own
-    // setting stays out of the form, so a change of type starts from 'standard'.
-    pointsMode: (q.pointsMode === 'none' ? 'standard' : q.pointsMode) as FormValues['pointsMode'],
+    // A poll is stored as 'none': its own setting stays out of the form, so a change of
+    // type starts from 'standard'. A graded question worth no points (imported) keeps it.
+    pointsMode: storedPointsMode(q),
     scoring: (q.scoring ?? 'standard') as Scoring,
     numericValue: q.numericValue == null ? null : Number(q.numericValue),
     numericTolerance: q.numericTolerance == null ? null : Number(q.numericTolerance),
@@ -212,12 +220,7 @@ export function buildPayload(v: FormValues) {
     fifty: fiftyOf(v),
     // Only with a media to wait for; the server also falls back when its length is unknown.
     timerAfterMedia: mediaHasSound(v.media) && v.timerAfterMedia,
-    // 'none' is a poll's: a restored draft may still carry it after a change of type.
-    pointsMode: !caps.graded
-      ? ('none' as const)
-      : v.pointsMode === 'none'
-        ? ('standard' as const)
-        : v.pointsMode,
+    pointsMode: caps.graded ? v.pointsMode : ('none' as const),
     scoring: scoringsFor(v.type, v.multiSelect).includes(v.scoring)
       ? v.scoring
       : ('standard' as const),

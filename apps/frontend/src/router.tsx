@@ -493,5 +493,7 @@ declare module '@tanstack/react-router' {
     importReport?: QuizImportDtoImportReport;
     /** The file's name, as its report says it. */
     importFile?: string;
+    /** What a quiz bundle's import gave up (`theme.fallback`, `theme.unknown`). */
+    importWarnings?: string[];
   }
 }

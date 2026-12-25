@@ -48,6 +48,7 @@ import {
   type QType,
   buildPayload,
   initialValues,
+  storedPointsMode,
   scoringOf,
   useQuestionFormApi,
   withDefaults,
@@ -552,6 +553,10 @@ export function QuestionForm({
                     <option value="standard">{t('questionForm.pointsMode.standard')}</option>
                     <option value="double">{t('questionForm.pointsMode.double')}</option>
                     <option value="fixed">{t('questionForm.pointsMode.fixed')}</option>
+                    {/* Offered only where it comes from: an imported question worth none. */}
+                    {storedPointsMode(question) === 'none' ? (
+                      <option value="none">{t('questionForm.pointsMode.none')}</option>
+                    ) : null}
                   </Select>
                 </Label>
               )}
