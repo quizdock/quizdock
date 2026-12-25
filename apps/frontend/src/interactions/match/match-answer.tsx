@@ -135,7 +135,8 @@ const Row = ({ children }: { children: ReactNode }) => <div className="contents"
 
 /**
  * The phone's control: an item of one list tapped, then the one it goes with. A paired item
- * tapped is free again. Once a pair is made, the next item to pair is held already.
+ * tapped is free again. Once a pair is made, the next item to pair is held already: a tap on
+ * it confirms it, only a second one lets it go.
  */
 export function MatchPicker({
   interaction,
@@ -148,7 +149,13 @@ export function MatchPicker({
   onChange: (next: string[]) => void;
 }) {
   const { t } = useTranslation('live');
-  const [held, setHeld] = useState<string | null>(null);
+  const [held, setHeldId] = useState<string | null>(null);
+  // Held by the control, not by a tap: most people tap it all the same before its match.
+  const [offered, setOffered] = useState(false);
+  const setHeld = (id: string | null, byControl = false) => {
+    setHeldId(id);
+    setOffered(byControl);
+  };
   const [lefts, rights] = sidesOf(interaction);
   const made = pairsIn(pairs);
   const madeOf = new Map([...made].map(([left, right]) => [right, left]));
@@ -165,13 +172,13 @@ export function MatchPicker({
       for (const [a, b] of made) if (a === l || b === r) next.delete(a);
       next.set(l, r);
       write(next);
-      setHeld(lefts.find((c) => !next.has(c.id))?.id ?? null);
+      setHeld(lefts.find((c) => !next.has(c.id))?.id ?? null, true);
     } else if (left && next.has(left)) {
       next.delete(left);
       write(next);
       setHeld(left);
     } else {
-      setHeld(held === id ? null : id);
+      setHeld(held === id && !offered ? null : id);
     }
   };
   const label = (choice: LiveChoice, other: LiveChoice | undefined) =>
