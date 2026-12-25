@@ -245,7 +245,8 @@ export class CliCommandOperations {
         domain: 'quizzes',
         category: 'quizzes',
         effect: 'write',
-        summary: "Creates a draft in an account's bank from a bundle (zip or quiz.json).",
+        summary:
+          "Creates a draft in an account's bank from a bundle (zip or quiz.json), a Kahoot sheet or a QTI package.",
         params: z.object({
           owner: who,
           bundle: z.string().min(1).optional().describe('The bundle, base64 (or an uploaded file)'),

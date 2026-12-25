@@ -3112,6 +3112,18 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "archive",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
           }
         ],
         "responses": {
@@ -16303,6 +16315,9 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "keepResults": {
+            "type": "boolean"
+          },
           "host": {
             "type": "string"
           }
@@ -16312,7 +16327,8 @@
           "quizId",
           "title",
           "state",
-          "playerCount"
+          "playerCount",
+          "keepResults"
         ]
       },
       "LobbyListingDto": {

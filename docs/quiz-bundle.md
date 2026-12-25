@@ -6,7 +6,7 @@ is what a Quiz Store repository holds.
 
 **JSON Schema.** The manifest is published as a JSON Schema (draft 2020-12),
 one file per manifest version, in [`schema/`](../schema/) — currently
-[`quiz-bundle.v11.json`](../schema/quiz-bundle.v11.json), which validates every
+[`quiz-bundle.v12.json`](../schema/quiz-bundle.v12.json), which validates every
 version up to its own. It is generated from the
 importer's own schema and a test keeps the two in step, so a tool outside
 QuizDock (a community store, a CI check) validates exactly what an import
@@ -31,12 +31,12 @@ Contributors changing the bundle schema or a content schema run
 > editor converts every audio to). Other audio formats (ogg, wav) are refused:
 > the editor converts them before upload, an import does not.
 
-- **Export** — editor header → *Export*, `GET /api/v1/quizzes/:id/export`, or
+- **Export** — the quiz's menu in the editor (⋮) → *Export*, `GET /api/v1/quizzes/:id/export`, or
   `qd quiz:export <id> <file.zip>` from the operator CLI
   ([the CLI](https://quizdock.github.io/docs/operator/cli/)). An export fixes the quiz's `slug`
   (derived from the title the first time) and leaves its `revision` alone — that
   counter moves when the quiz is *offered* to the store.
-- **Export for publication** — editor header → *Export for publication*, for a
+- **Export for publication** — the same menu → *Export for publication*, for a
   community store (#21). It checks first what a store would refuse: the quiz
   must be *ready*, with a licence among CC0 / CC BY / CC BY-SA, a language, at
   least one tag, and a bundle within `PUBLICATION_MAX_MB` (20 MB by default,

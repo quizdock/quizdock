@@ -1815,8 +1815,13 @@ export class GameEngine {
   async end(pin: string, hostUserId: string, archive = false): Promise<void> {
     const meta = await this.requireHost(pin, hostUserId);
     if (meta.state === GameState.Ended) return; // déjà terminée (ré-entrée / double-clic) → pas de double archive
-    // A lobby with no quiz has nothing to archive.
-    if (archive && meta.quizId) await this.archiveAsked(pin, meta);
+    // A lobby with no quiz has nothing to archive. Closed with questions still to come, the
+    // quiz is archived as interrupted, as when it is stopped (`backToLobby`): the ones never
+    // reached are left out of its statistics.
+    if (archive && meta.quizId) {
+      const cut = meta.state !== GameState.Podium && meta.currentIndex < meta.totalQuestions - 1;
+      await this.archiveAsked(pin, meta, cut);
+    }
     this.timers.cancelAll(pin);
     this.answerCounts.delete(pin);
     this.readinessSent.delete(pin);

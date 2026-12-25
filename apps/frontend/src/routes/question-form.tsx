@@ -48,6 +48,7 @@ import {
   type QType,
   buildPayload,
   initialValues,
+  storedPointsMode,
   scoringOf,
   useQuestionFormApi,
   withDefaults,
@@ -259,7 +260,7 @@ export function QuestionForm({
   );
   const issuesAt = (field: string) => issuesFor(issues, field);
 
-  // Colour and shape are a pair fixed by position (red ▲, blue ◆, yellow ●, green ■):
+  // Colour and shape are a pair fixed by position (`OPTION_ORDER`):
   // nothing to choose, and removing an option re-flows the ones after it.
   // The places in the right order stay 1 to n, whatever was added or removed.
   const setOptions = (next: OptionValue[]) => {
@@ -552,6 +553,10 @@ export function QuestionForm({
                     <option value="standard">{t('questionForm.pointsMode.standard')}</option>
                     <option value="double">{t('questionForm.pointsMode.double')}</option>
                     <option value="fixed">{t('questionForm.pointsMode.fixed')}</option>
+                    {/* Offered only where it comes from: an imported question worth none. */}
+                    {storedPointsMode(question) === 'none' ? (
+                      <option value="none">{t('questionForm.pointsMode.none')}</option>
+                    ) : null}
                   </Select>
                 </Label>
               )}

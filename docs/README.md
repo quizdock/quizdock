@@ -50,5 +50,5 @@ docs/
 - [`dev/audit-2026-09.md`](dev/audit-2026-09.md) — the September 2026 code audit (bugs, duplicates, CSS), the decisions taken, and what each lot fixed.
 - [`dev/pdd-kit-2026-11.md`](dev/pdd-kit-2026-11.md) — a dated look (2026-11-18) at pdd-kit, proposed in #257.
 - [`brand-and-hosting.md`](brand-and-hosting.md) — a dated record (2026-06-24) of the brand and the site's hosting, before the first release.
-- [`tech-debt.md`](tech-debt.md) — known shortcuts, what they cost and what would replace them (OIDC tokens at rest in Redis, the CSP's loose points, an unread column).
+- [`tech-debt.md`](tech-debt.md) — known shortcuts, what they cost and what would replace them (OIDC tokens at rest in Redis, the CSP's loose points, small gaps in the live game).
 - [`../apps/frontend/src/i18n/GLOSSARY.md`](../apps/frontend/src/i18n/GLOSSARY.md) — the translation guide: rules shared by every language and the style of each; the words themselves are in the Weblate glossary.

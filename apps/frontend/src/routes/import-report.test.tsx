@@ -47,6 +47,27 @@ const show = async (
 };
 const folded = (title: RegExp) => !screen.getByText(title).closest('details')!.open;
 
+describe('a quiz bundle whose theme did not come along', () => {
+  it('says which theme is used instead, until closed', async () => {
+    await i18n.changeLanguage('en');
+    state.value = { importFile: 'quiz.zip', importWarnings: ['theme.fallback'] };
+    render(<ImportReportNotice quizId="quiz" numberOf={() => null} onOpen={vi.fn()} />);
+    expect(screen.getByRole('alert')).toHaveTextContent(en.importReport.warnings.theme_fallback);
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ state: {}, replace: true }));
+    navigate.mockClear();
+    await i18n.changeLanguage('fr');
+  });
+
+  it('says nothing of a bundle that came in whole', () => {
+    state.value = { importFile: 'quiz.zip' };
+    const { container } = render(
+      <ImportReportNotice quizId="quiz" numberOf={() => null} onOpen={vi.fn()} />,
+    );
+    expect(container).toBeEmptyDOMElement();
+  });
+});
+
 describe('the report of a QTI import', () => {
   afterEach(async () => {
     navigate.mockClear();

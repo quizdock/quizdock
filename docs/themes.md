@@ -19,7 +19,7 @@ remaining work: [`SPECIFICATIONS-THEMING.md`](../specifications/SPECIFICATIONS-T
 | `accent` | the live screens' `--primary`: the standings' bars, the "ready" and "you" marks. |
 | `font` | a shipped font (`system`, `atkinson`, `lexend`, `nunito`, `fredoka`, `inter`, `bitter`, `comic-neue` — OFL, `public/fonts`) or an imported woff2 with its licence. |
 | `sounds` | the lobby’s effects (`ding`, `tick`, `countdown`, `gong`). A sample the host picked for the lobby wins, then the theme's, then the synthesised effect. |
-| `motion` | a `style` (`standard`, `sober`, `dynamic`, `festive`) setting the live motion tokens, and a `revealEffect` (`confetti`). The lobby's *Animations* switch and the device's reduced motion win. |
+| `motion` | a `style` (`standard`, `sober`, `dynamic`, `festive`) setting the live motion tokens, and a `revealEffect` (`confetti`). The lobby's *Animated transitions* switch and the device's reduced motion win. |
 
 The text and icons on the answers are always white (Classic included). The default order
 of the answers' colours is green, red, blue, yellow, purple, orange, pink, teal

@@ -1,11 +1,11 @@
-import { Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
+import { Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { networkInterfaces } from 'node:os';
 import { ApiBearerAuth, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import type { User } from '@prisma/client';
 import { AllowManager } from '../auth/allow-manager.decorator';
 import { isManager } from '../auth/roles';
 import { CurrentUser } from '../auth/current-user.decorator';
-import { ActiveGameDto, activeGameSchema } from './dto/active-game.dto';
+import { ActiveGameDto, activeGameSchema, EndGameQueryDto } from './dto/active-game.dto';
 import { JoinAddressesDto } from './dto/join-addresses.dto';
 import { LobbyListingDto, lobbyListingSchema } from './dto/listed-lobby.dto';
 import { listsLobbies, listsSoloQuizzes } from './lobby-listing';
@@ -127,11 +127,17 @@ export class GameController {
    * Termine une partie (depuis le dashboard, sans socket de contrôle). Réservé à
    * l'hôte propriétaire — `engine.end` refuse les autres. Diffuse `game:ended` à la
    * room et purge l'état (le PIN sort de l'index des parties en cours).
+   * `archive=true` keeps what was played, as `host:end` does: refused (nothing moves)
+   * when it cannot be written.
    */
   @Post(':pin/end')
   @HttpCode(204)
   @ApiNoContentResponse()
-  end(@CurrentUser() user: User, @Param('pin') pin: string): Promise<void> {
-    return this.engine.end(pin, user.id);
+  end(
+    @CurrentUser() user: User,
+    @Param('pin') pin: string,
+    @Query() query: EndGameQueryDto,
+  ): Promise<void> {
+    return this.engine.end(pin, user.id, query.archive === true);
   }
 }

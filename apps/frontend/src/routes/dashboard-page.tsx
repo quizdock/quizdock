@@ -177,7 +177,11 @@ export function DashboardPage() {
           void navigate({
             to: '/quizzes/$quizId',
             params: { quizId: res.data.id },
-            state: { importReport: res.data.importReport, importFile: file.name },
+            state: {
+              importReport: res.data.importReport,
+              importFile: file.name,
+              importWarnings: res.data.importWarnings,
+            },
           });
         },
       },

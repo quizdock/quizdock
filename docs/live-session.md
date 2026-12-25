@@ -103,10 +103,13 @@ development build is not compared.
 
 The media brief (`specifications/SPECIFICATIONS-MEDIA.md` §5) as built:
 
-- **Presence** — a participant joins *in the room* or *remote* (`presence` on
-  `player:join`, kept on the player record). The host picks the one the join form
-  has ticked ahead (`host:options.defaultPresence`, on the room, under the lobby's
-  invitation; `player:peek` tells it): each participant may take the other.
+- **Presence** — a participant joins *on site* or *remote* (`presence`, `room` or
+  `remote`, on `player:join`, kept on the player record); the join form always asks. The
+  host picks the one it has ticked ahead (`host:options.defaultPresence`, on the room,
+  under the lobby's invitation; `player:peek` tells it): each participant may take the
+  other. A host keeps the one their next lobbies open with, as they do the display
+  names, the audience's language and the transitions (`user.preferences.lobby`: *Default
+  settings…* in the lobby, the profile).
 - **Audio target** — which devices play the sound: the room's setting alone
   (`host:sounds.audioTarget`, kept with the room's sounds and from one quiz to
   the next). Read at each step into `question:start`, `slide:show` and
@@ -122,8 +125,8 @@ The media brief (`specifications/SPECIFICATIONS-MEDIA.md` §5) as built:
 - **Projection** — the PIN is enough to watch (`spectator:join`), but a screen is
   the room's **projection** only when its socket is the room's host (the window the
   console opens) or once the host paired it. A projection window on another computer
-  shows a 4-digit code (the `spectator:join` ack); the host types it in the console's
-  ⋮ next to *Projection window* (`host:pair-screen`), and the screen gets a token
+  shows a 4-digit code (the `spectator:join` ack); the host types it in the console,
+  from the button next to *Projection window* (`host:pair-screen`), and the screen gets a token
   over its socket (`screen:paired`), kept in the room's hash and in the tab, to stay
   the projection when it reconnects. Any other screen is a copy, like a
   participant's (`follow`, #104): never counted as ready, never a source for the
@@ -191,10 +194,11 @@ browser. See [networking](https://quizdock.github.io/docs/operator/networking/) 
 
 ## Home page list
 
-With `LOBBY_LISTING=listed`, a room opened from then on is listed (`listed` in its
-hash, its PIN in the `rooms:listed` set); the home page shows the listed rooms
-still open to newcomers (`GET /games/listed`, public, polled every 10 s), each
-card leading to `/join/{pin}`. The host switches it at any time
-(`host:listed`); `room:listed` tells the console, on attach too, with whether the
-instance lists lobbies at all. Back to `unlisted`, the list is empty at once; a room
+With `LOBBY_LISTING=listed`, a room opened from then on is listed (`listed` in its hash,
+its PIN in the `rooms:listed` set); the home page shows the listed rooms still open to
+newcomers (`GET /games/listed`, public), each card leading to `/join/{pin}`. The server
+tells the pages that show it when it changes (`listing:watch`, `lobbies:changed`); they
+read it again every 30 s anyway, for the participants' count. The host switches it at
+any time (`host:listed`); `room:listed` tells the console, on attach too, with whether
+the instance lists lobbies at all. Back to `unlisted`, the list is empty at once; a room
 over, gone or taken off leaves the set as the list is read.

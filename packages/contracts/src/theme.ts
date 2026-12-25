@@ -33,7 +33,7 @@ export type ThemeSound = (typeof THEME_SOUNDS)[number];
 export const MOTION_STYLES = ['standard', 'sober', 'dynamic', 'festive'] as const;
 export type MotionStyle = (typeof MOTION_STYLES)[number];
 
-/** Effects played over the reveal, on the projection only (docs/themes.md). */
+/** Effects played over the reveal, on the projection and the phones (docs/themes.md). */
 export const REVEAL_EFFECTS = ['confetti'] as const;
 export type RevealEffect = (typeof REVEAL_EFFECTS)[number];
 

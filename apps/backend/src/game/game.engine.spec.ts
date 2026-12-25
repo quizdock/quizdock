@@ -1491,6 +1491,16 @@ describe('GameEngine (characterization)', () => {
       expect(await state()).toBe('LOBBY');
     });
 
+    it.each([
+      ['with a question still to come', { state: 'ANSWERING', currentIndex: 0 }, true],
+      ['on its last question', { state: 'REVEAL', currentIndex: 1 }, false],
+      ['on its podium', { state: 'PODIUM', currentIndex: 1 }, false],
+    ])('archives a quiz closed %s: interrupted or not', async (_when, at, interrupted) => {
+      await seed(snapshotOf([question(), question()]), at as Partial<GameMeta>);
+      await engine.end(pin, HOST, true);
+      expect(archive.archive.mock.calls[0][2]).toEqual({ interrupted });
+    });
+
     it('ends once: a second host:end neither archives nor broadcasts again', async () => {
       await seed(snapshotOf([question()]));
       await engine.end(pin, HOST, true);

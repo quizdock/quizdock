@@ -19,6 +19,8 @@ Thanks for helping! A few things make a pull request easy to take in.
   (`feat(import): …`, `fix(game): …`); a git hook checks them.
 - A changed API: regenerate the client with `pnpm generate:api` and commit it
   (`tools/generate-api/run.sh` does it in a container when the host cannot).
+- A changed setting: `pnpm generate:settings-docs`; a changed bundle or content schema:
+  `pnpm generate:schema`. Commit what they write.
 - A changed live screen: `tools/live-check/run.sh` plays a room for real on the demo
   stack (console, projection, a phone), checks it and keeps the pictures;
   `LIVE_CHECK_STACK=dev` runs it on the dev stack, through its identity provider when it
