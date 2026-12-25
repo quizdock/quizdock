@@ -397,7 +397,7 @@
   "screen": {
     "sessionUnavailable": "Lobby unavailable.",
     "pairingCode": "Projection code",
-    "pairingHint": "To make this screen the lobby's projection, the host types this code in the console (⋮ next to Projection window).",
+    "pairingHint": "To make this screen the lobby's projection, the host types this code in the console, with the button next to Projection window.",
     "qrLabel": "QR code to join",
     "exitFullscreen": "Exit fullscreen",
     "fullscreen": "Fullscreen",

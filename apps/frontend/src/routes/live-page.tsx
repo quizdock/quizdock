@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { apiErrorText } from '../api/http';
+import { CheckboxField } from '@/components/ui/checkbox-field';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Input } from '@/components/ui/input';
 import { Pagination } from '@/components/ui/pagination';
@@ -18,6 +19,7 @@ import {
   useGameControllerEnd,
   useGameControllerMine,
 } from '../api/generated/games/games';
+import type { ActiveGameDto } from '../api/generated/model';
 import { ListSkeleton, LoadFailed } from '@/components/ui/loading';
 import { PageTitle } from '@/components/ui/page-title';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -33,14 +35,15 @@ const REFRESH_MS = 10_000;
  * Mêmes contrôles que « Mes quiz » : recherche, filtre, tri, pages.
  */
 export function LivePage() {
-  const { t } = useTranslation(['dashboard', 'common']);
+  const { t } = useTranslation(['dashboard', 'common', 'live']);
   const queryClient = useQueryClient();
   const { data, isPending, error, refetch } = useGameControllerMine({
     query: { refetchInterval: REFRESH_MS, retry: false },
   });
   const [stopError, setStopError] = useState<string | null>(null);
   const endGame = useGameControllerEnd();
-  const [endPin, setEndPin] = useState<string | null>(null);
+  const [ending, setEnding] = useState<ActiveGameDto | null>(null);
+  const [archive, setArchive] = useState(true);
   const [search, setSearch] = useState('');
   const [state, setState] = useState<'all' | 'lobby' | 'playing'>('all');
   const [sort, setSort] = useState<'players' | 'title' | 'pin'>('players');
@@ -73,11 +76,13 @@ export function LivePage() {
     setPage(1);
   };
 
+  // Something was played, and the game may keep it: said, and kept unless the host unticks it.
+  const offerArchive = !!ending && ending.state !== 'LOBBY' && ending.keepResults;
   const onEnd = (pin: string) => {
-    setEndPin(null);
+    setEnding(null);
     setStopError(null);
     endGame.mutate(
-      { pin },
+      { pin, params: { archive: offerArchive && archive ? 'true' : 'false' } },
       {
         onSuccess: () =>
           queryClient.invalidateQueries({ queryKey: getGameControllerMineQueryKey() }),
@@ -182,7 +187,10 @@ export function LivePage() {
                 size="sm"
                 variant="destructive-outline"
                 disabled={endGame.isPending}
-                onClick={() => setEndPin(session.pin)}
+                onClick={() => {
+                  setArchive(true);
+                  setEnding(session);
+                }}
               >
                 <Square className="size-4" />
                 {t('stop')}
@@ -211,14 +219,28 @@ export function LivePage() {
       <Pagination page={current} pages={pageCount} onChange={setPage} />
 
       <ConfirmDialog
-        open={endPin !== null}
+        open={ending !== null}
         destructive
         title={t('stopConfirmTitle')}
         description={t('stopConfirmDescription')}
         confirmLabel={t('stopConfirmLabel')}
-        onCancel={() => setEndPin(null)}
-        onConfirm={() => endPin && onEnd(endPin)}
-      />
+        onCancel={() => setEnding(null)}
+        onConfirm={() => ending && onEnd(ending.pin)}
+      >
+        {offerArchive ? (
+          <CheckboxField
+            className="rounded-md border p-3"
+            checked={archive}
+            onChange={setArchive}
+            label={t(
+              ending.state === 'PODIUM'
+                ? 'live:control.archiveLabel'
+                : 'live:control.archiveSoFarLabel',
+            )}
+            hint={t('live:control.archiveHint')}
+          />
+        ) : null}
+      </ConfirmDialog>
     </section>
   );
 }

@@ -62,6 +62,11 @@ something, and the game socket, are accepted with the cookie only from the appli
 own pages (`Sec-Fetch-Site`, else `Origin` against the host). Which proxies may speak for
 the client is `TRUST_PROXY`.
 
+In local mode there is no account: the host's name takes the seat back. A host may lock it
+with a passphrase (`apps/backend/src/users/host-seat.service.ts`), kept hashed; the name then
+counts only with a seat session, opened by the passphrase and held in an `httpOnly` cookie
+(`qd_seat`), and the wrong passphrases an address may give are limited.
+
 For sign-in to survive a browser restart, configure persistence at the OIDC provider.
 With Keycloak, enable **Remember Me**, choose suitable SSO Session Idle and Max limits
 for remembered sessions, and select **Remember Me** at sign-in. QuizDock can then

@@ -1089,6 +1089,17 @@ describe('QuestionForm — image choice', () => {
     });
   });
 
+  it('an imported question worth no points stays so when saved', async () => {
+    const fetchMock = mockApi([{ method: 'PUT', path: '/questions/qi', body: {} }]);
+    renderEdit(pictureQuestion({ pointsMode: 'none' } as never));
+    const alt = screen.getByLabelText('Texte alternatif de l’image 2');
+    fireEvent.change(alt, { target: { value: 'A grey cat' } });
+    expect(screen.getByLabelText('Points')).toHaveValue('none');
+    fireEvent.click(screen.getByText('Enregistrer'));
+    expect(await screen.findByText('Enregistré')).toBeInTheDocument();
+    expect(lastPut(fetchMock)).toMatchObject({ pointsMode: 'none' });
+  });
+
   it('Cmd/Ctrl+S saves from a field; the saved values become the clean baseline (#195)', async () => {
     const fetchMock = mockApi([{ method: 'PUT', path: '/questions/qi', body: {} }]);
     const onClose = renderEdit(pictureQuestion());

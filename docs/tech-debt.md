@@ -91,4 +91,5 @@ What [the audit](security/audit-2026-10-03.md) found and did not close.
   `schema.prisma` does not declare. Way out: `@default([])` in the schema, checked with
   `prisma migrate diff`.
 - **Two dependencies out of place** (M5) — `apps/backend/package.json`: `ts-loader` is
-  unused, `pg` is used by the tests only but sits under `dependencies`.
+  unused, `pg` is used by the tests and the release checks (`scripts/lib/rehearsal.mjs`)
+  only but sits under `dependencies`.

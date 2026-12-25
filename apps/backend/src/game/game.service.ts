@@ -213,6 +213,7 @@ type ActiveGame = {
   title: string;
   state: string;
   playerCount: number;
+  keepResults: boolean;
   host?: string;
   /** When its host opened it (ms epoch); the question on screen (from 0), out of how many. */
   createdAt: number;
@@ -1469,6 +1470,7 @@ export class GameService {
         title: meta.title,
         state: meta.state,
         playerCount: await this.connectedCount(pin),
+        keepResults: meta.keepResults !== false,
         createdAt: meta.createdAt,
         currentIndex: meta.currentIndex,
         totalQuestions: meta.totalQuestions,
