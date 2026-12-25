@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
+import { QuestionType } from '@quiz-dock/contracts';
 import { GameService } from './game.service';
-import { SessionArchiveService, hintStatsOf } from './session-archive.service';
+import { SessionArchiveService, creditOf, hintStatsOf } from './session-archive.service';
 import { type GameId, gameKeys } from './game.keys';
 import type { PrismaService } from '../prisma/prisma.service';
 import type { RedisService } from '../redis/redis.service';
@@ -71,6 +72,7 @@ describe('SessionArchiveService', () => {
     pickOwnName: true,
     participantAccess: 'account',
     joinLocked: false,
+    defaultPresence: 'room',
     title: 'Q',
     language: 'fr',
     createdAt: 1_000,
@@ -436,6 +438,24 @@ describe('SessionArchiveService', () => {
   // Garde-fou Prisma.Decimal disponible (sérialisation des taux).
   it('utilise Prisma.Decimal pour les taux', () => {
     expect(Number(new Prisma.Decimal(0.5))).toBe(0.5);
+  });
+
+  it('logs the credit an answer earned, null where nothing was graded or known', () => {
+    const q = snapshot.questions[0] as unknown as SnapshotQuestion;
+    const rec = (over: Partial<AnswerRecord>): AnswerRecord => ({
+      answer: 'optA',
+      isCorrect: false,
+      pointsAwarded: 0,
+      tMs: 1,
+      receivedAt: 1,
+      ...over,
+    });
+    expect(creditOf(q, rec({ credit: 0.5 }))).toBe(0.5);
+    expect(creditOf(q, rec({ credit: 0 }))).toBe(0);
+    // A game in progress across the upgrade may hold answers without one.
+    expect(creditOf(q, rec({ isCorrect: true }))).toBe(1);
+    expect(creditOf(q, rec({}))).toBeNull();
+    expect(creditOf({ ...q, type: QuestionType.Poll }, rec({ credit: 0 }))).toBeNull();
   });
 
   it('keeps what a hint and a 50:50 cost, only for those that came', () => {

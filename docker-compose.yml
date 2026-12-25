@@ -124,7 +124,7 @@ services:
       # The home page lists the open lobbies, joined in one click.
       LOBBY_LISTING: ${LOBBY_LISTING:-unlisted}
       # The home page lists the quizzes their hosts offer to play alone.
-      SOLO_LISTING: ${SOLO_LISTING:-unlisted}
+      SOLO_LISTING: ${SOLO_LISTING:-listed}
     depends_on:
       postgres:
         condition: service_healthy

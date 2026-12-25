@@ -11,6 +11,7 @@ import { ThemesModule } from './themes/themes.module';
 import { LookModule } from './look/look.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { QuestionsModule } from './questions/questions.module';
+import { StepsModule } from './steps/steps.module';
 import { SlidesModule } from './slides/slides.module';
 import { QuizzesModule } from './quizzes/quizzes.module';
 import { SelectionsModule } from './selections/selections.module';
@@ -71,6 +72,7 @@ const serveStatic = clientDir
     StoreModule,
     QuestionsModule,
     SlidesModule,
+    StepsModule,
     MediaModule,
     ThemesModule,
     LookModule,

@@ -107,8 +107,8 @@ it has not loaded — the waiting part of the former phase 5, brought forward on
 
 ### 5.1 Presence
 
-- On joining, a player says whether they are **in the room** or **remote** (in the room by default). The choice is
-  offered only when the quiz has a sound or a video; otherwise every player is in the room. The choice is
+- On joining, a player says whether they are **in the room** or **remote** (in the room by default, or
+  the one the host has ticked ahead in the lobby). The choice is always offered (#92). It is
   kept across a reconnection and shown to the host (console roster).
 - A remote player gets the full question view: the prompt, the visual (image or video) and the sound.
 

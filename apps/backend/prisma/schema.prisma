@@ -349,14 +349,18 @@ model AnswerOption {
   questionId        String?     @map("question_id") @db.Char(26)
   stepId            String      @map("step_id") @db.Char(26)
   orderIndex        Int         @map("order_index")
+  /// @deprecated Taken over by the step's `item`: still written, read only for a question without one.
   text              String?
   mediaId           String?     @map("media_id") @db.Char(26)
   /// Alternative text of the option's picture, in the quiz's language: the same
   /// image serves quizzes in other languages, so it is not the asset's.
+  /// @deprecated Taken over by the step's `item`: still written, read only for a question without one.
   alt               String?
   color             OptionColor
   shape             OptionShape
+  /// @deprecated Taken over by the step's `item`: still written, read only for a question without one.
   isCorrect         Boolean     @default(false) @map("is_correct")
+  /// @deprecated Taken over by the step's `item`: still written, read only for a question without one.
   correctOrderIndex Int?        @map("correct_order_index")
   /// Struck by the question's 50:50: a wrong answer the author chose.
   struck            Boolean     @default(false)
@@ -373,6 +377,7 @@ model AnswerOption {
 }
 
 /// §2.5 — réponses acceptées (type text_input).
+/// @deprecated Taken over by the step's `item`: still written, read only for a question without one.
 model AcceptedAnswer {
   id         String  @id @default(ulid()) @db.Char(26)
   /// @deprecated Taken over by `stepId`, the same value; no longer written.
@@ -461,8 +466,13 @@ model Step {
   orderIndex         Int           @map("order_index")
   /// A step type of the registry (`single_choice`, `slide`…): open to extensions, so a text.
   type               String
-  /// A question's words; empty on a slide.
+  /// A question's words; empty on a slide. Its item says them too: written together.
   prompt             String        @default("")
+  /// A question as its QTI 3 item (SPECIFICATIONS-ANSWER-MODEL §8 bis), its key included: never sent
+  /// to a participant. Null on a slide, or until the application has written it.
+  /// Read in place of the columns it takes over (`withItem`); of `config`, `numericValue`,
+  /// `numericTolerance`, `multiSelect` and every `scoring` but `closest`.
+  item               String?
   /// A layout of the registry; null: its type's own.
   layout             String?
   /// Where its visual sits: one axis every layout shares (§5).
@@ -703,6 +713,8 @@ model AnswerLog {
   orderIndex        Int      @map("order_index")
   answerValue       Json     @map("answer_value")
   isCorrect         Boolean  @map("is_correct")
+  /// Share of the credit it earned, 0 to 1; null: not graded (a poll), or not known (an older log).
+  credit            Decimal? @db.Decimal(6, 5)
   pointsAwarded     Int      @default(0) @map("points_awarded")
   responseMs        Int      @map("response_ms")
   receivedAt        DateTime @map("received_at") @db.Timestamptz(6)

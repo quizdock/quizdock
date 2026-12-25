@@ -3,7 +3,6 @@ import {
   type MediaStyle,
   type SlideBlock,
   type SlideShowPayload,
-  type PublicOption,
   fillSlideBlocks,
   quizVariables,
 } from '@quiz-dock/contracts';
@@ -29,8 +28,7 @@ import { LiveTheme, themeBackdrop } from '../game/theme';
 import { Surface } from '../game/surface';
 import { VariablesContext } from '@/lib/variables';
 import { capsOf } from '@/steps/step-caps';
-import { answerModeEditor } from './answer-mode-editors';
-import { answerModeModel } from './answer-mode-model';
+import { interactionScreens } from '../interactions/screens';
 import { formatSeconds } from '@/lib/format';
 
 /**
@@ -163,9 +161,9 @@ function QuestionBody({ question }: { question: QuizDetailDtoQuestionsItem }) {
   const { t } = useTranslation('editor');
   const url = useMediaUrl();
   const caps = capsOf(question);
-  const mode = answerModeModel(caps.answerMode);
-  const { Stage } = answerModeEditor(caps.answerMode);
-  const markWrong = mode.marksWrong && question.options.some((o) => o.isCorrect);
+  const { read } = interactionScreens(caps.interaction);
+  const { Stage } = read;
+  const markWrong = read.marksWrong && question.options.some((o) => o.isCorrect);
   return (
     // Centred, as the projection shows a question.
     <article className="flex h-full w-full flex-col items-center justify-center gap-5 p-12 text-center">
@@ -219,8 +217,9 @@ function QuestionBody({ question }: { question: QuizDetailDtoQuestionsItem }) {
               </span>
               <span className="flex-1">
                 {opt.text ?? t('preview.optionFallback', { index: opt.orderIndex + 1 })}
+                {read.after?.(opt)}
               </span>
-              {mode.ranked && opt.correctOrderIndex != null && (
+              {read.ranked && opt.correctOrderIndex != null && (
                 <span className="rounded-full bg-black/25 px-2">#{opt.correctOrderIndex + 1}</span>
               )}
               {opt.isCorrect && <span aria-label={t('preview.correctAnswer')}>✓</span>}
@@ -249,13 +248,12 @@ function QuestionBody({ question }: { question: QuizDetailDtoQuestionsItem }) {
 function ImageChoicePreview({ question }: { question: QuizDetailDtoQuestionsItem }) {
   const { t } = useTranslation('editor');
   const url = useMediaUrl();
-  const options = question.options.map((o) => ({
-    id: o.id,
-    text: null,
-    color: o.color as PublicOption['color'],
-    shape: o.shape as PublicOption['shape'],
-    media: o.mediaId ? { url: url(o.mediaId), kind: 'image' as const, alt: o.alt ?? null } : null,
-  }));
+  const caps = capsOf(question);
+  const { interaction, correct } = interactionScreens(caps.interaction).read.live(
+    question,
+    caps,
+    url,
+  );
   return (
     <article className="flex h-full w-full flex-col gap-4 p-10 text-left">
       <div className="flex shrink-0 items-center gap-6">
@@ -279,8 +277,8 @@ function ImageChoicePreview({ question }: { question: QuizDetailDtoQuestionsItem
       <ImageChoiceGrid
         fit="screen"
         className="flex-1 text-2xl"
-        options={options}
-        correctIds={question.options.filter((o) => o.isCorrect).map((o) => o.id)}
+        options={interaction.choices}
+        correctIds={correct.map(String)}
       />
     </article>
   );

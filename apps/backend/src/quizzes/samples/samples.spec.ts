@@ -51,6 +51,14 @@ describe('the shipped samples', () => {
     ]);
   });
 
+  it('each has a cover, the picture its first slide opens on', () => {
+    for (const { key, manifest } of samples) {
+      const { cover } = manifest.quiz as { cover?: string | null };
+      expect([key, cover]).toEqual([key, stepsOf(manifest)[0].background?.image]);
+      expect(cover).toBeTruthy();
+    }
+  });
+
   describe.each(samples.map((s) => [s.key, s] as const))('%s', (_key, sample) => {
     const parsed = parseBundle(sample.manifest);
     const read = parsed.success ? parsed.data : undefined;

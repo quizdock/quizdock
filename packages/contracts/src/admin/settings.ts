@@ -340,7 +340,7 @@ export const SETTINGS = {
   DEMO_MODE: define({
     key: 'DEMO_MODE',
     description:
-      '`true` = public demo guards: every visitor shares one host account (`demo_user`), a host and an administrator by grant; the administration is shown read-only, media uploads are refused, and everything is wiped every hour — a reset waits, at most 3 hours, while a game is played.',
+      '`true` = public demo guards: every visitor shares one host account (`demo_user`), a host and an administrator by grant; the administration is shown read-only, media uploads are refused, the home page offers sample quizzes to play alone, and everything is wiped every hour — a reset waits, at most 3 hours, while a game is played.',
     category: 'access',
     criticality: 'C1',
     schema: flag(),
@@ -395,7 +395,7 @@ export const SETTINGS = {
   LOBBY_LISTING: define({
     key: 'LOBBY_LISTING',
     description:
-      'Whether the home page lists the open lobbies under the PIN field, joined in one click: `listed`, handy on a private instance. Each lobby opened from then on is listed; its host takes it off the list, or puts it back, at any time, from the console’s header. A lobby closed to newcomers is not listed. `unlisted`: a lobby is reached by its PIN, link or QR code only. `listed` in the `:standalone` image.',
+      'Whether the home page lists the open lobbies under the PIN field, joined in one click: `listed`, handy on a private instance. Each lobby opened from then on is listed; its host takes it off the list, or puts it back, at any time, from the console’s participants column. A lobby closed to newcomers is not listed. `unlisted`: a lobby is reached by its PIN, link or QR code only. `listed` in the `:standalone` image.',
     category: 'access',
     criticality: 'C3',
     schema: oneOf(['unlisted', 'listed'] as const, (raw) => raw.trim().toLowerCase()),
@@ -407,12 +407,12 @@ export const SETTINGS = {
   SOLO_LISTING: define({
     key: 'SOLO_LISTING',
     description:
-      'Whether the home page lists, under the open lobbies, the quizzes their hosts offer to play alone, started in one click by any visitor allowed to join a lobby: `listed`. Each host chooses, quiz by quiz, in its settings; a solo game keeps nothing. `unlisted`: none is listed, and a visitor cannot start one.',
+      'Whether the home page lists, under the open lobbies, the quizzes their hosts offer to play alone, started in one click by any visitor allowed to join a lobby: `listed`. Each host chooses, quiz by quiz, in its settings (none is offered otherwise); a solo game keeps nothing. `unlisted`: none is listed, and a visitor cannot start one.',
     category: 'access',
     criticality: 'C3',
     schema: oneOf(['unlisted', 'listed'] as const, (raw) => raw.trim().toLowerCase()),
     accepts: '`unlisted` · `listed`',
-    default: 'unlisted' as 'unlisted' | 'listed',
+    default: 'listed' as 'unlisted' | 'listed',
     applies: 'live',
     overridable: true,
   }),
@@ -941,7 +941,7 @@ export const SETTINGS = {
   LIVE_MOTION: define({
     key: 'LIVE_MOTION',
     description:
-      'Transitions between steps on the projection and the phones, as a new lobby starts: the previous background fades out, the step comes in, the standings slide. `off` for old projectors or low-end devices. The host switches it for their lobby at any time (console, *Animations*); a device asking the system to reduce motion keeps fades only.',
+      'Transitions between steps on the projection and the phones, as a new lobby starts: the previous background fades out, the step comes in, the standings slide. `off` for old projectors or low-end devices. The host switches it for their lobby at any time (console, *Animated transitions*); a device asking the system to reduce motion keeps fades only.',
     category: 'pace',
     criticality: 'C4',
     schema: oneOf(['on', 'off'] as const, (raw) => raw.trim().toLowerCase()),

@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { QuizDetailDtoQuestionsItemOptionsItemColor } from './quizDetailDtoQuestionsItemOptionsItemColor';
+import type { QuizDetailDtoQuestionsItemOptionsItemFields } from './quizDetailDtoQuestionsItemOptionsItemFields';
 import type { QuizDetailDtoQuestionsItemOptionsItemShape } from './quizDetailDtoQuestionsItemOptionsItemShape';
 
 export type QuizDetailDtoQuestionsItemOptionsItem = {
@@ -30,5 +31,6 @@ export type QuizDetailDtoQuestionsItemOptionsItem = {
      * @nullable
      */
   correctOrderIndex: number | null;
+  fields: QuizDetailDtoQuestionsItemOptionsItemFields;
   struck: boolean;
 };

@@ -1,4 +1,6 @@
 import type {
+  LiveInteraction,
+  LiveValue,
   MediaPosition,
   MediaStyle,
   MusicPeriod,
@@ -89,6 +91,17 @@ export interface SnapshotQuestion {
   numericTolerance: number | null;
   /** Réponses acceptées **normalisées** (type `text_input`) — secret serveur. */
   acceptedAnswersNormalized: string[];
+  /**
+   * Its QTI item, what its answers are graded on — server secret, its key included. Absent
+   * in a snapshot from before it: written from the fields here.
+   */
+  item?: string;
+  /**
+   * How it is answered, and its right values — server secret until the reveal — read from
+   * its item when the game opens. Absent in a snapshot from before them (`liveOf`).
+   */
+  interaction?: LiveInteraction;
+  correct?: LiveValue[];
   /** image_choice: several pictures may be right (absent = one, older snapshots). */
   multiSelect?: boolean;
   options: SnapshotOption[];
@@ -185,6 +198,8 @@ export interface RoomMeta {
   pickOwnName: boolean;
   participantAccess: ParticipantAccess;
   joinLocked: boolean;
+  /** The presence ticked ahead on the join form; each participant may pick the other. */
+  defaultPresence: PlayerPresence;
   /** Base URL of the invitations (QR, link) chosen by the host; '' = each screen's own origin. */
   joinBaseUrl: string;
   /** When the room opened (ms epoch); each game keeps its own `createdAt`. */
@@ -335,6 +350,7 @@ export const ROOM_FIELDS = [
   'pickOwnName',
   'participantAccess',
   'joinLocked',
+  'defaultPresence',
   'joinBaseUrl',
   'openedAt',
   'name',
@@ -376,6 +392,8 @@ export interface GameMeta {
   participantAccess: ParticipantAccess;
   /** Closed to new participants by the host (reconnections still get in). */
   joinLocked: boolean;
+  /** The presence ticked ahead on the join form, from the room. */
+  defaultPresence: PlayerPresence;
   /** A solo game (SPECIFICATIONS-SOLO), from the room. */
   solo?: boolean;
   /**
@@ -513,6 +531,8 @@ export interface ScoreResult {
   credit: number;
   /** Points settled later (numeric `closest`, at reveal). */
   deferred?: boolean;
+  /** The answer does not fit the question: nothing to grade, to be refused. */
+  refused?: boolean;
 }
 
 export type { AnswerValue };
@@ -529,6 +549,7 @@ export function noticeOf(
     | 'pickOwnName'
     | 'participantAccess'
     | 'joinLocked'
+    | 'defaultPresence'
     | 'keepResults'
     | 'solo'
   >,
@@ -541,6 +562,7 @@ export function noticeOf(
     pickOwnName: meta.pickOwnName,
     participantAccess: meta.participantAccess,
     joinLocked: meta.joinLocked,
+    defaultPresence: meta.defaultPresence,
     keepResults,
     ...(meta.solo ? { solo: true } : {}),
   };

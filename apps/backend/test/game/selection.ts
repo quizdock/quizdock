@@ -3,7 +3,10 @@ import type { Socket } from 'socket.io-client';
 import { PrismaService } from '../../src/prisma/prisma.service';
 import { type GameContext, nextEvent, settle } from '../game-harness';
 
-type QuestionStart = { startedAt: number; options: Array<{ id: string; text: string }> };
+type QuestionStart = {
+  startedAt: number;
+  interaction: { choices: Array<{ id: string; text: string }> };
+};
 
 /**
  * A room opened from a selection (SPECIFICATIONS-SELECTION): its lobby picks the next
@@ -52,7 +55,7 @@ export function selectionTests(ctx: GameContext): void {
     player.emit('player:submit', {
       pin,
       questionIndex: 0,
-      answer: q.options.find((o) => o.text === 'Paris')!.id,
+      answer: q.interaction.choices.find((o) => o.text === 'Paris')!.id,
     });
     await reveal;
     const podium = nextEvent(player, 'game:podium');

@@ -1,6 +1,11 @@
-import { type LiveQuestionMedia, parseMediaRatio, type MediaStyle } from '@quiz-dock/contracts';
+import {
+  type LiveInteraction,
+  type LiveQuestionMedia,
+  parseMediaRatio,
+  type MediaStyle,
+} from '@quiz-dock/contracts';
 import { type CSSProperties, useState } from 'react';
-import { capsOf } from '@/steps/step-caps';
+import { answersArePictures } from '../interaction';
 import { serverNow } from '../clock';
 
 /** A box its frame measures itself against (container query units). */
@@ -74,11 +79,10 @@ export function revealOf(
  * over the answer. None for an image choice, whose pictures are its answers.
  */
 export function answerPicture(question: {
-  type: string;
-  multiSelect?: boolean | null;
+  interaction: LiveInteraction;
   media?: LiveQuestionMedia | null;
 }): LiveQuestionMedia | null {
   const media = question.media;
-  if (capsOf(question).mediaOptions || media?.visual?.kind !== 'image') return null;
+  if (answersArePictures(question.interaction) || media?.visual?.kind !== 'image') return null;
   return { ...media, audio: null };
 }

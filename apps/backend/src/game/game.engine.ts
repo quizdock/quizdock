@@ -13,6 +13,7 @@ import {
   elementKinds,
   GameState,
   mediaDurationMs,
+  PLAYER_PRESENCES,
   slideHasPlayback,
   slideSoundMedia,
   SETTINGS,
@@ -361,7 +362,8 @@ export class GameEngine {
    * `host:options` : suivi individuel et nom affiché choisi, réglés **avant** le
    * démarrage comme la capture (RG-15, RG-16) — ce que la session enregistre ne
    * change pas en cours de route. La room revoit l'avis correspondant. The audience's
-   * language is the screens', not the record's: it changes at any time but an ended room.
+   * language is the screens', not the record's: it changes at any time but an ended room,
+   * as does the presence ticked ahead on the join form (late participants read it too).
    */
   async setOptions(
     pin: string,
@@ -370,6 +372,7 @@ export class GameEngine {
       personalTracking?: boolean;
       pickOwnName?: boolean;
       audienceLanguage?: string;
+      defaultPresence?: PlayerPresence;
     },
   ): Promise<void> {
     const meta = await this.requireHost(pin, hostUserId);
@@ -383,6 +386,12 @@ export class GameEngine {
     if (opts.audienceLanguage !== undefined) {
       await this.setAudienceLanguage(refOf(pin, meta), opts.audienceLanguage);
     }
+    let { defaultPresence } = meta;
+    if ((PLAYER_PRESENCES as readonly unknown[]).includes(opts.defaultPresence)) {
+      defaultPresence = opts.defaultPresence as PlayerPresence;
+      await this.redis.hset(gameKeys.room(pin), roomHash({ defaultPresence }));
+      if (!recorded) this.server.to(pin).emit('notice', noticeOf({ ...meta, defaultPresence }));
+    }
     if (!recorded) return;
     // Open access (#57): guests only — nothing personal to track, no account to
     // take a name from. The console greys both out; a client insisting is refused.
@@ -394,6 +403,7 @@ export class GameEngine {
     }
     const next = {
       ...meta,
+      defaultPresence,
       personalTracking: opts.personalTracking ?? meta.personalTracking,
       pickOwnName: opts.pickOwnName ?? meta.pickOwnName,
     };
@@ -1805,8 +1815,13 @@ export class GameEngine {
   async end(pin: string, hostUserId: string, archive = false): Promise<void> {
     const meta = await this.requireHost(pin, hostUserId);
     if (meta.state === GameState.Ended) return; // déjà terminée (ré-entrée / double-clic) → pas de double archive
-    // A lobby with no quiz has nothing to archive.
-    if (archive && meta.quizId) await this.archiveAsked(pin, meta);
+    // A lobby with no quiz has nothing to archive. Closed with questions still to come, the
+    // quiz is archived as interrupted, as when it is stopped (`backToLobby`): the ones never
+    // reached are left out of its statistics.
+    if (archive && meta.quizId) {
+      const cut = meta.state !== GameState.Podium && meta.currentIndex < meta.totalQuestions - 1;
+      await this.archiveAsked(pin, meta, cut);
+    }
     this.timers.cancelAll(pin);
     this.answerCounts.delete(pin);
     this.readinessSent.delete(pin);
@@ -2769,6 +2784,8 @@ export class GameEngine {
       hintPenaltyPct: hinted ? (question.hint?.penaltyPct ?? 0) : 0,
       fiftyPenaltyPct: fiftied ? (question.fifty?.penaltyPct ?? 0) : 0,
     });
+    // Refused, never counted as wrong: no screen of ours sends one, so it is a bug's.
+    if (score.refused) return reject('unknown');
     const record: AnswerRecord = {
       answer,
       isCorrect: score.correct,

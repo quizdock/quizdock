@@ -43,6 +43,18 @@ describe('PreferencesService (integration)', () => {
     await expect(preferences.get(userId)).resolves.toEqual({ participantAccess: 'open' });
   });
 
+  it('keeps the lobby settings as one, and clears them', async () => {
+    const lobby = { defaultPresence: 'remote' as const, audienceLanguage: '', motion: true };
+    await preferences.update(userId, { participantAccess: 'open' });
+    await expect(preferences.update(userId, { lobby })).resolves.toEqual({
+      participantAccess: 'open',
+      lobby,
+    });
+    await expect(preferences.update(userId, { lobby: null })).resolves.toEqual({
+      participantAccess: 'open',
+    });
+  });
+
   it('keeps the keys a change leaves out and drops the ones set to null', async () => {
     await prisma.user.update({
       where: { id: userId },
@@ -92,5 +104,15 @@ describe('updatePreferencesSchema', () => {
     expect(updatePreferencesSchema.safeParse({ participantAccess: 'optional' }).success).toBe(
       false,
     );
+  });
+
+  it('refuses a lobby setting that is not one of those kept', () => {
+    const accepts = (lobby: unknown) => updatePreferencesSchema.safeParse({ lobby }).success;
+    expect(accepts({ audienceLanguage: '' })).toBe(true);
+    expect(accepts({ audienceLanguage: 'pt-BR' })).toBe(true);
+    expect(accepts({ audienceLanguage: 'not a tag!' })).toBe(false);
+    expect(accepts({ defaultPresence: 'moon' })).toBe(false);
+    // What a session records of the participants is asked each time.
+    expect(accepts({ fullCapture: true })).toBe(false);
   });
 });

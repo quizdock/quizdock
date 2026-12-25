@@ -3,11 +3,12 @@ import {
   MEDIA_POSITION_DEFAULT,
   type MediaPosition,
   type MediaStyle,
+  type FieldValues,
   FIFTY_TYPES,
   type QuestionFifty,
   type QuestionHint,
   NO_QUESTION_MEDIA,
-  OPTION_ORDER,
+  QUESTION_TYPE_INFO,
   QUESTION_TYPES,
   type QuestionMedia,
   type QuestionTypeName,
@@ -25,28 +26,14 @@ import { useForm } from '@tanstack/react-form';
 import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 import { NO_BACKGROUND, type BackgroundValue } from './background-field';
 import { capsOf } from '@/steps/step-caps';
-import { answerModeModel } from './answer-mode-model';
+import { interactionEditor } from '../interactions/editor';
+import { fieldsToSend } from '../interactions/editor-parts';
+import { newOption, type OptionValue } from '../interactions/option-values';
 
 export type QType = QuestionTypeName;
 export const TYPES = QUESTION_TYPES;
-// Eight distinct colour+shape pairs, one per position: no two options ever look alike (max 8).
-export const PAIRS = OPTION_ORDER;
-
-export interface OptionValue {
-  /** Client-only stable key (drag and drop); never sent. */
-  key: string;
-  text: string;
-  color: string;
-  shape: string;
-  isCorrect: boolean;
-  correctOrderIndex: number;
-  /** An answer's picture: an image choice's, or one kept from an import. */
-  mediaId: string | null;
-  /** Its alternative text, in the quiz's language (image choice). */
-  alt: string;
-  /** Struck by the question's 50:50: a wrong answer the author chose. */
-  struck: boolean;
-}
+/** The scoring a new question of a type starts with. */
+export const scoringOf = (type: QType): Scoring => QUESTION_TYPE_INFO[type].scoring ?? 'standard';
 export interface FormValues {
   type: QType;
   prompt: string;
@@ -77,25 +64,16 @@ export interface FormValues {
   multiSelect: boolean;
   options: OptionValue[];
   acceptedAnswers: { text: string }[];
+  /** What its interaction alone has of a question, by name. */
+  fields: FieldValues;
 }
 
-// Unique across page loads too: a restored draft keeps the keys of the previous load
-// (a counter alone starts over at each load and would hand one out again).
-let optionSeq = 0;
-const optionKey = () => `opt-${Date.now().toString(36)}-${++optionSeq}`;
-
-export function newOption(i: number, text = '', isCorrect = false): OptionValue {
-  return {
-    key: optionKey(),
-    text,
-    color: PAIRS[i % PAIRS.length].color,
-    shape: PAIRS[i % PAIRS.length].shape,
-    isCorrect,
-    correctOrderIndex: i,
-    mediaId: null,
-    alt: '',
-    struck: false,
-  };
+/** The points a stored question gives, as its form starts from them. */
+export function storedPointsMode(q?: QuizDetailDtoQuestionsItem): FormValues['pointsMode'] {
+  if (!q || !capsOf({ type: q.type as QType, multiSelect: q.multiSelect ?? false }).graded) {
+    return 'standard';
+  }
+  return q.pointsMode as FormValues['pointsMode'];
 }
 
 export function initialValues(q?: QuizDetailDtoQuestionsItem): FormValues {
@@ -121,6 +99,7 @@ export function initialValues(q?: QuizDetailDtoQuestionsItem): FormValues {
       multiSelect: false,
       options: [newOption(0), newOption(1)],
       acceptedAnswers: [],
+      fields: {},
     };
   }
   return {
@@ -143,9 +122,9 @@ export function initialValues(q?: QuizDetailDtoQuestionsItem): FormValues {
     hint: (q.hint as QuestionHint | null | undefined) ?? null,
     fifty: (q.fifty as QuestionFifty | null | undefined) ?? null,
     timerAfterMedia: q.timerAfterMedia ?? false,
-    // A poll is stored as 'none', which the menu does not offer: the poll's own
-    // setting stays out of the form, so a change of type starts from 'standard'.
-    pointsMode: (q.pointsMode === 'none' ? 'standard' : q.pointsMode) as FormValues['pointsMode'],
+    // A poll is stored as 'none': its own setting stays out of the form, so a change of
+    // type starts from 'standard'. A graded question worth no points (imported) keeps it.
+    pointsMode: storedPointsMode(q),
     scoring: (q.scoring ?? 'standard') as Scoring,
     numericValue: q.numericValue == null ? null : Number(q.numericValue),
     numericTolerance: q.numericTolerance == null ? null : Number(q.numericTolerance),
@@ -159,9 +138,11 @@ export function initialValues(q?: QuizDetailDtoQuestionsItem): FormValues {
       correctOrderIndex: o.correctOrderIndex ?? i,
       mediaId: o.mediaId ?? null,
       alt: o.alt ?? '',
+      fields: o.fields ?? {},
       struck: o.struck ?? false,
     })),
     acceptedAnswers: q.acceptedAnswers.map((a) => ({ text: a.text })),
+    fields: q.fields ?? {},
   };
 }
 
@@ -174,10 +155,12 @@ export function withDefaults(draft: FormValues): FormValues {
     mediaStyle: draft.mediaStyle ?? {},
     hint: draft.hint ?? null,
     fifty: draft.fifty ?? null,
+    fields: draft.fields ?? {},
     options: draft.options.map((o) => ({
       ...o,
       mediaId: o.mediaId ?? null,
       alt: o.alt ?? '',
+      fields: o.fields ?? {},
       struck: o.struck ?? false,
     })),
   };
@@ -195,32 +178,6 @@ export const clampReveal = (value: number | null) =>
   value == null || !Number.isFinite(value)
     ? null
     : clamp(value, REVEAL_DELAY_S.min, REVEAL_DELAY_S.max);
-
-/** Each option's place in the right order, as 0..n-1 in the order of the places they had. */
-export function rankPlaces(options: { correctOrderIndex: number }[]): number[] {
-  const byPlace = options
-    .map((o, i) => ({ place: o.correctOrderIndex, i }))
-    .sort((a, b) => a.place - b.place || a.i - b.i);
-  const places: number[] = [];
-  byPlace.forEach(({ i }, rank) => (places[i] = rank));
-  return places;
-}
-
-/** Option `index` takes `place`; the option that held it takes the old place of `index`. */
-export function swapPlace<T extends { correctOrderIndex: number }>(
-  options: T[],
-  index: number,
-  place: number,
-): T[] {
-  const from = options[index].correctOrderIndex;
-  return options.map((o, i) =>
-    i === index
-      ? { ...o, correctOrderIndex: place }
-      : o.correctOrderIndex === place
-        ? { ...o, correctOrderIndex: from }
-        : o,
-  );
-}
 
 /** Whether the media play a sound: an MP3, or a video's own track. */
 export function mediaHasSound(media: QuestionMedia): boolean {
@@ -263,12 +220,7 @@ export function buildPayload(v: FormValues) {
     fifty: fiftyOf(v),
     // Only with a media to wait for; the server also falls back when its length is unknown.
     timerAfterMedia: mediaHasSound(v.media) && v.timerAfterMedia,
-    // 'none' is a poll's: a restored draft may still carry it after a change of type.
-    pointsMode: !caps.graded
-      ? ('none' as const)
-      : v.pointsMode === 'none'
-        ? ('standard' as const)
-        : v.pointsMode,
+    pointsMode: caps.graded ? v.pointsMode : ('none' as const),
     scoring: scoringsFor(v.type, v.multiSelect).includes(v.scoring)
       ? v.scoring
       : ('standard' as const),
@@ -280,10 +232,11 @@ export function buildPayload(v: FormValues) {
     textTone: v.background.textTone,
     textOutline: v.background.textOutline,
   };
-  // Its answers, as its mode sends them: options, accepted texts, a number.
+  // Its answers, as its interaction sends them: options, accepted texts, a number.
   return {
     ...base,
-    ...answerModeModel(caps.answerMode).payload(v, caps, (o) => struckOf(v, o)),
+    fields: fieldsToSend(v.fields, caps, 'question'),
+    ...interactionEditor(caps.interaction).payload(v, caps, (o) => struckOf(v, o)),
   };
 }
 

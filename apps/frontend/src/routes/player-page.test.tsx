@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { GameView } from '../game/use-game-session';
 import { configureAnonymousParticipants } from '../config';
 import { renderApp } from '../test/harness';
+import { interactionOf, revealed } from '../test/live';
 import { resetMixerForTests } from '../game/media/audio-mixer';
 
 const { fakeSocket, hookState, audio } = vi.hoisted(() => ({
@@ -40,7 +41,11 @@ const joinSession = vi.fn();
 const disconnectGame = vi.fn();
 const loadPlayerSession = vi.fn();
 const peekSession = vi.fn(() =>
-  Promise.resolve({ hasSound: false, participantAccess: 'account' as 'account' | 'open' }),
+  Promise.resolve<{
+    hasSound: boolean;
+    participantAccess: 'account' | 'open';
+    defaultPresence?: 'room' | 'remote';
+  }>({ hasSound: false, participantAccess: 'account' }),
 );
 
 vi.mock('../game/use-game-session', () => ({
@@ -91,6 +96,7 @@ const view = (partial: Partial<GameView>): GameView => ({
   pickOwnName: true,
   participantAccess: 'account',
   joinLocked: false,
+  defaultPresence: 'room',
   keepResults: true,
   kicked: null,
   connectionLost: false,
@@ -187,6 +193,27 @@ describe('PlayerPage (client participant)', () => {
     expect(claimMediaElements).toHaveBeenCalled();
   });
 
+  it('the host ticked "remote" ahead: it is what joining sends, unless changed', async () => {
+    hookState.value = view({ status: 'no-session' });
+    const remoteLobby = () =>
+      peekSession.mockResolvedValueOnce({
+        hasSound: false,
+        participantAccess: 'account',
+        defaultPresence: 'remote',
+      });
+    remoteLobby();
+    joinSession.mockResolvedValue({ sessionToken: 't', playerId: 'p1', nickname: 'Alice' });
+    renderApp('/join/771122');
+    await waitFor(() => expect(screen.getByRole('radio', { name: /À distance/ })).toBeChecked());
+    fireEvent.change(screen.getByPlaceholderText('Votre pseudo'), { target: { value: 'Alice' } });
+    fireEvent.click(screen.getByRole('button', { name: /Rejoindre le salon/ }));
+    await waitFor(() =>
+      expect(joinSession).toHaveBeenCalledWith('771122', 'Alice', undefined, 'remote'),
+    );
+    fireEvent.click(screen.getByRole('radio', { name: /Dans la salle/ }));
+    expect(screen.getByRole('radio', { name: /Dans la salle/ })).toBeChecked();
+  });
+
   it('listen first: the phone says to listen, and counts down to the answers', async () => {
     loadPlayerSession.mockReturnValue({
       pin: '771122',
@@ -201,7 +228,7 @@ describe('PlayerPage (client participant)', () => {
         questionIndex: 0,
         type: 'single_choice',
         prompt: 'Quel morceau ?',
-        options: [PARIS],
+        interaction: interactionOf('single_choice', [PARIS]),
         timeLimitS: 5,
         basePoints: 1000,
         startedAt: Date.now() + 8000,
@@ -233,7 +260,7 @@ describe('PlayerPage (client participant)', () => {
         questionIndex: 0,
         type: 'single_choice',
         prompt: 'Quel morceau ?',
-        options: [PARIS],
+        interaction: interactionOf('single_choice', [PARIS]),
         timeLimitS: 20,
         basePoints: 1000,
         startedAt,
@@ -266,7 +293,7 @@ describe('PlayerPage (client participant)', () => {
           questionIndex: 0,
           type: 'single_choice',
           prompt: 'Capitale ?',
-          options: [PARIS],
+          interaction: interactionOf('single_choice', [PARIS]),
           timeLimitS: 20,
           basePoints: 1000,
           startedAt,
@@ -298,7 +325,7 @@ describe('PlayerPage (client participant)', () => {
         questionIndex: 0,
         type: 'single_choice',
         prompt: 'Capitale ?',
-        options: [PARIS],
+        interaction: interactionOf('single_choice', [PARIS]),
         timeLimitS: 20,
         basePoints: 1000,
         startedAt: now - 1_000,
@@ -333,7 +360,7 @@ describe('PlayerPage (client participant)', () => {
           questionIndex: 0,
           type: 'single_choice',
           prompt: 'Capitale ?',
-          options: [PARIS],
+          interaction: interactionOf('single_choice', [PARIS]),
           timeLimitS: 20,
           basePoints: 1000,
           startedAt: now - 1_000,
@@ -447,7 +474,10 @@ describe('PlayerPage (client participant)', () => {
         questionIndex: 0,
         type: 'ordering',
         prompt: 'Dans l’ordre ?',
-        options: ['Alpha', 'Beta', 'Gamma'].map((text) => ({ id: text, text })),
+        interaction: interactionOf(
+          'ordering',
+          ['Alpha', 'Beta', 'Gamma'].map((text) => ({ id: text, text })),
+        ),
         startedAt: now - 1_000,
         endsAt,
         timeLimitS: 20,
@@ -483,7 +513,10 @@ describe('PlayerPage (client participant)', () => {
       questionIndex: 0,
       type: 'ordering',
       prompt: 'Dans l’ordre ?',
-      options: ['Alpha', 'Beta', 'Gamma'].map((text) => ({ id: text, text })),
+      interaction: interactionOf(
+        'ordering',
+        ['Alpha', 'Beta', 'Gamma'].map((text) => ({ id: text, text })),
+      ),
       startedAt: Date.now() - 1_000,
       endsAt: Date.now() + 20_000,
       timeLimitS: 20,
@@ -495,7 +528,7 @@ describe('PlayerPage (client participant)', () => {
       state: GameState.Reveal,
       questionIndex: 0,
       question,
-      reveal: { distribution: {}, correctOrder: ['Gamma', 'Beta', 'Alpha'] } as never,
+      reveal: revealed(['Gamma', 'Beta', 'Alpha']),
     });
     renderApp('/join/771122');
     expect(await screen.findAllByText('Dans l’ordre ?')).not.toHaveLength(0);
@@ -715,7 +748,7 @@ describe('PlayerPage (client participant)', () => {
       questionIndex: 0,
       type: 'single_choice',
       prompt: 'Qui est ce joueur ?',
-      options: [PARIS],
+      interaction: interactionOf('single_choice', [PARIS]),
       timeLimitS: 5,
       basePoints: 1000,
       startedAt: Date.now(),
@@ -783,7 +816,7 @@ describe('PlayerPage (client participant)', () => {
       questionIndex: 0,
       type: 'single_choice',
       prompt: 'Quel morceau ?',
-      options: [PARIS],
+      interaction: interactionOf('single_choice', [PARIS]),
       timeLimitS: 5,
       basePoints: 1000,
       startedAt: Date.now(),
@@ -826,7 +859,7 @@ describe('PlayerPage (client participant)', () => {
         questionIndex: 0,
         type: 'single_choice',
         prompt: 'Capitale ?',
-        options: [PARIS],
+        interaction: interactionOf('single_choice', [PARIS]),
         timeLimitS: 5,
         basePoints: 1000,
         startedAt: Date.now(),
@@ -853,7 +886,7 @@ describe('PlayerPage (client participant)', () => {
           questionIndex: 0,
           type: 'single_choice',
           prompt: 'Capitale ?',
-          options: [PARIS],
+          interaction: interactionOf('single_choice', [PARIS]),
           timeLimitS: 5,
           basePoints: 1000,
           startedAt: Date.now(),
@@ -881,10 +914,10 @@ describe('PlayerPage (client participant)', () => {
         questionIndex: 0,
         type: 'multiple_choice',
         prompt: 'Lesquels ?',
-        options: [
+        interaction: interactionOf('multiple_choice', [
           { id: 'a', text: 'A', color: 'red', shape: 'triangle' },
           { id: 'b', text: 'B', color: 'blue', shape: 'diamond' },
-        ],
+        ]),
         timeLimitS: 5,
         basePoints: 1000,
         startedAt: Date.now(),
@@ -914,7 +947,7 @@ describe('PlayerPage (client participant)', () => {
         questionIndex: 0,
         type: 'numeric',
         prompt: 'Combien ?',
-        options: undefined,
+        interaction: interactionOf('numeric'),
         timeLimitS: 5,
         basePoints: 1000,
         startedAt: Date.now(),
@@ -949,11 +982,38 @@ describe('PlayerPage (client participant)', () => {
     expect(screen.getByText(/Rang : 3/)).toBeInTheDocument();
   });
 
+  it('REVEAL: a screen reader hears the verdict shown — partly right, or thanks for a poll', async () => {
+    hookState.value = view({
+      state: GameState.Reveal,
+      result: { correct: false, credit: 0.5, points: 475, totalScore: 475, rank: 2 },
+    });
+    const { unmount } = renderApp('/join/771122');
+    const said = async () => (await screen.findAllByRole('status'))[0].textContent;
+    expect(await said()).toBe('Partly right +475 points');
+    unmount();
+    hookState.value = view({
+      state: GameState.Reveal,
+      question: {
+        questionIndex: 0,
+        type: 'poll',
+        prompt: 'Et toi ?',
+        interaction: interactionOf('poll'),
+        timeLimitS: 5,
+        basePoints: 0,
+        startedAt: Date.now(),
+        endsAt: Date.now() + 5000,
+      } as never,
+      result: { correct: false, points: 0, totalScore: 475, rank: 2 },
+    });
+    renderApp('/join/771122');
+    expect(await said()).toBe('Merci pour ton avis !');
+  });
+
   it('REVEAL: renders the answer explanation as Markdown when the payload carries one (#5)', async () => {
     hookState.value = view({
       state: GameState.Reveal,
       result: { correct: false, points: 0, totalScore: 0, rank: 5 },
-      reveal: { distribution: {}, answerExplanation: 'Paris is the **capital**.' },
+      reveal: revealed([], {}, { answerExplanation: 'Paris is the **capital**.' }),
     });
     renderApp('/join/771122');
 
@@ -973,11 +1033,13 @@ describe('PlayerPage (client participant)', () => {
           audio: null,
           style: { revealS: 20 },
         },
-        options: [{ id: 'a', text: 'Paris', color: 'red', shape: 'triangle' }],
+        interaction: interactionOf('single_choice', [
+          { id: 'a', text: 'Paris', color: 'red', shape: 'triangle' },
+        ]),
         startedAt: Date.now(),
         endsAt: Date.now(),
       } as never,
-      reveal: { distribution: { a: 1 }, correctOptionIds: ['a'] },
+      reveal: revealed(['a'], { a: 1 }),
     });
     renderApp('/join/771122');
 
@@ -989,7 +1051,7 @@ describe('PlayerPage (client participant)', () => {
   });
 
   it('REVEAL: no explanation block when the payload has none', async () => {
-    hookState.value = view({ state: GameState.Reveal, reveal: { distribution: {} } });
+    hookState.value = view({ state: GameState.Reveal, reveal: revealed([]) });
     renderApp('/join/771122');
 
     await screen.findByText(/réponses/i);
@@ -1023,7 +1085,7 @@ describe('PlayerPage (client participant)', () => {
       text: null,
       color: ['red', 'blue', 'yellow', 'green'][i],
       shape: ['triangle', 'diamond', 'circle', 'square'][i],
-      media: { url: `/api/v1/media/p${i}`, kind: 'image', alt: `Picture ${i}` },
+      picture: { src: `/api/v1/media/p${i}`, alt: `Picture ${i}` },
     });
     const answering = (presence: 'room' | 'remote', multiSelect = false) => {
       loadPlayerSession.mockReturnValue({
@@ -1040,8 +1102,7 @@ describe('PlayerPage (client participant)', () => {
           questionIndex: 0,
           type: 'image_choice',
           prompt: 'Which one is a cat?',
-          options: [0, 1, 2, 3].map(picture),
-          ...(multiSelect ? { multiSelect: true } : {}),
+          interaction: interactionOf('image_choice', [0, 1, 2, 3].map(picture), multiSelect),
           timeLimitS: 20,
           basePoints: 1000,
           startedAt: Date.now() - 1000,

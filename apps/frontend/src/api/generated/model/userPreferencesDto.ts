@@ -5,6 +5,7 @@
  * API REST du builder de quiz et des restitutions
  * OpenAPI spec version: 0.1.0
  */
+import type { UserPreferencesDtoLobby } from './userPreferencesDtoLobby';
 import type { UserPreferencesDtoParticipantAccess } from './userPreferencesDtoParticipantAccess';
 import type { UserPreferencesDtoStepView } from './userPreferencesDtoStepView';
 
@@ -18,4 +19,5 @@ export interface UserPreferencesDto {
   stepView?: UserPreferencesDtoStepView;
   /** @maxLength 40 */
   whatsNewSeen?: string;
+  lobby?: UserPreferencesDtoLobby;
 }

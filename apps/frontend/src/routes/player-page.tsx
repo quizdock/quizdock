@@ -83,8 +83,8 @@ import { type GameView, useGameSession } from '../game/use-game-session';
 import { getAuthMode, isAuthenticated, rememberAfterLogin } from '../auth/auth-context';
 import { useRole } from '../auth/use-role';
 import { Spinner } from '@/components/ui/loading';
-import { capsOf } from '@/steps/step-caps';
-import { AnswerControl, PhoneReveal, answerModeLive } from '../game/answer-modes';
+import { takesSeveral } from '../game/interaction';
+import { AnswerControl, PhoneReveal, interactionScreens } from '../interactions/screens';
 
 /**
  * The answer page's pinned bars (the clock, the tiles) over a question's background:
@@ -155,9 +155,13 @@ function PlayerAnnouncer({ view }: { view: ReturnType<typeof useGameSession>['vi
         ? t('player.announce.saved')
         : t('player.announce.question', { prompt: fillVariables(question.prompt, variables) });
   } else if ((view.state === 'REVEAL' || view.state === 'LEADERBOARD') && view.result) {
-    said = `${view.result.correct ? t('player.correct') : t('player.wrong')} ${t('player.points', {
-      points: view.result.points,
-    })}`;
+    const { correct, credit, points } = view.result;
+    const verdict = correct ? 'player.correct' : credit ? 'player.partly' : 'player.wrong';
+    // As the screen says it: a poll has neither verdict nor points.
+    said =
+      question && !question.interaction.graded
+        ? t('player.pollThanks')
+        : `${t(verdict)} ${t('player.points', { points })}`;
   }
   return (
     <p className="sr-only" aria-live="polite" role="status">
@@ -179,7 +183,9 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
   const [hasSound, setHasSound] = useState(false);
   // Whose room this PIN opens, said on the nickname form (the peek tells before joining).
   const [peek, setPeek] = useState<SessionPeek | null>(null);
-  const [wantedPresence, setPresence] = useState<PlayerPresence>('room');
+  // Their own choice, else the one the host has ticked ahead.
+  const [chosenPresence, setPresence] = useState<PlayerPresence | null>(null);
+  const wantedPresence = chosenPresence ?? peek?.defaultPresence ?? 'room';
   // This device's own sound (SPECIFICATIONS-MEDIA §9.2): its mute, kept on it.
   const { muted } = useDeviceSound();
   // The big screen on this phone (#104), in place of the answers, and back.
@@ -217,7 +223,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
   useEffect(() => {
     if (struckNow) setSelected((prev) => prev.filter((id) => !struckNow.includes(id)));
   }, [struckNow]);
-  const isMulti = !!question && capsOf(question).severalRight;
+  const isMulti = !!question && takesSeveral(question.interaction);
   const clock = useQuestionClock(view);
   // Délai de lecture (§6/§8) : la fenêtre de réponse n'ouvre qu'à `startedAt`. Avant,
   // une réponse serait rejetée par le serveur (« trop tôt ») sans être comptée — on
@@ -299,7 +305,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
   // question, pas un nouvel objet — l'hôte qui ajuste le chrono renvoie la même.
   const questionKey = question ? question.questionIndex : null;
   useEffect(() => {
-    setOrder(question?.options?.map((o) => o.id) ?? []);
+    setOrder(question?.interaction.choices.map((c) => c.id) ?? []);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset per question only
   }, [questionKey]);
 
@@ -414,17 +420,24 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
     }
   };
 
-  /** Widget de réponse selon le type de question (§4/§5.3). */
+  /** Widget de réponse selon l'interaction de la question (§4/§5.3). */
   const renderAnswerInput = () => {
     if (!question) return <p className="text-muted-foreground">{t('player.waitingQuestion')}</p>;
     // Struck by the 50:50 once it is out: grey and never picked.
     const struckIds =
       view.fifty?.questionIndex === question.questionIndex ? view.fifty.struck : undefined;
-    // Its mode's control: tiles to tap, an order to put right, a value to type.
+    // Its interaction's control: tiles to tap, an order to put right, a value to type.
     return (
       <AnswerControl
         question={question}
-        draft={{ selected, order, setOrder, typed: freeValue, setTyped: setFreeValue }}
+        draft={{
+          selected,
+          setSelected,
+          order,
+          setOrder,
+          typed: freeValue,
+          setTyped: setFreeValue,
+        }}
         onPick={onPick}
         submit={submit}
         remote={remote}
@@ -867,16 +880,20 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
     // even spacing, centred in the remaining height so nothing floats in a blank.
     return wrap(
       <div className="flex w-full flex-col items-center gap-[1.5em]">
-        {question && !capsOf(question).graded ? (
+        {question && !question.interaction.graded ? (
           // A poll has no right answer: no verdict, no points — just the picture.
           <p className="text-[1.5em] font-semibold">{t('player.pollThanks')}</p>
         ) : r ? (
           <div className="flex flex-col items-center gap-[0.5em]">
-            <ResultMark correct={r.correct} />
+            {/* A part of the answer right earned points: neither found nor missed. */}
+            {r.correct || !r.credit ? <ResultMark correct={r.correct} /> : null}
             <p
-              className={`text-[2em] font-bold ${r.correct ? 'text-success-text' : 'text-destructive'}`}
+              className={cn(
+                'text-[2em] font-bold',
+                r.correct ? 'text-success-text' : !r.credit && 'text-destructive',
+              )}
             >
-              {r.correct ? t('player.correct') : t('player.wrong')}
+              {t(r.correct ? 'player.correct' : r.credit ? 'player.partly' : 'player.wrong')}
             </p>
             <p className="text-[1.25em]">{t('player.points', { points: r.points })}</p>
             {r.hint ? (
@@ -958,7 +975,9 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
     const done = !lost && refusal !== 'early' && (submitted || view.answerAccepted === true);
     // Tap tiles (QCM, V-F, poll): pinned to the bottom of the screen. Typed answers
     // and ordering stay in the flow (the keyboard would fight a pin).
-    const tiled = !!question.options?.length && answerModeLive(capsOf(question).answerMode).pinned;
+    const tiled =
+      question.interaction.choices.length > 0 &&
+      interactionScreens(question.interaction.kind).pinned;
     // Layout en 3 zones, identique d'une question à l'autre (UX first) : le chrono
     // reste en haut, l'énoncé occupe le centre et **défile** s'il est long, la zone
     // de réponse est ancrée en bas (position constante, jamais repoussée hors écran).

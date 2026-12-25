@@ -83,8 +83,13 @@ describe('buildSnapshot', () => {
       }),
     );
     const opts = snap.questions[0].options;
-    expect(opts[0]).toMatchObject({ id: 'o1', isCorrect: true });
-    expect(opts[1]).toMatchObject({ id: 'o2', isCorrect: false });
+    // By the names their item gives them.
+    expect(opts[0]).toMatchObject({ id: 'C_o1', isCorrect: true });
+    expect(opts[1]).toMatchObject({ id: 'C_o2', isCorrect: false });
+    expect(snap.questions[0]).toMatchObject({
+      correct: ['C_o1'],
+      interaction: { kind: 'choice', choices: [{ id: 'C_o1', text: 'Bon' }, { id: 'C_o2' }] },
+    });
   });
 
   it('mappe média et convertit les Decimal numériques en number', () => {
@@ -168,8 +173,8 @@ describe('buildSnapshot', () => {
     );
     expect(snap.questions[0].multiSelect).toBe(true);
     const start = buildQuestionStart(snap.questions[0], 0, 0, 0, 'projection', null);
-    expect(start.multiSelect).toBe(true);
-    expect(start.options?.map((o) => o.media?.alt)).toEqual(['Un chat', 'Asset alt']);
+    expect(start.interaction.cardinality).toBe('multiple');
+    expect(start.interaction.choices.map((c) => c.picture?.alt)).toEqual(['Un chat', 'Asset alt']);
     // Never the answer key before the reveal.
     expect(JSON.stringify(start)).not.toContain('isCorrect');
   });

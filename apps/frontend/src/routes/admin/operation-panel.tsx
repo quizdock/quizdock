@@ -195,7 +195,7 @@ function Field({
       <Input
         id={id}
         type="file"
-        accept=".zip,.json,.xlsx"
+        accept=".zip,.json,.xlsx,.xml"
         required={required}
         onChange={(e) => {
           const file = e.target.files?.[0];

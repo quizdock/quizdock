@@ -41,11 +41,13 @@ import {
   SEAT_COOKIE,
   SESSION_COOKIE,
 } from '../auth/oidc/session-cookie';
+import { appVersion } from '../common/app-version';
 import { clientIp } from '../common/trust-proxy';
 import { PinAttempts } from './pin-attempts';
 import { SoloStarts } from './solo-starts';
 import { WsExceptionFilter } from './ws-exception.filter';
 import { slideTitle } from './snapshot';
+import { liveOf } from './live-question';
 import { isAnswerValue } from './scoring';
 
 /** Données attachées à chaque socket de jeu. */
@@ -105,7 +107,11 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
     this.engine.bindServer(server);
     // Each message of a socket, within a budget: far above what a page sends,
     // short of a script flooding the room (each message may reach every device).
-    server.on('connection', (socket) => socket.use(messageBudget()));
+    server.on('connection', (socket) => {
+      socket.use(messageBudget());
+      // A page left open across an upgrade reloads itself on another release's version.
+      socket.emit('server:version', { version: appVersion() });
+    });
     server.use((socket, next) => {
       const auth = socket.handshake.auth ?? {};
       if (!auth.token && !auth.localUser && !sessionCookieOf(socket as GameSocket)) {
@@ -299,7 +305,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
         prompt: q.prompt,
         timeLimitS: q.timeLimitS,
         // Clé de correction — n'est jamais envoyée qu'à la console hôte (ce socket).
-        correctOptionIds: q.options.filter((o) => o.isCorrect).map((o) => o.id),
+        correct: liveOf(q).correct,
         media: [
           ...(q.media.visual ? [q.media.visual.kind] : []),
           ...(q.media.audio ? (['audio'] as const) : []),
@@ -742,6 +748,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
       personalTracking?: boolean;
       pickOwnName?: boolean;
       audienceLanguage?: string;
+      defaultPresence?: PlayerPresence;
     },
   ): Promise<void> {
     await this.engine.setOptions(payload.pin, this.requireHostId(socket), payload);

@@ -1,35 +1,22 @@
-import { QUESTION_TYPE_INFO, type QuestionTypeName } from '@quiz-dock/contracts';
-import {
-  ArrowDownWideNarrow,
-  BarChart3,
-  CheckCheck,
-  CircleDot,
-  CircleHelp,
-  Hash,
-  LayoutGrid,
-  type LucideIcon,
-  type LucideProps,
-  SquareCheck,
-  TextCursorInput,
-} from 'lucide-react';
+import { capabilitiesOf } from '@quiz-dock/contracts';
+import { CircleHelp, type LucideProps } from 'lucide-react';
+import { interactionScreens, type TypeLook } from '../interactions/screens';
 
-/** The Lucide icons the question types' reference names (QUESTION_TYPE_INFO). */
-const ICONS: Record<string, LucideIcon> = {
-  'circle-dot': CircleDot,
-  'square-check': SquareCheck,
-  'check-check': CheckCheck,
-  'text-cursor-input': TextCursorInput,
-  hash: Hash,
-  'arrow-down-wide-narrow': ArrowDownWideNarrow,
-  'bar-chart-3': BarChart3,
-  'layout-grid': LayoutGrid,
-};
+/** How a type of question looks, as its interaction says it. */
+const lookOf = (type: string) =>
+  interactionScreens(capabilitiesOf(type).interaction).looks[type] as TypeLook | undefined;
 
-/** A question type's colour (index.css): its icon's, and its blocks' faint ground. */
-export const questionTypeColor = (type: string) => `var(--question-${type.replaceAll('_', '-')})`;
+/**
+ * A question type's colour: its icon's, and its blocks' faint ground. Its hue is its own, the
+ * rest is one tone for all, light or dark (`--question-tone`, index.css).
+ */
+export function questionTypeColor(type: string): string {
+  const look = lookOf(type);
+  return look ? `oklch(var(--question-tone) ${look.hue})` : 'var(--muted-foreground)';
+}
 
-/** A question type's icon, as its reference names it. */
+/** A question type's icon. */
 export function QuestionTypeIcon({ type, ...props }: { type: string } & LucideProps) {
-  const Icon = ICONS[QUESTION_TYPE_INFO[type as QuestionTypeName]?.icon] ?? CircleHelp;
+  const Icon = lookOf(type)?.icon ?? CircleHelp;
   return <Icon {...props} />;
 }

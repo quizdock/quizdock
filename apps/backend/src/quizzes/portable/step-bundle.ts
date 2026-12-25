@@ -10,6 +10,7 @@ import {
   type ItemsBundle,
   mdOut,
   mediaOut,
+  fieldsOut,
   optionsOut,
   type PathFor,
   quizOut,
@@ -18,8 +19,10 @@ import {
 import {
   BUNDLE_FORMAT,
   BUNDLE_VERSION,
+  holdsOwnFields,
   type BundleMediaMeta,
   ITEMS_BUNDLE_VERSION,
+  STEPS_BUNDLE_VERSION,
   type QuizBundle,
   quizBundleSchema,
   type StepBackgroundBundle,
@@ -33,11 +36,11 @@ import {
 } from './step-bundle.schema';
 
 /**
- * The bundle's version 11 (SPECIFICATIONS-STEP-MODEL §7): a quiz written as its steps,
+ * The bundle's versions 11 and 12 (SPECIFICATIONS-STEP-MODEL §7): a quiz written as its steps,
  * straight from the rows, and read back.
  *
- * Until the API speaks steps, an import validates questions and slides: a version 11
- * manifest is brought to them here (the reverse of `questionOf` and `slideOf`), each
+ * Until the API speaks steps, an import validates questions and slides: a manifest of
+ * steps is brought to them here (the reverse of `questionOf` and `slideOf`), each
  * step's layout and zones kept beside. What they cannot hold is refused by name, never dropped.
  */
 
@@ -47,7 +50,7 @@ const objectOf = (value: unknown): Json =>
   value && typeof value === 'object' && !Array.isArray(value) ? (value as Json) : {};
 
 // ---------------------------------------------------------------------------
-// Export: stored steps → version 11
+// Export: stored steps → version 11 or 12
 // ---------------------------------------------------------------------------
 
 function elementOut(element: StepRow['elements'][number], pathFor: PathFor): ElementBundleItem {
@@ -111,14 +114,16 @@ function stepOut(step: StepRow, pathFor: PathFor, styled: boolean): StepBundleIt
   };
   item.textOutline = step.textOutline;
   if (step.elements.length > 0) item.elements = step.elements.map((e) => elementOut(e, pathFor));
-  if (step.options.length > 0) item.options = optionsOut(step.options, pathFor);
+  if (step.options.length > 0) item.options = optionsOut(step.type, step.options, pathFor);
   if (step.acceptedAnswers.length > 0) {
     item.acceptedAnswers = step.acceptedAnswers.map((a) => a.text);
   }
+  const fields = fieldsOut(step.type, 'question', step.fields, pathFor);
+  if (fields) item.fields = fields;
   return item;
 }
 
-/** Serialises a quiz into a version 11 manifest, from its stored steps. */
+/** Serialises a quiz into a manifest of its stored steps. */
 export function toStepBundle(
   quiz: Quiz & { steps: StepRow[] },
   pathFor: PathFor,
@@ -129,7 +134,10 @@ export function toStepBundle(
   const steps = [...quiz.steps].sort((a, b) => a.orderIndex - b.orderIndex);
   return {
     format: BUNDLE_FORMAT,
-    version: BUNDLE_VERSION,
+    // The lowest it needs, as for items (`bundleVersionOf`).
+    version: steps.some((step) => holdsOwnFields(step.type))
+      ? BUNDLE_VERSION
+      : STEPS_BUNDLE_VERSION,
     quiz: quizOut(quiz, pathFor),
     media: mediaOut(mediaMeta),
     ...(options.theme ? { theme: options.theme } : {}),
@@ -139,7 +147,7 @@ export function toStepBundle(
 
 /**
  * A quiz's manifest in the lowest version it needs (`bundleVersionOf`): its steps
- * (version 11) only when one holds what no question nor slide can say.
+ * (version 11 or 12) only when one holds what no question nor slide can say.
  */
 export function bundleOf(
   quiz: ExportableQuiz,
@@ -155,7 +163,7 @@ export function bundleOf(
 }
 
 // ---------------------------------------------------------------------------
-// Import: version 11 → questions and slides
+// Import: steps → questions and slides
 // ---------------------------------------------------------------------------
 
 /** What an item holds of each kind of element: its settings, its media, a start of its own. */
@@ -207,7 +215,7 @@ function laysOut(step: StepBundleItem): boolean {
 
 /**
  * What a step holds that neither a question nor a slide can say, its layout apart
- * (kept beside): the field at fault, or null. An export then needs version 11; an
+ * (kept beside): the field at fault, or null. An export then needs its steps; an
  * import refuses the step rather than lose a part of it.
  */
 export function beyondItems(step: StepBundleItem): string | null {
@@ -235,6 +243,7 @@ export function beyondItems(step: StepBundleItem): string | null {
     if (step.prompt) return 'prompt';
     if (step.options?.length) return 'options';
     if (step.acceptedAnswers?.length) return 'acceptedAnswers';
+    if (Object.keys(step.fields ?? {}).length > 0) return 'fields';
   } else {
     if (step.zones) return 'zones';
     if (step.blocks?.length) return 'blocks';
@@ -290,6 +299,7 @@ function questionItemOf(step: StepBundleItem): Json {
     multiSelect: set(config.multiSelect),
     options: step.options,
     acceptedAnswers: step.acceptedAnswers,
+    fields: step.fields,
   };
 }
 
@@ -317,7 +327,7 @@ function slideItemOf(step: StepBundleItem): Json {
 }
 
 /**
- * A version 11 manifest as its questions and slides, each step's layout beside.
+ * A manifest of steps as its questions and slides, each step's layout beside.
  * Throws `BundleContentError` on a step they cannot hold, or whose settings are not
  * what an item takes.
  */
@@ -329,6 +339,7 @@ export function itemsBundleOf(bundle: StepBundle): ItemsBundle {
   });
   const parsed = quizBundleSchema.safeParse({
     format: bundle.format,
+    // Read by its steps already: the items' own version says no more.
     version: ITEMS_BUNDLE_VERSION,
     quiz: bundle.quiz,
     media: bundle.media,
@@ -351,12 +362,16 @@ export function itemsBundleOf(bundle: StepBundle): ItemsBundle {
 
 /**
  * Reads a manifest of any version, as the import takes it. Throws `BundleContentError`
- * when a version 11 step cannot be read (`itemsBundleOf`).
+ * when a step cannot be read (`itemsBundleOf`).
  */
 export function parseBundle(
   json: unknown,
 ): { success: true; data: ItemsBundle } | { success: false; error: z.ZodError } {
-  if (objectOf(json).version !== BUNDLE_VERSION) return quizBundleSchema.safeParse(json);
+  const { version, steps } = objectOf(json);
+  // Version 12 takes both forms: its content tells which.
+  const asSteps =
+    version === STEPS_BUNDLE_VERSION || (version === BUNDLE_VERSION && steps !== undefined);
+  if (!asSteps) return quizBundleSchema.safeParse(json);
   const parsed = stepBundleSchema.safeParse(json);
   if (!parsed.success) return { success: false, error: parsed.error };
   return { success: true, data: itemsBundleOf(parsed.data) };

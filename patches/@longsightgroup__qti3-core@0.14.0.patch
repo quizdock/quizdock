@@ -1,0 +1,18 @@
+diff --git a/package.json b/package.json
+index f92b7dc46e6701666e658cee3f0e8cc00bcf8d54..40be1b6f8eec3667377a5a97ad53594a31632778 100644
+--- a/package.json
++++ b/package.json
+@@ -36,10 +36,12 @@
+     "!src/interaction-test-fixtures.ts"
+   ],
+   "type": "module",
++  "types": "./dist/index.d.ts",
+   "exports": {
+     ".": {
+       "types": "./dist/index.d.ts",
+-      "import": "./dist/index.js"
++      "import": "./dist/index.js",
++      "default": "./dist/index.js"
+     }
+   },
+   "publishConfig": {

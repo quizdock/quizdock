@@ -54,7 +54,7 @@ The key cardinalities:
 | `roles` | enum `user_role`[] | NN, DEF `{}` | The **set** of effective roles, recomputed on every request: the union of what was assigned and what the context derives (claims, host seat). Empty = participant; `{admin, host}` manages *and* hosts *(RG-14)* |
 | `assigned_roles` | enum `user_role`[] | NN, DEF `{}` | What an operator granted (CLI). Sticky: provisioning never takes it away |
 | `locale` | text | DEF `fr` | The preferred language (`fr`/`en`) |
-| `preferences` | jsonb | NN, DEF `{}` | What the account remembers wherever it signs in: the choices that follow the person (the participant access a launch uses without asking, once the host asked to remember it), never the layout of one screen, which stays in the browser. Read key by key: an unknown or stale key falls back to its default. Shape: `UserPreferences` in the contracts |
+| `preferences` | jsonb | NN, DEF `{}` | What the account remembers wherever it signs in: the choices that follow the person (the participant access a launch uses without asking, once the host asked to remember it; the settings their next lobbies open with, kept from one), never the layout of one screen, which stays in the browser. Read key by key: an unknown or stale key falls back to its default. Shape: `UserPreferences` in the contracts |
 | `created_at` | timestamptz | NN, DEF now() | Created |
 | `updated_at` | timestamptz | NN | Last modified |
 | `deleted_at` | timestamptz | nullable | Anonymised for data protection (see §6) |
@@ -294,7 +294,7 @@ Indexes: `(session_log_id, order_index)`; `(player_result_log_id)`.
 | Key | Type | Contents |
 |-----|------|----------|
 | `pin:{pin}` | String | The room id; atomic allocation (`SET NX`), guarantees the PIN's **uniqueness** *(RG-04)*. Deleted when the room closes. |
-| `room:{pin}` | Hash | `roomId`, `hostUserId`, `gameId` (the game it plays), `name` (its own name, '' = "<host>'s room"), `hostName`, `sounds` (JSON: the game's sounds, #93), `fullCapture`, `personalTracking`, `pickOwnName`, `participantAccess`, `joinLocked`, `joinBaseUrl`, `openedAt` — what the players were told when they came in. |
+| `room:{pin}` | Hash | `roomId`, `hostUserId`, `gameId` (the game it plays), `name` (its own name, '' = "<host>'s room"), `hostName`, `sounds` (JSON: the game's sounds, #93), `fullCapture`, `personalTracking`, `pickOwnName`, `participantAccess`, `joinLocked`, `defaultPresence` (ticked ahead on the join form), `joinBaseUrl`, `openedAt` — what the players were told when they came in. |
 | `room:{pin}:players` | Hash `playerId → JSON` | Who each player is: `nickname`, `avatar`, `userId` (null = a guest), `connected`, `joinedAt`, `latencyMs`, `presence`. No score: it belongs to each game. |
 | `room:{pin}:nicknames` | Set | The normalized nicknames (atomic deduplication). |
 | `room:{pin}:ban:{nickname}` | String | A banned normalized nickname; the key's TTL is the ban's length *(RG-12)*. |

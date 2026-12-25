@@ -3,6 +3,7 @@ import { screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { GameView } from '../game/use-game-session';
 import { renderApp } from '../test/harness';
+import { interactionOf, revealed } from '../test/live';
 
 const { fakeSocket, hookState } = vi.hoisted(() => ({
   fakeSocket: { emit: vi.fn(), once: vi.fn(), off: vi.fn(), on: vi.fn() },
@@ -38,6 +39,7 @@ const view = (partial: Partial<GameView>): GameView => ({
   pickOwnName: true,
   participantAccess: 'account',
   joinLocked: false,
+  defaultPresence: 'room',
   keepResults: true,
   kicked: null,
   connectionLost: false,
@@ -90,7 +92,7 @@ const withBackground = {
   questionIndex: 0,
   type: 'single_choice',
   prompt: 'Sur fond ?',
-  options: [],
+  interaction: interactionOf('single_choice'),
   startedAt: 0,
   endsAt: 0,
   timeLimitS: 20,
@@ -159,10 +161,10 @@ describe('ScreenPage: the branding hooks (lot 5)', () => {
       questionIndex: 0,
       question: {
         ...(withBackground as object),
-        options: [
+        interaction: interactionOf('single_choice', [
           { id: 'a', text: 'Oui', color: 'red', shape: 'triangle' },
           { id: 'b', text: 'Non', color: 'blue', shape: 'diamond' },
-        ],
+        ]),
         startedAt: now - 2_000,
         endsAt: now + 18_000,
       } as never,
@@ -191,10 +193,10 @@ describe('ScreenPage: the branding hooks (lot 5)', () => {
           audio: null,
           position: 'left',
         },
-        options: [
+        interaction: interactionOf('single_choice', [
           { id: 'a', text: 'Lyon', color: 'red', shape: 'triangle' },
           { id: 'b', text: 'Paris', color: 'blue', shape: 'diamond' },
-        ],
+        ]),
         startedAt: now - 2_000,
         endsAt: now + 18_000,
       } as never,
@@ -229,10 +231,10 @@ describe('ScreenPage: the branding hooks (lot 5)', () => {
           audio: null,
           position,
         },
-        options: [
+        interaction: interactionOf('single_choice', [
           { id: 'a', text: 'Lyon', color: 'red', shape: 'triangle' },
           { id: 'b', text: 'Paris', color: 'blue', shape: 'diamond' },
-        ],
+        ]),
         startedAt: now - 2_000,
         endsAt: now + 18_000,
       } as never,
@@ -264,14 +266,14 @@ describe('ScreenPage: the branding hooks (lot 5)', () => {
           position: 'left',
           style: { revealS: 20 },
         },
-        options: [
+        interaction: interactionOf('single_choice', [
           { id: 'a', text: 'Lyon', color: 'red', shape: 'triangle' },
           { id: 'b', text: 'Paris', color: 'blue', shape: 'diamond' },
-        ],
+        ]),
         startedAt: 0,
         endsAt: 0,
       } as never,
-      reveal: { questionIndex: 0, correctOptionIds: ['b'], distribution: { a: 1, b: 3 } } as never,
+      reveal: revealed(['b'], { a: 1, b: 3 }),
     });
     const { container } = renderApp('/session/482913/projection');
     const picture = await screen.findByRole('img', { name: 'Paris' });
@@ -302,11 +304,13 @@ describe('ScreenPage: the branding hooks (lot 5)', () => {
           visual,
           audio: { url: '/m/song.mp3', durationMs: 4000, peaks: [], gainDb: 0, size: 'm' },
         },
-        options: [{ id: 'a', text: 'This one', color: 'red', shape: 'triangle' }],
+        interaction: interactionOf('single_choice', [
+          { id: 'a', text: 'This one', color: 'red', shape: 'triangle' },
+        ]),
         startedAt: 0,
         endsAt: 0,
       } as never,
-      reveal: { questionIndex: 0, correctOptionIds: ['a'], distribution: { a: 1 } } as never,
+      reveal: revealed(['a'], { a: 1 }),
     });
     const { container } = renderApp('/session/482913/projection');
     await screen.findByRole('heading', { name: 'Which song?' });

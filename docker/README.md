@@ -82,7 +82,7 @@ The variables most instances set:
 | `APP_PUBLIC_URL` | — | The public address, offered first as the invitation address (QR code, join link). |
 | `ALLOW_ANONYMOUS_PARTICIPANTS` | `false` | OIDC mode only: lets hosts open a game to a PIN and a nickname. |
 | `LOBBY_LISTING` | `unlisted` (`listed` in `:standalone`) | `listed`: the home page lists the open lobbies, joined in one click; each host can take theirs off the list. |
-| `SOLO_LISTING` | `unlisted` | `listed`: the home page lists the quizzes their hosts offer to play alone, for any visitor allowed to join a lobby. |
+| `SOLO_LISTING` | `listed` | The home page lists the quizzes their hosts offer to play alone, for any visitor allowed to join a lobby; each host chooses, quiz by quiz. `unlisted`: none is listed. |
 | `MEDIA_LIBRARY_LINKS` | seven free libraries | The free media libraries the editor links to; `none` hides them. |
 | `UPDATE_CHECK` | `true` | Asks GitHub, at most once a day, whether a newer release is out; `false` turns it off. |
 
@@ -110,14 +110,15 @@ On the server, in the instance's folder:
 ./quizdock status            # containers, health, the version running and the latest release
 ./quizdock doctor            # checks the configuration, database, migrations, Redis, folders, OIDC
 ./quizdock backup            # database dump + media + store + .env
-./quizdock upgrade 0.13.1    # backup, pull, restart with the migrations, then doctor
-./quizdock rollback 0.13.0   # back to the release an upgrade left, through its restore point
+./quizdock upgrade 0.23.0    # backup, pull, restart with the migrations, then doctor
+./quizdock rollback 0.22.0   # back to the release an upgrade left, through its restore point
 ```
 
 A newer release is also announced in the web administration, with its notes and the
 command to run. Nothing is installed from the web. With `QUIZDOCK_RESTORE_POINTS` above
-`0`, each upgrade that changes the release keeps a restore point; the administration lists
-them, with what going back loses, and downloads, deletes or takes them back. Details:
+`0` (`0` by default, Compose only), each upgrade that changes the release keeps a restore
+point, which `rollback` needs; the administration lists them, with what going back loses,
+and downloads, deletes or uploads them. Details:
 [CLI](https://quizdock.github.io/docs/operator/cli/) ·
 [upgrade](https://quizdock.github.io/docs/operator/upgrade/).
 
@@ -127,7 +128,7 @@ One release, one version, the same QuizDock in every image.
 
 | Tag | What it is |
 |---|---|
-| `X.Y.Z` (e.g. `0.13.1`) | An exact release of the main image. |
+| `X.Y.Z` (e.g. `0.23.0`) | An exact release of the main image. |
 | `X.Y` | The latest patch of a minor version. |
 | `latest` | The current stable release. |
 | `standalone` | The all-in-one image of the current stable release. |

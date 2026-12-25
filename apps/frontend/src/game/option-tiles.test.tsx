@@ -1,9 +1,9 @@
-import { OptionColor, OptionShape, type PublicOption } from '@quiz-dock/contracts';
+import { OptionColor, OptionShape, type LiveChoice } from '@quiz-dock/contracts';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { OptionGrid, OptionTiles } from './live-components';
 
-const options = (count: number): PublicOption[] =>
+const options = (count: number): LiveChoice[] =>
   Array.from({ length: count }, (_, i) => ({
     id: `o${i}`,
     text: `Answer ${i}`,

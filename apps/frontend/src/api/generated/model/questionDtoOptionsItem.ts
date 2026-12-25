@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { QuestionDtoOptionsItemColor } from './questionDtoOptionsItemColor';
+import type { QuestionDtoOptionsItemFields } from './questionDtoOptionsItemFields';
 import type { QuestionDtoOptionsItemShape } from './questionDtoOptionsItemShape';
 
 export type QuestionDtoOptionsItem = {
@@ -30,5 +31,6 @@ export type QuestionDtoOptionsItem = {
      * @nullable
      */
   correctOrderIndex: number | null;
+  fields: QuestionDtoOptionsItemFields;
   struck: boolean;
 };

@@ -93,6 +93,7 @@
       "text_input": "Text",
       "numeric": "Numeric",
       "ordering": "Order",
+      "matching": "Pairs",
       "poll": "Poll",
       "image_choice": "Pictures"
     },
@@ -101,6 +102,22 @@
       "control": "Console",
       "screen": "Projection",
       "player": "Participant"
+    },
+    "defaultPresence": "Participants",
+    "defaultPresenceHelpToggle": "What does this choice do?",
+    "defaultPresenceHelp": "Ticked ahead on the join screen. Each participant can change it.",
+    "lobbyDefaults": {
+      "open": "Default settings…",
+      "title": "My default lobby settings",
+      "description": "Your next lobbies open with the settings ticked here, at this lobby's values. The others open as usual.",
+      "notKept": "Recording the answers, personalised tracking, the lobby's sounds and its music are set in each lobby.",
+      "save": "Save",
+      "failed": "These settings could not be saved.",
+      "names": "Display names",
+      "ownName": "Picked by the participants",
+      "account": "From their accounts",
+      "on": "On",
+      "off": "Off"
     },
     "joinAddress": "Invitation address",
     "joinAddressPublic": "the instance's address",
@@ -380,7 +397,7 @@
   "screen": {
     "sessionUnavailable": "Lobby unavailable.",
     "pairingCode": "Projection code",
-    "pairingHint": "To make this screen the lobby's projection, the host types this code in the console (⋮ next to Projection window).",
+    "pairingHint": "To make this screen the lobby's projection, the host types this code in the console, with the button next to Projection window.",
     "qrLabel": "QR code to join",
     "exitFullscreen": "Exit fullscreen",
     "fullscreen": "Fullscreen",
@@ -442,6 +459,7 @@
     "thanks": "Thanks for playing!",
     "correct": "Correct!",
     "wrong": "Missed",
+    "partly": "Partly right",
     "points": "+{{points}} points",
     "answersRevealed": "Answers revealed…",
     "rank": "Rank: #{{rank}}",
@@ -530,6 +548,15 @@
     "yourPick": "you",
     "yourAnswer": "Your answer:"
   },
+  "match": {
+    "paired": "{{item}}, paired with {{other}}",
+    "found": "{{count}} / {{total}}",
+    "foundLabel_one": "{{count}} of {{total}} made this pair",
+    "foundLabel_other": "{{count}} of {{total}} made this pair",
+    "none": "Not paired",
+    "right": "right",
+    "wrong": "wrong"
+  },
   "rating": {
     "thanks": "Thanks for your feedback 🙏",
     "sendFailed": "Could not send. Check your connection and try again.",
@@ -555,12 +582,14 @@
     "text_input": "Type your answer — case, accents and extra spaces are ignored.",
     "numeric": "Enter a number — close enough counts.",
     "ordering": "Put the choices in the right order, then submit. All or nothing.",
+    "matching": "Pair the items of the two lists, then submit. All or nothing.",
     "poll": "No right answer, no points — just your opinion.",
     "double": "Double points",
     "nopoints": "No points",
     "numeric_closest": "Enter a number — the closest answer wins.",
     "multiple_choice_partial": "Several correct answers — each right tick counts, each wrong one cancels one.",
     "ordering_partial": "Put the choices in the right order — every right position counts.",
+    "matching_partial": "Pair the items of the two lists — every right pair counts.",
     "text_input_lenient": "Type your answer — small typos are forgiven.",
     "fixed": "Fixed points",
     "image_choice": "One right picture — pick it.",

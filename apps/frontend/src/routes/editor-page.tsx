@@ -18,7 +18,7 @@ import {
 } from '@dnd-kit/sortable';
 import { SortableRow } from '@/components/sortable-row';
 import { useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import {
   AlertTriangle,
   Archive,
@@ -27,6 +27,7 @@ import {
   Check,
   Download,
   EllipsisVertical,
+  FileOutput,
   History,
   LayoutTemplate,
   ListOrdered,
@@ -67,7 +68,7 @@ import { Popover } from '@/components/ui/popover';
 import { Tooltip } from '@/components/ui/tooltip';
 import { Modal } from '@/components/ui/modal';
 import { savedQuestionIssues } from '@/lib/question-issues';
-import { slideIssues, TIME_LIMIT_S } from '@quiz-dock/contracts';
+import { slideIssues } from '@quiz-dock/contracts';
 import { validationText } from '../api/error-text';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -90,11 +91,11 @@ import { useMediaQuery } from '@/lib/use-media-query';
 import { useUnsavedGuard } from '@/lib/use-unsaved-guard';
 import { languageName, licenseName } from '@/lib/quiz-terms';
 import { ChromiumNotice } from '@/components/chromium-notice';
-import { Notice } from '@/components/ui/notice';
 import { SettingsLine } from '@/components/ui/settings-line';
 import { Drawer } from '@/components/ui/drawer';
 import { QuestionForm } from './question-form';
 import { PublicationDialog } from './publication-export';
+import { QtiExportDialog } from './qti-export';
 import { QuizReadOnly } from './quiz-read-only';
 import { SlideForm } from './slide-form';
 import { StarRow } from './feedback-page';
@@ -119,6 +120,7 @@ import { useGameControllerMine } from '../api/generated/games/games';
 import { useQuestionsControllerRemove } from '../api/generated/questions/questions';
 import { appConfig, getDemo } from '../config';
 import { editorRoute } from '../router';
+import { ImportReportNotice } from './import-report';
 import { LoadFailed, PageLoading } from '@/components/ui/loading';
 import { CheckboxField } from '@/components/ui/checkbox-field';
 import { clearDraft, formDraftKey } from '@/lib/draft-store';
@@ -271,8 +273,9 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
     dialog: launchDialog,
   } = useLaunchSession();
   const [confirmDelete, setConfirmDelete] = useState(false);
-  // The ⋯ menu's two actions that ask first: their dialogs outlive the menu.
+  // The ⋯ menu's actions that ask first: their dialogs outlive the menu.
   const [publishing, setPublishing] = useState(false);
+  const [exportingQti, setExportingQti] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [shareNote, setShareNote] = useState<string | null>(null);
   // Deleting an item of the sequence asks first (a question takes its stats history with it).
@@ -678,6 +681,15 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
                   <MenuItem
                     onClick={() => {
                       close();
+                      setExportingQti(true);
+                    }}
+                  >
+                    <FileOutput className="size-4" />
+                    {t('qtiExport.open')}
+                  </MenuItem>
+                  <MenuItem
+                    onClick={() => {
+                      close();
                       setPublishing(true);
                     }}
                   >
@@ -942,7 +954,14 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
           </p>
         ) : null}
       </header>
-      <ImportReportNotice quizId={quiz.id} />
+      <ImportReportNotice
+        quizId={quiz.id}
+        numberOf={(id) => {
+          const at = items.findIndex((item) => item.id === id);
+          return at < 0 ? null : questionNumber(items, at);
+        }}
+        onOpen={(id) => requestEditing(id)}
+      />
       {/* The whole quiz, in order and to scale, between its settings and its steps. */}
       <QuizTimeline
         steps={quizTimeline(items, {
@@ -1177,6 +1196,9 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
         }}
         onClose={() => setChecklist(false)}
       />
+      {exportingQti ? (
+        <QtiExportDialog quizId={quiz.id} onClose={() => setExportingQti(false)} />
+      ) : null}
       {publishing ? (
         <PublicationDialog quizId={quiz.id} onClose={() => setPublishing(false)} />
       ) : null}
@@ -1203,54 +1225,6 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
 }
 
 /** Sidebar block: a small caps label, then content — no card chrome. */
-/**
- * Arrived from a Kahoot sheet's import: how many questions came in, which ones to
- * finish, which rows were left out and why. Closed, it does not come back.
- */
-function ImportReportNotice({ quizId }: { quizId: string }) {
-  const { t } = useTranslation(['editor', 'common']);
-  const navigate = useNavigate();
-  const report = useRouterState({ select: (s) => s.location.state.importReport });
-  if (!report) return null;
-  const close = () =>
-    void navigate({ to: '/quizzes/$quizId', params: { quizId }, state: {}, replace: true });
-  return (
-    <Notice tone="info" role="status">
-      <div className="flex items-start gap-2">
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <p className="font-medium">{t('importReport.imported', { count: report.converted })}</p>
-          <p>{t('importReport.media')}</p>
-          {report.incomplete.length > 0 ? (
-            <p>{t('importReport.incomplete', { count: report.incomplete.length })}</p>
-          ) : null}
-          {report.skipped.length > 0 ? (
-            <ul className="text-muted-foreground list-disc pl-5">
-              {report.skipped.map(({ row, reason }) => (
-                <li key={row}>
-                  {t('importReport.skipped', {
-                    row,
-                    reason: t(`importReport.reasons.${reason}`, TIME_LIMIT_S),
-                  })}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="-my-1 size-7"
-          aria-label={t('common:close')}
-          onClick={close}
-        >
-          <X className="size-4" />
-        </Button>
-      </div>
-    </Notice>
-  );
-}
-
 /** The quiz's feedback summary, once the API has one. */
 function useFeedbackSummary(quizId: string) {
   const { data, isLoading } = useQuizzesControllerFeedback(quizId, { page: 1, pageSize: 1 });

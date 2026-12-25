@@ -67,6 +67,7 @@ describe('SessionArchiveService (integration)', () => {
       JSON.stringify({
         answer: snapshot.questions[questionIndex].options[0].id,
         isCorrect: true,
+        credit: questionIndex === 0 ? 1 : 0.5,
         pointsAwarded: 1000,
         tMs: 1200,
         receivedAt: 1000,
@@ -100,6 +101,7 @@ describe('SessionArchiveService (integration)', () => {
       pickOwnName: true,
       participantAccess: 'account',
       joinLocked: false,
+      defaultPresence: 'room',
       title: 'Archive',
       language: 'en',
       createdAt: 1_000,
@@ -128,5 +130,6 @@ describe('SessionArchiveService (integration)', () => {
       [0, kept.id],
       [1, null],
     ]);
+    expect(session.answerLogs.map((a) => a.credit?.toNumber())).toEqual([1, 0.5]);
   });
 });

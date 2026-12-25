@@ -4,7 +4,8 @@ import { PrismaService } from '../prisma/prisma.service';
 import { GameService } from './game.service';
 import { answerStats } from './player-stats';
 import type { RankedPlayer } from './results';
-import { buildRevealCommon } from './reveal';
+import { isGraded } from './live-question';
+import { tallyOf } from './reveal';
 import type { AnswerRecord, GameMeta, QuestionHintStats, QuizSnapshot } from './game.types';
 
 /**
@@ -27,7 +28,7 @@ const SESSION_RETENTION_DAYS = 365;
  * joué (lobby vide / aucune réponse).
  */
 
-/** Answer rows per insert: well under Postgres' 65 535 bound parameters (10 per row). */
+/** Answer rows per insert: well under Postgres' 65 535 bound parameters (11 per row). */
 const ANSWER_BATCH = 3000;
 /** Time an archive may take, and wait for a connection. */
 const ARCHIVE_TRANSACTION = { timeout: 60_000, maxWait: 10_000 };
@@ -205,7 +206,7 @@ export class SessionArchiveService {
     };
   }
 
-  /** Agrégat par question : réussite, distribution (réutilise `buildRevealCommon`). */
+  /** Agrégat par question : réussite, distribution (réutilise `tallyOf`). */
   private buildQuestionStats(
     snapshot: QuizSnapshot,
     answersByIndex: Map<number, Map<string, AnswerRecord>>,
@@ -215,7 +216,7 @@ export class SessionArchiveService {
       const recs = [...(answersByIndex.get(q.orderIndex)?.values() ?? [])];
       const correct = recs.filter((r) => r.isCorrect).length;
       const totalMs = recs.reduce((sum, r) => sum + r.tMs, 0);
-      const { distribution } = buildRevealCommon(q, recs);
+      const tally = tallyOf(q, recs);
       return {
         stepId: q.id,
         orderIndex: q.orderIndex,
@@ -223,7 +224,11 @@ export class SessionArchiveService {
         answerCount: recs.length,
         successRate: new Prisma.Decimal(recs.length > 0 ? correct / recs.length : 0),
         avgResponseMs: recs.length > 0 ? Math.round(totalMs / recs.length) : null,
-        distribution: distribution as Prisma.InputJsonValue,
+        // By value where they are counted (an option), else by right and wrong.
+        distribution: tally.counts ?? {
+          correct: tally.right,
+          incorrect: tally.answered - tally.right,
+        },
         hints: (hintStatsOf(q, recs, hintsAt) as Prisma.InputJsonValue | null) ?? Prisma.JsonNull,
       };
     });
@@ -277,6 +282,7 @@ export class SessionArchiveService {
           orderIndex: q.orderIndex,
           answerValue: rec.answer as Prisma.InputJsonValue,
           isCorrect: rec.isCorrect,
+          credit: creditOf(q, rec),
           pointsAwarded: rec.pointsAwarded,
           responseMs: rec.tMs,
           receivedAt: new Date(rec.receivedAt),
@@ -285,6 +291,12 @@ export class SessionArchiveService {
     }
     return rows;
   }
+}
+
+/** The share of the credit an answer earned; null when nothing was graded (a poll). */
+export function creditOf(q: QuizSnapshot['questions'][number], rec: AnswerRecord): number | null {
+  if (!isGraded(q)) return null;
+  return rec.credit ?? (rec.isCorrect ? 1 : null);
 }
 
 /**

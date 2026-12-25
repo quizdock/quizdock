@@ -118,7 +118,10 @@ describe('a bundle written as steps (version 11), through the service', () => {
       const [slide, question] = fromSteps;
       const { layout, ...plain } = slide;
       expect(layout).toBe('title');
-      expect([plain, question]).toEqual(createdSteps());
+      // Each import names its own steps and options; what they say is the same.
+      const unnamed = (steps: unknown) =>
+        JSON.parse(JSON.stringify(steps).replace(/[0-9A-HJKMNP-TV-Z]{26}/g, 'ID')) as unknown;
+      expect(unnamed([plain, question])).toEqual(unnamed(createdSteps()));
     });
 
     it('refuses a step it cannot read, by its place and its field, and creates nothing', async () => {

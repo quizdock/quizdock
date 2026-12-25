@@ -1,7 +1,7 @@
 import type {
   ClosestRow,
   LeaderboardRow,
-  PublicOption,
+  LiveChoice,
   QuestionRevealPayload,
   QuestionStartPayload,
   SlideColumnsRatio,
@@ -41,13 +41,13 @@ import { themeBackdrop, useLiveTheme } from './theme';
 import { VariablesContext } from '@/lib/variables';
 import { SlidePlaybackContext, SlideSound, SlideVideoLayer, showsVideo } from './media/slide-media';
 import { ShapeIcon } from '@/components/shape-icon';
-import { optionLabel } from './image-choice';
+import { choiceLabel, takesSeveral } from './interaction';
 import { StruckCross } from './struck-cross';
 import { mediaUrl } from '@/lib/media-url';
 import type { QuestionClock } from './use-countdown';
 import { formatPercent } from '@/lib/format';
 import { useEscape } from '@/lib/shortcuts';
-import { capsOf, severalRightIsSet } from '@/steps/step-caps';
+import { severalRightIsSet } from '@/steps/step-caps';
 import { editable } from './editable';
 
 /**
@@ -91,10 +91,11 @@ export function OptionGrid({
   highlightIds,
   disabled,
   counts,
+  answered = 0,
   struckIds,
   layout = 'tiles',
 }: {
-  options: PublicOption[];
+  options: LiveChoice[];
   onPick?: (optionId: string) => void;
   /** Options mises en évidence (réponse unique = 1 id ; multi = plusieurs). */
   selectedIds?: string[];
@@ -108,10 +109,12 @@ export function OptionGrid({
   disabled?: boolean;
   /**
    * The reveal as gauges (UI system §2.2): with `correctIds`, each tile fills in
-   * proportion to its answers and shows the count; the right one keeps its colour,
+   * proportion to those who gave it and shows the count; the right one keeps its colour,
    * the others turn a low-contrast grey — never see-through.
    */
   counts?: Record<string, number>;
+  /** How many people answered: what each count is a share of. */
+  answered?: number;
   /** Struck by the 50:50: grey, crossed out, and never picked. */
   struckIds?: string[];
   /** `tiles`: the coloured tiles. `list` (a participant's reveal): the answers one under the other. */
@@ -124,9 +127,8 @@ export function OptionGrid({
     );
   }
   const many = options.length > 4;
-  const long = options.some((o) => (o.text ?? '').length > OPTION_TILE_MAX_CHARS);
+  const long = options.some((o) => o.text.length > OPTION_TILE_MAX_CHARS);
   const gauges = counts && correctIds;
-  const total = gauges ? Object.values(counts).reduce((a, b) => a + b, 0) : 0;
   return (
     <div className={cn('qd-answers', ANSWER_GRID)}>
       {options.map((o, i) => {
@@ -137,7 +139,7 @@ export function OptionGrid({
         const dimmed = correctIds && !isCorrect; // au reveal, estompe les mauvaises
         const Tag = onPick ? 'button' : 'div';
         const n = counts?.[o.id] ?? 0;
-        const pct = total > 0 ? Math.round((n / total) * 100) : 0;
+        const pct = answered > 0 ? Math.round((n / answered) * 100) : 0;
         return (
           <Tag
             key={o.id}
@@ -153,12 +155,12 @@ export function OptionGrid({
             data-picked={isPicked || undefined}
             className={cn(
               'qd-answer flex items-center gap-[0.6em] rounded-[0.75em] px-[0.9em] py-[0.45em] text-left leading-[1em] font-semibold shadow transition [text-shadow:none]',
-              COLOR_FG[o.color] ?? 'text-white',
+              COLOR_FG[o.color ?? ''] ?? 'text-white',
               // Five answers and more: lower tiles, so four rows still leave room above.
               many ? 'min-h-[2.6em]' : 'min-h-[3.25em]',
               long ? 'text-[0.95em]' : many ? 'text-[1em]' : 'text-[1.125em]',
               lastOdd(i, options.length),
-              COLOR_BG[o.color] ?? OPTION_BG_FALLBACK,
+              COLOR_BG[o.color ?? ''] ?? OPTION_BG_FALLBACK,
               onPick &&
                 !disabled &&
                 !struck &&
@@ -172,10 +174,10 @@ export function OptionGrid({
             )}
             aria-label={
               gauges
-                ? `${optionLabel(o)} · ${n}`
+                ? `${choiceLabel(o)} · ${n}`
                 : struck
-                  ? t('fifty.struckLabel', { answer: optionLabel(o) })
-                  : optionLabel(o)
+                  ? t('fifty.struckLabel', { answer: choiceLabel(o) })
+                  : choiceLabel(o)
             }
             style={gauges ? { background: gaugeFill(o.color, pct, !!isCorrect) } : undefined}
           >
@@ -211,11 +213,11 @@ export function OptionGrid({
  * A reveal tile's fill: its share of the answers from the left. The right answer
  * in its own colour over a darker shade of it; a wrong one in two light greys.
  */
-function gaugeFill(color: string, pct: number, correct: boolean): string {
+function gaugeFill(color: string | undefined, pct: number, correct: boolean): string {
   if (!correct) {
     return `linear-gradient(to right, var(--answer-off-fill) ${pct}%, var(--answer-off) ${pct}%)`;
   }
-  const c = COLOR_BG[color] ? `var(--answer-${color})` : 'var(--answer-none)';
+  const c = color && COLOR_BG[color] ? `var(--answer-${color})` : 'var(--answer-none)';
   return `linear-gradient(to right, ${c} ${pct}%, color-mix(in oklab, ${c} 55%, black) ${pct}%)`;
 }
 
@@ -226,7 +228,7 @@ export function OptionKey({
   correctIds,
   showPick = false,
 }: {
-  options: PublicOption[];
+  options: LiveChoice[];
   selectedIds?: string[];
   correctIds?: string[];
   /** Tags this participant's pick (a reveal), rather than only shading it. */
@@ -254,11 +256,11 @@ export function OptionKey({
         >
           <span
             aria-hidden
-            className={cn('shrink-0 text-[1.25em] leading-none', COLOR_TEXT[o.color])}
+            className={cn('shrink-0 text-[1.25em] leading-none', COLOR_TEXT[o.color ?? ''])}
           >
             <ShapeIcon shape={o.shape} slot={o.color} index={i} />
           </span>
-          {o.media ? <OptionThumb media={o.media} /> : null}
+          {o.picture ? <OptionThumb picture={o.picture} /> : null}
           {o.text ? (
             <Markdown
               profile="inline"
@@ -266,8 +268,8 @@ export function OptionKey({
             >
               {o.text}
             </Markdown>
-          ) : o.media?.alt ? (
-            <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{o.media.alt}</span>
+          ) : o.picture?.alt ? (
+            <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{o.picture.alt}</span>
           ) : null}
           {/* At the reveal: the right answer(s) and what this participant picked. */}
           {correctIds?.includes(o.id) ? <CorrectMark /> : null}
@@ -294,7 +296,7 @@ export function OptionTiles({
   disabled,
   struckIds,
 }: {
-  options: PublicOption[];
+  options: LiveChoice[];
   onPick?: (optionId: string) => void;
   selectedIds?: string[];
   correctIds?: string[];
@@ -318,7 +320,7 @@ export function OptionTiles({
             disabled={onPick ? disabled || struck : undefined}
             onClick={onPick ? () => onPick(o.id) : undefined}
             aria-label={
-              struck ? t('fifty.struckLabel', { answer: optionLabel(o) }) : optionLabel(o)
+              struck ? t('fifty.struckLabel', { answer: choiceLabel(o) }) : choiceLabel(o)
             }
             aria-disabled={struck || undefined}
             data-struck={struck || undefined}
@@ -329,11 +331,11 @@ export function OptionTiles({
             data-picked={isPicked || undefined}
             className={cn(
               'qd-answer relative flex items-center justify-center rounded-[0.75em] text-[1.6em] leading-none shadow transition [text-shadow:none]',
-              COLOR_FG[o.color] ?? 'text-white',
+              COLOR_FG[o.color ?? ''] ?? 'text-white',
               // Low enough to leave the prompt its room; five answers and more, lower still.
               many ? 'min-h-[2em]' : 'min-h-[2.75em]',
               lastOdd(i, options.length),
-              COLOR_BG[o.color] ?? OPTION_BG_FALLBACK,
+              COLOR_BG[o.color ?? ''] ?? OPTION_BG_FALLBACK,
               onPick &&
                 !disabled &&
                 !struck &&
@@ -384,10 +386,10 @@ function CorrectMark({ className }: { className?: string }) {
 }
 
 /** An answer's picture, small, cropped as its tile (a list row, a distribution bar). */
-function OptionThumb({ media }: { media: NonNullable<PublicOption['media']> }) {
+function OptionThumb({ picture }: { picture: NonNullable<LiveChoice['picture']> }) {
   return (
     <img
-      src={media.url}
+      src={picture.src}
       alt=""
       className="h-[1.9em] shrink-0 rounded-[0.3em] object-cover"
       style={{ aspectRatio: TILE_RATIO }}
@@ -400,10 +402,14 @@ export function Distribution({
   options,
   reveal,
 }: {
-  options: PublicOption[];
+  options: LiveChoice[];
   reveal: QuestionRevealPayload;
 }) {
-  const total = Object.values(reveal.distribution).reduce((a, b) => a + b, 0) || 1;
+  const counts = reveal.tally.counts ?? {};
+  // Of the people, not of the ticks: several may be given.
+  const total = reveal.tally.answered || 1;
+  // Nothing right to mark (a poll): no answer steps back.
+  const marked = reveal.correct.length > 0;
   const ref = useRef<HTMLUListElement>(null);
   useRevealMotion(ref, options.map((o) => o.id).join('|'));
   return (
@@ -413,17 +419,17 @@ export function Distribution({
       className={cn('qd-distribution flex w-full flex-col gap-[0.5em]', BACKDROP_PANEL)}
     >
       {options.map((o, i) => {
-        const n = reveal.distribution[o.id] ?? 0;
+        const n = counts[o.id] ?? 0;
         const pct = Math.round((n / total) * 100);
-        const isCorrect = reveal.correctOptionIds?.includes(o.id);
+        const isCorrect = reveal.correct.includes(o.id);
         return (
           <li
             key={o.id}
-            data-dim={(reveal.correctOptionIds && !isCorrect) || undefined}
+            data-dim={(marked && !isCorrect) || undefined}
             className={cn(
               'flex items-center gap-[0.5em]',
               // The right answer stands out: full colour and an outline; the others step back.
-              reveal.correctOptionIds && !isCorrect && 'opacity-50 grayscale-[0.4]',
+              marked && !isCorrect && 'opacity-50 grayscale-[0.4]',
             )}
           >
             {/* Same colour + shape codes as the answer grid, so the reveal reads like the question. */}
@@ -431,24 +437,24 @@ export function Distribution({
               aria-hidden
               className={cn(
                 'w-[1.5em] text-center text-[1.25em] leading-none',
-                COLOR_TEXT[o.color],
+                COLOR_TEXT[o.color ?? ''],
               )}
             >
               <ShapeIcon shape={o.shape} slot={o.color} index={i} />
             </span>
             {/* A picture answer shows its picture: the bar alone would say only its colour. */}
-            {o.media ? <OptionThumb media={o.media} /> : null}
+            {o.picture ? <OptionThumb picture={o.picture} /> : null}
             <div
               className={cn(
                 'relative h-[1.9em] flex-1 overflow-hidden rounded-[0.35em]',
-                COLOR_BG_SOFT[o.color] ?? 'bg-muted',
-                isCorrect && COLOR_TEXT[o.color],
+                COLOR_BG_SOFT[o.color ?? ''] ?? 'bg-muted',
+                isCorrect && COLOR_TEXT[o.color ?? ''],
                 isCorrect && 'outline outline-[0.15em] outline-offset-[0.15em] outline-current',
               )}
             >
               <div
                 data-fill
-                className={cn('h-full', COLOR_BG[o.color] ?? OPTION_BG_FALLBACK)}
+                className={cn('h-full', COLOR_BG[o.color ?? ''] ?? OPTION_BG_FALLBACK)}
                 style={{ width: `${pct}%` }}
               />
               {/* Intitulé de la réponse en surimpression de la barre. */}
@@ -458,7 +464,7 @@ export function Distribution({
                   isCorrect && 'font-bold',
                 )}
               >
-                {optionLabel(o)}
+                {choiceLabel(o)}
               </span>
             </div>
             {/* Fixed slots (count, then the ✓ badge) so the column stays aligned across rows. */}
@@ -740,13 +746,16 @@ export function AnswerRules({
   className?: string;
 }) {
   const { t } = useTranslation('live');
-  const caps = capsOf(question);
-  const badge = !caps.graded ? null : question.basePoints >= 2000 ? t('rules.double') : null;
+  const badge = !question.interaction.graded
+    ? null
+    : question.basePoints >= 2000
+      ? t('rules.double')
+      : null;
   // A scoring variant has its own wording (closest wins, partial credit, typos forgiven).
   const scoring = question.scoring ?? 'standard';
   // A type whose author sets it reads as one or several to pick (an image choice's pictures).
   const kind =
-    severalRightIsSet(question.type) && caps.severalRight
+    severalRightIsSet(question.type) && takesSeveral(question.interaction)
       ? `${question.type}_multi`
       : question.type;
   const ruleKey = scoring !== 'standard' ? `rules.${kind}_${scoring}` : `rules.${kind}`;

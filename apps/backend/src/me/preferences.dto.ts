@@ -3,6 +3,7 @@ import {
   LANGUAGE_RE,
   PARTICIPANT_ACCESS,
   STEP_VIEWS,
+  lobbyPreferencesSchema,
   userPreferencesSchema,
 } from '@quiz-dock/contracts';
 import { z } from 'zod';
@@ -20,6 +21,7 @@ export const updatePreferencesSchema = z
     language: z.string().regex(LANGUAGE_RE).max(10).nullable().optional(),
     stepView: z.enum(STEP_VIEWS).nullable().optional(),
     whatsNewSeen: z.string().max(40).nullable().optional(),
+    lobby: lobbyPreferencesSchema.strict().nullable().optional(),
   })
   .strict();
 

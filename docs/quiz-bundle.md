@@ -6,7 +6,7 @@ is what a Quiz Store repository holds.
 
 **JSON Schema.** The manifest is published as a JSON Schema (draft 2020-12),
 one file per manifest version, in [`schema/`](../schema/) — currently
-[`quiz-bundle.v11.json`](../schema/quiz-bundle.v11.json), which validates every
+[`quiz-bundle.v12.json`](../schema/quiz-bundle.v12.json), which validates every
 version up to its own. It is generated from the
 importer's own schema and a test keeps the two in step, so a tool outside
 QuizDock (a community store, a CI check) validates exactly what an import
@@ -31,12 +31,12 @@ Contributors changing the bundle schema or a content schema run
 > editor converts every audio to). Other audio formats (ogg, wav) are refused:
 > the editor converts them before upload, an import does not.
 
-- **Export** — editor header → *Export*, `GET /api/v1/quizzes/:id/export`, or
+- **Export** — the quiz's menu in the editor (⋮) → *Export*, `GET /api/v1/quizzes/:id/export`, or
   `qd quiz:export <id> <file.zip>` from the operator CLI
   ([the CLI](https://quizdock.github.io/docs/operator/cli/)). An export fixes the quiz's `slug`
   (derived from the title the first time) and leaves its `revision` alone — that
   counter moves when the quiz is *offered* to the store.
-- **Export for publication** — editor header → *Export for publication*, for a
+- **Export for publication** — the same menu → *Export for publication*, for a
   community store (#21). It checks first what a store would refuse: the quiz
   must be *ready*, with a licence among CC0 / CC BY / CC BY-SA, a language, at
   least one tag, and a bundle within `PUBLICATION_MAX_MB` (20 MB by default,
@@ -54,7 +54,7 @@ Contributors changing the bundle schema or a content schema run
   click on a store's quiz, a zip uploaded twice) opens the quiz it made the
   first time, as long as its owner has not changed it; once changed, or
   archived, the file makes a fresh draft.
-- **From another tool** — a Kahoot spreadsheet (`.xlsx`) imports as is, through the
+- **From another tool** — a QTI package or item (3, 2.2, 2.1) imports as is ([qti.md](./qti.md#importing-a-package)); so does a Kahoot spreadsheet (`.xlsx`), through the
   same *Import*. Anything else: a chatbot prompt writes the `quiz.json` from a PDF,
   screenshots or a spreadsheet
   ([import a quiz](https://quizdock.github.io/docs/host/import-a-quiz/)); an assistant
@@ -175,6 +175,13 @@ Contributors changing the bundle schema or a content schema run
 - `fifty` (version 10): a question's 50:50 — `afterS` and `penaltyPct`, as a
   hint's; single, multiple and picture choices only. The answers it strikes carry
   `struck: true`: wrong ones, at least one, never every wrong one.
+- `matching` (version 12): a question whose options go in pairs, 2 to 6 — each
+  option's `text` and, in `fields.match`, the one it goes with in the second list, no
+  text said twice in its list. The pairs are written in the right order: the second
+  list is mixed at import.
+- `fields` (version 12): what one kind of question alone has, by name, on an option or
+  on the question — texts (Markdown) or numbers. `match` is the only one today. A field
+  the question's type does not have is refused.
 - A step's `background` (version 8): its background as one object — `image` (a
   media path) or `gradient`, `textTone`, and how it is laid: `mode` (`watermark`
   centred, `cover` filling the screen, `contain` whole on its `color`, `pattern`
@@ -212,7 +219,7 @@ Contributors changing the bundle schema or a content schema run
   `displayDelayS` null (engine default; `0` = the host clicks).
 - `scoring` picks a per-type rule (`standard` when omitted): numeric `closest`
   (answers ranked by distance, scored at the reveal), multiple_choice /
-  ordering `partial` (credit per right element), text_input `lenient`
+  ordering / matching `partial` (credit per right element), text_input `lenient`
   (typos tolerated). `pointsMode` accepts `standard`, `double`, `none`, `fixed`
   (full points, no speed weighting).
 - An invalid bundle is refused as a whole. An item whose content breaks its schema is
@@ -223,11 +230,12 @@ Contributors changing the bundle schema or a content schema run
   nothing). The editor marks it *Unfinished*, and publishing the quiz waits until every
   step is complete.
 
-## Version 11: the quiz as its steps
+## Versions 11 and 12: the quiz as its steps
 
 Up to version 10 a quiz is a list of `items`, questions and slides. Version 11
 writes it as its **steps**, as the database holds them: `steps` takes the place of
-`items`; `quiz`, `media` and `theme` are unchanged.
+`items`; `quiz`, `media` and `theme` are unchanged. Version 12, which brings the
+`matching` question, takes either form.
 
 ```json
 {
@@ -308,9 +316,9 @@ A step:
 **Export.** The rule of the lowest version holds: a quiz is written as its steps
 only when one of them holds what no question nor slide can say — a `layout`, an
 element or a setting they have no field for. Every other quiz is still written as
-`items`, in version 3 to 10.
+`items`, in version 3 to 10, or 12 with a `matching` question.
 
-**Import.** A version 11 manifest is read as the questions and slides it stands
+**Import.** A manifest of steps is read as the questions and slides it stands
 for, then checked by the same content rules as an item. A slide laid out by its
 layout is created with that layout and its zones; any other step keeps its `layout`
 as written. The schema is open where the model is — a `type`, a `kind`
@@ -331,7 +339,7 @@ at `null`. An imported bundle keeps whatever it carried, except its identity
 
 | Field | Type | Meaning |
 |---|---|---|
-| `version` (top level) | integer | Manifest schema version, up to `11`. An export stamps the **lowest version it needs** — `3`, `4` once a waveform is `hidden`, `5` once a slide carries a video or an audio, `6` once a question is an image choice, `7` once a question's picture or video sits above or beside its text (`mediaPosition`), `8` once the quiz carries a theme or a step a laid-out `background`, `9` once a question's picture or video sits behind its text or alone (`mediaPosition` `behind`, `alone`) or is framed (`mediaStyle`), a question has a `hint`, or a slide has its own `image`, `mediaPosition` or `mediaStyle`, `10` once a question has a `fifty`, `11` (the quiz as its `steps`, above) once a step holds what no item can say — so an instance whose importer stops at an older version still takes a quiz that uses nothing newer. Absent in the earliest bundles: read as `0`, same layout. A bundle from a newer schema is refused. |
+| `version` (top level) | integer | Manifest schema version, up to `12`. An export stamps the **lowest version it needs** — `3`, `4` once a waveform is `hidden`, `5` once a slide carries a video or an audio, `6` once a question is an image choice, `7` once a question's picture or video sits above or beside its text (`mediaPosition`), `8` once the quiz carries a theme or a step a laid-out `background`, `9` once a question's picture or video sits behind its text or alone (`mediaPosition` `behind`, `alone`) or is framed (`mediaStyle`), a question has a `hint`, or a slide has its own `image`, `mediaPosition` or `mediaStyle`, `10` once a question has a `fifty`, `11` (the quiz as its `steps`, above) once a step holds what no item can say, `12` once a question is a `matching` one — so an instance whose importer stops at an older version still takes a quiz that uses nothing newer. Absent in the earliest bundles: read as `0`, same layout. A bundle from a newer schema is refused. |
 | `media` (top level) | object | What each media file carries beyond its bytes, keyed by the same path the items reference: an `alt`, the description read aloud by screen readers (version 2); for an audio or a video, what the editor measured (version 3) — `durationMs`, `peaks` (200 values in 0–1, the waveform the screens draw), `origin` (`upload` or `recording`), `loudnessLufs` and `peakDbfs` (the playback gain). An audio needs `durationMs` and `peaks`. Absent in a version 1 bundle, and an image with no alternative text simply has no entry. |
 | `slug` | `^[a-z0-9]+(-[a-z0-9]+)*$`, ≤ 60 | The identity that travels — never an internal id. Fixed by the owner's first export (derived from the title); the zip is named after it. Ignored on import: a copy carries nothing of its origin and gets its own slug at its first export. |
 | `namespace` | string or `null` | Reserved for a Store submission (`<username>/<slug>`); `null` on a local export. Ignored on import. |

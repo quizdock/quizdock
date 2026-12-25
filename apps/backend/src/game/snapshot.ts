@@ -4,7 +4,6 @@ import type {
   OptionColor,
   OptionShape,
   PointsMode,
-  PublicOption,
   QuestionScoring,
   QuestionStartPayload,
   QuestionType,
@@ -33,6 +32,9 @@ import { liveMediaOf } from '../questions/question-media';
 import { MEDIA_LEAD_MS } from './game.keys';
 import { settings } from '../admin/settings/settings.service';
 import { basePointsFor } from './scoring';
+import { choiceId } from '../qti/item-xml';
+import { qtiRuntime } from '../qti/qti-runtime';
+import { liveOf, withLive } from './live-question';
 import { SNAPSHOT_VERSION } from './snapshot-version';
 import type {
   QuizSnapshot,
@@ -148,7 +150,7 @@ export function buildSnapshot(
       const durationMs = mediaDurationMs(media);
       // Listen first applies only when the media's length is known (else: the usual timing).
       const listensFirst = q.timerAfterMedia && durationMs !== null;
-      return {
+      return withLive({
         id: q.id,
         orderIndex: q.orderIndex,
         type: q.type as QuestionType,
@@ -182,8 +184,10 @@ export function buildSnapshot(
         numericTolerance: q.numericTolerance === null ? null : Number(q.numericTolerance),
         acceptedAnswersNormalized: q.acceptedAnswers.map((a) => a.normalized),
         ...(q.multiSelect ? { multiSelect: true } : {}),
+        ...gradedItemOf(q),
+        // By the names their item gives them: the answers, the reveal and the archive say the same.
         options: q.options.map((o) => ({
-          id: o.id,
+          id: choiceId(o.id),
           text: o.text,
           color: o.color as OptionColor,
           shape: o.shape as OptionShape,
@@ -191,10 +195,18 @@ export function buildSnapshot(
           isCorrect: o.isCorrect,
           correctOrderIndex: o.correctOrderIndex,
         })),
-      };
+      });
     }),
     slides: buildSnapshotSlides(quiz, targetLufs),
   };
+}
+
+/**
+ * A question's stored item, frozen to grade its answers on. One the engine would refuse
+ * (a quiz made ready before a rule it breaks) is left out: the game writes one it takes.
+ */
+function gradedItemOf(q: QuestionView): { item?: string } {
+  return q.item && qtiRuntime.validate(q.item).ok ? { item: q.item } : {};
 }
 
 /**
@@ -355,8 +367,8 @@ export function buildSlideShow(
 
 /**
  * Construit le payload public `question:start` (contrat §9) par **allowlist stricte**
- * (anti-triche §7) : on ne recopie QUE `{id,text,color,shape,media}` des options —
- * jamais `isCorrect`/`correctOrderIndex`, ni la cible numérique/réponses texte.
+ * (anti-triche §7) : on ne recopie QUE l'interaction, vue du candidat — jamais
+ * `correct`, l'item, les options du snapshot, ni la cible numérique/réponses texte.
  * Le secret ne fuit pas par oubli de suppression : il n'est jamais ajouté.
  */
 export function buildQuestionStart(
@@ -369,24 +381,13 @@ export function buildQuestionStart(
   /** `startedAt − mediaStartAt`, null when the question plays nothing (see `GameMeta`). */
   mediaLeadMs: number | null,
 ): QuestionStartPayload {
-  const hasOptions = question.options.length > 0;
-  const options: PublicOption[] | undefined = hasOptions
-    ? question.options.map((o) => ({
-        id: o.id,
-        text: o.text,
-        color: o.color,
-        shape: o.shape,
-        media: o.media,
-      }))
-    : undefined;
   return {
     questionIndex,
     type: question.type,
+    interaction: liveOf(question).interaction,
     prompt: question.prompt,
     media: question.media,
     ...(questionHasSound(question) ? { audioTarget: target } : {}),
-    options,
-    ...(question.multiSelect ? { multiSelect: true } : {}),
     timeLimitS: question.timeLimitS,
     basePoints: question.basePoints,
     scoring: question.scoring ?? 'standard',
@@ -489,7 +490,7 @@ function fiftyOf(
   const parsed = questionFiftySchema.safeParse(stored);
   const struck = parsed.success ? fiftyStruck(options) : null;
   if (!parsed.success || !struck) return {};
-  return { fifty: { ...parsed.data, struck: struck.map((i) => options[i].id) } };
+  return { fifty: { ...parsed.data, struck: struck.map((i) => choiceId(options[i].id)) } };
 }
 
 /** The ids of the media a stored hint holds: loaded with the quiz for its snapshot. */

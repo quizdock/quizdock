@@ -1,13 +1,12 @@
 import { OptionColor, OptionShape, PointsMode, QuestionType } from '@quiz-dock/contracts';
 import type { AnswerValue, SnapshotOption, SnapshotQuestion } from './game.types';
+import { editDistance, lenientMatch } from '../qti/quizdock-operators';
 import {
   basePointsFor,
   creditFor,
-  editDistance,
   gradeAnswer,
   isAnswerValue,
   isDeferred,
-  lenientMatch,
   rankClosest,
   scoreAnswer,
   streakBonus,
@@ -192,7 +191,8 @@ describe('gradeAnswer', () => {
 describe('scoreAnswer', () => {
   const single = () => {
     const good = opt({ isCorrect: true });
-    return { good, q: question({ type: QuestionType.SingleChoice, options: [good, opt()] }) };
+    const bad = opt();
+    return { good, bad, q: question({ type: QuestionType.SingleChoice, options: [good, bad] }) };
   };
 
   it('bonne réponse instantanée → P_max, série = 1, pas de bonus', () => {
@@ -258,8 +258,8 @@ describe('scoreAnswer', () => {
   });
 
   it('mauvaise réponse → 0, série remise à 0', () => {
-    const { q } = single();
-    expect(scoreAnswer({ question: q, answer: 'inconnu', tMs: 0, prevStreak: 4 })).toMatchObject({
+    const { bad, q } = single();
+    expect(scoreAnswer({ question: q, answer: bad.id, tMs: 0, prevStreak: 4 })).toMatchObject({
       correct: false,
       points: 0,
       newStreak: 0,
@@ -369,8 +369,18 @@ describe('scoring variants', () => {
     expect(creditFor(strict, [o[0].id, o[1].id, o[3].id, o[2].id])).toBe(0);
   });
 
-  it('text_input lenient: one typo up to 5 letters, two beyond; standard stays exact', () => {
+  it('text_input lenient: no typo up to 3 letters, one up to 5, two beyond; standard stays exact', () => {
     expect(editDistance('paris', 'pariss')).toBe(1);
+    // Up to 3 characters a typo is another answer: exact only.
+    expect(lenientMatch('8', '7')).toBe(false);
+    expect(lenientMatch('13', '12')).toBe(false);
+    expect(lenientMatch('abd', 'abc')).toBe(false);
+    expect(lenientMatch('ab', 'abc')).toBe(false);
+    expect(lenientMatch('abc', 'abc')).toBe(true);
+    // From 4 characters, one edit.
+    expect(lenientMatch('abcf', 'abcd')).toBe(true);
+    expect(lenientMatch('abc', 'abcd')).toBe(true);
+    expect(lenientMatch('abff', 'abcd')).toBe(false);
     expect(lenientMatch('pari', 'paris')).toBe(true);
     expect(lenientMatch('pris', 'paris')).toBe(true);
     expect(lenientMatch('lyon', 'paris')).toBe(false);
@@ -387,6 +397,15 @@ describe('scoring variants', () => {
     const strict = question({ type: QuestionType.TextInput, acceptedAnswersNormalized: ['paris'] });
     expect(creditFor(lenient, 'Pariss')).toBe(1);
     expect(creditFor(strict, 'Pariss')).toBe(0);
+    const short = question({
+      type: QuestionType.TextInput,
+      scoring: 'lenient',
+      acceptedAnswersNormalized: ['7', 'oui'],
+    });
+    expect(creditFor(short, '7')).toBe(1);
+    expect(creditFor(short, '8')).toBe(0);
+    expect(creditFor(short, 'Oui')).toBe(1);
+    expect(creditFor(short, 'ouo')).toBe(0);
   });
 
   it('fixed points mode: full base points whatever the speed', () => {
@@ -428,6 +447,73 @@ describe('scoring variants', () => {
       ['tail2', 5, 100, false],
       ['far', 6, 100, false],
     ]);
+  });
+
+  it('grades a lone answer by its relative error, never as the first of one', () => {
+    const q = question({
+      type: QuestionType.Numeric,
+      scoring: 'closest',
+      numericValue: 1000,
+      numericTolerance: 0,
+    });
+    const alone = (answer: number) => rankClosest(q, [{ key: 'me', answer }])[0];
+    expect(alone(1000)).toMatchObject({ rank: 1, points: 1000, exact: true });
+    expect(alone(960).points).toBe(750); // 4 % off
+    expect(alone(1050).points).toBe(750); // 5 % off, the step's bound
+    expect(alone(920).points).toBe(500);
+    expect(alone(800).points).toBe(300);
+    expect(alone(500).points).toBe(100);
+    // A text beside it is left out: the number is still alone.
+    expect(
+      rankClosest(q, [
+        { key: 'me', answer: 500 },
+        { key: 't', answer: 'x' },
+      ])[0].points,
+    ).toBe(100);
+  });
+
+  it('reads decimals as decimals: the tolerance’s edge is exact, a step’s bound is in', () => {
+    const edge = question({
+      type: QuestionType.Numeric,
+      scoring: 'closest',
+      numericValue: 0.7,
+      numericTolerance: 0.1,
+    });
+    // 0.8 − 0.7 is 0.10000000000000009 in floats: still within 0.1.
+    expect(rankClosest(edge, [{ key: 'me', answer: 0.8 }])[0]).toMatchObject({
+      exact: true,
+      points: 1000,
+      distance: 0.1,
+    });
+    expect(creditFor({ ...edge, scoring: 'standard' }, 0.8)).toBe(1);
+    // Either side of the target at the same distance: one rank, not two.
+    const tied = rankClosest({ ...edge, numericTolerance: 0 }, [
+      { key: 'low', answer: 0.6 },
+      { key: 'high', answer: 0.8 },
+    ]);
+    expect(tied.map((r) => [r.rank, r.points])).toEqual([
+      [1, 1000],
+      [1, 1000],
+    ]);
+    // 5 % off 0.3, the first step's bound: 75 %, not the next step.
+    const step = question({
+      type: QuestionType.Numeric,
+      scoring: 'closest',
+      numericValue: 0.3,
+      numericTolerance: 0,
+    });
+    expect(rankClosest(step, [{ key: 'me', answer: 0.315 }])[0].points).toBe(750);
+  });
+
+  it('gives a lone answer to a target of 0 the tail unless within the tolerance', () => {
+    const q = question({
+      type: QuestionType.Numeric,
+      scoring: 'closest',
+      numericValue: 0,
+      numericTolerance: 1,
+    });
+    expect(rankClosest(q, [{ key: 'me', answer: 1 }])[0].points).toBe(1000);
+    expect(rankClosest(q, [{ key: 'me', answer: 2 }])[0].points).toBe(100);
   });
 });
 
@@ -501,8 +587,8 @@ describe('isAnswerValue', () => {
   it('refuses what is unbounded, of another shape, or holds a NUL', () => {
     expect(isAnswerValue('x'.repeat(1001))).toBe(false);
     expect(isAnswerValue('a\u0000b')).toBe(false);
-    expect(isAnswerValue(Array(9).fill('a'))).toBe(false);
-    expect(isAnswerValue(['x'.repeat(65)])).toBe(false);
+    expect(isAnswerValue(Array(65).fill('a'))).toBe(false);
+    expect(isAnswerValue(['x'.repeat(257)])).toBe(false);
     expect(isAnswerValue([1, 2])).toBe(false);
     expect(isAnswerValue(Number.NaN)).toBe(false);
     expect(isAnswerValue(Infinity)).toBe(false);

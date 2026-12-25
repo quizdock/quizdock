@@ -1,5 +1,13 @@
 import { Prisma } from '@prisma/client';
-import { questionFiftySchema, type QuestionIssue } from '@quiz-dock/contracts';
+import {
+  capabilitiesOf,
+  questionFiftySchema,
+  stepTypes,
+  type FieldValues,
+  type QuestionIssue,
+} from '@quiz-dock/contracts';
+import { ulid } from 'ulid';
+import { writtenItem } from '../qti/question-item';
 import type { QuestionContent } from './dto/question-content.schema';
 import { normalizeAnswer, questionIssues } from './dto/question-content.schema';
 import { questionElements, questionStepColumns } from '../steps/step-writes';
@@ -11,7 +19,8 @@ import { questionElements, questionStepColumns } from '../steps/step-writes';
 
 /** The question's own columns (its media slots aside: resolved by their caller). */
 export function questionData(dto: QuestionContent) {
-  const isNumeric = dto.type === 'numeric';
+  const caps = capabilitiesOf(dto.type);
+  const isNumeric = caps.fields.has('numeric');
   return {
     type: dto.type,
     prompt: dto.prompt,
@@ -29,18 +38,22 @@ export function questionData(dto: QuestionContent) {
     hint: dto.hint ?? Prisma.JsonNull,
     fifty: dto.fifty ?? Prisma.JsonNull,
     timerAfterMedia: dto.timerAfterMedia,
-    // Un sondage ne rapporte aucun point (technique §4).
-    pointsMode: dto.type === 'poll' ? 'none' : dto.pointsMode,
+    // A step without a right answer (a poll) earns no points (technique §4).
+    pointsMode: caps.graded ? dto.pointsMode : 'none',
     scoring: dto.scoring,
     // A draft may leave them unset: null, not "unchanged" on an update.
     numericValue: isNumeric ? (dto.numericValue ?? null) : null,
     numericTolerance: isNumeric ? (dto.numericTolerance ?? null) : null,
-    multiSelect: dto.type === 'image_choice' && dto.multiSelect,
+    // Kept only where the author sets it; elsewhere the type says it.
+    multiSelect:
+      stepTypes.get(dto.type)?.options?.severalRight === 'configurable' && dto.multiSelect,
   };
 }
 
 export function optionsData(dto: QuestionContent) {
   return dto.options.map((o, orderIndex) => ({
+    // Given here, not by the database: the question's item names its options by it.
+    id: ulid(),
     orderIndex,
     text: o.text,
     mediaId: o.mediaId,
@@ -56,6 +69,35 @@ export function optionsData(dto: QuestionContent) {
 
 export function acceptedAnswersData(dto: QuestionContent) {
   return dto.acceptedAnswers.map((a) => ({ text: a.text, normalized: normalizeAnswer(a.text) }));
+}
+
+/**
+ * A question's answers, written whole: its item, and the rows that say the same for the
+ * releases that do not read it (SPECIFICATIONS-ANSWER-MODEL §8 bis). From one content, in
+ * one write: they cannot differ.
+ */
+export function questionAnswers(id: string, dto: QuestionContent) {
+  const options = optionsData(dto);
+  const { type, prompt, scoring, numericValue, numericTolerance, multiSelect } = questionData(dto);
+  const item = writtenItem({
+    id,
+    type,
+    prompt,
+    scoring,
+    multiSelect,
+    numericValue,
+    numericTolerance,
+    options: options.map((o, i) => ({
+      ...o,
+      text: o.text ?? null,
+      mediaId: o.mediaId ?? null,
+      correctOrderIndex: o.correctOrderIndex ?? null,
+      fields: dto.options[i].fields ?? {},
+    })),
+    acceptedAnswers: dto.acceptedAnswers,
+    fields: dto.fields ?? {},
+  });
+  return { item, options, acceptedAnswers: acceptedAnswersData(dto) };
 }
 
 /** The media ids a question's content points at, as they are stored. */
@@ -84,12 +126,16 @@ export function questionStepCreate(
   media: { visualMediaId: string | null; audioMediaId: string | null },
 ) {
   const columns = { ...questionData(dto), ...media };
+  const id = ulid();
+  const { item, options, acceptedAnswers } = questionAnswers(id, dto);
   return {
+    id,
     orderIndex,
     ...questionStepColumns(columns),
     elements: { createMany: { data: questionElements(columns, dto.media?.visual?.kind ?? null) } },
-    options: { create: optionsData(dto) },
-    acceptedAnswers: { create: acceptedAnswersData(dto) },
+    item,
+    options: { create: options },
+    acceptedAnswers: { create: acceptedAnswers },
   };
 }
 
@@ -108,8 +154,10 @@ export function storedQuestionIssues(q: {
     alt: string | null;
     isCorrect: boolean;
     struck: boolean;
+    fields?: FieldValues;
   }[];
   acceptedAnswers: { text: string }[];
+  fields?: FieldValues;
   fifty: Prisma.JsonValue;
 }): QuestionIssue[] {
   const fifty = questionFiftySchema.safeParse(q.fifty);

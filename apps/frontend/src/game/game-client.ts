@@ -9,6 +9,7 @@ import i18next from 'i18next';
 import { type Socket, io } from 'socket.io-client';
 import { errorText } from '../api/error-text';
 import { calibrateClock } from './clock';
+import { followServerVersion } from './page-version';
 import { getAuthMode, getLocalUser } from '../auth/auth-context';
 
 /** Socket typé bout-en-bout (écoute serveur→client, émet client→serveur). */
@@ -108,6 +109,7 @@ export async function connectHost(): Promise<GameSocket> {
     forceNew: true,
   });
   calibrateClock(socket);
+  followServerVersion(socket);
   return socket;
 }
 
@@ -121,6 +123,7 @@ export function connectPlayer(): GameSocket {
   disconnectGame();
   socket = io('/game', { forceNew: true });
   calibrateClock(socket);
+  followServerVersion(socket);
   return socket;
 }
 

@@ -42,6 +42,8 @@ import { importMaxBytes } from './portable/bundle-archive';
 import { FileUpload } from '../common/file-upload.interceptor';
 import { type BundleFile, QuizPortableService } from './portable/quiz-portable.service';
 import { QuizPublicationService } from './portable/quiz-publication.service';
+import { QuizQtiExportService } from './portable/quiz-qti-export.service';
+import { QtiExportReportDto } from './dto/qti-export.dto';
 import { QuizzesService } from './quizzes.service';
 import { SampleQuizzesService } from './samples/sample-quizzes.service';
 
@@ -54,6 +56,7 @@ export class QuizzesController {
     private readonly samples: SampleQuizzesService,
     private readonly portable: QuizPortableService,
     private readonly publication: QuizPublicationService,
+    private readonly qti: QuizQtiExportService,
   ) {}
 
   /** Sa banque — ou, pour un gestionnaire, celle de toute l'instance (RG-14). */
@@ -144,6 +147,30 @@ export class QuizzesController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<StreamableFile> {
     const { filename, zip } = await this.publication.export(id, user.id, body.slug);
+    res.set({
+      'Content-Type': 'application/zip',
+      'Content-Disposition': `attachment; filename="${filename}"`,
+    });
+    return new StreamableFile(zip);
+  }
+
+  /** What a QTI package takes of the quiz, and what stays: said before it is downloaded. */
+  @Get(':id/qti')
+  @ApiOkResponse({ type: QtiExportReportDto })
+  qtiReport(@CurrentUser() user: User, @Param('id') id: string) {
+    return this.qti.report(id, user.id);
+  }
+
+  /** The quiz's questions as a QTI 3 content package, for another tool. */
+  @Get(':id/qti/export')
+  @ApiProduces('application/zip')
+  @ApiOkResponse({ description: 'QTI 3 content package (imsmanifest.xml, its items, its media).' })
+  async qtiExport(
+    @CurrentUser() user: User,
+    @Param('id') id: string,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StreamableFile> {
+    const { filename, zip } = await this.qti.export(id, user.id);
     res.set({
       'Content-Type': 'application/zip',
       'Content-Disposition': `attachment; filename="${filename}"`,

@@ -23,7 +23,6 @@ import {
   AnswerRules,
   LeaderboardList,
   StandingsBoard,
-  OptionGrid,
   QuestionClockBar,
   Podium,
   SlideView,
@@ -44,14 +43,13 @@ import { answerPicture, revealOf } from '../game/media/media-frame';
 import { HintOverlay } from '../game/hint-overlay';
 import { HintMedia, useHintSounding } from '../game/hint-media';
 import { LiveTheme, themeBackdrop } from '../game/theme';
-import { ImageChoiceGrid } from '../game/image-choice';
 import { useQuestionClock } from '../game/use-countdown';
 import { joinHostLabel, joinUrlFor } from '../game/join-url';
 import { type GameView, useGameSession } from '../game/use-game-session';
 import type { GameSocket } from '../game/game-client';
 import { type LiveQuestionMedia, playsSound } from '@quiz-dock/contracts';
-import { capsOf } from '@/steps/step-caps';
-import { RoomReveal } from '../game/answer-modes';
+import { foundBy } from '../game/interaction';
+import { Answers, RoomReveal } from '../interactions/screens';
 
 /**
  * The states where the question is on screen, drawn on its background. Not the wait
@@ -500,11 +498,7 @@ export function ScreenSurface({
     onBackground = !!view.question.background;
     const question = view.question;
     const reveal = view.reveal;
-    const correct = reveal?.correctOptionIds ?? [];
-    const found = reveal ? correct.reduce((sum, id) => sum + (reveal.distribution[id] ?? 0), 0) : 0;
-    const answeredTotal = reveal
-      ? Object.values(reveal.distribution).reduce((a, b) => a + b, 0)
-      : 0;
+    const found = foundBy(question, reveal);
     top = band(
       'top',
       where(t('screen.stepQuestion', { n: qNumber, total })),
@@ -577,23 +571,22 @@ export function ScreenSurface({
             {pictureStage}
           </>
         )}
-        {/* Its mode's reveal: a choice's answers stay where they were, each with its count. */}
+        {/* Its interaction's reveal: a choice's answers stay where they were, each with its count. */}
         {reveal ? <RoomReveal question={question} reveal={reveal} surface="screen" /> : null}
         {reveal ? <AnswerExplanation reveal={reveal} className="max-w-[48em]" /> : null}
       </div>
     );
-    bottom =
-      correct.length && answeredTotal
-        ? band(
-            'bottom',
-            null,
-            bigStatus(
-              t('screen.found', { count: found, total: answeredTotal }),
-              reviewing ? t('screen.gameGoesOn') : null,
-            ),
-            null,
-          )
-        : null;
+    bottom = found
+      ? band(
+          'bottom',
+          null,
+          bigStatus(
+            t('screen.found', { count: found.right, total: found.answered }),
+            reviewing ? t('screen.gameGoesOn') : null,
+          ),
+          null,
+        )
+      : null;
   } else if ((view.state === 'ANSWERING' || view.state === 'QUESTION_SHOW') && view.question) {
     onBackground = !!view.question.background;
     const visual = !!view.question.media?.visual;
@@ -604,7 +597,6 @@ export function ScreenSurface({
       sound &&
       !!view.question.audioTarget &&
       playsSound(view.question.audioTarget, 'remote');
-    const images = capsOf(view.question).mediaOptions;
     compact = visual;
     const position = (visual && view.question.media?.position) || 'bottom';
     const side = position === 'left' || position === 'right';
@@ -778,25 +770,7 @@ export function ScreenSurface({
             {media}
           </>
         )}
-        {images ? (
-          // No picture of its own: the pictures are the answers, and take what is left.
-          <>
-            <ImageChoiceGrid
-              fit="screen"
-              className="min-h-[8em] flex-1"
-              options={view.question.options ?? []}
-              struckIds={fiftyOut?.struck}
-            />
-          </>
-        ) : view.question.options?.length ? (
-          <div className="flex w-full shrink-0 flex-col items-center gap-[0.6em] text-[1.2em]">
-            <OptionGrid options={view.question.options} struckIds={fiftyOut?.struck} />
-          </div>
-        ) : (
-          <p {...editable('answer')} className="text-[1.8em] font-semibold">
-            {t('screen.answerOnPhone')}
-          </p>
-        )}
+        <Answers question={view.question} surface="screen" struckIds={fiftyOut?.struck} />
       </div>
     );
     bottom = view.paused

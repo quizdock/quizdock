@@ -3,6 +3,7 @@ import { useMediaQuery } from '@/lib/use-media-query';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import {
   MEDIA_TAIL_DEFAULT_S,
+  OPTIONS_MAX,
   TIME_LIMIT_BY_TYPE,
   type QuestionMedia,
   type QuestionCompletenessInput,
@@ -44,13 +45,11 @@ import { Notice } from '@/components/ui/notice';
 import {
   type FormValues,
   INCOMPLETE_IN_READY,
-  type OptionValue,
-  PAIRS,
   type QType,
   buildPayload,
   initialValues,
-  newOption,
-  rankPlaces,
+  storedPointsMode,
+  scoringOf,
   useQuestionFormApi,
   withDefaults,
 } from './question-form-model';
@@ -60,13 +59,14 @@ import {
   QuestionFlowSection,
 } from './question-timeline-section';
 import type { PreviewStep } from './step-view';
-import { answerModeEditor } from './answer-mode-editors';
+import { fixedOptionsOf, interactionEditor } from '../interactions/editor';
+import { newOption, type OptionValue, PAIRS, rankPlaces } from '../interactions/option-values';
 import { PromptImageNotice } from './prompt-image-notice';
 import { LivePreview } from './question-live-preview';
 import { StepFormFrame, useStepForm } from './step-form';
 import { ROOMY_QUERY } from './step-layout';
 import { QuestionLayoutField } from './question-layout-field';
-import { capsOf, fixedOptionsOf, severalRightIsSet } from '@/steps/step-caps';
+import { capsOf, severalRightIsSet } from '@/steps/step-caps';
 import { QuestionTypeIcon, questionTypeColor } from '@/lib/question-type-icon';
 import { type StepPreset, StepTypeModal } from './step-type-modal';
 import type { EditTarget } from '../game/editable';
@@ -242,7 +242,7 @@ export function QuestionForm({
   const multiSelect = useStore(form.store, (s) => s.values.multiSelect);
   // What the type offers, its settings read: the sections below follow it.
   const caps = capsOf({ type, multiSelect });
-  const { Fields: AnswerFields } = answerModeEditor(caps.answerMode);
+  const { Fields: AnswerFields } = interactionEditor(caps.interaction);
   const scorings = scoringsFor(type, multiSelect);
   const options = useStore(form.store, (s) => s.values.options);
   // Index of the option whose removal awaits confirmation.
@@ -260,7 +260,7 @@ export function QuestionForm({
   );
   const issuesAt = (field: string) => issuesFor(issues, field);
 
-  // Colour and shape are a pair fixed by position (red ▲, blue ◆, yellow ●, green ■):
+  // Colour and shape are a pair fixed by position (`OPTION_ORDER`):
   // nothing to choose, and removing an option re-flows the ones after it.
   // The places in the right order stay 1 to n, whatever was added or removed.
   const setOptions = (next: OptionValue[]) => {
@@ -288,14 +288,24 @@ export function QuestionForm({
     const now = capsOf({ type: next });
     const wasImages = capsOf({ type }).mediaOptions;
     // What was ticked is chosen again under the new rules: said, not silently lost.
-    setTicksCleared(options.some((o) => o.isCorrect) && now.graded && next !== type);
+    setTicksCleared(
+      options.some((o) => o.isCorrect) && now.fields.has('isCorrect') && next !== type,
+    );
     form.setFieldValue('type', next);
     // A time left at its type's default follows the new type's; one the author set stays.
     if (form.getFieldValue('timeLimitS') === TIME_LIMIT_BY_TYPE[type]) {
       form.setFieldValue('timeLimitS', TIME_LIMIT_BY_TYPE[next]);
     }
-    // What its mode must not start without (a typed text: one line to fill).
-    answerModeEditor(now.answerMode).starts?.(form, now);
+    // Its scoring starts as the type's does, where the one set is no choice of the author's.
+    const scoring = form.getFieldValue('scoring');
+    if (
+      scoring === scoringOf(type) ||
+      (scoring !== 'standard' && !scoringsFor(next, false).includes(scoring))
+    ) {
+      form.setFieldValue('scoring', scoringOf(next));
+    }
+    // What its interaction must not start without (a typed text: one line to fill).
+    interactionEditor(now.interaction).starts?.(form, now);
     if (!severalRightIsSet(next)) form.setFieldValue('multiSelect', false);
     if (now.mediaOptions) {
       form.setFieldValue('media', {
@@ -311,8 +321,9 @@ export function QuestionForm({
       setOptions(now.options ? [newOption(0), newOption(1)] : options);
     } else {
       // The texts stay; what was right under the old rules is chosen again under the new ones.
+      // Those a type has no room for go.
       setOptions(
-        options.map((o, i) => ({
+        options.slice(0, now.maxOptions ?? OPTIONS_MAX).map((o, i) => ({
           ...o,
           isCorrect: false,
           correctOrderIndex: i,
@@ -498,7 +509,7 @@ export function QuestionForm({
         )}
       </form.Field>
 
-      {/* Its answers, as its mode has them filled: options, accepted texts, a number. */}
+      {/* Its answers, as its interaction has them filled: options, accepted texts, a number. */}
       <AnswerFields
         form={form}
         type={type}
@@ -542,6 +553,10 @@ export function QuestionForm({
                     <option value="standard">{t('questionForm.pointsMode.standard')}</option>
                     <option value="double">{t('questionForm.pointsMode.double')}</option>
                     <option value="fixed">{t('questionForm.pointsMode.fixed')}</option>
+                    {/* Offered only where it comes from: an imported question worth none. */}
+                    {storedPointsMode(question) === 'none' ? (
+                      <option value="none">{t('questionForm.pointsMode.none')}</option>
+                    ) : null}
                   </Select>
                 </Label>
               )}

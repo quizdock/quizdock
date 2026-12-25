@@ -489,7 +489,11 @@ declare module '@tanstack/react-router' {
     router: typeof router;
   }
   interface HistoryState {
-    /** A Kahoot sheet just imported: what became of its rows, shown once by the editor. */
+    /** Another tool's file just imported: what became of it, shown once by the editor. */
     importReport?: QuizImportDtoImportReport;
+    /** The file's name, as its report says it. */
+    importFile?: string;
+    /** What a quiz bundle's import gave up (`theme.fallback`, `theme.unknown`). */
+    importWarnings?: string[];
   }
 }

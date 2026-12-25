@@ -37,20 +37,23 @@ const subsets = <T>(list: T[]): T[][] =>
 
 describe('step types', () => {
   it('describes every question type and the slide', () => {
-    expect(stepTypes.all().map((d) => d.name)).toEqual([...QUESTION_TYPES, 'slide']);
+    // They come with their interaction; the order the editor offers them in is `QUESTION_TYPES`.
+    const names = stepTypes.all().map((d) => d.name);
+    expect(names.sort()).toEqual([...QUESTION_TYPES, 'slide'].sort());
     expect(stepTypes.all().every((d) => d.id === `quizdock.${d.name}`)).toBe(true);
   });
 
   it('keeps the constants the code read before the registries', () => {
     expect(QUESTION_TYPE_INFO).toEqual({
-      single_choice: { timeLimitS: 20, icon: 'circle-dot' },
-      multiple_choice: { timeLimitS: 20, icon: 'square-check' },
-      true_false: { timeLimitS: 10, icon: 'check-check' },
-      text_input: { timeLimitS: 30, icon: 'text-cursor-input' },
-      numeric: { timeLimitS: 20, icon: 'hash' },
-      ordering: { timeLimitS: 20, icon: 'arrow-down-wide-narrow' },
-      poll: { timeLimitS: 20, icon: 'bar-chart-3' },
-      image_choice: { timeLimitS: 20, icon: 'layout-grid' },
+      single_choice: { timeLimitS: 20 },
+      multiple_choice: { timeLimitS: 20 },
+      true_false: { timeLimitS: 10 },
+      text_input: { timeLimitS: 30 },
+      numeric: { timeLimitS: 20 },
+      ordering: { timeLimitS: 20 },
+      matching: { timeLimitS: 45, scoring: 'partial' },
+      poll: { timeLimitS: 20 },
+      image_choice: { timeLimitS: 20 },
     });
     expect(SCORING_BY_TYPE).toEqual({
       single_choice: [],
@@ -59,6 +62,7 @@ describe('step types', () => {
       text_input: ['lenient'],
       numeric: ['closest'],
       ordering: ['partial'],
+      matching: ['partial'],
       poll: [],
       image_choice: ['partial'],
     });
@@ -67,6 +71,7 @@ describe('step types', () => {
       'multiple_choice',
       'true_false',
       'ordering',
+      'matching',
       'poll',
       'image_choice',
     ]);
@@ -80,14 +85,15 @@ describe('step types', () => {
     expect(scoringsFor('image_choice', true)).toEqual(['partial']);
     expect(capabilitiesOf('multiple_choice').severalRight).toBe(true);
     expect(capabilitiesOf('slide')).toMatchObject({
-      answerMode: null,
+      interaction: null,
+      baseType: null,
       graded: false,
       options: false,
     });
   });
 
   it('offers nothing for an unknown type, without throwing', () => {
-    expect(capabilitiesOf('acme.hotspot')).toMatchObject({ answerMode: null, options: false });
+    expect(capabilitiesOf('acme.hotspot')).toMatchObject({ interaction: null, options: false });
   });
 });
 

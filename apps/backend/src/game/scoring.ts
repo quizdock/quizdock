@@ -1,13 +1,9 @@
-import {
-  type Capabilities,
-  capabilitiesOf,
-  OPTIONS_MAX,
-  PointsMode,
-  type Scoring,
-  basePointsFor as basePointsOf,
-} from '@quiz-dock/contracts';
-import { normalizeAnswer } from '../questions/dto/question-content.schema';
+import { PointsMode, basePointsFor as basePointsOf } from '@quiz-dock/contracts';
+import { RESPONSE } from '../qti/item-xml';
+import { questionItem, responseOf } from '../qti/question-item';
+import { qtiRuntime } from '../qti/qti-runtime';
 import type { AnswerValue, ScoreResult, SnapshotQuestion } from './game.types';
+import { isGraded } from './live-question';
 
 /**
  * Cœur produit : notation d'une réponse (SPECIFICATIONS §5).
@@ -30,34 +26,11 @@ export function gradeAnswer(question: SnapshotQuestion, answer: AnswerValue): bo
   return creditFor(question, answer) === 1;
 }
 
-/**
- * Levenshtein distance, for the `lenient` text scoring: a typo is not a wrong
- * answer. Tolerance: 1 edit up to 5 characters, 2 beyond.
- */
-export function editDistance(a: string, b: string): number {
-  const prev = Array.from({ length: b.length + 1 }, (_, i) => i);
-  for (let i = 1; i <= a.length; i++) {
-    let diag = prev[0];
-    prev[0] = i;
-    for (let j = 1; j <= b.length; j++) {
-      const tmp = prev[j];
-      prev[j] = Math.min(prev[j] + 1, prev[j - 1] + 1, diag + (a[i - 1] === b[j - 1] ? 0 : 1));
-      diag = tmp;
-    }
-  }
-  return prev[b.length];
-}
-export function lenientMatch(normalizedAnswer: string, accepted: string): boolean {
-  const tolerance = accepted.length <= 5 ? 1 : 2;
-  // The distance is at least the gap in length: no need to compute it then.
-  if (Math.abs(normalizedAnswer.length - accepted.length) > tolerance) return false;
-  return editDistance(normalizedAnswer, accepted) <= tolerance;
-}
-
 /** Longest text answer taken in: far beyond any accepted answer (200), short of abuse. */
 export const ANSWER_TEXT_MAX = 1000;
-/** An option id (a ULID), with room to spare. */
-const OPTION_ID_MAX = 64;
+/** Values in one answer, and the length of each (a pair names two choices): far beyond any question's. */
+const ANSWER_VALUES_MAX = 64;
+const ANSWER_NAME_MAX = 256;
 
 const isAnswerText = (v: unknown, max: number): v is string =>
   typeof v === 'string' && v.length <= max && !v.includes('\u0000');
@@ -70,117 +43,62 @@ const isAnswerText = (v: unknown, max: number): v is string =>
 export function isAnswerValue(v: unknown): v is AnswerValue {
   if (typeof v === 'number') return Number.isFinite(v);
   if (Array.isArray(v)) {
-    return v.length <= OPTIONS_MAX && v.every((id) => isAnswerText(id, OPTION_ID_MAX));
+    return v.length <= ANSWER_VALUES_MAX && v.every((id) => isAnswerText(id, ANSWER_NAME_MAX));
   }
   return isAnswerText(v, ANSWER_TEXT_MAX);
 }
 
 /**
- * A grader: the share of the credit an answer earns, 0..1, for an answer mode
- * (SPECIFICATIONS-STEP-MODEL §8: the engine grades through one interface per mode,
- * whoever provides it). It reads the step's capabilities, never its type's name.
- */
-export type Grader = (
-  question: SnapshotQuestion,
-  answer: AnswerValue,
-  capabilities: Capabilities,
-  scoring: Scoring,
-) => number;
-
-/** One option picked, or several when several may be right. */
-const gradePick: Grader = (question, answer, caps, scoring) => {
-  if (!caps.graded) return 0; // a poll gathers opinions, never "correct"
-  if (!caps.severalRight) {
-    if (typeof answer !== 'string') return 0;
-    const picked = question.options.find((o) => o.id === answer);
-    return picked?.isCorrect === true ? 1 : 0;
-  }
-  if (!Array.isArray(answer)) return 0;
-  const selected = new Set(answer);
-  if (selected.size !== answer.length) return 0; // doublons
-  const correct = question.options.filter((o) => o.isCorrect).map((o) => o.id);
-  const right = correct.filter((id) => selected.has(id)).length;
-  const wrong = selected.size - right;
-  if (scoring === 'partial') {
-    // Credit per right tick, each wrong tick cancels one — never below 0.
-    return correct.length === 0 ? 0 : Math.max(0, right - wrong) / correct.length;
-  }
-  // Tout-ou-rien : l'ensemble coché == l'ensemble correct, exactement.
-  return selected.size === correct.length && right === correct.length ? 1 : 0;
-};
-
-/** The options in order. */
-const gradeOrder: Grader = (question, answer, _caps, scoring) => {
-  if (!Array.isArray(answer)) return 0;
-  if (answer.length !== question.options.length) return 0;
-  if (new Set(answer).size !== answer.length) return 0; // doublons
-  const inPlace = answer.filter((optId, i) => {
-    const opt = question.options.find((o) => o.id === optId);
-    return opt?.correctOrderIndex === i;
-  }).length;
-  // `partial`: share of elements at the right position; else all or nothing.
-  if (scoring === 'partial') return answer.length === 0 ? 0 : inPlace / answer.length;
-  return inPlace === answer.length ? 1 : 0;
-};
-
-/** A typed value: a text among the accepted ones, or a number within the tolerance. */
-const gradeInput: Grader = (question, answer, caps, scoring) => {
-  if (caps.inputType === 'text') {
-    if (typeof answer !== 'string') return 0;
-    const normalized = normalizeAnswer(answer);
-    if (question.acceptedAnswersNormalized.includes(normalized)) return 1;
-    if (scoring === 'lenient') {
-      return question.acceptedAnswersNormalized.some((a) => lenientMatch(normalized, a)) ? 1 : 0;
-    }
-    return 0;
-  }
-  if (caps.inputType === 'number') {
-    if (typeof answer !== 'number' || !Number.isFinite(answer)) return 0;
-    if (question.numericValue === null) return 0;
-    const tol = question.numericTolerance ?? 0;
-    return Math.abs(answer - question.numericValue) <= tol ? 1 : 0;
-  }
-  return 0;
-};
-
-/** The graders, by answer mode: open, an extension's mode registers its own. */
-const GRADERS = new Map<string, Grader>([
-  ['pick', gradePick],
-  ['order', gradeOrder],
-  ['input', gradeInput],
-]);
-
-/** Registers the grader of an answer mode; a mode already graded is refused. */
-export function registerGrader(mode: string, grader: Grader): void {
-  if (GRADERS.has(mode)) throw new Error(`answer mode "${mode}" already has a grader`);
-  GRADERS.set(mode, grader);
-}
-
-/** What a question offers, its configuration read (an image choice's several right pictures). */
-const capabilities = (question: SnapshotQuestion) =>
-  capabilitiesOf(question.type, { multiSelect: question.multiSelect });
-
-/**
- * Share of the credit an answer earns, 0..1 (§4). `standard` scoring is
- * all-or-nothing; `partial` (several right options, ordering) counts the right
- * elements; `lenient` (text) tolerates typos. Numeric `closest` is graded at
- * reveal, once every answer is known — here it only tells whether the answer is
- * exact (within the tolerance). A step without an answer mode earns nothing.
+ * Share of the credit an answer earns, 0..1 (§4), graded by the QTI engine on the
+ * question's item (SPECIFICATIONS-ANSWER-MODEL §5): `standard` is all or nothing,
+ * `partial` (several right options, ordering) counts the right elements, `lenient`
+ * (text) tolerates typos. Numeric `closest` is graded at reveal, once every answer is
+ * known — here it only tells whether the answer is exact (within the tolerance). An
+ * answer that does not fit the item, or a step without an interaction, earns nothing.
  */
 export function creditFor(question: SnapshotQuestion, answer: AnswerValue): number {
-  const caps = capabilities(question);
-  const grade = caps.answerMode ? GRADERS.get(caps.answerMode) : undefined;
-  return grade ? grade(question, answer, caps, question.scoring ?? 'standard') : 0;
+  return gradeOf(question, answer)?.credit ?? 0;
+}
+
+/** An answer graded on the question's item; null when it does not fit it. */
+function gradeOf(question: SnapshotQuestion, answer: AnswerValue): { credit: number } | null {
+  const item = question.item ?? questionItem(question);
+  if (!item) return null;
+  const response = question.interaction?.responseId ?? RESPONSE;
+  const result = qtiRuntime.score(item, { [response]: responseOf(question, answer) });
+  return result.accepted ? { credit: result.credit } : null;
 }
 
 /** Numeric `closest`: points are settled at reveal, once every answer is known. */
 export function isDeferred(question: SnapshotQuestion): boolean {
-  return capabilities(question).inputType === 'number' && question.scoring === 'closest';
+  return question.scoring === 'closest' && question.numericValue !== null;
 }
 
 /** Share of the base points by proximity rank (1 = closest); exact answers get everything. */
 export const CLOSEST_RANK_SHARE = [1, 0.75, 0.5, 0.3] as const;
 export const CLOSEST_TAIL_SHARE = 0.1;
+/**
+ * A lone answer has no one to be ranked against: the same steps, by its error relative to
+ * the target (5 % off → 75 %, 10 % → 50 %, 25 % → 30 %), the tail beyond.
+ */
+export const CLOSEST_ALONE_STEPS = [
+  { error: 0.05, share: 0.75 },
+  { error: 0.1, share: 0.5 },
+  { error: 0.25, share: 0.3 },
+] as const;
+
+/**
+ * A number as its decimals say it: 0.8 − 0.7 is 0.1, not 0.10000000000000009. Distances
+ * and their ratios are compared to round bounds, which binary floats miss by a hair.
+ */
+const decimal = (n: number) => Number(n.toPrecision(12));
+
+/** A lone answer's share: by its relative error; a target of 0 has none, only the tail. */
+function aloneShare(distance: number, target: number): number {
+  if (target === 0) return CLOSEST_TAIL_SHARE;
+  const error = decimal(distance / Math.abs(target));
+  return CLOSEST_ALONE_STEPS.find((s) => error <= s.error)?.share ?? CLOSEST_TAIL_SHARE;
+}
 
 export interface ClosestEntry<T> {
   key: T;
@@ -194,8 +112,10 @@ export interface ClosestEntry<T> {
 /**
  * Ranks numeric answers from the closest to the farthest and settles their
  * points: exact (within the tolerance) = full base points; otherwise a share
- * by rank (ties share the rank), 10 % beyond the fourth. No speed bonus —
- * precision is the game. Non-numeric answers are left out (0 point).
+ * by rank (ties share the rank), 10 % beyond the fourth. A lone answer (a solo
+ * game, a room where one answered) is graded by its relative error instead: first
+ * of one is no rank. No speed bonus — precision is the game. Non-numeric answers
+ * are left out (0 point).
  */
 export function rankClosest<T>(
   question: SnapshotQuestion,
@@ -203,7 +123,6 @@ export function rankClosest<T>(
 ): ClosestEntry<T>[] {
   const target = question.numericValue;
   if (target === null) return [];
-  const tol = question.numericTolerance ?? 0;
   const numeric = answers
     .filter(
       (a): a is { key: T; answer: number } =>
@@ -212,14 +131,20 @@ export function rankClosest<T>(
     .map((a) => ({
       key: a.key,
       value: a.answer,
-      distance: Math.abs(a.answer - target),
+      distance: decimal(Math.abs(a.answer - target)),
     }))
     .sort((a, b) => a.distance - b.distance);
   const out: ClosestEntry<T>[] = [];
   numeric.forEach((a, i) => {
     const rank = i > 0 && numeric[i - 1].distance === a.distance ? out[i - 1].rank : i + 1;
-    const exact = a.distance <= tol;
-    const share = exact ? 1 : (CLOSEST_RANK_SHARE[rank - 1] ?? CLOSEST_TAIL_SHARE);
+    // Exact is what the question's item says (within its tolerance): one rule with a
+    // `standard` numeric, graded by the same engine.
+    const exact = creditFor(question, a.value) === 1;
+    const share = exact
+      ? 1
+      : numeric.length === 1
+        ? aloneShare(a.distance, target)
+        : (CLOSEST_RANK_SHARE[rank - 1] ?? CLOSEST_TAIL_SHARE);
     out.push({
       ...a,
       rank,
@@ -303,10 +228,13 @@ export function scoreAnswer(input: ScoreInput): ScoreResult {
     hintPenaltyPct = 0,
     fiftyPenaltyPct = 0,
   } = input;
-  const credit = isLate ? 0 : creditFor(question, answer);
+  const grade = isLate ? { credit: 0 } : gradeOf(question, answer);
+  // A value the question cannot take: not a wrong answer, none at all.
+  if (!grade) return { correct: false, points: 0, newStreak: prevStreak, credit: 0, refused: true };
+  const { credit } = grade;
   const correct = credit === 1;
 
-  const unscored = !capabilities(question).graded || question.basePoints === 0;
+  const unscored = !isGraded(question) || question.basePoints === 0;
   if (unscored) {
     return { correct, points: 0, newStreak: prevStreak, credit };
   }

@@ -1,7 +1,7 @@
 import {
   GameState,
+  type LiveChoice,
   OPTION_ORDER,
-  type PublicOption,
   type QuestionStartPayload,
   type ThemeValues,
 } from '@quiz-dock/contracts';
@@ -26,13 +26,13 @@ const CITIES = ['Ankara', 'Istanbul', 'Izmir', 'Antalya'];
 const PLAYERS = ['Ada', 'Tom', 'Lina', 'Mehmet', 'Zoé', 'Kai', 'Iris'];
 
 /** Four answers in the default order of their colours: the first one right. */
-function sampleOptions(): PublicOption[] {
+function sampleChoices(): LiveChoice[] {
   return CITIES.map((text, i) => ({
     id: `o${i}`,
     text,
     color: OPTION_ORDER[i].color,
     shape: OPTION_ORDER[i].shape,
-  })) as PublicOption[];
+  })) as LiveChoice[];
 }
 
 /**
@@ -59,7 +59,15 @@ export function themePreviewView(
     questionIndex: 2,
     type: 'single_choice',
     prompt: text.prompt,
-    options: sampleOptions(),
+    interaction: {
+      kind: 'choice',
+      responseId: 'RESPONSE',
+      cardinality: 'single',
+      baseType: 'identifier',
+      maxChoices: 1,
+      choices: sampleChoices(),
+      graded: true,
+    },
     timeLimitS: 20,
     startedAt: now,
     endsAt: now + 20_000,
@@ -81,7 +89,10 @@ export function themePreviewView(
         ...base,
         state: GameState.Reveal,
         question,
-        reveal: { correctOptionIds: ['o0'], distribution: { o0: 7, o1: 3, o2: 1, o3: 1 } },
+        reveal: {
+          correct: ['o0'],
+          tally: { answered: 12, right: 7, counts: { o0: 7, o1: 3, o2: 1, o3: 1 } },
+        },
         result: { correct: true, points: 850, totalScore: 2350, rank: 2 },
       };
     case 'podium':
@@ -160,7 +171,7 @@ export function ThemeThumbnail({ theme, className }: { theme: ThemeValues; class
             <Markdown className="text-center text-[2.6em] leading-tight font-bold">
               {t('preview.prompt')}
             </Markdown>
-            <OptionGrid options={sampleOptions()} disabled />
+            <OptionGrid options={sampleChoices()} disabled />
           </div>
         </Surface>
       </LiveTheme>

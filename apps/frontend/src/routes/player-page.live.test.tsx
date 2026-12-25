@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { disconnectGame } from '../game/game-client';
 import { renderApp } from '../test/harness';
+import { interactionOf } from '../test/live';
 
 /**
  * Test d'intégration de la couture **hook réel + `joinSession` réel** : seul le
@@ -89,7 +90,9 @@ describe('PlayerPage (intégration socket réel)', () => {
       questionIndex: 0,
       type: 'single_choice',
       prompt: 'Capitale ?',
-      options: [{ id: 'opt-paris', text: 'Paris', color: 'red', shape: 'triangle' }],
+      interaction: interactionOf('single_choice', [
+        { id: 'opt-paris', text: 'Paris', color: 'red', shape: 'triangle' },
+      ]),
       timeLimitS: 5,
       basePoints: 1000,
       startedAt: Date.now(),
@@ -118,7 +121,9 @@ describe('PlayerPage (intégration socket réel)', () => {
       questionIndex: 0,
       type: 'single_choice',
       prompt: 'Capitale ?',
-      options: [{ id: 'opt-paris', text: 'Paris', color: 'red', shape: 'triangle' }],
+      interaction: interactionOf('single_choice', [
+        { id: 'opt-paris', text: 'Paris', color: 'red', shape: 'triangle' },
+      ]),
       timeLimitS: 5,
       basePoints: 1000,
       startedAt: Date.now(),

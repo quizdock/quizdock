@@ -56,9 +56,10 @@ export function resilienceTests(ctx: GameContext): void {
     const countP = new Promise<{ answered: number; total: number }>((resolve) =>
       player.on('answer:count', (c) => resolve(c as never)),
     );
-    const qStart = new Promise<{ startedAt: number; options: Array<{ id: string; text: string }> }>(
-      (resolve) => player.on('question:start', (q) => resolve(q as never)),
-    );
+    const qStart = new Promise<{
+      startedAt: number;
+      interaction: { choices: Array<{ id: string; text: string }> };
+    }>((resolve) => player.on('question:start', (q) => resolve(q as never)));
 
     host.emit('host:start', { pin });
     const q = await qStart;
@@ -66,7 +67,7 @@ export function resilienceTests(ctx: GameContext): void {
     player.emit('player:submit', {
       pin,
       questionIndex: 0,
-      answer: q.options.find((o) => o.text === 'Paris')!.id,
+      answer: q.interaction.choices.find((o) => o.text === 'Paris')!.id,
     });
 
     // total = connectés joueurs (1), le spectateur n'est pas compté.
@@ -128,9 +129,10 @@ export function resilienceTests(ctx: GameContext): void {
     p1.on('game:state', (s: { state: string }) => {
       if (s.state === 'REVEAL') revealed = true;
     });
-    const qStart = new Promise<{ startedAt: number; options: Array<{ id: string; text: string }> }>(
-      (resolve) => p1.on('question:start', (q) => resolve(q as never)),
-    );
+    const qStart = new Promise<{
+      startedAt: number;
+      interaction: { choices: Array<{ id: string; text: string }> };
+    }>((resolve) => p1.on('question:start', (q) => resolve(q as never)));
 
     host.emit('host:start', { pin });
     const q = await qStart;
@@ -140,7 +142,7 @@ export function resilienceTests(ctx: GameContext): void {
     p1.emit('player:submit', {
       pin,
       questionIndex: 0,
-      answer: q.options.find((o) => o.text === 'Paris')!.id,
+      answer: q.interaction.choices.find((o) => o.text === 'Paris')!.id,
     });
     await settle();
     expect(revealed).toBe(false);
@@ -218,9 +220,10 @@ export function resilienceTests(ctx: GameContext): void {
     p2.on('game:state', (s: { state: string }) => {
       if (s.state === 'REVEAL') revealed = true;
     });
-    const qStart = new Promise<{ startedAt: number; options: Array<{ id: string; text: string }> }>(
-      (resolve) => p1.on('question:start', (q) => resolve(q as never)),
-    );
+    const qStart = new Promise<{
+      startedAt: number;
+      interaction: { choices: Array<{ id: string; text: string }> };
+    }>((resolve) => p1.on('question:start', (q) => resolve(q as never)));
 
     host.emit('host:start', { pin });
     const q = await qStart;
@@ -232,7 +235,7 @@ export function resilienceTests(ctx: GameContext): void {
     p1.emit('player:submit', {
       pin,
       questionIndex: 0,
-      answer: q.options.find((o) => o.text === 'Paris')!.id,
+      answer: q.interaction.choices.find((o) => o.text === 'Paris')!.id,
     });
     await acked;
     p1.disconnect();

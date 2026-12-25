@@ -40,6 +40,9 @@ export function preloadMedia(
   slideImages: string[] = [],
   mutedVideos: string[] = [],
 ): Promise<boolean> {
+  // The Join click's silence is still starting: a new source now would cut it short, and
+  // iOS would not let the element play later. It is a matter of milliseconds.
+  if (starting) return starting.then(() => preloadMedia(media, slideImages, mutedVideos));
   const { visual, audio } = media;
   forgetAllBut([
     ...slideImages,
@@ -94,7 +97,7 @@ function fetchAhead(tag: 'video' | 'audio', url: string): HTMLMediaElement | nul
 /** An element of the pool fetching `url` ahead (a projection's, or a video that plays muted). */
 function fetchPooled(tag: 'video' | 'audio', url: string): HTMLMediaElement {
   let el = pool.get(url);
-  if (!el) {
+  if (!el || el.error) {
     el = create(tag, url);
     pool.set(url, el);
   }
@@ -117,8 +120,16 @@ function playable(el: HTMLMediaElement): Promise<void> {
  */
 const dedicated: Partial<Record<'video' | 'audio', HTMLMediaElement>> = {};
 const inUse = new WeakSet<HTMLMediaElement>();
+/** While the silence of the Join click starts in them (null: not yet, or done). */
+let starting: Promise<void> | null = null;
+/** How long that silence is waited for (ms), whatever the browser makes of it. */
+const STARTING_MS = 1000;
 
-/** A tenth of a second of silence (8 kHz, 8-bit mono WAV): something real to start in the gesture. */
+/**
+ * A tenth of a second of silence (8 kHz, 8-bit mono WAV): something real to start
+ * in the gesture. A blob, not a `data:` URL: the pages' policy (`media-src`)
+ * refuses the latter. Made once a page, so never revoked.
+ */
 function silence(): string {
   const samples = 800;
   const bytes = new Uint8Array(44 + samples);
@@ -138,7 +149,7 @@ function silence(): string {
   ascii(36, 'data');
   view.setUint32(40, samples, true);
   bytes.fill(128, 44); // 8-bit silence sits in the middle
-  return `data:audio/wav;base64,${btoa(String.fromCharCode(...bytes))}`;
+  return URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
 }
 
 /**
@@ -152,27 +163,41 @@ export function mediaElementsClaimed(): boolean {
 
 /** Makes the phone's two elements and starts them on silence. Call it inside the click. */
 export function claimMediaElements(): void {
+  if (mediaElementsClaimed()) return;
   const src = silence();
+  const plays: Promise<void>[] = [];
   for (const tag of ['audio', 'video'] as const) {
     if (dedicated[tag]) continue;
     const el = document.createElement(tag);
     if (el instanceof HTMLVideoElement) el.playsInline = true;
     el.src = src;
-    void el
-      .play()
-      .then(() => el.pause())
-      .catch(() => undefined);
+    plays.push(
+      el
+        .play()
+        // Taken meanwhile by the step on screen (joined during its sound): it plays on.
+        .then(() => (inUse.has(el) ? undefined : el.pause()))
+        .catch(() => undefined),
+    );
     dedicated[tag] = el;
   }
+  starting = Promise.race([
+    Promise.all(plays),
+    new Promise((resolve) => setTimeout(resolve, STARTING_MS)),
+  ]).then(() => {
+    starting = null;
+  });
 }
 
 const absolute = (url: string) => new URL(url, window.location.href).href;
 
-/** Points the phone's free element at `url` (a no-op when it already is); false without one. */
+/**
+ * Points the phone's free element at `url`; false without one. A no-op when it already
+ * is, unless that failed (the network was cut): it is fetched again.
+ */
 function loadInto(tag: 'video' | 'audio', url: string): boolean {
   const own = dedicated[tag];
   if (!own || inUse.has(own)) return false;
-  if (own.src !== absolute(url)) {
+  if (own.src !== absolute(url) || own.error) {
     own.preload = 'auto';
     own.src = url;
     own.load();
@@ -193,7 +218,7 @@ export function takeMedia(
   const ready = pool.get(url);
   pool.delete(url);
   images.delete(url);
-  if (ready && ready.tagName.toLowerCase() === tag) return ready;
+  if (ready && !ready.error && ready.tagName.toLowerCase() === tag) return ready;
   if (muted) return create(tag, url);
   const own = dedicated[tag];
   if (own && loadInto(tag, url)) {

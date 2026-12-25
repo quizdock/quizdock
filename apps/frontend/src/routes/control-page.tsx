@@ -3,7 +3,6 @@ import { RoomVolumeButton } from '../game/room-volume-button';
 import { SimpleDialog } from '../game/media/sound-button';
 import { languageName, supportedLngs } from '../i18n/languages';
 import { appConfig } from '../config';
-import { ImageChoiceGrid, optionLabel } from '../game/image-choice';
 import {
   LobbyCountdown,
   BackToLobbyButton,
@@ -21,6 +20,7 @@ import {
   type OutlineQuestion,
   type OutlineMedia,
   type OutlineSlide,
+  type PlayerPresence,
   type RoomAudioPayload,
   slideSoundMedia,
 } from '@quiz-dock/contracts';
@@ -97,7 +97,6 @@ import {
   ConnectionLost,
   AnswerExplanation,
   LeaderboardList,
-  OptionGrid,
   Podium,
   SlideView,
   timeTone,
@@ -112,14 +111,16 @@ import { LiveThemeAnswers } from '../game/theme';
 import { InAudienceLanguage } from '../i18n/audience-language';
 import { ScaledStage } from '../game/slide-stage';
 import { joinBase, joinHostLabel, joinUrlFor } from '../game/join-url';
+import { DefaultLobbyButton } from '../game/default-lobby-button';
+import { DefaultPresencePicker } from '../game/default-presence-picker';
 import { JoinAddressPicker } from '../game/join-address-picker';
 import { type GameView, type RosterPlayer, useGameSession } from '../game/use-game-session';
 import { ScreenSurface } from './screen-page';
 import { PageLoading } from '@/components/ui/loading';
 import { CheckboxField } from '@/components/ui/checkbox-field';
 import { useHotkeys } from 'react-hotkeys-hook';
-import { capsOf } from '@/steps/step-caps';
-import { RoomReveal } from '../game/answer-modes';
+import { choiceLabel, foundBy, rightChoices } from '../game/interaction';
+import { Answers, RoomReveal } from '../interactions/screens';
 import { formatSeconds } from '@/lib/format';
 
 /** Boutons d'ajustement du chrono (§8) : retire/ajoute des secondes en direct. */
@@ -220,6 +221,7 @@ function HostConsole({
     personalTracking?: boolean;
     pickOwnName?: boolean;
     audienceLanguage?: string;
+    defaultPresence?: PlayerPresence;
   }) => socket?.emit('host:options', { pin, ...opts });
   // Le nom affiché ne peut venir d'un compte qu'en mode OIDC (RG-15).
   const authMode = getAuthMode();
@@ -492,7 +494,13 @@ function HostConsole({
   // In the lobby, the invitation fills the stage's 16:9 frame; the settings follow under it.
   const inviteFrame = (
     <div className="flex aspect-video shrink-0 items-center justify-center rounded-xl border p-5 max-md:-mx-3 max-md:rounded-none max-md:border-x-0">
-      {invite}
+      <div className="flex flex-col gap-2">
+        {invite}
+        <DefaultPresencePicker
+          value={view.defaultPresence}
+          onChange={(defaultPresence) => setOptions({ defaultPresence })}
+        />
+      </div>
     </div>
   );
 
@@ -930,7 +938,18 @@ function HostConsole({
             invitation above stays in view, the console itself does not scroll. */}
         <section className="flex flex-col gap-3 lg:min-h-48 lg:flex-1">
           <div>
-            <SectionTitle>{t('control.beforeStarting')}</SectionTitle>
+            <div className="flex items-center justify-between gap-2">
+              <SectionTitle>{t('control.beforeStarting')}</SectionTitle>
+              <DefaultLobbyButton
+                current={{
+                  defaultPresence: view.defaultPresence,
+                  audienceLanguage: view.roomLanguage,
+                  motion: view.motion ?? appConfig.liveMotion !== false,
+                  // Only where the choice exists: elsewhere, what was kept of it stays.
+                  ...(authMode === 'oidc' && !openAccess ? { pickOwnName: view.pickOwnName } : {}),
+                }}
+              />
+            </div>
             <p className="text-muted-foreground text-sm">{t('control.beforeStartingHint')}</p>
           </div>
           <div className="flex flex-col gap-3 lg:min-h-0 lg:flex-1 lg:basis-0 lg:overflow-y-auto">
@@ -1136,11 +1155,7 @@ function HostConsole({
   } else if ((state === 'REVEAL' || state === 'LEADERBOARD') && view.question) {
     const question = view.question;
     const reveal = view.reveal;
-    const correct = reveal?.correctOptionIds ?? [];
-    const found = reveal ? correct.reduce((sum, id) => sum + (reveal.distribution[id] ?? 0), 0) : 0;
-    const answeredTotal = reveal
-      ? Object.values(reveal.distribution).reduce((a, b) => a + b, 0)
-      : 0;
+    const found = foundBy(question, reveal);
     // Looking back, the projection shows the live step, not this one: the console draws it.
     previewed = roomy && !reviewing;
     const picture = answerPicture(question);
@@ -1188,14 +1203,12 @@ function HostConsole({
     status = reviewing
       ? t('control.statusLookingBack')
       : (autoStatus ??
-        (correct.length && answeredTotal
-          ? t('control.statusFound', { count: found, total: answeredTotal })
-          : null));
+        (found ? t('control.statusFound', { count: found.right, total: found.answered }) : null));
     // The quiz's standings come next (#198), as the server has it: not after the last
     // question nor after a poll.
     const standingsNext =
       state === 'REVEAL' &&
-      capsOf(question).graded &&
+      question.interaction.graded &&
       question.basePoints > 0 &&
       question.questionIndex + 1 < view.totalQuestions;
     primary = reviewing ? (
@@ -1220,13 +1233,14 @@ function HostConsole({
       : timeTone(timePct / 100, view.paused);
     const answeredPct = totalPlayers > 0 ? (answered / totalPlayers) * 100 : 0;
     // The answer key, for the host only (the outline carries it; never sent to players).
-    const correctIds = view.outline.find((q) => q.index === view.questionIndex)?.correctOptionIds;
+    const correct = view.outline.find((q) => q.index === view.questionIndex)?.correct;
+    const correctIds = view.question ? rightChoices(view.question.interaction, correct) : [];
     // Struck by the 50:50 once it is out, as the room sees them.
     const fiftyStruck =
       view.fifty && view.fifty.questionIndex === view.question?.questionIndex
         ? view.fifty.struck
         : undefined;
-    const key = (view.question?.options ?? []).filter((o) => correctIds?.includes(o.id));
+    const key = (view.question?.interaction.choices ?? []).filter((c) => correctIds.includes(c.id));
     previewed = roomy;
     centre = (
       <article className="flex flex-col gap-4 md:min-h-0 md:flex-1 md:gap-3">
@@ -1292,22 +1306,14 @@ function HostConsole({
               {view.question?.prompt}
             </Markdown>
             <LiveThemeAnswers theme={view.theme}>
-              {view.question && capsOf(view.question).mediaOptions ? (
-                <ImageChoiceGrid
-                  options={view.question.options ?? []}
-                  highlightIds={correctIds}
-                  struckIds={fiftyStruck}
-                  className="max-w-xl"
-                />
-              ) : view.question?.options?.length ? (
-                <OptionGrid
-                  options={view.question.options}
+              {view.question ? (
+                <Answers
+                  question={view.question}
+                  surface="console"
                   highlightIds={correctIds}
                   struckIds={fiftyStruck}
                 />
-              ) : (
-                <p className="text-muted-foreground text-sm">{t('control.freeAnswer')}</p>
-              )}
+              ) : null}
             </LiveThemeAnswers>
           </>
         )}
@@ -1315,7 +1321,7 @@ function HostConsole({
           <p className="text-sm">
             <span className="text-muted-foreground">{t('control.answerKey')}</span>{' '}
             <span className="text-success-text font-semibold">
-              {key.map((o) => optionLabel(o)).join(' · ')}
+              {key.map((c) => choiceLabel(c)).join(' · ')}
             </span>
           </p>
         ) : null}

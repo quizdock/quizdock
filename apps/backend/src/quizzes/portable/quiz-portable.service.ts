@@ -28,27 +28,13 @@ import { mediaUrl } from '../../media/media.config';
 import { type ThemeExport, ThemePortableService } from '../../themes/theme-portable.service';
 import { ThemesService } from '../../themes/themes.service';
 
+import { EXT_BY_MIME, MIME_BY_EXT } from './media-types';
 import { kahootSpreadsheet, type KahootImportReport } from './kahoot-spreadsheet';
+import { qtiPackage, type QtiImportReport } from './qti-package';
 
 export { slugify };
 
 const MANIFEST = 'quiz.json';
-
-/** Media types a bundle may carry, by file extension (the zip has no mime). */
-const MIME_BY_EXT: Record<string, string> = {
-  png: 'image/png',
-  jpg: 'image/jpeg',
-  jpeg: 'image/jpeg',
-  gif: 'image/gif',
-  webp: 'image/webp',
-  avif: 'image/avif',
-  mp4: 'video/mp4',
-  mp3: 'audio/mpeg',
-  m4a: 'audio/mp4',
-};
-/** Reverse map; the first extension listed for a mime wins (`jpg` over `jpeg`). */
-const EXT_BY_MIME: Record<string, string> = {};
-for (const [ext, mime] of Object.entries(MIME_BY_EXT)) EXT_BY_MIME[mime] ??= ext;
 
 export interface BundleFile {
   buffer: Buffer;
@@ -138,13 +124,18 @@ export class QuizPortableService {
     return { filename: `${slugOf(quiz)}.quizdock.zip`, zip };
   }
 
-  /** Imports a zip bundle or a bare `quiz.json`, as a new draft of `ownerId`. */
+  /**
+   * Imports a zip bundle or a bare `quiz.json`, a Kahoot sheet, a QTI package or item, as
+   * a new draft of `ownerId`.
+   */
   async importBundle(
     ownerId: string,
     file: BundleFile | undefined,
     /** The application's own bundle (a sample): its media are taken on a demo too. */
     options: { seeding?: boolean } = {},
-  ): Promise<Quiz & { importReport?: KahootImportReport; importWarnings?: string[] }> {
+  ): Promise<
+    Quiz & { importReport?: KahootImportReport | QtiImportReport; importWarnings?: string[] }
+  > {
     if (!file) throw new BadRequestException('import.file_missing');
     // The same file again: the copy its owner already has, unless they changed it since.
     const sha256 = createHash('sha256').update(file.buffer).digest('hex');
@@ -153,11 +144,13 @@ export class QuizPortableService {
       if (already) return already;
     }
     const kahoot = kahootSpreadsheet(file.buffer, file.originalname);
-    const unpacked = kahoot
-      ? { manifest: '', files: {} as Record<string, Uint8Array> }
-      : this.unpack(file);
+    const qti = kahoot
+      ? null
+      : await qtiPackage(file.buffer, file.originalname, archiveLimits(this.media.maxUploadBytes));
+    const unpacked = kahoot || qti ? { manifest: '', files: qti?.files ?? {} } : this.unpack(file);
     const { files } = unpacked;
-    const bundle = kahoot?.bundle ?? this.parseManifest(unpacked.manifest);
+    let bundle = kahoot?.bundle ?? qti?.bundle() ?? this.parseManifest(unpacked.manifest);
+    const refused = new Set<string>();
 
     // Media first: everything referenced must be in the zip and of a known type.
     const idByPath = new Map<string, string>();
@@ -188,6 +181,11 @@ export class QuizPortableService {
         );
       } catch (err) {
         if (err instanceof BadRequestException || err instanceof PayloadTooLargeException) {
+          // Another tool's picture: its question is left out, the others come in.
+          if (qti) {
+            refused.add(path);
+            continue;
+          }
           throw new BadRequestException({ code: 'import.media_unsupported', params: { path } });
         }
         throw err;
@@ -198,6 +196,11 @@ export class QuizPortableService {
       if (meta?.credit) await this.media.setCredit(ownerId, uploaded.mediaId, meta.credit);
       idByPath.set(path, uploaded.mediaId);
       kindByPath.set(path, uploaded.kind);
+    }
+
+    if (qti && refused.size > 0) {
+      qti.withoutMedia(refused);
+      bundle = qti.bundle();
     }
 
     let imported;
@@ -218,6 +221,7 @@ export class QuizPortableService {
       warnings: [],
     };
 
+    const questionIds: string[] = [];
     const result = await this.prisma.$transaction(async (tx) => {
       const quiz = await tx.quiz.create({
         data: {
@@ -267,12 +271,16 @@ export class QuizPortableService {
       ];
       // One by one: a step's nested answers and elements are created with it.
       for (const [orderIndex, item] of sequence.entries()) {
+        const step =
+          'question' in item
+            ? questionStepCreate(item.question, orderIndex, questionMediaIds(item.question))
+            : slideStepCreate(item.slide, orderIndex);
+        // A question is given its id here, a slide gets its own from the database.
+        if ('id' in step) questionIds.push(step.id);
         await tx.step.create({
           data: {
             quizId: quiz.id,
-            ...('question' in item
-              ? questionStepCreate(item.question, orderIndex, questionMediaIds(item.question))
-              : slideStepCreate(item.slide, orderIndex)),
+            ...step,
             // Its layout (version 11), kept as written.
             ...(item.layout ? { layout: item.layout } : {}),
           },
@@ -291,6 +299,7 @@ export class QuizPortableService {
       ...result,
       ...origin,
       ...(kahoot ? { importReport: kahoot.report } : {}),
+      ...(qti ? { importReport: qti.report(questionIds) } : {}),
       ...(theme.warnings.length ? { importWarnings: theme.warnings } : {}),
     };
   }

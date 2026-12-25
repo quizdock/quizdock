@@ -16,7 +16,7 @@ import {
   type ImportedQuiz,
   toBundle,
 } from './quiz-bundle';
-import { BUNDLE_VERSION, quizBundleSchema } from './quiz-bundle.schema';
+import { quizBundleSchema } from './quiz-bundle.schema';
 import { beyondItems, bundleOf, itemsBundleOf, parseBundle, toStepBundle } from './step-bundle';
 import { anyBundleSchema, type StepBundleItem, stepBundleSchema } from './step-bundle.schema';
 
@@ -259,7 +259,7 @@ describe('the bundle written as steps (version 11)', () => {
 
   it('writes a slide as a step: its blocks, its media as elements, its place in the order', () => {
     const bundle = eleven();
-    expect(bundle.version).toBe(BUNDLE_VERSION);
+    expect(bundle.version).toBe(11);
     expect(bundle.steps.map((s) => s.type)).toEqual([
       'slide',
       'slide',
@@ -355,7 +355,7 @@ describe('the version an export needs', () => {
           : step,
     );
     const bundle = bundleOf(exportable(rows), pathFor, meta);
-    expect(bundle.version).toBe(BUNDLE_VERSION);
+    expect(bundle.version).toBe(11);
     const imported = read(bundle);
     expect(imported.slides.map((s) => s.layout)).toEqual(['mediaRight', undefined, undefined]);
     expect(imported.questionLayouts).toEqual([null, 'question', null]);
@@ -383,7 +383,7 @@ describe('the version an export needs', () => {
       i === 2 ? { ...step, elements: [...step.elements, spark] } : step,
     );
     const bundle = bundleOf(exportable(rows), pathFor, meta);
-    expect(bundle.version).toBe(BUNDLE_VERSION);
+    expect(bundle.version).toBe(11);
     expect('steps' in bundle && bundle.steps[2].elements?.at(-1)).toEqual({
       kind: 'acme.spark',
       data: { speed: 2 },
@@ -391,6 +391,47 @@ describe('the version an export needs', () => {
     });
     expect(collectMediaIds(exportable())).not.toContain(FILES['media/spark.webp']);
     expect(collectMediaIds(exportable(rows))).toContain(FILES['media/spark.webp']);
+  });
+
+  it('a match takes version 12, as an item or as a step, both its sides with it', () => {
+    const pairs = [
+      ['France', 'Paris'],
+      ['Italy', 'Rome'],
+    ];
+    const rows = steps.map((step, i) =>
+      i === 3
+        ? {
+            ...step,
+            type: 'matching',
+            config: { timeLimitS: 45, pointsMode: 'standard', scoring: 'partial' },
+            elements: [],
+            acceptedAnswers: [],
+            options: pairs.map(([text, match], j) => ({
+              ...steps.flatMap((s) => s.options)[j],
+              orderIndex: j,
+              text,
+              fields: { match },
+              place: j,
+              mediaId: null,
+              alt: null,
+              isCorrect: false,
+              correctOrderIndex: null,
+              struck: false,
+            })),
+          }
+        : step,
+    );
+    const laid = rows.map((step, i) => (i === 3 ? { ...step, layout: 'question' } : step));
+    for (const [list, form] of [
+      [rows, 'items'],
+      [laid, 'steps'],
+    ] as const) {
+      const bundle = JSON.parse(JSON.stringify(bundleOf(exportable(list), pathFor, meta)));
+      expect(bundle).toMatchObject({ version: 12, [form]: expect.any(Array) });
+      const question = read(bundle).questions.find((q) => q.type === 'matching')!;
+      expect(question.scoring).toBe('partial');
+      expect(question.options.map((o) => [o.text, o.fields?.match])).toEqual(pairs);
+    }
   });
 
   it('a quiz given without its stored steps is written as its questions and slides', () => {
@@ -492,11 +533,12 @@ describe('a manifest of any version', () => {
   it('one written as items is read as it always was', () => {
     expect(parseBundle(ITEMS)).toEqual(quizBundleSchema.safeParse(ITEMS));
     expect(parseBundle({ ...ITEMS, version: undefined }).success).toBe(true);
-    expect(parseBundle({ ...ITEMS, version: 12 }).success).toBe(false);
+    expect(parseBundle({ ...ITEMS, version: 12 })).toMatchObject({ success: true });
+    expect(parseBundle({ ...ITEMS, version: 13 }).success).toBe(false);
     expect(parseBundle(null).success).toBe(false);
   });
 
-  it('the items format stops at version 10', () => {
+  it('the items format skips version 11, the steps’ own', () => {
     expect(quizBundleSchema.safeParse({ ...ITEMS, version: 11 }).success).toBe(false);
   });
 
@@ -510,6 +552,7 @@ describe('a manifest of any version', () => {
       ['a type of later', manifestOf(choice({ type: 'acme.hotspot' }))],
       ['no steps', { ...manifestOf(), steps: undefined }],
       ['items under version 11', { ...ITEMS, version: 11 }],
+      ['steps under version 12', { ...manifestOf(choice()), version: 12 }],
       ['steps under version 10', { ...manifestOf(choice()), version: 10 }],
       ['a step without a type', manifestOf({ prompt: 'Hi' } as StepBundleItem)],
       [
@@ -527,6 +570,7 @@ describe('a manifest of any version', () => {
       true,
       false,
       false,
+      true,
       false,
       false,
       false,

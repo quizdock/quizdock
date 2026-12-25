@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { CommunityPreviewDtoQuestionsItemOptionsItemColor } from './communityPreviewDtoQuestionsItemOptionsItemColor';
+import type { CommunityPreviewDtoQuestionsItemOptionsItemFields } from './communityPreviewDtoQuestionsItemOptionsItemFields';
 import type { CommunityPreviewDtoQuestionsItemOptionsItemShape } from './communityPreviewDtoQuestionsItemOptionsItemShape';
 
 export type CommunityPreviewDtoQuestionsItemOptionsItem = {
@@ -30,5 +31,6 @@ export type CommunityPreviewDtoQuestionsItemOptionsItem = {
      * @nullable
      */
   correctOrderIndex: number | null;
+  fields: CommunityPreviewDtoQuestionsItemOptionsItemFields;
   struck: boolean;
 };

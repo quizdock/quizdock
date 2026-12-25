@@ -252,5 +252,6 @@ Each lot is a branch merged into `dev` once green, the screens unchanged until l
 
 ## 11. Open questions
 
-- Where third-party code may run: the browsers only, or the server too (grading an answer mode of its own). Not to
+- Where third-party code may run: the browsers only, or the server too (grading an answer mode of its own). Proposed
+  answer, grading on the server by a QTI 3 engine, third-party interactions in the browsers: [SPECIFICATIONS-ANSWER-MODEL.md](./SPECIFICATIONS-ANSWER-MODEL.md) (draft). Not to
   be settled in haste; nothing in the lots may close either way.

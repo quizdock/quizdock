@@ -15,7 +15,7 @@ them all again, with the animated GIF, on a stack of their own (`tools/screensho
 | | |
 |---|---|
 | <picture><source media="(prefers-color-scheme: dark)" srcset="my-quizzes.dark.png" /><img src="my-quizzes.png" alt="My quizzes" /></picture><br /><sub><b>My quizzes</b> — search, filter, import / export, one click to present</sub> | <picture><source media="(prefers-color-scheme: dark)" srcset="templates.dark.png" /><img src="templates.png" alt="Templates" /></picture><br /><sub><b>Store</b> — quizzes offered on the instance, the samples among them; take an independent copy</sub> |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="editor.dark.png" /><img src="editor.png" alt="Quiz builder" /></picture><br /><sub><b>Quiz builder</b> — a question and its picture; 8 question types, video &amp; audio, slides</sub> | <picture><source media="(prefers-color-scheme: dark)" srcset="editor-image-choice.dark.png" /><img src="editor-image-choice.png" alt="Image choice in the builder" /></picture><br /><sub><b>Image choice</b> — pictures as the answers, each with its alternative text</sub> |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="editor.dark.png" /><img src="editor.png" alt="Quiz builder" /></picture><br /><sub><b>Quiz builder</b> — a question and its picture; 9 question types, video &amp; audio, slides</sub> | <picture><source media="(prefers-color-scheme: dark)" srcset="editor-image-choice.dark.png" /><img src="editor-image-choice.png" alt="Image choice in the builder" /></picture><br /><sub><b>Image choice</b> — pictures as the answers, each with its alternative text</sub> |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="editor-slide.dark.png" /><img src="editor-slide.png" alt="Slide in the builder" /></picture><br /><sub><b>Slides</b> — blocks, a background, a picture, previewed as they will show</sub> | <picture><source media="(prefers-color-scheme: dark)" srcset="media-library.dark.png" /><img src="media-library.png" alt="My media" /></picture><br /><sub><b>My media</b> — reuse what you uploaded, with sizes and usages; links to free libraries</sub> |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="editor-timeline.dark.png" /><img src="editor-timeline.png" alt="Timeline in the builder" /></picture><br /><sub><b>Timeline</b> — a question's audio and explanation, drawn to scale</sub> | <picture><source media="(prefers-color-scheme: dark)" srcset="editor-hint.dark.png" /><img src="editor-hint.png" alt="Hint in the builder" /></picture><br /><sub><b>Hint</b> — its text or media, when it comes and what it costs</sub> |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="editor-slide-layouts.dark.png" /><img src="editor-slide-layouts.png" alt="Slide layouts" /></picture><br /><sub><b>Slide layouts</b> — ready-made arrangements, the media placed against the text</sub> | <picture><source media="(prefers-color-scheme: dark)" srcset="editor-slide-variables.dark.png" /><img src="editor-slide-variables.png" alt="Slide variables" /></picture><br /><sub><b>Variables</b> — the quiz's and the lobby's, filled wherever the text shows</sub> |
@@ -36,7 +36,8 @@ them all again, with the animated GIF, on a stack of their own (`tools/screensho
 
 ## Every question type and slide
 
-As the big screen shows them, during the question and at the reveal.
+As the big screen shows them, during the question and at the reveal (matching is not
+pictured).
 
 | | |
 |---|---|

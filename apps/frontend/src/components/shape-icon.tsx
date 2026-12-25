@@ -31,7 +31,7 @@ const GLYPHS: Record<string, string> = {
 };
 
 /** The slot of an option known only by its shape: the colour it is paired with. */
-const slotOfShape = (shape: string) => OPTION_ORDER.find((p) => p.shape === shape)?.color;
+const slotOfShape = (shape?: string) => OPTION_ORDER.find((p) => p.shape === shape)?.color;
 
 /**
  * The mark of an answer, sized by the text around it (1em). `slot`: the option's colour,
@@ -45,7 +45,8 @@ export function ShapeIcon({
   index,
   className,
 }: {
-  shape: string;
+  /** Absent for a choice of an interaction without tiles. */
+  shape?: string;
   slot?: string;
   index?: number;
   className?: string;

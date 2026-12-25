@@ -76,7 +76,7 @@ Zones whose props are already contract payloads only (with translations, theme a
 
 | Zone | Component | Data |
 |---|---|---|
-| Answer revealed, room screens | `RoomReveal` (`game/answer-modes.tsx`) | `QuestionStartPayload`, `QuestionRevealPayload`, the surface |
+| Answer revealed, room screens | `RoomReveal` (`game/live-interactions.tsx`) | `QuestionStartPayload`, `QuestionRevealPayload`, the surface |
 | Answer revealed, phone | `PhoneReveal` | the same, and the participant's answer |
 | Leaderboard | `StandingsBoard`, `LeaderboardList` | `LeaderboardRow[]` |
 | Podium | `Podium` | `LeaderboardRow[]` |
@@ -90,14 +90,14 @@ everything on the console.
 
 ### 3.2 The registries
 
-Lot 6 of the step model left one registry per thing an answer mode or an element kind brings. Four have a
-`register…` function that refuses a duplicate (`registerAnswerModeLive`, `registerAnswerModeModel`,
-`registerAnswerModeEditor`, `registerElementKindUi`); none is called outside its tests. `question-element-editors`
-is a static literal. Two guard tests refuse a mode's or a kind's name tested outside the registries. The contracts
+Lot 6 of the step model left one registry per thing an interaction or an element kind brings. Four have a
+`register…` function that refuses a duplicate (`registerInteractionLive`, `registerInteractionModel`,
+`registerInteractionEditor`, `registerElementKindUi`); none is called outside its tests. `question-element-editors`
+is a static literal. Two guard tests refuse an interaction's or a kind's name tested outside the registries. The contracts
 hold open registries with namespaced identifiers (`vendor.name`) for step types, element kinds and layouts.
 
-The registries are keyed by answer mode and hold React components: they answer "how does this mode play", not "which
-display did this room choose". A slot is a different axis; §5 adds it beside them.
+The registries are keyed by QTI interaction and hold React components:
+they answer "how does this play", not "which display did this room choose". A slot is a different axis; §5 adds it beside them.
 
 ### 3.3 What reaches a display
 
@@ -157,7 +157,7 @@ bar-chart.quizdock-plugin/
     {
       "slot": "screen.reveal.answers",
       "element": "alice-bar-chart",
-      "answerModes": ["pick"],
+      "interactions": ["choice"],
       "label": { "en": "Vertical bar chart", "fr": "Histogramme vertical" }
     }
   ]
@@ -167,7 +167,7 @@ bar-chart.quizdock-plugin/
 - `id` is namespaced as the registries' identifiers are (`vendor.name`); `quizdock.*` is QuizDock's.
 - `api` is the plugin API version the plugin was written for (§6).
 - `element` must start with the vendor (`alice-…`), so two plugins never define the same tag.
-- `answerModes` narrows a display to the modes it draws; for another mode the built-in shows.
+- `interactions` narrows a display to the QTI interactions it draws; for another one the built-in shows.
 - The manifest is declarative and checked by a JSON Schema published in `schema/` beside the bundle's, so the store's
   action and an instance check it the same way.
 
@@ -197,14 +197,14 @@ The plugin brings its own texts, keyed by `env.locale`; they are not in Weblate.
 A slot is a named zone of one screen, with a data type from the contracts and a registry of displays. The catalogue
 is public and versioned with the API. It opens one slot at a time, each tested on its screen.
 
-Each slot's registry holds QuizDock's own display first (`quizdock.standard`, per answer mode where the slot is
-dispatched by mode), then the displays of the enabled plugins. The host's list for a slot shows them alike,
+Each slot's registry holds QuizDock's own display first (`quizdock.standard`, per interaction kind where the slot
+is dispatched by kind), then the displays of the enabled plugins. The host's list for a slot shows them alike,
 *Standard* being the default and the fallback. A zone becomes a slot the day its built-in is registered this way;
 the zones tied to internal state are converted only when a plugin needs them.
 
 | Slot | Screen | Data | State today | Opens |
 |---|---|---|---|---|
-| `screen.reveal.answers` | Projection | `{ question, reveal }` | Contract data; dispatched by answer mode | First (lot 1) |
+| `screen.reveal.answers` | Projection | `{ question, reveal }` | Contract data; dispatched by interaction kind | First (lot 1) |
 | `screen.leaderboard` | Projection | `{ rows, max }` | Contract data | Lot 6 |
 | `screen.podium` | Projection | `{ rows }` | Contract data | Lot 6 |
 | `phone.reveal.answers` | Phone | `{ question, reveal, yourAnswer }` | Contract data | Lot 6 |
@@ -282,12 +282,12 @@ space. It adds `projected-choice.tsx` (105 lines), a flag on the answer-mode reg
 `OptionGrid`, and changes the UI system's rule that greys wrong answers: 207 lines added across six files of the
 core, for every instance.
 
-**What it reads.** `question.options` (id, text, colour, shape), `reveal.distribution`, `reveal.correctOptionIds`;
+**What it reads.** `question.interaction.choices` (id, text, colour, shape), `reveal.tally.counts`, `reveal.correct`;
 the theme's colours and markers (`ShapeIcon`); the motion level and timings; the room left by its neighbours.
 
 **As a plugin.** One folder, nothing in the core:
 
-- `plugin.json`: the manifest of §4.2, slot `screen.reveal.answers`, answer mode `pick`.
+- `plugin.json`: the manifest of §4.2, slot `screen.reveal.answers`, interaction `choice`.
 - `main.js`: an element `alice-bar-chart` that, on `data`, draws the bars and the tiles under them.
 
 | Need in the pull request | Met by |
@@ -298,7 +298,7 @@ the theme's colours and markers (`ShapeIcon`); the motion level and timings; the
 | Bars rise only when motion is on | `env.motion`, the timing variables |
 | Gauges when there is a picture or no room | `qd-decline`: the built-in takes the zone back |
 | Tiles kept in colour under the chart | The plugin draws its own tiles: the slot is the whole answers zone |
-| Not on picture choices, console, phone | `answerModes`, and the slot being the projection's |
+| Not on picture choices, console, phone | `qd-decline` when the choices are pictures, and the slot being the projection's |
 
 The open design question of the pull request (grey or coloured wrong answers) disappears: the built-in keeps the UI
 system's rule, the plugin makes its own choice.

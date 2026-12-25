@@ -84,6 +84,7 @@ describe('GameService: the hashes of a new session (integration)', () => {
       pickOwnName: '1',
       participantAccess: 'account',
       joinLocked: '0',
+      defaultPresence: 'room',
       motion: '1',
       audienceLanguage: '',
       joinBaseUrl: '',
@@ -132,6 +133,50 @@ describe('GameService: the hashes of a new session (integration)', () => {
         (p) => p.source.kind,
       ),
     ).toEqual(Array(6).fill('none'));
+  });
+
+  it('opens with what the host keeps for their lobbies; a solo game does not', async () => {
+    const lobby = { defaultPresence: 'remote', audienceLanguage: 'tr', motion: false };
+    await prisma.user.update({ where: { id: ownerId }, data: { preferences: { lobby } } });
+    try {
+      const { pin } = await game.createSession(ownerId, { quizId });
+      pins.push(pin);
+      expect(await game.getRoom(pin)).toMatchObject(lobby);
+      // The join form has it ticked ahead.
+      expect(await game.peek(pin)).toMatchObject({ defaultPresence: 'remote' });
+
+      const solo = await game.createSession(ownerId, { quizId, solo: true });
+      pins.push(solo.pin);
+      expect(await game.getRoom(solo.pin)).toMatchObject({
+        defaultPresence: 'room',
+        audienceLanguage: '',
+        motion: true,
+      });
+    } finally {
+      await prisma.user.update({ where: { id: ownerId }, data: { preferences: {} } });
+    }
+  });
+
+  it('under accounts, the name picked by participants is kept too', async () => {
+    const mode = process.env.AUTH_MODE;
+    process.env.AUTH_MODE = 'oidc';
+    try {
+      const names = async () => {
+        const { pin } = await game.createSession(ownerId, { quizId });
+        pins.push(pin);
+        return (await game.getRoom(pin))!.pickOwnName;
+      };
+      expect(await names()).toBe(false);
+      await prisma.user.update({
+        where: { id: ownerId },
+        data: { preferences: { lobby: { pickOwnName: true } } },
+      });
+      expect(await names()).toBe(true);
+    } finally {
+      if (mode === undefined) delete process.env.AUTH_MODE;
+      else process.env.AUTH_MODE = mode;
+      await prisma.user.update({ where: { id: ownerId }, data: { preferences: {} } });
+    }
   });
 
   it('tells a player what joining asks, in one read of the room and its game', async () => {

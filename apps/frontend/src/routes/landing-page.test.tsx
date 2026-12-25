@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { configureDemo, configureStandalone } from '../config';
 import { mockApi, renderApp } from '../test/harness';
@@ -36,7 +36,8 @@ describe('LandingPage — demo limitations', () => {
     configureDemo({ user: 'demo_user' });
     mockApi([]);
     renderApp('/');
-    expect(await screen.findByText(/Ce que cette démo ne fait pas/i)).toBeInTheDocument();
+    // One line in the footer, the whole of it on a click.
+    fireEvent.click(await screen.findByRole('button', { name: 'Ce que cette démo ne fait pas' }));
     expect(screen.getByText(/chaque visiteur est demo_user/i)).toBeInTheDocument();
     // The three samples the backend puts back in the shared bank at each reset.
     expect(screen.getByText(/quiz d’exemple, un par pays/i)).toBeInTheDocument();
@@ -58,7 +59,8 @@ describe('LandingPage — demo limitations', () => {
     configureStandalone(true);
     mockApi([]);
     renderApp('/');
-    expect(await screen.findByText(/Image tout-en-un/i)).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: 'Ce que cette démo ne fait pas' }));
+    expect(screen.getByText(/Image tout-en-un/i)).toBeInTheDocument();
   });
 });
 
@@ -74,13 +76,15 @@ describe('LandingPage — the PIN', () => {
     expect(screen.getByText('Vérifié dès le 6ᵉ chiffre.')).toBeInTheDocument();
   });
 
-  it('offers the host area to one who is not signed in', async () => {
+  it('offers the hosts their way in from the header, never under the lists', async () => {
     mockApi([]);
     renderApp('/');
-    expect(await screen.findByRole('link', { name: 'Se connecter' })).toHaveAttribute(
+    const header = await screen.findByRole('banner');
+    expect(within(header).getByRole('link', { name: /Se connecter/ })).toHaveAttribute(
       'href',
       '/login',
     );
+    expect(screen.getAllByRole('link', { name: /Se connecter/ })).toHaveLength(1);
   });
 });
 
@@ -137,7 +141,8 @@ describe('LandingPage — feedback', () => {
   it('invites bug reports, feature ideas, translation fixes on Weblate and questions, and a star', async () => {
     mockApi([]);
     renderApp('/');
-    const bug = await screen.findByRole('link', { name: 'Signaler un bug' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Retours' }));
+    const bug = screen.getByRole('link', { name: 'Signaler un bug' });
     expect(bug.getAttribute('href')).toMatch(
       /^https:\/\/github\.com\/quizdock\/quizdock\/issues\/new\?template=bug\.yml&version=/,
     );

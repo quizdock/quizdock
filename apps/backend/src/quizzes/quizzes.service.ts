@@ -5,10 +5,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma, type Quiz, QuizStatus, SessionStatus } from '@prisma/client';
-import { SETTINGS } from '@quiz-dock/contracts';
+import { SETTINGS, capabilitiesOf } from '@quiz-dock/contracts';
 import { isManager, type RoleSet } from '../auth/roles';
 import { livePinOf } from '../game/game.keys';
-import { type ArchivedOption, readArchivedSnapshot } from '../game/snapshot-version';
+import { type ArchivedQuestion, readArchivedSnapshot } from '../game/snapshot-version';
 import { MediaService } from '../media/media.service';
 import { assertAssets, expectImage } from '../media/assert-assets';
 import { PrismaService } from '../prisma/prisma.service';
@@ -16,7 +16,7 @@ import { questionMediaHeld, storedQuestionIssues } from '../questions/question-d
 import { slideIssues } from '../slides/dto/slide-content.schema';
 import { toQuestionOutput } from '../questions/questions.service';
 import { toSlideOutput } from '../slides/slides.service';
-import { quizSteps, STEP_INCLUDE } from '../steps/step-rows';
+import { loadStepRows, quizSteps } from '../steps/step-rows';
 import { copiedStep } from '../steps/step-writes';
 import { RedisService } from '../redis/redis.service';
 import { slideMediaIds } from '../slides/slide-media';
@@ -435,11 +435,7 @@ export class QuizzesService {
     if (!src) {
       throw new NotFoundException('quiz.not_found');
     }
-    const steps = await this.prisma.step.findMany({
-      where: { quizId: id },
-      orderBy: { orderIndex: 'asc' },
-      include: STEP_INCLUDE,
-    });
+    const steps = (await loadStepRows(this.prisma, [id])).get(id)!;
     // The quiz and its steps in one go: a copy is whole, or not made.
     return this.prisma.$transaction(async (tx) => {
       const copy = await tx.quiz.create({
@@ -595,21 +591,24 @@ const SESSION_SUMMARY_SELECT = {
  *
  * A picture answer is named by its alt; a known option is never shown by its id.
  */
-function renderAnswer(
-  question: { type?: string; options?: ArchivedOption[] } | undefined,
-  value: unknown,
-): string {
+function renderAnswer(question: ArchivedQuestion | undefined, value: unknown): string {
   const options = question?.options ?? [];
   const label = (i: number) => {
     const o = options[i];
     return o.text || o.media?.alt || `#${i + 1}`;
   };
+  // A pair names two choices, one of which is no option: both are read from the interaction.
+  const named = new Map((question?.interaction?.choices ?? []).map((c) => [c.id, c.text]));
+  const pairText = (value: string) => {
+    const pair = value.split(' ').map((id) => named.get(id));
+    return pair.length === 2 && pair.every(Boolean) ? pair.join(' → ') : null;
+  };
   const optText = (id: string) => {
     const i = options.findIndex((o) => o.id === id);
-    return i >= 0 ? label(i) : id;
+    return i >= 0 ? label(i) : (pairText(id) ?? id);
   };
   if (Array.isArray(value)) {
-    const sep = question?.type === 'ordering' ? ' → ' : ', ';
+    const sep = capabilitiesOf(question?.type ?? '').fields.has('correctOrderIndex') ? ' → ' : ', ';
     return value.map((v) => (typeof v === 'string' ? optText(v) : String(v))).join(sep);
   }
   if (typeof value === 'string') {

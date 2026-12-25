@@ -8,6 +8,7 @@
 import type { UpdateQuestionDtoAcceptedAnswersItem } from './updateQuestionDtoAcceptedAnswersItem';
 import type { UpdateQuestionDtoBackgroundGradient } from './updateQuestionDtoBackgroundGradient';
 import type { UpdateQuestionDtoBackgroundStyle } from './updateQuestionDtoBackgroundStyle';
+import type { UpdateQuestionDtoFields } from './updateQuestionDtoFields';
 import type { UpdateQuestionDtoFifty } from './updateQuestionDtoFifty';
 import type { UpdateQuestionDtoHint } from './updateQuestionDtoHint';
 import type { UpdateQuestionDtoMedia } from './updateQuestionDtoMedia';
@@ -72,4 +73,5 @@ export interface UpdateQuestionDto {
   options?: UpdateQuestionDtoOptionsItem[];
   /** @maxItems 20 */
   acceptedAnswers?: UpdateQuestionDtoAcceptedAnswersItem[];
+  fields?: UpdateQuestionDtoFields;
 }

@@ -92,8 +92,7 @@ export const RULES = {
   fiftyType: rule({
     name: 'fiftyType',
     test: (f) =>
-      f.capabilities.answerMode === 'pick' &&
-      f.capabilities.graded &&
+      f.capabilities.fields.has('isCorrect') &&
       (f.capabilities.fixedOptions === null || f.capabilities.fixedOptions > 2),
     refusal: { question: 'refused.fiftyType' },
   }),
