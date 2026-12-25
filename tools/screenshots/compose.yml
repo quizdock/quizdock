@@ -20,6 +20,8 @@ services:
       # A stack bound to this computer: the token is no secret (shoot.mjs gives it).
       ADMIN_WEB_SCOPE: write
       ADMIN_TOKEN: demo-stack-admin-token-not-a-secret
+      # The address the captures show: reserved for documentation (RFC 5737), never a real one.
+      HOST_LAN_IPS: 192.0.2.100
   frontend:
     image: quiz-dock-frontend:latest
     pull_policy: never

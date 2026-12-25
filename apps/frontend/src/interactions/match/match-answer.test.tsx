@@ -81,6 +81,15 @@ describe('two lists to pair (SPECIFICATIONS-ANSWER-MODEL §8 quinquies)', () => 
     expect(submit).toHaveBeenCalledWith(KEY);
   });
 
+  it('keeps the item it offers when it is tapped: item then match, pair after pair', () => {
+    render(<Phone submit={vi.fn()} />);
+    tap('France', 'Paris', 'Italy');
+    expect(held()).toEqual(['Italy']);
+    tap('Rome', 'Spain', 'Madrid');
+    expect(tile('Rome, paired with Italy')).toBeInTheDocument();
+    expect(tile('Madrid, paired with Spain')).toBeInTheDocument();
+  });
+
   it('starts from either list; a tap again lets go', () => {
     render(<Phone submit={vi.fn()} />);
     tap('Madrid');
@@ -100,8 +109,9 @@ describe('two lists to pair (SPECIFICATIONS-ANSWER-MODEL §8 quinquies)', () => 
     tap('Rome, paired with France');
     expect(tile('Rome, paired with Italy')).toBeInTheDocument();
     expect(held()).toEqual(['France']);
-    // Nothing held: a paired item tapped is free again, the first list's one held.
-    tap('France', 'Rome, paired with Italy');
+    // Nothing held (France confirmed, then let go): a paired item tapped is free again,
+    // the first list's one held.
+    tap('France', 'France', 'Rome, paired with Italy');
     expect(tile('Rome')).not.toHaveAttribute('data-color');
     expect(held()).toEqual(['Italy']);
   });

@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+/** The Join click's silence had the time to start. */
+const started = () => new Promise((resolve) => setTimeout(resolve));
+const sound = (url: string) => ({
+  visual: null,
+  audio: { url, durationMs: 1000, peaks: [], gainDb: 0 },
+});
+
 describe('media pool on a phone', () => {
   beforeEach(() => {
     vi.resetModules(); // a fresh pool: the phone's elements are module state
@@ -46,6 +53,7 @@ describe('media pool on a phone', () => {
   it('loads the next question into the phone’s own element, which then plays it from its buffer', async () => {
     const { claimMediaElements, preloadMedia, takeMedia } = await import('./media-pool');
     claimMediaElements();
+    await started();
     const load = HTMLMediaElement.prototype.load as unknown as ReturnType<typeof vi.fn>;
     preloadMedia({
       visual: null,
@@ -55,6 +63,52 @@ describe('media pool on a phone', () => {
     const el = takeMedia('audio', '/api/v1/media/next');
     expect(el.src).toContain('/api/v1/media/next');
     expect(load.mock.calls.length).toBe(loads); // not fetched a second time
+  });
+
+  it('lets the Join click’s silence start before the next step takes the element (iOS)', async () => {
+    let start = () => {};
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockReturnValue(
+      new Promise((resolve) => (start = resolve)),
+    );
+    const { claimMediaElements, preloadMedia, takeMedia } = await import('./media-pool');
+    claimMediaElements();
+    const load = HTMLMediaElement.prototype.load as unknown as ReturnType<typeof vi.fn>;
+    void preloadMedia(sound('/api/v1/media/first'));
+    await started();
+    expect(load).not.toHaveBeenCalled(); // cutting the silence short would leave it locked
+    start();
+    await started();
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(takeMedia('audio', '/api/v1/media/first').src).toContain('/api/v1/media/first');
+  });
+
+  it('fetches again a sound the network cut, on a phone as on a projection', async () => {
+    const { claimMediaElements, preloadMedia, takeMedia } = await import('./media-pool');
+    const load = HTMLMediaElement.prototype.load as unknown as ReturnType<typeof vi.fn>;
+    const fail = (el: HTMLMediaElement) =>
+      Object.defineProperty(el, 'error', { configurable: true, value: { code: 4 } });
+    // A projection: the failed element is not the one that plays.
+    const made: HTMLMediaElement[] = [];
+    const create = document.createElement.bind(document);
+    const spy = vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
+      const el = create(tag);
+      made.push(el as HTMLMediaElement);
+      return el;
+    });
+    void preloadMedia(sound('/api/v1/media/cut'));
+    fail(made[0]);
+    expect(takeMedia('audio', '/api/v1/media/cut')).not.toBe(made[0]);
+    // A phone: the same element, the only one allowed to play, loaded once more.
+    made.length = 0;
+    claimMediaElements();
+    spy.mockRestore();
+    await started();
+    void preloadMedia(sound('/api/v1/media/cut'));
+    const own = made.find((el) => el.tagName === 'AUDIO')!;
+    fail(own);
+    const loads = load.mock.calls.length;
+    expect(takeMedia('audio', '/api/v1/media/cut')).toBe(own);
+    expect(load.mock.calls.length).toBe(loads + 1);
   });
 
   it('says when what it fetched can play through — an image is not waited for', async () => {
