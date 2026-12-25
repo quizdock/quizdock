@@ -120,7 +120,9 @@ describe('the phone, by what the question’s type offers', () => {
       result: { correct: false, points: 0, totalScore: 0, rank: 1 } as never,
     });
     renderApp('/join/771122');
-    expect(await screen.findByText('Merci pour ton avis !')).toBeInTheDocument();
+    // On the screen, and in the region a screen reader follows.
+    expect(await screen.findAllByText('Merci pour ton avis !')).toHaveLength(2);
+    expect(screen.queryByText(/Raté/)).toBeNull();
   });
 
   it('the reveal shows the right answer as its interaction says it: the options marked, an order in words', async () => {

@@ -155,9 +155,13 @@ function PlayerAnnouncer({ view }: { view: ReturnType<typeof useGameSession>['vi
         ? t('player.announce.saved')
         : t('player.announce.question', { prompt: fillVariables(question.prompt, variables) });
   } else if ((view.state === 'REVEAL' || view.state === 'LEADERBOARD') && view.result) {
-    said = `${view.result.correct ? t('player.correct') : t('player.wrong')} ${t('player.points', {
-      points: view.result.points,
-    })}`;
+    const { correct, credit, points } = view.result;
+    const verdict = correct ? 'player.correct' : credit ? 'player.partly' : 'player.wrong';
+    // As the screen says it: a poll has neither verdict nor points.
+    said =
+      question && !question.interaction.graded
+        ? t('player.pollThanks')
+        : `${t(verdict)} ${t('player.points', { points })}`;
   }
   return (
     <p className="sr-only" aria-live="polite" role="status">

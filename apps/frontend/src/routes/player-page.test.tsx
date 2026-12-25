@@ -982,6 +982,33 @@ describe('PlayerPage (client participant)', () => {
     expect(screen.getByText(/Rang : 3/)).toBeInTheDocument();
   });
 
+  it('REVEAL: a screen reader hears the verdict shown — partly right, or thanks for a poll', async () => {
+    hookState.value = view({
+      state: GameState.Reveal,
+      result: { correct: false, credit: 0.5, points: 475, totalScore: 475, rank: 2 },
+    });
+    const { unmount } = renderApp('/join/771122');
+    const said = async () => (await screen.findAllByRole('status'))[0].textContent;
+    expect(await said()).toBe('Partly right +475 points');
+    unmount();
+    hookState.value = view({
+      state: GameState.Reveal,
+      question: {
+        questionIndex: 0,
+        type: 'poll',
+        prompt: 'Et toi ?',
+        interaction: interactionOf('poll'),
+        timeLimitS: 5,
+        basePoints: 0,
+        startedAt: Date.now(),
+        endsAt: Date.now() + 5000,
+      } as never,
+      result: { correct: false, points: 0, totalScore: 475, rank: 2 },
+    });
+    renderApp('/join/771122');
+    expect(await said()).toBe('Merci pour ton avis !');
+  });
+
   it('REVEAL: renders the answer explanation as Markdown when the payload carries one (#5)', async () => {
     hookState.value = view({
       state: GameState.Reveal,
