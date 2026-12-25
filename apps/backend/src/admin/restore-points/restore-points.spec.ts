@@ -86,6 +86,14 @@ describe('restore points', () => {
     expect(points[1]).toMatchObject({ bytes: 18, ownBytes: 14 });
   });
 
+  it('goes back to the release, not to a tag that has moved on since', async () => {
+    await point(root, '20261216-080000-0.21.0', { 'database.sql': '', tag: 'latest\n' });
+    await point(root, '20261217-080000-0.22.0', { 'database.sql': '', tag: '0.22' });
+    await point(root, '20261218-080000-dev', { 'database.sql': '', tag: 'latest' });
+    const tags = (await listPoints(root)).slice(0, 3).map((p) => p.tag);
+    expect(tags).toEqual(['latest', '0.22.0', '0.21.0']);
+  });
+
   it('deletes a point by its name only', async () => {
     expect(await code(deletePoint(root, '../x'))).toBe('restore_points.not_found');
     expect(await code(deletePoint(root, '20990101-000000-9.9.9'))).toBe('restore_points.not_found');

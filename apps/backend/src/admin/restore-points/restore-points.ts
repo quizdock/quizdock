@@ -42,6 +42,19 @@ export class RestorePointError extends Error {
 
 const isName = (name: string) => POINT_NAME.test(name);
 
+/** A tag that moves from a release to the next (`latest`, `0.24`). */
+const MOVING_TAG = /^(latest|\d+(\.\d+)?)$/;
+const RELEASE = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
+
+/**
+ * The image tag to go back with. A point kept with a tag that moves goes back to the
+ * release its name says, as `./quizdock rollback` reads it.
+ */
+function tagToReturn(kept: string | null, release: string): string {
+  if (!kept) return release;
+  return MOVING_TAG.test(kept) && RELEASE.test(release) ? release : kept;
+}
+
 /** The time a folder's name says, read as UTC: `taken` says it better when there. */
 function nameTime(name: string): Date {
   const [, d, t] = POINT_NAME.exec(name)!;
@@ -100,7 +113,7 @@ export async function listPoints(root: string): Promise<PointOnDisk[]> {
     points.push({
       name: entry.name,
       release,
-      tag: (await readText(join(dir, 'tag'))) || release,
+      tag: tagToReturn(await readText(join(dir, 'tag')), release),
       takenAt,
       ...(await sizes(dir)),
     });

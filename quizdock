@@ -508,6 +508,8 @@ restore_points() { env_get QUIZDOCK_RESTORE_POINTS 0; }
 # The restore points, shared by the operator and the app: the app's user owns
 # them, the operator's group reads and writes them (it keeps and prunes them,
 # the administration lists, deletes and receives them); nobody else reads them.
+# The copy of .env stays the operator's alone: it holds passwords the app is not
+# given (PostgreSQL's superuser, the identity provider's administrator).
 share_restore_points() {
   [ "$(mode)" != standalone ] && [ -d "$RESTORE_ROOT" ] || return 0
   app="$(compose ps -aq quizdock)"
@@ -519,13 +521,37 @@ share_restore_points() {
   docker inspect --format '{{range .Mounts}}{{.Destination}} {{end}}' "$app" | grep -q /data/restore-points || return 0
   docker run --rm --volumes-from "$app" --user 0 --entrypoint sh \
     "$(docker inspect --format '{{.Config.Image}}' "$(compose ps -aq postgres)")" -c \
-    "chown -R $owner:$(id -g) /data/restore-points && chmod -R u+rwX,g+rwX,o-rwx /data/restore-points && find /data/restore-points -type d -exec chmod g+s {} +; chmod 600 /data/restore-points/.signing-key 2>/dev/null || true"
+    "cd /data/restore-points && find . \\( ! -name env -o -path './*/*/*' \\) -exec chown $owner:$(id -g) {} + -exec chmod u+rwX,g+rwX,o-rwx {} + && find . -type d -exec chmod g+s {} +
+    for f in ./*/env; do [ ! -f \"\$f\" ] || { chown $(id -u):$(id -g) \"\$f\" && chmod 600 \"\$f\"; }; done
+    chmod 600 .signing-key 2>/dev/null || true"
 }
 
-# The version the app says it runs (`/health`), or its image tag if it says none.
+# The version an image, or the image of a container, was built as.
+built_version() { # built_version <image|container>
+  docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$1" 2>/dev/null |
+    sed -n 's/^APP_VERSION=v\{0,1\}//p' | head -n1
+}
+
+# The version the app says it runs (`/health`), the one its image was built as when
+# it does not answer, or its image tag if neither says one.
 running_version() {
   v="$(curl -fs "http://localhost:$(http_port)/health" 2>/dev/null | sed -n 's/.*"version":"\([^"]*\)".*/\1/p')"
+  if [ -z "$v" ]; then
+    app="$(compose ps -aq quizdock)"
+    [ -z "$app" ] || v="$(built_version "$app")"
+  fi
   printf '%s' "${v:-$(tag)}"
+}
+
+# A tag that names one release (`0.24.0`, `0.24.0-rc.1`), and one that moves from a
+# release to the next (`latest`, `0.24`): going back to that one goes nowhere.
+names_release() { printf '%s' "$1" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; }
+moves() { [ "$1" = latest ] || printf '%s' "$1" | grep -Eq '^[0-9]+(\.[0-9]+)?$'; }
+
+# The tag that goes back to what runs now: the release itself when the tag moves.
+tag_to_return() {
+  release="$(running_version)"
+  if moves "$(tag)" && names_release "$release"; then printf '%s' "$release"; else tag; fi
 }
 
 # The restore points, oldest first: their names open on the date they were taken.
@@ -558,11 +584,32 @@ prune_restore_points() {
   done
 }
 
+# The image tag a restore point goes back to. One kept with a tag that moves (by an
+# earlier version of this script) goes back to the release its name says.
+restore_point_tag() { # restore_point_tag <restore point>
+  kept="$(cat "$1/tag" 2>/dev/null || true)"
+  release="$(basename "$1" | cut -d- -f3-)"
+  if moves "$kept" && names_release "$release"; then printf '%s' "$release"; else printf '%s' "$kept"; fi
+}
+
 # The newest restore point that goes back to the image tag given.
 restore_point_for() { # restore_point_for <tag>
   list_restore_points | sort -r | while IFS= read -r p; do
-    if [ "$(cat "$p/tag" 2>/dev/null)" = "$1" ]; then printf '%s' "$p"; break; fi
+    if [ "$(restore_point_tag "$p")" = "$1" ] || [ "$(cat "$p/tag" 2>/dev/null)" = "$1" ]; then
+      printf '%s' "$p"; break
+    fi
   done
+}
+
+# Whether an upgrade to the tag given changes the release. Its image is pulled first:
+# a tag that moves says nothing by itself, and one that does not exist stops here,
+# with nothing changed.
+changes_release() { # changes_release <new tag>
+  if [ "$(mode)" = standalone ]; then [ "$1" != "$(tag)" ]; return; fi
+  info "pulling $1"
+  (export QUIZDOCK_TAG="$1"; compose pull quizdock) || die "$1 cannot be pulled: nothing was changed."
+  arriving="$(built_version "$IMAGE:$1")"
+  if names_release "$arriving"; then [ "$arriving" != "$(running_version)" ]; else [ "$1" != "$(tag)" ]; fi
 }
 
 cmd_restore() {
@@ -705,24 +752,25 @@ cmd_upgrade() {
   new_tag="${1:-$(tag)}"
   old_tag="$(tag)"
   info "upgrade to $IMAGE:$new_tag (current: $old_tag)"
-  point=""
-  if [ "$(mode)" != standalone ] && [ "$(restore_points)" -gt 0 ] && [ "$new_tag" != "$old_tag" ]; then
+  point=""; return_tag=""
+  if changes_release "$new_tag"; then
+    if [ "$(mode)" = standalone ]; then return_tag="$old_tag"; else return_tag="$(tag_to_return)"; fi
+  fi
+  if [ "$(mode)" != standalone ] && [ "$(restore_points)" -gt 0 ] && [ -n "$return_tag" ]; then
     # Named after the release it leaves; `tag` says which image goes back to it.
     point="$RESTORE_ROOT/$(date +%Y%m%d-%H%M%S)-$(running_version)"
     say "Migrations are applied automatically: a restore point is kept first, \`$0 rollback\` goes back to it."
     cmd_backup "$point"
-    printf '%s\n' "$old_tag" >"$point/tag"
+    printf '%s\n' "$return_tag" >"$point/tag"
     date -u +%Y-%m-%dT%H:%M:%SZ >"$point/taken"
     link_unchanged "$point"
   else
     say "Migrations are applied automatically and cannot be rolled back: a backup is taken first."
     cmd_backup
   fi
-  if [ "$new_tag" != "$old_tag" ]; then
-    # Persist the tag so that later `up` uses it, and the one left for `rollback`.
-    set_env QUIZDOCK_TAG "$new_tag"
-    set_env QUIZDOCK_PREVIOUS_TAG "$old_tag"
-  fi
+  # Persist the tag so that later `up` uses it, and the one left for `rollback`.
+  [ "$new_tag" = "$old_tag" ] || set_env QUIZDOCK_TAG "$new_tag"
+  [ -z "$return_tag" ] || set_env QUIZDOCK_PREVIOUS_TAG "$return_tag"
   case "$(mode)" in
     compose | full)
       # The release's Compose files too: a new image may need what they set
@@ -767,15 +815,21 @@ cmd_rollback() {
   [ "$(mode)" != standalone ] || die "no rollback in standalone mode: \`$0 restore\` with the backup taken before the upgrade."
   target="${1:-$(env_get QUIZDOCK_PREVIOUS_TAG)}"
   [ -n "$target" ] || die "usage: $0 rollback [tag] — no previous release is known (QUIZDOCK_PREVIOUS_TAG)."
-  [ "$target" != "$(tag)" ] || die "$target is the release running."
   point="$(restore_point_for "$target")"
   if [ -z "$point" ]; then
     die "no restore point goes back to $target (QUIZDOCK_RESTORE_POINTS=$(restore_points)): \`$0 restore\` with the backup taken before the upgrade."
   fi
+  target="$(restore_point_tag "$point")"
+  ! moves "$target" || die "$point does not say which release it left: set QUIZDOCK_TAG to that release in $ENV_FILE, then \`$0 restore $point\`."
+  [ "$target" != "$(tag_to_return)" ] || die "$target is the release running."
+  # Before anything stops: a release that cannot be pulled leaves the instance as it is.
+  info "pulling $target"
+  (export QUIZDOCK_TAG="$target"; compose pull quizdock) || die "$target cannot be pulled: nothing was changed."
   info "rollback to $IMAGE:$target (current: $(tag)), through $point"
   warn "this REPLACES the database, media and store with those of the restore point: what was entered since it was taken is lost."
   confirm "Continue?"
   cmd_backup
+  left_tag="$(tag)"
   user="$(env_get POSTGRES_USER live)"; db="$(env_get POSTGRES_DB quizdock)"
   info "stopping the app"
   compose stop quizdock >/dev/null
@@ -792,11 +846,13 @@ cmd_rollback() {
   set_env QUIZDOCK_TAG "$target"
   set_env QUIZDOCK_PREVIOUS_TAG
   info "starting $target"
-  compose pull quizdock
   compose up -d
   wait_healthy "http://localhost:$(http_port)/health" 120 || warn "app not healthy yet — check \`$0 logs\`."
   info "post-rollback check"
   admin doctor
+  if moves "$left_tag"; then
+    say "The instance now stays on $target; \`$0 upgrade $left_tag\` follows the releases again."
+  fi
 }
 
 cmd_help() {
