@@ -3,7 +3,8 @@
 > The project announced in [SPECIFICATIONS-MEDIA.md §8](./SPECIFICATIONS-MEDIA.md#8-after-the-brief--a-media-library-a-separate-project):
 > one file format per kind of media, converted in the author's browser; files shared between their uses; a media
 > input module common to every form; an administration page for the instance's media. This document keeps the
-> **decisions** and the **requirements**; operators get their own page once it ships.
+> **decisions** and the **requirements**. Delivered in 0.8.0, but for §6 bis; the use is described in the
+> [documentation](https://quizdock.github.io/docs/host/media/).
 
 Working rules: one phase at a time, one commit per step, every string in the five locales, nothing assumed (read
 the code first).

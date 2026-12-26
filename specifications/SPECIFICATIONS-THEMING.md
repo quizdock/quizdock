@@ -1,13 +1,12 @@
 # QuizDock — Theming: quiz themes, instance look, dark mode
 
-> **Intent, not yet the code.** This document records the decisions taken in October 2026 on theming, before any of
-> it is implemented. Once a lot ships, what it changed is described in [`docs/`](../docs/README.md) and this page keeps
-> only what is still to do.
+> **Delivered**: the three lots shipped in 0.15.0 and are described in [`docs/`](../docs/README.md). This page keeps the
+> decisions taken in October 2026 and the little that is left.
 
 Three needs, delivered in this order:
 
 1. **Lot 1 — Quiz themes**: the look and feel of a quiz on the live screens (backgrounds, answer slots, font, sounds,
-   motion), from a shared library of themes.
+   motion), from a shared library of themes (shipped).
 2. **Lot 2 — Instance look** (shipped): the organisation's identity (branding) and the look of the interface (theme), set in
    the administration.
 3. **Lot 3 — Dark mode** for the interface (shipped).
@@ -69,8 +68,7 @@ CC BY-SA) and an imported font's (OFL or the same three), credits a warning.
 
 A theme carries a licence, set in the theme editor and written to its export.
 
-Still to do: the store page in QuizDock — a **Themes** tab, installing a theme as a copy into the library — waits with
-the store's integration into the app.
+Still to do: the store page in QuizDock — a **Themes** tab, installing a theme as a copy into the library — is not built.
 
 ---
 

@@ -46,7 +46,7 @@ adjustable focal point, cropping at upload, video in the tiles.
 
 ## 4. Delivery
 
-One commit per phase on `feat/image-choice`:
+Delivered in 0.9.0, one commit per phase:
 
 1. **Contract and validation** — the type, `multiSelect`, the option's `alt`,
    `TILE_RATIO`, the server rules and picture checks, bundle version 6.

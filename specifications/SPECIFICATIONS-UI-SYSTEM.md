@@ -1,6 +1,6 @@
 # QuizDock — UI system: rules and the three-lot rework
 
-> **Intent, not yet the code.** This document records the rules and decisions taken during the September 2026 review of every screen, before they are implemented. Once a lot ships, what it changed is described in [`docs/`](../docs/README.md) and this page keeps only what is still to do.
+> **Delivered**: the three lots shipped, and later reworks are written in as they come. This page keeps the rules and decisions taken from the September 2026 review of every screen on; what is still to decide is in §5.
 >
 > Method: each screen was inventoried from the code (every control, piece of information, shortcut and state, phase by phase), criticised, then redrawn on a single frame that places every inventoried element. Mock-ups were reviewed and settled by the maintainer; this page is their written outcome.
 

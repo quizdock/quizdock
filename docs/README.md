@@ -47,7 +47,7 @@ docs/
 - [`live-session.md`](live-session.md) — the live session: substance/form snapshot, states, looking back, resuming after a restart, media on every device, the invitation address.
 - [`dev/load-testing.md`](dev/load-testing.md) — load testing a live game: the benchmark, how many players one instance holds, the sizing it gives (published for operators in [sizing](https://quizdock.github.io/docs/operator/sizing/)).
 - [`dev/performance-roadmap.md`](dev/performance-roadmap.md) — where the live engine spends its time (profiled), what was done, and the options to go further, in order.
-- [`dev/audit-2026-09.md`](dev/audit-2026-09.md) — the September 2026 code audit (bugs, duplicates, CSS), the decisions taken, and what each lot fixed.
+- [`dev/audit-2026-09.md`](dev/audit-2026-09.md) — the September 2026 code audit, closed: every bug fixed in 0.10.0, the decisions that still hold.
 - [`dev/pdd-kit-2026-11.md`](dev/pdd-kit-2026-11.md) — a dated look (2026-11-18) at pdd-kit, proposed in #257.
 - [`brand-and-hosting.md`](brand-and-hosting.md) — a dated record (2026-06-24) of the brand and the site's hosting, before the first release.
 - [`tech-debt.md`](tech-debt.md) — known shortcuts, what they cost and what would replace them (OIDC tokens at rest in Redis, the CSP's loose points, small gaps in the live game).

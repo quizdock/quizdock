@@ -7,18 +7,18 @@
 > It refines the step types of [SPECIFICATIONS-STEP-MODEL.md](./SPECIFICATIONS-STEP-MODEL.md) §3 and answers its
 > open question §11 (where third-party code may run).
 
-Status: **draft** (2026-12-23). Direction validated. Lots 0 to 7 done: every question is stored, graded and played
+Status: **delivered** in 0.24.0, lots 0 to 7: every question is stored, graded and played
 from its QTI item, through the adapter ([docs/qti.md](../docs/qti.md), with the conformance matrix).
 
 ---
 
 ## 1. Why
 
-The step model removed the type names from the code; it kept the opinion of a choice quiz. A step type is a set of
-switches over three answer modes (`pick`, `order`, `input`), each written by hand end to end: its grader
+Before 0.24.0, the step model had removed the type names from the code but kept the opinion of a choice quiz. A step
+type was a set of switches over three answer modes (`pick`, `order`, `input`), each written by hand end to end: its grader
 (`game/scoring.ts`), its key (`answer_option.is_correct`, `correct_order_index`, `numericValue`, `accepted_answer`),
-its reveal (`correctOptionIds`, `correctValue`), its screens. A point on a picture, pairs to match or a slider fit
-none of them, and each new mode is one more pass through the engine, the editor and the screens.
+its reveal (`correctOptionIds`, `correctValue`), its screens. A point on a picture, pairs to match or a slider fitted
+none of them, and each new mode was one more pass through the engine, the editor and the screens.
 
 Assessment engines solved this long ago, and wrote it down: QTI separates the **response** (its shape), the
 **interaction** (how it is given) and the **response processing** (how it is graded). Following the standard to the

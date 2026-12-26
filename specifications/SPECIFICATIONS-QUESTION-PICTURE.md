@@ -4,14 +4,14 @@
 > ([SPECIFICATIONS-QUESTION-TIMELINE.md](./SPECIFICATIONS-QUESTION-TIMELINE.md)): its frame, how it fills it, where it
 > is cropped, and a progressive reveal.
 
-Status: **delivered on `dev`** (2026-11-19), not released yet.
+Status: **delivered** in 0.18.0.
 
 ---
 
 ## 1. Why
 
-A question's picture is shown as its file is, fitted whole in the room its layout leaves (`mediaPosition`). The author
-cannot frame it (a portrait photo next to the text, a square crop), fill the room with it, nor make it the game itself:
+Before 0.18.0, a question's picture was shown as its file is, fitted whole in the room its layout leaves
+(`mediaPosition`). The author could not frame it (a portrait photo next to the text, a square crop), fill the room with it, nor make it the game itself:
 a picture that sharpens while the room answers.
 
 ## 2. Decisions taken (2026-11-19)
@@ -30,7 +30,7 @@ a picture that sharpens while the room answers.
   not show the room the answer); a revealing picture cannot be zoomed on a phone. The host's console sees it sharp.
   On the timeline, the reveal is an element of the visual row over the picture.
 - **Video**: ratio, fill and crop point apply; the reveal does not.
-- **Bundles**: `mediaStyle` travels with the question, in bundle version 9 (not released yet, with `behind`/`alone`).
+- **Bundles**: `mediaStyle` travels with the question, in bundle version 9 (with `behind`/`alone`).
 
 ## 3. Open questions
 

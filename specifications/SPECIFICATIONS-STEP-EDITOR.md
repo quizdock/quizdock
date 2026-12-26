@@ -3,7 +3,7 @@
 > Questions and slides are edited in one editor: the same frame, the same preview, the same timeline, the same media.
 > A slide is a question without answers, points, hint nor explanation, its blocks in place of the prompt.
 
-Status: **delivered on `dev`** (2026-11-22, the three lots), not released yet.
+Status: **delivered** in 0.18.0, the three lots.
 
 ---
 
@@ -11,9 +11,9 @@ Status: **delivered on `dev`** (2026-11-22, the three lots), not released yet.
 
 Slides came after questions (#7, their media with #125) with a form of their own. The data had reason to stay apart:
 slides live in their own table, anchored before a question, so questions keep a continuous numbering and scores,
-statistics and exports never see a slide. The editor had none: written twice, it drifted. A slide's preview cannot be
-pinned nor shown on a phone, a slide gets no layout nor picture options, its media go in differently, its form neither
-saves with Cmd+S nor stays open once saved.
+statistics and exports never see a slide. The editor had none: written twice, it drifted. Before 0.18.0, a slide's preview could
+not be pinned nor shown on a phone, a slide had no layout nor picture options, its media went in differently, its form
+neither saved with Cmd+S nor stayed open once saved.
 
 ## 2. Decisions taken (2026-11-19)
 
@@ -33,7 +33,7 @@ saves with Cmd+S nor stays open once saved.
 1. **The shared frame and preview** (no change of data): one step form frame and one live preview used by both
    forms; a slide gains the pinnable preview, the phone view, Cmd+S, saving before switching, staying open.
 2. **The slide's media as a question's** (a migration): its visual (picture or video) and sound with `mediaPosition`
-   and `mediaStyle`; an existing slide video becomes `behind`; bundles in version 9 (not released yet).
+   and `mediaStyle`; an existing slide video becomes `behind`; bundles in version 9.
 3. **The duplicated code removed** once both use the shared parts.
 
 ## 4. Open questions
