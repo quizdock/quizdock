@@ -4,6 +4,100 @@ All notable changes to QuizDock are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com); versions follow
 [Semantic Versioning](https://semver.org). Generated from conventional commits.
 
+## [0.24.0] - 2026-12-26
+
+### ⚠️ Breaking changes
+
+> [!WARNING]
+> Read before upgrading.
+> - **The messages say a question by its interaction alone**
+
+### Bug Fixes
+
+- The error on too many answers can be translated *(l10n)*
+- A screen reader hears the verdict the phone shows *(a11y)*
+- A phone fetches again a sound the network cut, and unlocks before it loads *(live)*
+- Matching keeps the item it offers when it is tapped *(live)*
+- An imported question keeps its no points, a theme replaced at import is said *(editor)*
+- A lobby closed from the open lobbies page offers to keep what was played *(game)*
+- Rollback goes back to the release left, on an instance that follows latest *(cli)*
+- A phone's sound is unlocked by a silence the pages' policy allows *(live)*
+- The timeline's Add fits a phone, in one word *(editor)*
+- Patched parse5, es-toolkit, hono and semver *(deps)*
+- An exported item is titled by its question alone *(export)*
+- Lenient texts take no typo up to 3 characters *(game)*
+- The review's findings on the items and the candidate view *(qti)*
+- Closest wins reads decimals as decimals *(game)*
+- A lone closest answer is graded by its relative error, not ranked first of one *(game)*
+
+### Build
+
+- The QTI 3 engine, patched to load in the CommonJS backend *(deps)*
+
+### Dependencies
+
+- Bump the actions group with 2 updates *(deps)*
+
+### Documentation
+
+- In French, everyone is addressed as vous, the participant included *(l10n)*
+- The captures show an address reserved for documentation *(screenshots)*
+- Every page checked against the code, the outdated statements out
+- An interaction and its four entries
+- Each interaction in its own module *(spec)*
+- An interaction's own fields
+- An interaction's own fields, declared once *(spec)*
+- The matching question, and what a new interaction cost
+- The match, the answer model's lot 5, to validate *(specs)*
+- What an import does of an item it cannot say exactly, an inactive question for later *(specs)*
+- The editor by interaction and QTI in and out, the answer model's lot 4, to validate *(specs)*
+- The live contract's plan, the answer model's lot 3, to validate *(specs)*
+- The storage plan of the answer model's lot 2, to validate *(specs)*
+- The answer model's row takes the next number, 27 *(specs)*
+- XAPI noted to come, no standard for a live session *(specs)*
+- The answer model rewritten on QTI 3, its engine behind an adapter *(specs)*
+- The scale of a lone ranked answer *(specs)*
+- Several-part responses and server-side grading code moved to later *(specs)*
+- Auto pace, not remote, is what leaves no one to mark *(specs)*
+- Grading by operators, the host's marking, a lone ranked answer *(specs)*
+- The answer key as JSON, statistics read the frozen answers *(specs)*
+- Draft the answer model (responses, interactions, grading) *(specs)*
+
+### Features
+
+- Columns stack on a narrow slide, and in the editor's fields *(slides)*
+- The home page lists the quizzes to play alone by default *(solo)*
+- Joining first, the hosts' way in at the top, one line at the bottom *(home)*
+- The quizzes to play alone by batches, every sample on a demo *(home)*
+- Six samples to play alone on a public demo's home page *(demo)*
+- The host says where participants play, and their default lobby settings *(live)*
+- The demo banner closes, for the tab's visit *(demo)*
+- An interaction's own settings reach the screens *(live)*
+- Matching on the live screens and in the editor *(questions)*
+- Matching, two lists whose items go in pairs, on the server *(questions)*
+- A quiz's questions as a QTI 3 package, for another tool *(export)*
+- Read QTI 2.1 and 2.2 packages, brought to QTI 3 on their way in *(import)*
+- A QTI 3 package becomes a quiz, with a report *(import)*
+- The messages say a question by its interaction alone *(live)*
+- The screens draw a question from its interaction *(live)*
+- How a question is answered, and what is right, said from its item *(live)*
+- Questions read from their items, games graded on them *(qti)*
+- Every question stored with its item, beside its columns *(qti)*
+- A question read back from its item, nothing lost *(qti)*
+- Every question graded by the QTI engine, behind its adapter *(qti)*
+
+### Refactor
+
+- Each interaction in its own module *(questions)*
+- An interaction declares its own fields *(questions)*
+- One entry per QTI interaction, in place of the answer mode *(steps)*
+- The backend reads capabilities, never a question type's name; lot 0 inventory *(steps)*
+
+### Contributors
+
+- Francois Chaussin
+- dependabot[bot]
+
 ## [0.23.0] - 2026-12-22
 
 ### Features
