@@ -25,7 +25,6 @@ import { Label } from '@/components/ui/label';
 import { MarkdownEditor } from '@/components/markdown-editor';
 import { Select } from '@/components/ui/select';
 import { SortableRow } from '@/components/sortable-row';
-import { columnsTemplate } from '../game/live-components';
 import { MediaUpload } from './media-upload';
 import { Segmented } from '@/components/ui/segmented';
 
@@ -177,12 +176,18 @@ export function BlockEditor({
           }))}
         />
       ) : null}
-      <div
-        className="grid gap-3"
-        style={{ gridTemplateColumns: columnsTemplate(block.columns.length, block.ratio) }}
-      >
+      {/* One under the other: the fields need the width, the preview shows the columns. */}
+      <div className="flex flex-col gap-3">
         {block.columns.map((col, i) => (
-          <div key={i} className="bg-muted/40 flex min-w-0 flex-col gap-2 rounded-md p-2">
+          <div
+            key={i}
+            role="group"
+            aria-label={t('slideLayouts.column', { n: i + 1 })}
+            className="bg-muted/40 flex min-w-0 flex-col gap-2 rounded-md p-2"
+          >
+            <span aria-hidden className="text-muted-foreground text-xs font-medium">
+              {t('slideLayouts.column', { n: i + 1 })}
+            </span>
             {col.map((leaf) => (
               <div key={leaf.id} data-block-id={leaf.id} className="flex items-start gap-1">
                 <div className="min-w-0 flex-1">
