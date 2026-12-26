@@ -4,9 +4,9 @@
     "login_failed": "La connexion n’a pas pu aboutir. Réessayez.",
     "cross_origin": "Cette requête ne vient pas d’une page de l’application.",
     "host_required": "Rôle animateur requis.",
-    "host_only": "Action réservée aux animateurs : un administrateur gère l’instance, il ne présente pas.",
+    "host_only": "Action réservée aux animateurs : un administrateur gère, il ne présente pas.",
     "admin_required": "Rôle administrateur requis.",
-    "oidc_disabled": "La connexion par un fournisseur d’identité n’est pas activée sur cette instance."
+    "oidc_disabled": "La connexion par un fournisseur d’identité n’est pas activée ici."
   },
   "host": {
     "auth_required": "Authentification animateur requise.",
@@ -65,10 +65,10 @@
     "file_too_large": "Fichier trop volumineux (maximum {{maxMb}} Mo pour ce type de média).",
     "image_too_large": "Cette image est trop grande (au plus {{maxMp}} mégapixels).",
     "not_found": "Média introuvable.",
-    "demo_disabled": "L'envoi de médias est désactivé sur l'instance de démo.",
+    "demo_disabled": "L’envoi de médias est désactivé sur la démo.",
     "video_with_audio": "Une vidéo a déjà son propre audio : retirez la piste audio ou la vidéo.",
     "wrong_kind": "Ce média n’est pas du type attendu à cet emplacement.",
-    "embeds_disabled": "Les vidéos YouTube et Vimeo sont désactivées sur cette instance.",
+    "embeds_disabled": "Les vidéos YouTube et Vimeo sont désactivées ici.",
     "invalid": "Médias de la question invalides.",
     "quicktime": "Les fichiers QuickTime (.mov) ne sont pas acceptés. Exportez la vidéo en MP4 (H.264), par exemple avec HandBrake (handbrake.fr).",
     "unsupported_video_codec": "Codec vidéo non pris en charge ({{codec}}). Seul le H.264 est lu partout. Une vidéo filmée sur iPhone est souvent en HEVC : convertissez-la en MP4 H.264, par exemple avec HandBrake (handbrake.fr), ou réglez l’appareil photo sur « Le plus compatible ».",
@@ -182,7 +182,7 @@
     "too_many_attempts": "Trop de phrases secrètes incorrectes : réessayez dans 15 minutes."
   },
   "store": {
-    "demo_disabled": "Les quiz ne peuvent pas être proposés au store sur une instance de démonstration.",
+    "demo_disabled": "Les quiz ne peuvent pas être proposés au store sur une démo.",
     "not_ready": "Seul un quiz « prêt » peut être proposé au store.",
     "license_required": "Choisissez une licence avant de le proposer au store : un quiz y est fait pour être réutilisé, ses conditions voyagent avec lui.",
     "entry_not_found": "Ce quiz n’est plus dans le store.",
@@ -231,7 +231,7 @@
   "admin": {
     "unknown_operation": "Opération d’administration inconnue.",
     "forbidden": "Rôle administrateur requis.",
-    "scope_read": "L’administration web est en lecture seule sur cette instance (ADMIN_WEB_SCOPE=read).",
+    "scope_read": "L’administration web est en lecture seule (ADMIN_WEB_SCOPE=read).",
     "local_mode_token": "Mode local : fournissez le jeton d’administration (ADMIN_TOKEN) pour modifier quoi que ce soit.",
     "locked": "Verrouillé par ADMIN_LOCK : {{keys}}.",
     "critical": "Un réglage critique ne se modifie jamais depuis le web.",
@@ -257,7 +257,7 @@
     "not_found": "Thème introuvable.",
     "not_owner": "Seuls son propriétaire ou un administrateur peuvent modifier ce thème.",
     "in_use": "Ce thème est encore utilisé par des quiz ({{count}}) : donnez-leur d’abord un autre thème.",
-    "is_default": "C’est le thème par défaut de l’instance : choisissez d’abord un autre thème par défaut.",
+    "is_default": "C’est le thème par défaut : choisissez-en d’abord un autre.",
     "invalid_media": "Un fichier de ce thème manque ou n’est pas du type attendu à sa place.",
     "ref_one_of": "Choisissez un thème livré ou un thème de la bibliothèque, pas les deux.",
     "icon_invalid": "Ce fichier n’est pas une icône SVG lisible.",
@@ -266,7 +266,7 @@
     "icon_too_large": "Icône trop volumineuse ({{maxKb}} Ko au plus).",
     "font_invalid": "Ce fichier n’est pas une police WOFF2 complète.",
     "font_too_large": "Police trop volumineuse ({{maxMb}} Mo au plus).",
-    "unknown": "Cette instance ne connaît pas le thème du bundle : le quiz prend le thème par défaut.",
+    "unknown": "Le thème de ce quiz n’existe pas ici : le quiz prend le thème par défaut.",
     "fallback": "Un fichier du thème du bundle n’a pas pu être utilisé : le quiz prend le thème dont il dérive.",
     "unknown_icon": "Cette icône ne fait pas partie de la banque d’icônes.",
     "unknown_picture": "Cette image ne fait pas partie de celles livrées avec QuizDock."
@@ -296,7 +296,7 @@
     "exists": "Un point de restauration de ce nom est déjà sur le serveur.",
     "no_room": "Le disque n’a pas la place pour ce point de restauration.",
     "archive_invalid": "Ce fichier n’est pas un point de restauration écrit par QuizDock.",
-    "not_ours": "Ce point de restauration n’a pas été téléchargé depuis cette instance, ou a été modifié depuis : sur un serveur réinstallé, passez par `./quizdock restore` dans le terminal.",
+    "not_ours": "Ce point de restauration n’a pas été téléchargé d’ici, ou a été modifié depuis : sur un serveur réinstallé, passez par `./quizdock restore` dans le terminal.",
     "too_large": "Trop volumineux pour le navigateur ({{maxMb}} Mo au plus) : extrayez-le dans backups/restore-points/ sur le serveur.",
     "link_expired": "Ce lien de téléchargement a expiré : redemandez le téléchargement."
   },
