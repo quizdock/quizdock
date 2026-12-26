@@ -7,6 +7,7 @@
  *   node shoot.mjs setup   the host takes the seat (the account exists after it)
  *   node shoot.mjs shoot   the rest: an administrator host by then (run.sh grants it)
  *   node shoot.mjs film    only the GIF's frames
+ *   node shoot.mjs matching   only the matching question, which no sample quiz has
  *
  * The content is the shipped sample quizzes, taken from the template catalogue into
  * the bank of a host of its own (Mei), emptied first; the seat is let go at the end.
@@ -188,6 +189,13 @@ function answerTo(q, i) {
       return ['Cannes', 'cannes', 'Nice', 'Cannes', 'Taroko', 'İstanbul'][i % 6];
     case 'multiple_choice':
       return ids.filter((_, k) => (k + i) % 3 !== 1);
+    case 'matching': {
+      // Right for most; one player in three swaps two pairs.
+      const idOf = (text) => q.interaction.choices.find((c) => c.text === text).id;
+      const mates = PAIRS.map(([, match]) => idOf(match));
+      if (i % 3 === 1) [mates[0], mates[1]] = [mates[1], mates[0]];
+      return PAIRS.map(([text], k) => `${idOf(text)} ${mates[k]}`);
+    }
     case 'ordering':
       return [...ids].sort(() => ((i * 7919) % 3) - 1);
     default:
@@ -571,6 +579,105 @@ async function live(browser, quizzes) {
   await screenContext.close();
 }
 
+/** Present: the access dialog when it shows, open access, then the console. Gives the PIN. */
+async function present(consolePage, quizId) {
+  await consolePage.goto(`${URL}/quizzes/${quizId}`);
+  await consolePage.getByRole('button', { name: 'Present' }).first().click();
+  const open = consolePage.getByRole('radio', { name: /Open access/ });
+  if (await open.count()) {
+    await open.click();
+    await consolePage.getByRole('button', { name: 'Start' }).click();
+  }
+  await consolePage.waitForURL(/\/session\/\d{6}\/console/);
+  return consolePage.url().match(/session\/(\d{6})/)[1];
+}
+
+// ── Matching ────────────────────────────────────────────────────────────────
+
+/** The one question type no sample quiz has: a quiz of its own, made after the bank's shots. */
+const PAIRS = [
+  ['Japan', 'Tokyo'],
+  ['Brazil', 'Brasília'],
+  ['Morocco', 'Rabat'],
+  ['Canada', 'Ottawa'],
+];
+/** The colour and shape the editor gives the first options (contracts' OPTION_ORDER). */
+const MARKS = [
+  { color: 'green', shape: 'square' },
+  { color: 'red', shape: 'triangle' },
+  { color: 'blue', shape: 'diamond' },
+  { color: 'yellow', shape: 'circle' },
+];
+
+async function matching(browser) {
+  const quiz = await api('POST', '/quizzes', { title: 'Countries and capitals', language: 'en' });
+  // The draft opens on an intro slide and a question to complete: only the matching stays.
+  const draft = await api('GET', `/quizzes/${quiz.id}`);
+  for (const s of draft.slides) await api('DELETE', `/slides/${s.id}`);
+  for (const q of draft.questions) await api('DELETE', `/questions/${q.id}`);
+  await api('POST', `/quizzes/${quiz.id}/questions`, {
+    type: 'matching',
+    prompt: 'Match each country with its capital',
+    timeLimitS: 45,
+    scoring: 'partial',
+    options: PAIRS.map(([text, match], i) => ({ text, fields: { match }, ...MARKS[i] })),
+  });
+  await api('PATCH', `/quizzes/${quiz.id}/status`, { status: 'ready' });
+
+  const desk = await browser.newContext({ viewport: DESKTOP, locale: 'en-US' });
+  await desk.addInitScript((user) => localStorage.setItem('live.localUser', user), HOST);
+  const consolePage = await desk.newPage();
+  const pin = await present(consolePage, quiz.id);
+  const host = hostControl(pin);
+  const screen = await desk.newPage();
+  await screen.setViewportSize(SCREEN);
+  await screen.goto(`${URL}/session/${pin}/projection`);
+  await settle(screen);
+  await screen.mouse.click(SCREEN.width / 2, SCREEN.height / 2);
+  const stopBots = await bots(pin);
+  const ctx = await browser.newContext({
+    viewport: PHONE,
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    locale: 'en-US',
+  });
+  const phone = await ctx.newPage();
+  await phone.goto(`${URL}/join/${pin}`);
+  await phone.getByLabel('Nickname').fill('Léa');
+  await phone.getByRole('button', { name: 'Join the lobby' }).click();
+  await phone.getByRole('button', { name: "I'm ready" }).click();
+
+  host.emit('host:start');
+  await host.until((s) => s.state === 'ANSWERING');
+  const tile = (text) => phone.locator('button.qd-answer').filter({ hasText: text });
+  await tile('Japan').waitFor({ timeout: 15_000 });
+  await shot(screen, 'types/matching');
+  // Two pairs, the third item held: the lists as they fill.
+  await tile('Japan').tap();
+  await tile('Tokyo').tap();
+  await tile('Brazil').tap();
+  await tile('Brasília').tap();
+  const pairing = await shot(phone, 'player-pairing', { piece: true });
+  await tile('Morocco').tap();
+  await tile('Rabat').tap();
+  await tile('Canada').tap();
+  await tile('Ottawa').tap();
+  await phone.getByRole('button', { name: 'Submit my answer' }).tap();
+  await host.until((s) => s.state === 'REVEAL', 12_000).catch(() => host.emit('host:reveal'));
+  await host.until((s) => s.state === 'REVEAL');
+  await sleep(2500);
+  await shot(screen, 'types/reveal-matching');
+  beside('player-matching', pairing, await shot(phone, 'player-paired', { piece: true }));
+
+  host.emit('host:end');
+  await sleep(500);
+  host.close();
+  stopBots();
+  await ctx.close();
+  await desk.close();
+}
+
 // ── The film ────────────────────────────────────────────────────────────────
 
 /**
@@ -585,15 +692,7 @@ async function film(browser, quizzes) {
   const desk = await browser.newContext({ viewport: DESKTOP, locale: 'en-US' });
   await desk.addInitScript((user) => localStorage.setItem('live.localUser', user), HOST);
   const consolePage = await desk.newPage();
-  await consolePage.goto(`${URL}/quizzes/${quizzes.france}`);
-  await consolePage.getByRole('button', { name: 'Present' }).first().click();
-  const open = consolePage.getByRole('radio', { name: /Open access/ });
-  if (await open.count()) {
-    await open.click();
-    await consolePage.getByRole('button', { name: 'Start' }).click();
-  }
-  await consolePage.waitForURL(/\/session\/\d{6}\/console/);
-  const pin = consolePage.url().match(/session\/(\d{6})/)[1];
+  const pin = await present(consolePage, quizzes.france);
   const host = hostControl(pin);
   log('film room', pin);
 
@@ -752,7 +851,7 @@ async function film(browser, quizzes) {
 const mode = process.argv[2];
 if (mode === 'setup') {
   await setup();
-} else if (mode === 'shoot' || mode === 'film') {
+} else if (['shoot', 'film', 'matching'].includes(mode)) {
   mkdirSync(`${OUT}/types`, { recursive: true });
   rmSync(WORK, { recursive: true, force: true });
   mkdirSync(WORK, { recursive: true });
@@ -763,7 +862,8 @@ if (mode === 'setup') {
       await authoring(browser, quizzes);
       await live(browser, quizzes);
     }
-    const frames = await film(browser, quizzes);
+    if (mode !== 'film') await attempt('matching', () => matching(browser));
+    const frames = mode === 'matching' ? [] : await film(browser, quizzes);
     writeFileSync(`${WORK}/assemble.json`, JSON.stringify({ composites, frames }, null, 2));
   } finally {
     await browser.close();
@@ -774,6 +874,6 @@ if (mode === 'setup') {
     process.exitCode = 1;
   }
 } else {
-  console.error('usage: shoot.mjs setup|shoot|film');
+  console.error('usage: shoot.mjs setup|shoot|film|matching');
   process.exitCode = 2;
 }

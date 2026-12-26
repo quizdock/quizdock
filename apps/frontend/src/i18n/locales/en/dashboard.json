@@ -26,7 +26,7 @@
   "running_other": "{{count}} lobbies open",
   "seatTaken": "The host seat is held by someone else: you can only join lobbies as a participant.",
   "seatBackToLogin": "Back to sign-in",
-  "allSessions": "All lobbies on this instance",
+  "allSessions": "All lobbies",
   "hostedBy": "hosted by {{name}}",
   "search": "Search a quiz",
   "filterStatus": "Status",

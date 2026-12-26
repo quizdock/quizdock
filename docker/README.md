@@ -110,8 +110,8 @@ On the server, in the instance's folder:
 ./quizdock status            # containers, health, the version running and the latest release
 ./quizdock doctor            # checks the configuration, database, migrations, Redis, folders, OIDC
 ./quizdock backup            # database dump + media + store + .env
-./quizdock upgrade 0.23.0    # backup, pull, restart with the migrations, then doctor
-./quizdock rollback 0.22.0   # back to the release an upgrade left, through its restore point
+./quizdock upgrade 0.24.0    # backup, pull, restart with the migrations, then doctor
+./quizdock rollback 0.23.0   # back to the release an upgrade left, through its restore point
 ```
 
 A newer release is also announced in the web administration, with its notes and the
@@ -128,7 +128,7 @@ One release, one version, the same QuizDock in every image.
 
 | Tag | What it is |
 |---|---|
-| `X.Y.Z` (e.g. `0.23.0`) | An exact release of the main image. |
+| `X.Y.Z` (e.g. `0.24.0`) | An exact release of the main image. |
 | `X.Y` | The latest patch of a minor version. |
 | `latest` | The current stable release. |
 | `standalone` | The all-in-one image of the current stable release. |

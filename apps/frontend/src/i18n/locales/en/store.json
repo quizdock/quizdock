@@ -1,23 +1,23 @@
 {
   "title": "Store",
-  "intro": "Quizzes the hosts of this instance have offered to the store. Taking one puts an independent copy in your quizzes — yours to rename, cut and present. Nothing is pushed back to you afterwards.",
-  "introCommunity": "Quizzes offered on this instance and, from the community store, by other authors. Taking one puts an independent copy in your quizzes — yours to change as you please.",
+  "intro": "Quizzes hosts have offered to the store. Taking one puts an independent copy in your quizzes — yours to rename, cut and present. Nothing is pushed back to you afterwards.",
+  "introCommunity": "Quizzes offered by the hosts here and, from the community store, by other authors. Taking one puts an independent copy in your quizzes — yours to change as you please.",
   "origin": {
     "label": "Origin",
     "all_one": "All · {{count}}",
     "all_other": "All · {{count}}",
-    "local_one": "This instance · {{count}}",
-    "local_other": "This instance · {{count}}",
+    "local_one": "Local · {{count}}",
+    "local_other": "Local · {{count}}",
     "community_one": "Community · {{count}}",
     "community_other": "Community · {{count}}",
-    "here": "This instance"
+    "here": "Local"
   },
   "downloadCopy": "Download a copy · {{size}}",
   "downloading": "From {{origin}}: downloading {{size}}…",
   "downloadFailed": "Could not download this quiz. Try again later.",
   "tryAgain": "Try again",
   "emptyTitle": "The store is empty",
-  "empty": "No quiz has been offered to this instance’s store yet. Offer one from a quiz marked “ready”.",
+  "empty": "No quiz has been offered to the store yet. Offer one from a quiz marked “ready”.",
   "withdraw": "Withdraw",
   "questionCount_one": "{{count}} question",
   "questionCount_other": "{{count}} questions",
@@ -30,7 +30,7 @@
   "share": "Offer to the store",
   "shareConfirm": {
     "title": "Offer this quiz to the store?",
-    "description": "A copy goes to this instance’s store. Other hosts take their own copy and change it as they please; your quiz is never modified by what they do. Offering it again later replaces the entry, and withdrawing it never removes the copies already taken."
+    "description": "A copy goes to the local store. Other hosts take their own copy and change it as they please; your quiz is never modified by what they do. Offering it again later replaces the entry, and withdrawing it never removes the copies already taken."
   },
   "shared": "Offered to the store (revision {{n}}).",
   "shareFailed": "Could not offer this quiz to the store.",

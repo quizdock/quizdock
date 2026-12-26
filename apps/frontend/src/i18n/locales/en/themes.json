@@ -11,7 +11,7 @@
   "library": "Made by the hosts · {{n}}",
   "shippedMeta": "Shipped with QuizDock · read-only",
   "libraryMeta": "From {{parent}} · {{owner}}",
-  "isDefault": "Instance default",
+  "isDefault": "Default",
   "usedIn_one": "Used in {{count}} quiz",
   "usedIn_other": "Used in {{count}} quizzes",
   "unused": "Unused",
@@ -19,11 +19,11 @@
   "edit": "Edit",
   "duplicate": "Duplicate",
   "export": "Export",
-  "makeDefault": "Make it the instance's default",
+  "makeDefault": "Make it the default",
   "delete": "Delete",
   "more": "More for {{name}}",
   "cannotDelete": {
-    "default": "It is the instance's default theme: choose another default first.",
+    "default": "It is the default theme: choose another default first.",
     "used_one": "Used by {{count}} quiz: give it another theme first.",
     "used_other": "Used by {{count}} quizzes: give them another theme first."
   },
@@ -222,7 +222,7 @@
   },
   "picker": {
     "legend": "Theme",
-    "default": "Instance default ({{name}})"
+    "default": "Default ({{name}})"
   },
   "newBlank": "Blank theme",
   "newFromShipped": "From a shipped theme…",
