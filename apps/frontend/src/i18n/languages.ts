@@ -21,9 +21,7 @@ export const namespaces = [
 ] as const;
 
 /** The languages the interface is released in (`UI_LANGUAGES`, `APP_LANG`). */
-const RELEASED = [
-  'en',
-] as const;
+const RELEASED = ['en'] as const;
 export type AppLang = (typeof RELEASED)[number];
 
 /**

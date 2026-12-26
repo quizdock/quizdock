@@ -36,7 +36,9 @@ export function DoctorLoginPage() {
         })
         .catch((err) => {
           console.error('Camera error:', err);
-          setError('Could not access webcam for face verification. Please check camera permissions.');
+          setError(
+            'Could not access webcam for face verification. Please check camera permissions.',
+          );
         });
     }
     return () => {
@@ -93,7 +95,7 @@ export function DoctorLoginPage() {
 
       // Log in local session as doctor/host
       await loginLocal(`Doctor_${doctorId}`);
-      
+
       // Redirect after short delay to quizzes/question editor
       setTimeout(() => {
         void navigate({ to: '/quizzes' });
@@ -161,10 +163,14 @@ export function DoctorLoginPage() {
                   <Camera className="size-4" /> Face Verification Required
                 </Badge>
                 <p className="text-sm text-muted-foreground">
-                  Position your face in front of the camera to verify your identity before accessing question management.
+                  Position your face in front of the camera to verify your identity before accessing
+                  question management.
                 </p>
 
-                <div className="relative overflow-hidden rounded-lg border bg-black shadow-inner" style={{ width: '100%', maxWidth: '320px', height: '240px' }}>
+                <div
+                  className="relative overflow-hidden rounded-lg border bg-black shadow-inner"
+                  style={{ width: '100%', maxWidth: '320px', height: '240px' }}
+                >
                   <video
                     ref={videoRef}
                     autoPlay
@@ -218,7 +224,8 @@ export function DoctorLoginPage() {
                 </div>
                 <h3 className="text-lg font-semibold">Verification Successful!</h3>
                 <p className="text-sm text-muted-foreground">
-                  Welcome Doctor {doctorId}. Face verified successfully. Redirecting to Question Editor…
+                  Welcome Doctor {doctorId}. Face verified successfully. Redirecting to Question
+                  Editor…
                 </p>
                 <Loader2 className="size-6 animate-spin text-primary" />
               </div>

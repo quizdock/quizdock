@@ -20,7 +20,10 @@ export interface SupabaseQuestion {
 
 export const supabaseService = {
   async getQuizzes(): Promise<SupabaseQuiz[]> {
-    const { data, error } = await supabase.from('quizzes').select('*').order('created_at', { ascending: false });
+    const { data, error } = await supabase
+      .from('quizzes')
+      .select('*')
+      .order('created_at', { ascending: false });
     if (error) {
       console.error('Error fetching quizzes from Supabase:', error.message);
       return [];
@@ -28,7 +31,11 @@ export const supabaseService = {
     return data || [];
   },
 
-  async createQuiz(quiz: { title: string; description?: string; created_by?: string }): Promise<SupabaseQuiz | null> {
+  async createQuiz(quiz: {
+    title: string;
+    description?: string;
+    created_by?: string;
+  }): Promise<SupabaseQuiz | null> {
     const { data, error } = await supabase.from('quizzes').insert([quiz]).select().single();
     if (error) {
       console.error('Error creating quiz in Supabase:', error.message);
@@ -46,7 +53,13 @@ export const supabaseService = {
     return data || [];
   },
 
-  async addQuestion(question: { quiz_id: string; prompt: string; options?: string[]; correct_answer?: string; doctor_id?: string }): Promise<SupabaseQuestion | null> {
+  async addQuestion(question: {
+    quiz_id: string;
+    prompt: string;
+    options?: string[];
+    correct_answer?: string;
+    doctor_id?: string;
+  }): Promise<SupabaseQuestion | null> {
     const { data, error } = await supabase.from('questions').insert([question]).select().single();
     if (error) {
       console.error('Error adding question to Supabase:', error.message);
@@ -80,5 +93,5 @@ export const supabaseService = {
       return token === 'admin-secret-token' || token.length > 5;
     }
     return true;
-  }
+  },
 };
