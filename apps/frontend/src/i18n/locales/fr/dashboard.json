@@ -30,7 +30,7 @@
   "running_other": "{{count}} salons ouverts",
   "seatTaken": "Le siège d’animateur est occupé par quelqu’un d’autre : vous ne pouvez rejoindre des salons qu’en tant que participant.",
   "seatBackToLogin": "Retour à la connexion",
-  "allSessions": "Tous les salons de l’instance",
+  "allSessions": "Tous les salons",
   "hostedBy": "animée par {{name}}",
   "search": "Rechercher un quiz",
   "filterStatus": "Statut",
