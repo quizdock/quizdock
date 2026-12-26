@@ -374,16 +374,14 @@
 
         // حفظ الأسئلة في جدول Supabase تلقائياً
         try {
-          await supabase
-            .from('questions')
-            .insert([
-              {
-                quiz_id: '00000000-0000-0000-0000-000000000000',
-                question_text: 'سؤال مولد ذكياً',
-                options: ['أ', 'ب'],
-                correct_answer: 'أ',
-              },
-            ]);
+          await supabase.from('questions').insert([
+            {
+              quiz_id: '00000000-0000-0000-0000-000000000000',
+              question_text: 'سؤال مولد ذكياً',
+              options: ['أ', 'ب'],
+              correct_answer: 'أ',
+            },
+          ]);
         } catch (e) {}
 
         let html = `<pre style="background:#222; color:#00ffcc; padding:15px; border-radius:5px; overflow-x:auto;">${JSON.stringify(data, null, 2)}</pre>`;
