@@ -43,6 +43,9 @@ every language, then the style of each one. It extends the vocabulary ratified i
   longer one is cut with an ellipsis on a phone.
 - **Variables and tags**: keep `{{variables}}` and `<tags>` exactly as written, and
   move them wherever the grammar needs them. Fill every plural form Weblate shows.
+- **No operator's word on screen**: a host or a participant does not know what an
+  _instance_ is. Say _Local_, _here_, _the default_, or nothing; the word stays in the
+  administration's own screens and in the operator documentation.
 - **No code shows**: error codes (`quiz.not_found`…) are translated in `errors`.
 
 ## Each language

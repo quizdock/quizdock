@@ -50,7 +50,7 @@
     "tagsHelp": "Up to 5 keywords to find the quiz in the store. Press Enter to add one.",
     "removeTag": "Remove tag {{tag}}",
     "saveError": "Could not save the change.",
-    "sharedLabel": "Share with the instance’s other hosts",
+    "sharedLabel": "Share with the other hosts",
     "sharedHelp": "They see it in their quizzes, read-only: they can present it without keeping results, or create their own copy from it. Unchecked, it stays yours alone.",
     "soloListedLabel": "Offer it on the home page, to play alone",
     "soloListedHelp": "Any visitor who may join a lobby plays it alone, at their own pace, with no host; nothing of these games is kept. It must be ready.",
@@ -256,7 +256,7 @@
     "answerExplanationPlaceholder": "Why this is the right answer… (optional)",
     "revealDelayLabel": "Answer shown for (s)",
     "revealDelayPlaceholder": "auto",
-    "revealDelayHint": "In auto mode: how long the right answer stays on screen before moving on. Empty = the instance’s setting.",
+    "revealDelayHint": "In auto mode: how long the right answer stays on screen before moving on. Empty = the default.",
     "waveformSizeLabel": "Waveform size",
     "waveformSizeHint": "How thick the audio's waveform is drawn on the projection and the phones.",
     "waveformPreview": "Waveform preview",
@@ -846,7 +846,7 @@
   "importReport": {
     "warnings": {
       "theme_fallback": "The quiz's theme could not be imported: the shipped theme it is based on is used instead.",
-      "theme_unknown": "The quiz's theme does not exist on this instance: the default theme is used instead."
+      "theme_unknown": "The quiz's theme does not exist here: the default theme is used instead."
     },
     "imported_one": "1 question imported from Kahoot.",
     "imported_other": "{{count}} questions imported from Kahoot.",
