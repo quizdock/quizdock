@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { mockApi } from '../../test/harness';
+import { shown, shownLike } from '../../test/shown';
 import { CommunityStoreCard } from './community-store-card';
 import type { SettingRow, SettingsList } from './settings-model';
 
@@ -67,28 +68,28 @@ function sent(api: ReturnType<typeof mockApi>) {
 describe('CommunityStoreCard', () => {
   it('turns the official store on in one switch, confirmed', async () => {
     const api = show([]);
-    const toggle = await screen.findByRole('switch', { name: 'Community store' });
+    const toggle = await screen.findByRole('switch', { name: shown('admin:store.title') });
     expect(toggle).toHaveAttribute('aria-checked', 'false');
-    expect(screen.getByText(/makes no request to any store/)).toBeInTheDocument();
+    expect(screen.getByText(shown('admin:store.noteOff'))).toBeInTheDocument();
     fireEvent.click(toggle);
     const dialog = await screen.findByRole('dialog');
     expect(
-      within(dialog).getByText('The server will read this store from now on.'),
+      within(dialog).getByText(shown('admin:store.confirmOn', { count: 1 })),
     ).toBeInTheDocument();
     expect(sent(api)).toBe(OFFICIAL_STORE_URL);
   });
 
   it('turns it off with an empty value, over what .env sets', async () => {
     const api = show([OFFICIAL_STORE_URL]);
-    fireEvent.click(await screen.findByRole('switch', { name: 'Community store' }));
+    fireEvent.click(await screen.findByRole('switch', { name: shown('admin:store.title') }));
     await screen.findByRole('dialog');
     expect(sent(api)).toBe('');
   });
 
   it('adds another store by its address, keeping the official one', async () => {
     const api = show([OFFICIAL_STORE_URL]);
-    const field = await screen.findByLabelText('Address of another store');
-    const add = screen.getByRole('button', { name: 'Add' });
+    const field = await screen.findByLabelText(shown('admin:store.otherLabel'));
+    const add = screen.getByRole('button', { name: shown('admin:store.add') });
     fireEvent.change(field, { target: { value: 'not an address' } });
     expect(add).toBeDisabled();
     fireEvent.change(field, { target: { value: OTHER } });
@@ -100,16 +101,22 @@ describe('CommunityStoreCard', () => {
   it('lists the other stores, each removable, and the official one unticked when absent', async () => {
     const api = show([OTHER]);
     expect(await screen.findByText(OTHER)).toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: /The official store/ })).not.toBeChecked();
-    fireEvent.click(screen.getByRole('button', { name: `Remove ${OTHER}` }));
+    expect(
+      screen.getByRole('checkbox', { name: shownLike('admin:store.official') }),
+    ).not.toBeChecked();
+    fireEvent.click(
+      screen.getByRole('button', { name: shown('admin:store.remove', { url: OTHER }) }),
+    );
     await screen.findByRole('dialog');
     expect(sent(api)).toBe('');
   });
 
   it('changes nothing in read scope, and says what to set', async () => {
     show([OFFICIAL_STORE_URL], 'read');
-    expect(await screen.findByRole('switch', { name: 'Community store' })).toBeDisabled();
-    expect(screen.getByRole('checkbox', { name: /The official store/ })).toBeDisabled();
+    expect(await screen.findByRole('switch', { name: shown('admin:store.title') })).toBeDisabled();
+    expect(
+      screen.getByRole('checkbox', { name: shownLike('admin:store.official') }),
+    ).toBeDisabled();
     expect(screen.getByText(/ADMIN_WEB_SCOPE=write/)).toBeInTheDocument();
   });
 });

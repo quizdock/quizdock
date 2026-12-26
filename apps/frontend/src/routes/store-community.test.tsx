@@ -1,6 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockApi, renderApp } from '../test/harness';
+import { shown, shownLike } from '../test/shown';
 import { configureCommunityStore } from '../config';
 const entry = {
   key: 'a'.repeat(64),
@@ -106,11 +107,11 @@ describe('the store with the community store, and the community preview', () => 
     renderApp('/templates');
     expect(await screen.findByText('Ports')).toBeInTheDocument();
     expect(screen.getByText(/Licence CC0-1.0/)).toBeInTheDocument();
-    fireEvent.change(screen.getByRole('textbox', { name: 'Rechercher un modèle' }), {
+    fireEvent.change(screen.getByRole('textbox', { name: shown('store:search') }), {
       target: { value: 'missing' },
     });
     expect(screen.queryByText('Ports')).not.toBeInTheDocument();
-    fireEvent.change(screen.getByRole('textbox', { name: 'Rechercher un modèle' }), {
+    fireEvent.change(screen.getByRole('textbox', { name: shown('store:search') }), {
       target: { value: '' },
     });
     fireEvent.click(screen.getByRole('link', { name: /Ports/ }));
@@ -186,7 +187,7 @@ describe('the store with the community store, and the community preview', () => 
       { method: 'POST', path: '/community-store/take', body: { id: 'copy' } },
     ]);
     const { router } = renderApp('/templates');
-    fireEvent.click(await screen.findByRole('button', { name: /Download a copy/ }));
+    fireEvent.click(await screen.findByRole('button', { name: shownLike('store:downloadCopy') }));
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/quizzes/copy'));
     expect(
       fetch.mock.calls.some(
@@ -200,7 +201,7 @@ describe('the store with the community store, and the community preview', () => 
       { method: 'GET', path: '/store', body: [] },
     ]);
     renderApp('/templates');
-    expect(await screen.findByText('Aucun modèle pour l’instant')).toBeInTheDocument();
+    expect(await screen.findByText(shown('store:emptyTitle'))).toBeInTheDocument();
     expect(fetch.mock.calls.some(([url]) => String(url).includes('community-store'))).toBe(false);
   });
   it('lists the instance’s quizzes and the community’s together, each saying where it comes from', async () => {
@@ -228,13 +229,19 @@ describe('the store with the community store, and the community preview', () => 
     expect(screen.getByText('github.com/quizdock')).toBeInTheDocument();
     expect(screen.getByText('quizdock/quizdock-store-samples')).toBeInTheDocument();
     expect(screen.getByText('author.example')).toBeInTheDocument();
-    expect(screen.getAllByText('This instance').length).toBeGreaterThan(0);
+    expect(screen.getAllByText(shown('store:origin.here')).length).toBeGreaterThan(0);
     // A local quiz is copied, a community one downloaded, its size said.
-    expect(screen.getByRole('button', { name: /Download a copy · 901\sko/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: shownLike('store:downloadCopy', { size: '901 ko' }) }),
+    ).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /Créer un quiz/ })).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: /Community · 2/ }));
+    fireEvent.click(
+      screen.getByRole('button', { name: shownLike('store:origin.community', { count: 2 }) }),
+    );
     expect(screen.queryByText('Ports du monde')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /This instance · 1/ }));
+    fireEvent.click(
+      screen.getByRole('button', { name: shownLike('store:origin.local', { count: 1 }) }),
+    );
     expect(screen.queryByText('Discover China')).not.toBeInTheDocument();
     expect(screen.getByText('Ports du monde')).toBeInTheDocument();
   });
@@ -271,15 +278,17 @@ describe('the store with the community store, and the community preview', () => 
       return answer(url, init);
     });
     const { router } = renderApp('/templates');
-    fireEvent.click(await screen.findByRole('button', { name: /Download a copy/ }));
+    fireEvent.click(await screen.findByRole('button', { name: shownLike('store:downloadCopy') }));
     expect(
-      await screen.findByRole('progressbar', { name: /From author.example: downloading 100\s?o/ }),
+      await screen.findByRole('progressbar', {
+        name: shownLike('store:downloading', { origin: 'author.example' }),
+      }),
     ).toBeInTheDocument();
     release();
     expect(await screen.findByRole('alert')).toBeInTheDocument();
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
     fail = false;
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    fireEvent.click(screen.getByRole('button', { name: shown('store:tryAgain') }));
     await screen.findByRole('progressbar');
     release();
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/quizzes/copy'));
@@ -302,7 +311,7 @@ describe('the store with the community store, and the community preview', () => 
     configureCommunityStore(false);
     const fetch = mockApi([host, { method: 'GET', path: '/store', body: [] }]);
     renderApp('/templates');
-    expect(await screen.findByText('Aucun modèle pour l’instant')).toBeInTheDocument();
+    expect(await screen.findByText(shown('store:emptyTitle'))).toBeInTheDocument();
     expect(fetch.mock.calls.some(([url]) => String(url).includes('community-store'))).toBe(false);
   });
   it('loads preview media with host authentication and revokes its blob URLs', async () => {

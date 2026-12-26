@@ -1,6 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { mockApi, renderApp } from '../test/harness';
+import { shown } from '../test/shown';
 
 const ENTRY = {
   id: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
@@ -156,8 +157,8 @@ describe('TemplatesPage (galerie)', () => {
     mockApi([{ method: 'GET', path: '/store', body: [] }]);
     renderApp('/templates');
 
-    expect(await screen.findByText('Aucun modèle pour l’instant')).toBeInTheDocument();
-    expect(screen.getByText(/Proposez-en un depuis un quiz « prêt »/)).toBeInTheDocument();
+    expect(await screen.findByText(shown('store:emptyTitle'))).toBeInTheDocument();
+    expect(screen.getByText(shown('store:empty'))).toBeInTheDocument();
     // The header has its own "My quizzes": the empty state's is the last one.
     const links = screen.getAllByRole('link', { name: 'Mes quiz' });
     expect(links.at(-1)).toHaveAttribute('href', '/quizzes');
@@ -192,7 +193,7 @@ describe('TemplatesPage (galerie)', () => {
     localStorage.setItem('live.localUser', 'Marc');
     mockApi([{ method: 'GET', path: '/store', body: [] }]);
     renderApp('/templates');
-    expect(await screen.findByText(/Aucun modèle n’a encore été proposé/)).toBeInTheDocument();
+    expect(await screen.findByText(shown('store:empty'))).toBeInTheDocument();
     localStorage.clear();
     vi.unstubAllGlobals();
   });
@@ -202,7 +203,7 @@ describe('TemplatesPage (galerie)', () => {
     mockApi([{ method: 'GET', path: '/store', status: 500, body: {} }]);
     renderApp('/templates');
     expect(await screen.findByText('Une erreur est survenue.')).toBeInTheDocument();
-    expect(screen.queryByText('Aucun modèle pour l’instant')).toBeNull();
+    expect(screen.queryByText(shown('store:emptyTitle'))).toBeNull();
     localStorage.clear();
   });
 });

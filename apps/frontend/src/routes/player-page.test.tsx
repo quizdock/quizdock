@@ -991,7 +991,7 @@ describe('PlayerPage (client participant)', () => {
     });
     const { unmount } = renderApp('/join/771122');
     const said = async () => (await screen.findAllByRole('status'))[0].textContent;
-    expect(await said()).toBe('Partly right +475 points');
+    expect(await said()).toBe(`${shown('live:player.partly')} +475 points`);
     unmount();
     hookState.value = view({
       state: GameState.Reveal,
