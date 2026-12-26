@@ -115,11 +115,8 @@ export function SlideZonesEditor({
       </div>
       {zoneBlocks(layout, zones).map((b) =>
         b.type === 'columns' ? (
-          <div
-            key={b.id}
-            className="grid gap-3"
-            style={{ gridTemplateColumns: `repeat(${b.columns.length}, minmax(0, 1fr))` }}
-          >
+          // One under the other: the fields need the width, the preview shows the columns.
+          <div key={b.id} className="flex flex-col gap-3">
             {b.columns.map((column, i) => (
               <div key={i} className="bg-muted/40 flex min-w-0 flex-col gap-2 rounded-md p-2">
                 <span className="text-muted-foreground text-xs font-medium">{names.column(i)}</span>
