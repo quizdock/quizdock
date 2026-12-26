@@ -1,5 +1,5 @@
 #!/bin/sh
-# The demo stack and the screenshots taken on it. The stack (project quizdock-demo)
+# The demo stack and the screenshots taken on it. The stack (project quizdock-demo, or DEMO_PROJECT)
 # runs the dev images and sources on a database of its own, at
 # http://localhost:${DEMO_PORT:-15183}, and stays up for demos. The screenshots
 # use a host of their own (Mei): its bank is emptied and filled with the sample
@@ -9,18 +9,21 @@
 #   tools/screenshots/run.sh --reset   from a fresh demo database first
 #   tools/screenshots/run.sh --up      only start the demo stack
 #   tools/screenshots/run.sh --film    only the demo GIF
+#   tools/screenshots/run.sh --matching   only the matching question
 #   SHOTS_OUT=/some/dir tools/screenshots/run.sh
+#   DEMO_PROJECT=quizdock-shots tools/screenshots/run.sh   on a database of its own, the demo's left as it is
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../.." && pwd)
 out=${SHOTS_OUT:-$root/docs/screenshots}
 cd "$root"
+project=${DEMO_PROJECT:-quizdock-demo}
 stack() {
-  docker compose -p quizdock-demo -f docker-compose.yml -f docker-compose.override.yml \
+  docker compose -p "$project" -f docker-compose.yml -f docker-compose.override.yml \
     -f tools/screenshots/compose.yml "$@"
 }
 # In the frontend's network: the pages are at localhost:5173, as in dev.
-net=container:quizdock-demo-frontend-1
+net="container:$project-frontend-1"
 browser() {
   docker run --rm --network "$net" --ipc host \
     -v "$here:/shots:ro" -v quizdock-demo-playwright:/work -v "$out:/out" \
@@ -37,6 +40,10 @@ until docker run --rm --network "$net" curlimages/curl -sf \
 browser setup
 stack exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -qc \
   "update \"user\" set assigned_roles = '"'"'{host,admin}'"'"' where oidc_subject = '"'"'local:mei'"'"'"'
-browser "$([ "${1:-}" = "--film" ] && echo film || echo shoot)"
+case "${1:-}" in
+  --film) browser film ;;
+  --matching) browser matching ;;
+  *) browser shoot ;;
+esac
 docker run --rm -v "$here:/shots:ro" -v "$out:/out" --entrypoint node \
   quizdock-sample-media /shots/assemble.mjs
