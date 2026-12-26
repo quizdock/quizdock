@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RatingPanel } from './rating-panel';
+import { shown } from '../test/shown';
 
 describe('RatingPanel', () => {
   afterEach(() => localStorage.clear());
@@ -23,7 +24,7 @@ describe('RatingPanel', () => {
       expect.any(Function),
     );
     // L'ack ok:true bascule sur le remerciement (et mémorise localement).
-    expect(screen.getByText(/Merci pour ton avis/)).toBeInTheDocument();
+    expect(screen.getByText(shown('live:rating.thanks'))).toBeInTheDocument();
     expect(localStorage.getItem('live.rated.482913')).toBe('1');
   });
 
@@ -78,6 +79,6 @@ describe('RatingPanel', () => {
     const socket = { emit: vi.fn() } as never;
     render(<RatingPanel pin="111111" socket={socket} />);
     expect(screen.queryByRole('button', { name: /Envoyer mon avis/ })).not.toBeInTheDocument();
-    expect(screen.getByText(/Merci pour ton avis/)).toBeInTheDocument();
+    expect(screen.getByText(shown('live:rating.thanks'))).toBeInTheDocument();
   });
 });

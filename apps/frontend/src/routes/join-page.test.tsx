@@ -1,6 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { renderApp } from '../test/harness';
+import { shown } from '../test/shown';
 
 // La cible de navigation (`/join/$pin` → PlayerPage) s'appuie sur useGameSession :
 // on le neutralise (no-session) pour vérifier uniquement la navigation depuis /join.
@@ -55,9 +56,7 @@ describe('JoinPage (saisie du PIN)', () => {
     fireEvent.change(await screen.findByRole('textbox', { name: 'PIN, 6 chiffres' }), {
       target: { value: '000000' },
     });
-    expect(
-      await screen.findByText('Aucun salon ouvert avec ce PIN. Vérifie le grand écran.'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(shown('join:notFound'))).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Continuer/ })).toBeNull();
   });
 });

@@ -3,8 +3,10 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { GameView } from '../game/use-game-session';
 import { configureAnonymousParticipants } from '../config';
+import i18n from '../i18n';
 import { renderApp } from '../test/harness';
 import { interactionOf, revealed } from '../test/live';
+import { shown } from '../test/shown';
 import { resetMixerForTests } from '../game/media/audio-mixer';
 
 const { fakeSocket, hookState, audio } = vi.hoisted(() => ({
@@ -238,7 +240,7 @@ describe('PlayerPage (client participant)', () => {
       } as never,
     });
     renderApp('/join/771122');
-    expect(await screen.findByText(/Écoute jusqu’au bout/)).toBeInTheDocument();
+    expect(await screen.findByText(shown('live:player.listenFirst'))).toBeInTheDocument();
     expect(screen.getByLabelText('Écoute en cours')).toHaveTextContent('🎧');
   });
 
@@ -303,7 +305,7 @@ describe('PlayerPage (client participant)', () => {
         } as never,
       });
       renderApp('/join/771122');
-      const label = listenFirst ? /Écoute jusqu’au bout/ : /Lis bien la question/;
+      const label = shown(listenFirst ? 'live:player.listenFirst' : 'live:player.readQuestion');
       const opening = await screen.findByRole('timer', { name: label });
       expect(opening).toHaveTextContent('4');
       expect(screen.queryByRole('button', { name: /Paris/ })).not.toBeInTheDocument();
@@ -532,7 +534,7 @@ describe('PlayerPage (client participant)', () => {
     });
     renderApp('/join/771122');
     expect(await screen.findAllByText('Dans l’ordre ?')).not.toHaveLength(0);
-    expect(screen.queryByText('Ta réponse :')).toBeNull();
+    expect(screen.queryByText(shown('live:reveal.yourAnswer'))).toBeNull();
   });
 
   describe('“Ready!” in the lobby (#104)', () => {
@@ -728,12 +730,12 @@ describe('PlayerPage (client participant)', () => {
 
     hookState.value = view({ state: GameState.Lobby });
     const plain = renderApp('/join/771122', 'oidc', true);
-    expect(await screen.findByText(/enregistrés sous ton compte\.$/i)).toBeInTheDocument();
+    expect(await screen.findByText(shown('live:player.trackingNotice'))).toBeInTheDocument();
     plain.unmount();
 
     hookState.value = view({ state: GameState.Lobby, fullCapture: true });
     const captured = renderApp('/join/771122', 'oidc', true);
-    expect(await screen.findByText(/chacune de tes réponses est conservée/i)).toBeInTheDocument();
+    expect(await screen.findByText(shown('live:player.captureNotice'))).toBeInTheDocument();
     captured.unmount();
 
     hookState.value = view({ state: GameState.Lobby, personalTracking: false });
@@ -1006,7 +1008,7 @@ describe('PlayerPage (client participant)', () => {
       result: { correct: false, points: 0, totalScore: 475, rank: 2 },
     });
     renderApp('/join/771122');
-    expect(await said()).toBe('Merci pour ton avis !');
+    expect(await said()).toBe(i18n.t('live:player.pollThanks'));
   });
 
   it('REVEAL: renders the answer explanation as Markdown when the payload carries one (#5)', async () => {
