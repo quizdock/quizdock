@@ -216,7 +216,7 @@
     },
     "confetti": "confettis",
     "confettiLabel": "Des confettis pour les participants qui ont trouvé",
-    "motionHint": "L’interrupteur Animations du salon et la réduction des animations de chaque appareil gardent toujours la main.",
+    "motionHint": "L’interrupteur Transitions animées du salon et la réduction des animations de chaque appareil gardent toujours la main.",
     "accessibility": "Accessibilité",
     "checksMet": "{{met}} vérifications sur {{total}}",
     "accessibilityHint": "Mesurée sur les couleurs du thème, jamais déclarée. Un thème accessible porte le badge dans la bibliothèque et les réglages du quiz ; les autres ne portent rien. Un vidéoprojecteur rend les couleurs à sa façon : ce sont des repères, rien n’est bloqué.",

@@ -114,3 +114,56 @@ describe('the media block: the slide’s media among its blocks (SPECIFICATIONS-
     expect(order(container)).toEqual(['media', 'Cappadoce']);
   });
 });
+
+describe('columns on a narrow slide', () => {
+  const text = (id: string) => ({ type: 'text' as const, id, md: id });
+  const columns = (n: number, media = false): SlideShowPayload['blocks'] => [
+    {
+      type: 'columns',
+      id: 'c',
+      columns: Array.from({ length: n }, (_, i) =>
+        media && i === n - 1 ? [{ type: 'media' as const, id: 'm' }] : [text(`t${i}`)],
+      ),
+      ...(n === 2 ? { ratio: '1-2' as const } : {}),
+    },
+  ];
+  const grid = (container: HTMLElement) => container.querySelector<HTMLElement>('article .grid')!;
+
+  it.each([
+    [2, '30rem', 'minmax(0, 1fr) minmax(0, 2fr)'],
+    [3, '40rem', 'repeat(3, minmax(0, 1fr))'],
+  ])('%i columns stack until the slide itself is %s wide', (n, width, template) => {
+    const { container } = render(<SlideView slide={slide({ blocks: columns(n) })} />);
+    // Asked of the slide, not of the window: its miniatures keep the projection's columns.
+    expect(container.querySelector('.qd-slide')).toHaveClass('@container/slide');
+    expect(grid(container)).toHaveClass(
+      'grid-cols-1',
+      `@min-[${width}]/slide:grid-cols-(--columns)`,
+    );
+    expect(grid(container).style.getPropertyValue('--columns')).toBe(template);
+  });
+
+  it.each([
+    [2, '30rem'],
+    [3, '40rem'],
+  ])('a media in one of %i columns keeps a height once stacked', (n, width) => {
+    render(<SlideView slide={slide({ image, position: 'bottom', blocks: columns(n, true) })} />);
+    expect(screen.getByRole('img', { name: image.alt }).parentElement).toHaveClass(
+      `@max-[${width}]/slide:aspect-video`,
+    );
+  });
+
+  it('a media beside all the blocks stacks with them; one above them is left as it was', () => {
+    const { container, rerender } = render(
+      <SlideView slide={slide({ image, position: 'right' })} />,
+    );
+    const media = () => screen.getByRole('img', { name: image.alt }).parentElement!;
+    expect(container.querySelector('article')).toHaveClass(
+      'flex-col',
+      '@min-[30rem]/slide:flex-row',
+    );
+    expect(media()).toHaveClass('@max-[30rem]/slide:aspect-video');
+    rerender(<SlideView slide={slide({ image, position: 'top' })} />);
+    expect(media().className).not.toContain('aspect-video');
+  });
+});

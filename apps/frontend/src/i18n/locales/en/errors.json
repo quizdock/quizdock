@@ -150,7 +150,7 @@
       "one_correct": "Tick the right answer.",
       "some_correct": "Tick at least one right answer.",
       "not_enough": "Add at least 2 answers.",
-      "too_many": "Too many answers for this type of question."
+      "above_max": "Too many answers for this type of question."
     },
     "ordering": {
       "positions": "Each answer needs its own place in the right order."

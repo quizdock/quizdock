@@ -39,9 +39,9 @@
     "screen": "Projection",
     "join": "Rejoindre",
     "live": "Salons ouverts",
-    "templates": "Modèles",
+    "templates": "Store",
     "profile": "Mon compte",
-    "template": "Modèle",
+    "template": "Quiz du store",
     "instanceMedia": "Médias de l’instance",
     "admin": "Administration",
     "setup": "Mise en service",
@@ -66,5 +66,9 @@
   },
   "stale": "Impossible de relire : ce qui est affiché est la dernière lecture.",
   "retry": "Réessayer",
-  "labelValue": "{{label}} : {{value}}"
+  "labelValue": "{{label}} : {{value}}",
+  "whatsNew": {
+    "title": "Nouveautés de la version {{version}}",
+    "notes": "Notes de version"
+  }
 }

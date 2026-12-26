@@ -3,6 +3,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { GameView } from '../game/use-game-session';
 import { mockApi, renderApp } from '../test/harness';
+import { shown, shownLike } from '../test/shown';
 import { interactionOf } from '../test/live';
 
 const { fakeSocket, hookState } = vi.hoisted(() => ({
@@ -287,10 +288,14 @@ describe('ControlPage: the lobby’s settings, kept for the next ones', () => {
       .filter(([, init]) => (init as RequestInit)?.method === 'PATCH')
       .map(([, init]) => JSON.parse(String((init as RequestInit).body)));
   const openDefaults = async () => {
-    const button = await screen.findByRole('button', { name: 'Default settings…' });
+    const button = await screen.findByRole('button', {
+      name: shown('live:control.lobbyDefaults.open'),
+    });
     await waitFor(() => expect(button).toBeEnabled());
     fireEvent.click(button);
-    return within(await screen.findByRole('dialog', { name: 'My default lobby settings' }));
+    return within(
+      await screen.findByRole('dialog', { name: shown('live:control.lobbyDefaults.title') }),
+    );
   };
 
   it('says each setting with its value, and saves only those ticked', async () => {
@@ -309,7 +314,7 @@ describe('ControlPage: the lobby’s settings, kept for the next ones', () => {
     boxes.forEach((box) => expect(box).toBeChecked());
     expect(dialog.getByRole('checkbox', { name: /Participants\s*À distance/ })).toBeChecked();
     fireEvent.click(boxes[2]); // the animations
-    fireEvent.click(dialog.getByRole('button', { name: 'Save' }));
+    fireEvent.click(dialog.getByRole('button', { name: shown('live:control.lobbyDefaults.save') }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(saved(api)).toEqual([{ lobby: { defaultPresence: 'remote', audienceLanguage: 'tr' } }]);
   });
@@ -332,7 +337,7 @@ describe('ControlPage: the lobby’s settings, kept for the next ones', () => {
     expect(language).not.toBeChecked();
     expect(motion).not.toBeChecked();
     fireEvent.click(presence);
-    fireEvent.click(dialog.getByRole('button', { name: 'Save' }));
+    fireEvent.click(dialog.getByRole('button', { name: shown('live:control.lobbyDefaults.save') }));
     await waitFor(() => expect(saved(api)).toEqual([{ lobby: { pickOwnName: true } }]));
   });
 
@@ -345,8 +350,10 @@ describe('ControlPage: the lobby’s settings, kept for the next ones', () => {
     ]);
     renderApp('/session/482913/console');
     const dialog = await openDefaults();
-    fireEvent.click(dialog.getByRole('button', { name: 'Save' }));
-    expect(await dialog.findByRole('alert')).toHaveTextContent('could not be saved');
+    fireEvent.click(dialog.getByRole('button', { name: shown('live:control.lobbyDefaults.save') }));
+    expect(await dialog.findByRole('alert')).toHaveTextContent(
+      shownLike('live:control.lobbyDefaults.failed'),
+    );
   });
 });
 

@@ -69,8 +69,8 @@
   "seeAllSessions": "Voir tous les salons",
   "allQuizzes": "Tous les quiz",
   "ownedBy": "de {{name}}",
-  "browseTemplates": "Parcourir les modèles",
-  "browseTemplatesHint": "Des quiz tout faits pour créer le vôtre — rien n’arrive dans votre banque sans que vous le demandiez.",
+  "browseTemplates": "Parcourir le store",
+  "browseTemplatesHint": "Des quiz tout faits pour créer le vôtre — rien n’arrive dans vos quiz sans que vous le demandiez.",
   "mediaAdmin": {
     "kind": {
       "image": "Images",
@@ -264,7 +264,7 @@
   "quizActions": "Actions pour « {{title}} »",
   "results": "Résultats",
   "newQuizBlank": "Quiz vierge",
-  "newQuizFromTemplate": "À partir d’un modèle…",
+  "newQuizFromTemplate": "Depuis le store…",
   "newQuizImport": "Importer un fichier…",
   "duration": "≈ {{n}} min",
   "durationHint": "Durée estimée en mode auto"

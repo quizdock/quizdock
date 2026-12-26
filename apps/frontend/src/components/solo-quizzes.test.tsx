@@ -1,6 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockApi, renderApp } from '../test/harness';
+import { shown, shownLike } from '../test/shown';
 
 const offer = (count: number) =>
   mockApi([
@@ -32,17 +33,21 @@ describe('SoloQuizzes', () => {
     offer(14);
     renderApp('/');
     expect(await cards()).toHaveLength(6);
-    fireEvent.click(screen.getByRole('button', { name: 'Load more (8)' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: shown('auth:landing.solo.more', { left: 8 }) }),
+    );
     expect(await cards()).toHaveLength(12);
-    fireEvent.click(screen.getByRole('button', { name: 'Load more (2)' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: shown('auth:landing.solo.more', { left: 2 }) }),
+    );
     expect(await cards()).toHaveLength(14);
-    expect(screen.queryByRole('button', { name: /Load more/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: shownLike('auth:landing.solo.more') })).toBeNull();
   });
 
   it('has nothing more to load for a short one', async () => {
     offer(6);
     renderApp('/');
     expect(await cards()).toHaveLength(6);
-    expect(screen.queryByRole('button', { name: /Load more/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: shownLike('auth:landing.solo.more') })).toBeNull();
   });
 });
