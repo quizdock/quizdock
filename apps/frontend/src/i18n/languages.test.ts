@@ -8,7 +8,7 @@ describe('supportedLngs', () => {
 
   it('offers the released languages only, by default', async () => {
     const { supportedLngs } = await import('./languages');
-    expect(supportedLngs).toContain('en');
+    expect(supportedLngs).toContain('fr');
     expect(supportedLngs).not.toContain('et');
   });
 
