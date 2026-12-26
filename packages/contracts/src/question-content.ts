@@ -318,7 +318,7 @@ export const questionContentSchema = z
       add({ message: 'question.true_false.two_options', path: ['options'] });
     }
     if (caps.maxOptions !== null && d.options.length > caps.maxOptions) {
-      add({ message: 'question.options.too_many', path: ['options'] });
+      add({ message: 'question.options.above_max', path: ['options'] });
     }
     // Its interaction's own fields: none it does not declare.
     for (const { code, name } of fieldIssues(d.fields, ownFieldsOf(caps, 'question'))) {

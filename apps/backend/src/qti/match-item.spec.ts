@@ -48,7 +48,7 @@ describe('a match (SPECIFICATIONS-ANSWER-MODEL §8 quinquies)', () => {
         shape: 'circle',
       }));
     expect(codes(content({ options: pairs(6) }))).toEqual([]);
-    expect(() => content({ options: pairs(7) })).toThrow(/question.options.too_many/);
+    expect(() => content({ options: pairs(7) })).toThrow(/question.options.above_max/);
   });
 
   it('waits for what is missing, and for texts that tell its pairs apart', () => {
