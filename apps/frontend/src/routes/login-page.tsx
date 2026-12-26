@@ -291,11 +291,6 @@ export function LoginPage() {
                 <p className="text-muted-foreground text-xs">{t('claim.ruleName')}</p>
               )}
               <small className="text-muted-foreground">{t('login.localHint')}</small>
-              <div className="border-t pt-3 text-center">
-                <Link to="/doctor/login" className="text-sm font-medium text-link underline">
-                  👨‍⚕️ Doctor Login (ID, Password & Face Verification) →
-                </Link>
-              </div>
             </form>
           )}
         </CardContent>

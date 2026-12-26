@@ -43,14 +43,6 @@ export function LandingPage() {
       </Card>
       <ListedLobbies />
       <SoloQuizzes />
-      {!isHost && (
-        <p className="text-muted-foreground text-sm">
-          👨‍⚕️ Doctor Account?{' '}
-          <Link to="/doctor/login" className="text-link underline font-medium">
-            Doctor Portal (Face Verification)
-          </Link>
-        </p>
-      )}
       <HomeFooter />
     </section>
   );

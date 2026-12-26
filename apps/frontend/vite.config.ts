@@ -9,8 +9,9 @@ import { defineConfig } from 'vite';
 const ICONS = new Set(['/favicon.png']);
 
 export default defineConfig({
-  // GitHub Pages serves the site from a sub-folder.
-  base: '/Quiz-dock-OUST-Version/',
+  // Served from the root (Render, Docker). For a sub-folder such as GitHub Pages:
+  // VITE_BASE=/Quiz-dock-OUST-Version/ pnpm build
+  base: process.env.VITE_BASE ?? '/',
   // The release tag, passed as APP_VERSION at image build time; "dev" otherwise.
   define: { __APP_VERSION__: JSON.stringify(process.env.APP_VERSION ?? 'dev') },
   plugins: [

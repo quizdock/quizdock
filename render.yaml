@@ -22,6 +22,9 @@ services:
         value: OUST Quiz Dock
       - key: APP_LANG
         value: en
+      # Local mode: one host seat. Claim it with a strong passphrase right after the
+      # first deploy, or anyone who opens the site can take it. For real accounts use
+      # AUTH_MODE=oidc with an OpenID Connect provider (OIDC_* and APP_PUBLIC_URL).
       - key: AUTH_MODE
         value: none
       - key: SETUP_WIZARD

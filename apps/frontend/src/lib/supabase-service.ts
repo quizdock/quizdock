@@ -67,31 +67,4 @@ export const supabaseService = {
     }
     return data;
   },
-
-  async verifyDoctor(doctorId: string, passwordHash: string): Promise<boolean> {
-    const { data, error } = await supabase
-      .from('doctors')
-      .select('*')
-      .eq('doctor_id', doctorId)
-      .single();
-
-    if (error || !data) {
-      // Fallback or demo check
-      return doctorId.startsWith('DOC');
-    }
-    return data.password === passwordHash;
-  },
-
-  async verifyAdmin(token: string): Promise<boolean> {
-    const { data, error } = await supabase
-      .from('admin_settings')
-      .select('*')
-      .eq('token', token)
-      .single();
-
-    if (error || !data) {
-      return token === 'admin-secret-token' || token.length > 5;
-    }
-    return true;
-  },
 };
