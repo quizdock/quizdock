@@ -3,6 +3,7 @@ import { GameState } from '@quiz-dock/contracts';
 import { describe, expect, it } from 'vitest';
 import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 import { ParticipantPreview } from '../game/participant-preview';
+import { shown } from '../test/shown';
 import { type PreviewStep, previewSteps, stepView } from './step-view';
 
 const QUIZ = { title: '', description: null, questionCount: 1, tags: [], license: null };
@@ -138,12 +139,12 @@ describe('the preview’s moments of a question', () => {
   it('the phone counts down the reading, then shows the hint over its answers', () => {
     const q = question({ hint: HINT } as never);
     const reading = render(<ParticipantPreview view={view(q, 'reading')} note={false} />);
-    expect(screen.getByText('📖 Lis bien la question…')).toBeInTheDocument();
+    expect(screen.getByText(shown('live:player.readQuestion'))).toBeInTheDocument();
     expect(screen.queryByLabelText('Tour Eiffel')).not.toBeInTheDocument();
     reading.unmount();
     render(<ParticipantPreview view={view(q, 'hint')} note={false} />);
     expect(screen.getByText('Elle devait être démontée')).toBeInTheDocument();
     expect(screen.getByLabelText('Tour Eiffel')).toBeInTheDocument();
-    expect(screen.queryByText('📖 Lis bien la question…')).not.toBeInTheDocument();
+    expect(screen.queryByText(shown('live:player.readQuestion'))).not.toBeInTheDocument();
   });
 });

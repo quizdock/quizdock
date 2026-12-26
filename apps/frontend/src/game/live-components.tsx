@@ -14,6 +14,7 @@ import type {
 import { TILE_RATIO, fillSlideBlocks, hasMediaBlock } from '@quiz-dock/contracts';
 import {
   Fragment,
+  type CSSProperties,
   type ReactNode,
   type RefObject,
   useContext,
@@ -816,6 +817,25 @@ export function AnswerExplanation({
 }
 
 /**
+ * Columns stand side by side while each keeps some fifteen characters a line; on a
+ * narrower slide (a phone held upright) they stack, in reading order. Measured on the
+ * slide, not the window: the projection's stage and its miniatures keep their columns.
+ */
+const TWO_COLUMNS = {
+  grid: '@min-[30rem]/slide:grid-cols-(--columns)',
+  /** Stacked with a media: rows as high as what they hold, in the middle. */
+  withMedia: '@max-[30rem]/slide:content-center',
+  /** Stacked, the media has a height of its own: it no longer takes what the text leaves. */
+  media: '@max-[30rem]/slide:aspect-video @max-[30rem]/slide:w-full @max-[30rem]/slide:flex-none',
+};
+const THREE_COLUMNS = {
+  grid: '@min-[40rem]/slide:grid-cols-(--columns)',
+  withMedia: '@max-[40rem]/slide:content-center',
+  media: '@max-[40rem]/slide:aspect-video @max-[40rem]/slide:w-full @max-[40rem]/slide:flex-none',
+};
+const stacking = (columns: number) => (columns > 2 ? THREE_COLUMNS : TWO_COLUMNS);
+
+/**
  * A content slide (#7): a composition of blocks on the whole surface — no
  * max-width, the projected screen is a slide, not a document. Optional
  * full-cover background with light/dark text and a subtitle-like outline.
@@ -836,6 +856,16 @@ export function SlideView({ slide }: { slide: SlideShowPayload }) {
   // Placed in the content, it sits where its block is (SPECIFICATIONS-SLIDE-LAYOUTS);
   // a slide without that block keeps its position against the blocks.
   const inBlocks = !behind && position !== 'alone' && hasMediaBlock(blocks);
+  // Beside the text: on one side of all the blocks, or in one of so many columns.
+  const side = !inBlocks && (position === 'left' || position === 'right');
+  const abreast = side
+    ? 2
+    : inBlocks
+      ? (blocks
+          .filter((b) => b.type === 'columns')
+          .find((b) => b.columns.some((c) => c.some((l) => l.type === 'media')))?.columns.length ??
+        0)
+      : 0;
   const look = mediaFrame(slide.style, behind);
   const picture = image ? (
     <img
@@ -859,7 +889,10 @@ export function SlideView({ slide }: { slide: SlideShowPayload }) {
     behind || (!video && !image) ? null : (
       // Placed against the blocks: as large as its room allows, in its own frame.
       <div
-        className="relative min-h-0 min-w-0 flex-1 overflow-hidden rounded-[0.5em]"
+        className={cn(
+          'relative min-h-0 min-w-0 flex-1 overflow-hidden rounded-[0.5em]',
+          abreast > 0 && stacking(abreast).media,
+        )}
         style={look.box}
         {...editable('media')}
       >
@@ -902,8 +935,14 @@ export function SlideView({ slide }: { slide: SlideShowPayload }) {
         return (
           <div
             key={b.id}
-            className={cn('grid gap-[2em]', holdsMedia ? 'min-h-0 flex-1' : 'items-start')}
-            style={{ gridTemplateColumns: columnsTemplate(b.columns.length, b.ratio) }}
+            className={cn(
+              'grid grid-cols-1 gap-[2em]',
+              stacking(b.columns.length).grid,
+              holdsMedia
+                ? cn('min-h-0 flex-1', stacking(b.columns.length).withMedia)
+                : 'items-start',
+            )}
+            style={{ '--columns': columnsTemplate(b.columns.length, b.ratio) } as CSSProperties}
           >
             {b.columns.map((col, i) => (
               <div
@@ -921,7 +960,6 @@ export function SlideView({ slide }: { slide: SlideShowPayload }) {
       })}
     </>
   );
-  const side = !inBlocks && (position === 'left' || position === 'right');
   return (
     <Surface
       background={slide.background ?? themed?.background}
@@ -931,12 +969,14 @@ export function SlideView({ slide }: { slide: SlideShowPayload }) {
       textTone={themed?.textTone ?? slide.textTone}
       textOutline={slide.textOutline}
       // No explicit height: a flex parent stretches it (`h-full` would opt out of stretching).
-      className="qd-slide w-full flex-1"
+      className="qd-slide @container/slide w-full flex-1"
     >
       <article
         className={cn(
           'flex min-h-0 w-full flex-1 gap-[1.5em] p-[2em]',
-          side ? 'flex-row items-stretch' : 'flex-col justify-center',
+          side
+            ? 'flex-col justify-center @min-[30rem]/slide:flex-row @min-[30rem]/slide:items-stretch'
+            : 'flex-col justify-center',
         )}
       >
         {placed && !inBlocks && (position === 'top' || position === 'left') ? placed : null}
@@ -948,7 +988,7 @@ export function SlideView({ slide }: { slide: SlideShowPayload }) {
             className={cn(
               'flex min-h-0 min-w-0 flex-col justify-center gap-[1.5em]',
               placed && !inBlocks ? 'shrink-0' : 'flex-1',
-              side && 'flex-1',
+              side && '@min-[30rem]/slide:flex-1',
             )}
           >
             {content}
@@ -967,7 +1007,7 @@ export function SlideView({ slide }: { slide: SlideShowPayload }) {
 }
 
 /** Grid template for a columns block: equal columns, or a 1-2 / 2-1 split for two. */
-export function columnsTemplate(count: number, ratio?: SlideColumnsRatio): string {
+function columnsTemplate(count: number, ratio?: SlideColumnsRatio): string {
   if (count === 2 && ratio === '1-2') return 'minmax(0, 1fr) minmax(0, 2fr)';
   if (count === 2 && ratio === '2-1') return 'minmax(0, 2fr) minmax(0, 1fr)';
   return `repeat(${count}, minmax(0, 1fr))`;

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { GameView } from '../game/use-game-session';
 import { renderApp } from '../test/harness';
 import { interactionOf, revealed } from '../test/live';
+import { shown } from '../test/shown';
 import { resetMixerForTests } from '../game/media/audio-mixer';
 
 const { fakeSocket, hookState } = vi.hoisted(() => ({
@@ -121,7 +122,7 @@ describe('the phone, by what the question’s type offers', () => {
     });
     renderApp('/join/771122');
     // On the screen, and in the region a screen reader follows.
-    expect(await screen.findAllByText('Merci pour ton avis !')).toHaveLength(2);
+    expect(await screen.findAllByText(shown('live:player.pollThanks'))).toHaveLength(2);
     expect(screen.queryByText(/Raté/)).toBeNull();
   });
 
@@ -165,6 +166,6 @@ describe('the phone, by what the question’s type offers', () => {
     });
     renderApp('/join/771122');
     expect(await screen.findByText('Réponses révélées…')).toBeInTheDocument();
-    expect(screen.queryByText('Merci pour ton avis !')).toBeNull();
+    expect(screen.queryByText(shown('live:player.pollThanks'))).toBeNull();
   });
 });

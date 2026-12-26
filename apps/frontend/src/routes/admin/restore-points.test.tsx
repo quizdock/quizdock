@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import { mockApi } from '../../test/harness';
+import { shown, shownLike } from '../../test/shown';
 import { GoBack, RestorePointsCard } from './restore-points';
 
 const point = (over: Partial<RestorePoint> = {}): RestorePoint => ({
@@ -54,7 +55,7 @@ const done = (data: unknown = null) => ({
 describe('GoBack', () => {
   it('says the one-container image keeps none', () => {
     show(<GoBack status={status({ state: 'standalone', points: [] })} />);
-    expect(screen.getByText(/keeps no restore points/)).toBeInTheDocument();
+    expect(screen.getByText(shown('admin:restore.standalone'))).toBeInTheDocument();
   });
 
   it('says how to keep some when none are kept', () => {
@@ -64,27 +65,37 @@ describe('GoBack', () => {
 
   it('waits for the next upgrade when on and none yet', () => {
     show(<GoBack status={status({ points: [] })} />);
-    expect(
-      screen.getByText(/the next upgrade that changes the release keeps one/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(shown('admin:restore.noneYet'))).toBeInTheDocument();
   });
 
   it('gives, for the release picked, what is lost and the command', () => {
     show(<GoBack status={status()} />);
-    expect(screen.getByText(/back to 0\.20\.1, 0\.19\.0/)).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText('Release'), { target: { value: '1' } });
-    fireEvent.click(screen.getByRole('button', { name: /How to go back/ }));
+    expect(
+      screen.getByText(shown('admin:restore.reach', { releases: '0.20.1, 0.19.0', count: 2 })),
+    ).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(shown('admin:restore.release')), {
+      target: { value: '1' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: shownLike('admin:restore.how') }));
     const dialog = screen.getByRole('dialog');
     expect(within(dialog).getByText('./quizdock rollback 0.19.0')).toBeInTheDocument();
-    expect(within(dialog).getByText('3 quizzes changed, 1 of them created')).toBeInTheDocument();
-    expect(within(dialog).getByText('4 sessions played')).toBeInTheDocument();
-    expect(within(dialog).getByText('2 accounts created')).toBeInTheDocument();
-    expect(within(dialog).getByText('7 media uploaded')).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(shown('admin:restore.since.quizzes', { count: 3, created: 1 })),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(shown('admin:restore.since.sessions', { count: 4 })),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(shown('admin:restore.since.accounts', { count: 2 })),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(shown('admin:restore.since.media', { count: 7 })),
+    ).toBeInTheDocument();
   });
 
   it('goes back by the image tag, which may differ from the release', () => {
     show(<GoBack status={status({ points: [point({ tag: '0.20' })] })} />);
-    fireEvent.click(screen.getByRole('button', { name: /How to go back/ }));
+    fireEvent.click(screen.getByRole('button', { name: shownLike('admin:restore.how') }));
     expect(screen.getByText('./quizdock rollback 0.20')).toBeInTheDocument();
   });
 });
@@ -115,14 +126,21 @@ describe('RestorePointsCard', () => {
     expect(within(rows[0]).getByText(/^24\sMB$/)).toBeInTheDocument();
     expect(within(rows[0]).getByText(/^3\sMB$/)).toBeInTheDocument();
     expect(
-      screen.getByRole('img', { name: /Restore points: 6\sMB; free: 40\sGB of 100\sGB/ }),
+      screen.getByRole('img', {
+        name: shownLike('admin:restore.diskLabel', {
+          used: '6 MB',
+          free: '40 GB',
+          total: '100 GB',
+        }),
+      }),
     ).toBeInTheDocument();
   });
 
   it('changes nothing in read scope, and says why', () => {
     show(<RestorePointsCard status={status()} writable={false} />);
-    for (const name of [/Download/, /Delete/, /Upload a restore point/]) {
-      for (const b of screen.getAllByRole('button', { name })) expect(b).toBeDisabled();
+    for (const name of ['download', 'delete', 'upload']) {
+      for (const b of screen.getAllByRole('button', { name: shownLike(`admin:restore.${name}`) }))
+        expect(b).toBeDisabled();
     }
     expect(screen.getByText(/ADMIN_WEB_SCOPE=read/)).toBeInTheDocument();
   });
@@ -132,10 +150,11 @@ describe('RestorePointsCard', () => {
       { method: 'POST', path: '/admin/operations/restore-points.delete', body: confirm('x') },
     ]);
     show(<RestorePointsCard status={status()} writable />);
-    fireEvent.click(screen.getAllByRole('button', { name: /Delete/ })[1]);
+    fireEvent.click(screen.getAllByRole('button', { name: shownLike('admin:restore.delete') })[1]);
     const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByText(/only way back to 0\.19\.0/)).toBeInTheDocument();
-    expect(within(dialog).getByText(/Download it first/)).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(shownLike('admin:restore.deleteOnly', { release: '0.19.0' })),
+    ).toBeInTheDocument();
     const [, init] = api.mock.calls[0] as [string, RequestInit];
     expect(JSON.parse(init.body as string)).toMatchObject({ params: { name: OLD.name } });
   });
@@ -146,10 +165,10 @@ describe('RestorePointsCard', () => {
     ]);
     const twin = point({ name: '20261216-080000-0.20.1', takenAt: '2026-12-16T08:00:00Z' });
     show(<RestorePointsCard status={status({ points: [twin, point()] })} writable />);
-    fireEvent.click(screen.getAllByRole('button', { name: /Delete/ })[1]);
+    fireEvent.click(screen.getAllByRole('button', { name: shownLike('admin:restore.delete') })[1]);
     const dialog = await screen.findByRole('dialog');
     expect(
-      within(dialog).getByText(/Another point still goes back to 0\.20\.1/),
+      within(dialog).getByText(shownLike('admin:restore.deleteOne', { release: '0.20.1' })),
     ).toBeInTheDocument();
   });
 
@@ -168,10 +187,14 @@ describe('RestorePointsCard', () => {
     };
     try {
       show(<RestorePointsCard status={status()} writable />);
-      fireEvent.click(screen.getAllByRole('button', { name: /Download/ })[0]);
+      fireEvent.click(
+        screen.getAllByRole('button', { name: shownLike('admin:restore.download') })[0],
+      );
       const dialog = screen.getByRole('dialog');
-      expect(within(dialog).getByText(/the whole database/)).toBeInTheDocument();
-      fireEvent.click(within(dialog).getByRole('button', { name: /Download/ }));
+      expect(within(dialog).getByText(shown('admin:restore.sensitiveWhat'))).toBeInTheDocument();
+      fireEvent.click(
+        within(dialog).getByRole('button', { name: shownLike('admin:restore.download') }),
+      );
       await waitFor(() =>
         expect(clicked).toEqual([`/api/v1/admin/restore-points/download/${'T'.repeat(32)}`]),
       );
@@ -196,9 +219,11 @@ describe('RestorePointsCard', () => {
       },
     ]);
     show(<RestorePointsCard status={status()} writable />);
-    fireEvent.click(screen.getByRole('button', { name: /Upload a restore point/ }));
+    fireEvent.click(screen.getByRole('button', { name: shownLike('admin:restore.upload') }));
     const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByText(/\(40\sGB free now\)/)).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(shownLike('admin:restore.uploadRoom', { free: '40 GB' })),
+    ).toBeInTheDocument();
     const input = dialog.querySelector('input[type=file]') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File(['x'], 'p.zip')] } });
     expect(await within(dialog).findByRole('alert')).toBeInTheDocument();

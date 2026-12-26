@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockApi, renderApp } from '../test/harness';
+import { shownLike } from '../test/shown';
 
 const quiz = (over: Record<string, unknown> = {}) => ({
   id: 'q1',
@@ -320,7 +321,9 @@ describe('DashboardPage', () => {
     expect(await screen.findByText(/Aucun quiz pour l’instant/)).toBeInTheDocument();
     // Partir de rien, ou partir d'un modèle : les exemples ne sont plus versés d'office.
     expect(screen.getAllByRole('button', { name: /Nouveau quiz/ }).length).toBeGreaterThan(0);
-    expect(screen.getByRole('button', { name: /Parcourir les modèles/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: shownLike('dashboard:browseTemplates') }),
+    ).toBeInTheDocument();
   });
 
   it('crée un quiz au clic sur « Nouveau quiz », avec une slide d’intro et une question à compléter', async () => {

@@ -7,7 +7,8 @@
     "numeric": "Numérique",
     "ordering": "Remise en ordre",
     "poll": "Sondage",
-    "image_choice": "Choix en images"
+    "image_choice": "Choix en images",
+    "matching": "Association"
   },
   "header": {
     "history": "Historique",
@@ -31,15 +32,15 @@
     "feedbackDescription": "Ce que les participants pensent du quiz : à la fin d’une partie, ils peuvent le noter sur 5 et laisser un commentaire.",
     "themeDescription": "L’apparence du quiz sur la projection et les téléphones des participants, du salon au podium.",
     "soundTailDescription": "La pause gardée après l’audio ou la vidéo d’une question, avant de passer à la suite. Le niveau sonore et qui entend l’audio se règlent dans le salon.",
-    "sharingDescription": "Qui peut voir le quiz. Une licence et des tags permettent de le proposer comme modèle.",
+    "sharingDescription": "Qui peut voir le quiz. Une licence et des tags permettent de le proposer au store.",
     "sharingSummary_one": "{{license}} · {{count}} tag",
     "sharingSummary_many": "{{license}} · {{count}} tags",
     "sharingSummary_other": "{{license}} · {{count}} tags",
     "noLicense": "Aucune licence",
     "languageLabel": "Langue",
-    "languageHelp": "La langue dans laquelle le quiz est rédigé. Les animateurs la voient dans les modèles, et un catalogue filtre par elle.",
+    "languageHelp": "La langue dans laquelle le quiz est rédigé. Les animateurs la voient dans le store, et le store communautaire filtre par elle.",
     "licenseLabel": "Licence",
-    "licenseHelp": "Les conditions auxquelles d’autres peuvent réutiliser le quiz. Obligatoire pour le proposer comme modèle. Vous devez détenir les droits sur son contenu et ses médias.",
+    "licenseHelp": "Les conditions auxquelles d’autres peuvent réutiliser le quiz. Obligatoire pour le proposer au store. Vous devez détenir les droits sur son contenu et ses médias.",
     "license": {
       "cc0": "CC0 — sans condition",
       "ccBy": "CC BY 4.0 — citer l’auteur",
@@ -47,7 +48,7 @@
     },
     "tagsLabel": "Tags",
     "tagsPlaceholder": "Ajouter un tag…",
-    "tagsHelp": "Jusqu’à 5 mots-clés pour retrouver le quiz parmi les modèles. Entrée pour en ajouter un.",
+    "tagsHelp": "Jusqu’à 5 mots-clés pour retrouver le quiz dans le store. Entrée pour en ajouter un.",
     "removeTag": "Retirer le tag {{tag}}",
     "saveError": "Impossible d’enregistrer la modification.",
     "sharedLabel": "Partager avec les autres animateurs de l’instance",
@@ -274,7 +275,8 @@
     "pointsMode": {
       "standard": "Standard",
       "double": "Double",
-      "fixed": "Fixe (sans bonus vitesse)"
+      "fixed": "Fixe (sans bonus vitesse)",
+      "none": "Sans points"
     },
     "optionsLegend": "Choix de réponse",
     "optionAriaLabel": "choix {{index}}",
@@ -314,6 +316,10 @@
       "image_choice": {
         "standard": "Tout ou rien",
         "partial": "Crédit partiel"
+      },
+      "matching": {
+        "standard": "Tout ou rien",
+        "partial": "Crédit partiel"
       }
     },
     "scoringHelp": {
@@ -327,7 +333,7 @@
       },
       "text_input": {
         "standard": "Réponse exacte, sans tenir compte de la casse ni des accents.",
-        "lenient": "Tolérant aux fautes : 1 lettre jusqu’à 5 lettres, 2 au-delà (après normalisation casse/accents)."
+        "lenient": "Tolérant aux fautes de frappe : aucune jusqu’à 3 lettres, une jusqu’à 5, deux au-delà (sans tenir compte de la casse ni des accents)."
       },
       "numeric": {
         "standard": "Dans la tolérance, la réponse est juste ; les points suivent la rapidité.",
@@ -336,6 +342,10 @@
       "image_choice": {
         "standard": "Tout ou rien : toutes les bonnes images cochées, et aucune mauvaise.",
         "partial": "Crédit partiel (plusieurs bonnes images) : chaque bonne case rapporte sa part, chaque mauvaise en annule une."
+      },
+      "matching": {
+        "standard": "Tout ou rien : toutes les paires justes.",
+        "partial": "Crédit partiel : chaque paire juste rapporte sa part."
       }
     },
     "removeOptionConfirm": {
@@ -395,7 +405,15 @@
       "behind": "Derrière le texte",
       "alone": "Média seul"
     },
-    "revealDelayAutoValue": "auto ({{seconds}} s)"
+    "revealDelayAutoValue": "auto ({{seconds}} s)",
+    "pairsLegend": "Paires à associer",
+    "pairLeftAriaLabel": "paire {{index}}, à gauche",
+    "pairRightAriaLabel": "paire {{index}}, à droite",
+    "pairLeftPlaceholder": "Élément {{index}}",
+    "pairRightPlaceholder": "Son associé",
+    "pairsHint": "Écrivez chaque paire côte à côte : les participants voient la colonne de droite mélangée.",
+    "addPair": "Ajouter une paire",
+    "addPairMax": "{{max}} paires au plus"
   },
   "timeline": {
     "legend": "Timeline",
@@ -589,7 +607,8 @@
       "count_other": "{{count}} mauvaises réponses rayées sur {{wrong}} : grisées et barrées sur les écrans dès le 50:50.",
       "rule": "Les réponses données après le 50:50 perdent {{penalty}} % des points de la question, en plus de l’indice ; la série n’est pas touchée. L’interrupteur des indices de l’animateur le coupe aussi.",
       "count_many": "{{count}} mauvaises réponses rayées sur {{wrong}} : grisées et barrées sur les écrans dès le 50:50."
-    }
+    },
+    "addShort": "Élément"
   },
   "preview": {
     "exitFullscreen": "Quitter le plein écran",
@@ -716,13 +735,14 @@
   },
   "questionTypeHelp": {
     "single_choice": "Une seule bonne réponse parmi 2 à 8 choix. Points selon la rapidité, bonus de série.",
-    "multiple_choice": "Plusieurs bonnes réponses ; le participant coche puis valide. Tout ou rien : l’ensemble coché doit être exactement le bon.",
+    "multiple_choice": "Plusieurs bonnes réponses ; le participant coche puis valide.",
     "true_false": "Deux choix fixes, un seul bon. Le plus rapide à jouer.",
     "text_input": "Le participant tape sa réponse. Comparée aux réponses acceptées sans tenir compte de la casse, des accents ni des espaces en trop.",
     "numeric": "Le participant saisit un nombre ; bon s’il est à ± tolérance de la valeur cible.",
-    "ordering": "Le participant remet les choix dans l’ordre défini par les positions (#). Tout ou rien.",
+    "ordering": "Le participant remet les choix dans l’ordre défini par les positions (#).",
     "poll": "Recueil d’opinion : aucune bonne réponse, aucun point ; la répartition est affichée à la révélation.",
-    "image_choice": "Les réponses sont des images, 2 ou 4, chacune avec sa couleur et sa forme. Une seule bonne image, ou plusieurs si réglé ; noté comme un QCM à réponse unique ou multiple."
+    "image_choice": "Les réponses sont des images, 2 ou 4, chacune avec sa couleur et sa forme. Une seule bonne image, ou plusieurs si réglé ; noté comme un QCM à réponse unique ou multiple.",
+    "matching": "Deux listes dont les éléments vont par paires, de 2 à 6 : un pays et sa capitale. Le participant voit la seconde liste mélangée et reforme les paires."
   },
   "sessions": {
     "running_one": "{{count}} salon le joue",
@@ -736,7 +756,7 @@
   "publication": {
     "open": "Exporter pour publication",
     "title": "Exporter pour publication",
-    "description": "Vérifie le quiz selon ce qu’accepte le catalogue communautaire, puis télécharge le fichier à déposer dans votre dépôt quizdock-extensions.",
+    "description": "Vérifie le quiz selon ce qu’accepte le store communautaire, puis télécharge le fichier à déposer dans votre dépôt créé à partir de quizdock-store-collection.",
     "download": "Télécharger",
     "checking": "Vérification du quiz…",
     "failed": "Impossible de préparer l’export.",
@@ -766,8 +786,8 @@
       "audio": "Audio"
     },
     "slugLabel": "Nom court",
-    "slugHelp": "Ce qui identifie ce quiz dans votre dépôt pour le catalogue. Fichier : {{file}}",
-    "slugChanged": "Le changer (auparavant « {{previous}} ») crée un nouveau quiz pour le catalogue : supprimez l’ancien fichier de votre dépôt."
+    "slugHelp": "Ce qui identifie ce quiz dans votre dépôt pour le store. Fichier : {{file}}",
+    "slugChanged": "Le changer (auparavant « {{previous}} ») crée un nouveau quiz pour le store : supprimez l’ancien fichier de votre dépôt."
   },
   "readOnly": {
     "notice": "Quiz de {{owner}} : vous pouvez le consulter, pas le modifier.",
@@ -811,6 +831,72 @@
       "invalid_time": "durée hors de {{min}} à {{max}} secondes",
       "formula": "les formules ne sont pas lues",
       "invalid_content": "texte trop long pour QuizDock"
+    },
+    "warnings": {
+      "theme_fallback": "Le thème du quiz n’a pas pu être importé : le thème livré dont il est issu est utilisé à la place.",
+      "theme_unknown": "Le thème du quiz n’existe pas sur cette instance : le thème par défaut est utilisé à la place."
+    },
+    "qti": {
+      "imported_one": "1 question importée depuis « {{file}} ».",
+      "imported_other": "{{count}} questions importées depuis « {{file}} ».",
+      "imported_many": "{{count}} questions importées depuis « {{file}} ».",
+      "simplified_one": "1 question à vérifier : sa notation a été simplifiée",
+      "simplified_other": "{{count}} questions à vérifier : leur notation a été simplifiée",
+      "simplified_many": "{{count}} questions à vérifier : leur notation a été simplifiée",
+      "question": "Question {{number}} · {{prompt}}",
+      "dropped": "Les commentaires donnés réponse par réponse ne sont pas repris, et les choix à mélanger l’ont été une fois pour toutes. La durée et les points sont ceux d’une nouvelle question.",
+      "left_one": "1 question non importée",
+      "left_other": "{{count}} questions non importées",
+      "left_many": "{{count}} questions non importées",
+      "changes": {
+        "answer_worth": "« {{answer}} » valait {{percent}} % des points : cette réponse les vaut maintenant tous.",
+        "weights": "Les réponses ne valaient pas toutes autant : chaque bonne réponse compte maintenant pareil.",
+        "order_share": "Un ordre en partie juste était compté autrement.",
+        "pair_share": "Des paires en partie justes étaient comptées autrement.",
+        "tolerance": "La marge acceptée n’a pas pu être gardée exactement : vérifiez-la.",
+        "grading": "Sa notation n’a pas pu être lue : seule sa bonne réponse a été gardée."
+      },
+      "reasons": {
+        "formula": "une formule mathématique",
+        "table": "un tableau",
+        "random": "des valeurs tirées au hasard à chaque fois",
+        "sound_or_video": "un son ou une vidéo",
+        "picture": "plusieurs images, ou une image dans un format que QuizDock n’accepte pas",
+        "media_missing": "une image absente du fichier",
+        "unreadable": "pas une question QTI que le moteur sait lire",
+        "interaction": "une façon de répondre que QuizDock n’a pas",
+        "several": "plusieurs questions en une",
+        "no_question": "rien à quoi répondre",
+        "shared_text": "un texte partagé avec d’autres questions",
+        "steps": "une question en plusieurs étapes",
+        "choices": "moins de {{min}} choix, ou plus de {{max}}",
+        "choice_pictures": "des réponses qui mêlent mots et images, ou un nombre d’images autre que 2 ou 4",
+        "partial_order": "une partie seulement des choix à remettre dans l’ordre",
+        "pairs": "deux listes qui ne vont pas une à une, ou de plus de 6 éléments",
+        "no_answer": "aucune bonne réponse donnée",
+        "too_long": "un texte trop long pour QuizDock"
+      },
+      "interactions": {
+        "associate": "des paires à former",
+        "drawing": "un dessin",
+        "endAttempt": "un bouton à presser",
+        "extendedText": "une longue réponse à rédiger",
+        "gapMatch": "des mots à placer dans un texte",
+        "graphicAssociate": "des zones d’une image à relier",
+        "graphicGapMatch": "des éléments à placer sur une image",
+        "graphicOrder": "des zones d’une image à remettre dans l’ordre",
+        "hotspot": "une zone à désigner sur une image",
+        "hottext": "des mots à désigner dans un texte",
+        "inlineChoice": "un choix à l’intérieur d’une phrase",
+        "match": "deux listes à associer",
+        "media": "un enregistrement à lire",
+        "portableCustom": "une interaction propre à un autre outil",
+        "positionObject": "un objet à placer sur une image",
+        "selectPoint": "un point à placer sur une image",
+        "slider": "un curseur",
+        "textEntry": "une réponse d’un genre que QuizDock n’accepte pas",
+        "upload": "un fichier à envoyer"
+      }
     }
   },
   "quizTimeline": {
@@ -899,5 +985,48 @@
   },
   "stepTabs": {
     "noElement": "Aucun élément sélectionné. Choisissez-en un sur la timeline ou dans l’aperçu."
+  },
+  "qtiExport": {
+    "open": "Exporter en QTI 3",
+    "title": "Exporter en QTI 3",
+    "description": "Pour utiliser les questions dans un autre outil. Pour une sauvegarde ou un autre QuizDock, choisissez « Exporter ».",
+    "download": "Télécharger",
+    "checking": "Vérification du quiz…",
+    "failed": "Impossible de préparer l’export.",
+    "questions_one": "1 question",
+    "questions_other": "{{count}} questions",
+    "questions_many": "{{count}} questions",
+    "with": "{{questions}}, avec leurs {{parts}}",
+    "parts": {
+      "pictures": "images",
+      "sounds": "sons",
+      "videos": "vidéos",
+      "explanations": "explications"
+    },
+    "none": "Aucune question ne peut encore partir",
+    "incomplete_one": "1 question inachevée ne partira pas",
+    "incomplete_other": "{{count}} questions inachevées ne partiront pas",
+    "incomplete_many": "{{count}} questions inachevées ne partiront pas",
+    "stricter": "Notées plus sévèrement par un autre outil",
+    "question": "Question {{number}} : {{what}}",
+    "reasons": {
+      "closest": "« la plus proche gagne » devient une réponse dans la marge",
+      "typos": "les petites fautes de frappe compteront comme des erreurs"
+    },
+    "stays": "Reste dans QuizDock",
+    "staying": {
+      "slides_one": "1 slide",
+      "slides_other": "{{count}} slides",
+      "slides_many": "{{count}} slides",
+      "time": "les durées et les points",
+      "hints_one": "1 indice",
+      "hints_other": "{{count}} indices",
+      "hints_many": "{{count}} indices",
+      "fifties_one": "1 50:50",
+      "fifties_other": "{{count}} 50:50",
+      "fifties_many": "{{count}} 50:50",
+      "layouts": "les mises en page",
+      "theme": "le thème"
+    }
   }
 }

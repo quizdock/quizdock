@@ -68,7 +68,8 @@ showed one picture per slide at most: 24 sample slides, 12 with an image block, 
 |-------|--------------|
 | `{ "type": "media", "id": … }` (contracts, bundle version 9) | The media block, top level or in a column. |
 | `SlideView` | Draws the media at its block when it is in the content; else as before. |
-| Slide editor | *Heading* and *Text* in the add bar and the columns, the media block's state, *Layouts*, the image block's notice. |
+| Narrow slide | Under 30rem wide (480 px), two columns, or a media beside the text, stack in reading order; three do under 40rem (640 px). Measured on the slide, so the projection and its miniatures keep their columns. |
+| Slide editor | *Heading* and *Text* in the add bar and the columns, the media block's state, *Layouts*, the image block's notice. The fields of a column's zones stand one column under the other. |
 | Timeline layout (slides) | The same six places as the Layouts': above, below, left, right, behind, alone. |
 | Format guide | The media block is layout: a converted quiz leaves it out, as the image block. |
 
