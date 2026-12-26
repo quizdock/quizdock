@@ -13,6 +13,7 @@ import { DashboardPage } from './routes/dashboard-page';
 import { JoinPage } from './routes/join-page';
 import { LandingPage } from './routes/landing-page';
 import { LoginPage } from './routes/login-page';
+import { DoctorLoginPage } from './routes/doctor-login-page';
 import { PlayerPage } from './routes/player-page';
 import { FollowScreenPage, ScreenPage } from './routes/screen-page';
 import { LivePage } from './routes/live-page';
@@ -64,6 +65,12 @@ const loginRoute = createRoute({
   validateSearch: (search: Record<string, unknown>): { interactive?: true } =>
     search.interactive === true ? { interactive: true } : {},
   component: LoginPage,
+});
+
+const doctorLoginRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/doctor/login',
+  component: DoctorLoginPage,
 });
 
 const callbackRoute = createRoute({
@@ -441,6 +448,7 @@ export const routeTree = rootRoute.addChildren([
   historyRoomRoute,
   indexRoute,
   loginRoute,
+  doctorLoginRoute,
   callbackRoute,
   dashboardRoute,
   templatesRoute,

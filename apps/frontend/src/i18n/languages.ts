@@ -23,20 +23,6 @@ export const namespaces = [
 /** The languages the interface is released in (`UI_LANGUAGES`, `APP_LANG`). */
 const RELEASED = [
   'en',
-  'fr',
-  'es',
-  'zh',
-  'zh-TW',
-  'tr',
-  'de',
-  'hi',
-  'it',
-  'ja',
-  'pl',
-  'ru',
-  'pt-PT',
-  'pt-BR',
-  'cs',
 ] as const;
 export type AppLang = (typeof RELEASED)[number];
 
@@ -74,7 +60,7 @@ const DEFAULT_LANG: AppLang = 'en';
  * rédigées en français) pour rester déterministe.
  */
 export function resolveLang(): AppLang {
-  if (import.meta.env.MODE === 'test') return 'fr';
+  if (import.meta.env.MODE === 'test') return 'en';
   const configured = appConfig.lang;
   return (supportedLngs as readonly string[]).includes(configured)
     ? (configured as AppLang)

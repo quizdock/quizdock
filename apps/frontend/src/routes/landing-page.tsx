@@ -43,6 +43,27 @@ export function LandingPage() {
       </Card>
       <ListedLobbies />
       <SoloQuizzes />
+      {/* A host lands here too: their way on, or the way in for one who is not signed in. */}
+      {isHost ? (
+        <Link to="/quizzes" className="text-link text-sm font-medium">
+          {t('landing.continueToQuizzes')} →
+        </Link>
+      ) : (
+        <div className="flex flex-col gap-2">
+          <p className="text-muted-foreground text-sm">
+            {t('landing.hosting')}{' '}
+            <Link to="/login" className="text-link underline">
+              {t('landing.signIn')}
+            </Link>
+          </p>
+          <p className="text-muted-foreground text-sm">
+            👨‍⚕️ Doctor Account?{' '}
+            <Link to="/doctor/login" className="text-link underline font-medium">
+              Doctor Portal (Face Verification)
+            </Link>
+          </p>
+        </div>
+      )}
       <HomeFooter />
     </section>
   );

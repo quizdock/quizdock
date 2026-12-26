@@ -23,6 +23,7 @@
     "@mediabunny/aac-encoder": "^1.59.0",
     "@multiavatar/multiavatar": "^1.0.7",
     "@quiz-dock/contracts": "workspace:*",
+    "@supabase/supabase-js": "^2.121.0",
     "@tailwindcss/vite": "^4.3.0",
     "@tanstack/react-form": "^1.33.0",
     "@tanstack/react-query": "^5.101.0",
