@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { configureAnonymousParticipants } from '../config';
 import { mockApi, renderApp } from '../test/harness';
+import { shown } from '../test/shown';
 
 const me = (over: Record<string, unknown> = {}) => ({
   id: 'u1',
@@ -39,7 +40,7 @@ describe('ProfilePage', () => {
     expect(screen.getByRole('heading', { name: 'Mon compte' })).toBeInTheDocument();
     // Le sujet est ce qu'un opérateur tape dans `user:set-role`.
     expect(screen.getByText('local:marc')).toBeInTheDocument();
-    expect(screen.getByText(/créer, éditer et présenter des quiz/i)).toBeInTheDocument();
+    expect(screen.getByText(shown('auth:profile.roleHelp.host'))).toBeInTheDocument();
   });
 
   it('dit au gestionnaire que gérer n’est pas animer (RG-14)', async () => {
@@ -79,8 +80,10 @@ describe('ProfilePage', () => {
       const presence = await screen.findByLabelText('Participants');
       await waitFor(() => expect(presence).toBeEnabled());
       expect(presence).toHaveValue('room');
-      expect(screen.getByLabelText('Display names')).toHaveValue('account');
-      expect(screen.getByLabelText("Projection and participants' language")).toHaveValue('tr');
+      expect(screen.getByLabelText(shown('live:control.lobbyDefaults.names'))).toHaveValue(
+        'account',
+      );
+      expect(screen.getByLabelText(shown('auth:profile.lobbyLanguage'))).toHaveValue('tr');
       expect(screen.getByLabelText('Transitions animées')).toHaveValue('off');
       fireEvent.change(presence, { target: { value: 'remote' } });
       await waitFor(() =>
@@ -96,7 +99,7 @@ describe('ProfilePage', () => {
       const presence = await screen.findByLabelText('Participants');
       await waitFor(() => expect(presence).toHaveValue('remote'));
       // Without accounts, no name to choose the origin of.
-      expect(screen.queryByLabelText('Display names')).toBeNull();
+      expect(screen.queryByLabelText(shown('live:control.lobbyDefaults.names'))).toBeNull();
       fireEvent.change(presence, { target: { value: 'room' } });
       await waitFor(() => expect(saved(api)).toEqual([{ lobby: null }]));
     });
