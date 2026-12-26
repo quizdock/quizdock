@@ -54,6 +54,10 @@ every language, then the style of each one. It extends the vocabulary ratified i
   is unavoidable, never _du_; gender-neutral roles (_Quizleitung_, _Teilnehmende_);
   _Stoppen_ for a quiz so that _Abbrechen_ stays Cancel; ordinals `{{count}}.`,
   quotes „…“. Machine-assisted: native review welcome.
+- **French (`fr`)**: _vous_ for everyone, the participant included, never _tu_: a
+  quiz is also played at work or among strangers. Where a wording without a pronoun is
+  as short, it wins (_Classement : 3ᵉ_); infinitive for buttons (_Enregistrer_); quotes
+  « … », ordinals `{{count}}ᵉ`.
 - **Hindi (`hi`)**: everyday UI Hindi in Devanagari, respectful आप; software
   loanwords people use (क्विज़, रूम, स्लाइड) over coinages; sentences end with ।;
   numeric ordinals (1ला, 2रा, 6ठा). Machine-assisted: native review welcome.
