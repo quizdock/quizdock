@@ -27,7 +27,7 @@
   "name": "Name of the selection",
   "description": "Description",
   "descriptionPlaceholder": "What it is for, who it is for (optional)",
-  "sharedLabel": "Share with the instance’s other hosts",
+  "sharedLabel": "Share with the other hosts",
   "sharingLegend": "Sharing",
   "sharedHelp": "They see it among their selections, read-only: they can present it — the quizzes shared with them, keeping nothing — or create their own from it. Its quizzes are not shared with it.",
   "unsharedWarning_one": "{{count}} of its quizzes is not shared: they will not see it.",

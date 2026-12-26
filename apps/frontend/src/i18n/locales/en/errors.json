@@ -4,9 +4,9 @@
     "login_failed": "The sign-in could not be completed. Please try again.",
     "cross_origin": "This request did not come from the application's own page.",
     "host_required": "Host role required.",
-    "host_only": "This is a host action; an administrator manages the instance, they do not present.",
+    "host_only": "This is a host action; an administrator manages, they do not present.",
     "admin_required": "Administrator role required.",
-    "oidc_disabled": "Sign-in with an identity provider is not enabled on this instance."
+    "oidc_disabled": "Sign-in with an identity provider is not enabled here."
   },
   "host": {
     "auth_required": "Host authentication required.",
@@ -64,10 +64,10 @@
     "file_too_large": "File too large (at most {{maxMb}} MB for this kind of media).",
     "image_too_large": "This picture is too large (at most {{maxMp}} megapixels).",
     "not_found": "Media not found.",
-    "demo_disabled": "Media uploads are disabled on the demo instance.",
+    "demo_disabled": "Media uploads are disabled on the demo.",
     "video_with_audio": "A video already carries its own audio: remove the audio track or the video.",
     "wrong_kind": "This media is not of the kind this slot takes.",
-    "embeds_disabled": "YouTube and Vimeo videos are turned off on this instance.",
+    "embeds_disabled": "YouTube and Vimeo videos are turned off here.",
     "invalid": "The question’s media are not valid.",
     "quicktime": "QuickTime files (.mov) are not accepted. Export the video as MP4 (H.264), for instance with HandBrake (handbrake.fr).",
     "unsupported_video_codec": "Unsupported video codec ({{codec}}). Only H.264 plays everywhere. A video shot on an iPhone is often HEVC: convert it to MP4 H.264, for instance with HandBrake (handbrake.fr), or set the camera to “Most Compatible”.",
@@ -90,7 +90,7 @@
     "exists": "A restore point of that name is already on the server.",
     "no_room": "The disk lacks the room for this restore point.",
     "archive_invalid": "This file is not a restore point QuizDock wrote.",
-    "not_ours": "This restore point was not downloaded from this instance, or was changed since: on a rebuilt server, `./quizdock restore` in the terminal.",
+    "not_ours": "This restore point was not downloaded from here, or was changed since: on a rebuilt server, `./quizdock restore` in the terminal.",
     "too_large": "Too large for the browser (at most {{maxMb}} MB): extract it into backups/restore-points/ on the server.",
     "link_expired": "This download link has expired: ask for the download again."
   },
@@ -192,7 +192,7 @@
     "too_many_attempts": "Too many wrong passphrases: try again in 15 minutes."
   },
   "store": {
-    "demo_disabled": "Quizzes cannot be offered to the store on a demo instance.",
+    "demo_disabled": "Quizzes cannot be offered to the store on a demo.",
     "not_ready": "Only a quiz marked “ready” can be offered to the store.",
     "license_required": "Set a licence before offering it to the store: a quiz there is meant to be reused, so the terms travel with it.",
     "entry_not_found": "This quiz is no longer in the store.",
@@ -241,7 +241,7 @@
   "admin": {
     "unknown_operation": "Unknown administrative operation.",
     "forbidden": "Administrator role required.",
-    "scope_read": "The web administration is read-only on this instance (ADMIN_WEB_SCOPE=read).",
+    "scope_read": "The web administration is read-only (ADMIN_WEB_SCOPE=read).",
     "local_mode_token": "Local mode: give the administration token (ADMIN_TOKEN) to change anything.",
     "locked": "Locked by ADMIN_LOCK: {{keys}}.",
     "critical": "A critical setting is never changed from the web.",
@@ -267,7 +267,7 @@
     "not_found": "Theme not found.",
     "not_owner": "Only its owner or an administrator can change this theme.",
     "in_use": "This theme is still used by quizzes ({{count}}): give them another theme first.",
-    "is_default": "This is the instance’s default theme: choose another default first.",
+    "is_default": "This is the default theme: choose another default first.",
     "invalid_media": "A file of this theme is missing or is not of the kind its place takes.",
     "ref_one_of": "Pick a shipped theme or a theme of the library, not both.",
     "icon_invalid": "This file is not an SVG icon that can be read.",
@@ -276,7 +276,7 @@
     "icon_too_large": "Icon too large (at most {{maxKb}} KB).",
     "font_invalid": "This file is not a complete WOFF2 font.",
     "font_too_large": "Font too large (at most {{maxMb}} MB).",
-    "unknown": "This instance does not know the bundle's theme: the quiz takes the default theme.",
+    "unknown": "The theme of this quiz does not exist here: the quiz takes the default theme.",
     "fallback": "A file of the bundle's theme could not be used: the quiz takes the theme it comes from.",
     "unknown_icon": "This icon is not in the icon bank.",
     "unknown_picture": "This picture is not one shipped with QuizDock."
