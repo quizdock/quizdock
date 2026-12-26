@@ -97,7 +97,8 @@
       "numeric": "Numérique",
       "ordering": "Ordre",
       "poll": "Sondage",
-      "image_choice": "Images"
+      "image_choice": "Images",
+      "matching": "Paires"
     },
     "reviewHint": "Réafficher cette question",
     "tabs": {
@@ -381,12 +382,28 @@
         "silent": "La projection est silencieuse",
         "playing": "La projection joue"
       }
+    },
+    "defaultPresence": "Participants",
+    "defaultPresenceHelpToggle": "À quoi sert ce choix ?",
+    "defaultPresenceHelp": "Coché d’avance sur l’écran pour rejoindre. Chaque participant peut le changer.",
+    "lobbyDefaults": {
+      "open": "Réglages par défaut…",
+      "title": "Mes réglages de salon par défaut",
+      "description": "Vos prochains salons s’ouvriront avec les réglages cochés ici, aux valeurs de ce salon. Les autres s’ouvrent comme d’habitude.",
+      "notKept": "L’enregistrement des réponses, le suivi individuel, les sons du salon et sa musique se règlent dans chaque salon.",
+      "save": "Enregistrer",
+      "failed": "Ces réglages n’ont pas pu être enregistrés.",
+      "names": "Noms affichés",
+      "ownName": "Choisis par les participants",
+      "account": "Ceux de leurs comptes",
+      "on": "Activé",
+      "off": "Désactivé"
     }
   },
   "screen": {
     "sessionUnavailable": "Salon indisponible.",
     "pairingCode": "Code de projection",
-    "pairingHint": "Pour faire de cet écran la projection du salon, l'animateur saisit ce code dans la console (⋮ à côté de Fenêtre de projection).",
+    "pairingHint": "Pour faire de cet écran la projection du salon, l’animateur saisit ce code dans la console, avec le bouton à côté de Fenêtre de projection.",
     "qrLabel": "QR code pour rejoindre",
     "exitFullscreen": "Quitter le plein écran",
     "fullscreen": "Plein écran",
@@ -528,7 +545,8 @@
       "home": "Retour à l’accueil",
       "leaveTitle": "Arrêter la partie ?",
       "leaveDescription": "La partie s’arrête ici et rien n’en est gardé."
-    }
+    },
+    "partly": "En partie juste"
   },
   "reveal": {
     "explanation": "Explication",
@@ -576,7 +594,9 @@
     "fixed": "Points fixes",
     "image_choice": "Une seule bonne image — choisissez-la.",
     "image_choice_multi": "Plusieurs bonnes images — cochez-les toutes, puis validez. Tout ou rien.",
-    "image_choice_multi_partial": "Plusieurs bonnes images — chaque bonne case compte, chaque mauvaise en annule une."
+    "image_choice_multi_partial": "Plusieurs bonnes images — chaque bonne case compte, chaque mauvaise en annule une.",
+    "matching": "Associez les éléments des deux listes, puis validez. Tout ou rien.",
+    "matching_partial": "Associez les éléments des deux listes — chaque paire juste compte."
   },
   "preview": {
     "note": "Aperçu en lecture seule de ce qu’un participant voit en ce moment.",
@@ -670,5 +690,15 @@
     "revealed_other": "50:50 révélé · {{count}} rayées · −{{penalty}} %",
     "penaltyApplied": "50:50 : −{{penalty}} % ({{lost}} points en moins)",
     "revealed_many": "50:50 révélé · {{count}} rayées · −{{penalty}} %"
+  },
+  "match": {
+    "paired": "{{item}}, associé à {{other}}",
+    "found": "{{count}} / {{total}}",
+    "foundLabel_one": "{{count}} sur {{total}} a formé cette paire",
+    "foundLabel_other": "{{count}} sur {{total}} ont formé cette paire",
+    "foundLabel_many": "{{count}} sur {{total}} ont formé cette paire",
+    "none": "Non associé",
+    "right": "juste",
+    "wrong": "faux"
   }
 }
