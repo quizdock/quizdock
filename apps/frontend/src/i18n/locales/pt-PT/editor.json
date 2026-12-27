@@ -730,7 +730,7 @@
   "publication": {
     "open": "Exportar para publicação",
     "title": "Exportar para publicação",
-    "description": "Verifica o quiz face ao que a loja da comunidade aceita e depois transfere o ficheiro para carregares no teu repositório quizdock-extensions.",
+    "description": "Verifica o quiz face ao que a loja da comunidade aceita e depois transfere o ficheiro para carregares no teu repositório quizdock-store-collection.",
     "download": "Transferir",
     "checking": "A verificar o quiz…",
     "failed": "Não foi possível preparar a exportação.",
