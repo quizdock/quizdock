@@ -16,6 +16,17 @@ import { RoomScreen } from './quiz-steps-preview';
 import { useStepLayout } from './step-layout';
 import type { PreviewStep } from './step-view';
 
+/**
+ * In columns on a laptop, the head has no room for the moments beside the tools: they
+ * take a second line, across it, and no tool is cut. The screen gives that line's height
+ * back, for the timeline under it to stay whole.
+ */
+const NARROW = {
+  moments:
+    '@max-[48rem]/preview:order-last @max-[48rem]/preview:basis-full @max-[48rem]/preview:*:flex-1 @max-[48rem]/preview:*:justify-center',
+  screen: '@max-[48rem]/preview:max-w-[calc((100dvh-22.5rem)*16/9)]',
+};
+
 /** What a step's preview is drawn from: the moment it stands on, and how the room resolves. */
 export interface PreviewContext {
   /** A question's moment; null for a slide. */
@@ -114,14 +125,15 @@ export function StepLivePreview({
   return (
     <section
       className={cn(
-        columns ? PANE : 'rounded-lg border',
+        columns ? cn(PANE, '@container/preview') : 'rounded-lg border',
         pinned && !columns && 'bg-background sticky top-0 z-20 shadow-md',
       )}
     >
       <div
         className={
           columns
-            ? cn(PANE_HEAD, 'gap-4')
+            ? // On a laptop, the moments take a line of their own: the tools stay whole.
+              cn(PANE_HEAD, 'h-auto min-h-11 flex-wrap gap-x-4 gap-y-1.5 py-1.5')
             : 'flex flex-wrap items-center gap-x-4 gap-y-2 py-1 pr-1 pl-3'
         }
       >
@@ -160,6 +172,7 @@ export function StepLivePreview({
             label={t('preview.moment')}
             value={step}
             onChange={setChosen}
+            className={cn('whitespace-nowrap', columns && NARROW.moments)}
             options={steps.map((s) => ({ value: s, label: t(`preview.moments.${s}`) }))}
           />
         ) : null}
@@ -190,7 +203,7 @@ export function StepLivePreview({
             className={cn(
               // In columns, as large as the screen's height leaves it beside the timeline.
               columns
-                ? 'mx-auto w-full max-w-[calc((100dvh-20.5rem)*16/9)]'
+                ? cn('mx-auto w-full max-w-[calc((100dvh-20.5rem)*16/9)]', NARROW.screen)
                 : pinned && 'mx-auto w-full max-w-[calc(40dvh*16/9)]',
               // Its parts outlined under the pointer and when selected (index.css).
               onEdit && 'edit-preview',

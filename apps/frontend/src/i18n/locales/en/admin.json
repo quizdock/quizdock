@@ -1,6 +1,6 @@
 {
   "title": "Administration",
-  "adminOnly": "This page is for the instance's administrators.",
+  "adminOnly": "This page is for administrators.",
   "sections": {
     "statistics": "Statistics",
     "settings": "Settings",
@@ -13,7 +13,7 @@
     "interface": "Interface"
   },
   "token": {
-    "unset": "Local mode: nothing can be changed from the web until ADMIN_TOKEN is set in .env (32 characters or more), then the instance restarted.",
+    "unset": "Local mode: nothing can be changed from the web until ADMIN_TOKEN is set in .env (32 characters or more), then QuizDock restarted.",
     "ask": "Local mode: enter the administration token (ADMIN_TOKEN) to change anything. It is kept in this tab only.",
     "use": "Use",
     "given": "Administration token given for this tab.",
@@ -21,9 +21,9 @@
   },
   "update": {
     "available": "QuizDock {{version}} is available.",
-    "running": "This instance runs {{current}} · published on {{date}}.",
-    "command": "On the server, in the instance's folder:",
-    "does": "It backs up, updates the image, applies the migrations, then checks the instance's health.",
+    "running": "Installed: {{current}} · published on {{date}}.",
+    "command": "On the server, in QuizDock's folder:",
+    "does": "It backs up, updates the image, applies the migrations, then checks that everything runs.",
     "copy": "Copy",
     "copied": "Copied",
     "changes": "What's new",
@@ -54,12 +54,12 @@
     "access": {
       "read": "The web shows every setting and changes none (ADMIN_WEB_SCOPE=read).",
       "write": "The web may change the settings of levels C2 to C4 (ADMIN_WEB_SCOPE=write); C1 never.",
-      "how": "These are set in .env, then the instance restarted.",
+      "how": "These are set in .env, then QuizDock restarted.",
       "locks": "Locked by ADMIN_LOCK:",
       "safeMode": "Safe mode (ADMIN_OVERRIDES=ignore): the values changed here are kept but not applied.",
       "token": "Local mode: a change needs the administration token.",
       "noToken": "Local mode: nothing can be changed from the web until ADMIN_TOKEN is set.",
-      "readWhy": "It is the default: nothing changes the instance from a browser until whoever runs the server allows it.",
+      "readWhy": "It is the default: nothing changes from a browser until whoever runs the server allows it.",
       "doc": "How to allow changes"
     },
     "columns": {
@@ -94,7 +94,7 @@
   "criticality": {
     "C1": "Critical: start-up, data or security. Shown, never changed from the web.",
     "C2": "High: who may enter, how much may be stored. Each change confirmed.",
-    "C3": "Normal: how the instance behaves.",
+    "C3": "Normal: how QuizDock behaves.",
     "C4": "Cosmetic: look and wording."
   },
   "applies": {
@@ -105,7 +105,7 @@
   "appliesHelp": {
     "live": "On its next use: a game in progress follows it.",
     "next-room": "In the lobbies opened after the change; a lobby in progress keeps its own.",
-    "restart": "Read once at start: the instance must restart."
+    "restart": "Read once at start: QuizDock must restart."
   },
   "readOnly": {
     "critical": "Critical: never from the web",
@@ -250,10 +250,10 @@
       "list": "Audit"
     },
     "media": {
-      "upload": "Add a media to the instance's",
-      "promote": "Promote a file to the instance's media",
+      "upload": "Add a file to the global media",
+      "promote": "Promote a file to the global media",
       "credit": "Credit of a media",
-      "remove": "Take a media out of the instance's",
+      "remove": "Take a file out of the global media",
       "delete-file": "Delete a file",
       "sweep": "Clean up the media"
     },
@@ -371,7 +371,7 @@
     "add": "Add",
     "remove": "Remove {{url}}",
     "noteOn": "The server reads these stores, and downloads a quiz only when a host takes it. Its address is visible to them; no user data is sent. Hosts see it at their next page load.",
-    "noteOff": "Off: the instance makes no request to any store.",
+    "noteOff": "Off: no store is asked for anything.",
     "scopeHelp": "To change it here, set ADMIN_WEB_SCOPE=write in the server’s .env, then restart.",
     "confirmTitle": "Change the community store?",
     "confirmOn_one": "The server will read this store from now on.",
@@ -460,7 +460,7 @@
       "video": "Videos",
       "audio": "Audio"
     },
-    "noLinks": "No library: the editor shows none (an instance without Internet).",
+    "noLinks": "No library: the editor shows none (a server without Internet).",
     "saved": {
       "live": "Saved: it applies now.",
       "next-room": "Saved: it applies to the lobbies opened from now on.",
@@ -471,14 +471,14 @@
     "count_one": "{{count}} setting changed here.",
     "count_other": "{{count}} settings changed here.",
     "export": "Export as .env",
-    "exportHelp": "To pin them in .env (then take them back here), or to move them to another instance:",
+    "exportHelp": "To pin them in .env (then take them back here), or to move them to another server:",
     "resetAll": "Take everything back"
   },
   "setup": {
-    "title": "Setting up this instance",
-    "invite": "This instance is not fully set up yet.",
+    "title": "Setting up QuizDock",
+    "invite": "QuizDock is not fully set up yet.",
     "inviteLink": "Set it up",
-    "closed": "This instance is set up: the wizard is closed (`qd setup.reopen` opens it again, from a shell).",
+    "closed": "QuizDock is set up: the wizard is closed (`qd setup.reopen` opens it again, from a shell).",
     "home": "Home",
     "signIn": "With an identity provider, the setup needs a signed-in account — the administrator role from the provider, to finish.",
     "signInLink": "Sign in",
@@ -486,16 +486,16 @@
     "previous": "Previous",
     "next": "Next",
     "finish": "Finish the setup",
-    "finished": "The instance is set up.",
+    "finished": "QuizDock is set up.",
     "finishedHelp": "The wizard is closed for good. Everything set here can be changed later from the administration, as ADMIN_WEB_SCOPE allows.",
     "token": {
       "title": "Setup token",
-      "help": "Whoever reaches a fresh instance must not own it: give the setup token written in the instance's logs at start (or given by `qd setup.token` in the container), or the instance's ADMIN_TOKEN if it has one (on Render: the service's Environment). The setup token works only once and expires 24 hours after it was created.",
+      "help": "Whoever gets here first must not own the place: give the setup token written in the server's logs at start (or given by `qd setup.token` in the container), or ADMIN_TOKEN if it is set (on Render: the service's Environment). The setup token works only once and expires 24 hours after it was created.",
       "label": "Token",
       "open": "Start"
     },
     "public": {
-      "address": "This instance is reached from the internet, at {{origin}}: there is no local network to set. Test this address from a phone on mobile data, then make it the invitation address.",
+      "address": "QuizDock is reached from the internet, at {{origin}}: there is no local network to set. Test this address from a phone on mobile data, then make it the invitation address.",
       "access": "Reached from the internet in local mode: whoever has its address can take the host seat and present quizzes. Lock it with a passphrase when you take it. Keep nothing private on it; accounts need an identity provider (AUTH_MODE=oidc).",
       "tokenSet": "ADMIN_TOKEN is set: the web administration stays closed to whoever does not have it.",
       "tokenUnset": "Without ADMIN_TOKEN, the web administration changes nothing once the setup is finished."
@@ -503,11 +503,11 @@
     "step": {
       "usage": {
         "title": "Usage",
-        "help": "Three questions about how the instance will be used: each answer sets several settings at once. Everything can be adjusted at the next steps, or later from the administration."
+        "help": "Three questions about how QuizDock will be used: each answer sets several settings at once. Everything can be adjusted at the next steps, or later from the administration."
       },
       "health": {
         "title": "Health",
-        "help": "The database, Redis, the migrations, the folders, the critical variables. What fails here is fixed in .env, then the instance restarted."
+        "help": "The database, Redis, the migrations, the folders, the critical variables. What fails here is fixed in .env, then QuizDock restarted."
       },
       "identity": {
         "title": "Identity",
@@ -523,7 +523,7 @@
       },
       "limits": {
         "title": "Limits & pace",
-        "help": "The defaults suit most instances: change a value only if yours differs."
+        "help": "The defaults suit most uses: change a value only if yours differs."
       },
       "content": {
         "title": "Content",
@@ -550,15 +550,15 @@
         "docker": "Docker Desktop, a bridge network: the container cannot see the machine's own addresses — set them in HOST_LAN_IPS."
       },
       "expired": "This test expired: start it again.",
-      "adoptHelp": "Once a phone reached an address, make it the instance's invitation address: every lobby starts from it (APP_PUBLIC_URL). A host can still pick another one for a game.",
-      "adoptReadOnly": "The administration cannot change settings here: the instance's invitation address stays as the operator set it (APP_PUBLIC_URL). A host picks the address of each game in the lobby.",
+      "adoptHelp": "Once a phone reached an address, make it the invitation address: every lobby starts from it (APP_PUBLIC_URL). A host can still pick another one for a game.",
+      "adoptReadOnly": "The administration cannot change settings here: the invitation address stays as the operator set it (APP_PUBLIC_URL). A host picks the address of each game in the lobby.",
       "other": "Another address",
       "add": "Add",
-      "current": "The instance's invitation address",
+      "current": "The invitation address",
       "use": "Use for invitations"
     },
     "access": {
-      "firstAdmin": "Local mode: the name that will administer the instance (they sign in with it). Changes from the web also need ADMIN_TOKEN.",
+      "firstAdmin": "Local mode: the name that will administer QuizDock (they sign in with it). Changes from the web also need ADMIN_TOKEN.",
       "oidcAdmin": "With an identity provider, the administrator role comes from it (or from `qd user:set-role`)."
     },
     "content": {
@@ -580,7 +580,7 @@
       "not-applicable": "left alone: only with an identity provider (AUTH_MODE=oidc)"
     },
     "internet": {
-      "question": "Does this instance reach the Internet?",
+      "question": "Does this server reach the Internet?",
       "answers": {
         "connected": {
           "title": "Yes",
@@ -654,7 +654,7 @@
       "question": "Question {{index}} of {{total}}"
     },
     "instance": {
-      "title": "The instance",
+      "title": "Overview",
       "accounts": "Accounts",
       "quizzes": "Quizzes ready to play",
       "media": "Media",
@@ -747,7 +747,7 @@
     },
     "version": {
       "title": "Version",
-      "current": "This instance: {{version}}",
+      "current": "Installed: {{version}}",
       "available": "{{version}} available since {{date}}",
       "upToDate": "The latest stable release",
       "dev": "A development build: not compared",
@@ -802,9 +802,9 @@
       "bearer-unproven": "A Bearer token accepted on its claims alone (last {{last}}). Have the provider mark its access tokens (RFC 9068) or give QuizDock a confidential client; this ends in 1.0."
     }
   },
-  "demoReadOnly": "Public demo: the administration is shown as it is, and nothing can be changed from it. On your own instance, it is yours.",
+  "demoReadOnly": "Public demo: the administration is shown as it is, and nothing can be changed from it. On your own server, it is yours.",
   "branding": {
-    "intro": "Who the instance is: its name, its language, its logo, where feedback goes. Each line is an environment variable, changed here as the Settings page does.",
+    "intro": "What everyone sees: the name, the language, the logo, where feedback goes. Each line is an environment variable, changed here as the Settings page does.",
     "APP_NAME": "Name of the application",
     "APP_NAME_hint": "Shown in the header, the tab titles and the installed app.",
     "APP_LANG": "Language of the interface",
@@ -813,7 +813,7 @@
     "APP_LOGO_URL_hint": "A file logo.svg (or .png…) in the branding/ folder, or an https address here.",
     "APP_FEEDBACK_URL": "Where feedback links lead",
     "APP_FEEDBACK_URL_hint": "The “Tell us” links on the home page; none hides them.",
-    "logoDefault": "QuizDock’s, until the instance gives its own.",
+    "logoDefault": "QuizDock’s, until you set your own.",
     "css": "Your own CSS",
     "cssHint": "A branding/override.css is loaded last, for what these settings do not cover."
   },
@@ -850,7 +850,7 @@
       "logo": "Logo watermark",
       "picture": "Picture"
     },
-    "logoHint": "The shape of the branding’s logo — QuizDock’s until the instance sets its own — in the text’s colour, faded, centred.",
+    "logoHint": "The shape of the branding’s logo — QuizDock’s until you set your own — in the text’s colour, faded, centred.",
     "size": "Size",
     "opacity": "Opacity",
     "accessibility": "Accessibility",
@@ -892,8 +892,8 @@
     "off": "Going back to an earlier release: no restore points are kept. Set QUIZDOCK_RESTORE_POINTS=2 in .env for the next upgrades to keep some.",
     "noneYet": "No restore point yet: the next upgrade that changes the release keeps one.",
     "goBack": "Go back",
-    "reach_one": "A restore point takes this instance back to {{releases}}.",
-    "reach_other": "Restore points take this instance back to {{releases}}.",
+    "reach_one": "A restore point takes QuizDock back to {{releases}}.",
+    "reach_other": "Restore points take QuizDock back to {{releases}}.",
     "release": "Release",
     "option": "{{release}} — before the upgrade of {{date}}",
     "how": "How to go back",
@@ -931,15 +931,15 @@
     "legendRest": "Rest of the disk",
     "legendFree": "{{free}} free of {{total}}",
     "upload": "Upload a restore point",
-    "uploadHint": "Only one this instance produced, if the disk has room.",
+    "uploadHint": "Only one downloaded from here, if the disk has room.",
     "downloadTitle": "Download the restore point of {{date}}",
     "sensitive": "This archive holds",
     "sensitiveWhat": "the whole database: accounts, quizzes, results.",
     "sensitiveKeep": "Keep it where only administrators reach it.",
-    "downloadWhat": "One archive, built as it downloads (about {{size}}). The .env file is left out; the archive is signed by this instance, which alone takes it back.",
+    "downloadWhat": "One archive, built as it downloads (about {{size}}). The .env file is left out; the archive is signed by this server, which alone takes it back.",
     "uploadTitle": "Upload a restore point",
     "uploadWhat": "An archive downloaded from this administration becomes a restore point again.",
-    "uploadOther": "Refused if another instance downloaded it, or if it was changed since.",
+    "uploadOther": "Refused if it comes from another server, or if it was changed since.",
     "uploadRoom": "Refused if the disk lacks the room ({{free}} free now).",
     "uploadRoomUnknown": "Refused if the disk lacks the room.",
     "uploadLarge": "Too large for the browser: extract it into backups/restore-points/ on the server.",
