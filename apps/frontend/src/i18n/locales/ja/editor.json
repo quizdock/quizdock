@@ -724,7 +724,7 @@
   "publication": {
     "open": "公開用にエクスポート",
     "title": "公開用にエクスポート",
-    "description": "コミュニティストアの受け入れ条件に照らしてクイズを確認し、quizdock-extensions リポジトリにアップロードするファイルをダウンロードします。",
+    "description": "コミュニティストアの受け入れ条件に照らしてクイズを確認し、quizdock-store-collection リポジトリにアップロードするファイルをダウンロードします。",
     "download": "ダウンロード",
     "checking": "クイズを確認中…",
     "failed": "エクスポートを準備できませんでした。",
