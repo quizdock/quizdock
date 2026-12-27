@@ -93,6 +93,9 @@ export interface TokenSet {
 /** The token endpoint refused the grant (expired or revoked session, reused refresh token…). */
 export class OidcGrantError extends Error {}
 
+/** A valid token of the provider, but another application's (see `isForClient`). */
+export class ForeignTokenError extends Error {}
+
 /** Settings of the OIDC client, all from the environment (see `oidcSettings`). */
 export interface OidcSettings {
   /** `iss` expected in the tokens: the provider as the browser sees it. */
@@ -389,9 +392,11 @@ export class OidcClient {
 
   /**
    * A `Bearer` token, as a resource server checks it: signature against the
-   * JWKS, `iss`, `exp`, and `aud` when configured, then whether it is an access
-   * token at all — an ID token must not open the API (ours travels in the
-   * browser, in the logout's `id_token_hint`). The provider says so:
+   * JWKS, `iss`, `exp`, and whom it is for: `OIDC_AUDIENCE` when set, else our
+   * own client — the provider signs the tokens of its other applications with
+   * the same keys. Then whether it is an access token at all — an ID token must
+   * not open the API (ours travels in the browser, in the logout's
+   * `id_token_hint`). The provider says so:
    * - in the token itself, with the `typ` header of RFC 9068 (`at+jwt`);
    * - else through introspection (RFC 7662), for a confidential client.
    * Neither: `kind: 'unproven'`, and the caller decides.
@@ -401,6 +406,11 @@ export class OidcClient {
       issuer: this.settings.issuer,
       ...(this.settings.audience ? { audience: this.settings.audience } : {}),
     });
+    if (!this.settings.audience && !isForClient(payload, this.settings.clientId)) {
+      throw new ForeignTokenError(
+        `it is for another application (client ${JSON.stringify(payload.azp ?? payload.client_id ?? null)}, audience ${JSON.stringify(payload.aud ?? null)})`,
+      );
+    }
     if (isJwtAccessTokenType(protectedHeader.typ)) return { payload, kind: 'rfc9068' };
     const active = await this.introspect(token, payload.exp);
     if (active === null) return { payload, kind: 'unproven' };
@@ -465,6 +475,20 @@ export type BearerKind = 'rfc9068' | 'introspected' | 'unproven';
 
 /** How long an introspection answer is kept. */
 const INTROSPECTION_CACHE_MS = 60_000;
+
+/**
+ * Whether a token is for our client: named in its audience (RFC 9068 §4), or
+ * the client it was issued to — `azp` (OIDC Core §2) or `client_id` (RFC 9068
+ * §2.2), for a provider that leaves the audience to its own services (Keycloak:
+ * `account`).
+ */
+export function isForClient(payload: JWTPayload, clientId: string): boolean {
+  return (
+    [payload.aud].flat().includes(clientId) ||
+    payload.azp === clientId ||
+    payload.client_id === clientId
+  );
+}
 
 /** The `typ` header of a JWT access token (RFC 9068 §2.1), media type prefix optional. */
 const isJwtAccessTokenType = (typ: string | undefined): boolean =>

@@ -484,7 +484,8 @@ export const SETTINGS = {
   }),
   OIDC_AUDIENCE: define({
     key: 'OIDC_AUDIENCE',
-    description: 'Expected `aud`. Left unset = audience check skipped.',
+    description:
+      'Expected `aud` of a Bearer token. Unset: the token must be for `OIDC_CLIENT_ID` (`aud`, `azp` or `client_id`).',
     category: 'access',
     criticality: 'C1',
     schema: text(),
