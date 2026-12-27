@@ -496,7 +496,7 @@ function Tool({
       className={cn(
         'text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring grid h-6 place-items-center rounded focus-visible:ring-2 focus-visible:outline-none [&_svg]:size-4',
         labelled
-          ? 'flex min-w-0 items-center gap-1 px-2 text-xs font-medium [&_svg]:shrink-0'
+          ? 'flex min-w-0 items-center gap-1 px-2 text-xs font-medium whitespace-nowrap [&_svg]:shrink-0'
           : 'size-6 shrink-0',
         disabled && 'cursor-not-allowed opacity-50 hover:bg-transparent',
         accent &&
@@ -505,8 +505,11 @@ function Tool({
       onClick={disabled ? undefined : onClick}
     >
       {icon}
-      {/* One word, cut where a narrow screen has no room for it: its name says the whole. */}
-      {labelled ? <span className="truncate">{label}</span> : null}
+      {/* One word, cut where a narrow screen has no room for it: its name says the whole. On the
+          preview's head, the secondary ones give theirs up first, the main action never. */}
+      {labelled ? (
+        <span className={cn('truncate', !accent && '@max-[30rem]/preview:hidden')}>{label}</span>
+      ) : null}
     </button>
   );
   return labelled && !tip ? (
