@@ -44,8 +44,9 @@ every language, then the style of each one. It extends the vocabulary ratified i
 - **Variables and tags**: keep `{{variables}}` and `<tags>` exactly as written, and
   move them wherever the grammar needs them. Fill every plural form Weblate shows.
 - **No operator's word on screen**: a host or a participant does not know what an
-  _instance_ is. Say _Local_, _here_, _the default_, or nothing; the word stays in the
-  administration's own screens and in the operator documentation.
+  _instance_ is. Say _Local_, _here_, _the default_, or nothing. In the administration,
+  say _QuizDock_ for what runs, _this server_ for the machine; the word stays in the
+  settings' reference (`schema/settings.json`) and in the operator documentation.
 - **No code shows**: error codes (`quiz.not_found`…) are translated in `errors`.
 
 ## Each language
