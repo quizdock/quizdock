@@ -1,13 +1,13 @@
 # QuizDock — Community store (the store brief)
 
 > The plan for the community catalogue of quiz templates ([#21](https://github.com/quizdock/quizdock/issues/21)):
-> the model, the decisions taken, what is delivered, and the ordered list of what remains before the store opens.
+> the model, the decisions taken, what is delivered, and the road that led to its opening.
 > How the store works inside (formats, CI, publication tool) is specified in
 > [quizdock-store's SPECIFICATION.md](https://github.com/quizdock/quizdock-store/blob/main/SPECIFICATION.md); this document
-> keeps the QuizDock side and the road to opening.
+> keeps the QuizDock side.
 
-Status: **in preparation.** The store repositories exist and publish, QuizDock has its community page since
-v0.13.0 (off by default); nothing points users to them yet.
+Status: **open** since 0.22.0. QuizDock reads it when `QUIZ_STORE_URL` is set (off by default); how to use it and publish
+to it is in the [documentation](https://quizdock.github.io/docs/host/templates-and-community/).
 
 ---
 
@@ -46,12 +46,12 @@ v0.13.0 (off by default); nothing points users to them yet.
 
 | Piece | Where | Status |
 |---|---|---|
-| Licence (CC0 / CC BY / CC BY-SA) and tags in the quiz settings | #80 | On `dev` |
-| Import bounded on the bytes actually unpacked; slug reset on import | #81 | On `dev` |
-| Bundle JSON Schema, one file per manifest version (`schema/quiz-bundle.v3.json`) | #84 | On `dev` |
-| Quiz language: instance language by default, editable | #86 (closes #83) | On `dev` |
-| *Export for publication* (checks, slug confirmation, `PUBLICATION_MAX_MB`) | #87 | On `dev` |
-| A manager reads another host's quiz; failed saves say so | #90 (closes #82), tests #91 | On `dev` |
+| Licence (CC0 / CC BY / CC BY-SA) and tags in the quiz settings | #80 | Released |
+| Import bounded on the bytes actually unpacked; slug reset on import | #81 | Released |
+| Bundle JSON Schema, one file per manifest version (`schema/quiz-bundle.v3.json`) | #84 | Released |
+| Quiz language: instance language by default, editable | #86 (closes #83) | Released |
+| *Export for publication* (checks, slug confirmation, `PUBLICATION_MAX_MB`) | #87 | Released |
+| A manager reads another host's quiz; failed saves say so | #90 (closes #82), tests #91 | Released |
 | Store spec, guide, self-hosting guide, empty registry | quizdock-store | Published |
 | Publication CLI and action (folders → reproducible zips + index, rolling release) | quizdock-store #1–#3 | Published |
 | Registration form (label `registration`) and review procedure | quizdock-store #4 | Published |
@@ -164,12 +164,11 @@ lot 6b needs 4; lot 7 needs 4, 5, 6 and 6b. Themes come after the opening (lot 8
 
 Only a real new account can tell (the maintainer runs them):
 
-- [ ] Dragging a folder, with its `media/` sub-folder, onto *Upload files* keeps its structure, in the common
-  browsers. **The key step of the guide.**
-- [ ] Whether two-factor authentication is required at once or after a grace period, for an account that pushes.
+- [x] Dragging a folder, with its `media/` sub-folder, onto *Upload files* keeps its structure, in the common
+  browsers (2026-12-15). **The key step of the guide.**
+- [x] Two-factor authentication is not asked of a new account publishing its first collection (2026-12-15).
 - [ ] After sign-up, GitHub brings the user back to the page they came from.
-- [ ] Whether *Use this template* proposes the template's name or leaves it empty (the guide assumes the author
-  types `quizdock-store-collection`).
+- [x] *Use this template* leaves the name empty, as the guide assumes (2026-12-15).
 
 Each answer updates the guide (`CONTRIBUTING.md`), the template's README and the ticked list in quizdock-store's
 specification.
@@ -188,8 +187,7 @@ specification.
 - [x] `quizdock-store-samples` added to `registry.json`.
 - [x] "Submissions are not open yet" and "(in preparation)" removed from the store's repositories.
 - [x] quizdock-store's specification says `QUIZ_STORE_URL` is off by default, and the value that turns it on.
-- [ ] The `/store` page online; the store mentioned on the website and in the README, as what a host gains (no
-  protocol names there).
+- [x] The `/store` page online; the store mentioned on the website and in the README.
 - [ ] The rewritten text of #21 posted by the maintainer.
 
 ### 4.8 After opening
@@ -207,8 +205,7 @@ specification.
 - [x] Moderation an author cannot bypass (2026-12-16): the report link opens the registry's `reports` tracker,
   never the source's; instances leave out the quizzes in the registry's `takedowns` file (by id, or one version by
   sha256); `banned.json` stays on the store's side, where its CI refuses a registry listing a banned account. See
-  the store's specification, *Moderation*. Branches `feat/store-moderation` (QuizDock) and `feat/moderation`
-  (quizdock-store); the site's `store.json` should leave out the takedowns too.
+  the store's specification, *Moderation*. In QuizDock since 0.23.0; the site's `store.json` should leave out the takedowns too.
 
 ---
 

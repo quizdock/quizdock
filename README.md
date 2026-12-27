@@ -33,15 +33,17 @@
 </p>
 
 QuizDock is a live quiz you run yourself: a host presents a quiz on the big screen, players
-join from their phones with a PIN or a QR code, and every result lands in your own
-database. The product, its uses and its documentation are on
-**[quizdock.github.io](https://quizdock.github.io)**; this repository is the code.
+join from their phones with a PIN or a QR code, on site or remote, and every result lands in
+your own database. A quiz can also be played alone, at one's own pace. The product, its
+uses and its documentation are on **[quizdock.github.io](https://quizdock.github.io)**; this
+repository is the code.
 
 ## Why QuizDock
 
-- **Plug-and-play.** No identity provider to start: a host takes the seat by name, players
-  join with a PIN. A setup wizard in the browser, sample quizzes, a script that backs up,
-  upgrades and checks the instance. [More](https://quizdock.github.io/plug-and-play/)
+- **Plug-and-play.** No identity provider to start: a host takes the seat by name, with a
+  passphrase if they like, and players join with a PIN. A setup wizard in the browser,
+  sample quizzes, a script that backs up, upgrades and checks the instance.
+  [More](https://quizdock.github.io/plug-and-play/)
 - **Your infrastructure.** The application, PostgreSQL, Redis and a media volume. No
   telemetry, no third-party scripts in the pages; with the offline preset and local
   accounts, the server makes no outgoing request. [More](https://quizdock.github.io/self-hosted/)
@@ -54,6 +56,9 @@ database. The product, its uses and its documentation are on
 - **Video and audio.** Media in questions and slides, converted in the browser, started on
   the server's clock; remote participants get them on their own device.
   [More](https://quizdock.github.io/media/)
+- **Quizzes that travel.** Import a Kahoot spreadsheet or a QTI package, export a quiz whole
+  or its questions as QTI 3, take one from the store.
+  [More](https://quizdock.github.io/docs/host/import-a-quiz/)
 - **Open source, MIT.** Docker images for amd64 and arm64, fifteen interface languages.
 
 ## Quick start
@@ -109,9 +114,10 @@ Lobbies of 30 players playing at once, answers acknowledged (ms):
 | 50 | 1500 | 9 | 14 |
 | 60 | 1800 | 25 | 105 |
 
-Measured on 2026-09-27: the backend pinned to one 2.1 GHz core, PostgreSQL and Redis on
-the same machine, players simulated over loopback, no media, one run per step. Raw results
-and method: [`docs/dev/load-results`](https://github.com/quizdock/quizdock/tree/main/docs/dev/load-results);
+Measured on 2026-09-27, on release 0.10.0; answers have been graded by another engine since
+0.24.0, and the figures were not taken again. The backend was pinned to one 2.1 GHz core,
+with PostgreSQL and Redis on the same machine, players simulated over loopback, no media, one
+run per step. Raw results and method: [`docs/dev/load-results`](https://github.com/quizdock/quizdock/tree/main/docs/dev/load-results);
 what it means for a server: [sizing](https://quizdock.github.io/docs/operator/sizing/).
 
 ## Administration and operations
@@ -173,7 +179,7 @@ administration. [Administration](https://quizdock.github.io/docs/admin/overview/
   own after 30 s or once everyone is ready, and the lobby keeps its own standings across the
   quizzes, shown live and kept in *History* with the results.
 - **Self-hosted and private** — one Docker image (`amd64` / `arm64`), no SaaS, no
-  telemetry, no ads; interface in fifteen languages (see [Translations](#translations)) —
+  telemetry, no ads; interface in fifteen languages —
   each host picks theirs, the big screen and the phones speak the
   quiz's language or the lobby's; rebrand name, logo and CSS without a rebuild.
 - **An administration in the browser** — what is played right now and the last twelve
@@ -184,7 +190,7 @@ administration. [Administration](https://quizdock.github.io/docs/admin/overview/
   [administration](https://quizdock.github.io/docs/admin/overview/).
 - **Quiz themes** — the look of a quiz on the big screen and the phones: background, the answers' colours and icons (or letters, or numbers), font, effects and motion; twelve shipped, two of them high-contrast, and those the hosts make. A theme says *Accessible* only when its contrasts and marks pass every check.
 - **Rich text** — prompts, options and descriptions in Markdown with a visual editor (bold, italic, lists), the Markdown source a click away.
-- **Content slides** — ready-made layouts of headings, text and columns between questions, the slide's picture or video placed among them, beside them or behind them; image or gradient backgrounds for slides and questions, with a faithful 16:9 preview. A slide can play a video behind its content (looped or once, with its audio or muted) and an audio, set like a question's; in automatic mode it waits for them to play. Its text, like a question's, can name the quiz and the lobby — `{title}`, `{pin}`, `{players}`, `{question}` and more, picked from the field's bar and filled wherever it shows.
+- **Content slides** — ready-made layouts of headings, text and columns between questions, the slide's picture or video placed among them, beside them or behind them; columns stack in reading order on a phone held upright; image or gradient backgrounds for slides and questions, with a faithful 16:9 preview. A slide can play a video behind its content (looped or once, with its audio or muted) and an audio, set like a question's; in automatic mode it waits for them to play. Its text, like a question's, can name the quiz and the lobby — `{title}`, `{pin}`, `{players}`, `{question}` and more, picked from the field's bar and filled wherever it shows.
 - **Answer explanations** — shown at the reveal, with a per-question reveal delay in automatic mode.
 - **Preview** — rehearse your quiz exactly as it will look on the big screen, answers shown.
 - **Selections** — line quizzes up in a named, saved list and launch them into a lobby in one go: after each quiz, the lobby picks the next one not played yet, each with its pace, and you can still change it on the spot. Save a lobby you improvised as a selection, from its console or from the history; compare a selection's launches; share it with the other hosts, who present it or create their own from it.
@@ -194,12 +200,12 @@ administration. [Administration](https://quizdock.github.io/docs/admin/overview/
 - **Community quizzes** _(opt-in)_ — with `QUIZ_STORE_URL` set, the store lists the community's quizzes beside the instance's: filter by origin, language and tags, preview, check the source and licence, take an independent draft. Off by default: no outgoing request. [Templates and community](https://quizdock.github.io/docs/host/templates-and-community/). Questions: [help with the store](https://github.com/orgs/quizdock/discussions/321).
 - **Media housekeeping** — each file stored once (SHA-256), nothing deleted until an administrator confirms it or turns on the hourly clean-up, older formats kept playing.
 - **Host in control** — Console / Projection / Participant views, the space bar pauses and resumes the game, look back over played questions without replaying anything, layout edits reach a running session at its next step.
-- **The audio in the host's hands** — from the console, play / pause the question's audio or video on every device at once, click or drag its waveform to a point, or take it back to the top; a waveform can be hidden from the screens and still show on the console; every start and stop fades, no clicks. The background track steps out under a question's own audio and comes back, unless the host lets it play lower; every mixer has a mute per channel. The game's own effects, synthesised in the browser: a ding as a question appears, a tick per answer, a tick-tock on the last five seconds, a gong on zero, one for a hint and one for a 50:50 — all off in a new lobby, each switched on, previewed on the console, or replaced by an audio of the library.
+- **The audio in the host's hands** — from the console, play / pause the question's audio or video on every device at once, click or drag its waveform to a point, or take it back to the top; a waveform can be hidden from the screens and still show on the console; every start and stop fades, no clicks. The background track steps out under a question's own audio and comes back, unless the host lets it play lower; every mixer has a mute per channel. The game's own effects, synthesised in the browser: a ding as a question appears, a tick per answer, a tick-tock on the last five seconds, a gong when the question ends, one for a hint and one for a 50:50 — all off in a new lobby, each switched on, previewed on the console, or replaced by an audio of the library.
 - **Your quizzes at a glance** — My quizzes and the store as a list or a grid (each quiz showing its first slide), filtered by status, owner, language and tags, each quiz with its size, language, date, licence and tags; archived quizzes kept out of the way.
 - **Remote participants** — a participant following from home says so when joining (the host sets which choice is ticked ahead) and gets the whole question on their device, audio and video included; the console shows who is remote and whose media are loaded.
 - **The projection on your own device** — a participant shares the big screen to a tablet or a computer (a link or a QR code, never their seat): it follows the projection, muted on site, with audio for someone following from home. On the same phone, one tap switches between the answers and the big screen.
 - **Ready!** — participants say they are ready in the lobby; the host sees one count, including whose media are still loading, and still starts when they choose. The lobby's next quiz starts on its own once everyone is ready, or after 30 s unless the host stops the countdown.
-- **Game effects** — a tick at each answer, a gong at the reveal, a background track from your library while players answer or the whole game, period by period if you like; set for the lobby, kept from one quiz to the next. An audio button on every screen that plays something, a mixer for the lobby on the console, and one per device; *Without audio* for whoever prefers silence.
+- **Background music** — a track from your library while players answer or the whole game, period by period if you like; set for the lobby, kept from one quiz to the next. An audio button on every screen that plays something, a mixer for the lobby on the console, and one per device; *Without audio* for whoever prefers silence.
 - **Players without an account** — where everyone signs in, a host can still open a game to the PIN and a nickname alone, for visitors or trainees who have no account; chosen at each launch, or once and for all in *My account*.
 - **Open lobbies on the home page** — on a private instance (`LOBBY_LISTING=listed`), the lobbies open to newcomers are listed under the PIN field, joined in one click; a host takes theirs off the list at any time.
 - **Default lobby settings** — a host keeps the settings their next lobbies open with: on site or remote, display names, language, transitions; from a lobby, or in *My account*.
@@ -215,7 +221,7 @@ administration. [Administration](https://quizdock.github.io/docs/admin/overview/
 - **Multilingual** — fifteen languages; the instance's by default, everyone's own when they pick it (kept in their account, or on their device without one), the quiz's or the lobby's on the big screen, and on a player's phone unless they picked theirs; a [glossary](https://hosted.weblate.org/projects/quizdock/glossary/) and a [translation guide](https://github.com/quizdock/quizdock/blob/main/apps/frontend/src/i18n/GLOSSARY.md) keep the wording consistent across all of them.
 - **White-label** — name, logo and CSS via env + a mounted folder, no rebuild; the interface's colours, font, corners and light or dark mode from the administration.
 - **On the home screen** — an icon and a manifest: it can be added to a phone's or a tablet's home screen, and the screen stays on during a game.
-- **Feedback** — at the foot of the home page, links to report a bug, suggest a feature, fix a translation or ask a question, pre-filled with the version and the browser, and an invitation to star QuizDock on GitHub; pointed at your own repository or hidden with `APP_FEEDBACK_URL`.
+- **Feedback** — *Feedback*, at the foot of the home page, opens the links to report a bug, suggest a feature, fix a translation or ask a question, pre-filled with the version and the browser, and an invitation to star QuizDock on GitHub; pointed at your own repository or hidden with `APP_FEEDBACK_URL`.
 - **Hardened runtime** — distroless image, non-root, read-only root FS, all Linux capabilities dropped, `no-new-privileges`; a Content-Security-Policy on every page (no inline script, no `eval`).
 
 </details>
@@ -230,6 +236,7 @@ administration. [Administration](https://quizdock.github.io/docs/admin/overview/
 ## Tech stack
 
 **Backend** NestJS + Socket.IO · Prisma 7 / PostgreSQL · Redis (live state) ·
+answers graded by a [QTI 3 engine](https://github.com/quizdock/quizdock/blob/main/docs/qti.md) ·
 **Frontend** React + Vite + shadcn/ui + TanStack · i18next ·
 **Packaging** single distroless image · Docker Compose. Front/back are kept in sync via an
 auto-generated OpenAPI client (Orval) and a shared TypeScript WebSocket contract.

@@ -92,7 +92,7 @@ real games there.
 
 ### The four measures of 2026-09-27
 
-The work of that day (lots 2 to 6, see the [audit](audit-2026-09.md#8-état-après-les-lots-2026-09-27))
+The work of that day (lots 2 to 6, see the [audit](audit-2026-09.md))
 was measured four times, all on the same kind of machine: a Claude Code cloud
 container (Firecracker micro-VM on a shared host), Intel Xeon @ 2.10 GHz, 4 vCPU,
 16 GB. Each raw file records its full setup, its code and its caveats.

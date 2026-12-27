@@ -5,7 +5,7 @@
 > ([SPECIFICATIONS-ROADMAP.md](./SPECIFICATIONS-ROADMAP.md) §7); the asynchronous challenge (a date window, one
 > leaderboard for every participant) is another lot, built on this one.
 
-Status: **draft**, built on a branch.
+Status: **delivered** in 0.23.0; the home page lists the offered quizzes by default since 0.24.0.
 
 ---
 

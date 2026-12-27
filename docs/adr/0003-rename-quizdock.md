@@ -42,7 +42,7 @@
 - The runtime white-label (see [[0002-rename-live-quizz-et-white-label]]) remains the brand
   mechanism: an instance can display any other name through `APP_NAME` + `branding/`, with no rebuild.
 
-## Still to do (unplanned)
+## Done since
 
-- Renaming the **GitHub repository** `live-quizz` → `quiz-dock`: done. The **local working folder**
+- Renaming the **GitHub repository** `live-quizz` → `quiz-dock`, then `quizdock/quizdock`: done. The **local working folder**
   stays `projects/roux-quizz` (a deliberate choice: continuity of the history and of session memory).

@@ -18,6 +18,9 @@ How QuizDock is scanned, hardened and audited.
 
 ## Point-in-time audits
 
+Each describes the release it reviewed, not the current one: its title says which release
+fixed what it found.
+
 | Date | Report |
 |---|---|
 | 2026-11-16 | [`cve-audit-2026-11-16.md`](cve-audit-2026-11-16.md) — fast-xml-parser, nestjs-zod 5.6 (patch dropped), hono, glob, minimatch |

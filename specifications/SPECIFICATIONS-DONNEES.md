@@ -71,7 +71,6 @@ The key cardinalities:
 | `description` | text | nullable | Description |
 | `cover_media_id` | char(26) | FK→`media_asset.id`, nullable | The cover artwork |
 | `status` | enum `quiz_status` | NN, DEF `draft` | `draft` \| `ready` \| `archived` *(RG-02)* |
-| `visibility` | enum `quiz_visibility` | NN, DEF `private` | Kept in the schema, **read by nothing and no longer exposed by the API**: sharing is the presence of an entry in the local catalogue, not a state of the quiz (#39), and publishing to a public store cannot be one either since an instance cannot verify a remote (#21). Its fate is settled there. |
 | `language` | text | NN, DEF `fr` | The quiz's language |
 | `question_count` | int | NN, DEF 0 | Denormalised (listing performance) |
 | `publication_id` | char(26) | nullable | ULID of the **template** this quiz is shared as, minted the first time it is shared and never rewritten — withdrawing the entry and sharing again keeps the same template for everyone holding a copy *(RG-17)*. Null for a quiz never shared, and for an imported copy: a copy carries nothing of its origin. |
@@ -273,7 +272,6 @@ Indexes: `(session_log_id, order_index)`; `(player_result_log_id)`.
 |------|---------|-------|
 | `user_role` | `host`, `player`, `admin` | Held as a **set** on the account; `player` is the floor, never stored |
 | `quiz_status` | `draft`, `ready`, `archived` | The quiz lifecycle |
-| `quiz_visibility` | `private`, `unlisted` | Unused: see `quiz.visibility` |
 | `question_type` | `single_choice`, `multiple_choice`, `true_false`, `text_input`, `numeric`, `ordering`, `poll`, `image_choice` | see technique §4 |
 | `points_mode` | `standard`, `double`, `none` | `none` = a poll (0 points) |
 | `option_color` | `red`, `blue`, `yellow`, `green` | Extensible beyond 4 options |

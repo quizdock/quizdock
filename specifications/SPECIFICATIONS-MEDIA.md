@@ -19,8 +19,8 @@ A video brings its own sound, so it excludes the sound slot.
 | 1 | Upload, playback in the room (projection) | **Delivered** — PR #44 |
 | 2 | Recording a sound with the microphone | **Idea box** — set aside, its value is not settled (§3) |
 | 3 | YouTube / Vimeo embeds | **Idea box** — set aside, it goes against the no-tracking, self-hosted promise (§4) |
-| 4 | Remote players, preloading and readiness | **Built** on `feat/media-remote` (§5); two error messages in the idea box (§5.5) |
-| 5 | Synchronisation and fairness | **Built** on `feat/media-sync` (§6) |
+| 4 | Remote players, preloading and readiness | **Delivered** in 0.7.0 (§5); two error messages in the idea box (§5.5) |
+| 5 | Synchronisation and fairness | **Delivered** in 0.7.0 (§6) |
 
 ---
 
@@ -73,7 +73,7 @@ self-hosted quiz with no tracking, and uploading an MP4 already covers the need.
 - Store only **provider / id / start / end**; the iframe is built by QuizDock, never third-party HTML; the id is
   extracted from the pasted URL; no oEmbed.
 - A check when the embed is added in the editor: not found, private, embedding forbidden (YouTube's distinct error codes).
-- **CSP**: there is none today → create it; allow the providers in `frame-src` / `script-src` only when embeds are
+- **CSP**: every page has one since 0.8.0 (`apps/backend/src/common/csp.ts`); allow the providers in `frame-src` / `script-src` only when embeds are
   enabled. Never COEP.
 - Adapters with one interface: `load / play / pause / mute / unmute`, events `ready / started / ended / error`.
 - Existing: the `EmbeddedVideo` type in the contracts; the API refuses with `media.embeds_disabled`.
@@ -100,9 +100,8 @@ Points found while preparing it, to settle if it is picked up again:
 
 ## 5. Phase 4 — remote players and media readiness
 
-Today every device is assumed to be in the room: the projection plays the video or the sound, the phones show the
-prompt, the image and the answers, never a video nor a sound. A player following from home (a video call) cannot hear
-a "name this tune" question. Phase 4 gives such a player the whole question, and makes sure no screen starts a media
+Delivered in 0.7.0. Before it, every device was assumed to be in the room: a player following from home (a video call)
+could not hear a "name this tune" question. Phase 4 gives such a player the whole question, and makes sure no screen starts a media
 it has not loaded — the waiting part of the former phase 5, brought forward on 2026-09-23.
 
 ### 5.1 Presence
@@ -290,9 +289,8 @@ interface sounds (to come) ───────────────► UI  
 
 ### 9.3 The music by period (#93, #305)
 
-Status: **decided on 2026-12-09**; the server and the playing are built on `feat/music-periods`, the console offers
-the preset and its sound, and *Customize* row by row; the host's settings saved under a name are built on
-`feat/music-presets`. It replaces the single track of #93 and the modes of #305.
+Status: **delivered** in 0.20.0: the preset and its sound in the console, *Customize* row by row, and the host's settings
+saved under a name. It replaces the single track of #93 and the modes of #305.
 
 #### Why
 
@@ -494,7 +492,7 @@ image, columns).
 
 ## 11. The room's audio settings (decided on 2026-12-10)
 
-Status: **built** (2026-12-10), mocked first. Ergonomics and accessibility of the console's
+Status: **delivered** in 0.20.0, mocked first. Ergonomics and accessibility of the console's
 settings are out of this scope.
 
 #### Why
