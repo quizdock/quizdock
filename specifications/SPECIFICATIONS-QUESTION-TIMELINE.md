@@ -4,18 +4,18 @@
 > unfolds, drawn to scale. It comes first, for the media that exist today; the hints
 > ([SPECIFICATIONS-HINTS.md](./SPECIFICATIONS-HINTS.md)) are a new element laid on it afterwards.
 
-Status: **delivered on `dev`** (2026-11-19), not released yet; the open questions (§5) stay open. The element
+Status: **delivered** in 0.18.0; the open questions (§5) stay open. The element
 kinds and their dependencies are described in [SPECIFICATIONS-STEP-MODEL.md](./SPECIFICATIONS-STEP-MODEL.md).
 
 ---
 
 ## 1. Why
 
-A question's flow is already a sequence in time, but the builder shows it as separate fields: the reading delay, the
+Before 0.18.0, a question's flow was already a sequence in time, but the builder showed it as separate fields: the reading delay, the
 time limit (`timeLimitS`), the visual (`media`, an image or a video), the audio (`audio`), *answers open after the
 media* (`timerAfterMedia`), and the quiz's pause after a media (`mediaTailS`). A media longer than its question
 stretches the question to its end plus `mediaTailS` ([docs/quiz-bundle.md](../docs/quiz-bundle.md)), and nothing
-shows the author by how much. As soon as a second sound can come in (a hint), the author needs to **see** what plays
+showed the author by how much. As soon as a second sound could come in (a hint), the author needed to **see** what plays
 when.
 
 ## 2. The model

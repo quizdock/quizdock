@@ -8,13 +8,14 @@
 > ([SPECIFICATIONS-STEP-EDITOR.md](./SPECIFICATIONS-STEP-EDITOR.md)) and replaces the slides' blocks
 > ([SPECIFICATIONS-SLIDE-LAYOUTS.md](./SPECIFICATIONS-SLIDE-LAYOUTS.md)).
 
-Status: **validated** (2026-12-09). It changes no screen until its last lot.
+Status: **delivered** in 0.20.0, the six lots (§10). Third-party extensions (§8) are not built.
 
 ---
 
 ## 1. Why
 
-What a step type or an element is, is spread across the code rather than said once:
+Before 0.20.0, what a step type or an element is was spread across the code rather than said once. The list below
+describes that former code:
 
 - **Question types**: 27 source files test type names (`type === 'numeric'`, `OPTION_TYPES`, `FIFTY_TYPES`,
   `SCORING_BY_TYPE`…), 32 times in `question-content.ts` alone; the editor, the phone, the projection and the console

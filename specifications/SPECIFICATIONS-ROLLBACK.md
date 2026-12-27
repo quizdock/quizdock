@@ -3,7 +3,7 @@
 > Going back to an earlier release after an upgrade, **without the backup** whenever the migrations allow it, the
 > backup staying the safety net. Assessed in the administration, run from the terminal.
 
-Status: **draft** — decisions of 2026-11-21 and 2026-11-22. Lot 0 (§7) and the release checks shipped in 0.18.0; lot 1 (restore points, `./quizdock rollback`) is on `dev`, tried on a throwaway install (0.20.1 → 0.21.0 → back → again); lots 2 and 3 (the restore points in the administration: listed with what going back loses, deleted, downloaded as a zip signed by the instance, taken back) are on `feat/restore-points-admin`.
+Status: **lots 0 to 3 delivered** — decisions of 2026-11-21 and 2026-11-22. Lot 0 (§7) and the release checks shipped in 0.18.0; lots 1 to 3 in 0.22.0: restore points and `./quizdock rollback`, then the restore points in the administration (listed with what going back loses, deleted, downloaded as a zip signed by the instance, taken back). Lot 4, the rollback through the `down.sql`, waits (§6).
 
 ---
 
@@ -35,7 +35,7 @@ Status: **draft** — decisions of 2026-11-21 and 2026-11-22. Lot 0 (§7) and th
 
 - **Window**: three releases minimum. A migration older than the window may lack its `down.sql`.
 - **Starting point**: no `down.sql` for the migrations already released, except those after v0.16.0 (none) and the
-  four on `dev` (`media_position_behind_alone`, `question_media_style`, `question_hint`,
+  four then on `dev` (`media_position_behind_alone`, `question_media_style`, `question_hint`,
   `slide_media_as_question`), so the first release with rollback can already go back to 0.17.2, 0.17.1 and 0.17.0.
 - **Backup first**, always, as for the upgrade.
 - **Fallback**: a migration to undo without a `down.sql` → the rollback stops before touching anything and points to

@@ -1,6 +1,6 @@
 # Performance roadmap
 
-> **Status: 2026-09-27, after the refactoring lots.** Where the live engine
+> **Status: 2026-09-27, after the refactoring lots, all in 0.10.0; 3.3 since.** Where the live engine
 > spends its time, what was done, and the options to go further, in the order
 > they are worth trying. Every step is measured with the [load test](load-testing.md)
 > before and after, and must keep the sync tests green
@@ -34,9 +34,10 @@ had just started (one room, questions without media, Xeon @ 2.10 GHz):
 | ~3 % | garbage collection |
 | ~40 % | idle (the joins, the waits between questions) |
 
-Before that measure, the analysis read the code:
+Before that measure, the analysis read the code as it was **before 0.10.0**; 3.0, 3.1 and
+3.3 below have since removed these costs, but for the floor and what 3.2 says:
 
-| Moment | What the engine does | Cost |
+| Moment | What the engine did | Cost |
 |---|---|---|
 | Each answer (`submit`) | reads the room and the game, parses the **whole quiz snapshot**, then re-reads and parses **every player**, every score and every answer to count who answered | O(N) per answer, **O(N²) per question** |
 | Each reveal | for each device, looks its player up in the ranking with a linear search, twice | **O(N²)** |
@@ -145,11 +146,10 @@ Before that measure, the analysis read the code:
 
 ## 5. Also noted
 
-- Fixed in lot 4a: the reveal settled a `closest` question's points after writing its
+- Fixed in 0.10.0: the reveal settled a `closest` question's points after writing its
   state; the `pg` overlap warning under load.
-- **Found while measuring**: the author's media library matched every media against
-  every quiz with `LIKE`, 28.6 s for an author with 2,000 quizzes and 200 media. It
-  reads the one-pass definition the administration used: 0.25 s (lot 4c).
+- **Fixed in 0.10.0**: the author's media library, 28.6 s for an author with 2,000 quizzes
+  and 200 media, now takes 0.25 s (one pass, as the administration).
 - **Candidate, not measured**: the archive of a finished game writes one row per
   player, in a transaction (`createManyAndReturn` would take one query). A game's
   end, not its play: to measure before changing.

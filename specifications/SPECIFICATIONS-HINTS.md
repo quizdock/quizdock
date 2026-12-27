@@ -4,7 +4,7 @@
 > [discussion #288](https://github.com/orgs/quizdock/discussions/288). Hints are a track on the question timeline
 > ([SPECIFICATIONS-QUESTION-TIMELINE.md](./SPECIFICATIONS-QUESTION-TIMELINE.md)), which comes first.
 
-Status: **lot 1 delivered** (2026-11-19), with hints holding a picture, a sound or a video (2026-11-20). Lot 2's 50:50 and report built on a branch (2026-12-08); the room vote and the random 50:50 wait.
+Status: **lot 1 delivered** in 0.18.0, with hints holding a picture, a sound or a video; lot 2's 50:50 and report in 0.20.0. The room vote and the random 50:50 wait.
 
 ---
 

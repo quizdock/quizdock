@@ -4,7 +4,7 @@
 
 > **A Kahoot clone**: real-time interactive quizzes, timed, scored on how fast people answer. 10–200 participants per session.
 
-Each brief gives its own status: draft, delivered on `dev`, or delivered in a release. They are intent: [../docs/](../docs/README.md) describes what the code does.
+Each brief gives its own status: draft, or the release that delivered it. They are intent: [../docs/](../docs/README.md) describes what the code does.
 
 ---
 
@@ -23,24 +23,24 @@ Read them in this order to discover the project:
 | 7 | **[SPECIFICATIONS-LIVE.md](./SPECIFICATIONS-LIVE.md)** | The live game: a presenter across several windows (projection + control, cross-device), player screens, late join, reconnect and persistence, `HOST_DISCONNECTED`, the state→screen matrix | Frontend, backend |
 | 8 | **[SPECIFICATIONS-MEDIA.md](./SPECIFICATIONS-MEDIA.md)** | Audio & video in questions: the phased brief, the decisions taken, the phases to come, the idea box (microphone) | Frontend, backend, product |
 | 9 | **[SPECIFICATIONS-MEDIA-LIBRARY.md](./SPECIFICATIONS-MEDIA-LIBRARY.md)** | Media library & converter: target formats encoded in the browser, file/use split and deduplication, the media input module, credits, the admin page, a library search in the picker (draft) | Frontend, backend, product |
-| 10 | **[SPECIFICATIONS-STORE.md](./SPECIFICATIONS-STORE.md)** | Community store (#21): the model (author repositories, registry, copy never reference), the decisions taken, what is delivered, the ordered road to opening | Product, backend, frontend |
+| 10 | **[SPECIFICATIONS-STORE.md](./SPECIFICATIONS-STORE.md)** | Community store (#21): the model (author repositories, registry, copy never reference), the decisions taken, what is delivered, the road to its opening (open since 0.22.0) | Product, backend, frontend |
 | 11 | **[SPECIFICATIONS-ROOM.md](./SPECIFICATIONS-ROOM.md)** | Multi-quiz room (#89): every session a room, the live state split between the room and each game, lifecycle, archives, the ordered pull requests | Backend, frontend, product |
 | 12 | **[SPECIFICATIONS-IMAGE-CHOICE.md](./SPECIFICATIONS-IMAGE-CHOICE.md)** | Image choice (`image_choice`): answers that are pictures, the decisions taken (alt per option, single or multiple, tiles, bundle v6), the phases | Backend, frontend, product |
 | 13 | **[SPECIFICATIONS-UI-SYSTEM.md](./SPECIFICATIONS-UI-SYSTEM.md)** | UI system: the cross-cutting rules (actions, vocabulary, frames, contrast, permissive validation in four levels) and the three-lot rework (live, authoring, entry/account/back office), decisions taken, open points | Design, frontend, product |
 | 14 | **[SPECIFICATIONS-THEMING.md](./SPECIFICATIONS-THEMING.md)** | Theming: quiz themes (library, child themes of shipped themes, slots, icons, fonts, sounds, motion), bundle v8 and the theme bundle, instance branding and interface theme, dark mode, themes in the store | Design, frontend, backend, product |
 | 15 | **[SPECIFICATIONS-SELECTION.md](./SPECIFICATIONS-SELECTION.md)** | Selections (delivered): a named, saved, shareable list of quizzes launched into a room; the word chosen, what it holds (only what depends on the quizzes), references not copies, the queue, what each one sees, saving a room, launches compared | Product, backend, frontend |
 | 16 | **[SPECIFICATIONS-SHARED-PLAY.md](./SPECIFICATIONS-SHARED-PLAY.md)** | Presenting a shared quiz (delivered): other hosts present it as it is, keeping nothing; ratings without nicknames; *share* vs *offer as a template* | Product, backend, frontend |
-| 17 | **[SPECIFICATIONS-QUESTION-TIMELINE.md](./SPECIFICATIONS-QUESTION-TIMELINE.md)** | The question timeline (delivered on `dev`): the builder interface that places a question's media and lays out its flow to scale; conflicts flagged, never arbitrated | Product, frontend |
-| 18 | **[SPECIFICATIONS-HINTS.md](./SPECIFICATIONS-HINTS.md)** | Hints (lot 1 delivered on `dev`, discussion #288): a collective clue on the timeline, with a picture, a sound or a video, a configurable penalty on the question's points, the host's switch, three lots | Product, backend, frontend |
-| 19 | **[SPECIFICATIONS-QUESTION-PICTURE.md](./SPECIFICATIONS-QUESTION-PICTURE.md)** | How a question's picture is shown (delivered on `dev`): ratio (presets or free), fill, crop point, progressive reveal; one `mediaStyle` field | Product, frontend, backend |
-| 20 | **[SPECIFICATIONS-STEP-EDITOR.md](./SPECIFICATIONS-STEP-EDITOR.md)** | One editor for every step (delivered on `dev`): questions and slides share the frame, the preview, the timeline and the media model; the data stay apart; three lots | Product, frontend |
-| 21 | **[SPECIFICATIONS-ROLLBACK.md](./SPECIFICATIONS-ROLLBACK.md)** | Version rollback (draft, groundwork on `dev`): a `down.sql` per migration leaving ghosts, three minors back, restore points as fallback, release checks; the admin says and gives the command, the server runs it | DevOps, backend, product |
-| 22 | **[SPECIFICATIONS-SLIDE-LAYOUTS.md](./SPECIFICATIONS-SLIDE-LAYOUTS.md)** | Slide layouts (built on a branch): the media set on the timeline as a question's, a Media block placing it among the blocks, ready-made layouts, no migration | Product, frontend |
-| 23 | **[SPECIFICATIONS-STEP-MODEL.md](./SPECIFICATIONS-STEP-MODEL.md)** | The step model (draft): questions and slides as steps of one model, step types, elements and layouts described once in registries, capabilities, dependencies and anchors in time, open to third-party extensions, the blocks kept as a legacy fallback until v1.0, six lots | Backend, frontend, product |
+| 17 | **[SPECIFICATIONS-QUESTION-TIMELINE.md](./SPECIFICATIONS-QUESTION-TIMELINE.md)** | The question timeline (delivered): the builder interface that places a question's media and lays out its flow to scale; conflicts flagged, never arbitrated | Product, frontend |
+| 18 | **[SPECIFICATIONS-HINTS.md](./SPECIFICATIONS-HINTS.md)** | Hints (lots 1 and 2 delivered, discussion #288): a collective clue on the timeline, with a picture, a sound or a video, a configurable penalty on the question's points, the host's switch, three lots | Product, backend, frontend |
+| 19 | **[SPECIFICATIONS-QUESTION-PICTURE.md](./SPECIFICATIONS-QUESTION-PICTURE.md)** | How a question's picture is shown (delivered): ratio (presets or free), fill, crop point, progressive reveal; one `mediaStyle` field | Product, frontend, backend |
+| 20 | **[SPECIFICATIONS-STEP-EDITOR.md](./SPECIFICATIONS-STEP-EDITOR.md)** | One editor for every step (delivered): questions and slides share the frame, the preview, the timeline and the media model; the data stay apart; three lots | Product, frontend |
+| 21 | **[SPECIFICATIONS-ROLLBACK.md](./SPECIFICATIONS-ROLLBACK.md)** | Version rollback (restore points delivered): a `down.sql` per migration leaving ghosts, three minors back, restore points as fallback, release checks; the admin says and gives the command, the server runs it | DevOps, backend, product |
+| 22 | **[SPECIFICATIONS-SLIDE-LAYOUTS.md](./SPECIFICATIONS-SLIDE-LAYOUTS.md)** | Slide layouts (delivered): the media set on the timeline as a question's, a Media block placing it among the blocks, ready-made layouts, no migration | Product, frontend |
+| 23 | **[SPECIFICATIONS-STEP-MODEL.md](./SPECIFICATIONS-STEP-MODEL.md)** | The step model (delivered): questions and slides as steps of one model, step types, elements and layouts described once in registries, capabilities, dependencies and anchors in time, open to third-party extensions, the blocks kept as a legacy fallback until v1.0, six lots | Backend, frontend, product |
 | 24 | **[SPECIFICATIONS-PLUGINS.md](./SPECIFICATIONS-PLUGINS.md)** | Plugins (draft): a display added by choice in a named slot of a live screen, a folder with a manifest and a custom element, what exists and what to clean up first, trust, plugins in the store, #322 as the example, lots and estimates | Product, frontend, backend |
 | 25 | **[SPECIFICATIONS-MCP.md](./SPECIFICATIONS-MCP.md)** | MCP connector (draft): a chatbot reads and edits a host's quizzes over the stdio connector, the format guide extended, a bundle with media built by a chatbot, media attached from an open library; three lots, open points | Product, backend |
-| 26 | **[SPECIFICATIONS-SOLO.md](./SPECIFICATIONS-SOLO.md)** | Playing alone (draft): a host plays a quiz alone on one device, auto pace, no console, nothing kept; the participant's device stands for the host | Product, backend, frontend |
-| 27 | **[SPECIFICATIONS-ANSWER-MODEL.md](./SPECIFICATIONS-ANSWER-MODEL.md)** | The answer model (draft): QTI 3 as the canonical format of assessment content, the QTI engine behind an internal adapter, the game logic kept QuizDock's; candidate-safe items, a conformance matrix, a prototype that decides the library | Backend, frontend, product |
+| 26 | **[SPECIFICATIONS-SOLO.md](./SPECIFICATIONS-SOLO.md)** | Playing alone (delivered): a host plays a quiz alone on one device, auto pace, no console, nothing kept; the participant's device stands for the host | Product, backend, frontend |
+| 27 | **[SPECIFICATIONS-ANSWER-MODEL.md](./SPECIFICATIONS-ANSWER-MODEL.md)** | The answer model (delivered): QTI 3 as the canonical format of assessment content, the QTI engine behind an internal adapter, the game logic kept QuizDock's; candidate-safe items, a conformance matrix, a prototype that decides the library | Backend, frontend, product |
 
 > The documents refer to one another (for instance `technique §5`, `RG-13`, `données §2.10`). Any change of behaviour must update **the document it concerns, in the same commit** (see the "test & document" policy, technique §18).
 
@@ -76,12 +76,12 @@ Details and reasoning: [SPECIFICATIONS.md §2](./SPECIFICATIONS.md).
 
 ---
 
-## 🚀 Launching it (the target, once the code exists)
+## 🚀 Launching it
 
 ```bash
 pnpm install                 # installs the monorepo and the Husky hooks
 docker compose up -d         # the full development stack
-# Front: http://localhost:5173   API: http://localhost:3000   API docs: /api/docs
+# Front: http://localhost:15173   API: http://localhost:13000   API docs: http://localhost:13000/api/docs
 ```
 
 > Under `AUTH_MODE=none` the Keycloak service is not started (the Compose profile `keycloak`). See [SPECIFICATIONS.md §16](./SPECIFICATIONS.md).

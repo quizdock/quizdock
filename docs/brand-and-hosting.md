@@ -61,11 +61,11 @@ account being `fchaussin`, the default path would have given `fchaussin.github.i
 Enable Pages on `fchaussin/quiz-dock` → `https://fchaussin.github.io/quiz-dock/`.
 A less tidy URL, but available straight away and without an org.
 
-## Still to do
+## What was to do, done since
 
 - [x] **Reserve the GitHub org `quizdock`** (personal account, Free plan).
 - [x] Scaffold the `quizdock.github.io` repository (landing page + Pages workflow) → site online.
 - [x] Transfer the code repository `fchaussin/quiz-dock` → **`quizdock/quizdock`** (local remote and site links updated).
 - [x] **MIT** licence added (`LICENSE` + the `license` field of the `package.json` files + a README section).
-- [ ] (Optional) Reserve npm and Docker Hub before the first public release.
+- [x] Docker Hub: published as `fchaussin/quizdock`. npm: not used, nothing is published there.
 - [x] Custom domain: dropped — we stay on `quizdock.github.io`.

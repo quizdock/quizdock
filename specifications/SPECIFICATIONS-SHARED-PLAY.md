@@ -1,7 +1,7 @@
 # QuizDock — Presenting a shared quiz (the shared-play brief)
 
-> Today a quiz shared with the instance's other hosts (`quiz.shared`) can be read and copied, never presented: only its
-> owner launches it. This brief lets the other hosts present it as it is, keeping nothing. The model, the decisions
+> The other hosts of the instance present a quiz shared with them (`quiz.shared`) as it is, keeping nothing. Before
+> 0.16.0 they could only read it and copy it. The model, the decisions
 > taken, and the words. It comes before the selections
 > ([SPECIFICATIONS-SELECTION.md](./SPECIFICATIONS-SELECTION.md) §4.5), which depend on it.
 
@@ -9,18 +9,17 @@ Status: **delivered** in v0.16.0.
 
 ---
 
-## 1. Today
+## 1. Before 0.16.0
 
-Two mechanisms, often confused:
+Two mechanisms, often confused, both still there:
 
 - **Sharing** (`quiz.shared`, off by default): the original itself is listed in the other hosts' *My quizzes*,
   read-only (`routes/quiz-read-only.tsx`). They can read it and **create a quiz from it** (`duplicate`): an editable
-  copy in their own *My quizzes*. They cannot present it: launching loads only the host's own quizzes
-  (`game.service.ts`, `playableSnapshot`). Unshared or deleted, it disappears from their list; the copies made stay.
+  copy in their own *My quizzes*. Presenting it came with this brief. Unshared or deleted, it disappears from their list; the copies made stay.
 - **Templates** (#39, RG-17): *share as a template* puts a full copy, media included, in the instance's catalogue
   (`STORE_DIR`), licence required. Taking one imports an independent draft. Neither side follows the other afterwards.
 
-The community store (#21) is in preparation and changes neither.
+The community store (#21) changes neither.
 
 ## 2. The model
 

@@ -6,17 +6,16 @@
 > (technique §8), the WebSocket contract (technique §9), reconnecting (technique §11),
 > anti-cheat (technique §7), scoring (technique §5/§6), wireframes (UI §3–§5).
 >
-> Status: **specification** (the reference for the `P3-FRONT-2/3/4` implementation
-> and for the backend additions listed in §10). None of these sections is coded yet
-> unless stated otherwise.
+> Status: **delivered** (§1 to §10 in 0.3.0, the standings of §11 in 0.14.0). What the code
+> does today is in [docs/live-session.md](../docs/live-session.md).
 
 ---
 
 ## 1. Purpose & motivation
 
-The backend foundation of the live loop exists (creating a game, the lobby, the state
-machine, scoring, reveal/leaderboard/podium). What is missing is **the game screens**
-and **three robust behaviours** that were explicitly asked for:
+This specification was written before 0.3.0, on top of the backend of the live loop
+(creating a game, the lobby, the state machine, scoring, reveal/leaderboard/podium). It
+added **the game screens** and **three robust behaviours** that were explicitly asked for:
 
 1. **A multi-window presenter**: a **projected screen** (big screen / projector) *and*
    a separate **control dashboard**, each openable on its own, **possibly on two
@@ -27,13 +26,11 @@ and **three robust behaviours** that were explicitly asked for:
    it is still running** after the window is closed and reopened — for the presenter
    **as well as** for the players.
 
-Two gaps found during review are also covered here:
+Two gaps found during that review, both closed in 0.3.0:
 
-- **The presenter leaves** → today the players see **no error at all** (there is no
-  `handleDisconnect`; the `HOST_DISCONNECTED` state is never set). To be specified (§7).
-- **The "everyone answered" count** is based on the total number of players who *ever*
-  connected rather than on those **still connected** → the early convergence breaks as
-  soon as a player disconnects. To be fixed (§8).
+- **The presenter leaves**: the players are told, and the game is paused (§7).
+- **The "everyone answered" count** reads the players **still connected**, not all those who
+  ever joined, so a departure does not hold the question (§8).
 
 ---
 
@@ -102,10 +99,7 @@ From the **quiz detail** (the editor, a `ready` quiz) the presenter:
 > `/join`). The panel also shows the **PIN in plain text and a QR code** (see the
 > sharing already shipped, P3-FRONT-1) and a **"Share"** button.
 >
-> **Current state (interim)**: a single `/present/:pin` route exists (the single-window
-> host lobby, P3-FRONT-1). The **control / projection** split above is the **target**,
-> to be implemented (P3-FRONT-2/3); the current `/present/:pin` will become
-> `/present/$pin/control`.
+> The **control / projection** split above is delivered (0.3.0).
 
 ### 4.2 Attaching across devices
 
@@ -197,10 +191,9 @@ game.
 
 ## 7. The presenter disconnects (`HOST_DISCONNECTED`)
 
-**Current gap: there is no `handleDisconnect` → the players are never told.** To be
-implemented.
+Delivered in 0.3.0.
 
-### 7.1 Detection (backend, new)
+### 7.1 Detection (backend)
 - The gateway implements `OnGatewayDisconnect`. When a socket disconnects:
   - if `socket.data.user` is the host of an active game (and **no other control window**
     of that game is connected — counting the host sockets in the room), then **after a
@@ -231,10 +224,9 @@ implemented.
   and score are **kept** — they can come back through `player:reconnect`). Broadcast
   `player:left { playerId, playerCount }` to the screens (§9.1), where `playerCount` counts
   the **connected** players.
-- **A convergence fix (a bug).** "Everyone answered → early REVEAL" must compare the
-  number of answers with the **number of connected players**, not with everyone who ever
-  joined. Otherwise one departure hangs the question until the timer.
-  → the condition becomes `answered ≥ count(players where connected)`.
+- **Convergence.** "Everyone answered → early REVEAL" compares the number of answers with
+  the **number of connected players**, not with everyone who ever joined:
+  `answered ≥ count(players where connected)`.
 - `answer:count` broadcasts `{ answered, total }` with `total` = the **connected** players,
   at most every 100 ms per room (`ANSWER_COUNT_EVERY_MS`): the answers within that window
   go out in one count at its end, the last one always, and a count still waiting goes out
@@ -285,7 +277,7 @@ The wireframes (UI §3–§5) give the *look*; this matrix gives the *binding*.
 
 ---
 
-## 10. Extensions needed (to implement after this spec)
+## 10. The extensions it needed (delivered)
 
 ### 10.1 The WebSocket contract (technique §9 + the `@quiz-dock/contracts` package)
 New events to add (typed end to end):
@@ -335,7 +327,7 @@ scores and ranks (`game:scores`) after each reveal and as the console (re)attach
 
 ### 11.2 The quiz's standings after each reveal
 
-`LEADERBOARD` becomes a step of its own again (it is merged into `REVEAL` today, †):
+`LEADERBOARD` is a step of its own, after `REVEAL`:
 reveal, then the current quiz's standings on the projection, then the next question.
 The projection's screen for it exists (`screen-page`): the top three apart, the leader in
 the middle and raised, each with their avatar, nickname, score and rank in the podium's
@@ -348,8 +340,7 @@ console keeps its list.
 
 The room's standings (#89, `room:standings`: the quizzes played so far) appear on the
 projection at the podium, from the room's second quiz (as today), and **in the lobby of
-the next quiz**, which every quiz of a room goes through (today only the consoles and the
-players show them there). No button shows them on demand: the standings after each
+the next quiz**, which every quiz of a room goes through. No button shows them on demand: the standings after each
 reveal (§11.2) keep the competition going, and in a room's first quiz the room's
 standings are the quiz's.
 
