@@ -3,7 +3,7 @@ import type { Request } from 'express';
 import { decodeJwt, type JWTPayload } from 'jose';
 import type { AuthPrincipal, AuthProvider } from './auth-provider';
 import type { AuthDeprecations } from './oidc/deprecations';
-import { looksLikeIdToken, type OidcClient } from './oidc/oidc-client';
+import { ForeignTokenError, looksLikeIdToken, type OidcClient } from './oidc/oidc-client';
 import type { OidcSessions } from './oidc/oidc-sessions';
 import { readOurCookie, SESSION_COOKIE } from './oidc/session-cookie';
 import { SETTINGS } from '@quiz-dock/contracts';
@@ -18,6 +18,9 @@ function getByPath(obj: unknown, path: string): unknown {
     return undefined;
   }, obj);
 }
+
+/** One log line about refused foreign tokens in this span: any caller can cause them. */
+const FOREIGN_LOG_EVERY_MS = 3600_000;
 
 /**
  * `AUTH_MODE=oidc`: resolves the identity from the tokens of **any OpenID Connect
@@ -49,6 +52,7 @@ function getByPath(obj: unknown, path: string): unknown {
 export class OidcProvider implements AuthProvider {
   private readonly logger = new Logger(OidcProvider.name);
   private readonly rolesClaim: string;
+  private foreignLoggedAt = 0;
 
   constructor(
     private readonly client: OidcClient,
@@ -69,9 +73,20 @@ export class OidcProvider implements AuthProvider {
       if (!tokens?.idToken) return null;
       return this.sessionPrincipal(decodeJwt(tokens.idToken), tokens.accessToken);
     } catch (err) {
+      if (err instanceof ForeignTokenError) this.warnForeign(err);
       this.logger.debug(`JWT rejected: ${(err as Error).message}`);
       return null;
     }
+  }
+
+  /** Told to the operator, with the way out: the client itself only gets a 401. */
+  private warnForeign(err: ForeignTokenError): void {
+    const now = Date.now();
+    if (now - this.foreignLoggedAt < FOREIGN_LOG_EVERY_MS) return;
+    this.foreignLoggedAt = now;
+    this.logger.warn(
+      `Bearer token refused: ${err.message}. To accept it, have the provider add OIDC_CLIENT_ID to its audience, or set OIDC_AUDIENCE.`,
+    );
   }
 
   private async bearerPrincipal(token: string): Promise<AuthPrincipal | null> {

@@ -8,6 +8,7 @@ jest.mock('jose', () => {
   return { __esModule: true, ...actual, createRemoteJWKSet: jest.fn() };
 });
 
+import { Logger } from '@nestjs/common';
 import type { Request } from 'express';
 import {
   createLocalJWKSet,
@@ -29,7 +30,7 @@ const bearer = (token: string): Request =>
 
 interface TokenOpts {
   issuer?: string;
-  audience?: string;
+  audience?: string | string[];
   expSeconds?: number;
   sub?: string;
   username?: string;
@@ -51,6 +52,8 @@ async function makeToken(opts: TokenOpts = {}): Promise<string> {
     // Flat `roles` claim (default OIDC_ROLES_CLAIM); nested paths are tested separately.
     roles: opts.roles ?? ['host'],
     realm_access: { roles: ['nested-host'] },
+    // As Keycloak issues it: the client in `azp`, the audience left to its own service.
+    azp: 'quiz-dock-frontend',
     ...opts.claims,
   })
     .setProtectedHeader({ alg: 'RS256', kid: KID, ...(opts.typ ? { typ: opts.typ } : {}) })
@@ -306,6 +309,43 @@ describe('OidcProvider', () => {
     const access = { typ: 'Bearer' };
     expect(await provider.authenticate(bearer(await makeToken({ claims: access })))).not.toBeNull();
     expect(deprecations.note).toHaveBeenCalledWith('bearer-unproven');
+  });
+
+  describe('without OIDC_AUDIENCE, a Bearer must be for our client', () => {
+    const other = { azp: 'wiki', client_id: 'wiki' };
+
+    it('refuses another application’s token, marked as an access token or not', async () => {
+      const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
+      const provider = await buildProvider();
+      for (const claims of [other, { azp: undefined }]) {
+        for (const typ of [undefined, 'at+jwt']) {
+          expect(await provider.authenticate(bearer(await makeToken({ claims, typ })))).toBeNull();
+        }
+      }
+      // Told once to the operator, however many tokens come.
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0][0]).toContain('"wiki"');
+      expect(deprecations.note).not.toHaveBeenCalled();
+      warn.mockRestore();
+    });
+
+    it('accepts one naming our client in `aud`, alone or among others, or in `client_id`', async () => {
+      const provider = await buildProvider();
+      const forUs = 'quiz-dock-frontend';
+      for (const opts of [
+        { audience: forUs, claims: other },
+        { audience: ['account', forUs], claims: other },
+        { claims: { azp: undefined, client_id: forUs } },
+      ]) {
+        expect(await provider.authenticate(bearer(await makeToken(opts)))).not.toBeNull();
+      }
+    });
+
+    it('leaves the choice to OIDC_AUDIENCE when it is set', async () => {
+      const provider = await buildProvider('quiz-dock-api');
+      const token = await makeToken({ audience: 'quiz-dock-api', claims: other });
+      expect(await provider.authenticate(bearer(token))).not.toBeNull();
+    });
   });
 
   it('vérifie l’audience quand elle est configurée', async () => {

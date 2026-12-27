@@ -159,7 +159,7 @@
           "key": "OIDC_AUDIENCE",
           "default": "—",
           "level": "C1",
-          "description": "Expected `aud`. Left unset = audience check skipped.",
+          "description": "Expected `aud` of a Bearer token. Unset: the token must be for `OIDC_CLIENT_ID` (`aud`, `azp` or `client_id`).",
           "accepts": "text",
           "applies": "restart",
           "administration": false
