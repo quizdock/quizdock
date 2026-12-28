@@ -12,8 +12,7 @@ import { type ArchivedQuestion, readArchivedSnapshot } from '../game/snapshot-ve
 import { MediaService } from '../media/media.service';
 import { assertAssets, expectImage } from '../media/assert-assets';
 import { PrismaService } from '../prisma/prisma.service';
-import { questionMediaHeld, storedQuestionIssues } from '../questions/question-data';
-import { slideIssues } from '../slides/dto/slide-content.schema';
+import { questionMediaHeld } from '../questions/question-data';
 import { toQuestionOutput } from '../questions/questions.service';
 import { toSlideOutput } from '../slides/slides.service';
 import { loadStepRows, quizSteps } from '../steps/step-rows';
@@ -28,6 +27,7 @@ import type { UpdateQuizDto } from './dto/update-quiz.dto';
 import { roomStandings } from './room-standings';
 import { instanceLanguage } from '../common/instance-language';
 import { readableBy, requireQuiz } from './quiz-access';
+import { incompleteSteps } from './quiz-complete';
 import { DURATION_STEP_SELECT, quizDurationS, timingsOf } from './quiz-duration';
 import { settings } from '../admin/settings/settings.service';
 
@@ -532,7 +532,7 @@ export class QuizzesService {
     }
     // Every question complete (UI system §1.5, level 3): the editor lists what is missing.
     if (target === QuizStatus.ready) {
-      const incomplete = await this.incompleteQuestions(id);
+      const incomplete = await incompleteSteps(this.prisma, id);
       if (incomplete > 0) {
         throw new BadRequestException({ code: 'quiz.incomplete', params: { count: incomplete } });
       }
@@ -549,15 +549,6 @@ export class QuizzesService {
               : undefined,
       },
     });
-  }
-
-  /** How many of the quiz's steps (questions and slides) miss something to be played. */
-  private async incompleteQuestions(quizId: string): Promise<number> {
-    const { questions, slides } = await quizSteps(this.prisma, quizId);
-    return (
-      questions.filter((q) => storedQuestionIssues(q).length > 0).length +
-      slides.filter((s) => slideIssues({ ...s, blocks: s.blocks as unknown[] }).length > 0).length
-    );
   }
 
   /** Récupère un quiz en garantissant l'appartenance au animateur (sinon 404). */

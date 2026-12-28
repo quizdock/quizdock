@@ -135,6 +135,32 @@ describe('Importing the same file again (integration)', () => {
     expect(await count()).toBe(3);
   });
 
+  it('a copy from the store is ready when nothing is missing, else a draft; a file always a draft', async () => {
+    const complete = {
+      buffer: Buffer.from(
+        zipSync({
+          'quiz.json': strToU8(
+            JSON.stringify({
+              format: 'quizdock/quiz',
+              quiz: { title: 'Whole', language: 'en', license: 'CC0-1.0' },
+              items: [question('Port?')],
+            }),
+          ),
+        }),
+      ),
+      mimetype: 'application/zip',
+    };
+    const taken = await portable.importBundle(ownerId, complete, { ready: true });
+    expect(taken).toMatchObject({ status: 'ready', soloListed: false });
+    // Put back in draft and taken again: the copy they have, as they left it.
+    await prisma.quiz.update({ where: { id: taken.id }, data: { status: 'draft' } });
+    const again = await portable.importBundle(ownerId, complete, { ready: true });
+    expect(again).toMatchObject({ id: taken.id, status: 'draft' });
+    expect((await portable.importBundle(otherId, complete)).status).toBe('draft');
+    // `file()` holds an empty slide.
+    expect((await portable.importBundle(ownerId, file(), { ready: true })).status).toBe('draft');
+  });
+
   it('never hands one host the copy of another', async () => {
     const first = await portable.importBundle(ownerId, file());
     const theirs = await portable.importBundle(otherId, file());

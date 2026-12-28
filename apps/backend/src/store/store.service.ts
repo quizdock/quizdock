@@ -456,8 +456,8 @@ export class StoreService implements OnModuleInit {
   }
 
   /**
-   * Takes a copy: a new **draft** in the taker's bank, with its own media. The
-   * copy carries nothing of its origin — no back-reference, no update signal.
+   * Takes a copy: a new quiz in the taker's bank, ready to present unless a step is
+   * unfinished, with its own media. The copy carries nothing of its origin — no back-reference, no update signal.
    */
   async take(ownerId: string, id: string) {
     const folder = join(this.dir, this.safeId(id));
@@ -474,7 +474,7 @@ export class StoreService implements OnModuleInit {
     return this.portable.importBundle(
       ownerId,
       { buffer: zip, mimetype: 'application/zip', originalname: `${id}.quizdock.zip` },
-      { seeding: isDemoMode() },
+      { seeding: isDemoMode(), ready: true },
     );
   }
 

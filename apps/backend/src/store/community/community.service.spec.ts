@@ -345,10 +345,14 @@ describe('CommunityService', () => {
     const entry = (await service.list()).entries[0];
     portable.importBundle.mockResolvedValue({ id: 'copy' });
     expect(await service.take('host', entry.key)).toEqual({ id: 'copy' });
-    expect(portable.importBundle).toHaveBeenCalledWith('host', {
-      buffer: archive,
-      mimetype: 'application/zip',
-    });
+    expect(portable.importBundle).toHaveBeenCalledWith(
+      'host',
+      {
+        buffer: archive,
+        mimetype: 'application/zip',
+      },
+      { ready: true },
+    );
     expect(await service.preview(entry.key)).toMatchObject({
       title: 'Ports',
       questions: [expect.objectContaining({ prompt: 'Port?' })],
@@ -442,10 +446,14 @@ describe('CommunityService', () => {
       expect(preview.slides).toHaveLength(c.slides);
       portable.importBundle.mockResolvedValue({ id: 'copy' });
       await service.take('host', entry.key);
-      expect(portable.importBundle).toHaveBeenCalledWith('host', {
-        buffer: c.bytes,
-        mimetype: 'application/zip',
-      });
+      expect(portable.importBundle).toHaveBeenCalledWith(
+        'host',
+        {
+          buffer: c.bytes,
+          mimetype: 'application/zip',
+        },
+        { ready: true },
+      );
     });
 
     it('leaves out alone a quiz of a version this instance cannot read yet', async () => {

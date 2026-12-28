@@ -373,7 +373,11 @@ export class CommunityService {
   }
   async take(ownerId: string, key: string) {
     const { bytes } = await this.download(await this.entry(key));
-    return this.portable.importBundle(ownerId, { buffer: bytes, mimetype: 'application/zip' });
+    return this.portable.importBundle(
+      ownerId,
+      { buffer: bytes, mimetype: 'application/zip' },
+      { ready: true },
+    );
   }
   async preview(key: string): Promise<CommunityPreviewDto> {
     const entry = await this.entry(key);

@@ -123,7 +123,7 @@ describe('StoreService', () => {
     const [ownerId, file, options] = (portable.importBundle as jest.Mock).mock.calls[0];
     expect(ownerId).toBe('u2');
     expect(file.buffer.length).toBeGreaterThan(0);
-    expect(options).toEqual({ seeding: false });
+    expect(options).toEqual({ seeding: false, ready: true });
   });
 
   it("on a demo, a template is copied with its media (the application's own)", async () => {
@@ -137,7 +137,10 @@ describe('StoreService', () => {
       if (before === undefined) delete process.env.DEMO_MODE;
       else process.env.DEMO_MODE = before;
     }
-    expect((portable.importBundle as jest.Mock).mock.calls[0][2]).toEqual({ seeding: true });
+    expect((portable.importBundle as jest.Mock).mock.calls[0][2]).toEqual({
+      seeding: true,
+      ready: true,
+    });
   });
 
   it('withdrawing: the author or an admin, and the copies are never touched', async () => {
