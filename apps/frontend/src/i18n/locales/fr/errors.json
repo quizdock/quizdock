@@ -16,7 +16,7 @@
     "not_found": "Quiz introuvable.",
     "not_ready": "Le quiz doit être « prêt » pour être joué (RG-02).",
     "empty": "Le quiz ne comporte aucune question.",
-    "requires_question": "Un quiz doit comporter au moins une question pour passer à « prêt » (RG-02).",
+    "requires_question": "Ajoutez au moins une question pour publier le quiz.",
     "transition_forbidden": "Transition d’état interdite : {{from}} → {{target}}.",
     "in_use": "Ce quiz est en cours dans un salon : fermez d’abord le salon.",
     "item_not_in_quiz": "Cet élément n’appartient plus à ce quiz : rechargez la page.",
