@@ -27,7 +27,7 @@ to it is in the [documentation](https://quizdock.github.io/docs/host/templates-a
   platform and the bundle `slug`. It only appears in `index.json`.
 - **Clonable**: an organisation can run a closed store on another forge or a plain web server. Nothing refers to
   `quizdock` or to GitHub URL patterns.
-- **Copy, never reference** (RG-17): an imported quiz is an independent draft that carries nothing of its origin.
+- **Copy, never reference** (RG-17): an imported quiz is independent, ready to present unless a step is unfinished, and carries nothing of its origin.
 
 **Repositories.** The roles, the flows and the naming are set out at the head of
 [quizdock-store's SPECIFICATION.md](https://github.com/quizdock/quizdock-store/blob/main/SPECIFICATION.md).

@@ -16,7 +16,7 @@
     "not_found": "Quiz not found.",
     "not_ready": "The quiz must be “ready” to be played (RG-02).",
     "empty": "The quiz has no questions.",
-    "requires_question": "A quiz must have at least one question to become “ready” (RG-02).",
+    "requires_question": "Add at least one question to publish the quiz.",
     "transition_forbidden": "Forbidden state transition: {{from}} → {{target}}.",
     "in_use": "This quiz is being played in a lobby: close the lobby first.",
     "item_not_in_quiz": "This item does not belong to this quiz any more: reload the page.",

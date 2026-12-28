@@ -17,7 +17,7 @@ Two mechanisms, often confused, both still there:
   read-only (`routes/quiz-read-only.tsx`). They can read it and **create a quiz from it** (`duplicate`): an editable
   copy in their own *My quizzes*. Presenting it came with this brief. Unshared or deleted, it disappears from their list; the copies made stay.
 - **Templates** (#39, RG-17): *share as a template* puts a full copy, media included, in the instance's catalogue
-  (`STORE_DIR`), licence required. Taking one imports an independent draft. Neither side follows the other afterwards.
+  (`STORE_DIR`), licence required. Taking one imports an independent quiz, ready unless a step is unfinished. Neither side follows the other afterwards.
 
 The community store (#21) changes neither.
 

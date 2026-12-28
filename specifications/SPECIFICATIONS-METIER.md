@@ -188,7 +188,7 @@ differs:
 | Who arbitrates | the instance operator (`admin`) | the rules of that repository |
 | Verifiable from here | yes, the catalogue is local | no: offline, an instance knows nothing of the remote |
 
-- Sharing puts a **copy** in the catalogue; taking one puts a **draft** in the
+- Sharing puts a **copy** in the catalogue; taking one puts a **new quiz**, ready unless a step is unfinished, in the
   taker's bank, theirs to rename, translate, cut and present. Nothing links the
   two afterwards: no propagation, no update pushed, no reach back to the original.
 - **Being shared is not a state of the quiz** — the catalogue holds the entry and
@@ -356,7 +356,7 @@ Available to the host, **frozen**:
 | RG-14 | An account holds a **set** of roles; empty means participant. `host` covers **its holder's own** bank and sessions. `admin` is a **manager**: it reads the whole instance and administers it, and on its own neither creates, edits, presents nor takes the host seat. The two **cumulate** (`{admin, host}`): the overview stays read-only, the bank stays the holder's own. The host seat grants `host` in local mode only, as a convenience. |
 | RG-15 | Under `AUTH_MODE=oidc`, every participant is authenticated: the token opens the application, the PIN opens one session. Once the admin allows it (`ALLOW_ANONYMOUS_PARTICIPANTS`), the host may instead open a session to all at launch, for the whole session: the PIN and a nickname are then enough, everyone is a guest (no account attached, no personalised tracking). Either way the host can close the session to newcomers, and wrong PINs are limited per address. |
 | RG-16 | Personalised tracking is a per-session switch. Off, no individual result is recorded — aggregates only. A chosen display name is never anonymity, and the notice states which case applies. |
-| RG-17 | A quiz is shared by copy, never by reference: sharing puts a copy in the instance's catalogue, taking one puts an independent draft in the taker's bank, and nothing links them afterwards. Only a READY quiz may be shared; withdrawing an entry never touches the copies already made. |
+| RG-17 | A quiz is shared by copy, never by reference: sharing puts a copy in the instance's catalogue, taking one puts an independent quiz in the taker's bank, READY unless a step is unfinished, and nothing links them afterwards. Only a READY quiz may be shared; withdrawing an entry never touches the copies already made. |
 
 ---
 

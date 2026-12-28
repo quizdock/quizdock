@@ -1,6 +1,10 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockApi, renderApp, setMarkdownField } from '../test/harness';
+import { shown } from '../test/shown';
+
+const PUBLISH = () => shown('dashboard:publishToPresent');
+const PRESENT = () => shown('editor:broadcast.present');
 
 vi.mock('../game/game-client', () => ({
   createSession: vi.fn().mockResolvedValue({ pin: '482913' }),
@@ -281,13 +285,54 @@ describe('EditorPage', () => {
     ]);
     renderApp('/quizzes/q1');
 
-    fireEvent.click(await screen.findByText('Publier (prêt)'));
+    fireEvent.click(await screen.findByText(PUBLISH()));
     await waitFor(() => {
       const patched = fetchMock.mock.calls.some(
         ([url, opts]) => String(url).includes('/quizzes/q1/status') && opts?.method === 'PATCH',
       );
       expect(patched).toBe(true);
     });
+  });
+
+  it('has one main action, what the status calls for next: never Present waiting on a draft', async () => {
+    const read = { method: 'GET', path: '/quizzes/q1', body: detail() };
+    mockApi([
+      read,
+      {
+        method: 'PATCH',
+        path: '/quizzes/q1/status',
+        // Answered once published: from then on, the quiz reads as ready.
+        get body() {
+          read.body = detail({ status: 'ready' });
+          return read.body;
+        },
+      },
+    ]);
+    const { router } = renderApp('/quizzes/q1');
+    const publish = await screen.findByRole('button', { name: PUBLISH() });
+    expect(screen.queryByRole('button', { name: PRESENT() })).toBeNull();
+
+    fireEvent.click(publish);
+    const present = await screen.findByRole('button', { name: PRESENT() });
+    expect(present).toBeEnabled();
+    expect(screen.queryByRole('button', { name: PUBLISH() })).toBeNull();
+    // The end of a double click on Publish opens no lobby.
+    fireEvent.click(present);
+    expect(router.state.location.pathname).toBe('/quizzes/q1');
+  });
+
+  it('an archived quiz is restored from the same place', async () => {
+    const fetchMock = mockApi([
+      { method: 'GET', path: '/quizzes/q1', body: detail({ status: 'archived' }) },
+      { method: 'PATCH', path: '/quizzes/q1/status', body: detail() },
+    ]);
+    renderApp('/quizzes/q1');
+    fireEvent.click(await screen.findByRole('button', { name: shown('editor:broadcast.restore') }));
+    await waitFor(() => {
+      const call = fetchMock.mock.calls.find(([url]) => String(url).includes('/q1/status'));
+      expect(String(call?.[1]?.body)).toContain('draft');
+    });
+    expect(screen.queryByRole('button', { name: PRESENT() })).toBeNull();
   });
 
   it('publishing an unfinished quiz lists what is missing, each step one click away', async () => {
@@ -303,7 +348,7 @@ describe('EditorPage', () => {
     ]);
     renderApp('/quizzes/q1');
 
-    fireEvent.click(await screen.findByText('Publier (prêt)'));
+    fireEvent.click(await screen.findByText(PUBLISH()));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('1 étape à finir avant de publier')).toBeInTheDocument();
     expect(within(dialog).getByText('Ajoutez au moins 2 réponses.')).toBeInTheDocument();
@@ -423,7 +468,7 @@ describe('EditorPage', () => {
       // Each step as it shows: its label, and the question on its stage.
       expect(screen.getAllByText('Capitale de la France ?').length).toBeGreaterThan(0);
       expect(screen.queryByRole('button', { name: 'Exporter' })).toBeNull();
-      expect(screen.queryByText('Publier (prêt)')).toBeNull();
+      expect(screen.queryByText(PUBLISH())).toBeNull();
       expect(screen.queryByLabelText('Licence')).toBeNull();
     });
   });
@@ -531,7 +576,7 @@ describe('EditorPage', () => {
         name: 'the status (publish)',
         request: ['PATCH', '/quizzes/q1/status'],
         act: async () => {
-          fireEvent.click(await screen.findByText('Publier (prêt)'));
+          fireEvent.click(await screen.findByText(PUBLISH()));
         },
       },
       {
@@ -637,7 +682,7 @@ describe('EditorPage', () => {
       },
     ]);
     renderApp('/quizzes/q1');
-    const publish = await screen.findByText('Publier (prêt)');
+    const publish = await screen.findByText(PUBLISH());
     expect(publish).toBeDisabled();
   });
 
