@@ -22,9 +22,11 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import {
   AlertTriangle,
   Archive,
+  ArchiveRestore,
   ArrowDown,
   ArrowUp,
   Check,
+  CircleCheckBig,
   Download,
   EllipsisVertical,
   FileOutput,
@@ -605,8 +607,8 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
   return (
     <div className="flex w-full flex-col gap-6">
       <ChromiumNotice />
-      {/* Two lines, nothing put away: the title, its status and what changes it, Present
-          always in its place; under it, the description and the quiz's settings. */}
+      {/* Two lines, nothing put away: the title, its status, the one main action always in
+          its place; under it, the description and the quiz's settings. */}
       <header className="flex w-full min-w-0 flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <div className="flex min-w-64 flex-1 flex-wrap items-center gap-2.5">
@@ -624,19 +626,32 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
                 if (e.key === 'Enter') e.currentTarget.blur();
               }}
             />
-            {/* Its status, and beside it what changes it. */}
+            {/* Its status, and beside it the way back; the way on is the main action. */}
             <QuizStatusBadge status={quiz.status} />
-            <StatusChange
-              quiz={quiz}
-              onPublish={onPublish}
-              onBackToDraft={() => void changeStatus('draft')}
-              onRestore={() => void changeStatus('draft')}
-              busy={transition.isPending}
-            />
+            {quiz.status === 'ready' ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={transition.isPending}
+                onClick={() => void changeStatus('draft')}
+              >
+                <Undo2 className="size-4" />
+                {t('broadcast.backToDraft')}
+              </Button>
+            ) : null}
             <FrameSaveState state={frameSave} />
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <QuizLive quiz={quiz} presenting={presenting} onPresent={() => void onPresent()} />
+            <RunningLobbies quizId={quiz.id} />
+            <MainAction
+              quiz={quiz}
+              busy={transition.isPending}
+              presenting={presenting}
+              onPublish={onPublish}
+              onPresent={() => void onPresent()}
+              onRestore={() => void changeStatus('draft')}
+            />
             {/* The rest of what can be done with the quiz, the destructive last. */}
             <Popover
               align="end"
@@ -1539,111 +1554,102 @@ function EmptyPane({ variant, onAdd }: { variant: 'empty' | 'select'; onAdd: () 
   );
 }
 
+/** A click this soon after publishing is the end of a double one, not a wish to present (ms). */
+const DOUBLE_CLICK_MS = 600;
+
 /**
- * Beside the status, what changes it: a draft is published, a ready quiz goes back to
- * draft, an archived one is restored.
+ * The editor's one main action, always in the same place: what the quiz's status calls
+ * for next. A draft is published, a ready quiz presented, an archived one restored —
+ * never a button that waits for another (UI system §3).
  */
-function StatusChange({
+function MainAction({
   quiz,
-  onPublish,
-  onBackToDraft,
-  onRestore,
   busy,
+  presenting,
+  onPublish,
+  onPresent,
+  onRestore,
 }: {
   quiz: QuizDetailDto;
-  onPublish: () => void;
-  onBackToDraft: () => void;
-  onRestore: () => void;
+  /** The status is changing. */
   busy: boolean;
+  presenting: boolean;
+  onPublish: () => void;
+  onPresent: () => void;
+  onRestore: () => void;
 }) {
-  const { t } = useTranslation('editor');
-  if (quiz.status === 'draft')
+  const { t } = useTranslation(['editor', 'dashboard', 'errors']);
+  const publishedAt = useRef(0);
+  if (quiz.status === 'ready')
     return (
       <Button
         type="button"
-        variant="outline"
         size="sm"
-        disabled={quiz.questionCount === 0 || busy}
-        onClick={onPublish}
+        variant="main-action"
+        disabled={presenting}
+        onClick={() => {
+          if (Date.now() - publishedAt.current > DOUBLE_CLICK_MS) onPresent();
+        }}
       >
-        {t('broadcast.publish')}
+        <Play className="size-4" />
+        {presenting ? t('broadcast.presenting') : t('broadcast.present')}
       </Button>
     );
-  if (quiz.status === 'ready')
-    return (
-      <Button type="button" variant="outline" size="sm" disabled={busy} onClick={onBackToDraft}>
-        <Undo2 className="size-4" />
-        {t('broadcast.backToDraft')}
+  const archived = quiz.status === 'archived';
+  const empty = !archived && quiz.questionCount === 0;
+  return (
+    <Tooltip
+      label={empty ? t('errors:quiz.requires_question') : t(`status.${quiz.status}`)}
+      side="bottom"
+    >
+      <Button
+        type="button"
+        size="sm"
+        disabled={empty || busy}
+        onClick={() => {
+          if (archived) return onRestore();
+          publishedAt.current = Date.now();
+          onPublish();
+        }}
+      >
+        {archived ? <ArchiveRestore className="size-4" /> : <CircleCheckBig className="size-4" />}
+        {archived ? t('broadcast.restore') : t('dashboard:publishToPresent')}
       </Button>
-    );
-  if (quiz.status === 'archived')
-    return (
-      <Button type="button" variant="outline" size="sm" disabled={busy} onClick={onRestore}>
-        {t('broadcast.restore')}
-      </Button>
-    );
-  return null;
+    </Tooltip>
+  );
 }
 
-/**
- * Present, always in its place, and the lobbies playing the quiz now, each to its console
- * (§4.1). Not ready, Present waits, saying why.
- */
-function QuizLive({
-  quiz,
-  presenting,
-  onPresent,
-}: {
-  quiz: QuizDetailDto;
-  presenting: boolean;
-  onPresent: () => void;
-}) {
-  const { t } = useTranslation(['editor', 'common']);
+/** The lobbies playing the quiz now, each to its console (§4.1). */
+function RunningLobbies({ quizId }: { quizId: string }) {
+  const { t } = useTranslation('editor');
   // Sessions of this quiz running right now (same source as the dashboard).
   const { data: games } = useGameControllerMine({ query: { refetchInterval: 15_000 } });
-  const running = (games?.data ?? []).filter((g) => g.quizId === quiz.id);
-  const ready = quiz.status === 'ready';
-  const present = (
-    <Button
-      type="button"
-      size="sm"
-      variant="main-action"
-      disabled={!ready || presenting}
-      onClick={onPresent}
-    >
-      <Play className="size-4" />
-      {presenting ? t('broadcast.presenting') : t('broadcast.present')}
-    </Button>
-  );
+  const running = (games?.data ?? []).filter((g) => g.quizId === quizId);
+  if (running.length === 0) return null;
+  // A quiz may be played in several lobbies at once: each with its console.
   return (
-    <>
-      {running.length > 0 ? (
-        // A quiz may be played in several lobbies at once: each with its console.
-        <span className="flex flex-wrap items-center gap-2 text-sm">
-          <Tooltip label={t('sessions.liveEditsHint')}>
-            <span className="flex items-center gap-1.5">
-              <Radio className="text-primary size-4" />
-              {t('sessions.running', { count: running.length })}
-            </span>
-          </Tooltip>
-          {running.map((g) => (
-            <Link
-              key={g.pin}
-              to="/session/$pin/console"
-              params={{ pin: g.pin }}
-              className="hover:bg-accent flex h-8 items-center gap-2 rounded-md border px-2"
-            >
-              <span className="font-mono tracking-widest">{g.pin}</span>
-              <span className="text-muted-foreground">
-                {t('sessions.players', { count: g.playerCount })}
-              </span>
-              <MonitorPlay className="size-3.5" />
-            </Link>
-          ))}
+    <span className="flex flex-wrap items-center gap-2 text-sm">
+      <Tooltip label={t('sessions.liveEditsHint')}>
+        <span className="flex items-center gap-1.5">
+          <Radio className="text-primary size-4" />
+          {t('sessions.running', { count: running.length })}
         </span>
-      ) : null}
-      {ready ? present : <Tooltip label={t(`status.${quiz.status}`)}>{present}</Tooltip>}
-    </>
+      </Tooltip>
+      {running.map((g) => (
+        <Link
+          key={g.pin}
+          to="/session/$pin/console"
+          params={{ pin: g.pin }}
+          className="hover:bg-accent flex h-8 items-center gap-2 rounded-md border px-2"
+        >
+          <span className="font-mono tracking-widest">{g.pin}</span>
+          <span className="text-muted-foreground">
+            {t('sessions.players', { count: g.playerCount })}
+          </span>
+          <MonitorPlay className="size-3.5" />
+        </Link>
+      ))}
+    </span>
   );
 }
 

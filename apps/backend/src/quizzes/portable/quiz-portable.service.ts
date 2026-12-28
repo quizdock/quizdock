@@ -11,6 +11,7 @@ import { MediaService } from '../../media/media.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { questionMediaIds, questionStepCreate } from '../../questions/question-data';
 import { slideStepCreate } from '../../slides/slide-data';
+import { incompleteSteps } from '../quiz-complete';
 import { archiveLimits, readArchive } from './bundle-archive';
 import {
   BundleContentError,
@@ -126,13 +127,18 @@ export class QuizPortableService {
 
   /**
    * Imports a zip bundle or a bare `quiz.json`, a Kahoot sheet, a QTI package or item, as
-   * a new draft of `ownerId`.
+   * a new draft of `ownerId` — or, `ready`, a quiz to present at once when nothing is
+   * missing from it.
    */
   async importBundle(
     ownerId: string,
     file: BundleFile | undefined,
-    /** The application's own bundle (a sample): its media are taken on a demo too. */
-    options: { seeding?: boolean } = {},
+    options: {
+      /** The application's own bundle (a sample): its media are taken on a demo too. */
+      seeding?: boolean;
+      /** From the store: finished by its author, there is nothing to publish again. */
+      ready?: boolean;
+    } = {},
   ): Promise<
     Quiz & { importReport?: KahootImportReport | QtiImportReport; importWarnings?: string[] }
   > {
@@ -288,13 +294,20 @@ export class QuizPortableService {
       }
       return quiz;
     });
+    const ready =
+      options.ready &&
+      result.questionCount > 0 &&
+      (await incompleteSteps(this.prisma, result.id)) === 0;
     // What it is now is what the file made it: kept to tell an untouched copy later.
-    const origin = options.seeding
-      ? {}
-      : await this.prisma.quiz.update({
-          where: { id: result.id },
-          data: { importSha256: sha256, importFingerprint: await this.fingerprint(result.id) },
-        });
+    const data = {
+      ...(ready ? { status: QuizStatus.ready } : {}),
+      ...(options.seeding
+        ? {}
+        : { importSha256: sha256, importFingerprint: await this.fingerprint(result.id) }),
+    };
+    const origin = Object.keys(data).length
+      ? await this.prisma.quiz.update({ where: { id: result.id }, data })
+      : {};
     return {
       ...result,
       ...origin,
