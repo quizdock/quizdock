@@ -80,6 +80,7 @@ export class GameController {
     return soloListingSchema.parse({
       listing: listsSoloQuizzes(),
       quizzes: await this.games.listedSoloQuizzes(),
+      selections: await this.games.listedSoloSelections(),
     });
   }
 

@@ -39,6 +39,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { hasGameSounds, useRoomMedia } from '../game/media/use-room-media';
 import { Avatar } from '../game/avatar';
+import { SoloRunEnd } from '../game/solo-run-end';
 import {
   joinSession,
   clearPlayerSession,
@@ -61,6 +62,7 @@ import {
   SlideView,
   TYPE_BASE,
 } from '../game/live-components';
+import { type SoloRun, runOf, saveRun } from '@/lib/solo-run';
 import { cn } from '@/lib/utils';
 import { Surface } from '../game/surface';
 import { LiveTheme, themeBackdrop } from '../game/theme';
@@ -177,6 +179,12 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
   // A solo game leads back where it came from: a host's quizzes, or the home page.
   const { isHost } = useRole();
   const soloHome = isHost ? '/quizzes' : '/';
+  const soloOver = !!view.solo && (view.state === 'PODIUM' || view.state === 'ENDED');
+  const soloScore = soloOver ? view.podium?.you?.score : undefined;
+  useEffect(() => {
+    const run = runOf(pin);
+    if (run && soloScore !== undefined) saveRun({ ...run, last: soloScore });
+  }, [pin, soloScore]);
   const [nickname, setNickname] = useState(() => loadPlayerSession()?.nickname ?? loadNickname());
   const [joining, setJoining] = useState(false);
   // Asked only when the quiz plays sound: a remote player then gets it on their device.
@@ -385,15 +393,20 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
     setSharedLink(url);
   };
 
-  /** A solo game played again: another one, on its own PIN. */
-  const playAgain = async (quizId: string) => {
+  /**
+   * A solo game played again: another one, on its own PIN. In a selection (`run`), its next quiz,
+   * or its first again, with the scores so far.
+   */
+  const playAgain = async (quizId: string, run?: Omit<SoloRun, 'pin'>) => {
     setError(null);
     setJoining(true);
     try {
       const { pin: next } = await startSolo(
         quizId,
         isHost ? { host: true } : { host: false, nickname: nickname.trim() || undefined },
+        run?.selectionId,
       );
+      if (run) saveRun({ ...run, last: undefined, pin: next });
       await navigate({ to: '/join/$pin', params: { pin: next } });
     } catch (err) {
       setError(err instanceof Error ? err.message : t('player.joinFailed'));
@@ -628,6 +641,25 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
     </p>
   ) : null;
 
+  // A quiz of a selection played alone, over: its score and what comes next — also when the page is
+  // read again, its room gone since.
+  const run = runOf(pin);
+  const runScore = soloOver ? (view.podium?.you?.score ?? run?.last ?? 0) : run?.last;
+  if (run && runScore !== undefined) {
+    const scores = [...run.scores, runScore];
+    return wrap(
+      <SoloRunEnd
+        run={run}
+        score={runScore}
+        busy={joining}
+        error={error}
+        home={isHost ? '/selections' : '/'}
+        onNext={() => void playAgain(run.quizzes[scores.length].id, { ...run, scores })}
+        onAgain={() => void playAgain(run.quizzes[0].id, { ...run, scores: [] })}
+      />,
+    );
+  }
+
   // ── Écran « Rejoindre » (pas de session locale valide) ─────────────────────
   if (view.status === 'no-session') {
     return wrap(
@@ -788,7 +820,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
   // partagent la même structure pour que le panneau d'avis (et le commentaire en
   // cours de saisie) survive à la transition PODIUM → ENDED déclenchée par l'hôte.
   // A solo game's end (SPECIFICATIONS-SOLO): the score alone, nothing to rate or join.
-  if (view.solo && (view.state === 'PODIUM' || view.state === 'ENDED')) {
+  if (soloOver) {
     const quizId = view.podium?.quizId;
     return wrap(
       <>

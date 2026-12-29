@@ -116,7 +116,7 @@ export function soloTests(ctx: GameContext): void {
 
     it('lists nothing, and lets no visitor in, while the instance lists none', async () => {
       process.env = { ...env, SOLO_LISTING: 'unlisted' };
-      expect(await listing()).toEqual({ listing: false, quizzes: [] });
+      expect(await listing()).toEqual({ listing: false, quizzes: [], selections: [] });
       const guest = connect();
       expect(
         await guest.emitWithAck('solo:start', { quizId: offeredId, nickname: 'Zoé' }),
@@ -164,6 +164,68 @@ export function soloTests(ctx: GameContext): void {
       } finally {
         await prisma.quiz.delete({ where: { id: sample.id } });
       }
+    });
+
+    describe('a selection', () => {
+      const selections = async () =>
+        (
+          (await (await fetch(`http://127.0.0.1:${ctx.h.port}/games/solo`)).json()) as {
+            selections: Array<{ id: string; quizzes: Array<{ id: string }> }>;
+          }
+        ).selections;
+      const start = (quizId: string, selectionId?: string) =>
+        connect().emitWithAck('solo:start', { quizId, selectionId, nickname: 'Zoé' });
+      const refused = { ok: false, error: { code: 'quiz.not_found' } };
+
+      it('opens its owner’s quizzes to anyone while it is offered, another host’s only if they offer it', async () => {
+        const { prisma } = ctx.h;
+        const mine = await ctx.h.seedQuiz({ title: 'Mine, not offered' });
+        const draft = await ctx.h.seedQuiz({ title: 'Mine, a draft' });
+        await prisma.quiz.update({ where: { id: draft.id }, data: { status: 'draft' } });
+        const other = await prisma.user.create({
+          data: { oidcSubject: 'local:solo-other', displayName: 'Other', roles: ['host'] },
+        });
+        const theirs = await ctx.h.seedQuiz({ title: 'Theirs' });
+        await prisma.quiz.update({ where: { id: theirs.id }, data: { ownerId: other.id } });
+        const { ownerId } = await prisma.quiz.findUniqueOrThrow({ where: { id: mine.id } });
+        const { id } = await prisma.selection.create({
+          data: {
+            ownerId,
+            name: 'Tour',
+            items: {
+              create: [mine, draft, theirs, { id: offeredId }].map((quiz, orderIndex) => ({
+                quizId: quiz.id,
+                orderIndex,
+              })),
+            },
+          },
+        });
+        try {
+          expect(await selections()).toEqual([]);
+          expect(await start(mine.id, id)).toMatchObject(refused);
+
+          await prisma.selection.update({ where: { id }, data: { soloListed: true } });
+          expect((await selections()).map((s) => [s.id, s.quizzes.map((q) => q.id)])).toEqual([
+            [id, [mine.id, offeredId]],
+          ]);
+          expect(await start(mine.id, id)).toHaveProperty('pin');
+          // Through its selection alone, and only what is in it.
+          expect(await start(mine.id)).toMatchObject(refused);
+          expect(await start(theirs.id, id)).toMatchObject(refused);
+          expect(await start(draft.id, id)).toMatchObject(refused);
+          expect(await start(ctx.quizId, id)).toMatchObject(refused);
+
+          process.env = { ...env, SOLO_LISTING: 'unlisted' };
+          expect(await selections()).toEqual([]);
+          expect(await start(mine.id, id)).toMatchObject(refused);
+        } finally {
+          await prisma.selection.delete({ where: { id } });
+          await prisma.quiz.deleteMany({
+            where: { id: { in: [mine.id, draft.id, theirs.id] } },
+          });
+          await prisma.user.delete({ where: { id: other.id } });
+        }
+      });
     });
 
     it('counts the starts of an address', async () => {

@@ -49,6 +49,20 @@ Status: **delivered** in 0.23.0; the home page lists the offered quizzes by defa
   (20 a minute).
 - At the end, a visitor gets *Play again* and *Back to the home page*.
 
+### 1.2 A selection
+
+- **Its quizzes one after the other, in the selection's order**, each a solo game of its own: the engine knows nothing
+  of it. The participant's device keeps the run for the tab's visit (`lib/solo-run.ts`): the scores, and where it is,
+  which outlives a reload. Nothing is kept beyond it.
+- **Where from**: *Play alone* in a selection's `⋮`, for its host; or its card on the home page, among the quizzes to play
+  alone and before them. Both lead to `/play/selection/<selectionId>`: its quizzes, the nickname once for all, *Play*.
+- **Between two quizzes**, the score and *Next quiz*, when the player is ready: no countdown. At the end, the total and
+  each quiz's score, *Play again*, the way back.
+- **Offered by its host** (*Solo mode (home page)* in the selection's *Sharing*, off by default, `selection.solo_listed`),
+  under `SOLO_LISTING`. It opens its host's `ready` quizzes to anyone **inside it** (`solo:start` with `selectionId`),
+  whether they are offered by themselves or not, and its setting says how many that adds. **Another host's quiz stays theirs
+  to offer**: not offered, it is left out. `GET /games/solo` gives the selections with the quizzes a visitor may play.
+
 ## 2. Presence
 
 A room's host is present through their console (`HOST_DISCONNECTED` after a grace, SPECIFICATIONS-LIVE). A solo room
@@ -58,10 +72,10 @@ meanwhile. A device that never comes back lets the room end after the host's win
 
 ## 3. The contract
 
-- `solo:start { quizId, nickname? }` → `{ pin, sessionToken, playerId, nickname }`: a host on a quiz they may
+- `solo:start { quizId, nickname?, selectionId? }` → `{ pin, sessionToken, playerId, nickname }`: a host on a quiz they may
   present, or anyone who may join a lobby on an offered quiz (`nickname` when no account names them). The room opens,
   the caller joins it as its participant, and the first step starts. `solo.too_many_starts` past the limit.
-- `GET /games/solo` (public) → `{ listing, quizzes }`: the quizzes offered, with their length at the auto pace.
+- `GET /games/solo` (public) → `{ listing, quizzes, selections }`: the quizzes and the selections offered, with their length at the auto pace.
 - `notice.solo: true` tells the participant's page it is a solo game.
 
 ## 4. Decisions taken
@@ -70,6 +84,8 @@ meanwhile. A device that never comes back lets the room end after the host's win
   telling it apart would need a column, a badge and filters for no reader yet.
 - **Hosts only** (2026-12-21), reopened the same day: quizzes are offered on the home page, quiz by quiz, under
   an instance setting, to whoever may join a lobby; a limit per address keeps visitors from opening rooms in bulk.
+- **A selection alone** (2026-12-29, mock): a button between two quizzes rather than a countdown, the selection's own order
+  rather than a choice.
 - **A quiz marked ready is not public** (2026-12-29): offering every ready quiz by default was refused, an exam or an
   internal quiz would be anyone's to play, answers included. The shipped samples fill a new home page instead.
 - **Home page, stacked sections** (2026-12-21, mock variant A of three): live lobbies, then quizzes to play alone,

@@ -3,12 +3,20 @@ import { ChevronDown, ListChecks, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGameControllerSolo } from '../api/generated/games/games';
-import type { SoloListingDtoQuizzesItem } from '../api/generated/model';
+import type {
+  SoloListingDtoQuizzesItem,
+  SoloListingDtoSelectionsItem,
+} from '../api/generated/model';
+import { CoverFan } from './cover-fan';
 import { HomeSection } from './home-section';
 import { mediaUrl } from '@/lib/media-url';
 import { QuizPicture } from '@/components/quiz-picture';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+
+/** A card of the list, a quiz's or a selection's. */
+const SOLO_CARD =
+  'group bg-card hover:border-primary focus-visible:ring-ring flex h-full overflow-hidden rounded-lg border transition-colors sm:flex-col focus-visible:ring-2 focus-visible:outline-none';
 
 /** How many quizzes show at first, and how many more each time. */
 const BATCH = 6;
@@ -23,9 +31,12 @@ export function SoloQuizzes() {
   const { t } = useTranslation(['auth', 'dashboard']);
   const { data } = useGameControllerSolo({ query: { retry: false } });
   const quizzes = data?.status === 200 ? data.data.quizzes : [];
+  // `selections` is absent from an older server's answer, for the time of an upgrade.
+  const selections = (data?.status === 200 && data.data.selections) || [];
+  const total = selections.length + quizzes.length;
   const [shown, setShown] = useState(BATCH);
-  if (quizzes.length === 0) return null;
-  const left = quizzes.length - shown;
+  if (total === 0) return null;
+  const left = total - shown;
   return (
     <HomeSection
       id="solo-quizzes"
@@ -35,7 +46,12 @@ export function SoloQuizzes() {
       intro={t('landing.solo.intro')}
     >
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {quizzes.slice(0, shown).map((quiz) => (
+        {selections.slice(0, shown).map((selection) => (
+          <li key={selection.id}>
+            <SelectionCard selection={selection} />
+          </li>
+        ))}
+        {quizzes.slice(0, Math.max(0, shown - selections.length)).map((quiz) => (
           <li key={quiz.id}>
             <SoloCard quiz={quiz} />
           </li>
@@ -57,15 +73,37 @@ export function SoloQuizzes() {
   );
 }
 
+/** A selection to play alone, one quiz after the other: its covers fanned out, how much it holds. */
+function SelectionCard({ selection }: { selection: SoloListingDtoSelectionsItem }) {
+  const { t } = useTranslation(['auth', 'dashboard']);
+  const sum = (of: 'questionCount' | 'durationS') =>
+    selection.quizzes.reduce((n, quiz) => n + quiz[of], 0);
+  return (
+    <Link
+      to="/play/selection/$selectionId"
+      params={{ selectionId: selection.id }}
+      className={SOLO_CARD}
+    >
+      <CoverFan
+        quizzes={selection.quizzes.slice(0, 3)}
+        className="h-20 w-28 shrink-0 sm:aspect-video sm:h-auto sm:w-full"
+      />
+      <span className="flex min-w-0 flex-1 flex-col justify-center gap-1 px-3 py-2.5">
+        <span className="truncate font-semibold">{selection.name}</span>
+        <span className="text-muted-foreground text-xs">
+          {t('landing.solo.quizzes', { count: selection.quizzes.length })} ·{' '}
+          {soloFacts(t, { questionCount: sum('questionCount'), durationS: sum('durationS') })}
+        </span>
+      </span>
+    </Link>
+  );
+}
+
 /** One quiz to play alone: its cover, what it is, and the way in. */
 function SoloCard({ quiz }: { quiz: SoloListingDtoQuizzesItem }) {
   const { t } = useTranslation(['auth', 'dashboard']);
   return (
-    <Link
-      to="/play/$quizId"
-      params={{ quizId: quiz.id }}
-      className="bg-card hover:border-primary focus-visible:ring-ring flex h-full overflow-hidden rounded-lg border transition-colors sm:flex-col focus-visible:ring-2 focus-visible:outline-none"
-    >
+    <Link to="/play/$quizId" params={{ quizId: quiz.id }} className={SOLO_CARD}>
       <SoloCover
         language={quiz.language}
         coverMediaId={quiz.coverMediaId}

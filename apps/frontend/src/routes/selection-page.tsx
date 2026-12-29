@@ -45,6 +45,7 @@ import { SortableRow } from '@/components/sortable-row';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { apiErrorText } from '../api/http';
+import { appConfig } from '../config';
 import type { SelectionDetailDto, SelectionDetailDtoItemsItem } from '../api/generated/model';
 import { useQuizzesControllerList } from '../api/generated/quizzes/quizzes';
 import {
@@ -285,7 +286,10 @@ function SelectionEditor({ selection }: { selection: SelectionDetailDto }) {
               flush
               title={t('sharingLegend')}
               value={
-                selection.shared ? t('editor:settings.sharedOn') : t('editor:settings.sharedOff')
+                [
+                  ...(selection.shared ? [t('editor:settings.sharedOn')] : []),
+                  ...(selection.soloListed ? [t('soloLabel')] : []),
+                ].join(' · ') || t('editor:settings.sharedOff')
               }
             >
               <CheckboxField
@@ -300,6 +304,25 @@ function SelectionEditor({ selection }: { selection: SelectionDetailDto }) {
                     : t('sharedHelp')
                 }
               />
+              {appConfig.soloListing || selection.soloListed ? (
+                <CheckboxField
+                  className="mb-2"
+                  checked={selection.soloListed}
+                  disabled={update.isPending}
+                  onChange={(soloListed) => save({ soloListed })}
+                  label={t('soloLabel')}
+                  hint={[
+                    t('soloHelp'),
+                    // What it opens to all, said before as after.
+                    ...(selection.soloAddedCount
+                      ? [t('soloAdded', { count: selection.soloAddedCount })]
+                      : []),
+                    ...(selection.soloMissingCount
+                      ? [t('soloMissing', { count: selection.soloMissingCount })]
+                      : []),
+                  ].join(' ')}
+                />
+              ) : null}
             </Disclosure>
           </div>
         </div>

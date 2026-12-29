@@ -15,11 +15,22 @@ export const listedSoloQuizSchema = z.object({
   ownerName: z.string(),
 });
 
+/** A selection the home page offers to play alone: its quizzes anyone may play, in its order. */
+export const listedSoloSelectionSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string().nullable(),
+  ownerName: z.string(),
+  quizzes: z.array(listedSoloQuizSchema),
+});
+
 /** The home page's quizzes to play alone: whether the instance lists them at all, and those. */
 export const soloListingSchema = z.object({
   /** `SOLO_LISTING=listed`. */
   listing: z.boolean(),
   quizzes: z.array(listedSoloQuizSchema),
+  /** The selections to play alone, one quiz after the other. */
+  selections: z.array(listedSoloSelectionSchema),
 });
 
 export class SoloListingDto extends createZodDto(soloListingSchema) {}

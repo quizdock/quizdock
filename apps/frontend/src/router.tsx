@@ -352,6 +352,14 @@ export const playAloneRoute = createRoute({
   component: lazyRouteComponent(() => import('./routes/play-alone-page'), 'PlayAlonePage'),
 });
 
+/** A selection played alone, one quiz after the other. */
+export const playSelectionRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/play/selection/$selectionId',
+  beforeLoad: requireAuthWhenOidc,
+  component: lazyRouteComponent(() => import('./routes/play-selection-page'), 'PlaySelectionPage'),
+});
+
 /** The setup wizard of a fresh instance (SPECIFICATIONS-ADMIN §3.8): public, behind its token. */
 export const setupRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -479,6 +487,7 @@ export const routeTree = rootRoute.addChildren([
   joinWithPinRoute,
   joinScreenRoute,
   playAloneRoute,
+  playSelectionRoute,
   ...legacyRedirects,
 ]);
 

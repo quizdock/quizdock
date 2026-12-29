@@ -19,6 +19,7 @@ export interface UpdateSelectionDto {
      */
   description?: string | null;
   shared?: boolean;
+  soloListed?: boolean;
   /** @maxItems 50 */
   items?: UpdateSelectionDtoItemsItem[];
 }
