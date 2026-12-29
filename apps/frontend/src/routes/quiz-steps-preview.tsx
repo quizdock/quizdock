@@ -7,7 +7,7 @@ import {
   Monitor,
   Smartphone,
 } from 'lucide-react';
-import { type ReactNode, useMemo, useState } from 'react';
+import { type ReactNode, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Markdown } from '@/components/markdown';
 import { Button } from '@/components/ui/button';
@@ -16,6 +16,7 @@ import { Switch } from '@/components/ui/switch';
 import { useMediaUrl } from '@/lib/media-url';
 import { type QuizItem, quizItems, slideLabel } from '@/lib/quiz-items';
 import { useFullscreen } from '@/lib/use-fullscreen';
+import { useRoomBelow } from '@/lib/use-room-below';
 import { cn } from '@/lib/utils';
 import type { QuizDetailDtoQuestionsItem, QuizDetailDtoSlidesItem } from '../api/generated/model';
 import { ParticipantPreview } from '../game/participant-preview';
@@ -26,6 +27,14 @@ import { stepView } from './step-view';
 import type { GameView } from '../game/use-game-session';
 import { useHotkeys } from 'react-hotkeys-hook';
 import { useQuizThemeValues } from '@/lib/quiz-theme';
+
+/** The least height a stage is drawn in (px): under it, the page scrolls rather than show a stamp. */
+const STAGE_MIN = 200;
+/** The height a participant's phone takes at its own size (px), and the least it is shrunk to. */
+const PHONE_HEIGHT = 540;
+const PHONE_MIN_ZOOM = 0.6;
+/** Full screen: the frame's padding, the buttons and the gaps around the stage (px). */
+const FULLSCREEN_AROUND = 200;
 
 /** What the preview walks: a quiz, or a template read as the quiz a copy would make. */
 export type PreviewQuiz = StepQuiz & {
@@ -67,6 +76,16 @@ export function QuizStepsPreview({
   useHotkeys('left', () => step(-1), [total]);
   useHotkeys('right', () => step(1), [total]);
 
+  // The step and the list end with the window, whatever the page's header takes above them.
+  const steps = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const listRoom = useRoomBelow(steps);
+  const stageRoom = Math.max(
+    STAGE_MIN,
+    useRoomBelow(stage, isFullscreen ? FULLSCREEN_AROUND : undefined) ?? STAGE_MIN,
+  );
+  const phoneZoom = Math.min(1, Math.max(PHONE_MIN_ZOOM, stageRoom / PHONE_HEIGHT));
+
   const item = items[index];
   // One view per step: the live screens key their media and clocks on it.
   const view = useMemo(
@@ -81,12 +100,13 @@ export function QuizStepsPreview({
         {total === 0 ? (
           <p className="text-muted-foreground">{t('preview.noQuestions')}</p>
         ) : (
-          <div className="grid items-start gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+          <div ref={steps} className="grid items-start gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
             <StepList
               items={items}
               quiz={slideQuizFieldsOf(quiz)}
               current={index}
               onPick={setIndex}
+              maxHeight={Math.max(STAGE_MIN, listRoom ?? STAGE_MIN)}
             />
             <div
               ref={ref}
@@ -165,16 +185,16 @@ export function QuizStepsPreview({
                 ) : null}
               </div>
               {view === null ? null : (
-                // 16:9 like the projection, as wide as the window's height allows: the whole
-                // stage stays in view under the buttons.
+                // 16:9 like the projection, as wide as the height left in the window allows; a
+                // phone shrinks to it, and scrolls inside when its step is longer.
                 <div
-                  className="mx-auto w-full"
-                  style={{
-                    maxWidth:
-                      device === 'projection'
-                        ? `calc((100dvh - ${isFullscreen ? 10 : 16}rem) * 16 / 9)`
-                        : undefined,
-                  }}
+                  ref={stage}
+                  className={cn('mx-auto w-full', device === 'phone' && 'overflow-y-auto')}
+                  style={
+                    device === 'projection'
+                      ? { maxWidth: (stageRoom * 16) / 9 }
+                      : { zoom: phoneZoom, maxHeight: stageRoom / phoneZoom }
+                  }
                 >
                   <RoomScreen view={view} device={device} />
                 </div>
@@ -194,19 +214,23 @@ function StepList({
   quiz,
   current,
   onPick,
+  maxHeight,
 }: {
   items: QuizItem[];
   /** What its slides' variables read (`{title}`…). */
   quiz: Parameters<typeof slideLabel>[1];
   current: number;
   onPick: (index: number) => void;
+  /** The height left for it in the window (px): a longer list scrolls inside. */
+  maxHeight: number;
 }) {
   const { t } = useTranslation('editor');
   let question = 0;
   return (
     <ol
       aria-label={t('preview.steps')}
-      className="hidden max-h-[calc(100dvh-12rem)] flex-col gap-0.5 overflow-y-auto lg:flex"
+      className="hidden flex-col gap-0.5 overflow-y-auto lg:flex"
+      style={{ maxHeight }}
     >
       {items.map((item, i) => {
         const isSlide = item.kind === 'slide';
