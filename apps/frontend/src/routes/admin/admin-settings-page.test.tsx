@@ -64,12 +64,12 @@ describe('AdminSettingsPage', () => {
         <AdminSettingsPage />
       </QueryClientProvider>,
     );
-    const input = await screen.findByLabelText(/Nom de l’application|APP_NAME/);
+    const input = await screen.findByLabelText(/Name of the application|APP_NAME/);
     fireEvent.change(input, { target: { value: 'Quiz' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     // The row read again with its new value: the message stays.
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Enregistré'));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Saved'));
     await waitFor(() => expect(value).toBe('Quiz'));
-    expect(screen.getByRole('status')).toHaveTextContent('s’applique dès maintenant');
+    expect(screen.getByRole('status')).toHaveTextContent('it applies now');
   });
 });

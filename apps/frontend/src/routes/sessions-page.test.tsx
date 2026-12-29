@@ -65,7 +65,7 @@ describe('Session history: the room (#89)', () => {
       },
     ]);
     renderApp('/quizzes/q1/history');
-    expect(await screen.findByText('Salon · 2 quiz')).toBeInTheDocument();
+    expect(await screen.findByText('Lobby · 2 quizzes')).toBeInTheDocument();
   });
 
   it('shows the room’s other quizzes and its standings in the detail', async () => {
@@ -92,26 +92,26 @@ describe('Session history: the room (#89)', () => {
     renderApp('/quizzes/q1/history/s1');
     const other = await screen.findByRole('link', { name: 'Manche B' });
     expect(other).toHaveAttribute('href', '/quizzes/q2/history/s2');
-    expect(screen.getByText('(cette session)')).toBeInTheDocument();
+    expect(screen.getByText('(this session)')).toBeInTheDocument();
     // No name of its own: the default one, from its host.
-    expect(screen.getByText('Salon de Billy')).toBeInTheDocument();
+    expect(screen.getByText("Billy's lobby")).toBeInTheDocument();
     const row = screen.getByText('Hana').closest('tr')!;
     expect(within(row).getByText('1800')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Exporter le classement/ })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /Export standings/ })).toBeEnabled();
   });
 
   it('says why a room has no standings when a session did not track participants', async () => {
     mockApi([{ method: 'GET', path: '/quizzes/q1/sessions/s1', body: detail(room(null)) }]);
     renderApp('/quizzes/q1/history/s1');
-    expect(await screen.findByText(/Pas de classement du salon/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Exporter le classement/ })).toBeNull();
+    expect(await screen.findByText(/No lobby standings/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Export standings/ })).toBeNull();
   });
 
   it('reads a session played alone as before', async () => {
     mockApi([{ method: 'GET', path: '/quizzes/q1/sessions/s1', body: detail(null) }]);
     renderApp('/quizzes/q1/history/s1');
     expect(await screen.findByText('Manche A')).toBeInTheDocument();
-    expect(screen.queryByText('Salon')).toBeNull();
+    expect(screen.queryByText('Lobby')).toBeNull();
   });
 
   it('a quiz stopped after one question: played out of all, the others not played, the rate out of its answers', async () => {
@@ -140,9 +140,9 @@ describe('Session history: the room (#89)', () => {
       },
     ]);
     renderApp('/quizzes/q1/history/s1');
-    expect(await screen.findByText('1 question jouée sur 12')).toBeInTheDocument();
-    expect(screen.getAllByText('Non jouée')).toHaveLength(11);
-    expect(screen.getByText('2 bonnes réponses sur 2')).toBeInTheDocument();
+    expect(await screen.findByText('1 question played of 12')).toBeInTheDocument();
+    expect(screen.getAllByText('Not played')).toHaveLength(11);
+    expect(screen.getByText('2 right answers of 2')).toBeInTheDocument();
   });
 });
 
@@ -181,9 +181,9 @@ describe('Session history (UI system §4)', () => {
     await screen.findByText(/PIN 222222/);
     expect(pins()).toEqual(['PIN 222222', 'PIN 111111']);
     // By success: the best first on the first click, then the weakest.
-    fireEvent.click(screen.getByRole('button', { name: /Réussite/ }));
+    fireEvent.click(screen.getByRole('button', { name: /[Ss]uccess/ }));
     expect(pins()).toEqual(['PIN 111111', 'PIN 222222']);
-    fireEvent.click(screen.getByRole('button', { name: /Réussite/ }));
+    fireEvent.click(screen.getByRole('button', { name: /[Ss]uccess/ }));
     expect(pins()).toEqual(['PIN 222222', 'PIN 111111']);
   });
 
@@ -197,6 +197,6 @@ describe('Session history (UI system §4)', () => {
       },
     ]);
     renderApp('/quizzes/q1/history');
-    expect(await screen.findByRole('button', { name: /Présenter ce quiz/ })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Present this quiz/ })).toBeInTheDocument();
   });
 });

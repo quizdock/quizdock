@@ -27,7 +27,7 @@ describe('UsageStep (§3.9)', () => {
   it('says so when the questions cannot be read, instead of an empty step', async () => {
     mockApi([{ method: 'POST', path: '/admin/operations/presets.list', status: 500, body: {} }]);
     renderStep();
-    expect(await screen.findByText('Une erreur est survenue.')).toBeInTheDocument();
+    expect(await screen.findByText('An error occurred.')).toBeInTheDocument();
   });
 
   it('never applies answers whose preview is not shown yet', async () => {
@@ -55,12 +55,12 @@ describe('UsageStep (§3.9)', () => {
     // The instance's own answer, previewed: it may be applied.
     await waitFor(() => expect(pending).toHaveLength(1));
     pending[0]();
-    expect(await screen.findByRole('button', { name: 'Appliquer' })).toBeEnabled();
+    expect(await screen.findByRole('button', { name: 'Apply' })).toBeEnabled();
     // Another answer: its preview is being read, the one shown is not its own.
-    fireEvent.click(screen.getByRole('button', { name: /^Non/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^No/ }));
     await waitFor(() => expect(pending).toHaveLength(2));
-    expect(screen.getByRole('button', { name: 'Appliquer' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled();
     pending[1]();
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Appliquer' })).toBeEnabled());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Apply' })).toBeEnabled());
   });
 });

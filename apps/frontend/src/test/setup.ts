@@ -9,7 +9,7 @@ import { loadLanguages } from '../i18n';
 // a test that finds what it waits for is no slower.
 configure({ asyncUtilTimeout: 5000 });
 
-// The French texts (and English, the fallback) before any test: t() then returns them at once.
+// The English texts before any test: t() then returns them at once.
 await loadLanguages();
 
 // Node ≥ 25 ships experimental `localStorage`/`sessionStorage` globals (undefined

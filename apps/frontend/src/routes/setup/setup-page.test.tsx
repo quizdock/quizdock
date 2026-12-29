@@ -81,11 +81,11 @@ describe('SetupPage (§3.8)', () => {
       },
     ]);
     renderPage();
-    fireEvent.change(await screen.findByLabelText('Jeton'), { target: { value: 'tok3n' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Commencer' }));
+    fireEvent.change(await screen.findByLabelText('Token'), { target: { value: 'tok3n' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
     // First, the quick setup: questions in plain words.
     expect(await screen.findByText(shown('admin:usage.internet.question'))).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Santé/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Health/ }));
     expect(await screen.findByText('PostgreSQL reachable')).toBeInTheDocument();
     const call = fetchMock.mock.calls.find(([url]) =>
       String(url).includes('/setup/operations/health.doctor'),
@@ -94,10 +94,8 @@ describe('SetupPage (§3.8)', () => {
       'sess-sess-sess-sess-sess',
     );
     // Identity: the settings, editable whatever ADMIN_WEB_SCOPE says.
-    fireEvent.click(screen.getByRole('button', { name: /Identité/ }));
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Enregistrer' })).toBeInTheDocument(),
-    );
+    fireEvent.click(screen.getByRole('button', { name: /Identity/ }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument());
   });
 
   it('a blocking health problem stops the wizard at its health step', async () => {
@@ -122,18 +120,18 @@ describe('SetupPage (§3.8)', () => {
       },
     ]);
     renderPage();
-    fireEvent.change(await screen.findByLabelText('Jeton'), { target: { value: 'tok3n' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Commencer' }));
-    fireEvent.click(await screen.findByRole('button', { name: /Santé/ }));
+    fireEvent.change(await screen.findByLabelText('Token'), { target: { value: 'tok3n' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    fireEvent.click(await screen.findByRole('button', { name: /Health/ }));
     expect(await screen.findByText('PostgreSQL unreachable')).toBeInTheDocument();
-    expect(screen.getByText(/problème bloquant/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Suivant/ })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /Identité/ })).toBeDisabled();
+    expect(screen.getByText(/blocking problem/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Next/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Identity/ })).toBeDisabled();
   });
 
   it('a set-up instance keeps the wizard closed', async () => {
     mockApi([{ path: '/setup/status', body: { open: false, authMode: 'none', signedIn: true } }]);
     renderPage();
-    expect(await screen.findByText(/le\s+wizard|l’assistant|fermé/i)).toBeInTheDocument();
+    expect(await screen.findByText(/the wizard is closed/i)).toBeInTheDocument();
   });
 });

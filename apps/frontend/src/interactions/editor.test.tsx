@@ -4,7 +4,7 @@ import type { ComponentType } from 'react';
 import { describe, expect, it } from 'vitest';
 import { capsOf } from '@/steps/step-caps';
 import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
-import fr from '../i18n/locales/fr/editor.json';
+import en from '../i18n/locales/en/editor.json';
 import {
   type FormValues,
   type QuestionFormApi,
@@ -91,18 +91,18 @@ describe('an interaction’s components in the editor (SPECIFICATIONS-ANSWER-MOD
     const some = summary(
       stored({ type: 'text_input', acceptedAnswers: [{ text: 'Paris' }, { text: 'Paname' }] }),
     )!;
-    expect(some.querySelector('dt')!.textContent).toBe(fr.questionForm.acceptedAnswersLegend);
+    expect(some.querySelector('dt')!.textContent).toBe(en.questionForm.acceptedAnswersLegend);
     expect(some.querySelector('dd')!.textContent).toBe('Paris · Paname');
     expect(summary(stored({ type: 'text_input' }))!.querySelector('dd')!.textContent).toBe('—');
   });
 
   it('a number’s properties say its value, and its tolerance when it has one', () => {
     const exact = summary(stored({ numericValue: '42', numericTolerance: '0' }))!;
-    expect(exact.querySelector('dt')!.textContent).toBe(fr.questionForm.numericValueLabel);
+    expect(exact.querySelector('dt')!.textContent).toBe(en.questionForm.numericValueLabel);
     expect(exact.querySelector('dd')!.textContent).toBe('42');
     const about = summary(stored({ numericValue: '42', numericTolerance: '2.5' }))!;
     expect(about.querySelector('dd')!.textContent).toBe(
-      `42 (${fr.questionForm.numericToleranceLabel} 2.5)`,
+      `42 (${en.questionForm.numericToleranceLabel} 2.5)`,
     );
     expect(summary(stored())!.querySelector('dd')!.textContent).toBe('—');
   });
@@ -116,8 +116,8 @@ describe('an interaction’s components in the editor (SPECIFICATIONS-ANSWER-MOD
 
   it('a number’s target is said on the stage’s preview once it has one', () => {
     const target = stage(stored({ numericValue: '42', numericTolerance: '2' }))!;
-    expect(target.textContent).toBe('Cible : 42 (± 2)');
-    expect(stage(stored({ numericValue: '42' }))!.textContent).toBe('Cible : 42 (± 0)');
+    expect(target.textContent).toBe('Target: 42 (± 2)');
+    expect(stage(stored({ numericValue: '42' }))!.textContent).toBe('Target: 42 (± 0)');
     expect(stage(stored())!.innerHTML).toBe('');
     // A typed text has no target: its accepted answers are the stage's own line.
     expect(stage(stored({ type: 'text_input', numericValue: '42' }))!.innerHTML).toBe('');

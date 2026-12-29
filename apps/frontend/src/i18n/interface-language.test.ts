@@ -6,17 +6,25 @@ import { setInterfaceLanguage } from './interface-language';
 describe('the interface language (#209)', () => {
   afterEach(() => setInterfaceLanguage(null));
 
-  it('switches to a language the app speaks, loading it first, and back', async () => {
-    await setInterfaceLanguage('tr-TR');
-    expect(i18next.language).toBe('tr');
-    expect(document.documentElement.lang).toBe('tr');
-    expect(i18next.t('live:control.start')).not.toBe('control.start');
-    await setInterfaceLanguage(null);
-    expect(i18next.language).toBe('fr'); // tests pin the instance to French
-  });
+  it.each([
+    ['tr-TR', 'tr'],
+    ['fr', 'fr'],
+  ])(
+    'switches to a language the app speaks (%s), loading it first, and back',
+    async (tag, lang) => {
+      const english = i18next.t('live:control.start');
+      await setInterfaceLanguage(tag);
+      expect(i18next.language).toBe(lang);
+      expect(document.documentElement.lang).toBe(lang);
+      expect(i18next.t('live:control.start')).not.toBe('control.start');
+      expect(i18next.t('live:control.start')).not.toBe(english);
+      await setInterfaceLanguage(null);
+      expect(i18next.language).toBe('en'); // tests pin the instance to English
+    },
+  );
 
   it("falls back to the instance's for a language the app does not speak", async () => {
     await setInterfaceLanguage('ko');
-    expect(i18next.language).toBe('fr');
+    expect(i18next.language).toBe('en');
   });
 });

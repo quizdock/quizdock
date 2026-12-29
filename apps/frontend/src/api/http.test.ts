@@ -40,7 +40,7 @@ describe('customFetch', () => {
     const err = await customFetch('/x', { method: 'POST' }).catch((e) => e);
     expect(err).toBeInstanceOf(ApiError);
     expect((err as ApiError).status).toBe(404);
-    expect(apiErrorText(err)).toBe('Quiz introuvable.');
+    expect(apiErrorText(err)).toBe('Quiz not found.');
   });
 
   it("keeps the status of an answer that is not JSON (a proxy's page)", async () => {
@@ -50,7 +50,7 @@ describe('customFetch', () => {
     const tooLarge = await customFetch('/x', { method: 'POST' }).catch((e) => e);
     expect(tooLarge).toBeInstanceOf(ApiError);
     expect((tooLarge as ApiError).status).toBe(413);
-    expect(apiErrorText(tooLarge)).toMatch(/Trop volumineux pour le serveur/);
+    expect(apiErrorText(tooLarge)).toMatch(/Too large for the server/);
     vi.stubGlobal('fetch', html(502));
     const down = await customFetch('/x', { method: 'GET' }).catch((e) => e);
     expect(down).toBeInstanceOf(ApiError);
@@ -74,6 +74,6 @@ describe('customFetch', () => {
       ),
     );
     const err = await customFetch('/x', { method: 'POST' }).catch((e) => e);
-    expect(apiErrorText(err)).toBe('Valeur trop petite ou trop courte. Valeur non autorisée.');
+    expect(apiErrorText(err)).toBe('Value is too small or too short. Value not allowed.');
   });
 });

@@ -14,7 +14,7 @@ const question = {
 const out = {
   kind: 'hint' as const,
   questionIndex: 2,
-  text: 'Elle a été choisie en 1923',
+  text: 'It was chosen in 1923',
   penaltyPct: 25,
   revealedAt: 1,
   shown: true,
@@ -33,9 +33,9 @@ describe('the hint in play (SPECIFICATIONS-HINTS)', () => {
         onReplay={vi.fn()}
       />,
     );
-    expect(screen.getByText('Indice à 10 s · −25 %')).toBeInTheDocument();
-    expect(screen.getByRole('note')).toHaveTextContent('les indices sont coupés');
-    fireEvent.click(screen.getByRole('button', { name: 'Activer' }));
+    expect(screen.getByText('Hint at 10 s · −25 %')).toBeInTheDocument();
+    expect(screen.getByRole('note')).toHaveTextContent('hints are off');
+    fireEvent.click(screen.getByRole('button', { name: 'Turn on' }));
     expect(onEnabled).toHaveBeenCalledWith(true);
   });
 
@@ -51,9 +51,9 @@ describe('the hint in play (SPECIFICATIONS-HINTS)', () => {
         onReplay={vi.fn()}
       />,
     );
-    expect(screen.getByText('Elle a été choisie en 1923')).toBeInTheDocument();
+    expect(screen.getByText('It was chosen in 1923')).toBeInTheDocument();
     expect(screen.queryByRole('note')).toBeNull();
-    fireEvent.click(screen.getByRole('switch', { name: 'Sur la projection' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'On the projection' }));
     expect(onShown).toHaveBeenCalledWith(false);
   });
 
@@ -74,7 +74,7 @@ describe('the hint in play (SPECIFICATIONS-HINTS)', () => {
   it('a picture alone, or with words: on the projection and the phone', () => {
     const image = { url: '/m/anitkabir.webp' };
     render(<HintOverlay text="" image={image} penaltyPct={25} />);
-    expect(screen.getByRole('img', { name: 'L’image de l’indice' })).toHaveAttribute(
+    expect(screen.getByRole('img', { name: "The hint's picture" })).toHaveAttribute(
       'src',
       image.url,
     );
@@ -85,19 +85,19 @@ describe('the hint in play (SPECIFICATIONS-HINTS)', () => {
   });
 
   it('projection: the hint and what it costs', () => {
-    render(<HintOverlay text="Elle a été choisie en 1923" penaltyPct={25} />);
-    expect(screen.getByRole('status')).toHaveTextContent('perdent 25 %');
+    render(<HintOverlay text="It was chosen in 1923" penaltyPct={25} />);
+    expect(screen.getByRole('status')).toHaveTextContent('lose 25 %');
   });
 
   it('phone: a bar on top of the tiles, its text folded and unfolded by its owner', () => {
-    render(<PhoneHint text="Elle a été choisie en 1923" />);
-    const bar = screen.getByRole('button', { name: /Indice/ });
+    render(<PhoneHint text="It was chosen in 1923" />);
+    const bar = screen.getByRole('button', { name: /Hint/ });
     expect(bar).toHaveAttribute('aria-expanded', 'true');
     fireEvent.click(bar);
-    expect(screen.queryByText('Elle a été choisie en 1923')).toBeNull();
+    expect(screen.queryByText('It was chosen in 1923')).toBeNull();
     expect(bar).toHaveAttribute('aria-expanded', 'false');
     fireEvent.click(bar);
-    expect(screen.getByText('Elle a été choisie en 1923')).toBeInTheDocument();
+    expect(screen.getByText('It was chosen in 1923')).toBeInTheDocument();
   });
 });
 

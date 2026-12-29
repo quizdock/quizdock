@@ -38,17 +38,15 @@ describe('PhoneTests, from the administration', () => {
 
   it('says so when the administration cannot change the address', () => {
     show('read');
-    expect(
-      screen.getByText(/L’administration ne peut pas modifier les réglages ici/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/The administration cannot change settings here/)).toBeInTheDocument();
   });
 
   it('tests an address typed by hand', () => {
     show('write');
-    fireEvent.change(screen.getByLabelText('Autre adresse'), {
+    fireEvent.change(screen.getByLabelText('Another address'), {
       target: { value: 'http://192.168.1.20:18080/join' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Ajouter' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
     expect(screen.getByText('http://192.168.1.20:18080')).toBeInTheDocument();
   });
 });

@@ -33,23 +33,23 @@ describe('LivePage', () => {
     mockApi([{ method: 'GET', path: '/games/mine', body: many }]);
     renderApp('/live');
 
-    expect(await screen.findByText('22 salons')).toBeInTheDocument();
-    expect(screen.getByText('Page 1 sur 2')).toBeInTheDocument();
+    expect(await screen.findByText('22 lobbies')).toBeInTheDocument();
+    expect(screen.getByText('Page 1 of 2')).toBeInTheDocument();
 
     // Le PIN se cherche : c'est souvent tout ce qu'on a sous les yeux.
-    fireEvent.change(screen.getByPlaceholderText(/Chercher un salon/), {
+    fireEvent.change(screen.getByPlaceholderText(/Search a lobby/), {
       target: { value: '999999' },
     });
-    await waitFor(() => expect(screen.getByText('1 salon')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('1 lobby')).toBeInTheDocument());
     expect(screen.getByText('Géographie')).toBeInTheDocument();
-    expect(screen.getByText(/animée par Carol/)).toBeInTheDocument();
+    expect(screen.getByText(/hosted by Carol/)).toBeInTheDocument();
 
     // Et l'état : salon ou en jeu.
-    fireEvent.change(screen.getByPlaceholderText(/Chercher un salon/), {
+    fireEvent.change(screen.getByPlaceholderText(/Search a lobby/), {
       target: { value: '' },
     });
-    fireEvent.change(screen.getByLabelText('État'), { target: { value: 'playing' } });
-    await waitFor(() => expect(screen.getByText('1 salon')).toBeInTheDocument());
+    fireEvent.change(screen.getByLabelText('State'), { target: { value: 'playing' } });
+    await waitFor(() => expect(screen.getByText('1 lobby')).toBeInTheDocument());
   });
 
   it('arrête une session après confirmation', async () => {
@@ -59,8 +59,8 @@ describe('LivePage', () => {
     ]);
     renderApp('/live');
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Fermer le salon…' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Fermer le salon' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Close the lobby…' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Close the lobby' }));
 
     await waitFor(() =>
       expect(
@@ -79,10 +79,10 @@ describe('LivePage', () => {
       { method: 'POST', path: '/games/482913/end', status: 204, body: {} },
     ]);
     renderApp('/live');
-    fireEvent.click(await screen.findByRole('button', { name: 'Fermer le salon…' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Close the lobby…' }));
     const keep = screen.queryByRole('checkbox');
     if (untick) fireEvent.click(keep!);
-    fireEvent.click(await screen.findByRole('button', { name: 'Fermer le salon' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Close the lobby' }));
     const ended = () =>
       fetchMock.mock.calls.map(([url]) => String(url)).find((url) => url.includes('/end'));
     await waitFor(() => expect(ended()).toBeDefined());
@@ -116,14 +116,14 @@ describe('LivePage', () => {
       { method: 'POST', path: '/games/482913/end', status: 500, body: { code: 'internal' } },
     ]);
     renderApp('/live');
-    fireEvent.click(await screen.findByRole('button', { name: 'Fermer le salon…' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Fermer le salon' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Close the lobby…' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Close the lobby' }));
     expect(await screen.findByRole('alert')).toBeInTheDocument();
   });
 
   it('le dit quand rien ne tourne', async () => {
     mockApi([{ method: 'GET', path: '/games/mine', body: [] }]);
     renderApp('/live');
-    expect(await screen.findByText('Aucun salon ouvert.')).toBeInTheDocument();
+    expect(await screen.findByText('No lobby is open.')).toBeInTheDocument();
   });
 });

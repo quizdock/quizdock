@@ -32,6 +32,6 @@ describe('FeedbackPage', () => {
     ]);
     renderApp('/quizzes/q1/reviews');
     expect(await screen.findByText('Wendy')).toBeInTheDocument();
-    expect(screen.getByText('Anonyme')).toBeInTheDocument();
+    expect(screen.getByText('Anonymous')).toBeInTheDocument();
   });
 });

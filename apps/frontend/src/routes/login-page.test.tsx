@@ -20,14 +20,14 @@ describe('LoginPage', () => {
     ]);
     renderApp('/login');
 
-    const input = await screen.findByLabelText('Votre nom');
+    const input = await screen.findByLabelText('Your name');
     fireEvent.change(input, { target: { value: 'Marie' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Prendre le siège d’animateur' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Take the host seat' }));
 
     // l'identité locale est mémorisée
     expect(localStorage.getItem('live.localUser')).toBe('Marie');
     // navigation effective vers le tableau de bord (rendu après login)
-    expect(await screen.findByRole('link', { name: 'Quiz' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Quizzes' })).toBeInTheDocument();
   });
 
   it('seat held: offers to take part, and a name that is not the holder signs nobody in', async () => {
@@ -41,16 +41,16 @@ describe('LoginPage', () => {
     ]);
     renderApp('/login');
 
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Tenu par Alice'));
-    expect(screen.getByRole('link', { name: 'Rejoindre un salon en participant' })).toHaveAttribute(
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Held by Alice'));
+    expect(screen.getByRole('link', { name: 'Join a lobby as a participant' })).toHaveAttribute(
       'href',
       '/',
     );
-    fireEvent.change(await screen.findByLabelText('Votre nom'), { target: { value: 'Bob' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Revenir' }));
+    fireEvent.change(await screen.findByLabelText('Your name'), { target: { value: 'Bob' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Sign back in' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('ne tient pas le siège');
-    expect(screen.queryByRole('heading', { name: 'Quiz' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent('does not hold the seat');
+    expect(screen.queryByRole('heading', { name: 'Quizzes' })).not.toBeInTheDocument();
     // Identité non conservée : pas de nav hôte, pas d'accès au tableau de bord.
     expect(localStorage.getItem('live.localUser')).toBeNull();
   });
@@ -68,10 +68,10 @@ describe('LoginPage', () => {
     ]);
     renderApp('/login');
 
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Siège libre'));
-    fireEvent.change(await screen.findByLabelText('Votre nom'), { target: { value: 'Marie' } });
-    fireEvent.change(screen.getByLabelText('Garder le siège'), { target: { value: '0' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Prendre le siège d’animateur' }));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Seat free'));
+    fireEvent.change(await screen.findByLabelText('Your name'), { target: { value: 'Marie' } });
+    fireEvent.change(screen.getByLabelText('Keep the seat'), { target: { value: '0' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Take the host seat' }));
 
     await waitFor(() =>
       expect(
@@ -83,7 +83,7 @@ describe('LoginPage', () => {
       expiresInMinutes: null,
       passphrase: null,
     });
-    expect(await screen.findByRole('heading', { name: 'Quiz' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Quizzes' })).toBeInTheDocument();
   });
 
   it('free seat: a passphrase locks it, long enough before the seat is taken', async () => {
@@ -99,16 +99,16 @@ describe('LoginPage', () => {
     ]);
     renderApp('/login');
 
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Siège libre'));
-    fireEvent.change(await screen.findByLabelText('Votre nom'), { target: { value: 'Marie' } });
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Seat free'));
+    fireEvent.change(await screen.findByLabelText('Your name'), { target: { value: 'Marie' } });
     // On localhost the lock is offered unchecked; the name as a key is said.
-    expect(screen.getByText(/Votre nom est votre clé/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('checkbox', { name: /Verrouiller le siège/ }));
-    expect(screen.queryByText(/Votre nom est votre clé/)).not.toBeInTheDocument();
-    const take = screen.getByRole('button', { name: 'Prendre le siège d’animateur' });
-    fireEvent.change(screen.getByLabelText(/Phrase secrète/), { target: { value: 'short' } });
+    expect(screen.getByText(/Your name is your key/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('checkbox', { name: /Lock the seat/ }));
+    expect(screen.queryByText(/Your name is your key/)).not.toBeInTheDocument();
+    const take = screen.getByRole('button', { name: 'Take the host seat' });
+    fireEvent.change(screen.getByLabelText(/Passphrase/), { target: { value: 'short' } });
     expect(take).toBeDisabled();
-    fireEvent.change(screen.getByLabelText(/Phrase secrète/), {
+    fireEvent.change(screen.getByLabelText(/Passphrase/), {
       target: { value: 'correct horse battery' },
     });
     fireEvent.click(take);
@@ -120,7 +120,7 @@ describe('LoginPage', () => {
     expect(JSON.parse(String(claim[1]?.body))).toMatchObject({
       passphrase: 'correct horse battery',
     });
-    expect(await screen.findByRole('heading', { name: 'Quiz' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Quizzes' })).toBeInTheDocument();
   });
 
   it("locked seat: the holder's name signs back in with the passphrase", async () => {
@@ -136,20 +136,20 @@ describe('LoginPage', () => {
     ]);
     renderApp('/login');
 
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Tenu par Alice'));
-    expect(screen.getByText(/la phrase secrète du siège vous ramènent/)).toBeInTheDocument();
-    fireEvent.change(await screen.findByLabelText('Votre nom'), { target: { value: 'Alice' } });
-    fireEvent.change(screen.getByLabelText(/Phrase secrète/), {
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Held by Alice'));
+    expect(screen.getByText(/the seat's passphrase bring you back/)).toBeInTheDocument();
+    fireEvent.change(await screen.findByLabelText('Your name'), { target: { value: 'Alice' } });
+    fireEvent.change(screen.getByLabelText(/Passphrase/), {
       target: { value: 'correct horse battery' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Revenir' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign back in' }));
 
     await waitFor(() =>
       expect(fetchMock.mock.calls.find(([u]) => String(u).includes('/unlock'))).toBeDefined(),
     );
     const unlock = fetchMock.mock.calls.find(([u]) => String(u).includes('/unlock'))!;
     expect(JSON.parse(String(unlock[1]?.body))).toEqual({ passphrase: 'correct horse battery' });
-    expect(await screen.findByRole('heading', { name: 'Quiz' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Quizzes' })).toBeInTheDocument();
   });
 
   it('shows who holds the seat and until when', async () => {
@@ -162,7 +162,7 @@ describe('LoginPage', () => {
     ]);
     renderApp('/login');
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Alice'));
-    expect(screen.getByRole('status')).toHaveTextContent('jusqu’à');
+    expect(screen.getByRole('status')).toHaveTextContent('until');
   });
 
   it('says so when the seat cannot be taken for another reason than someone else (audit E3)', async () => {
@@ -176,8 +176,8 @@ describe('LoginPage', () => {
       { method: 'POST', path: '/auth/host-seat/claim', status: 500, body: {} },
     ]);
     renderApp('/login');
-    fireEvent.change(await screen.findByLabelText('Votre nom'), { target: { value: 'Marie' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Prendre le siège d’animateur' }));
+    fireEvent.change(await screen.findByLabelText('Your name'), { target: { value: 'Marie' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Take the host seat' }));
     expect(await screen.findByRole('alert')).toBeInTheDocument();
   });
 
@@ -207,11 +207,11 @@ describe('LoginPage', () => {
       const fetchMock = provider();
       const replace = leaving();
       renderApp('/login?interactive=true', 'oidc');
-      expect(await screen.findByRole('button', { name: /Se connecter/ })).toBeEnabled();
+      expect(await screen.findByRole('button', { name: /Sign in/ })).toBeEnabled();
 
       localStorage.setItem('live.oidcSignedOut', '1');
       renderApp('/login', 'oidc');
-      await screen.findAllByRole('button', { name: /Se connecter/ });
+      await screen.findAllByRole('button', { name: /Sign in/ });
       expect(replace).not.toHaveBeenCalled();
       expect(fetchMock).not.toHaveBeenCalledWith(
         expect.stringContaining('/auth/login'),

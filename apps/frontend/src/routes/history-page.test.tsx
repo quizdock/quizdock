@@ -58,8 +58,8 @@ describe('History by gathering', () => {
     ]);
     renderApp('/history');
     expect(await screen.findByText('Fractions · Géométrie')).toBeInTheDocument();
-    expect(screen.getByText('Salon de Marc')).toBeInTheDocument();
-    expect(screen.getByText('Un quiz seul')).toBeInTheDocument();
+    expect(screen.getByText("Marc's lobby")).toBeInTheDocument();
+    expect(screen.getByText('A quiz alone')).toBeInTheDocument();
 
     fireEvent.click(screen.getByText('Fractions · Géométrie'));
     expect(await screen.findByRole('link', { name: 'Géométrie' })).toBeInTheDocument();
@@ -91,8 +91,8 @@ describe('History by gathering', () => {
       },
     ]);
     renderApp('/history/room-1');
-    fireEvent.click(await screen.findByRole('button', { name: /Enregistrer comme sélection/ }));
-    expect(await screen.findByRole('link', { name: /Enregistré comme sélection/ })).toHaveAttribute(
+    fireEvent.click(await screen.findByRole('button', { name: /Save as a selection/ }));
+    expect(await screen.findByRole('link', { name: /Saved as a selection/ })).toHaveAttribute(
       'href',
       '/selections/sel',
     );

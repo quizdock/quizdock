@@ -91,7 +91,7 @@ describe('the phone, by what the question’s type offers', () => {
     });
     const { container, unmount } = renderApp('/join/771122');
     await screen.findByText('La question ?');
-    const send = screen.queryByRole('button', { name: 'Valider ma réponse' });
+    const send = screen.queryByRole('button', { name: 'Submit my answer' });
     const control = send ?? container.querySelector('.qd-answers')!;
     let zone = control.parentElement!;
     while (!zone.className.includes('overscroll-y-contain')) zone = zone.parentElement!;
@@ -123,7 +123,7 @@ describe('the phone, by what the question’s type offers', () => {
     renderApp('/join/771122');
     // On the screen, and in the region a screen reader follows.
     expect(await screen.findAllByText(shown('live:player.pollThanks'))).toHaveLength(2);
-    expect(screen.queryByText(/Raté/)).toBeNull();
+    expect(screen.queryByText(/Missed/)).toBeNull();
   });
 
   it('the reveal shows the right answer as its interaction says it: the options marked, an order in words', async () => {
@@ -134,7 +134,7 @@ describe('the phone, by what the question’s type offers', () => {
       reveal: revealed(['Alpha'], { Alpha: 2 }),
     });
     const choice = renderApp('/join/771122');
-    await screen.findByText('Réponses révélées…');
+    await screen.findByText('Answers revealed…');
     const marked = [...choice.container.querySelectorAll('.qd-answers [data-correct]')];
     expect(marked.map((el) => el.getAttribute('data-correct'))).toEqual(['true', 'false', 'false']);
     choice.unmount();
@@ -165,7 +165,7 @@ describe('the phone, by what the question’s type offers', () => {
       reveal: revealed(['Alpha'], { Alpha: 2 }),
     });
     renderApp('/join/771122');
-    expect(await screen.findByText('Réponses révélées…')).toBeInTheDocument();
+    expect(await screen.findByText('Answers revealed…')).toBeInTheDocument();
     expect(screen.queryByText(shown('live:player.pollThanks'))).toBeNull();
   });
 });

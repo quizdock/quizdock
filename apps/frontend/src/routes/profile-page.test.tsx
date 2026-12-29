@@ -27,7 +27,7 @@ describe('ProfilePage', () => {
   it('a profile that cannot be read says so, and offers to try again', async () => {
     mockApi([{ method: 'GET', path: '/me', status: 500, body: { code: 'internal' } }]);
     renderApp('/profile');
-    expect(await screen.findByRole('button', { name: 'Réessayer' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument();
   });
 
   it('montre identité, sujet du compte et rôle d’animateur', async () => {
@@ -35,9 +35,9 @@ describe('ProfilePage', () => {
     renderApp('/profile');
 
     // On attend un élément propre à la page : « Marc » est aussi dans la barre.
-    expect(await screen.findByText('Animateur')).toBeInTheDocument();
+    expect(await screen.findByText('Quiz host')).toBeInTheDocument();
     expect(screen.getByText('marc@ex.io')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Mon compte' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'My account' })).toBeInTheDocument();
     // Le sujet est ce qu'un opérateur tape dans `user:set-role`.
     expect(screen.getByText('local:marc')).toBeInTheDocument();
     expect(screen.getByText(shown('auth:profile.roleHelp.host'))).toBeInTheDocument();
@@ -47,17 +47,17 @@ describe('ProfilePage', () => {
     mockApi([{ method: 'GET', path: '/me', body: me({ roles: ['admin'], email: null }) }]);
     renderApp('/profile');
 
-    expect(await screen.findByText('Gestionnaire')).toBeInTheDocument();
-    expect(screen.getByText(/Gérer n’est pas animer/i)).toBeInTheDocument();
-    expect(screen.getByText('aucun')).toBeInTheDocument();
+    expect(await screen.findByText('Manager')).toBeInTheDocument();
+    expect(screen.getByText(/Managing is not hosting/i)).toBeInTheDocument();
+    expect(screen.getByText('none')).toBeInTheDocument();
   });
 
   it('montre les deux rôles d’un compte qui gère et anime (RG-14)', async () => {
     mockApi([{ method: 'GET', path: '/me', body: me({ roles: ['admin', 'host'] }) }]);
     renderApp('/profile');
 
-    expect(await screen.findByText('Gestionnaire')).toBeInTheDocument();
-    expect(screen.getByText('Animateur')).toBeInTheDocument();
+    expect(await screen.findByText('Manager')).toBeInTheDocument();
+    expect(screen.getByText('Quiz host')).toBeInTheDocument();
   });
 
   describe('preferences (#57)', () => {
@@ -84,7 +84,7 @@ describe('ProfilePage', () => {
         'account',
       );
       expect(screen.getByLabelText(shown('auth:profile.lobbyLanguage'))).toHaveValue('tr');
-      expect(screen.getByLabelText('Transitions animées')).toHaveValue('off');
+      expect(screen.getByLabelText('Animated transitions')).toHaveValue('off');
       fireEvent.change(presence, { target: { value: 'remote' } });
       await waitFor(() =>
         expect(saved(api)).toEqual([
@@ -107,7 +107,7 @@ describe('ProfilePage', () => {
     it('has no lobby settings for an account that does not host', async () => {
       prefs({}, ['admin']);
       renderApp('/profile');
-      expect(await screen.findByText('Gestionnaire')).toBeInTheDocument();
+      expect(await screen.findByText('Manager')).toBeInTheDocument();
       expect(screen.queryByLabelText('Participants')).toBeNull();
     });
 
@@ -120,7 +120,7 @@ describe('ProfilePage', () => {
       ]);
       renderApp('/profile', 'oidc', true);
 
-      const select = await screen.findByLabelText('Accès des participants au lancement');
+      const select = await screen.findByLabelText('Participant access at launch');
       await waitFor(() => expect(select).toHaveValue('open'));
       fireEvent.change(select, { target: { value: 'ask' } });
       await waitFor(() =>
@@ -136,8 +136,8 @@ describe('ProfilePage', () => {
         { method: 'GET', path: '/me/preferences', body: {} },
       ]);
       renderApp('/profile');
-      expect(await screen.findByText('Langue de l’interface')).toBeInTheDocument();
-      expect(screen.queryByText('Accès des participants')).toBeNull();
+      expect(await screen.findByText('Interface language')).toBeInTheDocument();
+      expect(screen.queryByText('Participant access')).toBeNull();
     });
   });
 });

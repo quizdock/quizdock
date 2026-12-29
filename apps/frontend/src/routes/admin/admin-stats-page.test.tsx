@@ -95,33 +95,33 @@ describe('AdminStatsPage', () => {
     ]);
     const row = (await screen.findByText('Capitales')).closest('tr')!;
     expect(within(row).getByText('Claire')).toBeInTheDocument();
-    expect(within(row).getByText('Question 3 sur 10')).toBeInTheDocument();
+    expect(within(row).getByText('Question 3 of 10')).toBeInTheDocument();
     expect(within(row).getByText('PIN 123456')).toBeInTheDocument();
     const lobby = screen.getByText('Fleuves').closest('tr')!;
-    expect(within(lobby).getByText('Salon')).toBeInTheDocument();
-    expect(screen.getByText('1 au salon · 1 en jeu')).toBeInTheDocument();
+    expect(within(lobby).getByText('Lobby')).toBeInTheDocument();
+    expect(screen.getByText('1 in the lobby · 1 being played')).toBeInTheDocument();
   });
 
   it('says when nothing is played, and shows the instance at a glance', async () => {
     renderPage([]);
-    expect(await screen.findByText('Aucune partie en cours.')).toBeInTheDocument();
-    expect(screen.getByText('4 animateurs · 1 administrateur')).toBeInTheDocument();
-    expect(screen.getByText('3 brouillons · 2 archivés')).toBeInTheDocument();
-    expect(screen.getByText('32 fichiers')).toBeInTheDocument();
+    expect(await screen.findByText('No game is being played right now.')).toBeInTheDocument();
+    expect(screen.getByText('4 hosts · 1 administrator')).toBeInTheDocument();
+    expect(screen.getByText('3 drafts · 2 archived')).toBeInTheDocument();
+    expect(screen.getByText('32 files')).toBeInTheDocument();
     expect(screen.getByText('41')).toBeInTheDocument();
   });
 
   it('shows the last twelve months by month, the most played quizzes, the most active hosts', async () => {
     renderPage([]);
-    const months = (await screen.findByText('Par mois')).closest('table')!;
-    expect(within(months).getByText('août 2026')).toBeInTheDocument();
-    expect(within(months).getByText('62 %')).toBeInTheDocument();
-    const quizzes = screen.getByText('Quiz les plus joués').closest('table')!;
+    const months = (await screen.findByText('By month')).closest('table')!;
+    expect(within(months).getByText('August 2026')).toBeInTheDocument();
+    expect(within(months).getByText('62%')).toBeInTheDocument();
+    const quizzes = screen.getByText('Most played quizzes').closest('table')!;
     expect(within(quizzes).getByText('Capitales')).toBeInTheDocument();
     expect(within(quizzes).getByText('Billy')).toBeInTheDocument();
-    const hosts = screen.getByText('Animateurs les plus actifs').closest('table')!;
+    const hosts = screen.getByText('Most active hosts').closest('table')!;
     expect(within(hosts).getByText('Claire')).toBeInTheDocument();
-    expect(screen.getByText('25 %')).toBeInTheDocument();
-    expect(screen.getByText('5 avec un compte · 15 invités')).toBeInTheDocument();
+    expect(screen.getByText('25%')).toBeInTheDocument();
+    expect(screen.getByText('5 with an account · 15 guests')).toBeInTheDocument();
   });
 });

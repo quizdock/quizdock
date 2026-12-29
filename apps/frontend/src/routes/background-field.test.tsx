@@ -21,10 +21,8 @@ const ui = (value: BackgroundValue) => (
 describe('BackgroundField', () => {
   it('follows its value when the form puts it back, a draft discarded (audit E6)', () => {
     const { rerender } = render(ui(gradient));
-    expect(screen.getByRole('button', { name: 'Dégradé', pressed: true })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Gradient', pressed: true })).toBeInTheDocument();
     rerender(ui(none)); // the draft with a gradient is discarded: back to the theme's
-    expect(
-      screen.getByRole('button', { name: 'Celui du thème', pressed: true }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'The theme’s', pressed: true })).toBeInTheDocument();
   });
 });

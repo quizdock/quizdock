@@ -69,14 +69,14 @@ describe('the room’s volume button', () => {
         onMore={onMore}
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: /Son de la salle · Pas de projection/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Room sound · No projection/ }));
     // Without a projection, the panel says where the sound comes from.
-    expect(screen.getByRole('status').textContent).toContain('fenêtre de projection');
+    expect(screen.getByRole('status').textContent).toContain('projection window');
     fireEvent.change(screen.getByRole('slider', { name: 'Master' }), { target: { value: '40' } });
     expect(onChange).toHaveBeenCalledWith({ masterLevel: 0.4 });
-    fireEvent.click(screen.getByRole('button', { name: 'Couper le son de la salle' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mute the room' }));
     expect(onChange).toHaveBeenLastCalledWith({ muted: true });
-    fireEvent.click(screen.getByRole('button', { name: 'Tous les réglages audio' }));
+    fireEvent.click(screen.getByRole('button', { name: 'All audio settings' }));
     expect(onMore).toHaveBeenCalled();
   });
 });

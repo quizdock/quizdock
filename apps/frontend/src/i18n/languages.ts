@@ -70,11 +70,11 @@ const DEFAULT_LANG: AppLang = 'en';
 
 /**
  * Langue de l'instance : valeur d'`APP_LANG` (via `appConfig.lang`) si supportée,
- * sinon repli `en`. **En test, on épingle `fr`** (les assertions existantes sont
- * rédigées en français) pour rester déterministe.
+ * sinon repli `en`. **En test, on épingle `en`** : l'anglais ne change que dans ce dépôt,
+ * alors que Weblate réécrit les autres langues sans passer par les tests.
  */
 export function resolveLang(): AppLang {
-  if (import.meta.env.MODE === 'test') return 'fr';
+  if (import.meta.env.MODE === 'test') return 'en';
   const configured = appConfig.lang;
   return (supportedLngs as readonly string[]).includes(configured)
     ? (configured as AppLang)

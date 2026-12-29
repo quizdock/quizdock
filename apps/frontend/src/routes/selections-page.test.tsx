@@ -70,11 +70,11 @@ describe('SelectionsPage', () => {
     const { router } = renderApp('/selections');
     expect(await screen.findByText('Vendredi soir', {}, LAZY)).toBeInTheDocument();
     const theirs = screen.getByText('D’Alice').closest('li')!;
-    expect(within(theirs).getByText(/de Alice/)).toBeInTheDocument();
-    expect(within(theirs).getByText(/1 jouable/)).toBeInTheDocument();
+    expect(within(theirs).getByText(/by Alice/)).toBeInTheDocument();
+    expect(within(theirs).getByText(/1 playable/)).toBeInTheDocument();
     // Theirs: copied, or presented — the main action last.
-    const copy = within(theirs).getByRole('button', { name: /Créer une sélection\s+à partir/ });
-    const present = within(theirs).getByRole('button', { name: 'Présenter' });
+    const copy = within(theirs).getByRole('button', { name: /Create a selection\s+from/ });
+    const present = within(theirs).getByRole('button', { name: 'Present' });
     expect(copy.compareDocumentPosition(present) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.click(present);
     await waitFor(() => expect(createSession).toHaveBeenCalledWith({ selectionId: 's2' }, {}));
@@ -94,13 +94,11 @@ describe('SelectionsPage', () => {
       { method: 'GET', path: '/selections/new', body: { ...selection({ id: 'new' }), items: [] } },
     ]);
     const { router } = renderApp('/selections');
-    expect(
-      await screen.findByText('Aucune sélection pour l’instant', {}, LAZY),
-    ).toBeInTheDocument();
-    fireEvent.click(screen.getAllByRole('button', { name: /Nouvelle sélection/ })[0]);
+    expect(await screen.findByText('No selection yet', {}, LAZY)).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: /New selection/ })[0]);
     await waitFor(() => expect(router.state.location.pathname).toBe('/selections/new'));
     const post = fetchMock.mock.calls.find(([, o]) => o?.method === 'POST');
-    expect(JSON.parse(String(post?.[1]?.body))).toEqual({ name: 'Nouvelle sélection' });
+    expect(JSON.parse(String(post?.[1]?.body))).toEqual({ name: 'New selection' });
   });
 });
 
@@ -123,14 +121,12 @@ describe('SelectionPage', () => {
       { method: 'PUT', path: '/selections/s1', body: detail },
     ]);
     renderApp('/selections/s1');
-    expect(
-      await screen.findByText(/brouillon : ne peut pas être joué/, {}, LAZY),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/2 de ses quiz ne sont pas partagés/)).toBeInTheDocument();
+    expect(await screen.findByText(/draft: cannot be played/, {}, LAZY)).toBeInTheDocument();
+    expect(screen.getByText(/2 of its quizzes are not shared/)).toBeInTheDocument();
     // As the quiz editor's steps: the arrows show once the line is selected.
-    expect(screen.queryByRole('button', { name: 'Monter « Histoire »' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Move “Histoire” up' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /^Histoire/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Monter « Histoire »' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Move “Histoire” up' }));
     await waitFor(() =>
       expect(fetchMock.mock.calls.some(([, o]) => o?.method === 'PUT')).toBe(true),
     );
@@ -138,12 +134,12 @@ describe('SelectionPage', () => {
     expect(
       JSON.parse(String(put?.[1]?.body)).items.map((i: { quizId: string }) => i.quizId),
     ).toEqual(['q2', 'q1']);
-    expect(screen.getByText(/Aucun lancement gardé/)).toBeInTheDocument();
+    expect(screen.getByText(/No launch kept/)).toBeInTheDocument();
     // A line does not open its quiz: its ⋮ does, or takes it out of the selection.
     expect(screen.queryByRole('link', { name: 'Géographie' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Plus pour « Géographie »' }));
-    expect(screen.getByRole('button', { name: /Ouvrir le quiz/ })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Retirer de la sélection/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'More for “Géographie”' }));
+    expect(screen.getByRole('button', { name: /Open the quiz/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Remove from the selection/ }));
     await waitFor(() =>
       expect(fetchMock.mock.calls.filter(([, o]) => o?.method === 'PUT')).toHaveLength(2),
     );
@@ -171,9 +167,9 @@ describe('SelectionPage', () => {
       { method: 'GET', path: '/selections/copy/launches', body: [] },
     ]);
     const { router } = renderApp('/selections/s1');
-    expect(await screen.findByText(/Sélection de Alice/, {}, LAZY)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Monter/ })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Créer une sélection\s+à partir/ }));
+    expect(await screen.findByText(/Alice’s selection/, {}, LAZY)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Move .* up/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Create a selection\s+from/ }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/selections/copy'));
     expect(
       fetchMock.mock.calls.some(

@@ -13,8 +13,8 @@ describe('DemoBanner', () => {
     configureDemo({ user: 'demo_user' });
     const first = renderApp('/');
     const banner = await screen.findByRole('note');
-    expect(banner).toHaveTextContent(/démo/i);
-    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+    expect(banner).toHaveTextContent(/demo/i);
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('note')).toBeNull();
     first.unmount();
 

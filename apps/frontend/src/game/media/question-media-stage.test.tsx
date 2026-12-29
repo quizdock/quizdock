@@ -58,7 +58,7 @@ describe('QuestionMediaStage', () => {
     render(<QuestionMediaStage media={sound} mode="still" />);
     await act(async () => undefined);
     expect(play).not.toHaveBeenCalled();
-    expect(screen.getByRole('img', { name: /Forme d’onde/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Waveform/ })).toBeInTheDocument();
   });
 
   it('a refused video plays muted and says so, with a way to turn the sound on', async () => {
@@ -66,11 +66,11 @@ describe('QuestionMediaStage', () => {
       throw refused();
     });
     render(<QuestionMediaStage media={video} mode="play" />);
-    expect(await screen.findByRole('alert')).toHaveTextContent(/sans le son/);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/without audio/);
     const el = document.querySelector('video') as HTMLVideoElement;
     expect(el.muted).toBe(true);
     expect(play).toHaveBeenCalledTimes(2); // muted retry
-    fireEvent.click(screen.getByRole('button', { name: /Activer le son/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Turn audio on/ }));
     await waitFor(() => expect(el.muted).toBe(false));
   });
 
@@ -79,8 +79,8 @@ describe('QuestionMediaStage', () => {
       throw refused();
     });
     render(<QuestionMediaStage media={sound} mode="play" />);
-    expect(await screen.findByRole('alert')).toHaveTextContent(/Son bloqué/);
-    expect(screen.getByRole('button', { name: /Activer le son/ })).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Audio blocked/);
+    expect(screen.getByRole('button', { name: /Turn audio on/ })).toBeInTheDocument();
   });
 
   it('after an interruption, resumes a second before where it was', async () => {
@@ -193,13 +193,13 @@ describe('QuestionMediaStage', () => {
   it('draws the waveform at the size the author picked', async () => {
     const large = { ...sound, audio: { ...sound.audio!, size: 'L' as const } };
     render(<QuestionMediaStage media={large} mode="still" />);
-    expect(screen.getByRole('img', { name: /Forme d’onde/ })).toHaveClass('h-[5em]');
+    expect(screen.getByRole('img', { name: /Waveform/ })).toHaveClass('h-[5em]');
   });
   it('a hidden waveform: the sound plays, nothing is drawn — except on the console', async () => {
     const hidden = { ...sound, audio: { ...sound.audio!, size: 'hidden' as const } };
     const { unmount } = render(<QuestionMediaStage media={hidden} mode="play" />);
     await waitFor(() => expect(play).toHaveBeenCalled());
-    expect(screen.queryByRole('img', { name: /Forme d’onde/ })).toBeNull();
+    expect(screen.queryByRole('img', { name: /Waveform/ })).toBeNull();
     unmount();
 
     render(
@@ -209,11 +209,11 @@ describe('QuestionMediaStage', () => {
         follow={{ questionIndex: 0, t: 0, playing: false, receivedAt: performance.now() }}
       />,
     );
-    expect(screen.queryByRole('img', { name: /Forme d’onde/ })).toBeNull();
+    expect(screen.queryByRole('img', { name: /Waveform/ })).toBeNull();
     cleanup();
 
     render(<QuestionMediaStage media={hidden} mode="still" showHiddenWaveform />);
-    expect(screen.getByRole('img', { name: /Forme d’onde/ })).toHaveClass('h-[2.5em]');
+    expect(screen.getByRole('img', { name: /Waveform/ })).toHaveClass('h-[2.5em]');
   });
   it('the projection says where it is in the sound, for the other screens', async () => {
     const onPosition = vi.fn();
@@ -234,7 +234,7 @@ describe('QuestionMediaStage', () => {
     );
     await act(async () => undefined);
     expect(play).not.toHaveBeenCalled();
-    expect(screen.getByRole('img', { name: /Forme d’onde/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Waveform/ })).toBeInTheDocument();
   });
   it('a device that starts late jumps to where the projection is', async () => {
     render(

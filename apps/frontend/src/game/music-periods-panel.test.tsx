@@ -73,43 +73,43 @@ describe('the music by period (SPECIFICATIONS-MEDIA §9.3)', () => {
 
   it('offers *like* only the periods with a sound of their own', () => {
     setup(followed());
-    const reveal = screen.getByRole('combobox', { name: 'Musique de Révélation et classement' });
+    const reveal = screen.getByRole('combobox', { name: 'Music of Reveal and standings' });
     const likes = [...reveal.querySelectorAll('option')].map((o) => o.value);
     expect(likes).toEqual(['', 'library', 'like:answers']);
   });
 
   it('sends a row change as a patch of its period', () => {
     const onChange = setup(followed());
-    fireEvent.change(screen.getByRole('combobox', { name: 'Musique de Slide' }), {
+    fireEvent.change(screen.getByRole('combobox', { name: 'Music of Slide' }), {
       target: { value: 'like:answers' },
     });
     expect(onChange).toHaveBeenCalledWith({
       music: { periods: { slide: { kind: 'like', like: 'answers' } } },
     });
-    fireEvent.click(screen.getAllByRole('checkbox', { name: 'Repartir du début' })[0]);
+    fireEvent.click(screen.getAllByRole('checkbox', { name: 'Restart from the beginning' })[0]);
     expect(onChange).toHaveBeenLastCalledWith({ music: { periods: { lobby: { restart: true } } } });
   });
 
   it('asks before taking a followed sound away, and sends nothing on cancel', () => {
     const onChange = setup(followed());
-    const answers = screen.getByRole('combobox', { name: 'Musique de Réponses' });
+    const answers = screen.getByRole('combobox', { name: 'Music of Answers' });
     fireEvent.change(answers, { target: { value: '' } });
     expect(onChange).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert').textContent).toContain('Salon, Podium');
-    fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
+    expect(screen.getByRole('alert').textContent).toContain('Lobby, Podium');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('alert')).toBeNull();
     expect(onChange).not.toHaveBeenCalled();
 
     fireEvent.change(answers, { target: { value: '' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Retirer quand même' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove anyway' }));
     expect(onChange).toHaveBeenCalledWith({ music: { periods: { answers: { kind: 'none' } } } });
   });
 
   it('says the music is off under a step’s own sound at 0, and sets that level', () => {
     const onChange = setup(followed());
-    expect(screen.getByText('coupée')).toBeTruthy();
+    expect(screen.getByText('off')).toBeTruthy();
     fireEvent.change(
-      screen.getByRole('slider', { name: 'Sous le son d’une question ou d’une slide' }),
+      screen.getByRole('slider', { name: 'Under a question’s or a slide’s own sound' }),
       { target: { value: '30' } },
     );
     expect(onChange).toHaveBeenCalledWith({ musicUnderStep: 0.3 });

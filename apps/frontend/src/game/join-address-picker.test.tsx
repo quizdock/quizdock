@@ -35,7 +35,7 @@ describe('JoinAddressPicker', () => {
         `http://192.168.1.103${window.location.port ? `:${window.location.port}` : ''}`,
       ),
     );
-    const select = (await screen.findByLabelText('Adresse pour rejoindre')) as HTMLSelectElement;
+    const select = (await screen.findByLabelText('Invitation address')) as HTMLSelectElement;
     const port = window.location.port ? `:${window.location.port}` : '';
     expect([...select.options].map((o) => o.value)).toEqual([
       `http://192.168.1.103${port}`,
@@ -61,7 +61,7 @@ describe('JoinAddressPicker', () => {
       port: '',
     });
     const onChange = renderPicker('https://quiz.example.org');
-    await screen.findByLabelText('Adresse pour rejoindre');
+    await screen.findByLabelText('Invitation address');
     await new Promise((r) => setTimeout(r, 50));
     expect(onChange).not.toHaveBeenCalled();
   });
@@ -81,12 +81,12 @@ describe('JoinAddressPicker', () => {
   it('lets the host type any address and remembers the session’s choice', async () => {
     mockApi([{ method: 'GET', path: '/games/join-addresses', body: { publicUrl: null, lan: [] } }]);
     const onChange = renderPicker('http://quiz.example.org');
-    const select = (await screen.findByLabelText('Adresse pour rejoindre')) as HTMLSelectElement;
+    const select = (await screen.findByLabelText('Invitation address')) as HTMLSelectElement;
     expect(select.value).toBe('__custom__'); // not among the candidates → custom
-    fireEvent.change(screen.getByLabelText('Autre adresse…'), {
+    fireEvent.change(screen.getByLabelText('Other address…'), {
       target: { value: '10.0.0.7:18081' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Appliquer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
     expect(onChange).toHaveBeenCalledWith('10.0.0.7:18081');
     await waitFor(() =>
       expect(localStorage.getItem('live.joinBaseUrl')).toBe('http://quiz.example.org'),
@@ -106,7 +106,7 @@ describe('JoinAddressPicker', () => {
     first.unmount();
     // The host chose this page's address meanwhile; the picker opens again.
     const again = renderPicker(window.location.origin, vi.fn(), '424242');
-    await screen.findByLabelText('Adresse pour rejoindre');
+    await screen.findByLabelText('Invitation address');
     await new Promise((r) => setTimeout(r, 20));
     expect(again).not.toHaveBeenCalled();
   });

@@ -128,7 +128,7 @@ describe('ScreenPage (projection)', () => {
       connectionLost: true,
     });
     renderApp('/session/482913/projection');
-    expect(await screen.findByRole('status')).toHaveTextContent('Connexion perdue');
+    expect(await screen.findByRole('status')).toHaveTextContent('Connection lost');
   });
 
   it('never draws the podium on the last question’s background (audit F15)', async () => {
@@ -162,8 +162,8 @@ describe('ScreenPage: the branding hooks (lot 5)', () => {
       question: {
         ...(withBackground as object),
         interaction: interactionOf('single_choice', [
-          { id: 'a', text: 'Oui', color: 'red', shape: 'triangle' },
-          { id: 'b', text: 'Non', color: 'blue', shape: 'diamond' },
+          { id: 'a', text: 'Yes', color: 'red', shape: 'triangle' },
+          { id: 'b', text: 'No', color: 'blue', shape: 'diamond' },
         ]),
         startedAt: now - 2_000,
         endsAt: now + 18_000,
@@ -175,7 +175,7 @@ describe('ScreenPage: the branding hooks (lot 5)', () => {
     expect($('.qd-screen[data-state="ANSWERING"]')).not.toBeNull();
     expect($('.qd-timer[data-tone="ok"]')).not.toBeNull();
     expect($('.qd-prompt')).toHaveTextContent('Sur fond ?');
-    expect($('.qd-answers .qd-answer[data-color="red"]')).toHaveTextContent('Oui');
+    expect($('.qd-answers .qd-answer[data-color="red"]')).toHaveTextContent('Yes');
   });
 
   it('a question’s picture sits where its author placed it, and the count goes up to the top band', async () => {
@@ -321,8 +321,8 @@ describe('ScreenPage: the branding hooks (lot 5)', () => {
     hookState.value = view({ state: GameState.Lobby });
     renderApp('/session/482913/projection');
     expect(await screen.findByText('482913')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Couper le son' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Rétablir le son' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Mute' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Turn audio on' })).toBeNull();
   });
 
   it('the lobby: how to join, and who is in', async () => {
