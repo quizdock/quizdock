@@ -26,7 +26,8 @@ body = """
     > - **{{ commit.breaking_description | replace(from="\n", to=" ") | trim | upper_first }}**
     {%- endfor %}
 {% endif %}\
-{% for group, commits in commits | group_by(attribute="group") %}
+{% for group, commits in commits | group_by(attribute="group") %}\
+    {% if group == "Translations" %}{% continue %}{% endif %}
     ### {{ group | upper_first }}
     {% for commit in commits %}
         - {{ commit.message | upper_first }}{% if commit.scope %} *({{ commit.scope }})*{% endif %}
@@ -34,9 +35,18 @@ body = """
 {% endfor %}
 {% if commits | length > 0 %}\
     ### Contributors
-    {% for name in commits | map(attribute="author.name") | unique %}
-        - {{ name }}
-    {%- endfor %}
+    {% set_global seen = [] %}\
+    {% for author in commits | map(attribute="author.name") | unique %}\
+        {% set name = author | replace(from="François", to="Francois") | replace(from="CHAUSSIN", to="Chaussin") %}\
+        {% if name in seen %}{% continue %}{% endif %}\
+        {% set_global seen = seen | concat(with=name) %}\
+        {% set_global langs = [] %}\
+        {% for c in commits | filter(attribute="group", value="Translations") | filter(attribute="author.name", value=author) %}\
+            {% set lang = c.message | trim_start_matches(pat="add ") | trim_start_matches(pat="update ") | trim_end_matches(pat=" translation") %}\
+            {% if lang not in langs %}{% set_global langs = langs | concat(with=lang) %}{% endif %}\
+        {% endfor %}
+        - {{ name }}{% if langs and name != "Francois Chaussin" %} ({{ langs | join(sep=", ") }}){% endif %}\
+    {% endfor %}
 {% endif %}\n
 """
 trim = true
@@ -59,6 +69,10 @@ commit_parsers = [
   { message = "^revert", group = "Reverts" },
   { message = "^chore\\(release\\)", skip = true },
   { message = "^chore\\(deps\\)", group = "Dependencies" },
+  # Translators work on Weblate, each commit in their name: they stand among the contributors,
+  # with their language. Weblate's own housekeeping is not a translation.
+  { message = "^chore\\(l10n\\): update translation files", skip = true },
+  { message = "^chore\\(l10n\\): (add|update) .+ translation", group = "Translations" },
   { message = "^chore", skip = true },
   { message = "^ci", skip = true },
   { message = "^test", skip = true },
