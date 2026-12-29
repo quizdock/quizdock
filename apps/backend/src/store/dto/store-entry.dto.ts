@@ -37,6 +37,11 @@ export const storeDetailsSchema = z.object({
 export const storeEntrySchema = z.object({
   /** ULID of the template: names the entry and its folder, stable across a re-share. */
   id: z.string(),
+  /**
+   * The quiz's id in the community store (`github.com/quizdock/discover-japan`), for one shipped with
+   * the application: the same quiz as the one published there. Null for a host's.
+   */
+  canonicalId: z.string().nullable(),
   title: z.string(),
   description: z.string().nullable(),
   language: z.string(),
@@ -65,7 +70,7 @@ export const storeEntrySchema = z.object({
 export class StoreEntryDto extends createZodDto(storeEntrySchema) {}
 
 const installedQuizSchema = z.object({
-  /** The store's quiz: `local:<id>`, or `community:<key>`. */
+  /** The store's quiz: its id in the community store, shipped or not, or `local:<id>`. */
   source: z.string(),
   /** The caller's quiz: the last copy they installed of it, or the one they published. */
   quizId: z.string(),
@@ -73,7 +78,8 @@ const installedQuizSchema = z.object({
   own: z.boolean(),
   /**
    * The version it was installed at, to compare with the one the store holds: a community quiz's
-   * `version`, a local one's `revision`. Null when not known, or for one's own quiz.
+   * `version` (a SHA-256), a local or shipped one's `revision`. Null when not known, or for one's
+   * own quiz.
    */
   version: z.string().nullable(),
 });

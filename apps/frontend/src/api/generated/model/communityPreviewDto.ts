@@ -49,6 +49,12 @@ export interface CommunityPreviewDto {
      */
   size: number;
   version: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     * @nullable
+     */
+  revision: number | null;
   picture: boolean;
   /** @nullable */
   likes?: CommunityPreviewDtoLikes;

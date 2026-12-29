@@ -80,7 +80,7 @@ The key cardinalities:
 | `domain` | text | nullable | Its category, a code of `QUIZ_DOMAINS`; a value not in the list is kept, and shown as `other` |
 | `audience`, `difficulty` | text | nullable | Codes of `QUIZ_AUDIENCES` and `QUIZ_DIFFICULTIES` |
 | `community_at`, `community_sha256` | timestamptz, text | nullable | When its last file for the community store was made, and the fingerprint of what it held; null once withdrawn |
-| `store_source` | text | nullable | The store's quiz it was installed from (`local:<id>`, `community:<key>`), read by `GET /store/installed` for its owner alone; never exported. Null for any other quiz |
+| `store_source` | text | nullable | The store's quiz it was installed from (its id in the community store, `github.com/alice/world-capitals`, or `local:<id>`), read by `GET /store/installed` for its owner alone; never exported. Null for any other quiz |
 | `store_version` | text | nullable | The version it was installed at: a community quiz's SHA-256, a local one's `revision` |
 | `created_at` | timestamptz | NN, DEF now() | |
 | `updated_at` | timestamptz | NN | |

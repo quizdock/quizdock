@@ -42,7 +42,7 @@ import { useStoredChoice } from '@/lib/use-stored-choice';
 import { useStoredView } from '@/lib/use-stored-view';
 import { cn } from '@/lib/utils';
 import { VariablesContext } from '@/lib/variables';
-import type { CommunityCatalogueDtoEntriesItem, StoreEntryDto } from '../api/generated/model';
+import type { StoreEntryDto } from '../api/generated/model';
 import { useStoreControllerList, useStoreControllerTake } from '../api/generated/store/store';
 import {
   useCommunityControllerList,
@@ -57,21 +57,14 @@ import { QuizPicture } from '@/components/quiz-picture';
 import { QuizzesHeader } from '@/components/quizzes-header';
 import { EmptyState } from '@/components/ui/empty-state';
 import { CommunityPicture } from './community-picture';
-import {
-  communityOrigin,
-  DownloadBar,
-  localOrigin,
-  type Origin,
-  originOf,
-  ORIGINS,
-} from './community-origin';
+import { DownloadBar, type Origin, originOf, ORIGINS } from './community-origin';
 import { PublishFromList } from './publish-from-list';
+import { catalogueOf, type CatalogueItem } from './store-catalogue';
 import {
   InstallLabel,
   OpenInstalled,
   type Standing,
   standingOf,
-  type StoreSource,
   useAfterInstall,
   useInstalled,
   useUpdateInstalled,
@@ -81,8 +74,6 @@ const PAGE_SIZE = 20;
 /** The language filter's first choice: no language tag reads so. */
 const ALL_LANGUAGES = '*';
 
-type CommunityEntry = CommunityCatalogueDtoEntriesItem;
-
 const FILTERS = ['language', 'category', 'difficulty', 'audience', 'origin'] as const;
 type Filter = (typeof FILTERS)[number];
 /** The value each filter is set to; '' for all. */
@@ -90,19 +81,15 @@ type Wanted = Record<Filter, string>;
 const NO_TERMS = { category: '', difficulty: '', audience: '', origin: '' };
 
 /** What each filter reads on a quiz; a category not in the list counts as the catch-all. */
-const READ: Record<Filter, (i: Item) => string | null> = {
-  language: ({ entry }) => entry.language,
-  category: ({ entry }) => domainOf(entry.domain),
-  difficulty: ({ entry }) => difficultyOf(entry.difficulty),
-  audience: ({ entry }) => audienceOf(entry.audience),
-  origin: ({ origin }) => origin,
+const READ: Record<Filter, (i: CatalogueItem) => (string | null)[]> = {
+  language: ({ entry }) => [entry.language],
+  category: ({ entry }) => [domainOf(entry.domain)],
+  difficulty: ({ entry }) => [difficultyOf(entry.difficulty)],
+  audience: ({ entry }) => [audienceOf(entry.audience)],
+  // A shipped quiz shown as the project publishes it is found under both.
+  origin: ({ origins }) => origins,
 };
 
-/** A quiz of the store, from this instance or from the community store, as the list sorts it. */
-type Item = { key: StoreSource; origin: Origin; date: string | null } & (
-  | { kind: 'local'; entry: StoreEntryDto }
-  | { kind: 'community'; entry: CommunityEntry }
-);
 const ORIGIN_ICON: Record<Origin, LucideIcon> = {
   builtin: Package,
   here: House,
@@ -132,12 +119,12 @@ export function TemplatesPage() {
   const [failed, setFailed] = useState<Record<string, string>>({});
 
   const update = useUpdateInstalled();
-  const copy = (item: Item, another: boolean) =>
+  const copy = (item: CatalogueItem, another: boolean) =>
     item.kind === 'local'
       ? take.mutateAsync({ id: item.entry.id, params: another ? { another: 'true' } : undefined })
       : download.mutateAsync({ data: { key: item.entry.key, another } });
   /** Installs a quiz, or brings the copy already there to the store's version. */
-  const onTake = async (item: Item, { installed: mine, newer }: Standing) => {
+  const onTake = async (item: CatalogueItem, { installed: mine, newer }: Standing) => {
     setTaking(item.key);
     setFailed((all) => {
       const rest = { ...all };
@@ -180,25 +167,7 @@ export function TemplatesPage() {
     () => (community ? (remote.data?.data.entries ?? []) : []),
     [community, remote.data],
   );
-  const items = useMemo<Item[]>(
-    () => [
-      ...local.map((entry) => ({
-        kind: 'local' as const,
-        key: `local:${entry.id}` as const,
-        entry,
-        origin: localOrigin(entry),
-        date: entry.sharedAt,
-      })),
-      ...fromCommunity.map((entry) => ({
-        kind: 'community' as const,
-        key: `community:${entry.key}` as const,
-        entry,
-        origin: communityOrigin(entry),
-        date: entry.updatedAt,
-      })),
-    ],
-    [local, fromCommunity],
-  );
+  const items = useMemo(() => catalogueOf(local, fromCommunity), [local, fromCommunity]);
   const names = useStoreTerms();
   const languages = useMemo(() => new Set(items.map((i) => i.entry.language)), [items]);
   // The one last chosen, else the host's own when some quiz speaks it, else all of them.
@@ -227,8 +196,8 @@ export function TemplatesPage() {
         )
       );
     });
-    const kept = (i: Item, but?: Filter) =>
-      FILTERS.every((f) => f === but || !wanted[f] || READ[f](i) === wanted[f]);
+    const kept = (i: CatalogueItem, but?: Filter) =>
+      FILTERS.every((f) => f === but || !wanted[f] || READ[f](i).includes(wanted[f]));
     const sorted = found.filter((i) => kept(i));
     if (sort === 'title')
       sorted.sort((a, b) => a.entry.title.localeCompare(b.entry.title, i18n.language));
@@ -239,13 +208,13 @@ export function TemplatesPage() {
     return {
       shown: sorted,
       countOf: (filter: Filter, code: string) =>
-        found.filter((i) => kept(i, filter) && READ[filter](i) === code).length,
+        found.filter((i) => kept(i, filter) && READ[filter](i).includes(code)).length,
     };
   }, [items, search, wanted, names, sort, i18n.language]);
   // Each filter's choices: the values some quiz has, whatever the other filters leave of them.
   const filters = useMemo(() => {
     const some = (f: Filter, all: { code: string; name: string }[]) =>
-      all.filter((o) => items.some((i) => READ[f](i) === o.code));
+      all.filter((o) => items.some((i) => READ[f](i).includes(o.code)));
     return [
       {
         id: 'language' as const,
@@ -443,7 +412,8 @@ export function TemplatesPage() {
         {visible.map((item) => {
           const isLocal = item.kind === 'local';
           const from = isLocal ? null : originOf(item.entry);
-          const OriginIcon = ORIGIN_ICON[item.origin];
+          const origin = item.origins[0];
+          const OriginIcon = ORIGIN_ICON[origin];
           const size = isLocal ? '' : bytes(item.entry.size);
           // As a quiz's card in My quizzes: the whole card hovers, its title's link covers
           // it, the action above it its own button.
@@ -473,7 +443,7 @@ export function TemplatesPage() {
             >
               <OriginIcon aria-hidden className="size-3 shrink-0" />
               <span className="truncate">
-                {item.origin === 'community' ? from!.label : t(`origin.${item.origin}`)}
+                {origin === 'community' ? from!.label : t(`origin.${origin}`)}
               </span>
             </span>
           );
@@ -490,10 +460,7 @@ export function TemplatesPage() {
               </span>
             </span>
           );
-          const standing = standingOf(
-            installed(item.key),
-            item.kind === 'local' ? String(item.entry.revision) : item.entry.version,
-          );
+          const standing = standingOf(installed(item.source), item.entry);
           const action = isHost ? (
             <TakeAction
               standing={standing}

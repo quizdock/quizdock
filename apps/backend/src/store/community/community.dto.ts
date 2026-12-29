@@ -4,6 +4,7 @@ import { storeDetailsSchema } from '../dto/store-entry.dto';
 import { storePreviewSchema } from '../dto/store-preview.dto';
 export const communityEntrySchema = z.object({
   key: z.string(),
+  /** The quiz's own id (`github.com/alice/world-capitals`), the same in every store. */
   id: z.string(),
   title: z.string(),
   description: z.string().nullable(),
@@ -21,6 +22,8 @@ export const communityEntrySchema = z.object({
   size: z.number().int(),
   /** Which version of the quiz this is: another one once its author publishes again. */
   version: z.string(),
+  /** Its number, when the store says it: comparable with a shipped quiz's `revision`. */
+  revision: z.number().int().nullable(),
   /** Whether its author published a picture of it, served by `…/picture`. */
   picture: z.boolean(),
   /** Its likes, one's own included; null when its store counts none. */

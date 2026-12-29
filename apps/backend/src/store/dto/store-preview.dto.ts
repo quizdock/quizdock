@@ -11,6 +11,8 @@ import { storeDetailsSchema } from './store-entry.dto';
  */
 export const storePreviewSchema = z.object({
   id: z.string(),
+  /** Its id in the community store, for a quiz shipped with the application. */
+  canonicalId: z.string().nullable(),
   title: z.string(),
   description: z.string().nullable(),
   language: z.string(),

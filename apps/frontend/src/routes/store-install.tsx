@@ -17,11 +17,8 @@ import { ApiError } from '../api/http';
 import { useRole } from '../auth/use-role';
 import { PublishFromList } from './publish-from-list';
 
-/** A quiz of the store, as the copies made of it name it: `local:<id>`, `community:<key>`. */
-export type StoreSource = `${'local' | 'community'}:${string}`;
-
 /** What the host has of the store already: the copies they installed, the quizzes they published. */
-export function useInstalled(): (source: StoreSource) => InstalledQuizDto | undefined {
+export function useInstalled(): (source: string) => InstalledQuizDto | undefined {
   const { isHost } = useRole();
   const { data } = useStoreControllerInstalled({ query: { enabled: isHost } });
   const quizzes = isHost && data?.status === 200 ? data.data : [];
@@ -34,9 +31,29 @@ export interface Standing {
   newer: boolean;
 }
 
-/** `version`: the one the store holds. */
-export function standingOf(installed: InstalledQuizDto | undefined, version: string): Standing {
-  return { installed, newer: !!installed?.version && installed.version !== version };
+/** The version of a quiz the store holds: a community quiz's file, a local or shipped one's number. */
+export interface HeldVersion {
+  /** A community quiz's SHA-256. */
+  version?: string;
+  revision?: number | null;
+}
+
+/**
+ * Installed at a version, against the one the store holds now. One quiz may be installed as
+ * shipped, by its number, and be shown from the community store, by its file: only what can be
+ * compared makes a newer one.
+ */
+export function standingOf(
+  installed: InstalledQuizDto | undefined,
+  { version, revision }: HeldVersion,
+): Standing {
+  const at = installed?.version;
+  if (!at) return { installed, newer: false };
+  const newer = /^\d+$/.test(at)
+    ? // A shipped quiz goes forward only: an older community one is no update.
+      revision != null && (version ? revision > Number(at) : revision !== Number(at))
+    : version !== undefined && version !== at;
+  return { installed, newer };
 }
 
 /**
@@ -131,7 +148,7 @@ export function InstallLabel({ busy, newer = false }: { busy: boolean; newer?: b
  */
 export function StoreInstall({
   source,
-  version,
+  held,
   size,
   busy,
   disabled = false,
@@ -139,9 +156,10 @@ export function StoreInstall({
   onInstall,
   onUpdate,
 }: {
-  source: StoreSource;
+  /** The quiz's identity (`store-catalogue.ts`). */
+  source: string;
   /** The version the store holds. */
-  version: string;
+  held: HeldVersion;
   /** What there is to download, as shown; none for a quiz of this instance. */
   size?: string;
   busy: boolean;
@@ -153,7 +171,7 @@ export function StoreInstall({
 }) {
   const { t } = useTranslation(['store', 'editor']);
   const [publishing, setPublishing] = useState(false);
-  const { installed, newer } = standingOf(useInstalled()(source), version);
+  const { installed, newer } = standingOf(useInstalled()(source), held);
   if (busy && waiting) return <span className="w-72 max-w-full">{waiting}</span>;
   const off = busy || disabled;
   const note = newer

@@ -413,7 +413,7 @@ describe('CommunityService', () => {
       },
       {
         ready: true,
-        store: { source: `community:${entry.key}`, version: entry.version },
+        store: { source: entry.id, version: entry.version },
         another: false,
       },
     );
@@ -518,7 +518,7 @@ describe('CommunityService', () => {
         },
         {
           ready: true,
-          store: { source: `community:${entry.key}`, version: entry.version },
+          store: { source: entry.id, version: entry.version },
           another: false,
         },
       );

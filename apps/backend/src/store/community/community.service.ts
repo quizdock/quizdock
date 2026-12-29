@@ -106,6 +106,8 @@ const indexSchema = z.object({
         size: z.number().int().positive(),
         // Any version: one this instance cannot read yet is left out alone, not its source.
         bundleVersion: z.number().int().min(1),
+        // Which publication of it, when its index says it: comparable with a shipped quiz's own.
+        revision: z.number().int().min(0).nullish(),
         title: short,
         description: z.string().max(4000).nullable().optional(),
         language: short,
@@ -284,6 +286,7 @@ export class CommunityService {
                     updatedAt: quiz.updatedAt ?? null,
                     size: quiz.size,
                     version: quiz.sha256,
+                    revision: quiz.revision ?? null,
                     picture: preview !== null,
                     // Each host's own view of them: `LikesService`.
                     likes: null,
@@ -352,6 +355,13 @@ export class CommunityService {
     for (const [key, { counter, id }] of this.snapshot?.entries ?? [])
       if (counter) found.set(key, { counter, quizId: id });
     return found;
+  }
+  /** The entry of a quiz by its id; null when no store has it, or none is read. */
+  async keyOf(quizId: string): Promise<string | null> {
+    if (!communityRegistries().length) return null;
+    await this.list();
+    for (const [key, { id }] of this.snapshot?.entries ?? []) if (id === quizId) return key;
+    return null;
   }
   private async entry(key: string): Promise<Entry> {
     if (!communityRegistries().length) throw new NotFoundException('community.disabled');
@@ -453,7 +463,7 @@ export class CommunityService {
     return this.portable.importBundle(
       ownerId,
       { buffer: bytes, mimetype: 'application/zip' },
-      { ready: true, store: { source: `community:${key}`, version: entry.sha256 }, another },
+      { ready: true, store: { source: entry.id, version: entry.sha256 }, another },
     );
   }
   async preview(key: string): Promise<CommunityPreviewDto> {

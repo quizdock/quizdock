@@ -174,14 +174,14 @@ describe('Importing the same file again (integration)', () => {
       new InstalledService(
         prisma,
         portable,
-        { take } as unknown as StoreService,
-        { take } as unknown as CommunityService,
+        { take, shippedEntry: async () => null } as unknown as StoreService,
+        { take, keyOf: async (id: string) => `key of ${id}` } as unknown as CommunityService,
       );
     const installed = (id = ownerId) => service().list(id);
 
     it('the copy, whatever its owner makes of it, until it is archived or deleted', async () => {
-      const copy = await portable.importBundle(ownerId, file(), from('community:a'));
-      const known = [{ source: 'community:a', quizId: copy.id, own: false, version: 'v1' }];
+      const copy = await portable.importBundle(ownerId, file(), from('forge.example/ada/a'));
+      const known = [{ source: 'forge.example/ada/a', quizId: copy.id, own: false, version: 'v1' }];
       expect(await installed()).toEqual(known);
       expect(await installed(otherId)).toEqual([]);
       // Asked for by name alone: no answer of the API carries it.
@@ -190,7 +190,7 @@ describe('Importing the same file again (integration)', () => {
       expect(await installed()).toEqual(known);
       // Nothing of it leaves with the quiz.
       const { zip } = await portable.exportZip(copy.id, ownerId);
-      expect(strFromU8(unzipSync(zip)['quiz.json'])).not.toContain('community:a');
+      expect(strFromU8(unzipSync(zip)['quiz.json'])).not.toContain('forge.example/ada/a');
       await prisma.quiz.update({ where: { id: copy.id }, data: { status: 'archived' } });
       expect(await installed()).toEqual([]);
       await prisma.quiz.update({ where: { id: copy.id }, data: { status: 'draft' } });
@@ -199,24 +199,30 @@ describe('Importing the same file again (integration)', () => {
     });
 
     it('the last of several copies, another one made on request alone', async () => {
-      const first = await portable.importBundle(ownerId, file(), from('community:a'));
-      expect((await portable.importBundle(ownerId, file(), from('community:a'))).id).toBe(first.id);
-      const second = await portable.importBundle(ownerId, file(), from('community:a', true));
+      const first = await portable.importBundle(ownerId, file(), from('forge.example/ada/a'));
+      expect((await portable.importBundle(ownerId, file(), from('forge.example/ada/a'))).id).toBe(
+        first.id,
+      );
+      const second = await portable.importBundle(
+        ownerId,
+        file(),
+        from('forge.example/ada/a', true),
+      );
       expect(second.id).not.toBe(first.id);
       expect(await installed()).toEqual([
-        { source: 'community:a', quizId: second.id, own: false, version: 'v1' },
+        { source: 'forge.example/ada/a', quizId: second.id, own: false, version: 'v1' },
       ]);
     });
 
     it('a copy made before, once installed again; the quiz they published, as their own', async () => {
       const before = await portable.importBundle(ownerId, file());
       expect(await installed()).toEqual([]);
-      const again = await portable.importBundle(ownerId, file(), from('community:a'));
+      const again = await portable.importBundle(ownerId, file(), from('forge.example/ada/a'));
       expect(again.id).toBe(before.id);
       const publicationId = '01M37GF1YBSEJAYWM6YWN0EX1K';
       await prisma.quiz.update({ where: { id: before.id }, data: { publicationId } });
       expect(await installed()).toEqual([
-        { source: 'community:a', quizId: before.id, own: false, version: 'v1' },
+        { source: 'forge.example/ada/a', quizId: before.id, own: false, version: 'v1' },
         { source: `local:${publicationId}`, quizId: before.id, own: true, version: null },
       ]);
     });
@@ -236,19 +242,23 @@ describe('Importing the same file again (integration)', () => {
       ),
       mimetype: 'application/zip',
     };
-    const takeNext = (source = 'community:a') =>
+    const takeNext = (source = 'forge.example/ada/a') =>
       jest.fn((owner: string, _key: string, another: boolean) =>
         portable.importBundle(owner, next, from(source, another, 'v2')),
       );
 
     it('an update puts the new version in the place of an untouched copy, the same quiz still', async () => {
-      const copy = await portable.importBundle(ownerId, file(), from('community:a'));
+      const copy = await portable.importBundle(ownerId, file(), from('forge.example/ada/a'));
       await prisma.quiz.update({ where: { id: copy.id }, data: { shared: true } });
       // One already there at the new version, untouched too: it is another quiz, left alone.
-      const other = await portable.importBundle(ownerId, next, from('community:b', false, 'v2'));
+      const other = await portable.importBundle(
+        ownerId,
+        next,
+        from('forge.example/ada/b', false, 'v2'),
+      );
       const take = takeNext();
       const updated = await service(take).update(ownerId, copy.id);
-      expect(take).toHaveBeenCalledWith(ownerId, 'a', true);
+      expect(take).toHaveBeenCalledWith(ownerId, 'key of forge.example/ada/a', true);
       expect(updated).toMatchObject({
         id: copy.id,
         title: 'Ports, again',
@@ -267,7 +277,7 @@ describe('Importing the same file again (integration)', () => {
     });
 
     it('never touches a copy its owner changed, one of another host, nor one a download fails for', async () => {
-      const copy = await portable.importBundle(ownerId, file(), from('community:a'));
+      const copy = await portable.importBundle(ownerId, file(), from('forge.example/ada/a'));
       const steps = () => prisma.step.count({ where: { quizId: copy.id } });
       const failing = jest.fn().mockRejectedValue(new Error('download failed'));
       await expect(service(failing).update(ownerId, copy.id)).rejects.toThrow('download failed');
@@ -281,12 +291,42 @@ describe('Importing the same file again (integration)', () => {
       expect(await count()).toBe(1);
     });
 
+    it('is updated from the community store when it has the quiz, else from the application', async () => {
+      const id = 'github.com/quizdock/ports';
+      const from = (community: string | null, shipped: string | null) => {
+        const store = { take: takeNext(id), shippedEntry: async () => shipped };
+        const online = { take: takeNext(id), keyOf: async () => community };
+        const updates = new InstalledService(
+          prisma,
+          portable,
+          store as unknown as StoreService,
+          online as unknown as CommunityService,
+        );
+        return { store, online, updates };
+      };
+      const copy = async () =>
+        portable.importBundle(ownerId, file(), {
+          store: { source: id, version: '3' },
+          another: true,
+        });
+      const both = from('key', 'entry');
+      await both.updates.update(ownerId, (await copy()).id);
+      expect(both.online.take).toHaveBeenCalledWith(ownerId, 'key', true);
+      expect(both.store.take).not.toHaveBeenCalled();
+      const offline = from(null, 'entry');
+      await offline.updates.update(ownerId, (await copy()).id);
+      expect(offline.store.take).toHaveBeenCalledWith(ownerId, 'entry', true);
+      await expect(from(null, null).updates.update(ownerId, (await copy()).id)).rejects.toThrow(
+        'store.entry_not_found',
+      );
+    });
+
     it('a copy put back to draft stays one; a new version unfinished makes a draft', async () => {
-      const copy = await portable.importBundle(ownerId, next, from('community:a'));
+      const copy = await portable.importBundle(ownerId, next, from('forge.example/ada/a'));
       expect(copy.status).toBe('ready');
       // `file()` holds an empty slide.
       const unfinished = jest.fn(() =>
-        portable.importBundle(ownerId, file(), from('community:a', true, 'v0')),
+        portable.importBundle(ownerId, file(), from('forge.example/ada/a', true, 'v0')),
       );
       expect((await service(unfinished).update(ownerId, copy.id)).status).toBe('draft');
       expect((await service(takeNext()).update(ownerId, copy.id)).status).toBe('draft');

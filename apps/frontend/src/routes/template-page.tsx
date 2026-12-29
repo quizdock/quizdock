@@ -25,6 +25,7 @@ import { getDemo } from '../config';
 import { nativeName } from '../i18n/languages';
 import { templateRoute } from '../router';
 import { QuizStepsPreview } from './quiz-steps-preview';
+import { sourceOfLocal } from './store-catalogue';
 import { StoreInstall, useAfterInstall, useUpdateInstalled } from './store-install';
 
 /**
@@ -130,8 +131,8 @@ function TemplateHeader({ template }: { template: StorePreviewDto }) {
         <div className="flex items-start gap-2">
           {isHost ? (
             <StoreInstall
-              source={`local:${template.id}`}
-              version={String(template.revision)}
+              source={sourceOfLocal(template)}
+              held={{ revision: template.revision }}
               busy={take.isPending || updating}
               onInstall={(another) => void onInstall(another)}
               onUpdate={({ quizId }) => void onUpdate(quizId)}

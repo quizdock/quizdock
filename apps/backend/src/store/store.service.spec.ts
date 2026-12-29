@@ -444,6 +444,47 @@ describe('StoreService', () => {
       }
     });
 
+    it('a first start cut short: the next one goes on, none twice nor taken for withdrawn', async () => {
+      // Stopped at the third one, its entry written, not yet said in samples.json.
+      const { service } = makeService();
+      const inner = service as unknown as { writeSample: (...a: unknown[]) => Promise<void> };
+      const write = inner.writeSample.bind(service);
+      let written = 0;
+      inner.writeSample = async (...args) => {
+        if (++written > 3) throw new Error('stopped');
+        return write(...args);
+      };
+      await expect(service.onModuleInit()).rejects.toThrow('stopped');
+      const seeded = join(dir, 'samples.json');
+      const said = JSON.parse(readFileSync(seeded, 'utf8')) as Record<string, unknown>;
+      delete said['discover-czechia'];
+      writeFileSync(seeded, JSON.stringify(said));
+
+      const again = makeService().service;
+      await again.onModuleInit();
+      const listed = await again.list();
+      expect(listed.map((e) => e.title).sort()).toEqual(SAMPLES);
+      expect(listed.filter((e) => !e.canonicalId)).toEqual([]);
+    });
+
+    it('are the quizzes published in the community store: one identity, kept by their copies', async () => {
+      const { service, portable } = makeService();
+      await service.onModuleInit();
+      const japan = (await service.list()).find((e) => e.title === 'Discover Japan')!;
+      expect(japan.canonicalId).toBe('github.com/quizdock/discover-japan');
+      expect((await service.preview(japan.id)).canonicalId).toBe(japan.canonicalId);
+      expect(await service.shippedEntry('github.com/quizdock/discover-japan')).toBe(japan.id);
+      expect(await service.shippedEntry('github.com/alice/discover-japan')).toBeNull();
+      await service.take(bob.id, japan.id);
+      expect((portable.importBundle as jest.Mock).mock.calls[0][2].store).toEqual({
+        source: 'github.com/quizdock/discover-japan',
+        version: String(japan.revision),
+      });
+      // A host's own has none.
+      const { id } = await service.share(alice, 'q1');
+      expect((await service.list()).find((e) => e.id === id)?.canonicalId).toBeNull();
+    });
+
     it('a catalogue of an earlier release: the samples updated in place, the new ones added, a withdrawn one left out', async () => {
       const old = {
         id: '01M37GF1YBSEJAYWM6YWN0EX1K',

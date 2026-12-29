@@ -94,6 +94,9 @@ export interface SettingPreset<T> {
   requires?: { key: 'AUTH_MODE'; value: string };
 }
 
+/** The QuizDock project's own account in the community store: its quizzes' ids start with it. */
+export const OFFICIAL_AUTHOR = 'github.com/quizdock';
+
 /** The community store QuizDock runs: what the administration turns on in one switch. */
 export const OFFICIAL_STORE_URL =
   'https://raw.githubusercontent.com/quizdock/quizdock-store/main/registry.json';

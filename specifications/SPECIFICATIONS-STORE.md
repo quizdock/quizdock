@@ -117,6 +117,15 @@ invalid quiz is annotated without blocking the others, and the zip from the rele
 - **The origin is a filter as the others**: *Built-in* (shipped with the application), *Local* (published by a host here),
   *Official* (the collections of `github.com/quizdock`), *Community* (any other source), each offered once some quiz
   has it. The card's label says the same, but for a community quiz, which names its forge and account.
+- **One identity per quiz**: its id in the community store, `<forge host>/<vendor>/<slug>`. A quiz shipped with the
+  application is the one the project publishes under `github.com/quizdock/<its folder>`: the store shows it **once**, as
+  published, its latest version, what that one does not say filled in from the shipped copy. The shipped one stands in
+  while the community store is off or does not answer, the same quiz still: installed from one, it is known from the
+  other. Only the project's own collection stands for a shipped quiz, whatever another store calls its own. A quiz two
+  stores offer shows once, the first store's. A quiz of the hosts here has no identity beyond the server (`local:<id>`).
+- **Which version is newer** is said only when it can be: a file against a file (its SHA-256), a number against a number
+  (`revision`, which an index may give). Installed as shipped and shown as published without its number: no *Update*
+  rather than a guess.
 - **One verb, *Install***, wherever a quiz comes from, on its card and on its page; the host stays in the store. Once
   installed, the button is *Open*, whatever the copy became; archived or deleted, it is *Install* again. Its page still
   offers *Another copy*. One's own quiz published here is *Open* from the start. What a copy was installed from, and
