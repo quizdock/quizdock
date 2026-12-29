@@ -50,7 +50,10 @@ export function LandingPage() {
 
 const FOOTER_LINK = 'text-link underline underline-offset-2';
 
-/** What is only to know, in one line: a demo's limits, the documentation, feedback, the version. */
+/**
+ * What is only to know, in one line: a demo's limits, the documentation, feedback, an invitation to
+ * star QuizDock on GitHub (gone when the operator points the feedback elsewhere), the version.
+ */
 function HomeFooter() {
   const { t, i18n } = useTranslation('auth');
   const [open, setOpen] = useState<'demo' | 'feedback' | null>(null);
@@ -61,9 +64,10 @@ function HomeFooter() {
     userAgent: typeof navigator === 'undefined' ? '' : navigator.userAgent,
   });
   const docs = docsLink(appConfig.feedbackUrl);
+  const star = starLink(appConfig.feedbackUrl);
   const close = () => setOpen(null);
   return (
-    <footer className="text-muted-foreground mt-auto flex w-full flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t pt-4 text-xs">
+    <footer className="text-muted-foreground mt-auto flex w-full flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t pt-4 text-xs leading-4">
       {demo ? (
         <button type="button" className={FOOTER_LINK} onClick={() => setOpen('demo')}>
           {t('landing.demoTitle')}
@@ -84,6 +88,20 @@ function HomeFooter() {
           {t('landing.feedback.label')}
         </button>
       ) : null}
+      {star ? (
+        <span className="inline-flex flex-wrap items-center justify-center gap-x-1">
+          {t('landing.feedback.star')}
+          <a
+            href={star}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(FOOTER_LINK, 'inline-flex items-center gap-1')}
+          >
+            <Star aria-hidden className="text-muted-foreground size-3.5" />
+            {t('landing.feedback.starLink')}
+          </a>
+        </span>
+      ) : null}
       <span>{t('landing.version', { name: APP_NAME, version: APP_VERSION })}</span>
       {demo && open === 'demo' ? (
         <SimpleDialog open title={t('landing.demoTitle')} onClose={close}>
@@ -102,12 +120,11 @@ function HomeFooter() {
 /**
  * An invitation to report a bug, suggest a feature, fix a translation or ask
  * a question — as GitHub forms filled in with the version, browser and
- * language —, and to star QuizDock on GitHub. The operator points it elsewhere,
+ * language. The operator points it elsewhere,
  * or hides it, with `APP_FEEDBACK_URL`.
  */
 function Feedback({ links }: { links: ReturnType<typeof feedbackLinks> }) {
   const { t } = useTranslation('auth');
-  const star = starLink(appConfig.feedbackUrl);
   return (
     <div className="text-foreground flex flex-col gap-3 text-left text-sm">
       <p className="text-muted-foreground">{t('landing.feedback.intro')}</p>
@@ -120,20 +137,6 @@ function Feedback({ links }: { links: ReturnType<typeof feedbackLinks> }) {
           </li>
         ))}
       </ul>
-      {star ? (
-        <p className="border-t pt-3">
-          {t('landing.feedback.star')}{' '}
-          <a
-            href={star}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={cn(FOOTER_LINK, 'inline-flex items-center gap-1')}
-          >
-            <Star aria-hidden className="size-3.5" />
-            {t('landing.feedback.starLink')}
-          </a>
-        </p>
-      ) : null}
     </div>
   );
 }
