@@ -195,8 +195,8 @@ export function DashboardPage() {
     if (creating) return;
     setCreating(true);
     create.mutate(
-      // No language: the server gives the instance's (#83).
-      { data: { title: t('newQuiz') } },
+      // In the host's language, as its first texts are.
+      { data: { title: t('newQuiz'), language: i18n.language } },
       {
         onSuccess: async (res) => {
           // A draft to start from: an intro slide and a first question (see `addStarter`).

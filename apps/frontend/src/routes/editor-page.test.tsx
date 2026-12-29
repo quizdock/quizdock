@@ -94,6 +94,14 @@ const LANGUAGE = /^Language/;
 const stepRow = (name: RegExp) =>
   screen.getAllByRole('button', { name }).find((b) => !b.hasAttribute('aria-label'))!;
 
+/** Types in the language field, then picks the first language found. */
+const pickLanguage = async (text: string) => {
+  fireEvent.change(await screen.findByRole('combobox', { name: 'Language' }), {
+    target: { value: text },
+  });
+  fireEvent.click(within(screen.getByRole('listbox')).getAllByRole('option')[0]);
+};
+
 describe('EditorPage', () => {
   const q = (id: string, prompt: string, orderIndex: number) => ({
     id,
@@ -404,25 +412,42 @@ describe('EditorPage', () => {
     await waitFor(() => expect(patches()).toContainEqual({ tags: [] }));
   });
 
-  it('sets the language of the quiz, offered by name with the instance language first (#83)', async () => {
+  it('sets the language of the quiz: any, by its own name or its code (#83)', async () => {
     const fetchMock = mockApi([
-      { method: 'GET', path: '/quizzes/q1', body: detail({ language: 'fr' }) },
+      { method: 'GET', path: '/quizzes/q1', body: detail({ language: 'br' }) },
       { method: 'PUT', path: '/quizzes/q1', body: detail() },
+      { method: 'GET', path: '/quizzes', body: [detail({ language: 'oc' })] },
     ]);
     renderApp('/quizzes/q1');
     await openSetting(LANGUAGE);
-    const select = await screen.findByLabelText('Language', { selector: 'select' });
-    const options = within(select).getAllByRole('option');
-    // Tests pin the UI to English: it is the instance's language, listed first.
-    expect(options[0]).toHaveTextContent('English');
-    expect(options.map((o) => (o as HTMLOptionElement).value)).toContain('zh-TW');
-
-    fireEvent.change(select, { target: { value: 'de' } });
+    const field = await screen.findByRole('combobox', { name: 'Language' });
+    expect(field).toHaveValue('Brezhoneg');
+    // The interface does not speak it: what stays in another language is said.
+    expect(screen.getByText(/does not speak this language \(Breton\)/)).toBeInTheDocument();
+    fireEvent.focus(field);
+    const shownLanguages = () => within(screen.getByRole('listbox')).getAllByRole('option');
+    // The quiz's, the host's, those of their quizzes, then every other.
+    await waitFor(() =>
+      expect(
+        shownLanguages()
+          .slice(0, 3)
+          .map((o) => o.textContent),
+      ).toEqual(['BrezhonegBreton', 'English', 'Occitan']),
+    );
+    const type = (text: string) => {
+      fireEvent.change(field, { target: { value: text } });
+      return shownLanguages().map((o) => o.textContent);
+    };
+    expect(type('한국')).toEqual(['한국어Korean']);
+    expect(type('korean')).toEqual(['한국어Korean']);
+    // One it does not list, by its code.
+    expect(type('tlh')).toHaveLength(1);
+    fireEvent.click(shownLanguages()[0]);
     await waitFor(() => {
       const bodies = fetchMock.mock.calls
         .filter(([url, opts]) => String(url).endsWith('/quizzes/q1') && opts?.method === 'PUT')
         .map(([, opts]) => JSON.parse(String(opts?.body)) as Record<string, unknown>);
-      expect(bodies).toContainEqual({ language: 'de' });
+      expect(bodies).toContainEqual({ language: 'tlh' });
     });
   });
 
@@ -440,9 +465,7 @@ describe('EditorPage', () => {
     fireEvent.change(title, { target: { value: 'Mon quiz révisé' } });
     // The language is changed on its own, then the title is saved.
     await openSetting(LANGUAGE);
-    fireEvent.change(screen.getByLabelText('Language', { selector: 'select' }), {
-      target: { value: 'de' },
-    });
+    await pickLanguage('Deutsch');
     await waitFor(() => expect(puts()).toContainEqual({ language: 'de' }));
     // Leaving the field saves it.
     fireEvent.blur(title);
@@ -555,9 +578,7 @@ describe('EditorPage', () => {
         request: ['PUT', '/quizzes/q1'],
         act: async () => {
           await openSetting(LANGUAGE);
-          fireEvent.change(await screen.findByLabelText('Language', { selector: 'select' }), {
-            target: { value: 'de' },
-          });
+          await pickLanguage('Deutsch');
         },
       },
       {

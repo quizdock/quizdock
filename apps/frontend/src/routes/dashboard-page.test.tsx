@@ -343,6 +343,13 @@ describe('DashboardPage', () => {
     });
     fireEvent.click(create);
     fireEvent.click(create); // a double click makes one quiz
+    // In the language of the host's screens, whatever the instance's.
+    await waitFor(() => {
+      const [, made] = fetchMock.mock.calls.find(
+        ([url, opts]) => String(url).endsWith('/quizzes') && opts?.method === 'POST',
+      )!;
+      expect(JSON.parse(String(made?.body))).toEqual({ title: 'New quiz', language: 'en' });
+    });
     const bodyOf = (suffix: string) => {
       const call = fetchMock.mock.calls.find(
         ([url, opts]) =>

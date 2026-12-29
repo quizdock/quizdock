@@ -37,7 +37,7 @@
     "sharingSummary_other": "{{license}} · {{count}} tags",
     "noLicense": "No licence",
     "languageLabel": "Language",
-    "languageHelp": "The language the quiz is written in. Hosts see it in the store, and the community store filters by it.",
+    "languageHelp": "The language the quiz is written in, any there is. The store is filtered by it.",
     "licenseLabel": "Licence",
     "licenseHelp": "The terms others may reuse the quiz under. Required to offer it to the store. You must hold the rights to its content and media.",
     "license": {
@@ -1004,5 +1004,9 @@
   },
   "stepTabs": {
     "noElement": "No element selected. Pick one on the timeline or in the preview."
+  },
+  "language": {
+    "none": "No language of that name. You can also type its code, such as “rcf”.",
+    "notSpoken": "QuizDock does not speak this language ({{language}}): the participants’ buttons stay in {{shown}}."
   }
 }

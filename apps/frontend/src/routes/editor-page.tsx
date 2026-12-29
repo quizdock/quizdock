@@ -49,7 +49,6 @@ import {
 } from 'lucide-react';
 import {
   MEDIA_TAIL_MAX_S,
-  QUIZ_LANGUAGES,
   QUIZ_LICENSES,
   QUIZ_MAX_TAGS,
   isQuizLicense,
@@ -64,6 +63,7 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { ArchiveQuizDialog } from '@/components/archive-quiz-dialog';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { LanguagePicker } from '@/components/language-picker';
 import { QuizStatusBadge } from '@/components/quiz-status-badge';
 import { MenuItem, MenuSeparator } from '@/components/ui/menu-item';
 import { Popover } from '@/components/ui/popover';
@@ -859,24 +859,10 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
                 description: t('settings.languageHelp'),
                 value: languageName(quiz.language, i18n.language),
                 content: (
-                  <label
-                    className="flex flex-wrap items-center gap-2 text-[1em]"
-                    title={t('settings.languageHelp')}
-                  >
-                    <span className="font-medium">{t('settings.languageLabel')}</span>
-                    <Select
-                      className="h-8 w-auto"
-                      value={quiz.language}
-                      disabled={update.isPending}
-                      onChange={(e) => void setLanguage(e.target.value)}
-                    >
-                      {languageOptions(quiz.language, i18n.language).map(({ code, name }) => (
-                        <option key={code} value={code}>
-                          {name}
-                        </option>
-                      ))}
-                    </Select>
-                  </label>
+                  <LanguagePicker
+                    value={quiz.language}
+                    onChange={(language) => void setLanguage(language)}
+                  />
                 ),
               },
               {
@@ -1759,17 +1745,6 @@ function MediaTailField({
       <span className="text-muted-foreground">{t('settings.seconds')}</span>
     </label>
   );
-}
-
-/**
- * The languages offered, by name: the instance's first, then the common ones,
- * plus the quiz's own when it is none of those (an imported quiz), so it is
- * shown rather than lost.
- */
-function languageOptions(current: string, uiLanguage: string) {
-  const codes = [...new Set<string>([uiLanguage, ...QUIZ_LANGUAGES, current])];
-  const [first, ...rest] = codes.map((code) => ({ code, name: languageName(code, uiLanguage) }));
-  return [first, ...rest.sort((a, b) => a.name.localeCompare(b.name, uiLanguage))];
 }
 
 /**
