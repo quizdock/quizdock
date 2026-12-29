@@ -1,0 +1,55 @@
+{
+  "title": "",
+  "intro": "",
+  "introCommunity": "",
+  "origin": {
+    "label": "",
+    "all": "",
+    "local": "",
+    "community": "",
+    "here": ""
+  },
+  "downloadCopy": "",
+  "downloading": "",
+  "downloadFailed": "",
+  "tryAgain": "",
+  "emptyTitle": "",
+  "empty": "",
+  "withdraw": "",
+  "questionCount": "",
+  "takeFailed": "",
+  "withdrawFailed": "",
+  "withdrawConfirm": {
+    "title": "",
+    "description": ""
+  },
+  "share": "",
+  "shareConfirm": {
+    "title": "",
+    "description": ""
+  },
+  "shared": "",
+  "shareFailed": "",
+  "search": "",
+  "sortBy": "",
+  "sortRecent": "",
+  "sortTitle": "",
+  "sortQuestions": "",
+  "templateCount": "",
+  "noMatch": "",
+  "sharedBy": "",
+  "backToCatalogue": "",
+  "slideCount": "",
+  "licence": "",
+  "takeNeedsHost": "",
+  "createFrom": "",
+  "unreadable": "",
+  "unreadableItem": "",
+  "unreadableManifest": "",
+  "more": "",
+  "community": {
+    "unavailable": "",
+    "source": "",
+    "report": ""
+  }
+}
