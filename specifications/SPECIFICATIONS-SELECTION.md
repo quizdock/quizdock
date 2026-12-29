@@ -45,8 +45,8 @@ Status: **delivered** in v0.16.0.
     the other hosts will not see;
   - a selection **created from** a shared one refers to the same quizzes, copying none; whoever wants results keeps
     their own copy of the quiz they need;
-  - **beyond the instance** (a bundle, the template catalogue, the store), where everything travels as a copy, is
-    outside this brief.
+  - **beyond the instance** (the store) is outside this brief: see
+    [SPECIFICATIONS-STORE-SELECTIONS.md](./SPECIFICATIONS-STORE-SELECTIONS.md).
 - **The list is a queue the host may leave** (2026-10-14). The room's lobby picks the selection's next quiz on its own:
   the first quiz of the list the room has not played yet (the room already knows them, `playedQuizIds`), so no cursor
   is stored. *Change quiz* stays: a quiz picked outside the list is played, and the queue goes on where it was; a
