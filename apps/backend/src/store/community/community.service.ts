@@ -356,11 +356,12 @@ export class CommunityService {
       if (counter) found.set(key, { counter, quizId: id });
     return found;
   }
-  /** The entry of a quiz by its id; null when no store has it, or none is read. */
-  async keyOf(quizId: string): Promise<string | null> {
+  /** A quiz by its id: its entry's key and its number; null when no store has it, or none is read. */
+  async find(quizId: string): Promise<{ key: string; revision: number | null } | null> {
     if (!communityRegistries().length) return null;
     await this.list();
-    for (const [key, { id }] of this.snapshot?.entries ?? []) if (id === quizId) return key;
+    for (const [key, { id, revision }] of this.snapshot?.entries ?? [])
+      if (id === quizId) return { key, revision };
     return null;
   }
   private async entry(key: string): Promise<Entry> {
