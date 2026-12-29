@@ -7,12 +7,8 @@
     "description": "Sample quiz — planets, moons and space exploration.",
     "language": "en",
     "license": "CC-BY-4.0",
-    "tags": [
-      "science",
-      "astronomy",
-      "space"
-    ],
-    "revision": 1,
+    "tags": ["astronomy"],
+    "revision": 2,
     "feedbackEnabled": true,
     "cover": "media/saturn-eclipse.webp"
   },

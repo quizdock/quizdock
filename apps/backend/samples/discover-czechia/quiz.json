@@ -7,13 +7,8 @@
     "description": "Sample quiz — geography, history and culture of Czechia.",
     "language": "en",
     "license": "CC-BY-4.0",
-    "tags": [
-      "geography",
-      "history",
-      "culture",
-      "czechia"
-    ],
-    "revision": 2,
+    "tags": ["geography"],
+    "revision": 3,
     "feedbackEnabled": true,
     "cover": "media/prague.webp"
   },

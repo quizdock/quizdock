@@ -149,7 +149,8 @@ describe('the shipped samples', () => {
       expect(slugSchema.safeParse(quiz.slug).success).toBe(true);
       expect(isQuizLicense(quiz.license)).toBe(true);
       expect(quiz.language).toMatch(LANGUAGE_RE);
-      expect(quiz.tags?.length).toBeGreaterThan(0);
+      // One broad tag: enough for a release that filters by tags, no pile of them in the store.
+      expect(quiz.tags).toEqual([sample.key.startsWith('discover-') ? 'geography' : 'astronomy']);
       for (const tag of quiz.tags ?? []) expect(tagSchema.safeParse(tag).success).toBe(true);
       const dir = join(__dirname, '../../../samples', sample.translationOf ?? sample.key);
       const size = (path: string): number =>

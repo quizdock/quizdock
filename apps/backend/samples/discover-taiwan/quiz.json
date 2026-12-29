@@ -7,13 +7,8 @@
     "description": "Sample quiz — geography, history and culture of Taiwan.",
     "language": "en",
     "license": "CC-BY-4.0",
-    "tags": [
-      "geography",
-      "history",
-      "culture",
-      "taiwan"
-    ],
-    "revision": 11,
+    "tags": ["geography"],
+    "revision": 12,
     "feedbackEnabled": true,
     "cover": "media/taipei-twilight.webp"
   },

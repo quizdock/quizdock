@@ -7,13 +7,8 @@
     "description": "Sample quiz — geography, history and culture of India.",
     "language": "en",
     "license": "CC-BY-4.0",
-    "tags": [
-      "geography",
-      "history",
-      "culture",
-      "india"
-    ],
-    "revision": 9,
+    "tags": ["geography"],
+    "revision": 10,
     "feedbackEnabled": true,
     "cover": "media/taj-mahal.webp"
   },
