@@ -13,13 +13,6 @@
     "title": "Ritirare questo modello?",
     "description": "Esce dal catalogo, quindi nessuno lo prenderà più. Le copie già prese appartengono a chi le ha prese e non vengono toccate."
   },
-  "share": "Proponi come modello",
-  "shareConfirm": {
-    "title": "Proporre questo quiz come modello?",
-    "description": "Una copia va nel catalogo di questa istanza. Gli altri conduttori ne prendono una propria copia e la modificano a piacere; il tuo quiz non viene mai modificato da ciò che fanno. Riproporlo sostituisce la voce, e ritirarla non rimuove mai le copie già prese."
-  },
-  "shared": "Proposto come modello (revisione {{n}}).",
-  "shareFailed": "Impossibile proporre questo quiz come modello.",
   "search": "Cerca un modello",
   "sortBy": "Ordina per",
   "sortRecent": "Proposti di recente",

@@ -49,8 +49,6 @@
     "tagsHelp": "最多 5 个关键词，便于在模板中找到该测验。按回车添加。",
     "removeTag": "移除标签 {{tag}}",
     "saveError": "无法保存更改。",
-    "sharedLabel": "与本实例的其他主持人共享",
-    "sharedHelp": "他们会在自己的测验中看到它（只读）：可以不保留结果地演示它，或创建自己的副本。不勾选则只有你能看到。",
     "sharedOn": "已共享",
     "sharedOff": "私有",
     "saving": "正在保存…",
@@ -200,8 +198,7 @@
     "undo": "撤销",
     "emptySkipped": "空白——保存时忽略。",
     "moveToDraft": {
-      "title": "保存这张空白幻灯片？",
-      "description": "此测验已发布，随时可以演示，幻灯片必须显示内容。改回草稿即可按原样保存，或继续编辑。"
+      "title": "保存这张空白幻灯片？"
     },
     "media": {
       "state": {
@@ -238,7 +235,6 @@
   },
   "archiveConfirm": {
     "title": "归档此测验？",
-    "description": "“{{title}}”将无法再展示，并从列表中移出（筛选可再次显示）。恢复后它会变回草稿，需要重新发布。",
     "confirmLabel": "归档"
   },
   "questionForm": {
@@ -366,7 +362,6 @@
     "addAnswerMax": "最多 {{max}} 个答案",
     "moveToDraft": {
       "title": "保存这道未完成的题目？",
-      "description": "此测验已发布，随时可以演示，只接受完整的题目。改回草稿即可按原样保存这道题，或继续编辑。",
       "confirmLabel": "改回草稿并保存",
       "cancelLabel": "继续编辑"
     },
@@ -694,7 +689,6 @@
     "colour": "颜色"
   },
   "status": {
-    "draft": "草稿 — 发布后即可开始演示。",
     "ready": "可以开始演示。",
     "archived": "已归档 — 恢复后可编辑或演示。"
   },
@@ -721,41 +715,6 @@
     "players_other": "{{count}} 名玩家",
     "liveEditsHint": "版式修改（背景、对比度、解析、幻灯片）会在正在进行它的房间的下一步生效；题目和答案保持启动时的版本。"
   },
-  "publication": {
-    "open": "导出以发布",
-    "title": "导出以发布",
-    "description": "按社区目录的要求检查测验，然后下载要上传到你的 quizdock-store-collection 仓库的文件。",
-    "download": "下载",
-    "checking": "正在检查测验…",
-    "failed": "无法准备导出。",
-    "check": {
-      "ready": "测验已就绪",
-      "notReady": "测验尚未就绪",
-      "language": "语言：{{language}}",
-      "license": "许可协议：{{license}}",
-      "noLicense": "无许可协议",
-      "tags": "标签：{{tags}}",
-      "noTags": "无标签",
-      "size": "大小：{{size}} / {{max}}",
-      "uncredited_one": "{{count}} 个媒体没有署名",
-      "uncredited_other": "{{count}} 个媒体没有署名",
-      "credited": "所有媒体都有署名"
-    },
-    "fix": {
-      "ready": "请先将测验设为就绪（发布）。",
-      "settings": "请在测验设置的“共享”中设置。",
-      "size": "请压缩或移除最大的媒体：",
-      "credit": "你须对发布的每张图片、每段音频和视频的权利负责。请在媒体库中为其署名（作者、许可协议、来源）。"
-    },
-    "kind": {
-      "image": "图片",
-      "video": "视频",
-      "audio": "音频"
-    },
-    "slugLabel": "短名称",
-    "slugHelp": "目录在你的仓库中识别此测验的名称。文件：{{file}}",
-    "slugChanged": "更改它（原为“{{previous}}”）会在目录中产生一个新测验：请从仓库中删除旧文件。"
-  },
   "readOnly": {
     "notice": "{{owner}} 的测验：你可以查看，但不能修改。",
     "presentWithoutResults": "不保留结果地\n演示",
@@ -769,9 +728,6 @@
     "empty": "还没有题目。"
   },
   "publishChecklist": {
-    "title_one": "发布前还有 1 个步骤要完成",
-    "title_other": "发布前还有 {{count}} 个步骤要完成",
-    "description": "已发布的测验随时可以演示，因此每道题都必须完整。草稿会保留你保存的任何内容。",
     "untitled": "没有文字的题目",
     "open": "打开"
   },
@@ -785,8 +741,6 @@
     "imported_one": "已从 Kahoot 导入 1 道题。",
     "imported_other": "已从 Kahoot 导入 {{count}} 道题。",
     "media": "图片和音频不会导入。",
-    "incomplete_one": "发布前有 1 道题需要完成，已在列表中标出。",
-    "incomplete_other": "发布前有 {{count}} 道题需要完成，已在列表中标出。",
     "skipped": "第 {{row}} 行未导入：{{reason}}",
     "reasons": {
       "invalid_time": "时限不在 {{min}}–{{max}} 秒之间",

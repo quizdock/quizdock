@@ -5,7 +5,10 @@
  * API REST du builder de quiz et des restitutions
  * OpenAPI spec version: 0.1.0
  */
+import type { StoreEntryDtoAudience } from './storeEntryDtoAudience';
 import type { StoreEntryDtoAuthor } from './storeEntryDtoAuthor';
+import type { StoreEntryDtoDifficulty } from './storeEntryDtoDifficulty';
+import type { StoreEntryDtoDomain } from './storeEntryDtoDomain';
 import type { StoreEntryDtoFirst } from './storeEntryDtoFirst';
 
 export interface StoreEntryDto {
@@ -15,6 +18,12 @@ export interface StoreEntryDto {
   description: string | null;
   language: string;
   tags: string[];
+  /** @nullable */
+  domain: StoreEntryDtoDomain;
+  /** @nullable */
+  audience: StoreEntryDtoAudience;
+  /** @nullable */
+  difficulty: StoreEntryDtoDifficulty;
   /**
      * @minimum -9007199254740991
      * @maximum 9007199254740991

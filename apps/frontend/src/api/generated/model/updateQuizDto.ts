@@ -5,6 +5,9 @@
  * API REST du builder de quiz et des restitutions
  * OpenAPI spec version: 0.1.0
  */
+import type { UpdateQuizDtoAudience } from './updateQuizDtoAudience';
+import type { UpdateQuizDtoDifficulty } from './updateQuizDtoDifficulty';
+import type { UpdateQuizDtoDomain } from './updateQuizDtoDomain';
 import type { UpdateQuizDtoLicense } from './updateQuizDtoLicense';
 import type { UpdateQuizDtoTheme } from './updateQuizDtoTheme';
 
@@ -42,6 +45,12 @@ export interface UpdateQuizDto {
   license?: UpdateQuizDtoLicense;
   shared?: boolean;
   soloListed?: boolean;
+  /** @nullable */
+  domain?: UpdateQuizDtoDomain;
+  /** @nullable */
+  audience?: UpdateQuizDtoAudience;
+  /** @nullable */
+  difficulty?: UpdateQuizDtoDifficulty;
   /**
      * @maxItems 5
      * @items.maxLength 30

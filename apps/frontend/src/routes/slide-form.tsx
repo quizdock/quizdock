@@ -139,7 +139,7 @@ function arrangedAs(
 
 /** How long a removed block can be taken back. */
 const UNDO_MS = 10_000;
-/** The server's refusal of an empty slide saved in a published quiz. */
+/** The server's refusal of an empty slide saved in a ready quiz. */
 const INCOMPLETE_IN_READY = 'slide.incomplete_in_ready_quiz';
 
 /**
@@ -162,7 +162,7 @@ export function SlideForm({
 }: {
   quizId: string;
   slide?: QuizDetailDtoSlidesItem;
-  /** A published quiz only takes slides that show something: else back to draft, or keep editing. */
+  /** A ready quiz only takes slides that show something: else back to draft, or keep editing. */
   quizStatus?: string;
   onMoveToDraft?: () => Promise<void>;
   /** The quiz's fields its variables read in the preview; the room's stay as written. */
@@ -562,7 +562,7 @@ export function SlideForm({
       askDraft={{
         open: askDraft,
         title: t('slideForm.moveToDraft.title'),
-        description: t('slideForm.moveToDraft.description'),
+        description: t('slideForm.moveToDraft.why'),
         confirmLabel: t('questionForm.moveToDraft.confirmLabel'),
         cancelLabel: t('questionForm.moveToDraft.cancelLabel'),
         onCancel: () => setAskDraft(false),

@@ -1,4 +1,9 @@
-import { MEDIA_POSITIONS } from '@quiz-dock/contracts';
+import {
+  MEDIA_POSITIONS,
+  QUIZ_AUDIENCES,
+  QUIZ_DIFFICULTIES,
+  QUIZ_DOMAINS,
+} from '@quiz-dock/contracts';
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 
@@ -20,6 +25,14 @@ export const servedSlideSchema = z.object({
   position: z.enum(MEDIA_POSITIONS),
 });
 
+/** What a store sorts a quiz by. */
+export const storeDetailsSchema = z.object({
+  /** A code of `QUIZ_DOMAINS` (`other` for one not in the list), whom it is for, how hard; null = not said. */
+  domain: z.enum(QUIZ_DOMAINS).nullable(),
+  audience: z.enum(QUIZ_AUDIENCES).nullable(),
+  difficulty: z.enum(QUIZ_DIFFICULTIES).nullable(),
+});
+
 /** One template in the catalogue (#39) — what browsing shows without opening a bundle. */
 export const storeEntrySchema = z.object({
   /** ULID of the template: names the entry and its folder, stable across a re-share. */
@@ -28,6 +41,7 @@ export const storeEntrySchema = z.object({
   description: z.string().nullable(),
   language: z.string(),
   tags: z.array(z.string()),
+  ...storeDetailsSchema.shape,
   questionCount: z.number().int(),
   license: z.string().nullable(),
   author: z.object({ name: z.string(), subject: z.string() }),
@@ -49,3 +63,13 @@ export const storeEntrySchema = z.object({
 });
 
 export class StoreEntryDto extends createZodDto(storeEntrySchema) {}
+
+/** `GET /store/of/:quizId`: where one's own quiz stands in the local store. */
+export class StorePlaceDto extends createZodDto(
+  z.object({
+    /** Its entry; null = not published there. */
+    entryId: z.string().nullable(),
+    /** Whether the quiz changed since. */
+    changed: z.boolean(),
+  }),
+) {}

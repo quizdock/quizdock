@@ -23,6 +23,10 @@ export const quizSchema = z.object({
   /** SPDX identifier, required to share the quiz; an imported one may be outside the list offered. */
   license: z.string().nullable(),
   tags: z.array(z.string()),
+  /** A code of `QUIZ_DOMAINS`; an imported quiz may hold another value, shown as `other`. */
+  domain: z.string().nullable(),
+  audience: z.string().nullable(),
+  difficulty: z.string().nullable(),
   /** Shared with the instance's other hosts (read-only for them, to copy from). */
   shared: z.boolean(),
   /** Offered to play alone from the home page (SPECIFICATIONS-SOLO, `SOLO_LISTING`). */

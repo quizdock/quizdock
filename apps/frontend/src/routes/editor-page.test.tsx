@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockApi, renderApp, setMarkdownField } from '../test/harness';
 import { shown } from '../test/shown';
 
-const PUBLISH = () => shown('dashboard:publishToPresent');
+const MARK_READY = () => shown('dashboard:markReady');
 const PRESENT = () => shown('editor:broadcast.present');
 
 vi.mock('../game/game-client', () => ({
@@ -93,6 +93,14 @@ const LANGUAGE = /^Language/;
 /** A step's row in the list (its ⋯ carries a label, the row does not). */
 const stepRow = (name: RegExp) =>
   screen.getAllByRole('button', { name }).find((b) => !b.hasAttribute('aria-label'))!;
+
+/** Types in the language field, then picks the first language found. */
+const pickLanguage = async (text: string) => {
+  fireEvent.change(await screen.findByRole('combobox', { name: 'Language' }), {
+    target: { value: text },
+  });
+  fireEvent.click(within(screen.getByRole('listbox')).getAllByRole('option')[0]);
+};
 
 describe('EditorPage', () => {
   const q = (id: string, prompt: string, orderIndex: number) => ({
@@ -192,90 +200,6 @@ describe('EditorPage', () => {
     click.mockRestore();
   });
 
-  describe('export for publication (#21)', () => {
-    const report = (over: Record<string, unknown> = {}) => ({
-      slug: 'histoire',
-      slugSet: true,
-      language: 'fr',
-      license: 'CC-BY-4.0',
-      tags: ['histoire'],
-      estimatedBytes: 3 * 1024 * 1024,
-      maxBytes: 20 * 1024 * 1024,
-      issues: [],
-      heaviest: [],
-      uncredited: [],
-      ...over,
-    });
-
-    it('lists what blocks and keeps the download disabled', async () => {
-      mockApi([
-        {
-          method: 'GET',
-          path: '/quizzes/q1/publication',
-          body: report({
-            license: null,
-            tags: [],
-            issues: [
-              { code: 'not_ready', level: 'block' },
-              { code: 'license', level: 'block' },
-              { code: 'tags', level: 'block' },
-              { code: 'credit_missing', level: 'warn', count: 1 },
-            ],
-            uncredited: [{ id: 'm1', kind: 'image', name: 'carte.webp', sizeBytes: 10 }],
-          }),
-        },
-        { method: 'GET', path: '/quizzes/q1', body: detail() },
-      ]);
-      renderApp('/quizzes/q1');
-      await more('Export for publication');
-      const dialog = within((await screen.findByText('Short name')).closest('dialog')!);
-      expect(dialog.getByText('The quiz is not ready')).toBeInTheDocument();
-      expect(dialog.getByText('No licence')).toBeInTheDocument();
-      expect(dialog.getByText('No tags')).toBeInTheDocument();
-      expect(dialog.getByText('1 media without a credit')).toBeInTheDocument();
-      expect(dialog.getByText('carte.webp')).toBeInTheDocument();
-      expect(dialog.getByRole('button', { name: 'Download' })).toBeDisabled();
-    });
-
-    it('downloads under the confirmed slug, warning when it changes', async () => {
-      const fetchMock = mockApi([
-        { method: 'GET', path: '/quizzes/q1/publication', body: report() },
-        { method: 'GET', path: '/quizzes/q1', body: detail() },
-      ]);
-      const json = fetchMock.getMockImplementation() as (
-        u: string,
-        o?: RequestInit,
-      ) => Promise<Response>;
-      let body: unknown;
-      fetchMock.mockImplementation(async (url: string, opts?: RequestInit) => {
-        if (!String(url).includes('/publication/export')) return json(url, opts);
-        body = JSON.parse(String(opts?.body));
-        return new Response(new Blob(['PK']), {
-          status: 200,
-          headers: {
-            'content-disposition': 'attachment; filename="histoire-de-france.quizdock.zip"',
-          },
-        });
-      });
-      Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:x'), revokeObjectURL: vi.fn() });
-      const click = vi
-        .spyOn(HTMLAnchorElement.prototype, 'click')
-        .mockImplementation(() => undefined);
-      renderApp('/quizzes/q1');
-      await more('Export for publication');
-      const input = await screen.findByLabelText('Short name');
-      expect(input).toHaveValue('histoire');
-      fireEvent.change(input, { target: { value: 'Histoire de France' } });
-      fireEvent.blur(input);
-      expect(input).toHaveValue('histoire-de-france');
-      expect(within(input.closest('dialog')!).getByRole('status')).toHaveTextContent('“histoire”');
-      fireEvent.click(screen.getByRole('button', { name: 'Download' }));
-      await waitFor(() => expect(click).toHaveBeenCalled());
-      expect(body).toEqual({ slug: 'histoire-de-france' });
-      click.mockRestore();
-    });
-  });
-
   it('publie le quiz (PATCH status) au clic', async () => {
     const fetchMock = mockApi([
       { method: 'GET', path: '/quizzes/q1', body: detail() },
@@ -283,7 +207,7 @@ describe('EditorPage', () => {
     ]);
     renderApp('/quizzes/q1');
 
-    fireEvent.click(await screen.findByText(PUBLISH()));
+    fireEvent.click(await screen.findByText(MARK_READY()));
     await waitFor(() => {
       const patched = fetchMock.mock.calls.some(
         ([url, opts]) => String(url).includes('/quizzes/q1/status') && opts?.method === 'PATCH',
@@ -307,13 +231,13 @@ describe('EditorPage', () => {
       },
     ]);
     const { router } = renderApp('/quizzes/q1');
-    const publish = await screen.findByRole('button', { name: PUBLISH() });
+    const publish = await screen.findByRole('button', { name: MARK_READY() });
     expect(screen.queryByRole('button', { name: PRESENT() })).toBeNull();
 
     fireEvent.click(publish);
     const present = await screen.findByRole('button', { name: PRESENT() });
     expect(present).toBeEnabled();
-    expect(screen.queryByRole('button', { name: PUBLISH() })).toBeNull();
+    expect(screen.queryByRole('button', { name: MARK_READY() })).toBeNull();
     // The end of a double click on Publish opens no lobby.
     fireEvent.click(present);
     expect(router.state.location.pathname).toBe('/quizzes/q1');
@@ -346,9 +270,11 @@ describe('EditorPage', () => {
     ]);
     renderApp('/quizzes/q1');
 
-    fireEvent.click(await screen.findByText(PUBLISH()));
+    fireEvent.click(await screen.findByText(MARK_READY()));
     const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByText('1 step to finish before publishing')).toBeInTheDocument();
+    expect(
+      within(dialog).getByText('1 step to finish before the quiz is ready'),
+    ).toBeInTheDocument();
     expect(within(dialog).getByText('Add at least 2 answers.')).toBeInTheDocument();
     expect(within(dialog).getByText('Tick the right answer.')).toBeInTheDocument();
     // Nothing was sent: the list says what to do first.
@@ -368,8 +294,10 @@ describe('EditorPage', () => {
         body: detail({ questions: [{ ...q('a', 'Première', 0), options: [] }] }),
       },
     ]);
-    const { router } = renderApp('/quizzes/q1?publish=true');
-    expect(await screen.findByText('1 step to finish before publishing')).toBeInTheDocument();
+    const { router } = renderApp('/quizzes/q1?ready=true');
+    expect(
+      await screen.findByText('1 step to finish before the quiz is ready'),
+    ).toBeInTheDocument();
     // Done once: the address is clean again.
     await waitFor(() => expect(router.state.location.search).toEqual({}));
   });
@@ -400,25 +328,42 @@ describe('EditorPage', () => {
     await waitFor(() => expect(patches()).toContainEqual({ tags: [] }));
   });
 
-  it('sets the language of the quiz, offered by name with the instance language first (#83)', async () => {
+  it('sets the language of the quiz: any, by its own name or its code (#83)', async () => {
     const fetchMock = mockApi([
-      { method: 'GET', path: '/quizzes/q1', body: detail({ language: 'fr' }) },
+      { method: 'GET', path: '/quizzes/q1', body: detail({ language: 'br' }) },
       { method: 'PUT', path: '/quizzes/q1', body: detail() },
+      { method: 'GET', path: '/quizzes', body: [detail({ language: 'oc' })] },
     ]);
     renderApp('/quizzes/q1');
     await openSetting(LANGUAGE);
-    const select = await screen.findByLabelText('Language', { selector: 'select' });
-    const options = within(select).getAllByRole('option');
-    // Tests pin the UI to English: it is the instance's language, listed first.
-    expect(options[0]).toHaveTextContent('English');
-    expect(options.map((o) => (o as HTMLOptionElement).value)).toContain('zh-TW');
-
-    fireEvent.change(select, { target: { value: 'de' } });
+    const field = await screen.findByRole('combobox', { name: 'Language' });
+    expect(field).toHaveValue('Brezhoneg');
+    // The interface does not speak it: what stays in another language is said.
+    expect(screen.getByText(/does not speak this language \(Breton\)/)).toBeInTheDocument();
+    fireEvent.focus(field);
+    const shownLanguages = () => within(screen.getByRole('listbox')).getAllByRole('option');
+    // The quiz's, the host's, those of their quizzes, then every other.
+    await waitFor(() =>
+      expect(
+        shownLanguages()
+          .slice(0, 3)
+          .map((o) => o.textContent),
+      ).toEqual(['BrezhonegBreton', 'English', 'Occitan']),
+    );
+    const type = (text: string) => {
+      fireEvent.change(field, { target: { value: text } });
+      return shownLanguages().map((o) => o.textContent);
+    };
+    expect(type('한국')).toEqual(['한국어Korean']);
+    expect(type('korean')).toEqual(['한국어Korean']);
+    // One it does not list, by its code.
+    expect(type('tlh')).toHaveLength(1);
+    fireEvent.click(shownLanguages()[0]);
     await waitFor(() => {
       const bodies = fetchMock.mock.calls
         .filter(([url, opts]) => String(url).endsWith('/quizzes/q1') && opts?.method === 'PUT')
         .map(([, opts]) => JSON.parse(String(opts?.body)) as Record<string, unknown>);
-      expect(bodies).toContainEqual({ language: 'de' });
+      expect(bodies).toContainEqual({ language: 'tlh' });
     });
   });
 
@@ -436,9 +381,7 @@ describe('EditorPage', () => {
     fireEvent.change(title, { target: { value: 'Mon quiz révisé' } });
     // The language is changed on its own, then the title is saved.
     await openSetting(LANGUAGE);
-    fireEvent.change(screen.getByLabelText('Language', { selector: 'select' }), {
-      target: { value: 'de' },
-    });
+    await pickLanguage('Deutsch');
     await waitFor(() => expect(puts()).toContainEqual({ language: 'de' }));
     // Leaving the field saves it.
     fireEvent.blur(title);
@@ -464,7 +407,7 @@ describe('EditorPage', () => {
       // Each step as it shows: its label, and the question on its stage.
       expect(screen.getAllByText('Capitale de la France ?').length).toBeGreaterThan(0);
       expect(screen.queryByRole('button', { name: 'Export' })).toBeNull();
-      expect(screen.queryByText(PUBLISH())).toBeNull();
+      expect(screen.queryByText(MARK_READY())).toBeNull();
       expect(screen.queryByLabelText('Licence')).toBeNull();
     });
   });
@@ -551,9 +494,7 @@ describe('EditorPage', () => {
         request: ['PUT', '/quizzes/q1'],
         act: async () => {
           await openSetting(LANGUAGE);
-          fireEvent.change(await screen.findByLabelText('Language', { selector: 'select' }), {
-            target: { value: 'de' },
-          });
+          await pickLanguage('Deutsch');
         },
       },
       {
@@ -570,7 +511,7 @@ describe('EditorPage', () => {
         name: 'the status (publish)',
         request: ['PATCH', '/quizzes/q1/status'],
         act: async () => {
-          fireEvent.click(await screen.findByText(PUBLISH()));
+          fireEvent.click(await screen.findByText(MARK_READY()));
         },
       },
       {
@@ -676,7 +617,7 @@ describe('EditorPage', () => {
       },
     ]);
     renderApp('/quizzes/q1');
-    const publish = await screen.findByText(PUBLISH());
+    const publish = await screen.findByText(MARK_READY());
     expect(publish).toBeDisabled();
   });
 

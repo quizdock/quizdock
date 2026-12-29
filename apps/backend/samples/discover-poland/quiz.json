@@ -7,13 +7,11 @@
     "description": "Sample quiz — geography, history and culture of Poland.",
     "language": "en",
     "license": "CC-BY-4.0",
-    "tags": [
-      "geography",
-      "history",
-      "culture",
-      "poland"
-    ],
-    "revision": 9,
+    "tags": ["geography"],
+    "domain": "geography",
+    "audience": "everyone",
+    "difficulty": "easy",
+    "revision": 11,
     "feedbackEnabled": true,
     "cover": "media/krakow-square.webp"
   },

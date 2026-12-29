@@ -79,7 +79,7 @@ A converted quiz carries no media and no layout: the author adds them in
 QuizDock. Never write these fields (a zipped export carries them, with its files):
 
 - the file: `media`, `theme`;
-- `quiz`: `feedbackEnabled`, `mediaTailS`, `loudnessTargetLufs`, `audioTarget`, `cover`, `slug`, `namespace`, `revision`, `updatedAt`, `domain`, `tags`, `license`;
+- `quiz`: `feedbackEnabled`, `mediaTailS`, `loudnessTargetLufs`, `audioTarget`, `cover`, `slug`, `namespace`, `revision`, `updatedAt`, `domain`, `audience`, `difficulty`, `tags`, `license`;
 - a question: `media`, `audio`, `backgroundImage`, `backgroundGradient`, `background`, `textTone`, `textOutline`, `revealDelayS`, `audioTarget`, `waveformSize`, `mediaPosition`, `mediaStyle`, `hint`, `fifty`, `timerAfterMedia`, `multiSelect`, `fields`;
 - an option: `media`, `alt`, `struck`;
 - a slide: `backgroundImage`, `backgroundGradient`, `background`, `textTone`, `textOutline`, `image`, `video`, `mediaPosition`, `mediaStyle`, `videoLoop`, `videoSound`, `audio`, `waveformSize`, `audioTarget`, `displayDelayS`; block types `image`, `media`, `columns`;

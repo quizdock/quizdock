@@ -21,6 +21,7 @@ import {
   useStoreControllerWithdraw,
 } from '../api/generated/store/store';
 import { apiErrorText } from '../api/http';
+import { StoreTermsLine, tagWords } from '@/components/store-terms-line';
 import { useRole } from '../auth/use-role';
 import { getDemo } from '../config';
 import { templateRoute } from '../router';
@@ -151,6 +152,7 @@ function TemplateHeader({ template }: { template: StorePreviewDto }) {
       </div>
       {template.description ? <p className="max-w-prose">{template.description}</p> : null}
       <p className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <StoreTermsLine quiz={template} className="text-foreground" />
         <Badge variant="muted">{template.language}</Badge>
         <span>{t('questionCount', { count: template.questionCount })}</span>
         {template.slideCount > 0 ? (
@@ -163,6 +165,7 @@ function TemplateHeader({ template }: { template: StorePreviewDto }) {
           })}
         </span>
         {template.license ? <span>{t('licence', { name: template.license })}</span> : null}
+        {template.tags.length > 0 ? <span>{tagWords(template.tags)}</span> : null}
       </p>
       {/* Creating a quiz is a host's action: the others read, and are told why. */}
       {isHost ? null : <p className="text-muted-foreground text-sm">{t('takeNeedsHost')}</p>}

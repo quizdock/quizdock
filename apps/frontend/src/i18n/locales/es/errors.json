@@ -181,7 +181,6 @@
     "not_ready": "Solo un quiz listo se puede exportar para publicar.",
     "license": "Elige una licencia (CC0, CC BY o CC BY-SA) antes de exportar para publicar.",
     "language": "El idioma del quiz no es válido.",
-    "tags": "Añade al menos una etiqueta antes de exportar para publicar.",
     "too_large": "El quiz es demasiado grande para el catálogo comunitario."
   },
   "slide": {

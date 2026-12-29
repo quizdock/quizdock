@@ -248,6 +248,8 @@ export class QuizPortableService {
           // and the bundle's number stays what it always was — the origin's (#39).
           revision: 0,
           domain: imported.domain,
+          audience: imported.audience,
+          difficulty: imported.difficulty,
           tags: imported.tags,
           license: imported.license,
           status: QuizStatus.draft,
@@ -336,7 +338,7 @@ export class QuizPortableService {
    * edit: its slug and revision (an export or a share sets them), its status,
    * its dates, the name a media is stored under.
    */
-  private async fingerprint(id: string): Promise<string> {
+  async fingerprint(id: string): Promise<string> {
     const [quiz] = await loadExportable(this.prisma, { id });
     if (!quiz) return '';
     const ids = [...collectMediaIds(quiz)];

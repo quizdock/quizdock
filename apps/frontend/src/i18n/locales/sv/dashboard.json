@@ -240,7 +240,6 @@
   "ownerNone": "Ingen sådan ägare",
   "statusCount_one": "{{count}} status",
   "statusCount_other": "{{count}} statusar",
-  "publishToPresent": "Publicera för att presentera",
   "quizActions": "Åtgärder för ”{{title}}”",
   "results": "Resultat",
   "newQuizBlank": "Tomt quiz",

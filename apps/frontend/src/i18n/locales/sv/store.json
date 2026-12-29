@@ -31,13 +31,6 @@
     "title": "Dra tillbaka quizet från butiken?",
     "description": "Det försvinner från butiken så att ingen kan hämta det igen. Kopior som redan hämtats tillhör dem som hämtade dem och ändras inte."
   },
-  "share": "Erbjud i butiken",
-  "shareConfirm": {
-    "title": "Erbjuda quizet i butiken?",
-    "description": "En kopia läggs i den lokala butiken. Andra värdar hämtar en egen kopia och ändrar den som de vill. Deras ändringar påverkar aldrig ditt quiz. Om du erbjuder det igen ersätts butiksposten, och om du drar tillbaka det tas redan hämtade kopior aldrig bort."
-  },
-  "shared": "Erbjudet i butiken (revision {{n}}).",
-  "shareFailed": "Quizet kunde inte erbjudas i butiken.",
   "search": "Sök i butiken",
   "sortRecent": "Senast erbjudna",
   "templateCount_one": "{{count}} quiz",

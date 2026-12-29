@@ -7,13 +7,11 @@
     "description": "Sample quiz — geography, history and culture of Spain.",
     "language": "en",
     "license": "CC-BY-4.0",
-    "tags": [
-      "geography",
-      "history",
-      "culture",
-      "spain"
-    ],
-    "revision": 9,
+    "tags": ["geography"],
+    "domain": "geography",
+    "audience": "everyone",
+    "difficulty": "easy",
+    "revision": 11,
     "feedbackEnabled": true,
     "cover": "media/seville.webp"
   },

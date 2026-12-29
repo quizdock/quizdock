@@ -279,7 +279,6 @@
   "statusCount_few": "{{count}} stavy",
   "statusCount_many": "{{count}} stavu",
   "statusCount_other": "{{count}} stavů",
-  "publishToPresent": "Publikovat pro spuštění",
   "quizActions": "Akce pro „{{title}}“",
   "results": "Výsledky",
   "newQuizBlank": "Prázdný kvíz",

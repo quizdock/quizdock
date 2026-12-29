@@ -1,4 +1,7 @@
 import {
+  audienceOf,
+  difficultyOf,
+  domainOf,
   type MediaPosition,
   type SlideBackground,
   type SlideBlock,
@@ -16,7 +19,6 @@ import {
   LibraryBig,
   List as ListIcon,
   ListChecks,
-  Search,
   SearchX,
 } from 'lucide-react';
 import { type ReactNode, useMemo, useState } from 'react';
@@ -28,9 +30,10 @@ import { Pagination } from '@/components/ui/pagination';
 import { Segmented } from '@/components/ui/segmented';
 import { FilterField } from '@/components/ui/filter-field';
 import { Select } from '@/components/ui/select';
-import { TagFilter, tagsOf } from '@/components/tag-filter';
+import { StoreTermsLine, tagWords } from '@/components/store-terms-line';
 import { hasCommunityStore } from '../config';
 import { formatBytes } from '@/lib/format';
+import { type StoreTerms, useStoreTerms } from '@/lib/store-terms';
 import { fold } from '@/lib/text';
 import { useStoredChoice } from '@/lib/use-stored-choice';
 import { useStoredView } from '@/lib/use-stored-view';
@@ -45,7 +48,7 @@ import {
 import { getQuizzesControllerListQueryKey } from '../api/generated/quizzes/quizzes';
 import { apiErrorText } from '../api/http';
 import { useRole } from '../auth/use-role';
-import { nativeName } from '../i18n/languages';
+import { languageName, nativeName } from '../i18n/languages';
 import { SlideStage } from '../game/slide-stage';
 import { ListSkeleton, LoadFailed } from '@/components/ui/loading';
 import { QuizzesHeader } from '@/components/quizzes-header';
@@ -58,6 +61,20 @@ const PAGE_SIZE = 20;
 const ALL_LANGUAGES = '*';
 
 type CommunityEntry = CommunityCatalogueDtoEntriesItem;
+
+const FILTERS = ['language', 'category', 'difficulty', 'audience'] as const;
+type Filter = (typeof FILTERS)[number];
+/** The value each filter is set to; '' for all. */
+type Wanted = Record<Filter, string>;
+const NO_TERMS = { category: '', difficulty: '', audience: '' };
+
+/** What each filter reads on a quiz; a category not in the list counts as the catch-all. */
+const READ: Record<Filter, (e: Partial<StoreTerms> & { language: string }) => string | null> = {
+  language: (e) => e.language,
+  category: (e) => domainOf(e.domain),
+  difficulty: (e) => difficultyOf(e.difficulty),
+  audience: (e) => audienceOf(e.audience),
+};
 
 /** A quiz of the store, from this instance or from the community store, as the list sorts it. */
 type Item =
@@ -114,7 +131,9 @@ export function TemplatesPage() {
     () => true,
     () => '',
   );
-  const [tags, setTags] = useState<string[]>([]);
+  const [terms, setTerms] = useState(NO_TERMS);
+  // On a phone, the filters are behind one button.
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [page, setPage] = useState(1);
   // A gallery by default: a template is chosen on what it shows.
   const [view, setView] = useStoredView('quizdock.templates.view', 'grid');
@@ -141,66 +160,94 @@ export function TemplatesPage() {
     ],
     [local, fromCommunity],
   );
-  /** The languages of the quizzes there, in their own words, each with how many it has. */
-  const languages = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const { entry } of items)
-      counts.set(entry.language, (counts.get(entry.language) ?? 0) + 1);
-    return [...counts]
-      .map(([tag, count]) => ({ tag, count, name: nativeName(tag) }))
-      .sort((a, b) => a.name.localeCompare(b.name));
-  }, [items]);
+  const names = useStoreTerms();
+  const languages = useMemo(() => new Set(items.map((i) => i.entry.language)), [items]);
   // The one last chosen, else the host's own when some quiz speaks it, else all of them.
-  const has = (tag: string) => languages.some((l) => l.tag === tag);
   const language =
-    chosen === ALL_LANGUAGES || has(chosen)
+    chosen === ALL_LANGUAGES || languages.has(chosen)
       ? chosen
-      : has(i18n.language)
+      : languages.has(i18n.language)
         ? i18n.language
         : ALL_LANGUAGES;
-  // The tags of what the language leaves: none that leads to nothing.
-  const allTags = useMemo(
-    () =>
-      tagsOf(
-        items
-          .map((i) => i.entry)
-          .filter((e) => language === ALL_LANGUAGES || e.language === language),
-      ),
-    [items, language],
+  const wanted = useMemo<Wanted>(
+    () => ({ ...terms, language: language === ALL_LANGUAGES ? '' : language }),
+    [terms, language],
   );
-  const shown = useMemo(() => {
+  /** What the search, the origin and the filters leave, one of these left out to count its choices. */
+  const { shown, countOf } = useMemo(() => {
     const needle = fold(search);
-    const kept = items.filter((i) => {
+    const found = items.filter((i) => {
+      const { title, description, tags } = i.entry;
       const author = i.kind === 'local' ? i.entry.author.name : i.entry.author;
+      // "pop culture" finds pop-culture.
+      const words = [...tags, ...tags.map((tag) => tag.replaceAll('-', ' '))];
       return (
         (origin === 'all' || i.kind === origin) &&
-        (language === ALL_LANGUAGES || i.entry.language === language) &&
-        tags.every((tag) => i.entry.tags.includes(tag)) &&
         (!needle ||
-          fold(`${i.entry.title} ${i.entry.description ?? ''} ${author}`).includes(needle))
+          fold(
+            [title, description, author, names.categoryOf(i.entry), ...words].join(' '),
+          ).includes(needle))
       );
     });
-    const sorted = [...kept];
+    const kept = (i: Item, but?: Filter) =>
+      FILTERS.every((f) => f === but || !wanted[f] || READ[f](i.entry) === wanted[f]);
+    const sorted = found.filter((i) => kept(i));
     if (sort === 'title')
       sorted.sort((a, b) => a.entry.title.localeCompare(b.entry.title, i18n.language));
     else if (sort === 'questions')
       sorted.sort((a, b) => b.entry.questionCount - a.entry.questionCount);
     // A quiz without a date goes after the dated ones.
     else sorted.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
-    return sorted;
-  }, [items, search, origin, language, tags, sort, i18n.language]);
+    return {
+      shown: sorted,
+      countOf: (filter: Filter, code: string) =>
+        found.filter((i) => kept(i, filter) && READ[filter](i.entry) === code).length,
+    };
+  }, [items, search, origin, wanted, names, sort, i18n.language]);
+  // Each filter's choices: the values some quiz has, whatever the other filters leave of them.
+  const filters = useMemo(() => {
+    const some = (f: Filter, all: { code: string; name: string }[]) =>
+      all.filter((o) => items.some((i) => READ[f](i.entry) === o.code));
+    return [
+      {
+        id: 'language' as const,
+        label: t('dashboard:filterLanguage'),
+        all: t('dashboard:languageAll'),
+        options: [...languages]
+          .map((code) => ({ code, name: nativeName(code) }))
+          .sort((a, b) => a.name.localeCompare(b.name)),
+      },
+      {
+        id: 'category' as const,
+        label: t('categoryLabel'),
+        all: t('categoryAll'),
+        options: some('category', names.categories),
+      },
+      {
+        id: 'difficulty' as const,
+        label: t('difficultyLabel'),
+        all: t('difficultyAll'),
+        options: some('difficulty', names.difficulties),
+      },
+      {
+        id: 'audience' as const,
+        label: t('audienceLabel'),
+        all: t('audienceAll'),
+        options: some('audience', names.audiences),
+      },
+    ].filter((f) => f.options.length > (f.id === 'language' ? 1 : 0));
+  }, [items, languages, names, t]);
+  const inUse = filters.filter((f) => wanted[f.id]).length;
 
   const pageCount = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
   const current = Math.min(page, pageCount);
   const visible = shown.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
-  const date = (iso: string) => new Date(iso).toLocaleDateString(i18n.language);
   const bytes = (n: number) => formatBytes(n, i18n.language);
   const counts = {
     local: items.filter((i) => i.kind === 'local').length,
     community: items.filter((i) => i.kind === 'community').length,
   };
   const reset = () => setPage(1);
-  const allLanguages = `${t('dashboard:languageAll')} · ${items.length}`;
   const loading = list.isPending || (community && remote.isPending);
 
   return (
@@ -224,54 +271,111 @@ export function TemplatesPage() {
       {items.length > 0 ? (
         <>
           <div className="flex flex-wrap items-end gap-3">
-            <label className="relative min-w-[12rem] flex-1 basis-full sm:basis-auto">
-              <span className="sr-only">{t('search')}</span>
-              <Search className="text-muted-foreground absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
+            <FilterField
+              label={t('search')}
+              className="basis-0 sm:flex-1 sm:basis-full lg:flex-[1.6] lg:basis-0"
+            >
               <Input
+                type="search"
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value);
                   reset();
                 }}
-                placeholder={t('search')}
-                className="pl-8"
+                placeholder={t('searchPlaceholder')}
+                className="text-foreground"
               />
-            </label>
-            {counts.community > 0 ? (
-              <Segmented
-                label={t('origin.label')}
-                value={origin}
-                onChange={(v) => {
-                  setOrigin(v as typeof origin);
-                  reset();
-                }}
-                options={[
-                  { value: 'all', label: t('origin.all', { count: items.length }) },
-                  { value: 'local', label: t('origin.local', { count: counts.local }) },
-                  { value: 'community', label: t('origin.community', { count: counts.community }) },
-                ]}
-              />
+            </FilterField>
+            {filters.length > 0 ? (
+              <Button
+                type="button"
+                variant="outline"
+                className="sm:hidden"
+                aria-expanded={filtersOpen}
+                onClick={() => setFiltersOpen(!filtersOpen)}
+              >
+                {inUse > 0 ? t('filtersOn', { count: inUse }) : t('filters')}
+              </Button>
             ) : null}
-            {languages.length > 1 ? (
-              <FilterField label={t('dashboard:filterLanguage')}>
+            {filters.map((f) => (
+              <FilterField
+                key={f.id}
+                label={f.label}
+                className={cn(
+                  'basis-full sm:flex-1 sm:basis-[40%] lg:basis-0',
+                  !filtersOpen && 'max-sm:hidden',
+                )}
+              >
                 <Select
-                  value={language}
+                  value={wanted[f.id]}
+                  className={cn(
+                    'text-foreground',
+                    wanted[f.id] && 'border-primary ring-primary ring-1',
+                  )}
                   onChange={(e) => {
-                    setLanguage(e.target.value);
+                    if (f.id === 'language') setLanguage(e.target.value || ALL_LANGUAGES);
+                    else setTerms((all) => ({ ...all, [f.id]: e.target.value }));
                     reset();
                   }}
                 >
-                  <option value={ALL_LANGUAGES}>{allLanguages}</option>
-                  {languages.map((l) => (
-                    <option key={l.tag} value={l.tag}>
-                      {`${l.name} · ${l.count}`}
+                  <option value="">{f.all}</option>
+                  {f.options.map((o) => (
+                    <option key={o.code} value={o.code}>
+                      {`${o.name} · ${countOf(f.id, o.code)}`}
                     </option>
                   ))}
                 </Select>
               </FilterField>
-            ) : null}
-            <FilterField label={t('sortBy')}>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <p role="status">
+                {wanted.language
+                  ? t('templateCountIn', {
+                      count: shown.length,
+                      language: languageName(wanted.language, i18n.language),
+                    })
+                  : t('templateCount', { count: shown.length })}
+              </p>
+              {/* One language hides the others, a close one included (pt-BR, pt-PT): one click away. */}
+              {inUse > 0 || search ? (
+                <button
+                  type="button"
+                  className="text-link py-1 underline-offset-4 hover:underline"
+                  onClick={() => {
+                    setLanguage(ALL_LANGUAGES);
+                    setTerms(NO_TERMS);
+                    setSearch('');
+                    reset();
+                  }}
+                >
+                  {t('showAll')}
+                </button>
+              ) : null}
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              {counts.community > 0 ? (
+                <Segmented
+                  label={t('origin.label')}
+                  value={origin}
+                  onChange={(v) => {
+                    setOrigin(v as typeof origin);
+                    reset();
+                  }}
+                  options={[
+                    { value: 'all', label: t('origin.all', { count: items.length }) },
+                    { value: 'local', label: t('origin.local', { count: counts.local }) },
+                    {
+                      value: 'community',
+                      label: t('origin.community', { count: counts.community }),
+                    },
+                  ]}
+                />
+              ) : null}
               <Select
+                aria-label={t('sortBy')}
+                className="w-auto"
                 value={sort}
                 onChange={(e) => {
                   setSort(e.target.value as typeof sort);
@@ -282,43 +386,16 @@ export function TemplatesPage() {
                 <option value="title">{t('sortTitle')}</option>
                 <option value="questions">{t('sortQuestions')}</option>
               </Select>
-            </FilterField>
-            <Segmented
-              label={t('dashboard:display')}
-              value={view}
-              onChange={setView}
-              options={[
-                { value: 'list', label: t('dashboard:viewList'), icon: ListIcon },
-                { value: 'grid', label: t('dashboard:viewGrid'), icon: LayoutGrid },
-              ]}
-            />
-          </div>
-          <TagFilter
-            label={t('dashboard:filterTags')}
-            tags={allTags}
-            selected={tags}
-            onChange={(next) => {
-              setTags(next);
-              reset();
-            }}
-          />
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-            <p className="text-muted-foreground" role="status">
-              {t('templateCount', { count: shown.length })}
-            </p>
-            {/* One language hides the others, a close one included (pt-BR, pt-PT): said, one click away. */}
-            {language !== ALL_LANGUAGES && languages.length > 1 ? (
-              <button
-                type="button"
-                className="text-link py-1 underline-offset-4 hover:underline"
-                onClick={() => {
-                  setLanguage(ALL_LANGUAGES);
-                  reset();
-                }}
-              >
-                {allLanguages}
-              </button>
-            ) : null}
+              <Segmented
+                label={t('dashboard:display')}
+                value={view}
+                onChange={setView}
+                options={[
+                  { value: 'list', label: t('dashboard:viewList'), icon: ListIcon },
+                  { value: 'grid', label: t('dashboard:viewGrid'), icon: LayoutGrid },
+                ]}
+              />
+            </div>
           </div>
         </>
       ) : null}
@@ -372,18 +449,13 @@ export function TemplatesPage() {
           );
           const facts = (
             <span className="text-muted-foreground flex flex-col gap-0.5 text-xs">
-              <span className="flex flex-wrap items-center gap-x-1">
-                <span>{t('questionCount', { count: item.entry.questionCount })}</span>
-                <span>· {item.entry.language.toUpperCase()}</span>
-                {isLocal ? null : <span>· {t('licence', { name: item.entry.license })}</span>}
-              </span>
-              <span className="break-all">
-                {isLocal
-                  ? t('sharedBy', {
-                      name: item.entry.author.name,
-                      date: date(item.entry.sharedAt),
-                    })
-                  : (from!.repository ?? item.entry.author)}
+              <StoreTermsLine quiz={item.entry} className="text-foreground text-sm" />
+              <span>
+                {[
+                  t('questionCount', { count: item.entry.questionCount }),
+                  nativeName(item.entry.language),
+                  ...(item.entry.tags.length > 0 ? [tagWords(item.entry.tags)] : []),
+                ].join(' · ')}
               </span>
             </span>
           );

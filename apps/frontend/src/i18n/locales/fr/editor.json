@@ -51,10 +51,6 @@
     "tagsHelp": "Jusqu’à 5 mots-clés pour retrouver le quiz dans le store. Entrée pour en ajouter un.",
     "removeTag": "Retirer le tag {{tag}}",
     "saveError": "Impossible d’enregistrer la modification.",
-    "sharedLabel": "Partager avec les autres animateurs",
-    "sharedHelp": "Ils le voient dans leurs quiz, en lecture seule : ils peuvent le présenter sans garder les résultats, ou en créer leur propre copie. Décoché, il reste à vous seul.",
-    "soloListedLabel": "Le proposer sur la page d’accueil, à jouer seul",
-    "soloListedHelp": "Tout visiteur qui peut rejoindre un salon le joue seul, à son rythme, sans animateur ; rien de ces parties n’est gardé. Il doit être prêt.",
     "soloListedOn": "sur la page d’accueil",
     "sharedOn": "Partagé",
     "sharedOff": "Privé",
@@ -208,8 +204,7 @@
     "undo": "Rétablir",
     "emptySkipped": "Vide — ignoré à l’enregistrement.",
     "moveToDraft": {
-      "title": "Enregistrer cette slide vide ?",
-      "description": "Ce quiz est publié : il peut être présenté à tout moment, et une slide doit montrer quelque chose. Repassez le quiz en brouillon pour enregistrer celle-ci telle quelle, ou continuez à la modifier."
+      "title": "Enregistrer cette slide vide ?"
     },
     "media": {
       "state": {
@@ -246,7 +241,6 @@
   },
   "archiveConfirm": {
     "title": "Archiver ce quiz ?",
-    "description": "« {{title}} » ne peut plus être présenté et quitte la liste (son filtre le montre encore). Restauré, il revient en brouillon, à republier.",
     "confirmLabel": "Archiver"
   },
   "questionForm": {
@@ -383,7 +377,6 @@
     "addAnswerMax": "{{max}} réponses max",
     "moveToDraft": {
       "title": "Enregistrer cette question inachevée ?",
-      "description": "Ce quiz est publié : il peut être présenté à tout moment et n’accepte que des questions complètes. Repassez-le en brouillon pour enregistrer celle-ci telle quelle, ou continuez à la modifier.",
       "confirmLabel": "Passer en brouillon et enregistrer",
       "cancelLabel": "Continuer à modifier"
     },
@@ -722,7 +715,6 @@
     "colour": "Couleur"
   },
   "status": {
-    "draft": "Brouillon — publiez le quiz pour pouvoir le présenter.",
     "ready": "Prêt à présenter.",
     "archived": "Archivé — restaurez-le pour le modifier ou le présenter."
   },
@@ -752,42 +744,6 @@
     "players_other": "{{count}} participants",
     "liveEditsHint": "Les modifications de forme (fonds, contraste, explications, slides) s’appliquent aux salons qui le jouent dès l’étape suivante ; questions et réponses restent telles que lancées."
   },
-  "publication": {
-    "open": "Exporter pour publication",
-    "title": "Exporter pour publication",
-    "description": "Vérifie le quiz selon ce qu’accepte le store communautaire, puis télécharge le fichier à déposer dans votre dépôt créé à partir de quizdock-store-collection.",
-    "download": "Télécharger",
-    "checking": "Vérification du quiz…",
-    "failed": "Impossible de préparer l’export.",
-    "check": {
-      "ready": "Le quiz est prêt",
-      "notReady": "Le quiz n’est pas prêt",
-      "language": "Langue : {{language}}",
-      "license": "Licence : {{license}}",
-      "noLicense": "Aucune licence",
-      "tags": "Tags : {{tags}}",
-      "noTags": "Aucun tag",
-      "size": "Taille : {{size}} sur {{max}}",
-      "uncredited_one": "{{count}} média sans crédit",
-      "uncredited_many": "{{count}} médias sans crédit",
-      "uncredited_other": "{{count}} médias sans crédit",
-      "credited": "Chaque média a un crédit"
-    },
-    "fix": {
-      "ready": "Passez d’abord le quiz à l’état prêt (Publier).",
-      "settings": "À régler dans les réglages du quiz, rubrique Partage.",
-      "size": "Allégez ou retirez les médias les plus lourds :",
-      "credit": "Vous êtes responsable des droits sur chaque image, audio et vidéo publiés. Créditez-les dans votre médiathèque (auteur, licence, source)."
-    },
-    "kind": {
-      "image": "Image",
-      "video": "Vidéo",
-      "audio": "Audio"
-    },
-    "slugLabel": "Nom court",
-    "slugHelp": "Ce qui identifie ce quiz dans votre dépôt pour le store. Fichier : {{file}}",
-    "slugChanged": "Le changer (auparavant « {{previous}} ») crée un nouveau quiz pour le store : supprimez l’ancien fichier de votre dépôt."
-  },
   "readOnly": {
     "notice": "Quiz de {{owner}} : vous pouvez le consulter, pas le modifier.",
     "presentWithoutResults": "Présenter\nsans garder les résultats",
@@ -802,10 +758,6 @@
     "empty": "Pas encore de question."
   },
   "publishChecklist": {
-    "title_one": "1 étape à finir avant de publier",
-    "title_many": "{{count}} étapes à finir avant de publier",
-    "title_other": "{{count}} étapes à finir avant de publier",
-    "description": "Un quiz publié peut être présenté à tout moment : chaque question doit donc être complète. Un brouillon garde tout ce que vous enregistrez.",
     "untitled": "Question sans texte",
     "open": "Ouvrir"
   },
@@ -822,9 +774,6 @@
     "imported_many": "{{count}} questions importées de Kahoot.",
     "imported_other": "{{count}} questions importées de Kahoot.",
     "media": "Les images et les audios ne sont pas repris.",
-    "incomplete_one": "1 question à finir avant de publier : elle est signalée dans la liste.",
-    "incomplete_many": "{{count}} questions à finir avant de publier : elles sont signalées dans la liste.",
-    "incomplete_other": "{{count}} questions à finir avant de publier : elles sont signalées dans la liste.",
     "skipped": "Ligne {{row}} laissée de côté : {{reason}}",
     "reasons": {
       "invalid_time": "durée hors de {{min}} à {{max}} secondes",

@@ -49,8 +49,6 @@
     "tagsHelp": "Bis zu 5 Stichwörter, um das Quiz unter den Vorlagen zu finden. Mit Enter hinzufügen.",
     "removeTag": "Schlagwort {{tag}} entfernen",
     "saveError": "Die Änderung konnte nicht gespeichert werden.",
-    "sharedLabel": "Mit den anderen Quizleitungen der Instanz teilen",
-    "sharedHelp": "Sie sehen es schreibgeschützt in ihren Quizzen: Sie können es präsentieren, ohne Ergebnisse zu behalten, oder daraus eine eigene Kopie erstellen. Nicht angekreuzt, bleibt es allein Ihres.",
     "sharedOn": "Geteilt",
     "sharedOff": "Privat",
     "saving": "Wird gespeichert…",
@@ -200,8 +198,7 @@
     "undo": "Rückgängig",
     "emptySkipped": "Leer — wird beim Speichern übersprungen.",
     "moveToDraft": {
-      "title": "Diese leere Folie speichern?",
-      "description": "Dieses Quiz ist veröffentlicht und kann daher jederzeit präsentiert werden: Eine Folie muss etwas zeigen. Setzen Sie das Quiz auf Entwurf zurück, um diese so zu speichern, oder bearbeiten Sie weiter."
+      "title": "Diese leere Folie speichern?"
     },
     "media": {
       "state": {
@@ -238,7 +235,6 @@
   },
   "archiveConfirm": {
     "title": "Dieses Quiz archivieren?",
-    "description": "„{{title}}“ kann nicht mehr präsentiert werden und verschwindet aus der Liste (ihr Filter zeigt es wieder). Wiederhergestellt kommt es als Entwurf zurück und muss erneut veröffentlicht werden.",
     "confirmLabel": "Archivieren"
   },
   "questionForm": {
@@ -366,7 +362,6 @@
     "addAnswerMax": "Höchstens {{max}} Antworten",
     "moveToDraft": {
       "title": "Diese unvollständige Frage speichern?",
-      "description": "Dieses Quiz ist veröffentlicht und kann daher jederzeit präsentiert werden: Es nimmt nur vollständige Fragen an. Setzen Sie es auf Entwurf zurück, um diese so zu speichern, oder bearbeiten Sie weiter.",
       "confirmLabel": "Auf Entwurf setzen und speichern",
       "cancelLabel": "Weiter bearbeiten"
     },
@@ -694,7 +689,6 @@
     "colour": "Farbe"
   },
   "status": {
-    "draft": "Entwurf — veröffentlichen Sie das Quiz, um es zu präsentieren.",
     "ready": "Bereit zum Präsentieren.",
     "archived": "Archiviert — stellen Sie es wieder her, um es zu bearbeiten oder zu präsentieren."
   },
@@ -721,41 +715,6 @@
     "players_other": "{{count}} Teilnehmende",
     "liveEditsHint": "Änderungen an Layout und Darstellung (Hintergründe, Kontrast, Erklärungen, Folien) erreichen die Räume, die es spielen, beim nächsten Schritt; Fragen und Antworten bleiben wie beim Start."
   },
-  "publication": {
-    "open": "Zur Veröffentlichung exportieren",
-    "title": "Zur Veröffentlichung exportieren",
-    "description": "Prüft das Quiz anhand dessen, was der Community-Katalog annimmt, und lädt dann die Datei herunter, die Sie in Ihr quizdock-store-collection-Repository hochladen.",
-    "download": "Herunterladen",
-    "checking": "Quiz wird geprüft…",
-    "failed": "Der Export konnte nicht vorbereitet werden.",
-    "check": {
-      "ready": "Das Quiz ist bereit",
-      "notReady": "Das Quiz ist nicht bereit",
-      "language": "Sprache: {{language}}",
-      "license": "Lizenz: {{license}}",
-      "noLicense": "Keine Lizenz",
-      "tags": "Schlagwörter: {{tags}}",
-      "noTags": "Keine Schlagwörter",
-      "size": "Größe: {{size}} von {{max}}",
-      "uncredited_one": "{{count}} Medium ohne Nachweis",
-      "uncredited_other": "{{count}} Medien ohne Nachweis",
-      "credited": "Jedes Medium hat einen Nachweis"
-    },
-    "fix": {
-      "ready": "Markieren Sie das Quiz zuerst als bereit (Veröffentlichen).",
-      "settings": "In den Quiz-Einstellungen unter Teilen festlegen.",
-      "size": "Die schwersten Medien verkleinern oder entfernen:",
-      "credit": "Sie sind für die Rechte an jedem Bild, Audio und Video verantwortlich, das Sie veröffentlichen. Geben Sie in Ihrer Mediathek einen Nachweis an (Urheber, Lizenz, Quelle)."
-    },
-    "kind": {
-      "image": "Bild",
-      "video": "Video",
-      "audio": "Audio"
-    },
-    "slugLabel": "Kurzname",
-    "slugHelp": "Woran der Katalog dieses Quiz in Ihrem Repository erkennt. Datei: {{file}}",
-    "slugChanged": "Eine Änderung gegenüber „{{previous}}“ ergibt ein neues Quiz für den Katalog: Löschen Sie die alte Datei aus Ihrem Repository."
-  },
   "readOnly": {
     "notice": "Quiz von {{owner}}: Sie können es lesen, aber nicht ändern.",
     "presentWithoutResults": "Präsentieren,\nohne Ergebnisse zu behalten",
@@ -769,9 +728,6 @@
     "empty": "Noch keine Fragen."
   },
   "publishChecklist": {
-    "title_one": "1 Schritt vor dem Veröffentlichen abzuschließen",
-    "title_other": "{{count}} Schritte vor dem Veröffentlichen abzuschließen",
-    "description": "Ein veröffentlichtes Quiz kann jederzeit präsentiert werden, daher muss jede Frage vollständig sein. Entwürfe behalten alles, was Sie speichern.",
     "untitled": "Frage ohne Text",
     "open": "Öffnen"
   },
@@ -785,8 +741,6 @@
     "imported_one": "1 Frage aus Kahoot importiert.",
     "imported_other": "{{count}} Fragen aus Kahoot importiert.",
     "media": "Bilder und Audios werden nicht übernommen.",
-    "incomplete_one": "1 Frage vor dem Veröffentlichen abzuschließen: Sie ist in der Liste markiert.",
-    "incomplete_other": "{{count}} Fragen vor dem Veröffentlichen abzuschließen: Sie sind in der Liste markiert.",
     "skipped": "Zeile {{row}} ausgelassen: {{reason}}",
     "reasons": {
       "invalid_time": "ein Zeitlimit außerhalb von {{min}}–{{max}} Sekunden",

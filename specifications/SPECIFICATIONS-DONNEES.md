@@ -77,6 +77,9 @@ The key cardinalities:
 | `revision` | int | NN, DEF 0 | Publication counter: +1 every time the quiz is shared to the catalogue; an export leaves it alone, and an imported copy starts back at 0 |
 | `slug` | text | nullable | Readable name, derived from the title at the first export. Display only — never an identifier, never a path |
 | `namespace` | text | nullable | Display only, same rule as `slug` |
+| `domain` | text | nullable | Its category, a code of `QUIZ_DOMAINS`; a value not in the list is kept, and shown as `other` |
+| `audience`, `difficulty` | text | nullable | Codes of `QUIZ_AUDIENCES` and `QUIZ_DIFFICULTIES` |
+| `community_at`, `community_sha256` | timestamptz, text | nullable | When its last file for the community store was made, and the fingerprint of what it held; null once withdrawn |
 | `created_at` | timestamptz | NN, DEF now() | |
 | `updated_at` | timestamptz | NN | |
 | `archived_at` | timestamptz | nullable | Archived (soft) |
@@ -100,7 +103,7 @@ STORE_DIR/
 
 The folder **is** the state of sharing: no table mirrors it, so restoring the
 volume, copying it to another instance or removing an entry by hand needs no
-reconciliation. An entry names the title, language, tags, question count,
+reconciliation. An entry names the title, language, category, audience, difficulty, tags, question count,
 author, licence and revision — enough to browse without opening a bundle.
 
 The identifier is a ULID rather than a slug because a human string cannot be

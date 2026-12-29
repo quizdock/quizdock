@@ -260,7 +260,6 @@
   "statusCount_one": "{{count}} statut",
   "statusCount_many": "{{count}} statuts",
   "statusCount_other": "{{count}} statuts",
-  "publishToPresent": "Publier pour présenter",
   "quizActions": "Actions pour « {{title}} »",
   "results": "Résultats",
   "newQuizBlank": "Quiz vierge",

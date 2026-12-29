@@ -49,8 +49,6 @@
     "tagsHelp": "Quizi şablonlar arasında bulmak için en fazla 5 anahtar kelime. Bir tane eklemek için Enter tuşuna basın.",
     "removeTag": "{{tag}} etiketini kaldır",
     "saveError": "Değişiklik kaydedilemedi.",
-    "sharedLabel": "Bu kurulumdaki diğer sunucularla paylaş",
-    "sharedHelp": "Diğer sunucular quizi salt okunur olarak görür: sonuçları saklamadan sunabilir veya kendi kopyalarını oluşturabilirler. Kapalıysa yalnızca siz görebilirsiniz.",
     "sharedOn": "Paylaşıldı",
     "sharedOff": "Özel",
     "saving": "Kaydediliyor…",
@@ -200,8 +198,7 @@
     "undo": "Geri al",
     "emptySkipped": "Boş — kaydedilirken atlanır.",
     "moveToDraft": {
-      "title": "Bu boş slayt kaydedilsin mi?",
-      "description": "Bu quiz yayımlandığı için her an sunulabilir: slaytta bir içerik olmalıdır. Bu slaytı olduğu gibi kaydetmek için quizi taslağa döndürün veya düzenlemeye devam edin."
+      "title": "Bu boş slayt kaydedilsin mi?"
     },
     "media": {
       "state": {
@@ -238,7 +235,6 @@
   },
   "archiveConfirm": {
     "title": "Bu quiz arşivlensin mi?",
-    "description": "“{{title}}” artık sunulamaz ve listeden çıkar (filtresi onu yeniden gösterir). Geri yüklendiğinde taslak olarak döner, yeniden yayımlanması gerekir.",
     "confirmLabel": "Arşiv"
   },
   "questionForm": {
@@ -366,7 +362,6 @@
     "addAnswerMax": "En fazla {{max}} yanıt",
     "moveToDraft": {
       "title": "Bu tamamlanmamış soru kaydedilsin mi?",
-      "description": "Bu quiz yayımlandığı için her an sunulabilir: yalnızca tamamlanmış sorular içerebilir. Bu soruyu olduğu gibi kaydetmek için quizi taslağa döndürün veya düzenlemeye devam edin.",
       "confirmLabel": "Taslağa döndür ve kaydet",
       "cancelLabel": "Düzenlemeye devam et"
     },
@@ -692,7 +687,6 @@
     "colour": "Renk"
   },
   "status": {
-    "draft": "Taslak — quizi sunmak için yayınlayın.",
     "ready": "Sunmaya hazır.",
     "archived": "Arşivlendi — düzenlemek veya sunmak için geri yükleyin."
   },
@@ -719,41 +713,6 @@
     "players_other": "{{count}} katılımcı",
     "liveEditsHint": "Düzen ve sunum düzenlemeleri (arka planlar, kontrast, açıklamalar, slaytlar) bunu oynatan odalara bir sonraki adımlarında ulaşır; sorular ve cevaplar başlatıldığı gibi kalır."
   },
-  "publication": {
-    "open": "Yayınlanmak üzere dışa aktar",
-    "title": "Yayınlanmak üzere dışa aktar",
-    "description": "Quizi topluluk kataloğunun koşullarına göre denetler, ardından dosyayı quizdock-store-collection deponuza yükleyebilmeniz için indirir.",
-    "download": "İndir",
-    "checking": "Quiz kontrol ediliyor…",
-    "failed": "Dışa aktarma hazırlanamadı.",
-    "check": {
-      "ready": "Quiz hazır",
-      "notReady": "Quiz hazır değil",
-      "language": "Dil: {{language}}",
-      "license": "Lisans: {{license}}",
-      "noLicense": "Lisans yok",
-      "tags": "Etiketler: {{tags}}",
-      "noTags": "Etiket yok",
-      "size": "Boyut: {{size}} / {{max}}",
-      "uncredited_one": "Kaynak bilgisi eksik {{count}} medya",
-      "uncredited_other": "Kaynak bilgisi eksik {{count}} medya",
-      "credited": "Tüm medyanın kaynak bilgisi var"
-    },
-    "fix": {
-      "ready": "Önce quizi hazır olarak işaretleyin (Yayınla).",
-      "settings": "Bunu quiz ayarlarında Paylaşım altında ayarlayın.",
-      "size": "En ağır medyayı hafifletin veya çıkarın:",
-      "credit": "Yayınladığınız her görsel, ses ve videonun kullanım haklarından siz sorumlusunuz. Medya kitaplığında yazar, lisans ve kaynak bilgisini belirtin."
-    },
-    "kind": {
-      "image": "Resim",
-      "video": "video",
-      "audio": "Ses"
-    },
-    "slugLabel": "Kısa ad",
-    "slugHelp": "Mağazanın deponuzdaki bu quizi nasıl bildiği. Dosya: {{file}}",
-    "slugChanged": "Bunu \"{{previous}}\" olarak değiştirmek mağaza için yeni bir quiz oluşturur: eski dosyayı deponuzdan silin."
-  },
   "readOnly": {
     "notice": "{{owner}}'ın quizi: Okuyabilirsiniz, değiştiremezsiniz.",
     "presentWithoutResults": "Sonuçları saklamadan\nsun",
@@ -767,9 +726,6 @@
     "empty": "Henüz soru yok."
   },
   "publishChecklist": {
-    "title_one": "Yayımlamadan önce tamamlanacak 1 adım",
-    "title_other": "Yayımlamadan önce tamamlanacak {{count}} adım",
-    "description": "Yayımlanmış bir quiz her an sunulabilir, bu yüzden her soru tamamlanmış olmalıdır. Taslaklar kaydettiğiniz tüm içeriği saklar.",
     "untitled": "Metni olmayan soru",
     "open": "Aç"
   },
@@ -783,8 +739,6 @@
     "imported_one": "Kahoot'tan 1 soru içe aktarıldı.",
     "imported_other": "Kahoot'tan {{count}} soru içe aktarıldı.",
     "media": "Görseller ve sesler aktarılmaz.",
-    "incomplete_one": "Yayımlamadan önce tamamlanacak 1 soru var: listede işaretlendi.",
-    "incomplete_other": "Yayımlamadan önce tamamlanacak {{count}} soru var: listede işaretlendiler.",
     "skipped": "{{row}}. satır atlandı: {{reason}}",
     "reasons": {
       "invalid_time": "{{min}}–{{max}} saniye aralığı dışında bir süre sınırı",

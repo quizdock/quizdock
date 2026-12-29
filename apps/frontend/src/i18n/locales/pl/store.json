@@ -14,13 +14,6 @@
     "title": "Wycofać ten szablon?",
     "description": "Zniknie z katalogu, więc nikt go już nie weźmie. Kopie, które ktoś już wziął, należą do niego i pozostają nietknięte."
   },
-  "share": "Zaproponuj jako szablon",
-  "shareConfirm": {
-    "title": "Zaproponować ten quiz jako szablon?",
-    "description": "Kopia trafia do katalogu tej instancji. Inni prowadzący biorą własną kopię i zmieniają ją dowolnie; twój quiz nigdy nie zmienia się przez to, co robią. Ponowne zaproponowanie zastępuje wpis, a jego wycofanie nigdy nie usuwa już wziętych kopii."
-  },
-  "shared": "Zaproponowano jako szablon (wersja {{n}}).",
-  "shareFailed": "Nie udało się zaproponować tego quizu jako szablonu.",
   "search": "Szukaj szablonu",
   "sortBy": "Sortuj według",
   "sortRecent": "Ostatnio zaproponowane",

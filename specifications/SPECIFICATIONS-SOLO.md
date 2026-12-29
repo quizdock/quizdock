@@ -31,8 +31,8 @@ Status: **delivered** in 0.23.0; the home page lists the offered quizzes by defa
 
 - **The instance's choice**: `SOLO_LISTING=listed`, the default in every image. Set to `unlisted`, the list
   empties and a visitor can start none. A public demo (`DEMO_MODE`) offers all of its samples.
-- **The host's choice, quiz by quiz**: *Offer it on the home page, to play alone* in the quiz settings (*Sharing*
-  tab), off by default (`quiz.solo_listed`). Only a `ready` quiz with a question is listed. It never travels in a
+- **The host's choice, quiz by quiz**: *Solo mode (home page)* in the *Publish* window
+  (SPECIFICATIONS-SHARED-PLAY §6), off by default (`quiz.solo_listed`). Only a `ready` quiz with a question is listed. It never travels in a
   bundle.
 - **Who plays**: the rules of joining a lobby. `AUTH_MODE=none`: anyone, under a nickname. OIDC: an account, unless
   the instance allows participants without one (`ALLOW_ANONYMOUS_PARTICIPANTS`).

@@ -13,13 +13,6 @@
     "title": "Retirar este modelo?",
     "description": "Ele sai do catálogo, então ninguém o pegará de novo. As cópias que as pessoas já pegaram são delas e não são tocadas."
   },
-  "share": "Oferecer como modelo",
-  "shareConfirm": {
-    "title": "Oferecer este quiz como modelo?",
-    "description": "Uma cópia vai para o catálogo desta instância. Outros anfitriões pegam a própria cópia e a alteram como quiserem; seu quiz nunca é modificado pelo que eles fazem. Oferecê-lo novamente mais tarde substitui a entrada, e retirá-lo nunca remove as cópias já feitas."
-  },
-  "shared": "Oferecido como modelo (revisão {{n}}).",
-  "shareFailed": "Não foi possível oferecer este quiz como modelo.",
   "search": "Procurar um modelo",
   "sortBy": "Ordenar por",
   "sortRecent": "Oferecidos recentemente",

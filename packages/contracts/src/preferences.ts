@@ -67,6 +67,11 @@ export const userPreferencesSchema = z.object({
    * comes back with the next one. Absent = never closed.
    */
   whatsNewSeen: z.string().max(40).optional(),
+  /** The host's collection for the community store (their repository's page); absent = none yet. */
+  storeCollection: z
+    .url({ protocol: /^https?$/ })
+    .max(300)
+    .optional(),
   /** What the host's next lobbies open with; absent = the application's defaults. */
   lobby: lobbyPreferencesSchema.optional(),
 });

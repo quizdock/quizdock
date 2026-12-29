@@ -65,13 +65,11 @@ The community store (#21) changes neither.
 
 ## 4. The words
 
-*Share* names two different things today (the checkbox, *Share as a template*, the *Shared templates* page). Settled:
-
-- **Share** means only the instance sharing: the original, visible to the other hosts, who can read it, present it
-  without keeping results, and create a quiz from it. The checkbox's help says they can present it.
-- **Offer as a template** replaces *Share as a template*, on a page named **Templates**. Not *publish*: it already
-  names the move from draft to ready (*Publish to present*).
-- The store, when it opens, is one more source of the *Templates* page, not a third verb.
+- **Publish** is the one verb for the places a quiz goes to: the other hosts here, the home page, the local store, the
+  community store (§6). **Withdraw** takes it back from one of them.
+- **Mark as ready** names the move from draft to ready, which publishes nothing.
+- *Shared* stays the word for the state of a quiz the other hosts read here (`quiz.shared`).
+- The page of the quizzes to take a copy of is the **Store**, whatever their source.
 
 Every locale follows the Weblate glossary and the translation guide (`apps/frontend/src/i18n/GLOSSARY.md`).
 
@@ -87,3 +85,36 @@ Each pull request comes with the tests that fail without it, and coverage does n
 - the participants' notice says that nothing is recorded;
 - presenting from the three places (read-only view, *My quizzes*, the room's picker), and the read-only view's two
   actions, in both modes.
+
+## 6. Publishing: one window
+
+**Publish**, beside *Present* on a ready quiz, opens one window: *Where can people find it?*, a switch a place.
+
+| Place | On | Off |
+|---|---|---|
+| Other hosts here | `quiz.shared` | the same |
+| Solo mode (home page) | `quiz.solo_listed`; absent with `SOLO_LISTING=unlisted` | the same |
+| Local store | a copy in the catalogue; absent in a demo | the entry is withdrawn |
+| Community store | the file is downloaded, then how to add it to one's collection; absent when the instance reads no community store | the quiz forgets it was published there, then how to remove it from one's collection |
+
+- **Nothing is sent before *Done***, which closes the window and applies only what was switched. Each place is a job of
+  its own, said under the quiz's title: publishing, published or withdrawn, or why it failed with *Try again*. One
+  failure never stops the others.
+- **A second window only when a store lacks something**: the licence, the category, the audience or the difficulty, or, the
+  first time, a language the text does not confirm. Tags are optional. *Later* publishes the rest and leaves the store
+  aside; what was filled in is kept on the quiz. The same fields are in the quiz's settings, under *Sharing*, which leads
+  to the window and has no switch of its own.
+- **The language**: any there is (BCP 47), found by its name in its own language or the reader's, or by its code. The
+  text is read on the device by `franc-min` (loaded when first asked, nothing leaves the browser), which leads to one of
+  three messages: another language is named, with a button to switch; *This language does not look right*; or, when
+  nothing can be said, *Make sure the language is right*. Nothing is said when it matches. Tuned on the sample quizzes in
+  sixteen languages, so as never to raise a false alarm nor name a wrong language.
+- **The community store** ends with its author's own step, on GitHub: unzip the file, drop the folder in the
+  collection, and register the collection once. Its address is kept in the host's preferences (`storeCollection`). A file
+  over the limit is said beside the switch with its heaviest media, as are the media without a credit.
+- **Changed since**: a store holds a copy. When the quiz is no longer what was published, the page says so with *Update*;
+  nothing is sent by itself. The local store compares with its entry, the community store with the last file made here
+  (`community_at`, `community_sha256`): what the collection really holds is not known.
+- **A quiz that is not ready** has no *Publish* button. If it was published before, its settings still open the window,
+  where a place can only be left.
+- A manager reading another host's quiz publishes nothing.

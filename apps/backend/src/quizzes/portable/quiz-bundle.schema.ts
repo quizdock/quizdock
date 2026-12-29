@@ -140,8 +140,14 @@ const storeBundleFields = {
   revision: z.number().int().min(0).optional(),
   /** ISO 8601, UTC. */
   updatedAt: z.stringFormat('date-time', BUNDLE_DATETIME_RE).optional(),
-  /** Vocabulary to be closed by the Store; free text until then. */
+  /** What it is about: a code of `QUIZ_DOMAINS`. Another value is read, kept, and shown as `other`. */
   domain: z.string().trim().min(1).max(50).nullable().optional(),
+  /**
+   * Whom it is for (`QUIZ_AUDIENCES`) and how hard it is (`QUIZ_DIFFICULTIES`): added without a
+   * new version, a reader ignoring a quiz field it does not know. Another value says nothing.
+   */
+  audience: z.string().trim().min(1).max(50).nullable().optional(),
+  difficulty: z.string().trim().min(1).max(50).nullable().optional(),
   tags: z.array(tagSchema).max(MAX_TAGS).optional(),
   /** SPDX identifier. */
   license: z

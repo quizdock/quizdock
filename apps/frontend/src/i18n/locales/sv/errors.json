@@ -205,7 +205,6 @@
     "not_ready": "Bara ett färdigt quiz kan exporteras för publicering.",
     "license": "Välj en licens (CC0, CC BY eller CC BY-SA) före export för publicering.",
     "language": "Quizets språk är ogiltigt.",
-    "tags": "Lägg till minst en tagg före export för publicering.",
     "too_large": "Quizet är för stort för gemenskapsbutiken."
   },
   "slide": {

@@ -62,6 +62,8 @@ export const GUIDE_FIELDS = {
       'revision',
       'updatedAt',
       'domain',
+      'audience',
+      'difficulty',
       'tags',
       'license',
     ],

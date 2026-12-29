@@ -21,6 +21,11 @@ export const updatePreferencesSchema = z
     language: z.string().regex(LANGUAGE_RE).max(10).nullable().optional(),
     stepView: z.enum(STEP_VIEWS).nullable().optional(),
     whatsNewSeen: z.string().max(40).nullable().optional(),
+    storeCollection: z
+      .url({ protocol: /^https?$/ })
+      .max(300)
+      .nullable()
+      .optional(),
     lobby: lobbyPreferencesSchema.strict().nullable().optional(),
   })
   .strict();

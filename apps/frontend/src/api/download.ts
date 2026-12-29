@@ -10,7 +10,7 @@ export async function downloadFile(
   fallbackName: string,
   /** A POST with a JSON body, when the download needs parameters. */
   body?: unknown,
-): Promise<void> {
+): Promise<{ name: string; size: number }> {
   const res = await fetch(
     url,
     body === undefined
@@ -32,7 +32,10 @@ export async function downloadFile(
     throw new ApiError(res.status, data);
   }
   const match = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '');
-  saveBlob(await res.blob(), match?.[1] ?? fallbackName);
+  const blob = await res.blob();
+  const name = match?.[1] ?? fallbackName;
+  saveBlob(blob, name);
+  return { name, size: blob.size };
 }
 
 /** Hands a blob to the browser as a file to save. */

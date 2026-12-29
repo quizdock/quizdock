@@ -51,7 +51,9 @@ function rewrite(manifest: Json, names: readonly string[], say: Say): Json {
     ((step.options as Json[]) ?? []).forEach((option, n) => {
       put(option, 'text', `${at}.options.${PLACES[n]}`);
       put(option, 'alt', picture(option.media));
-      if (option.fields) put(option.fields as Json, 'match', `${at}.matches.${PLACES[n]}`);
+      // What its interaction alone has of an option: the other side of a pair.
+      for (const field of Object.keys((option.fields as Json) ?? {}))
+        put(option.fields as Json, field, `${at}.matches.${PLACES[n]}`);
     });
     // The first one is the answer; the English ones stay accepted: a name is often known by them.
     const accepted = step.acceptedAnswers as string[] | undefined;

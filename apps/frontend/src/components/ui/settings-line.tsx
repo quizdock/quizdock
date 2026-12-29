@@ -14,7 +14,8 @@ export interface SettingsLineItem {
   value?: ReactNode;
   /** A group laid out as a grid (themes): the modal takes the width it needs. */
   wide?: boolean;
-  content: ReactNode;
+  /** Given the way to close the modal, when it leads elsewhere. */
+  content: ReactNode | ((close: () => void) => ReactNode);
 }
 
 /**
@@ -79,7 +80,9 @@ export function SettingsLine({
                 return item ? (
                   <div className="flex flex-col gap-4">
                     <p className="text-muted-foreground text-sm">{item.description}</p>
-                    {item.content}
+                    {typeof item.content === 'function'
+                      ? item.content(() => setOpen(null))
+                      : item.content}
                   </div>
                 ) : null;
               }}

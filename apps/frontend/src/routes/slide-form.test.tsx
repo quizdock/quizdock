@@ -151,7 +151,7 @@ describe('SlideForm (UI system §3)', () => {
     expect(posted(fetchMock)[0].blocks).toEqual([]);
   });
 
-  it('in a published quiz, an empty slide offers to go back to draft', async () => {
+  it('in a ready quiz, an empty slide offers to go back to draft', async () => {
     const fetchMock = mockApi([]);
     renderForm('ready');
     fireEvent.change(screen.getByPlaceholderText('Heading…'), {

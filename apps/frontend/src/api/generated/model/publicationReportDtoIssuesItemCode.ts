@@ -13,7 +13,9 @@ export const PublicationReportDtoIssuesItemCode = {
   not_ready: 'not_ready',
   license: 'license',
   language: 'language',
-  tags: 'tags',
+  domain: 'domain',
+  audience: 'audience',
+  difficulty: 'difficulty',
   too_large: 'too_large',
   credit_missing: 'credit_missing',
 } as const;

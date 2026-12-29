@@ -28,6 +28,9 @@ describe('StoreService', () => {
     description: 'Harbours of the world',
     language: 'fr',
     tags: ['geo'],
+    domain: 'geography',
+    audience: 'adults',
+    difficulty: 'hard',
     license: 'CC-BY-4.0',
     status: 'ready',
     questionCount: 3,
@@ -66,6 +69,7 @@ describe('StoreService', () => {
     const portable = {
       exportZip: jest.fn().mockResolvedValue({ filename: 'ports.zip', zip }),
       importBundle: jest.fn().mockResolvedValue({ id: 'copy-1', title: 'Ports' }),
+      fingerprint: jest.fn().mockResolvedValue('now'),
     } as unknown as QuizPortableService;
     return { service: new StoreService(prisma, portable), prisma, portable };
   }
@@ -84,6 +88,9 @@ describe('StoreService', () => {
     // The folder is named by the template id, never by the slug.
     expect(existsSync(join(dir, entry.id, 'quiz.json'))).toBe(true);
     expect(existsSync(join(dir, entry.id, 'media', 'pic.jpg'))).toBe(true);
+    // What sorts it; what it was then stays on the server.
+    expect(entry).toMatchObject({ domain: 'geography', audience: 'adults', difficulty: 'hard' });
+    expect(entry).not.toHaveProperty('fingerprint');
     const index = JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8')) as { entries: [] };
     expect(index.entries).toHaveLength(1);
     // The publication id is kept on the quiz, and the counter moves.
@@ -91,6 +98,55 @@ describe('StoreService', () => {
       expect.objectContaining({ data: { publicationId: entry.id, revision: { increment: 1 } } }),
     );
     await expect(service.list()).resolves.toHaveLength(1);
+  });
+
+  it('refuses a quiz whose category, audience or difficulty is not said', async () => {
+    for (const lack of [{ domain: null }, { audience: null }, { difficulty: null }])
+      await expect(makeService({ ...quiz, ...lack }).service.share(alice, 'q1')).rejects.toThrow(
+        'store.details_required',
+      );
+  });
+
+  it('says where one’s own quiz stands: not there, there, changed since, withdrawn', async () => {
+    expect(await makeService().service.placeOf('u1', 'q1')).toEqual({
+      entryId: null,
+      changed: false,
+    });
+    const { id } = await makeService().service.share(alice, 'q1');
+    const later = makeService({ ...quiz, publicationId: id });
+    expect(await later.service.placeOf('u1', 'q1')).toEqual({ entryId: id, changed: false });
+    (later.portable.fingerprint as jest.Mock).mockResolvedValue('edited');
+    expect(await later.service.placeOf('u1', 'q1')).toEqual({ entryId: id, changed: true });
+    await later.service.withdraw(alice, id);
+    expect(await later.service.placeOf('u1', 'q1')).toEqual({ entryId: null, changed: false });
+  });
+
+  it('an entry of an earlier release, or with a category of its own, is still listed', async () => {
+    const base = {
+      ...quiz,
+      id: '01M37GF1YBSEJAYWM6YWN0EX1K',
+      author: { name: 'A', subject: 'a' },
+      revision: 1,
+      sharedAt: '2026-09-23T16:09:32.368Z',
+    };
+    const before: Record<string, unknown> = { ...base };
+    for (const later of ['domain', 'audience', 'difficulty']) delete before[later];
+    writeFileSync(
+      join(dir, 'index.json'),
+      JSON.stringify({
+        entries: [
+          before,
+          { ...base, id: '01M37GF1YBSEJAYWM6YWN0EX1M', domain: 'harbours', audience: 'sailors' },
+        ],
+      }),
+    );
+    const listed = await makeService().service.list();
+    expect(listed.map((e) => [e.domain, e.audience, e.difficulty])).toEqual(
+      expect.arrayContaining([
+        [null, null, null],
+        ['other', null, 'hard'],
+      ]),
+    );
   });
 
   it('keeps the same template id when shared again, and does not pile up entries', async () => {
@@ -374,8 +430,7 @@ describe('StoreService', () => {
       await service.onModuleInit();
       const seeded = await service.list();
       expect(seeded.map((e) => e.language)).toEqual(SAMPLES.map(() => 'en'));
-      // Each with its tags, for the store's tag filter.
-      expect(seeded.filter((e) => e.tags.length === 0).map((e) => e.title)).toEqual([]);
+      expect(seeded.filter((e) => e.tags.length !== 1).map((e) => e.title)).toEqual([]);
       for (const entry of seeded) {
         expect(existsSync(join(dir, entry.id, 'media'))).toBe(true);
         const istanbul = await service.readMedia(entry.id, 'istanbul.webp').catch(() => null);

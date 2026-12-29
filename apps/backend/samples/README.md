@@ -15,7 +15,7 @@ tools/sample-media/run.sh [<folder>] [--force]
 It writes the files under `media/` and each file's name, alt text, credit (and a sound's
 waveform and loudness) into the `media` map of `quiz.json`.
 `apps/backend/src/quizzes/samples/samples.spec.ts` checks every sample: a bundle the importer
-takes, ready to play and to pass *Export for publication*; every question type (matching is optional); every slide
+takes, ready to play and to pass the community store's checks; every question type (matching is optional); every slide
 laid out by a layout; one aid at most per question; every media credited and used.
 
 ## A sample in several languages

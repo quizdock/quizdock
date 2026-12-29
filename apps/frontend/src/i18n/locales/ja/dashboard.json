@@ -237,7 +237,6 @@
   "ownerNone": "該当する所有者なし",
   "statusCount_one": "状態 {{count}}件",
   "statusCount_other": "状態 {{count}}件",
-  "publishToPresent": "公開して出題",
   "quizActions": "「{{title}}」の操作",
   "results": "結果",
   "newQuizBlank": "空のクイズ",

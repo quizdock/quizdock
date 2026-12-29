@@ -201,7 +201,7 @@ function Qti({ report, file, numberOf, onOpen }: { report: QtiReport; file: stri
 
 function ToFinish({ count }: { count: number }) {
   const { t } = useTranslation('editor');
-  return count > 0 ? <p>{t('importReport.incomplete', { count })}</p> : null;
+  return count > 0 ? <p>{t('importReport.toFinish', { count })}</p> : null;
 }
 
 /** The items left out, each with its reason: its way to answer when it is what QuizDock lacks. */

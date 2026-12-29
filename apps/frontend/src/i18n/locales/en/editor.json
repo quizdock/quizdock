@@ -32,14 +32,14 @@
     "feedbackDescription": "What participants think of the quiz: at the end of a game, they can rate it out of 5 and leave a comment.",
     "themeDescription": "The look of the quiz on the projection and the participants' phones, from the lobby to the podium.",
     "soundTailDescription": "The pause kept after a question's audio or video before moving on. The sound level and who hears the audio are set in the lobby.",
-    "sharingDescription": "Who can see the quiz. A licence and tags let you offer it to the store.",
+    "sharingDescription": "Where people can find the quiz, and what a store sorts it by.",
     "sharingSummary_one": "{{license}} · {{count}} tag",
     "sharingSummary_other": "{{license}} · {{count}} tags",
     "noLicense": "No licence",
     "languageLabel": "Language",
-    "languageHelp": "The language the quiz is written in. Hosts see it in the store, and the community store filters by it.",
+    "languageHelp": "The language the quiz is written in, any there is. The store is filtered by it.",
     "licenseLabel": "Licence",
-    "licenseHelp": "The terms others may reuse the quiz under. Required to offer it to the store. You must hold the rights to its content and media.",
+    "licenseHelp": "What others may do with the quiz. You must hold the rights to its content and media.",
     "license": {
       "cc0": "CC0 — no conditions",
       "ccBy": "CC BY 4.0 — credit the author",
@@ -47,18 +47,15 @@
     },
     "tagsLabel": "Tags",
     "tagsPlaceholder": "Add a tag…",
-    "tagsHelp": "Up to 5 keywords to find the quiz in the store. Press Enter to add one.",
+    "tagsHelp": "Up to 3 keywords, for the search. Press Enter to add one.",
     "removeTag": "Remove tag {{tag}}",
     "saveError": "Could not save the change.",
-    "sharedLabel": "Share with the other hosts",
-    "sharedHelp": "They see it in their quizzes, read-only: they can present it without keeping results, or create their own copy from it. Unchecked, it stays yours alone.",
-    "soloListedLabel": "Offer it on the home page, to play alone",
-    "soloListedHelp": "Any visitor who may join a lobby plays it alone, at their own pace, with no host; nothing of these games is kept. It must be ready.",
     "soloListedOn": "on the home page",
     "sharedOn": "Shared",
     "sharedOff": "Private",
     "saving": "Saving…",
-    "saved": "Saved"
+    "saved": "Saved",
+    "storeOn": "in the store"
   },
   "broadcast": {
     "presenting": "Starting…",
@@ -205,7 +202,7 @@
     "emptySkipped": "Empty — skipped when saved.",
     "moveToDraft": {
       "title": "Save this empty slide?",
-      "description": "This quiz is published, so it can be presented at any time: a slide must show something. Move the quiz back to draft to save this one as it is, or keep editing."
+      "why": "This quiz is ready, so it can be presented at any time: a slide must show something. Move the quiz back to draft to save this one as it is, or keep editing."
     },
     "media": {
       "state": {
@@ -242,7 +239,7 @@
   },
   "archiveConfirm": {
     "title": "Archive this quiz?",
-    "description": "“{{title}}” can no longer be presented and leaves the list (its filter shows it again). Restored, it comes back as a draft, to publish again.",
+    "consequence": "“{{title}}” can no longer be presented and leaves the list (its filter shows it again). Restored, it comes back as a draft, to mark as ready again.",
     "confirmLabel": "Archive"
   },
   "questionForm": {
@@ -387,7 +384,7 @@
     "addAnswerMax": "{{max}} answers max",
     "moveToDraft": {
       "title": "Save this unfinished question?",
-      "description": "This quiz is published, so it can be presented at any time: it only takes complete questions. Move it back to draft to save this one as it is, or keep editing.",
+      "why": "This quiz is ready, so it can be presented at any time: it only takes complete questions. Move it back to draft to save this one as it is, or keep editing.",
       "confirmLabel": "Move to draft and save",
       "cancelLabel": "Keep editing"
     },
@@ -716,7 +713,7 @@
     "colour": "Colour"
   },
   "status": {
-    "draft": "Draft — publish the quiz to present it.",
+    "toFinish": "Draft — mark the quiz as ready to present it.",
     "ready": "Ready to present.",
     "archived": "Archived — restore it to edit or present it."
   },
@@ -743,41 +740,6 @@
     "players_one": "{{count}} participant",
     "players_other": "{{count}} participants",
     "liveEditsHint": "Layout and presentation edits (backgrounds, contrast, explanations, slides) reach the lobbies playing it at their next step; questions and answers stay as launched."
-  },
-  "publication": {
-    "open": "Export for publication",
-    "title": "Export for publication",
-    "description": "Checks the quiz against what the community store accepts, then downloads the file to upload to your repository made from quizdock-store-collection.",
-    "download": "Download",
-    "checking": "Checking the quiz…",
-    "failed": "Could not prepare the export.",
-    "check": {
-      "ready": "The quiz is ready",
-      "notReady": "The quiz is not ready",
-      "language": "Language: {{language}}",
-      "license": "Licence: {{license}}",
-      "noLicense": "No licence",
-      "tags": "Tags: {{tags}}",
-      "noTags": "No tags",
-      "size": "Size: {{size}} of {{max}}",
-      "uncredited_one": "{{count}} media without a credit",
-      "uncredited_other": "{{count}} media without a credit",
-      "credited": "Every media has a credit"
-    },
-    "fix": {
-      "ready": "Mark the quiz as ready (Publish) first.",
-      "settings": "Set it in the quiz settings, under Sharing.",
-      "size": "Lighten or remove the heaviest media:",
-      "credit": "You are responsible for the rights to every image, audio and video you publish. Credit them in your media library (author, licence, source)."
-    },
-    "kind": {
-      "image": "Image",
-      "video": "Video",
-      "audio": "Audio"
-    },
-    "slugLabel": "Short name",
-    "slugHelp": "How the store knows this quiz in your repository. File: {{file}}",
-    "slugChanged": "Changing it from “{{previous}}” makes a new quiz for the store: delete the old file from your repository."
   },
   "qtiExport": {
     "open": "Export as QTI 3",
@@ -830,9 +792,9 @@
     "empty": "No questions yet."
   },
   "publishChecklist": {
-    "title_one": "1 step to finish before publishing",
-    "title_other": "{{count}} steps to finish before publishing",
-    "description": "A published quiz can be presented at any time, so every question must be complete. Drafts keep whatever you save.",
+    "toFinish_one": "1 step to finish before the quiz is ready",
+    "toFinish_other": "{{count}} steps to finish before the quiz is ready",
+    "why": "A ready quiz can be presented at any time, so every question must be complete. Drafts keep whatever you save.",
     "untitled": "Question without text",
     "open": "Open"
   },
@@ -850,8 +812,8 @@
     "imported_one": "1 question imported from Kahoot.",
     "imported_other": "{{count}} questions imported from Kahoot.",
     "media": "Pictures and audio are not brought over.",
-    "incomplete_one": "1 question to finish before publishing: it is flagged in the list.",
-    "incomplete_other": "{{count}} questions to finish before publishing: they are flagged in the list.",
+    "toFinish_one": "1 question to finish before the quiz is ready: it is flagged in the list.",
+    "toFinish_other": "{{count}} questions to finish before the quiz is ready: they are flagged in the list.",
     "skipped": "Row {{row}} left out: {{reason}}",
     "reasons": {
       "invalid_time": "a time limit outside {{min}}–{{max}} seconds",
@@ -1004,5 +966,84 @@
   },
   "stepTabs": {
     "noElement": "No element selected. Pick one on the timeline or in the preview."
+  },
+  "language": {
+    "none": "No language of that name. You can also type its code, such as “rcf”.",
+    "notSpoken": "QuizDock does not speak this language ({{language}}): the participants’ buttons stay in {{shown}}.",
+    "confirm": "Make sure the language is right.",
+    "wrong": "This language does not look right.",
+    "other": "The text seems to be in {{language}}.",
+    "switch": "Switch to {{language}}"
+  },
+  "publish": {
+    "open": "Publish",
+    "title": "Publish “{{title}}”",
+    "where": "Where can people find it?",
+    "done": "Done",
+    "place": {
+      "hosts": "Other hosts here",
+      "home": "Solo mode (home page)",
+      "local": "Local store",
+      "community": "Community store"
+    },
+    "help": {
+      "hosts": "They can present it as it is, without changing it.",
+      "home": "Anyone can play it alone, without a host.",
+      "local": "The hosts here take a copy of it, to adapt.",
+      "community": "Hosts all over the world can play it and adapt it."
+    },
+    "notReady": "This quiz is not ready. Mark it as ready to publish it somewhere new.",
+    "changed": "The quiz has changed since it was published there.",
+    "update": "Update",
+    "job": {
+      "publishing": "Publishing…",
+      "withdrawing": "Withdrawing…",
+      "published": "Published",
+      "withdrawn": "Withdrawn",
+      "fileReady": "File ready, to add to your collection",
+      "toRemove": "To remove from your collection",
+      "failed": "It did not work."
+    },
+    "tooLarge": "Too large for this store: {{size}}, for {{max}} at most. Lighten or remove the heaviest media:",
+    "uncredited_one": "{{count}} media without a credit",
+    "uncredited_other": "{{count}} media without a credit",
+    "credit": "You are responsible for the rights to every image, audio and video you publish. Credit them in your media library (author, licence, source).",
+    "kind": {
+      "image": "Image",
+      "video": "Video",
+      "audio": "Audio"
+    },
+    "choose": "Choose…",
+    "optional": "optional",
+    "details": {
+      "title": "Before publishing on the store",
+      "intro": "This is all that is missing. QuizDock will remember it.",
+      "missing": "Missing: {{list}}.",
+      "later": "Later"
+    },
+    "deposit": {
+      "title": "Add your quiz to your collection",
+      "intro": "The community store lives on GitHub: the last step is yours.",
+      "file": "The file is downloaded.",
+      "unzip": "{{file}}, {{size}}. Unzip it: you get a folder.",
+      "drop": "Drop the folder in your collection.",
+      "dropHelp": "In its “quizzes” folder: Add file, then Upload files.",
+      "create": "The first time, create it: it takes an account, free of charge.",
+      "open": "Open my collection",
+      "createButton": "Create my collection",
+      "address": "Address of your collection",
+      "addressWrong": "This is not a web address.",
+      "online": "It is online.",
+      "onlineHelp": "A few minutes later. The first time, register your collection: it is reviewed before.",
+      "register": "Register my collection"
+    },
+    "remove": {
+      "title": "Remove the quiz from your collection",
+      "intro": "The community store reads your collection on GitHub: the last step is yours.",
+      "open": "Open your collection.",
+      "delete": "In its “quizzes” folder, delete the folder “{{folder}}”.",
+      "gone": "It leaves the store a few minutes later.",
+      "copies": "The copies already taken stay with their owners."
+    }
   }
 }

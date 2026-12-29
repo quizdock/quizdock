@@ -1,6 +1,5 @@
 import { ROOMY_QUERY, STEP_COLUMNS_QUERY } from './step-layout';
 import { PANE, PANE_BODY, PANE_HEAD, PANE_TITLE, PANE_TOP } from '@/components/ui/pane';
-import { LICENSE_KEYS } from '@/lib/licenses';
 import {
   DndContext,
   KeyboardSensor,
@@ -35,7 +34,6 @@ import {
   ListOrdered,
   MonitorPlay,
   MousePointerClick,
-  PackageCheck,
   PanelLeftClose,
   PanelLeftOpen,
   Play,
@@ -45,25 +43,19 @@ import {
   Sparkles,
   Trash2,
   Undo2,
-  X,
 } from 'lucide-react';
-import {
-  MEDIA_TAIL_MAX_S,
-  QUIZ_LANGUAGES,
-  QUIZ_LICENSES,
-  QUIZ_MAX_TAGS,
-  isQuizLicense,
-  toTag,
-} from '@quiz-dock/contracts';
+import { MEDIA_TAIL_MAX_S } from '@quiz-dock/contracts';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Markdown } from '@/components/markdown';
 import { Textarea } from '@/components/ui/textarea';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { ArchiveQuizDialog } from '@/components/archive-quiz-dialog';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { LanguagePicker } from '@/components/language-picker';
+import { StoreDetailsFields } from '@/components/store-details';
+import { PLACES } from '@/lib/places';
 import { QuizStatusBadge } from '@/components/quiz-status-badge';
 import { MenuItem, MenuSeparator } from '@/components/ui/menu-item';
 import { Popover } from '@/components/ui/popover';
@@ -73,7 +65,6 @@ import { savedQuestionIssues } from '@/lib/question-issues';
 import { slideIssues } from '@quiz-dock/contracts';
 import { validationText } from '../api/error-text';
 import { Input } from '@/components/ui/input';
-import { Select } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { QuestionTypeIcon } from '@/lib/question-type-icon';
 import { type StepPreset, StepTypeModal } from './step-type-modal';
@@ -96,7 +87,7 @@ import { ChromiumNotice } from '@/components/chromium-notice';
 import { SettingsLine } from '@/components/ui/settings-line';
 import { Drawer } from '@/components/ui/drawer';
 import { QuestionForm } from './question-form';
-import { PublicationDialog } from './publication-export';
+import { usePublish } from './use-publish';
 import { QtiExportDialog } from './qti-export';
 import { QuizReadOnly } from './quiz-read-only';
 import { SlideForm } from './slide-form';
@@ -114,17 +105,12 @@ import {
   useQuizzesControllerTransition,
   useQuizzesControllerUpdate,
 } from '../api/generated/quizzes/quizzes';
-import {
-  getStoreControllerListQueryKey,
-  useStoreControllerShare,
-} from '../api/generated/store/store';
 import { useGameControllerMine } from '../api/generated/games/games';
 import { useQuestionsControllerRemove } from '../api/generated/questions/questions';
-import { appConfig, getDemo } from '../config';
+import { appConfig } from '../config';
 import { editorRoute } from '../router';
 import { ImportReportNotice } from './import-report';
 import { LoadFailed, PageLoading } from '@/components/ui/loading';
-import { CheckboxField } from '@/components/ui/checkbox-field';
 import { clearDraft, formDraftKey } from '@/lib/draft-store';
 import { StaleNotice } from '@/components/ui/stale-notice';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -275,11 +261,12 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
     dialog: launchDialog,
   } = useLaunchSession();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const publish = usePublish(quiz);
+  const places = PLACES.filter((place) => publish.live[place]).map((place) =>
+    t(`publish.place.${place}`),
+  );
   // The ⋯ menu's actions that ask first: their dialogs outlive the menu.
-  const [publishing, setPublishing] = useState(false);
   const [exportingQti, setExportingQti] = useState(false);
-  const [sharing, setSharing] = useState(false);
-  const [shareNote, setShareNote] = useState<string | null>(null);
   // Deleting an item of the sequence asks first (a question takes its stats history with it).
   const [pendingDelete, setPendingDelete] = useState<QuizItem | null>(null);
   // Portable bundle (zip: quiz.json + media/) — the same file the Quiz Store shares.
@@ -359,11 +346,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
     });
 
   const setFeedbackEnabled = (feedbackEnabled: boolean) => saveSettings({ feedbackEnabled });
-  const setLicense = (license: (typeof QUIZ_LICENSES)[number] | null) => saveSettings({ license });
   const setLanguage = (language: string) => saveSettings({ language });
-  const setShared = (shared: boolean) => saveSettings({ shared });
-  const setSoloListed = (soloListed: boolean) => saveSettings({ soloListed });
-  const setTags = (tags: string[]) => saveSettings({ tags });
   const setMediaTailS = (mediaTailS: number) => saveSettings({ mediaTailS });
   const setTheme = (theme: { builtin?: string; id?: string } | null) =>
     saveSettings({ theme: theme as UpdateQuizDto['theme'] });
@@ -375,7 +358,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
       await invalidate();
     });
 
-  // Called by a form saving an unfinished question in a published quiz; it says what fails.
+  // Called by a form saving an unfinished question in a ready quiz; it says what fails.
   const moveToDraft = async () => {
     await transition.mutateAsync({ id: quiz.id, data: { status: 'draft' } });
     await invalidate();
@@ -405,7 +388,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
   // Questions and slides share one sequence (#7): the server re-anchors slides from it.
   const items = quizItems(quiz);
   // What each step still misses (a question its answers, a slide something to show):
-  // what a quiz must finish to be published.
+  // what a quiz must finish to be ready.
   const unfinished = items
     .map((item, i) => ({
       item,
@@ -419,13 +402,14 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
   const [checklist, setChecklist] = useState(false);
   // The quiz timeline to scale, or one box per step (a long quiz's slides stay readable).
   const [timelineScale, setTimelineScale] = useState<'time' | 'equal'>('time');
-  // Publishing an unfinished quiz lists what is missing, each line opening its step.
-  const onPublish = () => (unfinished.length > 0 ? setChecklist(true) : void changeStatus('ready'));
-  // Arrived from the dashboard's « Publish to present »: done once, then the address is clean.
-  const { publish: publishOnArrival } = editorRoute.useSearch();
+  // Marking an unfinished quiz as ready lists what is missing, each line opening its step.
+  const onMarkReady = () =>
+    unfinished.length > 0 ? setChecklist(true) : void changeStatus('ready');
+  // Arrived from the dashboard's « Mark as ready »: done once, then the address is clean.
+  const { ready: readyOnArrival } = editorRoute.useSearch();
   useEffect(() => {
-    if (!publishOnArrival) return;
-    if (quiz.status === 'draft') onPublish();
+    if (!readyOnArrival) return;
+    if (quiz.status === 'draft') onMarkReady();
     void navigate({
       to: '/quizzes/$quizId',
       params: { quizId: quiz.id },
@@ -433,7 +417,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
       replace: true,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [publishOnArrival]);
+  }, [readyOnArrival]);
 
   // One move at a time, until the list is read again: a move made meanwhile would
   // start from the old order and undo the one before it.
@@ -644,11 +628,17 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <RunningLobbies quizId={quiz.id} />
+            {quiz.status === 'ready' ? (
+              <Button type="button" size="sm" variant="outline" onClick={publish.open}>
+                <Share2 className="size-4" />
+                {t('publish.open')}
+              </Button>
+            ) : null}
             <MainAction
               quiz={quiz}
               busy={transition.isPending}
               presenting={presenting}
-              onPublish={onPublish}
+              onMarkReady={onMarkReady}
               onPresent={() => void onPresent()}
               onRestore={() => void changeStatus('draft')}
             />
@@ -702,27 +692,6 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
                     <FileOutput className="size-4" />
                     {t('qtiExport.open')}
                   </MenuItem>
-                  <MenuItem
-                    onClick={() => {
-                      close();
-                      setPublishing(true);
-                    }}
-                  >
-                    <PackageCheck className="size-4" />
-                    {t('publication.open')}
-                  </MenuItem>
-                  {/* A demo catalogue is read-only. */}
-                  {quiz.status === 'ready' && !getDemo() ? (
-                    <MenuItem
-                      onClick={() => {
-                        close();
-                        setSharing(true);
-                      }}
-                    >
-                      <Share2 className="size-4" />
-                      {t('store:share')}
-                    </MenuItem>
-                  ) : null}
                   {quiz.status !== 'archived' ? (
                     <MenuItem
                       disabled={transition.isPending}
@@ -751,7 +720,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
             </Popover>
           </div>
         </div>
-        {shareNote ? <p className="text-muted-foreground text-sm">{shareNote}</p> : null}
+        {publish.status}
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <div className="flex min-w-64 flex-1 flex-col">
             {/* Du texte, rien d'autre : une description qui accepte du format
@@ -858,24 +827,10 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
                 description: t('settings.languageHelp'),
                 value: languageName(quiz.language, i18n.language),
                 content: (
-                  <label
-                    className="flex flex-wrap items-center gap-2 text-[1em]"
-                    title={t('settings.languageHelp')}
-                  >
-                    <span className="font-medium">{t('settings.languageLabel')}</span>
-                    <Select
-                      className="h-8 w-auto"
-                      value={quiz.language}
-                      disabled={update.isPending}
-                      onChange={(e) => void setLanguage(e.target.value)}
-                    >
-                      {languageOptions(quiz.language, i18n.language).map(({ code, name }) => (
-                        <option key={code} value={code}>
-                          {name}
-                        </option>
-                      ))}
-                    </Select>
-                  </label>
+                  <LanguagePicker
+                    value={quiz.language}
+                    onChange={(language) => void setLanguage(language)}
+                  />
                 ),
               },
               {
@@ -884,73 +839,47 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
                 title: t('settings.sharingLegend'),
                 description: t('settings.sharingDescription'),
                 value: [
-                  quiz.shared ? t('settings.sharedOn') : t('settings.sharedOff'),
-                  ...(quiz.soloListed ? [t('settings.soloListedOn')] : []),
+                  quiz.shared
+                    ? t('settings.sharedOn')
+                    : places.length > 0
+                      ? null
+                      : t('settings.sharedOff'),
+                  quiz.soloListed ? t('settings.soloListedOn') : null,
+                  publish.live.local || publish.live.community ? t('settings.storeOn') : null,
                   quiz.license
                     ? t('settings.sharingSummary', {
                         license: licenseName(quiz.license),
                         count: quiz.tags.length,
                       })
                     : t('settings.noLicense'),
-                ].join(' · '),
-                content: (
+                ]
+                  .filter(Boolean)
+                  .join(' · '),
+                content: (close) => (
                   <>
-                    {/* Private by default: the other hosts see nothing of it until it is shared. */}
-                    <CheckboxField
-                      className="mb-2"
-                      checked={quiz.shared}
-                      disabled={update.isPending}
-                      onChange={(shared) => void setShared(shared)}
-                      label={t('settings.sharedLabel')}
-                      hint={t('settings.sharedHelp')}
-                    />
-                    {/* Offered on the home page to play alone, where the instance lists such quizzes. */}
-                    {appConfig.soloListing || quiz.soloListed ? (
-                      <CheckboxField
-                        className="mb-2"
-                        checked={quiz.soloListed}
-                        disabled={update.isPending}
-                        onChange={(soloListed) => void setSoloListed(soloListed)}
-                        label={t('settings.soloListedLabel')}
-                        hint={t('settings.soloListedHelp')}
-                      />
-                    ) : null}
-                    <div className="flex flex-col items-start gap-3">
-                      <label
-                        className="flex flex-wrap items-center gap-2 text-[1em]"
-                        title={t('settings.licenseHelp')}
+                    <p className="text-[1em]">
+                      {places.length > 0 ? places.join(' · ') : t('settings.sharedOff')}
+                    </p>
+                    {quiz.status === 'ready' || places.length > 0 ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="self-start"
+                        onClick={() => {
+                          close();
+                          publish.open();
+                        }}
                       >
-                        <span className="font-medium">{t('settings.licenseLabel')}</span>
-                        <Select
-                          className="h-8 w-auto"
-                          value={quiz.license ?? ''}
-                          disabled={update.isPending}
-                          onChange={(e) => {
-                            const value = e.target.value;
-                            if (value === '' || isQuizLicense(value))
-                              void setLicense(value || null);
-                          }}
-                        >
-                          <option value="">{t('settings.noLicense')}</option>
-                          {QUIZ_LICENSES.map((license) => (
-                            <option key={license} value={license}>
-                              {t(`settings.license.${LICENSE_KEYS[license]}`)}
-                            </option>
-                          ))}
-                          {/* An imported quiz may carry a licence no longer offered: shown, not lost. */}
-                          {quiz.license && !isQuizLicense(quiz.license) ? (
-                            <option value={quiz.license} disabled>
-                              {quiz.license}
-                            </option>
-                          ) : null}
-                        </Select>
-                      </label>
-                      <TagsField
-                        value={quiz.tags}
-                        disabled={update.isPending}
-                        onSave={(tags) => void setTags(tags)}
-                      />
-                    </div>
+                        <Share2 className="size-4" />
+                        {t('publish.open')}
+                      </Button>
+                    ) : null}
+                    <StoreDetailsFields
+                      value={quiz}
+                      disabled={update.isPending}
+                      onChange={(details) => void saveSettings(details)}
+                    />
                   </>
                 ),
               },
@@ -1193,7 +1122,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
           setEditing(next);
         }}
       />
-      <PublishChecklist
+      <ReadyChecklist
         open={checklist}
         steps={unfinished.map((u) => ({
           id: u.item.id,
@@ -1214,15 +1143,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
       {exportingQti ? (
         <QtiExportDialog quizId={quiz.id} onClose={() => setExportingQti(false)} />
       ) : null}
-      {publishing ? (
-        <PublicationDialog quizId={quiz.id} onClose={() => setPublishing(false)} />
-      ) : null}
-      <ShareTemplateDialog
-        quizId={quiz.id}
-        open={sharing}
-        onClose={() => setSharing(false)}
-        onDone={setShareNote}
-      />
+      {publish.dialogs}
       <ConfirmDialog
         open={confirmDelete}
         destructive
@@ -1304,7 +1225,7 @@ function ItemRow({
   item: QuizItem;
   /** What its slide's variables read (`{title}`…). */
   quiz: Parameters<typeof slideLabel>[1];
-  /** Misses something to be played: publishing waits for it. */
+  /** Misses something to be played: the quiz is not ready before. */
   unfinished?: boolean;
   number: number | null;
   handle?: ReactNode;
@@ -1464,10 +1385,10 @@ function ItemMenu({
 }
 
 /**
- * What a quiz misses to be published (UI system §1.5): each unfinished step with
+ * What a quiz misses to be ready (UI system §1.5): each unfinished step with
  * what it lacks, and a way straight to it.
  */
-function PublishChecklist({
+function ReadyChecklist({
   open,
   steps,
   onOpenStep,
@@ -1483,14 +1404,14 @@ function PublishChecklist({
     <Modal
       open={open}
       onClose={onClose}
-      aria-labelledby="publish-checklist-title"
+      aria-labelledby="ready-checklist-title"
       className="max-h-[calc(100dvh-2rem)] max-w-lg open:flex open:flex-col"
     >
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6">
-        <h2 id="publish-checklist-title" className="text-lg font-semibold">
-          {t('publishChecklist.title', { count: steps.length })}
+        <h2 id="ready-checklist-title" className="text-lg font-semibold">
+          {t('publishChecklist.toFinish', { count: steps.length })}
         </h2>
-        <p className="text-muted-foreground text-sm">{t('publishChecklist.description')}</p>
+        <p className="text-muted-foreground text-sm">{t('publishChecklist.why')}</p>
         <ul className="flex flex-col divide-y rounded-lg border">
           {steps.map((step) => (
             <li key={step.id} className="flex items-start gap-3 px-3 py-2">
@@ -1554,19 +1475,19 @@ function EmptyPane({ variant, onAdd }: { variant: 'empty' | 'select'; onAdd: () 
   );
 }
 
-/** A click this soon after publishing is the end of a double one, not a wish to present (ms). */
+/** A click this soon after marking a quiz as ready is the end of a double one, not a wish to present (ms). */
 const DOUBLE_CLICK_MS = 600;
 
 /**
  * The editor's one main action, always in the same place: what the quiz's status calls
- * for next. A draft is published, a ready quiz presented, an archived one restored —
+ * for next. A draft is marked as ready, a ready quiz presented, an archived one restored —
  * never a button that waits for another (UI system §3).
  */
 function MainAction({
   quiz,
   busy,
   presenting,
-  onPublish,
+  onMarkReady,
   onPresent,
   onRestore,
 }: {
@@ -1574,12 +1495,12 @@ function MainAction({
   /** The status is changing. */
   busy: boolean;
   presenting: boolean;
-  onPublish: () => void;
+  onMarkReady: () => void;
   onPresent: () => void;
   onRestore: () => void;
 }) {
   const { t } = useTranslation(['editor', 'dashboard', 'errors']);
-  const publishedAt = useRef(0);
+  const markedAt = useRef(0);
   if (quiz.status === 'ready')
     return (
       <Button
@@ -1588,7 +1509,7 @@ function MainAction({
         variant="main-action"
         disabled={presenting}
         onClick={() => {
-          if (Date.now() - publishedAt.current > DOUBLE_CLICK_MS) onPresent();
+          if (Date.now() - markedAt.current > DOUBLE_CLICK_MS) onPresent();
         }}
       >
         <Play className="size-4" />
@@ -1599,7 +1520,11 @@ function MainAction({
   const empty = !archived && quiz.questionCount === 0;
   return (
     <Tooltip
-      label={empty ? t('errors:quiz.requires_question') : t(`status.${quiz.status}`)}
+      label={
+        empty
+          ? t('errors:quiz.requires_question')
+          : t(archived ? 'status.archived' : 'status.toFinish')
+      }
       side="bottom"
     >
       <Button
@@ -1608,12 +1533,12 @@ function MainAction({
         disabled={empty || busy}
         onClick={() => {
           if (archived) return onRestore();
-          publishedAt.current = Date.now();
-          onPublish();
+          markedAt.current = Date.now();
+          onMarkReady();
         }}
       >
         {archived ? <ArchiveRestore className="size-4" /> : <CircleCheckBig className="size-4" />}
-        {archived ? t('broadcast.restore') : t('dashboard:publishToPresent')}
+        {archived ? t('broadcast.restore') : t('dashboard:markReady')}
       </Button>
     </Tooltip>
   );
@@ -1650,49 +1575,6 @@ function RunningLobbies({ quizId }: { quizId: string }) {
         </Link>
       ))}
     </span>
-  );
-}
-
-/**
- * Shares a `ready` quiz as a template in this instance's catalogue (#39): a
- * copy leaves, the original is never touched by what others do with theirs.
- * The confirmation says exactly that, because "share" is the word people read
- * as "give access to mine".
- */
-function ShareTemplateDialog({
-  quizId,
-  open,
-  onClose,
-  onDone,
-}: {
-  quizId: string;
-  open: boolean;
-  onClose: () => void;
-  /** What happened, said under the header (shared, or why not). */
-  onDone: (note: string) => void;
-}) {
-  const { t } = useTranslation(['store', 'common']);
-  const queryClient = useQueryClient();
-  const share = useStoreControllerShare();
-  const onShare = async () => {
-    onClose();
-    try {
-      const { data } = await share.mutateAsync({ data: { quizId } });
-      await queryClient.invalidateQueries({ queryKey: getStoreControllerListQueryKey() });
-      onDone(t('shared', { n: data.revision }));
-    } catch (e) {
-      onDone(apiErrorText(e, t('shareFailed')));
-    }
-  };
-  return (
-    <ConfirmDialog
-      open={open}
-      title={t('shareConfirm.title')}
-      description={t('shareConfirm.description')}
-      confirmLabel={t('share')}
-      onCancel={onClose}
-      onConfirm={() => void onShare()}
-    />
   );
 }
 
@@ -1753,78 +1635,5 @@ function MediaTailField({
       />
       <span className="text-muted-foreground">{t('settings.seconds')}</span>
     </label>
-  );
-}
-
-/**
- * The languages offered, by name: the instance's first, then the common ones,
- * plus the quiz's own when it is none of those (an imported quiz), so it is
- * shown rather than lost.
- */
-function languageOptions(current: string, uiLanguage: string) {
-  const codes = [...new Set<string>([uiLanguage, ...QUIZ_LANGUAGES, current])];
-  const [first, ...rest] = codes.map((code) => ({ code, name: languageName(code, uiLanguage) }));
-  return [first, ...rest.sort((a, b) => a.name.localeCompare(b.name, uiLanguage))];
-}
-
-/**
- * The quiz's tags, as chips: Enter or a comma adds what was typed, turned into
- * a tag ("Pop Culture" → pop-culture); Backspace in the empty field removes the
- * last one. Saved as soon as the list changes.
- */
-function TagsField({
-  value,
-  disabled,
-  onSave,
-}: {
-  value: string[];
-  disabled: boolean;
-  onSave: (tags: string[]) => void;
-}) {
-  const { t } = useTranslation('editor');
-  const [draft, setDraft] = useState('');
-  const full = value.length >= QUIZ_MAX_TAGS;
-  const add = () => {
-    const tag = toTag(draft);
-    setDraft('');
-    if (tag && !value.includes(tag) && !full) onSave([...value, tag]);
-  };
-  return (
-    <div className="flex flex-wrap items-center gap-2 text-[1em]" title={t('settings.tagsHelp')}>
-      <span className="font-medium">{t('settings.tagsLabel')}</span>
-      {value.map((tag) => (
-        <Badge key={tag} variant="muted" className="gap-1 pr-1">
-          {tag}
-          <button
-            type="button"
-            className="hover:text-foreground rounded-sm"
-            aria-label={t('settings.removeTag', { tag })}
-            disabled={disabled}
-            onClick={() => onSave(value.filter((it) => it !== tag))}
-          >
-            <X className="size-3" />
-          </button>
-        </Badge>
-      ))}
-      {full ? null : (
-        <Input
-          className="h-8 w-40"
-          aria-label={t('settings.tagsLabel')}
-          placeholder={t('settings.tagsPlaceholder')}
-          value={draft}
-          disabled={disabled}
-          onChange={(e) => setDraft(e.target.value)}
-          onBlur={add}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ',') {
-              e.preventDefault();
-              add();
-            } else if (e.key === 'Backspace' && draft === '' && value.length > 0) {
-              onSave(value.slice(0, -1));
-            }
-          }}
-        />
-      )}
-    </div>
   );
 }

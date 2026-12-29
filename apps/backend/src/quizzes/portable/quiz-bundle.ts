@@ -7,7 +7,9 @@ import {
   questionFiftySchema,
   questionHintSchema,
   MEDIA_TAIL_DEFAULT_S,
+  audienceOf,
   capabilitiesOf,
+  difficultyOf,
   fieldsOf,
   ownFieldsOf,
 } from '@quiz-dock/contracts';
@@ -427,6 +429,9 @@ export function quizOut(quiz: Quiz, pathFor: PathFor) {
     description: quiz.description ? mdOut(quiz.description, pathFor) : null,
     language: quiz.language,
     domain: quiz.domain,
+    // Only when set: absent as before, so an older copy is still known as untouched.
+    ...(quiz.audience ? { audience: quiz.audience } : {}),
+    ...(quiz.difficulty ? { difficulty: quiz.difficulty } : {}),
     tags: quiz.tags,
     license: quiz.license,
     feedbackEnabled: quiz.feedbackEnabled,
@@ -477,6 +482,8 @@ export interface ImportedQuiz {
   namespace: string | null;
   revision: number;
   domain: string | null;
+  audience: string | null;
+  difficulty: string | null;
   tags: string[];
   license: string | null;
   questions: QuestionContent[];
@@ -752,6 +759,8 @@ export function fromBundle(
     namespace: quiz.namespace ?? null,
     revision: quiz.revision ?? 0,
     domain: quiz.domain ?? null,
+    audience: audienceOf(quiz.audience),
+    difficulty: difficultyOf(quiz.difficulty),
     tags: quiz.tags ?? [],
     license: quiz.license ?? null,
     questions,

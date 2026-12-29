@@ -279,7 +279,6 @@
   "statusCount_few": "{{count}} статуса",
   "statusCount_many": "{{count}} статусов",
   "statusCount_other": "{{count}} статуса",
-  "publishToPresent": "Опубликуйте, чтобы показать",
   "quizActions": "Действия для «{{title}}»",
   "results": "Результаты",
   "newQuizBlank": "Пустой квиз",

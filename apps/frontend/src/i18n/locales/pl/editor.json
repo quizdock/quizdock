@@ -51,8 +51,6 @@
     "tagsHelp": "Do 5 słów kluczowych, aby znaleźć quiz wśród szablonów. Naciśnij Enter, aby dodać.",
     "removeTag": "Usuń tag {{tag}}",
     "saveError": "Nie udało się zapisać zmiany.",
-    "sharedLabel": "Udostępnij innym prowadzącym tej instancji",
-    "sharedHelp": "Widzą go wśród swoich quizów, tylko do odczytu: mogą go prezentować bez zachowywania wyników albo utworzyć z niego własną kopię. Bez zaznaczenia pozostaje tylko twój.",
     "sharedOn": "Udostępniony",
     "sharedOff": "Prywatny",
     "saving": "Zapisywanie…",
@@ -208,8 +206,7 @@
     "undo": "Cofnij",
     "emptySkipped": "Pusty — pomijany przy zapisie.",
     "moveToDraft": {
-      "title": "Zapisać ten pusty slajd?",
-      "description": "Ten quiz jest opublikowany, więc można go zaprezentować w każdej chwili: slajd musi coś pokazywać. Przywróć quiz do szkicu, aby zapisać ten slajd w obecnej postaci, albo kontynuuj edycję."
+      "title": "Zapisać ten pusty slajd?"
     },
     "media": {
       "state": {
@@ -246,7 +243,6 @@
   },
   "archiveConfirm": {
     "title": "Zarchiwizować ten quiz?",
-    "description": "„{{title}}” nie może być już prezentowany i znika z listy (jej filtr pokaże go ponownie). Przywrócony wraca jako szkic do ponownej publikacji.",
     "confirmLabel": "Archiwizuj"
   },
   "questionForm": {
@@ -374,7 +370,6 @@
     "addAnswerMax": "Maks. {{max}} odpowiedzi",
     "moveToDraft": {
       "title": "Zapisać to niedokończone pytanie?",
-      "description": "Ten quiz jest opublikowany, więc można go zaprezentować w każdej chwili: przyjmuje tylko kompletne pytania. Przywróć go do szkicu, aby zapisać to pytanie w obecnej postaci, albo kontynuuj edycję.",
       "confirmLabel": "Przywróć do szkicu i zapisz",
       "cancelLabel": "Kontynuuj edycję"
     },
@@ -706,7 +701,6 @@
     "colour": "Kolor"
   },
   "status": {
-    "draft": "Szkic — opublikuj quiz, aby go prezentować.",
     "ready": "Gotowy do prezentacji.",
     "archived": "Zarchiwizowany — przywróć go, aby edytować lub prezentować."
   },
@@ -737,43 +731,6 @@
     "players_other": "{{count}} uczestnika",
     "liveEditsHint": "Zmiany układu i prezentacji (tła, kontrast, wyjaśnienia, slajdy) docierają do pokojów, które go rozgrywają, przy ich następnym kroku; pytania i odpowiedzi pozostają takie, jak przy uruchomieniu."
   },
-  "publication": {
-    "open": "Eksportuj do publikacji",
-    "title": "Eksport do publikacji",
-    "description": "Sprawdza quiz pod kątem tego, co przyjmuje katalog społeczności, a potem pobiera plik do przesłania do twojego repozytorium quizdock-store-collection.",
-    "download": "Pobierz",
-    "checking": "Sprawdzanie quizu…",
-    "failed": "Nie udało się przygotować eksportu.",
-    "check": {
-      "ready": "Quiz jest gotowy",
-      "notReady": "Quiz nie jest gotowy",
-      "language": "Język: {{language}}",
-      "license": "Licencja: {{license}}",
-      "noLicense": "Brak licencji",
-      "tags": "Tagi: {{tags}}",
-      "noTags": "Brak tagów",
-      "size": "Rozmiar: {{size}} z {{max}}",
-      "uncredited_one": "{{count}} materiał bez autorstwa",
-      "uncredited_few": "{{count}} materiały bez autorstwa",
-      "uncredited_many": "{{count}} materiałów bez autorstwa",
-      "uncredited_other": "{{count}} materiału bez autorstwa",
-      "credited": "Każdy materiał ma podane autorstwo"
-    },
-    "fix": {
-      "ready": "Najpierw oznacz quiz jako gotowy (Opublikuj).",
-      "settings": "Ustaw to w ustawieniach quizu, w sekcji Udostępnianie.",
-      "size": "Odchudź lub usuń najcięższe multimedia:",
-      "credit": "Odpowiadasz za prawa do każdego publikowanego obrazu, nagrania i filmu. Podaj ich autorstwo w swojej bibliotece multimediów (autor, licencja, źródło)."
-    },
-    "kind": {
-      "image": "Obraz",
-      "video": "Film",
-      "audio": "Nagranie"
-    },
-    "slugLabel": "Krótka nazwa",
-    "slugHelp": "Jak katalog rozpoznaje ten quiz w twoim repozytorium. Plik: {{file}}",
-    "slugChanged": "Zmiana z „{{previous}}” tworzy dla katalogu nowy quiz: usuń stary plik ze swojego repozytorium."
-  },
   "readOnly": {
     "notice": "Quiz użytkownika {{owner}}: możesz go czytać, ale nie zmieniać.",
     "presentWithoutResults": "Prezentuj\nbez zachowywania wyników",
@@ -789,11 +746,6 @@
     "empty": "Brak pytań."
   },
   "publishChecklist": {
-    "title_one": "1 krok do wykonania przed publikacją",
-    "title_few": "{{count}} kroki do wykonania przed publikacją",
-    "title_many": "{{count}} kroków do wykonania przed publikacją",
-    "title_other": "{{count}} kroku do wykonania przed publikacją",
-    "description": "Opublikowany quiz można zaprezentować w każdej chwili, więc każde pytanie musi być kompletne. Szkice zachowują wszystko, co zapiszesz.",
     "untitled": "Pytanie bez treści",
     "open": "Otwórz"
   },
@@ -813,10 +765,6 @@
     "imported_many": "Zaimportowano {{count}} pytań z Kahoot.",
     "imported_other": "Zaimportowano {{count}} pytania z Kahoot.",
     "media": "Obrazy i nagrania nie są przenoszone.",
-    "incomplete_one": "1 pytanie do dokończenia przed publikacją: jest oznaczone na liście.",
-    "incomplete_few": "{{count}} pytania do dokończenia przed publikacją: są oznaczone na liście.",
-    "incomplete_many": "{{count}} pytań do dokończenia przed publikacją: są oznaczone na liście.",
-    "incomplete_other": "{{count}} pytania do dokończenia przed publikacją: są oznaczone na liście.",
     "skipped": "Pominięto wiersz {{row}}: {{reason}}",
     "reasons": {
       "invalid_time": "limit czasu poza zakresem {{min}}–{{max}} sekund",

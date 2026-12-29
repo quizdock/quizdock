@@ -240,7 +240,7 @@
   "ownerNone": "No such owner",
   "statusCount_one": "{{count}} status",
   "statusCount_other": "{{count}} statuses",
-  "publishToPresent": "Publish to present",
+  "markReady": "Mark as ready",
   "quizActions": "Actions for “{{title}}”",
   "results": "Results",
   "newQuizBlank": "Blank quiz",

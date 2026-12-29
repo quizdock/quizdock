@@ -234,9 +234,17 @@ model Quiz {
   /// template for everyone holding a copy (RG-17). Null when never shared, and
   /// on an imported copy: a copy carries nothing of its origin.
   publicationId      String?     @map("publication_id") @db.Char(26)
+  /// What it is about: a code of `QUIZ_DOMAINS`; an imported one may be another, shown as `other`.
   domain             String?
+  /// Whom it is for (`QUIZ_AUDIENCES`) and how hard it is (`QUIZ_DIFFICULTIES`); null = not said.
+  audience           String?
+  difficulty         String?
   tags               String[]    @default([])
   license            String?
+  /// When its file for the community store was last prepared, and what the quiz was then: whether it
+  /// changed since. Null = not published there, as far as this instance knows.
+  communityAt        DateTime?   @map("community_at") @db.Timestamptz(6)
+  communitySha256    String?     @map("community_sha256") @db.Char(64)
   /// Players may rate the quiz at the end of a session (§2.11); off = no panel, `player:rate` refused.
   feedbackEnabled    Boolean     @default(true) @map("feedback_enabled")
   /// Pause kept after a question's sound or video before its time can run out (s, 0–30):

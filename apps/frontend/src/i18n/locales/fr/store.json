@@ -13,13 +13,6 @@
     "title": "Retirer ce quiz du store ?",
     "description": "Il quitte le store, personne ne le prendra plus. Les copies déjà prises appartiennent à ceux qui les ont prises et ne sont pas touchées."
   },
-  "share": "Proposer au store",
-  "shareConfirm": {
-    "title": "Proposer ce quiz au store ?",
-    "description": "Une copie part dans le store local. Les autres animateurs en prennent leur propre copie et la modifient à leur guise ; votre quiz n’est jamais modifié par ce qu’ils en font. Le reproposer remplace l’entrée, et la retirer ne supprime jamais les copies déjà prises."
-  },
-  "shared": "Proposé au store (révision {{n}}).",
-  "shareFailed": "Impossible de proposer ce quiz au store.",
   "search": "Rechercher dans le store",
   "sortBy": "Trier par",
   "sortRecent": "Proposés récemment",

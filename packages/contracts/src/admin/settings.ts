@@ -847,7 +847,7 @@ export const SETTINGS = {
   PUBLICATION_MAX_MB: define({
     key: 'PUBLICATION_MAX_MB',
     description:
-      "Largest bundle the editor's *Export for publication* allows, in MB: the limit of the community store, kept under GitHub's 25 MB web-upload limit. An organisation running its own store may set another.",
+      "Largest bundle the *Publish* window accepts for the community store, in MB: that store's limit, kept under GitHub's 25 MB web-upload limit. An organisation running its own store may set another.",
     category: 'limits',
     criticality: 'C3',
     schema: number({ positive: true }),

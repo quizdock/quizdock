@@ -28,6 +28,7 @@ import type {
   QuizDto,
   ShareTemplateDto,
   StoreEntryDto,
+  StorePlaceDto,
   StorePreviewDto
 } from '../model';
 
@@ -252,7 +253,113 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getStoreControllerShareMutationOptions(options), queryClient);
     }
-    export type storeControllerPreviewResponse200 = {
+    export type storeControllerPlaceOfResponse200 = {
+  data: StorePlaceDto
+  status: 200
+}
+
+export type storeControllerPlaceOfResponseSuccess = (storeControllerPlaceOfResponse200) & {
+  headers: Headers;
+};
+;
+
+export type storeControllerPlaceOfResponse = (storeControllerPlaceOfResponseSuccess)
+
+export const getStoreControllerPlaceOfUrl = (quizId: string,) => {
+
+
+
+
+  return `/api/v1/store/of/${quizId}`
+}
+
+export const storeControllerPlaceOf = async (quizId: string, options?: Parameters<typeof customFetch>[1]): Promise<storeControllerPlaceOfResponse> => {
+
+  return customFetch<storeControllerPlaceOfResponse>(getStoreControllerPlaceOfUrl(quizId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getStoreControllerPlaceOfQueryKey = (quizId: string,) => {
+    return [
+    `/api/v1/store/of/${quizId}`
+    ] as const;
+    }
+
+
+export const getStoreControllerPlaceOfQueryOptions = <TData = Awaited<ReturnType<typeof storeControllerPlaceOf>>, TError = unknown>(quizId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerPlaceOf>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStoreControllerPlaceOfQueryKey(quizId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof storeControllerPlaceOf>>> = ({ signal }) => storeControllerPlaceOf(quizId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: quizId !== null && quizId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof storeControllerPlaceOf>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StoreControllerPlaceOfQueryResult = NonNullable<Awaited<ReturnType<typeof storeControllerPlaceOf>>>
+export type StoreControllerPlaceOfQueryError = unknown
+
+
+export function useStoreControllerPlaceOf<TData = Awaited<ReturnType<typeof storeControllerPlaceOf>>, TError = unknown>(
+ quizId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerPlaceOf>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof storeControllerPlaceOf>>,
+          TError,
+          Awaited<ReturnType<typeof storeControllerPlaceOf>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStoreControllerPlaceOf<TData = Awaited<ReturnType<typeof storeControllerPlaceOf>>, TError = unknown>(
+ quizId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerPlaceOf>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof storeControllerPlaceOf>>,
+          TError,
+          Awaited<ReturnType<typeof storeControllerPlaceOf>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStoreControllerPlaceOf<TData = Awaited<ReturnType<typeof storeControllerPlaceOf>>, TError = unknown>(
+ quizId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerPlaceOf>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStoreControllerPlaceOf<TData = Awaited<ReturnType<typeof storeControllerPlaceOf>>, TError = unknown>(
+ quizId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerPlaceOf>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStoreControllerPlaceOfQueryOptions(quizId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type storeControllerPreviewResponse200 = {
   data: StorePreviewDto
   status: 200
 }
