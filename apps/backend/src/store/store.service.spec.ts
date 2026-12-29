@@ -411,6 +411,21 @@ describe('StoreService', () => {
       expect(await titles(service)).toEqual(but('Discover Taiwan'));
     });
 
+    it('in a language the samples speak: its own beside the English ones', async () => {
+      process.env.APP_LANG = 'fr';
+      try {
+        const { service } = makeService();
+        await service.onModuleInit();
+        const entries = await service.list();
+        expect(
+          entries.filter((e) => e.language !== 'en').map((e) => [e.language, e.title]),
+        ).toEqual([['fr', 'Le système solaire']]);
+        expect(entries).toHaveLength(SAMPLES.length + 1);
+      } finally {
+        delete process.env.APP_LANG;
+      }
+    });
+
     it('a sample withdrawn by the operator does not come back at the next start', async () => {
       const { service } = makeService();
       await service.onModuleInit();

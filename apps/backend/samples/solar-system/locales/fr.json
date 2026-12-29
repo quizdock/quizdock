@@ -1,0 +1,135 @@
+{
+  "title": "Le système solaire",
+  "description": "Quiz d’exemple — les planètes, les lunes et l’exploration de l’espace.",
+  "steps": {
+    "welcome": {
+      "text": "Huit planètes, une étoile et des centaines de lunes. *Trois, deux, un…*"
+    },
+    "largest": {
+      "prompt": "Voici la plus grande planète du système solaire. Laquelle est-ce ?",
+      "explanation": "Jupiter est si grande que plus de 1 300 Terres tiendraient à l’intérieur.",
+      "options": {
+        "a": "Saturne",
+        "b": "Jupiter",
+        "c": "Neptune",
+        "d": "Mars"
+      }
+    },
+    "hottest": {
+      "prompt": "Vénus est plus chaude que Mercure, alors qu’elle est plus loin du Soleil.",
+      "explanation": "Son épaisse atmosphère retient la chaleur : environ 465 °C au sol, de jour comme de nuit.",
+      "options": {
+        "a": "Vrai",
+        "b": "Faux"
+      }
+    },
+    "order": {
+      "prompt": "Rangez ces planètes en partant du Soleil.",
+      "options": {
+        "a": "Terre",
+        "b": "Uranus",
+        "c": "Mercure",
+        "d": "Jupiter"
+      }
+    },
+    "mars": {
+      "prompt": "Laquelle de ces planètes est Mars ?",
+      "explanation": "Mars doit sa couleur à l’oxyde de fer : de la rouille."
+    },
+    "moonDistance": {
+      "prompt": "À combien de kilomètres de la Terre se trouve la Lune, en moyenne ?",
+      "hint": "Il faudrait environ trente Terres côte à côte pour combler l’écart. La Terre fait 12 742 km de large.",
+      "explanation": "384 400 km : les astronautes d’Apollo mettaient trois jours pour y aller."
+    },
+    "moons": {
+      "prompt": "Associez chaque lune à sa planète.",
+      "explanation": "Titan, la plus grande lune de Saturne, dépasse la planète Mercure en taille.",
+      "options": {
+        "a": "Titan",
+        "b": "Europe",
+        "c": "Phobos",
+        "d": "Triton"
+      },
+      "matches": {
+        "a": "Saturne",
+        "b": "Jupiter",
+        "c": "Mars",
+        "d": "Neptune"
+      }
+    },
+    "footprints": {
+      "title": "Des empreintes qui durent",
+      "text": "Ni vent ni pluie sur la Lune : les empreintes des astronautes de *1969* y sont encore."
+    },
+    "rings": {
+      "prompt": "Lesquelles de ces planètes ont des anneaux ?",
+      "explanation": "Les quatre planètes géantes ont des anneaux. Ceux de Saturne sont simplement les plus brillants.",
+      "options": {
+        "a": "Saturne",
+        "b": "Vénus",
+        "c": "Uranus",
+        "d": "Neptune"
+      }
+    },
+    "rover": {
+      "prompt": "Comment s’appelle le robot de la NASA qui s’est posé sur Mars en février 2021 ?",
+      "hint": "Son nom est la qualité de ceux qui n’abandonnent jamais.",
+      "explanation": "Perseverance est arrivé avec un petit hélicoptère, Ingenuity, le premier à voler sur une autre planète.",
+      "answer": "Persévérance"
+    },
+    "tilted": {
+      "prompt": "Quelle planète tourne couchée sur le côté ?",
+      "explanation": "Son axe est incliné d’environ 98°, peut-être à cause d’une énorme collision.",
+      "options": {
+        "a": "Saturne",
+        "b": "Mars",
+        "c": "Neptune",
+        "d": "Uranus"
+      }
+    },
+    "pluto": {
+      "prompt": "Pluton est toujours officiellement une planète.",
+      "explanation": "Depuis 2006, les astronomes la classent parmi les planètes naines.",
+      "options": {
+        "a": "Vrai",
+        "b": "Faux"
+      }
+    },
+    "age": {
+      "prompt": "Quel âge a le système solaire ?",
+      "explanation": "4,6 milliards d’années, d’après les plus vieilles météorites. L’Univers est trois fois plus vieux.",
+      "options": {
+        "a": "46 millions d’années",
+        "b": "460 millions d’années",
+        "c": "4,6 milliards d’années",
+        "d": "13,8 milliards d’années"
+      }
+    },
+    "rocket": {
+      "prompt": "Votre fusée est prête. Où allez-vous ?",
+      "options": {
+        "a": "Marcher sur la Lune",
+        "b": "Vivre sur Mars",
+        "c": "Voir les anneaux de Saturne",
+        "d": "Je reste sur Terre"
+      }
+    },
+    "quote": {
+      "text": "C’est un petit pas pour un homme, mais un bond de géant pour l’humanité.",
+      "source": "Neil Armstrong, sur la Lune, juillet 1969"
+    }
+  },
+  "pictures": {
+    "mercury": "Un globe gris-brun couvert de cratères",
+    "neptune": "Un globe bleu profond, avec une tache sombre et de fins nuages blancs",
+    "mars": "Un globe ocre, traversé par un long canyon",
+    "uranus": "Un globe bleu pâle, tout lisse",
+    "saturn-eclipse": "Saturne et ses anneaux, éclairés par-derrière par le Soleil",
+    "jupiter": "Une planète géante aux bandes brunes et blanches, avec une grande tache rouge",
+    "earthrise": "La Terre se levant au-dessus de l’horizon gris de la Lune",
+    "bootprint": "L’empreinte d’une botte dans la poussière grise de la Lune",
+    "saturn": "Saturne et ses larges anneaux, vus d’en haut",
+    "perseverance": "Un robot à roues sur une plaine poussiéreuse, un petit hélicoptère devant lui",
+    "sun": "Le Soleil en fausses couleurs, sa surface parsemée de taches brillantes"
+  }
+}

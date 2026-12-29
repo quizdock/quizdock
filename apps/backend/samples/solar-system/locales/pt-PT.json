@@ -1,0 +1,135 @@
+{
+  "title": "O Sistema Solar",
+  "description": "Quiz de exemplo — os planetas, as luas e a exploração do espaço.",
+  "steps": {
+    "welcome": {
+      "text": "Oito planetas, uma estrela e centenas de luas. *Três, dois, um…*"
+    },
+    "largest": {
+      "prompt": "Este é o maior planeta do Sistema Solar. Qual é?",
+      "explanation": "Júpiter é tão grande que lá dentro caberiam mais de 1300 Terras.",
+      "options": {
+        "a": "Saturno",
+        "b": "Júpiter",
+        "c": "Neptuno",
+        "d": "Marte"
+      }
+    },
+    "hottest": {
+      "prompt": "Vénus é mais quente do que Mercúrio, apesar de estar mais longe do Sol.",
+      "explanation": "A sua atmosfera densa retém o calor: cerca de 465 °C à superfície, de dia e de noite.",
+      "options": {
+        "a": "Verdadeiro",
+        "b": "Falso"
+      }
+    },
+    "order": {
+      "prompt": "Ordena estes planetas a partir do Sol.",
+      "options": {
+        "a": "Terra",
+        "b": "Urano",
+        "c": "Mercúrio",
+        "d": "Júpiter"
+      }
+    },
+    "mars": {
+      "prompt": "Qual destes planetas é Marte?",
+      "explanation": "Marte deve a sua cor ao óxido de ferro, ou seja, à ferrugem."
+    },
+    "moonDistance": {
+      "prompt": "A quantos quilómetros da Terra fica a Lua, em média?",
+      "hint": "Seriam precisas cerca de trinta Terras em fila para preencher a distância. A Terra tem 12 742 km de largura.",
+      "explanation": "384 400 km: os astronautas da Apollo demoravam três dias a lá chegar."
+    },
+    "moons": {
+      "prompt": "Associa cada lua ao seu planeta.",
+      "explanation": "Titã, a maior lua de Saturno, é maior do que o planeta Mercúrio.",
+      "options": {
+        "a": "Titã",
+        "b": "Europa",
+        "c": "Fobos",
+        "d": "Tritão"
+      },
+      "matches": {
+        "a": "Saturno",
+        "b": "Júpiter",
+        "c": "Marte",
+        "d": "Neptuno"
+      }
+    },
+    "footprints": {
+      "title": "Pegadas que perduram",
+      "text": "Na Lua não há vento nem chuva: as pegadas dos astronautas de *1969* ainda lá estão."
+    },
+    "rings": {
+      "prompt": "Quais destes planetas têm anéis?",
+      "explanation": "Os quatro planetas gigantes têm anéis. Os de Saturno são simplesmente os mais brilhantes.",
+      "options": {
+        "a": "Saturno",
+        "b": "Vénus",
+        "c": "Urano",
+        "d": "Neptuno"
+      }
+    },
+    "rover": {
+      "prompt": "Como se chama o robô da NASA que pousou em Marte em fevereiro de 2021?",
+      "hint": "O seu nome é a qualidade de quem nunca desiste.",
+      "explanation": "O Perseverance chegou com um pequeno helicóptero, o Ingenuity, o primeiro a voar noutro planeta.",
+      "answer": "Perseverança"
+    },
+    "tilted": {
+      "prompt": "Que planeta roda deitado de lado?",
+      "explanation": "O seu eixo tem uma inclinação de cerca de 98°, talvez devido a uma enorme colisão.",
+      "options": {
+        "a": "Saturno",
+        "b": "Marte",
+        "c": "Neptuno",
+        "d": "Urano"
+      }
+    },
+    "pluto": {
+      "prompt": "Plutão ainda é oficialmente um planeta.",
+      "explanation": "Desde 2006, os astrónomos classificam-no como planeta anão.",
+      "options": {
+        "a": "Verdadeiro",
+        "b": "Falso"
+      }
+    },
+    "age": {
+      "prompt": "Que idade tem o Sistema Solar?",
+      "explanation": "4600 milhões de anos, segundo os meteoritos mais antigos. O Universo é três vezes mais velho.",
+      "options": {
+        "a": "46 milhões de anos",
+        "b": "460 milhões de anos",
+        "c": "4600 milhões de anos",
+        "d": "13 800 milhões de anos"
+      }
+    },
+    "rocket": {
+      "prompt": "O teu foguetão está pronto. Para onde vais?",
+      "options": {
+        "a": "Passear na Lua",
+        "b": "Viver em Marte",
+        "c": "Ver os anéis de Saturno",
+        "d": "Fico na Terra"
+      }
+    },
+    "quote": {
+      "text": "É um pequeno passo para um homem, um salto gigantesco para a humanidade.",
+      "source": "Neil Armstrong, na Lua, julho de 1969"
+    }
+  },
+  "pictures": {
+    "mercury": "Um globo castanho-acinzentado coberto de crateras",
+    "neptune": "Um globo azul intenso com uma mancha escura e finas nuvens brancas",
+    "mars": "Um globo ocre atravessado por um longo desfiladeiro",
+    "uranus": "Um globo azul-claro e liso",
+    "saturn-eclipse": "Saturno e os seus anéis, iluminados por trás pelo Sol",
+    "jupiter": "Um planeta gigante com faixas castanhas e brancas e uma grande mancha vermelha",
+    "earthrise": "A Terra a nascer sobre o horizonte cinzento da Lua",
+    "bootprint": "A pegada de uma bota no pó cinzento da Lua",
+    "saturn": "Saturno e os seus largos anéis, vistos de cima",
+    "perseverance": "Um robô com rodas numa planície poeirenta, com um pequeno helicóptero à frente",
+    "sun": "O Sol em cores falsas, com a superfície salpicada de pontos brilhantes"
+  }
+}

@@ -4,15 +4,17 @@ import {
   LANGUAGE_RE,
   questionIssues,
   slideIssues,
+  UI_LANGUAGES,
 } from '@quiz-dock/contracts';
-import { readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { publicationMaxBytes } from '../portable/quiz-publication.service';
 import { slugSchema, tagSchema } from '../portable/quiz-bundle.schema';
 import { collectMediaPaths, fromBundle } from '../portable/quiz-bundle';
 import { parseBundle } from '../portable/step-bundle';
 import { ulid } from 'ulid';
-import { loadSamples } from './samples';
+import { textsOf, type Texts } from './localize';
+import { loadSamples, samplesIn } from './samples';
 
 const kindOf = (path: string) => (path.endsWith('.mp3') ? 'audio' : 'image');
 
@@ -30,8 +32,9 @@ const AIDS = ['hint', 'fifty'];
 describe('the shipped samples', () => {
   const samples = loadSamples();
 
-  it('all in English', () => {
-    expect(samples.map((s) => [s.key, s.manifest.quiz.language])).toEqual([
+  it('the originals are in English', () => {
+    const originals = samples.filter((s) => !s.translationOf);
+    expect(originals.map((s) => [s.key, s.manifest.quiz.language])).toEqual([
       ['discover-brazil', 'en'],
       ['discover-china', 'en'],
       ['discover-czechia', 'en'],
@@ -51,6 +54,78 @@ describe('the shipped samples', () => {
       ['solar-system', 'en'],
     ]);
   });
+
+  it('an instance offers the English ones, and those in its own language', () => {
+    const keys = (language: string) =>
+      samplesIn(language)
+        .filter((s) => s.translationOf)
+        .map((s) => s.key);
+    expect(keys('en')).toEqual([]);
+    expect(keys('fr')).toEqual(['solar-system-fr']);
+    expect(keys('pt-BR')).toEqual(['solar-system-pt-br']);
+    expect(samplesIn('fr').length).toBe(samplesIn('en').length + 1);
+  });
+
+  describe.each([...new Set(samples.flatMap((s) => s.translationOf ?? []))])(
+    '%s, in every language',
+    (key) => {
+      const dir = join(__dirname, '../../../samples', key);
+      const json = <T>(path: string) => JSON.parse(readFileSync(path, 'utf8')) as T;
+      const original = samples.find((s) => s.key === key)!;
+      const translations = samples.filter((s) => s.translationOf === key);
+      const keysOf = (texts: Texts, at = ''): string[] =>
+        Object.entries(texts).flatMap(([k, v]) =>
+          typeof v === 'string' ? [at + k] : keysOf(v, `${at}${k}.`),
+        );
+      /** What no translation touches. */
+      const shape = (manifest: unknown) =>
+        stepsOf(manifest).map((step) => {
+          const { config, options = [] } = step as unknown as {
+            config?: unknown;
+            options?: Record<string, unknown>[];
+          };
+          return {
+            type: step.type,
+            layout: step.layout,
+            config,
+            elements: (step.elements ?? []).map((e) => [e.kind, e.visual]),
+            options: options.map((o) => [o.isCorrect, o.struck, o.correctOrderIndex, o.media]),
+          };
+        });
+
+      it('is in every language of the interface', () => {
+        expect(translations.map((s) => s.manifest.quiz.language).sort()).toEqual(
+          UI_LANGUAGES.filter((l) => l !== 'en').sort(),
+        );
+      });
+
+      it('locales/en.json holds the texts of its quiz.json', () => {
+        const names = json<string[]>(join(dir, 'steps.json'));
+        expect(json(join(dir, 'locales/en.json'))).toEqual(textsOf(original.manifest, names));
+      });
+
+      it.each(translations.map((s) => [s.manifest.quiz.language!, s] as const))(
+        '%s: every text, the same quiz, the same files',
+        (language, sample) => {
+          const texts = json<Texts>(join(dir, `locales/${language}.json`));
+          expect(keysOf(texts)).toEqual(keysOf(json<Texts>(join(dir, 'locales/en.json'))));
+          expect(shape(sample.manifest)).toEqual(shape(original.manifest));
+          expect(sample.files).toBe(original.files);
+          // True and false as the application writes them.
+          const app = join(
+            __dirname,
+            `../../../../frontend/src/i18n/locales/${language}/editor.json`,
+          );
+          if (!existsSync(app)) return;
+          const { questionForm } = json<{ questionForm: Record<string, string> }>(app);
+          for (const step of stepsOf(sample.manifest).filter((q) => q.type === 'true_false'))
+            expect(
+              (step as unknown as { options: { text: string }[] }).options.map((o) => o.text),
+            ).toEqual([questionForm.trueOption, questionForm.falseOption]);
+        },
+      );
+    },
+  );
 
   it('each has a cover, the picture its first slide opens on', () => {
     for (const { key, manifest } of samples) {
@@ -76,7 +151,7 @@ describe('the shipped samples', () => {
       expect(quiz.language).toMatch(LANGUAGE_RE);
       expect(quiz.tags?.length).toBeGreaterThan(0);
       for (const tag of quiz.tags ?? []) expect(tagSchema.safeParse(tag).success).toBe(true);
-      const dir = join(__dirname, '../../../samples', sample.key);
+      const dir = join(__dirname, '../../../samples', sample.translationOf ?? sample.key);
       const size = (path: string): number =>
         statSync(path).isDirectory()
           ? readdirSync(path).reduce((n, name) => n + size(join(path, name)), 0)

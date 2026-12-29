@@ -1,0 +1,135 @@
+{
+  "title": "Güneş Sistemi",
+  "description": "Örnek quiz: gezegenler, uydular ve uzay keşfi.",
+  "steps": {
+    "welcome": {
+      "text": "Sekiz gezegen, bir yıldız ve yüzlerce uydu. *Üç, iki, bir…*"
+    },
+    "largest": {
+      "prompt": "İşte Güneş Sistemi’nin en büyük gezegeni. Hangisi bu?",
+      "explanation": "Jüpiter o kadar büyüktür ki içine 1.300’den fazla Dünya sığar.",
+      "options": {
+        "a": "Satürn",
+        "b": "Jüpiter",
+        "c": "Neptün",
+        "d": "Mars"
+      }
+    },
+    "hottest": {
+      "prompt": "Venüs, Güneş’e daha uzak olmasına rağmen Merkür’den daha sıcaktır.",
+      "explanation": "Kalın atmosferi ısıyı hapseder: yüzeyi gece gündüz yaklaşık 465 °C’dir.",
+      "options": {
+        "a": "Doğru",
+        "b": "Yanlış"
+      }
+    },
+    "order": {
+      "prompt": "Bu gezegenleri Güneş’ten başlayarak sıralayın.",
+      "options": {
+        "a": "Dünya",
+        "b": "Uranüs",
+        "c": "Merkür",
+        "d": "Jüpiter"
+      }
+    },
+    "mars": {
+      "prompt": "Bu gezegenlerden hangisi Mars’tır?",
+      "explanation": "Mars, rengini demir oksitten, yani pastan alır."
+    },
+    "moonDistance": {
+      "prompt": "Ay, Dünya’dan ortalama kaç kilometre uzaktadır?",
+      "hint": "Aradaki boşluğu yan yana dizilmiş yaklaşık otuz Dünya doldururdu. Dünya’nın çapı 12.742 km’dir.",
+      "explanation": "384.400 km: Apollo astronotlarının oraya varması üç gün sürüyordu."
+    },
+    "moons": {
+      "prompt": "Her uyduyu gezegeniyle eşleştirin.",
+      "explanation": "Satürn’ün en büyük uydusu Titan, Merkür gezegeninden daha büyüktür.",
+      "options": {
+        "a": "Titan",
+        "b": "Europa",
+        "c": "Phobos",
+        "d": "Triton"
+      },
+      "matches": {
+        "a": "Satürn",
+        "b": "Jüpiter",
+        "c": "Mars",
+        "d": "Neptün"
+      }
+    },
+    "footprints": {
+      "title": "Kalıcı ayak izleri",
+      "text": "Ay’da ne rüzgâr var ne yağmur: *1969*’daki astronotların ayak izleri hâlâ orada."
+    },
+    "rings": {
+      "prompt": "Bu gezegenlerden hangilerinin halkaları vardır?",
+      "explanation": "Dört dev gezegenin hepsinin halkaları vardır. Satürn’ünkiler yalnızca en parlak olanlarıdır.",
+      "options": {
+        "a": "Satürn",
+        "b": "Venüs",
+        "c": "Uranüs",
+        "d": "Neptün"
+      }
+    },
+    "rover": {
+      "prompt": "Şubat 2021’de Mars’a inen NASA keşif aracının adı nedir?",
+      "hint": "Adı, asla pes etmeyenlerin özelliğidir.",
+      "explanation": "Perseverance, başka bir gezegende uçan ilk helikopter olan küçük Ingenuity ile birlikte indi.",
+      "answer": "Perseverance"
+    },
+    "tilted": {
+      "prompt": "Hangi gezegen yan yatmış hâlde döner?",
+      "explanation": "Ekseni, belki de büyük bir çarpışma yüzünden, yaklaşık 98° eğiktir.",
+      "options": {
+        "a": "Satürn",
+        "b": "Mars",
+        "c": "Neptün",
+        "d": "Uranüs"
+      }
+    },
+    "pluto": {
+      "prompt": "Plüton resmî olarak hâlâ bir gezegendir.",
+      "explanation": "Gök bilimciler 2006’dan beri onu cüce gezegen sayıyor.",
+      "options": {
+        "a": "Doğru",
+        "b": "Yanlış"
+      }
+    },
+    "age": {
+      "prompt": "Güneş Sistemi kaç yaşındadır?",
+      "explanation": "En eski göktaşlarına göre 4,6 milyar yıl. Evren bunun üç katı yaşındadır.",
+      "options": {
+        "a": "46 milyon yıl",
+        "b": "460 milyon yıl",
+        "c": "4,6 milyar yıl",
+        "d": "13,8 milyar yıl"
+      }
+    },
+    "rocket": {
+      "prompt": "Roketiniz hazır. Nereye gidiyorsunuz?",
+      "options": {
+        "a": "Ay’da yürüyüşe",
+        "b": "Mars’ta yaşamaya",
+        "c": "Satürn’ün halkalarını görmeye",
+        "d": "Dünya’da kalıyorum"
+      }
+    },
+    "quote": {
+      "text": "Bu, bir insan için küçük, insanlık için dev bir adım.",
+      "source": "Neil Armstrong, Ay’da, Temmuz 1969"
+    }
+  },
+  "pictures": {
+    "mercury": "Kraterlerle kaplı gri kahverengi bir küre",
+    "neptune": "Koyu bir lekesi ve ince beyaz bulutları olan koyu mavi bir küre",
+    "mars": "Uzun bir kanyonun boydan boya geçtiği toprak sarısı bir küre",
+    "uranus": "Pürüzsüz, açık mavi bir küre",
+    "saturn-eclipse": "Arkadan Güneş’in aydınlattığı Satürn ve halkaları",
+    "jupiter": "Kahverengi ve beyaz kuşakları ile büyük bir kırmızı lekesi olan dev bir gezegen",
+    "earthrise": "Ay’ın gri ufkunun üzerinde yükselen Dünya",
+    "bootprint": "Ay’ın gri tozunda bir bot izi",
+    "saturn": "Yukarıdan görünen Satürn ve geniş halkaları",
+    "perseverance": "Tozlu bir düzlükte tekerlekli bir keşif aracı, önünde küçük bir helikopter",
+    "sun": "Yapay renklerle Güneş, yüzeyi parlak noktalarla dolu"
+  }
+}

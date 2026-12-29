@@ -96,8 +96,11 @@ invalid quiz is annotated without blocking the others, and the zip from the rele
   The published samples carry theirs, made from their opening picture by `tools/publish-samples`.
 - **No catalogue on the website**: the store is browsed in the app. The site's `/store` page explains it and
   publishes `store.json`; a quiz also installs by hand, from its zip, through the ordinary import.
-- **The sample quizzes have one home**, `apps/backend/samples`, so an offline instance has them. Their store
-  repository is generated from it at each release, never edited by hand.
+- **The sample quizzes have one home**, `apps/backend/samples`, so an offline instance has them. One that speaks
+  several languages is one folder there, its media once; an instance offers it in English and in its own language,
+  the store in all of them. Their store repository is generated from it at each release, never edited by hand.
+- **The list opens on the host's language** when some quiz speaks it, else on every language. The filter names each
+  language present in its own words, any BCP 47 tag, with its number of quizzes; the others are one click away.
 - **A manager sees every quiz but changes none** (RG-14); whether other hosts may have a quiz stays the owner's call,
   by sharing it as a template (RG-17). No copy from the manager's read-only view.
 - **Versions of the action**: none until the store is stable; authors use `@main`. Then `0.x`, as every repository

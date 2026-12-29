@@ -1,0 +1,135 @@
+{
+  "title": "El sistema solar",
+  "description": "Quiz de ejemplo: los planetas, las lunas y la exploración del espacio.",
+  "steps": {
+    "welcome": {
+      "text": "Ocho planetas, una estrella y cientos de lunas. *Tres, dos, uno…*"
+    },
+    "largest": {
+      "prompt": "Este es el planeta más grande del sistema solar. ¿Cuál es?",
+      "explanation": "Júpiter es tan grande que dentro cabrían más de 1300 Tierras.",
+      "options": {
+        "a": "Saturno",
+        "b": "Júpiter",
+        "c": "Neptuno",
+        "d": "Marte"
+      }
+    },
+    "hottest": {
+      "prompt": "Venus es más caliente que Mercurio, aunque está más lejos del Sol.",
+      "explanation": "Su densa atmósfera retiene el calor: unos 465 °C en el suelo, de día y de noche.",
+      "options": {
+        "a": "Verdadero",
+        "b": "Falso"
+      }
+    },
+    "order": {
+      "prompt": "Ordena estos planetas empezando por el más cercano al Sol.",
+      "options": {
+        "a": "Tierra",
+        "b": "Urano",
+        "c": "Mercurio",
+        "d": "Júpiter"
+      }
+    },
+    "mars": {
+      "prompt": "¿Cuál de estos planetas es Marte?",
+      "explanation": "Marte debe su color al óxido de hierro, es decir, a la herrumbre."
+    },
+    "moonDistance": {
+      "prompt": "¿A cuántos kilómetros de la Tierra está la Luna, en promedio?",
+      "hint": "Harían falta unas treinta Tierras en fila para cubrir la distancia. La Tierra mide 12 742 km de ancho.",
+      "explanation": "384 400 km: los astronautas del Apolo tardaban tres días en llegar."
+    },
+    "moons": {
+      "prompt": "Relaciona cada luna con su planeta.",
+      "explanation": "Titán, la mayor luna de Saturno, es más grande que el planeta Mercurio.",
+      "options": {
+        "a": "Titán",
+        "b": "Europa",
+        "c": "Fobos",
+        "d": "Tritón"
+      },
+      "matches": {
+        "a": "Saturno",
+        "b": "Júpiter",
+        "c": "Marte",
+        "d": "Neptuno"
+      }
+    },
+    "footprints": {
+      "title": "Huellas que perduran",
+      "text": "En la Luna no hay viento ni lluvia: las huellas de los astronautas de *1969* siguen ahí."
+    },
+    "rings": {
+      "prompt": "¿Cuáles de estos planetas tienen anillos?",
+      "explanation": "Los cuatro planetas gigantes tienen anillos. Los de Saturno son simplemente los más brillantes.",
+      "options": {
+        "a": "Saturno",
+        "b": "Venus",
+        "c": "Urano",
+        "d": "Neptuno"
+      }
+    },
+    "rover": {
+      "prompt": "¿Cómo se llama el vehículo de la NASA que aterrizó en Marte en febrero de 2021?",
+      "hint": "Su nombre es la cualidad de quienes nunca se rinden.",
+      "explanation": "Perseverance llegó con un pequeño helicóptero, Ingenuity, el primero en volar en otro planeta.",
+      "answer": "Perseverancia"
+    },
+    "tilted": {
+      "prompt": "¿Qué planeta gira tumbado de lado?",
+      "explanation": "Su eje está inclinado unos 98°, quizá por una enorme colisión.",
+      "options": {
+        "a": "Saturno",
+        "b": "Marte",
+        "c": "Neptuno",
+        "d": "Urano"
+      }
+    },
+    "pluto": {
+      "prompt": "Plutón sigue siendo oficialmente un planeta.",
+      "explanation": "Desde 2006, los astrónomos lo clasifican como planeta enano.",
+      "options": {
+        "a": "Verdadero",
+        "b": "Falso"
+      }
+    },
+    "age": {
+      "prompt": "¿Qué edad tiene el sistema solar?",
+      "explanation": "4600 millones de años, según los meteoritos más antiguos. El Universo es tres veces más viejo.",
+      "options": {
+        "a": "46 millones de años",
+        "b": "460 millones de años",
+        "c": "4600 millones de años",
+        "d": "13 800 millones de años"
+      }
+    },
+    "rocket": {
+      "prompt": "Tu cohete está listo. ¿Adónde vas?",
+      "options": {
+        "a": "A pasear por la Luna",
+        "b": "A vivir en Marte",
+        "c": "A ver los anillos de Saturno",
+        "d": "Me quedo en la Tierra"
+      }
+    },
+    "quote": {
+      "text": "Es un pequeño paso para un hombre, pero un gran salto para la humanidad.",
+      "source": "Neil Armstrong, en la Luna, julio de 1969"
+    }
+  },
+  "pictures": {
+    "mercury": "Un globo gris pardo cubierto de cráteres",
+    "neptune": "Un globo azul intenso con una mancha oscura y finas nubes blancas",
+    "mars": "Un globo ocre cruzado por un largo cañón",
+    "uranus": "Un globo azul pálido y liso",
+    "saturn-eclipse": "Saturno y sus anillos, iluminados por detrás por el Sol",
+    "jupiter": "Un planeta gigante con bandas marrones y blancas y una gran mancha roja",
+    "earthrise": "La Tierra asomando sobre el horizonte gris de la Luna",
+    "bootprint": "La huella de una bota en el polvo gris de la Luna",
+    "saturn": "Saturno y sus anchos anillos, vistos desde arriba",
+    "perseverance": "Un vehículo con ruedas en una llanura polvorienta, con un pequeño helicóptero delante",
+    "sun": "El Sol en falso color, con la superficie salpicada de puntos brillantes"
+  }
+}

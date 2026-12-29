@@ -1,0 +1,135 @@
+{
+  "title": "Układ Słoneczny",
+  "description": "Przykładowy quiz – planety, księżyce i badanie kosmosu.",
+  "steps": {
+    "welcome": {
+      "text": "Osiem planet, jedna gwiazda i setki księżyców. *Trzy, dwa, jeden…*"
+    },
+    "largest": {
+      "prompt": "Oto największa planeta Układu Słonecznego. Która to?",
+      "explanation": "Jowisz jest tak wielki, że zmieściłoby się w nim ponad 1300 kul ziemskich.",
+      "options": {
+        "a": "Saturn",
+        "b": "Jowisz",
+        "c": "Neptun",
+        "d": "Mars"
+      }
+    },
+    "hottest": {
+      "prompt": "Wenus jest gorętsza od Merkurego, choć znajduje się dalej od Słońca.",
+      "explanation": "Jej gęsta atmosfera zatrzymuje ciepło: około 465 °C na powierzchni, w dzień i w nocy.",
+      "options": {
+        "a": "Prawda",
+        "b": "Fałsz"
+      }
+    },
+    "order": {
+      "prompt": "Ułóż te planety w kolejności, zaczynając od Słońca.",
+      "options": {
+        "a": "Ziemia",
+        "b": "Uran",
+        "c": "Merkury",
+        "d": "Jowisz"
+      }
+    },
+    "mars": {
+      "prompt": "Która z tych planet to Mars?",
+      "explanation": "Mars zawdzięcza swój kolor tlenkowi żelaza, czyli rdzy."
+    },
+    "moonDistance": {
+      "prompt": "Ile kilometrów dzieli średnio Księżyc od Ziemi?",
+      "hint": "Odległość tę wypełniłoby około trzydziestu Ziem ustawionych w rzędzie. Ziemia ma 12 742 km szerokości.",
+      "explanation": "384 400 km: astronauci misji Apollo potrzebowali trzech dni, by tam dotrzeć."
+    },
+    "moons": {
+      "prompt": "Dopasuj każdy księżyc do jego planety.",
+      "explanation": "Tytan, największy księżyc Saturna, jest większy od planety Merkury.",
+      "options": {
+        "a": "Tytan",
+        "b": "Europa",
+        "c": "Fobos",
+        "d": "Tryton"
+      },
+      "matches": {
+        "a": "Saturn",
+        "b": "Jowisz",
+        "c": "Mars",
+        "d": "Neptun"
+      }
+    },
+    "footprints": {
+      "title": "Ślady, które przetrwały",
+      "text": "Na Księżycu nie ma wiatru ani deszczu: ślady astronautów z *1969* roku wciąż tam są."
+    },
+    "rings": {
+      "prompt": "Które z tych planet mają pierścienie?",
+      "explanation": "Wszystkie cztery planety olbrzymy mają pierścienie. Pierścienie Saturna są po prostu najjaśniejsze.",
+      "options": {
+        "a": "Saturn",
+        "b": "Wenus",
+        "c": "Uran",
+        "d": "Neptun"
+      }
+    },
+    "rover": {
+      "prompt": "Jak nazywa się łazik NASA, który wylądował na Marsie w lutym 2021 roku?",
+      "hint": "Jego nazwa to cecha tych, którzy nigdy się nie poddają.",
+      "explanation": "Perseverance przyleciał z małym śmigłowcem Ingenuity, pierwszym, który wzniósł się na innej planecie.",
+      "answer": "Perseverance"
+    },
+    "tilted": {
+      "prompt": "Która planeta obraca się, leżąc na boku?",
+      "explanation": "Jej oś jest nachylona o około 98°, być może wskutek potężnego zderzenia.",
+      "options": {
+        "a": "Saturn",
+        "b": "Mars",
+        "c": "Neptun",
+        "d": "Uran"
+      }
+    },
+    "pluto": {
+      "prompt": "Pluton wciąż jest oficjalnie planetą.",
+      "explanation": "Od 2006 roku astronomowie zaliczają go do planet karłowatych.",
+      "options": {
+        "a": "Prawda",
+        "b": "Fałsz"
+      }
+    },
+    "age": {
+      "prompt": "Ile lat ma Układ Słoneczny?",
+      "explanation": "4,6 miliarda lat, co ustalono na podstawie najstarszych meteorytów. Wszechświat jest trzy razy starszy.",
+      "options": {
+        "a": "46 milionów lat",
+        "b": "460 milionów lat",
+        "c": "4,6 miliarda lat",
+        "d": "13,8 miliarda lat"
+      }
+    },
+    "rocket": {
+      "prompt": "Twoja rakieta jest gotowa. Dokąd lecisz?",
+      "options": {
+        "a": "Na spacer po Księżycu",
+        "b": "Zamieszkać na Marsie",
+        "c": "Zobaczyć pierścienie Saturna",
+        "d": "Zostaję na Ziemi"
+      }
+    },
+    "quote": {
+      "text": "To jest mały krok dla człowieka, ale wielki skok dla ludzkości.",
+      "source": "Neil Armstrong, na Księżycu, lipiec 1969"
+    }
+  },
+  "pictures": {
+    "mercury": "Szarobrązowa kula pokryta kraterami",
+    "neptune": "Ciemnoniebieska kula z ciemną plamą i cienkimi białymi chmurami",
+    "mars": "Kula w kolorze ochry, przecięta długim kanionem",
+    "uranus": "Gładka, bladoniebieska kula",
+    "saturn-eclipse": "Saturn i jego pierścienie oświetlone od tyłu przez Słońce",
+    "jupiter": "Olbrzymia planeta w brązowe i białe pasy, z wielką czerwoną plamą",
+    "earthrise": "Ziemia wschodząca nad szarym horyzontem Księżyca",
+    "bootprint": "Odcisk buta w szarym pyle Księżyca",
+    "saturn": "Saturn i jego szerokie pierścienie widziane z góry",
+    "perseverance": "Kołowy łazik na zakurzonej równinie, przed nim mały śmigłowiec",
+    "sun": "Słońce w sztucznych barwach, z powierzchnią usianą jasnymi plamami"
+  }
+}
