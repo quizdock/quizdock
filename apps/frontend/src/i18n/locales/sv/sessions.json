@@ -21,7 +21,7 @@
     "thDate": "Datum",
     "thStatus": "Status",
     "thPlayers": "Deltagare",
-    "thSuccess": "Resultatgrad",
+    "thSuccess": "Andel rätt",
     "presentIt": "Presentera det här quizet"
   },
   "detail": {
@@ -36,7 +36,7 @@
     "thNumber": "#",
     "thQuestion": "Fråga",
     "thAnswers": "Svar",
-    "thSuccessRate": "Resultatgrad",
+    "thSuccessRate": "Andel rätt",
     "thAvgTime": "Genomsnittlig tid",
     "participantsTitle": "Deltagare",
     "noPersonalTracking": "Inget individuellt resultat registrerades för sessionen. Individuell uppföljning var avstängd och bara gruppens samlade resultat sparas.",
@@ -65,7 +65,7 @@
       "thQuizzes": "Quiz",
       "exportCsv": "Exportera resultatlistan (CSV)",
       "csvFilename": "lobby",
-      "defaultName": "{{host}}s lobby"
+      "defaultName": "Lobby med {{host}} som värd"
     },
     "notPlayed": "Inte spelat",
     "statQuestionsPlayed_one": "{{count}} av {{total}} frågor spelade",
@@ -76,7 +76,7 @@
     "thFifty": "50:50",
     "hintCost_one": "vid {{seconds}} s · {{count}} svar efter · −{{lost}} poäng",
     "hintCost_other": "vid {{seconds}} s · {{count}} svar efter · −{{lost}} poäng",
-    "hintStruck_one": "{{count}} strukna",
+    "hintStruck_one": "{{count}} struket",
     "hintStruck_other": "{{count}} strukna"
   },
   "player": {
