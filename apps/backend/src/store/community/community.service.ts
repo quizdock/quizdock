@@ -265,6 +265,7 @@ export class CommunityService {
                     reportUrl,
                     updatedAt: quiz.updatedAt ?? null,
                     size: quiz.size,
+                    version: quiz.sha256,
                     picture: preview !== null,
                     preview,
                     url: quiz.url,
@@ -385,11 +386,12 @@ export class CommunityService {
     }
   }
   async take(ownerId: string, key: string, another = false) {
-    const { bytes } = await this.download(await this.entry(key));
+    const entry = await this.entry(key);
+    const { bytes } = await this.download(entry);
     return this.portable.importBundle(
       ownerId,
       { buffer: bytes, mimetype: 'application/zip' },
-      { ready: true, storeSource: `community:${key}`, another },
+      { ready: true, store: { source: `community:${key}`, version: entry.sha256 }, another },
     );
   }
   async preview(key: string): Promise<CommunityPreviewDto> {

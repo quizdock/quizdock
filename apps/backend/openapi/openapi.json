@@ -2495,6 +2495,36 @@
         ]
       }
     },
+    "/api/v1/store/installed/{quizId}/update": {
+      "post": {
+        "operationId": "StoreController_update",
+        "parameters": [
+          {
+            "name": "quizId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "store"
+        ]
+      }
+    },
     "/api/v1/store/{id}": {
       "get": {
         "operationId": "StoreController_preview",
@@ -10232,12 +10262,17 @@
           },
           "own": {
             "type": "boolean"
+          },
+          "version": {
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
           "source",
           "quizId",
-          "own"
+          "own",
+          "version"
         ]
       },
       "StorePreviewDto": {
@@ -11726,6 +11761,9 @@
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
                 },
+                "version": {
+                  "type": "string"
+                },
                 "picture": {
                   "type": "boolean"
                 }
@@ -11749,6 +11787,7 @@
                 "reportUrl",
                 "updatedAt",
                 "size",
+                "version",
                 "picture"
               ]
             }
@@ -11869,6 +11908,9 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
+          },
+          "version": {
+            "type": "string"
           },
           "picture": {
             "type": "boolean"
@@ -13145,6 +13187,7 @@
           "reportUrl",
           "updatedAt",
           "size",
+          "version",
           "picture",
           "questions",
           "slides",

@@ -75,11 +75,11 @@ export function QuizReadOnly({ quiz }: { quiz: QuizDetailDto }) {
                   {t('header.history')}
                 </Link>
               ) : null}
-              {quiz.shared && isHost ? (
+              {presentable ? (
                 <Button
                   type="button"
                   size="sm"
-                  variant={presentable ? 'outline' : 'default'}
+                  variant="outline"
                   className={twoLineButton}
                   disabled={copying}
                   onClick={() => copy(quiz.id)}

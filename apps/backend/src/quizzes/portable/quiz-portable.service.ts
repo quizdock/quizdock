@@ -9,8 +9,14 @@ import { type Quiz, QuizStatus } from '@prisma/client';
 import { strFromU8, strToU8, type Zippable, zipSync } from 'fflate';
 import { MediaService } from '../../media/media.service';
 import { PrismaService } from '../../prisma/prisma.service';
-import { questionMediaIds, questionStepCreate } from '../../questions/question-data';
+import {
+  questionMediaHeld,
+  questionMediaIds,
+  questionStepCreate,
+} from '../../questions/question-data';
 import { slideStepCreate } from '../../slides/slide-data';
+import { slideMediaIds } from '../../slides/slide-media';
+import { quizSteps } from '../../steps/step-rows';
 import { incompleteSteps } from '../quiz-complete';
 import { archiveLimits, readArchive } from './bundle-archive';
 import {
@@ -36,6 +42,16 @@ import { qtiPackage, type QtiImportReport } from './qti-package';
 export { slugify };
 
 const MANIFEST = 'quiz.json';
+
+/** Which quiz of the store a copy is installed from, and which version of it. */
+export interface StoreOrigin {
+  /** `local:<id>`, or `community:<key>`. */
+  source: string;
+  version: string | null;
+}
+
+const storeColumns = (store?: StoreOrigin) =>
+  store ? { storeSource: store.source, storeVersion: store.version } : {};
 
 export interface BundleFile {
   buffer: Buffer;
@@ -138,8 +154,8 @@ export class QuizPortableService {
       seeding?: boolean;
       /** From the store: finished by its author, there is nothing to publish again. */
       ready?: boolean;
-      /** The store's quiz it is (`Quiz.storeSource`): kept on the copy, for its owner's store alone. */
-      storeSource?: string;
+      /** The store's quiz it is, and its version: kept on the copy, for its owner's store alone. */
+      store?: StoreOrigin;
       /** A new copy, even beside one left as it was. */
       another?: boolean;
     } = {},
@@ -151,12 +167,12 @@ export class QuizPortableService {
     const sha256 = createHash('sha256').update(file.buffer).digest('hex');
     if (!options.seeding && !options.another) {
       const already = await this.untouchedImport(ownerId, sha256);
-      if (already && !options.storeSource) return already;
+      if (already && !options.store) return already;
       // Imported by hand, or before the store kept what it installs: it knows it from now on.
       if (already)
         return this.prisma.quiz.update({
           where: { id: already.id },
-          data: { storeSource: options.storeSource, updatedAt: already.updatedAt },
+          data: { ...storeColumns(options.store), updatedAt: already.updatedAt },
         });
     }
     const kahoot = kahootSpreadsheet(file.buffer, file.originalname);
@@ -313,7 +329,7 @@ export class QuizPortableService {
     // What it is now is what the file made it: kept to tell an untouched copy later.
     const data = {
       ...(ready ? { status: QuizStatus.ready } : {}),
-      ...(options.storeSource ? { storeSource: options.storeSource } : {}),
+      ...storeColumns(options.store),
       ...(options.seeding
         ? {}
         : { importSha256: sha256, importFingerprint: await this.fingerprint(result.id) }),
@@ -330,6 +346,67 @@ export class QuizPortableService {
     };
   }
 
+  /** Whether a quiz is still what its file made it: its owner changed nothing in it. */
+  async isUntouched(quiz: Pick<Quiz, 'id' | 'importFingerprint'>): Promise<boolean> {
+    return (
+      quiz.importFingerprint !== null &&
+      quiz.importFingerprint === (await this.fingerprint(quiz.id))
+    );
+  }
+
+  /**
+   * Puts what quiz `fromId` holds in the place of what `intoId` held, then deletes the first:
+   * a new version of an installed quiz. The quiz stays the same one (its selections, its past
+   * sessions, whom it is shared with, a status its owner chose), with other steps.
+   */
+  async replaceContent(ownerId: string, intoId: string, fromId: string): Promise<Quiz> {
+    const [into, from] = await Promise.all(
+      [intoId, fromId].map((id) =>
+        this.prisma.quiz.findFirstOrThrow({
+          where: { id, ownerId },
+          omit: { storeSource: false, storeVersion: false },
+        }),
+      ),
+    );
+    const { questions, slides } = await quizSteps(this.prisma, intoId);
+    const quiz = await this.prisma.$transaction(async (tx) => {
+      await tx.step.deleteMany({ where: { quizId: intoId } });
+      await tx.step.updateMany({ where: { quizId: fromId }, data: { quizId: intoId } });
+      await tx.quiz.delete({ where: { id: fromId } });
+      return tx.quiz.update({
+        where: { id: intoId },
+        data: {
+          title: from.title,
+          description: from.description,
+          language: from.language,
+          feedbackEnabled: from.feedbackEnabled,
+          mediaTailS: from.mediaTailS,
+          coverMediaId: from.coverMediaId,
+          themeId: from.themeId,
+          themeBuiltin: from.themeBuiltin,
+          domain: from.domain,
+          audience: from.audience,
+          difficulty: from.difficulty,
+          tags: from.tags,
+          license: from.license,
+          questionCount: from.questionCount,
+          importSha256: from.importSha256,
+          importFingerprint: from.importFingerprint,
+          storeSource: from.storeSource,
+          storeVersion: from.storeVersion,
+          // Ready only when the new version is too; a draft its owner wanted stays one.
+          status: from.status === QuizStatus.ready ? into.status : QuizStatus.draft,
+        },
+      });
+    });
+    await this.media.releaseUnused([
+      into.coverMediaId,
+      ...questions.flatMap(questionMediaHeld),
+      ...slides.flatMap(slideMediaIds),
+    ]);
+    return quiz;
+  }
+
   /** The owner's quiz imported from this very file and left as it was, the newest; null if none. */
   private async untouchedImport(ownerId: string, sha256: string): Promise<Quiz | null> {
     const copies = await this.prisma.quiz.findMany({
@@ -338,7 +415,7 @@ export class QuizPortableService {
       take: 5,
     });
     for (const copy of copies) {
-      if (copy.importFingerprint === (await this.fingerprint(copy.id))) return copy;
+      if (await this.isUntouched(copy)) return copy;
     }
     return null;
   }

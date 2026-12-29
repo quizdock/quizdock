@@ -182,7 +182,7 @@ describe('StoreService', () => {
     expect(options).toEqual({
       seeding: false,
       ready: true,
-      storeSource: `local:${entry.id}`,
+      store: { source: `local:${entry.id}`, version: '1' },
       another: false,
     });
     await service.take(bob.id, entry.id, true);

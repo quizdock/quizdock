@@ -26,6 +26,7 @@ import {
   TakeTemplateQueryDto,
 } from './dto/store-entry.dto';
 import { StorePreviewDto } from './dto/store-preview.dto';
+import { InstalledService } from './installed.service';
 import { StoreService } from './store.service';
 
 /** What a bundle's media are served as, by extension (the importer checks their bytes). */
@@ -49,7 +50,10 @@ const MEDIA_TYPES: Record<string, string> = {
 @ApiTags('store')
 @Controller('store')
 export class StoreController {
-  constructor(private readonly store: StoreService) {}
+  constructor(
+    private readonly store: StoreService,
+    private readonly mine: InstalledService,
+  ) {}
 
   @Get()
   @AllowAnyRole()
@@ -76,7 +80,14 @@ export class StoreController {
   @Get('installed')
   @ApiOkResponse({ type: InstalledQuizDto, isArray: true })
   installed(@CurrentUser() user: User): Promise<InstalledQuizDto[]> {
-    return this.store.installed(user.id);
+    return this.mine.list(user.id);
+  }
+
+  /** Puts the store's present version in the place of an installed quiz left as it was; 409 otherwise. */
+  @Post('installed/:quizId/update')
+  @ApiCreatedResponse({ type: QuizDto })
+  update(@CurrentUser() user: User, @Param('quizId') quizId: string) {
+    return this.mine.update(user.id, quizId);
   }
 
   /** Ce que contient un modèle, avant d'en prendre une copie. */

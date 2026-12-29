@@ -25,7 +25,7 @@ import { getDemo } from '../config';
 import { nativeName } from '../i18n/languages';
 import { templateRoute } from '../router';
 import { QuizStepsPreview } from './quiz-steps-preview';
-import { StoreInstall, useAfterInstall } from './store-install';
+import { StoreInstall, useAfterInstall, useUpdateInstalled } from './store-install';
 
 /**
  * A shared template, before taking a copy (#39): the quiz preview itself (UI
@@ -71,6 +71,8 @@ function TemplateHeader({ template }: { template: StorePreviewDto }) {
   const queryClient = useQueryClient();
   const take = useStoreControllerTake();
   const afterInstall = useAfterInstall();
+  const update = useUpdateInstalled();
+  const [updating, setUpdating] = useState(false);
   const withdraw = useStoreControllerWithdraw();
   const { isHost, isManager } = useRole();
   const { data: me } = useMeControllerMe({ query: { staleTime: 60_000, retry: false } });
@@ -92,6 +94,18 @@ function TemplateHeader({ template }: { template: StorePreviewDto }) {
       setError(apiErrorText(e, t('takeFailed')));
     }
   };
+  const onUpdate = async (quizId: string) => {
+    setError(null);
+    setUpdating(true);
+    try {
+      await update.run(quizId, () => onInstall(true));
+      await afterInstall();
+    } catch (e) {
+      setError(apiErrorText(e, t('updateFailed')));
+    } finally {
+      setUpdating(false);
+    }
+  };
   const onWithdraw = async () => {
     setConfirming(false);
     setError(null);
@@ -106,6 +120,7 @@ function TemplateHeader({ template }: { template: StorePreviewDto }) {
 
   return (
     <header className="flex flex-col gap-3">
+      {update.dialog}
       <Link to="/templates" className="text-muted-foreground flex w-fit items-center gap-1 text-sm">
         <ArrowLeft className="size-4" />
         {t('backToCatalogue')}
@@ -116,8 +131,10 @@ function TemplateHeader({ template }: { template: StorePreviewDto }) {
           {isHost ? (
             <StoreInstall
               source={`local:${template.id}`}
-              busy={take.isPending}
+              version={String(template.revision)}
+              busy={take.isPending || updating}
               onInstall={(another) => void onInstall(another)}
+              onUpdate={({ quizId }) => void onUpdate(quizId)}
             />
           ) : null}
           {canWithdraw ? (

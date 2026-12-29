@@ -467,7 +467,86 @@ export function useStoreControllerInstalled<TData = Awaited<ReturnType<typeof st
 
 
 
-export type storeControllerPreviewResponse200 = {
+export type storeControllerUpdateResponse201 = {
+  data: QuizDto
+  status: 201
+}
+
+export type storeControllerUpdateResponseSuccess = (storeControllerUpdateResponse201) & {
+  headers: Headers;
+};
+;
+
+export type storeControllerUpdateResponse = (storeControllerUpdateResponseSuccess)
+
+export const getStoreControllerUpdateUrl = (quizId: string,) => {
+
+
+
+
+  return `/api/v1/store/installed/${quizId}/update`
+}
+
+export const storeControllerUpdate = async (quizId: string, options?: Parameters<typeof customFetch>[1]): Promise<storeControllerUpdateResponse> => {
+
+  return customFetch<storeControllerUpdateResponse>(getStoreControllerUpdateUrl(quizId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getStoreControllerUpdateMutationKey = () => ['storeControllerUpdate'] as const;
+
+export const getStoreControllerUpdateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof storeControllerUpdate>>, TError,StoreControllerUpdateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof storeControllerUpdate>>, TError,StoreControllerUpdateMutationVariables, TContext> => {
+
+const mutationKey = getStoreControllerUpdateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof storeControllerUpdate>>, StoreControllerUpdateMutationVariables> = (props) => {
+          const {quizId} = props ?? {};
+
+          return  storeControllerUpdate(quizId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StoreControllerUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof storeControllerUpdate>>>
+
+    export type StoreControllerUpdateMutationError = unknown
+    export type StoreControllerUpdateMutationVariables = {quizId: string}
+
+    export const useStoreControllerUpdate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof storeControllerUpdate>>, TError,StoreControllerUpdateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof storeControllerUpdate>>,
+        TError,
+        StoreControllerUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStoreControllerUpdateMutationOptions(options), queryClient);
+    }
+    export type storeControllerPreviewResponse200 = {
   data: StorePreviewDto
   status: 200
 }

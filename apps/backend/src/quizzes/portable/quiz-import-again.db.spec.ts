@@ -1,7 +1,9 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { MediaService } from '../../media/media.service';
 import { PrismaService } from '../../prisma/prisma.service';
-import { StoreService } from '../../store/store.service';
+import { InstalledService } from '../../store/installed.service';
+import type { CommunityService } from '../../store/community/community.service';
+import type { StoreService } from '../../store/store.service';
 import type { RedisService } from '../../redis/redis.service';
 import { QuizPortableService } from './quiz-portable.service';
 
@@ -163,12 +165,23 @@ describe('Importing the same file again (integration)', () => {
   });
 
   describe('what the store knows is installed', () => {
-    const from = (storeSource: string, another = false) => ({ ready: true, storeSource, another });
-    const installed = (id = ownerId) => new StoreService(prisma, portable).installed(id);
+    const from = (source: string, another = false, version = 'v1') => ({
+      ready: true,
+      store: { source, version },
+      another,
+    });
+    const service = (take?: jest.Mock) =>
+      new InstalledService(
+        prisma,
+        portable,
+        { take } as unknown as StoreService,
+        { take } as unknown as CommunityService,
+      );
+    const installed = (id = ownerId) => service().list(id);
 
     it('the copy, whatever its owner makes of it, until it is archived or deleted', async () => {
       const copy = await portable.importBundle(ownerId, file(), from('community:a'));
-      const known = [{ source: 'community:a', quizId: copy.id, own: false }];
+      const known = [{ source: 'community:a', quizId: copy.id, own: false, version: 'v1' }];
       expect(await installed()).toEqual(known);
       expect(await installed(otherId)).toEqual([]);
       // Asked for by name alone: no answer of the API carries it.
@@ -190,7 +203,9 @@ describe('Importing the same file again (integration)', () => {
       expect((await portable.importBundle(ownerId, file(), from('community:a'))).id).toBe(first.id);
       const second = await portable.importBundle(ownerId, file(), from('community:a', true));
       expect(second.id).not.toBe(first.id);
-      expect(await installed()).toEqual([{ source: 'community:a', quizId: second.id, own: false }]);
+      expect(await installed()).toEqual([
+        { source: 'community:a', quizId: second.id, own: false, version: 'v1' },
+      ]);
     });
 
     it('a copy made before, once installed again; the quiz they published, as their own', async () => {
@@ -201,9 +216,80 @@ describe('Importing the same file again (integration)', () => {
       const publicationId = '01M37GF1YBSEJAYWM6YWN0EX1K';
       await prisma.quiz.update({ where: { id: before.id }, data: { publicationId } });
       expect(await installed()).toEqual([
-        { source: 'community:a', quizId: before.id, own: false },
-        { source: `local:${publicationId}`, quizId: before.id, own: true },
+        { source: 'community:a', quizId: before.id, own: false, version: 'v1' },
+        { source: `local:${publicationId}`, quizId: before.id, own: true, version: null },
       ]);
+    });
+
+    /** The store's next version of the quiz: another title, one question less. */
+    const next = {
+      buffer: Buffer.from(
+        zipSync({
+          'quiz.json': strToU8(
+            JSON.stringify({
+              format: 'quizdock/quiz',
+              quiz: { title: 'Ports, again', language: 'fr', license: 'CC0-1.0' },
+              items: [question('Quel port ?')],
+            }),
+          ),
+        }),
+      ),
+      mimetype: 'application/zip',
+    };
+    const takeNext = (source = 'community:a') =>
+      jest.fn((owner: string, _key: string, another: boolean) =>
+        portable.importBundle(owner, next, from(source, another, 'v2')),
+      );
+
+    it('an update puts the new version in the place of an untouched copy, the same quiz still', async () => {
+      const copy = await portable.importBundle(ownerId, file(), from('community:a'));
+      await prisma.quiz.update({ where: { id: copy.id }, data: { shared: true } });
+      // One already there at the new version, untouched too: it is another quiz, left alone.
+      const other = await portable.importBundle(ownerId, next, from('community:b', false, 'v2'));
+      const take = takeNext();
+      const updated = await service(take).update(ownerId, copy.id);
+      expect(take).toHaveBeenCalledWith(ownerId, 'a', true);
+      expect(updated).toMatchObject({
+        id: copy.id,
+        title: 'Ports, again',
+        language: 'fr',
+        questionCount: 1,
+        shared: true,
+      });
+      const steps = await prisma.step.findMany({ where: { quizId: copy.id } });
+      expect(steps.map((s) => s.prompt)).toEqual(['Quel port ?']);
+      expect(await count()).toBe(2);
+      expect(await prisma.step.count({ where: { quizId: other.id } })).toBe(1);
+      expect((await installed()).find((q) => q.quizId === copy.id)?.version).toBe('v2');
+      // Untouched still: the version after it may take its place in turn.
+      const again = await prisma.quiz.findUniqueOrThrow({ where: { id: copy.id } });
+      expect(await portable.isUntouched(again)).toBe(true);
+    });
+
+    it('never touches a copy its owner changed, one of another host, nor one a download fails for', async () => {
+      const copy = await portable.importBundle(ownerId, file(), from('community:a'));
+      const steps = () => prisma.step.count({ where: { quizId: copy.id } });
+      const failing = jest.fn().mockRejectedValue(new Error('download failed'));
+      await expect(service(failing).update(ownerId, copy.id)).rejects.toThrow('download failed');
+      await expect(service(takeNext()).update(otherId, copy.id)).rejects.toThrow('quiz.not_found');
+      expect(await steps()).toBe(3);
+      await prisma.quiz.update({ where: { id: copy.id }, data: { title: 'Mine' } });
+      const take = takeNext();
+      await expect(service(take).update(ownerId, copy.id)).rejects.toThrow('store.copy_changed');
+      expect(take).not.toHaveBeenCalled();
+      expect(await steps()).toBe(3);
+      expect(await count()).toBe(1);
+    });
+
+    it('a copy put back to draft stays one; a new version unfinished makes a draft', async () => {
+      const copy = await portable.importBundle(ownerId, next, from('community:a'));
+      expect(copy.status).toBe('ready');
+      // `file()` holds an empty slide.
+      const unfinished = jest.fn(() =>
+        portable.importBundle(ownerId, file(), from('community:a', true, 'v0')),
+      );
+      expect((await service(unfinished).update(ownerId, copy.id)).status).toBe('draft');
+      expect((await service(takeNext()).update(ownerId, copy.id)).status).toBe('draft');
     });
   });
 

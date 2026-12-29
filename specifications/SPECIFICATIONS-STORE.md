@@ -119,9 +119,14 @@ invalid quiz is annotated without blocking the others, and the zip from the rele
   has it. The card's label says the same, but for a community quiz, which names its forge and account.
 - **One verb, *Install***, wherever a quiz comes from, on its card and on its page; the host stays in the store. Once
   installed, the button is *Open*, whatever the copy became; archived or deleted, it is *Install* again. Its page still
-  offers *Another copy*. One's own quiz published here is *Open* from the start. What a copy was installed from is one
-  column of the quiz (`store_source`), asked for by `GET /store/installed` alone: no other answer of the API, no export
-  nor any other host has it, and nothing follows from it, an update least of all.
+  offers *Another copy*. One's own quiz published here is *Open* from the start. What a copy was installed from, and
+  at which version, are two columns of the quiz (`store_source`, `store_version`), asked for by `GET /store/installed`
+  alone: no other answer of the API, no export nor any other host has them.
+- **A new version changes nothing without a click**: when the store holds another version than the one installed, the
+  button is *Update*. The new one takes the place of a copy **left as it was** (its import fingerprint says so): the
+  same quiz, with its selections, its sharing and its past sessions, which each hold their own snapshot. A copy its
+  owner **changed** is never touched: they are told, and the new version is installed beside it. No merge, no update by
+  itself, no notice outside the store. A copy put back to draft stays one.
 - **A manager sees every quiz but changes none** (RG-14); whether other hosts may have a quiz stays the owner's call,
   by sharing it as a template (RG-17). No copy from the manager's read-only view.
 - **Versions of the action**: none until the store is stable; authors use `@main`. Then `0.x`, as every repository
@@ -239,4 +244,4 @@ specification.
 - Signed indexes.
 - Editorial curation, ratings.
 - A *Publish* button in QuizDock that pushes to the author's repository.
-- Update hints on installed copies (a copy is independent, by design).
+- What changed in a new version: no author says it anywhere yet.

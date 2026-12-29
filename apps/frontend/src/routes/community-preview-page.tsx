@@ -18,7 +18,7 @@ import { communityPreviewRoute } from '../router';
 import type { CommunityPreviewDto } from '../api/generated/model';
 import { QuizStepsPreview } from './quiz-steps-preview';
 import { DownloadBar, originOf } from './community-origin';
-import { StoreInstall, useAfterInstall } from './store-install';
+import { StoreInstall, useAfterInstall, useUpdateInstalled } from './store-install';
 import { formatBytes } from '@/lib/format';
 
 export function CommunityPreviewPage() {
@@ -36,6 +36,9 @@ export function CommunityPreviewPage() {
 function CommunityPreview({ entry }: { entry: CommunityPreviewDto }) {
   const { t, i18n } = useTranslation('store');
   const afterInstall = useAfterInstall();
+  const update = useUpdateInstalled();
+  const [updating, setUpdating] = useState(false);
+  const [updateError, setUpdateError] = useState<unknown>(null);
   const take = useCommunityControllerTake();
   // Binary reads need the local user's header too: an img/video src cannot add it.
   // Blob URLs let the existing quiz preview render images, Markdown and sound in
@@ -90,6 +93,18 @@ function CommunityPreview({ entry }: { entry: CommunityPreviewDto }) {
       /* The error remains next to the action. */
     }
   };
+  const onUpdate = async (quizId: string) => {
+    setUpdating(true);
+    setUpdateError(null);
+    try {
+      await update.run(quizId, () => install(true));
+      await afterInstall();
+    } catch (e) {
+      setUpdateError(e);
+    } finally {
+      setUpdating(false);
+    }
+  };
   const from = originOf(entry);
   const size = formatBytes(entry.size, i18n.language);
   const header = (
@@ -102,11 +117,13 @@ function CommunityPreview({ entry }: { entry: CommunityPreviewDto }) {
         <PageTitle>{entry.title}</PageTitle>
         <StoreInstall
           source={`community:${entry.key}`}
+          version={entry.version}
           size={size}
-          busy={take.isPending}
+          busy={take.isPending || updating}
           disabled={!!entry.invalid}
           waiting={<DownloadBar label={t('downloading', { size, origin: from.label })} />}
           onInstall={(another) => void install(another)}
+          onUpdate={({ quizId }) => void onUpdate(quizId)}
         />
       </div>
       <p className="text-muted-foreground flex flex-wrap items-center gap-x-2 text-sm">
@@ -136,6 +153,12 @@ function CommunityPreview({ entry }: { entry: CommunityPreviewDto }) {
           </a>
         ) : null}
       </div>
+      {update.dialog}
+      {updateError ? (
+        <p role="alert" className="text-destructive text-sm">
+          {apiErrorText(updateError, t('updateFailed'))}
+        </p>
+      ) : null}
       {take.error ? (
         <p role="alert" className="text-destructive text-sm">
           {apiErrorText(take.error, t('takeFailed'))}
