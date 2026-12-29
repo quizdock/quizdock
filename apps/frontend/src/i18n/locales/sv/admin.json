@@ -1,0 +1,949 @@
+{
+  "title": "Administration",
+  "adminOnly": "Sidan är avsedd för administratörer.",
+  "sections": {
+    "statistics": "Statistik",
+    "settings": "Inställningar",
+    "health": "Hälsostatus",
+    "accounts": "Konton",
+    "audit": "Granskning",
+    "quizzes": "Quiz",
+    "media": "Medier",
+    "branding": "Varumärkesprofil",
+    "interface": "Gränssnitt"
+  },
+  "token": {
+    "unset": "Lokalt läge: inget kan ändras från webben förrän ADMIN_TOKEN anges i .env (minst 32 tecken) och QuizDock startas om.",
+    "ask": "Lokalt läge: ange administratörstoken (ADMIN_TOKEN) för att ändra något. Den sparas bara i den här fliken.",
+    "use": "Använd",
+    "given": "Administratörstoken angiven för den här fliken.",
+    "forget": "Glöm den"
+  },
+  "update": {
+    "available": "QuizDock {{version}} är tillgänglig.",
+    "running": "Installerad: {{current}} · publicerad {{date}}.",
+    "command": "På servern, i QuizDocks mapp:",
+    "does": "Den säkerhetskopierar, uppdaterar avbildningen, kör migreringarna och kontrollerar sedan att allt fungerar.",
+    "copy": "Kopiera",
+    "copied": "Kopierat",
+    "changes": "Nyheter",
+    "upgrading": "Före uppgradering",
+    "github": "Visa på GitHub",
+    "hide": "Dölj till nästa version"
+  },
+  "settings": {
+    "search": "Sök efter en inställning",
+    "view": "Layout",
+    "views": {
+      "cards": "Kort",
+      "split": "Lista och detaljer",
+      "table": "Tabell"
+    },
+    "filters": {
+      "label": "Visa bara",
+      "changed": "Ändrad från standardvärdet",
+      "overridden": "Ändrad här",
+      "problem": "Med ett problem",
+      "editable": "Redigerbar"
+    },
+    "none": "Ingen inställning matchar.",
+    "list": "Inställningar",
+    "problem": "Ett problem",
+    "rules": "Inställningar att granska:",
+    "envValue": "ersätter .env:",
+    "access": {
+      "read": "Webben visar alla inställningar och ändrar inga (ADMIN_WEB_SCOPE=read).",
+      "write": "Webben får ändra inställningar på nivåerna C2 till C4 (ADMIN_WEB_SCOPE=write). Aldrig C1.",
+      "how": "Dessa anges i .env och sedan startas QuizDock om.",
+      "locks": "Låst av ADMIN_LOCK:",
+      "safeMode": "Säkert läge (ADMIN_OVERRIDES=ignore): värden som ändras här sparas men tillämpas inte.",
+      "token": "Lokalt läge: en ändring kräver administratörstoken.",
+      "noToken": "Lokalt läge: inget kan ändras från webben förrän ADMIN_TOKEN anges.",
+      "readWhy": "Detta är standardläget. Inget ändras från en webbläsare förrän serverns ansvariga tillåter det.",
+      "doc": "Så tillåter du ändringar"
+    },
+    "columns": {
+      "variable": "Variabel",
+      "value": "Värde",
+      "source": "Källa",
+      "env": "Värde i .env",
+      "default": "Standard",
+      "level": "Nivå",
+      "applies": "Gäller"
+    },
+    "issue": {
+      "unreadable": "Kan inte läsas (godtar {{accepts}}): standardvärdet används.",
+      "out-of-bounds": "Utanför tillåtet intervall ({{accepts}}): används som det är tills vidare. En senare version kommer att kontrollera det."
+    }
+  },
+  "categories": {
+    "identity": "Identitet och varumärkesprofil",
+    "access": "Åtkomst och autentisering",
+    "network": "Nätverk och inbjudan",
+    "storage": "Lagring",
+    "limits": "Gränser",
+    "pace": "Speltempo",
+    "admin": "Administration",
+    "internal": "Internt"
+  },
+  "source": {
+    "default": "Standard",
+    "env": "Från .env",
+    "override": "Ändrad här"
+  },
+  "criticality": {
+    "C1": "Kritisk: start, data eller säkerhet. Visas men kan aldrig ändras från webben.",
+    "C2": "Hög: vem som får komma in och hur mycket som får lagras. Varje ändring bekräftas.",
+    "C3": "Normal: hur QuizDock fungerar.",
+    "C4": "Kosmetisk: utseende och formuleringar."
+  },
+  "applies": {
+    "live": "Direkt",
+    "next-room": "Nästa lobby",
+    "restart": "Vid omstart"
+  },
+  "appliesHelp": {
+    "live": "Vid nästa användning: ett pågående spel följer ändringen.",
+    "next-room": "I lobbyer som öppnas efter ändringen. En pågående lobby behåller sitt värde.",
+    "restart": "Läses en gång vid start: QuizDock måste startas om."
+  },
+  "readOnly": {
+    "critical": "Kritisk: aldrig från webben",
+    "locked": "Låst av ADMIN_LOCK",
+    "scope": "Endast läsning (ADMIN_WEB_SCOPE=read)",
+    "safe-mode": "Säkert läge",
+    "demo": "Offentlig demo: endast läsning"
+  },
+  "value": {
+    "empty": "—",
+    "set": "Ange",
+    "notSet": "Inte angivet",
+    "on": "På",
+    "off": "Av"
+  },
+  "units": {
+    "MB": "MB",
+    "s": "s"
+  },
+  "help": {
+    "accepts": "Godtar",
+    "default": "Standard",
+    "example": "I .env",
+    "applies": "Gäller",
+    "rules": "Hör ihop med",
+    "doc": "I dokumentationen",
+    "history": "Senaste ändringar",
+    "noHistory": "Ändras aldrig via administrationen."
+  },
+  "outside": {
+    "title": "Utanför programmet",
+    "intro": "Läses av Docker Compose, quizdock-skriptet, bygget av avbildningen, Keycloak eller Authentik, aldrig av programmet. De ändras där de läses, inte här.",
+    "readBy": "Läses av",
+    "what": "Vad",
+    "readers": {
+      "compose": "Compose",
+      "keycloak": "Keycloak",
+      "authentik": "Authentik",
+      "script": "quizdock-skriptet",
+      "build": "Bygge av avbildning",
+      "dev": "Utvecklingsmiljö",
+      "image": "Avbildningen"
+    }
+  },
+  "labels": {
+    "APP_NAME": "Programmets namn",
+    "APP_LANG": "Gränssnittets språk",
+    "APP_LOGO_URL": "Logotypens adress",
+    "APP_FEEDBACK_URL": "Vart återkopplingslänkar leder",
+    "AUTH_MODE": "Autentiseringsläge",
+    "DEMO_MODE": "Offentlig demo",
+    "ALLOW_ANONYMOUS_PARTICIPANTS": "Deltagare utan konto",
+    "LOBBY_LISTING": "Öppna lobbyer på startsidan",
+    "SOLO_LISTING": "Quiz att spela ensam på startsidan",
+    "OIDC_ISSUER": "Identitetsleverantör (issuer)",
+    "OIDC_CLIENT_ID": "Klientidentifierare",
+    "OIDC_CLIENT_SECRET": "Klienthemlighet",
+    "OIDC_INTERNAL_URL": "Leverantörens interna adress",
+    "OIDC_JWKS_URI": "Nyckeländpunkt",
+    "OIDC_AUDIENCE": "Förväntad målgrupp",
+    "OIDC_ROLES_CLAIM": "Anspråk för roller",
+    "OIDC_NAME_CLAIM": "Anspråk för visningsnamn",
+    "OIDC_SESSION_SCOPE": "Sessionsomfång (ignoreras)",
+    "PORT": "Port i containern",
+    "TRUST_PROXY": "Betrodda proxyservrar",
+    "APP_PUBLIC_URL": "Offentlig adress",
+    "HOST_LAN_IPS": "Lokala nätverksadresser",
+    "QUIZ_STORE_URL": "Gemenskapsbutiker",
+    "QUIZ_STORE_HOSTS": "Värdar som tillåts för hämtningar",
+    "UPDATE_CHECK": "Sök efter nya versioner",
+    "DATABASE_URL": "Databas",
+    "REDIS_URL": "Redis",
+    "MEDIA_DIR": "Mediamapp",
+    "STORE_DIR": "Butiksmapp",
+    "SAMPLES_DIR": "Mapp för exempelquiz",
+    "CLIENT_DIR": "Mapp för webbappen",
+    "MEDIA_MAX_BYTES": "Största bild",
+    "MEDIA_MAX_VIDEO_MB": "Största video",
+    "MEDIA_MAX_AUDIO_MB": "Största ljudfil",
+    "IMPORT_MAX_BYTES": "Största importerade quiz",
+    "PUBLICATION_MAX_MB": "Största quiz för publicering",
+    "MEDIA_LIBRARY_LINKS": "Kostnadsfria mediebibliotek",
+    "GAME_READ_DELAY_MS": "Lästid före tidtagningen",
+    "GAME_ALL_ANSWERED_DELAY_MS": "Pausa när alla har svarat",
+    "GAME_AUTO_ADVANCE_MS": "Autoläge: tid per steg",
+    "GAME_MEDIA_WAIT_S": "Vänta på ljud och videor",
+    "LIVE_MOTION": "Övergångar på spelskärmarna",
+    "GAME_HOST_GRACE_MS": "Värdens respittid före frånkoppling",
+    "GAME_HOST_WINDOW_MS": "Värdens återanslutning",
+    "ADMIN_WEB_SCOPE": "Vad webben får ändra",
+    "ADMIN_LOCK": "Inställningar som aldrig ändras från webben",
+    "ADMIN_TOKEN": "Administratörstoken (lokalt läge)",
+    "ADMIN_OVERRIDES": "Värden ändrade från webben",
+    "QUIZDOCK_FLAVOR": "Avbildningsvariant",
+    "APP_VERSION": "Version",
+    "PRISMA_SKIP_CONNECT": "Starta utan databas"
+  },
+  "operations": {
+    "health": {
+      "doctor": "Hälsokontroll"
+    },
+    "migrations": {
+      "status": "Databasmigreringar"
+    },
+    "version": {
+      "check": "Version"
+    },
+    "seat": {
+      "status": "Värdplats",
+      "release": "Frigör värdplatsen"
+    },
+    "users": {
+      "list": "Konton",
+      "set-role": "Tilldela eller återkalla en roll",
+      "find": "Hitta ett konto",
+      "search": "Sök bland konton"
+    },
+    "samples": {
+      "load": "Lägg till exempelquiz för ett konto"
+    },
+    "quizzes": {
+      "list": "Quiz",
+      "transfer": "Överlåt ett quiz",
+      "export": "Exportera ett quiz",
+      "import": "Importera ett quiz för ett konto",
+      "archive": "Arkivera ett quiz",
+      "restore": "Återställ ett arkiverat quiz",
+      "delete": "Ta bort ett quiz",
+      "orphans": "Quiz som ingen når",
+      "search": "Sök bland quiz"
+    },
+    "sessions": {
+      "purge": "Rensa gamla sessioner"
+    },
+    "settings": {
+      "list": "Inställningar",
+      "set": "Ändra en inställning",
+      "reset": "Ångra en ändring",
+      "export": "Ändringar som .env"
+    },
+    "audit": {
+      "list": "Granskning"
+    },
+    "media": {
+      "upload": "Lägg till en fil i det globala mediebiblioteket",
+      "promote": "Flytta upp en fil till det globala mediebiblioteket",
+      "credit": "Källangivelse för ett medium",
+      "remove": "Ta ut en fil ur det globala mediebiblioteket",
+      "delete-file": "Ta bort en fil",
+      "sweep": "Rensa medierna"
+    },
+    "presets": {
+      "list": "Snabbkonfiguration",
+      "plan": "Förhandsvisa snabbkonfigurationen",
+      "apply": "Tillämpa snabbkonfigurationen"
+    },
+    "setup": {
+      "status": "Konfiguration",
+      "token": "Ny konfigurationstoken",
+      "complete": "Slutför konfigurationen",
+      "reopen": "Öppna konfigurationen igen",
+      "first-admin": "Första administratören"
+    },
+    "invite": {
+      "test": "Testa en adress från en telefon",
+      "test-status": "Telefontest"
+    },
+    "stats": {
+      "live": "Vad som spelas just nu",
+      "history": "De senaste tolv månaderna"
+    }
+  },
+  "params": {
+    "user": "Konto",
+    "roles": "Roller",
+    "owner": "Ägare",
+    "quiz": "Quiz (id)",
+    "to": "Ny ägare",
+    "bundle": "Fil (zip-paket, quiz.json, Kahoot-kalkylblad eller QTI-paket)",
+    "key": "Inställning",
+    "limit": "Hur många",
+    "operation": "Åtgärd",
+    "setting": "Inställning",
+    "value": "Värde",
+    "all": "Alla",
+    "audience": "Målgrupp",
+    "name": "Namn",
+    "address": "Adress",
+    "id": "Id",
+    "internet": "Internet",
+    "accessibility": "Tillgänglighet",
+    "q": "Sök",
+    "status": "Status",
+    "orphans": "Ingen kan nå dem",
+    "offset": "Från"
+  },
+  "columns": {
+    "name": "Namn",
+    "subject": "Ämne",
+    "email": "E-post",
+    "roles": "Roller",
+    "granted": "Beviljad",
+    "quizzes": "Quiz",
+    "createdAt": "Skapad",
+    "id": "Id",
+    "title": "Titel",
+    "owner": "Ägare",
+    "status": "Status",
+    "questions": "Frågor",
+    "slug": "Slug",
+    "revision": "Revision",
+    "updatedAt": "Uppdaterad",
+    "holder": "Innehavare",
+    "claimedAt": "Anspråk registrerat",
+    "expiresAt": "Upphör",
+    "why": "Varför"
+  },
+  "effects": {
+    "write": "Ändrar",
+    "destructive": "Förstör"
+  },
+  "run": {
+    "read": "Visa",
+    "write": "Kör",
+    "preview": "Förhandsvisning",
+    "confirmTitle": "Bekräfta ändringen?"
+  },
+  "form": {
+    "choose": "Välj …"
+  },
+  "result": {
+    "done": "Klart.",
+    "nothing-to-do": "Inget att göra.",
+    "partial": "Klart, med problem.",
+    "preview": "Det här skulle göras:",
+    "none": "Inga.",
+    "download": "Spara {{name}}"
+  },
+  "refusals": {
+    "unknown_operation": "Okänd åtgärd.",
+    "forbidden": "Endast för administratörer.",
+    "scope_read": "Endast läsning: ADMIN_WEB_SCOPE=read.",
+    "local_mode_token": "Lokalt läge: administratörstoken krävs.",
+    "locked": "Låst av ADMIN_LOCK.",
+    "critical": "Kritisk: aldrig från webben.",
+    "invalid_params": "Ogiltiga parametrar.",
+    "confirmation_invalid": "Bekräftelsen har gått ut.",
+    "dry_run_unsupported": "Ingen förhandsvisning.",
+    "not_found": "Hittades inte.",
+    "conflict": "Konflikt.",
+    "timeout": "Tog för lång tid.",
+    "failed": "Misslyckades.",
+    "demo_read_only": "Offentlig demo: endast läsning."
+  },
+  "store": {
+    "title": "Gemenskapsbutik",
+    "intro": "Värdar hämtar quiz som andra författare publicerar.",
+    "official": "Den officiella butiken",
+    "others": "Andra butiker",
+    "othersMax_one": "(upp till {{count}})",
+    "othersMax_other": "(upp till {{count}})",
+    "otherLabel": "Adress till en annan butik",
+    "add": "Lägg till",
+    "remove": "Ta bort {{url}}",
+    "noteOn": "Servern läser dessa butiker och hämtar ett quiz först när en värd väljer det. Serverns adress visas för butikerna. Inga användardata skickas. Värdarna ser det när sidan laddas nästa gång.",
+    "noteOff": "Av: inga förfrågningar skickas till någon butik.",
+    "scopeHelp": "För att ändra det här anger du ADMIN_WEB_SCOPE=write i serverns .env och startar sedan om.",
+    "confirmTitle": "Ändra gemenskapsbutiken?",
+    "confirmOn_one": "Servern kommer att läsa denna butik från och med nu.",
+    "confirmOn_other": "Servern kommer att läsa dessa {{count}} butiker från och med nu.",
+    "confirmOff": "Servern slutar läsa alla butiker. Kopior som värdarna redan hämtat förblir deras."
+  },
+  "quizzes": {
+    "search": "Sök efter ett quiz",
+    "owner": "Ägare",
+    "everyone": "Alla",
+    "status": "Status",
+    "anyStatus": "Alla",
+    "statuses": {
+      "draft": "Utkast",
+      "ready": "Redo",
+      "archived": "Arkiverad"
+    },
+    "orphans": "Ingen kan nå dem",
+    "none": "Inget quiz matchar.",
+    "count_one": "{{count}} quiz",
+    "count_other": "{{count}} quiz",
+    "questions_one": "{{count}} fråga",
+    "questions_other": "{{count}} frågor",
+    "live": "Spelas (PIN {{pin}})",
+    "unreachable": "Ägaren kan inte längre nå det",
+    "columns": {
+      "quiz": "Quiz",
+      "owner": "Ägare",
+      "updated": "Uppdaterad",
+      "actions": "Åtgärder"
+    },
+    "actions": {
+      "quizzes_import": "Importera ett quiz för ett konto",
+      "samples_load": "Lägg till exempelquizen",
+      "sessions_purge": "Rensa gamla sessioner",
+      "open": "Öppna",
+      "export": "Exportera",
+      "transfer": "Överlåt",
+      "archive": "Arkivera",
+      "restore": "Återställ",
+      "delete": "Radera"
+    },
+    "transfer": {
+      "title": "Överlåt ”{{title}}”",
+      "help": "Till ett annat konto: medier som bara detta quiz använder och dess historik följer med. {{owner}} behåller resten.",
+      "search": "Namn, ämnesidentifierare eller e-post"
+    },
+    "actionsFor": "Åtgärder för {{title}}"
+  },
+  "audit": {
+    "filter": "Åtgärd",
+    "empty": "Inget i granskningsloggen ännu.",
+    "newer": "Nyare",
+    "older": "Äldre",
+    "columns": {
+      "at": "När",
+      "who": "Vem",
+      "operation": "Åtgärd",
+      "params": "Parametrar",
+      "outcome": "Resultat"
+    },
+    "via": {
+      "cli": "Kommandorad",
+      "api": "Webb"
+    },
+    "outcomes": {
+      "done": "Klart",
+      "nothing-to-do": "Inget att göra",
+      "partial": "Delvis",
+      "refused": "Avvisad",
+      "failed": "Misslyckades"
+    },
+    "anyOperation": "Alla åtgärder",
+    "previous": "Vad det ersatte"
+  },
+  "edit": {
+    "save": "Spara",
+    "back": "Tillbaka till .env",
+    "accepts": "Godtar {{accepts}}.",
+    "remove": "Ta bort",
+    "add": "Lägg till",
+    "linkName": "Namn",
+    "linkUrl": "Adress",
+    "kinds": {
+      "image": "Bilder",
+      "video": "Videor",
+      "audio": "Ljud"
+    },
+    "noLinks": "Inget bibliotek: redigeraren visar inga (en server utan internet).",
+    "saved": {
+      "live": "Sparat: gäller nu.",
+      "next-room": "Sparat: gäller för lobbyer som öppnas hädanefter.",
+      "restart": "Sparat: gäller vid nästa omstart."
+    }
+  },
+  "overrides": {
+    "count_one": "{{count}} inställning ändrad här.",
+    "count_other": "{{count}} inställningar ändrade här.",
+    "export": "Exportera som .env",
+    "exportHelp": "För att låsa värdena i .env (och sedan återställa dem här) eller flytta dem till en annan server:",
+    "resetAll": "Ångra allt"
+  },
+  "setup": {
+    "title": "Konfigurera QuizDock",
+    "invite": "QuizDock är ännu inte färdigkonfigurerat.",
+    "inviteLink": "Konfigurera det",
+    "closed": "QuizDock är konfigurerat: guiden är stängd (`qd setup.reopen` öppnar den igen från ett skal).",
+    "home": "Hem",
+    "signIn": "Med en identitetsleverantör kräver konfigurationen ett inloggat konto med administratörsrollen från leverantören för att slutföras.",
+    "signInLink": "Logga in",
+    "steps": "Steg",
+    "previous": "Föregående",
+    "next": "Nästa",
+    "finish": "Slutför konfigurationen",
+    "finished": "QuizDock är konfigurerat.",
+    "finishedHelp": "Guiden är stängd för gott. Allt som ställts in här kan ändras senare i administrationen, enligt ADMIN_WEB_SCOPE.",
+    "token": {
+      "title": "Konfigurationstoken",
+      "help": "Den som kommer hit först ska inte få ägarskap automatiskt. Ange konfigurationstoken som skrevs i serverloggen vid start (eller som visas av `qd setup.token` i containern), eller ADMIN_TOKEN om den är angiven (på Render under tjänstens Environment). Konfigurationstoken fungerar bara en gång och upphör att gälla efter 24 timmar.",
+      "label": "Token",
+      "open": "Start"
+    },
+    "public": {
+      "address": "QuizDock nås från internet på {{origin}}. Inget lokalt nätverk behöver ställas in. Testa adressen från en telefon med mobildata och ange den sedan som inbjudningsadress.",
+      "access": "Nås från internet i lokalt läge: den som har adressen kan ta värdplatsen och visa quiz. Lås den med en lösenfras när du tar platsen. Förvara inget privat här. Konton kräver en identitetsleverantör (AUTH_MODE=oidc).",
+      "tokenSet": "ADMIN_TOKEN är angiven: webbens administration är stängd för den som saknar den.",
+      "tokenUnset": "Utan ADMIN_TOKEN kan webbens administration inte ändra något när konfigurationen är klar."
+    },
+    "step": {
+      "usage": {
+        "title": "Användning",
+        "help": "Tre frågor om hur QuizDock ska användas. Varje svar ställer in flera värden samtidigt. Allt kan justeras i nästa steg eller senare i administrationen."
+      },
+      "health": {
+        "title": "Hälsostatus",
+        "help": "Databasen, Redis, migreringarna, mapparna och de kritiska variablerna. Fel här åtgärdas i .env, sedan startas QuizDock om."
+      },
+      "identity": {
+        "title": "Identitet",
+        "help": "Namnet, språket, logotypen och vart återkopplingslänkarna leder."
+      },
+      "address": {
+        "title": "Adress",
+        "help": "Adresserna som erbjuds deltagarna (QR-kod, anslutningslänk) och ett test från en telefon."
+      },
+      "access": {
+        "title": "Åtkomst",
+        "help": "Vem som får komma in. Autentiseringsläget anges i .env före start."
+      },
+      "limits": {
+        "title": "Gränser och tempo",
+        "help": "Standardvärdena passar de flesta. Ändra bara ett värde om dina behov skiljer sig."
+      },
+      "content": {
+        "title": "Innehåll",
+        "help": "Exempelquizen, klara att visa, för en värds quizsamling."
+      },
+      "summary": {
+        "title": "Sammanfattning",
+        "help": "Vad som är inställt och varifrån det kommer. När du slutför stängs guiden för gott."
+      }
+    },
+    "phone": {
+      "title": "Testa från en telefon",
+      "help": "Servern kan inte avgöra om en telefon når den. Det kan bara telefonen. Skanna adressens kod med en telefon på gästernas Wi-Fi eller mobildata, som en deltagare skulle göra. En testad adress erbjuds först.",
+      "start": "Testa denna adress",
+      "again": "Testa igen",
+      "scan": "Skanna med en telefon: sidan meddelar den här sidan när den nåtts.",
+      "reached": "Nådd från en telefon ({{agent}}).",
+      "why": {
+        "title": "Nås inte? Vanliga orsaker",
+        "network": "Olika nätverk: en lokal adress (192.168…, 10…) svarar bara på telefoner i samma nätverk. Gästernas Wi-Fi är ofta ett annat och via mobildata svarar den aldrig.",
+        "isolation": "Isolerade gäster: många gästnät och offentliga Wi-Fi hindrar enheter från att se varandra. Använd den offentliga adressen eller ett nätverk utan isolering.",
+        "firewall": "Brandvägg: datorn kan neka inkommande anslutningar på programmets port.",
+        "public": "En offentlig adress behöver ett namn som pekar på datorn och en port som är öppen från internet (eller en omvänd proxy), samt https för att telefoner ska kunna installera appen.",
+        "docker": "Docker Desktop, ett bryggnätverk: containern ser inte datorns egna adresser. Ange dem i HOST_LAN_IPS."
+      },
+      "expired": "Testet har gått ut: starta det igen.",
+      "adoptHelp": "När en telefon har nått en adress kan du göra den till inbjudningsadress. Alla lobbyer utgår från den (APP_PUBLIC_URL). En värd kan fortfarande välja en annan för ett spel.",
+      "adoptReadOnly": "Administrationen kan inte ändra inställningarna här. Inbjudningsadressen förblir den driftansvariga angav (APP_PUBLIC_URL). En värd väljer adressen för varje spel i lobbyn.",
+      "other": "En annan adress",
+      "add": "Lägg till",
+      "current": "Inbjudningsadressen",
+      "use": "Använd för inbjudningar"
+    },
+    "access": {
+      "firstAdmin": "Lokalt läge: namnet på den som ska administrera QuizDock och logga in med det. Ändringar från webben kräver också ADMIN_TOKEN.",
+      "oidcAdmin": "Med en identitetsleverantör kommer administratörsrollen därifrån (eller från `qd user:set-role`)."
+    },
+    "content": {
+      "samples": "Ett konto (dess ämnesidentifierare – local:<name> i lokalt läge – eller e-postadress): exempelquizen går till det kontot."
+    },
+    "summary": {
+      "set": "Avviker från standardvärdena",
+      "env": "Det som ställts in här som ett utdrag ur .env, för att låsa värdena där:"
+    },
+    "blocked": "Ett problem ovan blockerar fortsatt arbete. Åtgärda det i .env, starta om och kontrollera igen så fortsätter guiden."
+  },
+  "usage": {
+    "preview": "Det här ställer svaren in:",
+    "nothing": "Inget att ändra.",
+    "apply": "Tillämpa",
+    "applied": "Tillämpat: nästa steg visar det.",
+    "skipped": {
+      "locked": "lämnas oförändrat: låst av ADMIN_LOCK",
+      "not-applicable": "lämnas oförändrat: bara med en identitetsleverantör (AUTH_MODE=oidc)"
+    },
+    "internet": {
+      "question": "Har servern internetåtkomst?",
+      "answers": {
+        "connected": {
+          "title": "Ja",
+          "help": "Redigeraren erbjuder kostnadsfria mediebibliotek på nätet."
+        },
+        "offline": {
+          "title": "Nej",
+          "help": "Bara ett lokalt nätverk: inga länkar till nätbibliotek. Testa adressen från en telefon i nästa steg."
+        }
+      }
+    },
+    "audience": {
+      "question": "Vilka spelar?",
+      "answers": {
+        "colleagues": {
+          "title": "Kollegor, vänner",
+          "help": "Standardinställningarna."
+        },
+        "class": {
+          "title": "En klass, en utbildning",
+          "help": "Deltagarna loggar in med sina konton."
+        },
+        "public": {
+          "title": "Allmänheten, ett stort evenemang",
+          "help": "Öppet för alla med en identitetsleverantör, och mer tid för ljud och video att läsas in på ett belastat Wi-Fi."
+        },
+        "other": {
+          "title": "Lite av varje, annat",
+          "help": "Inget ändras: ange det du behöver i nästa steg."
+        }
+      }
+    },
+    "accessibility": {
+      "question": "Behöver vissa deltagare det enklare?",
+      "answers": {
+        "standard": {
+          "title": "Nej",
+          "help": "Standardinställningarna."
+        },
+        "adapted": {
+          "title": "Ja",
+          "help": "Inga övergångar, mer tid att läsa."
+        }
+      }
+    }
+  },
+  "stats": {
+    "live": {
+      "title": "Direkt",
+      "updated": "Uppdaterad {{time}}",
+      "stale": "Kunde inte läsas igen – siffror från {{ago}}",
+      "games": "Pågående spel",
+      "players": "Anslutna deltagare",
+      "none": "Inget spel pågår just nu.",
+      "lobby_one": "{{count}} i lobbyn",
+      "lobby_other": "{{count}} i lobbyn",
+      "playing_one": "{{count}} spelas",
+      "playing_other": "{{count}} spelas"
+    },
+    "columns": {
+      "quiz": "Quiz",
+      "host": "Värd",
+      "progress": "Var det är",
+      "players": "Deltagare",
+      "since": "Öppnad",
+      "month": "Månad"
+    },
+    "pin": "PIN {{pin}}",
+    "phase": {
+      "lobby": "Lobby",
+      "question": "Fråga {{index}} av {{total}}"
+    },
+    "instance": {
+      "title": "Översikt",
+      "accounts": "Konton",
+      "quizzes": "Quiz klara att spela",
+      "media": "Medier",
+      "mediaDetail_one": "{{count}} fil",
+      "mediaDetail_other": "{{count}} filer",
+      "history": "Spelade spel",
+      "lastGame": "det senaste slutade {{ago}}",
+      "noGame": "inga ännu",
+      "hosts_one": "{{count}} värd",
+      "hosts_other": "{{count}} värdar",
+      "admins_one": "{{count}} administratör",
+      "admins_other": "{{count}} administratörer",
+      "drafts_one": "{{count}} utkast",
+      "drafts_other": "{{count}} utkast",
+      "archived_one": "{{count}} arkiverade",
+      "archived_other": "{{count}} arkiverade"
+    },
+    "history": {
+      "title": "Under de senaste 12 månaderna",
+      "none": "Inga spel har spelats under de senaste 12 månaderna.",
+      "games": "Spel",
+      "players": "Deltagare",
+      "success": "Andel rätta svar",
+      "withAccount": "Deltagare med konto",
+      "accounts_one": "{{count}} med konto",
+      "accounts_other": "{{count}} med konto",
+      "guests_one": "{{count}} gäst",
+      "guests_other": "{{count}} gäster",
+      "byMonth": "Per månad",
+      "top": {
+        "quizzes": "Mest spelade quiz",
+        "hosts": "Mest aktiva värdar"
+      },
+      "oldest": "Historiken börjar {{date}}. Äldre spel rensas bort."
+    }
+  },
+  "accounts": {
+    "search": "Sök efter ett konto (namn, ämnesidentifierare, e-post)",
+    "role": "Roll",
+    "anyRole": "Valfri roll",
+    "roles": {
+      "admin": "Administratör",
+      "host": "Quizvärd",
+      "player": "Deltagare"
+    },
+    "none": "Inget konto matchar.",
+    "count_one": "{{count}} konto",
+    "count_other": "{{count}} konton",
+    "columns": {
+      "account": "Konto",
+      "roles": "Roller",
+      "quizzes": "Quiz",
+      "games": "Värdskap för spel",
+      "created": "Skapad",
+      "actions": "Åtgärder"
+    },
+    "grantedHere": "Tilldelad från administrationen",
+    "actionsFor": "Åtgärder för {{name}}",
+    "editRoles": "Tilldela eller återkalla en roll …",
+    "rolesTitle": "Roller tilldelade {{name}}",
+    "rolesHelp": "Det som administrationen tilldelar utöver identitetsleverantörens roller. Leverantörens roller behålls oavsett vad som markeras här.",
+    "rolesHint": {
+      "host": "Skapar quiz och är värd för spel.",
+      "admin": "Har åtkomst till administrationen."
+    },
+    "save": "Spara",
+    "seat": {
+      "title": "Värdplats",
+      "held": "Innehas av {{name}} sedan {{since}}",
+      "free": "Ledig: nästa som tar platsen blir värd.",
+      "release": "Frigör platsen"
+    }
+  },
+  "health": {
+    "problems_one": "{{count}} problem att undersöka",
+    "problems_other": "{{count}} problem att undersöka",
+    "allGood": "Allt fungerar",
+    "checked_one": "{{count}} kontroll godkänd",
+    "checked_other": "{{count}} kontroller godkända",
+    "again": "Kontrollera igen",
+    "migrations": {
+      "title": "Databasmigreringar",
+      "applied_one": "{{count}} tillämpade",
+      "applied_other": "{{count}} tillämpade",
+      "pending_one": "{{count}} väntande",
+      "pending_other": "{{count}} väntande",
+      "failed_one": "{{count}} misslyckade",
+      "failed_other": "{{count}} misslyckade",
+      "list": "Tillämpade migreringar, nyaste först"
+    },
+    "version": {
+      "title": "Version",
+      "current": "Installerad: {{version}}",
+      "available": "{{version}} tillgänglig sedan {{date}}",
+      "upToDate": "Senaste stabila utgåvan",
+      "dev": "Ett utvecklingsbygge, ingen jämförelse görs",
+      "none": "Ingen stabil utgåva publicerad ännu",
+      "off": "Uppdateringskontroll avstängd (UPDATE_CHECK)",
+      "failed": "GitHub svarade inte: senaste versionen är okänd",
+      "checked": "Senast kontrollerad {{when}}",
+      "details": "Visa uppdateringen"
+    },
+    "level": {
+      "ok": "OK",
+      "warn": "Varning",
+      "fail": "Problem"
+    }
+  },
+  "doctor": {
+    "group": {
+      "environment": "Miljö",
+      "database": "Databas",
+      "redis": "Redis",
+      "media": "Medier",
+      "oidc": "Identitetsleverantör (OIDC)"
+    },
+    "issue": {
+      "unreadable": "{{key}}: kan inte läsas – standardvärdet används.",
+      "out-of-bounds": "{{key}}: utanför tillåtet värde – används som det är tills vidare."
+    },
+    "unset": "{{key}} är inte angivet.",
+    "postgres_ok": "PostgreSQL kan nås",
+    "postgres_superuser": "QuizDock ansluter som superanvändare i PostgreSQL. Kör ./quizdock db:roles på servern för att ge det en egen roll. Säkerhetskopiera först.",
+    "migrations_applied_one": "{{count}} migrering tillämpad",
+    "migrations_applied_other": "{{count}} migreringar tillämpade",
+    "migrations_pending_one": "{{count}} migrering väntar: kör migreringssteget.",
+    "migrations_pending_other": "{{count}} migreringar väntar: kör migreringssteget.",
+    "migrations_failed_one": "{{count}} migrering misslyckades: se prisma migrate resolve.",
+    "migrations_failed_other": "{{count}} migreringar misslyckades: se prisma migrate resolve.",
+    "postgres_failed": "PostgreSQL kan inte nås: {{error}}",
+    "redis_ok": "Redis kan nås",
+    "redis_failed": "Redis kan inte nås: {{error}}",
+    "dir_ok": "{{dir}} är skrivbar",
+    "dir_failed": "{{dir}}: {{error}}",
+    "participants_open": "Deltagare: konton eller öppen åtkomst, väljs vid varje start",
+    "participants_accounts": "Deltagare: konton krävs (ALLOW_ANONYMOUS_PARTICIPANTS är inte angivet)",
+    "provider_internal": "Leverantören kan nås från servern på {{url}}",
+    "discovery_ok": "Identifiering lyckades – tokenändpunkt {{url}}",
+    "discovery_failed": "Identifiering av {{url}} misslyckades ({{error}}): ange OIDC_INTERNAL_URL om servern inte kan nå utfärdaren.",
+    "jwks_ok_one": "Signeringsnycklar kan nås ({{count}} nyckel)",
+    "jwks_ok_other": "Signeringsnycklar kan nås ({{count}} nycklar)",
+    "jwks_failed": "Signeringsnycklar {{url}}: {{error}}",
+    "deprecated": {
+      "roles-in-access-token": "Rollerna läses från åtkomsttoken: ID-token saknar rollanspråket (senast {{last}}). Låt leverantören lägga dem i ID-token. Stödet upphör i 1.0.",
+      "bearer-unproven": "En Bearer-token godtas enbart utifrån sina anspråk (senast {{last}}). Låt leverantören märka åtkomsttoken (RFC 9068) eller ge QuizDock en konfidentiell klient. Stödet upphör i 1.0."
+    }
+  },
+  "demoReadOnly": "Offentlig demo: administrationen visas som den är och inget kan ändras därifrån. På din egen server bestämmer du.",
+  "branding": {
+    "intro": "Det alla ser: namn, språk, logotyp och vart återkopplingen går. Varje rad är en miljövariabel som ändras här på samma sätt som på inställningssidan.",
+    "APP_NAME": "Programmets namn",
+    "APP_NAME_hint": "Visas i sidhuvudet, flikarnas titlar och den installerade appen.",
+    "APP_LANG": "Gränssnittets språk",
+    "APP_LANG_hint": "Gränssnittets språk för den som inte har valt ett eget.",
+    "APP_LOGO_URL": "Logotyp",
+    "APP_LOGO_URL_hint": "En fil logo.svg (eller .png…) i mappen branding/ eller en https-adress här.",
+    "APP_FEEDBACK_URL": "Vart återkopplingslänkar leder",
+    "APP_FEEDBACK_URL_hint": "Länkarna ”Berätta för oss” på startsidan. Utan värden döljs de.",
+    "logoDefault": "QuizDocks, tills du anger en egen.",
+    "css": "Egen CSS",
+    "cssHint": "En branding/override.css läses in sist för det som inställningarna inte täcker."
+  },
+  "look": {
+    "intro": "Programmets utseende: färger, typsnitt, hörn och bakgrunder på presentationssidorna. Sparas i databasen och ändras bara här. Ett quiz på spelskärmarna behåller utseendet från sitt eget tema.",
+    "saving": "Sparar…",
+    "saved": "Sparat: varje besökare ser det från nästa sida de öppnar.",
+    "reset": "Tillbaka till QuizDocks utseende",
+    "colours": "Färger",
+    "primary": "Huvudfärg",
+    "primaryHint": "Knappar, valda filter och fokusringen har vit text. Samma färg används i ljust och mörkt läge.",
+    "accent": "Accentfärg",
+    "accentHint": "Länkar och markeringen för aktuell sida. Som standard huvudfärgen. På mörka sidor ljusas texten upp tills den är lättläst (7:1).",
+    "button": "Knapp",
+    "link": "En länk",
+    "whiteText": "Vit text",
+    "onLight": "På den ljusa sidan",
+    "onDark": "På den mörka sidan",
+    "corners": "Hörn",
+    "radius": {
+      "square": "Räta",
+      "standard": "Standard",
+      "rounded": "Rundade"
+    },
+    "cornerSample": {
+      "card": "Kort",
+      "button": "Knapp",
+      "field": "Fält"
+    },
+    "showcase": "Bakgrunder på presentationssidor",
+    "showcaseHint": "Bara startsidan, anslutning, inloggning och felsidor. Arbetssidorna förblir enkla.",
+    "mode": {
+      "none": "Ingen",
+      "logo": "Logotyp som vattenstämpel",
+      "picture": "Bild"
+    },
+    "logoHint": "Logotypens form, QuizDocks tills du anger en egen, tonad och centrerad i textfärgen.",
+    "size": "Storlek",
+    "opacity": "Opacitet",
+    "accessibility": "Tillgänglighet",
+    "accessible": "Tillgängligt",
+    "accessibilityHint": "Mäts utifrån färgerna utan att anges separat. Bara ett tillgängligt utseende uppfyller kraven.",
+    "checksMet": "{{met}} av {{total}} kontroller godkända",
+    "check": {
+      "button_text_contrast": "Den vita texten på huvudknapparna når 4,5:1",
+      "primary_on_light": "Huvudfärgen skiljer sig från sidan (3:1)",
+      "primary_on_dark": "Huvudfärgen skiljer sig också från den mörka sidan (3:1)",
+      "link_on_light": "Länkar i accentfärgen är läsbara på sidan (4,5:1)",
+      "link_on_dark": "Länkar är också läsbara på den mörka sidan (4,5:1)"
+    },
+    "preview": {
+      "label": "Förhandsvisning",
+      "home": "Hem",
+      "join": "Gå med",
+      "login": "Logga in",
+      "notFound": "Hittades inte",
+      "quizzes": "Mina quiz",
+      "light": "Ljust",
+      "dark": "Mörkt",
+      "plain": "En arbetssida förblir enkel utan presentationsbakgrund."
+    },
+    "colorMode": "Ljust eller mörkt",
+    "colorModes": {
+      "auto": "Varje enhet väljer",
+      "light": "Alltid ljust",
+      "dark": "Alltid mörkt"
+    },
+    "colorModeHint": "Varje enhet följer sitt system eller användarens val i kontomenyn. Vid tvingat läge erbjuder menyn inte längre valet. Spelskärmarna påverkas inte, de använder quizets tema."
+  },
+  "restore": {
+    "title": "Återställningspunkter",
+    "kept_one": "{{count}} sparade · QUIZDOCK_RESTORE_POINTS",
+    "kept_other": "{{count}} sparade · QUIZDOCK_RESTORE_POINTS",
+    "intro": "Varje uppgradering som byter utgåva sparar databasen, medierna och butiken som de var. Filer som är oförändrade mellan punkter lagras en gång.",
+    "standalone": "För att gå tillbaka till en tidigare utgåva: avbildningen med en enda container sparar inga återställningspunkter. `./quizdock restore` återställer en säkerhetskopia.",
+    "off": "För att gå tillbaka till en tidigare utgåva: inga återställningspunkter sparas. Ange QUIZDOCK_RESTORE_POINTS=2 i .env så sparas de vid kommande uppgraderingar.",
+    "noneYet": "Ingen återställningspunkt ännu: nästa uppgradering som byter utgåva sparar en.",
+    "goBack": "Gå tillbaka",
+    "reach_one": "En återställningspunkt tar QuizDock tillbaka till {{releases}}.",
+    "reach_other": "Återställningspunkter tar QuizDock tillbaka till {{releases}}.",
+    "release": "Utgåva",
+    "option": "{{release}} – före uppgraderingen {{date}}",
+    "how": "Så går du tillbaka",
+    "backTo": "Gå tillbaka till {{release}}",
+    "loses": "Återställningspunkten skapades {{date}}. Det som lagts in sedan dess går",
+    "lost": "förlorat:",
+    "since": {
+      "quizzes_one": "{{count}} quiz ändrade, varav {{created}} skapade",
+      "quizzes_other": "{{count}} quiz ändrade, varav {{created}} skapade",
+      "sessions_one": "{{count}} session genomförd",
+      "sessions_other": "{{count}} sessioner genomförda",
+      "accounts_one": "{{count}} konto skapat",
+      "accounts_other": "{{count}} konton skapade",
+      "media_one": "{{count}} medier uppladdade",
+      "media_other": "{{count}} medier uppladdade"
+    },
+    "approximate": "Ungefärliga antal: borttagningar och vissa ändringar räknas inte.",
+    "onServer": "Återgången görs på servern i mappen där QuizDock installerades:",
+    "what": "Först skapas en säkerhetskopia, sedan stoppas QuizDock. Databasen, medierna och butiken från punkten återställs och {{release}} startas igen. Administrationen startar inget.",
+    "copy": "Kopiera",
+    "col": {
+      "release": "Går tillbaka till",
+      "taken": "Skapad",
+      "size": "Storlek",
+      "own": "Eget utrymme",
+      "actions": "Åtgärder"
+    },
+    "download": "Hämta",
+    "delete": "Radera",
+    "deleteTitle": "Ta bort återställningspunkten från {{date}}?",
+    "deleteOnly": "Det är enda vägen tillbaka till {{release}}. När den tagits bort går det inte längre. {{own}} frigörs, resten delas med en annan punkt. Hämta den först för att behålla en kopia.",
+    "deleteOne": "{{own}} av {{bytes}} frigörs, resten delas med en annan punkt. En annan punkt kan fortfarande återställa {{release}}.",
+    "diskLabel": "Återställningspunkter: {{used}}. Ledigt: {{free}} av {{total}}",
+    "legendPoints": "Återställningspunkter, {{size}}",
+    "legendRest": "Resten av disken",
+    "legendFree": "{{free}} ledigt av {{total}}",
+    "upload": "Ladda upp en återställningspunkt",
+    "uploadHint": "Bara en som hämtats härifrån, om det finns plats på disken.",
+    "downloadTitle": "Hämta återställningspunkten från {{date}}",
+    "sensitive": "Arkivet innehåller",
+    "sensitiveWhat": "hela databasen: konton, quiz och resultat.",
+    "sensitiveKeep": "Förvara det där bara administratörer har åtkomst.",
+    "downloadWhat": "Ett arkiv som skapas under hämtningen (cirka {{size}}). .env-filen utelämnas. Arkivet signeras av denna server och kan bara återställas av den.",
+    "uploadTitle": "Ladda upp en återställningspunkt",
+    "uploadWhat": "Ett arkiv som hämtats från denna administration blir en återställningspunkt igen.",
+    "uploadOther": "Avvisas om det kommer från en annan server eller har ändrats sedan dess.",
+    "uploadRoom": "Avvisas om det saknas plats på disken ({{free}} ledigt nu).",
+    "uploadRoomUnknown": "Avvisas om det saknas plats på disken.",
+    "uploadLarge": "För stort för webbläsaren: packa upp det i backups/restore-points/ på servern.",
+    "choose": "Välj arkivet",
+    "uploading": "Laddar upp…"
+  }
+}

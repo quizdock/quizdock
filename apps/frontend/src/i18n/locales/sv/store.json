@@ -1,0 +1,61 @@
+{
+  "questionCount_one": "{{count}} fråga",
+  "questionCount_other": "{{count}} frågor",
+  "sortBy": "Sortera efter",
+  "sortTitle": "Titel (A–Ö)",
+  "sortQuestions": "Flest frågor",
+  "noMatch": "Inget quiz matchar sökningen.",
+  "title": "Butik",
+  "intro": "Quiz som värdar har erbjudit i butiken. När du hämtar ett får du en fristående kopia bland dina quiz. Du kan byta namn på den, korta den och presentera den. Inget skickas tillbaka till dig efteråt.",
+  "introCommunity": "Quiz som värdarna här och andra författare i gemenskapsbutiken har erbjudit. När du hämtar ett får du en fristående kopia bland dina quiz som du kan ändra som du vill.",
+  "origin": {
+    "label": "Ursprung",
+    "all_one": "Alla · {{count}}",
+    "all_other": "Alla · {{count}}",
+    "local_one": "Lokala · {{count}}",
+    "local_other": "Lokala · {{count}}",
+    "community_one": "Gemenskap · {{count}}",
+    "community_other": "Gemenskap · {{count}}",
+    "here": "Lokalt"
+  },
+  "downloadCopy": "Hämta en kopia · {{size}}",
+  "downloading": "Från {{origin}}: hämtar {{size}}…",
+  "downloadFailed": "Quizet kunde inte hämtas. Försök igen senare.",
+  "tryAgain": "Försök igen",
+  "emptyTitle": "Butiken är tom",
+  "empty": "Inget quiz har erbjudits i butiken ännu. Erbjud ett quiz som markerats som ”klart”.",
+  "withdraw": "Dra tillbaka",
+  "takeFailed": "Det gick inte att hämta en kopia av quizet.",
+  "withdrawFailed": "Quizet kunde inte dras tillbaka från butiken.",
+  "withdrawConfirm": {
+    "title": "Dra tillbaka quizet från butiken?",
+    "description": "Det försvinner från butiken så att ingen kan hämta det igen. Kopior som redan hämtats tillhör dem som hämtade dem och ändras inte."
+  },
+  "share": "Erbjud i butiken",
+  "shareConfirm": {
+    "title": "Erbjuda quizet i butiken?",
+    "description": "En kopia läggs i den lokala butiken. Andra värdar hämtar en egen kopia och ändrar den som de vill. Deras ändringar påverkar aldrig ditt quiz. Om du erbjuder det igen ersätts butiksposten, och om du drar tillbaka det tas redan hämtade kopior aldrig bort."
+  },
+  "shared": "Erbjudet i butiken (revision {{n}}).",
+  "shareFailed": "Quizet kunde inte erbjudas i butiken.",
+  "search": "Sök i butiken",
+  "sortRecent": "Senast erbjudna",
+  "templateCount_one": "{{count}} quiz",
+  "templateCount_other": "{{count}} quiz",
+  "sharedBy": "erbjudet av {{name}} den {{date}}",
+  "backToCatalogue": "Tillbaka till butiken",
+  "slideCount_one": "{{count}} presentationsbild",
+  "slideCount_other": "{{count}} presentationsbilder",
+  "licence": "Licens {{name}}",
+  "takeNeedsHost": "Att skapa ett quiz från butiken är en värdåtgärd.",
+  "createFrom": "Skapa ett quiz från det här",
+  "unreadable": "Hela quizet kan inte läsas. En kopia skulle nekas ({{where}}).",
+  "unreadableItem": "objekt {{n}}",
+  "unreadableManifest": "dess manifest",
+  "more": "Fler åtgärder",
+  "community": {
+    "unavailable": "Vissa källor kunde inte läsas in. Försök igen senare.",
+    "source": "Källa: {{source}}",
+    "report": "Rapportera ett problem"
+  }
+}

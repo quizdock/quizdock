@@ -51,7 +51,7 @@
     "tagsHelp": "Jusqu’à 5 mots-clés pour retrouver le quiz dans le store. Entrée pour en ajouter un.",
     "removeTag": "Retirer le tag {{tag}}",
     "saveError": "Impossible d’enregistrer la modification.",
-    "sharedLabel": "Partager avec les autres animateurs de l’instance",
+    "sharedLabel": "Partager avec les autres animateurs",
     "sharedHelp": "Ils le voient dans leurs quiz, en lecture seule : ils peuvent le présenter sans garder les résultats, ou en créer leur propre copie. Décoché, il reste à vous seul.",
     "soloListedLabel": "Le proposer sur la page d’accueil, à jouer seul",
     "soloListedHelp": "Tout visiteur qui peut rejoindre un salon le joue seul, à son rythme, sans animateur ; rien de ces parties n’est gardé. Il doit être prêt.",
@@ -259,7 +259,7 @@
     "answerExplanationPlaceholder": "Pourquoi cette réponse est la bonne… (facultatif)",
     "revealDelayLabel": "Affichage de la réponse (s)",
     "revealDelayPlaceholder": "auto",
-    "revealDelayHint": "En mode auto : combien de temps la bonne réponse reste à l’écran avant la suite. Vide = réglage de l’instance.",
+    "revealDelayHint": "En mode auto : combien de temps la bonne réponse reste à l’écran avant la suite. Vide = la durée par défaut.",
     "waveformSizeLabel": "Taille de la forme d’onde",
     "waveformSizeHint": "Épaisseur de la forme d’onde de l’audio sur la projection et les téléphones.",
     "waveformPreview": "Aperçu de la forme d’onde",
@@ -833,7 +833,7 @@
     },
     "warnings": {
       "theme_fallback": "Le thème du quiz n’a pas pu être importé : le thème livré dont il est issu est utilisé à la place.",
-      "theme_unknown": "Le thème du quiz n’existe pas sur cette instance : le thème par défaut est utilisé à la place."
+      "theme_unknown": "Le thème du quiz n’existe pas ici : le thème par défaut est utilisé à la place."
     },
     "qti": {
       "imported_one": "1 question importée depuis « {{file}} ».",

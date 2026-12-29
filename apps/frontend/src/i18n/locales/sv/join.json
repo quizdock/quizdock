@@ -1,0 +1,10 @@
+{
+  "title": "Gå med i en lobby",
+  "pinLabel": "PIN-kod, 6 siffror",
+  "continue": "Fortsätt",
+  "hint": "Skriv PIN-koden som visas på den stora skärmen",
+  "checking": "Söker efter lobbyn…",
+  "notFound": "Ingen öppen lobby med den här PIN-koden. Kontrollera den stora skärmen.",
+  "locked": "Lobbyn är stängd för nya deltagare. Den som redan deltagit kan fortfarande återansluta.",
+  "checkedAt6": "Kontrolleras så snart den sjätte siffran har angetts."
+}

@@ -739,7 +739,7 @@
   "publication": {
     "open": "Exportovat pro publikaci",
     "title": "Exportovat pro publikaci",
-    "description": "Zkontroluje kvíz podle toho, co komunitní katalog přijímá, a stáhne soubor k nahrání do vašeho repozitáře quizdock-extensions.",
+    "description": "Zkontroluje kvíz podle toho, co komunitní katalog přijímá, a stáhne soubor k nahrání do vašeho repozitáře quizdock-store-collection.",
     "download": "Stáhnout",
     "checking": "Kontrola kvízu…",
     "failed": "Export se nepodařilo připravit.",

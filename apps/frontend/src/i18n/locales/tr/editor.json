@@ -722,7 +722,7 @@
   "publication": {
     "open": "Yayınlanmak üzere dışa aktar",
     "title": "Yayınlanmak üzere dışa aktar",
-    "description": "Quizi topluluk kataloğunun koşullarına göre denetler, ardından dosyayı quizdock-extensions deponuza yükleyebilmeniz için indirir.",
+    "description": "Quizi topluluk kataloğunun koşullarına göre denetler, ardından dosyayı quizdock-store-collection deponuza yükleyebilmeniz için indirir.",
     "download": "İndir",
     "checking": "Quiz kontrol ediliyor…",
     "failed": "Dışa aktarma hazırlanamadı.",

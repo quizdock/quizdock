@@ -1,8 +1,8 @@
 {
   "title": "Store",
-  "intro": "Les quiz que les animateurs de cette instance ont proposés au store. En prendre un place une copie indépendante dans vos quiz — à vous de la renommer, la couper, la présenter. Rien ne vous sera poussé ensuite.",
+  "intro": "Les quiz que les animateurs ont proposés au store. En prendre un place une copie indépendante dans vos quiz — à vous de la renommer, la couper, la présenter. Rien ne vous sera poussé ensuite.",
   "emptyTitle": "Le store est vide",
-  "empty": "Aucun quiz n’a encore été proposé au store de cette instance. Proposez-en un depuis un quiz « prêt ».",
+  "empty": "Aucun quiz n’a encore été proposé au store. Proposez-en un depuis un quiz « prêt ».",
   "withdraw": "Retirer",
   "questionCount_one": "{{count}} question",
   "questionCount_many": "{{count}} questions",
@@ -16,7 +16,7 @@
   "share": "Proposer au store",
   "shareConfirm": {
     "title": "Proposer ce quiz au store ?",
-    "description": "Une copie part dans le store de cette instance. Les autres animateurs en prennent leur propre copie et la modifient à leur guise ; votre quiz n’est jamais modifié par ce qu’ils en font. Le reproposer remplace l’entrée, et la retirer ne supprime jamais les copies déjà prises."
+    "description": "Une copie part dans le store local. Les autres animateurs en prennent leur propre copie et la modifient à leur guise ; votre quiz n’est jamais modifié par ce qu’ils en font. Le reproposer remplace l’entrée, et la retirer ne supprime jamais les copies déjà prises."
   },
   "shared": "Proposé au store (révision {{n}}).",
   "shareFailed": "Impossible de proposer ce quiz au store.",
@@ -46,19 +46,19 @@
     "source": "Source : {{source}}",
     "report": "Signaler un problème"
   },
-  "introCommunity": "Les quiz proposés sur cette instance et, depuis le store communautaire, par d’autres auteurs. En prendre un place une copie indépendante dans vos quiz — à vous de la modifier comme bon vous semble.",
+  "introCommunity": "Les quiz proposés par les animateurs d’ici et, depuis le store communautaire, par d’autres auteurs. En prendre un place une copie indépendante dans vos quiz — à vous de la modifier comme bon vous semble.",
   "origin": {
     "label": "Origine",
     "all_one": "Tous · {{count}}",
     "all_other": "Tous · {{count}}",
     "all_many": "Tous · {{count}}",
-    "local_one": "Cette instance · {{count}}",
-    "local_other": "Cette instance · {{count}}",
-    "local_many": "Cette instance · {{count}}",
+    "local_one": "Local · {{count}}",
+    "local_other": "Local · {{count}}",
+    "local_many": "Local · {{count}}",
     "community_one": "Communauté · {{count}}",
     "community_other": "Communauté · {{count}}",
     "community_many": "Communauté · {{count}}",
-    "here": "Cette instance"
+    "here": "Local"
   },
   "downloadCopy": "Télécharger une copie · {{size}}",
   "downloading": "Depuis {{origin}} : téléchargement de {{size}}…",

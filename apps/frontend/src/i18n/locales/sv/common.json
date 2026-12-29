@@ -1,0 +1,74 @@
+{
+  "loading": "Läser in…",
+  "confirm": "Bekräfta",
+  "cancel": "Avbryt",
+  "close": "Stäng",
+  "quizStatus": {
+    "draft": "Utkast",
+    "ready": "Redo",
+    "archived": "Arkiverad"
+  },
+  "markdownEditor": {
+    "visual": "Visuell redigerare",
+    "source": "Markdown",
+    "bold": "Fetstil",
+    "italic": "Kursiv",
+    "bulletList": "Punktlista",
+    "orderedList": "Numrerad lista",
+    "clear": "Rensa formatering"
+  },
+  "captureConfirm": {
+    "title": "Aktivera registrering av alla svar?",
+    "description": "Varje deltagares alla svar sparas tillsammans med deltagarens smeknamn. Det är personuppgifter enligt dataskyddsförordningen. Informera deltagarna och rensa upp efteråt. Sessionsarkiven tar också betydligt mer plats i databasen. Använd funktionen för individuell uppföljning, exempelvis bedömning eller certifiering.",
+    "confirmLabel": "Aktivera"
+  },
+  "draft": {
+    "restored": "Utkastet återställdes – dina osparade ändringar har hämtats tillbaka.",
+    "discard": "Kasta utkastet"
+  },
+  "titles": {
+    "login": "Logga in",
+    "dashboard": "Mina quiz",
+    "editor": "Redigerare",
+    "preview": "Förhandsvisning",
+    "feedback": "Granskningar",
+    "sessions": "Historik",
+    "session": "Lobby",
+    "player": "Deltagare",
+    "control": "Konsol",
+    "screen": "Projektion",
+    "join": "Gå med",
+    "live": "Öppna lobbyer",
+    "templates": "Butik",
+    "profile": "Mitt konto",
+    "template": "Butiksquiz",
+    "instanceMedia": "Globala medier",
+    "admin": "Administration",
+    "setup": "Konfiguration",
+    "history": "Sessioner",
+    "historyRoom": "Lobby",
+    "themes": "Teman",
+    "theme": "Tema"
+  },
+  "demo": {
+    "banner": "Offentlig demo – alla besökare delar ett värdkonto. Allt rensas varje timme."
+  },
+  "chromiumOnly": "Den här sidan är byggd för Chrome, Edge eller en annan Chromium-webbläsare. I den här webbläsaren kan det vara svårt att ladda upp och spela upp video och ljud.",
+  "play": "Spela upp",
+  "pause": "Pausa",
+  "position": "Position i ljudet",
+  "fallback": {
+    "notFoundTitle": "Den här sidan finns inte",
+    "notFoundText": "Länken kan vara gammal, eller så har målet tagits bort.",
+    "errorTitle": "Något gick fel",
+    "errorText": "Den här sidan slutade fungera. Det du har sparat är säkert.",
+    "backHome": "Till startsidan"
+  },
+  "stale": "Kunde inte läsa in på nytt. Det som visas är den senaste avläsningen.",
+  "retry": "Försök igen",
+  "labelValue": "{{label}}: {{value}}",
+  "whatsNew": {
+    "title": "Nyheter i {{version}}",
+    "notes": "Versionsinformation"
+  }
+}

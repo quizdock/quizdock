@@ -29,7 +29,7 @@
   "name": "Nom de la sélection",
   "description": "Description",
   "descriptionPlaceholder": "À quoi elle sert, pour qui (facultatif)",
-  "sharedLabel": "Partager avec les autres animateurs de l’instance",
+  "sharedLabel": "Partager avec les autres animateurs",
   "sharingLegend": "Partage",
   "sharedHelp": "Ils la voient parmi leurs sélections, en lecture seule : ils peuvent la présenter — les quiz qui leur sont partagés, sans rien garder — ou en créer la leur. Ses quiz ne sont pas partagés avec elle.",
   "unsharedWarning_one": "{{count}} de ses quiz n’est pas partagé : ils ne le verront pas.",

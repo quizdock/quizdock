@@ -11,7 +11,7 @@
   "library": "Créés par les animateurs · {{n}}",
   "shippedMeta": "Livré avec QuizDock · lecture seule",
   "libraryMeta": "D’après {{parent}} · {{owner}}",
-  "isDefault": "Défaut de l’instance",
+  "isDefault": "Par défaut",
   "usedIn_one": "Utilisé dans {{count}} quiz",
   "usedIn_many": "Utilisé dans {{count}} quiz",
   "usedIn_other": "Utilisé dans {{count}} quiz",
@@ -20,11 +20,11 @@
   "edit": "Modifier",
   "duplicate": "Dupliquer",
   "export": "Exporter",
-  "makeDefault": "En faire le thème par défaut de l’instance",
+  "makeDefault": "En faire le thème par défaut",
   "delete": "Supprimer",
   "more": "Plus d’actions pour {{name}}",
   "cannotDelete": {
-    "default": "C’est le thème par défaut de l’instance : choisissez d’abord un autre thème par défaut.",
+    "default": "C’est le thème par défaut : choisissez-en d’abord un autre.",
     "used_one": "Utilisé par {{count}} quiz : donnez-lui d’abord un autre thème.",
     "used_many": "Utilisé par {{count}} quiz : donnez-leur d’abord un autre thème.",
     "used_other": "Utilisé par {{count}} quiz : donnez-leur d’abord un autre thème."
@@ -226,7 +226,7 @@
   },
   "picker": {
     "legend": "Thème",
-    "default": "Défaut de l’instance ({{name}})"
+    "default": "Par défaut ({{name}})"
   },
   "newBlank": "Thème vierge",
   "newFromShipped": "À partir d’un thème livré…",
