@@ -1,5 +1,6 @@
 import {
   isQuizLicense,
+  storeDetailsMissing,
   isSlideArrangement,
   LANGUAGE_RE,
   questionIssues,
@@ -139,11 +140,18 @@ describe('the shipped samples', () => {
     const parsed = parseBundle(sample.manifest);
     const read = parsed.success ? parsed.data : undefined;
 
-    it('passes the checks of Export for publication, so a store takes it as it is', () => {
+    it('passes the checks of the community store, which takes it as it is', () => {
       const quiz = sample.manifest.quiz as typeof sample.manifest.quiz & {
         slug?: string;
         tags?: string[];
+        license: string;
+        domain: string;
+        audience: string;
+        difficulty: string;
       };
+      // What a store sorts it by, all said.
+      expect(storeDetailsMissing(quiz)).toEqual([]);
+      expect(quiz.domain).toBe(sample.key.startsWith('discover-') ? 'geography' : 'science');
       // Its slug is its folder's name: its identity in the store, from one release to the next.
       expect(quiz.slug).toBe(sample.key);
       expect(slugSchema.safeParse(quiz.slug).success).toBe(true);

@@ -18,8 +18,8 @@ to it is in the [documentation](https://quizdock.github.io/docs/host/templates-a
   offline included (#31), loses nothing: the internal template catalogue (#39) stays the main way to share.
 - **Authors host their own quizzes**, as in Obsidian community plugins or Homebrew taps. Each author has one
   repository created from the template [`quizdock/quizdock-store-collection`](https://github.com/quizdock/quizdock-store-collection)
-  and keeps that name: an author's collection. It holds as many quizzes as they like, **one folder per quiz** (an unzipped *Export for
-  publication*). The release of that repository builds the zips and an `index.json`.
+  and keeps that name: an author's collection. It holds as many quizzes as they like, **one folder per quiz** (the
+  file *Publish* gives for the community store, unzipped). The release of that repository builds the zips and an `index.json`.
 - **The store is a registry of sources**: [`quizdock/quizdock-store`](https://github.com/quizdock/quizdock-store) lists
   index URLs. A maintainer reviews each source once, from a registration form; reports and removal are the
   safeguard afterwards.
@@ -47,10 +47,11 @@ to it is in the [documentation](https://quizdock.github.io/docs/host/templates-a
 | Piece | Where | Status |
 |---|---|---|
 | Licence (CC0 / CC BY / CC BY-SA) and tags in the quiz settings | #80 | Released |
+| Topic, audience and difficulty from closed lists; the *Publish* window (SPECIFICATIONS-SHARED-PLAY §6) | local branch | Not released |
 | Import bounded on the bytes actually unpacked; slug reset on import | #81 | Released |
 | Bundle JSON Schema, one file per manifest version (`schema/quiz-bundle.v3.json`) | #84 | Released |
 | Quiz language: instance language by default, editable | #86 (closes #83) | Released |
-| *Export for publication* (checks, slug confirmation, `PUBLICATION_MAX_MB`) | #87 | Released |
+| The community store's file and its checks (`PUBLICATION_MAX_MB`) | #87 | Released |
 | A manager reads another host's quiz; failed saves say so | #90 (closes #82), tests #91 | Released |
 | Store spec, guide, self-hosting guide, empty registry | quizdock-store | Published |
 | Publication CLI and action (folders → reproducible zips + index, rolling release) | quizdock-store #1–#3 | Published |
@@ -75,8 +76,9 @@ invalid quiz is annotated without blocking the others, and the zip from the rele
   step is wrong.
 - **Quizzes are stored as folders, zips are built by the release.** Git diffs `quiz.json` as text and stores an
   unchanged media file once. A zip dropped into `quizzes/` is refused with "unzip it and upload the folder".
-- **The slug is the quiz's identity in its repository**, confirmed at every publication export, never frozen, no
-  publication state on the quiz. Two folders with one slug: the tool publishes neither and explains both cases.
+- **The slug is the quiz's identity in its repository**, derived from the title at the first file, never one another
+  quiz of the same host has, and kept from then on. The quiz remembers when its last file was made and what it held, to
+  say it changed since; what the repository holds is not known. Two folders with one slug: the tool publishes neither and explains both cases.
 - **Licences**: the quiz settings offer only CC0, CC BY and CC BY-SA, the three the store accepts.
 - **Credits are the contributor's responsibility**: a media without a credit is a warning, never a refusal; the
   guide points to reliable open sources.
@@ -101,6 +103,13 @@ invalid quiz is annotated without blocking the others, and the zip from the rele
   the store in all of them. Their store repository is generated from it at each release, never edited by hand.
 - **The list opens on the host's language** when some quiz speaks it, else on every language. The filter names each
   language present in its own words, any BCP 47 tag, with its number of quizzes; the others are one click away.
+- **A topic, an audience and a difficulty, from closed lists** (`quiz-terms.ts`): codes, shown in each reader's
+  language, asked of every quiz a store takes. The topic is the quiz's `domain`; `other`, shown *Other…*, is always last,
+  and stands for a value this version does not know, which is kept as it is. The audience and the difficulty have no
+  catch-all. They came without a new version of the bundle nor of `index.json`: optional fields a reader may ignore.
+- **Tags no longer sort the store**: they are optional, three at most when given (five are still read), shown as small
+  plain text on a card and read by the search, as is the topic's name in the reader's language. The list is filtered by
+  language, topic, difficulty and audience, each once a quiz has a value; on a phone the last three are behind *Filters*.
 - **A manager sees every quiz but changes none** (RG-14); whether other hosts may have a quiz stays the owner's call,
   by sharing it as a template (RG-17). No copy from the manager's read-only view.
 - **Versions of the action**: none until the store is stable; authors use `@main`. Then `0.x`, as every repository
@@ -144,7 +153,7 @@ lot 6b needs 4; lot 7 needs 4, 5, 6 and 6b. Themes come after the opening (lot 8
 ### 4.3 The samples publishable as they are
 
 - [x] Each sample carries a slug and tags, its revision bumped.
-- [x] A test: every sample passes the checks of *Export for publication* (licence, language, a tag, slug, size).
+- [x] A test: every sample passes the checks of the community store (licence, language, topic, audience, difficulty, slug, size).
 - [x] A versioned script, `tools/publish-samples/run.sh`, writes `quizzes/<slug>.quizdock/` from
   `apps/backend/samples`; the action's CLI, run on it, publishes 12 and refuses none.
 

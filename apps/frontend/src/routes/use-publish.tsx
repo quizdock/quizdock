@@ -40,7 +40,7 @@ interface Job {
 const SAID_MS = 6000;
 
 /**
- * Publishing a quiz (SPECIFICATIONS-SHARED-PLAY §4): the window, what it asks next, and
+ * Publishing a quiz (SPECIFICATIONS-SHARED-PLAY §6): the window, what it asks next, and
  * what happens after it closes. Each place that changed is a job of its own, run in the
  * background: one that fails says why and can be tried again, the others go on.
  */

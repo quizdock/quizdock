@@ -173,13 +173,13 @@ SCHEDULED/IMMEDIATE → LOBBY → RUNNING → FINISHED → ARCHIVED
 - Bounds: `time limit` 5–240 s; **2 to 6 options** depending on the type; **≥ 1 right answer** (except polls).
 - Duplicating creates an independent copy as a **DRAFT**.
 
-### 8.1 bis Sharing a quiz — two verbs, never one
+### 8.1 bis Publishing a quiz — by copy, near or far
 
-Hosts pass their work around as **templates**, by copy. Two acts, kept apart in
-the interface, the CLI and the documentation, because everything about them
-differs:
+Hosts pass their work around as **templates**, by copy. One verb, *Publish*, and one
+window (SPECIFICATIONS-SHARED-PLAY §6), where each place has its own switch and says
+what it is, because everything about the two stores differs:
 
-| | **Share** (this instance) | **Publish** (public store) |
+| | **Local store** (this instance) | **Community store** (public) |
 |---|---|---|
 | Reach | the hosts of this instance | everyone, and other instances |
 | Where | a catalogue held by this instance | outside, on a repository nobody here controls |
@@ -191,9 +191,9 @@ differs:
 - Sharing puts a **copy** in the catalogue; taking one puts a **new quiz**, ready unless a step is unfinished, in the
   taker's bank, theirs to rename, translate, cut and present. Nothing links the
   two afterwards: no propagation, no update pushed, no reach back to the original.
-- **Being shared is not a state of the quiz** — the catalogue holds the entry and
-  is the only truth about it. Being published cannot be a state either, since an
-  instance that works offline can never verify a remote.
+- **Being in the local store is not a state of the quiz** — the catalogue holds the entry and
+  is the only truth about it. For the community store, the quiz keeps when its last file was
+  made here and what it held, no more: an instance that works offline can never verify a remote.
 - A template keeps the **same identity across a withdrawal and a new sharing**, so
   that everyone holding a copy still sees the same template (data §2.2,
   `publication_id`). A host who shares their own modified copy publishes a
@@ -201,7 +201,7 @@ differs:
 - **Duplicates are accepted**: the same quiz may come back through another route
   and coexist with its cousins. That is the price of a model with no leash, and
   it is preferred to the alternatives *(RG-17)*.
-- Only a **READY** quiz may be shared: a draft is not a template.
+- Only a **READY** quiz may be shared, with a licence, a topic, an audience and a difficulty.
 - Withdrawing an entry removes it from the catalogue and **never** the copies
   people made from it.
 - On a **demo instance** there is no catalogue at all: it is disposable and

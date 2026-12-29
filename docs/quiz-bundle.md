@@ -35,17 +35,18 @@ Contributors changing the bundle schema or a content schema run
   `qd quiz:export <id> <file.zip>` from the operator CLI
   ([the CLI](https://quizdock.github.io/docs/operator/cli/)). An export fixes the quiz's `slug`
   (derived from the title the first time) and leaves its `revision` alone — that
-  counter moves when the quiz is *offered* to the store.
-- **Export for publication** — the same menu → *Export for publication*, for a
-  community store (#21). It checks first what a store would refuse: the quiz
-  must be *ready*, with a licence among CC0 / CC BY / CC BY-SA, a language, at
-  least one tag, and a bundle within `PUBLICATION_MAX_MB` (20 MB by default,
-  the heaviest media listed when it is over). Media without a credit are listed
-  as a reminder, never a block: the contributor answers for the rights. The
-  author confirms the `slug`, the name a store knows the quiz by in their
-  repository; changing it later makes a new quiz for the store. The file is
-  `<slug>.quizdock.zip`. `GET /api/v1/quizzes/:id/publication` returns the
-  checks, `POST /api/v1/quizzes/:id/publication/export` (`{"slug"}`) the zip.
+  counter moves when the quiz is *published* on the local store.
+- **The community store's file** — *Publish* → *Community store* (#21). What a
+  store would refuse is asked first: the quiz must be *ready*, with a licence
+  among CC0 / CC BY / CC BY-SA, a language, a topic, an audience, a difficulty,
+  and a bundle within `PUBLICATION_MAX_MB` (20 MB by default, the heaviest media
+  listed when it is over). Media without a credit are listed as a reminder, never
+  a block: the contributor answers for the rights. The `slug`, the name a store
+  knows the quiz by in its author's repository, is derived from the title the first
+  time and kept. The file is `<slug>.quizdock.zip`.
+  `GET /api/v1/quizzes/:id/publication` returns the checks and whether the quiz
+  changed since its last file, `POST /api/v1/quizzes/:id/publication/export`
+  (`{"slug"}`) the zip, `DELETE /api/v1/quizzes/:id/publication` forgets it.
 - **Import** — dashboard → *Import* (zip, or a bare `quiz.json` when there is
   no media), `POST /api/v1/quizzes/import` (multipart field `file`), or
   `qd quiz:import <file> <sub|email>`. The result is a **new draft** owned by
@@ -335,7 +336,8 @@ that arranges no content, a zone its layout has no place for.
 
 The `quiz` object carries what a store will need, so bundles
 exported today stay valid there. The licence, the topic
-(`domain`), the audience, the difficulty and the tags are set in the *Publish* window;
+(`domain`), the audience, the difficulty and the tags are set in the quiz settings
+(*Sharing*), or in the *Publish* window when a store lacks one;
 `namespace` is not editable yet and exports at `null`. An imported bundle keeps whatever it carried, except its identity
 (`slug`, `namespace`).
 
@@ -345,14 +347,14 @@ exported today stay valid there. The licence, the topic
 | `media` (top level) | object | What each media file carries beyond its bytes, keyed by the same path the items reference: an `alt`, the description read aloud by screen readers (version 2); for an audio or a video, what the editor measured (version 3) — `durationMs`, `peaks` (200 values in 0–1, the waveform the screens draw), `origin` (`upload` or `recording`), `loudnessLufs` and `peakDbfs` (the playback gain). An audio needs `durationMs` and `peaks`. Absent in a version 1 bundle, and an image with no alternative text simply has no entry. |
 | `slug` | `^[a-z0-9]+(-[a-z0-9]+)*$`, ≤ 60 | The identity that travels — never an internal id. Fixed by the owner's first export (derived from the title); the zip is named after it. Ignored on import: a copy carries nothing of its origin and gets its own slug at its first export. |
 | `namespace` | string or `null` | Reserved for a Store submission (`<username>/<slug>`); `null` on a local export. Ignored on import. |
-| `revision` | integer ≥ 0 | Publication counter of the quiz the bundle came from: **+1 every time it is offered** to a store. An import starts the copy back at 0 — it has never been shared itself. An integer, not semver. |
+| `revision` | integer ≥ 0 | Publication counter of the quiz the bundle came from: **+1 every time it is published** on a local store. An import starts the copy back at 0 — it has never been shared itself. An integer, not semver. |
 | `updatedAt` | ISO 8601 UTC | When the quiz was last saved (the export moment, since the export itself stamps it). Informative: ignored on import. |
-| `language` | BCP 47 | A dedicated field, never a tag. Set in the quiz settings (*Sharing*); a bundle without one imports in the instance's language (`APP_LANG`). |
+| `language` | BCP 47 | A dedicated field, never a tag. Any language. Set in the quiz settings; a new quiz takes its host's; a bundle without one imports in the instance's language (`APP_LANG`). |
 | `domain` | string or `null` | What the quiz is about, one code of a closed list: `general`, `geography`, `history`, `science`, `nature`, `mathematics`, `languages`, `literature`, `arts`, `music`, `screen`, `sport`, `food`, `technology`, `society`, `work`, `other`. Each reader shows it in its own language. A store asks for one of these; another value is read and kept, never refused, and shown as `other`. |
 | `audience` | string or `null` | Whom it is for: `everyone`, `children`, `teenagers`, `adults`. Written when set. Another value says nothing. |
 | `difficulty` | string or `null` | `easy`, `medium`, `hard`. Written when set. Another value says nothing. |
 | `tags` | kebab-case strings, 5 at most | Optional, for the search alone; the editor gives three at most. Lowercase, `^[a-z0-9]+(-[a-z0-9]+)*$`, ≤ 30 chars each. |
-| `license` | SPDX identifier or `null` | The quiz settings offer `CC0-1.0`, `CC-BY-4.0` and `CC-BY-SA-4.0`, the three a community store accepts. An imported bundle may carry another identifier: it is kept. Required to share the quiz as a template. |
+| `license` | SPDX identifier or `null` | The quiz settings offer `CC0-1.0`, `CC-BY-4.0` and `CC-BY-SA-4.0`, the three a community store accepts. An imported bundle may carry another identifier: it is kept. Required to publish the quiz on a store. |
 
 **A reader ignores a quiz field it does not know**: that is how `audience` and `difficulty`
 were added without a new version, which would have closed new quizzes to older readers for
