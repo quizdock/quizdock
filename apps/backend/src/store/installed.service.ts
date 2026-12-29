@@ -58,14 +58,19 @@ export class InstalledService {
 
   /**
    * Where a quiz is taken from now: a host's in the local store; any other by its id, from the
-   * community store when it has it, else from those shipped with the application.
+   * community store or from those shipped with the application, the newer one when both have it
+   * and say it (as `catalogueOf` shows it), else the published one.
    */
   private async sourceOf(source: string | null) {
     if (!source) return null;
-    const local = source.startsWith('local:') ? source.slice('local:'.length) : null;
-    const key = local ? null : await this.community.keyOf(source);
-    if (key) return (ownerId: string) => this.community.take(ownerId, key, true);
-    const id = local ?? (await this.store.shippedEntry(source));
-    return id ? (ownerId: string) => this.store.take(ownerId, id, true) : null;
+    const here = (id: string) => (ownerId: string) => this.store.take(ownerId, id, true);
+    if (source.startsWith('local:')) return here(source.slice('local:'.length));
+    const [published, shipped] = await Promise.all([
+      this.community.find(source),
+      this.store.shipped(source),
+    ]);
+    if (published && !(shipped && shipped.revision > (published.revision ?? Infinity)))
+      return (ownerId: string) => this.community.take(ownerId, published.key, true);
+    return shipped && here(shipped.id);
   }
 }

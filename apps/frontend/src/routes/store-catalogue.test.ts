@@ -53,6 +53,16 @@ describe('The store’s catalogue: each quiz once', () => {
     expect(items[1].date).toBe(shipped.sharedAt);
   });
 
+  it('the shipped one shows when it is known to be newer: a release ahead of the store', () => {
+    const shown = (revision: number | null) =>
+      catalogueOf([shipped], [online({ revision })]).map((i) => [i.kind, i.origins]);
+    expect(shown(10)).toEqual([['local', ['builtin', 'official']]]);
+    expect(shown(11)).toEqual([['community', ['official', 'builtin']]]);
+    expect(shown(12)).toEqual([['community', ['official', 'builtin']]]);
+    // An index that does not say it: as published.
+    expect(shown(null)).toEqual([['community', ['official', 'builtin']]]);
+  });
+
   it('the shipped one stands in when the community store is off or silent, the same quiz', () => {
     expect(catalogueOf([shipped], []).map((i) => [i.kind, i.source, i.origins])).toEqual([
       ['local', JAPAN, ['builtin']],

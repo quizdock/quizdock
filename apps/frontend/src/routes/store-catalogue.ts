@@ -24,7 +24,7 @@ export const sourceOfLocal = (entry: Pick<StoreEntryDto, 'id' | 'canonicalId'>):
 /**
  * The quizzes of the hosts here, those shipped with the application and those of the community
  * store, each once. A shipped quiz also published by the QuizDock project is shown as published
- * there, the latest one, keeping what its shipped copy alone says of it; the shipped one stands in
+ * there, unless the shipped one is known to be newer (a release ahead of the store), keeping what its shipped copy alone says of it; the shipped one stands in
  * while the community store is off or does not answer. Two stores with one quiz: the first one's.
  */
 export function catalogueOf(
@@ -32,6 +32,9 @@ export function catalogueOf(
   community: CommunityCatalogueDtoEntriesItem[],
 ): CatalogueItem[] {
   const shipped = new Map(local.flatMap((e) => (e.canonicalId ? [[e.canonicalId, e]] : [])));
+  const published = new Set(
+    community.filter((e) => communityOrigin(e) === 'official').map((e) => e.id),
+  );
   const items = new Map<string, CatalogueItem>();
   for (const entry of community) {
     if (items.has(entry.id)) continue;
@@ -39,6 +42,7 @@ export function catalogueOf(
     // Another author's store cannot stand for the project's quizzes, whatever it calls its own.
     const same = origin === 'official' ? shipped.get(entry.id) : undefined;
     if (!same && shipped.has(entry.id)) continue;
+    if (same && entry.revision !== null && same.revision > entry.revision) continue;
     items.set(entry.id, {
       kind: 'community',
       key: `community:${entry.key}`,
@@ -64,7 +68,7 @@ export function catalogueOf(
             kind: 'local',
             key: `local:${entry.id}`,
             source,
-            origins: [localOrigin(entry)],
+            origins: [localOrigin(entry), ...(published.has(source) ? ['official' as const] : [])],
             date: entry.sharedAt,
             entry,
           },

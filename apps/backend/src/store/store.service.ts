@@ -449,12 +449,12 @@ export class StoreService implements OnModuleInit {
     return ids;
   }
 
-  /** The entry of a shipped quiz, by its id in the community store; null when it is not here. */
-  async shippedEntry(canonicalId: string): Promise<string | null> {
+  /** A shipped quiz, by its id in the community store: its entry and its number; null when it is not here. */
+  async shipped(canonicalId: string): Promise<{ id: string; revision: number } | null> {
     const entries = await this.readIndex();
-    for (const [id, canonical] of await this.canonicalIds(entries))
-      if (canonical === canonicalId && entries.some((e) => e.id === id)) return id;
-    return null;
+    const ids = await this.canonicalIds(entries);
+    const entry = entries.find((e) => ids.get(e.id) === canonicalId);
+    return entry ? { id: entry.id, revision: entry.revision } : null;
   }
 
   /** The first item of a template's bundle; undefined when the manifest cannot be read. */

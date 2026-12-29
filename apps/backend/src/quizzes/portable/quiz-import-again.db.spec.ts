@@ -174,8 +174,11 @@ describe('Importing the same file again (integration)', () => {
       new InstalledService(
         prisma,
         portable,
-        { take, shippedEntry: async () => null } as unknown as StoreService,
-        { take, keyOf: async (id: string) => `key of ${id}` } as unknown as CommunityService,
+        { take, shipped: async () => null } as unknown as StoreService,
+        {
+          take,
+          find: async (id: string) => ({ key: `key of ${id}`, revision: null }),
+        } as unknown as CommunityService,
       );
     const installed = (id = ownerId) => service().list(id);
 
@@ -291,34 +294,36 @@ describe('Importing the same file again (integration)', () => {
       expect(await count()).toBe(1);
     });
 
-    it('is updated from the community store when it has the quiz, else from the application', async () => {
+    it('is updated from where its newer version is, the community store when nothing says', async () => {
       const id = 'github.com/quizdock/ports';
-      const from = (community: string | null, shipped: string | null) => {
-        const store = { take: takeNext(id), shippedEntry: async () => shipped };
-        const online = { take: takeNext(id), keyOf: async () => community };
-        const updates = new InstalledService(
+      const updated = async (published: number | null | undefined, shipped: number | undefined) => {
+        const store = {
+          take: takeNext(id),
+          shipped: async () => (shipped === undefined ? null : { id: 'entry', revision: shipped }),
+        };
+        const online = {
+          take: takeNext(id),
+          find: async () => (published === undefined ? null : { key: 'key', revision: published }),
+        };
+        const copy = await portable.importBundle(ownerId, file(), {
+          store: { source: id, version: '3' },
+          another: true,
+        });
+        await new InstalledService(
           prisma,
           portable,
           store as unknown as StoreService,
           online as unknown as CommunityService,
-        );
-        return { store, online, updates };
+        ).update(ownerId, copy.id);
+        return online.take.mock.calls.length ? 'published' : 'shipped';
       };
-      const copy = async () =>
-        portable.importBundle(ownerId, file(), {
-          store: { source: id, version: '3' },
-          another: true,
-        });
-      const both = from('key', 'entry');
-      await both.updates.update(ownerId, (await copy()).id);
-      expect(both.online.take).toHaveBeenCalledWith(ownerId, 'key', true);
-      expect(both.store.take).not.toHaveBeenCalled();
-      const offline = from(null, 'entry');
-      await offline.updates.update(ownerId, (await copy()).id);
-      expect(offline.store.take).toHaveBeenCalledWith(ownerId, 'entry', true);
-      await expect(from(null, null).updates.update(ownerId, (await copy()).id)).rejects.toThrow(
-        'store.entry_not_found',
-      );
+      expect(await updated(12, 11)).toBe('published');
+      expect(await updated(11, 11)).toBe('published');
+      expect(await updated(10, 11)).toBe('shipped');
+      expect(await updated(null, 11)).toBe('published');
+      expect(await updated(undefined, 11)).toBe('shipped');
+      expect(await updated(12, undefined)).toBe('published');
+      await expect(updated(undefined, undefined)).rejects.toThrow('store.entry_not_found');
     });
 
     it('a copy put back to draft stays one; a new version unfinished makes a draft', async () => {

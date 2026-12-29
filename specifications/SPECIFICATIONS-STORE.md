@@ -119,7 +119,8 @@ invalid quiz is annotated without blocking the others, and the zip from the rele
   has it. The card's label says the same, but for a community quiz, which names its forge and account.
 - **One identity per quiz**: its id in the community store, `<forge host>/<vendor>/<slug>`. A quiz shipped with the
   application is the one the project publishes under `github.com/quizdock/<its folder>`: the store shows it **once**, as
-  published, its latest version, what that one does not say filled in from the shipped copy. The shipped one stands in
+  published, what that one does not say filled in from the shipped copy — or as shipped, when its number (`revision`,
+  which the publish action writes in the index) says the application is ahead of the store. The shipped one stands in
   while the community store is off or does not answer, the same quiz still: installed from one, it is known from the
   other. Only the project's own collection stands for a shipped quiz, whatever another store calls its own. A quiz two
   stores offer shows once, the first store's. A quiz of the hosts here has no identity beyond the server (`local:<id>`).
