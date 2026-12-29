@@ -78,6 +78,8 @@ async function bootstrap(): Promise<void> {
     configureAuth('none'); // backend injoignable → repli mode local
   }
   await languages;
+  // The splash stays until the first page is there, its code included (router.tsx).
+  await router.load().catch(() => undefined);
 
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
