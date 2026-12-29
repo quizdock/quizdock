@@ -239,9 +239,10 @@ function SelectionRow({
     >
       {/* Its first quizzes fanned out, as a quiz's card shows its first step. */}
       {grid ? (
-        <SelectionFan preview={s.preview} />
+        <SelectionFan coverMediaId={s.coverMediaId} preview={s.preview} />
       ) : (
         <SelectionFan
+          coverMediaId={s.coverMediaId}
           preview={s.preview}
           className="hidden w-32 shrink-0 rounded-md border sm:block"
         />

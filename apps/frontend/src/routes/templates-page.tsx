@@ -1,21 +1,7 @@
-import {
-  audienceOf,
-  difficultyOf,
-  domainOf,
-  type MediaPosition,
-  type SlideBackground,
-  type SlideBlock,
-  fillVariables,
-  quizVariables,
-} from '@quiz-dock/contracts';
+import { audienceOf, difficultyOf, domainOf } from '@quiz-dock/contracts';
 import { Link } from '@tanstack/react-router';
 import {
-  BadgeCheck,
-  Globe,
-  House,
   LayoutGrid,
-  type LucideIcon,
-  Package,
   LibraryBig,
   List as ListIcon,
   ListChecks,
@@ -34,41 +20,38 @@ import { Segmented } from '@/components/ui/segmented';
 import { FilterField } from '@/components/ui/filter-field';
 import { Select } from '@/components/ui/select';
 import { StoreTermsLine, tagWords } from '@/components/store-terms-line';
-import { hasCommunityStore } from '../config';
 import { formatBytes } from '@/lib/format';
 import { useStoreTerms } from '@/lib/store-terms';
 import { fold } from '@/lib/text';
 import { useStoredChoice } from '@/lib/use-stored-choice';
 import { useStoredView } from '@/lib/use-stored-view';
 import { cn } from '@/lib/utils';
-import { VariablesContext } from '@/lib/variables';
-import type { StoreEntryDto } from '../api/generated/model';
-import { useStoreControllerList, useStoreControllerTake } from '../api/generated/store/store';
-import {
-  useCommunityControllerList,
-  useCommunityControllerTake,
-} from '../api/generated/community-store/community-store';
 import { apiErrorText } from '../api/http';
 import { useRole } from '../auth/use-role';
 import { languageName, nativeName } from '../i18n/languages';
-import { SlideStage } from '../game/slide-stage';
 import { ListSkeleton, LoadFailed } from '@/components/ui/loading';
 import { QuizPicture } from '@/components/quiz-picture';
 import { QuizzesHeader } from '@/components/quizzes-header';
 import { EmptyState } from '@/components/ui/empty-state';
-import { CommunityPicture } from './community-picture';
-import { DownloadBar, type Origin, originOf, ORIGINS } from './community-origin';
+import { DownloadBar, originOf, ORIGINS } from './community-origin';
 import { PublishFromList } from './publish-from-list';
-import { catalogueOf, type CatalogueItem } from './store-catalogue';
+import { cardLink, OriginLabel, StoreCard } from './store-card';
+import type { CatalogueItem } from './store-catalogue';
 import {
   InstallLabel,
   OpenInstalled,
   type Standing,
   standingOf,
   useAfterInstall,
+  useCopyQuiz,
   useInstalled,
   useUpdateInstalled,
 } from './store-install';
+import { StorePicture } from './store-picture';
+import { SelectionCard } from './store-selection-card';
+import { quizzesFound, type StoreSelection } from './store-selections';
+import { useInstalledSelections, useInstallSelection } from './use-install-selection';
+import { useStoreCatalogue } from './use-store-catalogue';
 
 const PAGE_SIZE = 20;
 /** The language filter's first choice: no language tag reads so. */
@@ -81,7 +64,7 @@ type Wanted = Record<Filter, string>;
 const NO_TERMS = { category: '', difficulty: '', audience: '', origin: '' };
 
 /** What each filter reads on a quiz; a category not in the list counts as the catch-all. */
-const READ: Record<Filter, (i: CatalogueItem) => (string | null)[]> = {
+const READ_QUIZ: Record<Filter, (i: CatalogueItem) => (string | null)[]> = {
   language: ({ entry }) => [entry.language],
   category: ({ entry }) => [domainOf(entry.domain)],
   difficulty: ({ entry }) => [difficultyOf(entry.difficulty)],
@@ -89,13 +72,21 @@ const READ: Record<Filter, (i: CatalogueItem) => (string | null)[]> = {
   // A shipped quiz shown as the project publishes it is found under both.
   origin: ({ origins }) => origins,
 };
+/** A selection is found by any of its quizzes, but for where it comes from. */
+const read = (filter: Filter, item: StoreItem): (string | null)[] =>
+  !isSelection(item)
+    ? READ_QUIZ[filter](item)
+    : filter === 'origin'
+      ? item.origins
+      : quizzesFound(item).flatMap(READ_QUIZ[filter]);
 
-const ORIGIN_ICON: Record<Origin, LucideIcon> = {
-  builtin: Package,
-  here: House,
-  official: BadgeCheck,
-  community: Globe,
-};
+type StoreItem = CatalogueItem | StoreSelection;
+const isSelection = (item: StoreItem): item is StoreSelection => item.kind === 'selection';
+const titleOf = (item: StoreItem) => (isSelection(item) ? item.entry.name : item.entry.title);
+const questionsOf = (item: StoreItem): number =>
+  isSelection(item)
+    ? quizzesFound(item).reduce((n, quiz) => n + quiz.entry.questionCount, 0)
+    : item.entry.questionCount;
 
 /**
  * The store: the quizzes the hosts of this instance offered and, when the
@@ -107,45 +98,41 @@ const ORIGIN_ICON: Record<Origin, LucideIcon> = {
 export function TemplatesPage() {
   const { t, i18n } = useTranslation(['store', 'dashboard', 'common']);
   const installed = useInstalled();
+  const installedSelection = useInstalledSelections();
   const afterInstall = useAfterInstall();
   const { isHost } = useRole();
-  const community = hasCommunityStore() && isHost;
-  const list = useStoreControllerList();
-  const remote = useCommunityControllerList({ query: { enabled: community } });
-  const take = useStoreControllerTake();
-  const download = useCommunityControllerTake();
+  const { community, items, selections, loading, error, communityError, unavailable } =
+    useStoreCatalogue();
+  const copy = useCopyQuiz();
+  const installSelection = useInstallSelection();
   // One install at a time: its card says so, a failure stays on its card.
   const [taking, setTaking] = useState<string | null>(null);
   const [failed, setFailed] = useState<Record<string, string>>({});
 
   const update = useUpdateInstalled();
-  const copy = (item: CatalogueItem, another: boolean) =>
-    item.kind === 'local'
-      ? take.mutateAsync({ id: item.entry.id, params: another ? { another: 'true' } : undefined })
-      : download.mutateAsync({ data: { key: item.entry.key, another } });
-  /** Installs a quiz, or brings the copy already there to the store's version. */
-  const onTake = async (item: CatalogueItem, { installed: mine, newer }: Standing) => {
-    setTaking(item.key);
-    setFailed((all) => {
-      const rest = { ...all };
-      delete rest[item.key];
-      return rest;
-    });
+  /** Runs what a card asked for, its failure kept on it. */
+  const onCard = async (key: string, fallback: string, work: () => Promise<unknown>) => {
+    setTaking(key);
+    setFailed((all) => Object.fromEntries(Object.entries(all).filter(([at]) => at !== key)));
     try {
-      if (mine && newer) await update.run(mine.quizId, () => copy(item, true));
-      else await copy(item, false);
-      await afterInstall();
+      await work();
     } catch (e) {
-      const fallback = newer
-        ? t('updateFailed')
-        : item.kind === 'local'
-          ? t('takeFailed')
-          : t('downloadFailed');
-      setFailed((all) => ({ ...all, [item.key]: apiErrorText(e, fallback) }));
+      setFailed((all) => ({ ...all, [key]: apiErrorText(e, fallback) }));
     } finally {
       setTaking(null);
     }
   };
+  /** Installs a quiz, or brings the copy already there to the store's version. */
+  const onTake = (item: CatalogueItem, { installed: mine, newer }: Standing) =>
+    onCard(
+      item.key,
+      t(newer ? 'updateFailed' : item.kind === 'local' ? 'takeFailed' : 'downloadFailed'),
+      async () => {
+        if (mine && newer) await update.run(mine.quizId, () => copy(item, true));
+        else await copy(item, false);
+        await afterInstall();
+      },
+    );
   const [publishing, setPublishing] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<'recent' | 'title' | 'questions'>('recent');
@@ -162,12 +149,13 @@ export function TemplatesPage() {
   // A gallery by default: a template is chosen on what it shows.
   const [view, setView] = useStoredView('quizdock.templates.view', 'grid');
 
-  const local = useMemo(() => list.data?.data ?? [], [list.data]);
-  const fromCommunity = useMemo(
-    () => (community ? (remote.data?.data.entries ?? []) : []),
-    [community, remote.data],
+  // Asked for only while the store has some: quizzes, selections, or both.
+  const [wantedKind, setKind] = useState<'all' | 'quizzes' | 'selections'>('all');
+  const kind = selections.length > 0 ? wantedKind : 'all';
+  const all = useMemo<StoreItem[]>(
+    () => [...(kind === 'quizzes' ? [] : selections), ...(kind === 'selections' ? [] : items)],
+    [kind, selections, items],
   );
-  const items = useMemo(() => catalogueOf(local, fromCommunity), [local, fromCommunity]);
   const names = useStoreTerms();
   const languages = useMemo(() => new Set(items.map((i) => i.entry.language)), [items]);
   // The one last chosen, else the host's own when some quiz speaks it, else all of them.
@@ -184,37 +172,39 @@ export function TemplatesPage() {
   /** What the search and the filters leave, one of these left out to count its choices. */
   const { shown, countOf } = useMemo(() => {
     const needle = fold(search);
-    const found = items.filter((i) => {
-      const { title, description, tags } = i.entry;
-      const author = i.kind === 'local' ? i.entry.author.name : i.entry.author;
+    const words = (i: CatalogueItem) => [
+      i.entry.title,
+      i.kind === 'local' ? i.entry.author.name : i.entry.author,
+      names.categoryOf(i.entry),
       // "pop culture" finds pop-culture.
-      const words = [...tags, ...tags.map((tag) => tag.replaceAll('-', ' '))];
-      return (
-        !needle ||
-        fold([title, description, author, names.categoryOf(i.entry), ...words].join(' ')).includes(
-          needle,
-        )
-      );
+      ...i.entry.tags,
+      ...i.entry.tags.map((tag) => tag.replaceAll('-', ' ')),
+    ];
+    const found = all.filter((i) => {
+      // A selection by its quizzes too.
+      const said = isSelection(i)
+        ? [i.entry.name, i.entry.author, ...quizzesFound(i).flatMap(words)]
+        : words(i);
+      return !needle || fold([...said, i.entry.description].join(' ')).includes(needle);
     });
-    const kept = (i: CatalogueItem, but?: Filter) =>
-      FILTERS.every((f) => f === but || !wanted[f] || READ[f](i).includes(wanted[f]));
+    const kept = (i: StoreItem, but?: Filter) =>
+      FILTERS.every((f) => f === but || !wanted[f] || read(f, i).includes(wanted[f]));
     const sorted = found.filter((i) => kept(i));
     if (sort === 'title')
-      sorted.sort((a, b) => a.entry.title.localeCompare(b.entry.title, i18n.language));
-    else if (sort === 'questions')
-      sorted.sort((a, b) => b.entry.questionCount - a.entry.questionCount);
+      sorted.sort((a, b) => titleOf(a).localeCompare(titleOf(b), i18n.language));
+    else if (sort === 'questions') sorted.sort((a, b) => questionsOf(b) - questionsOf(a));
     // A quiz without a date goes after the dated ones.
     else sorted.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
     return {
       shown: sorted,
       countOf: (filter: Filter, code: string) =>
-        found.filter((i) => kept(i, filter) && READ[filter](i).includes(code)).length,
+        found.filter((i) => kept(i, filter) && read(filter, i).includes(code)).length,
     };
-  }, [items, search, wanted, names, sort, i18n.language]);
+  }, [all, search, wanted, names, sort, i18n.language]);
   // Each filter's choices: the values some quiz has, whatever the other filters leave of them.
   const filters = useMemo(() => {
     const some = (f: Filter, all: { code: string; name: string }[]) =>
-      all.filter((o) => items.some((i) => READ[f](i).includes(o.code)));
+      all.filter((o) => items.some((i) => read(f, i).includes(o.code)));
     return [
       {
         id: 'language' as const,
@@ -261,7 +251,8 @@ export function TemplatesPage() {
   const visible = shown.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
   const bytes = (n: number) => formatBytes(n, i18n.language);
   const reset = () => setPage(1);
-  const loading = list.isPending || (community && remote.isPending);
+  const quizCount = shown.filter((i) => !isSelection(i)).length;
+  const selectionCount = shown.length - quizCount;
 
   return (
     <section className="flex flex-col gap-6">
@@ -275,12 +266,10 @@ export function TemplatesPage() {
 
       {loading && !items.length ? <ListSkeleton variant="grid" rows={6} /> : null}
 
-      {list.isError ? <LoadFailed error={list.error} /> : null}
-      {remote.isError ? <LoadFailed error={remote.error} /> : null}
-      {remote.data?.data.unavailable.length ? (
-        <Notice tone="warning">{t('community.unavailable')}</Notice>
-      ) : null}
-      {!loading && !list.isError && items.length === 0 ? <EmptyCatalogue /> : null}
+      {error ? <LoadFailed error={error} /> : null}
+      {communityError ? <LoadFailed error={communityError} /> : null}
+      {unavailable ? <Notice tone="warning">{t('community.unavailable')}</Notice> : null}
+      {!loading && !error && items.length === 0 ? <EmptyCatalogue /> : null}
 
       {items.length > 0 ? (
         <>
@@ -342,15 +331,36 @@ export function TemplatesPage() {
               </FilterField>
             ))}
           </div>
+          {selections.length > 0 ? (
+            <Segmented
+              label={t('selection.kind')}
+              className="w-fit"
+              value={kind}
+              onChange={(next) => {
+                setKind(next);
+                reset();
+              }}
+              options={[
+                { value: 'all', label: t('selection.all') },
+                { value: 'quizzes', label: t('selection.quizzes') },
+                { value: 'selections', label: t('selection.selections') },
+              ]}
+            />
+          ) : null}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <p role="status">
-                {wanted.language
-                  ? t('templateCountIn', {
-                      count: shown.length,
-                      language: languageName(wanted.language, i18n.language),
-                    })
-                  : t('templateCount', { count: shown.length })}
+                {kind === 'selections'
+                  ? null
+                  : wanted.language
+                    ? t('templateCountIn', {
+                        count: quizCount,
+                        language: languageName(wanted.language, i18n.language),
+                      })
+                    : t('templateCount', { count: quizCount })}
+                {selectionCount > 0 || kind === 'selections'
+                  ? `${kind === 'selections' ? '' : ' · '}${t('selection.count', { count: selectionCount })}`
+                  : null}
               </p>
               {/* One language hides the others, a close one included (pt-BR, pt-PT): one click away. */}
               {inUse > 0 || search ? (
@@ -410,118 +420,89 @@ export function TemplatesPage() {
         }
       >
         {visible.map((item) => {
+          const grid = view === 'grid';
+          const from = item.kind === 'local' ? null : originOf(item.entry);
+          const label = <OriginLabel origin={item.origins[0]} from={from?.label ?? null} />;
+          if (isSelection(item))
+            return (
+              <SelectionCard
+                key={item.key}
+                selection={item}
+                grid={grid}
+                label={label}
+                installed={installedSelection(item.source)}
+                progress={
+                  installSelection.progress?.key === item.key ? installSelection.progress : null
+                }
+                disabled={taking !== null}
+                error={failed[item.key] ?? null}
+                onInstall={() =>
+                  void onCard(item.key, t('selection.failed'), () => installSelection.run(item))
+                }
+              />
+            );
           const isLocal = item.kind === 'local';
-          const from = isLocal ? null : originOf(item.entry);
-          const origin = item.origins[0];
-          const OriginIcon = ORIGIN_ICON[origin];
           const size = isLocal ? '' : bytes(item.entry.size);
-          // As a quiz's card in My quizzes: the whole card hovers, its title's link covers
-          // it, the action above it its own button.
-          const titleLink = isLocal ? (
-            <Link
-              to="/templates/$templateId"
-              params={{ templateId: item.entry.id }}
-              className="min-w-0 truncate font-semibold after:absolute after:inset-0 after:content-['']"
-            >
-              {item.entry.title}
-            </Link>
-          ) : (
-            <Link
-              to="/community/$key"
-              params={{ key: item.entry.key }}
-              className="min-w-0 truncate font-semibold after:absolute after:inset-0 after:content-['']"
-            >
-              {item.entry.title}
-            </Link>
-          );
-          const chip = (
-            <span
-              className={cn(
-                'inline-flex w-fit max-w-full items-center gap-1 truncate rounded-full px-2 py-0.5 text-xs font-semibold',
-                isLocal ? 'bg-primary text-primary-foreground' : 'bg-card border',
-              )}
-            >
-              <OriginIcon aria-hidden className="size-3 shrink-0" />
-              <span className="truncate">
-                {origin === 'community' ? from!.label : t(`origin.${origin}`)}
-              </span>
-            </span>
-          );
-          const facts = (
-            <span className="text-muted-foreground flex flex-col gap-0.5 text-xs">
-              <StoreTermsLine quiz={item.entry} className="text-foreground text-sm" />
-              <span>
-                {t('questionCount', { count: item.entry.questionCount })}
-                {/* On its picture, but for a list on a phone, which shows none. */}
-                {view === 'list' ? (
-                  <span className="sm:hidden"> · {nativeName(item.entry.language)}</span>
-                ) : null}
-                {item.entry.tags.length > 0 ? ` · ${tagWords(item.entry.tags)}` : null}
-              </span>
-            </span>
-          );
           const standing = standingOf(installed(item.source), item.entry);
-          const action = isHost ? (
-            <TakeAction
-              standing={standing}
-              grid={view === 'grid'}
-              busy={taking === item.key}
-              disabled={taking !== null}
-              error={failed[item.key] ?? null}
-              downloading={isLocal ? null : t('downloading', { size, origin: from!.label })}
-              onTake={() => void onTake(item, standing)}
-              onPublish={setPublishing}
-              heart={
-                !isLocal && item.entry.likes ? (
-                  <LikeButton entryKey={item.entry.key} likes={item.entry.likes} />
+          return (
+            <StoreCard
+              key={item.key}
+              grid={grid}
+              picture={(className) => (
+                <QuizPicture language={item.entry.language} className={className}>
+                  <StorePicture item={item} />
+                </QuizPicture>
+              )}
+              labels={label}
+              title={
+                isLocal ? (
+                  <Link
+                    to="/templates/$templateId"
+                    params={{ templateId: item.entry.id }}
+                    className={cardLink}
+                  >
+                    {item.entry.title}
+                  </Link>
+                ) : (
+                  <Link to="/community/$key" params={{ key: item.entry.key }} className={cardLink}>
+                    {item.entry.title}
+                  </Link>
+                )
+              }
+              description={item.entry.description}
+              facts={
+                <span className="text-muted-foreground flex flex-col gap-0.5 text-xs">
+                  <StoreTermsLine quiz={item.entry} className="text-foreground text-sm" />
+                  <span>
+                    {t('questionCount', { count: item.entry.questionCount })}
+                    {/* On its picture, but for a list on a phone, which shows none. */}
+                    {grid ? null : (
+                      <span className="sm:hidden"> · {nativeName(item.entry.language)}</span>
+                    )}
+                    {item.entry.tags.length > 0 ? ` · ${tagWords(item.entry.tags)}` : null}
+                  </span>
+                </span>
+              }
+              action={
+                isHost ? (
+                  <TakeAction
+                    standing={standing}
+                    grid={grid}
+                    busy={taking === item.key}
+                    disabled={taking !== null}
+                    error={failed[item.key] ?? null}
+                    downloading={isLocal ? null : t('downloading', { size, origin: from!.label })}
+                    onTake={() => void onTake(item, standing)}
+                    onPublish={setPublishing}
+                    heart={
+                      !isLocal && item.entry.likes ? (
+                        <LikeButton entryKey={item.entry.key} likes={item.entry.likes} />
+                      ) : null
+                    }
+                  />
                 ) : null
               }
             />
-          ) : null;
-          const picture = isLocal ? (
-            <TemplateThumb entry={item.entry} />
-          ) : (
-            <CommunityPicture entryKey={item.entry.picture ? item.entry.key : null} />
-          );
-          return view === 'grid' ? (
-            <li
-              key={item.key}
-              className="hover:bg-accent/60 relative flex flex-col overflow-hidden rounded-lg border transition-colors"
-            >
-              <QuizPicture language={item.entry.language}>
-                {picture}
-                <span className="absolute top-2 left-2 flex max-w-[calc(100%-1rem)]">{chip}</span>
-              </QuizPicture>
-              <span className="flex flex-1 flex-col gap-2 p-4">
-                {titleLink}
-                {item.entry.description ? (
-                  <span className="text-muted-foreground line-clamp-2 text-sm">
-                    {item.entry.description}
-                  </span>
-                ) : null}
-                <span className="mt-auto pt-1">{facts}</span>
-              </span>
-              {action ? <span className="flex flex-col border-t p-3">{action}</span> : null}
-            </li>
-          ) : (
-            <li
-              key={item.key}
-              className="hover:bg-accent/60 relative flex flex-col gap-3 rounded-lg border p-3 transition-colors sm:flex-row sm:items-center sm:gap-4"
-            >
-              {/* Its first step, as the grid shows it, small. */}
-              <QuizPicture
-                language={item.entry.language}
-                className="hidden w-32 shrink-0 overflow-hidden rounded-md border sm:block"
-              >
-                {picture}
-              </QuizPicture>
-              <span className="flex min-w-0 flex-1 flex-col gap-1">
-                {chip}
-                {titleLink}
-                {facts}
-              </span>
-              {action ? <span className="flex flex-col sm:w-72">{action}</span> : null}
-            </li>
           );
         })}
       </ul>
@@ -617,94 +598,6 @@ function TakeAction({
         </Button>
       }
     />
-  );
-}
-
-/**
- * Ce qu'on voit d'un modèle sur sa carte : sa couverture, à défaut sa première
- * diapositive dessinée comme à l'écran, à défaut l'image ou l'énoncé de la
- * première question. Une tuile vide ne dit rien d'un quiz.
- */
-function TemplateThumb({ entry }: { entry: StoreEntryDto }) {
-  const slide = entry.first?.slide;
-  if (!entry.coverUrl && slide) {
-    // The stage is a picture here: the whole card is the link.
-    return <TemplateSlide slide={slide} entry={entry} />;
-  }
-  const image = entry.coverUrl ?? entry.first?.media ?? null;
-  const gradient = entry.first?.gradient;
-  const background = gradient
-    ? { backgroundImage: `linear-gradient(${gradient.angle}deg, ${gradient.colors.join(', ')})` }
-    : undefined;
-  return (
-    <span
-      className="bg-muted flex aspect-video items-center justify-center overflow-hidden p-4"
-      style={background}
-    >
-      {image ? (
-        <img src={image} alt="" className="size-full object-cover" />
-      ) : entry.first?.text ? (
-        <span
-          className={`line-clamp-3 text-center text-sm font-medium ${gradient ? 'text-white drop-shadow' : ''}`}
-        >
-          {fillVariables(entry.first.text, variablesOf(entry))}
-        </span>
-      ) : (
-        <span className="text-muted-foreground text-3xl font-semibold">
-          {entry.title.slice(0, 1).toUpperCase()}
-        </span>
-      )}
-    </span>
-  );
-}
-
-/** What a template's variables (`{title}`…) read: the quiz's; the room's stay as written. */
-function variablesOf(entry: StoreEntryDto) {
-  return quizVariables({ ...entry, author: entry.author.name });
-}
-
-/** A slide of the catalogue, as the catalogue serves it. */
-export interface ServedSlide {
-  blocks: unknown[];
-  background: SlideBackground | null;
-  textTone: 'light' | 'dark';
-  textOutline: boolean;
-  /** Its own picture, and where it sits against its blocks. */
-  image: { url: string; alt: string | null } | null;
-  position: MediaPosition;
-}
-
-/**
- * A slide of a template drawn as on the big screen — the same miniature as the
- * quiz preview. A picture, not a control: hidden from assistive tech, no clicks.
- */
-export function TemplateSlide({
-  slide,
-  entry,
-  className,
-}: {
-  slide: ServedSlide;
-  entry: StoreEntryDto;
-  className?: string;
-}) {
-  return (
-    <span aria-hidden="true" className={cn('pointer-events-none block', className)}>
-      <VariablesContext.Provider value={variablesOf(entry)}>
-        <SlideStage
-          slide={{
-            slideIndex: 0,
-            questionIndex: 0,
-            blocks: slide.blocks as SlideBlock[],
-            background: slide.background,
-            textTone: slide.textTone,
-            textOutline: slide.textOutline,
-            displayDelayS: null,
-            image: slide.image,
-            position: slide.position,
-          }}
-        />
-      </VariablesContext.Provider>
-    </span>
   );
 }
 

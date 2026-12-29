@@ -112,5 +112,34 @@
     "easy": "Easy",
     "medium": "Medium",
     "hard": "Hard"
+  },
+  "selection": {
+    "label": "Selection",
+    "kind": "Show",
+    "all": "All",
+    "quizzes": "Quizzes",
+    "selections": "Selections",
+    "count_one": "{{count}} selection",
+    "count_other": "{{count}} selections",
+    "installing": "Installing {{at}} of {{of}}…",
+    "installed": "In your selections",
+    "failed": "Could not install this selection. Try again later.",
+    "toInstall_one": "{{count}} quiz to install",
+    "toInstall_other": "{{count}} quizzes to install",
+    "toInstallSized_one": "{{count}} quiz to install, {{size}}",
+    "toInstallSized_other": "{{count}} quizzes to install, {{size}}",
+    "nothingToInstall": "You have all of its quizzes already.",
+    "have_one": "{{count}} is in your quizzes already, and is used as it is.",
+    "have_other": "{{count}} are in your quizzes already, and are used as they are.",
+    "content": "Its quizzes",
+    "quiz": {
+      "installed": "In your quizzes",
+      "toInstall": "To install",
+      "notFound": "Not found, left out"
+    },
+    "missing_one": "{{count}} quiz could not be installed: the selection goes without it.",
+    "missing_other": "{{count}} quizzes could not be installed: the selection goes without them.",
+    "needsHost": "Installing a selection from the store is a host action.",
+    "gone": "This selection is no longer in the store."
   }
 }

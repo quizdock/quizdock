@@ -60,14 +60,26 @@ export function Cover({ coverMediaId }: { coverMediaId: string | null }) {
   );
 }
 
-/** A selection's picture for a visitor, who reads no quiz: the covers of its first ones. */
+/** The picture a selection's owner or author chose for it, in the place of its fan. */
+export function OwnPicture({ mediaId, className }: { mediaId: string; className?: string }) {
+  return (
+    <span className={cn('bg-muted relative block aspect-video overflow-hidden', className)}>
+      <Cover coverMediaId={mediaId} />
+    </span>
+  );
+}
+
+/** A selection's picture for a visitor, who reads no quiz: its own, else the covers of its first ones. */
 export function CoverFan({
+  coverMediaId = null,
   quizzes,
   className,
 }: {
+  coverMediaId?: string | null;
   quizzes: { id: string; language: string; coverMediaId: string | null }[];
   className?: string;
 }) {
+  if (coverMediaId) return <OwnPicture mediaId={coverMediaId} className={className} />;
   return (
     <Fan
       className={className}
