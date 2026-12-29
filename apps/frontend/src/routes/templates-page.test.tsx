@@ -26,7 +26,7 @@ describe('TemplatesPage (galerie)', () => {
     renderApp('/templates');
 
     expect(await screen.findByText('Ports du monde')).toBeInTheDocument();
-    expect(screen.getByText(/offered by Alice/)).toBeInTheDocument();
+    expect(screen.getByText(/published by Alice/)).toBeInTheDocument();
     expect(screen.getByText('10 questions')).toBeInTheDocument();
     // La carte mène à l'aperçu : c'est là qu'on décide.
     expect(screen.getByRole('link', { name: /Ports du monde/ })).toHaveAttribute(

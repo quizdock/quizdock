@@ -101,12 +101,7 @@ describe('StoreService', () => {
   });
 
   it('refuses a quiz whose topic, audience or difficulty is not said', async () => {
-    for (const lack of [
-      { domain: null },
-      { domain: 'harbours' },
-      { audience: null },
-      { difficulty: null },
-    ])
+    for (const lack of [{ domain: null }, { audience: null }, { difficulty: null }])
       await expect(makeService({ ...quiz, ...lack }).service.share(alice, 'q1')).rejects.toThrow(
         'store.details_required',
       );

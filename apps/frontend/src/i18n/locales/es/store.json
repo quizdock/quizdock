@@ -13,13 +13,6 @@
     "title": "¿Retirar esta plantilla?",
     "description": "Sale del catálogo y nadie volverá a tomarla. Las copias ya tomadas son de sus autores y no se tocan."
   },
-  "share": "Ofrecer como plantilla",
-  "shareConfirm": {
-    "title": "¿Ofrecer este quiz como plantilla?",
-    "description": "Una copia va al catálogo de esta instancia. Otros anfitriones toman su propia copia y la modifican a su gusto; tu quiz nunca cambia por lo que hagan. Volver a ofrecerlo sustituye la entrada, y retirarla nunca elimina las copias ya tomadas."
-  },
-  "shared": "Ofrecido como plantilla (revisión {{n}}).",
-  "shareFailed": "No se pudo ofrecer este quiz como plantilla.",
   "search": "Buscar una plantilla",
   "sortBy": "Ordenar por",
   "sortRecent": "Ofrecidas recientemente",

@@ -49,8 +49,6 @@
     "tagsHelp": "Quizi şablonlar arasında bulmak için en fazla 5 anahtar kelime. Bir tane eklemek için Enter tuşuna basın.",
     "removeTag": "{{tag}} etiketini kaldır",
     "saveError": "Değişiklik kaydedilemedi.",
-    "sharedLabel": "Bu kurulumdaki diğer sunucularla paylaş",
-    "sharedHelp": "Diğer sunucular quizi salt okunur olarak görür: sonuçları saklamadan sunabilir veya kendi kopyalarını oluşturabilirler. Kapalıysa yalnızca siz görebilirsiniz.",
     "sharedOn": "Paylaşıldı",
     "sharedOff": "Özel",
     "saving": "Kaydediliyor…",
@@ -714,41 +712,6 @@
     "players_one": "{{count}} katılımcı",
     "players_other": "{{count}} katılımcı",
     "liveEditsHint": "Düzen ve sunum düzenlemeleri (arka planlar, kontrast, açıklamalar, slaytlar) bunu oynatan odalara bir sonraki adımlarında ulaşır; sorular ve cevaplar başlatıldığı gibi kalır."
-  },
-  "publication": {
-    "open": "Yayınlanmak üzere dışa aktar",
-    "title": "Yayınlanmak üzere dışa aktar",
-    "description": "Quizi topluluk kataloğunun koşullarına göre denetler, ardından dosyayı quizdock-store-collection deponuza yükleyebilmeniz için indirir.",
-    "download": "İndir",
-    "checking": "Quiz kontrol ediliyor…",
-    "failed": "Dışa aktarma hazırlanamadı.",
-    "check": {
-      "ready": "Quiz hazır",
-      "notReady": "Quiz hazır değil",
-      "language": "Dil: {{language}}",
-      "license": "Lisans: {{license}}",
-      "noLicense": "Lisans yok",
-      "tags": "Etiketler: {{tags}}",
-      "noTags": "Etiket yok",
-      "size": "Boyut: {{size}} / {{max}}",
-      "uncredited_one": "Kaynak bilgisi eksik {{count}} medya",
-      "uncredited_other": "Kaynak bilgisi eksik {{count}} medya",
-      "credited": "Tüm medyanın kaynak bilgisi var"
-    },
-    "fix": {
-      "ready": "Önce quizi hazır olarak işaretleyin (Yayınla).",
-      "settings": "Bunu quiz ayarlarında Paylaşım altında ayarlayın.",
-      "size": "En ağır medyayı hafifletin veya çıkarın:",
-      "credit": "Yayınladığınız her görsel, ses ve videonun kullanım haklarından siz sorumlusunuz. Medya kitaplığında yazar, lisans ve kaynak bilgisini belirtin."
-    },
-    "kind": {
-      "image": "Resim",
-      "video": "video",
-      "audio": "Ses"
-    },
-    "slugLabel": "Kısa ad",
-    "slugHelp": "Mağazanın deponuzdaki bu quizi nasıl bildiği. Dosya: {{file}}",
-    "slugChanged": "Bunu \"{{previous}}\" olarak değiştirmek mağaza için yeni bir quiz oluşturur: eski dosyayı deponuzdan silin."
   },
   "readOnly": {
     "notice": "{{owner}}'ın quizi: Okuyabilirsiniz, değiştiremezsiniz.",

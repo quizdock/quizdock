@@ -72,7 +72,7 @@ export function storeDetailsMissing(quiz: {
 }): ('license' | 'domain' | 'audience' | 'difficulty')[] {
   return [
     ...(isQuizLicense(quiz.license) ? [] : ['license' as const]),
-    ...(oneOf(QUIZ_DOMAINS, quiz.domain) ? [] : ['domain' as const]),
+    ...(quiz.domain ? [] : ['domain' as const]),
     ...(audienceOf(quiz.audience) ? [] : ['audience' as const]),
     ...(difficultyOf(quiz.difficulty) ? [] : ['difficulty' as const]),
   ];

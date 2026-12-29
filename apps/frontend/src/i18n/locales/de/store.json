@@ -12,13 +12,6 @@
     "title": "Diese Vorlage zurückziehen?",
     "description": "Sie verschwindet aus dem Katalog, sodass niemand sie erneut übernimmt. Bereits übernommene Kopien gehören ihren Besitzern und bleiben unberührt."
   },
-  "share": "Als Vorlage anbieten",
-  "shareConfirm": {
-    "title": "Dieses Quiz als Vorlage anbieten?",
-    "description": "Eine Kopie kommt in den Katalog dieser Instanz. Andere Quizleitungen übernehmen ihre eigene Kopie und ändern sie nach Belieben; Ihr Quiz wird dadurch nie verändert. Ein erneutes Anbieten ersetzt den Eintrag, und das Zurückziehen entfernt nie die bereits übernommenen Kopien."
-  },
-  "shared": "Als Vorlage angeboten (Revision {{n}}).",
-  "shareFailed": "Dieses Quiz konnte nicht als Vorlage angeboten werden.",
   "search": "Vorlage suchen",
   "sortBy": "Sortieren nach",
   "sortRecent": "Zuletzt angeboten",

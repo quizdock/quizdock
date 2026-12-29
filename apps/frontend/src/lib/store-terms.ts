@@ -1,0 +1,46 @@
+import {
+  QUIZ_AUDIENCES,
+  QUIZ_DIFFICULTIES,
+  QUIZ_DOMAINS,
+  type QuizAudience,
+  type QuizDifficulty,
+  type QuizDomain,
+  audienceOf,
+  difficultyOf,
+  domainOf,
+} from '@quiz-dock/contracts';
+import { useTranslation } from 'react-i18next';
+
+/** What a store sorts a quiz by. */
+export interface StoreTerms {
+  domain: string | null;
+  audience: string | null;
+  difficulty: string | null;
+}
+
+/** The topics, audiences and difficulties by their names, in the reader's language. */
+export function useStoreTerms() {
+  const { t, i18n } = useTranslation('store');
+  const topic = (code: QuizDomain) => t(`topic.${code}`);
+  const audience = (code: QuizAudience) => t(`audience.${code}`);
+  const difficulty = (code: QuizDifficulty) => t(`difficulty.${code}`);
+  return {
+    /** By name; the catch-all last, wherever its name would sort. */
+    topics: QUIZ_DOMAINS.map((code) => ({ code, name: topic(code) })).sort(
+      (a, b) =>
+        Number(a.code === 'other') - Number(b.code === 'other') ||
+        a.name.localeCompare(b.name, i18n.language),
+    ),
+    audiences: QUIZ_AUDIENCES.map((code) => ({ code, name: audience(code) })),
+    difficulties: QUIZ_DIFFICULTIES.map((code) => ({ code, name: difficulty(code) })),
+    /** Those a quiz has, topic first; a value not in its list reads as the catch-all or nothing. */
+    namesOf: (quiz: Partial<StoreTerms>): string[] => {
+      const [d, a, l] = [
+        domainOf(quiz.domain),
+        audienceOf(quiz.audience),
+        difficultyOf(quiz.difficulty),
+      ];
+      return [...(d ? [topic(d)] : []), ...(a ? [audience(a)] : []), ...(l ? [difficulty(l)] : [])];
+    },
+  };
+}

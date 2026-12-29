@@ -50,10 +50,6 @@
     "tagsHelp": "Högst 5 nyckelord för att hitta quizet i butiken. Tryck på Retur för att lägga till ett.",
     "removeTag": "Ta bort taggen {{tag}}",
     "saveError": "Ändringen kunde inte sparas.",
-    "sharedLabel": "Dela med de andra värdarna",
-    "sharedHelp": "De ser det bland sina quiz med läsbehörighet. De kan presentera det utan att spara resultat eller skapa en egen kopia. Om du avmarkerar detta är det bara ditt.",
-    "soloListedLabel": "Erbjud det på startsidan för enskilt spel",
-    "soloListedHelp": "Alla besökare som får gå med i en lobby kan spela det själva i egen takt utan värd. Inget från dessa spel sparas. Quizet måste vara klart.",
     "soloListedOn": "på startsidan",
     "sharedOn": "Delat",
     "sharedOff": "Privat",
@@ -737,41 +733,6 @@
     "players_one": "{{count}} deltagare",
     "players_other": "{{count}} deltagare",
     "liveEditsHint": "Ändringar av layout och presentation, som bakgrunder, kontrast, förklaringar och presentationsbilder, når lobbyerna vid nästa steg. Frågor och svar förblir som när spelet startades."
-  },
-  "publication": {
-    "open": "Exportera för publicering",
-    "title": "Exportera för publicering",
-    "description": "Kontrollerar quizet mot gemenskapsbutikens krav och hämtar sedan filen för uppladdning till ditt arkiv baserat på quizdock-store-collection.",
-    "download": "Hämta",
-    "checking": "Kontrollerar quizet…",
-    "failed": "Det gick inte att förbereda exporten.",
-    "check": {
-      "ready": "Quizet är klart",
-      "notReady": "Quizet är inte klart",
-      "language": "Språk: {{language}}",
-      "license": "Licens: {{license}}",
-      "noLicense": "Ingen licens",
-      "tags": "Taggar: {{tags}}",
-      "noTags": "Inga taggar",
-      "size": "Storlek: {{size}} av {{max}}",
-      "uncredited_one": "{{count}} medier saknar källangivelse",
-      "uncredited_other": "{{count}} medier saknar källangivelse",
-      "credited": "Alla medier har källangivelse"
-    },
-    "fix": {
-      "ready": "Markera först quizet som klart (Publicera).",
-      "settings": "Ställ in det i quizinställningarna under Delning.",
-      "size": "Minska storleken på eller ta bort de största mediefilerna",
-      "credit": "Du ansvarar för rättigheterna till alla bilder, ljud och videor du publicerar. Ange upphovsperson, licens och källa i ditt mediebibliotek."
-    },
-    "kind": {
-      "image": "Bild",
-      "video": "Video",
-      "audio": "Ljud"
-    },
-    "slugLabel": "Kortnamn",
-    "slugHelp": "Så känner butiken igen quizet i ditt kodförråd. Fil: {{file}}",
-    "slugChanged": "Om du ändrar det från ”{{previous}}” skapas ett nytt quiz i butiken. Ta bort den gamla filen från kodförrådet."
   },
   "qtiExport": {
     "open": "Exportera som QTI 3",

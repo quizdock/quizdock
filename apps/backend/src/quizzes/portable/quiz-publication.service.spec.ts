@@ -93,18 +93,26 @@ describe('QuizPublicationService', () => {
     expect(report.issues).toEqual([{ code: 'credit_missing', level: 'warn', count: 1 }]);
   });
 
+  it('never proposes the name of another quiz: it would replace it in the collection', async () => {
+    const { prisma, service } = setup();
+    prisma.quiz.findMany
+      .mockResolvedValueOnce([quiz()])
+      .mockResolvedValueOnce([{ slug: 'world-capitals' }, { slug: 'world-capitals-2' }] as never);
+    expect((await service.report('q1', OWNER)).slug).toBe('world-capitals-3');
+  });
+
   it('keeps the slug the quiz already has', async () => {
     const { service } = setup(quiz({ slug: 'capitals' }));
     expect(await service.report('q1', OWNER)).toMatchObject({ slug: 'capitals', slugSet: true });
   });
 
-  it('blocks a draft, a licence or a topic outside its list, what is not said, and a bundle over the limit; never for a lack of tags', async () => {
+  it('blocks a draft, a licence outside its list, what is not said, and a bundle over the limit; never for a lack of tags', async () => {
     process.env.PUBLICATION_MAX_MB = '2';
     const { service } = setup(
       quiz({
         status: QuizStatus.draft,
         license: 'MIT',
-        domain: 'harbours',
+        domain: null,
         audience: null,
         difficulty: null,
       }),

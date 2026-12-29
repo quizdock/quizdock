@@ -111,7 +111,7 @@ export class QuizPublicationService {
     }
 
     return {
-      slug: quiz.slug ?? (slugify(quiz.title) || 'quiz'),
+      slug: quiz.slug ?? (await this.freeSlug(ownerId, slugify(quiz.title) || 'quiz')),
       slugSet: quiz.slug !== null,
       language: quiz.language,
       license: quiz.license,
@@ -134,6 +134,19 @@ export class QuizPublicationService {
         .map(strip),
       uncredited,
     };
+  }
+
+  /** A name none of the host's other quizzes has: the same one would replace theirs in the collection. */
+  private async freeSlug(ownerId: string, wanted: string): Promise<string> {
+    const taken = await this.prisma.quiz.findMany({
+      where: { ownerId, slug: { startsWith: wanted } },
+      select: { slug: true },
+    });
+    const has = (slug: string) => taken.some((quiz) => quiz.slug === slug);
+    if (!has(wanted)) return wanted;
+    let n = 2;
+    while (has(`${wanted}-${n}`)) n++;
+    return `${wanted}-${n}`;
   }
 
   /**

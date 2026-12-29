@@ -1,7 +1,7 @@
 {
   "title": "Store",
-  "intro": "Quizzes hosts have offered to the store. Taking one puts an independent copy in your quizzes — yours to rename, cut and present. Nothing is pushed back to you afterwards.",
-  "introCommunity": "Quizzes offered by the hosts here and, from the community store, by other authors. Taking one puts an independent copy in your quizzes — yours to change as you please.",
+  "intro": "Quizzes the hosts here have published. Taking one puts an independent copy in your quizzes — yours to rename, cut and present. Nothing is pushed back to you afterwards.",
+  "introCommunity": "Quizzes published by the hosts here and, from the community store, by other authors. Taking one puts an independent copy in your quizzes — yours to change as you please.",
   "origin": {
     "label": "Origin",
     "all_one": "All · {{count}}",
@@ -17,7 +17,7 @@
   "downloadFailed": "Could not download this quiz. Try again later.",
   "tryAgain": "Try again",
   "emptyTitle": "The store is empty",
-  "empty": "No quiz has been offered to the store yet. Offer one from a quiz marked “ready”.",
+  "empty": "No quiz has been published on the store yet. Publish one from a quiz marked “ready”.",
   "withdraw": "Withdraw",
   "questionCount_one": "{{count}} question",
   "questionCount_other": "{{count}} questions",
@@ -27,22 +27,15 @@
     "title": "Withdraw this quiz from the store?",
     "description": "It leaves the store, so nobody takes it again. The copies people already took are theirs and are not touched."
   },
-  "share": "Offer to the store",
-  "shareConfirm": {
-    "title": "Offer this quiz to the store?",
-    "description": "A copy goes to the local store. Other hosts take their own copy and change it as they please; your quiz is never modified by what they do. Offering it again later replaces the entry, and withdrawing it never removes the copies already taken."
-  },
-  "shared": "Offered to the store (revision {{n}}).",
-  "shareFailed": "Could not offer this quiz to the store.",
   "search": "Search the store",
   "sortBy": "Sort by",
-  "sortRecent": "Recently offered",
+  "sortRecent": "Recently published",
   "sortTitle": "Title (A–Z)",
   "sortQuestions": "Most questions",
   "templateCount_one": "{{count}} quiz",
   "templateCount_other": "{{count}} quizzes",
   "noMatch": "No quiz matches this search.",
-  "sharedBy": "offered by {{name}} on {{date}}",
+  "sharedBy": "published by {{name}} on {{date}}",
   "backToCatalogue": "Back to the store",
   "slideCount_one": "{{count}} slide",
   "slideCount_other": "{{count}} slides",
@@ -57,5 +50,38 @@
     "unavailable": "Some sources could not be loaded. Try again later.",
     "source": "Source: {{source}}",
     "report": "Report a problem"
+  },
+  "topicLabel": "Topic",
+  "audienceLabel": "Audience",
+  "difficultyLabel": "Difficulty",
+  "topic": {
+    "general": "General knowledge",
+    "geography": "Geography",
+    "history": "History",
+    "science": "Science",
+    "nature": "Nature and animals",
+    "mathematics": "Mathematics",
+    "languages": "Languages",
+    "literature": "Literature",
+    "arts": "Arts",
+    "music": "Music",
+    "screen": "Film and series",
+    "sport": "Sport",
+    "food": "Food",
+    "technology": "Technology",
+    "society": "Society",
+    "work": "World of work",
+    "other": "Other…"
+  },
+  "audience": {
+    "everyone": "Everyone",
+    "children": "Children",
+    "teenagers": "Teenagers",
+    "adults": "Adults"
+  },
+  "difficulty": {
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard"
   }
 }

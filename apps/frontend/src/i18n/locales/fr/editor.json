@@ -51,10 +51,6 @@
     "tagsHelp": "Jusqu’à 5 mots-clés pour retrouver le quiz dans le store. Entrée pour en ajouter un.",
     "removeTag": "Retirer le tag {{tag}}",
     "saveError": "Impossible d’enregistrer la modification.",
-    "sharedLabel": "Partager avec les autres animateurs",
-    "sharedHelp": "Ils le voient dans leurs quiz, en lecture seule : ils peuvent le présenter sans garder les résultats, ou en créer leur propre copie. Décoché, il reste à vous seul.",
-    "soloListedLabel": "Le proposer sur la page d’accueil, à jouer seul",
-    "soloListedHelp": "Tout visiteur qui peut rejoindre un salon le joue seul, à son rythme, sans animateur ; rien de ces parties n’est gardé. Il doit être prêt.",
     "soloListedOn": "sur la page d’accueil",
     "sharedOn": "Partagé",
     "sharedOff": "Privé",
@@ -747,42 +743,6 @@
     "players_many": "{{count}} participants",
     "players_other": "{{count}} participants",
     "liveEditsHint": "Les modifications de forme (fonds, contraste, explications, slides) s’appliquent aux salons qui le jouent dès l’étape suivante ; questions et réponses restent telles que lancées."
-  },
-  "publication": {
-    "open": "Exporter pour publication",
-    "title": "Exporter pour publication",
-    "description": "Vérifie le quiz selon ce qu’accepte le store communautaire, puis télécharge le fichier à déposer dans votre dépôt créé à partir de quizdock-store-collection.",
-    "download": "Télécharger",
-    "checking": "Vérification du quiz…",
-    "failed": "Impossible de préparer l’export.",
-    "check": {
-      "ready": "Le quiz est prêt",
-      "notReady": "Le quiz n’est pas prêt",
-      "language": "Langue : {{language}}",
-      "license": "Licence : {{license}}",
-      "noLicense": "Aucune licence",
-      "tags": "Tags : {{tags}}",
-      "noTags": "Aucun tag",
-      "size": "Taille : {{size}} sur {{max}}",
-      "uncredited_one": "{{count}} média sans crédit",
-      "uncredited_many": "{{count}} médias sans crédit",
-      "uncredited_other": "{{count}} médias sans crédit",
-      "credited": "Chaque média a un crédit"
-    },
-    "fix": {
-      "ready": "Passez d’abord le quiz à l’état prêt (Publier).",
-      "settings": "À régler dans les réglages du quiz, rubrique Partage.",
-      "size": "Allégez ou retirez les médias les plus lourds :",
-      "credit": "Vous êtes responsable des droits sur chaque image, audio et vidéo publiés. Créditez-les dans votre médiathèque (auteur, licence, source)."
-    },
-    "kind": {
-      "image": "Image",
-      "video": "Vidéo",
-      "audio": "Audio"
-    },
-    "slugLabel": "Nom court",
-    "slugHelp": "Ce qui identifie ce quiz dans votre dépôt pour le store. Fichier : {{file}}",
-    "slugChanged": "Le changer (auparavant « {{previous}} ») crée un nouveau quiz pour le store : supprimez l’ancien fichier de votre dépôt."
   },
   "readOnly": {
     "notice": "Quiz de {{owner}} : vous pouvez le consulter, pas le modifier.",

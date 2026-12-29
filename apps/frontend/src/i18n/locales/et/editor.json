@@ -59,14 +59,6 @@
     },
     "videoSound": "Heliriba"
   },
-  "publication": {
-    "kind": {
-      "image": "Pilt",
-      "video": "Video",
-      "audio": "Heliriba"
-    },
-    "slugLabel": "Lühinimi"
-  },
   "background": {
     "kind": {
       "image": "Pilt"

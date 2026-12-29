@@ -50,8 +50,6 @@
     "tagsHelp": "Hasta 5 palabras clave para encontrar el quiz entre las plantillas. Pulsa Intro para añadir una.",
     "removeTag": "Quitar la etiqueta {{tag}}",
     "saveError": "No se pudo guardar el cambio.",
-    "sharedLabel": "Compartir con los otros anfitriones de la instancia",
-    "sharedHelp": "Lo ven en sus quiz, en solo lectura: pueden presentarlo sin guardar los resultados, o crear su propia copia. Sin marcar, solo es tuyo.",
     "sharedOn": "Compartido",
     "sharedOff": "Privado",
     "saving": "Guardando…",
@@ -724,42 +722,6 @@
     "players_many": "{{count}} jugadores",
     "players_other": "{{count}} jugadores",
     "liveEditsHint": "Los cambios de forma (fondos, contraste, explicaciones, diapositivas) llegan a las salas que lo juegan en su siguiente paso; preguntas y respuestas quedan como se lanzaron."
-  },
-  "publication": {
-    "open": "Exportar para publicar",
-    "title": "Exportar para publicar",
-    "description": "Comprueba el quiz según lo que acepta el catálogo comunitario y descarga el archivo que hay que subir a tu repositorio quizdock-store-collection.",
-    "download": "Descargar",
-    "checking": "Comprobando el quiz…",
-    "failed": "No se pudo preparar la exportación.",
-    "check": {
-      "ready": "El quiz está listo",
-      "notReady": "El quiz no está listo",
-      "language": "Idioma: {{language}}",
-      "license": "Licencia: {{license}}",
-      "noLicense": "Sin licencia",
-      "tags": "Etiquetas: {{tags}}",
-      "noTags": "Sin etiquetas",
-      "size": "Tamaño: {{size}} de {{max}}",
-      "uncredited_one": "{{count}} medio sin crédito",
-      "uncredited_many": "{{count}} medios sin crédito",
-      "uncredited_other": "{{count}} medios sin crédito",
-      "credited": "Todos los medios tienen crédito"
-    },
-    "fix": {
-      "ready": "Primero marca el quiz como listo (Publicar).",
-      "settings": "Configúralo en los ajustes del quiz, en Compartir.",
-      "size": "Aligera o quita los medios más pesados:",
-      "credit": "Eres responsable de los derechos de cada imagen, audio y vídeo que publiques. Acredítalos en tu biblioteca de medios (autor, licencia, fuente)."
-    },
-    "kind": {
-      "image": "Imagen",
-      "video": "Vídeo",
-      "audio": "Audio"
-    },
-    "slugLabel": "Nombre corto",
-    "slugHelp": "Cómo reconoce el catálogo este quiz en tu repositorio. Archivo: {{file}}",
-    "slugChanged": "Cambiarlo (antes «{{previous}}») crea un quiz nuevo para el catálogo: borra el archivo antiguo de tu repositorio."
   },
   "readOnly": {
     "notice": "Quiz de {{owner}}: puedes consultarlo, no modificarlo.",

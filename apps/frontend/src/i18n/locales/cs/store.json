@@ -14,13 +14,6 @@
     "title": "Stáhnout tuto šablonu z nabídky?",
     "description": "Zmizí z katalogu, takže si ji už nikdo nepřevezme. Kopie, které si lidé už převzali, patří jim a zůstanou nedotčené."
   },
-  "share": "Nabídnout jako šablonu",
-  "shareConfirm": {
-    "title": "Nabídnout tento kvíz jako šablonu?",
-    "description": "Kopie se přidá do katalogu této instance. Ostatní moderátoři si převezmou vlastní kopii a upraví ji podle sebe; jejich úpravy váš kvíz nikdy nezmění. Když ho později nabídnete znovu, záznam se nahradí, a stažení z nabídky nikdy neodstraní kopie, které si už někdo převzal."
-  },
-  "shared": "Nabídnuto jako šablona (revize {{n}}).",
-  "shareFailed": "Tento kvíz se nepodařilo nabídnout jako šablonu.",
   "search": "Hledat šablonu",
   "sortBy": "Řadit podle",
   "sortRecent": "Naposledy nabídnuté",

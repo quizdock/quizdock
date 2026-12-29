@@ -51,8 +51,6 @@
     "tagsHelp": "Do 5 słów kluczowych, aby znaleźć quiz wśród szablonów. Naciśnij Enter, aby dodać.",
     "removeTag": "Usuń tag {{tag}}",
     "saveError": "Nie udało się zapisać zmiany.",
-    "sharedLabel": "Udostępnij innym prowadzącym tej instancji",
-    "sharedHelp": "Widzą go wśród swoich quizów, tylko do odczytu: mogą go prezentować bez zachowywania wyników albo utworzyć z niego własną kopię. Bez zaznaczenia pozostaje tylko twój.",
     "sharedOn": "Udostępniony",
     "sharedOff": "Prywatny",
     "saving": "Zapisywanie…",
@@ -732,43 +730,6 @@
     "players_many": "{{count}} uczestników",
     "players_other": "{{count}} uczestnika",
     "liveEditsHint": "Zmiany układu i prezentacji (tła, kontrast, wyjaśnienia, slajdy) docierają do pokojów, które go rozgrywają, przy ich następnym kroku; pytania i odpowiedzi pozostają takie, jak przy uruchomieniu."
-  },
-  "publication": {
-    "open": "Eksportuj do publikacji",
-    "title": "Eksport do publikacji",
-    "description": "Sprawdza quiz pod kątem tego, co przyjmuje katalog społeczności, a potem pobiera plik do przesłania do twojego repozytorium quizdock-store-collection.",
-    "download": "Pobierz",
-    "checking": "Sprawdzanie quizu…",
-    "failed": "Nie udało się przygotować eksportu.",
-    "check": {
-      "ready": "Quiz jest gotowy",
-      "notReady": "Quiz nie jest gotowy",
-      "language": "Język: {{language}}",
-      "license": "Licencja: {{license}}",
-      "noLicense": "Brak licencji",
-      "tags": "Tagi: {{tags}}",
-      "noTags": "Brak tagów",
-      "size": "Rozmiar: {{size}} z {{max}}",
-      "uncredited_one": "{{count}} materiał bez autorstwa",
-      "uncredited_few": "{{count}} materiały bez autorstwa",
-      "uncredited_many": "{{count}} materiałów bez autorstwa",
-      "uncredited_other": "{{count}} materiału bez autorstwa",
-      "credited": "Każdy materiał ma podane autorstwo"
-    },
-    "fix": {
-      "ready": "Najpierw oznacz quiz jako gotowy (Opublikuj).",
-      "settings": "Ustaw to w ustawieniach quizu, w sekcji Udostępnianie.",
-      "size": "Odchudź lub usuń najcięższe multimedia:",
-      "credit": "Odpowiadasz za prawa do każdego publikowanego obrazu, nagrania i filmu. Podaj ich autorstwo w swojej bibliotece multimediów (autor, licencja, źródło)."
-    },
-    "kind": {
-      "image": "Obraz",
-      "video": "Film",
-      "audio": "Nagranie"
-    },
-    "slugLabel": "Krótka nazwa",
-    "slugHelp": "Jak katalog rozpoznaje ten quiz w twoim repozytorium. Plik: {{file}}",
-    "slugChanged": "Zmiana z „{{previous}}” tworzy dla katalogu nowy quiz: usuń stary plik ze swojego repozytorium."
   },
   "readOnly": {
     "notice": "Quiz użytkownika {{owner}}: możesz go czytać, ale nie zmieniać.",

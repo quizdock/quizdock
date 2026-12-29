@@ -1,6 +1,5 @@
 import { ROOMY_QUERY, STEP_COLUMNS_QUERY } from './step-layout';
 import { PANE, PANE_BODY, PANE_HEAD, PANE_TITLE, PANE_TOP } from '@/components/ui/pane';
-import { LICENSE_KEYS } from '@/lib/licenses';
 import {
   DndContext,
   KeyboardSensor,
@@ -35,7 +34,6 @@ import {
   ListOrdered,
   MonitorPlay,
   MousePointerClick,
-  PackageCheck,
   PanelLeftClose,
   PanelLeftOpen,
   Play,
@@ -45,25 +43,19 @@ import {
   Sparkles,
   Trash2,
   Undo2,
-  X,
 } from 'lucide-react';
-import {
-  MEDIA_TAIL_MAX_S,
-  QUIZ_LICENSES,
-  QUIZ_MAX_TAGS,
-  isQuizLicense,
-  toTag,
-} from '@quiz-dock/contracts';
+import { MEDIA_TAIL_MAX_S } from '@quiz-dock/contracts';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Markdown } from '@/components/markdown';
 import { Textarea } from '@/components/ui/textarea';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { ArchiveQuizDialog } from '@/components/archive-quiz-dialog';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { LanguagePicker } from '@/components/language-picker';
+import { StoreDetailsFields } from '@/components/store-details';
+import { PLACES } from '@/lib/places';
 import { QuizStatusBadge } from '@/components/quiz-status-badge';
 import { MenuItem, MenuSeparator } from '@/components/ui/menu-item';
 import { Popover } from '@/components/ui/popover';
@@ -73,7 +65,6 @@ import { savedQuestionIssues } from '@/lib/question-issues';
 import { slideIssues } from '@quiz-dock/contracts';
 import { validationText } from '../api/error-text';
 import { Input } from '@/components/ui/input';
-import { Select } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { QuestionTypeIcon } from '@/lib/question-type-icon';
 import { type StepPreset, StepTypeModal } from './step-type-modal';
@@ -96,7 +87,7 @@ import { ChromiumNotice } from '@/components/chromium-notice';
 import { SettingsLine } from '@/components/ui/settings-line';
 import { Drawer } from '@/components/ui/drawer';
 import { QuestionForm } from './question-form';
-import { PublicationDialog } from './publication-export';
+import { usePublish } from './use-publish';
 import { QtiExportDialog } from './qti-export';
 import { QuizReadOnly } from './quiz-read-only';
 import { SlideForm } from './slide-form';
@@ -114,17 +105,12 @@ import {
   useQuizzesControllerTransition,
   useQuizzesControllerUpdate,
 } from '../api/generated/quizzes/quizzes';
-import {
-  getStoreControllerListQueryKey,
-  useStoreControllerShare,
-} from '../api/generated/store/store';
 import { useGameControllerMine } from '../api/generated/games/games';
 import { useQuestionsControllerRemove } from '../api/generated/questions/questions';
-import { appConfig, getDemo } from '../config';
+import { appConfig } from '../config';
 import { editorRoute } from '../router';
 import { ImportReportNotice } from './import-report';
 import { LoadFailed, PageLoading } from '@/components/ui/loading';
-import { CheckboxField } from '@/components/ui/checkbox-field';
 import { clearDraft, formDraftKey } from '@/lib/draft-store';
 import { StaleNotice } from '@/components/ui/stale-notice';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -275,11 +261,12 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
     dialog: launchDialog,
   } = useLaunchSession();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const publish = usePublish(quiz);
+  const places = PLACES.filter((place) => publish.live[place]).map((place) =>
+    t(`publish.place.${place}`),
+  );
   // The ⋯ menu's actions that ask first: their dialogs outlive the menu.
-  const [publishing, setPublishing] = useState(false);
   const [exportingQti, setExportingQti] = useState(false);
-  const [sharing, setSharing] = useState(false);
-  const [shareNote, setShareNote] = useState<string | null>(null);
   // Deleting an item of the sequence asks first (a question takes its stats history with it).
   const [pendingDelete, setPendingDelete] = useState<QuizItem | null>(null);
   // Portable bundle (zip: quiz.json + media/) — the same file the Quiz Store shares.
@@ -359,11 +346,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
     });
 
   const setFeedbackEnabled = (feedbackEnabled: boolean) => saveSettings({ feedbackEnabled });
-  const setLicense = (license: (typeof QUIZ_LICENSES)[number] | null) => saveSettings({ license });
   const setLanguage = (language: string) => saveSettings({ language });
-  const setShared = (shared: boolean) => saveSettings({ shared });
-  const setSoloListed = (soloListed: boolean) => saveSettings({ soloListed });
-  const setTags = (tags: string[]) => saveSettings({ tags });
   const setMediaTailS = (mediaTailS: number) => saveSettings({ mediaTailS });
   const setTheme = (theme: { builtin?: string; id?: string } | null) =>
     saveSettings({ theme: theme as UpdateQuizDto['theme'] });
@@ -645,6 +628,12 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <RunningLobbies quizId={quiz.id} />
+            {quiz.status === 'ready' ? (
+              <Button type="button" size="sm" variant="outline" onClick={publish.open}>
+                <Share2 className="size-4" />
+                {t('publish.open')}
+              </Button>
+            ) : null}
             <MainAction
               quiz={quiz}
               busy={transition.isPending}
@@ -703,27 +692,6 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
                     <FileOutput className="size-4" />
                     {t('qtiExport.open')}
                   </MenuItem>
-                  <MenuItem
-                    onClick={() => {
-                      close();
-                      setPublishing(true);
-                    }}
-                  >
-                    <PackageCheck className="size-4" />
-                    {t('publication.open')}
-                  </MenuItem>
-                  {/* A demo catalogue is read-only. */}
-                  {quiz.status === 'ready' && !getDemo() ? (
-                    <MenuItem
-                      onClick={() => {
-                        close();
-                        setSharing(true);
-                      }}
-                    >
-                      <Share2 className="size-4" />
-                      {t('store:share')}
-                    </MenuItem>
-                  ) : null}
                   {quiz.status !== 'archived' ? (
                     <MenuItem
                       disabled={transition.isPending}
@@ -752,7 +720,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
             </Popover>
           </div>
         </div>
-        {shareNote ? <p className="text-muted-foreground text-sm">{shareNote}</p> : null}
+        {publish.status}
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <div className="flex min-w-64 flex-1 flex-col">
             {/* Du texte, rien d'autre : une description qui accepte du format
@@ -871,73 +839,47 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
                 title: t('settings.sharingLegend'),
                 description: t('settings.sharingDescription'),
                 value: [
-                  quiz.shared ? t('settings.sharedOn') : t('settings.sharedOff'),
-                  ...(quiz.soloListed ? [t('settings.soloListedOn')] : []),
+                  quiz.shared
+                    ? t('settings.sharedOn')
+                    : places.length > 0
+                      ? null
+                      : t('settings.sharedOff'),
+                  quiz.soloListed ? t('settings.soloListedOn') : null,
+                  publish.live.local || publish.live.community ? t('settings.storeOn') : null,
                   quiz.license
                     ? t('settings.sharingSummary', {
                         license: licenseName(quiz.license),
                         count: quiz.tags.length,
                       })
                     : t('settings.noLicense'),
-                ].join(' · '),
-                content: (
+                ]
+                  .filter(Boolean)
+                  .join(' · '),
+                content: (close) => (
                   <>
-                    {/* Private by default: the other hosts see nothing of it until it is shared. */}
-                    <CheckboxField
-                      className="mb-2"
-                      checked={quiz.shared}
-                      disabled={update.isPending}
-                      onChange={(shared) => void setShared(shared)}
-                      label={t('settings.sharedLabel')}
-                      hint={t('settings.sharedHelp')}
-                    />
-                    {/* Offered on the home page to play alone, where the instance lists such quizzes. */}
-                    {appConfig.soloListing || quiz.soloListed ? (
-                      <CheckboxField
-                        className="mb-2"
-                        checked={quiz.soloListed}
-                        disabled={update.isPending}
-                        onChange={(soloListed) => void setSoloListed(soloListed)}
-                        label={t('settings.soloListedLabel')}
-                        hint={t('settings.soloListedHelp')}
-                      />
-                    ) : null}
-                    <div className="flex flex-col items-start gap-3">
-                      <label
-                        className="flex flex-wrap items-center gap-2 text-[1em]"
-                        title={t('settings.licenseHelp')}
+                    <p className="text-[1em]">
+                      {places.length > 0 ? places.join(' · ') : t('settings.sharedOff')}
+                    </p>
+                    {quiz.status === 'ready' || places.length > 0 ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="self-start"
+                        onClick={() => {
+                          close();
+                          publish.open();
+                        }}
                       >
-                        <span className="font-medium">{t('settings.licenseLabel')}</span>
-                        <Select
-                          className="h-8 w-auto"
-                          value={quiz.license ?? ''}
-                          disabled={update.isPending}
-                          onChange={(e) => {
-                            const value = e.target.value;
-                            if (value === '' || isQuizLicense(value))
-                              void setLicense(value || null);
-                          }}
-                        >
-                          <option value="">{t('settings.noLicense')}</option>
-                          {QUIZ_LICENSES.map((license) => (
-                            <option key={license} value={license}>
-                              {t(`settings.license.${LICENSE_KEYS[license]}`)}
-                            </option>
-                          ))}
-                          {/* An imported quiz may carry a licence no longer offered: shown, not lost. */}
-                          {quiz.license && !isQuizLicense(quiz.license) ? (
-                            <option value={quiz.license} disabled>
-                              {quiz.license}
-                            </option>
-                          ) : null}
-                        </Select>
-                      </label>
-                      <TagsField
-                        value={quiz.tags}
-                        disabled={update.isPending}
-                        onSave={(tags) => void setTags(tags)}
-                      />
-                    </div>
+                        <Share2 className="size-4" />
+                        {t('publish.open')}
+                      </Button>
+                    ) : null}
+                    <StoreDetailsFields
+                      value={quiz}
+                      disabled={update.isPending}
+                      onChange={(details) => void saveSettings(details)}
+                    />
                   </>
                 ),
               },
@@ -1201,15 +1143,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
       {exportingQti ? (
         <QtiExportDialog quizId={quiz.id} onClose={() => setExportingQti(false)} />
       ) : null}
-      {publishing ? (
-        <PublicationDialog quizId={quiz.id} onClose={() => setPublishing(false)} />
-      ) : null}
-      <ShareTemplateDialog
-        quizId={quiz.id}
-        open={sharing}
-        onClose={() => setSharing(false)}
-        onDone={setShareNote}
-      />
+      {publish.dialogs}
       <ConfirmDialog
         open={confirmDelete}
         destructive
@@ -1644,49 +1578,6 @@ function RunningLobbies({ quizId }: { quizId: string }) {
   );
 }
 
-/**
- * Shares a `ready` quiz as a template in this instance's catalogue (#39): a
- * copy leaves, the original is never touched by what others do with theirs.
- * The confirmation says exactly that, because "share" is the word people read
- * as "give access to mine".
- */
-function ShareTemplateDialog({
-  quizId,
-  open,
-  onClose,
-  onDone,
-}: {
-  quizId: string;
-  open: boolean;
-  onClose: () => void;
-  /** What happened, said under the header (shared, or why not). */
-  onDone: (note: string) => void;
-}) {
-  const { t } = useTranslation(['store', 'common']);
-  const queryClient = useQueryClient();
-  const share = useStoreControllerShare();
-  const onShare = async () => {
-    onClose();
-    try {
-      const { data } = await share.mutateAsync({ data: { quizId } });
-      await queryClient.invalidateQueries({ queryKey: getStoreControllerListQueryKey() });
-      onDone(t('shared', { n: data.revision }));
-    } catch (e) {
-      onDone(apiErrorText(e, t('shareFailed')));
-    }
-  };
-  return (
-    <ConfirmDialog
-      open={open}
-      title={t('shareConfirm.title')}
-      description={t('shareConfirm.description')}
-      confirmLabel={t('share')}
-      onCancel={onClose}
-      onConfirm={() => void onShare()}
-    />
-  );
-}
-
 /** Where the quiz frame's own save is: saving, or saved (nothing shown before the first edit). */
 function FrameSaveState({ state }: { state: 'idle' | 'saving' | 'saved' }) {
   const { t } = useTranslation('editor');
@@ -1744,67 +1635,5 @@ function MediaTailField({
       />
       <span className="text-muted-foreground">{t('settings.seconds')}</span>
     </label>
-  );
-}
-
-/**
- * The quiz's tags, as chips: Enter or a comma adds what was typed, turned into
- * a tag ("Pop Culture" → pop-culture); Backspace in the empty field removes the
- * last one. Saved as soon as the list changes.
- */
-function TagsField({
-  value,
-  disabled,
-  onSave,
-}: {
-  value: string[];
-  disabled: boolean;
-  onSave: (tags: string[]) => void;
-}) {
-  const { t } = useTranslation('editor');
-  const [draft, setDraft] = useState('');
-  const full = value.length >= QUIZ_MAX_TAGS;
-  const add = () => {
-    const tag = toTag(draft);
-    setDraft('');
-    if (tag && !value.includes(tag) && !full) onSave([...value, tag]);
-  };
-  return (
-    <div className="flex flex-wrap items-center gap-2 text-[1em]" title={t('settings.tagsHelp')}>
-      <span className="font-medium">{t('settings.tagsLabel')}</span>
-      {value.map((tag) => (
-        <Badge key={tag} variant="muted" className="gap-1 pr-1">
-          {tag}
-          <button
-            type="button"
-            className="hover:text-foreground rounded-sm"
-            aria-label={t('settings.removeTag', { tag })}
-            disabled={disabled}
-            onClick={() => onSave(value.filter((it) => it !== tag))}
-          >
-            <X className="size-3" />
-          </button>
-        </Badge>
-      ))}
-      {full ? null : (
-        <Input
-          className="h-8 w-40"
-          aria-label={t('settings.tagsLabel')}
-          placeholder={t('settings.tagsPlaceholder')}
-          value={draft}
-          disabled={disabled}
-          onChange={(e) => setDraft(e.target.value)}
-          onBlur={add}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ',') {
-              e.preventDefault();
-              add();
-            } else if (e.key === 'Backspace' && draft === '' && value.length > 0) {
-              onSave(value.slice(0, -1));
-            }
-          }}
-        />
-      )}
-    </div>
   );
 }

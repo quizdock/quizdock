@@ -51,8 +51,6 @@
     "tagsHelp": "Až 5 klíčových slov, podle kterých se kvíz najde mezi šablonami. Štítek přidáte klávesou Enter.",
     "removeTag": "Odebrat štítek {{tag}}",
     "saveError": "Změnu se nepodařilo uložit.",
-    "sharedLabel": "Sdílet s ostatními moderátory instance",
-    "sharedHelp": "Uvidí ho mezi svými kvízy, jen pro čtení: mohou ho spustit bez ukládání výsledků nebo si z něj vytvořit vlastní kopii. Bez zaškrtnutí zůstane jen váš.",
     "sharedOn": "Sdílený",
     "sharedOff": "Soukromý",
     "saving": "Ukládání…",
@@ -731,43 +729,6 @@
     "players_many": "{{count}} účastníka",
     "players_other": "{{count}} účastníků",
     "liveEditsHint": "Úpravy rozvržení a prezentace (pozadí, kontrast, vysvětlení, snímky) se do místností, které kvíz hrají, dostanou při jejich dalším kroku; otázky a odpovědi zůstávají tak, jak byly spuštěny."
-  },
-  "publication": {
-    "open": "Exportovat pro publikaci",
-    "title": "Exportovat pro publikaci",
-    "description": "Zkontroluje kvíz podle toho, co komunitní katalog přijímá, a stáhne soubor k nahrání do vašeho repozitáře quizdock-store-collection.",
-    "download": "Stáhnout",
-    "checking": "Kontrola kvízu…",
-    "failed": "Export se nepodařilo připravit.",
-    "check": {
-      "ready": "Kvíz je připravený",
-      "notReady": "Kvíz není připravený",
-      "language": "Jazyk: {{language}}",
-      "license": "Licence: {{license}}",
-      "noLicense": "Bez licence",
-      "tags": "Štítky: {{tags}}",
-      "noTags": "Bez štítků",
-      "size": "Velikost: {{size}} z {{max}}",
-      "uncredited_one": "{{count}} médium bez uvedeného zdroje",
-      "uncredited_few": "{{count}} média bez uvedeného zdroje",
-      "uncredited_many": "{{count}} média bez uvedeného zdroje",
-      "uncredited_other": "{{count}} médií bez uvedeného zdroje",
-      "credited": "Každé médium má uvedený zdroj"
-    },
-    "fix": {
-      "ready": "Nejdřív kvíz označte jako připravený (Publikovat).",
-      "settings": "Nastavte to v nastavení kvízu v části Jazyk a sdílení.",
-      "size": "Odlehčete nebo odeberte nejtěžší média:",
-      "credit": "Za práva ke každému obrázku, audiu a videu, které publikujete, odpovídáte vy. Uveďte jejich zdroj ve své knihovně médií (autor, licence, odkud pochází)."
-    },
-    "kind": {
-      "image": "Obrázek",
-      "video": "Video",
-      "audio": "Audio"
-    },
-    "slugLabel": "Krátký název",
-    "slugHelp": "Podle něj katalog pozná tento kvíz ve vašem repozitáři. Soubor: {{file}}",
-    "slugChanged": "Změnou z „{{previous}}“ vznikne pro katalog nový kvíz: smažte starý soubor ze svého repozitáře."
   },
   "readOnly": {
     "notice": "Kvíz uživatele {{owner}}: můžete ho prohlížet, ale ne upravovat.",
