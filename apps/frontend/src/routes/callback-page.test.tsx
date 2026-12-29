@@ -13,9 +13,9 @@ describe('CallbackPage', () => {
     mockApi([]);
     // No code in the address: the exchange fails at once.
     renderApp('/auth/callback', 'oidc');
-    expect(await screen.findByText('La connexion n’a pas abouti')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Réessayer' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Retour à l’accueil' })).toHaveAttribute('href', '/');
+    expect(await screen.findByText("Sign-in didn't go through")).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/');
   });
 
   it('a silent attempt the provider declines ends on the sign-in button, no exchange', async () => {
@@ -49,6 +49,6 @@ describe('CallbackPage', () => {
     sessionStorage.setItem('live.silentLoginState', 's3');
     window.history.replaceState(null, '', '/auth/callback?error=server_error&state=s3');
     renderApp('/auth/callback', 'oidc');
-    expect(await screen.findByText('La connexion n’a pas abouti')).toBeInTheDocument();
+    expect(await screen.findByText("Sign-in didn't go through")).toBeInTheDocument();
   });
 });

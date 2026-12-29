@@ -2,7 +2,7 @@ import { GameState } from '@quiz-dock/contracts';
 import { screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GameView } from '../game/use-game-session';
-import live from '../i18n/locales/fr/live.json';
+import live from '../i18n/locales/en/live.json';
 import { renderApp } from '../test/harness';
 import { interactionOf, revealed } from '../test/live';
 

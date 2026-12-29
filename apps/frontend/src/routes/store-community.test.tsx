@@ -117,12 +117,12 @@ describe('the store with the community store, and the community preview', () => 
     fireEvent.click(screen.getByRole('link', { name: /Ports/ }));
     expect((await screen.findAllByText('Port?')).length).toBeGreaterThan(0);
     expect(screen.getByRole('link', { name: /Source/ })).toHaveAttribute('href', entry.source);
-    expect(screen.getByRole('link', { name: 'Signaler un problème' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Report a problem' })).toHaveAttribute(
       'href',
       entry.reportUrl,
     );
     expect(screen.getByRole('button', { name: 'Projection' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Téléphone/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Phone/ })).toBeInTheDocument();
   });
   it('lists a quiz without a date after the dated ones', async () => {
     const undated = { ...entry, key: 'b'.repeat(64), title: 'Atlas', updatedAt: null };
@@ -232,9 +232,9 @@ describe('the store with the community store, and the community preview', () => 
     expect(screen.getAllByText(shown('store:origin.here')).length).toBeGreaterThan(0);
     // A local quiz is copied, a community one downloaded, its size said.
     expect(
-      screen.getByRole('button', { name: shownLike('store:downloadCopy', { size: '901 ko' }) }),
+      screen.getByRole('button', { name: shownLike('store:downloadCopy', { size: '901 kB' }) }),
     ).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: /Créer un quiz/ })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /Create a quiz/ })).toHaveLength(1);
     fireEvent.click(
       screen.getByRole('button', { name: shownLike('store:origin.community', { count: 2 }) }),
     );

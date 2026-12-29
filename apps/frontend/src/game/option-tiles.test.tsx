@@ -51,7 +51,7 @@ describe('a 50:50 out', () => {
   ] as const)('%s: a struck answer is crossed out, said so and not picked', (_, Grid) => {
     const onPick = vi.fn();
     render(<Grid options={options(4)} onPick={onPick} struckIds={['o1', 'o2']} />);
-    const struck = screen.getByRole('button', { name: 'Answer 1 (rayée)' });
+    const struck = screen.getByRole('button', { name: 'Answer 1 (struck)' });
     expect(struck).toHaveAttribute('aria-disabled', 'true');
     expect(struck).toHaveAttribute('data-struck');
     fireEvent.click(struck);

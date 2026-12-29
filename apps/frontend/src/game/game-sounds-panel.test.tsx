@@ -69,28 +69,28 @@ describe("the room's sound controls (#93)", () => {
         <GameSoundsControls sounds={SOUNDS} onChange={onChange} />
       </QueryClientProvider>,
     );
-    const track = screen.getByRole('combobox', { name: 'Fichier audio' });
+    const track = screen.getByRole('combobox', { name: 'Audio file' });
     // Only the built-in choice and the way to the library: no list of every file.
     expect(screen.queryByRole('option', { name: 'My jingle' })).toBeNull();
     fireEvent.change(track, { target: { value: 'library' } });
     // The editor's picker: upload a sound, or take one of *My sounds* (and the instance's).
-    expect(await screen.findByText('Ajouter un audio')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Mes audios/ })).toBeInTheDocument();
+    expect(await screen.findByText('Add audio')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /My audio/ })).toBeInTheDocument();
     fireEvent.change(track, { target: { value: '' } });
     expect(onChange).toHaveBeenCalledWith({ music: { preset: 'answers', soundId: '' } });
 
-    fireEvent.click(screen.getByRole('switch', { name: 'Un effet à chaque réponse' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'An effect at each answer' }));
     expect(onChange).toHaveBeenCalledWith({ tick: false });
-    fireEvent.change(screen.getByRole('slider', { name: 'Effets' }), { target: { value: '30' } });
+    fireEvent.change(screen.getByRole('slider', { name: 'Effects' }), { target: { value: '30' } });
     expect(onChange).toHaveBeenCalledWith({ sfxLevel: 0.3 });
     // Every effect can be heard here first, the room does not hear it.
-    for (const name of ['Début de question', 'Réponse reçue', 'Compte à rebours', 'Fin du temps']) {
+    for (const name of ['Question start', 'Answer received', 'Countdown', "Time's up"]) {
       expect(
-        screen.getByRole('button', { name: `Écouter « ${name} » (ici seulement)` }),
+        screen.getByRole('button', { name: `Hear “${name}” (here only)` }),
       ).toBeInTheDocument();
     }
     // Each channel of the room has its own mute.
-    fireEvent.click(screen.getByRole('button', { name: 'Couper Musique pour le salon' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mute Music for the lobby' }));
     expect(onChange).toHaveBeenCalledWith({ musicMuted: true });
   });
 
@@ -106,19 +106,19 @@ describe("the room's sound controls (#93)", () => {
       </QueryClientProvider>,
     );
     expect(
-      screen.getByRole('switch', { name: 'Un effet quand un 50:50 barre ses réponses' }),
+      screen.getByRole('switch', { name: 'An effect as each 50:50 strikes its answers' }),
     ).not.toBeChecked();
-    const hint = screen.getByRole('combobox', { name: 'Un effet à l’arrivée de chaque indice' });
-    expect(hint).toHaveDisplayValue('Deux notes montantes');
+    const hint = screen.getByRole('combobox', { name: 'An effect as each hint comes' });
+    expect(hint).toHaveDisplayValue('Two rising notes');
     fireEvent.change(hint, { target: { value: 'synth:sparkle' } });
     expect(onChange).toHaveBeenCalledWith({ hintId: '' });
     expect(onChange).toHaveBeenCalledWith({ hintSynth: 'sparkle' });
     expect(
-      screen.getByRole('combobox', { name: 'Un effet quand un 50:50 barre ses réponses' }),
-    ).toHaveDisplayValue('Deux traits');
-    for (const name of ['Indice', '50:50']) {
+      screen.getByRole('combobox', { name: 'An effect as each 50:50 strikes its answers' }),
+    ).toHaveDisplayValue('Two strokes');
+    for (const name of ['Hint', '50:50']) {
       expect(
-        screen.getByRole('button', { name: `Écouter « ${name} » (ici seulement)` }),
+        screen.getByRole('button', { name: `Hear “${name}” (here only)` }),
       ).toBeInTheDocument();
     }
   });
@@ -146,10 +146,10 @@ describe("the room's sound controls (#93)", () => {
         />
       </QueryClientProvider>,
     );
-    const track = screen.getByRole('combobox', { name: 'Fichier audio' });
+    const track = screen.getByRole('combobox', { name: 'Audio file' });
     expect(track).toHaveValue('library');
     // The preset's own slot; the Answers row of *Customize* shows the same sound.
-    fireEvent.click((await screen.findAllByRole('button', { name: /Retirer/ }))[0]);
+    fireEvent.click((await screen.findAllByRole('button', { name: /Remove/ }))[0]);
     expect(onChange).toHaveBeenCalledWith({ music: { preset: 'answers', soundId: '' } });
   });
 
@@ -160,11 +160,11 @@ describe("the room's sound controls (#93)", () => {
         <GameSoundsControls sounds={SOUNDS} onChange={onChange} part="audio" />
       </QueryClientProvider>,
     );
-    const who = screen.getByRole('combobox', { name: 'Qui entend l’audio' });
+    const who = screen.getByRole('combobox', { name: 'Who hears the audio' });
     expect(who).toHaveValue('projection_remote');
     fireEvent.change(who, { target: { value: 'everyone' } });
     expect(onChange).toHaveBeenCalledWith({ audioTarget: 'everyone' });
-    const level = screen.getByRole('combobox', { name: 'Niveau sonore' });
+    const level = screen.getByRole('combobox', { name: 'Sound level' });
     expect(level).toHaveValue('-16');
     fireEvent.change(level, { target: { value: '-23' } });
     expect(onChange).toHaveBeenCalledWith({ loudnessTargetLufs: -23 });
@@ -181,7 +181,7 @@ describe("the room's sound controls (#93)", () => {
         <GameSoundsControls sounds={SOUNDS} onChange={onChange} />
       </QueryClientProvider>,
     );
-    const preset = screen.getByRole('combobox', { name: 'Quand elle joue' });
+    const preset = screen.getByRole('combobox', { name: 'When it plays' });
     expect(preset).toHaveValue('answers');
     fireEvent.change(preset, { target: { value: 'allGame' } });
     expect(onChange).toHaveBeenCalledWith({ music: { preset: 'allGame' } });
@@ -198,10 +198,10 @@ describe("the room's sound controls (#93)", () => {
         <RoomSoundsButton sounds={{ ...SOUNDS, muted: true }} onChange={onChange} />
       </QueryClientProvider>,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Salon muet' }));
-    fireEvent.click(screen.getByRole('switch', { name: 'Audio de la projection' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Lobby muted' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Projection audio' }));
     expect(onChange).toHaveBeenCalledWith({ muted: false });
-    fireEvent.click(screen.getByRole('button', { name: /Couper Médias/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Mute Media/ }));
     expect(onChange).toHaveBeenCalledWith({ mediaMuted: true });
   });
 });

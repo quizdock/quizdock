@@ -24,7 +24,7 @@ const offer = (count: number) =>
     },
   ]);
 const cards = async () =>
-  within(await screen.findByRole('region', { name: 'Jouer seul' })).getAllByRole('link');
+  within(await screen.findByRole('region', { name: 'Play alone' })).getAllByRole('link');
 
 describe('SoloQuizzes', () => {
   afterEach(() => vi.unstubAllGlobals());

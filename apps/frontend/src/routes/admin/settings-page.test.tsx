@@ -97,48 +97,48 @@ describe('SettingsPage', () => {
   it('shows each setting in the units of the administration, where it comes from, why it is read-only', async () => {
     renderPage();
     const reading = (
-      await screen.findByRole('heading', { name: 'Temps de lecture avant le chrono' })
+      await screen.findByRole('heading', { name: 'Reading time before the timer' })
     ).closest('div')!.parentElement!;
-    expect(within(reading).getByText('1,5 s')).toBeInTheDocument();
-    expect(within(reading).getByText('Depuis .env')).toBeInTheDocument();
-    expect(within(reading).getByText('Lecture seule (ADMIN_WEB_SCOPE=read)')).toBeInTheDocument();
+    expect(within(reading).getByText('1.5 s')).toBeInTheDocument();
+    expect(within(reading).getByText('From .env')).toBeInTheDocument();
+    expect(within(reading).getByText('Read only (ADMIN_WEB_SCOPE=read)')).toBeInTheDocument();
     const auth = screen
-      .getByRole('heading', { name: 'Mode d’authentification' })
+      .getByRole('heading', { name: 'Authentication mode' })
       .closest('div')!.parentElement!;
-    expect(within(auth).getByText('Critique : jamais depuis le web')).toBeInTheDocument();
+    expect(within(auth).getByText('Critical: never from the web')).toBeInTheDocument();
     // A secret: whether it is set, never its value.
     const token = screen
-      .getByRole('heading', { name: /ADMIN_TOKEN|jeton/i })
+      .getByRole('heading', { name: /ADMIN_TOKEN|token/i })
       .closest('div')!.parentElement!;
-    expect(within(token).getAllByText('Non défini').length).toBeGreaterThan(0);
+    expect(within(token).getAllByText('Not set').length).toBeGreaterThan(0);
     // A problem found at start, and the help from the registry.
-    expect(screen.getByText(/Hors de ce qu’il accepte/)).toBeInTheDocument();
+    expect(screen.getByText(/Outside what it accepts/)).toBeInTheDocument();
     expect(screen.getAllByText(/Reading window shown before/).length).toBeGreaterThan(0);
-    expect(screen.getByText('900 Mo')).toBeInTheDocument();
+    expect(screen.getByText('900 MB')).toBeInTheDocument();
   });
 
   it('searches and filters', async () => {
     renderPage();
-    await screen.findByRole('heading', { name: 'Temps de lecture avant le chrono' });
-    fireEvent.change(screen.getByPlaceholderText('Chercher un réglage'), {
+    await screen.findByRole('heading', { name: 'Reading time before the timer' });
+    fireEvent.change(screen.getByPlaceholderText('Search a setting'), {
       target: { value: 'chrono' },
     });
-    expect(screen.queryByRole('heading', { name: 'Mode d’authentification' })).toBeNull();
-    fireEvent.change(screen.getByPlaceholderText('Chercher un réglage'), { target: { value: '' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Avec un problème' }));
-    expect(screen.queryByRole('heading', { name: 'Temps de lecture avant le chrono' })).toBeNull();
-    expect(screen.getByText('900 Mo')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Authentication mode' })).toBeNull();
+    fireEvent.change(screen.getByPlaceholderText('Search a setting'), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'With a problem' }));
+    expect(screen.queryByRole('heading', { name: 'Reading time before the timer' })).toBeNull();
+    expect(screen.getByText('900 MB')).toBeInTheDocument();
   });
 
   it('the table lists every variable with its value, source and default; the chosen one below', async () => {
     renderPage();
-    await screen.findByRole('heading', { name: 'Temps de lecture avant le chrono' });
-    fireEvent.click(screen.getByRole('button', { name: 'Tableau' }));
+    await screen.findByRole('heading', { name: 'Reading time before the timer' });
+    fireEvent.click(screen.getByRole('button', { name: 'Table' }));
     const table = screen.getAllByRole('table')[0];
     expect(within(table).getByText('AUTH_MODE')).toBeInTheDocument();
     fireEvent.click(within(table).getByText('AUTH_MODE'));
-    expect(await screen.findByText('Jamais modifié depuis l’administration.')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Mode d’authentification' })).toBeInTheDocument();
+    expect(await screen.findByText('Never changed from the administration.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Authentication mode' })).toBeInTheDocument();
     // The variables outside the application, read-only.
     expect(screen.getByText('HTTP_PORT')).toBeInTheDocument();
   });

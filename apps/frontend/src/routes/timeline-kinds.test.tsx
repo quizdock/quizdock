@@ -35,18 +35,18 @@ describe('a step’s timeline draws each element as its kind says', () => {
   it('what shows or happens is drawn light, a media that plays in full', () => {
     render(<StepTimeline model={full()} />);
     const light = [
-      'Image, toute la durée',
-      /^Révélation progressive/,
-      /^Indice, à partir de/,
-      /^50:50, à partir de/,
-      /^Explication/,
+      'Picture, the whole time',
+      /^Progressive reveal/,
+      /^Hint, from/,
+      /^50:50, from/,
+      /^(Answer explanation|Explanation)/,
     ];
     for (const name of light) {
       expect(shape(name), String(name)).toHaveClass('text-foreground');
       expect(shape(name).style.boxShadow, String(name)).toContain('inset');
     }
-    expect(shape('Son, 30 s')).toHaveClass('text-background');
-    expect(shape('Son, 30 s').style.boxShadow).toBe('');
+    expect(shape('Sound, 30 s')).toHaveClass('text-background');
+    expect(shape('Sound, 30 s').style.boxShadow).toBe('');
   });
 
   it('a video plays: drawn in full, with or without its sound said', () => {
@@ -59,29 +59,29 @@ describe('a step’s timeline draws each element as its kind says', () => {
         tailS: 1,
       });
     const loud = render(<StepTimeline model={video(true)} />);
-    expect(shape('Vidéo, 12 s, avec son')).toHaveClass('text-background');
+    expect(shape('Video, 12 s, with its sound')).toHaveClass('text-background');
     loud.unmount();
     render(<StepTimeline model={video(false)} />);
-    expect(shape('Vidéo, 12 s, sans son')).toBeInTheDocument();
+    expect(shape('Video, 12 s, without sound')).toBeInTheDocument();
   });
 
   it('the reveal comes in along its length, in the picture’s colour; no other kind does', () => {
     render(<StepTimeline model={full()} />);
-    const reveal = shape(/^Révélation progressive/).style.background;
+    const reveal = shape(/^Progressive reveal/).style.background;
     expect(reveal).toContain('linear-gradient(90deg');
     expect(reveal).toContain('--timeline-visual');
     expect(reveal).not.toContain('--timeline-audio');
-    expect(shape('Image, toute la durée').style.background).not.toContain('90deg');
-    expect(shape('Son, 30 s').style.background).toBe('var(--timeline-audio)');
+    expect(shape('Picture, the whole time').style.background).not.toContain('90deg');
+    expect(shape('Sound, 30 s').style.background).toBe('var(--timeline-audio)');
   });
 
   it('a sound’s shape says its length, the others their kind’s short name', () => {
     render(<StepTimeline model={full()} />);
-    expect(shape('Son, 30 s').textContent).toBe('30 s');
-    expect(shape('Image, toute la durée').textContent).toBe('Image');
-    expect(shape(/^Indice, à partir de/).textContent).toBe('Indice');
-    expect(shape(/^50:50, à partir de/).textContent).toBe('50:50');
-    expect(shape(/^Révélation progressive/).textContent).toBe('Révélation');
+    expect(shape('Sound, 30 s').textContent).toBe('30 s');
+    expect(shape('Picture, the whole time').textContent).toBe('Picture');
+    expect(shape(/^Hint, from/).textContent).toBe('Hint');
+    expect(shape(/^50:50, from/).textContent).toBe('50:50');
+    expect(shape(/^Progressive reveal/).textContent).toBe('Reveal');
   });
 
   it('the list’s row of a kind set in another’s drawer is the selected one with it', () => {
@@ -89,11 +89,11 @@ describe('a step’s timeline draws each element as its kind says', () => {
     const edit = editing({ selected: 'image', view });
     render(<StepTimeline model={full()} edit={edit} />);
     const row = (name: string) => screen.getByText(name).closest('tr')!;
-    expect(row('Image')).toHaveClass('bg-primary/10');
+    expect(row('Picture')).toHaveClass('bg-primary/10');
     // The reveal is its picture's: its row reads selected with the picture's drawer open.
-    expect(row('Révélation progressive')).toHaveClass('bg-primary/10');
-    expect(row('Indice')).not.toHaveClass('bg-primary/10');
-    fireEvent.click(row('Indice'));
+    expect(row('Progressive reveal')).toHaveClass('bg-primary/10');
+    expect(row('Hint')).not.toHaveClass('bg-primary/10');
+    fireEvent.click(row('Hint'));
     expect(edit.onSelect).toHaveBeenCalledWith('hint');
   });
 });

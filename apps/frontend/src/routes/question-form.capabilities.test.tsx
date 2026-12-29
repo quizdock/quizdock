@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import fr from '../i18n/locales/fr/editor.json';
+import en from '../i18n/locales/en/editor.json';
 import { changeType, mockApi } from '../test/harness';
 import { QuestionForm } from './question-form';
 
@@ -57,8 +57,8 @@ const draft = (over: Record<string, unknown> = {}) =>
     }),
   );
 const openAdd = () => {
-  fireEvent.click(screen.getByRole('button', { name: 'Ajouter un élément' }));
-  return within(screen.getByRole('dialog', { name: 'Ajouter un élément' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Add an element' }));
+  return within(screen.getByRole('dialog', { name: 'Add an element' }));
 };
 const HINT = {
   text: 'Regardez bien',
@@ -68,12 +68,12 @@ const HINT = {
   afterS: 15,
   penaltyPct: 20,
 };
-const RESET = /^Revenir aux valeurs par défaut/;
+const RESET = /^Back to the defaults/;
 /** The hint's shape on the timeline: 15 s after the answers open, the reading before them. */
-const HINT_SHAPE = { name: 'Indice, à partir de 18 s' };
+const HINT_SHAPE = { name: 'Hint, from 18 s' };
 
 /** In columns, the timeline's Clear stands on the preview's head, beside Add. */
-const clearButton = () => screen.getByRole('button', { name: 'Vider la timeline' });
+const clearButton = () => screen.getByRole('button', { name: 'Clear the timeline' });
 
 describe('QuestionForm — what the type offers', () => {
   afterEach(() => {
@@ -85,32 +85,32 @@ describe('QuestionForm — what the type offers', () => {
     mockApi([]);
     renderForm();
     changeType('text_input');
-    const accepted = screen.getByText('Réponses acceptées').closest('fieldset')!;
+    const accepted = screen.getByText('Accepted answers').closest('fieldset')!;
     expect(within(accepted).getAllByRole('textbox')).toHaveLength(1);
     changeType('numeric');
-    expect(screen.queryByText('Réponses acceptées')).toBeNull();
-    expect(screen.getByLabelText('Valeur cible')).toBeInTheDocument();
+    expect(screen.queryByText('Accepted answers')).toBeNull();
+    expect(screen.getByLabelText('Target value')).toBeInTheDocument();
   });
 
   it('a poll has no points to set, and no right answer to tick', () => {
     mockApi([]);
     renderForm();
-    expect(screen.getAllByText(fr.questionForm.pointsLegend).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(en.questionForm.pointsLegend).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('radio').length).toBeGreaterThan(0);
     changeType('poll');
-    expect(screen.queryAllByText(fr.questionForm.pointsLegend)).toHaveLength(0);
+    expect(screen.queryAllByText(en.questionForm.pointsLegend)).toHaveLength(0);
     expect(screen.queryAllByRole('radio')).toHaveLength(0);
-    expect(screen.queryAllByRole('checkbox', { name: 'Correcte' })).toHaveLength(0);
+    expect(screen.queryAllByRole('checkbox', { name: 'Correct' })).toHaveLength(0);
     // Its answers are still written.
-    expect(screen.getByLabelText('choix 1')).toBeInTheDocument();
+    expect(screen.getByLabelText('choice 1')).toBeInTheDocument();
   });
 
   it('true or false has its two answers: none to add; a choice has more to add', () => {
     mockApi([]);
     renderForm();
-    expect(screen.getByRole('button', { name: fr.questionForm.addOption })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: en.questionForm.addOption })).toBeInTheDocument();
     changeType('true_false');
-    expect(screen.queryByRole('button', { name: fr.questionForm.addOption })).toBeNull();
+    expect(screen.queryByRole('button', { name: en.questionForm.addOption })).toBeNull();
     expect(screen.getAllByRole('radio')).toHaveLength(2);
   });
 
@@ -119,7 +119,7 @@ describe('QuestionForm — what the type offers', () => {
     mockApi([]);
     renderForm();
     changeType('poll');
-    expect(screen.queryByText(fr.questionForm.ticksCleared)).toBeNull();
+    expect(screen.queryByText(en.questionForm.ticksCleared)).toBeNull();
   });
 
   it('ticks chosen again under new rules are said, going to a graded type', () => {
@@ -127,7 +127,7 @@ describe('QuestionForm — what the type offers', () => {
     mockApi([]);
     renderForm();
     changeType('multiple_choice');
-    expect(screen.getByText(fr.questionForm.ticksCleared)).toBeInTheDocument();
+    expect(screen.getByText(en.questionForm.ticksCleared)).toBeInTheDocument();
   });
 
   it('several right pictures is the image choice’s setting: leaving the type turns it off', () => {
@@ -135,7 +135,7 @@ describe('QuestionForm — what the type offers', () => {
     renderForm();
     changeType('image_choice');
     const several = () =>
-      screen.getByRole('checkbox', { name: new RegExp(fr.questionForm.multiSelectLabel) });
+      screen.getByRole('checkbox', { name: new RegExp(en.questionForm.multiSelectLabel) });
     fireEvent.click(several());
     expect(several()).toBeChecked();
     changeType('single_choice');
@@ -159,14 +159,12 @@ describe('QuestionForm — its elements, by kind', () => {
     draft({ media: picture });
     withMeta();
     renderForm();
-    fireEvent.click(openAdd().getByRole('button', { name: /^Révélation/ }));
-    expect(screen.getByRole('region', { name: 'Image' })).toBeInTheDocument();
+    fireEvent.click(openAdd().getByRole('button', { name: /^Progressive/ }));
+    expect(screen.getByRole('region', { name: 'Picture' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Progressive reveal: 10 s' })).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Révélation progressive : 10 s' }),
-    ).toBeInTheDocument();
-    expect(
-      within(screen.getByRole('region', { name: 'Image' })).getByRole('checkbox', {
-        name: /^Révélation progressive/,
+      within(screen.getByRole('region', { name: 'Picture' })).getByRole('checkbox', {
+        name: /^Progressive reveal/,
       }),
     ).toBeChecked();
   });
@@ -175,8 +173,8 @@ describe('QuestionForm — its elements, by kind', () => {
     draft({ media: picture, mediaStyle: { revealS: 8 } });
     withMeta();
     renderForm();
-    fireEvent.click(screen.getByRole('button', { name: 'Révélation progressive : 8 s' }));
-    expect(screen.getByRole('region', { name: 'Image' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Progressive reveal: 8 s' }));
+    expect(screen.getByRole('region', { name: 'Picture' })).toBeInTheDocument();
   });
 
   it('an explanation alone leaves the timeline at its type’s defaults: nothing to bring back', () => {
@@ -194,11 +192,13 @@ describe('QuestionForm — its elements, by kind', () => {
     renderForm();
     expect(screen.getByRole('button', HINT_SHAPE)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: RESET }));
-    fireEvent.click(screen.getByRole('button', { name: 'Rétablir' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
     expect(screen.queryByRole('button', HINT_SHAPE)).toBeNull();
     expect(screen.queryByRole('button', { name: RESET })).toBeNull();
     // Its content stays: still on the timeline, still to clear.
-    expect(screen.getByRole('button', { name: /^Explication/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /^(Answer explanation|Explanation)/ }),
+    ).toBeInTheDocument();
     expect(clearButton()).toBeInTheDocument();
   });
 
@@ -207,11 +207,11 @@ describe('QuestionForm — its elements, by kind', () => {
     mockApi([]);
     renderForm();
     fireEvent.click(screen.getByRole('button', HINT_SHAPE));
-    const drawer = within(screen.getByRole('region', { name: 'Indice' }));
-    fireEvent.click(drawer.getByRole('button', { name: fr.timeline.removeElement }));
-    expect(screen.queryByRole('region', { name: 'Indice' })).toBeNull();
+    const drawer = within(screen.getByRole('region', { name: 'Hint' }));
+    fireEvent.click(drawer.getByRole('button', { name: en.timeline.removeElement }));
+    expect(screen.queryByRole('region', { name: 'Hint' })).toBeNull();
     expect(screen.queryByRole('button', HINT_SHAPE)).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Vider la timeline' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Clear the timeline' })).toBeNull();
   });
 
   it('an explanation’s drawer opens to be written: nothing to take away until it is', () => {
@@ -220,19 +220,19 @@ describe('QuestionForm — its elements, by kind', () => {
     draft();
     mockApi([]);
     const first = renderForm();
-    fireEvent.click(openAdd().getByRole('button', { name: /^Explication/ }));
-    const empty = within(inTimeline().getByRole('region', { name: 'Explication' }));
-    expect(empty.queryByRole('button', { name: fr.timeline.removeElement })).toBeNull();
+    fireEvent.click(openAdd().getByRole('button', { name: /^(Answer explanation|Explanation)/ }));
+    const empty = within(inTimeline().getByRole('region', { name: 'Explanation' }));
+    expect(empty.queryByRole('button', { name: en.timeline.removeElement })).toBeNull();
     first.unmount();
     draft({ answerExplanation: 'Parce que.' });
     renderForm();
     // Written, it is on the timeline: its shape opens its drawer.
-    fireEvent.click(screen.getByRole('button', { name: /^Explication, affichée/ }));
-    const written = within(inTimeline().getByRole('region', { name: 'Explication' }));
-    fireEvent.click(written.getByRole('button', { name: fr.timeline.removeElement }));
+    fireEvent.click(screen.getByRole('button', { name: /^Explanation, shown/ }));
+    const written = within(inTimeline().getByRole('region', { name: 'Explanation' }));
+    fireEvent.click(written.getByRole('button', { name: en.timeline.removeElement }));
     // Taken away, its settings go with it.
     expect(document.querySelector('[data-step-drawer]')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Vider la timeline' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Clear the timeline' })).toBeNull();
   });
 
   it('a hint’s drawer does not open without a hint', () => {
@@ -240,11 +240,11 @@ describe('QuestionForm — its elements, by kind', () => {
     mockApi([]);
     renderForm();
     fireEvent.click(screen.getByRole('button', HINT_SHAPE));
-    expect(screen.getByRole('region', { name: 'Indice' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Hint' })).toBeInTheDocument();
     // Cleared while its drawer is open: the drawer goes with it.
     fireEvent.click(clearButton());
-    fireEvent.click(screen.getByRole('button', { name: 'Vider' }));
-    expect(screen.queryByRole('region', { name: 'Indice' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(screen.queryByRole('region', { name: 'Hint' })).toBeNull();
   });
 
   it('clearing the timeline takes the explanation away with the rest', () => {
@@ -252,11 +252,13 @@ describe('QuestionForm — its elements, by kind', () => {
     mockApi([]);
     renderForm();
     expect(screen.getByRole('button', HINT_SHAPE)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Explication/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /^(Answer explanation|Explanation)/ }),
+    ).toBeInTheDocument();
     fireEvent.click(clearButton());
-    fireEvent.click(screen.getByRole('button', { name: 'Vider' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
     expect(screen.queryByRole('button', HINT_SHAPE)).toBeNull();
-    expect(screen.queryByRole('button', { name: /^Explication/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Vider la timeline' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^(Answer explanation|Explanation)/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Clear the timeline' })).toBeNull();
   });
 });

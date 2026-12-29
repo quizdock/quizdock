@@ -2,7 +2,6 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../api/http';
 import en from '../i18n/locales/en/editor.json';
-import i18n from '../i18n';
 
 const { navigate, state } = vi.hoisted(() => ({
   navigate: vi.fn(),
@@ -39,7 +38,6 @@ const show = async (
   report: Record<string, unknown>,
   numberOf = (id: string): number | null => Number(id.slice(1)),
 ) => {
-  await i18n.changeLanguage('en');
   state.value = { importReport: report, importFile: 'geography.zip' };
   const onOpen = vi.fn();
   render(<ImportReportNotice quizId="quiz" numberOf={numberOf} onOpen={onOpen} />);
@@ -49,14 +47,12 @@ const folded = (title: RegExp) => !screen.getByText(title).closest('details')!.o
 
 describe('a quiz bundle whose theme did not come along', () => {
   it('says which theme is used instead, until closed', async () => {
-    await i18n.changeLanguage('en');
     state.value = { importFile: 'quiz.zip', importWarnings: ['theme.fallback'] };
     render(<ImportReportNotice quizId="quiz" numberOf={() => null} onOpen={vi.fn()} />);
     expect(screen.getByRole('alert')).toHaveTextContent(en.importReport.warnings.theme_fallback);
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ state: {}, replace: true }));
     navigate.mockClear();
-    await i18n.changeLanguage('fr');
   });
 
   it('says nothing of a bundle that came in whole', () => {
@@ -71,7 +67,6 @@ describe('a quiz bundle whose theme did not come along', () => {
 describe('the report of a QTI import', () => {
   afterEach(async () => {
     navigate.mockClear();
-    await i18n.changeLanguage('fr');
   });
 
   it('says how many questions came in, from which file, and nothing more when all is well', async () => {
@@ -139,7 +134,6 @@ describe('the report of a QTI import', () => {
 
 describe('a file that could not be imported', () => {
   it('says why, item by item when the server does', async () => {
-    await i18n.changeLanguage('en');
     const onClose = vi.fn();
     const error = new ApiError(400, {
       code: 'import.qti_empty',
@@ -158,6 +152,5 @@ describe('a file that could not be imported', () => {
     render(<ImportRefused error={new Error('x')} fallback="No" onClose={onClose} />);
     expect(screen.getByRole('alert')).toHaveTextContent('No');
     expect(screen.queryByRole('listitem')).toBeNull();
-    await i18n.changeLanguage('fr');
   });
 });

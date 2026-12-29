@@ -63,7 +63,7 @@ describe('ImageChoiceOptions', () => {
     expect(a).toBeTruthy();
     expect(b).toBeTruthy();
     // The author writes the second text meanwhile; then the descriptions arrive, the first last.
-    fireEvent.change(screen.getByLabelText('Texte alternatif de l’image 2'), {
+    fireEvent.change(screen.getByLabelText('Alternative text of picture 2'), {
       target: { value: 'Mine' },
     });
     await act(async () => pending.get(b!)!('From the library B'));

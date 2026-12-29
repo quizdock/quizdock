@@ -63,17 +63,17 @@ describe('HealthPage', () => {
         <HealthPage />
       </QueryClientProvider>,
     );
-    expect(await screen.findByText('2 problèmes à regarder')).toBeInTheDocument();
+    expect(await screen.findByText('2 problems to look at')).toBeInTheDocument();
     expect(screen.getByText('Redis unreachable')).toBeInTheDocument();
-    expect(await screen.findByText('2 appliquées · 1 en attente')).toBeInTheDocument();
+    expect(await screen.findByText('2 applied · 1 pending')).toBeInTheDocument();
     expect(screen.getByText('0003_next')).toBeInTheDocument();
     // A newer release is news, not a problem: the verdict does not count it.
     expect(
       await screen.findByText(shown('admin:health.version.current', { version: '0.12.0' })),
     ).toBeInTheDocument();
-    expect(screen.getByText('0.13.0 disponible depuis le 2 octobre 2026')).toBeInTheDocument();
+    expect(screen.getByText('0.13.0 available since October 2, 2026')).toBeInTheDocument();
     // The notice's content, one click away.
-    fireEvent.click(screen.getByRole('button', { name: 'Voir la mise à jour' }));
+    fireEvent.click(screen.getByRole('button', { name: 'See the update' }));
     expect(screen.getByText('./quizdock upgrade 0.13.0')).toBeInTheDocument();
   });
 });

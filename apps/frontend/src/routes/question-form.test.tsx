@@ -7,6 +7,7 @@ import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 import { QuestionForm } from './question-form';
 import i18next from 'i18next';
 import { contentLang } from '../i18n/content-language';
+import tr from '../i18n/locales/tr/editor.json';
 
 function renderForm(onClose = vi.fn(), quizLanguage?: string) {
   const queryClient = new QueryClient({
@@ -24,12 +25,12 @@ function renderForm(onClose = vi.fn(), quizLanguage?: string) {
 
 /** The question's own settings: the drawer of its timeline's time row. */
 const openTimeSettings = () =>
-  fireEvent.click(screen.getByRole('button', { name: /^Durée minimale/ }));
+  fireEvent.click(screen.getByRole('button', { name: /^Minimum duration/ }));
 
 /** The + of the timeline: its modal, to query within. */
 const openAdd = () => {
-  fireEvent.click(screen.getByRole('button', { name: 'Ajouter un élément' }));
-  return within(screen.getByRole('dialog', { name: 'Ajouter un élément' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Add an element' }));
+  return within(screen.getByRole('dialog', { name: 'Add an element' }));
 };
 
 const lastPost = (fetchMock: ReturnType<typeof mockApi>) => {
@@ -40,7 +41,7 @@ const lastPost = (fetchMock: ReturnType<typeof mockApi>) => {
 };
 
 /** In columns, the timeline's Clear stands on the preview's head, beside Add. */
-const clearButton = () => screen.getByRole('button', { name: 'Vider la timeline' });
+const clearButton = () => screen.getByRole('button', { name: 'Clear the timeline' });
 
 describe('QuestionForm', () => {
   afterEach(() => {
@@ -54,12 +55,12 @@ describe('QuestionForm', () => {
     ]);
     const { onClose } = renderForm();
 
-    setMarkdownField('Énoncé', 'Capitale ?');
-    expect(screen.getByLabelText('choix 1')).toBeInTheDocument();
-    expect(screen.getByLabelText('choix 2')).toBeInTheDocument();
+    setMarkdownField('Question', 'Capitale ?');
+    expect(screen.getByLabelText('choice 1')).toBeInTheDocument();
+    expect(screen.getByLabelText('choice 2')).toBeInTheDocument();
     // marque la 1re option correcte (radio pour single_choice)
     fireEvent.click(screen.getAllByRole('radio')[0]);
-    fireEvent.click(screen.getByText('Ajouter'));
+    fireEvent.click(screen.getByText('Add'));
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     const payload = lastPost(fetchMock);
@@ -78,9 +79,9 @@ describe('QuestionForm', () => {
       { method: 'POST', path: '/quizzes/q1/questions', status: 201, body: {} },
     ]);
     const { onClose } = renderForm();
-    fireEvent.click(screen.getByRole('button', { name: 'Insérer une variable' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Insert a variable' }));
     fireEvent.click(screen.getByRole('button', { name: /\{title\}/ }));
-    fireEvent.click(screen.getByText('Ajouter'));
+    fireEvent.click(screen.getByText('Add'));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(lastPost(fetchMock).prompt).toBe('{title}');
   });
@@ -90,8 +91,8 @@ describe('QuestionForm', () => {
       { method: 'POST', path: '/quizzes/q1/questions', status: 201, body: {} },
     ]);
     const { onClose } = renderForm();
-    setMarkdownField('Énoncé', 'Capitale ?');
-    fireEvent.click(screen.getByText('Ajouter'));
+    setMarkdownField('Question', 'Capitale ?');
+    fireEvent.click(screen.getByText('Add'));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(lastPost(fetchMock).options.every((o: { isCorrect: boolean }) => !o.isCorrect)).toBe(
       true,
@@ -104,13 +105,13 @@ describe('QuestionForm', () => {
     changeType('true_false');
     expect(screen.getAllByRole('radio')[0]).toBeChecked();
     changeType('multiple_choice');
-    for (const box of screen.getAllByRole('checkbox', { name: 'Correcte' })) {
+    for (const box of screen.getAllByRole('checkbox', { name: 'Correct' })) {
       expect(box).not.toBeChecked();
     }
   });
 
   it.each([
-    ['tr', 'Doğru', 'Yanlış'],
+    ['tr', tr.questionForm.trueOption, tr.questionForm.falseOption],
     ['en-GB', 'True', 'False'],
   ])(
     "true or false is written in the quiz's language (%s), not the instance's (#197)",
@@ -127,9 +128,9 @@ describe('QuestionForm', () => {
       await waitFor(() =>
         expect(i18next.hasResourceBundle(contentLang(language)!, 'editor')).toBe(true),
       );
-      setMarkdownField('Énoncé', 'La Terre est ronde ?');
+      setMarkdownField('Question', 'La Terre est ronde ?');
       changeType('true_false');
-      fireEvent.click(screen.getByText('Ajouter'));
+      fireEvent.click(screen.getByText('Add'));
       await waitFor(() => expect(onClose).toHaveBeenCalled());
       expect(lastPost(fetchMock).options.map((o: { text: string }) => o.text)).toEqual([yes, no]);
     },
@@ -139,7 +140,7 @@ describe('QuestionForm', () => {
     mockApi([]);
     renderForm();
     openTimeSettings();
-    const time = screen.getByLabelText('Durée minimale (s)');
+    const time = screen.getByLabelText('Minimum duration (s)');
     fireEvent.change(time, { target: { value: '500' } });
     fireEvent.blur(time);
     expect(time).toHaveValue(240);
@@ -151,14 +152,13 @@ describe('QuestionForm', () => {
       { method: 'POST', path: '/quizzes/q1/questions', status: 201, body: {} },
     ]);
     const { onClose } = renderForm();
-    setMarkdownField('Énoncé', 'Du plus petit au plus grand');
+    setMarkdownField('Question', 'Du plus petit au plus grand');
     changeType('ordering');
-    const place = (i: number) =>
-      screen.getByLabelText(`Place de la réponse ${i} dans le bon ordre`);
+    const place = (i: number) => screen.getByLabelText(`Place of answer ${i} in the right order`);
     expect(place(1)).toHaveValue('0');
     fireEvent.change(place(1), { target: { value: '1' } });
     expect(place(2)).toHaveValue('0');
-    fireEvent.click(screen.getByText('Ajouter'));
+    fireEvent.click(screen.getByText('Add'));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(
       lastPost(fetchMock).options.map((o: { correctOrderIndex: number }) => o.correctOrderIndex),
@@ -170,7 +170,7 @@ describe('QuestionForm', () => {
       { method: 'POST', path: '/quizzes/q1/questions', status: 201, body: {} },
     ]);
     const { onClose } = renderForm();
-    setMarkdownField('Énoncé', 'Quelle capitale ?');
+    setMarkdownField('Question', 'Quelle capitale ?');
     changeType('matching');
     for (const [i, [l, r]] of [
       ['France', 'Paris'],
@@ -180,13 +180,13 @@ describe('QuestionForm', () => {
       setMarkdownField(shown('editor:questionForm.pairRightAriaLabel', { index: i + 1 }), r);
     }
     // Nothing to tick: the pair is the right answer.
-    expect(screen.queryByRole('checkbox', { name: 'Correcte' })).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: 'Correct' })).toBeNull();
     const add = () => screen.getByRole('button', { name: shown('editor:questionForm.addPair') });
     for (let i = 0; i < 4; i += 1) fireEvent.click(add());
     expect(
       screen.getByRole('button', { name: shown('editor:questionForm.addPairMax', { max: 6 }) }),
     ).toBeDisabled();
-    fireEvent.click(screen.getByText('Ajouter'));
+    fireEvent.click(screen.getByText('Add'));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     const sent = lastPost(fetchMock);
     expect(sent).toMatchObject({ type: 'matching', scoring: 'partial', timeLimitS: 45 });
@@ -202,11 +202,11 @@ describe('QuestionForm', () => {
       { method: 'POST', path: '/quizzes/q1/questions', status: 201, body: {} },
     ]);
     const { onClose } = renderForm();
-    setMarkdownField('Énoncé', 'Quelle capitale ?');
+    setMarkdownField('Question', 'Quelle capitale ?');
     changeType('matching');
     setMarkdownField(shown('editor:questionForm.pairLeftAriaLabel', { index: 1 }), 'France');
     changeType('poll');
-    fireEvent.click(screen.getByText('Ajouter'));
+    fireEvent.click(screen.getByText('Add'));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     const sent = lastPost(fetchMock);
     expect(sent.scoring).toBe('standard');
@@ -219,10 +219,10 @@ describe('QuestionForm', () => {
       { method: 'POST', path: '/quizzes/q1/questions', status: 201, body: {} },
     ]);
     const { onClose } = renderForm();
-    setMarkdownField('Énoncé', 'Pi ?');
+    setMarkdownField('Question', 'Pi ?');
     changeType('numeric');
-    expect(screen.getByLabelText('Valeur cible')).toHaveAttribute('step', 'any');
-    fireEvent.click(screen.getByText('Ajouter'));
+    expect(screen.getByLabelText('Target value')).toHaveAttribute('step', 'any');
+    fireEvent.click(screen.getByText('Add'));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(lastPost(fetchMock)).not.toHaveProperty('numericValue');
   });
@@ -230,10 +230,10 @@ describe('QuestionForm', () => {
   it("no text field offers an image to add: a question's picture goes in its Media section", () => {
     renderForm();
     // The explanation is edited in its panel, from the timeline's +.
-    fireEvent.click(openAdd().getByRole('button', { name: /^Explication/ }));
-    for (const label of ['Énoncé', 'Explication (montrée avec la bonne réponse)']) {
+    fireEvent.click(openAdd().getByRole('button', { name: /^(Answer explanation|Explanation)/ }));
+    for (const label of ['Question', 'Answer explanation (shown with the right answer)']) {
       const editor = screen.getByLabelText(label).closest('[data-markdown-editor]') as HTMLElement;
-      expect(within(editor).queryByRole('button', { name: /image/i })).toBeNull();
+      expect(within(editor).queryByRole('button', { name: /picture/i })).toBeNull();
       expect(editor.querySelector('input[type="file"]')).toBeNull();
     }
   });
@@ -254,11 +254,11 @@ describe('QuestionForm', () => {
       { method: 'POST', path: '/quizzes/q1/questions', status: 201, body: {} },
     ]);
     const { onClose } = renderForm();
-    setMarkdownField('Énoncé', `Quelle ville ?\n\n![La tour Eiffel](/api/v1/media/${ID})`);
-    fireEvent.click(await screen.findByRole('button', { name: 'Déplacer dans les médias' }));
+    setMarkdownField('Question', `Quelle ville ?\n\n![La tour Eiffel](/api/v1/media/${ID})`);
+    fireEvent.click(await screen.findByRole('button', { name: 'Move to the media' }));
     // Moved: the suggestion is gone, the description follows the image.
     await waitFor(() =>
-      expect(screen.queryByRole('button', { name: 'Déplacer dans les médias' })).toBeNull(),
+      expect(screen.queryByRole('button', { name: 'Move to the media' })).toBeNull(),
     );
     await waitFor(() =>
       expect(
@@ -268,14 +268,16 @@ describe('QuestionForm', () => {
       ).toBe(true),
     );
     // With a picture, where it sits on the big screen: below the text unless placed elsewhere.
-    fireEvent.click(await screen.findByRole('button', { name: 'Changer… Mise en page' }));
-    const layouts = within(screen.getByRole('dialog', { name: 'Mise en page' }));
-    fireEvent.click(layouts.getByRole('button', { name: 'À gauche du texte' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Change… Layout' }));
+    const layouts = within(screen.getByRole('dialog', { name: 'Layout' }));
+    fireEvent.click(layouts.getByRole('button', { name: 'Left of the text' }));
     // Picked, it says what it gives; applied, it is the question's.
-    expect(layouts.getByText(/L’image ou la vidéo à gauche, le texte à côté/)).toBeInTheDocument();
-    fireEvent.click(layouts.getByRole('button', { name: 'Appliquer' }));
+    expect(
+      layouts.getByText(/The picture or video on the left, the text beside it/),
+    ).toBeInTheDocument();
+    fireEvent.click(layouts.getByRole('button', { name: 'Apply' }));
     fireEvent.click(screen.getAllByRole('radio')[0]);
-    fireEvent.click(screen.getByText('Ajouter'));
+    fireEvent.click(screen.getByText('Add'));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     const payload = lastPost(fetchMock);
     expect(payload.prompt).toBe('Quelle ville ?');
@@ -289,13 +291,13 @@ describe('QuestionForm', () => {
     ]);
     const { onClose } = renderForm();
 
-    setMarkdownField('Énoncé', 'Q ?');
+    setMarkdownField('Question', 'Q ?');
     openTimeSettings();
-    fireEvent.change(screen.getByLabelText('Affichage de la réponse (s)'), {
+    fireEvent.change(screen.getByLabelText('Answer shown for (s)'), {
       target: { value: '12' },
     });
     fireEvent.click(screen.getAllByRole('radio')[0]);
-    fireEvent.click(screen.getByText('Ajouter'));
+    fireEvent.click(screen.getByText('Add'));
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(lastPost(fetchMock).revealDelayS).toBe(12);
@@ -305,7 +307,7 @@ describe('QuestionForm', () => {
     mockApi([]);
     renderForm();
     changeType('text_input');
-    expect(screen.getByText('Réponses acceptées')).toBeInTheDocument();
+    expect(screen.getByText('Accepted answers')).toBeInTheDocument();
     expect(screen.queryByText('Options')).not.toBeInTheDocument();
   });
 
@@ -313,8 +315,8 @@ describe('QuestionForm', () => {
     mockApi([]);
     renderForm();
     changeType('numeric');
-    expect(screen.getByLabelText('Valeur cible')).toBeInTheDocument();
-    expect(screen.getByLabelText('Tolérance ±')).toBeInTheDocument();
+    expect(screen.getByLabelText('Target value')).toBeInTheDocument();
+    expect(screen.getByLabelText('Tolerance ±')).toBeInTheDocument();
   });
 
   it('offers a scoring variant per type and sends it (numeric → closest wins)', async () => {
@@ -323,19 +325,19 @@ describe('QuestionForm', () => {
     ]);
     const { onClose } = renderForm();
     // No variant for a single choice: the select is not there.
-    expect(screen.queryByLabelText('Barème')).toBeNull();
+    expect(screen.queryByLabelText('Scoring')).toBeNull();
     changeType('numeric');
-    const scoring = screen.getByLabelText('Barème') as HTMLSelectElement;
+    const scoring = screen.getByLabelText('Scoring') as HTMLSelectElement;
     expect([...scoring.options].map((o) => o.textContent)).toEqual([
-      'Dans la tolérance',
-      'Le plus proche gagne',
+      'Within tolerance',
+      'Closest answer wins',
     ]);
     fireEvent.change(scoring, { target: { value: 'closest' } });
-    setMarkdownField('Énoncé', 'Hauteur ?');
-    fireEvent.change(screen.getByLabelText('Valeur cible'), {
+    setMarkdownField('Question', 'Hauteur ?');
+    fireEvent.change(screen.getByLabelText('Target value'), {
       target: { value: '330' },
     });
-    fireEvent.click(screen.getByText('Ajouter'));
+    fireEvent.click(screen.getByText('Add'));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(lastPost(fetchMock)).toMatchObject({
       type: 'numeric',
@@ -353,27 +355,27 @@ describe('QuestionForm', () => {
       },
     ]);
     renderForm();
-    setMarkdownField('Énoncé', 'X');
-    fireEvent.click(screen.getByText('Ajouter'));
-    expect(await screen.findByText('Certains champs sont invalides.')).toBeInTheDocument();
+    setMarkdownField('Question', 'X');
+    fireEvent.click(screen.getByText('Add'));
+    expect(await screen.findByText('Some fields are invalid.')).toBeInTheDocument();
   });
 
   it('keeps a draft in localStorage until saved: a reopened form restores it, discard clears it', async () => {
     mockApi([]);
     localStorage.clear();
     const first = renderForm();
-    setMarkdownField('Énoncé', 'Brouillon en cours');
+    setMarkdownField('Question', 'Brouillon en cours');
     expect(localStorage.getItem('draft:quiz:q1:question:new')).toContain('Brouillon en cours');
     first.unmount();
 
     // Same form again (new question of the same quiz): the draft comes back with a notice.
     renderForm();
-    expect(await screen.findByText(/Brouillon restauré/)).toBeInTheDocument();
-    expect(screen.getByLabelText('Énoncé').textContent).toContain('Brouillon en cours');
+    expect(await screen.findByText(/Draft restored/)).toBeInTheDocument();
+    expect(screen.getByLabelText('Question').textContent).toContain('Brouillon en cours');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ignorer le brouillon' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Discard the draft' }));
     expect(localStorage.getItem('draft:quiz:q1:question:new')).toBeNull();
-    expect(screen.queryByText(/Brouillon restauré/)).toBeNull();
+    expect(screen.queryByText(/Draft restored/)).toBeNull();
   });
 });
 
@@ -435,8 +437,8 @@ describe('QuestionForm — media slots', () => {
     );
     const fetchMock = mockApi([]);
     const { onClose } = renderForm();
-    fireEvent.click(screen.getByText('Ajouter'));
-    expect(await screen.findByText(/Une vidéo a déjà son propre audio/)).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Add'));
+    expect(await screen.findByText(/A video already carries its own audio/)).toBeInTheDocument();
     expect(lastPost(fetchMock)).toBeNull();
     expect(onClose).not.toHaveBeenCalled();
   });
@@ -485,7 +487,7 @@ describe('QuestionForm — media timing', () => {
     openTimeSettings();
     // 42 s of sound starting 3 s before the answers, + the default 1 s pause → 40 s.
     expect(await screen.findByRole('note', { name: '' })).toHaveTextContent(
-      'Le média dure 42 s : la question durera 40 s',
+      'The media lasts 42 s: the question will last 40 s',
     );
   });
 
@@ -526,11 +528,11 @@ describe('QuestionForm — media timing', () => {
     openTimeSettings();
     fireEvent.click(
       await screen.findByRole('checkbox', {
-        name: /Lancer le chrono à la fin du média/,
+        name: /Start the timer when the media ends/,
       }),
     );
     expect(screen.getByRole('note', { name: '' })).toHaveTextContent(
-      'Le média joue 42 s, puis les 20 s de réponse commencent.',
+      'The media plays 42 s, then the 20 s of answering start.',
     );
   });
 });
@@ -575,12 +577,12 @@ describe('QuestionForm — the timeline', () => {
     renderForm();
     const modal = openAdd();
     expect(modal.getByRole('button', { name: /^Audio/ })).toHaveTextContent(
-      'Un seul audio par question.',
+      'One audio per question.',
     );
-    expect(modal.getByRole('button', { name: /^Vidéo/ })).toHaveTextContent(
-      'Jamais une vidéo et un audio : la vidéo porte le sien.',
+    expect(modal.getByRole('button', { name: /^Video/ })).toHaveTextContent(
+      'Never a video and an audio: the video carries its own.',
     );
-    expect(modal.getByRole('button', { name: /^Image/ })).toBeEnabled();
+    expect(modal.getByRole('button', { name: /^(Picture|Image)/ })).toBeEnabled();
   });
 
   it('the list view: only the sound stretches the question, not a hint shown to the end', () => {
@@ -602,10 +604,10 @@ describe('QuestionForm — the timeline', () => {
     );
     mockApi([{ method: 'GET', path: '/me/preferences', body: {} }]);
     renderForm();
-    fireEvent.click(screen.getByRole('button', { name: 'Liste' }));
+    fireEvent.click(screen.getByRole('button', { name: 'List' }));
     const table = within(screen.getByRole('table'));
-    expect(table.getByText(/Son, 42 s · allonge la question de 19 s/)).toBeInTheDocument();
-    expect(table.getAllByText(/allonge la question/)).toHaveLength(1);
+    expect(table.getByText(/Sound, 42 s · stretches the question by 19 s/)).toBeInTheDocument();
+    expect(table.getAllByText(/stretches the question/)).toHaveLength(1);
   });
 
   it('the list view: the flow and each element in words, the same panel, the choice kept', async () => {
@@ -615,11 +617,11 @@ describe('QuestionForm — the timeline', () => {
       { method: 'PATCH', path: '/me/preferences', body: { stepView: 'list' } },
     ]);
     renderForm();
-    fireEvent.click(screen.getByRole('button', { name: 'Liste' }));
+    fireEvent.click(screen.getByRole('button', { name: 'List' }));
     const table = within(screen.getByRole('table'));
-    expect(table.getByText('Éléments : 1 · total 43 s')).toBeInTheDocument();
-    expect(table.getByText(/Son, 42 s · allonge la question de 19 s/)).toBeInTheDocument();
-    fireEvent.click(table.getByRole('button', { name: 'Ouvrir : Audio' }));
+    expect(table.getByText('Elements: 1 · total 43 s')).toBeInTheDocument();
+    expect(table.getByText(/Sound, 42 s · stretches the question by 19 s/)).toBeInTheDocument();
+    fireEvent.click(table.getByRole('button', { name: 'Open: Audio' }));
     expect(screen.getByRole('region', { name: 'Audio' })).toBeInTheDocument();
     await waitFor(() =>
       expect(
@@ -634,21 +636,19 @@ describe('QuestionForm — the timeline', () => {
     withSound();
     mockApi([]);
     renderForm();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Revenir aux valeurs par défaut : Sondage' }),
-    );
-    expect(screen.getByRole('button', { name: 'Son, 42 s' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Rétablir' }));
-    expect(screen.queryByRole('button', { name: 'Son, 42 s' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to the defaults: Poll' }));
+    expect(screen.getByRole('button', { name: 'Sound, 42 s' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(screen.queryByRole('button', { name: 'Sound, 42 s' })).toBeNull();
     // At its defaults, nothing to bring back.
-    expect(screen.queryByRole('button', { name: /^Revenir aux valeurs par défaut/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Back to the defaults/ })).toBeNull();
   });
 
   it('a time left at its type’s default follows the type; one set by hand stays', () => {
     mockApi([]);
     renderForm();
     openTimeSettings();
-    const time = () => screen.getByLabelText('Durée minimale (s)');
+    const time = () => screen.getByLabelText('Minimum duration (s)');
     expect(time()).toHaveValue(20);
     changeType('true_false');
     expect(time()).toHaveValue(10);
@@ -664,16 +664,16 @@ describe('QuestionForm — the timeline', () => {
       { method: 'POST', path: '/quizzes/q1/questions', status: 201, body: {} },
     ]);
     const { onClose } = renderForm();
-    setMarkdownField('Énoncé', 'Q ?');
-    fireEvent.click(openAdd().getByRole('button', { name: /^Explication/ }));
-    setMarkdownField('Explication (montrée avec la bonne réponse)', 'Parce que.');
+    setMarkdownField('Question', 'Q ?');
+    fireEvent.click(openAdd().getByRole('button', { name: /^(Answer explanation|Explanation)/ }));
+    setMarkdownField('Answer explanation (shown with the right answer)', 'Parce que.');
     expect(
-      screen.getByRole('button', { name: 'Explication, affichée avec la bonne réponse' }),
+      screen.getByRole('button', { name: 'Explanation, shown with the right answer' }),
     ).toBeInTheDocument();
     // Written in the Element tab; the right answer is the question's.
     fireEvent.click(screen.getByRole('tab', { name: 'Question' }));
     fireEvent.click(screen.getAllByRole('radio')[0]);
-    fireEvent.click(screen.getByText('Ajouter'));
+    fireEvent.click(screen.getByText('Add'));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(lastPost(fetchMock).answerExplanation).toBe('Parce que.');
   });
@@ -683,27 +683,27 @@ describe('QuestionForm — the timeline', () => {
       { method: 'POST', path: '/quizzes/q1/questions', status: 201, body: {} },
     ]);
     const { onClose } = renderForm();
-    setMarkdownField('Énoncé', 'Q ?');
-    fireEvent.click(openAdd().getByRole('button', { name: /^Indice/ }));
-    const panel = within(screen.getByRole('region', { name: 'Indice' }));
-    fireEvent.change(panel.getByLabelText('Texte de l’indice'), {
-      target: { value: 'Elle a été choisie en 1923' },
+    setMarkdownField('Question', 'Q ?');
+    fireEvent.click(openAdd().getByRole('button', { name: /^Hint/ }));
+    const panel = within(screen.getByRole('region', { name: 'Hint' }));
+    fireEvent.change(panel.getByLabelText('Text of the hint'), {
+      target: { value: 'It was chosen in 1923' },
     });
-    fireEvent.change(panel.getByLabelText('Après l’ouverture (s)'), { target: { value: '12' } });
-    fireEvent.change(panel.getByLabelText('Pénalité (%)'), { target: { value: '40' } });
+    fireEvent.change(panel.getByLabelText('After the opening (s)'), { target: { value: '12' } });
+    fireEvent.change(panel.getByLabelText('Penalty (%)'), { target: { value: '40' } });
     // 3 s of reading, then 12 s.
-    expect(screen.getByRole('button', { name: 'Indice, à partir de 15 s' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Hint, from 15 s' })).toBeInTheDocument();
     // One per question.
-    expect(openAdd().getByRole('button', { name: /^Indice/ })).toBeDisabled();
-    fireEvent.keyDown(screen.getByRole('dialog', { name: 'Ajouter un élément' }), {
+    expect(openAdd().getByRole('button', { name: /^Hint/ })).toBeDisabled();
+    fireEvent.keyDown(screen.getByRole('dialog', { name: 'Add an element' }), {
       key: 'Escape',
     });
     fireEvent.click(screen.getByRole('tab', { name: 'Question' }));
     fireEvent.click(screen.getAllByRole('radio')[0]);
-    fireEvent.click(screen.getByText('Ajouter'));
+    fireEvent.click(screen.getByText('Add'));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(lastPost(fetchMock).hint).toEqual({
-      text: 'Elle a été choisie en 1923',
+      text: 'It was chosen in 1923',
       imageMediaId: null,
       videoMediaId: null,
       audioMediaId: null,
@@ -717,16 +717,16 @@ describe('QuestionForm — the timeline', () => {
       { method: 'POST', path: '/quizzes/q1/questions', status: 201, body: {} },
     ]);
     const { onClose } = renderForm();
-    setMarkdownField('Énoncé', 'Q ?');
+    setMarkdownField('Question', 'Q ?');
     fireEvent.click(screen.getAllByRole('radio')[0]);
     // Two answers: one wrong would stay alone, nothing to strike.
     const refused = openAdd().getByRole('button', { name: /^50:50/ });
     expect(refused).toBeDisabled();
-    fireEvent.keyDown(screen.getByRole('dialog', { name: 'Ajouter un élément' }), {
+    fireEvent.keyDown(screen.getByRole('dialog', { name: 'Add an element' }), {
       key: 'Escape',
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Ajouter un choix' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Ajouter un choix' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add a choice' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add a choice' }));
     fireEvent.click(openAdd().getByRole('button', { name: /^50:50/ }));
     const panel = within(screen.getByRole('region', { name: '50:50' }));
     // Every wrong answer but the last is struck at first; the last stays.
@@ -736,8 +736,8 @@ describe('QuestionForm — the timeline', () => {
     // Unstrike one: the last may be struck in its place.
     fireEvent.click(toggles[0]);
     expect(panel.getAllByRole('checkbox')[2]).toBeEnabled();
-    fireEvent.change(panel.getByLabelText('Pénalité (%)'), { target: { value: '30' } });
-    fireEvent.click(screen.getByText('Ajouter'));
+    fireEvent.change(panel.getByLabelText('Penalty (%)'), { target: { value: '30' } });
+    fireEvent.click(screen.getByText('Add'));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     const sent = lastPost(fetchMock);
     expect(sent.fifty).toEqual({ afterS: 13, penaltyPct: 30 });
@@ -753,13 +753,13 @@ describe('QuestionForm — the timeline', () => {
     withSound();
     mockApi([]);
     renderForm();
-    fireEvent.click(screen.getByRole('button', { name: 'Son, 42 s' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sound, 42 s' }));
     fireEvent.click(
       within(screen.getByRole('region', { name: 'Audio' })).getByRole('button', {
-        name: 'Retirer cet élément',
+        name: 'Remove this element',
       }),
     );
-    expect(screen.queryByRole('button', { name: 'Son, 42 s' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Sound, 42 s' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Audio' })).toBeNull();
   });
 
@@ -767,8 +767,8 @@ describe('QuestionForm — the timeline', () => {
     withSound();
     mockApi([]);
     renderForm();
-    fireEvent.click(screen.getByRole('button', { name: 'Changer… Mise en page' }));
-    expect(screen.getByRole('dialog', { name: 'Mise en page' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Change… Layout' }));
+    expect(screen.getByRole('dialog', { name: 'Layout' })).toBeInTheDocument();
   });
 
   it('a sound opens its panel, with its waveform; clearing empties the timeline, hint too', () => {
@@ -790,18 +790,18 @@ describe('QuestionForm — the timeline', () => {
     );
     mockApi([]);
     renderForm();
-    fireEvent.click(screen.getByRole('button', { name: 'Son, 42 s' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sound, 42 s' }));
     expect(screen.getByRole('region', { name: 'Audio' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Taille de la forme d’onde')).toBeInTheDocument();
+    expect(screen.getByLabelText('Waveform size')).toBeInTheDocument();
     fireEvent.click(clearButton());
     // Asked first: nothing goes yet.
-    expect(screen.getByRole('button', { name: 'Son, 42 s' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Vider' }));
-    expect(screen.queryByRole('button', { name: 'Son, 42 s' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Sound, 42 s' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(screen.queryByRole('button', { name: 'Sound, 42 s' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Audio' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Indice, à partir de 15 s' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Hint, from 15 s' })).toBeNull();
     // Nothing left to clear.
-    expect(screen.queryByRole('button', { name: 'Vider la timeline' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Clear the timeline' })).toBeNull();
   });
 });
 
@@ -853,24 +853,22 @@ describe('QuestionForm — the picture’s options', () => {
       }),
     );
     const { onClose } = renderForm();
-    fireEvent.click(screen.getByRole('button', { name: 'Image, toute la durée' }));
-    const panel = within(screen.getByRole('region', { name: 'Image' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Picture, the whole time' }));
+    const panel = within(screen.getByRole('region', { name: 'Picture' }));
     fireEvent.click(panel.getByRole('button', { name: '1:1' }));
-    fireEvent.click(panel.getByRole('button', { name: 'Remplir le cadre' }));
-    fireEvent.click(panel.getByRole('button', { name: 'Haut' }));
-    fireEvent.click(panel.getByRole('checkbox', { name: /^Révélation progressive/ }));
-    expect(
-      screen.getByRole('button', { name: 'Révélation progressive : 10 s' }),
-    ).toBeInTheDocument();
+    fireEvent.click(panel.getByRole('button', { name: 'Fill the frame' }));
+    fireEvent.click(panel.getByRole('button', { name: 'Top' }));
+    fireEvent.click(panel.getByRole('checkbox', { name: /^Progressive reveal/ }));
+    expect(screen.getByRole('button', { name: 'Progressive reveal: 10 s' })).toBeInTheDocument();
     // A ratio typed freely is kept once it reads as one.
-    fireEvent.click(panel.getByRole('button', { name: 'Libre' }));
-    const free = panel.getByLabelText('Ratio (L:H)');
+    fireEvent.click(panel.getByRole('button', { name: 'Free' }));
+    const free = panel.getByLabelText('Ratio (W:H)');
     fireEvent.change(free, { target: { value: '9:0' } });
     fireEvent.blur(free);
-    expect(panel.getByRole('alert')).toHaveTextContent('Un ratio s’écrit L:H');
+    expect(panel.getByRole('alert')).toHaveTextContent('A ratio reads W:H');
     fireEvent.change(free, { target: { value: '21:9' } });
     fireEvent.blur(free);
-    fireEvent.click(screen.getByText('Ajouter'));
+    fireEvent.click(screen.getByText('Add'));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(lastPost(fetchMock).mediaStyle).toEqual({
       ratio: '21:9',
@@ -968,16 +966,16 @@ describe('QuestionForm — image choice', () => {
     mockApi([]);
     renderForm();
     changeType('image_choice');
-    expect(screen.getAllByLabelText(/Texte alternatif de l’image/)).toHaveLength(2);
-    expect(screen.queryByLabelText('choix 1')).toBeNull();
+    expect(screen.getAllByLabelText(/Alternative text of picture/)).toHaveLength(2);
+    expect(screen.queryByLabelText('choice 1')).toBeNull();
     // The timeline offers the sound only, and says why.
     const modal = openAdd();
-    const refused = modal.getByRole('button', { name: /^Vidéo/ });
+    const refused = modal.getByRole('button', { name: /^Video/ });
     expect(refused).toBeDisabled();
-    expect(refused).toHaveTextContent('Un choix d’images n’a pas d’image ni de vidéo propre.');
+    expect(refused).toHaveTextContent('An image choice has no picture or video of its own.');
     expect(modal.getByRole('button', { name: /^Audio/ })).toBeEnabled();
     fireEvent.click(screen.getByRole('button', { name: '4' }));
-    expect(screen.getAllByLabelText(/Texte alternatif de l’image/)).toHaveLength(4);
+    expect(screen.getAllByLabelText(/Alternative text of picture/)).toHaveLength(4);
     expect(screen.queryByRole('button', { name: '3' })).toBeNull();
   });
 
@@ -1003,7 +1001,7 @@ describe('QuestionForm — image choice', () => {
           {
             id: 'o1',
             orderIndex: 0,
-            text: 'Oui',
+            text: 'Yes',
             mediaId: null,
             alt: null,
             color: 'red',
@@ -1014,7 +1012,7 @@ describe('QuestionForm — image choice', () => {
           {
             id: 'o2',
             orderIndex: 1,
-            text: 'Non',
+            text: 'No',
             mediaId: null,
             alt: null,
             color: 'blue',
@@ -1029,15 +1027,15 @@ describe('QuestionForm — image choice', () => {
       fetchMock.mock.calls.filter(
         ([url, opts]) => String(url).includes(path) && (opts as RequestInit)?.method === method,
       );
-    fireEvent.click(await screen.findByRole('button', { name: 'Image, toute la durée' }));
-    const credit = await screen.findByLabelText(/^Crédit/);
+    fireEvent.click(await screen.findByRole('button', { name: 'Picture, the whole time' }));
+    const credit = await screen.findByLabelText(/^(Partial credit|Credit)/);
     fireEvent.change(credit, { target: { value: 'Photo : Ana' } });
     fireEvent.blur(credit);
     expect(methodCalls('PUT', '/credit')).toHaveLength(0);
     // The change alone makes the form savable.
-    fireEvent.click(screen.getByText('Enregistrer'));
+    fireEvent.click(screen.getByText('Save'));
     // Saved, the editor stays open (#195).
-    expect(await screen.findByText('Enregistré')).toBeInTheDocument();
+    expect(await screen.findByText('Saved')).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
     expect(methodCalls('PUT', '/credit')).toHaveLength(1);
     expect(methodCalls('PUT', '/questions/qi')).toHaveLength(1);
@@ -1053,7 +1051,7 @@ describe('QuestionForm — image choice', () => {
           {
             id: 'o1',
             orderIndex: 0,
-            text: 'Oui',
+            text: 'Yes',
             mediaId: null,
             alt: null,
             color: 'red',
@@ -1064,7 +1062,7 @@ describe('QuestionForm — image choice', () => {
           {
             id: 'o2',
             orderIndex: 1,
-            text: 'Non',
+            text: 'No',
             mediaId: null,
             alt: null,
             color: 'blue',
@@ -1077,9 +1075,9 @@ describe('QuestionForm — image choice', () => {
     );
     changeType('single_choice');
     fireEvent.click(screen.getAllByRole('radio')[0]);
-    fireEvent.click(screen.getByText('Enregistrer'));
+    fireEvent.click(screen.getByText('Save'));
     // Saved, the editor stays open (#195).
-    expect(await screen.findByText('Enregistré')).toBeInTheDocument();
+    expect(await screen.findByText('Saved')).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
     expect(lastPut(fetchMock)).toMatchObject({
       type: 'single_choice',
@@ -1090,19 +1088,19 @@ describe('QuestionForm — image choice', () => {
   it('an imported question worth no points stays so when saved', async () => {
     const fetchMock = mockApi([{ method: 'PUT', path: '/questions/qi', body: {} }]);
     renderEdit(pictureQuestion({ pointsMode: 'none' } as never));
-    const alt = screen.getByLabelText('Texte alternatif de l’image 2');
+    const alt = screen.getByLabelText('Alternative text of picture 2');
     fireEvent.change(alt, { target: { value: 'A grey cat' } });
     expect(screen.getByLabelText('Points')).toHaveValue('none');
-    fireEvent.click(screen.getByText('Enregistrer'));
-    expect(await screen.findByText('Enregistré')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Save'));
+    expect(await screen.findByText('Saved')).toBeInTheDocument();
     expect(lastPut(fetchMock)).toMatchObject({ pointsMode: 'none' });
   });
 
   it('Cmd/Ctrl+S saves from a field; the saved values become the clean baseline (#195)', async () => {
     const fetchMock = mockApi([{ method: 'PUT', path: '/questions/qi', body: {} }]);
     const onClose = renderEdit(pictureQuestion());
-    const save = screen.getByRole('button', { name: 'Enregistrer' });
-    const alt = screen.getByLabelText('Texte alternatif de l’image 2');
+    const save = screen.getByRole('button', { name: 'Save' });
+    const alt = screen.getByLabelText('Alternative text of picture 2');
     fireEvent.change(alt, { target: { value: 'A grey cat' } });
     expect(save).toBeEnabled();
     // From the field being typed in, not the browser's Save Page.
@@ -1115,31 +1113,31 @@ describe('QuestionForm — image choice', () => {
     });
     alt.dispatchEvent(key);
     expect(key.defaultPrevented).toBe(true);
-    expect(await screen.findByText('Enregistré')).toBeInTheDocument();
+    expect(await screen.findByText('Saved')).toBeInTheDocument();
     expect(lastPut(fetchMock)).not.toBeNull();
     expect(onClose).not.toHaveBeenCalled();
     // Nothing left to save; a new change takes « Saved » away.
     expect(save).toBeDisabled();
     fireEvent.change(alt, { target: { value: 'A grey cat, asleep' } });
     expect(save).toBeEnabled();
-    expect(screen.queryByText('Enregistré')).toBeNull();
+    expect(screen.queryByText('Saved')).toBeNull();
   });
 
   it('says which picture misses its alt; a draft saves it anyway (UI system §1.5)', async () => {
     const fetchMock = mockApi([{ method: 'PUT', path: '/questions/qi', body: {} }]);
     const onClose = renderEdit(pictureQuestion());
     // A saved question says at once what it still misses, under the picture.
-    expect(screen.getByLabelText('Texte alternatif de l’image 2')).toHaveAttribute(
+    expect(screen.getByLabelText('Alternative text of picture 2')).toHaveAttribute(
       'aria-invalid',
       'true',
     );
-    expect(screen.getByRole('button', { name: /1 point à finir/ })).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText('Texte alternatif de l’image 1'), {
+    expect(screen.getByRole('button', { name: /1 thing to finish/ })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Alternative text of picture 1'), {
       target: { value: 'A black cat' },
     });
-    fireEvent.click(screen.getByText('Enregistrer'));
+    fireEvent.click(screen.getByText('Save'));
     // Saved, the editor stays open (#195).
-    expect(await screen.findByText('Enregistré')).toBeInTheDocument();
+    expect(await screen.findByText('Saved')).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
     expect(lastPut(fetchMock)).toMatchObject({
       options: [{ alt: 'A black cat' }, { alt: '' }],
@@ -1149,31 +1147,31 @@ describe('QuestionForm — image choice', () => {
   it('in a published quiz, an unfinished question offers to go back to draft', async () => {
     const fetchMock = mockApi([{ method: 'PUT', path: '/questions/qi', body: {} }]);
     const onClose = renderEdit(pictureQuestion(), vi.fn(), 'ready');
-    fireEvent.change(screen.getByLabelText('Texte alternatif de l’image 1'), {
+    fireEvent.change(screen.getByLabelText('Alternative text of picture 1'), {
       target: { value: 'A black cat' },
     });
-    fireEvent.click(screen.getByText('Enregistrer'));
-    expect(await screen.findByText('Enregistrer cette question inachevée ?')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Save'));
+    expect(await screen.findByText('Save this unfinished question?')).toBeInTheDocument();
     expect(lastPut(fetchMock)).toBeNull();
-    fireEvent.click(screen.getByText('Continuer à modifier'));
+    fireEvent.click(screen.getByText('Keep editing'));
     expect(onClose).not.toHaveBeenCalled();
   });
 
   it('saves the pictures with their alt, several right answers and partial credit', async () => {
     const fetchMock = mockApi([{ method: 'PUT', path: '/questions/qi', body: {} }]);
     const onClose = renderEdit(pictureQuestion());
-    fireEvent.change(screen.getByLabelText('Texte alternatif de l’image 2'), {
+    fireEvent.change(screen.getByLabelText('Alternative text of picture 2'), {
       target: { value: ' A dog ' },
     });
-    fireEvent.click(screen.getByLabelText('Plusieurs bonnes réponses'));
+    fireEvent.click(screen.getByLabelText('Several right answers'));
     // Now checkboxes: tick the second picture too.
-    fireEvent.click(screen.getAllByRole('checkbox', { name: 'Correcte' })[1]);
-    fireEvent.change(screen.getByLabelText('Barème'), {
+    fireEvent.click(screen.getAllByRole('checkbox', { name: 'Correct' })[1]);
+    fireEvent.change(screen.getByLabelText('Scoring'), {
       target: { value: 'partial' },
     });
-    fireEvent.click(screen.getByText('Enregistrer'));
+    fireEvent.click(screen.getByText('Save'));
     // Saved, the editor stays open (#195).
-    expect(await screen.findByText('Enregistré')).toBeInTheDocument();
+    expect(await screen.findByText('Saved')).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
     const payload = lastPut(fetchMock);
     expect(payload).toMatchObject({
@@ -1212,10 +1210,10 @@ describe('QuestionForm — image choice', () => {
       o.alt = o.alt || 'A dog';
     });
     const onClose = renderEdit(q);
-    fireEvent.click(screen.getByLabelText('Plusieurs bonnes réponses'));
-    fireEvent.click(screen.getByText('Enregistrer'));
+    fireEvent.click(screen.getByLabelText('Several right answers'));
+    fireEvent.click(screen.getByText('Save'));
     // Saved, the editor stays open (#195).
-    expect(await screen.findByText('Enregistré')).toBeInTheDocument();
+    expect(await screen.findByText('Saved')).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
     const payload = lastPut(fetchMock);
     expect(payload.options.map((o: { isCorrect: boolean }) => o.isCorrect)).toEqual([true, false]);
@@ -1230,12 +1228,12 @@ describe('QuestionForm — image choice', () => {
     (q.options as unknown as { text: string | null }[]).forEach((o, i) => (o.text = `T${i}`));
     const onClose = renderEdit(q);
     openTimeSettings();
-    fireEvent.change(screen.getByLabelText('Durée minimale (s)'), {
+    fireEvent.change(screen.getByLabelText('Minimum duration (s)'), {
       target: { value: '30' },
     });
-    fireEvent.click(screen.getByText('Enregistrer'));
+    fireEvent.click(screen.getByText('Save'));
     // Saved, the editor stays open (#195).
-    expect(await screen.findByText('Enregistré')).toBeInTheDocument();
+    expect(await screen.findByText('Saved')).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
     expect(lastPut(fetchMock).options.map((o: { mediaId?: string }) => o.mediaId)).toEqual([
       CAT,
@@ -1287,7 +1285,7 @@ describe('QuestionForm — image choice', () => {
         <Fresh quizId="q1" onClose={vi.fn()} />
       </QueryClientProvider>,
     );
-    fireEvent.click(await screen.findByRole('button', { name: /Ajouter un choix/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Add a choice/ }));
     const duplicate = errors.mock.calls.some((c) => String(c[0]).includes('same key'));
     errors.mockRestore();
     expect(duplicate).toBe(false);
@@ -1601,10 +1599,10 @@ describe('QuestionForm — a loaded question saves as it was', () => {
       </QueryClientProvider>,
     );
     openTimeSettings();
-    const time = screen.getByLabelText('Durée minimale (s)');
+    const time = screen.getByLabelText('Minimum duration (s)');
     fireEvent.change(time, { target: { value: '21' } });
     fireEvent.blur(time);
-    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     const sent = () =>
       fetchMock.mock.calls
         .filter(([url, o]) => String(url).includes('/questions/qx') && o?.method === 'PUT')
@@ -1669,7 +1667,7 @@ describe('QuestionForm — settings that need a sound', () => {
       { method: 'POST', path: '/quizzes/q1/questions', status: 201, body: {} },
     ]);
     const { onClose } = renderForm();
-    fireEvent.click(screen.getByText('Ajouter'));
+    fireEvent.click(screen.getByText('Add'));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(lastPost(fetchMock)).toMatchObject({
       pointsMode: 'none',

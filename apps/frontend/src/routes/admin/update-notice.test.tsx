@@ -44,7 +44,7 @@ describe('UpdateNotice', () => {
 
   it('says which version is out, what to read first and the command that installs it', async () => {
     show(status());
-    expect(await screen.findByText('QuizDock 0.13.0 est disponible.')).toBeInTheDocument();
+    expect(await screen.findByText('QuizDock 0.13.0 is available.')).toBeInTheDocument();
     expect(screen.getByText('./quizdock upgrade 0.13.0')).toBeInTheDocument();
     expect(screen.getByText('Migrations')).toBeInTheDocument();
     expect(screen.getByText('feat(store): add optional community catalogue')).toBeInTheDocument();
@@ -52,7 +52,7 @@ describe('UpdateNotice', () => {
 
   it("shows the release's announcement as plain text, and nothing when it has none", async () => {
     show(status());
-    await screen.findByText('QuizDock 0.13.0 est disponible.');
+    await screen.findByText('QuizDock 0.13.0 is available.');
     expect(screen.queryByText(/redesigned/)).not.toBeInTheDocument();
   });
 
@@ -66,10 +66,10 @@ describe('UpdateNotice', () => {
     show(status());
     fireEvent.click(
       await screen.findByRole('button', {
-        name: 'Masquer jusqu’à la prochaine version',
+        name: 'Hide until the next version',
       }),
     );
-    expect(screen.queryByText('QuizDock 0.13.0 est disponible.')).not.toBeInTheDocument();
+    expect(screen.queryByText('QuizDock 0.13.0 is available.')).not.toBeInTheDocument();
     expect(localStorage.getItem('qd-admin-update-hidden')).toBe('0.13.0');
   });
 

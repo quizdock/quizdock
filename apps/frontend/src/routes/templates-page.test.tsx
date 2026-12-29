@@ -25,7 +25,7 @@ describe('TemplatesPage (galerie)', () => {
     renderApp('/templates');
 
     expect(await screen.findByText('Ports du monde')).toBeInTheDocument();
-    expect(screen.getByText(/proposé par Alice/)).toBeInTheDocument();
+    expect(screen.getByText(/offered by Alice/)).toBeInTheDocument();
     expect(screen.getByText('10 questions')).toBeInTheDocument();
     // La carte mène à l'aperçu : c'est là qu'on décide.
     expect(screen.getByRole('link', { name: /Ports du monde/ })).toHaveAttribute(
@@ -52,11 +52,11 @@ describe('TemplatesPage (galerie)', () => {
     expect(await screen.findByText('Fromages')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'geo' }));
     expect(screen.queryByText('Fromages')).toBeNull();
-    fireEvent.change(screen.getByLabelText('Langue'), { target: { value: 'en' } });
+    fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'en' } });
     expect(screen.queryByText('Ports du monde')).toBeNull();
     expect(screen.getByText('World ports')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Liste' }));
+    fireEvent.click(screen.getByRole('button', { name: 'List' }));
     expect(localStorage.getItem('quizdock.templates.view')).toBe('list');
     localStorage.clear();
   });
@@ -160,7 +160,7 @@ describe('TemplatesPage (galerie)', () => {
     expect(await screen.findByText(shown('store:emptyTitle'))).toBeInTheDocument();
     expect(screen.getByText(shown('store:empty'))).toBeInTheDocument();
     // The header has its own "My quizzes": the empty state's is the last one.
-    const links = screen.getAllByRole('link', { name: 'Mes quiz' });
+    const links = screen.getAllByRole('link', { name: 'My quizzes' });
     expect(links.at(-1)).toHaveAttribute('href', '/quizzes');
     localStorage.clear();
   });
@@ -184,7 +184,7 @@ describe('TemplatesPage (galerie)', () => {
     renderApp('/templates');
 
     expect(
-      await screen.findByRole('button', { name: /Créer un quiz\s+à partir de ceci/ }),
+      await screen.findByRole('button', { name: /Create a quiz\s+from this/ }),
     ).toBeInTheDocument();
     localStorage.clear();
   });
@@ -202,7 +202,7 @@ describe('TemplatesPage (galerie)', () => {
     localStorage.setItem('live.localUser', 'Marc');
     mockApi([{ method: 'GET', path: '/store', status: 500, body: {} }]);
     renderApp('/templates');
-    expect(await screen.findByText('Une erreur est survenue.')).toBeInTheDocument();
+    expect(await screen.findByText('An error occurred.')).toBeInTheDocument();
     expect(screen.queryByText(shown('store:emptyTitle'))).toBeNull();
     localStorage.clear();
   });
@@ -312,16 +312,14 @@ describe('TemplatePage (aperçu)', () => {
     expect(
       container.querySelector(`img[src="/api/v1/store/${ENTRY.id}/media/bg.webp"]`),
     ).not.toBeNull();
-    fireEvent.click(screen.getByText('Suivant'));
+    fireEvent.click(screen.getByText('Next'));
     expect(
       screen.getByRole('heading', { name: 'Quel est le plus grand port d’Europe ?' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Rotterdam')).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: /Créer un quiz\s+à partir de ceci/ }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Create a quiz\s+from this/ })).toBeInTheDocument();
     // Not Alice's template, not an admin: nothing to withdraw.
-    expect(screen.queryByRole('button', { name: 'Plus d’actions' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'More actions' })).toBeNull();
     localStorage.clear();
     vi.unstubAllGlobals();
   });
@@ -337,8 +335,8 @@ describe('TemplatePage (aperçu)', () => {
       { method: 'GET', path: `/store/${ENTRY.id}`, body: PREVIEW },
     ]);
     renderApp(`/templates/${ENTRY.id}`);
-    fireEvent.click(await screen.findByRole('button', { name: 'Plus d’actions' }));
-    expect(screen.getByRole('button', { name: 'Retirer' })).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
+    expect(screen.getByRole('button', { name: 'Withdraw' })).toBeInTheDocument();
     localStorage.clear();
     vi.unstubAllGlobals();
   });
@@ -354,7 +352,7 @@ describe('TemplatePage (aperçu)', () => {
       },
     ]);
     renderApp(`/templates/${ENTRY.id}`);
-    expect(await screen.findByText(/élément 3/)).toBeInTheDocument();
+    expect(await screen.findByText(/item 3/)).toBeInTheDocument();
     localStorage.clear();
     vi.unstubAllGlobals();
   });
@@ -371,8 +369,8 @@ describe('TemplatePage (aperçu)', () => {
     ]);
     renderApp(`/templates/${ENTRY.id}`);
 
-    expect(await screen.findByText(/action d’animateur/i)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Créer un quiz/ })).toBeNull();
+    expect(await screen.findByText(/host action/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Create a quiz/ })).toBeNull();
     localStorage.clear();
     vi.unstubAllGlobals();
   });

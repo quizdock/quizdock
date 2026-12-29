@@ -36,11 +36,11 @@ describe('SoundButton (SPECIFICATIONS-MEDIA §9.2)', () => {
         <Probe />
       </>,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Couper le son' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mute' }));
     expect(screen.getByTestId('probe')).toHaveTextContent('muted');
-    fireEvent.click(screen.getByRole('button', { name: 'Activer le son' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Turn audio on' }));
     expect(onUnmute).toHaveBeenCalled(); // turning the sound on unlocks what the browser holds
-    fireEvent.mouseEnter(screen.getByRole('button', { name: 'Couper le son' }).parentElement!);
+    fireEvent.mouseEnter(screen.getByRole('button', { name: 'Mute' }).parentElement!);
     fireEvent.change(screen.getByRole('slider', { name: 'Volume' }), { target: { value: '40' } });
     expect(screen.getByTestId('probe')).toHaveTextContent('on 0.4');
   });
@@ -48,9 +48,9 @@ describe('SoundButton (SPECIFICATIONS-MEDIA §9.2)', () => {
   it('on a phone, a tap opens the panel; the mixer trims each bus of this device', () => {
     pointer(false);
     render(<SoundButton />);
-    fireEvent.click(screen.getByRole('button', { name: 'Couper le son' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mute' }));
     fireEvent.click(screen.getByRole('button', { name: /Mixer/ }));
-    for (const bus of ['Questions', 'Musique', 'Effets', 'Interface']) {
+    for (const bus of ['Questions', 'Music', 'Effects', 'Interface']) {
       expect(screen.getByRole('slider', { name: bus })).toBeInTheDocument();
     }
   });
@@ -62,7 +62,7 @@ describe('SoundButton (SPECIFICATIONS-MEDIA §9.2)', () => {
         <Probe />
       </>,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Sans le son' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Without audio' }));
     expect(screen.getByTestId('probe')).toHaveTextContent('muted');
   });
 });

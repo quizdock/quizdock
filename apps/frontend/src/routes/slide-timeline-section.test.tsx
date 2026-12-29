@@ -69,19 +69,19 @@ describe('SlideTimelineSection (#125)', () => {
     const audio = modal.getByRole('button', { name: /^Audio/ });
     expect(audio).toBeDisabled();
     expect(audio).toHaveTextContent(i18n.t('editor:timeline.refused.slideVideoSound'));
-    expect(modal.getByRole('button', { name: /^Vidéo/ })).toBeDisabled();
+    expect(modal.getByRole('button', { name: /^Video/ })).toBeDisabled();
   });
 
   it('a video picked next to a sound comes muted: one sound at a time', () => {
     const onChange = open({ ...base, audioMediaId: 'a' });
-    fireEvent.click(add().getByRole('button', { name: /^Vidéo/ }));
+    fireEvent.click(add().getByRole('button', { name: /^Video/ }));
     fireEvent.click(screen.getByTestId('upload-video'));
     expect(onChange).toHaveBeenCalledWith({ videoMediaId: 'video-id', videoSound: false });
   });
 
   it("a muted video's sound cannot be turned on while the slide has one", async () => {
     open({ ...base, videoMediaId: 'v', videoLoop: false, videoSound: false, audioMediaId: 'a' });
-    fireEvent.click(await screen.findByRole('button', { name: 'Vidéo, 12 s, sans son' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Video, 12 s, without sound' }));
     const sound = screen.getByRole('checkbox', {
       name: new RegExp(`^${i18n.t('editor:slideForm.videoSound')}`),
     });
@@ -113,10 +113,10 @@ describe('SlideTimelineSection (#125)', () => {
     const onPlace = vi.fn();
     const onChange = open({ ...base, imageMediaId: 'img' }, vi.fn(), onPlace);
     const modal = add();
-    expect(modal.getByRole('button', { name: /^Vidéo/ })).toHaveTextContent(
+    expect(modal.getByRole('button', { name: /^Video/ })).toHaveTextContent(
       i18n.t('editor:timeline.refused.oneSlideVisual'),
     );
-    expect(modal.getByRole('button', { name: /^Image/ })).toBeDisabled();
+    expect(modal.getByRole('button', { name: /^(Picture|Image)/ })).toBeDisabled();
     fireEvent.keyDown(screen.getByRole('dialog', { name: i18n.t('editor:timeline.add') }), {
       key: 'Escape',
     });
@@ -141,7 +141,7 @@ describe('SlideTimelineSection (#125)', () => {
   it('nothing to clear nor reset on an empty slide', () => {
     open(base);
     expect(screen.queryByRole('button', { name: i18n.t('editor:timeline.clear') })).toBeNull();
-    expect(screen.queryByRole('button', { name: /^Revenir aux valeurs par défaut/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Back to the defaults/ })).toBeNull();
   });
 
   it('clearing, once confirmed, takes the video and the sound away', () => {

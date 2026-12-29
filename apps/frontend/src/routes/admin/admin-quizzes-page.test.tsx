@@ -95,7 +95,7 @@ describe('AdminQuizzesPage', () => {
     const fetchMock = renderPage();
     const row = (await screen.findByText('Fleuves')).closest('tr')!;
     fireEvent.click(within(row).getAllByRole('button').at(-1)!);
-    fireEvent.click(await screen.findByRole('button', { name: /Archiver/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Archive/ }));
     await waitFor(() => expect(calls(fetchMock, 'quizzes.archive')).toEqual([{ quiz: 'q2' }]));
   });
 });

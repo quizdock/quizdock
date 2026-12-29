@@ -87,11 +87,11 @@ describe('AccountsPage', () => {
   it('lists the accounts with their roles, quizzes and games; a participant says so', async () => {
     renderPage();
     const claire = (await screen.findByText('Claire')).closest('tr')!;
-    expect(within(claire).getByText('Animateur')).toBeInTheDocument();
+    expect(within(claire).getByText('Quiz host')).toBeInTheDocument();
     expect(within(claire).getByText('claire@example.test')).toBeInTheDocument();
     const marc = screen.getByText('Marc').closest('tr')!;
     expect(within(marc).getByText('Participant')).toBeInTheDocument();
-    expect(screen.getByText('2 comptes')).toBeInTheDocument();
+    expect(screen.getByText('2 accounts')).toBeInTheDocument();
   });
 
   it('searches on the server', async () => {
@@ -106,11 +106,11 @@ describe('AccountsPage', () => {
   it('grants a role from the row: the ticked roles, as one value', async () => {
     const fetchMock = renderPage();
     await screen.findByText('Marc');
-    fireEvent.click(screen.getByRole('button', { name: 'Actions pour Marc' }));
-    fireEvent.click(await screen.findByRole('button', { name: /Accorder ou retirer/ }));
-    fireEvent.click(screen.getByRole('checkbox', { name: /Animateur/ }));
-    fireEvent.click(screen.getByRole('checkbox', { name: /Administrateur/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Actions for Marc' }));
+    fireEvent.click(await screen.findByRole('button', { name: /Grant or revoke/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Quiz host/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Administrator/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() =>
       expect(calls(fetchMock, 'users.set-role')).toEqual([
         { user: 'local:marc', roles: 'host,admin' },
@@ -139,18 +139,18 @@ describe('AccountsPage', () => {
         <AccountsPage />
       </QueryClientProvider>,
     );
-    fireEvent.click(await screen.findByRole('button', { name: 'Actions pour Claire' }));
-    fireEvent.click(await screen.findByRole('button', { name: /Accorder ou retirer/ }));
-    const dialog = screen.getByRole('dialog', { name: 'Rôles accordés à Claire' });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Actions for Claire' }));
+    fireEvent.click(await screen.findByRole('button', { name: /Grant or revoke/ }));
+    const dialog = screen.getByRole('dialog', { name: 'Roles granted to Claire' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(/last administrator/);
-    expect(screen.getByRole('dialog', { name: 'Rôles accordés à Claire' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Roles granted to Claire' })).toBeInTheDocument();
   });
 
   it('says why roles cannot be changed from the web, and shows the seat in local mode', async () => {
     renderPage({ reachable: false, localMode: true });
-    expect(await screen.findByText(/Tenue par Claire/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Actions pour Marc' }));
-    expect(await screen.findByRole('button', { name: /Accorder ou retirer/ })).toBeDisabled();
+    expect(await screen.findByText(/Held by Claire/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Actions for Marc' }));
+    expect(await screen.findByRole('button', { name: /Grant or revoke/ })).toBeDisabled();
   });
 });

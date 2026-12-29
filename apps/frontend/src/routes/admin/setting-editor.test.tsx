@@ -57,7 +57,7 @@ describe('SettingEditor', () => {
       },
     ]);
     renderEditor();
-    const save = screen.getByRole('button', { name: 'Enregistrer' });
+    const save = screen.getByRole('button', { name: 'Save' });
     expect(save).toBeDisabled();
     fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '800' } });
     // Out of range: said as typed, not sent.
@@ -73,7 +73,7 @@ describe('SettingEditor', () => {
         body: { kind: 'result', result: { outcome: 'done', notes: [] } },
       },
     ]);
-    fireEvent.click(await screen.findByRole('button', { name: 'Confirmer' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(screen.getByRole('status')).toBeInTheDocument());
     expect(bodies(fetchMock)).toEqual([
       ['settings.set', { params: { key: 'MEDIA_MAX_VIDEO_MB', value: '80' } }],
@@ -89,7 +89,7 @@ describe('SettingEditor', () => {
       },
     ]);
     renderEditor({ source: 'override', value: 80, envValue: 50 });
-    fireEvent.click(screen.getByRole('button', { name: 'Revenir à .env' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back to .env' }));
     await waitFor(() =>
       expect(bodies(fetchMock)).toEqual([
         ['settings.reset', { params: { key: 'MEDIA_MAX_VIDEO_MB' } }],

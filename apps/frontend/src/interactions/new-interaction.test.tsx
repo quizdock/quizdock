@@ -24,7 +24,7 @@ import {
   RevealAnswer,
   RoomReveal,
 } from './screens';
-import fr from '../i18n/locales/fr/editor.json';
+import en from '../i18n/locales/en/editor.json';
 import { revealed } from '../test/live';
 import { mockApi } from '../test/harness';
 import { QuestionForm } from '../routes/question-form';
@@ -208,8 +208,8 @@ describe('an interaction no screen knows', () => {
     // The preview is the screens' own, on what is being written.
     expect(screen.getAllByText('20 … 100').length).toBeGreaterThan(0);
 
-    fireEvent.click(screen.getByText('Enregistrer'));
-    expect(await screen.findByText('Enregistré')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Save'));
+    expect(await screen.findByText('Saved')).toBeInTheDocument();
     const put = fetchMock.mock.calls.find(([, opts]) => opts?.method === 'PUT')!;
     expect(JSON.parse(String((put[1] as RequestInit).body))).toMatchObject({
       type: SLIDER,
@@ -233,7 +233,7 @@ describe('an interaction no screen knows', () => {
   it('is said in words where a question is read', () => {
     render(<QuestionProperties question={stored()} />);
     expect(screen.getByText('from 0 to 100: 40')).toBeInTheDocument();
-    expect(screen.queryByText(fr.questionForm.optionsLegend)).toBeNull();
+    expect(screen.queryByText(en.questionForm.optionsLegend)).toBeNull();
   });
 
   it('is answered on the phone within its bounds, shown in the room and revealed', () => {

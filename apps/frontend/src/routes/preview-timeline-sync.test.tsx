@@ -40,7 +40,7 @@ function renderForm() {
   );
 }
 
-const moments = () => within(screen.getByRole('group', { name: 'Moment de la question' }));
+const moments = () => within(screen.getByRole('group', { name: 'Moment of the question' }));
 const shown = (name: string) =>
   expect(moments().getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
 const playheadAt = () => document.querySelector('[data-playhead]')?.getAttribute('data-playhead');
@@ -51,11 +51,11 @@ describe('the preview and the timeline show the same instant', () => {
   it('the playhead stands on the moment the preview shows', () => {
     draft();
     renderForm();
-    shown('Réponses');
+    shown('Answers');
     expect(playheadAt()).toBe('3');
-    fireEvent.click(moments().getByRole('button', { name: 'Lecture' }));
+    fireEvent.click(moments().getByRole('button', { name: 'Reading' }));
     expect(playheadAt()).toBe('0');
-    fireEvent.click(moments().getByRole('button', { name: 'Bonne réponse' }));
+    fireEvent.click(moments().getByRole('button', { name: 'Answer' }));
     expect(playheadAt()).toBe('23');
   });
 
@@ -66,10 +66,10 @@ describe('the preview and the timeline show the same instant', () => {
     ruler.getBoundingClientRect = () => ({ left: 0, width: 100 }) as DOMRect;
     // Near its end: the answer shown.
     fireEvent.click(ruler, { clientX: 99 });
-    shown('Bonne réponse');
+    shown('Answer');
     // At its start: the reading.
     fireEvent.click(ruler, { clientX: 1 });
-    shown('Lecture');
+    shown('Reading');
   });
 
   it('a hint picked on the timeline shows the moment it comes out, outlined', () => {
@@ -84,9 +84,9 @@ describe('the preview and the timeline show the same instant', () => {
       },
     });
     renderForm();
-    shown('Réponses');
-    fireEvent.click(screen.getByRole('button', { name: 'Indice, à partir de 18 s' }));
-    shown('Indice');
+    shown('Answers');
+    fireEvent.click(screen.getByRole('button', { name: 'Hint, from 18 s' }));
+    shown('Hint');
     expect(playheadAt()).toBe('18');
     expect(document.querySelector('[data-edit="hint"]')).toHaveAttribute('data-edit-selected');
   });
@@ -104,12 +104,12 @@ describe('the preview and the timeline show the same instant', () => {
     });
     renderForm();
     const tab = (name: string) => screen.getByRole('tab', { name });
-    const hint = () => screen.getByRole('button', { name: 'Indice, à partir de 18 s' });
+    const hint = () => screen.getByRole('button', { name: 'Hint, from 18 s' });
     fireEvent.click(hint());
-    expect(tab('Élément')).toHaveAttribute('aria-selected', 'true');
+    expect(tab('Element')).toHaveAttribute('aria-selected', 'true');
     fireEvent.click(tab('Question'));
     fireEvent.click(hint());
-    expect(tab('Élément')).toHaveAttribute('aria-selected', 'true');
+    expect(tab('Element')).toHaveAttribute('aria-selected', 'true');
   });
 
   it('the timer, clicked, goes to the question’s flow, among its fields', () => {

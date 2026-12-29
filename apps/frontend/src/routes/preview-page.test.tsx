@@ -67,7 +67,7 @@ describe('PreviewPage', () => {
     mockApi([{ method: 'GET', path: '/quizzes/q1', body: detail() }]);
     const { container } = renderApp('/quizzes/q1/preview');
 
-    expect(await screen.findByRole('link', { name: /Retour à l’éditeur/ })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /Back to the editor/ })).toBeInTheDocument();
     const projection = () => container.querySelector('.qd-screen') as HTMLElement;
     expect(within(projection()).getByText('Capitale de la France ?')).toBeInTheDocument();
     expect(within(projection()).getByText('Paris')).toBeInTheDocument();
@@ -78,12 +78,12 @@ describe('PreviewPage', () => {
     expect(timer).toHaveTextContent('20');
 
     // The answer, as the room sees it once revealed.
-    fireEvent.click(screen.getByRole('switch', { name: 'Montrer la réponse' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Show the answer' }));
     expect(projection().dataset.state).toBe('REVEAL');
     expect(container.querySelector('.qd-answer[data-correct="true"]')).toHaveTextContent('Paris');
 
     // A participant's phone.
-    fireEvent.click(screen.getByRole('button', { name: 'Téléphone' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Phone' }));
     expect(container.querySelector('.qd-screen')).toBeNull();
     expect(screen.getAllByText('Paris').length).toBeGreaterThan(0);
   });
@@ -102,7 +102,7 @@ describe('PreviewPage', () => {
     mockApi([{ method: 'GET', path: '/quizzes/q1', body: detail() }]);
     renderApp('/quizzes/q1/preview');
 
-    const btn = await screen.findByRole('button', { name: 'Plein écran' });
+    const btn = await screen.findByRole('button', { name: 'Fullscreen' });
     fireEvent.click(btn);
     expect(requestFullscreen).toHaveBeenCalled();
   });
@@ -125,14 +125,12 @@ describe('PreviewPage', () => {
 
     const onStage = (name: string) => screen.queryByRole('heading', { name });
     expect(await screen.findByRole('heading', { name: 'Question une' })).toBeInTheDocument();
-    fireEvent.click(screen.getByText('Suivant'));
+    fireEvent.click(screen.getByText('Next'));
     expect(onStage('Question deux')).toBeInTheDocument();
     // The keyboard walks too, and the list picks any step.
     fireEvent.keyDown(document.body, { key: 'ArrowLeft', code: 'ArrowLeft' });
     expect(onStage('Question une')).toBeInTheDocument();
-    fireEvent.click(
-      within(screen.getByRole('list', { name: 'Étapes' })).getByText('Question deux'),
-    );
+    fireEvent.click(within(screen.getByRole('list', { name: 'Steps' })).getByText('Question deux'));
     expect(onStage('Question deux')).toBeInTheDocument();
   });
 });
