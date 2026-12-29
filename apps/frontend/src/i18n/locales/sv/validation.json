@@ -1,10 +1,10 @@
 {
-  "invalid_type": "",
-  "too_small": "",
-  "too_big": "",
-  "invalid_format": "",
-  "invalid_value": "",
-  "unrecognized_keys": "",
-  "custom": "",
-  "_default": ""
+  "invalid_type": "Ogiltig värdetyp.",
+  "too_small": "Värdet är för litet eller för kort.",
+  "too_big": "Värdet är för stort eller för långt.",
+  "invalid_format": "Ogiltigt format.",
+  "invalid_value": "Värdet är inte tillåtet.",
+  "unrecognized_keys": "Okänt fält.",
+  "custom": "Ogiltigt värde.",
+  "_default": "Ogiltigt fält."
 }
