@@ -48,6 +48,7 @@ describe('the shipped samples', () => {
       ['discover-taiwan', 'en'],
       ['discover-turkiye', 'en'],
       ['discover-united-kingdom', 'en'],
+      ['solar-system', 'en'],
     ]);
   });
 
@@ -88,7 +89,9 @@ describe('the shipped samples', () => {
     it('is a bundle the importer takes, every step complete (a ready quiz)', () => {
       expect(parsed.success ? null : parsed.error.issues).toBeNull();
       const bundle = read!;
-      expect(sample.manifest.version).toBe(11);
+      // The lowest version it needs: 12 brings the matching question.
+      const matches = stepsOf(sample.manifest).some((step) => step.type === 'matching');
+      expect(sample.manifest.version).toBe(matches ? 12 : 11);
       const ids = new Map<string, string>();
       const idFor = (path: string) => ids.get(path) ?? ids.set(path, ulid()).get(path)!;
       let imported;
@@ -112,6 +115,8 @@ describe('the shipped samples', () => {
       const types = new Set(
         stepsOf(sample.manifest).flatMap((step) => (step.type === 'slide' ? [] : [step.type])),
       );
+      // Matching came later: the samples by country do without it.
+      types.delete('matching');
       expect([...types].sort()).toEqual([
         'image_choice',
         'multiple_choice',

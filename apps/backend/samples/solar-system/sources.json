@@ -1,0 +1,101 @@
+{
+  "media": [
+    {
+      "file": "saturn-eclipse.webp",
+      "commons": "File:PIA17172 Saturn eclipse mosaic bright crop.jpg",
+      "alt": "Saturn and its rings, lit from behind by the Sun",
+      "license": "Public domain",
+      "author": "NASA / JPL-Caltech / Space Science Institute",
+      "page": "https://commons.wikimedia.org/wiki/File:PIA17172_Saturn_eclipse_mosaic_bright_crop.jpg"
+    },
+    {
+      "file": "jupiter.webp",
+      "commons": "File:Jupiter and its shrunken Great Red Spot.jpg",
+      "alt": "A giant planet with brown and white bands and a large red spot",
+      "width": 940,
+      "license": "Public domain",
+      "author": "NASA, ESA, and A. Simon (Goddard Space Flight Center)",
+      "page": "https://commons.wikimedia.org/wiki/File:Jupiter_and_its_shrunken_Great_Red_Spot.jpg"
+    },
+    {
+      "file": "mercury.webp",
+      "commons": "File:Mercury in color - Prockter07-edit1.jpg",
+      "alt": "A grey-brown globe covered in craters",
+      "width": 640,
+      "square": true,
+      "author": "NASA / Johns Hopkins University Applied Physics Laboratory",
+      "license": "Public domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Mercury_in_color_-_Prockter07-edit1.jpg"
+    },
+    {
+      "file": "neptune.webp",
+      "commons": "File:Neptune Full.jpg",
+      "alt": "A deep blue globe with a dark spot and thin white clouds",
+      "width": 640,
+      "square": true,
+      "license": "Public domain",
+      "author": "NASA",
+      "page": "https://commons.wikimedia.org/wiki/File:Neptune_Full.jpg"
+    },
+    {
+      "file": "mars.webp",
+      "commons": "File:Mars Valles Marineris.jpeg",
+      "alt": "An ochre globe crossed by a long canyon",
+      "width": 640,
+      "square": true,
+      "author": "NASA / USGS",
+      "license": "Public domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Mars_Valles_Marineris.jpeg"
+    },
+    {
+      "file": "uranus.webp",
+      "commons": "File:Uranus2.jpg",
+      "alt": "A smooth pale blue globe",
+      "width": 640,
+      "square": true,
+      "license": "Public domain",
+      "author": "NASA/JPL-Caltech",
+      "page": "https://commons.wikimedia.org/wiki/File:Uranus2.jpg"
+    },
+    {
+      "file": "earthrise.webp",
+      "commons": "File:NASA-Apollo8-Dec24-Earthrise.jpg",
+      "alt": "The Earth rising above the grey horizon of the Moon",
+      "author": "NASA / Bill Anders",
+      "license": "Public domain",
+      "page": "https://commons.wikimedia.org/wiki/File:NASA-Apollo8-Dec24-Earthrise.jpg"
+    },
+    {
+      "file": "bootprint.webp",
+      "commons": "File:Apollo 11 bootprint.jpg",
+      "alt": "A boot’s print in the grey dust of the Moon",
+      "license": "Public domain",
+      "author": "NASA / Buzz Aldrin",
+      "page": "https://commons.wikimedia.org/wiki/File:Apollo_11_bootprint.jpg"
+    },
+    {
+      "file": "saturn.webp",
+      "commons": "File:Saturn during Equinox.jpg",
+      "alt": "Saturn and its wide rings, seen from above",
+      "license": "Public domain",
+      "author": "NASA / JPL / Space Science Institute",
+      "page": "https://commons.wikimedia.org/wiki/File:Saturn_during_Equinox.jpg"
+    },
+    {
+      "file": "perseverance.webp",
+      "commons": "File:PIA23962-Mars2020-Rover&Helicopter-20200714 (cropped).jpg",
+      "alt": "A wheeled rover on a dusty plain, a small helicopter in front of it",
+      "license": "Public domain",
+      "author": "NASA/JPL-Caltech",
+      "page": "https://commons.wikimedia.org/wiki/File:PIA23962-Mars2020-Rover%26Helicopter-20200714_(cropped).jpg"
+    },
+    {
+      "file": "sun.webp",
+      "commons": "File:The Sun by the Atmospheric Imaging Assembly of NASA's Solar Dynamics Observatory - 20100819.jpg",
+      "alt": "The Sun in false colours, its surface dotted with bright spots",
+      "license": "Public domain",
+      "author": "NASA/SDO (AIA)",
+      "page": "https://commons.wikimedia.org/wiki/File:The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg"
+    }
+  ]
+}

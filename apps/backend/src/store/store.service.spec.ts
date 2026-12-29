@@ -365,6 +365,7 @@ describe('StoreService', () => {
       'Discover Taiwan',
       'Discover Türkiye',
       'Discover the United Kingdom',
+      'The Solar System',
     ];
     const but = (title: string) => SAMPLES.filter((t) => t !== title);
 
@@ -374,7 +375,7 @@ describe('StoreService', () => {
       const seeded = await service.list();
       expect(seeded.map((e) => e.language)).toEqual(SAMPLES.map(() => 'en'));
       // Each with its tags, for the store's tag filter.
-      expect(seeded.filter((e) => !e.tags.includes('geography')).map((e) => e.title)).toEqual([]);
+      expect(seeded.filter((e) => e.tags.length === 0).map((e) => e.title)).toEqual([]);
       for (const entry of seeded) {
         expect(existsSync(join(dir, entry.id, 'media'))).toBe(true);
         const istanbul = await service.readMedia(entry.id, 'istanbul.webp').catch(() => null);
