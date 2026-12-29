@@ -8,6 +8,7 @@
 import type { CommunityCatalogueDtoEntriesItemAudience } from './communityCatalogueDtoEntriesItemAudience';
 import type { CommunityCatalogueDtoEntriesItemDifficulty } from './communityCatalogueDtoEntriesItemDifficulty';
 import type { CommunityCatalogueDtoEntriesItemDomain } from './communityCatalogueDtoEntriesItemDomain';
+import type { CommunityCatalogueDtoEntriesItemLikes } from './communityCatalogueDtoEntriesItemLikes';
 
 export type CommunityCatalogueDtoEntriesItem = {
   key: string;
@@ -45,4 +46,6 @@ export type CommunityCatalogueDtoEntriesItem = {
   size: number;
   version: string;
   picture: boolean;
+  /** @nullable */
+  likes?: CommunityCatalogueDtoEntriesItemLikes;
 };

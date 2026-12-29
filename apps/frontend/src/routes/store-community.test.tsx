@@ -297,6 +297,60 @@ describe('the store with the community store, and the community preview', () => 
     await vi.waitFor(() => expect(screen.queryByRole('progressbar')).toBeNull());
     expect(screen.queryByRole('alert')).toBeNull();
   });
+  describe('the likes', () => {
+    const liked = (likes: unknown) => ({
+      method: 'GET',
+      path: /\/community-store$/,
+      body: { enabled: true, entries: [{ ...entry, likes }], unavailable: [] },
+    });
+    const open = (likes: unknown, ...more: Parameters<typeof mockApi>[0]) => {
+      const fetch = mockApi([
+        host,
+        { method: 'GET', path: '/store/installed', body: [] },
+        { method: 'GET', path: '/store', body: [LOCAL] },
+        liked(likes),
+        ...more,
+      ]);
+      renderApp('/templates');
+      return () =>
+        fetch.mock.calls
+          .filter(([, o]) => o?.method && o.method !== 'GET')
+          .map(([url, o]) => `${o!.method} ${String(url).split('/api/v1')[1]}`);
+    };
+
+    it('one’s own shows at once and is sent, a first one included: never a zero', async () => {
+      const sent = open(
+        { count: 0, mine: false },
+        { method: 'PUT', path: /\/like$/, body: { count: 1, mine: true } },
+      );
+      // One heart: a quiz of the hosts here has none.
+      const heart = await screen.findByRole('button', { name: 'I like this quiz' });
+      expect(heart).toHaveTextContent('');
+      expect(heart).toHaveAttribute('aria-pressed', 'false');
+      fireEvent.click(heart);
+      const mine = await screen.findByRole('button', { name: 'Take my like back, 1 like' });
+      expect(mine).toHaveAttribute('aria-pressed', 'true');
+      expect(mine).toHaveTextContent('1');
+      await vi.waitFor(() => expect(sent()).toEqual([`PUT /community-store/${entry.key}/like`]));
+    });
+
+    it('one not taken goes back to what it was, and says so', async () => {
+      open(
+        { count: 12, mine: false },
+        { method: 'PUT', path: /\/like$/, status: 502, body: { code: 'community.like_failed' } },
+      );
+      fireEvent.click(await screen.findByRole('button', { name: 'I like this quiz, 12 likes' }));
+      expect(await screen.findByRole('alert')).toHaveTextContent('The like was not sent');
+      expect(screen.getByRole('button', { name: 'I like this quiz, 12 likes' })).toBeEnabled();
+    });
+
+    it('no heart on a quiz whose store counts none', async () => {
+      open(null);
+      await screen.findAllByRole('button', { name: 'Install' });
+      expect(screen.queryByRole('button', { name: /like/ })).toBeNull();
+    });
+  });
+
   it('sends the old community page to the store', async () => {
     mockApi([
       host,

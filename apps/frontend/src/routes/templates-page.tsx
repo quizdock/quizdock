@@ -22,8 +22,9 @@ import {
   SearchX,
   Share2,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { LikeButton } from '@/components/like-button';
 import { IconAction, iconAction, ListActions, MAIN_ACTION_LINE } from '@/components/list-actions';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -503,6 +504,11 @@ export function TemplatesPage() {
               downloading={isLocal ? null : t('downloading', { size, origin: from!.label })}
               onTake={() => void onTake(item, standing)}
               onPublish={setPublishing}
+              heart={
+                !isLocal && item.entry.likes ? (
+                  <LikeButton entryKey={item.entry.key} likes={item.entry.likes} />
+                ) : null
+              }
             />
           ) : null;
           const picture = isLocal ? (
@@ -571,6 +577,7 @@ function TakeAction({
   downloading,
   onTake,
   onPublish,
+  heart,
 }: {
   grid: boolean;
   standing: Standing;
@@ -582,6 +589,8 @@ function TakeAction({
   onTake: () => void;
   /** Opens where the host's quiz can be found: the home page, the other hosts… */
   onPublish: (quizId: string) => void;
+  /** A community quiz's likes. */
+  heart: ReactNode;
 }) {
   const { t } = useTranslation(['store', 'editor']);
   if (busy && downloading) return <DownloadBar label={downloading} />;
@@ -592,6 +601,7 @@ function TakeAction({
         grid={grid}
         others={
           <>
+            {heart}
             <span role="status" className="text-muted-foreground text-sm">
               {t(installed.own ? 'own' : 'installed')}
             </span>
@@ -629,7 +639,10 @@ function TakeAction({
     <ListActions
       grid={grid}
       others={
-        newer ? <span className="text-muted-foreground text-sm">{t('newVersion')}</span> : undefined
+        <>
+          {heart}
+          {newer ? <span className="text-muted-foreground text-sm">{t('newVersion')}</span> : null}
+        </>
       }
       main={
         <Button type="button" size="sm" className={wide} disabled={disabled} onClick={onTake}>

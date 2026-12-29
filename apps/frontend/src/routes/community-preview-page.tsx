@@ -1,3 +1,4 @@
+import { LikeButton } from '@/components/like-button';
 import { StoreTermsLine, tagWords } from '@/components/store-terms-line';
 import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -138,7 +139,8 @@ function CommunityPreview({ entry }: { entry: CommunityPreviewDto }) {
         </span>
         {entry.tags.length > 0 ? <span>{tagWords(entry.tags)}</span> : null}
       </p>
-      <div className="flex flex-wrap gap-4 text-sm">
+      <div className="flex flex-wrap items-center gap-4 text-sm">
+        {entry.likes ? <LikeButton entryKey={entry.key} likes={entry.likes} /> : null}
         <a
           href={entry.source}
           target="_blank"

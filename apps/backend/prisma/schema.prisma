@@ -186,8 +186,28 @@ model User {
   playerResults  PlayerResultLog[]
   hostSeat       HostSeat?
   musicSettings  MusicSetting[]
+  storeLikes     StoreLike[]
 
   @@map("user")
+}
+
+/// A host's like of a community store's quiz (SPECIFICATIONS-STORE-LIKES): who liked what stays on this
+/// server; the store's counter has the quiz and `token`, a random number that withdraws it.
+model StoreLike {
+  userId      String    @map("user_id") @db.Char(26)
+  /// The store: the address of the registry it was read from.
+  registry    String
+  /// The quiz's id there (`github.com/alice/world-capitals`).
+  quizId      String    @map("quiz_id")
+  token       String
+  likedAt     DateTime  @default(now()) @map("liked_at") @db.Timestamptz(6)
+  /// Kept once withdrawn, to correct the store's total until it is counted again.
+  withdrawnAt DateTime? @map("withdrawn_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, registry, quizId])
+  @@map("store_like")
 }
 
 /// Local mode (`AUTH_MODE=none`): the single **host seat**. One row at most (`id = 1`,

@@ -641,12 +641,17 @@ export const SETTINGS = {
   QUIZ_STORE_HOSTS: define({
     key: 'QUIZ_STORE_HOSTS',
     description:
-      'Additional exact host names allowed for source indexes, artifacts and redirects. Registry hosts are allowed automatically. Empty: the registry hosts only.',
+      'Additional exact host names allowed for source indexes, artifacts, redirects and the likes counter of a store. Registry hosts are allowed automatically. Empty: the registry hosts only.',
     category: 'network',
     criticality: 'C2',
     schema: list((h) => h.toLowerCase()),
     accepts: 'comma-separated host names',
-    default: ['github.com', 'release-assets.githubusercontent.com'],
+    default: [
+      'github.com',
+      'release-assets.githubusercontent.com',
+      // The likes counter of the public store (SPECIFICATIONS-STORE-LIKES).
+      'quizdock-store-likes.fchaussin.workers.dev',
+    ],
     allowEmpty: true,
     applies: 'live',
     overridable: true,

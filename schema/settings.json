@@ -253,9 +253,9 @@
         },
         {
           "key": "QUIZ_STORE_HOSTS",
-          "default": "`github.com,release-assets.githubusercontent.com`",
+          "default": "`github.com,release-assets.githubusercontent.com,quizdock-store-likes.fchaussin.workers.dev`",
           "level": "C2",
-          "description": "Additional exact host names allowed for source indexes, artifacts and redirects. Registry hosts are allowed automatically. Empty: the registry hosts only.",
+          "description": "Additional exact host names allowed for source indexes, artifacts, redirects and the likes counter of a store. Registry hosts are allowed automatically. Empty: the registry hosts only.",
           "accepts": "comma-separated host names",
           "applies": "live",
           "administration": true

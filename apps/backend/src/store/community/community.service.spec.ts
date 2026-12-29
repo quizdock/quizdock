@@ -92,6 +92,64 @@ describe('CommunityService', () => {
   afterEach(() => {
     process.env = env;
   });
+  describe('the likes counter its registry names', () => {
+    const counter = 'https://store.example/counter';
+    const answer = (named: object, totals?: unknown) =>
+      download.mockImplementation(async (url) => {
+        if (url === registry)
+          return json({
+            format: 'quizdock/registry',
+            version: 1,
+            sources: [{ host: 'forge.example', vendor: 'alice', index: source }],
+            ...named,
+          });
+        if (url === source) return json(index);
+        if (totals === undefined) throw new Error('unreachable');
+        return json(totals);
+      });
+    const totals = {
+      format: 'quizdock/likes',
+      version: 1,
+      generatedAt: '2026-12-29T04:00:00.000Z',
+      quizzes: { 'forge.example/alice/ports': 12 },
+    };
+    const read = async () => {
+      const { entries } = await service.list();
+      expect(entries).toHaveLength(1);
+      return service.counterFor(entries[0].key);
+    };
+
+    it('none without the field: no heart, nothing asked', async () => {
+      answer({});
+      expect(await read()).toBeNull();
+      expect(service.counters().size).toBe(0);
+      expect(download).toHaveBeenCalledTimes(2);
+    });
+
+    it('its totals, from the file beside the registry or from the counter itself', async () => {
+      answer({ likes: `${counter}/`, likesTotals: 'https://store.example/likes.json' }, totals);
+      expect(await read()).toMatchObject({
+        quizId: 'forge.example/alice/ports',
+        counter: { url: counter, totals: totals.quizzes },
+      });
+      expect(download.mock.calls.map(([url]) => url)).toContain('https://store.example/likes.json');
+      service = new CommunityService(portable as unknown as QuizPortableService);
+      answer({ likes: counter }, totals);
+      await read();
+      expect(download.mock.calls.map(([url]) => url)).toContain(`${counter}/likes.json`);
+    });
+
+    it('unreadable totals leave the heart, without its number', async () => {
+      answer({ likes: counter });
+      expect(await read()).toMatchObject({ counter: { totals: {}, countedAt: null } });
+    });
+
+    it('a counter on a host the operator did not allow is no counter', async () => {
+      answer({ likes: 'https://elsewhere.example' }, totals);
+      expect(await read()).toBeNull();
+    });
+  });
+
   it('makes no outgoing request when disabled', async () => {
     process.env.QUIZ_STORE_URL = '';
     expect(await service.list()).toEqual({ enabled: false, entries: [], unavailable: [] });

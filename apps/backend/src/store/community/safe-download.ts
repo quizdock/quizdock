@@ -79,6 +79,69 @@ export function publicAddress(address: string): boolean {
   }
 }
 
+/** The one address of a host this server may talk to: resolved in time, public unless declared private. */
+async function checkedAddress(url: URL, privateHosts: ReadonlySet<string>, deadline: number) {
+  let dnsTimer: ReturnType<typeof setTimeout> | undefined;
+  const addresses = await Promise.race([
+    lookup(url.hostname, { all: true, verbatim: true }),
+    new Promise<never>((_, reject) => {
+      dnsTimer = setTimeout(
+        () => reject(new Error('Store DNS timeout')),
+        Math.max(1, Math.min(3000, deadline - Date.now())),
+      );
+      dnsTimer.unref();
+    }),
+  ]).finally(() => clearTimeout(dnsTimer));
+  const own = privateHosts.has(url.hostname.toLowerCase());
+  if (!addresses.length || (!own && addresses.some((a) => !publicAddress(a.address))))
+    throw new Error('Non-public store address');
+  return addresses[0];
+}
+
+/**
+ * Sends a small request to a store's service, under the same rules as a download, and gives its
+ * status: no redirect is followed, and what it answers is not read.
+ */
+export async function sendToStore(
+  method: 'PUT' | 'DELETE',
+  value: string,
+  body: unknown,
+  hosts: ReadonlySet<string>,
+  privateHosts: ReadonlySet<string> = NONE,
+  timeoutMs = 5000,
+): Promise<number> {
+  const deadline = Date.now() + timeoutMs;
+  const url = allowedUrl(value, hosts, privateHosts);
+  const address = await checkedAddress(url, privateHosts, deadline);
+  const sent = body === undefined ? undefined : Buffer.from(JSON.stringify(body));
+  return new Promise<number>((resolve, reject) => {
+    const req = (url.protocol === 'http:' ? plainRequest : request)(
+      url,
+      {
+        method,
+        agent: false,
+        family: address.family,
+        lookup: (_hostname, _options, callback) => callback(null, address.address, address.family),
+        headers: {
+          'User-Agent': 'QuizDock-community-store',
+          ...(sent ? { 'Content-Type': 'application/json', 'Content-Length': sent.length } : {}),
+        },
+      },
+      (res) => {
+        resolve(res.statusCode ?? 0);
+        res.destroy();
+      },
+    );
+    const timer = setTimeout(
+      () => req.destroy(new Error('Store timeout')),
+      Math.max(1, deadline - Date.now()),
+    );
+    req.on('close', () => clearTimeout(timer));
+    req.on('error', reject);
+    req.end(sent);
+  });
+}
+
 /**
  * Resolve once, reject every non-public answer, and pin the checked IP to the socket (no DNS rebinding).
  * A host the operator declared private may answer from a private address; no public host redirects to it.
@@ -96,21 +159,8 @@ export async function downloadStore(
   if (base) allowedArtifactUrl(url.href, base);
   for (let redirect = 0; redirect <= 4; redirect++) {
     if (Date.now() >= deadline) throw new Error('Store timeout');
-    let dnsTimer: ReturnType<typeof setTimeout> | undefined;
-    const addresses = await Promise.race([
-      lookup(url.hostname, { all: true, verbatim: true }),
-      new Promise<never>((_, reject) => {
-        dnsTimer = setTimeout(
-          () => reject(new Error('Store DNS timeout')),
-          Math.max(1, Math.min(3000, deadline - Date.now())),
-        );
-        dnsTimer.unref();
-      }),
-    ]).finally(() => clearTimeout(dnsTimer));
     const own = privateHosts.has(url.hostname.toLowerCase());
-    if (!addresses.length || (!own && addresses.some((a) => !publicAddress(a.address))))
-      throw new Error('Non-public store address');
-    const address = addresses[0];
+    const address = await checkedAddress(url, privateHosts, deadline);
     const response = await new Promise<{ bytes?: Buffer; location?: string }>((resolve, reject) => {
       const remaining = deadline - Date.now();
       if (remaining <= 0) {
