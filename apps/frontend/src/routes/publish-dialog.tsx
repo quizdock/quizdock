@@ -37,7 +37,8 @@ export function PublishWindow({
     >
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6">
         <div className="flex flex-col gap-1">
-          <h2 id={id} className="text-lg font-semibold">
+          {/* Focused first: a field would open its list over what the window has to say. */}
+          <h2 id={id} tabIndex={-1} data-autofocus className="text-lg font-semibold outline-none">
             {title}
           </h2>
           <p className="text-muted-foreground text-sm">{intro}</p>
@@ -328,7 +329,16 @@ function LanguageNote({
     <Notice role="status">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span>{t('language.other', { language })}</span>
-        <Button type="button" size="sm" variant="outline" onClick={() => onSwitch(check.language)}>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline" // The languages, if open, close on the click and not before it: the button would move.
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            (document.activeElement as HTMLElement | null)?.blur();
+            onSwitch(check.language);
+          }}
+        >
           {t('language.switch', { language })}
         </Button>
       </div>

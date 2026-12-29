@@ -28,7 +28,10 @@ export function languageOption(code: string, uiLanguage: string): ComboboxOption
 /** Every language offered, those `first` at the top, then by the reader's names for them. */
 export function languageOptions(first: string[], uiLanguage: string): ComboboxOption[] {
   const top = [...new Set(first)];
-  const rest = CODES.filter((code) => !top.includes(code)).sort((a, b) =>
+  // One this browser has no name for is found by its code, not listed as one.
+  const named = (code: string) =>
+    languageName(code, uiLanguage) !== code || nativeName(code) !== code;
+  const rest = CODES.filter((code) => !top.includes(code) && named(code)).sort((a, b) =>
     languageName(a, uiLanguage).localeCompare(languageName(b, uiLanguage), uiLanguage),
   );
   return [...top, ...rest].map((code) => languageOption(code, uiLanguage));
