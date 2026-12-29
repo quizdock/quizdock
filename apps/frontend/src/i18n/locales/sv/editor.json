@@ -25,21 +25,21 @@
     "descriptionPlaceholder": "Beskrivning (valfritt)…",
     "soundLegend": "Ljud",
     "soundTailSummary": "{{tail}} s paus",
-    "mediaTailLabel": "Paus efter ett medium",
+    "mediaTailLabel": "Paus efter ljud eller video",
     "mediaTailHelp": "Om en frågas ljud eller video är längre än timern förlängs frågan tills mediet spelats klart, plus den här pausen. Inget avbryts mitt i uppspelningen.",
     "seconds": "s",
     "sharingLegend": "Delning",
-    "feedbackDescription": "Vad deltagarna tycker om quizet. När spelet är slut kan de ge det betyg av 5 och lämna en kommentar.",
+    "feedbackDescription": "Vad deltagarna tycker om quizet. När spelet är slut kan de ge det betyg på en femgradig skala och lämna en kommentar.",
     "themeDescription": "Quizets utseende på projektionen och deltagarnas mobiler, från lobbyn till prispallen.",
     "soundTailDescription": "Pausen efter en frågas ljud eller video innan spelet går vidare. Ljudnivån och vilka som hör ljudet ställs in i lobbyn.",
-    "sharingDescription": "Vem som kan se quizet. En licens och taggar gör att du kan erbjuda det i butiken.",
+    "sharingDescription": "Var andra kan hitta quizet och hur det sorteras i ett quizbibliotek.",
     "sharingSummary_one": "{{license}} · {{count}} tagg",
     "sharingSummary_other": "{{license}} · {{count}} taggar",
     "noLicense": "Ingen licens",
     "languageLabel": "Språk",
-    "languageHelp": "Språket som quizet är skrivet på. Värdar ser det i butiken och gemenskapsbutiken kan filtrera efter det.",
+    "languageHelp": "Språket som quizet är skrivet på, vilket språk som helst. Quizbiblioteket kan filtreras efter det.",
     "licenseLabel": "Licens",
-    "licenseHelp": "Villkoren för hur andra får återanvända quizet. Krävs för att erbjuda det i butiken. Du måste ha rättigheterna till innehållet och medierna.",
+    "licenseHelp": "Vad andra får göra med quizet. Du måste ha rättigheterna till innehållet och medierna.",
     "license": {
       "cc0": "CC0 – inga villkor",
       "ccBy": "CC BY 4.0 – ange upphovspersonen",
@@ -47,14 +47,15 @@
     },
     "tagsLabel": "Taggar",
     "tagsPlaceholder": "Lägg till en tagg…",
-    "tagsHelp": "Högst 5 nyckelord för att hitta quizet i butiken. Tryck på Retur för att lägga till ett.",
+    "tagsHelp": "Högst 3 nyckelord för sökningen. Tryck på Retur för att lägga till ett.",
     "removeTag": "Ta bort taggen {{tag}}",
     "saveError": "Ändringen kunde inte sparas.",
     "soloListedOn": "på startsidan",
     "sharedOn": "Delat",
     "sharedOff": "Privat",
     "saving": "Sparar…",
-    "saved": "Sparat"
+    "saved": "Sparat",
+    "storeOn": "i quizbiblioteket"
   },
   "broadcast": {
     "presenting": "Startar…",
@@ -200,7 +201,8 @@
     "undo": "Ångra",
     "emptySkipped": "Tomt – hoppas över när du sparar.",
     "moveToDraft": {
-      "title": "Spara den tomma presentationsbilden?"
+      "title": "Spara den tomma presentationsbilden?",
+      "why": "Quizet är klart och kan presenteras när som helst. Därför måste en presentationsbild visa något. Flytta tillbaka quizet till utkast för att spara bilden som den är, eller fortsätt redigera."
     },
     "media": {
       "state": {
@@ -217,10 +219,10 @@
   },
   "formSaved": "Sparat",
   "discardConfirm": {
-    "title": "Kasta ändringarna?",
+    "title": "Kassera ändringarna?",
     "description": "Osparade ändringar går förlorade.",
-    "confirmLabel": "Kasta",
-    "discardAndContinue": "Kasta och fortsätt",
+    "confirmLabel": "Kassera",
+    "discardAndContinue": "Kassera och fortsätt",
     "saveAndContinue": "Spara och fortsätt",
     "saveAndClose": "Spara och stäng"
   },
@@ -237,7 +239,8 @@
   },
   "archiveConfirm": {
     "title": "Arkivera quizet?",
-    "confirmLabel": "Arkivera"
+    "confirmLabel": "Arkivera",
+    "consequence": "”{{title}}” kan inte längre presenteras och tas bort från listan (du kan visa det igen med filtret). När du återställer det blir det ett utkast som du behöver markera som klart igen."
   },
   "questionForm": {
     "typeLabel": "Typ",
@@ -246,14 +249,14 @@
     "timingLegend": "Tidtagning",
     "pointsLegend": "Poäng",
     "answerExplanationLabel": "Svarsförklaring (visas med rätt svar)",
-    "answerExplanationPlaceholder": "Varför är detta rätt svar… (valfritt)",
+    "answerExplanationPlaceholder": "Varför detta är rätt svar… (valfritt)",
     "revealDelayLabel": "Rätt svar visas i (s)",
     "revealDelayPlaceholder": "automatiskt",
     "revealDelayHint": "I automatiskt läge anger detta hur länge rätt svar visas innan spelet går vidare. Tomt = standardvärdet.",
     "waveformSizeLabel": "Vågformens storlek",
     "waveformSizeHint": "Hur tjockt ljudets vågform ritas på projektionen och mobilerna.",
     "waveformPreview": "Förhandsvisning av vågformen",
-    "waveformHiddenNote": "Dolt på projektionen och mobilerna. Ljudet spelas fortfarande upp och visas i din konsol.",
+    "waveformHiddenNote": "Dold på projektionen och mobilerna. Ljudet spelas fortfarande upp och vågformen visas i din konsol.",
     "waveformSize": {
       "S": "Liten",
       "M": "Mellan",
@@ -332,7 +335,7 @@
         "partial": "Delpoäng: varje rätt par ger sin andel."
       },
       "text_input": {
-        "standard": "Exakt träff när skillnader i skiftläge och diakritiska tecken bortses från.",
+        "standard": "Exakt träff utan hänsyn till skiftläge och diakritiska tecken.",
         "lenient": "Tillåt stavfel: inga ändringar upp till 3 bokstäver, en upp till 5 och två därutöver (efter normalisering av skiftläge och diakritiska tecken)."
       },
       "numeric": {
@@ -382,13 +385,14 @@
     "moveToDraft": {
       "title": "Spara den ofärdiga frågan?",
       "confirmLabel": "Flytta till utkast och spara",
-      "cancelLabel": "Fortsätt redigera"
+      "cancelLabel": "Fortsätt redigera",
+      "why": "Quizet är klart och kan presenteras när som helst. Därför får det bara innehålla färdiga frågor. Flytta tillbaka quizet till utkast för att spara frågan som den är, eller fortsätt redigera."
     },
     "optionActions": "Åtgärder för alternativ {{index}}",
     "removeOptionShort": "Ta bort",
     "ticksCleared": "Typen ändrades och de rätta svaren rensades. Markera dem igen enligt de nya reglerna.",
     "numericLegend": "Svar",
-    "decimalsAllowed": "Decimaltal går bra: 3.14, 0.5…",
+    "decimalsAllowed": "Decimaltal går bra: 3,14, 0,5…",
     "place_ordinal_one": "{{count}}:a",
     "place_ordinal_other": "{{count}}:e",
     "mediaPosition": {
@@ -515,7 +519,7 @@
         "right": "Höger"
       },
       "reveal": "Stegvis visning",
-      "revealHint": "Bilden är suddig medan frågan läses och blir skarp när svarstiden börjar, även på mobilerna.",
+      "revealHint": "Bilden är suddig medan frågan läses och blir gradvis skarpare från det att svarstiden börjar, även på mobilerna.",
       "revealSeconds": "Skarp efter (s)",
       "ratio": "Proportioner",
       "ratioFile": "Filens",
@@ -524,7 +528,7 @@
       "ratioInvalid": "Proportioner anges som B:H i heltal mellan 1:4 och 4:1."
     },
     "view": {
-      "label": "Visa",
+      "label": "Vy",
       "timeline": "Tidslinje",
       "list": "Lista"
     },
@@ -588,7 +592,7 @@
       "answers": "Svar att stryka",
       "answer": "Svar {{n}}",
       "strike": "Stryk",
-      "struck": "Strykt",
+      "struck": "Struket",
       "stays": "Kvar",
       "count_one": "{{count}} av {{wrong}} felaktiga svar stryks och visas gråmarkerade och överstrukna på skärmarna från 50:50 och framåt.",
       "count_other": "{{count}} av {{wrong}} felaktiga svar stryks och visas gråmarkerade och överstrukna på skärmarna från 50:50 och framåt.",
@@ -618,10 +622,10 @@
     "moment": "Frågans förlopp",
     "moments": {
       "reading": "Läsning",
-      "answers": "Svar",
+      "answers": "Svara",
       "hint": "Ledtråd",
       "fifty": "50:50",
-      "answer": "Svar"
+      "answer": "Rätt svar"
     },
     "title": "Förhandsvisning",
     "pin": "Fäst",
@@ -708,7 +712,8 @@
   },
   "status": {
     "ready": "Redo att presenteras.",
-    "archived": "Arkiverat – återställ det för att redigera eller presentera det."
+    "archived": "Arkiverat – återställ det för att redigera eller presentera det.",
+    "toFinish": "Utkast – markera quizet som klart för att presentera det."
   },
   "deleteItemConfirm": {
     "questionTitle": "Radera frågan?",
@@ -761,7 +766,7 @@
     },
     "stays": "Stannar i QuizDock",
     "staying": {
-      "slides_one": "1 bildruta",
+      "slides_one": "1 presentationsbild",
       "slides_other": "{{count}} presentationsbilder",
       "time": "tiderna och poängen",
       "hints_one": "1 ledtråd",
@@ -773,7 +778,7 @@
     }
   },
   "readOnly": {
-    "notice": "{{owner}}s quiz: du kan läsa det men inte ändra det.",
+    "notice": "Quiz av {{owner}}: du kan läsa det men inte ändra det.",
     "presentWithoutResults": "Presentera\nutan att spara resultat",
     "createFrom": "Skapa ett quiz\nfrån det här",
     "props": {
@@ -786,7 +791,10 @@
   },
   "publishChecklist": {
     "untitled": "Fråga utan text",
-    "open": "Öppna"
+    "open": "Öppna",
+    "toFinish_one": "1 steg återstår innan quizet är klart",
+    "toFinish_other": "{{count}} steg återstår innan quizet är klart",
+    "why": "Ett klart quiz kan presenteras när som helst, så alla frågor måste vara färdiga. I utkast sparas allt som du väljer att spara."
   },
   "formIssues": {
     "errors_one": "1 fel",
@@ -811,8 +819,8 @@
     "qti": {
       "imported_one": "1 fråga importerad från ”{{file}}”.",
       "imported_other": "{{count}} frågor importerade från ”{{file}}”.",
-      "simplified_one": "1 fråga att kontrollera. Bedömningen förenklades.",
-      "simplified_other": "{{count}} frågor att kontrollera. Bedömningen förenklades.",
+      "simplified_one": "1 fråga att kontrollera: bedömningen förenklades",
+      "simplified_other": "{{count}} frågor att kontrollera: bedömningen förenklades",
       "question": "Fråga {{number}} · {{prompt}}",
       "dropped": "Återkoppling per svar följer inte med, och alternativ som skulle blandas blandades en gång. Tid och poäng är de som en ny fråga får.",
       "left_one": "1 fråga importerades inte",
@@ -866,63 +874,65 @@
         "textEntry": "ett slags svar som QuizDock inte stöder",
         "upload": "en fil att skicka"
       }
-    }
+    },
+    "toFinish_one": "1 fråga återstår innan quizet är klart. Den är markerad i listan.",
+    "toFinish_other": "{{count}} frågor återstår innan quizet är klart. De är markerade i listan."
   },
   "quizTimeline": {
-    "legend": "Quizets flöde",
-    "total": "≈ {{time}} i autoläge",
-    "count": "{{questions}} frågor · {{slides}} bildrutor",
+    "legend": "Quizets förlopp",
+    "total": "≈ {{time}} i automatiskt läge",
+    "count": "{{questions}} frågor · {{slides}} presentationsbilder",
     "scale": "Skala",
     "scaleValue": {
       "time": "Skalenligt",
       "equal": "En ruta per steg"
     },
     "minute": "{{n}} min",
-    "slideTip": "Bildruta ”{{name}}” · {{time}}",
-    "questionTip": "Q{{n}} · {{name}} · {{time}}"
+    "slideTip": "Presentationsbild ”{{name}}” · {{time}}",
+    "questionTip": "F{{n}} · {{name}} · {{time}}"
   },
   "slideLayouts": {
     "button": "Layouter",
-    "title": "Bildrutelayouter",
-    "groupEmpty": "Ge en tom bildruta en layout",
+    "title": "Layouter för presentationsbilder",
+    "groupEmpty": "Ge en tom presentationsbild en layout",
     "groupMedia": "Placera mediet",
-    "emptyOnly": "för en tom bildruta: den här har innehåll",
+    "emptyOnly": "för en tom presentationsbild: den här har innehåll",
     "welcomeTitle": "Välkommen till {title}",
     "welcomeText": "Anslut på {join} med PIN-koden **{pin}**",
     "layout": {
       "title": "Titel",
       "titleSubtitle": "Rubrik och underrubrik",
       "titleText": "Rubrik och text",
-      "titleTextMedia": "Rubrik, text, media",
-      "mediaTitle": "Media och rubrik",
-      "textMedia": "Text | media",
-      "mediaText": "Media | text",
-      "behindTitle": "Rubrik över media",
-      "mediaAlone": "Endast media",
+      "titleTextMedia": "Rubrik, text, medier",
+      "mediaTitle": "Medier och rubrik",
+      "textMedia": "Text | medier",
+      "mediaText": "Medier | text",
+      "behindTitle": "Rubrik över medier",
+      "mediaAlone": "Enbart medier",
       "twoColumns": "Två kolumner",
       "titleTwoColumns": "Rubrik, två kolumner",
       "threeColumns": "Tre kolumner",
       "section": "Avsnitt",
       "quote": "Citat",
       "welcome": "Välkommen",
-      "mediaAbove": "Media ovanför",
-      "mediaBelow": "Media nedanför",
-      "mediaLeft": "Media till vänster",
-      "mediaRight": "Media till höger",
-      "mediaBehind": "Media bakom",
+      "mediaAbove": "Medier ovanför",
+      "mediaBelow": "Medier nedanför",
+      "mediaLeft": "Medier till vänster",
+      "mediaRight": "Medier till höger",
+      "mediaBehind": "Medier bakom",
       "mediaOnly": "Enbart medier",
-      "mediaInLayout": "Media i layouten"
+      "mediaInLayout": "Medier i layouten"
     },
     "description": {
       "title": "En centrerad rubrik.",
       "titleSubtitle": "En rubrik och en mindre rubrik under den.",
       "titleText": "En rubrik ovanför en text.",
-      "titleTextMedia": "En rubrik, en text och sedan bildrutans bild eller video nedanför.",
+      "titleTextMedia": "En rubrik, en text och sedan presentationsbildens bild eller video nedanför.",
       "mediaTitle": "Bilden eller videon med rubriken nedanför.",
       "textMedia": "En rubrik och en text till vänster, bilden eller videon till höger.",
       "mediaText": "Bilden eller videon till vänster, en rubrik och en text till höger.",
-      "behindTitle": "Bilden eller videon fyller bildrutan med en rubrik ovanpå.",
-      "mediaAlone": "Enbart bilden eller videon som fyller bildrutan.",
+      "behindTitle": "Bilden eller videon fyller presentationsbilden med en rubrik ovanpå.",
+      "mediaAlone": "Enbart bilden eller videon som fyller presentationsbilden.",
       "twoColumns": "Två kolumner med varsin rubrik och text.",
       "titleTwoColumns": "En rubrik ovanför två textkolumner.",
       "threeColumns": "Tre kolumner med varsin rubrik och text.",
@@ -933,13 +943,13 @@
       "mediaBelow": "Medieblocket flyttas sist. Övriga block ligger kvar.",
       "mediaLeft": "Bilden eller videon till vänster om alla block, som ligger kvar.",
       "mediaRight": "Bilden eller videon till höger om alla block, som ligger kvar.",
-      "mediaBehind": "Bilden eller videon fyller bildrutan bakom blocken.",
+      "mediaBehind": "Bilden eller videon fyller presentationsbilden bakom blocken.",
       "mediaOnly": "Bilden eller videon ersätter blocken, som sparas till senare."
     },
-    "groupArrange": "Ändra bildrutans layout",
+    "groupArrange": "Ändra presentationsbildens layout",
     "change": "Ändra",
     "changed": "Layouten ändrades.",
-    "aside": "Ingen plats i denna layout för {{zones}}. Behålls tillfälligt medan bildrutan är öppen men sparas inte.",
+    "aside": "Ingen plats i denna layout för {{zones}}. Behålls tillfälligt medan presentationsbilden är öppen men sparas inte.",
     "column": "Kolumn {{n}}",
     "source": "Källa",
     "place": {
@@ -947,12 +957,91 @@
       "mediaBelow": "Bilden eller videon nedanför innehållet.",
       "mediaLeft": "Bilden eller videon till vänster om allt innehåll.",
       "mediaRight": "Bilden eller videon till höger om allt innehåll.",
-      "mediaBehind": "Bilden eller videon fyller bildrutan bakom innehållet.",
+      "mediaBehind": "Bilden eller videon fyller presentationsbilden bakom innehållet.",
       "mediaOnly": "Bilden eller videon ersätter innehållet, som behålls.",
       "mediaInLayout": "Bilden eller videon där layouten placerar den."
     }
   },
   "stepTabs": {
     "noElement": "Inget element valt. Välj ett på tidslinjen eller i förhandsvisningen."
+  },
+  "language": {
+    "none": "Det finns inget språk med det namnet. Du kan också skriva språkkoden, till exempel ”rcf”.",
+    "notSpoken": "QuizDock stöder inte det här språket ({{language}}). Deltagarnas knappar visas fortfarande på {{shown}}.",
+    "confirm": "Kontrollera att språket är rätt.",
+    "wrong": "Språket verkar inte stämma.",
+    "other": "Texten verkar vara på {{language}}.",
+    "switch": "Byt till {{language}}"
+  },
+  "publish": {
+    "open": "Publicera",
+    "title": "Publicera ”{{title}}”",
+    "where": "Var ska andra kunna hitta det?",
+    "done": "Klar",
+    "place": {
+      "hosts": "Andra värdar här",
+      "home": "Enspelarläge (startsidan)",
+      "local": "Lokalt quizbibliotek",
+      "community": "Gemenskapens quizbibliotek"
+    },
+    "help": {
+      "hosts": "De kan presentera quizet som det är, utan att ändra det.",
+      "home": "Vem som helst kan spela det på egen hand utan en värd.",
+      "local": "Värdarna här hämtar en kopia som de kan anpassa.",
+      "community": "Värdar över hela världen kan spela och anpassa quizet."
+    },
+    "notReady": "Quizet är inte klart. Markera det som klart för att publicera det på en ny plats.",
+    "changed": "Quizet har ändrats sedan det publicerades där.",
+    "update": "Uppdatera",
+    "job": {
+      "publishing": "Publicerar…",
+      "withdrawing": "Avpublicerar…",
+      "published": "Publicerat",
+      "withdrawn": "Avpublicerat",
+      "fileReady": "Filen är klar att läggas till i din samling",
+      "toRemove": "Att ta bort från din samling",
+      "failed": "Det fungerade inte."
+    },
+    "tooLarge": "För stort för det här quizbiblioteket: {{size}}, men högst {{max}} tillåts. Minska storleken på de största mediefilerna eller ta bort dem:",
+    "uncredited_one": "{{count}} medium saknar upphovsinformation",
+    "uncredited_other": "{{count}} medier saknar upphovsinformation",
+    "credit": "Du ansvarar för rättigheterna till alla bilder, ljud och videor som du publicerar. Ange upphovsinformation i mediebiblioteket (upphovsperson, licens och källa).",
+    "kind": {
+      "image": "Bild",
+      "video": "Video",
+      "audio": "Ljud"
+    },
+    "choose": "Välj…",
+    "optional": "valfritt",
+    "details": {
+      "title": "Innan du publicerar i quizbiblioteket",
+      "intro": "Det här är allt som saknas. QuizDock sparar uppgifterna.",
+      "missing": "Saknas: {{list}}.",
+      "later": "Senare"
+    },
+    "deposit": {
+      "title": "Lägg till quizet i din samling",
+      "intro": "Gemenskapens quizbibliotek finns på GitHub. Det sista steget gör du själv.",
+      "file": "Filen har hämtats.",
+      "unzip": "{{file}}, {{size}}. Packa upp den så får du en mapp.",
+      "drop": "Lägg mappen i din samling.",
+      "dropHelp": "I mappen ”quizzes”: välj Add file och sedan Upload files.",
+      "create": "Skapa samlingen första gången. Du behöver ett konto, som är gratis.",
+      "open": "Öppna min samling",
+      "createButton": "Skapa min samling",
+      "address": "Adressen till din samling",
+      "addressWrong": "Det här är ingen webbadress.",
+      "online": "Quizet är publicerat.",
+      "onlineHelp": "Det tar några minuter. Registrera samlingen första gången. Den granskas innan den blir tillgänglig.",
+      "register": "Registrera min samling"
+    },
+    "remove": {
+      "title": "Ta bort quizet från din samling",
+      "intro": "Gemenskapens quizbibliotek läser din samling på GitHub. Det sista steget gör du själv.",
+      "open": "Öppna din samling.",
+      "delete": "Ta bort mappen ”{{folder}}” i mappen ”quizzes”.",
+      "gone": "Quizet försvinner från quizbiblioteket efter några minuter.",
+      "copies": "Kopior som redan hämtats finns kvar hos dem som hämtat dem."
+    }
   }
 }
