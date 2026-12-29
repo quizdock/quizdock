@@ -8,6 +8,7 @@ const createSession = vi.fn<(...args: unknown[]) => Promise<{ pin: string }>>(as
   pin: '482913',
 }));
 const navigate = vi.fn();
+vi.mock('../auth/use-role', () => ({ useRole: () => ({ isHost: true }) }));
 vi.mock('./game-client', () => ({ createSession: (...a: unknown[]) => createSession(...a) }));
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => navigate }));
 
