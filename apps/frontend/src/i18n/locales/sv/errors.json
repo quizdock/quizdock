@@ -1,302 +1,304 @@
 {
   "auth": {
-    "required": "",
-    "login_failed": "",
-    "cross_origin": "",
-    "host_required": "",
-    "host_only": "",
-    "admin_required": "",
-    "oidc_disabled": ""
+    "required": "Autentisering krävs.",
+    "login_failed": "Inloggningen kunde inte slutföras. Försök igen.",
+    "cross_origin": "Begäran kom inte från programmets egen sida.",
+    "host_required": "Värdrollen krävs.",
+    "host_only": "Det här är en värdåtgärd. En administratör hanterar tjänsten och leder inte quiz.",
+    "admin_required": "Administratörsrollen krävs.",
+    "oidc_disabled": "Inloggning med en identitetsleverantör är inte aktiverad här."
   },
   "host": {
-    "auth_required": "",
-    "forbidden": ""
+    "auth_required": "Värdautentisering krävs.",
+    "forbidden": "Du är inte värd för den här lobbyn."
   },
   "quiz": {
-    "not_found": "",
-    "not_ready": "",
-    "empty": "",
-    "requires_question": "",
-    "transition_forbidden": "",
-    "in_use": "",
-    "item_not_in_quiz": "",
-    "reorder_incomplete": "",
-    "incomplete": ""
+    "not_found": "Quizet hittades inte.",
+    "not_ready": "Quizet måste vara ”klart” för att kunna spelas (RG-02).",
+    "empty": "Quizet har inga frågor.",
+    "requires_question": "Lägg till minst en fråga för att publicera quizet.",
+    "transition_forbidden": "Otillåten tillståndsövergång: {{from}} → {{target}}.",
+    "in_use": "Quizet spelas i en lobby. Stäng lobbyn först.",
+    "item_not_in_quiz": "Objektet tillhör inte längre det här quizet. Läs in sidan på nytt.",
+    "reorder_incomplete": "Några objekt saknas i den skickade ordningen. Läs in sidan på nytt och försök igen.",
+    "incomplete_one": "Ett steg är ofärdigt. Slutför det för att publicera quizet.",
+    "incomplete_other": "{{count}} steg är ofärdiga. Slutför dem för att publicera quizet."
   },
   "session": {
-    "not_found": "",
-    "ended": "",
-    "banned": "",
-    "join_required": "",
-    "already_joined": "",
-    "already_started": "",
-    "quiz_required": "",
-    "reveal_required": "",
-    "timer_not_adjustable": "",
-    "snapshot_not_found": "",
-    "capture_locked": "",
-    "options_locked": "",
-    "join_url_invalid": "",
-    "archive_quiz_gone": "",
-    "locked": "",
-    "open_access_forbidden": "",
-    "open_access_guests_only": "",
-    "next_quiz_unavailable": "",
-    "next_quiz_from_lobby": "",
-    "review_unavailable": "",
-    "step_not_played": ""
+    "not_found": "Lobbyn hittades inte eller är stängd.",
+    "ended": "Lobbyn är stängd.",
+    "banned": "Värden har tagit bort dig från den här lobbyn.",
+    "join_required": "Gå med i lobbyn innan du svarar.",
+    "already_joined": "Du är redan med i den här lobbyn.",
+    "already_started": "Quizet har redan startat.",
+    "quiz_required": "Välj quizet först.",
+    "reveal_required": "Åtgärden är bara möjlig efter att svaret har visats.",
+    "timer_not_adjustable": "Timern kan bara justeras under en fråga.",
+    "snapshot_not_found": "Sessionsögonblicksbilden hittades inte.",
+    "capture_locked": "Registrering av alla svar kan bara ändras innan quizet startar.",
+    "options_locked": "De här alternativen kan bara ändras innan quizet startar.",
+    "join_url_invalid": "Ogiltig inbjudningsadress (förväntat http(s)://värd[:port]).",
+    "archive_quiz_gone": "Quizet togs bort medan det spelades. Sessionen avslutades utan arkiv.",
+    "locked": "Den här lobbyn tar inte längre emot nya deltagare.",
+    "open_access_forbidden": "Öppen åtkomst är inte tillåten på den här servern.",
+    "open_access_guests_only": "Vid öppen åtkomst har deltagarna inga konton. Ingen individuell uppföljning görs och inget namn hämtas från ett konto.",
+    "next_quiz_unavailable": "Det här quizet kan inte spelas härnäst i den här lobbyn.",
+    "next_quiz_from_lobby": "Nästa quiz väljs i lobbyn.",
+    "review_unavailable": "Du kan bara se ett tidigare steg mellan två frågor.",
+    "step_not_played": "Det här steget har ännu inte spelats."
   },
   "participant": {
-    "not_found": ""
+    "not_found": "Deltagaren hittades inte."
   },
   "nickname": {
-    "taken": "",
-    "invalid_length": ""
+    "taken": "Smeknamnet används redan i den här lobbyn.",
+    "invalid_length": "Smeknamnet måste vara mellan {{min}} och {{max}} tecken långt."
   },
   "pin": {
-    "unavailable": "",
-    "too_many_attempts": ""
+    "unavailable": "Kunde inte tilldela en PIN-kod. Försök igen.",
+    "too_many_attempts": "För många felaktiga PIN-koder från den här adressen. Försök igen om en minut."
   },
   "media": {
-    "unsupported_type": "",
-    "file_missing": "",
-    "file_too_large": "",
-    "image_too_large": "",
-    "not_found": "",
-    "demo_disabled": "",
-    "video_with_audio": "",
-    "wrong_kind": "",
-    "embeds_disabled": "",
-    "invalid": "",
-    "quicktime": "",
-    "unsupported_video_codec": "",
-    "unsupported_audio_codec": "",
-    "no_video_track": "",
-    "unreadable_mp3": "",
-    "metadata_invalid": "",
-    "cannot_read": "",
-    "cannot_convert_video": "",
-    "cannot_convert_audio": "",
-    "too_long": "",
-    "canceled": "",
-    "in_use": "",
-    "playing": "",
-    "not_adopted_yet": "",
-    "embed_bounds": ""
+    "unsupported_type": "Formatet stöds inte. Använd en bild, en MP4-video (H.264) eller en ljudfil (MP3, M4A). Redigeraren konverterar andra filer som webbläsaren kan läsa. SVG godtas inte.",
+    "file_missing": "Filen saknas (fältet ”file”).",
+    "file_too_large": "Filen är för stor (högst {{maxMb}} MB för den här medietypen).",
+    "image_too_large": "Bilden är för stor (högst {{maxMp}} megapixlar).",
+    "not_found": "Mediet hittades inte.",
+    "demo_disabled": "Uppladdning av medier är avstängd i demon.",
+    "video_with_audio": "Videon har redan eget ljud. Ta bort ljudspåret eller videon.",
+    "wrong_kind": "Mediet har fel typ för den här platsen.",
+    "embeds_disabled": "YouTube- och Vimeo-videor är avstängda här.",
+    "invalid": "Frågans medier är ogiltiga.",
+    "quicktime": "QuickTime-filer (.mov) godtas inte. Exportera videon som MP4 (H.264), till exempel med HandBrake (handbrake.fr).",
+    "unsupported_video_codec": "Videokodeken ({{codec}}) stöds inte. Bara H.264 kan spelas upp överallt. En video från en iPhone använder ofta HEVC. Konvertera den till MP4 H.264, till exempel med HandBrake (handbrake.fr), eller ställ in kameran på ”Mest kompatibelt”.",
+    "unsupported_audio_codec": "Ljudet i videon ({{codec}}) är inte AAC. Exportera på nytt som MP4 H.264 + AAC, till exempel med HandBrake (handbrake.fr).",
+    "no_video_track": "Filen innehåller ingen video. Använd ljudfältet för enbart ljud.",
+    "unreadable_mp3": "Ljudfilen kan inte läsas. Den verkar vara skadad.",
+    "metadata_invalid": "Mätvärdet för ljudet är ogiltigt ({{field}}). Försök ladda upp igen.",
+    "cannot_read": "Webbläsaren kan inte läsa filen. Prova en annan webbläsare eller konvertera filen först med ett särskilt verktyg, exempelvis HandBrake för video eller Audacity för ljud.",
+    "cannot_convert_video": "Webbläsaren kan inte konvertera videon till MP4 H.264. Använd Chrome, Edge eller Safari, eller konvertera den först med HandBrake (handbrake.fr).",
+    "cannot_convert_audio": "Webbläsaren kan inte konvertera ljudet till AAC. Prova en annan webbläsare eller konvertera det först med Audacity (audacityteam.org).",
+    "too_long": "Filen är för lång för gränsen {{maxMb}} MB för den här medietypen, även efter komprimering. Korta den först.",
+    "canceled": "Konverteringen avbröts.",
+    "in_use": "Mediet används fortfarande av ett quiz eller en session. Ta bort det därifrån först.",
+    "playing": "En lobby spelar upp mediet just nu. Försök igen när lobbyn stängts.",
+    "not_adopted_yet": "Filen flyttas till delad lagring. Försök igen om en stund.",
+    "embed_bounds": "Frågans medier har ogiltiga start- och sluttider."
   },
   "restore_points": {
-    "not_found": "",
-    "exists": "",
-    "no_room": "",
-    "archive_invalid": "",
-    "not_ours": "",
-    "too_large": "",
-    "link_expired": ""
+    "not_found": "Återställningspunkten finns inte längre på servern.",
+    "exists": "Det finns redan en återställningspunkt med det namnet på servern.",
+    "no_room": "Det finns inte tillräckligt med diskutrymme för återställningspunkten.",
+    "archive_invalid": "Filen är inte en återställningspunkt som QuizDock har skapat.",
+    "not_ours": "Återställningspunkten hämtades inte härifrån eller har ändrats sedan dess. På en återskapad server kör du `./quizdock restore` i terminalen.",
+    "too_large": "För stor för webbläsaren (högst {{maxMb}} MB). Packa upp den i backups/restore-points/ på servern.",
+    "link_expired": "Hämtningslänken har gått ut. Begär hämtningen på nytt."
   },
   "import": {
-    "file_missing": "",
-    "invalid_bundle": "",
-    "bundle_too_large": "",
-    "media_missing": "",
-    "media_unsupported": "",
-    "invalid_item": "",
-    "kahoot_template": "",
-    "kahoot_empty": "",
-    "qti_empty": "",
-    "qti_manifest": "",
-    "qti_version": "",
-    "file_too_large": ""
+    "file_missing": "Filen saknas (fältet ”file”).",
+    "invalid_bundle": "Inte ett QuizDock-paket (quiz.json och media/ i en zip-fil).",
+    "bundle_too_large": "Paketet är för stort när det packats upp eller innehåller för många filer.",
+    "media_missing": "Mediet ”{{path}}” refereras men saknas i paketet.",
+    "media_unsupported": "Mediet ”{{path}}” stöds inte (png, jpg, gif, webp, avif, mp3, ogg, wav, m4a).",
+    "invalid_item": "Objekt {{item}} i paketet är ogiltigt ({{field}}).",
+    "kahoot_template": "Använd den ursprungliga Kahoot-mallen för kalkylblad (.xlsx), med ett blad.",
+    "kahoot_empty": "Inga giltiga frågor hittades. Kontrollera rad {{row}} och Kahoot-mallen.",
+    "qti_empty_one": "Frågan i filen kan inte importeras.",
+    "qti_empty_other": "Ingen av filens {{count}} frågor kan importeras.",
+    "qti_manifest": "Ingen QTI-fråga hittades i paketet.",
+    "qti_version": "Filen är i QTI 1.2, som QuizDock inte kan läsa. Exportera den som QTI 2.1, 2.2 eller 3.",
+    "file_too_large": "Filen är för stor för att importeras (högst {{maxMb}} MB)."
   },
   "export": {
-    "qti_empty": ""
+    "qti_empty": "Ingen fråga i quizet är fullständig. Det finns inget att exportera."
   },
   "question": {
-    "not_in_quiz": "",
-    "invalid_permutation": "",
-    "reorder_incomplete": "",
-    "not_found": "",
+    "not_in_quiz": "Frågan ingår inte i quizet.",
+    "invalid_permutation": "Positionerna måste bilda en permutation av 0..n-1.",
+    "reorder_incomplete": "Den nya ordningen måste innehålla alla quizets frågor.",
+    "not_found": "Frågan hittades inte.",
     "accepted_answers": {
-      "not_allowed": "",
-      "required": ""
+      "not_allowed": "Bara frågor med fritextsvar kan ha godtagna svar.",
+      "required": "Lägg till minst ett godtaget svar."
     },
     "image": {
-      "alt_required": "",
-      "count": "",
-      "no_text": "",
-      "no_visual": "",
-      "picture_required": ""
+      "alt_required": "Beskriv bilden för dem som inte kan se den.",
+      "count": "Ett bildval kräver 2 eller 4 bilder.",
+      "no_text": "Ett bildsvar har ingen text.",
+      "no_visual": "Ett bildval har ingen egen bild eller video. Svaren är bilderna.",
+      "picture_required": "Välj en bild för det här svaret."
     },
     "match": {
-      "required": "",
-      "repeated": ""
+      "required": "Fyll i båda sidorna i varje par.",
+      "repeated": "Två objekt i samma kolumn har samma text. Det går inte att skilja dem åt."
     },
     "field": {
-      "not_allowed": "",
-      "invalid": ""
+      "not_allowed": "Den här frågetypen har inte det här fältet.",
+      "invalid": "Värdet ligger utanför intervallet eller har fel typ."
     },
-    "incomplete_in_ready_quiz": "",
+    "incomplete_in_ready_quiz": "Quizet är publicerat. Flytta tillbaka det till utkast för att spara en ofärdig fråga.",
     "multi_select": {
-      "not_allowed": ""
+      "not_allowed": "Flera rätta bilder gäller bara bildval."
     },
     "numeric": {
-      "not_allowed": "",
-      "tolerance_required": "",
-      "value_required": ""
+      "not_allowed": "Bara talfrågor kan ha ett målvärde och en tolerans.",
+      "tolerance_required": "Ange toleransen (0 för exakt tal).",
+      "value_required": "Ange talet som ska hittas."
     },
     "options": {
-      "not_allowed": "",
-      "one_correct": "",
-      "some_correct": "",
-      "not_enough": "",
-      "above_max": ""
+      "not_allowed": "Den här frågetypen har inga svar att välja mellan.",
+      "one_correct": "Markera rätt svar.",
+      "some_correct": "Markera minst ett rätt svar.",
+      "not_enough": "Lägg till minst 2 svar.",
+      "above_max": "För många svar för den här frågetypen."
     },
     "ordering": {
-      "positions": ""
+      "positions": "Varje svar behöver en egen plats i rätt ordning."
     },
     "poll": {
-      "no_correct": ""
+      "no_correct": "En omröstning har inget rätt svar."
     },
     "prompt": {
-      "required": ""
+      "required": "Skriv frågan eller lägg till en bild eller ett ljud som ställer den."
     },
     "scoring": {
-      "not_available": ""
+      "not_available": "Den här poängsättningen gäller inte för den här frågetypen."
     },
     "true_false": {
-      "two_options": ""
+      "two_options": "Sant eller falskt kräver exakt 2 svar."
     },
-    "hint_empty": "",
-    "hint_two_visuals": "",
-    "hint_two_sounds": "",
+    "hint_empty": "En ledtråd behöver text eller en bild.",
+    "hint_two_visuals": "En ledtråd visar en bild eller en video, inte båda.",
+    "hint_two_sounds": "Ledtrådens video har eget ljud. Lägg inte till annat ljud.",
     "fifty": {
-      "not_allowed": "",
-      "struck_without": "",
-      "struck_correct": "",
-      "none_struck": "",
-      "one_wrong_stays": ""
+      "not_allowed": "En 50:50 stryker svar enbart vid enkelval, flerval eller bildval.",
+      "struck_without": "Bara en 50:50 kan stryka svar.",
+      "struck_correct": "En 50:50 stryker aldrig ett rätt svar.",
+      "none_struck": "50:50 har ännu inte strukit något svar.",
+      "one_wrong_stays": "En 50:50 lämnar minst ett felaktigt svar."
     }
   },
-  "validation": "",
-  "internal": "",
-  "error": "",
+  "validation": "Några fält är ogiltiga.",
+  "internal": "Internt fel.",
+  "error": "Ett fel inträffade.",
   "host_seat": {
-    "taken": "",
-    "manager_forbidden": "",
-    "local_only": "",
-    "already_host": "",
-    "locked": "",
-    "not_holder": "",
-    "wrong_passphrase": "",
-    "too_many_attempts": ""
+    "taken": "Värdplatsen är redan upptagen.",
+    "manager_forbidden": "En administratör tar inte värdplatsen.",
+    "local_only": "Endast lokalt läge har en värdplats.",
+    "already_host": "Du är redan värd och behöver ingen ny plats.",
+    "locked": "Värdplatsen är låst. Ange dess lösenfras igen på den här enheten.",
+    "not_holder": "Det här namnet innehar inte platsen. Bara innehavaren kan logga in igen.",
+    "wrong_passphrase": "Fel lösenfras.",
+    "too_many_attempts": "För många felaktiga lösenfraser. Försök igen om 15 minuter."
   },
   "store": {
-    "demo_disabled": "",
-    "not_ready": "",
-    "license_required": "",
-    "entry_not_found": "",
-    "not_yours": "",
-    "invalid_id": "",
-    "index_unreadable": ""
+    "demo_disabled": "Quiz kan inte erbjudas i butiken i demoversionen.",
+    "not_ready": "Bara quiz som markerats som ”klart” kan erbjudas i butiken.",
+    "license_required": "Ange en licens innan du erbjuder quizet i butiken. Ett quiz där är avsett att återanvändas och villkoren behöver följa med.",
+    "entry_not_found": "Det här quizet finns inte längre i butiken.",
+    "not_yours": "Bara författaren eller en administratör kan dra tillbaka ett quiz från butiken.",
+    "invalid_id": "Ogiltigt ID för butiksposten.",
+    "index_unreadable": "Butiksindexet kan inte läsas. Kontakta administratören."
   },
   "publication": {
-    "slug_invalid": "",
-    "not_ready": "",
-    "license": "",
-    "language": "",
-    "tags": "",
-    "too_large": ""
+    "slug_invalid": "Kortnamnet får bara innehålla små bokstäver, siffror och bindestreck.",
+    "not_ready": "Bara ett färdigt quiz kan exporteras för publicering.",
+    "license": "Välj en licens (CC0, CC BY eller CC BY-SA) före export för publicering.",
+    "language": "Quizets språk är ogiltigt.",
+    "tags": "Lägg till minst en tagg före export för publicering.",
+    "too_large": "Quizet är för stort för gemenskapsbutiken."
   },
   "slide": {
-    "two_sounds": "",
-    "background_conflict": "",
-    "empty": "",
-    "not_found": "",
-    "incomplete_in_ready_quiz": "",
-    "two_visuals": "",
-    "layout_unknown": "",
-    "layout_with_blocks": "",
-    "zones_without_layout": "",
-    "zone_unknown": ""
+    "two_sounds": "En presentationsbild spelar ett ljud i taget. Stäng av videons ljud eller ta bort dess ljudspår.",
+    "background_conflict": "En bakgrund är en bild eller en övertoning, inte båda.",
+    "empty": "Presentationsbilden visar inget. Lägg till en rubrik, text, en bild, en bakgrund eller en video.",
+    "not_found": "Presentationsbilden finns inte längre. Den har tagits bort under tiden.",
+    "incomplete_in_ready_quiz": "Quizet är publicerat. Flytta tillbaka det till utkast för att spara en tom presentationsbild.",
+    "two_visuals": "En presentationsbild visar en bild eller en video, inte båda.",
+    "layout_unknown": "Den här layouten för presentationsbilder finns inte.",
+    "layout_with_blocks": "En presentationsbild med en layout kan inte också ha egna block.",
+    "zones_without_layout": "En presentationsbild behöver en layout för att dess zoner ska kunna placeras.",
+    "zone_unknown": "Den här layouten har ingen sådan zon."
   },
   "step": {
-    "unsupported": ""
+    "unsupported": "Det här objektet i paketet innehåller något som den här versionen inte kan läsa."
   },
   "record": {
-    "not_found": "",
-    "conflict": "",
-    "invalid_reference": ""
+    "not_found": "Objektet finns inte längre. Det har tagits bort under tiden.",
+    "conflict": "Någon sparade samtidigt. Försök igen.",
+    "invalid_reference": "Det här hänvisar till något som inte längre finns."
   },
   "mcp": {
-    "busy": "",
-    "import_failed": "",
-    "rate_limit": ""
+    "busy": "En import pågår redan. Vänta tills den är klar.",
+    "import_failed": "Quizet kunde inte importeras. Kontrollera serverloggarna.",
+    "rate_limit": "För många anslutningsbegäranden. Försök igen om en minut."
   },
   "community": {
-    "disabled": "",
-    "download_failed": "",
-    "busy": ""
+    "disabled": "Gemenskapsbutiken är inaktiverad.",
+    "download_failed": "Quizet kunde inte hämtas eller verifieras.",
+    "busy": "Gemenskapsbutiken är upptagen. Försök igen om en stund."
   },
   "admin": {
-    "unknown_operation": "",
-    "forbidden": "",
-    "scope_read": "",
-    "local_mode_token": "",
-    "locked": "",
-    "critical": "",
-    "invalid_params": "",
-    "confirmation_invalid": "",
-    "dry_run_unsupported": "",
-    "not_found": "",
-    "conflict": "",
-    "timeout": "",
-    "failed": "",
-    "too_many_requests": "",
-    "demo_read_only": ""
+    "unknown_operation": "Okänd administrativ åtgärd.",
+    "forbidden": "Administratörsrollen krävs.",
+    "scope_read": "Webbadministrationen är skrivskyddad (ADMIN_WEB_SCOPE=read).",
+    "local_mode_token": "Lokalt läge. Ange administrationstoken (ADMIN_TOKEN) för att göra ändringar.",
+    "locked": "Låst av ADMIN_LOCK: {{keys}}.",
+    "critical": "En kritisk inställning ändras aldrig via webben.",
+    "invalid_params": "Ogiltiga parametrar: {{message}}",
+    "confirmation_invalid": "Bekräftelsen har gått ut. Försök igen.",
+    "dry_run_unsupported": "Den här åtgärden kan inte förhandsvisas.",
+    "not_found": "Hittades inte: {{message}}",
+    "conflict": "Inte möjligt just nu: {{message}}",
+    "timeout": "Åtgärden tog för lång tid.",
+    "failed": "Åtgärden misslyckades: {{message}}",
+    "too_many_requests": "För många försök. Vänta en stund.",
+    "demo_read_only": "Det här är en offentlig demo. Administrationen visas skrivskyddad."
   },
   "setup": {
-    "token_invalid": "",
-    "session_invalid": "",
-    "too_many_attempts": ""
+    "token_invalid": "Konfigurationstoken är ogiltig, använd eller utgången. Kör `qd setup.token` för en ny.",
+    "session_invalid": "Konfigurationssessionen avslutades. Ange en ny konfigurationstoken.",
+    "too_many_attempts": "För många felaktiga token. Vänta en kvart."
   },
   "request": {
-    "too_large": ""
+    "too_large": "Begäran var för stor för servern och nekades på grund av storleksgränsen."
   },
   "theme": {
-    "not_found": "",
-    "not_owner": "",
-    "in_use": "",
-    "is_default": "",
-    "invalid_media": "",
-    "ref_one_of": "",
-    "icon_invalid": "",
-    "icon_not_square": "",
-    "icon_empty": "",
-    "icon_too_large": "",
-    "font_invalid": "",
-    "font_too_large": "",
-    "unknown": "",
-    "fallback": "",
-    "unknown_icon": "",
-    "unknown_picture": ""
+    "not_found": "Temat hittades inte.",
+    "not_owner": "Bara ägaren eller en administratör kan ändra det här temat.",
+    "in_use": "Temat används fortfarande av quiz ({{count}}). Tilldela dem ett annat tema först.",
+    "is_default": "Det här är standardtemat. Välj ett annat standardtema först.",
+    "invalid_media": "En fil i temat saknas eller har fel typ för sin plats.",
+    "ref_one_of": "Välj ett medföljande tema eller ett tema från biblioteket, inte båda.",
+    "icon_invalid": "Filen är inte en läsbar SVG-ikon.",
+    "icon_not_square": "En ikon måste vara kvadratisk (dess viewBox måste vara lika bred som hög).",
+    "icon_empty": "Ikonen ritar ingen form.",
+    "icon_too_large": "Ikonen är för stor (högst {{maxKb}} KB).",
+    "font_invalid": "Filen är inte ett fullständigt WOFF2-teckensnitt.",
+    "font_too_large": "Teckensnittet är för stort (högst {{maxMb}} MB).",
+    "unknown": "Quizets tema finns inte här. Quizet använder standardtemat.",
+    "fallback": "En fil i paketets tema kunde inte användas. Quizet använder sitt ursprungliga tema.",
+    "unknown_icon": "Ikonen finns inte i ikonbanken.",
+    "unknown_picture": "Bilden medföljer inte QuizDock."
   },
   "background": {
-    "image_and_gradient": "",
-    "mode_required": ""
+    "image_and_gradient": "En bakgrund är en bild eller en övertoning, inte båda.",
+    "mode_required": "Välj hur bilden ska placeras."
   },
   "selection": {
-    "not_found": "",
-    "nothing_playable": "",
-    "too_many_quizzes": "",
-    "duplicate_quiz": "",
-    "quiz_not_found": "",
-    "nothing_to_save": ""
+    "not_found": "Urvalet hittades inte.",
+    "nothing_playable": "Inget av quizzen i urvalet kan spelas.",
+    "too_many_quizzes": "Ett urval får innehålla högst 50 quiz.",
+    "duplicate_quiz": "Ett quiz får bara förekomma en gång i ett urval.",
+    "quiz_not_found": "Quizet kan inte läggas till. Det är varken ditt eller delat med dig.",
+    "nothing_to_save": "Inget quiz i den här lobbyn har spelats som du kan spara i ett urval."
   },
   "music": {
-    "name_invalid": "",
-    "name_taken": "",
-    "not_found": ""
+    "name_invalid": "En inställnings namn måste vara 1–60 tecken långt.",
+    "name_taken": "Du har redan en inställning med det här namnet.",
+    "not_found": "Musikinställningen finns inte längre."
   },
   "solo": {
-    "too_many_starts": ""
+    "too_many_starts": "För många solospel har startats från den här adressen. Försök igen om en minut."
   }
 }
