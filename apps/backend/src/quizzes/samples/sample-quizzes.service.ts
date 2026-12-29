@@ -8,16 +8,18 @@ import { isDemoMode } from '../../demo/demo.config';
 import { MediaService } from '../../media/media.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { QuizPortableService } from '../portable/quiz-portable.service';
+import { SAMPLES_SUBJECT } from '../quiz-access';
 import { loadSamples, type SampleBundle } from './samples';
 import { SETTINGS } from '@quiz-dock/contracts';
 import { settings } from '../../admin/settings/settings.service';
 
 /**
- * Owner of the samples' media in the instance's media: an account nobody signs in
+ * Owner of the samples' media in the instance's media, and of the samples the home page offers
+ * to play alone (home-samples.service.ts): an account nobody signs in
  * to (no role; `system:` is no identity provider's subject). The admin page lists
  * instance media as global whoever owns them.
  */
-const SAMPLES_OWNER = { oidcSubject: 'system:samples', displayName: 'QuizDock' };
+export const SAMPLES_OWNER = { oidcSubject: SAMPLES_SUBJECT, displayName: 'QuizDock' };
 
 /** In the media folder once the samples' media were offered to the instance. */
 const MARKER = '.samples-media';
@@ -124,7 +126,7 @@ export class SampleQuizzesService implements OnApplicationBootstrap {
 }
 
 /** A sample as the zip an export would give. */
-function zipOf(sample: SampleBundle): Uint8Array {
+export function zipOf(sample: SampleBundle): Uint8Array {
   return zipSync({
     'quiz.json': strToU8(sample.manifestText),
     ...Object.fromEntries(Object.entries(sample.files).map(([p, b]) => [p, new Uint8Array(b)])),

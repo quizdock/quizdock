@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { Radio, Users } from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { HomeSection } from './home-section';
 import { cn } from '@/lib/utils';
 import { useGameControllerListed } from '../api/generated/games/games';
 import { type GameSocket, ensureGameSocket } from '../game/game-client';
@@ -54,18 +55,14 @@ export function ListedLobbies() {
 
   if (lobbies.length === 0) return null;
   return (
-    <section
-      className="flex w-full max-w-5xl flex-col gap-3 text-left"
-      aria-labelledby="listed-lobbies"
+    // Told apart from the quizzes to play alone below (SPECIFICATIONS-SOLO): a host leads these.
+    <HomeSection
+      id="listed-lobbies"
+      icon={Radio}
+      iconClass="text-destructive"
+      title={t('landing.lobbies.title')}
+      intro={t('landing.lobbies.intro')}
     >
-      {/* Told apart from the quizzes to play alone below (SPECIFICATIONS-SOLO): a host leads these. */}
-      <div className="flex flex-col gap-1">
-        <h2 id="listed-lobbies" className="flex items-center gap-2 text-lg font-semibold">
-          <Radio className="text-destructive size-5" aria-hidden />
-          {t('landing.lobbies.title')}
-        </h2>
-        <p className="text-muted-foreground text-sm">{t('landing.lobbies.intro')}</p>
-      </div>
       <ul className="grid gap-3 sm:grid-cols-2">
         {lobbies.map((lobby) => (
           <li key={lobby.pin}>
@@ -97,6 +94,6 @@ export function ListedLobbies() {
           </li>
         ))}
       </ul>
-    </section>
+    </HomeSection>
   );
 }

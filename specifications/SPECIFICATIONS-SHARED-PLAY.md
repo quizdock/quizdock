@@ -115,6 +115,9 @@ Each pull request comes with the tests that fail without it, and coverage does n
 - **The community store** ends with its author's own step, on GitHub: unzip the file, drop the folder in the
   collection, and register the collection once. Its address is kept in the host's preferences (`storeCollection`). A file
   over the limit is said beside the switch with its heaviest media, as are the media without a credit.
+- **Opened from** the editor, a quiz's `⋮` in *My quizzes*, and the store once a quiz is installed (its card and its
+  page): installing stays one click, what to do with the quiz is asked for next, by whoever wants it. From a list, what
+  happens after the window closes is said above the list.
 - **Changed since**: a store holds a copy. When the quiz is no longer what was published, the page says so with *Update*;
   nothing is sent by itself. The local store compares with its entry, the community store with the last file made here
   (`community_at`, `community_sha256`): what the collection really holds is not known.

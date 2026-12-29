@@ -34,11 +34,16 @@ Status: **delivered** in 0.23.0; the home page lists the offered quizzes by defa
 - **The host's choice, quiz by quiz**: *Solo mode (home page)* in the *Publish* window
   (SPECIFICATIONS-SHARED-PLAY §6), off by default (`quiz.solo_listed`). Only a `ready` quiz with a question is listed. It never travels in a
   bundle.
+- **The shipped samples** (`SOLO_SAMPLES=listed`, the default): a new installation's home page has quizzes to play from
+  the start. They are quizzes of QuizDock's own account (`system:samples`), made in the background after the first
+  start, brought to each release's version in place, and counted nowhere among the hosts' quizzes. They come after the
+  hosts' own. An installation that already had an account when the setting arrived starts with `unlisted`, written by
+  the migration as an administrator's choice would be: its home page does not change by itself.
 - **Who plays**: the rules of joining a lobby. `AUTH_MODE=none`: anyone, under a nickname. OIDC: an account, unless
   the instance allows participants without one (`ALLOW_ANONYMOUS_PARTICIPANTS`).
 - **On the home page**, under the open lobbies (renamed *Live lobbies*, with a line saying a host leads them): *Play
   alone*, a line saying it is at one's own pace with nothing kept, then a card per quiz (cover, title, questions,
-  length, language, *Play*): six at first, then *Load more*, in a frame that scrolls. A card leads to `/play/<quizId>`: the quiz, the nickname when no account names the
+  length, language, *Play*): six at first, then *Load more*. The page alone scrolls, no frame inside it: it comes to rest on a section's start, whose title stays in sight. A card leads to `/play/<quizId>`: the quiz, the nickname when no account names the
   player, and *Play*, whose tap also lets the device play the quiz's sound.
 - **The room is the quiz owner's**, out of their games in progress like any solo room. Starts are limited per address
   (20 a minute).
@@ -65,5 +70,7 @@ meanwhile. A device that never comes back lets the room end after the host's win
   telling it apart would need a column, a badge and filters for no reader yet.
 - **Hosts only** (2026-12-21), reopened the same day: quizzes are offered on the home page, quiz by quiz, under
   an instance setting, to whoever may join a lobby; a limit per address keeps visitors from opening rooms in bulk.
+- **A quiz marked ready is not public** (2026-12-29): offering every ready quiz by default was refused, an exam or an
+  internal quiz would be anyone's to play, answers included. The shipped samples fill a new home page instead.
 - **Home page, stacked sections** (2026-12-21, mock variant A of three): live lobbies, then quizzes to play alone,
   told apart by heading, icon, line and card.

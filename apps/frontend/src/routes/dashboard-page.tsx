@@ -19,6 +19,7 @@ import {
   Search,
   SearchX,
   Sparkles,
+  Share2,
   Trash2,
   Upload,
   UserRound,
@@ -50,6 +51,7 @@ import { useRole } from '../auth/use-role';
 import { useLaunchSession } from '../game/use-launch-session';
 import { addStarter } from './quiz-starter';
 import { useCopyQuiz } from './use-copy-quiz';
+import { PublishFromList } from './publish-from-list';
 import { QuizFirstStep } from './quiz-first-step';
 import {
   getQuizzesControllerListQueryKey,
@@ -222,6 +224,7 @@ export function DashboardPage() {
   const remove = useQuizzesControllerRemove();
   const [pendingDelete, setPendingDelete] = useState<QuizDto | null>(null);
   const [pendingArchive, setPendingArchive] = useState<QuizDto | null>(null);
+  const [publishing, setPublishing] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const act = async (action: () => Promise<unknown>) => {
     setActionError(null);
@@ -468,6 +471,10 @@ export function DashboardPage() {
         <EmptyState icon={SearchX}>{t('noMatch')}</EmptyState>
       ) : null}
 
+      {publishing ? (
+        <PublishFromList key={publishing} quizId={publishing} onClose={() => setPublishing(null)} />
+      ) : null}
+
       <ul
         className={
           view === 'grid' ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3' : 'flex flex-col gap-2'
@@ -575,6 +582,7 @@ export function DashboardPage() {
                   quiz={quiz}
                   own={!readOnly && !managerOnly}
                   onArchive={() => setPendingArchive(quiz)}
+                  onPublish={() => setPublishing(quiz.id)}
                   onDelete={() => setPendingDelete(quiz)}
                   // Whatever the host may present, they may play alone (SPECIFICATIONS-SOLO).
                   onPlayAlone={
@@ -774,6 +782,7 @@ function QuizFacts({
 function QuizMenu({
   quiz,
   own,
+  onPublish,
   onArchive,
   onDelete,
   onPlayAlone,
@@ -781,6 +790,7 @@ function QuizMenu({
   quiz: QuizDto;
   /** The caller's own quiz: they may archive and delete it. */
   own: boolean;
+  onPublish: () => void;
   onArchive: () => void;
   onDelete: () => void;
   /** Absent when the caller may not play it (not ready, not theirs to present). */
@@ -838,6 +848,17 @@ function QuizMenu({
           </MenuItem>
           {own ? (
             <>
+              {quiz.status === 'archived' ? null : (
+                <MenuItem
+                  onClick={() => {
+                    close();
+                    onPublish();
+                  }}
+                >
+                  <Share2 className="size-4" />
+                  {t('editor:publish.open')}
+                </MenuItem>
+              )}
               {/* An archived one is restored from its card. */}
               {quiz.status === 'archived' ? null : (
                 <MenuItem

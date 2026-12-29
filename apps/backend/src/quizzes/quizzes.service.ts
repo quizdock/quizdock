@@ -26,7 +26,7 @@ import type { TransitionQuizDto } from './dto/transition-quiz.dto';
 import type { UpdateQuizDto } from './dto/update-quiz.dto';
 import { roomStandings } from './room-standings';
 import { instanceLanguage } from '../common/instance-language';
-import { readableBy, requireQuiz } from './quiz-access';
+import { OF_A_HOST, readableBy, requireQuiz } from './quiz-access';
 import { incompleteSteps } from './quiz-complete';
 import { DURATION_STEP_SELECT, quizDurationS, timingsOf } from './quiz-duration';
 import { settings } from '../admin/settings/settings.service';
@@ -64,7 +64,7 @@ export class QuizzesService {
     const rows = await this.prisma.quiz.findMany({
       // Another host's draft waits for its owner to say it is ready; its link still opens it.
       where: manager
-        ? {}
+        ? OF_A_HOST
         : { OR: [{ ownerId: user.id }, { shared: true, status: QuizStatus.ready }] },
       orderBy: { createdAt: 'desc' },
       include: {

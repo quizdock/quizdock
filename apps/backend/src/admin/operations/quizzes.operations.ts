@@ -5,6 +5,7 @@ import type { QuizSearchPage } from '@quiz-dock/contracts';
 import { livePinOf } from '../../game/game.keys';
 import { RedisService } from '../../redis/redis.service';
 import { z } from 'zod';
+import { OF_A_HOST } from '../../quizzes/quiz-access';
 import { PrismaService } from '../../prisma/prisma.service';
 import { QuizzesService } from '../../quizzes/quizzes.service';
 import {
@@ -66,7 +67,7 @@ export class QuizzesOperations {
             ...(q ? { title: { contains: q, mode: 'insensitive' } } : {}),
             ...(owner ? { ownerId: owner } : {}),
             ...(status ? { status } : {}),
-            ...(orphans ? { owner: ORPHAN_OWNER } : {}),
+            ...(orphans ? { owner: ORPHAN_OWNER } : OF_A_HOST),
           };
           const [total, quizzes, owners] = await Promise.all([
             this.prisma.quiz.count({ where }),

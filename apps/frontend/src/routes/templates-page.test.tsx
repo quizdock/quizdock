@@ -353,6 +353,48 @@ describe('TemplatesPage (galerie)', () => {
     localStorage.clear();
   });
 
+  it('an installed quiz is put on the home page from the store, its Publish window', async () => {
+    localStorage.setItem('live.localUser', 'Marc');
+    const quiz = {
+      id: 'copy',
+      title: 'Ports',
+      status: 'ready',
+      language: 'fr',
+      editable: true,
+      shared: false,
+      soloListed: false,
+      questions: [],
+      slides: [],
+    };
+    const fetch = mockApi([
+      { method: 'GET', path: '/me', body: { id: 'u1', displayName: 'Marc', roles: ['host'] } },
+      {
+        method: 'GET',
+        path: '/store/installed',
+        body: [{ source: `local:${ENTRY.id}`, quizId: 'copy', own: false, version: '2' }],
+      },
+      { method: 'GET', path: '/store/of/copy', body: { entryId: null, changed: false } },
+      { method: 'GET', path: '/store', body: [ENTRY] },
+      { method: 'GET', path: '/quizzes/copy', body: quiz },
+      { method: 'PUT', path: '/quizzes/copy', body: { ...quiz, shared: true } },
+    ]);
+    renderApp('/templates');
+    fireEvent.click(await screen.findByRole('button', { name: 'Publish' }));
+    const publish = await screen.findByRole('dialog', { name: 'Publish “Ports”' });
+    fireEvent.click(within(publish).getByRole('switch', { name: 'Other hosts here' }));
+    fireEvent.click(within(publish).getByRole('button', { name: 'Done' }));
+    await vi.waitFor(() =>
+      expect(
+        fetch.mock.calls.some(
+          ([, o]) => o?.method === 'PUT' && String(o.body) === JSON.stringify({ shared: true }),
+        ),
+      ).toBe(true),
+    );
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(await screen.findByText('Other hosts here')).toBeInTheDocument();
+    localStorage.clear();
+  });
+
   describe('a new version of an installed quiz', () => {
     const open = (status: number) => {
       localStorage.setItem('live.localUser', 'Marc');

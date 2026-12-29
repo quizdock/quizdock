@@ -111,6 +111,15 @@
           "administration": true
         },
         {
+          "key": "SOLO_SAMPLES",
+          "default": "`listed`",
+          "level": "C3",
+          "description": "Whether the sample quizzes shipped with QuizDock are among the quizzes to play alone on the home page, while `SOLO_LISTING=listed`: `listed`, the default of a new installation. An installation that was there before this setting starts with `unlisted`, set in the administration. They belong to no host, follow each release, and are never in *My quizzes*.",
+          "accepts": "`unlisted` · `listed`",
+          "applies": "live",
+          "administration": true
+        },
+        {
           "key": "OIDC_ISSUER",
           "default": "—",
           "level": "C1",

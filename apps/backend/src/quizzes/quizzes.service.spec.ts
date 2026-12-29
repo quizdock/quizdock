@@ -5,6 +5,7 @@ import type { PrismaService } from '../prisma/prisma.service';
 import type { RedisService } from '../redis/redis.service';
 import { questionStep, slideStep } from '../steps/testing/step-fixtures';
 import { updateQuizSchema } from './dto/update-quiz.dto';
+import { OF_A_HOST } from './quiz-access';
 import { playedQuestions, QuizzesService } from './quizzes.service';
 
 /** L'appelant, côté hôte : un id et un rôle (RG-14). */
@@ -175,7 +176,9 @@ describe('QuizzesService', () => {
       ]);
       const rows = await service.list({ id: 'admin-1', roles: [UserRole.admin] });
       // Aucun filtre de propriétaire : c'est la vue d'ensemble (RG-14).
-      expect(prisma.quiz.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: {} }));
+      expect(prisma.quiz.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: OF_A_HOST }),
+      );
       expect(rows).toMatchObject([{ ownerName: 'Alice' }, { ownerName: 'Bob' }]);
     });
 
