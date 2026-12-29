@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { mockApi } from '../../test/harness';
+import { shown } from '../../test/shown';
 import { HealthPage, groupChecks } from './admin-health-page';
 
 const result = (data: unknown) => ({
@@ -67,7 +68,9 @@ describe('HealthPage', () => {
     expect(await screen.findByText('2 appliquées · 1 en attente')).toBeInTheDocument();
     expect(screen.getByText('0003_next')).toBeInTheDocument();
     // A newer release is news, not a problem: the verdict does not count it.
-    expect(await screen.findByText('Cette instance : 0.12.0')).toBeInTheDocument();
+    expect(
+      await screen.findByText(shown('admin:health.version.current', { version: '0.12.0' })),
+    ).toBeInTheDocument();
     expect(screen.getByText('0.13.0 disponible depuis le 2 octobre 2026')).toBeInTheDocument();
     // The notice's content, one click away.
     fireEvent.click(screen.getByRole('button', { name: 'Voir la mise à jour' }));

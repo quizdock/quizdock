@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockApi } from '../../test/harness';
+import { shown } from '../../test/shown';
 import { SetupPage } from './setup-page';
 
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
@@ -83,9 +84,7 @@ describe('SetupPage (§3.8)', () => {
     fireEvent.change(await screen.findByLabelText('Jeton'), { target: { value: 'tok3n' } });
     fireEvent.click(screen.getByRole('button', { name: 'Commencer' }));
     // First, the quick setup: questions in plain words.
-    expect(
-      await screen.findByText('Cette instance accède-t-elle à Internet ?'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(shown('admin:usage.internet.question'))).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Santé/ }));
     expect(await screen.findByText('PostgreSQL reachable')).toBeInTheDocument();
     const call = fetchMock.mock.calls.find(([url]) =>

@@ -1,6 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockApi, renderApp } from '../test/harness';
+import { shown } from '../test/shown';
 
 /**
  * Les sessions en cours vivent dans la barre du haut, pas dans « Mes quiz » :
@@ -68,7 +69,7 @@ describe('LiveSessions (barre du haut)', () => {
     fireEvent.click(await screen.findByRole('button', { name: /1 en direct/ }));
     // Le menu dit que la portée change ; le détail « animée par qui » est sur la
     // page dédiée, où une ligne a la place de le porter.
-    expect(screen.getByText('Tous les salons de l’instance')).toBeInTheDocument();
+    expect(screen.getByText(shown('dashboard:allSessions'))).toBeInTheDocument();
   });
 
   it('reste dans la barre, pas dans le burger : une partie en cours se voit', async () => {
