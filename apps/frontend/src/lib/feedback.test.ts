@@ -67,5 +67,12 @@ describe('docsLink', () => {
     );
     expect(docsLink('https://github.com/acme/quiz')).toBeNull();
     expect(docsLink('none')).toBeNull();
+    expect(docsLink('none', 'operator/upgrade/')).toBeNull();
+  });
+
+  it('points to one page of it', () => {
+    expect(docsLink(undefined, 'operator/upgrade/#installed-another-way')).toBe(
+      'https://quizdock.github.io/docs/operator/upgrade/#installed-another-way',
+    );
   });
 });
