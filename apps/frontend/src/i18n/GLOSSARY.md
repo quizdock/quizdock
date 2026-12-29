@@ -82,6 +82,9 @@ every language, then the style of each one. It extends the vocabulary ratified i
 - **Russian (`ru`)**: four plural forms, always with `{{count}}`; ordinals
   `{{count}}-е`; _квиз_ rather than _викторина_; «…» quotes, polite lowercase _вы_.
   Machine-assisted: native review welcome.
+- **Swedish (`sv`)**: informal _du_; imperative for buttons (_Spara_, _Avbryt_);
+  quotes ”…”, the same mark on both sides, ordinals `{{count}}:a` / `{{count}}:e`,
+  decimal comma; two plural forms. Translated by Daniel Nylander.
 - **Traditional Chinese (`zh-TW`)**: Taiwan usage (資料, 檔案, 儲存, 簡報 for a slide,
   畫面 for an app screen, 螢幕 for the physical one); 「」 quotes. Contributed and
   reviewed by [@noeFly](https://github.com/noeFly) (#1, #16).
