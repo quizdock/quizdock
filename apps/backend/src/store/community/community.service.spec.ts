@@ -659,6 +659,19 @@ describe('CommunityService', () => {
       );
     });
 
+    it('lists a quiz written by hand, without a version (0), and the rest of its source', async () => {
+      const byHand = { ...index.quizzes[0], id: 'forge.example/alice/hand', slug: 'hand' };
+      const usual = download.getMockImplementation()!;
+      download.mockImplementation(async (url, ...rest) =>
+        url === source
+          ? json({ ...index, quizzes: [...index.quizzes, { ...byHand, bundleVersion: 0 }] })
+          : usual(url, ...rest),
+      );
+      const { entries, unavailable } = await service.list();
+      expect(entries.map((e) => e.id)).toEqual([index.quizzes[0].id, byHand.id]);
+      expect(unavailable).toEqual([]);
+    });
+
     it('leaves out alone a quiz of a version this instance cannot read yet', async () => {
       serve(
         [

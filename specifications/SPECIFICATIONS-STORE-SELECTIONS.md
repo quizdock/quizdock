@@ -4,7 +4,9 @@
 > written, what a collection holds, what installing and updating one does. Selections inside one server are in
 > [SPECIFICATIONS-SELECTION.md](./SPECIFICATIONS-SELECTION.md), the store in [SPECIFICATIONS-STORE.md](./SPECIFICATIONS-STORE.md).
 
-Status: **draft**, nothing built. The format was agreed on 2026-12-29; the screens wait for a mock.
+Status: **in progress** (local branches, not released). The format and the screens (mock) were agreed on 2026-12-29. Built: a
+collection's selections read by the publish action, listed and installed from the store (§1, §2, §4). To come: the local
+index (§3), updates (§5), publishing (§6).
 
 ---
 
@@ -88,6 +90,7 @@ reference never leaves its server.
   or not: never a second copy. The page says beforehand how many are to be installed, and their size.
 - **A quiz not found** (taken down, a collection this server does not read) is left out and named. The selection is installed
   with the others; with none at all, it is refused.
+- **Labels on a picture** (origin, *Selection*, language) are outlined in their own text's colour, to stand out on any photo.
 - **Stopped halfway**, the quizzes already installed stay, and *Install* again goes on from there.
 
 ## 5. Versions and updates

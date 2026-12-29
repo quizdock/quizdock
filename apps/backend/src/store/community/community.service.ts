@@ -114,7 +114,8 @@ const indexSchema = z.object({
         sha256: z.string().regex(/^[a-f0-9]{64}$/),
         size: z.number().int().positive(),
         // Any version: one this instance cannot read yet is left out alone, not its source.
-        bundleVersion: z.number().int().min(1),
+        // 0 for a quiz written by hand without one.
+        bundleVersion: z.number().int().min(0),
         // Which publication of it, when its index says it: comparable with a shipped quiz's own.
         revision: z.number().int().min(0).nullish(),
         title: short,
