@@ -32,6 +32,7 @@ import { TagFilter, tagsOf } from '@/components/tag-filter';
 import { hasCommunityStore } from '../config';
 import { formatBytes } from '@/lib/format';
 import { fold } from '@/lib/text';
+import { useStoredChoice } from '@/lib/use-stored-choice';
 import { useStoredView } from '@/lib/use-stored-view';
 import { cn } from '@/lib/utils';
 import { VariablesContext } from '@/lib/variables';
@@ -44,6 +45,7 @@ import {
 import { getQuizzesControllerListQueryKey } from '../api/generated/quizzes/quizzes';
 import { apiErrorText } from '../api/http';
 import { useRole } from '../auth/use-role';
+import { nativeName } from '../i18n/languages';
 import { SlideStage } from '../game/slide-stage';
 import { ListSkeleton, LoadFailed } from '@/components/ui/loading';
 import { QuizzesHeader } from '@/components/quizzes-header';
@@ -52,6 +54,8 @@ import { CommunityPicture } from './community-picture';
 import { DownloadBar, originOf } from './community-origin';
 
 const PAGE_SIZE = 20;
+/** The language filter's first choice: no language tag reads so. */
+const ALL_LANGUAGES = '*';
 
 type CommunityEntry = CommunityCatalogueDtoEntriesItem;
 
@@ -104,7 +108,12 @@ export function TemplatesPage() {
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<'recent' | 'title' | 'questions'>('recent');
   const [origin, setOrigin] = useState<'all' | 'local' | 'community'>('all');
-  const [language, setLanguage] = useState('');
+  // Any language, whether the interface speaks it or not. Not chosen yet: see `language`.
+  const [chosen, setLanguage] = useStoredChoice<string>(
+    'quizdock.templates.language',
+    () => true,
+    () => '',
+  );
   const [tags, setTags] = useState<string[]>([]);
   const [page, setPage] = useState(1);
   // A gallery by default: a template is chosen on what it shows.
@@ -132,15 +141,40 @@ export function TemplatesPage() {
     ],
     [local, fromCommunity],
   );
-  const languages = useMemo(() => [...new Set(items.map((i) => i.entry.language))].sort(), [items]);
-  const allTags = useMemo(() => tagsOf(items.map((i) => i.entry)), [items]);
+  /** The languages of the quizzes there, in their own words, each with how many it has. */
+  const languages = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const { entry } of items)
+      counts.set(entry.language, (counts.get(entry.language) ?? 0) + 1);
+    return [...counts]
+      .map(([tag, count]) => ({ tag, count, name: nativeName(tag) }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [items]);
+  // The one last chosen, else the host's own when some quiz speaks it, else all of them.
+  const has = (tag: string) => languages.some((l) => l.tag === tag);
+  const language =
+    chosen === ALL_LANGUAGES || has(chosen)
+      ? chosen
+      : has(i18n.language)
+        ? i18n.language
+        : ALL_LANGUAGES;
+  // The tags of what the language leaves: none that leads to nothing.
+  const allTags = useMemo(
+    () =>
+      tagsOf(
+        items
+          .map((i) => i.entry)
+          .filter((e) => language === ALL_LANGUAGES || e.language === language),
+      ),
+    [items, language],
+  );
   const shown = useMemo(() => {
     const needle = fold(search);
     const kept = items.filter((i) => {
       const author = i.kind === 'local' ? i.entry.author.name : i.entry.author;
       return (
         (origin === 'all' || i.kind === origin) &&
-        (!language || i.entry.language === language) &&
+        (language === ALL_LANGUAGES || i.entry.language === language) &&
         tags.every((tag) => i.entry.tags.includes(tag)) &&
         (!needle ||
           fold(`${i.entry.title} ${i.entry.description ?? ''} ${author}`).includes(needle))
@@ -166,6 +200,7 @@ export function TemplatesPage() {
     community: items.filter((i) => i.kind === 'community').length,
   };
   const reset = () => setPage(1);
+  const allLanguages = `${t('dashboard:languageAll')} · ${items.length}`;
   const loading = list.isPending || (community && remote.isPending);
 
   return (
@@ -226,10 +261,10 @@ export function TemplatesPage() {
                     reset();
                   }}
                 >
-                  <option value="">{t('dashboard:languageAll')}</option>
+                  <option value={ALL_LANGUAGES}>{allLanguages}</option>
                   {languages.map((l) => (
-                    <option key={l} value={l}>
-                      {l.toUpperCase()}
+                    <option key={l.tag} value={l.tag}>
+                      {`${l.name} · ${l.count}`}
                     </option>
                   ))}
                 </Select>
@@ -267,9 +302,24 @@ export function TemplatesPage() {
               reset();
             }}
           />
-          <p className="text-muted-foreground text-sm" role="status">
-            {t('templateCount', { count: shown.length })}
-          </p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+            <p className="text-muted-foreground" role="status">
+              {t('templateCount', { count: shown.length })}
+            </p>
+            {/* One language hides the others, a close one included (pt-BR, pt-PT): said, one click away. */}
+            {language !== ALL_LANGUAGES && languages.length > 1 ? (
+              <button
+                type="button"
+                className="text-link py-1 underline-offset-4 hover:underline"
+                onClick={() => {
+                  setLanguage(ALL_LANGUAGES);
+                  reset();
+                }}
+              >
+                {allLanguages}
+              </button>
+            ) : null}
+          </div>
         </>
       ) : null}
 

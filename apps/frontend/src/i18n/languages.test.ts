@@ -1,5 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+describe('nativeName', () => {
+  it('says a language in its own words, or by its tag when no one knows it', async () => {
+    const { nativeName } = await import('./languages');
+    expect(nativeName('ko')).toBe('한국어');
+    expect(nativeName('qaa')).toBe('qaa');
+    // A tag a quiz may carry, though no language reads so.
+    expect(nativeName('en-12')).toBe('en-12');
+  });
+});
+
 describe('supportedLngs', () => {
   afterEach(() => {
     vi.unstubAllEnvs();

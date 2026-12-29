@@ -1,0 +1,135 @@
+{
+  "title": "Das Sonnensystem",
+  "description": "Beispielquiz – Planeten, Monde und die Erforschung des Weltraums.",
+  "steps": {
+    "welcome": {
+      "text": "Acht Planeten, ein Stern und Hunderte von Monden. *Drei, zwei, eins …*"
+    },
+    "largest": {
+      "prompt": "Hier ist der größte Planet des Sonnensystems. Welcher ist es?",
+      "explanation": "Jupiter ist so groß, dass mehr als 1.300 Erden hineinpassen würden.",
+      "options": {
+        "a": "Saturn",
+        "b": "Jupiter",
+        "c": "Neptun",
+        "d": "Mars"
+      }
+    },
+    "hottest": {
+      "prompt": "Die Venus ist heißer als der Merkur, obwohl sie weiter von der Sonne entfernt ist.",
+      "explanation": "Ihre dichte Atmosphäre hält die Wärme fest: rund 465 °C am Boden, Tag und Nacht.",
+      "options": {
+        "a": "Wahr",
+        "b": "Falsch"
+      }
+    },
+    "order": {
+      "prompt": "Ordnen Sie diese Planeten, von der Sonne ausgehend.",
+      "options": {
+        "a": "Erde",
+        "b": "Uranus",
+        "c": "Merkur",
+        "d": "Jupiter"
+      }
+    },
+    "mars": {
+      "prompt": "Welcher dieser Planeten ist der Mars?",
+      "explanation": "Seine Farbe verdankt der Mars dem Eisenoxid, also Rost."
+    },
+    "moonDistance": {
+      "prompt": "Wie weit ist der Mond im Durchschnitt von der Erde entfernt, in Kilometern?",
+      "hint": "Etwa dreißig Erden nebeneinander würden die Lücke füllen. Die Erde ist 12.742 km breit.",
+      "explanation": "384.400 km: Die Apollo-Astronauten brauchten drei Tage dorthin."
+    },
+    "moons": {
+      "prompt": "Ordnen Sie jedem Mond seinen Planeten zu.",
+      "explanation": "Titan, der größte Mond des Saturn, ist größer als der Planet Merkur.",
+      "options": {
+        "a": "Titan",
+        "b": "Europa",
+        "c": "Phobos",
+        "d": "Triton"
+      },
+      "matches": {
+        "a": "Saturn",
+        "b": "Jupiter",
+        "c": "Mars",
+        "d": "Neptun"
+      }
+    },
+    "footprints": {
+      "title": "Spuren, die bleiben",
+      "text": "Kein Wind und kein Regen auf dem Mond: Die Fußabdrücke der Astronauten von *1969* sind noch da."
+    },
+    "rings": {
+      "prompt": "Welche dieser Planeten haben Ringe?",
+      "explanation": "Alle vier Riesenplaneten haben Ringe. Die des Saturn sind nur die hellsten.",
+      "options": {
+        "a": "Saturn",
+        "b": "Venus",
+        "c": "Uranus",
+        "d": "Neptun"
+      }
+    },
+    "rover": {
+      "prompt": "Wie heißt der NASA-Rover, der im Februar 2021 auf dem Mars gelandet ist?",
+      "hint": "Sein Name ist die Eigenschaft derer, die niemals aufgeben.",
+      "explanation": "Perseverance kam mit einem kleinen Hubschrauber, Ingenuity, dem ersten, der auf einem anderen Planeten flog.",
+      "answer": "Perseverance"
+    },
+    "tilted": {
+      "prompt": "Welcher Planet dreht sich auf der Seite liegend?",
+      "explanation": "Seine Achse ist um etwa 98° geneigt, vielleicht nach einem gewaltigen Zusammenstoß.",
+      "options": {
+        "a": "Saturn",
+        "b": "Mars",
+        "c": "Neptun",
+        "d": "Uranus"
+      }
+    },
+    "pluto": {
+      "prompt": "Pluto ist offiziell noch immer ein Planet.",
+      "explanation": "Seit 2006 zählen ihn die Astronomen zu den Zwergplaneten.",
+      "options": {
+        "a": "Wahr",
+        "b": "Falsch"
+      }
+    },
+    "age": {
+      "prompt": "Wie alt ist das Sonnensystem?",
+      "explanation": "4,6 Milliarden Jahre, nach den ältesten Meteoriten bestimmt. Das Universum ist dreimal so alt.",
+      "options": {
+        "a": "46 Millionen Jahre",
+        "b": "460 Millionen Jahre",
+        "c": "4,6 Milliarden Jahre",
+        "d": "13,8 Milliarden Jahre"
+      }
+    },
+    "rocket": {
+      "prompt": "Ihre Rakete ist startklar. Wohin geht es?",
+      "options": {
+        "a": "Zu einem Mondspaziergang",
+        "b": "Zum Leben auf den Mars",
+        "c": "Zu den Ringen des Saturn",
+        "d": "Ich bleibe auf der Erde"
+      }
+    },
+    "quote": {
+      "text": "Das ist ein kleiner Schritt für einen Menschen, aber ein gewaltiger Sprung für die Menschheit.",
+      "source": "Neil Armstrong, auf dem Mond, Juli 1969"
+    }
+  },
+  "pictures": {
+    "mercury": "Eine graubraune Kugel voller Krater",
+    "neptune": "Eine tiefblaue Kugel mit einem dunklen Fleck und feinen weißen Wolken",
+    "mars": "Eine ockerfarbene Kugel, durchzogen von einem langen Canyon",
+    "uranus": "Eine glatte, blassblaue Kugel",
+    "saturn-eclipse": "Saturn und seine Ringe, von hinten von der Sonne beleuchtet",
+    "jupiter": "Ein Riesenplanet mit braunen und weißen Bändern und einem großen roten Fleck",
+    "earthrise": "Die Erde, die über dem grauen Horizont des Mondes aufgeht",
+    "bootprint": "Der Abdruck eines Stiefels im grauen Staub des Mondes",
+    "saturn": "Saturn und seine breiten Ringe, von oben gesehen",
+    "perseverance": "Ein Rover auf Rädern in einer staubigen Ebene, davor ein kleiner Hubschrauber",
+    "sun": "Die Sonne in Falschfarben, ihre Oberfläche mit hellen Flecken übersät"
+  }
+}

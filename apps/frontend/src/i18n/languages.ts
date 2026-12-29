@@ -91,5 +91,7 @@ const NATIVE: Partial<Record<string, string>> = { zh: '中文（简体）', 'zh-
  */
 export function nativeName(tag: string): string {
   const own = NATIVE[tag] ?? languageName(tag, tag);
+  // A quiz may be in any language: one Intl does not know is said by its tag.
+  if (own === tag) return tag;
   return own.charAt(0).toLocaleUpperCase(tag) + own.slice(1);
 }

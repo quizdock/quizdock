@@ -365,6 +365,7 @@ describe('StoreService', () => {
       'Discover Taiwan',
       'Discover Türkiye',
       'Discover the United Kingdom',
+      'The Solar System',
     ];
     const but = (title: string) => SAMPLES.filter((t) => t !== title);
 
@@ -374,7 +375,7 @@ describe('StoreService', () => {
       const seeded = await service.list();
       expect(seeded.map((e) => e.language)).toEqual(SAMPLES.map(() => 'en'));
       // Each with its tags, for the store's tag filter.
-      expect(seeded.filter((e) => !e.tags.includes('geography')).map((e) => e.title)).toEqual([]);
+      expect(seeded.filter((e) => e.tags.length === 0).map((e) => e.title)).toEqual([]);
       for (const entry of seeded) {
         expect(existsSync(join(dir, entry.id, 'media'))).toBe(true);
         const istanbul = await service.readMedia(entry.id, 'istanbul.webp').catch(() => null);
@@ -408,6 +409,21 @@ describe('StoreService', () => {
       expect(france?.questionCount).toBeGreaterThan(10);
       expect(existsSync(join(dir, old.id, 'media', 'mont-saint-michel.webp'))).toBe(true);
       expect(await titles(service)).toEqual(but('Discover Taiwan'));
+    });
+
+    it('in a language the samples speak: its own beside the English ones', async () => {
+      process.env.APP_LANG = 'fr';
+      try {
+        const { service } = makeService();
+        await service.onModuleInit();
+        const entries = await service.list();
+        expect(
+          entries.filter((e) => e.language !== 'en').map((e) => [e.language, e.title]),
+        ).toEqual([['fr', 'Le système solaire']]);
+        expect(entries).toHaveLength(SAMPLES.length + 1);
+      } finally {
+        delete process.env.APP_LANG;
+      }
     });
 
     it('a sample withdrawn by the operator does not come back at the next start', async () => {

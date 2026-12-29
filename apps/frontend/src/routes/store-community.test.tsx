@@ -205,6 +205,7 @@ describe('the store with the community store, and the community preview', () => 
     expect(fetch.mock.calls.some(([url]) => String(url).includes('community-store'))).toBe(false);
   });
   it('lists the instance’s quizzes and the community’s together, each saying where it comes from', async () => {
+    localStorage.setItem('quizdock.templates.language', '*');
     const fromGithub = {
       ...entry,
       key: 'c'.repeat(64),

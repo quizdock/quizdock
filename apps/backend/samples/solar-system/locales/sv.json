@@ -1,0 +1,135 @@
+{
+  "title": "Solsystemet",
+  "description": "Exempelquiz – planeter, månar och utforskningen av rymden.",
+  "steps": {
+    "welcome": {
+      "text": "Åtta planeter, en stjärna och hundratals månar. *Tre, två, ett …*"
+    },
+    "largest": {
+      "prompt": "Här är solsystemets största planet. Vilken är det?",
+      "explanation": "Jupiter är så stor att mer än 1 300 jordklot skulle få plats inuti.",
+      "options": {
+        "a": "Saturnus",
+        "b": "Jupiter",
+        "c": "Neptunus",
+        "d": "Mars"
+      }
+    },
+    "hottest": {
+      "prompt": "Venus är hetare än Merkurius, trots att den ligger längre från solen.",
+      "explanation": "Dess tjocka atmosfär håller kvar värmen: omkring 465 °C vid ytan, dag som natt.",
+      "options": {
+        "a": "Sant",
+        "b": "Falskt"
+      }
+    },
+    "order": {
+      "prompt": "Ordna planeterna med början från solen.",
+      "options": {
+        "a": "Jorden",
+        "b": "Uranus",
+        "c": "Merkurius",
+        "d": "Jupiter"
+      }
+    },
+    "mars": {
+      "prompt": "Vilken av de här planeterna är Mars?",
+      "explanation": "Mars har fått sin färg av järnoxid, alltså rost."
+    },
+    "moonDistance": {
+      "prompt": "Hur långt är det i genomsnitt från jorden till månen, i kilometer?",
+      "hint": "Ungefär trettio jordklot på rad skulle fylla avståndet. Jorden är 12 742 km bred.",
+      "explanation": "384 400 km: Apolloastronauterna behövde tre dagar för att ta sig dit."
+    },
+    "moons": {
+      "prompt": "Para ihop varje måne med sin planet.",
+      "explanation": "Titan, Saturnus största måne, är större än planeten Merkurius.",
+      "options": {
+        "a": "Titan",
+        "b": "Europa",
+        "c": "Phobos",
+        "d": "Triton"
+      },
+      "matches": {
+        "a": "Saturnus",
+        "b": "Jupiter",
+        "c": "Mars",
+        "d": "Neptunus"
+      }
+    },
+    "footprints": {
+      "title": "Fotspår som består",
+      "text": "Det finns varken vind eller regn på månen: astronauternas fotspår från *1969* är kvar än i dag."
+    },
+    "rings": {
+      "prompt": "Vilka av de här planeterna har ringar?",
+      "explanation": "Alla fyra jätteplaneterna har ringar. Saturnus ringar är bara de ljusaste.",
+      "options": {
+        "a": "Saturnus",
+        "b": "Venus",
+        "c": "Uranus",
+        "d": "Neptunus"
+      }
+    },
+    "rover": {
+      "prompt": "Vad heter NASA:s strövare som landade på Mars i februari 2021?",
+      "hint": "Namnet är egenskapen hos den som aldrig ger upp.",
+      "explanation": "Perseverance kom med en liten helikopter, Ingenuity, den första som flög på en annan planet.",
+      "answer": "Perseverance"
+    },
+    "tilted": {
+      "prompt": "Vilken planet roterar liggande på sidan?",
+      "explanation": "Dess axel lutar omkring 98°, kanske efter en enorm kollision.",
+      "options": {
+        "a": "Saturnus",
+        "b": "Mars",
+        "c": "Neptunus",
+        "d": "Uranus"
+      }
+    },
+    "pluto": {
+      "prompt": "Pluto är fortfarande officiellt en planet.",
+      "explanation": "Sedan 2006 räknar astronomerna den som en dvärgplanet.",
+      "options": {
+        "a": "Sant",
+        "b": "Falskt"
+      }
+    },
+    "age": {
+      "prompt": "Hur gammalt är solsystemet?",
+      "explanation": "4,6 miljarder år, enligt de äldsta meteoriterna. Universum är tre gånger så gammalt.",
+      "options": {
+        "a": "46 miljoner år",
+        "b": "460 miljoner år",
+        "c": "4,6 miljarder år",
+        "d": "13,8 miljarder år"
+      }
+    },
+    "rocket": {
+      "prompt": "Din raket är klar. Vart ska du?",
+      "options": {
+        "a": "Ta en promenad på månen",
+        "b": "Bo på Mars",
+        "c": "Se Saturnus ringar",
+        "d": "Jag stannar på jorden"
+      }
+    },
+    "quote": {
+      "text": "Det är ett litet steg för en människa, men ett jättekliv för mänskligheten.",
+      "source": "Neil Armstrong, på månen, juli 1969"
+    }
+  },
+  "pictures": {
+    "mercury": "Ett gråbrunt klot täckt av kratrar",
+    "neptune": "Ett djupblått klot med en mörk fläck och tunna vita moln",
+    "mars": "Ett ockrafärgat klot som korsas av en lång kanjon",
+    "uranus": "Ett slätt, ljusblått klot",
+    "saturn-eclipse": "Saturnus och dess ringar, belysta bakifrån av solen",
+    "jupiter": "En jätteplanet med bruna och vita band och en stor röd fläck",
+    "earthrise": "Jorden som går upp över månens grå horisont",
+    "bootprint": "Avtrycket av en stövel i månens grå damm",
+    "saturn": "Saturnus och dess breda ringar, sedda uppifrån",
+    "perseverance": "En strövare på hjul på en dammig slätt, med en liten helikopter framför",
+    "sun": "Solen i falska färger, med ytan full av ljusa fläckar"
+  }
+}

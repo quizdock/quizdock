@@ -1,0 +1,135 @@
+{
+  "title": "Sluneční soustava",
+  "description": "Ukázkový kvíz – planety, měsíce a výzkum vesmíru.",
+  "steps": {
+    "welcome": {
+      "text": "Osm planet, jedna hvězda a stovky měsíců. *Tři, dva, jedna…*"
+    },
+    "largest": {
+      "prompt": "Tohle je největší planeta Sluneční soustavy. Která to je?",
+      "explanation": "Jupiter je tak velký, že by se do něj vešlo více než 1 300 Zemí.",
+      "options": {
+        "a": "Saturn",
+        "b": "Jupiter",
+        "c": "Neptun",
+        "d": "Mars"
+      }
+    },
+    "hottest": {
+      "prompt": "Venuše je teplejší než Merkur, přestože je dál od Slunce.",
+      "explanation": "Její hustá atmosféra zadržuje teplo: na povrchu je asi 465 °C, ve dne i v noci.",
+      "options": {
+        "a": "Pravda",
+        "b": "Nepravda"
+      }
+    },
+    "order": {
+      "prompt": "Seřaďte tyto planety směrem od Slunce.",
+      "options": {
+        "a": "Země",
+        "b": "Uran",
+        "c": "Merkur",
+        "d": "Jupiter"
+      }
+    },
+    "mars": {
+      "prompt": "Která z těchto planet je Mars?",
+      "explanation": "Za svou barvu vděčí Mars oxidu železa, tedy rzi."
+    },
+    "moonDistance": {
+      "prompt": "Kolik kilometrů je Měsíc v průměru vzdálen od Země?",
+      "hint": "Mezeru by vyplnilo asi třicet Zemí v řadě. Země je široká 12 742 km.",
+      "explanation": "384 400 km: astronautům z Apolla trvala cesta tři dny."
+    },
+    "moons": {
+      "prompt": "Přiřaďte každý měsíc k jeho planetě.",
+      "explanation": "Titan, největší měsíc Saturnu, je větší než planeta Merkur.",
+      "options": {
+        "a": "Titan",
+        "b": "Europa",
+        "c": "Phobos",
+        "d": "Triton"
+      },
+      "matches": {
+        "a": "Saturn",
+        "b": "Jupiter",
+        "c": "Mars",
+        "d": "Neptun"
+      }
+    },
+    "footprints": {
+      "title": "Stopy, které vydrží",
+      "text": "Na Měsíci není vítr ani déšť: stopy astronautů z roku *1969* tam jsou dodnes."
+    },
+    "rings": {
+      "prompt": "Které z těchto planet mají prstence?",
+      "explanation": "Prstence mají všechny čtyři obří planety. Ty Saturnovy jsou jen nejjasnější.",
+      "options": {
+        "a": "Saturn",
+        "b": "Venuše",
+        "c": "Uran",
+        "d": "Neptun"
+      }
+    },
+    "rover": {
+      "prompt": "Jak se jmenuje vozítko NASA, které přistálo na Marsu v únoru 2021?",
+      "hint": "Jeho jméno je vlastnost těch, kdo se nikdy nevzdávají.",
+      "explanation": "Perseverance přiletěla s malým vrtulníkem Ingenuity, prvním, který vzlétl na jiné planetě.",
+      "answer": "Perseverance"
+    },
+    "tilted": {
+      "prompt": "Která planeta se otáčí vleže na boku?",
+      "explanation": "Její osa je skloněná asi o 98°, možná po obrovské srážce.",
+      "options": {
+        "a": "Saturn",
+        "b": "Mars",
+        "c": "Neptun",
+        "d": "Uran"
+      }
+    },
+    "pluto": {
+      "prompt": "Pluto je oficiálně stále planetou.",
+      "explanation": "Od roku 2006 je astronomové řadí mezi trpasličí planety.",
+      "options": {
+        "a": "Pravda",
+        "b": "Nepravda"
+      }
+    },
+    "age": {
+      "prompt": "Jak stará je Sluneční soustava?",
+      "explanation": "4,6 miliardy let, podle stáří nejstarších meteoritů. Vesmír je třikrát starší.",
+      "options": {
+        "a": "46 milionů let",
+        "b": "460 milionů let",
+        "c": "4,6 miliardy let",
+        "d": "13,8 miliardy let"
+      }
+    },
+    "rocket": {
+      "prompt": "Vaše raketa je připravená. Kam letíte?",
+      "options": {
+        "a": "Projít se po Měsíci",
+        "b": "Žít na Marsu",
+        "c": "Vidět prstence Saturnu",
+        "d": "Zůstávám na Zemi"
+      }
+    },
+    "quote": {
+      "text": "Je to malý krok pro člověka, ale velký skok pro lidstvo.",
+      "source": "Neil Armstrong, na Měsíci, červenec 1969"
+    }
+  },
+  "pictures": {
+    "mercury": "Šedohnědá koule posetá krátery",
+    "neptune": "Sytě modrá koule s tmavou skvrnou a jemnými bílými mraky",
+    "mars": "Okrová koule, kterou protíná dlouhý kaňon",
+    "uranus": "Hladká bledě modrá koule",
+    "saturn-eclipse": "Saturn a jeho prstence, zezadu osvětlené Sluncem",
+    "jupiter": "Obří planeta s hnědými a bílými pásy a velkou červenou skvrnou",
+    "earthrise": "Země vycházející nad šedým obzorem Měsíce",
+    "bootprint": "Otisk boty v šedém prachu Měsíce",
+    "saturn": "Saturn a jeho široké prstence při pohledu shora",
+    "perseverance": "Vozítko na kolech na prašné pláni, před ním malý vrtulník",
+    "sun": "Slunce v nepravých barvách, s povrchem posetým jasnými skvrnami"
+  }
+}

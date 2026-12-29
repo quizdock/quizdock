@@ -1,6 +1,7 @@
-import { fireEvent, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockApi, renderApp } from '../test/harness';
+import { nativeName } from '../i18n/languages';
 import { shown } from '../test/shown';
 
 const ENTRY = {
@@ -48,6 +49,7 @@ describe('TemplatesPage (galerie)', () => {
         ],
       },
     ]);
+    localStorage.setItem('quizdock.templates.language', '*');
     renderApp('/templates');
     expect(await screen.findByText('Fromages')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'geo' }));
@@ -59,6 +61,54 @@ describe('TemplatesPage (galerie)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'List' }));
     expect(localStorage.getItem('quizdock.templates.view')).toBe('list');
     localStorage.clear();
+  });
+
+  describe('the language filter', () => {
+    const quizzes = (...languages: string[]) =>
+      languages.map((language, i) => ({
+        ...ENTRY,
+        id: `01ARZ3NDEKTSV4RRFFQ69G5FA${i}`,
+        title: `Quiz ${language}`,
+        language,
+      }));
+    const open = async (...languages: string[]) => {
+      localStorage.setItem('live.localUser', 'Marc');
+      mockApi([{ method: 'GET', path: '/store', body: quizzes(...languages) }]);
+      renderApp('/templates');
+      return screen.findByLabelText<HTMLSelectElement>('Language');
+    };
+    const titles = () => screen.getAllByText(/^Quiz /).map((e) => e.textContent);
+    afterEach(() => localStorage.clear());
+
+    it('names any language in its own words, one the interface does not speak too', async () => {
+      const select = await open('fr', 'br', 'pt-PT', 'fr', 'ko');
+      expect([...select.options].map((o) => o.textContent)).toEqual([
+        'All languages · 5',
+        ...[`${nativeName('br')} · 1`, 'Français · 2', `${nativeName('pt-PT')} · 1`, '한국어 · 1'],
+      ]);
+      expect(nativeName('br')).toMatch(/^Brezhoneg/);
+      // None in the host's own language: all of them.
+      expect(titles()).toHaveLength(5);
+      fireEvent.change(select, { target: { value: 'br' } });
+      expect(titles()).toEqual(['Quiz br']);
+    });
+
+    it('stands on the host’s own language, all the others one click away', async () => {
+      const select = await open('fr', 'en', 'en-GB');
+      expect(select).toHaveValue('en');
+      expect(titles()).toEqual(['Quiz en']);
+      fireEvent.click(screen.getByRole('button', { name: 'All languages · 3' }));
+      expect(titles()).toHaveLength(3);
+      expect(screen.queryByRole('button', { name: /All languages/ })).toBeNull();
+    });
+
+    it('remembers the language chosen, but not one the store no longer has', async () => {
+      localStorage.setItem('quizdock.templates.language', 'fr');
+      expect(await open('fr', 'en')).toHaveValue('fr');
+      cleanup();
+      localStorage.setItem('quizdock.templates.language', 'ja');
+      expect(await open('fr', 'en')).toHaveValue('en');
+    });
   });
 
   it('dessine la première slide telle qu’à l’écran, pas seulement son titre', async () => {
