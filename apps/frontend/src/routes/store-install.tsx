@@ -4,6 +4,7 @@ import { ArrowRight, CopyPlus, Download, LoaderCircle } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import type { InstalledQuizDto } from '../api/generated/model';
 import { getQuizzesControllerListQueryKey } from '../api/generated/quizzes/quizzes';
 import {
@@ -35,13 +36,21 @@ export function useAfterInstall(): () => Promise<void> {
 }
 
 /** The way to a quiz the host has already. */
-export function OpenInstalled({ quizId, main = false }: { quizId: string; main?: boolean }) {
+export function OpenInstalled({
+  quizId,
+  main = false,
+  className,
+}: {
+  quizId: string;
+  main?: boolean;
+  className?: string;
+}) {
   const { t } = useTranslation('store');
   return (
     <Link
       to="/quizzes/$quizId"
       params={{ quizId }}
-      className={buttonVariants(main ? {} : { variant: 'outline', size: 'sm' })}
+      className={cn(buttonVariants(main ? {} : { variant: 'outline', size: 'sm' }), className)}
     >
       <ArrowRight aria-hidden className="size-4 rtl:rotate-180" />
       {t('open')}

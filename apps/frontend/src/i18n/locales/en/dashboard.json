@@ -22,6 +22,7 @@
   "present": "Present",
   "playAlone": "Play alone",
   "presentWithoutResults": "Present\nwithout keeping results",
+  "resultsNotKept": "results not kept",
   "running_one": "{{count}} lobby open",
   "running_other": "{{count}} lobbies open",
   "seatTaken": "The host seat is held by someone else: you can only join lobbies as a participant.",
@@ -233,6 +234,7 @@
     "answer2": "Answer 2"
   },
   "createFrom": "Create a quiz\nfrom this",
+  "copy": "Copy",
   "readOnly": "Read-only: shared by another host",
   "filterOwner": "Owner",
   "ownerAll": "Everyone",

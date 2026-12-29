@@ -7,6 +7,7 @@ import {
   List as ListIcon,
   ListOrdered,
   Lock,
+  Pencil,
   Play,
   Plus,
   Search,
@@ -14,7 +15,8 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, twoLineButton } from '@/components/ui/button';
+import { IconAction, iconAction, ListActions, MAIN_ACTION_LINE } from '@/components/list-actions';
+import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/input';
@@ -222,7 +224,7 @@ function SelectionRow({
   onCopy: () => void;
   onDelete: () => void;
 }) {
-  const { t } = useTranslation('selections');
+  const { t } = useTranslation(['selections', 'dashboard']);
   const others = !s.editable;
   return (
     // As a quiz's line in My quizzes: the whole card hovers, its title's link covers it,
@@ -269,63 +271,81 @@ function SelectionRow({
           ) : null}
         </span>
       </span>
-      {/* The main action at the right, its ⋮ last. */}
-      <span
-        className={cn('relative z-10 flex items-center justify-end gap-2', grid && 'border-t p-3')}
-      >
-        {others ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            className={twoLineButton}
-            onClick={onCopy}
-          >
-            <CopyPlus className="size-4 shrink-0" />
-            {t('createFrom')}
-          </Button>
-        ) : null}
-        <Button
-          type="button"
-          size="sm"
-          variant="main-action"
-          disabled={launching || s.playableCount === 0}
-          onClick={onPresent}
-        >
-          <Play className="size-4" />
-          {t('present')}
-        </Button>
-        {others ? (
-          // No ⋮ on another host's: its place kept, so the main actions line up.
-          <span className="size-8 shrink-0" aria-hidden />
-        ) : (
-          <Popover
-            align="end"
-            trigger={({ toggle }) => (
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-8"
-                onClick={toggle}
-                aria-label={t('actions', { name: s.name })}
+      <span className={cn(grid ? 'border-t p-3' : 'sm:shrink-0')}>
+        <ListActions
+          grid={grid}
+          others={
+            others ? (
+              <IconAction label={t('createFrom').replace('\n', ' ')}>
+                <button
+                  type="button"
+                  aria-label={t('createFrom').replace('\n', ' ')}
+                  className={iconAction}
+                  onClick={onCopy}
+                >
+                  <CopyPlus className="size-4" />
+                </button>
+              </IconAction>
+            ) : (
+              <IconAction label={t('dashboard:edit')}>
+                <Link
+                  aria-label={t('dashboard:edit')}
+                  to="/selections/$selectionId"
+                  params={{ selectionId: s.id }}
+                  className={iconAction}
+                >
+                  <Pencil className="size-4" />
+                </Link>
+              </IconAction>
+            )
+          }
+          main={
+            <Button
+              type="button"
+              size="sm"
+              variant="main-action"
+              className={grid ? undefined : MAIN_ACTION_LINE}
+              disabled={launching || s.playableCount === 0}
+              onClick={onPresent}
+            >
+              <Play className="size-4" />
+              {t('present')}
+            </Button>
+          }
+          menu={
+            others ? (
+              // No ⋮ on another host's: its place kept, so the main actions line up.
+              <span className="size-8 shrink-0" aria-hidden />
+            ) : (
+              <Popover
+                align="end"
+                trigger={({ toggle }) => (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="size-8"
+                    onClick={toggle}
+                    aria-label={t('actions', { name: s.name })}
+                  >
+                    <EllipsisVertical className="size-4" />
+                  </Button>
+                )}
               >
-                <EllipsisVertical className="size-4" />
-              </Button>
-            )}
-          >
-            {(close) => (
-              <MenuItem
-                destructive
-                onClick={() => {
-                  close();
-                  onDelete();
-                }}
-              >
-                {t('delete')}
-              </MenuItem>
-            )}
-          </Popover>
-        )}
+                {(close) => (
+                  <MenuItem
+                    destructive
+                    onClick={() => {
+                      close();
+                      onDelete();
+                    }}
+                  >
+                    {t('delete')}
+                  </MenuItem>
+                )}
+              </Popover>
+            )
+          }
+        />
       </span>
     </li>
   );

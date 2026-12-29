@@ -38,7 +38,8 @@ The community store (#21) changes neither.
   unshare or delete, and only the launches still to come are affected.
 - **Said before the launch**: the read-only view offers **Present without keeping results** next to *Create a quiz
   from this*. Both labels may wrap on two lines, `line-height: 1em` (to check in both modes that accents and
-  descenders of the two lines do not touch).
+  descenders of the two lines do not touch). In *My quizzes*, where every main action is one word, the button is
+  *Present* and the quiz's facts say *results not kept*.
 - **Where it is presented from** (2026-10-13): the read-only view, the shared quiz's line in *My quizzes*, and the
   room's quiz picker (*Next quiz*, *Change quiz*), which lists the shared quizzes next to the host's own, marked as
   such. Without the picker, a host would have to close the room to present one.

@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ListActions, MAIN_ACTION_LINE } from '@/components/list-actions';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Notice } from '@/components/ui/notice';
@@ -474,6 +475,7 @@ export function TemplatesPage() {
           const action = isHost ? (
             <TakeAction
               installed={installed(item.key)}
+              grid={view === 'grid'}
               busy={taking === item.key}
               disabled={taking !== null}
               error={failed[item.key] ?? null}
@@ -539,6 +541,7 @@ export function TemplatesPage() {
  * the server cannot measure (a bar that slides, for a download); after a failure, why, and again.
  */
 function TakeAction({
+  grid,
   installed,
   busy,
   disabled,
@@ -546,6 +549,7 @@ function TakeAction({
   downloading,
   onTake,
 }: {
+  grid: boolean;
   /** The host's own quiz of it, when they have one. */
   installed?: InstalledQuizDto;
   busy: boolean;
@@ -557,14 +561,18 @@ function TakeAction({
 }) {
   const { t } = useTranslation('store');
   if (busy && downloading) return <DownloadBar label={downloading} />;
+  const wide = grid ? undefined : MAIN_ACTION_LINE;
   if (installed) {
     return (
-      <span className="relative z-10 flex items-center justify-between gap-3">
-        <span role="status" className="text-muted-foreground text-sm">
-          {t(installed.own ? 'own' : 'installed')}
-        </span>
-        <OpenInstalled quizId={installed.quizId} />
-      </span>
+      <ListActions
+        grid={grid}
+        others={
+          <span role="status" className="text-muted-foreground text-sm">
+            {t(installed.own ? 'own' : 'installed')}
+          </span>
+        }
+        main={<OpenInstalled quizId={installed.quizId} className={wide} />}
+      />
     );
   }
   if (error) {
@@ -580,11 +588,14 @@ function TakeAction({
     );
   }
   return (
-    <span className="relative z-10 flex items-center justify-end gap-2">
-      <Button type="button" size="sm" disabled={disabled} onClick={onTake}>
-        <InstallLabel busy={busy} />
-      </Button>
-    </span>
+    <ListActions
+      grid={grid}
+      main={
+        <Button type="button" size="sm" className={wide} disabled={disabled} onClick={onTake}>
+          <InstallLabel busy={busy} />
+        </Button>
+      }
+    />
   );
 }
 
