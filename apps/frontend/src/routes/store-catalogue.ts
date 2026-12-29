@@ -42,6 +42,8 @@ export function catalogueOf(
     // Another author's store cannot stand for the project's quizzes, whatever it calls its own.
     const same = origin === 'official' ? shipped.get(entry.id) : undefined;
     if (!same && shipped.has(entry.id)) continue;
+    // Nor a mirror, listed first, for the project's own collection.
+    if (origin !== 'official' && published.has(entry.id)) continue;
     if (same && entry.revision !== null && same.revision > entry.revision) continue;
     items.set(entry.id, {
       kind: 'community',

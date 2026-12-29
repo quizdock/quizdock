@@ -351,6 +351,55 @@ describe('CommunityService', () => {
     );
     expect((await service.list()).entries[0].reportUrl).toBeNull();
   });
+  it('finds a quiz of the project in its own collection first, and says when it is another store’s', async () => {
+    const official = 'https://github.com/quizdock/samples/index.json';
+    const indexOf = (revision: number) =>
+      json({
+        ...index,
+        source: { ...index.source, host: 'github.com', vendor: 'quizdock' },
+        quizzes: [{ ...index.quizzes[0], id: 'github.com/quizdock/ports', revision }],
+      });
+    const serve = (...sources: string[]) => {
+      process.env.QUIZ_STORE_HOSTS = 'author.example,github.com';
+      service = new CommunityService(portable as unknown as QuizPortableService);
+      download.mockImplementation(async (url) => {
+        if (url === registry)
+          return json({
+            format: 'quizdock/registry',
+            version: 1,
+            sources: sources.map((at) => ({ host: 'github.com', vendor: 'quizdock', index: at })),
+          });
+        if (url === source) return indexOf(99);
+        return json({
+          ...JSON.parse(indexOf(12).toString()),
+          quizzes: [
+            {
+              ...index.quizzes[0],
+              id: 'github.com/quizdock/ports',
+              revision: 12,
+              url: 'https://github.com/quizdock/samples/ports.zip',
+            },
+          ],
+        });
+      });
+    };
+    serve(source, official);
+    expect(await service.find('github.com/quizdock/ports')).toMatchObject({
+      revision: 12,
+      official: true,
+    });
+    serve(source);
+    expect(await service.find('github.com/quizdock/ports')).toMatchObject({
+      revision: 99,
+      official: false,
+    });
+    serve(source, 'https://github.com/quizdock/../mallory/index.json');
+    expect(await service.find('github.com/quizdock/ports')).toMatchObject({
+      revision: 99,
+      official: false,
+    });
+  });
+
   describe('takedowns', () => {
     const later = { ...index.quizzes[0], id: 'forge.example/alice/later', slug: 'later' };
     const serveTakedowns = (takedowns: () => Promise<Buffer>) =>

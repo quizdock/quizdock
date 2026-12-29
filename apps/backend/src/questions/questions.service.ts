@@ -156,11 +156,12 @@ export class QuestionsService {
   async remove(ownerId: string, questionId: string): Promise<void> {
     const question = await this.assertQuestionOwned(ownerId, questionId);
     await this.prisma.$transaction([
-      this.prisma.step.delete({ where: { id: questionId } }),
+      // The quiz first, as every writer of its steps takes it (`heldSequence`).
       this.prisma.quiz.update({
         where: { id: question.quizId },
         data: { questionCount: { decrement: 1 } },
       }),
+      this.prisma.step.delete({ where: { id: questionId } }),
     ]);
     await this.media.releaseUnused(questionMediaHeld(question));
   }

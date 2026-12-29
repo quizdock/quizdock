@@ -43,8 +43,11 @@ export function Combobox<T extends ComboboxOption>({
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
-  /** What a text that matches nothing may still stand for (a code typed whole). */
-  fromQuery?: (query: string) => T | null;
+  /**
+   * What a text may stand for beside the options it matches (a code typed whole), shown after them;
+   * `alone` when it matches none.
+   */
+  fromQuery?: (query: string, alone: boolean) => T | null;
   /** Shown when nothing matches what was typed. */
   emptyText: string;
   className?: string;
@@ -67,8 +70,8 @@ export function Combobox<T extends ComboboxOption>({
     const found = options.filter((o) =>
       fold(`${o.label} ${o.hint ?? ''} ${o.keywords ?? ''}`).includes(q),
     );
-    const typed = found.length === 0 ? fromQuery?.(query) : null;
-    return typed ? [typed] : found;
+    const typed = fromQuery?.(query, found.length === 0);
+    return typed && !found.some((o) => o.value === typed.value) ? [...found, typed] : found;
   }, [options, query, fromQuery]);
 
   const pick = (option: T) => {

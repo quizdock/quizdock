@@ -5,9 +5,13 @@ import type { PrismaService } from '../prisma/prisma.service';
 /** Who the shipped samples belong to: an account nobody signs in to. */
 export const SAMPLES_SUBJECT = 'system:samples';
 
+export const NOT_SAMPLES_ACCOUNT = {
+  oidcSubject: { not: SAMPLES_SUBJECT },
+} satisfies Prisma.UserWhereInput;
+
 /** Left out where an administrator looks at the hosts' quizzes: the shipped samples of the home page. */
 export const OF_A_HOST: Prisma.QuizWhereInput = {
-  owner: { oidcSubject: { not: SAMPLES_SUBJECT } },
+  owner: NOT_SAMPLES_ACCOUNT,
 };
 
 /** What a host reads: their quizzes, and those shared with the instance (not archived). */

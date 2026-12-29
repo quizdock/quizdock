@@ -135,8 +135,9 @@ invalid quiz is annotated without blocking the others, and the zip from the rele
 - **A new version changes nothing without a click**: when the store holds another version than the one installed, the
   button is *Update*. The new one takes the place of a copy **left as it was** (its import fingerprint says so): the
   same quiz, with its selections, its sharing and its past sessions, which each hold their own snapshot. A copy its
-  owner **changed** is never touched: they are told, and the new version is installed beside it. No merge, no update by
-  itself, no notice outside the store. A copy put back to draft stays one.
+  owner **changed** is never touched, even when they change it while the new one downloads: they are told, and the new
+  version is installed beside it. Never an older one: a store that does not answer leaves the copy as it is. Another
+  store cannot stand for a quiz shipped with the application, whatever it calls its own. No merge, no update by itself, no notice outside the store. A copy put back to draft stays one.
 - **A manager sees every quiz but changes none** (RG-14); whether other hosts may have a quiz stays the owner's call,
   by sharing it as a template (RG-17). No copy from the manager's read-only view.
 - **Versions of the action**: none until the store is stable; authors use `@main`. Then `0.x`, as every repository

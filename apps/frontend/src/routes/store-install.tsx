@@ -50,8 +50,11 @@ export function standingOf(
   const at = installed?.version;
   if (!at) return { installed, newer: false };
   const newer = /^\d+$/.test(at)
-    ? // A shipped quiz goes forward only: an older community one is no update.
-      revision != null && (version ? revision > Number(at) : revision !== Number(at))
+    ? // A shipped quiz goes forward only: an older one is no update.
+      revision != null &&
+      (version || !installed.source.startsWith('local:')
+        ? revision > Number(at)
+        : revision !== Number(at))
     : version !== undefined && version !== at;
   return { installed, newer };
 }

@@ -1,6 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
 import { QuizStatus } from '@prisma/client';
 import type { PrismaService } from '../../prisma/prisma.service';
+import { slugSchema } from './quiz-bundle.schema';
 import type { QuizPortableService } from './quiz-portable.service';
 import { QuizPublicationService } from './quiz-publication.service';
 import { questionStep } from '../../steps/testing/step-fixtures';
@@ -99,6 +100,17 @@ describe('QuizPublicationService', () => {
       .mockResolvedValueOnce([quiz()])
       .mockResolvedValueOnce([{ slug: 'world-capitals' }, { slug: 'world-capitals-2' }] as never);
     expect((await service.report('q1', OWNER)).slug).toBe('world-capitals-3');
+  });
+
+  it('shortens a long name to number it: one the export takes', async () => {
+    const { prisma, service } = setup();
+    const long = `${'a'.repeat(57)}-bc`;
+    prisma.quiz.findMany
+      .mockResolvedValueOnce([quiz({ title: long })])
+      .mockResolvedValueOnce([{ slug: long }, { slug: `${'a'.repeat(57)}-2` }] as never);
+    const { slug } = await service.report('q1', OWNER);
+    expect(slug).toBe(`${'a'.repeat(57)}-3`);
+    expect(slugSchema.safeParse(slug).success).toBe(true);
   });
 
   it('keeps the slug the quiz already has', async () => {

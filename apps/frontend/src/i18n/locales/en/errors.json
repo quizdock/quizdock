@@ -201,7 +201,8 @@
     "invalid_id": "Invalid store entry identifier.",
     "index_unreadable": "The store index cannot be read; ask your administrator.",
     "details_required": "Choose the category, the audience and the difficulty before publishing on the store.",
-    "copy_changed": "You changed this quiz: the new version does not take its place."
+    "copy_changed": "You changed this quiz: the new version does not take its place.",
+    "no_newer": "The store has no newer version of this quiz right now."
   },
   "publication": {
     "slug_invalid": "The short name must be lowercase letters, digits and dashes.",

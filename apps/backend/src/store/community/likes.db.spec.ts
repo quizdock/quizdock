@@ -93,6 +93,52 @@ describe('LikesService (integration)', () => {
     expect(await seen(alice)).toEqual([{ count: 11, mine: false }, null]);
   });
 
+  it('a like taken back then given again counts once, before and after the store recounts', async () => {
+    await service.like(alice, 'k');
+    await prisma.storeLike.updateMany({
+      where: { userId: alice },
+      data: { likedAt: minutesAgo(90) },
+    });
+    // In the store's 12 already.
+    expect(await service.withdraw(alice, 'k')).toEqual({ count: 11, mine: false });
+    expect(await service.like(alice, 'k')).toEqual({ count: 12, mine: true });
+    expect(await service.withdraw(alice, 'k')).toEqual({ count: 11, mine: false });
+    // Recounted while withdrawn: the next like is a new one.
+    counter!.totals = { [QUIZ]: 11 };
+    counter!.countedAt = new Date();
+    await new Promise((done) => setTimeout(done, 5));
+    expect(await service.like(alice, 'k')).toEqual({ count: 12, mine: true });
+  });
+
+  it('a like given again is still there when the store had recounted without it', async () => {
+    const totals = (count: number, countedAt: Date) => {
+      counter!.totals = { [QUIZ]: count };
+      counter!.countedAt = countedAt;
+    };
+    await service.like(alice, 'k');
+    await prisma.storeLike.updateMany({
+      where: { userId: alice },
+      data: { likedAt: minutesAgo(90) },
+    });
+    await service.withdraw(alice, 'k');
+    const pause = () => new Promise((done) => setTimeout(done, 5));
+    await pause();
+    // Counted while withdrawn, which this server reads only later.
+    const recount = new Date();
+    await pause();
+    expect(await service.like(alice, 'k')).toEqual({ count: 12, mine: true });
+    totals(11, recount);
+    expect((await seen(alice))[0]).toEqual({ count: 12, mine: true });
+    // Then counted with it.
+    totals(12, new Date(Date.now() + 1000));
+    expect((await seen(alice))[0]).toEqual({ count: 12, mine: true });
+    // The same, taken back before the new count is read.
+    totals(12, minutesAgo(60));
+    expect(await service.withdraw(alice, 'k')).toEqual({ count: 11, mine: false });
+    totals(11, recount);
+    expect((await seen(alice))[0]).toEqual({ count: 11, mine: false });
+  });
+
   it('keeps nothing when the counter does not take it, and says why', async () => {
     for (const [status, code] of [
       [503, 'community.like_failed'],

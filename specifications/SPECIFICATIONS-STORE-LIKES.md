@@ -85,7 +85,8 @@ drawn each day, and is erased with them.
 ## 5. In QuizDock
 
 - **`store_like`**: the account, the store, the quiz's id, the token, when it was liked, when it was withdrawn. Unique per
-  account, store and quiz. This link between a host and a quiz never leaves the server.
+  account, store and quiz. One given again before the store recounts keeps the date the first was withdrawn at: the total
+  still holds that one. This link between a host and a quiz never leaves the server.
 - **`PUT` and `DELETE /community-store/:key/like`**, for hosts. QuizDock sends the request first and writes the like
   only once the counter has answered (5 s at most).
 - **The catalogue** gives each entry its likes: the total and whether this host is in it, or nothing without a counter.

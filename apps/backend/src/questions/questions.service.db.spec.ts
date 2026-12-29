@@ -165,6 +165,21 @@ describe('A quiz’s sequence written from several places at once (integration)'
     await prisma.$disconnect();
   });
 
+  it('a question deleted while its quiz is held waits its turn, neither one lost', async () => {
+    const { id } = await questions.add(ownerId, quizId, question('Held'));
+    let removed!: Promise<void>;
+    await prisma.$transaction(async (tx) => {
+      // The quiz, then its steps: the order every writer takes them in.
+      await tx.$queryRaw`SELECT 1 FROM "quiz" WHERE "id" = ${quizId}::char(26) FOR UPDATE`;
+      removed = questions.remove(ownerId, id);
+      removed.catch(() => undefined);
+      await new Promise((done) => setTimeout(done, 300));
+      await tx.$queryRaw`SELECT 1 FROM "step" WHERE "quiz_id" = ${quizId}::char(26) FOR UPDATE`;
+    });
+    await removed;
+    expect(await places()).toEqual([]);
+  });
+
   it('adds slides and questions at once, each on a place of its own', async () => {
     const added = await Promise.allSettled([
       slides.add(ownerId, quizId, slide),
