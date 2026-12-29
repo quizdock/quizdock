@@ -92,7 +92,7 @@ export function QuestionForm({
   /** The quiz's language (BCP 47): the True and False it starts with are written in it. */
   quizLanguage?: string;
   question?: QuizDetailDtoQuestionsItem;
-  /** A published quiz only takes complete questions: an unfinished one sends it back to draft. */
+  /** A ready quiz only takes complete questions: an unfinished one sends it back to draft. */
   quizStatus?: string;
   /** Its place among the quiz's questions (0-based), for the preview's band. */
   position?: { index: number; total: number };
@@ -121,7 +121,7 @@ export function QuestionForm({
   const [errors, setErrors] = useState<FieldIssue[]>([]);
   // What is left to finish shows once the question was saved, or a save was tried.
   const [checked, setChecked] = useState(!!question);
-  // A published quiz and an unfinished question: back to draft, or keep editing.
+  // A ready quiz and an unfinished question: back to draft, or keep editing.
   const [askDraft, setAskDraft] = useState(false);
   // A type change took the right answers away: the author is told once.
   const [ticksCleared, setTicksCleared] = useState(false);
@@ -435,7 +435,7 @@ export function QuestionForm({
       askDraft={{
         open: askDraft,
         title: t('questionForm.moveToDraft.title'),
-        description: t('questionForm.moveToDraft.description'),
+        description: t('questionForm.moveToDraft.why'),
         confirmLabel: t('questionForm.moveToDraft.confirmLabel'),
         cancelLabel: t('questionForm.moveToDraft.cancelLabel'),
         onCancel: () => setAskDraft(false),

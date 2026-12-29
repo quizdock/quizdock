@@ -70,7 +70,7 @@ The community store (#21) changes neither.
 - **Share** means only the instance sharing: the original, visible to the other hosts, who can read it, present it
   without keeping results, and create a quiz from it. The checkbox's help says they can present it.
 - **Offer as a template** replaces *Share as a template*, on a page named **Templates**. Not *publish*: it already
-  names the move from draft to ready (*Publish to present*).
+  named the move from draft to ready then.
 - The store, when it opens, is one more source of the *Templates* page, not a third verb.
 
 Every locale follows the Weblate glossary and the translation guide (`apps/frontend/src/i18n/GLOSSARY.md`).

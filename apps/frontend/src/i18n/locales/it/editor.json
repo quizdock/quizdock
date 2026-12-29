@@ -204,8 +204,7 @@
     "undo": "Annulla",
     "emptySkipped": "Vuota — ignorata al salvataggio.",
     "moveToDraft": {
-      "title": "Salvare questa slide vuota?",
-      "description": "Questo quiz è pubblicato, quindi può essere presentato in qualsiasi momento: una slide deve mostrare qualcosa. Riporta il quiz in bozza per salvarla così com’è, oppure continua a modificarla."
+      "title": "Salvare questa slide vuota?"
     },
     "media": {
       "state": {
@@ -242,7 +241,6 @@
   },
   "archiveConfirm": {
     "title": "Archiviare questo quiz?",
-    "description": "«{{title}}» non può più essere presentato ed esce dall’elenco (il suo filtro lo mostra di nuovo). Ripristinato, torna in bozza, da pubblicare di nuovo.",
     "confirmLabel": "Archivia"
   },
   "questionForm": {
@@ -370,7 +368,6 @@
     "addAnswerMax": "{{max}} risposte al massimo",
     "moveToDraft": {
       "title": "Salvare questa domanda incompleta?",
-      "description": "Questo quiz è pubblicato, quindi può essere presentato in qualsiasi momento: accetta solo domande complete. Riportalo in bozza per salvarla così com’è, oppure continua a modificarla.",
       "confirmLabel": "Riporta in bozza e salva",
       "cancelLabel": "Continua a modificare"
     },
@@ -701,7 +698,6 @@
     "colour": "Colore"
   },
   "status": {
-    "draft": "Bozza — pubblica il quiz per presentarlo.",
     "ready": "Pronto da presentare.",
     "archived": "Archiviato — ripristinalo per modificarlo o presentarlo."
   },
@@ -780,10 +776,6 @@
     "empty": "Ancora nessuna domanda."
   },
   "publishChecklist": {
-    "title_one": "1 passaggio da completare prima di pubblicare",
-    "title_many": "{{count}} passaggi da completare prima di pubblicare",
-    "title_other": "{{count}} passaggi da completare prima di pubblicare",
-    "description": "Un quiz pubblicato può essere presentato in qualsiasi momento, quindi ogni domanda deve essere completa. Le bozze conservano tutto ciò che salvi.",
     "untitled": "Domanda senza testo",
     "open": "Apri"
   },
@@ -800,9 +792,6 @@
     "imported_many": "{{count}} domande importate da Kahoot.",
     "imported_other": "{{count}} domande importate da Kahoot.",
     "media": "Immagini e audio non vengono importati.",
-    "incomplete_one": "1 domanda da completare prima di pubblicare: è segnalata nell’elenco.",
-    "incomplete_many": "{{count}} domande da completare prima di pubblicare: sono segnalate nell’elenco.",
-    "incomplete_other": "{{count}} domande da completare prima di pubblicare: sono segnalate nell’elenco.",
     "skipped": "Riga {{row}} esclusa: {{reason}}",
     "reasons": {
       "invalid_time": "un limite di tempo fuori da {{min}}–{{max}} secondi",

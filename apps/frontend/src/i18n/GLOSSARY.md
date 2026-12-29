@@ -34,6 +34,9 @@ every language, then the style of each one. It extends the vocabulary ratified i
   **community store**, the ones offered from repositories, which an instance may
   read. The software sense, as in App Store or KDE Store: a place to find and take
   things, free here. Never a shop's word (fr _boutique_, _magasin_): nothing is sold.
+- **ready, publish**: a draft is _marked as ready_ (fr _Marquer comme prêt_), which lets it
+  be presented. _Publish_ (fr _Publier_) is only for the places a quiz can be found: the
+  other hosts here, solo mode, the store. Never one for the other.
 - **scoring** is how an answer earns points; **points** (standard, double, fixed)
   the amount.
 - **Short labels**: a key ending in `Short` is the button's or the chip's text where room is

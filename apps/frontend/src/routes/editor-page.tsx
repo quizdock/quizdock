@@ -375,7 +375,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
       await invalidate();
     });
 
-  // Called by a form saving an unfinished question in a published quiz; it says what fails.
+  // Called by a form saving an unfinished question in a ready quiz; it says what fails.
   const moveToDraft = async () => {
     await transition.mutateAsync({ id: quiz.id, data: { status: 'draft' } });
     await invalidate();
@@ -405,7 +405,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
   // Questions and slides share one sequence (#7): the server re-anchors slides from it.
   const items = quizItems(quiz);
   // What each step still misses (a question its answers, a slide something to show):
-  // what a quiz must finish to be published.
+  // what a quiz must finish to be ready.
   const unfinished = items
     .map((item, i) => ({
       item,
@@ -419,13 +419,14 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
   const [checklist, setChecklist] = useState(false);
   // The quiz timeline to scale, or one box per step (a long quiz's slides stay readable).
   const [timelineScale, setTimelineScale] = useState<'time' | 'equal'>('time');
-  // Publishing an unfinished quiz lists what is missing, each line opening its step.
-  const onPublish = () => (unfinished.length > 0 ? setChecklist(true) : void changeStatus('ready'));
-  // Arrived from the dashboard's « Publish to present »: done once, then the address is clean.
-  const { publish: publishOnArrival } = editorRoute.useSearch();
+  // Marking an unfinished quiz as ready lists what is missing, each line opening its step.
+  const onMarkReady = () =>
+    unfinished.length > 0 ? setChecklist(true) : void changeStatus('ready');
+  // Arrived from the dashboard's « Mark as ready »: done once, then the address is clean.
+  const { ready: readyOnArrival } = editorRoute.useSearch();
   useEffect(() => {
-    if (!publishOnArrival) return;
-    if (quiz.status === 'draft') onPublish();
+    if (!readyOnArrival) return;
+    if (quiz.status === 'draft') onMarkReady();
     void navigate({
       to: '/quizzes/$quizId',
       params: { quizId: quiz.id },
@@ -433,7 +434,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
       replace: true,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [publishOnArrival]);
+  }, [readyOnArrival]);
 
   // One move at a time, until the list is read again: a move made meanwhile would
   // start from the old order and undo the one before it.
@@ -648,7 +649,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
               quiz={quiz}
               busy={transition.isPending}
               presenting={presenting}
-              onPublish={onPublish}
+              onMarkReady={onMarkReady}
               onPresent={() => void onPresent()}
               onRestore={() => void changeStatus('draft')}
             />
@@ -1193,7 +1194,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
           setEditing(next);
         }}
       />
-      <PublishChecklist
+      <ReadyChecklist
         open={checklist}
         steps={unfinished.map((u) => ({
           id: u.item.id,
@@ -1304,7 +1305,7 @@ function ItemRow({
   item: QuizItem;
   /** What its slide's variables read (`{title}`…). */
   quiz: Parameters<typeof slideLabel>[1];
-  /** Misses something to be played: publishing waits for it. */
+  /** Misses something to be played: the quiz is not ready before. */
   unfinished?: boolean;
   number: number | null;
   handle?: ReactNode;
@@ -1464,10 +1465,10 @@ function ItemMenu({
 }
 
 /**
- * What a quiz misses to be published (UI system §1.5): each unfinished step with
+ * What a quiz misses to be ready (UI system §1.5): each unfinished step with
  * what it lacks, and a way straight to it.
  */
-function PublishChecklist({
+function ReadyChecklist({
   open,
   steps,
   onOpenStep,
@@ -1483,14 +1484,14 @@ function PublishChecklist({
     <Modal
       open={open}
       onClose={onClose}
-      aria-labelledby="publish-checklist-title"
+      aria-labelledby="ready-checklist-title"
       className="max-h-[calc(100dvh-2rem)] max-w-lg open:flex open:flex-col"
     >
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6">
-        <h2 id="publish-checklist-title" className="text-lg font-semibold">
-          {t('publishChecklist.title', { count: steps.length })}
+        <h2 id="ready-checklist-title" className="text-lg font-semibold">
+          {t('publishChecklist.toFinish', { count: steps.length })}
         </h2>
-        <p className="text-muted-foreground text-sm">{t('publishChecklist.description')}</p>
+        <p className="text-muted-foreground text-sm">{t('publishChecklist.why')}</p>
         <ul className="flex flex-col divide-y rounded-lg border">
           {steps.map((step) => (
             <li key={step.id} className="flex items-start gap-3 px-3 py-2">
@@ -1554,19 +1555,19 @@ function EmptyPane({ variant, onAdd }: { variant: 'empty' | 'select'; onAdd: () 
   );
 }
 
-/** A click this soon after publishing is the end of a double one, not a wish to present (ms). */
+/** A click this soon after marking a quiz as ready is the end of a double one, not a wish to present (ms). */
 const DOUBLE_CLICK_MS = 600;
 
 /**
  * The editor's one main action, always in the same place: what the quiz's status calls
- * for next. A draft is published, a ready quiz presented, an archived one restored —
+ * for next. A draft is marked as ready, a ready quiz presented, an archived one restored —
  * never a button that waits for another (UI system §3).
  */
 function MainAction({
   quiz,
   busy,
   presenting,
-  onPublish,
+  onMarkReady,
   onPresent,
   onRestore,
 }: {
@@ -1574,12 +1575,12 @@ function MainAction({
   /** The status is changing. */
   busy: boolean;
   presenting: boolean;
-  onPublish: () => void;
+  onMarkReady: () => void;
   onPresent: () => void;
   onRestore: () => void;
 }) {
   const { t } = useTranslation(['editor', 'dashboard', 'errors']);
-  const publishedAt = useRef(0);
+  const markedAt = useRef(0);
   if (quiz.status === 'ready')
     return (
       <Button
@@ -1588,7 +1589,7 @@ function MainAction({
         variant="main-action"
         disabled={presenting}
         onClick={() => {
-          if (Date.now() - publishedAt.current > DOUBLE_CLICK_MS) onPresent();
+          if (Date.now() - markedAt.current > DOUBLE_CLICK_MS) onPresent();
         }}
       >
         <Play className="size-4" />
@@ -1599,7 +1600,11 @@ function MainAction({
   const empty = !archived && quiz.questionCount === 0;
   return (
     <Tooltip
-      label={empty ? t('errors:quiz.requires_question') : t(`status.${quiz.status}`)}
+      label={
+        empty
+          ? t('errors:quiz.requires_question')
+          : t(archived ? 'status.archived' : 'status.toFinish')
+      }
       side="bottom"
     >
       <Button
@@ -1608,12 +1613,12 @@ function MainAction({
         disabled={empty || busy}
         onClick={() => {
           if (archived) return onRestore();
-          publishedAt.current = Date.now();
-          onPublish();
+          markedAt.current = Date.now();
+          onMarkReady();
         }}
       >
         {archived ? <ArchiveRestore className="size-4" /> : <CircleCheckBig className="size-4" />}
-        {archived ? t('broadcast.restore') : t('dashboard:publishToPresent')}
+        {archived ? t('broadcast.restore') : t('dashboard:markReady')}
       </Button>
     </Tooltip>
   );

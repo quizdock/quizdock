@@ -259,7 +259,6 @@
   "statusCount_one": "{{count}} stato",
   "statusCount_many": "{{count}} stati",
   "statusCount_other": "{{count}} stati",
-  "publishToPresent": "Pubblica per presentare",
   "quizActions": "Azioni per «{{title}}»",
   "results": "Risultati",
   "newQuizBlank": "Quiz vuoto",

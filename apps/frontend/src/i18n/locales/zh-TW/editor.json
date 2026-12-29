@@ -200,8 +200,7 @@
     "undo": "復原",
     "emptySkipped": "空白——儲存時略過。",
     "moveToDraft": {
-      "title": "儲存這張空白投影片？",
-      "description": "此測驗已發布，隨時可以演示，投影片必須顯示內容。改回草稿即可照原樣儲存，或繼續編輯。"
+      "title": "儲存這張空白投影片？"
     },
     "media": {
       "state": {
@@ -238,7 +237,6 @@
   },
   "archiveConfirm": {
     "title": "歸檔此測驗？",
-    "description": "「{{title}}」將無法再展示，並從清單中移出（篩選可再次顯示）。還原後會變回草稿，需要重新發布。",
     "confirmLabel": "歸檔"
   },
   "questionForm": {
@@ -366,7 +364,6 @@
     "addAnswerMax": "最多 {{max}} 個答案",
     "moveToDraft": {
       "title": "儲存這道未完成的題目？",
-      "description": "此測驗已發布，隨時可以演示，只接受完整的題目。改回草稿即可照原樣儲存這道題，或繼續編輯。",
       "confirmLabel": "改回草稿並儲存",
       "cancelLabel": "繼續編輯"
     },
@@ -694,7 +691,6 @@
     "colour": "顏色"
   },
   "status": {
-    "draft": "草稿 - 發布後即可開始演示。",
     "ready": "可以開始演示。",
     "archived": "已歸檔 - 還原後可編輯或演示。"
   },
@@ -769,9 +765,6 @@
     "empty": "還沒有題目。"
   },
   "publishChecklist": {
-    "title_one": "發布前還有 1 個步驟要完成",
-    "title_other": "發布前還有 {{count}} 個步驟要完成",
-    "description": "已發布的測驗隨時可以演示，因此每道題都必須完整。草稿會保留你儲存的任何內容。",
     "untitled": "沒有文字的題目",
     "open": "開啟"
   },
@@ -785,8 +778,6 @@
     "imported_one": "已從 Kahoot 匯入 1 道題。",
     "imported_other": "已從 Kahoot 匯入 {{count}} 道題。",
     "media": "圖片和音訊不會匯入。",
-    "incomplete_one": "發布前有 1 道題需要完成，已在清單中標出。",
-    "incomplete_other": "發布前有 {{count}} 道題需要完成，已在清單中標出。",
     "skipped": "第 {{row}} 列未匯入：{{reason}}",
     "reasons": {
       "invalid_time": "時限不在 {{min}}–{{max}} 秒之間",

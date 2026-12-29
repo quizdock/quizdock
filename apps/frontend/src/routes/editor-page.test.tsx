@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockApi, renderApp, setMarkdownField } from '../test/harness';
 import { shown } from '../test/shown';
 
-const PUBLISH = () => shown('dashboard:publishToPresent');
+const MARK_READY = () => shown('dashboard:markReady');
 const PRESENT = () => shown('editor:broadcast.present');
 
 vi.mock('../game/game-client', () => ({
@@ -283,7 +283,7 @@ describe('EditorPage', () => {
     ]);
     renderApp('/quizzes/q1');
 
-    fireEvent.click(await screen.findByText(PUBLISH()));
+    fireEvent.click(await screen.findByText(MARK_READY()));
     await waitFor(() => {
       const patched = fetchMock.mock.calls.some(
         ([url, opts]) => String(url).includes('/quizzes/q1/status') && opts?.method === 'PATCH',
@@ -307,13 +307,13 @@ describe('EditorPage', () => {
       },
     ]);
     const { router } = renderApp('/quizzes/q1');
-    const publish = await screen.findByRole('button', { name: PUBLISH() });
+    const publish = await screen.findByRole('button', { name: MARK_READY() });
     expect(screen.queryByRole('button', { name: PRESENT() })).toBeNull();
 
     fireEvent.click(publish);
     const present = await screen.findByRole('button', { name: PRESENT() });
     expect(present).toBeEnabled();
-    expect(screen.queryByRole('button', { name: PUBLISH() })).toBeNull();
+    expect(screen.queryByRole('button', { name: MARK_READY() })).toBeNull();
     // The end of a double click on Publish opens no lobby.
     fireEvent.click(present);
     expect(router.state.location.pathname).toBe('/quizzes/q1');
@@ -346,9 +346,11 @@ describe('EditorPage', () => {
     ]);
     renderApp('/quizzes/q1');
 
-    fireEvent.click(await screen.findByText(PUBLISH()));
+    fireEvent.click(await screen.findByText(MARK_READY()));
     const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByText('1 step to finish before publishing')).toBeInTheDocument();
+    expect(
+      within(dialog).getByText('1 step to finish before the quiz is ready'),
+    ).toBeInTheDocument();
     expect(within(dialog).getByText('Add at least 2 answers.')).toBeInTheDocument();
     expect(within(dialog).getByText('Tick the right answer.')).toBeInTheDocument();
     // Nothing was sent: the list says what to do first.
@@ -368,8 +370,10 @@ describe('EditorPage', () => {
         body: detail({ questions: [{ ...q('a', 'Première', 0), options: [] }] }),
       },
     ]);
-    const { router } = renderApp('/quizzes/q1?publish=true');
-    expect(await screen.findByText('1 step to finish before publishing')).toBeInTheDocument();
+    const { router } = renderApp('/quizzes/q1?ready=true');
+    expect(
+      await screen.findByText('1 step to finish before the quiz is ready'),
+    ).toBeInTheDocument();
     // Done once: the address is clean again.
     await waitFor(() => expect(router.state.location.search).toEqual({}));
   });
@@ -464,7 +468,7 @@ describe('EditorPage', () => {
       // Each step as it shows: its label, and the question on its stage.
       expect(screen.getAllByText('Capitale de la France ?').length).toBeGreaterThan(0);
       expect(screen.queryByRole('button', { name: 'Export' })).toBeNull();
-      expect(screen.queryByText(PUBLISH())).toBeNull();
+      expect(screen.queryByText(MARK_READY())).toBeNull();
       expect(screen.queryByLabelText('Licence')).toBeNull();
     });
   });
@@ -570,7 +574,7 @@ describe('EditorPage', () => {
         name: 'the status (publish)',
         request: ['PATCH', '/quizzes/q1/status'],
         act: async () => {
-          fireEvent.click(await screen.findByText(PUBLISH()));
+          fireEvent.click(await screen.findByText(MARK_READY()));
         },
       },
       {
@@ -676,7 +680,7 @@ describe('EditorPage', () => {
       },
     ]);
     renderApp('/quizzes/q1');
-    const publish = await screen.findByText(PUBLISH());
+    const publish = await screen.findByText(MARK_READY());
     expect(publish).toBeDisabled();
   });
 

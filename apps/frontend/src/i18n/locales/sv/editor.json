@@ -204,8 +204,7 @@
     "undo": "Ångra",
     "emptySkipped": "Tomt – hoppas över när du sparar.",
     "moveToDraft": {
-      "title": "Spara den tomma presentationsbilden?",
-      "description": "Quizet är publicerat och kan presenteras när som helst. En presentationsbild måste visa något. Flytta tillbaka quizet till utkast för att spara bilden som den är, eller fortsätt redigera."
+      "title": "Spara den tomma presentationsbilden?"
     },
     "media": {
       "state": {
@@ -242,7 +241,6 @@
   },
   "archiveConfirm": {
     "title": "Arkivera quizet?",
-    "description": "”{{title}}” kan inte längre presenteras och försvinner från listan. Det visas igen om du använder filtret. När det återställs blir det ett utkast som kan publiceras på nytt.",
     "confirmLabel": "Arkivera"
   },
   "questionForm": {
@@ -387,7 +385,6 @@
     "addAnswerMax": "Högst {{max}} svar",
     "moveToDraft": {
       "title": "Spara den ofärdiga frågan?",
-      "description": "Quizet är publicerat och kan presenteras när som helst. Det kan bara innehålla fullständiga frågor. Flytta tillbaka det till utkast för att spara frågan som den är, eller fortsätt redigera.",
       "confirmLabel": "Flytta till utkast och spara",
       "cancelLabel": "Fortsätt redigera"
     },
@@ -714,7 +711,6 @@
     "colour": "Färg"
   },
   "status": {
-    "draft": "Utkast – publicera quizet för att presentera det.",
     "ready": "Redo att presenteras.",
     "archived": "Arkiverat – återställ det för att redigera eller presentera det."
   },
@@ -828,9 +824,6 @@
     "empty": "Inga frågor ännu."
   },
   "publishChecklist": {
-    "title_one": "1 steg att slutföra före publicering",
-    "title_other": "{{count}} steg att slutföra före publicering",
-    "description": "Ett publicerat quiz kan visas när som helst, så varje fråga måste vara komplett. Utkast sparar det du matar in.",
     "untitled": "Fråga utan text",
     "open": "Öppna"
   },
@@ -848,8 +841,6 @@
     "imported_one": "1 fråga importerad från Kahoot.",
     "imported_other": "{{count}} frågor importerade från Kahoot.",
     "media": "Bilder och ljud följer inte med.",
-    "incomplete_one": "1 fråga att slutföra före publicering. Den är markerad i listan.",
-    "incomplete_other": "{{count}} frågor att slutföra före publicering. De är markerade i listan.",
     "skipped": "Rad {{row}} utelämnad: {{reason}}",
     "reasons": {
       "invalid_time": "en tidsgräns utanför {{min}}–{{max}} sekunder",

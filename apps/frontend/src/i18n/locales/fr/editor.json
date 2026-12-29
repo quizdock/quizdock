@@ -208,8 +208,7 @@
     "undo": "Rétablir",
     "emptySkipped": "Vide — ignoré à l’enregistrement.",
     "moveToDraft": {
-      "title": "Enregistrer cette slide vide ?",
-      "description": "Ce quiz est publié : il peut être présenté à tout moment, et une slide doit montrer quelque chose. Repassez le quiz en brouillon pour enregistrer celle-ci telle quelle, ou continuez à la modifier."
+      "title": "Enregistrer cette slide vide ?"
     },
     "media": {
       "state": {
@@ -246,7 +245,6 @@
   },
   "archiveConfirm": {
     "title": "Archiver ce quiz ?",
-    "description": "« {{title}} » ne peut plus être présenté et quitte la liste (son filtre le montre encore). Restauré, il revient en brouillon, à republier.",
     "confirmLabel": "Archiver"
   },
   "questionForm": {
@@ -383,7 +381,6 @@
     "addAnswerMax": "{{max}} réponses max",
     "moveToDraft": {
       "title": "Enregistrer cette question inachevée ?",
-      "description": "Ce quiz est publié : il peut être présenté à tout moment et n’accepte que des questions complètes. Repassez-le en brouillon pour enregistrer celle-ci telle quelle, ou continuez à la modifier.",
       "confirmLabel": "Passer en brouillon et enregistrer",
       "cancelLabel": "Continuer à modifier"
     },
@@ -722,7 +719,6 @@
     "colour": "Couleur"
   },
   "status": {
-    "draft": "Brouillon — publiez le quiz pour pouvoir le présenter.",
     "ready": "Prêt à présenter.",
     "archived": "Archivé — restaurez-le pour le modifier ou le présenter."
   },
@@ -802,10 +798,6 @@
     "empty": "Pas encore de question."
   },
   "publishChecklist": {
-    "title_one": "1 étape à finir avant de publier",
-    "title_many": "{{count}} étapes à finir avant de publier",
-    "title_other": "{{count}} étapes à finir avant de publier",
-    "description": "Un quiz publié peut être présenté à tout moment : chaque question doit donc être complète. Un brouillon garde tout ce que vous enregistrez.",
     "untitled": "Question sans texte",
     "open": "Ouvrir"
   },
@@ -822,9 +814,6 @@
     "imported_many": "{{count}} questions importées de Kahoot.",
     "imported_other": "{{count}} questions importées de Kahoot.",
     "media": "Les images et les audios ne sont pas repris.",
-    "incomplete_one": "1 question à finir avant de publier : elle est signalée dans la liste.",
-    "incomplete_many": "{{count}} questions à finir avant de publier : elles sont signalées dans la liste.",
-    "incomplete_other": "{{count}} questions à finir avant de publier : elles sont signalées dans la liste.",
     "skipped": "Ligne {{row}} laissée de côté : {{reason}}",
     "reasons": {
       "invalid_time": "durée hors de {{min}} à {{max}} secondes",

@@ -200,8 +200,7 @@
     "undo": "Rückgängig",
     "emptySkipped": "Leer — wird beim Speichern übersprungen.",
     "moveToDraft": {
-      "title": "Diese leere Folie speichern?",
-      "description": "Dieses Quiz ist veröffentlicht und kann daher jederzeit präsentiert werden: Eine Folie muss etwas zeigen. Setzen Sie das Quiz auf Entwurf zurück, um diese so zu speichern, oder bearbeiten Sie weiter."
+      "title": "Diese leere Folie speichern?"
     },
     "media": {
       "state": {
@@ -238,7 +237,6 @@
   },
   "archiveConfirm": {
     "title": "Dieses Quiz archivieren?",
-    "description": "„{{title}}“ kann nicht mehr präsentiert werden und verschwindet aus der Liste (ihr Filter zeigt es wieder). Wiederhergestellt kommt es als Entwurf zurück und muss erneut veröffentlicht werden.",
     "confirmLabel": "Archivieren"
   },
   "questionForm": {
@@ -366,7 +364,6 @@
     "addAnswerMax": "Höchstens {{max}} Antworten",
     "moveToDraft": {
       "title": "Diese unvollständige Frage speichern?",
-      "description": "Dieses Quiz ist veröffentlicht und kann daher jederzeit präsentiert werden: Es nimmt nur vollständige Fragen an. Setzen Sie es auf Entwurf zurück, um diese so zu speichern, oder bearbeiten Sie weiter.",
       "confirmLabel": "Auf Entwurf setzen und speichern",
       "cancelLabel": "Weiter bearbeiten"
     },
@@ -694,7 +691,6 @@
     "colour": "Farbe"
   },
   "status": {
-    "draft": "Entwurf — veröffentlichen Sie das Quiz, um es zu präsentieren.",
     "ready": "Bereit zum Präsentieren.",
     "archived": "Archiviert — stellen Sie es wieder her, um es zu bearbeiten oder zu präsentieren."
   },
@@ -769,9 +765,6 @@
     "empty": "Noch keine Fragen."
   },
   "publishChecklist": {
-    "title_one": "1 Schritt vor dem Veröffentlichen abzuschließen",
-    "title_other": "{{count}} Schritte vor dem Veröffentlichen abzuschließen",
-    "description": "Ein veröffentlichtes Quiz kann jederzeit präsentiert werden, daher muss jede Frage vollständig sein. Entwürfe behalten alles, was Sie speichern.",
     "untitled": "Frage ohne Text",
     "open": "Öffnen"
   },
@@ -785,8 +778,6 @@
     "imported_one": "1 Frage aus Kahoot importiert.",
     "imported_other": "{{count}} Fragen aus Kahoot importiert.",
     "media": "Bilder und Audios werden nicht übernommen.",
-    "incomplete_one": "1 Frage vor dem Veröffentlichen abzuschließen: Sie ist in der Liste markiert.",
-    "incomplete_other": "{{count}} Fragen vor dem Veröffentlichen abzuschließen: Sie sind in der Liste markiert.",
     "skipped": "Zeile {{row}} ausgelassen: {{reason}}",
     "reasons": {
       "invalid_time": "ein Zeitlimit außerhalb von {{min}}–{{max}} Sekunden",

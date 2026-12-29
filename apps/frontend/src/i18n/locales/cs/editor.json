@@ -208,8 +208,7 @@
     "undo": "Vrátit zpět",
     "emptySkipped": "Prázdné – při uložení se vynechá.",
     "moveToDraft": {
-      "title": "Uložit tento prázdný snímek?",
-      "description": "Tento kvíz je publikovaný, takže ho lze kdykoli spustit: snímek musí něco zobrazovat. Chcete-li snímek uložit tak, jak je, vraťte kvíz do konceptu, nebo pokračujte v úpravách."
+      "title": "Uložit tento prázdný snímek?"
     },
     "media": {
       "state": {
@@ -246,7 +245,6 @@
   },
   "archiveConfirm": {
     "title": "Archivovat tento kvíz?",
-    "description": "Kvíz „{{title}}“ už nepůjde spustit a zmizí ze seznamu (znovu ho zobrazí příslušný filtr). Po obnovení se vrátí jako koncept, který je třeba znovu publikovat.",
     "confirmLabel": "Archivovat"
   },
   "questionForm": {
@@ -374,7 +372,6 @@
     "addAnswerMax": "Maximum odpovědí: {{max}}",
     "moveToDraft": {
       "title": "Uložit tuto nedokončenou otázku?",
-      "description": "Tento kvíz je publikovaný, takže ho lze kdykoli spustit: přijímá jen úplné otázky. Chcete-li tuto otázku uložit tak, jak je, vraťte kvíz do konceptu, nebo pokračujte v úpravách.",
       "confirmLabel": "Vrátit do konceptu a uložit",
       "cancelLabel": "Pokračovat v úpravách"
     },
@@ -705,7 +702,6 @@
     "colour": "Barva"
   },
   "status": {
-    "draft": "Koncept – kvíz publikujte, abyste ho mohli spustit.",
     "ready": "Připraven ke spuštění.",
     "archived": "Archivovaný – chcete-li ho upravit nebo spustit, obnovte ho."
   },
@@ -788,11 +784,6 @@
     "empty": "Zatím žádné otázky."
   },
   "publishChecklist": {
-    "title_one": "Před publikováním je třeba dokončit 1 krok",
-    "title_few": "Před publikováním je třeba dokončit {{count}} kroky",
-    "title_many": "Před publikováním je třeba dokončit {{count}} kroku",
-    "title_other": "Před publikováním je třeba dokončit {{count}} kroků",
-    "description": "Publikovaný kvíz lze kdykoli spustit, proto musí být každá otázka úplná. Koncepty uchovají cokoli, co uložíte.",
     "untitled": "Otázka bez textu",
     "open": "Otevřít"
   },
@@ -812,10 +803,6 @@
     "imported_many": "Z Kahootu bylo importováno {{count}} otázky.",
     "imported_other": "Z Kahootu bylo importováno {{count}} otázek.",
     "media": "Obrázky a audio se nepřenášejí.",
-    "incomplete_one": "1 otázku je před publikováním třeba dokončit: je v seznamu označená.",
-    "incomplete_few": "{{count}} otázky je před publikováním třeba dokončit: jsou v seznamu označené.",
-    "incomplete_many": "{{count}} otázky je před publikováním třeba dokončit: jsou v seznamu označené.",
-    "incomplete_other": "{{count}} otázek je před publikováním třeba dokončit: jsou v seznamu označené.",
     "skipped": "Řádek {{row}} vynechán: {{reason}}",
     "reasons": {
       "invalid_time": "časový limit mimo rozsah {{min}}–{{max}} sekund",

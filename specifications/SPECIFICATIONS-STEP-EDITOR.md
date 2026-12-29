@@ -21,7 +21,7 @@ neither saved with Cmd+S nor stayed open once saved.
   Replaced on 2026-12-09: a slide is a step without answers, one model for both
   ([SPECIFICATIONS-STEP-MODEL.md](./SPECIFICATIONS-STEP-MODEL.md)).
 - **One frame** for both kinds: the action bar (title, issues, Save), the restored-draft notice, the media edits saved
-  with the step, the move-to-draft question of a published quiz, Cmd+S, saving before switching step, staying open once
+  with the step, the move-to-draft question of a ready quiz, Cmd+S, saving before switching step, staying open once
   saved (#195).
 - **One preview**: the room's screen of the step, projection or phone, pinnable; a question stands on one of its moments (reading, answers, hint, answer).
 - **One timeline and one media model**: a slide's visual (a picture or a video) and its sound, put in by the `+`, with

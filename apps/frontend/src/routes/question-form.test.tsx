@@ -1144,7 +1144,7 @@ describe('QuestionForm — image choice', () => {
     });
   });
 
-  it('in a published quiz, an unfinished question offers to go back to draft', async () => {
+  it('in a ready quiz, an unfinished question offers to go back to draft', async () => {
     const fetchMock = mockApi([{ method: 'PUT', path: '/questions/qi', body: {} }]);
     const onClose = renderEdit(pictureQuestion(), vi.fn(), 'ready');
     fireEvent.change(screen.getByLabelText('Alternative text of picture 1'), {

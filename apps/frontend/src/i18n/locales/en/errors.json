@@ -16,13 +16,13 @@
     "not_found": "Quiz not found.",
     "not_ready": "The quiz must be “ready” to be played (RG-02).",
     "empty": "The quiz has no questions.",
-    "requires_question": "Add at least one question to publish the quiz.",
+    "requires_question": "Add at least one question before marking the quiz as ready.",
     "transition_forbidden": "Forbidden state transition: {{from}} → {{target}}.",
     "in_use": "This quiz is being played in a lobby: close the lobby first.",
     "item_not_in_quiz": "This item does not belong to this quiz any more: reload the page.",
     "reorder_incomplete": "The order sent is missing some items: reload the page and try again.",
-    "incomplete_one": "1 step is unfinished: complete it to publish the quiz.",
-    "incomplete_other": "{{count}} steps are unfinished: complete them to publish the quiz."
+    "incomplete_one": "1 step is unfinished: complete it before marking the quiz as ready.",
+    "incomplete_other": "{{count}} steps are unfinished: complete them before marking the quiz as ready."
   },
   "session": {
     "not_found": "Lobby not found or closed.",
@@ -136,7 +136,7 @@
       "not_allowed": "This type of question does not have this field.",
       "invalid": "This value is out of bounds, or not the kind expected."
     },
-    "incomplete_in_ready_quiz": "This quiz is published: move it back to draft to save an unfinished question.",
+    "incomplete_in_ready_quiz": "This quiz is ready: move it back to draft to save an unfinished question.",
     "multi_select": {
       "not_allowed": "Several right pictures only apply to an image choice."
     },
@@ -213,7 +213,7 @@
     "background_conflict": "A background is an image or a gradient, not both.",
     "empty": "The slide shows nothing: add a heading, a text, an image, a background or a video.",
     "not_found": "This slide no longer exists: it was deleted meanwhile.",
-    "incomplete_in_ready_quiz": "This quiz is published: move it back to draft to save a slide that shows nothing.",
+    "incomplete_in_ready_quiz": "This quiz is ready: move it back to draft to save a slide that shows nothing.",
     "two_visuals": "A slide shows a picture or a video, not both.",
     "layout_unknown": "This slide layout does not exist.",
     "layout_with_blocks": "A slide with a layout cannot also have its own blocks.",

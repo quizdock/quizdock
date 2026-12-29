@@ -204,8 +204,7 @@
     "undo": "Desfazer",
     "emptySkipped": "Vazio — ignorado ao salvar.",
     "moveToDraft": {
-      "title": "Salvar este slide vazio?",
-      "description": "Este quiz está publicado, então pode ser apresentado a qualquer momento: um slide precisa mostrar alguma coisa. Volte o quiz para rascunho para salvá-lo como está, ou continue editando."
+      "title": "Salvar este slide vazio?"
     },
     "media": {
       "state": {
@@ -242,7 +241,6 @@
   },
   "archiveConfirm": {
     "title": "Arquivar este quiz?",
-    "description": "“{{title}}” não poderá mais ser apresentado e sai da lista (seu filtro o exibe novamente). Restaurado, ele volta como rascunho, para publicar de novo.",
     "confirmLabel": "Arquivar"
   },
   "questionForm": {
@@ -370,7 +368,6 @@
     "addAnswerMax": "Máximo de {{max}} respostas",
     "moveToDraft": {
       "title": "Salvar esta pergunta inacabada?",
-      "description": "Este quiz está publicado, então pode ser apresentado a qualquer momento: ele aceita apenas perguntas completas. Volte-o para rascunho para salvar esta como está, ou continue editando.",
       "confirmLabel": "Mover para rascunho e salvar",
       "cancelLabel": "Continuar editando"
     },
@@ -698,7 +695,6 @@
     "colour": "Cor"
   },
   "status": {
-    "draft": "Rascunho — publique o quiz para apresentá-lo.",
     "ready": "Pronto para apresentar.",
     "archived": "Arquivado — restaure-o para editá-lo ou apresentá-lo."
   },
@@ -777,10 +773,6 @@
     "empty": "Ainda sem perguntas."
   },
   "publishChecklist": {
-    "title_one": "1 etapa para concluir antes de publicar",
-    "title_many": "{{count}} etapas para concluir antes de publicar",
-    "title_other": "{{count}} etapas para concluir antes de publicar",
-    "description": "Um quiz publicado pode ser apresentado a qualquer momento, então toda pergunta precisa estar completa. Os rascunhos mantêm o que você salvar.",
     "untitled": "Pergunta sem texto",
     "open": "Abrir"
   },
@@ -797,9 +789,6 @@
     "imported_many": "{{count}} perguntas importadas do Kahoot.",
     "imported_other": "{{count}} perguntas importadas do Kahoot.",
     "media": "Imagens e áudios não são trazidos.",
-    "incomplete_one": "1 pergunta para concluir antes de publicar: está marcada na lista.",
-    "incomplete_many": "{{count}} perguntas para concluir antes de publicar: estão marcadas na lista.",
-    "incomplete_other": "{{count}} perguntas para concluir antes de publicar: estão marcadas na lista.",
     "skipped": "Linha {{row}} ignorada: {{reason}}",
     "reasons": {
       "invalid_time": "um limite de tempo fora de {{min}}–{{max}} segundos",

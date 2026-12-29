@@ -174,9 +174,9 @@ export const editorRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/quizzes/$quizId',
   beforeLoad: requireAuth,
-  // `publish`: arrived from « Publish to present » — publish, or list what is missing.
-  validateSearch: (search: Record<string, unknown>): { publish?: boolean } =>
-    search.publish === true || search.publish === 'true' ? { publish: true } : {},
+  // `ready`: arrived from « Mark as ready » — mark it, or list what is missing.
+  validateSearch: (search: Record<string, unknown>): { ready?: boolean } =>
+    search.ready === true || search.ready === 'true' ? { ready: true } : {},
   component: lazyRouteComponent(() => import('./routes/editor-page'), 'EditorPage'),
 });
 

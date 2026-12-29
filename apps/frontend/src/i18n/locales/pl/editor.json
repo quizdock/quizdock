@@ -208,8 +208,7 @@
     "undo": "Cofnij",
     "emptySkipped": "Pusty — pomijany przy zapisie.",
     "moveToDraft": {
-      "title": "Zapisać ten pusty slajd?",
-      "description": "Ten quiz jest opublikowany, więc można go zaprezentować w każdej chwili: slajd musi coś pokazywać. Przywróć quiz do szkicu, aby zapisać ten slajd w obecnej postaci, albo kontynuuj edycję."
+      "title": "Zapisać ten pusty slajd?"
     },
     "media": {
       "state": {
@@ -246,7 +245,6 @@
   },
   "archiveConfirm": {
     "title": "Zarchiwizować ten quiz?",
-    "description": "„{{title}}” nie może być już prezentowany i znika z listy (jej filtr pokaże go ponownie). Przywrócony wraca jako szkic do ponownej publikacji.",
     "confirmLabel": "Archiwizuj"
   },
   "questionForm": {
@@ -374,7 +372,6 @@
     "addAnswerMax": "Maks. {{max}} odpowiedzi",
     "moveToDraft": {
       "title": "Zapisać to niedokończone pytanie?",
-      "description": "Ten quiz jest opublikowany, więc można go zaprezentować w każdej chwili: przyjmuje tylko kompletne pytania. Przywróć go do szkicu, aby zapisać to pytanie w obecnej postaci, albo kontynuuj edycję.",
       "confirmLabel": "Przywróć do szkicu i zapisz",
       "cancelLabel": "Kontynuuj edycję"
     },
@@ -706,7 +703,6 @@
     "colour": "Kolor"
   },
   "status": {
-    "draft": "Szkic — opublikuj quiz, aby go prezentować.",
     "ready": "Gotowy do prezentacji.",
     "archived": "Zarchiwizowany — przywróć go, aby edytować lub prezentować."
   },
@@ -789,11 +785,6 @@
     "empty": "Brak pytań."
   },
   "publishChecklist": {
-    "title_one": "1 krok do wykonania przed publikacją",
-    "title_few": "{{count}} kroki do wykonania przed publikacją",
-    "title_many": "{{count}} kroków do wykonania przed publikacją",
-    "title_other": "{{count}} kroku do wykonania przed publikacją",
-    "description": "Opublikowany quiz można zaprezentować w każdej chwili, więc każde pytanie musi być kompletne. Szkice zachowują wszystko, co zapiszesz.",
     "untitled": "Pytanie bez treści",
     "open": "Otwórz"
   },
@@ -813,10 +804,6 @@
     "imported_many": "Zaimportowano {{count}} pytań z Kahoot.",
     "imported_other": "Zaimportowano {{count}} pytania z Kahoot.",
     "media": "Obrazy i nagrania nie są przenoszone.",
-    "incomplete_one": "1 pytanie do dokończenia przed publikacją: jest oznaczone na liście.",
-    "incomplete_few": "{{count}} pytania do dokończenia przed publikacją: są oznaczone na liście.",
-    "incomplete_many": "{{count}} pytań do dokończenia przed publikacją: są oznaczone na liście.",
-    "incomplete_other": "{{count}} pytania do dokończenia przed publikacją: są oznaczone na liście.",
     "skipped": "Pominięto wiersz {{row}}: {{reason}}",
     "reasons": {
       "invalid_time": "limit czasu poza zakresem {{min}}–{{max}} sekund",

@@ -200,8 +200,7 @@
     "undo": "Geri al",
     "emptySkipped": "Boş — kaydedilirken atlanır.",
     "moveToDraft": {
-      "title": "Bu boş slayt kaydedilsin mi?",
-      "description": "Bu quiz yayımlandığı için her an sunulabilir: slaytta bir içerik olmalıdır. Bu slaytı olduğu gibi kaydetmek için quizi taslağa döndürün veya düzenlemeye devam edin."
+      "title": "Bu boş slayt kaydedilsin mi?"
     },
     "media": {
       "state": {
@@ -238,7 +237,6 @@
   },
   "archiveConfirm": {
     "title": "Bu quiz arşivlensin mi?",
-    "description": "“{{title}}” artık sunulamaz ve listeden çıkar (filtresi onu yeniden gösterir). Geri yüklendiğinde taslak olarak döner, yeniden yayımlanması gerekir.",
     "confirmLabel": "Arşiv"
   },
   "questionForm": {
@@ -366,7 +364,6 @@
     "addAnswerMax": "En fazla {{max}} yanıt",
     "moveToDraft": {
       "title": "Bu tamamlanmamış soru kaydedilsin mi?",
-      "description": "Bu quiz yayımlandığı için her an sunulabilir: yalnızca tamamlanmış sorular içerebilir. Bu soruyu olduğu gibi kaydetmek için quizi taslağa döndürün veya düzenlemeye devam edin.",
       "confirmLabel": "Taslağa döndür ve kaydet",
       "cancelLabel": "Düzenlemeye devam et"
     },
@@ -692,7 +689,6 @@
     "colour": "Renk"
   },
   "status": {
-    "draft": "Taslak — quizi sunmak için yayınlayın.",
     "ready": "Sunmaya hazır.",
     "archived": "Arşivlendi — düzenlemek veya sunmak için geri yükleyin."
   },
@@ -767,9 +763,6 @@
     "empty": "Henüz soru yok."
   },
   "publishChecklist": {
-    "title_one": "Yayımlamadan önce tamamlanacak 1 adım",
-    "title_other": "Yayımlamadan önce tamamlanacak {{count}} adım",
-    "description": "Yayımlanmış bir quiz her an sunulabilir, bu yüzden her soru tamamlanmış olmalıdır. Taslaklar kaydettiğiniz tüm içeriği saklar.",
     "untitled": "Metni olmayan soru",
     "open": "Aç"
   },
@@ -783,8 +776,6 @@
     "imported_one": "Kahoot'tan 1 soru içe aktarıldı.",
     "imported_other": "Kahoot'tan {{count}} soru içe aktarıldı.",
     "media": "Görseller ve sesler aktarılmaz.",
-    "incomplete_one": "Yayımlamadan önce tamamlanacak 1 soru var: listede işaretlendi.",
-    "incomplete_other": "Yayımlamadan önce tamamlanacak {{count}} soru var: listede işaretlendiler.",
     "skipped": "{{row}}. satır atlandı: {{reason}}",
     "reasons": {
       "invalid_time": "{{min}}–{{max}} saniye aralığı dışında bir süre sınırı",

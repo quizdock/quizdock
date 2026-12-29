@@ -239,7 +239,6 @@
   "ownerNone": "Kein solcher Besitzer",
   "statusCount_one": "{{count}} Status",
   "statusCount_other": "{{count}} Status",
-  "publishToPresent": "Zum Präsentieren veröffentlichen",
   "quizActions": "Aktionen für „{{title}}“",
   "results": "Ergebnisse",
   "newQuizBlank": "Leeres Quiz",

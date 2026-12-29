@@ -113,7 +113,7 @@ export function revealDrawer(sectionId: string) {
 /**
  * The frame of a step's form: the sticky bar (what is edited, its issues, Save), the
  * restored-draft notice, the step's preview and its timeline, its fields, and the question
- * a published quiz asks before saving a step left unfinished.
+ * a ready quiz asks before saving a step left unfinished.
  */
 export function StepFormFrame({
   step,

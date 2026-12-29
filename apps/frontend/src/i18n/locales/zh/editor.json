@@ -200,8 +200,7 @@
     "undo": "撤销",
     "emptySkipped": "空白——保存时忽略。",
     "moveToDraft": {
-      "title": "保存这张空白幻灯片？",
-      "description": "此测验已发布，随时可以演示，幻灯片必须显示内容。改回草稿即可按原样保存，或继续编辑。"
+      "title": "保存这张空白幻灯片？"
     },
     "media": {
       "state": {
@@ -238,7 +237,6 @@
   },
   "archiveConfirm": {
     "title": "归档此测验？",
-    "description": "“{{title}}”将无法再展示，并从列表中移出（筛选可再次显示）。恢复后它会变回草稿，需要重新发布。",
     "confirmLabel": "归档"
   },
   "questionForm": {
@@ -366,7 +364,6 @@
     "addAnswerMax": "最多 {{max}} 个答案",
     "moveToDraft": {
       "title": "保存这道未完成的题目？",
-      "description": "此测验已发布，随时可以演示，只接受完整的题目。改回草稿即可按原样保存这道题，或继续编辑。",
       "confirmLabel": "改回草稿并保存",
       "cancelLabel": "继续编辑"
     },
@@ -694,7 +691,6 @@
     "colour": "颜色"
   },
   "status": {
-    "draft": "草稿 — 发布后即可开始演示。",
     "ready": "可以开始演示。",
     "archived": "已归档 — 恢复后可编辑或演示。"
   },
@@ -769,9 +765,6 @@
     "empty": "还没有题目。"
   },
   "publishChecklist": {
-    "title_one": "发布前还有 1 个步骤要完成",
-    "title_other": "发布前还有 {{count}} 个步骤要完成",
-    "description": "已发布的测验随时可以演示，因此每道题都必须完整。草稿会保留你保存的任何内容。",
     "untitled": "没有文字的题目",
     "open": "打开"
   },
@@ -785,8 +778,6 @@
     "imported_one": "已从 Kahoot 导入 1 道题。",
     "imported_other": "已从 Kahoot 导入 {{count}} 道题。",
     "media": "图片和音频不会导入。",
-    "incomplete_one": "发布前有 1 道题需要完成，已在列表中标出。",
-    "incomplete_other": "发布前有 {{count}} 道题需要完成，已在列表中标出。",
     "skipped": "第 {{row}} 行未导入：{{reason}}",
     "reasons": {
       "invalid_time": "时限不在 {{min}}–{{max}} 秒之间",

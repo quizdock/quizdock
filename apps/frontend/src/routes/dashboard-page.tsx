@@ -481,7 +481,7 @@ export function DashboardPage() {
           const lock = readOnly ? (
             <Lock className="text-muted-foreground size-3.5 shrink-0" aria-label={t('readOnly')} />
           ) : null;
-          // One action in view (UI system §3): present a ready quiz, publish a draft to present
+          // One action in view (UI system §3): present a ready quiz, mark a draft as ready to present
           // it, copy someone else's; the rest in the card's ⋮. The card itself opens the quiz.
           // Another host's shared quiz: copied, or presented as it is, keeping nothing — the main
           // action last, where a card always has it.
@@ -532,19 +532,19 @@ export function DashboardPage() {
             </Button>
           ) : quiz.status === 'draft' ? (
             <Button
-              title={t('publishToPresent')}
+              title={t('markReady')}
               type="button"
               size="sm"
               onClick={() =>
                 void navigate({
                   to: '/quizzes/$quizId',
                   params: { quizId: quiz.id },
-                  search: { publish: true },
+                  search: { ready: true },
                 })
               }
             >
               <CircleCheckBig className="size-4" />
-              <span className={label}>{t('publishToPresent')}</span>
+              <span className={label}>{t('markReady')}</span>
             </Button>
           ) : null;
           const actions = (

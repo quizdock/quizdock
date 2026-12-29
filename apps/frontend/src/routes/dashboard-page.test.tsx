@@ -174,7 +174,7 @@ describe('DashboardPage', () => {
       '/quizzes/d1',
     );
     expect(screen.getByRole('button', { name: /Present/ })).toBeInTheDocument();
-    const publish = screen.getByRole('button', { name: /Publish to present/ });
+    const publish = screen.getByRole('button', { name: /Mark as ready/ });
 
     // Archive, from the ready one's ⋮: it asks first.
     fireEvent.click(screen.getByRole('button', { name: 'Actions for “Ready”' }));
@@ -446,7 +446,7 @@ describe('DashboardPage', () => {
     fireEvent.change(input, { target: { files: [new File(['x'], 'quiz.xlsx')] } });
     expect(await screen.findByDisplayValue('Capitales')).toBeInTheDocument();
     expect(screen.getByText('2 questions imported from Kahoot.')).toBeInTheDocument();
-    expect(screen.getByText(/1 question to finish before publishing/)).toBeInTheDocument();
+    expect(screen.getByText(/1 question to finish before the quiz is ready/)).toBeInTheDocument();
     expect(screen.getByText(/Row 12 left out/)).toHaveTextContent('formulas');
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(screen.queryByText(/imported from Kahoot/)).toBeNull());

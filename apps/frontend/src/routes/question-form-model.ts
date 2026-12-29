@@ -166,7 +166,7 @@ export function withDefaults(draft: FormValues): FormValues {
   };
 }
 
-/** The server's refusal of a question saved unfinished in a published quiz. */
+/** The server's refusal of a question saved unfinished in a ready quiz. */
 export const INCOMPLETE_IN_READY = 'question.incomplete_in_ready_quiz';
 
 const clamp = (value: number, min: number, max: number) =>

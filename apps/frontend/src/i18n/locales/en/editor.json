@@ -205,7 +205,7 @@
     "emptySkipped": "Empty — skipped when saved.",
     "moveToDraft": {
       "title": "Save this empty slide?",
-      "description": "This quiz is published, so it can be presented at any time: a slide must show something. Move the quiz back to draft to save this one as it is, or keep editing."
+      "why": "This quiz is ready, so it can be presented at any time: a slide must show something. Move the quiz back to draft to save this one as it is, or keep editing."
     },
     "media": {
       "state": {
@@ -242,7 +242,7 @@
   },
   "archiveConfirm": {
     "title": "Archive this quiz?",
-    "description": "“{{title}}” can no longer be presented and leaves the list (its filter shows it again). Restored, it comes back as a draft, to publish again.",
+    "consequence": "“{{title}}” can no longer be presented and leaves the list (its filter shows it again). Restored, it comes back as a draft, to mark as ready again.",
     "confirmLabel": "Archive"
   },
   "questionForm": {
@@ -387,7 +387,7 @@
     "addAnswerMax": "{{max}} answers max",
     "moveToDraft": {
       "title": "Save this unfinished question?",
-      "description": "This quiz is published, so it can be presented at any time: it only takes complete questions. Move it back to draft to save this one as it is, or keep editing.",
+      "why": "This quiz is ready, so it can be presented at any time: it only takes complete questions. Move it back to draft to save this one as it is, or keep editing.",
       "confirmLabel": "Move to draft and save",
       "cancelLabel": "Keep editing"
     },
@@ -716,7 +716,7 @@
     "colour": "Colour"
   },
   "status": {
-    "draft": "Draft — publish the quiz to present it.",
+    "toFinish": "Draft — mark the quiz as ready to present it.",
     "ready": "Ready to present.",
     "archived": "Archived — restore it to edit or present it."
   },
@@ -830,9 +830,9 @@
     "empty": "No questions yet."
   },
   "publishChecklist": {
-    "title_one": "1 step to finish before publishing",
-    "title_other": "{{count}} steps to finish before publishing",
-    "description": "A published quiz can be presented at any time, so every question must be complete. Drafts keep whatever you save.",
+    "toFinish_one": "1 step to finish before the quiz is ready",
+    "toFinish_other": "{{count}} steps to finish before the quiz is ready",
+    "why": "A ready quiz can be presented at any time, so every question must be complete. Drafts keep whatever you save.",
     "untitled": "Question without text",
     "open": "Open"
   },
@@ -850,8 +850,8 @@
     "imported_one": "1 question imported from Kahoot.",
     "imported_other": "{{count}} questions imported from Kahoot.",
     "media": "Pictures and audio are not brought over.",
-    "incomplete_one": "1 question to finish before publishing: it is flagged in the list.",
-    "incomplete_other": "{{count}} questions to finish before publishing: they are flagged in the list.",
+    "toFinish_one": "1 question to finish before the quiz is ready: it is flagged in the list.",
+    "toFinish_other": "{{count}} questions to finish before the quiz is ready: they are flagged in the list.",
     "skipped": "Row {{row}} left out: {{reason}}",
     "reasons": {
       "invalid_time": "a time limit outside {{min}}–{{max}} seconds",

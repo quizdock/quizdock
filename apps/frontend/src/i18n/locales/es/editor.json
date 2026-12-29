@@ -204,8 +204,7 @@
     "undo": "Deshacer",
     "emptySkipped": "Vacío — se omite al guardar.",
     "moveToDraft": {
-      "title": "¿Guardar esta diapositiva vacía?",
-      "description": "Este quiz está publicado: puede presentarse en cualquier momento y una diapositiva debe mostrar algo. Vuelve a pasarlo a borrador para guardar esta tal cual, o sigue editándola."
+      "title": "¿Guardar esta diapositiva vacía?"
     },
     "media": {
       "state": {
@@ -242,7 +241,6 @@
   },
   "archiveConfirm": {
     "title": "¿Archivar este quiz?",
-    "description": "«{{title}}» ya no se puede presentar y sale de la lista (su filtro lo vuelve a mostrar). Al restaurarlo vuelve como borrador, para publicarlo de nuevo.",
     "confirmLabel": "Archivar"
   },
   "questionForm": {
@@ -370,7 +368,6 @@
     "addAnswerMax": "{{max}} respuestas máx.",
     "moveToDraft": {
       "title": "¿Guardar esta pregunta sin terminar?",
-      "description": "Este quiz está publicado: puede presentarse en cualquier momento y solo admite preguntas completas. Vuelve a pasarlo a borrador para guardar esta tal cual, o sigue editándola.",
       "confirmLabel": "Pasar a borrador y guardar",
       "cancelLabel": "Seguir editando"
     },
@@ -700,7 +697,6 @@
     "colour": "Color"
   },
   "status": {
-    "draft": "Borrador — publica el quiz para presentarlo.",
     "ready": "Listo para presentar.",
     "archived": "Archivado — restáuralo para editarlo o presentarlo."
   },
@@ -779,10 +775,6 @@
     "empty": "Todavía no hay preguntas."
   },
   "publishChecklist": {
-    "title_one": "1 paso por terminar antes de publicar",
-    "title_many": "{{count}} pasos por terminar antes de publicar",
-    "title_other": "{{count}} pasos por terminar antes de publicar",
-    "description": "Un quiz publicado puede presentarse en cualquier momento, así que cada pregunta debe estar completa. Un borrador guarda todo lo que guardes.",
     "untitled": "Pregunta sin texto",
     "open": "Abrir"
   },
@@ -799,9 +791,6 @@
     "imported_many": "{{count}} preguntas importadas de Kahoot.",
     "imported_other": "{{count}} preguntas importadas de Kahoot.",
     "media": "Las imágenes y los audios no se traen.",
-    "incomplete_one": "1 pregunta por terminar antes de publicar: está señalada en la lista.",
-    "incomplete_many": "{{count}} preguntas por terminar antes de publicar: están señaladas en la lista.",
-    "incomplete_other": "{{count}} preguntas por terminar antes de publicar: están señaladas en la lista.",
     "skipped": "Fila {{row}} descartada: {{reason}}",
     "reasons": {
       "invalid_time": "tiempo fuera de {{min}}–{{max}} segundos",
