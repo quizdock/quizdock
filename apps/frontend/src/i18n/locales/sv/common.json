@@ -1,0 +1,74 @@
+{
+  "loading": "",
+  "confirm": "",
+  "cancel": "",
+  "close": "",
+  "quizStatus": {
+    "draft": "",
+    "ready": "",
+    "archived": ""
+  },
+  "markdownEditor": {
+    "visual": "",
+    "source": "",
+    "bold": "",
+    "italic": "",
+    "bulletList": "",
+    "orderedList": "",
+    "clear": ""
+  },
+  "captureConfirm": {
+    "title": "",
+    "description": "",
+    "confirmLabel": ""
+  },
+  "draft": {
+    "restored": "",
+    "discard": ""
+  },
+  "titles": {
+    "login": "",
+    "dashboard": "",
+    "editor": "",
+    "preview": "",
+    "feedback": "",
+    "sessions": "",
+    "session": "",
+    "player": "",
+    "control": "",
+    "screen": "",
+    "join": "",
+    "live": "",
+    "templates": "",
+    "profile": "",
+    "template": "",
+    "instanceMedia": "",
+    "admin": "",
+    "setup": "",
+    "history": "",
+    "historyRoom": "",
+    "themes": "",
+    "theme": ""
+  },
+  "demo": {
+    "banner": ""
+  },
+  "chromiumOnly": "",
+  "play": "",
+  "pause": "",
+  "position": "",
+  "fallback": {
+    "notFoundTitle": "",
+    "notFoundText": "",
+    "errorTitle": "",
+    "errorText": "",
+    "backHome": ""
+  },
+  "stale": "",
+  "retry": "",
+  "labelValue": "",
+  "whatsNew": {
+    "title": "",
+    "notes": ""
+  }
+}
