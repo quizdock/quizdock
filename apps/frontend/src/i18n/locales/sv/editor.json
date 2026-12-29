@@ -1,0 +1,982 @@
+{
+  "questionType": {
+    "single_choice": "",
+    "multiple_choice": "",
+    "true_false": "",
+    "text_input": "",
+    "numeric": "",
+    "ordering": "",
+    "matching": "",
+    "poll": "",
+    "image_choice": ""
+  },
+  "header": {
+    "history": "",
+    "deleteQuiz": "",
+    "preview": "",
+    "export": "",
+    "exportError": "",
+    "more": ""
+  },
+  "settings": {
+    "dialogTitle": "",
+    "titleLabel": "",
+    "descriptionLabel": "",
+    "descriptionPlaceholder": "",
+    "soundLegend": "",
+    "soundTailSummary": "",
+    "mediaTailLabel": "",
+    "mediaTailHelp": "",
+    "seconds": "",
+    "sharingLegend": "",
+    "feedbackDescription": "",
+    "themeDescription": "",
+    "soundTailDescription": "",
+    "sharingDescription": "",
+    "sharingSummary": "",
+    "noLicense": "",
+    "languageLabel": "",
+    "languageHelp": "",
+    "licenseLabel": "",
+    "licenseHelp": "",
+    "license": {
+      "cc0": "",
+      "ccBy": "",
+      "ccBySa": ""
+    },
+    "tagsLabel": "",
+    "tagsPlaceholder": "",
+    "tagsHelp": "",
+    "removeTag": "",
+    "saveError": "",
+    "sharedLabel": "",
+    "sharedHelp": "",
+    "soloListedLabel": "",
+    "soloListedHelp": "",
+    "soloListedOn": "",
+    "sharedOn": "",
+    "sharedOff": "",
+    "saving": "",
+    "saved": ""
+  },
+  "broadcast": {
+    "presenting": "",
+    "present": "",
+    "backToDraft": "",
+    "archive": "",
+    "restore": ""
+  },
+  "feedback": {
+    "enableLabel": "",
+    "enableHelp": "",
+    "title": "",
+    "off": "",
+    "empty": "",
+    "anonymous": "",
+    "starsAriaLabel": "",
+    "seeAll": "",
+    "backToEditor": "",
+    "loadError": "",
+    "noneForFilter": "",
+    "count": ""
+  },
+  "questions": {
+    "title": "",
+    "moveUp": "",
+    "moveDown": "",
+    "deleteQuestion": "",
+    "dragHandle": "",
+    "itemsCount": "",
+    "formTitle": "",
+    "empty": "",
+    "collapseList": "",
+    "expandList": "",
+    "unfinished": "",
+    "itemActions": ""
+  },
+  "slides": {
+    "formTitle": "",
+    "kind": "",
+    "deleteSlide": "",
+    "durationManual": ""
+  },
+  "stepModal": {
+    "add": "",
+    "change": "",
+    "changeTitle": "",
+    "create": "",
+    "textLegend": "",
+    "noText": "",
+    "slideHelp": ""
+  },
+  "slideForm": {
+    "bodyPlaceholder": "",
+    "contrastLegend": "",
+    "tone": {
+      "light": "",
+      "dark": ""
+    },
+    "outline": "",
+    "displayLegend": "",
+    "displayDelayLabel": "",
+    "display": {
+      "default": "",
+      "manual": "",
+      "custom": ""
+    },
+    "displayHint": "",
+    "invalidError": "",
+    "submitAdd": "",
+    "submitUpdate": "",
+    "blocksLegend": "",
+    "block": {
+      "heading": "",
+      "subheading": "",
+      "text": "",
+      "image": "",
+      "columns2": "",
+      "columns3": "",
+      "media": ""
+    },
+    "dragBlock": "",
+    "removeBlock": "",
+    "headingLevel": "",
+    "headingPlaceholder": "",
+    "imageSize": "",
+    "imageAlign": "",
+    "size": {
+      "small": "",
+      "medium": "",
+      "large": "",
+      "full": ""
+    },
+    "align": {
+      "left": "",
+      "center": "",
+      "right": ""
+    },
+    "ratio": "",
+    "textAlign": "",
+    "textSize": "",
+    "sizeShort": {
+      "small": "",
+      "medium": "",
+      "large": ""
+    },
+    "titleEdit": "",
+    "titleAdd": "",
+    "mediaLegend": "",
+    "videoCover": "",
+    "videoLoop": "",
+    "videoLoopHint": "",
+    "videoSound": "",
+    "videoSoundHint": "",
+    "audioExcludesVideoSound": "",
+    "variablesHint": "",
+    "variablesInsert": "",
+    "variablesGroup": {
+      "quiz": "",
+      "room": ""
+    },
+    "variables": {
+      "title": "",
+      "description": "",
+      "questions": "",
+      "author": "",
+      "tags": "",
+      "license": "",
+      "room": "",
+      "host": "",
+      "pin": "",
+      "join": "",
+      "players": "",
+      "question": "",
+      "total": "",
+      "remaining": "",
+      "date": "",
+      "time": ""
+    },
+    "blockRemoved": "",
+    "undo": "",
+    "emptySkipped": "",
+    "moveToDraft": {
+      "title": "",
+      "description": ""
+    },
+    "media": {
+      "state": {
+        "none": "",
+        "image": "",
+        "video": "",
+        "behind": "",
+        "alone": ""
+      },
+      "imageBlock": "",
+      "adopt": "",
+      "adoptRefused": ""
+    }
+  },
+  "formSaved": "",
+  "discardConfirm": {
+    "title": "",
+    "description": "",
+    "confirmLabel": "",
+    "discardAndContinue": "",
+    "saveAndContinue": "",
+    "saveAndClose": ""
+  },
+  "emptyPane": {
+    "emptyTitle": "",
+    "emptyHint": "",
+    "selectTitle": "",
+    "selectHint": ""
+  },
+  "deleteConfirm": {
+    "title": "",
+    "description": "",
+    "confirmLabel": ""
+  },
+  "archiveConfirm": {
+    "title": "",
+    "description": "",
+    "confirmLabel": ""
+  },
+  "questionForm": {
+    "typeLabel": "",
+    "promptLabel": "",
+    "promptPlaceholder": "",
+    "timingLegend": "",
+    "pointsLegend": "",
+    "answerExplanationLabel": "",
+    "answerExplanationPlaceholder": "",
+    "revealDelayLabel": "",
+    "revealDelayPlaceholder": "",
+    "revealDelayHint": "",
+    "waveformSizeLabel": "",
+    "waveformSizeHint": "",
+    "waveformPreview": "",
+    "waveformHiddenNote": "",
+    "waveformSize": {
+      "S": "",
+      "M": "",
+      "L": "",
+      "hidden": ""
+    },
+    "pointsLabel": "",
+    "pointsMode": {
+      "standard": "",
+      "double": "",
+      "fixed": "",
+      "none": ""
+    },
+    "optionsLegend": "",
+    "optionAriaLabel": "",
+    "dragOption": "",
+    "optionPlaceholder": "",
+    "pairsLegend": "",
+    "pairLeftAriaLabel": "",
+    "pairRightAriaLabel": "",
+    "pairLeftPlaceholder": "",
+    "pairRightPlaceholder": "",
+    "pairsHint": "",
+    "orderAriaLabel": "",
+    "correct": "",
+    "addOption": "",
+    "addPair": "",
+    "acceptedAnswersLegend": "",
+    "answerAriaLabel": "",
+    "removeAnswer": "",
+    "addAnswer": "",
+    "numericValueLabel": "",
+    "numericToleranceLabel": "",
+    "numericToleranceShown": "",
+    "submitUpdate": "",
+    "submitAdd": "",
+    "invalidError": "",
+    "scoringLabel": "",
+    "scoring": {
+      "multiple_choice": {
+        "standard": "",
+        "partial": ""
+      },
+      "ordering": {
+        "standard": "",
+        "partial": ""
+      },
+      "matching": {
+        "standard": "",
+        "partial": ""
+      },
+      "text_input": {
+        "standard": "",
+        "lenient": ""
+      },
+      "numeric": {
+        "standard": "",
+        "closest": ""
+      },
+      "image_choice": {
+        "standard": "",
+        "partial": ""
+      }
+    },
+    "scoringHelp": {
+      "multiple_choice": {
+        "standard": "",
+        "partial": ""
+      },
+      "ordering": {
+        "standard": "",
+        "partial": ""
+      },
+      "matching": {
+        "standard": "",
+        "partial": ""
+      },
+      "text_input": {
+        "standard": "",
+        "lenient": ""
+      },
+      "numeric": {
+        "standard": "",
+        "closest": ""
+      },
+      "image_choice": {
+        "standard": "",
+        "partial": ""
+      }
+    },
+    "removeOptionConfirm": {
+      "title": "",
+      "description": "",
+      "confirmLabel": ""
+    },
+    "titleEdit": "",
+    "titleAdd": "",
+    "stretchedTime": "",
+    "listenFirstLabel": "",
+    "listenFirstHint": "",
+    "listenFirstTime": "",
+    "promptImageNotice": "",
+    "promptImageMove": "",
+    "imagesLegend": "",
+    "imageCountLabel": "",
+    "multiSelectLabel": "",
+    "multiSelectHint": "",
+    "imageCropNote": "",
+    "imageAdd": "",
+    "imageAltLabel": "",
+    "imageAltAria": "",
+    "imageAltPlaceholder": "",
+    "imageAltRequired": "",
+    "imageCountConfirm": {
+      "title": "",
+      "description": "",
+      "confirmLabel": ""
+    },
+    "trueOption": "",
+    "falseOption": "",
+    "clampedTime": "",
+    "clampedReveal": "",
+    "addOptionMax": "",
+    "addPairMax": "",
+    "addAnswerMax": "",
+    "moveToDraft": {
+      "title": "",
+      "description": "",
+      "confirmLabel": "",
+      "cancelLabel": ""
+    },
+    "optionActions": "",
+    "removeOptionShort": "",
+    "ticksCleared": "",
+    "numericLegend": "",
+    "decimalsAllowed": "",
+    "place_ordinal": "",
+    "mediaPosition": {
+      "bottom": "",
+      "top": "",
+      "left": "",
+      "right": "",
+      "behind": "",
+      "alone": ""
+    },
+    "revealDelayAutoValue": ""
+  },
+  "timeline": {
+    "legend": "",
+    "timeRow": "",
+    "visualRow": "",
+    "audioRow": "",
+    "minimum": "",
+    "stretched": "",
+    "total": "",
+    "manualShort": "",
+    "phase": {
+      "reading": "",
+      "listen": "",
+      "answers": "",
+      "display": "",
+      "manual": "",
+      "stretch": "",
+      "tail": "",
+      "answer": "",
+      "answerManual": ""
+    },
+    "element": {
+      "image": "",
+      "video": "",
+      "videoMuted": "",
+      "videoLoop": "",
+      "audio": "",
+      "unknown": "",
+      "reveal": "",
+      "explanation": "",
+      "hint": "",
+      "fifty": ""
+    },
+    "label": {
+      "image": "",
+      "video": "",
+      "reveal": "",
+      "explanation": "",
+      "hint": "",
+      "fifty": ""
+    },
+    "add": "",
+    "addShort": "",
+    "clear": "",
+    "clearAll": "",
+    "questionSettings": "",
+    "slideSettings": "",
+    "minimumLabel": "",
+    "minimumHint": "",
+    "choice": {
+      "image": "",
+      "imageHint": "",
+      "video": "",
+      "videoHint": "",
+      "audio": "",
+      "audioHint": "",
+      "reveal": "",
+      "revealHint": "",
+      "explanation": "",
+      "explanationHint": "",
+      "hint": "",
+      "hintHint": "",
+      "fifty": "",
+      "fiftyHint": ""
+    },
+    "refused": {
+      "imageChoice": "",
+      "oneVisual": "",
+      "videoHasSound": "",
+      "oneAudio": "",
+      "oneVideo": "",
+      "oneSlideAudio": "",
+      "slideVideoSound": "",
+      "revealNeedsImage": "",
+      "oneReveal": "",
+      "pollExplanation": "",
+      "oneExplanation": "",
+      "oneHint": "",
+      "oneSlideVisual": "",
+      "oneFifty": "",
+      "fiftyType": "",
+      "fiftyOneWrong": ""
+    },
+    "clearConfirm": {
+      "title": "",
+      "description": "",
+      "confirm": ""
+    },
+    "layout": "",
+    "layoutNeedsVisual": "",
+    "layoutApply": "",
+    "layoutDescription": {
+      "bottom": "",
+      "top": "",
+      "left": "",
+      "right": "",
+      "behind": "",
+      "alone": ""
+    },
+    "picture": {
+      "behindNote": "",
+      "fit": "",
+      "fitValue": {
+        "contain": "",
+        "cover": ""
+      },
+      "focus": "",
+      "focusValue": {
+        "center": "",
+        "top": "",
+        "bottom": "",
+        "left": "",
+        "right": ""
+      },
+      "reveal": "",
+      "revealHint": "",
+      "revealSeconds": "",
+      "ratio": "",
+      "ratioFile": "",
+      "ratioFree": "",
+      "ratioFreeLabel": "",
+      "ratioInvalid": ""
+    },
+    "view": {
+      "label": "",
+      "timeline": "",
+      "list": ""
+    },
+    "list": {
+      "caption": "",
+      "element": "",
+      "channels": "",
+      "start": "",
+      "length": "",
+      "note": "",
+      "open": "",
+      "settings": "",
+      "openNamed": "",
+      "settingsNamed": "",
+      "flow": "",
+      "untilEnd": "",
+      "stretches": "",
+      "channel": {
+        "time": "",
+        "visual": "",
+        "audio": ""
+      }
+    },
+    "reset": "",
+    "resetConfirm": {
+      "title": "",
+      "description": "",
+      "confirm": ""
+    },
+    "slideKind": "",
+    "totalOpen": "",
+    "explanationHint": "",
+    "hint": {
+      "text": "",
+      "textPlaceholder": "",
+      "textHint": "",
+      "afterS": "",
+      "penalty": "",
+      "rule": "",
+      "image": "",
+      "video": "",
+      "audio": "",
+      "videoExcludesImage": "",
+      "videoExcluded": "",
+      "videoHasSound": "",
+      "soundRule": ""
+    },
+    "removeElement": "",
+    "embeddedVideo": "",
+    "slideLayoutDescription": {
+      "bottom": "",
+      "top": "",
+      "left": "",
+      "right": "",
+      "behind": "",
+      "alone": ""
+    },
+    "conflicts": "",
+    "conflictTip": "",
+    "fifty": {
+      "answers": "",
+      "answer": "",
+      "strike": "",
+      "struck": "",
+      "stays": "",
+      "count": "",
+      "rule": ""
+    }
+  },
+  "preview": {
+    "exitFullscreen": "",
+    "fullscreen": "",
+    "noQuestions": "",
+    "previous": "",
+    "next": "",
+    "questionPosition": "",
+    "correctAnswer": "",
+    "optionFallback": "",
+    "acceptedAnswers": "",
+    "numericTarget": "",
+    "credits": "",
+    "video": "",
+    "sound": "",
+    "steps": "",
+    "backToEditor": "",
+    "device": "",
+    "projection": "",
+    "phone": "",
+    "showAnswer": "",
+    "moment": "",
+    "moments": {
+      "reading": "",
+      "answers": "",
+      "hint": "",
+      "fifty": "",
+      "answer": ""
+    },
+    "title": "",
+    "pin": "",
+    "unpin": ""
+  },
+  "media": {
+    "alt": "",
+    "remove": "",
+    "uploading": "",
+    "add": "",
+    "fileInputLabel": "",
+    "uploadError": "",
+    "altLabel": "",
+    "altPlaceholder": "",
+    "altHelp": "",
+    "slotsLegend": "",
+    "audioLabel": "",
+    "kindImage": "",
+    "kindVideo": "",
+    "none": "",
+    "addImage": "",
+    "addVideo": "",
+    "addAudio": "",
+    "converting": "",
+    "convertingPercent": "",
+    "cancelConversion": "",
+    "notice": {
+      "gifFirstFrame": ""
+    },
+    "library": {
+      "search": "",
+      "empty": "",
+      "noMatch": "",
+      "pick": "",
+      "unused": "",
+      "delete": "",
+      "deleteTitle": "",
+      "deleteDescription": "",
+      "deleteConfirm": "",
+      "deleteError": "",
+      "findElsewhere": "",
+      "creditReminder": "",
+      "title": {
+        "image": "",
+        "video": "",
+        "audio": ""
+      },
+      "usedIn": "",
+      "openKind": {
+        "image": "",
+        "video": "",
+        "audio": ""
+      },
+      "inHistory": "",
+      "tab": {
+        "mine": "",
+        "instance": ""
+      },
+      "instanceEmpty": "",
+      "preview": {
+        "audio": "",
+        "video": ""
+      },
+      "stopPreview": ""
+    },
+    "creditLabel": "",
+    "creditPlaceholder": "",
+    "creditHelp": ""
+  },
+  "background": {
+    "legend": "",
+    "kind": {
+      "none": "",
+      "image": "",
+      "gradient": "",
+      "colour": ""
+    },
+    "color": "",
+    "removeColor": "",
+    "addColor": "",
+    "angle": "",
+    "colour": ""
+  },
+  "status": {
+    "draft": "",
+    "ready": "",
+    "archived": ""
+  },
+  "deleteItemConfirm": {
+    "questionTitle": "",
+    "slideTitle": "",
+    "description": "",
+    "confirmLabel": ""
+  },
+  "questionTypeHelp": {
+    "single_choice": "",
+    "multiple_choice": "",
+    "true_false": "",
+    "text_input": "",
+    "numeric": "",
+    "ordering": "",
+    "matching": "",
+    "poll": "",
+    "image_choice": ""
+  },
+  "sessions": {
+    "running": "",
+    "players": "",
+    "liveEditsHint": ""
+  },
+  "publication": {
+    "open": "",
+    "title": "",
+    "description": "",
+    "download": "",
+    "checking": "",
+    "failed": "",
+    "check": {
+      "ready": "",
+      "notReady": "",
+      "language": "",
+      "license": "",
+      "noLicense": "",
+      "tags": "",
+      "noTags": "",
+      "size": "",
+      "uncredited": "",
+      "credited": ""
+    },
+    "fix": {
+      "ready": "",
+      "settings": "",
+      "size": "",
+      "credit": ""
+    },
+    "kind": {
+      "image": "",
+      "video": "",
+      "audio": ""
+    },
+    "slugLabel": "",
+    "slugHelp": "",
+    "slugChanged": ""
+  },
+  "qtiExport": {
+    "open": "",
+    "title": "",
+    "description": "",
+    "download": "",
+    "checking": "",
+    "failed": "",
+    "questions": "",
+    "with": "",
+    "parts": {
+      "pictures": "",
+      "sounds": "",
+      "videos": "",
+      "explanations": ""
+    },
+    "none": "",
+    "incomplete": "",
+    "stricter": "",
+    "question": "",
+    "reasons": {
+      "closest": "",
+      "typos": ""
+    },
+    "stays": "",
+    "staying": {
+      "slides": "",
+      "time": "",
+      "hints": "",
+      "fifties": "",
+      "layouts": "",
+      "theme": ""
+    }
+  },
+  "readOnly": {
+    "notice": "",
+    "presentWithoutResults": "",
+    "createFrom": "",
+    "props": {
+      "orderShown": "",
+      "seconds": "",
+      "muted": ""
+    },
+    "empty": ""
+  },
+  "publishChecklist": {
+    "title": "",
+    "description": "",
+    "untitled": "",
+    "open": ""
+  },
+  "formIssues": {
+    "errors": "",
+    "toFinish": ""
+  },
+  "importReport": {
+    "warnings": {
+      "theme_fallback": "",
+      "theme_unknown": ""
+    },
+    "imported": "",
+    "media": "",
+    "incomplete": "",
+    "skipped": "",
+    "reasons": {
+      "invalid_time": "",
+      "formula": "",
+      "invalid_content": ""
+    },
+    "qti": {
+      "imported": "",
+      "simplified": "",
+      "question": "",
+      "dropped": "",
+      "left": "",
+      "changes": {
+        "answer_worth": "",
+        "weights": "",
+        "order_share": "",
+        "pair_share": "",
+        "tolerance": "",
+        "grading": ""
+      },
+      "reasons": {
+        "formula": "",
+        "table": "",
+        "random": "",
+        "sound_or_video": "",
+        "picture": "",
+        "media_missing": "",
+        "unreadable": "",
+        "interaction": "",
+        "several": "",
+        "no_question": "",
+        "shared_text": "",
+        "steps": "",
+        "choices": "",
+        "choice_pictures": "",
+        "partial_order": "",
+        "pairs": "",
+        "no_answer": "",
+        "too_long": ""
+      },
+      "interactions": {
+        "associate": "",
+        "drawing": "",
+        "endAttempt": "",
+        "extendedText": "",
+        "gapMatch": "",
+        "graphicAssociate": "",
+        "graphicGapMatch": "",
+        "graphicOrder": "",
+        "hotspot": "",
+        "hottext": "",
+        "inlineChoice": "",
+        "match": "",
+        "media": "",
+        "portableCustom": "",
+        "positionObject": "",
+        "selectPoint": "",
+        "slider": "",
+        "textEntry": "",
+        "upload": ""
+      }
+    }
+  },
+  "quizTimeline": {
+    "legend": "",
+    "total": "",
+    "count": "",
+    "scale": "",
+    "scaleValue": {
+      "time": "",
+      "equal": ""
+    },
+    "minute": "",
+    "slideTip": "",
+    "questionTip": ""
+  },
+  "slideLayouts": {
+    "button": "",
+    "title": "",
+    "groupEmpty": "",
+    "groupMedia": "",
+    "emptyOnly": "",
+    "welcomeTitle": "",
+    "welcomeText": "",
+    "layout": {
+      "title": "",
+      "titleSubtitle": "",
+      "titleText": "",
+      "titleTextMedia": "",
+      "mediaTitle": "",
+      "textMedia": "",
+      "mediaText": "",
+      "behindTitle": "",
+      "mediaAlone": "",
+      "twoColumns": "",
+      "titleTwoColumns": "",
+      "threeColumns": "",
+      "section": "",
+      "quote": "",
+      "welcome": "",
+      "mediaAbove": "",
+      "mediaBelow": "",
+      "mediaLeft": "",
+      "mediaRight": "",
+      "mediaBehind": "",
+      "mediaOnly": "",
+      "mediaInLayout": ""
+    },
+    "description": {
+      "title": "",
+      "titleSubtitle": "",
+      "titleText": "",
+      "titleTextMedia": "",
+      "mediaTitle": "",
+      "textMedia": "",
+      "mediaText": "",
+      "behindTitle": "",
+      "mediaAlone": "",
+      "twoColumns": "",
+      "titleTwoColumns": "",
+      "threeColumns": "",
+      "section": "",
+      "quote": "",
+      "welcome": "",
+      "mediaAbove": "",
+      "mediaBelow": "",
+      "mediaLeft": "",
+      "mediaRight": "",
+      "mediaBehind": "",
+      "mediaOnly": ""
+    },
+    "groupArrange": "",
+    "change": "",
+    "changed": "",
+    "aside": "",
+    "column": "",
+    "source": "",
+    "place": {
+      "mediaAbove": "",
+      "mediaBelow": "",
+      "mediaLeft": "",
+      "mediaRight": "",
+      "mediaBehind": "",
+      "mediaOnly": "",
+      "mediaInLayout": ""
+    }
+  },
+  "stepTabs": {
+    "noElement": ""
+  }
+}
