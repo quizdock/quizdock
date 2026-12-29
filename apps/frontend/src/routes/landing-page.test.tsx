@@ -138,7 +138,11 @@ describe('LandingPage — feedback', () => {
   it('invites bug reports, feature ideas, translation fixes on Weblate and questions, and a star', async () => {
     mockApi([]);
     renderApp('/');
-    fireEvent.click(await screen.findByRole('button', { name: 'Feedback' }));
+    const feedback = await screen.findByRole('button', { name: 'Feedback' });
+    // In sight on the page, not in the window.
+    const star = screen.getByRole('link', { name: 'Give it a star on GitHub' });
+    expect(star).toHaveAttribute('href', 'https://github.com/quizdock/quizdock');
+    fireEvent.click(feedback);
     const bug = screen.getByRole('link', { name: 'Report a bug' });
     expect(bug.getAttribute('href')).toMatch(
       /^https:\/\/github\.com\/quizdock\/quizdock\/issues\/new\?template=bug\.yml&version=/,
@@ -152,10 +156,6 @@ describe('LandingPage — feedback', () => {
     expect(screen.getByRole('link', { name: 'Ask a question' })).toHaveAttribute(
       'href',
       'https://github.com/quizdock/quizdock/discussions/new?category=q-a',
-    );
-    expect(screen.getByRole('link', { name: 'Give it a star on GitHub' })).toHaveAttribute(
-      'href',
-      'https://github.com/quizdock/quizdock',
     );
   });
 

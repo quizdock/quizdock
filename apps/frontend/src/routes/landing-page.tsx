@@ -4,6 +4,7 @@ import { ShowcaseBackdrop } from '@/components/showcase-backdrop';
 import { useTranslation } from 'react-i18next';
 import { APP_NAME, APP_VERSION, appConfig, getDemo, isStandalone } from '../config';
 import { docsLink, feedbackLinks, starLink } from '@/lib/feedback';
+import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Link } from '@tanstack/react-router';
 import { JoinPin } from '@/components/join-pin';
@@ -43,12 +44,43 @@ export function LandingPage() {
       </Card>
       <ListedLobbies />
       <SoloQuizzes />
-      <HomeFooter />
+      <div className="mt-auto flex w-full flex-col items-center gap-6">
+        <StarInvite />
+        <HomeFooter />
+      </div>
     </section>
   );
 }
 
 const FOOTER_LINK = 'text-link underline underline-offset-2';
+
+/**
+ * An invitation to star QuizDock on GitHub, in sight at the end of the page: a plain link, nothing
+ * is asked of GitHub before it is followed. Gone with the project's other links, when the operator
+ * points the feedback elsewhere or hides it (`APP_FEEDBACK_URL`).
+ */
+function StarInvite() {
+  const { t } = useTranslation('auth');
+  const star = starLink(appConfig.feedbackUrl);
+  if (!star) return null;
+  return (
+    <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm">
+      {t('landing.feedback.star')}
+      <a
+        href={star}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={cn(buttonVariants({ variant: 'outline' }), 'group')}
+      >
+        <Star
+          aria-hidden
+          className="size-4 text-amber-500 transition-colors group-hover:fill-current"
+        />
+        {t('landing.feedback.starLink')}
+      </a>
+    </p>
+  );
+}
 
 /** What is only to know, in one line: a demo's limits, the documentation, feedback, the version. */
 function HomeFooter() {
@@ -63,7 +95,7 @@ function HomeFooter() {
   const docs = docsLink(appConfig.feedbackUrl);
   const close = () => setOpen(null);
   return (
-    <footer className="text-muted-foreground mt-auto flex w-full flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t pt-4 text-xs">
+    <footer className="text-muted-foreground flex w-full flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t pt-4 text-xs">
       {demo ? (
         <button type="button" className={FOOTER_LINK} onClick={() => setOpen('demo')}>
           {t('landing.demoTitle')}
@@ -102,12 +134,11 @@ function HomeFooter() {
 /**
  * An invitation to report a bug, suggest a feature, fix a translation or ask
  * a question — as GitHub forms filled in with the version, browser and
- * language —, and to star QuizDock on GitHub. The operator points it elsewhere,
+ * language. The operator points it elsewhere,
  * or hides it, with `APP_FEEDBACK_URL`.
  */
 function Feedback({ links }: { links: ReturnType<typeof feedbackLinks> }) {
   const { t } = useTranslation('auth');
-  const star = starLink(appConfig.feedbackUrl);
   return (
     <div className="text-foreground flex flex-col gap-3 text-left text-sm">
       <p className="text-muted-foreground">{t('landing.feedback.intro')}</p>
@@ -120,20 +151,6 @@ function Feedback({ links }: { links: ReturnType<typeof feedbackLinks> }) {
           </li>
         ))}
       </ul>
-      {star ? (
-        <p className="border-t pt-3">
-          {t('landing.feedback.star')}{' '}
-          <a
-            href={star}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={cn(FOOTER_LINK, 'inline-flex items-center gap-1')}
-          >
-            <Star aria-hidden className="size-3.5" />
-            {t('landing.feedback.starLink')}
-          </a>
-        </p>
-      ) : null}
     </div>
   );
 }
