@@ -26,7 +26,6 @@
   "slideCount_other": "{{count}} slayt",
   "licence": "Lisans: {{name}}",
   "takeNeedsHost": "Bir şablondan quiz oluşturmak bir sunucu eylemidir.",
-  "createFrom": "Bu quizden yeni bir quiz oluştur",
   "unreadable": "Bu şablonun tamamı okunamıyor: kopyası kabul edilmez ({{where}}).",
   "unreadableItem": "{{n}}. öğe",
   "unreadableManifest": "bildirim dosyası",

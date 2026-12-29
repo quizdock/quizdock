@@ -17,6 +17,7 @@ import { isManager, type RoleSet } from '../auth/roles';
 import { PrismaService } from '../prisma/prisma.service';
 import { QuizPortableService } from '../quizzes/portable/quiz-portable.service';
 import { loadSamples, questionCountOf, type SampleBundle } from '../quizzes/samples/samples';
+import type { InstalledQuiz } from './dto/store-entry.dto';
 import { type TemplateSteps, templateSteps } from './store-preview';
 import { parseBundle } from '../quizzes/portable/step-bundle';
 import {
@@ -529,9 +530,10 @@ export class StoreService implements OnModuleInit {
 
   /**
    * Takes a copy: a new quiz in the taker's bank, ready to present unless a step is
-   * unfinished, with its own media. The copy carries nothing of its origin — no back-reference, no update signal.
+   * unfinished, with its own media. The copy carries nothing of its origin: no update signal,
+   * and what it was installed from is known to its owner's store alone.
    */
-  async take(ownerId: string, id: string) {
+  async take(ownerId: string, id: string, another = false) {
     const folder = join(this.dir, this.safeId(id));
     const manifest = await readFile(join(folder, MANIFEST)).catch(() => null);
     if (!manifest) throw new NotFoundException('store.entry_not_found');
@@ -546,8 +548,32 @@ export class StoreService implements OnModuleInit {
     return this.portable.importBundle(
       ownerId,
       { buffer: zip, mimetype: 'application/zip', originalname: `${id}.quizdock.zip` },
-      { seeding: isDemoMode(), ready: true },
+      { seeding: isDemoMode(), ready: true, storeSource: `local:${id}`, another },
     );
+  }
+
+  /**
+   * What the store shows one of its hosts as theirs already: the copies they installed, not
+   * archived, the last one of each, and their own quizzes published here.
+   */
+  async installed(ownerId: string): Promise<InstalledQuiz[]> {
+    const quizzes = await this.prisma.quiz.findMany({
+      where: {
+        ownerId,
+        status: { not: QuizStatus.archived },
+        OR: [{ storeSource: { not: null } }, { publicationId: { not: null } }],
+      },
+      select: { id: true, storeSource: true, publicationId: true },
+      orderBy: { createdAt: 'asc' },
+    });
+    const bySource = new Map<string, InstalledQuiz>();
+    for (const { id, storeSource } of quizzes)
+      if (storeSource) bySource.set(storeSource, { source: storeSource, quizId: id, own: false });
+    for (const { id, publicationId } of quizzes) {
+      const source = `local:${publicationId}`;
+      if (publicationId) bySource.set(source, { source, quizId: id, own: true });
+    }
+    return [...bySource.values()];
   }
 
   /**

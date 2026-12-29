@@ -8,22 +8,22 @@ import {
   fillVariables,
   quizVariables,
 } from '@quiz-dock/contracts';
-import { useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 import {
-  CopyPlus,
-  Download,
+  BadgeCheck,
   Globe,
   House,
   LayoutGrid,
+  type LucideIcon,
+  Package,
   LibraryBig,
   List as ListIcon,
   ListChecks,
   SearchX,
 } from 'lucide-react';
-import { type ReactNode, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, buttonVariants, twoLineButton } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Notice } from '@/components/ui/notice';
 import { Pagination } from '@/components/ui/pagination';
@@ -33,28 +33,46 @@ import { Select } from '@/components/ui/select';
 import { StoreTermsLine, tagWords } from '@/components/store-terms-line';
 import { hasCommunityStore } from '../config';
 import { formatBytes } from '@/lib/format';
-import { type StoreTerms, useStoreTerms } from '@/lib/store-terms';
+import { useStoreTerms } from '@/lib/store-terms';
 import { fold } from '@/lib/text';
 import { useStoredChoice } from '@/lib/use-stored-choice';
 import { useStoredView } from '@/lib/use-stored-view';
 import { cn } from '@/lib/utils';
 import { VariablesContext } from '@/lib/variables';
-import type { CommunityCatalogueDtoEntriesItem, StoreEntryDto } from '../api/generated/model';
+import type {
+  CommunityCatalogueDtoEntriesItem,
+  InstalledQuizDto,
+  StoreEntryDto,
+} from '../api/generated/model';
 import { useStoreControllerList, useStoreControllerTake } from '../api/generated/store/store';
 import {
   useCommunityControllerList,
   useCommunityControllerTake,
 } from '../api/generated/community-store/community-store';
-import { getQuizzesControllerListQueryKey } from '../api/generated/quizzes/quizzes';
 import { apiErrorText } from '../api/http';
 import { useRole } from '../auth/use-role';
 import { languageName, nativeName } from '../i18n/languages';
 import { SlideStage } from '../game/slide-stage';
 import { ListSkeleton, LoadFailed } from '@/components/ui/loading';
+import { QuizPicture } from '@/components/quiz-picture';
 import { QuizzesHeader } from '@/components/quizzes-header';
 import { EmptyState } from '@/components/ui/empty-state';
 import { CommunityPicture } from './community-picture';
-import { DownloadBar, originOf } from './community-origin';
+import {
+  communityOrigin,
+  DownloadBar,
+  localOrigin,
+  type Origin,
+  originOf,
+  ORIGINS,
+} from './community-origin';
+import {
+  InstallLabel,
+  OpenInstalled,
+  type StoreSource,
+  useAfterInstall,
+  useInstalled,
+} from './store-install';
 
 const PAGE_SIZE = 20;
 /** The language filter's first choice: no language tag reads so. */
@@ -62,42 +80,51 @@ const ALL_LANGUAGES = '*';
 
 type CommunityEntry = CommunityCatalogueDtoEntriesItem;
 
-const FILTERS = ['language', 'category', 'difficulty', 'audience'] as const;
+const FILTERS = ['language', 'category', 'difficulty', 'audience', 'origin'] as const;
 type Filter = (typeof FILTERS)[number];
 /** The value each filter is set to; '' for all. */
 type Wanted = Record<Filter, string>;
-const NO_TERMS = { category: '', difficulty: '', audience: '' };
+const NO_TERMS = { category: '', difficulty: '', audience: '', origin: '' };
 
 /** What each filter reads on a quiz; a category not in the list counts as the catch-all. */
-const READ: Record<Filter, (e: Partial<StoreTerms> & { language: string }) => string | null> = {
-  language: (e) => e.language,
-  category: (e) => domainOf(e.domain),
-  difficulty: (e) => difficultyOf(e.difficulty),
-  audience: (e) => audienceOf(e.audience),
+const READ: Record<Filter, (i: Item) => string | null> = {
+  language: ({ entry }) => entry.language,
+  category: ({ entry }) => domainOf(entry.domain),
+  difficulty: ({ entry }) => difficultyOf(entry.difficulty),
+  audience: ({ entry }) => audienceOf(entry.audience),
+  origin: ({ origin }) => origin,
 };
 
 /** A quiz of the store, from this instance or from the community store, as the list sorts it. */
-type Item =
-  | { kind: 'local'; key: string; entry: StoreEntryDto; date: string | null }
-  | { kind: 'community'; key: string; entry: CommunityEntry; date: string | null };
+type Item = { key: StoreSource; origin: Origin; date: string | null } & (
+  | { kind: 'local'; entry: StoreEntryDto }
+  | { kind: 'community'; entry: CommunityEntry }
+);
+const ORIGIN_ICON: Record<Origin, LucideIcon> = {
+  builtin: Package,
+  here: House,
+  official: BadgeCheck,
+  community: Globe,
+};
 
 /**
  * The store: the quizzes the hosts of this instance offered and, when the
  * instance reads it, the community store's, in one list. Each card says where
- * its quiz comes from; taking one from the community downloads it, and the
- * card shows that wait and its failure where the person looks.
+ * its quiz comes from; installing one from the community downloads it, and the
+ * card shows that wait and its failure where the person looks, then the way to
+ * the quiz: they stay in the store.
  */
 export function TemplatesPage() {
   const { t, i18n } = useTranslation(['store', 'dashboard', 'common']);
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
+  const installed = useInstalled();
+  const afterInstall = useAfterInstall();
   const { isHost } = useRole();
   const community = hasCommunityStore() && isHost;
   const list = useStoreControllerList();
   const remote = useCommunityControllerList({ query: { enabled: community } });
   const take = useStoreControllerTake();
   const download = useCommunityControllerTake();
-  // One copy at a time: the card taken says so, a failure stays on its card.
+  // One install at a time: its card says so, a failure stays on its card.
   const [taking, setTaking] = useState<string | null>(null);
   const [failed, setFailed] = useState<Record<string, string>>({});
 
@@ -109,12 +136,9 @@ export function TemplatesPage() {
       return rest;
     });
     try {
-      const { data: quiz } =
-        item.kind === 'local'
-          ? await take.mutateAsync({ id: item.entry.id })
-          : await download.mutateAsync({ data: { key: item.entry.key } });
-      await queryClient.invalidateQueries({ queryKey: getQuizzesControllerListQueryKey() });
-      await navigate({ to: '/quizzes/$quizId', params: { quizId: quiz.id } });
+      if (item.kind === 'local') await take.mutateAsync({ id: item.entry.id });
+      else await download.mutateAsync({ data: { key: item.entry.key } });
+      await afterInstall();
     } catch (e) {
       const fallback = item.kind === 'local' ? t('takeFailed') : t('downloadFailed');
       setFailed((all) => ({ ...all, [item.key]: apiErrorText(e, fallback) }));
@@ -124,7 +148,6 @@ export function TemplatesPage() {
   };
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<'recent' | 'title' | 'questions'>('recent');
-  const [origin, setOrigin] = useState<'all' | 'local' | 'community'>('all');
   // Any language, whether the interface speaks it or not. Not chosen yet: see `language`.
   const [chosen, setLanguage] = useStoredChoice<string>(
     'quizdock.templates.language',
@@ -147,14 +170,16 @@ export function TemplatesPage() {
     () => [
       ...local.map((entry) => ({
         kind: 'local' as const,
-        key: `local:${entry.id}`,
+        key: `local:${entry.id}` as const,
         entry,
+        origin: localOrigin(entry),
         date: entry.sharedAt,
       })),
       ...fromCommunity.map((entry) => ({
         kind: 'community' as const,
-        key: `community:${entry.key}`,
+        key: `community:${entry.key}` as const,
         entry,
+        origin: communityOrigin(entry),
         date: entry.updatedAt,
       })),
     ],
@@ -173,7 +198,7 @@ export function TemplatesPage() {
     () => ({ ...terms, language: language === ALL_LANGUAGES ? '' : language }),
     [terms, language],
   );
-  /** What the search, the origin and the filters leave, one of these left out to count its choices. */
+  /** What the search and the filters leave, one of these left out to count its choices. */
   const { shown, countOf } = useMemo(() => {
     const needle = fold(search);
     const found = items.filter((i) => {
@@ -182,15 +207,14 @@ export function TemplatesPage() {
       // "pop culture" finds pop-culture.
       const words = [...tags, ...tags.map((tag) => tag.replaceAll('-', ' '))];
       return (
-        (origin === 'all' || i.kind === origin) &&
-        (!needle ||
-          fold(
-            [title, description, author, names.categoryOf(i.entry), ...words].join(' '),
-          ).includes(needle))
+        !needle ||
+        fold([title, description, author, names.categoryOf(i.entry), ...words].join(' ')).includes(
+          needle,
+        )
       );
     });
     const kept = (i: Item, but?: Filter) =>
-      FILTERS.every((f) => f === but || !wanted[f] || READ[f](i.entry) === wanted[f]);
+      FILTERS.every((f) => f === but || !wanted[f] || READ[f](i) === wanted[f]);
     const sorted = found.filter((i) => kept(i));
     if (sort === 'title')
       sorted.sort((a, b) => a.entry.title.localeCompare(b.entry.title, i18n.language));
@@ -201,13 +225,13 @@ export function TemplatesPage() {
     return {
       shown: sorted,
       countOf: (filter: Filter, code: string) =>
-        found.filter((i) => kept(i, filter) && READ[filter](i.entry) === code).length,
+        found.filter((i) => kept(i, filter) && READ[filter](i) === code).length,
     };
-  }, [items, search, origin, wanted, names, sort, i18n.language]);
+  }, [items, search, wanted, names, sort, i18n.language]);
   // Each filter's choices: the values some quiz has, whatever the other filters leave of them.
   const filters = useMemo(() => {
     const some = (f: Filter, all: { code: string; name: string }[]) =>
-      all.filter((o) => items.some((i) => READ[f](i.entry) === o.code));
+      all.filter((o) => items.some((i) => READ[f](i) === o.code));
     return [
       {
         id: 'language' as const,
@@ -235,7 +259,17 @@ export function TemplatesPage() {
         all: t('audienceAll'),
         options: some('audience', names.audiences),
       },
-    ].filter((f) => f.options.length > (f.id === 'language' ? 1 : 0));
+      {
+        id: 'origin' as const,
+        label: t('origin.label'),
+        all: t('origin.any'),
+        options: some(
+          'origin',
+          ORIGINS.map((code) => ({ code, name: t(`origin.${code}`) })),
+        ),
+      },
+      // Every quiz has a language and an origin: a single one leaves nothing to choose.
+    ].filter((f) => f.options.length > (f.id === 'language' || f.id === 'origin' ? 1 : 0));
   }, [items, languages, names, t]);
   const inUse = filters.filter((f) => wanted[f.id]).length;
 
@@ -243,10 +277,6 @@ export function TemplatesPage() {
   const current = Math.min(page, pageCount);
   const visible = shown.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
   const bytes = (n: number) => formatBytes(n, i18n.language);
-  const counts = {
-    local: items.filter((i) => i.kind === 'local').length,
-    community: items.filter((i) => i.kind === 'community').length,
-  };
   const reset = () => setPage(1);
   const loading = list.isPending || (community && remote.isPending);
 
@@ -355,24 +385,6 @@ export function TemplatesPage() {
               ) : null}
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              {counts.community > 0 ? (
-                <Segmented
-                  label={t('origin.label')}
-                  value={origin}
-                  onChange={(v) => {
-                    setOrigin(v as typeof origin);
-                    reset();
-                  }}
-                  options={[
-                    { value: 'all', label: t('origin.all', { count: items.length }) },
-                    { value: 'local', label: t('origin.local', { count: counts.local }) },
-                    {
-                      value: 'community',
-                      label: t('origin.community', { count: counts.community }),
-                    },
-                  ]}
-                />
-              ) : null}
               <Select
                 aria-label={t('sortBy')}
                 className="w-auto"
@@ -412,6 +424,7 @@ export function TemplatesPage() {
         {visible.map((item) => {
           const isLocal = item.kind === 'local';
           const from = isLocal ? null : originOf(item.entry);
+          const OriginIcon = ORIGIN_ICON[item.origin];
           const size = isLocal ? '' : bytes(item.entry.size);
           // As a quiz's card in My quizzes: the whole card hovers, its title's link covers
           // it, the action above it its own button.
@@ -439,46 +452,34 @@ export function TemplatesPage() {
                 isLocal ? 'bg-primary text-primary-foreground' : 'bg-card border',
               )}
             >
-              {isLocal ? (
-                <House aria-hidden className="size-3 shrink-0" />
-              ) : (
-                <Globe aria-hidden className="size-3 shrink-0" />
-              )}
-              <span className="truncate">{isLocal ? t('origin.here') : from!.label}</span>
+              <OriginIcon aria-hidden className="size-3 shrink-0" />
+              <span className="truncate">
+                {item.origin === 'community' ? from!.label : t(`origin.${item.origin}`)}
+              </span>
             </span>
           );
           const facts = (
             <span className="text-muted-foreground flex flex-col gap-0.5 text-xs">
               <StoreTermsLine quiz={item.entry} className="text-foreground text-sm" />
               <span>
-                {[
-                  t('questionCount', { count: item.entry.questionCount }),
-                  nativeName(item.entry.language),
-                  ...(item.entry.tags.length > 0 ? [tagWords(item.entry.tags)] : []),
-                ].join(' · ')}
+                {t('questionCount', { count: item.entry.questionCount })}
+                {/* On its picture, but for a list on a phone, which shows none. */}
+                {view === 'list' ? (
+                  <span className="sm:hidden"> · {nativeName(item.entry.language)}</span>
+                ) : null}
+                {item.entry.tags.length > 0 ? ` · ${tagWords(item.entry.tags)}` : null}
               </span>
             </span>
           );
           const action = isHost ? (
             <TakeAction
+              installed={installed(item.key)}
               busy={taking === item.key}
               disabled={taking !== null}
               error={failed[item.key] ?? null}
               downloading={isLocal ? null : t('downloading', { size, origin: from!.label })}
               onTake={() => void onTake(item)}
-            >
-              {isLocal ? (
-                <>
-                  <CopyPlus aria-hidden className="size-4 shrink-0" />
-                  {t('createFrom')}
-                </>
-              ) : (
-                <>
-                  <Download aria-hidden className="size-4 shrink-0" />
-                  {t('downloadCopy', { size })}
-                </>
-              )}
-            </TakeAction>
+            />
           ) : null;
           const picture = isLocal ? (
             <TemplateThumb entry={item.entry} />
@@ -490,10 +491,10 @@ export function TemplatesPage() {
               key={item.key}
               className="hover:bg-accent/60 relative flex flex-col overflow-hidden rounded-lg border transition-colors"
             >
-              <span className="relative block">
+              <QuizPicture language={item.entry.language}>
                 {picture}
                 <span className="absolute top-2 left-2 flex max-w-[calc(100%-1rem)]">{chip}</span>
-              </span>
+              </QuizPicture>
               <span className="flex flex-1 flex-col gap-2 p-4">
                 {titleLink}
                 {item.entry.description ? (
@@ -511,9 +512,12 @@ export function TemplatesPage() {
               className="hover:bg-accent/60 relative flex flex-col gap-3 rounded-lg border p-3 transition-colors sm:flex-row sm:items-center sm:gap-4"
             >
               {/* Its first step, as the grid shows it, small. */}
-              <span className="hidden w-32 shrink-0 overflow-hidden rounded-md border sm:block">
+              <QuizPicture
+                language={item.entry.language}
+                className="hidden w-32 shrink-0 overflow-hidden rounded-md border sm:block"
+              >
                 {picture}
-              </span>
+              </QuizPicture>
               <span className="flex min-w-0 flex-1 flex-col gap-1">
                 {chip}
                 {titleLink}
@@ -531,27 +535,38 @@ export function TemplatesPage() {
 }
 
 /**
- * A card's action: its button; while the copy is made, a wait the server cannot
- * measure (a bar that slides, for a download); after a failure, why, and again.
+ * A card's action: install, or open the quiz already there; while the copy is made, a wait
+ * the server cannot measure (a bar that slides, for a download); after a failure, why, and again.
  */
 function TakeAction({
+  installed,
   busy,
   disabled,
   error,
   downloading,
   onTake,
-  children,
 }: {
+  /** The host's own quiz of it, when they have one. */
+  installed?: InstalledQuizDto;
   busy: boolean;
   disabled: boolean;
   error: string | null;
   /** What a download says while it runs; none for a copy made on the instance. */
   downloading: string | null;
   onTake: () => void;
-  children: ReactNode;
 }) {
   const { t } = useTranslation('store');
   if (busy && downloading) return <DownloadBar label={downloading} />;
+  if (installed) {
+    return (
+      <span className="relative z-10 flex items-center justify-between gap-3">
+        <span role="status" className="text-muted-foreground text-sm">
+          {t(installed.own ? 'own' : 'installed')}
+        </span>
+        <OpenInstalled quizId={installed.quizId} />
+      </span>
+    );
+  }
   if (error) {
     return (
       <span className="relative z-10 flex items-center justify-between gap-3">
@@ -566,15 +581,8 @@ function TakeAction({
   }
   return (
     <span className="relative z-10 flex items-center justify-end gap-2">
-      <Button
-        type="button"
-        size="sm"
-        variant={downloading ? 'default' : 'outline'}
-        className={twoLineButton}
-        disabled={disabled}
-        onClick={onTake}
-      >
-        {children}
+      <Button type="button" size="sm" disabled={disabled} onClick={onTake}>
+        <InstallLabel busy={busy} />
       </Button>
     </span>
   );

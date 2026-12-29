@@ -29,7 +29,6 @@
   "slideCount_other": "{{count}} diapositivas",
   "licence": "Licencia {{name}}",
   "takeNeedsHost": "Crear un quiz a partir de una plantilla es una acción de anfitrión.",
-  "createFrom": "Crear un quiz a partir de esto",
   "unreadable": "Esta plantilla no se puede leer entera: una copia sería rechazada ({{where}}).",
   "unreadableItem": "elemento {{n}}",
   "unreadableManifest": "su manifiesto",

@@ -175,7 +175,7 @@ describe('the store with the community store, and the community preview', () => 
       if (originalRevoke) Object.defineProperty(URL, 'revokeObjectURL', originalRevoke);
     }
   });
-  it('creates a draft and opens its editor', async () => {
+  it('installs the quiz and stays in the store', async () => {
     const fetch = mockApi([
       host,
       {
@@ -186,8 +186,11 @@ describe('the store with the community store, and the community preview', () => 
       { method: 'POST', path: '/community-store/take', body: { id: 'copy' } },
     ]);
     const { router } = renderApp('/templates');
-    fireEvent.click(await screen.findByRole('button', { name: shownLike('store:downloadCopy') }));
-    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/quizzes/copy'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Install' }));
+    await vi.waitFor(() =>
+      expect(fetch.mock.calls.some(([, opts]) => opts?.method === 'POST')).toBe(true),
+    );
+    expect(router.state.location.pathname).toBe('/templates');
     expect(
       fetch.mock.calls.some(
         ([, opts]) => opts?.method === 'POST' && String(opts.body).includes(entry.key),
@@ -225,22 +228,23 @@ describe('the store with the community store, and the community preview', () => 
     renderApp('/templates');
     expect(await screen.findByText('Discover China')).toBeInTheDocument();
     expect(screen.getByText('Ports du monde')).toBeInTheDocument();
-    // The forge and its account on the card; the repository and the licence on its page.
-    expect(screen.getByText('github.com/quizdock')).toBeInTheDocument();
+    // The project's own collection is official; another's is named by its forge and account.
+    expect(screen.getByText('Official', { selector: 'span' })).toBeInTheDocument();
     expect(screen.getByText('author.example')).toBeInTheDocument();
     expect(screen.getAllByText(shown('store:origin.here')).length).toBeGreaterThan(0);
-    // A local quiz is copied, a community one downloaded, its size said.
-    expect(
-      screen.getByRole('button', { name: shownLike('store:downloadCopy', { size: '901 kB' }) }),
-    ).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: /Create a quiz/ })).toHaveLength(1);
-    fireEvent.click(
-      screen.getByRole('button', { name: shownLike('store:origin.community', { count: 2 }) }),
-    );
+    // One word for all, wherever they come from.
+    expect(screen.getAllByRole('button', { name: 'Install' })).toHaveLength(3);
+    const origins = screen.getByLabelText<HTMLSelectElement>('Origin');
+    expect([...origins.options].map((o) => o.textContent)).toEqual([
+      'All origins',
+      'Local · 1',
+      'Official · 1',
+      'Community · 1',
+    ]);
+    fireEvent.change(origins, { target: { value: 'official' } });
+    expect(screen.getByText('Discover China')).toBeInTheDocument();
     expect(screen.queryByText('Ports du monde')).not.toBeInTheDocument();
-    fireEvent.click(
-      screen.getByRole('button', { name: shownLike('store:origin.local', { count: 1 }) }),
-    );
+    fireEvent.change(origins, { target: { value: 'here' } });
     expect(screen.queryByText('Discover China')).not.toBeInTheDocument();
     expect(screen.getByText('Ports du monde')).toBeInTheDocument();
   });
@@ -276,8 +280,8 @@ describe('the store with the community store, and the community preview', () => 
       }
       return answer(url, init);
     });
-    const { router } = renderApp('/templates');
-    fireEvent.click(await screen.findByRole('button', { name: shownLike('store:downloadCopy') }));
+    renderApp('/templates');
+    fireEvent.click(await screen.findByRole('button', { name: 'Install' }));
     expect(
       await screen.findByRole('progressbar', {
         name: shownLike('store:downloading', { origin: 'author.example' }),
@@ -290,7 +294,8 @@ describe('the store with the community store, and the community preview', () => 
     fireEvent.click(screen.getByRole('button', { name: shown('store:tryAgain') }));
     await screen.findByRole('progressbar');
     release();
-    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/quizzes/copy'));
+    await vi.waitFor(() => expect(screen.queryByRole('progressbar')).toBeNull());
+    expect(screen.queryByRole('alert')).toBeNull();
   });
   it('sends the old community page to the store', async () => {
     mockApi([

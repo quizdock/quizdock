@@ -1,4 +1,14 @@
-import { Body, Controller, Delete, Get, Param, Post, Res, StreamableFile } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Query,
+  Res,
+  StreamableFile,
+} from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import type { User } from '@prisma/client';
 import type { Response } from 'express';
@@ -9,7 +19,12 @@ import { CurrentUser } from '../auth/current-user.decorator';
 import { Public } from '../auth/public.decorator';
 import { QuizDto } from '../quizzes/dto/quiz.dto';
 import { ShareTemplateDto } from './dto/share-template.dto';
-import { StoreEntryDto, StorePlaceDto } from './dto/store-entry.dto';
+import {
+  InstalledQuizDto,
+  StoreEntryDto,
+  StorePlaceDto,
+  TakeTemplateQueryDto,
+} from './dto/store-entry.dto';
 import { StorePreviewDto } from './dto/store-preview.dto';
 import { StoreService } from './store.service';
 
@@ -57,6 +72,13 @@ export class StoreController {
     return this.store.placeOf(user.id, quizId);
   }
 
+  /** The store's quizzes the caller has already: installed, or their own. */
+  @Get('installed')
+  @ApiOkResponse({ type: InstalledQuizDto, isArray: true })
+  installed(@CurrentUser() user: User): Promise<InstalledQuizDto[]> {
+    return this.store.installed(user.id);
+  }
+
   /** Ce que contient un modèle, avant d'en prendre une copie. */
   @Get(':id')
   @AllowAnyRole()
@@ -89,8 +111,12 @@ export class StoreController {
   /** Takes a copy: a new draft in the caller's own bank. */
   @Post(':id/take')
   @ApiCreatedResponse({ type: QuizDto })
-  take(@CurrentUser() user: User, @Param('id') id: string) {
-    return this.store.take(user.id, id);
+  take(
+    @CurrentUser() user: User,
+    @Param('id') id: string,
+    @Query() { another }: TakeTemplateQueryDto,
+  ) {
+    return this.store.take(user.id, id, another === 'true');
   }
 
   /** Withdraws an entry — its author, or an `admin` for any of them. */

@@ -13,6 +13,8 @@ export type UnplayableReason = 'draft' | 'archived' | 'empty';
 export interface SelectionLine {
   quizId: string;
   title: string;
+  /** The language it is written in. */
+  language: string;
   coverMediaId: string | null;
   ownerId: string;
   ownerName: string;
@@ -56,6 +58,7 @@ export async function linesOf(
       quiz: {
         select: {
           title: true,
+          language: true,
           coverMediaId: true,
           ownerId: true,
           status: true,
@@ -68,6 +71,7 @@ export async function linesOf(
   return items.map(({ quiz, ...item }) => ({
     quizId: item.quizId,
     title: quiz.title,
+    language: quiz.language,
     coverMediaId: quiz.coverMediaId,
     ownerId: quiz.ownerId,
     ownerName: quiz.owner.displayName,

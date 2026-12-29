@@ -456,7 +456,7 @@ function ItemRow({
       </span>
       {/* Its first step, small: which quiz it is at a glance. */}
       <span aria-hidden onClick={onSelect} className={cn('w-20', item.unplayable && 'opacity-60')}>
-        <QuizThumb quizId={item.quizId} coverMediaId={item.coverMediaId} />
+        <QuizThumb quizId={item.quizId} language={item.language} coverMediaId={item.coverMediaId} />
       </span>
       <button
         type="button"
@@ -667,6 +667,7 @@ function AddQuizDialog({
         onAdd({
           quizId: quiz.id,
           title: quiz.title,
+          language: quiz.language,
           coverMediaId: quiz.coverMediaId,
           ...(quiz.editable === false ? { ownerName: quiz.ownerName } : {}),
           status: quiz.status,
@@ -803,7 +804,11 @@ function SelectionReadOnly({ selection }: { selection: SelectionDetailDto }) {
               {i + 1}.
             </span>
             <span className={cn('w-20 shrink-0', item.unplayable && 'opacity-60')}>
-              <QuizThumb quizId={item.quizId} coverMediaId={item.coverMediaId} />
+              <QuizThumb
+                quizId={item.quizId}
+                language={item.language}
+                coverMediaId={item.coverMediaId}
+              />
             </span>
             <span className={cn('flex min-w-0 flex-col', item.unplayable && 'opacity-60')}>
               <span className="truncate font-medium">{item.title}</span>

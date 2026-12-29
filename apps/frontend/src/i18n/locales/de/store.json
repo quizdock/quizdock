@@ -26,7 +26,6 @@
   "slideCount_other": "{{count}} Folien",
   "licence": "Lizenz {{name}}",
   "takeNeedsHost": "Ein Quiz aus einer Vorlage zu erstellen ist Sache der Quizleitung.",
-  "createFrom": "Quiz daraus erstellen",
   "unreadable": "Diese Vorlage kann nicht vollständig gelesen werden: Eine Kopie würde abgelehnt ({{where}}).",
   "unreadableItem": "Element {{n}}",
   "unreadableManifest": "ihr Manifest",

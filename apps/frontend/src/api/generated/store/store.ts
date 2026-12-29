@@ -25,8 +25,10 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  InstalledQuizDto,
   QuizDto,
   ShareTemplateDto,
+  StoreControllerTakeParams,
   StoreEntryDto,
   StorePlaceDto,
   StorePreviewDto
@@ -359,6 +361,112 @@ export function useStoreControllerPlaceOf<TData = Awaited<ReturnType<typeof stor
 
 
 
+export type storeControllerInstalledResponse200 = {
+  data: InstalledQuizDto[]
+  status: 200
+}
+
+export type storeControllerInstalledResponseSuccess = (storeControllerInstalledResponse200) & {
+  headers: Headers;
+};
+;
+
+export type storeControllerInstalledResponse = (storeControllerInstalledResponseSuccess)
+
+export const getStoreControllerInstalledUrl = () => {
+
+
+
+
+  return `/api/v1/store/installed`
+}
+
+export const storeControllerInstalled = async ( options?: Parameters<typeof customFetch>[1]): Promise<storeControllerInstalledResponse> => {
+
+  return customFetch<storeControllerInstalledResponse>(getStoreControllerInstalledUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getStoreControllerInstalledQueryKey = () => {
+    return [
+    `/api/v1/store/installed`
+    ] as const;
+    }
+
+
+export const getStoreControllerInstalledQueryOptions = <TData = Awaited<ReturnType<typeof storeControllerInstalled>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerInstalled>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStoreControllerInstalledQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof storeControllerInstalled>>> = ({ signal }) => storeControllerInstalled({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof storeControllerInstalled>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StoreControllerInstalledQueryResult = NonNullable<Awaited<ReturnType<typeof storeControllerInstalled>>>
+export type StoreControllerInstalledQueryError = unknown
+
+
+export function useStoreControllerInstalled<TData = Awaited<ReturnType<typeof storeControllerInstalled>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerInstalled>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof storeControllerInstalled>>,
+          TError,
+          Awaited<ReturnType<typeof storeControllerInstalled>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStoreControllerInstalled<TData = Awaited<ReturnType<typeof storeControllerInstalled>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerInstalled>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof storeControllerInstalled>>,
+          TError,
+          Awaited<ReturnType<typeof storeControllerInstalled>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStoreControllerInstalled<TData = Awaited<ReturnType<typeof storeControllerInstalled>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerInstalled>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStoreControllerInstalled<TData = Awaited<ReturnType<typeof storeControllerInstalled>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerInstalled>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStoreControllerInstalledQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export type storeControllerPreviewResponse200 = {
   data: StorePreviewDto
   status: 200
@@ -670,17 +778,26 @@ export type storeControllerTakeResponseSuccess = (storeControllerTakeResponse201
 
 export type storeControllerTakeResponse = (storeControllerTakeResponseSuccess)
 
-export const getStoreControllerTakeUrl = (id: string,) => {
+export const getStoreControllerTakeUrl = (id: string,
+    params?: StoreControllerTakeParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/store/${id}/take`
+  return stringifiedParams.length > 0 ? `/api/v1/store/${id}/take?${stringifiedParams}` : `/api/v1/store/${id}/take`
 }
 
-export const storeControllerTake = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<storeControllerTakeResponse> => {
+export const storeControllerTake = async (id: string,
+    params?: StoreControllerTakeParams, options?: Parameters<typeof customFetch>[1]): Promise<storeControllerTakeResponse> => {
 
-  return customFetch<storeControllerTakeResponse>(getStoreControllerTakeUrl(id),
+  return customFetch<storeControllerTakeResponse>(getStoreControllerTakeUrl(id,params),
   {
     ...options,
     method: 'POST'
@@ -710,9 +827,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof storeControllerTake>>, StoreControllerTakeMutationVariables> = (props) => {
-          const {id} = props ?? {};
+          const {id,params} = props ?? {};
 
-          return  storeControllerTake(id,requestOptions)
+          return  storeControllerTake(id,params,requestOptions)
         }
 
 
@@ -725,7 +842,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type StoreControllerTakeMutationResult = NonNullable<Awaited<ReturnType<typeof storeControllerTake>>>
 
     export type StoreControllerTakeMutationError = unknown
-    export type StoreControllerTakeMutationVariables = {id: string}
+    export type StoreControllerTakeMutationVariables = {id: string;params?: StoreControllerTakeParams}
 
     export const useStoreControllerTake = <TError = unknown,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof storeControllerTake>>, TError,StoreControllerTakeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}

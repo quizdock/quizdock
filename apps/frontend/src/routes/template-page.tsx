@@ -1,9 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { ArrowLeft, CopyPlus, EllipsisVertical, Trash2 } from 'lucide-react';
+import { ArrowLeft, EllipsisVertical, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { LoadFailed, PageLoading } from '@/components/ui/loading';
@@ -13,7 +12,6 @@ import { Popover } from '@/components/ui/popover';
 import { MediaUrlContext, mediaUrl } from '@/lib/media-url';
 import type { StorePreviewDto } from '../api/generated/model';
 import { useMeControllerMe } from '../api/generated/me/me';
-import { getQuizzesControllerListQueryKey } from '../api/generated/quizzes/quizzes';
 import {
   getStoreControllerListQueryKey,
   useStoreControllerPreview,
@@ -24,8 +22,10 @@ import { apiErrorText } from '../api/http';
 import { StoreTermsLine, tagWords } from '@/components/store-terms-line';
 import { useRole } from '../auth/use-role';
 import { getDemo } from '../config';
+import { nativeName } from '../i18n/languages';
 import { templateRoute } from '../router';
 import { QuizStepsPreview } from './quiz-steps-preview';
+import { StoreInstall, useAfterInstall } from './store-install';
 
 /**
  * A shared template, before taking a copy (#39): the quiz preview itself (UI
@@ -70,6 +70,7 @@ function TemplateHeader({ template }: { template: StorePreviewDto }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const take = useStoreControllerTake();
+  const afterInstall = useAfterInstall();
   const withdraw = useStoreControllerWithdraw();
   const { isHost, isManager } = useRole();
   const { data: me } = useMeControllerMe({ query: { staleTime: 60_000, retry: false } });
@@ -79,12 +80,14 @@ function TemplateHeader({ template }: { template: StorePreviewDto }) {
   const canWithdraw =
     !getDemo() && (isManager || (!!me && me.data.subject === template.author.subject));
 
-  const onTake = async () => {
+  const onInstall = async (another: boolean) => {
     setError(null);
     try {
-      const { data: quiz } = await take.mutateAsync({ id: template.id });
-      await queryClient.invalidateQueries({ queryKey: getQuizzesControllerListQueryKey() });
-      await navigate({ to: '/quizzes/$quizId', params: { quizId: quiz.id } });
+      await take.mutateAsync({
+        id: template.id,
+        params: another ? { another: 'true' } : undefined,
+      });
+      await afterInstall();
     } catch (e) {
       setError(apiErrorText(e, t('takeFailed')));
     }
@@ -109,12 +112,13 @@ function TemplateHeader({ template }: { template: StorePreviewDto }) {
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <PageTitle>{template.title}</PageTitle>
-        <div className="flex items-center gap-2">
+        <div className="flex items-start gap-2">
           {isHost ? (
-            <Button type="button" onClick={() => void onTake()} disabled={take.isPending}>
-              <CopyPlus className="size-4" />
-              {t('createFrom')}
-            </Button>
+            <StoreInstall
+              source={`local:${template.id}`}
+              busy={take.isPending}
+              onInstall={(another) => void onInstall(another)}
+            />
           ) : null}
           {canWithdraw ? (
             <Popover
@@ -153,7 +157,7 @@ function TemplateHeader({ template }: { template: StorePreviewDto }) {
       {template.description ? <p className="max-w-prose">{template.description}</p> : null}
       <p className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         <StoreTermsLine quiz={template} className="text-foreground" />
-        <Badge variant="muted">{template.language}</Badge>
+        <span>{nativeName(template.language)}</span>
         <span>{t('questionCount', { count: template.questionCount })}</span>
         {template.slideCount > 0 ? (
           <span>{t('slideCount', { count: template.slideCount })}</span>

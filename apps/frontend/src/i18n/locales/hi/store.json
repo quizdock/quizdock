@@ -26,7 +26,6 @@
   "slideCount_other": "{{count}} स्लाइड",
   "licence": "लाइसेंस {{name}}",
   "takeNeedsHost": "टेम्पलेट से क्विज़ बनाना होस्ट का काम है।",
-  "createFrom": "इससे क्विज़ बनाएँ",
   "unreadable": "यह टेम्पलेट पूरा पढ़ा नहीं जा सकता: इसकी कॉपी अस्वीकार हो जाएगी ({{where}})।",
   "unreadableItem": "आइटम {{n}}",
   "unreadableManifest": "इसका मैनिफ़ेस्ट",

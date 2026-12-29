@@ -12,6 +12,7 @@ import type { SelectionDetailDtoItemsItemUnplayable } from './selectionDetailDto
 export type SelectionDetailDtoItemsItem = {
   quizId: string;
   title: string;
+  language: string;
   /** @nullable */
   coverMediaId: string | null;
   ownerName?: string;

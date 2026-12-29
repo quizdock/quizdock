@@ -26,7 +26,9 @@ describe('TemplatesPage (galerie)', () => {
     renderApp('/templates');
 
     expect(await screen.findByText('Ports du monde')).toBeInTheDocument();
-    expect(screen.getByText('10 questions · Français · #geo')).toBeInTheDocument();
+    expect(screen.getByText('10 questions · #geo')).toBeInTheDocument();
+    // Its language is on its picture.
+    expect(screen.getByTestId('quiz-language')).toHaveTextContent('Français');
     // La carte mène à l'aperçu : c'est là qu'on décide.
     expect(screen.getByRole('link', { name: /Ports du monde/ })).toHaveAttribute(
       'href',
@@ -116,6 +118,21 @@ describe('TemplatesPage (galerie)', () => {
       expect(titles()).toEqual(['Ports du monde']);
       search('Pop culture');
       expect(titles()).toEqual(['Cheeses']);
+    });
+
+    it('tells the shipped quizzes from those of the hosts here', async () => {
+      const [first, ...others] = quizzes;
+      const shipped = { name: 'fchaussin', subject: 'system:samples' };
+      await open([{ ...first, author: shipped }, ...others]);
+      const origin = screen.getByLabelText<HTMLSelectElement>('Origin');
+      expect([...origin.options].map((o) => o.textContent)).toEqual([
+        'All origins',
+        'Built-in · 1',
+        'Local · 2',
+      ]);
+      choose('Origin', 'builtin');
+      expect(titles()).toEqual(['Ports du monde']);
+      expect(screen.getByText('Built-in', { selector: 'span' })).toBeInTheDocument();
     });
 
     it('shows as a list when asked', async () => {
@@ -295,9 +312,44 @@ describe('TemplatesPage (galerie)', () => {
     ]);
     renderApp('/templates');
 
+    expect(await screen.findByRole('button', { name: 'Install' })).toBeInTheDocument();
+    localStorage.clear();
+  });
+
+  it('installs from the card without leaving the store, then opens; one’s own quiz opens at once', async () => {
+    localStorage.setItem('live.localUser', 'Marc');
+    const mine = { ...ENTRY, id: '01ARZ3NDEKTSV4RRFFQ69G5FAW', title: 'Harbours' };
+    const own = { source: `local:${mine.id}`, quizId: 'mine', own: true };
+    let done = false;
+    const fetch = mockApi([
+      { method: 'GET', path: '/me', body: { id: 'u1', displayName: 'Marc', roles: ['host'] } },
+      { method: 'GET', path: '/store', body: [ENTRY, mine] },
+      { method: 'POST', path: `/store/${ENTRY.id}/take`, body: { id: 'copy' } },
+    ]);
+    const answer = fetch.getMockImplementation() as (
+      url: string,
+      init?: RequestInit,
+    ) => Promise<Response>;
+    fetch.mockImplementation((url: string, init?: RequestInit) => {
+      if (String(url).endsWith('/take')) done = true;
+      if (!String(url).endsWith('/store/installed')) return answer(url, init);
+      const copy = { source: `local:${ENTRY.id}`, quizId: 'copy', own: false };
+      return Promise.resolve(
+        new Response(JSON.stringify(done ? [own, copy] : [own]), {
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      );
+    });
+    const { router } = renderApp('/templates');
+    expect(await screen.findByText('Your quiz')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Open' })).toHaveAttribute('href', '/quizzes/mine');
+    fireEvent.click(screen.getByRole('button', { name: 'Install' }));
+    expect(await screen.findByText('In your quizzes')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/templates');
+    expect(screen.queryByRole('button', { name: 'Install' })).toBeNull();
     expect(
-      await screen.findByRole('button', { name: /Create a quiz\s+from this/ }),
-    ).toBeInTheDocument();
+      screen.getAllByRole('link', { name: 'Open' }).map((link) => link.getAttribute('href')),
+    ).toEqual(expect.arrayContaining(['/quizzes/copy', '/quizzes/mine']));
     localStorage.clear();
   });
 
@@ -429,9 +481,37 @@ describe('TemplatePage (aperçu)', () => {
       screen.getByRole('heading', { name: 'Quel est le plus grand port d’Europe ?' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Rotterdam')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Create a quiz\s+from this/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Install' })).toBeInTheDocument();
     // Not Alice's template, not an admin: nothing to withdraw.
     expect(screen.queryByRole('button', { name: 'More actions' })).toBeNull();
+    localStorage.clear();
+    vi.unstubAllGlobals();
+  });
+
+  it('already installed: opens the copy, and makes another on request', async () => {
+    localStorage.setItem('live.localUser', 'Marc');
+    const fetch = mockApi([
+      { method: 'GET', path: '/me', body: HOST },
+      { method: 'GET', path: `/store/${ENTRY.id}`, body: PREVIEW },
+      {
+        method: 'GET',
+        path: '/store/installed',
+        body: [{ source: `local:${ENTRY.id}`, quizId: 'copy', own: false }],
+      },
+      { method: 'POST', path: /\/take\?another=true$/, body: { id: 'copy-2' } },
+    ]);
+    renderApp(`/templates/${ENTRY.id}`);
+    expect(await screen.findByRole('link', { name: 'Open' })).toHaveAttribute(
+      'href',
+      '/quizzes/copy',
+    );
+    expect(screen.getByText('Français')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Another copy' }));
+    await vi.waitFor(() =>
+      expect(fetch.mock.calls.map(([url]) => String(url))).toContainEqual(
+        expect.stringMatching(/\/take\?another=true$/),
+      ),
+    );
     localStorage.clear();
     vi.unstubAllGlobals();
   });

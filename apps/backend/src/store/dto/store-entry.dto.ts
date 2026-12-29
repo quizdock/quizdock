@@ -64,6 +64,25 @@ export const storeEntrySchema = z.object({
 
 export class StoreEntryDto extends createZodDto(storeEntrySchema) {}
 
+const installedQuizSchema = z.object({
+  /** The store's quiz: `local:<id>`, or `community:<key>`. */
+  source: z.string(),
+  /** The caller's quiz: the last copy they installed of it, or the one they published. */
+  quizId: z.string(),
+  /** Whether it is the very quiz they published. */
+  own: z.boolean(),
+});
+export type InstalledQuiz = z.infer<typeof installedQuizSchema>;
+export class InstalledQuizDto extends createZodDto(installedQuizSchema) {}
+
+/** `POST /store/:id/take`. */
+export class TakeTemplateQueryDto extends createZodDto(
+  z.object({
+    /** A new copy beside the one already installed. */
+    another: z.enum(['true']).optional(),
+  }),
+) {}
+
 /** `GET /store/of/:quizId`: where one's own quiz stands in the local store. */
 export class StorePlaceDto extends createZodDto(
   z.object({

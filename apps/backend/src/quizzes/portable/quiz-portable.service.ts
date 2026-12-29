@@ -138,6 +138,10 @@ export class QuizPortableService {
       seeding?: boolean;
       /** From the store: finished by its author, there is nothing to publish again. */
       ready?: boolean;
+      /** The store's quiz it is (`Quiz.storeSource`): kept on the copy, for its owner's store alone. */
+      storeSource?: string;
+      /** A new copy, even beside one left as it was. */
+      another?: boolean;
     } = {},
   ): Promise<
     Quiz & { importReport?: KahootImportReport | QtiImportReport; importWarnings?: string[] }
@@ -145,9 +149,15 @@ export class QuizPortableService {
     if (!file) throw new BadRequestException('import.file_missing');
     // The same file again: the copy its owner already has, unless they changed it since.
     const sha256 = createHash('sha256').update(file.buffer).digest('hex');
-    if (!options.seeding) {
+    if (!options.seeding && !options.another) {
       const already = await this.untouchedImport(ownerId, sha256);
-      if (already) return already;
+      if (already && !options.storeSource) return already;
+      // Imported by hand, or before the store kept what it installs: it knows it from now on.
+      if (already)
+        return this.prisma.quiz.update({
+          where: { id: already.id },
+          data: { storeSource: options.storeSource, updatedAt: already.updatedAt },
+        });
     }
     const kahoot = kahootSpreadsheet(file.buffer, file.originalname);
     const qti = kahoot
@@ -303,6 +313,7 @@ export class QuizPortableService {
     // What it is now is what the file made it: kept to tell an untouched copy later.
     const data = {
       ...(ready ? { status: QuizStatus.ready } : {}),
+      ...(options.storeSource ? { storeSource: options.storeSource } : {}),
       ...(options.seeding
         ? {}
         : { importSha256: sha256, importFingerprint: await this.fingerprint(result.id) }),

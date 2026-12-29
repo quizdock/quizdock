@@ -1,10 +1,8 @@
 import { StoreTermsLine, tagWords } from '@/components/store-terms-line';
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from '@tanstack/react-router';
-import { useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Download, Globe } from 'lucide-react';
+import { Link } from '@tanstack/react-router';
+import { ArrowLeft, Globe } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
 import { LoadFailed, PageLoading } from '@/components/ui/loading';
 import { Notice } from '@/components/ui/notice';
 import { PageTitle } from '@/components/ui/page-title';
@@ -13,13 +11,14 @@ import {
   useCommunityControllerPreview,
   useCommunityControllerTake,
 } from '../api/generated/community-store/community-store';
-import { getQuizzesControllerListQueryKey } from '../api/generated/quizzes/quizzes';
 import { apiErrorText, getAuthHeaders } from '../api/http';
 import { useRole } from '../auth/use-role';
+import { nativeName } from '../i18n/languages';
 import { communityPreviewRoute } from '../router';
 import type { CommunityPreviewDto } from '../api/generated/model';
 import { QuizStepsPreview } from './quiz-steps-preview';
 import { DownloadBar, originOf } from './community-origin';
+import { StoreInstall, useAfterInstall } from './store-install';
 import { formatBytes } from '@/lib/format';
 
 export function CommunityPreviewPage() {
@@ -36,8 +35,7 @@ export function CommunityPreviewPage() {
 
 function CommunityPreview({ entry }: { entry: CommunityPreviewDto }) {
   const { t, i18n } = useTranslation('store');
-  const navigate = useNavigate();
-  const client = useQueryClient();
+  const afterInstall = useAfterInstall();
   const take = useCommunityControllerTake();
   // Binary reads need the local user's header too: an img/video src cannot add it.
   // Blob URLs let the existing quiz preview render images, Markdown and sound in
@@ -84,11 +82,10 @@ function CommunityPreview({ entry }: { entry: CommunityPreviewDto }) {
       urls.forEach((url) => URL.revokeObjectURL(url));
     };
   }, [entry.media]);
-  const create = async () => {
+  const install = async (another: boolean) => {
     try {
-      const { data } = await take.mutateAsync({ data: { key: entry.key } });
-      await client.invalidateQueries({ queryKey: getQuizzesControllerListQueryKey() });
-      await navigate({ to: '/quizzes/$quizId', params: { quizId: data.id } });
+      await take.mutateAsync({ data: { key: entry.key, another } });
+      await afterInstall();
     } catch {
       /* The error remains next to the action. */
     }
@@ -103,16 +100,14 @@ function CommunityPreview({ entry }: { entry: CommunityPreviewDto }) {
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <PageTitle>{entry.title}</PageTitle>
-        {take.isPending ? (
-          <span className="w-72 max-w-full">
-            <DownloadBar label={t('downloading', { size, origin: from.label })} />
-          </span>
-        ) : (
-          <Button onClick={() => void create()} disabled={!!entry.invalid}>
-            <Download className="size-4" />
-            {t('downloadCopy', { size })}
-          </Button>
-        )}
+        <StoreInstall
+          source={`community:${entry.key}`}
+          size={size}
+          busy={take.isPending}
+          disabled={!!entry.invalid}
+          waiting={<DownloadBar label={t('downloading', { size, origin: from.label })} />}
+          onInstall={(another) => void install(another)}
+        />
       </div>
       <p className="text-muted-foreground flex flex-wrap items-center gap-x-2 text-sm">
         <span className="bg-card text-foreground inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold">
@@ -120,6 +115,7 @@ function CommunityPreview({ entry }: { entry: CommunityPreviewDto }) {
           {from.label}
         </span>
         <StoreTermsLine quiz={entry} className="text-foreground" />
+        <span>{nativeName(entry.language)}</span>
         <span>
           {from.repository ?? entry.author} · {t('licence', { name: entry.license })}
         </span>

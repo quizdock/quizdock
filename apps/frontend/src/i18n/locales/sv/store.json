@@ -10,15 +10,8 @@
   "introCommunity": "Quiz som värdarna här och andra författare i gemenskapsbutiken har erbjudit. När du hämtar ett får du en fristående kopia bland dina quiz som du kan ändra som du vill.",
   "origin": {
     "label": "Ursprung",
-    "all_one": "Alla · {{count}}",
-    "all_other": "Alla · {{count}}",
-    "local_one": "Lokala · {{count}}",
-    "local_other": "Lokala · {{count}}",
-    "community_one": "Gemenskap · {{count}}",
-    "community_other": "Gemenskap · {{count}}",
     "here": "Lokalt"
   },
-  "downloadCopy": "Hämta en kopia · {{size}}",
   "downloading": "Från {{origin}}: hämtar {{size}}…",
   "downloadFailed": "Quizet kunde inte hämtas. Försök igen senare.",
   "tryAgain": "Försök igen",
@@ -41,7 +34,6 @@
   "slideCount_other": "{{count}} presentationsbilder",
   "licence": "Licens {{name}}",
   "takeNeedsHost": "Att skapa ett quiz från butiken är en värdåtgärd.",
-  "createFrom": "Skapa ett quiz från det här",
   "unreadable": "Hela quizet kan inte läsas. En kopia skulle nekas ({{where}}).",
   "unreadableItem": "objekt {{n}}",
   "unreadableManifest": "dess manifest",

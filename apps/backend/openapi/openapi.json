@@ -2471,6 +2471,30 @@
         ]
       }
     },
+    "/api/v1/store/installed": {
+      "get": {
+        "operationId": "StoreController_installed",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InstalledQuizDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "store"
+        ]
+      }
+    },
     "/api/v1/store/{id}": {
       "get": {
         "operationId": "StoreController_preview",
@@ -2563,6 +2587,17 @@
             "in": "path",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "another",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true"
+              ]
             }
           }
         ],
@@ -9559,6 +9594,9 @@
                 "quizId": {
                   "type": "string"
                 },
+                "language": {
+                  "type": "string"
+                },
                 "coverMediaId": {
                   "type": "string",
                   "nullable": true
@@ -9566,6 +9604,7 @@
               },
               "required": [
                 "quizId",
+                "language",
                 "coverMediaId"
               ]
             }
@@ -9651,6 +9690,9 @@
                 "quizId": {
                   "type": "string"
                 },
+                "language": {
+                  "type": "string"
+                },
                 "coverMediaId": {
                   "type": "string",
                   "nullable": true
@@ -9658,6 +9700,7 @@
               },
               "required": [
                 "quizId",
+                "language",
                 "coverMediaId"
               ]
             }
@@ -9677,6 +9720,9 @@
                   "type": "string"
                 },
                 "title": {
+                  "type": "string"
+                },
+                "language": {
                   "type": "string"
                 },
                 "coverMediaId": {
@@ -9723,6 +9769,7 @@
               "required": [
                 "quizId",
                 "title",
+                "language",
                 "coverMediaId",
                 "status",
                 "questionCount",
@@ -10172,6 +10219,25 @@
         "required": [
           "entryId",
           "changed"
+        ]
+      },
+      "InstalledQuizDto": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "quizId": {
+            "type": "string"
+          },
+          "own": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "source",
+          "quizId",
+          "own"
         ]
       },
       "StorePreviewDto": {
@@ -13094,6 +13160,9 @@
           "key": {
             "type": "string",
             "pattern": "^[a-f0-9]{64}$"
+          },
+          "another": {
+            "type": "boolean"
           }
         },
         "required": [

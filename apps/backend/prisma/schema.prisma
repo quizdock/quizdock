@@ -264,6 +264,9 @@ model Quiz {
   /// What the quiz was right after that import: while it still is, importing the same file
   /// again opens this quiz instead of making a second one.
   importFingerprint  String?     @map("import_fingerprint") @db.Char(64)
+  /// The store's quiz this one was installed from (`local:<id>`, `community:<key>`), for the store to say
+  /// "Open" to its owner alone: never shown, never in a bundle. Null for any other quiz.
+  storeSource        String?     @map("store_source")
   createdAt          DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt          DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
   archivedAt         DateTime?   @map("archived_at") @db.Timestamptz(6)

@@ -30,6 +30,7 @@ const item = (quizId: string, title: string, over: Record<string, unknown> = {})
   quizId,
   title,
   coverMediaId: null,
+  language: 'fr',
   status: 'ready',
   questionCount: 4,
   mode: 'manual',

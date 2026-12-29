@@ -81,6 +81,7 @@ export function PlayAlonePage() {
                   {t('landing.play.kicker')}
                 </span>
                 <SoloCover
+                  language={quiz.language}
                   coverMediaId={quiz.coverMediaId}
                   className="aspect-video w-full rounded-md"
                 />
