@@ -266,5 +266,6 @@
   "newQuizFromTemplate": "Depuis le store…",
   "newQuizImport": "Importer un fichier…",
   "duration": "≈ {{n}} min",
-  "durationHint": "Durée estimée en mode auto"
+  "durationHint": "Durée estimée en mode auto",
+  "markReady": "Marquer comme prêt"
 }
