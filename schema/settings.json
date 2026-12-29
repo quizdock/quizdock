@@ -385,7 +385,7 @@
           "key": "PUBLICATION_MAX_MB",
           "default": "`20`",
           "level": "C3",
-          "description": "Largest bundle the editor's *Export for publication* allows, in MB: the limit of the community store, kept under GitHub's 25 MB web-upload limit. An organisation running its own store may set another.",
+          "description": "Largest bundle the *Publish* window accepts for the community store, in MB: that store's limit, kept under GitHub's 25 MB web-upload limit. An organisation running its own store may set another.",
           "accepts": "1 to 100 (MB)",
           "applies": "live",
           "administration": true

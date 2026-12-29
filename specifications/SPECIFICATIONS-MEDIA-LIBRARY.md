@@ -181,7 +181,7 @@ only by the administrator's choice.
 To settle before any code: the API's terms and quotas (anonymous use, a registered application, what a
 self-hosted instance may do) read in its documentation; which hosts the files come from, since results point to
 their original sources; the licences offered by default (non-commercial and no-derivatives ones are a question
-for a quiz offered to the store); whether the thumbnails are proxied or loaded by the author's browser.
+for a quiz published on a store); whether the thumbnails are proxied or loaded by the author's browser.
 
 The MCP connector builds on this search to attach media
 ([SPECIFICATIONS-MCP.md §6](./SPECIFICATIONS-MCP.md)).
