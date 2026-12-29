@@ -76,10 +76,12 @@ describe('DashboardPage', () => {
     ]);
     renderApp('/quizzes');
     await screen.findByText('Histoire');
-    expect(screen.getAllByRole('button', { name: 'Results' })).toHaveLength(1);
+    const results = screen.getAllByRole('link', { name: 'Results' });
+    expect(results).toHaveLength(1);
+    expect(results[0]).toHaveAttribute('href', '/quizzes/q1/history');
   });
 
-  it('a quiz another host shares: a lock, read-only, and « Créer un quiz à partir de ceci »', async () => {
+  it('a quiz another host shares: a lock, read-only, and its copy', async () => {
     const fetchMock = mockApi([
       {
         method: 'POST',
@@ -100,6 +102,7 @@ describe('DashboardPage', () => {
             id: 'shared',
             title: 'Shared',
             status: 'ready',
+            questionCount: 3,
             editable: false,
             shared: true,
             ownerName: 'Alice',
@@ -111,10 +114,9 @@ describe('DashboardPage', () => {
     renderApp('/quizzes');
     expect(await screen.findByText('Shared')).toBeInTheDocument();
     expect(screen.getByLabelText('Read-only: shared by another host')).toBeInTheDocument();
-    // Nothing of an owner's: no editing, no presenting.
-    expect(screen.queryByRole('button', { name: /Edit/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: /Present/ })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Create a quiz\s+from this/ }));
+    // Nothing of an owner's: no editing.
+    expect(screen.queryByRole('link', { name: 'Edit' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Create a quiz from this' }));
     await waitFor(() =>
       expect(
         fetchMock.mock.calls.some(
@@ -145,10 +147,11 @@ describe('DashboardPage', () => {
     ]);
     everyone();
     renderApp('/quizzes');
-    const present = await screen.findByRole('button', {
-      name: /Present\s+without keeping results/,
-    });
-    const copy = screen.getByRole('button', { name: /Create a quiz\s+from this/ });
+    const present = await screen.findByRole('button', { name: 'Present' });
+    // Said before the launch (SPECIFICATIONS-SHARED-PLAY §3): among the facts, and on the button.
+    expect(screen.getByText('· results not kept')).toBeInTheDocument();
+    expect(present).toHaveAttribute('title', 'Present without keeping results');
+    const copy = screen.getByRole('button', { name: 'Create a quiz from this' });
     // Both in view, the main one last, where a card always has it.
     expect(copy.compareDocumentPosition(present) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
@@ -166,7 +169,7 @@ describe('DashboardPage', () => {
       { method: 'PATCH', path: '/quizzes/r1/status', body: quiz({ id: 'r1', status: 'archived' }) },
       { method: 'DELETE', path: '/quizzes/d1', body: {} },
     ]);
-    const { router } = renderApp('/quizzes');
+    renderApp('/quizzes');
 
     // The title's link is the card's.
     expect(await screen.findByRole('link', { name: 'Draft' })).toHaveAttribute(
@@ -174,7 +177,11 @@ describe('DashboardPage', () => {
       '/quizzes/d1',
     );
     expect(screen.getByRole('button', { name: /Present/ })).toBeInTheDocument();
-    const publish = screen.getByRole('button', { name: /Mark as ready/ });
+    // A draft is gone on with; marking it as ready is its editor's, which lists what is missing.
+    expect(screen.queryByRole('button', { name: /Mark as ready/ })).toBeNull();
+    expect(
+      screen.getAllByRole('link', { name: 'Edit' }).map((a) => a.getAttribute('href')),
+    ).toEqual(expect.arrayContaining(['/quizzes/d1', '/quizzes/r1']));
 
     // Archive, from the ready one's ⋮: it asks first.
     fireEvent.click(screen.getByRole('button', { name: 'Actions for “Ready”' }));
@@ -202,10 +209,30 @@ describe('DashboardPage', () => {
         true,
       ),
     );
+  });
 
-    // Publishing a draft happens in its editor (which lists what is missing, if anything).
-    fireEvent.click(publish);
-    await waitFor(() => expect(router.state.location.pathname).toBe('/quizzes/d1'));
+  it('an archived quiz is restored from its card, and no longer from its ⋮', async () => {
+    const fetchMock = mockApi([
+      {
+        method: 'GET',
+        path: '/quizzes',
+        body: [quiz({ id: 'a1', title: 'Old', status: 'archived' })],
+      },
+      { method: 'PATCH', path: '/quizzes/a1/status', body: quiz({ id: 'a1' }) },
+    ]);
+    sessionStorage.setItem('quizdock.quizzes.filter.statuses', JSON.stringify(['archived']));
+    renderApp('/quizzes');
+    const restore = await screen.findByRole('button', { name: 'Restore' });
+    fireEvent.click(screen.getByRole('button', { name: 'Actions for “Old”' }));
+    expect(screen.getAllByRole('button', { name: 'Restore' })).toHaveLength(1);
+    fireEvent.click(restore);
+    await waitFor(() =>
+      expect(
+        fetchMock.mock.calls.some(
+          ([url, o]) => String(url).endsWith('/a1/status') && String(o?.body).includes('draft'),
+        ),
+      ).toBe(true),
+    );
   });
 
   it('filters by owner: me first and by default, then the others, then everyone', async () => {
@@ -535,7 +562,16 @@ describe('DashboardPage', () => {
       {
         method: 'GET',
         path: '/quizzes',
-        body: [quiz({ id: 'shared', title: 'Shared', editable: false, shared: true })],
+        body: [
+          quiz({
+            id: 'shared',
+            title: 'Shared',
+            status: 'ready',
+            questionCount: 3,
+            editable: false,
+            shared: true,
+          }),
+        ],
       },
     ]);
     everyone();
@@ -544,7 +580,7 @@ describe('DashboardPage', () => {
     fireEvent.click((await screen.findAllByRole('button', { name: /New quiz/ }))[0]);
     fireEvent.click(await screen.findByRole('button', { name: 'Blank quiz' }));
     expect(await screen.findByRole('alert')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Create a quiz\s+from this/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Create a quiz from this' }));
     await waitFor(() => expect(screen.getAllByRole('alert')).toHaveLength(2));
   });
 });

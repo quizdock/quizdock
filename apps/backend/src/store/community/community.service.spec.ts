@@ -353,7 +353,11 @@ describe('CommunityService', () => {
         buffer: archive,
         mimetype: 'application/zip',
       },
-      { ready: true, storeSource: `community:${entry.key}`, another: false },
+      {
+        ready: true,
+        store: { source: `community:${entry.key}`, version: entry.version },
+        another: false,
+      },
     );
     expect(await service.preview(entry.key)).toMatchObject({
       title: 'Ports',
@@ -454,7 +458,11 @@ describe('CommunityService', () => {
           buffer: c.bytes,
           mimetype: 'application/zip',
         },
-        { ready: true, storeSource: `community:${entry.key}`, another: false },
+        {
+          ready: true,
+          store: { source: `community:${entry.key}`, version: entry.version },
+          another: false,
+        },
       );
     });
 

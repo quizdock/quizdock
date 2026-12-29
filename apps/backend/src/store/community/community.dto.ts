@@ -19,6 +19,8 @@ export const communityEntrySchema = z.object({
   reportUrl: z.string().nullable(),
   updatedAt: z.string().nullable(),
   size: z.number().int(),
+  /** Which version of the quiz this is: another one once its author publishes again. */
+  version: z.string(),
   /** Whether its author published a picture of it, served by `…/picture`. */
   picture: z.boolean(),
 });

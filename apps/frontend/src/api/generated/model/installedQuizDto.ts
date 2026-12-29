@@ -10,4 +10,6 @@ export interface InstalledQuizDto {
   source: string;
   quizId: string;
   own: boolean;
+  /** @nullable */
+  version: string | null;
 }

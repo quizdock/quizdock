@@ -62,7 +62,10 @@ export class QuizzesService {
   > {
     const manager = isManager(user.roles);
     const rows = await this.prisma.quiz.findMany({
-      where: manager ? {} : readableBy(user.id),
+      // Another host's draft waits for its owner to say it is ready; its link still opens it.
+      where: manager
+        ? {}
+        : { OR: [{ ownerId: user.id }, { shared: true, status: QuizStatus.ready }] },
       orderBy: { createdAt: 'desc' },
       include: {
         owner: { select: { displayName: true } },

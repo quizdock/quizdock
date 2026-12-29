@@ -430,7 +430,7 @@ describe('EditorPage', () => {
       await waitFor(() => expect(router.state.location.pathname).toBe('/session/482913/console'));
     });
 
-    it('offers no presenting while it is a draft', async () => {
+    it('offers neither presenting nor copying while it is a draft', async () => {
       mockApi([
         {
           method: 'GET',
@@ -440,9 +440,8 @@ describe('EditorPage', () => {
         { method: 'GET', path: '/me', body: { id: 'h', displayName: 'H', roles: ['host'] } },
       ]);
       renderApp('/quizzes/q1');
-      expect(
-        await screen.findByRole('button', { name: /Create a quiz\s+from this/ }),
-      ).toBeInTheDocument();
+      expect(await screen.findByText('Preview')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Create a quiz\s+from this/ })).toBeNull();
       expect(screen.queryByRole('button', { name: /Present\s+without keeping/ })).toBeNull();
     });
   });

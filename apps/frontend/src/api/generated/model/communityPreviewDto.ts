@@ -47,6 +47,7 @@ export interface CommunityPreviewDto {
      * @maximum 9007199254740991
      */
   size: number;
+  version: string;
   picture: boolean;
   questions: CommunityPreviewDtoQuestionsItem[];
   slides: CommunityPreviewDtoSlidesItem[];

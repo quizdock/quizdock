@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ListActions, MAIN_ACTION_LINE } from '@/components/list-actions';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Notice } from '@/components/ui/notice';
@@ -39,11 +40,7 @@ import { useStoredChoice } from '@/lib/use-stored-choice';
 import { useStoredView } from '@/lib/use-stored-view';
 import { cn } from '@/lib/utils';
 import { VariablesContext } from '@/lib/variables';
-import type {
-  CommunityCatalogueDtoEntriesItem,
-  InstalledQuizDto,
-  StoreEntryDto,
-} from '../api/generated/model';
+import type { CommunityCatalogueDtoEntriesItem, StoreEntryDto } from '../api/generated/model';
 import { useStoreControllerList, useStoreControllerTake } from '../api/generated/store/store';
 import {
   useCommunityControllerList,
@@ -69,9 +66,12 @@ import {
 import {
   InstallLabel,
   OpenInstalled,
+  type Standing,
+  standingOf,
   type StoreSource,
   useAfterInstall,
   useInstalled,
+  useUpdateInstalled,
 } from './store-install';
 
 const PAGE_SIZE = 20;
@@ -128,7 +128,13 @@ export function TemplatesPage() {
   const [taking, setTaking] = useState<string | null>(null);
   const [failed, setFailed] = useState<Record<string, string>>({});
 
-  const onTake = async (item: Item) => {
+  const update = useUpdateInstalled();
+  const copy = (item: Item, another: boolean) =>
+    item.kind === 'local'
+      ? take.mutateAsync({ id: item.entry.id, params: another ? { another: 'true' } : undefined })
+      : download.mutateAsync({ data: { key: item.entry.key, another } });
+  /** Installs a quiz, or brings the copy already there to the store's version. */
+  const onTake = async (item: Item, { installed: mine, newer }: Standing) => {
     setTaking(item.key);
     setFailed((all) => {
       const rest = { ...all };
@@ -136,11 +142,15 @@ export function TemplatesPage() {
       return rest;
     });
     try {
-      if (item.kind === 'local') await take.mutateAsync({ id: item.entry.id });
-      else await download.mutateAsync({ data: { key: item.entry.key } });
+      if (mine && newer) await update.run(mine.quizId, () => copy(item, true));
+      else await copy(item, false);
       await afterInstall();
     } catch (e) {
-      const fallback = item.kind === 'local' ? t('takeFailed') : t('downloadFailed');
+      const fallback = newer
+        ? t('updateFailed')
+        : item.kind === 'local'
+          ? t('takeFailed')
+          : t('downloadFailed');
       setFailed((all) => ({ ...all, [item.key]: apiErrorText(e, fallback) }));
     } finally {
       setTaking(null);
@@ -283,6 +293,7 @@ export function TemplatesPage() {
   return (
     <section className="flex flex-col gap-6">
       <QuizzesHeader />
+      {update.dialog}
       <header className="flex flex-col gap-1">
         <p className="text-muted-foreground max-w-prose text-sm">
           {community ? t('introCommunity') : t('intro')}
@@ -471,14 +482,19 @@ export function TemplatesPage() {
               </span>
             </span>
           );
+          const standing = standingOf(
+            installed(item.key),
+            item.kind === 'local' ? String(item.entry.revision) : item.entry.version,
+          );
           const action = isHost ? (
             <TakeAction
-              installed={installed(item.key)}
+              standing={standing}
+              grid={view === 'grid'}
               busy={taking === item.key}
               disabled={taking !== null}
               error={failed[item.key] ?? null}
               downloading={isLocal ? null : t('downloading', { size, origin: from!.label })}
-              onTake={() => void onTake(item)}
+              onTake={() => void onTake(item, standing)}
             />
           ) : null;
           const picture = isLocal ? (
@@ -535,19 +551,20 @@ export function TemplatesPage() {
 }
 
 /**
- * A card's action: install, or open the quiz already there; while the copy is made, a wait
+ * A card's action: install, open the quiz already there, or bring it to a new version; while the copy is made, a wait
  * the server cannot measure (a bar that slides, for a download); after a failure, why, and again.
  */
 function TakeAction({
-  installed,
+  grid,
+  standing: { installed, newer },
   busy,
   disabled,
   error,
   downloading,
   onTake,
 }: {
-  /** The host's own quiz of it, when they have one. */
-  installed?: InstalledQuizDto;
+  grid: boolean;
+  standing: Standing;
   busy: boolean;
   disabled: boolean;
   error: string | null;
@@ -557,14 +574,20 @@ function TakeAction({
 }) {
   const { t } = useTranslation('store');
   if (busy && downloading) return <DownloadBar label={downloading} />;
-  if (installed) {
+  const wide = grid ? undefined : MAIN_ACTION_LINE;
+  if (installed && !newer) {
     return (
-      <span className="relative z-10 flex items-center justify-between gap-3">
-        <span role="status" className="text-muted-foreground text-sm">
-          {t(installed.own ? 'own' : 'installed')}
-        </span>
-        <OpenInstalled quizId={installed.quizId} />
-      </span>
+      <ListActions
+        grid={grid}
+        others={
+          <span role="status" className="text-muted-foreground text-sm">
+            {t(installed.own ? 'own' : 'installed')}
+          </span>
+        }
+        main={
+          <OpenInstalled quizId={installed.quizId} variant="outline" size="sm" className={wide} />
+        }
+      />
     );
   }
   if (error) {
@@ -580,11 +603,17 @@ function TakeAction({
     );
   }
   return (
-    <span className="relative z-10 flex items-center justify-end gap-2">
-      <Button type="button" size="sm" disabled={disabled} onClick={onTake}>
-        <InstallLabel busy={busy} />
-      </Button>
-    </span>
+    <ListActions
+      grid={grid}
+      others={
+        newer ? <span className="text-muted-foreground text-sm">{t('newVersion')}</span> : undefined
+      }
+      main={
+        <Button type="button" size="sm" className={wide} disabled={disabled} onClick={onTake}>
+          <InstallLabel busy={busy} newer={newer} />
+        </Button>
+      }
+    />
   );
 }
 

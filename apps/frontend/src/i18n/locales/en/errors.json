@@ -200,7 +200,8 @@
     "not_yours": "Only its author, or an administrator, can withdraw a quiz from the store.",
     "invalid_id": "Invalid store entry identifier.",
     "index_unreadable": "The store index cannot be read; ask your administrator.",
-    "details_required": "Choose the category, the audience and the difficulty before publishing on the store."
+    "details_required": "Choose the category, the audience and the difficulty before publishing on the store.",
+    "copy_changed": "You changed this quiz: the new version does not take its place."
   },
   "publication": {
     "slug_invalid": "The short name must be lowercase letters, digits and dashes.",

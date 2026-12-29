@@ -16,6 +16,16 @@
   "installed": "In your quizzes",
   "own": "Your quiz",
   "anotherCopy": "Another copy",
+  "update": "Update",
+  "updating": "Updating…",
+  "newVersion": "New version",
+  "updateNote": "The new version takes the place of yours; its results stay.",
+  "updateFailed": "Could not update this quiz. It is as it was.",
+  "changed": {
+    "title": "You changed your copy",
+    "description": "Yours stays as it is. The new version is installed beside it, as another quiz.",
+    "confirm": "Install beside"
+  },
   "copyNote": "A copy of your own, to change as you please.",
   "copyNoteSized": "{{size}} · A copy of your own, to change as you please.",
   "downloading": "From {{origin}}: downloading {{size}}…",

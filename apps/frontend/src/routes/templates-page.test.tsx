@@ -353,6 +353,63 @@ describe('TemplatesPage (galerie)', () => {
     localStorage.clear();
   });
 
+  describe('a new version of an installed quiz', () => {
+    const open = (status: number) => {
+      localStorage.setItem('live.localUser', 'Marc');
+      const fetch = mockApi([
+        { method: 'GET', path: '/me', body: { id: 'u1', displayName: 'Marc', roles: ['host'] } },
+        {
+          method: 'GET',
+          path: '/store/installed',
+          body: [{ source: `local:${ENTRY.id}`, quizId: 'copy', own: false, version: '1' }],
+        },
+        { method: 'GET', path: '/store', body: [ENTRY] },
+        {
+          method: 'POST',
+          path: '/store/installed/copy/update',
+          status,
+          body: status === 409 ? { code: 'store.copy_changed' } : { id: 'copy' },
+        },
+        { method: 'POST', path: /\/take\?another=true$/, body: { id: 'copy-2' } },
+      ]);
+      renderApp('/templates');
+      const posts = () =>
+        fetch.mock.calls.filter(([, o]) => o?.method === 'POST').map(([url]) => String(url));
+      return posts;
+    };
+    afterEach(() => localStorage.clear());
+
+    it('takes the place of the copy', async () => {
+      const posts = open(201);
+      expect(await screen.findByText('New version')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Update' }));
+      await vi.waitFor(() => expect(posts()).toHaveLength(1));
+      expect(posts()[0]).toMatch(/\/store\/installed\/copy\/update$/);
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('a copy its host changed stays as it is: asked first, then another beside it', async () => {
+      const posts = open(409);
+      fireEvent.click(await screen.findByRole('button', { name: 'Update' }));
+      const ask = await screen.findByRole('dialog', { name: 'You changed your copy' });
+      expect(posts()).toHaveLength(1);
+      fireEvent.click(within(ask).getByRole('button', { name: 'Install beside' }));
+      await vi.waitFor(() => expect(posts()).toHaveLength(2));
+      expect(posts()[1]).toMatch(/\/take\?another=true$/);
+      expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    it('given up, installs nothing', async () => {
+      const posts = open(409);
+      fireEvent.click(await screen.findByRole('button', { name: 'Update' }));
+      const ask = await screen.findByRole('dialog', { name: 'You changed your copy' });
+      fireEvent.click(within(ask).getByRole('button', { name: 'Cancel' }));
+      await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      expect(await screen.findByRole('button', { name: 'Update' })).toBeEnabled();
+      expect(posts()).toHaveLength(1);
+    });
+  });
+
   it('dit quand rien n’a encore été proposé', async () => {
     localStorage.setItem('live.localUser', 'Marc');
     mockApi([{ method: 'GET', path: '/store', body: [] }]);

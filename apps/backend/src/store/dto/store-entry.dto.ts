@@ -71,6 +71,11 @@ const installedQuizSchema = z.object({
   quizId: z.string(),
   /** Whether it is the very quiz they published. */
   own: z.boolean(),
+  /**
+   * The version it was installed at, to compare with the one the store holds: a community quiz's
+   * `version`, a local one's `revision`. Null when not known, or for one's own quiz.
+   */
+  version: z.string().nullable(),
 });
 export type InstalledQuiz = z.infer<typeof installedQuizSchema>;
 export class InstalledQuizDto extends createZodDto(installedQuizSchema) {}
