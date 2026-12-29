@@ -125,6 +125,7 @@ services:
       LOBBY_LISTING: ${LOBBY_LISTING:-unlisted}
       # The home page lists the quizzes their hosts offer to play alone.
       SOLO_LISTING: ${SOLO_LISTING:-listed}
+      SOLO_SAMPLES: ${SOLO_SAMPLES:-listed}
     depends_on:
       postgres:
         condition: service_healthy

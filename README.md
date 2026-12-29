@@ -209,7 +209,7 @@ administration. [Administration](https://quizdock.github.io/docs/admin/overview/
 - **Players without an account** — where everyone signs in, a host can still open a game to the PIN and a nickname alone, for visitors or trainees who have no account; chosen at each launch, or once and for all in *My account*.
 - **Open lobbies on the home page** — on a private instance (`LOBBY_LISTING=listed`), the lobbies open to newcomers are listed under the PIN field, joined in one click; a host takes theirs off the list at any time.
 - **Default lobby settings** — a host keeps the settings their next lobbies open with: on site or remote, display names, language, transitions; from a lobby, or in *My account*.
-- **Play alone** — a host plays any of their quizzes alone from the dashboard, at the auto pace, with nothing kept; the quizzes a host offers are listed on the home page for visitors to play alone too (`SOLO_LISTING=unlisted` turns it off).
+- **Play alone** — a host plays any of their quizzes alone from the dashboard, at the auto pace, with nothing kept; the quizzes a host offers are listed on the home page for visitors to play alone too (`SOLO_LISTING=unlisted` turns it off), with the sample quizzes on a new installation (`SOLO_SAMPLES`).
 - **Keep the lobby to itself** — close the game to newcomers once everyone is in (or during play), remove a player, and guessing PINs is slowed down.
 - **Invitation address** — the QR code and join link point where participants can actually reach the instance (public URL, LAN IP, or any address), chosen from the console.
 - **Player feedback** — players rate the quiz (stars + optional comment) at the end; hosts see the distribution and browse the reviews. Can be switched off per quiz.

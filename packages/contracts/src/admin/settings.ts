@@ -417,6 +417,18 @@ export const SETTINGS = {
     applies: 'live',
     overridable: true,
   }),
+  SOLO_SAMPLES: define({
+    key: 'SOLO_SAMPLES',
+    description:
+      'Whether the sample quizzes shipped with QuizDock are among the quizzes to play alone on the home page, while `SOLO_LISTING=listed`: `listed`, the default of a new installation. An installation that was there before this setting starts with `unlisted`, set in the administration. They belong to no host, follow each release, and are never in *My quizzes*.',
+    category: 'access',
+    criticality: 'C3',
+    schema: oneOf(['unlisted', 'listed'] as const, (raw) => raw.trim().toLowerCase()),
+    accepts: '`unlisted` · `listed`',
+    default: 'listed' as 'unlisted' | 'listed',
+    applies: 'live',
+    overridable: true,
+  }),
   OIDC_ISSUER: define({
     key: 'OIDC_ISSUER',
     description:

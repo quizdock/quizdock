@@ -1,6 +1,7 @@
 import { randomBytes, randomInt } from 'node:crypto';
 import { liveMotionDefault } from './live-motion';
-import { listsLobbies, listsSoloQuizzes } from './lobby-listing';
+import { OF_A_HOST, SAMPLES_SUBJECT } from '../quizzes/quiz-access';
+import { listsLobbies, listsSamples, listsSoloQuizzes } from './lobby-listing';
 import { DURATION_STEP_SELECT, quizDurationS, timingsOf } from '../quizzes/quiz-duration';
 import { settings } from '../admin/settings/settings.service';
 import {
@@ -226,6 +227,13 @@ type ActiveGame = {
  * gère pas le transport : il est appelé par le gateway (`host:create`,
  * `player:join`) et renvoie des données ; la diffusion socket reste au gateway.
  */
+/** The quizzes the home page offers to play alone: their host's choice, and the shipped samples while listed. */
+const offeredSolo = (): Prisma.QuizWhereInput => ({
+  soloListed: true,
+  status: QuizStatus.ready,
+  ...(listsSamples() ? {} : OF_A_HOST),
+});
+
 @Injectable()
 export class GameService {
   /**
@@ -348,7 +356,7 @@ export class GameService {
   ): Promise<JoinSessionResult> {
     const offered = listsSoloQuizzes()
       ? await this.prisma.quiz.findFirst({
-          where: { id: quizId, soloListed: true, status: QuizStatus.ready },
+          where: { id: quizId, ...offeredSolo() },
           select: { ownerId: true },
         })
       : null;
@@ -378,7 +386,7 @@ export class GameService {
   async listedSoloQuizzes(): Promise<ListedSoloQuiz[]> {
     if (!listsSoloQuizzes()) return [];
     const rows = await this.prisma.quiz.findMany({
-      where: { soloListed: true, status: QuizStatus.ready, questionCount: { gt: 0 } },
+      where: { ...offeredSolo(), questionCount: { gt: 0 } },
       orderBy: { updatedAt: 'desc' },
       select: {
         id: true,
@@ -388,10 +396,17 @@ export class GameService {
         language: true,
         questionCount: true,
         mediaTailS: true,
-        owner: { select: { displayName: true } },
+        owner: { select: { displayName: true, oidcSubject: true } },
         steps: { select: DURATION_STEP_SELECT },
       },
     });
+    // The hosts' own first, the shipped samples after them, by title.
+    const shipped = (row: (typeof rows)[number]) => row.owner.oidcSubject === SAMPLES_SUBJECT;
+    rows.sort(
+      (a, b) =>
+        Number(shipped(a)) - Number(shipped(b)) ||
+        (shipped(a) ? a.title.localeCompare(b.title) : 0),
+    );
     const autoAdvanceMs = settings.get(SETTINGS.GAME_AUTO_ADVANCE_MS);
     return rows.map(({ owner, steps, mediaTailS, ...quiz }) => {
       const { questions, slides } = timingsOf(steps);

@@ -21,3 +21,8 @@ export function listsLobbies(): boolean {
 export function listsSoloQuizzes(): boolean {
   return settings.get(SETTINGS.SOLO_LISTING) === 'listed';
 }
+
+/** Whether the shipped samples are among them (`SOLO_SAMPLES=listed`). */
+export function listsSamples(): boolean {
+  return settings.get(SETTINGS.SOLO_SAMPLES) === 'listed';
+}

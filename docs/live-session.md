@@ -35,7 +35,7 @@ a rating after a deletion is refused.
 A host may play a quiz alone (`solo:start { quizId }`, the same quizzes as
 `host:create`). Unless `SOLO_LISTING=unlisted`, a quiz its owner offers
 (`quiz.solo_listed`, ready, with a question) is listed on the home page
-(`GET /games/solo`) and anyone who may join a lobby plays it alone
+(`GET /games/solo`), after them the shipped samples while `SOLO_SAMPLES=listed`, and anyone who may join a lobby plays it alone
 (`solo:start { quizId, nickname }`): the room is the owner's, open access under
 OIDC only where `ALLOW_ANONYMOUS_PARTICIPANTS` allows it. `SoloStarts` counts the
 starts of an address (20 a minute, `solo.too_many_starts`). The room opens with `solo` on its hash, unlisted, out of the host's

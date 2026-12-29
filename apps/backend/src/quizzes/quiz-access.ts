@@ -2,6 +2,14 @@ import { NotFoundException } from '@nestjs/common';
 import { type Prisma, QuizStatus } from '@prisma/client';
 import type { PrismaService } from '../prisma/prisma.service';
 
+/** Who the shipped samples belong to: an account nobody signs in to. */
+export const SAMPLES_SUBJECT = 'system:samples';
+
+/** Left out where an administrator looks at the hosts' quizzes: the shipped samples of the home page. */
+export const OF_A_HOST: Prisma.QuizWhereInput = {
+  owner: { oidcSubject: { not: SAMPLES_SUBJECT } },
+};
+
 /** What a host reads: their quizzes, and those shared with the instance (not archived). */
 export function readableBy(userId: string): Prisma.QuizWhereInput {
   return { OR: [{ ownerId: userId }, { shared: true, status: { not: QuizStatus.archived } }] };
