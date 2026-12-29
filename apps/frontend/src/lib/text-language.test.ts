@@ -1,21 +1,11 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import texts from './__fixtures__/quiz-texts.json';
 import { checkLanguage, wordsOf } from './text-language';
 
-const SAMPLES = join(__dirname, '../../../backend/samples');
-type Texts = { [key: string]: string | Texts };
-const flat = (texts: Texts): string[] =>
-  Object.values(texts).flatMap((t) => (typeof t === 'string' ? [t] : flat(t)));
+/** One quiz's texts, in every language of the interface. */
+const quizzes = Object.entries(texts);
 
-// The backend's folder is not in the frontend's container.
-describe.skipIf(!existsSync(SAMPLES))('the language of a text, on the sample quiz', () => {
-  const dir = join(SAMPLES, 'solar-system/locales');
-  const quizzes = (existsSync(dir) ? readdirSync(dir) : []).map((file) => {
-    const { steps } = JSON.parse(readFileSync(join(dir, file), 'utf8')) as { steps: Texts };
-    return [file.replace('.json', ''), flat(steps)] as const;
-  });
-
+describe('the language of a text, on one quiz in every language', () => {
   it.each(quizzes)('%s: matches its own, and is never named another', async (lang, lines) => {
     expect(await checkLanguage(lines.join('\n'), lang)).toEqual({ state: 'same' });
     for (const [other] of quizzes.filter(([l]) => l.split('-')[0] !== lang.split('-')[0])) {

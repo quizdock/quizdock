@@ -1,16 +1,16 @@
-// Gives each sample of a collection its picture, preview.webp, next to quiz.json:
+// Gives each folder named its picture, preview.webp, next to quiz.json:
 // its cover, or the background of its opening step, cropped to 16:9. A store
 // shows it on the quiz's card. Run in a container with ffmpeg (see run.sh).
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const MAX_BYTES = 500 * 1024; // the store's limit
 const SIZE = '1280:720';
-const root = process.argv[2];
+const [root, ...names] = process.argv.slice(2);
 
 let written = 0;
-for (const name of readdirSync(root).sort()) {
+for (const name of names) {
   const folder = join(root, name);
   if (!existsSync(join(folder, 'quiz.json'))) continue;
   const { quiz, steps = [] } = JSON.parse(readFileSync(join(folder, 'quiz.json'), 'utf8'));

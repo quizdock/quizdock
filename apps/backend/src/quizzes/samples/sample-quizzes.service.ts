@@ -8,8 +8,7 @@ import { isDemoMode } from '../../demo/demo.config';
 import { MediaService } from '../../media/media.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { QuizPortableService } from '../portable/quiz-portable.service';
-import { instanceLanguage } from '../../common/instance-language';
-import { loadSamples, samplesIn, type SampleBundle } from './samples';
+import { loadSamples, type SampleBundle } from './samples';
 import { SETTINGS } from '@quiz-dock/contracts';
 import { settings } from '../../admin/settings/settings.service';
 
@@ -46,8 +45,7 @@ export class SampleQuizzesService implements OnApplicationBootstrap {
   ) {}
 
   /**
-   * Creates the sample quizzes for `ownerId` (status `ready`), in folder order: in
-   * English, and in the instance's language when they speak it.
+   * Creates the sample quizzes for `ownerId` (status `ready`), in folder order.
    * `soloListed`: offered on the home page, to play alone.
    */
   async createFor(
@@ -55,7 +53,7 @@ export class SampleQuizzesService implements OnApplicationBootstrap {
     { soloListed = false }: { soloListed?: boolean } = {},
   ): Promise<Quiz[]> {
     const created: Quiz[] = [];
-    for (const sample of samplesIn(instanceLanguage())) {
+    for (const sample of loadSamples()) {
       const draft = await this.portable.importBundle(
         ownerId,
         { buffer: Buffer.from(zipOf(sample)), mimetype: 'application/zip' },
@@ -97,8 +95,7 @@ export class SampleQuizzesService implements OnApplicationBootstrap {
           create: { ...SAMPLES_OWNER, roles: [] },
           update: {},
         });
-    // A translation has its original's files: once is enough.
-    for (const sample of loadSamples().filter((s) => !s.translationOf)) {
+    for (const sample of loadSamples()) {
       if (!owner) break;
       for (const [path, buffer] of Object.entries(sample.files)) {
         const mimetype = MIME[path.slice(path.lastIndexOf('.') + 1)];
