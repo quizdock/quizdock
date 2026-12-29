@@ -482,11 +482,10 @@ export function DashboardPage() {
             <Lock className="text-muted-foreground size-3.5 shrink-0" aria-label={t('readOnly')} />
           ) : null;
           // One action in words, what the quiz calls for: present it, go on writing a draft, restore
-          // an archived one, copy another host's that cannot be presented (UI system §3). Marking a
-          // draft as ready is the editor's, where what is missing shows.
+          // an archived one (UI system §3). Marking a draft as ready is the editor's, where what is
+          // missing shows.
           const presentShared =
             readOnly && quiz.shared && quiz.status === 'ready' && quiz.questionCount > 0;
-          const copies = readOnly && quiz.shared;
           const main = managerOnly ? null : presentShared ||
             (!readOnly && quiz.status === 'ready') ? (
             <Button
@@ -501,19 +500,6 @@ export function DashboardPage() {
             >
               <Play className="size-4" />
               {t('present')}
-            </Button>
-          ) : copies ? (
-            <Button
-              title={t('createFrom').replace('\n', ' ')}
-              type="button"
-              size="sm"
-              variant="outline"
-              className={wide}
-              disabled={copying}
-              onClick={() => copy(quiz.id)}
-            >
-              <CopyPlus className="size-4" />
-              {t('copy')}
             </Button>
           ) : readOnly ? null : quiz.status === 'archived' ? (
             <Button

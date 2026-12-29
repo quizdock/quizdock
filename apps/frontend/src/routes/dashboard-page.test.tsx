@@ -81,7 +81,7 @@ describe('DashboardPage', () => {
     expect(results[0]).toHaveAttribute('href', '/quizzes/q1/history');
   });
 
-  it('a quiz another host shares, not ready: a lock, read-only, and its copy', async () => {
+  it('a quiz another host shares: a lock, read-only, and its copy', async () => {
     const fetchMock = mockApi([
       {
         method: 'POST',
@@ -102,6 +102,7 @@ describe('DashboardPage', () => {
             id: 'shared',
             title: 'Shared',
             status: 'ready',
+            questionCount: 3,
             editable: false,
             shared: true,
             ownerName: 'Alice',
@@ -113,10 +114,9 @@ describe('DashboardPage', () => {
     renderApp('/quizzes');
     expect(await screen.findByText('Shared')).toBeInTheDocument();
     expect(screen.getByLabelText('Read-only: shared by another host')).toBeInTheDocument();
-    // Nothing of an owner's: no editing, no presenting.
-    expect(screen.queryByRole('button', { name: /Edit/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: /Present/ })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+    // Nothing of an owner's: no editing.
+    expect(screen.queryByRole('link', { name: 'Edit' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Create a quiz from this' }));
     await waitFor(() =>
       expect(
         fetchMock.mock.calls.some(
@@ -562,7 +562,16 @@ describe('DashboardPage', () => {
       {
         method: 'GET',
         path: '/quizzes',
-        body: [quiz({ id: 'shared', title: 'Shared', editable: false, shared: true })],
+        body: [
+          quiz({
+            id: 'shared',
+            title: 'Shared',
+            status: 'ready',
+            questionCount: 3,
+            editable: false,
+            shared: true,
+          }),
+        ],
       },
     ]);
     everyone();
@@ -571,7 +580,7 @@ describe('DashboardPage', () => {
     fireEvent.click((await screen.findAllByRole('button', { name: /New quiz/ }))[0]);
     fireEvent.click(await screen.findByRole('button', { name: 'Blank quiz' }));
     expect(await screen.findByRole('alert')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Create a quiz from this' }));
     await waitFor(() => expect(screen.getAllByRole('alert')).toHaveLength(2));
   });
 });

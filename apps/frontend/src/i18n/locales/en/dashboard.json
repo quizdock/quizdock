@@ -234,7 +234,6 @@
     "answer2": "Answer 2"
   },
   "createFrom": "Create a quiz\nfrom this",
-  "copy": "Copy",
   "readOnly": "Read-only: shared by another host",
   "filterOwner": "Owner",
   "ownerAll": "Everyone",

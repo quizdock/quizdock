@@ -92,7 +92,7 @@ describe('QuizzesService', () => {
       await service.list(HOST);
       expect(prisma.quiz.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { OR: [{ ownerId: OWNER }, { shared: true, status: { not: 'archived' } }] },
+          where: { OR: [{ ownerId: OWNER }, { shared: true, status: 'ready' }] },
         }),
       );
     });
