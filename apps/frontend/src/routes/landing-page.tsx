@@ -24,7 +24,7 @@ export function LandingPage() {
   const { isHost } = useRole();
 
   return (
-    <section className="qd-home flex w-full flex-1 flex-col items-center gap-8 text-center">
+    <section className="qd-home home-page flex w-full flex-1 flex-col items-center gap-8 text-center">
       <ShowcaseBackdrop />
       <SetupInvite />
       {/* A signed-in host lands here too: their way on, before anything to scroll past. */}

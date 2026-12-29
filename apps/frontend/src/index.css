@@ -350,6 +350,18 @@
   }
 }
 
+/* The home page comes to rest on the start of a section, or on its very top, when it is let go near
+   one: a help, never a hold (`proximity`), and not for whoever asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.home-page) {
+    scroll-snap-type: y proximity;
+  }
+  html:has(.home-page) [data-shell],
+  .home-section {
+    scroll-snap-align: start;
+  }
+}
+
 /* The way to a page: quick at first, then slower and slower, never at its end by itself. */
 @keyframes navigation-progress {
   from {

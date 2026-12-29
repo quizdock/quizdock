@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGameControllerSolo } from '../api/generated/games/games';
 import type { SoloListingDtoQuizzesItem } from '../api/generated/model';
+import { HomeSection } from './home-section';
 import { mediaUrl } from '@/lib/media-url';
 import { QuizPicture } from '@/components/quiz-picture';
 import { Button } from '@/components/ui/button';
@@ -16,7 +17,7 @@ const BATCH = 6;
  * The quizzes their hosts offer to play alone, under the open lobbies of the home
  * page (`SOLO_LISTING`, SPECIFICATIONS-SOLO): each one leads to `/play/$quizId`.
  * Nothing at all while the instance lists none, or none is offered. A long list comes
- * by batches and scrolls in its own frame, for the page around it to stay in reach.
+ * by batches.
  */
 export function SoloQuizzes() {
   const { t } = useTranslation(['auth', 'dashboard']);
@@ -26,20 +27,14 @@ export function SoloQuizzes() {
   if (quizzes.length === 0) return null;
   const left = quizzes.length - shown;
   return (
-    <section
-      className="flex w-full max-w-5xl flex-col gap-3 text-left"
-      aria-labelledby="solo-quizzes"
+    <HomeSection
+      id="solo-quizzes"
+      icon={UserRound}
+      iconClass="text-primary"
+      title={t('landing.solo.title')}
+      intro={t('landing.solo.intro')}
     >
-      <div className="flex flex-col gap-1">
-        <h2 id="solo-quizzes" className="flex items-center gap-2 text-lg font-semibold">
-          <UserRound className="text-primary size-5" aria-hidden />
-          {t('landing.solo.title')}
-        </h2>
-        <p className="text-muted-foreground text-sm">{t('landing.solo.intro')}</p>
-      </div>
-      {/* The frame's height cuts a card short: there is more to scroll to. The margin and
-          padding keep a card's focus ring whole inside it. */}
-      <ul className="-m-1 grid max-h-[26rem] auto-rows-max gap-3 overflow-y-auto p-1 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {quizzes.slice(0, shown).map((quiz) => (
           <li key={quiz.id}>
             <SoloCard quiz={quiz} />
@@ -58,7 +53,7 @@ export function SoloQuizzes() {
           {t('landing.solo.more', { left })}
         </Button>
       ) : null}
-    </section>
+    </HomeSection>
   );
 }
 
