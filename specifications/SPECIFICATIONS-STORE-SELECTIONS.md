@@ -81,8 +81,9 @@ reference never leaves its server.
 
 - **The store shows selections among the quizzes**, with a filter *Quizzes / Selections*. The other filters keep a selection
   when one of its quizzes matches.
-- **Its picture** is its author's `preview`, else the fan *My selections* shows, made of its first quizzes' pictures. Its
-  author has nothing to provide.
+- **Its picture** is the one its author chose, else the fan *My selections* shows, made of its first quizzes' pictures. Its
+  author has nothing to provide. A picture chosen in the selection's settings shows everywhere the fan does: *My
+  selections*, the home page, the store, where it is published as `preview`. An installed selection keeps it.
 - ***Install* installs the quizzes it lacks, then the selection.** A quiz already there is used as it is, changed by its host
   or not: never a second copy. The page says beforehand how many are to be installed, and their size.
 - **A quiz not found** (taken down, a collection this server does not read) is left out and named. The selection is installed
@@ -130,7 +131,7 @@ that the quizzes were deposited is checked by the action.
 
 ## 7. Data (sketch)
 
-- `selection`: `slug`, `revision`, when it was last published; `store_source`, `store_version`, `import_fingerprint`, as a
+- `selection`: `cover_media_id`, its own picture; `slug`, `revision`, when it was last published; `store_source`, `store_version`, `import_fingerprint`, as a
   quiz has them. New columns, with their `down.sql`.
 - Nothing on `selection_item`: a line's quiz knows where it came from.
 
