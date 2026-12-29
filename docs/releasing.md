@@ -82,6 +82,14 @@ anything manual. Operators are told to read it
 ([upgrade](https://quizdock.github.io/docs/operator/upgrade/)), and the administration's
 update notice shows it.
 
+## Thank the contributors
+
+The changelog lists every commit author under **Contributors**, translators with their
+language: a fix that comes from someone's issue is committed in their name, with
+`git commit --author`. A trailer does not show there. The release notes close on a
+**Thanks** section that names them too, with whoever reported a problem or had an idea the
+release delivers, and links their issue.
+
 ## Images kept
 
 Every image published so far stays on Docker Hub. A retention policy is proposed, not
