@@ -1,6 +1,7 @@
 import type { Socket } from 'socket.io-client';
 import type { SessionNotice } from '@quiz-dock/contracts';
 import { RedisService } from '../../src/redis/redis.service';
+import { SAMPLES_SUBJECT } from '../../src/quizzes/quiz-access';
 import { SOLO_STARTS_MAX } from '../../src/game/solo-starts';
 import { type GameContext, nextEvent, settle, stateEvent } from '../game-harness';
 
@@ -140,6 +141,29 @@ export function soloTests(ctx: GameContext): void {
       })) as SoloStarted;
       expect(res.nickname).toBe('Zoé');
       await first;
+    });
+
+    it('lists the shipped samples after the hosts’ quizzes, and only while SOLO_SAMPLES does', async () => {
+      const { prisma } = ctx.h;
+      const owner = await prisma.user.upsert({
+        where: { oidcSubject: SAMPLES_SUBJECT },
+        create: { oidcSubject: SAMPLES_SUBJECT, displayName: 'QuizDock', roles: [] },
+        update: {},
+      });
+      const sample = await ctx.h.seedQuiz({ title: 'A sample', soloListed: true });
+      await prisma.quiz.update({ where: { id: sample.id }, data: { ownerId: owner.id } });
+      try {
+        expect((await listing()).quizzes.map((q) => q.id)).toEqual([offeredId]);
+        const guest = connect();
+        expect(
+          await guest.emitWithAck('solo:start', { quizId: sample.id, nickname: 'Zoé' }),
+        ).toMatchObject({ ok: false, error: { code: 'quiz.not_found' } });
+        process.env = { ...env, SOLO_SAMPLES: 'listed' };
+        // The most recent of all, yet last.
+        expect((await listing()).quizzes.map((q) => q.id)).toEqual([offeredId, sample.id]);
+      } finally {
+        await prisma.quiz.delete({ where: { id: sample.id } });
+      }
     });
 
     it('counts the starts of an address', async () => {

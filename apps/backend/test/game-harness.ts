@@ -60,6 +60,8 @@ export interface GameHarness {
 
 /** The test settings of the engine: short windows so a game runs in milliseconds. */
 const GAME_TEST_ENV: Record<string, string> = {
+  // A test's quizzes alone on the home page: the shipped samples fill a new installation's.
+  SOLO_SAMPLES: 'unlisted',
   GAME_READ_DELAY_MS: '150', // reading window before the timer
   GAME_ALL_ANSWERED_DELAY_MS: '50', // everyone answered: the reveal a moment later
   GAME_HOST_GRACE_MS: '200', // host grace (§7.1)
