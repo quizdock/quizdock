@@ -20,13 +20,12 @@ const ENTRY = {
 
 /** #39 — taking a template must read as "a copy lands in my bank", never as sharing access. */
 describe('TemplatesPage (galerie)', () => {
-  it('montre une carte par modèle, avec sa vignette et son auteur', async () => {
+  it('montre une carte par modèle, avec sa vignette et ce qu’il contient', async () => {
     localStorage.setItem('live.localUser', 'Marc');
     mockApi([{ method: 'GET', path: '/store', body: [ENTRY] }]);
     renderApp('/templates');
 
     expect(await screen.findByText('Ports du monde')).toBeInTheDocument();
-    expect(screen.getByText(/published by Alice/)).toBeInTheDocument();
     expect(screen.getByText('10 questions · Français · #geo')).toBeInTheDocument();
     // La carte mène à l'aperçu : c'est là qu'on décide.
     expect(screen.getByRole('link', { name: /Ports du monde/ })).toHaveAttribute(

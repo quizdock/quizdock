@@ -106,7 +106,6 @@ describe('the store with the community store, and the community preview', () => 
     ]);
     renderApp('/templates');
     expect(await screen.findByText('Ports')).toBeInTheDocument();
-    expect(screen.getByText(/Licence CC0-1.0/)).toBeInTheDocument();
     fireEvent.change(screen.getByRole('searchbox', { name: shown('store:search') }), {
       target: { value: 'missing' },
     });
@@ -226,9 +225,8 @@ describe('the store with the community store, and the community preview', () => 
     renderApp('/templates');
     expect(await screen.findByText('Discover China')).toBeInTheDocument();
     expect(screen.getByText('Ports du monde')).toBeInTheDocument();
-    // The forge and its account on the card, the repository under the title.
+    // The forge and its account on the card; the repository and the licence on its page.
     expect(screen.getByText('github.com/quizdock')).toBeInTheDocument();
-    expect(screen.getByText('quizdock/quizdock-store-samples')).toBeInTheDocument();
     expect(screen.getByText('author.example')).toBeInTheDocument();
     expect(screen.getAllByText(shown('store:origin.here')).length).toBeGreaterThan(0);
     // A local quiz is copied, a community one downloaded, its size said.

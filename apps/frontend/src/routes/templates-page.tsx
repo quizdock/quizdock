@@ -242,7 +242,6 @@ export function TemplatesPage() {
   const pageCount = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
   const current = Math.min(page, pageCount);
   const visible = shown.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
-  const date = (iso: string) => new Date(iso).toLocaleDateString(i18n.language);
   const bytes = (n: number) => formatBytes(n, i18n.language);
   const counts = {
     local: items.filter((i) => i.kind === 'local').length,
@@ -455,17 +454,8 @@ export function TemplatesPage() {
                 {[
                   t('questionCount', { count: item.entry.questionCount }),
                   nativeName(item.entry.language),
-                  ...(isLocal ? [] : [t('licence', { name: item.entry.license })]),
                   ...(item.entry.tags.length > 0 ? [tagWords(item.entry.tags)] : []),
                 ].join(' · ')}
-              </span>
-              <span className="break-all">
-                {isLocal
-                  ? t('sharedBy', {
-                      name: item.entry.author.name,
-                      date: date(item.entry.sharedAt),
-                    })
-                  : (from!.repository ?? item.entry.author)}
               </span>
             </span>
           );
