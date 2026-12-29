@@ -20,10 +20,11 @@ import {
   List as ListIcon,
   ListChecks,
   SearchX,
+  Share2,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ListActions, MAIN_ACTION_LINE } from '@/components/list-actions';
+import { IconAction, iconAction, ListActions, MAIN_ACTION_LINE } from '@/components/list-actions';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Notice } from '@/components/ui/notice';
@@ -63,6 +64,7 @@ import {
   originOf,
   ORIGINS,
 } from './community-origin';
+import { PublishFromList } from './publish-from-list';
 import {
   InstallLabel,
   OpenInstalled,
@@ -156,6 +158,7 @@ export function TemplatesPage() {
       setTaking(null);
     }
   };
+  const [publishing, setPublishing] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<'recent' | 'title' | 'questions'>('recent');
   // Any language, whether the interface speaks it or not. Not chosen yet: see `language`.
@@ -427,6 +430,10 @@ export function TemplatesPage() {
         <EmptyState icon={SearchX}>{t('noMatch')}</EmptyState>
       ) : null}
 
+      {publishing ? (
+        <PublishFromList key={publishing} quizId={publishing} onClose={() => setPublishing(null)} />
+      ) : null}
+
       <ul
         className={
           view === 'grid' ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3' : 'flex flex-col gap-2'
@@ -495,6 +502,7 @@ export function TemplatesPage() {
               error={failed[item.key] ?? null}
               downloading={isLocal ? null : t('downloading', { size, origin: from!.label })}
               onTake={() => void onTake(item, standing)}
+              onPublish={setPublishing}
             />
           ) : null;
           const picture = isLocal ? (
@@ -562,6 +570,7 @@ function TakeAction({
   error,
   downloading,
   onTake,
+  onPublish,
 }: {
   grid: boolean;
   standing: Standing;
@@ -571,8 +580,10 @@ function TakeAction({
   /** What a download says while it runs; none for a copy made on the instance. */
   downloading: string | null;
   onTake: () => void;
+  /** Opens where the host's quiz can be found: the home page, the other hosts… */
+  onPublish: (quizId: string) => void;
 }) {
-  const { t } = useTranslation('store');
+  const { t } = useTranslation(['store', 'editor']);
   if (busy && downloading) return <DownloadBar label={downloading} />;
   const wide = grid ? undefined : MAIN_ACTION_LINE;
   if (installed && !newer) {
@@ -580,9 +591,21 @@ function TakeAction({
       <ListActions
         grid={grid}
         others={
-          <span role="status" className="text-muted-foreground text-sm">
-            {t(installed.own ? 'own' : 'installed')}
-          </span>
+          <>
+            <span role="status" className="text-muted-foreground text-sm">
+              {t(installed.own ? 'own' : 'installed')}
+            </span>
+            <IconAction label={t('editor:publish.open')}>
+              <button
+                type="button"
+                aria-label={t('editor:publish.open')}
+                className={iconAction}
+                onClick={() => onPublish(installed.quizId)}
+              >
+                <Share2 className="size-4" />
+              </button>
+            </IconAction>
+          </>
         }
         main={
           <OpenInstalled quizId={installed.quizId} variant="outline" size="sm" className={wide} />

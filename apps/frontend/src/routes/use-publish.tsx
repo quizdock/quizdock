@@ -44,10 +44,10 @@ const SAID_MS = 6000;
  * what happens after it closes. Each place that changed is a job of its own, run in the
  * background: one that fails says why and can be tried again, the others go on.
  */
-export function usePublish(quiz: QuizDetailDto) {
+export function usePublish(quiz: QuizDetailDto, { opened = false }: { opened?: boolean } = {}) {
   const { t } = useTranslation(['editor', 'store']);
   const queryClient = useQueryClient();
-  const [step, setStep] = useState<'places' | 'details' | null>(null);
+  const [step, setStep] = useState<'places' | 'details' | null>(opened ? 'places' : null);
   const [guide, setGuide] = useState<'deposit' | 'remove' | null>(null);
   const [jobs, setJobs] = useState<Partial<Record<Place, Job>>>({});
   const [file, setFile] = useState<StoreFile | null>(null);
@@ -195,6 +195,8 @@ export function usePublish(quiz: QuizDetailDto) {
 
   return {
     open: () => setStep('places'),
+    /** Nothing on screen, nothing going on. */
+    idle: step === null && guide === null && shownJobs.length === 0,
     /** Where it is now, for the settings' summary. */
     live,
     /** Under the title: what is going on, how it went, and what a store has an older copy of. */

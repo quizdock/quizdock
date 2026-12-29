@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, CopyPlus, Download, LoaderCircle, RefreshCw } from 'lucide-react';
+import { ArrowRight, CopyPlus, Download, LoaderCircle, RefreshCw, Share2 } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -15,6 +15,7 @@ import {
 } from '../api/generated/store/store';
 import { ApiError } from '../api/http';
 import { useRole } from '../auth/use-role';
+import { PublishFromList } from './publish-from-list';
 
 /** A quiz of the store, as the copies made of it name it: `local:<id>`, `community:<key>`. */
 export type StoreSource = `${'local' | 'community'}:${string}`;
@@ -150,7 +151,8 @@ export function StoreInstall({
   onInstall: (another: boolean) => void;
   onUpdate: (installed: InstalledQuizDto) => void;
 }) {
-  const { t } = useTranslation('store');
+  const { t } = useTranslation(['store', 'editor']);
+  const [publishing, setPublishing] = useState(false);
   const { installed, newer } = standingOf(useInstalled()(source), version);
   if (busy && waiting) return <span className="w-72 max-w-full">{waiting}</span>;
   const off = busy || disabled;
@@ -188,6 +190,10 @@ export function StoreInstall({
                 {t('anotherCopy')}
               </Button>
             )}
+            <Button type="button" variant="outline" onClick={() => setPublishing(true)}>
+              <Share2 aria-hidden className="size-4" />
+              {t('editor:publish.open')}
+            </Button>
             <OpenInstalled quizId={installed.quizId} />
           </>
         )}
@@ -195,6 +201,9 @@ export function StoreInstall({
       <span role="status" className="text-muted-foreground text-xs">
         {note}
       </span>
+      {publishing && installed ? (
+        <PublishFromList quizId={installed.quizId} onClose={() => setPublishing(false)} />
+      ) : null}
     </span>
   );
 }
