@@ -45,6 +45,6 @@ export class CommunityController {
   @Post('take')
   @ApiCreatedResponse({ type: QuizDto })
   take(@CurrentUser() user: User, @Body() body: CommunityTakeDto) {
-    return this.store.take(user.id, body.key);
+    return this.store.take(user.id, body.key, body.another);
   }
 }

@@ -30,7 +30,11 @@ export class CommunityCatalogueDto extends createZodDto(
   }),
 ) {}
 export class CommunityTakeDto extends createZodDto(
-  z.object({ key: z.string().regex(/^[a-f0-9]{64}$/) }),
+  z.object({
+    key: z.string().regex(/^[a-f0-9]{64}$/),
+    /** A new copy beside the one already installed. */
+    another: z.boolean().optional(),
+  }),
 ) {}
 export class CommunityPreviewDto extends createZodDto(
   communityEntrySchema.merge(

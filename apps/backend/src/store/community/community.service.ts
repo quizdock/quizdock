@@ -384,12 +384,12 @@ export class CommunityService {
       this.downloads--;
     }
   }
-  async take(ownerId: string, key: string) {
+  async take(ownerId: string, key: string, another = false) {
     const { bytes } = await this.download(await this.entry(key));
     return this.portable.importBundle(
       ownerId,
       { buffer: bytes, mimetype: 'application/zip' },
-      { ready: true },
+      { ready: true, storeSource: `community:${key}`, another },
     );
   }
   async preview(key: string): Promise<CommunityPreviewDto> {

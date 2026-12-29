@@ -1,6 +1,7 @@
-import { strToU8, zipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { MediaService } from '../../media/media.service';
 import { PrismaService } from '../../prisma/prisma.service';
+import { StoreService } from '../../store/store.service';
 import type { RedisService } from '../../redis/redis.service';
 import { QuizPortableService } from './quiz-portable.service';
 
@@ -159,6 +160,51 @@ describe('Importing the same file again (integration)', () => {
     expect((await portable.importBundle(otherId, complete)).status).toBe('draft');
     // `file()` holds an empty slide.
     expect((await portable.importBundle(ownerId, file(), { ready: true })).status).toBe('draft');
+  });
+
+  describe('what the store knows is installed', () => {
+    const from = (storeSource: string, another = false) => ({ ready: true, storeSource, another });
+    const installed = (id = ownerId) => new StoreService(prisma, portable).installed(id);
+
+    it('the copy, whatever its owner makes of it, until it is archived or deleted', async () => {
+      const copy = await portable.importBundle(ownerId, file(), from('community:a'));
+      const known = [{ source: 'community:a', quizId: copy.id, own: false }];
+      expect(await installed()).toEqual(known);
+      expect(await installed(otherId)).toEqual([]);
+      // Asked for by name alone: no answer of the API carries it.
+      expect(copy).not.toHaveProperty('storeSource');
+      await prisma.quiz.update({ where: { id: copy.id }, data: { title: 'Mine' } });
+      expect(await installed()).toEqual(known);
+      // Nothing of it leaves with the quiz.
+      const { zip } = await portable.exportZip(copy.id, ownerId);
+      expect(strFromU8(unzipSync(zip)['quiz.json'])).not.toContain('community:a');
+      await prisma.quiz.update({ where: { id: copy.id }, data: { status: 'archived' } });
+      expect(await installed()).toEqual([]);
+      await prisma.quiz.update({ where: { id: copy.id }, data: { status: 'draft' } });
+      await prisma.quiz.delete({ where: { id: copy.id } });
+      expect(await installed()).toEqual([]);
+    });
+
+    it('the last of several copies, another one made on request alone', async () => {
+      const first = await portable.importBundle(ownerId, file(), from('community:a'));
+      expect((await portable.importBundle(ownerId, file(), from('community:a'))).id).toBe(first.id);
+      const second = await portable.importBundle(ownerId, file(), from('community:a', true));
+      expect(second.id).not.toBe(first.id);
+      expect(await installed()).toEqual([{ source: 'community:a', quizId: second.id, own: false }]);
+    });
+
+    it('a copy made before, once installed again; the quiz they published, as their own', async () => {
+      const before = await portable.importBundle(ownerId, file());
+      expect(await installed()).toEqual([]);
+      const again = await portable.importBundle(ownerId, file(), from('community:a'));
+      expect(again.id).toBe(before.id);
+      const publicationId = '01M37GF1YBSEJAYWM6YWN0EX1K';
+      await prisma.quiz.update({ where: { id: before.id }, data: { publicationId } });
+      expect(await installed()).toEqual([
+        { source: 'community:a', quizId: before.id, own: false },
+        { source: `local:${publicationId}`, quizId: before.id, own: true },
+      ]);
+    });
   });
 
   it('never hands one host the copy of another', async () => {

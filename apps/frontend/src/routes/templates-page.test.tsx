@@ -295,9 +295,44 @@ describe('TemplatesPage (galerie)', () => {
     ]);
     renderApp('/templates');
 
+    expect(await screen.findByRole('button', { name: 'Install' })).toBeInTheDocument();
+    localStorage.clear();
+  });
+
+  it('installs from the card without leaving the store, then opens; one’s own quiz opens at once', async () => {
+    localStorage.setItem('live.localUser', 'Marc');
+    const mine = { ...ENTRY, id: '01ARZ3NDEKTSV4RRFFQ69G5FAW', title: 'Harbours' };
+    const own = { source: `local:${mine.id}`, quizId: 'mine', own: true };
+    let done = false;
+    const fetch = mockApi([
+      { method: 'GET', path: '/me', body: { id: 'u1', displayName: 'Marc', roles: ['host'] } },
+      { method: 'GET', path: '/store', body: [ENTRY, mine] },
+      { method: 'POST', path: `/store/${ENTRY.id}/take`, body: { id: 'copy' } },
+    ]);
+    const answer = fetch.getMockImplementation() as (
+      url: string,
+      init?: RequestInit,
+    ) => Promise<Response>;
+    fetch.mockImplementation((url: string, init?: RequestInit) => {
+      if (String(url).endsWith('/take')) done = true;
+      if (!String(url).endsWith('/store/installed')) return answer(url, init);
+      const copy = { source: `local:${ENTRY.id}`, quizId: 'copy', own: false };
+      return Promise.resolve(
+        new Response(JSON.stringify(done ? [own, copy] : [own]), {
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      );
+    });
+    const { router } = renderApp('/templates');
+    expect(await screen.findByText('Your quiz')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Open' })).toHaveAttribute('href', '/quizzes/mine');
+    fireEvent.click(screen.getByRole('button', { name: 'Install' }));
+    expect(await screen.findByText('In your quizzes')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/templates');
+    expect(screen.queryByRole('button', { name: 'Install' })).toBeNull();
     expect(
-      await screen.findByRole('button', { name: /Create a quiz\s+from this/ }),
-    ).toBeInTheDocument();
+      screen.getAllByRole('link', { name: 'Open' }).map((link) => link.getAttribute('href')),
+    ).toEqual(expect.arrayContaining(['/quizzes/copy', '/quizzes/mine']));
     localStorage.clear();
   });
 
@@ -429,7 +464,7 @@ describe('TemplatePage (aperçu)', () => {
       screen.getByRole('heading', { name: 'Quel est le plus grand port d’Europe ?' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Rotterdam')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Create a quiz\s+from this/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Install' })).toBeInTheDocument();
     // Not Alice's template, not an admin: nothing to withdraw.
     expect(screen.queryByRole('button', { name: 'More actions' })).toBeNull();
     localStorage.clear();

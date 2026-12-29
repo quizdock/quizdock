@@ -76,6 +76,6 @@ describe('community host access', () => {
       .set('X-Test-Role', 'host')
       .send({ key: 'key' })
       .expect(201);
-    expect(store.take).toHaveBeenCalledWith('user', 'key');
+    expect(store.take).toHaveBeenCalledWith('user', 'key', undefined);
   });
 });

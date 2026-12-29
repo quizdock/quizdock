@@ -8,11 +8,8 @@ import {
   fillVariables,
   quizVariables,
 } from '@quiz-dock/contracts';
-import { useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 import {
-  CopyPlus,
-  Download,
   Globe,
   House,
   LayoutGrid,
@@ -21,9 +18,9 @@ import {
   ListChecks,
   SearchX,
 } from 'lucide-react';
-import { type ReactNode, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, buttonVariants, twoLineButton } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Notice } from '@/components/ui/notice';
 import { Pagination } from '@/components/ui/pagination';
@@ -39,13 +36,16 @@ import { useStoredChoice } from '@/lib/use-stored-choice';
 import { useStoredView } from '@/lib/use-stored-view';
 import { cn } from '@/lib/utils';
 import { VariablesContext } from '@/lib/variables';
-import type { CommunityCatalogueDtoEntriesItem, StoreEntryDto } from '../api/generated/model';
+import type {
+  CommunityCatalogueDtoEntriesItem,
+  InstalledQuizDto,
+  StoreEntryDto,
+} from '../api/generated/model';
 import { useStoreControllerList, useStoreControllerTake } from '../api/generated/store/store';
 import {
   useCommunityControllerList,
   useCommunityControllerTake,
 } from '../api/generated/community-store/community-store';
-import { getQuizzesControllerListQueryKey } from '../api/generated/quizzes/quizzes';
 import { apiErrorText } from '../api/http';
 import { useRole } from '../auth/use-role';
 import { languageName, nativeName } from '../i18n/languages';
@@ -55,6 +55,13 @@ import { QuizzesHeader } from '@/components/quizzes-header';
 import { EmptyState } from '@/components/ui/empty-state';
 import { CommunityPicture } from './community-picture';
 import { DownloadBar, originOf } from './community-origin';
+import {
+  InstallLabel,
+  OpenInstalled,
+  type StoreSource,
+  useAfterInstall,
+  useInstalled,
+} from './store-install';
 
 const PAGE_SIZE = 20;
 /** The language filter's first choice: no language tag reads so. */
@@ -78,26 +85,27 @@ const READ: Record<Filter, (e: Partial<StoreTerms> & { language: string }) => st
 
 /** A quiz of the store, from this instance or from the community store, as the list sorts it. */
 type Item =
-  | { kind: 'local'; key: string; entry: StoreEntryDto; date: string | null }
-  | { kind: 'community'; key: string; entry: CommunityEntry; date: string | null };
+  | { kind: 'local'; key: StoreSource; entry: StoreEntryDto; date: string | null }
+  | { kind: 'community'; key: StoreSource; entry: CommunityEntry; date: string | null };
 
 /**
  * The store: the quizzes the hosts of this instance offered and, when the
  * instance reads it, the community store's, in one list. Each card says where
- * its quiz comes from; taking one from the community downloads it, and the
- * card shows that wait and its failure where the person looks.
+ * its quiz comes from; installing one from the community downloads it, and the
+ * card shows that wait and its failure where the person looks, then the way to
+ * the quiz: they stay in the store.
  */
 export function TemplatesPage() {
   const { t, i18n } = useTranslation(['store', 'dashboard', 'common']);
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
+  const installed = useInstalled();
+  const afterInstall = useAfterInstall();
   const { isHost } = useRole();
   const community = hasCommunityStore() && isHost;
   const list = useStoreControllerList();
   const remote = useCommunityControllerList({ query: { enabled: community } });
   const take = useStoreControllerTake();
   const download = useCommunityControllerTake();
-  // One copy at a time: the card taken says so, a failure stays on its card.
+  // One install at a time: its card says so, a failure stays on its card.
   const [taking, setTaking] = useState<string | null>(null);
   const [failed, setFailed] = useState<Record<string, string>>({});
 
@@ -109,12 +117,9 @@ export function TemplatesPage() {
       return rest;
     });
     try {
-      const { data: quiz } =
-        item.kind === 'local'
-          ? await take.mutateAsync({ id: item.entry.id })
-          : await download.mutateAsync({ data: { key: item.entry.key } });
-      await queryClient.invalidateQueries({ queryKey: getQuizzesControllerListQueryKey() });
-      await navigate({ to: '/quizzes/$quizId', params: { quizId: quiz.id } });
+      if (item.kind === 'local') await take.mutateAsync({ id: item.entry.id });
+      else await download.mutateAsync({ data: { key: item.entry.key } });
+      await afterInstall();
     } catch (e) {
       const fallback = item.kind === 'local' ? t('takeFailed') : t('downloadFailed');
       setFailed((all) => ({ ...all, [item.key]: apiErrorText(e, fallback) }));
@@ -147,13 +152,13 @@ export function TemplatesPage() {
     () => [
       ...local.map((entry) => ({
         kind: 'local' as const,
-        key: `local:${entry.id}`,
+        key: `local:${entry.id}` as const,
         entry,
         date: entry.sharedAt,
       })),
       ...fromCommunity.map((entry) => ({
         kind: 'community' as const,
-        key: `community:${entry.key}`,
+        key: `community:${entry.key}` as const,
         entry,
         date: entry.updatedAt,
       })),
@@ -461,24 +466,13 @@ export function TemplatesPage() {
           );
           const action = isHost ? (
             <TakeAction
+              installed={installed(item.key)}
               busy={taking === item.key}
               disabled={taking !== null}
               error={failed[item.key] ?? null}
               downloading={isLocal ? null : t('downloading', { size, origin: from!.label })}
               onTake={() => void onTake(item)}
-            >
-              {isLocal ? (
-                <>
-                  <CopyPlus aria-hidden className="size-4 shrink-0" />
-                  {t('createFrom')}
-                </>
-              ) : (
-                <>
-                  <Download aria-hidden className="size-4 shrink-0" />
-                  {t('downloadCopy', { size })}
-                </>
-              )}
-            </TakeAction>
+            />
           ) : null;
           const picture = isLocal ? (
             <TemplateThumb entry={item.entry} />
@@ -531,27 +525,38 @@ export function TemplatesPage() {
 }
 
 /**
- * A card's action: its button; while the copy is made, a wait the server cannot
- * measure (a bar that slides, for a download); after a failure, why, and again.
+ * A card's action: install, or open the quiz already there; while the copy is made, a wait
+ * the server cannot measure (a bar that slides, for a download); after a failure, why, and again.
  */
 function TakeAction({
+  installed,
   busy,
   disabled,
   error,
   downloading,
   onTake,
-  children,
 }: {
+  /** The host's own quiz of it, when they have one. */
+  installed?: InstalledQuizDto;
   busy: boolean;
   disabled: boolean;
   error: string | null;
   /** What a download says while it runs; none for a copy made on the instance. */
   downloading: string | null;
   onTake: () => void;
-  children: ReactNode;
 }) {
   const { t } = useTranslation('store');
   if (busy && downloading) return <DownloadBar label={downloading} />;
+  if (installed) {
+    return (
+      <span className="relative z-10 flex items-center justify-between gap-3">
+        <span role="status" className="text-muted-foreground text-sm">
+          {t(installed.own ? 'own' : 'installed')}
+        </span>
+        <OpenInstalled quizId={installed.quizId} />
+      </span>
+    );
+  }
   if (error) {
     return (
       <span className="relative z-10 flex items-center justify-between gap-3">
@@ -566,15 +571,8 @@ function TakeAction({
   }
   return (
     <span className="relative z-10 flex items-center justify-end gap-2">
-      <Button
-        type="button"
-        size="sm"
-        variant={downloading ? 'default' : 'outline'}
-        className={twoLineButton}
-        disabled={disabled}
-        onClick={onTake}
-      >
-        {children}
+      <Button type="button" size="sm" disabled={disabled} onClick={onTake}>
+        <InstallLabel busy={busy} />
       </Button>
     </span>
   );

@@ -9,4 +9,5 @@
 export interface CommunityTakeDto {
   /** @pattern ^[a-f0-9]{64}$ */
   key: string;
+  another?: boolean;
 }
