@@ -120,6 +120,21 @@ describe('TemplatesPage (galerie)', () => {
       expect(titles()).toEqual(['Cheeses']);
     });
 
+    it('tells the shipped quizzes from those of the hosts here', async () => {
+      const [first, ...others] = quizzes;
+      const shipped = { name: 'fchaussin', subject: 'system:samples' };
+      await open([{ ...first, author: shipped }, ...others]);
+      const origin = screen.getByLabelText<HTMLSelectElement>('Origin');
+      expect([...origin.options].map((o) => o.textContent)).toEqual([
+        'All origins',
+        'Built-in · 1',
+        'Local · 2',
+      ]);
+      choose('Origin', 'builtin');
+      expect(titles()).toEqual(['Ports du monde']);
+      expect(screen.getByText('Built-in', { selector: 'span' })).toBeInTheDocument();
+    });
+
     it('shows as a list when asked', async () => {
       await open();
       fireEvent.click(screen.getByRole('button', { name: 'List' }));

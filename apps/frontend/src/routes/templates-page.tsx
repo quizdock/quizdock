@@ -10,9 +10,12 @@ import {
 } from '@quiz-dock/contracts';
 import { Link } from '@tanstack/react-router';
 import {
+  BadgeCheck,
   Globe,
   House,
   LayoutGrid,
+  type LucideIcon,
+  Package,
   LibraryBig,
   List as ListIcon,
   ListChecks,
@@ -30,7 +33,7 @@ import { Select } from '@/components/ui/select';
 import { StoreTermsLine, tagWords } from '@/components/store-terms-line';
 import { hasCommunityStore } from '../config';
 import { formatBytes } from '@/lib/format';
-import { type StoreTerms, useStoreTerms } from '@/lib/store-terms';
+import { useStoreTerms } from '@/lib/store-terms';
 import { fold } from '@/lib/text';
 import { useStoredChoice } from '@/lib/use-stored-choice';
 import { useStoredView } from '@/lib/use-stored-view';
@@ -55,7 +58,14 @@ import { QuizPicture } from '@/components/quiz-picture';
 import { QuizzesHeader } from '@/components/quizzes-header';
 import { EmptyState } from '@/components/ui/empty-state';
 import { CommunityPicture } from './community-picture';
-import { DownloadBar, originOf } from './community-origin';
+import {
+  communityOrigin,
+  DownloadBar,
+  localOrigin,
+  type Origin,
+  originOf,
+  ORIGINS,
+} from './community-origin';
 import {
   InstallLabel,
   OpenInstalled,
@@ -70,24 +80,32 @@ const ALL_LANGUAGES = '*';
 
 type CommunityEntry = CommunityCatalogueDtoEntriesItem;
 
-const FILTERS = ['language', 'category', 'difficulty', 'audience'] as const;
+const FILTERS = ['language', 'category', 'difficulty', 'audience', 'origin'] as const;
 type Filter = (typeof FILTERS)[number];
 /** The value each filter is set to; '' for all. */
 type Wanted = Record<Filter, string>;
-const NO_TERMS = { category: '', difficulty: '', audience: '' };
+const NO_TERMS = { category: '', difficulty: '', audience: '', origin: '' };
 
 /** What each filter reads on a quiz; a category not in the list counts as the catch-all. */
-const READ: Record<Filter, (e: Partial<StoreTerms> & { language: string }) => string | null> = {
-  language: (e) => e.language,
-  category: (e) => domainOf(e.domain),
-  difficulty: (e) => difficultyOf(e.difficulty),
-  audience: (e) => audienceOf(e.audience),
+const READ: Record<Filter, (i: Item) => string | null> = {
+  language: ({ entry }) => entry.language,
+  category: ({ entry }) => domainOf(entry.domain),
+  difficulty: ({ entry }) => difficultyOf(entry.difficulty),
+  audience: ({ entry }) => audienceOf(entry.audience),
+  origin: ({ origin }) => origin,
 };
 
 /** A quiz of the store, from this instance or from the community store, as the list sorts it. */
-type Item =
-  | { kind: 'local'; key: StoreSource; entry: StoreEntryDto; date: string | null }
-  | { kind: 'community'; key: StoreSource; entry: CommunityEntry; date: string | null };
+type Item = { key: StoreSource; origin: Origin; date: string | null } & (
+  | { kind: 'local'; entry: StoreEntryDto }
+  | { kind: 'community'; entry: CommunityEntry }
+);
+const ORIGIN_ICON: Record<Origin, LucideIcon> = {
+  builtin: Package,
+  here: House,
+  official: BadgeCheck,
+  community: Globe,
+};
 
 /**
  * The store: the quizzes the hosts of this instance offered and, when the
@@ -130,7 +148,6 @@ export function TemplatesPage() {
   };
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<'recent' | 'title' | 'questions'>('recent');
-  const [origin, setOrigin] = useState<'all' | 'local' | 'community'>('all');
   // Any language, whether the interface speaks it or not. Not chosen yet: see `language`.
   const [chosen, setLanguage] = useStoredChoice<string>(
     'quizdock.templates.language',
@@ -155,12 +172,14 @@ export function TemplatesPage() {
         kind: 'local' as const,
         key: `local:${entry.id}` as const,
         entry,
+        origin: localOrigin(entry),
         date: entry.sharedAt,
       })),
       ...fromCommunity.map((entry) => ({
         kind: 'community' as const,
         key: `community:${entry.key}` as const,
         entry,
+        origin: communityOrigin(entry),
         date: entry.updatedAt,
       })),
     ],
@@ -179,7 +198,7 @@ export function TemplatesPage() {
     () => ({ ...terms, language: language === ALL_LANGUAGES ? '' : language }),
     [terms, language],
   );
-  /** What the search, the origin and the filters leave, one of these left out to count its choices. */
+  /** What the search and the filters leave, one of these left out to count its choices. */
   const { shown, countOf } = useMemo(() => {
     const needle = fold(search);
     const found = items.filter((i) => {
@@ -188,15 +207,14 @@ export function TemplatesPage() {
       // "pop culture" finds pop-culture.
       const words = [...tags, ...tags.map((tag) => tag.replaceAll('-', ' '))];
       return (
-        (origin === 'all' || i.kind === origin) &&
-        (!needle ||
-          fold(
-            [title, description, author, names.categoryOf(i.entry), ...words].join(' '),
-          ).includes(needle))
+        !needle ||
+        fold([title, description, author, names.categoryOf(i.entry), ...words].join(' ')).includes(
+          needle,
+        )
       );
     });
     const kept = (i: Item, but?: Filter) =>
-      FILTERS.every((f) => f === but || !wanted[f] || READ[f](i.entry) === wanted[f]);
+      FILTERS.every((f) => f === but || !wanted[f] || READ[f](i) === wanted[f]);
     const sorted = found.filter((i) => kept(i));
     if (sort === 'title')
       sorted.sort((a, b) => a.entry.title.localeCompare(b.entry.title, i18n.language));
@@ -207,13 +225,13 @@ export function TemplatesPage() {
     return {
       shown: sorted,
       countOf: (filter: Filter, code: string) =>
-        found.filter((i) => kept(i, filter) && READ[filter](i.entry) === code).length,
+        found.filter((i) => kept(i, filter) && READ[filter](i) === code).length,
     };
-  }, [items, search, origin, wanted, names, sort, i18n.language]);
+  }, [items, search, wanted, names, sort, i18n.language]);
   // Each filter's choices: the values some quiz has, whatever the other filters leave of them.
   const filters = useMemo(() => {
     const some = (f: Filter, all: { code: string; name: string }[]) =>
-      all.filter((o) => items.some((i) => READ[f](i.entry) === o.code));
+      all.filter((o) => items.some((i) => READ[f](i) === o.code));
     return [
       {
         id: 'language' as const,
@@ -241,7 +259,17 @@ export function TemplatesPage() {
         all: t('audienceAll'),
         options: some('audience', names.audiences),
       },
-    ].filter((f) => f.options.length > (f.id === 'language' ? 1 : 0));
+      {
+        id: 'origin' as const,
+        label: t('origin.label'),
+        all: t('origin.any'),
+        options: some(
+          'origin',
+          ORIGINS.map((code) => ({ code, name: t(`origin.${code}`) })),
+        ),
+      },
+      // Every quiz has a language and an origin: a single one leaves nothing to choose.
+    ].filter((f) => f.options.length > (f.id === 'language' || f.id === 'origin' ? 1 : 0));
   }, [items, languages, names, t]);
   const inUse = filters.filter((f) => wanted[f.id]).length;
 
@@ -249,10 +277,6 @@ export function TemplatesPage() {
   const current = Math.min(page, pageCount);
   const visible = shown.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
   const bytes = (n: number) => formatBytes(n, i18n.language);
-  const counts = {
-    local: items.filter((i) => i.kind === 'local').length,
-    community: items.filter((i) => i.kind === 'community').length,
-  };
   const reset = () => setPage(1);
   const loading = list.isPending || (community && remote.isPending);
 
@@ -361,24 +385,6 @@ export function TemplatesPage() {
               ) : null}
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              {counts.community > 0 ? (
-                <Segmented
-                  label={t('origin.label')}
-                  value={origin}
-                  onChange={(v) => {
-                    setOrigin(v as typeof origin);
-                    reset();
-                  }}
-                  options={[
-                    { value: 'all', label: t('origin.all', { count: items.length }) },
-                    { value: 'local', label: t('origin.local', { count: counts.local }) },
-                    {
-                      value: 'community',
-                      label: t('origin.community', { count: counts.community }),
-                    },
-                  ]}
-                />
-              ) : null}
               <Select
                 aria-label={t('sortBy')}
                 className="w-auto"
@@ -418,6 +424,7 @@ export function TemplatesPage() {
         {visible.map((item) => {
           const isLocal = item.kind === 'local';
           const from = isLocal ? null : originOf(item.entry);
+          const OriginIcon = ORIGIN_ICON[item.origin];
           const size = isLocal ? '' : bytes(item.entry.size);
           // As a quiz's card in My quizzes: the whole card hovers, its title's link covers
           // it, the action above it its own button.
@@ -445,12 +452,10 @@ export function TemplatesPage() {
                 isLocal ? 'bg-primary text-primary-foreground' : 'bg-card border',
               )}
             >
-              {isLocal ? (
-                <House aria-hidden className="size-3 shrink-0" />
-              ) : (
-                <Globe aria-hidden className="size-3 shrink-0" />
-              )}
-              <span className="truncate">{isLocal ? t('origin.here') : from!.label}</span>
+              <OriginIcon aria-hidden className="size-3 shrink-0" />
+              <span className="truncate">
+                {item.origin === 'community' ? from!.label : t(`origin.${item.origin}`)}
+              </span>
             </span>
           );
           const facts = (

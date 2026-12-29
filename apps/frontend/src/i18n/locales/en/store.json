@@ -4,13 +4,11 @@
   "introCommunity": "Quizzes published by the hosts here and, from the community store, by other authors. Installing one puts an independent copy in your quizzes — yours to change as you please.",
   "origin": {
     "label": "Origin",
-    "all_one": "All · {{count}}",
-    "all_other": "All · {{count}}",
-    "local_one": "Local · {{count}}",
-    "local_other": "Local · {{count}}",
-    "community_one": "Community · {{count}}",
-    "community_other": "Community · {{count}}",
-    "here": "Local"
+    "any": "All origins",
+    "builtin": "Built-in",
+    "here": "Local",
+    "official": "Official",
+    "community": "Community"
   },
   "install": "Install",
   "installing": "Installing…",

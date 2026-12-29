@@ -41,15 +41,6 @@
   "introCommunity": "Les quiz proposés par les animateurs d’ici et, depuis le store communautaire, par d’autres auteurs. En prendre un place une copie indépendante dans vos quiz — à vous de la modifier comme bon vous semble.",
   "origin": {
     "label": "Origine",
-    "all_one": "Tous · {{count}}",
-    "all_other": "Tous · {{count}}",
-    "all_many": "Tous · {{count}}",
-    "local_one": "Local · {{count}}",
-    "local_other": "Local · {{count}}",
-    "local_many": "Local · {{count}}",
-    "community_one": "Communauté · {{count}}",
-    "community_other": "Communauté · {{count}}",
-    "community_many": "Communauté · {{count}}",
     "here": "Local"
   },
   "downloading": "Depuis {{origin}} : téléchargement de {{size}}…",

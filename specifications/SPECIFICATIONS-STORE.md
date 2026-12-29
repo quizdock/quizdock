@@ -113,7 +113,10 @@ invalid quiz is annotated without blocking the others, and the zip from the rele
 - **Tags no longer sort the store**: they are optional, three at most when given (five are still read), shown as small
   plain text on a card and read by the search, as is the category's name in the reader's language. The list is filtered by
   language, category, difficulty and audience, each once a quiz has a value; a choice says how many quizzes the other
-  filters leave it, a filter in use is outlined, *Show all* clears them; on a phone the four are behind *Filters*.
+  filters leave it, a filter in use is outlined, *Show all* clears them; on a phone they are behind *Filters*.
+- **The origin is a filter as the others**: *Built-in* (shipped with the application), *Local* (published by a host here),
+  *Official* (the collections of `github.com/quizdock`), *Community* (any other source), each offered once some quiz
+  has it. The card's label says the same, but for a community quiz, which names its forge and account.
 - **One verb, *Install***, wherever a quiz comes from, on its card and on its page; the host stays in the store. Once
   installed, the button is *Open*, whatever the copy became; archived or deleted, it is *Install* again. Its page still
   offers *Another copy*. One's own quiz published here is *Open* from the start. What a copy was installed from is one

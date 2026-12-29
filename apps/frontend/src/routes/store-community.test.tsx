@@ -228,19 +228,23 @@ describe('the store with the community store, and the community preview', () => 
     renderApp('/templates');
     expect(await screen.findByText('Discover China')).toBeInTheDocument();
     expect(screen.getByText('Ports du monde')).toBeInTheDocument();
-    // The forge and its account on the card; the repository and the licence on its page.
-    expect(screen.getByText('github.com/quizdock')).toBeInTheDocument();
+    // The project's own collection is official; another's is named by its forge and account.
+    expect(screen.getByText('Official', { selector: 'span' })).toBeInTheDocument();
     expect(screen.getByText('author.example')).toBeInTheDocument();
     expect(screen.getAllByText(shown('store:origin.here')).length).toBeGreaterThan(0);
     // One word for all, wherever they come from.
     expect(screen.getAllByRole('button', { name: 'Install' })).toHaveLength(3);
-    fireEvent.click(
-      screen.getByRole('button', { name: shownLike('store:origin.community', { count: 2 }) }),
-    );
+    const origins = screen.getByLabelText<HTMLSelectElement>('Origin');
+    expect([...origins.options].map((o) => o.textContent)).toEqual([
+      'All origins',
+      'Local · 1',
+      'Official · 1',
+      'Community · 1',
+    ]);
+    fireEvent.change(origins, { target: { value: 'official' } });
+    expect(screen.getByText('Discover China')).toBeInTheDocument();
     expect(screen.queryByText('Ports du monde')).not.toBeInTheDocument();
-    fireEvent.click(
-      screen.getByRole('button', { name: shownLike('store:origin.local', { count: 1 }) }),
-    );
+    fireEvent.change(origins, { target: { value: 'here' } });
     expect(screen.queryByText('Discover China')).not.toBeInTheDocument();
     expect(screen.getByText('Ports du monde')).toBeInTheDocument();
   });

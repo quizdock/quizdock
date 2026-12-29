@@ -10,12 +10,6 @@
   "introCommunity": "Quiz som värdarna här och andra författare i gemenskapsbutiken har erbjudit. När du hämtar ett får du en fristående kopia bland dina quiz som du kan ändra som du vill.",
   "origin": {
     "label": "Ursprung",
-    "all_one": "Alla · {{count}}",
-    "all_other": "Alla · {{count}}",
-    "local_one": "Lokala · {{count}}",
-    "local_other": "Lokala · {{count}}",
-    "community_one": "Gemenskap · {{count}}",
-    "community_other": "Gemenskap · {{count}}",
     "here": "Lokalt"
   },
   "downloading": "Från {{origin}}: hämtar {{size}}…",
