@@ -8,7 +8,10 @@
     "language": "en",
     "license": "CC-BY-4.0",
     "tags": ["geography"],
-    "revision": 10,
+    "domain": "geography",
+    "audience": "everyone",
+    "difficulty": "easy",
+    "revision": 11,
     "feedbackEnabled": true,
     "cover": "media/colosseum.webp"
   },

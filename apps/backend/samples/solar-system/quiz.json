@@ -8,7 +8,10 @@
     "language": "en",
     "license": "CC-BY-4.0",
     "tags": ["astronomy"],
-    "revision": 2,
+    "domain": "science",
+    "audience": "everyone",
+    "difficulty": "medium",
+    "revision": 3,
     "feedbackEnabled": true,
     "cover": "media/saturn-eclipse.webp"
   },

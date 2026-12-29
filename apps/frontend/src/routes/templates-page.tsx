@@ -1,4 +1,7 @@
 import {
+  audienceOf,
+  difficultyOf,
+  domainOf,
   type MediaPosition,
   type SlideBackground,
   type SlideBlock,
@@ -18,6 +21,7 @@ import {
   ListChecks,
   Search,
   SearchX,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -28,9 +32,10 @@ import { Pagination } from '@/components/ui/pagination';
 import { Segmented } from '@/components/ui/segmented';
 import { FilterField } from '@/components/ui/filter-field';
 import { Select } from '@/components/ui/select';
-import { TagFilter, tagsOf } from '@/components/tag-filter';
+import { StoreTermsLine } from '@/components/store-terms-line';
 import { hasCommunityStore } from '../config';
 import { formatBytes } from '@/lib/format';
+import { type StoreTerms, useStoreTerms } from '@/lib/store-terms';
 import { fold } from '@/lib/text';
 import { useStoredChoice } from '@/lib/use-stored-choice';
 import { useStoredView } from '@/lib/use-stored-view';
@@ -58,6 +63,13 @@ const PAGE_SIZE = 20;
 const ALL_LANGUAGES = '*';
 
 type CommunityEntry = CommunityCatalogueDtoEntriesItem;
+
+/** What each filter reads on a quiz; a topic not in the list counts as the catch-all. */
+const TERM_OF = {
+  topic: (e: Partial<StoreTerms>) => domainOf(e.domain),
+  difficulty: (e: Partial<StoreTerms>) => difficultyOf(e.difficulty),
+  audience: (e: Partial<StoreTerms>) => audienceOf(e.audience),
+};
 
 /** A quiz of the store, from this instance or from the community store, as the list sorts it. */
 type Item =
@@ -114,7 +126,9 @@ export function TemplatesPage() {
     () => true,
     () => '',
   );
-  const [tags, setTags] = useState<string[]>([]);
+  const [terms, setTerms] = useState({ topic: '', difficulty: '', audience: '' });
+  // On a phone, the three are behind one button.
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [page, setPage] = useState(1);
   // A gallery by default: a template is chosen on what it shows.
   const [view, setView] = useStoredView('quizdock.templates.view', 'grid');
@@ -158,16 +172,30 @@ export function TemplatesPage() {
       : has(i18n.language)
         ? i18n.language
         : ALL_LANGUAGES;
-  // The tags of what the language leaves: none that leads to nothing.
-  const allTags = useMemo(
-    () =>
-      tagsOf(
-        items
-          .map((i) => i.entry)
-          .filter((e) => language === ALL_LANGUAGES || e.language === language),
-      ),
-    [items, language],
-  );
+  const names = useStoreTerms();
+  // What the quizzes of that language are sorted by: no choice that leads to nothing.
+  const filters = useMemo(() => {
+    const entries = items
+      .map((i) => i.entry)
+      .filter((e) => language === ALL_LANGUAGES || e.language === language);
+    const present = (
+      id: keyof typeof terms,
+      label: string,
+      all: { code: string; name: string }[],
+    ) => {
+      const options = all
+        .map((o) => ({ ...o, count: entries.filter((e) => TERM_OF[id](e) === o.code).length }))
+        .filter((o) => o.count > 0);
+      const value = options.some((o) => o.code === terms[id]) ? terms[id] : '';
+      return { id, label, options, value };
+    };
+    return [
+      present('topic', t('topicLabel'), names.topics),
+      present('difficulty', t('difficultyLabel'), names.difficulties),
+      present('audience', t('audienceLabel'), names.audiences),
+    ].filter((f) => f.options.length > 0);
+  }, [items, language, terms, names, t]);
+  const inUse = filters.filter((f) => f.value).length;
   const shown = useMemo(() => {
     const needle = fold(search);
     const kept = items.filter((i) => {
@@ -175,9 +203,19 @@ export function TemplatesPage() {
       return (
         (origin === 'all' || i.kind === origin) &&
         (language === ALL_LANGUAGES || i.entry.language === language) &&
-        tags.every((tag) => i.entry.tags.includes(tag)) &&
+        filters.every((f) => !f.value || TERM_OF[f.id](i.entry) === f.value) &&
         (!needle ||
-          fold(`${i.entry.title} ${i.entry.description ?? ''} ${author}`).includes(needle))
+          fold(
+            [
+              i.entry.title,
+              i.entry.description,
+              author,
+              names.topicOf(i.entry),
+              ...i.entry.tags,
+              // "pop culture" finds pop-culture.
+              ...i.entry.tags.map((tag) => tag.replaceAll('-', ' ')),
+            ].join(' '),
+          ).includes(needle))
       );
     });
     const sorted = [...kept];
@@ -188,7 +226,7 @@ export function TemplatesPage() {
     // A quiz without a date goes after the dated ones.
     else sorted.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
     return sorted;
-  }, [items, search, origin, language, tags, sort, i18n.language]);
+  }, [items, search, origin, language, filters, names, sort, i18n.language]);
 
   const pageCount = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
   const current = Math.min(page, pageCount);
@@ -270,6 +308,45 @@ export function TemplatesPage() {
                 </Select>
               </FilterField>
             ) : null}
+            {filters.length > 0 ? (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="order-1 sm:hidden"
+                  aria-expanded={filtersOpen}
+                  onClick={() => setFiltersOpen(!filtersOpen)}
+                >
+                  <SlidersHorizontal className="size-4" />
+                  {inUse > 0 ? t('filtersOn', { count: inUse }) : t('filters')}
+                </Button>
+                <div
+                  className={cn(
+                    'order-2 basis-full flex-wrap gap-3 sm:contents',
+                    filtersOpen ? 'flex' : 'hidden',
+                  )}
+                >
+                  {filters.map((f) => (
+                    <FilterField key={f.id} label={f.label}>
+                      <Select
+                        value={f.value}
+                        onChange={(e) => {
+                          setTerms((all) => ({ ...all, [f.id]: e.target.value }));
+                          reset();
+                        }}
+                      >
+                        <option value="">{t('filterAll')}</option>
+                        {f.options.map((o) => (
+                          <option key={o.code} value={o.code}>
+                            {`${o.name} · ${o.count}`}
+                          </option>
+                        ))}
+                      </Select>
+                    </FilterField>
+                  ))}
+                </div>
+              </>
+            ) : null}
             <FilterField label={t('sortBy')}>
               <Select
                 value={sort}
@@ -293,15 +370,6 @@ export function TemplatesPage() {
               ]}
             />
           </div>
-          <TagFilter
-            label={t('dashboard:filterTags')}
-            tags={allTags}
-            selected={tags}
-            onChange={(next) => {
-              setTags(next);
-              reset();
-            }}
-          />
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
             <p className="text-muted-foreground" role="status">
               {t('templateCount', { count: shown.length })}
@@ -372,6 +440,7 @@ export function TemplatesPage() {
           );
           const facts = (
             <span className="text-muted-foreground flex flex-col gap-0.5 text-xs">
+              <StoreTermsLine quiz={item.entry} />
               <span className="flex flex-wrap items-center gap-x-1">
                 <span>{t('questionCount', { count: item.entry.questionCount })}</span>
                 <span>· {item.entry.language.toUpperCase()}</span>

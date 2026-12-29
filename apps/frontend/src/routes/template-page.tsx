@@ -21,6 +21,7 @@ import {
   useStoreControllerWithdraw,
 } from '../api/generated/store/store';
 import { apiErrorText } from '../api/http';
+import { StoreTermsLine } from '@/components/store-terms-line';
 import { useRole } from '../auth/use-role';
 import { getDemo } from '../config';
 import { templateRoute } from '../router';
@@ -151,6 +152,7 @@ function TemplateHeader({ template }: { template: StorePreviewDto }) {
       </div>
       {template.description ? <p className="max-w-prose">{template.description}</p> : null}
       <p className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <StoreTermsLine quiz={template} />
         <Badge variant="muted">{template.language}</Badge>
         <span>{t('questionCount', { count: template.questionCount })}</span>
         {template.slideCount > 0 ? (

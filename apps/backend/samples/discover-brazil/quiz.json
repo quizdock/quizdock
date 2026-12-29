@@ -8,7 +8,10 @@
     "language": "en",
     "license": "CC-BY-4.0",
     "tags": ["geography"],
-    "revision": 3,
+    "domain": "geography",
+    "audience": "everyone",
+    "difficulty": "easy",
+    "revision": 4,
     "feedbackEnabled": true,
     "cover": "media/rio.webp"
   },

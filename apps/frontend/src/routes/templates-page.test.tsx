@@ -36,31 +36,93 @@ describe('TemplatesPage (galerie)', () => {
     localStorage.clear();
   });
 
-  it('narrows by tag and language, and shows as a list when asked', async () => {
-    localStorage.setItem('live.localUser', 'Marc');
-    mockApi([
+  describe('what the quizzes are sorted by', () => {
+    const quizzes = [
+      { ...ENTRY, domain: 'geography', difficulty: 'easy', audience: 'children' },
       {
-        method: 'GET',
-        path: '/store',
-        body: [
-          ENTRY,
-          { ...ENTRY, id: '01ARZ3NDEKTSV4RRFFQ69G5FAW', title: 'Fromages', tags: ['food'] },
-          { ...ENTRY, id: '01ARZ3NDEKTSV4RRFFQ69G5FAX', title: 'World ports', language: 'en' },
-        ],
+        ...ENTRY,
+        id: '01ARZ3NDEKTSV4RRFFQ69G5FAW',
+        title: 'Cheeses',
+        tags: ['pop-culture'],
+        domain: 'food',
+        difficulty: 'hard',
+        audience: 'adults',
       },
-    ]);
-    localStorage.setItem('quizdock.templates.language', '*');
-    renderApp('/templates');
-    expect(await screen.findByText('Fromages')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'geo' }));
-    expect(screen.queryByText('Fromages')).toBeNull();
-    fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'en' } });
-    expect(screen.queryByText('Ports du monde')).toBeNull();
-    expect(screen.getByText('World ports')).toBeInTheDocument();
+      // A topic of a later version: under the catch-all.
+      {
+        ...ENTRY,
+        id: '01ARZ3NDEKTSV4RRFFQ69G5FAX',
+        title: 'Potions',
+        language: 'en',
+        tags: [],
+        domain: 'alchemy',
+        difficulty: null,
+        audience: null,
+      },
+    ];
+    const open = async (body: unknown[] = quizzes) => {
+      localStorage.setItem('live.localUser', 'Marc');
+      localStorage.setItem('quizdock.templates.language', '*');
+      mockApi([{ method: 'GET', path: '/store', body }]);
+      renderApp('/templates');
+      await screen.findByText('Ports du monde');
+    };
+    const titles = () =>
+      ['Ports du monde', 'Cheeses', 'Potions'].filter((title) => screen.queryByText(title));
+    const choose = (filter: string, value: string) =>
+      fireEvent.change(screen.getByLabelText(filter), { target: { value } });
+    afterEach(() => localStorage.clear());
 
-    fireEvent.click(screen.getByRole('button', { name: 'List' }));
-    expect(localStorage.getItem('quizdock.templates.view')).toBe('list');
-    localStorage.clear();
+    it('filters by topic, difficulty and audience, each beside the language', async () => {
+      await open();
+      const topics = screen.getByLabelText<HTMLSelectElement>('Topic');
+      expect([...topics.options].map((o) => o.textContent)).toEqual([
+        'All',
+        'Food · 1',
+        'Geography · 1',
+        'Other… · 1',
+      ]);
+      choose('Topic', 'other');
+      expect(titles()).toEqual(['Potions']);
+      choose('Topic', '');
+      choose('Difficulty', 'hard');
+      choose('Audience', 'adults');
+      expect(titles()).toEqual(['Cheeses']);
+      // A phone's button says how many are in use.
+      expect(screen.getByRole('button', { name: 'Filters · 2' })).toBeInTheDocument();
+      choose('Audience', 'children');
+      expect(titles()).toEqual([]);
+    });
+
+    it('offers no filter that no quiz answers to, in the language chosen', async () => {
+      await open([ENTRY]);
+      expect(screen.queryByLabelText('Topic')).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Filters' })).toBeNull();
+      cleanup();
+      await open();
+      choose('Topic', 'food');
+      choose('Language', 'en');
+      expect(titles()).toEqual(['Potions']);
+      expect(screen.queryByLabelText('Difficulty')).toBeNull();
+    });
+
+    it('says them on the card with its tags, which the search finds, the topic by its name too', async () => {
+      await open();
+      expect(screen.getByText('Geography · Easy · Children')).toBeInTheDocument();
+      expect(screen.getByText('pop-culture')).toBeInTheDocument();
+      const search = (value: string) =>
+        fireEvent.change(screen.getByLabelText('Search the store'), { target: { value } });
+      search('geography');
+      expect(titles()).toEqual(['Ports du monde']);
+      search('Pop culture');
+      expect(titles()).toEqual(['Cheeses']);
+    });
+
+    it('shows as a list when asked', async () => {
+      await open();
+      fireEvent.click(screen.getByRole('button', { name: 'List' }));
+      expect(localStorage.getItem('quizdock.templates.view')).toBe('list');
+    });
   });
 
   describe('the language filter', () => {
