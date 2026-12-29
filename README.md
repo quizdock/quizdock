@@ -59,7 +59,7 @@ repository is the code.
 - **Quizzes that travel.** Import a Kahoot spreadsheet or a QTI package, export a quiz whole
   or its questions as QTI 3, take one from the store.
   [More](https://quizdock.github.io/docs/host/import-a-quiz/)
-- **Open source, MIT.** Docker images for amd64 and arm64, fifteen interface languages.
+- **Open source, MIT.** Docker images for amd64 and arm64, sixteen interface languages.
 
 ## Quick start
 
@@ -179,7 +179,7 @@ administration. [Administration](https://quizdock.github.io/docs/admin/overview/
   own after 30 s or once everyone is ready, and the lobby keeps its own standings across the
   quizzes, shown live and kept in *History* with the results.
 - **Self-hosted and private** — one Docker image (`amd64` / `arm64`), no SaaS, no
-  telemetry, no ads; interface in fifteen languages —
+  telemetry, no ads; interface in sixteen languages —
   each host picks theirs, the big screen and the phones speak the
   quiz's language or the lobby's; rebrand name, logo and CSS without a rebuild.
 - **An administration in the browser** — what is played right now and the last twelve
@@ -218,7 +218,7 @@ administration. [Administration](https://quizdock.github.io/docs/admin/overview/
 - **CSV export** — overall results and per-player answer sheets.
 - **Licence, tags and language of a quiz** — set in the quiz settings and carried with it, so whoever receives a copy knows what they may do with it and what it is about.
 - **Quiz import / export** — a quiz travels as a [portable bundle](https://github.com/quizdock/quizdock/blob/main/docs/quiz-bundle.md) (`quiz.json` + `media/`, zipped): back it up, move it between instances, share it — from the app or the operator CLI. Coming from Kahoot? Its spreadsheet template imports as a draft, the rows to finish flagged. From a tool that exports QTI (2.1, 2.2 or 3)? Its package imports too, with a report of what changed and what was left out; a quiz's questions go out as QTI 3 the same way. From another tool, a [chatbot prompt](https://quizdock.github.io/docs/host/import-a-quiz/) turns a PDF, screenshots or a spreadsheet into a quiz to import, and a local [MCP connector](https://quizdock.github.io/docs/operator/cli/) _(experimental)_ lets a chatbot client check the quiz and import it itself.
-- **Multilingual** — fifteen languages; the instance's by default, everyone's own when they pick it (kept in their account, or on their device without one), the quiz's or the lobby's on the big screen, and on a player's phone unless they picked theirs; a [glossary](https://hosted.weblate.org/projects/quizdock/glossary/) and a [translation guide](https://github.com/quizdock/quizdock/blob/main/apps/frontend/src/i18n/GLOSSARY.md) keep the wording consistent across all of them.
+- **Multilingual** — sixteen languages; the instance's by default, everyone's own when they pick it (kept in their account, or on their device without one), the quiz's or the lobby's on the big screen, and on a player's phone unless they picked theirs; a [glossary](https://hosted.weblate.org/projects/quizdock/glossary/) and a [translation guide](https://github.com/quizdock/quizdock/blob/main/apps/frontend/src/i18n/GLOSSARY.md) keep the wording consistent across all of them.
 - **White-label** — name, logo and CSS via env + a mounted folder, no rebuild; the interface's colours, font, corners and light or dark mode from the administration.
 - **On the home screen** — an icon and a manifest: it can be added to a phone's or a tablet's home screen, and the screen stays on during a game.
 - **Feedback** — *Feedback*, at the foot of the home page, opens the links to report a bug, suggest a feature, fix a translation or ask a question, pre-filled with the version and the browser, and an invitation to star QuizDock on GitHub; pointed at your own repository or hidden with `APP_FEEDBACK_URL`.
@@ -244,7 +244,8 @@ auto-generated OpenAPI client (Orval) and a shared TypeScript WebSocket contract
 ## Translations
 
 QuizDock speaks English, French, Spanish, Chinese (simplified and traditional), Turkish,
-German, Hindi, Italian, Japanese, Polish, Russian, Portuguese (European and Brazilian) and Czech;
+German, Hindi, Italian, Japanese, Polish, Russian, Portuguese (European and Brazilian), Czech
+and Swedish;
 the six from German to Russian are machine-assisted and wait for a native reviewer, and
 so does European Portuguese.
 Missing your language, or spotted an awkward word? Translate it on

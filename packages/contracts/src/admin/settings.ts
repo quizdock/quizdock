@@ -198,6 +198,7 @@ export const UI_LANGUAGES = [
   'pt-PT',
   'pt-BR',
   'cs',
+  'sv',
 ] as const;
 
 export type MediaLibraryKind = 'image' | 'video' | 'audio';
