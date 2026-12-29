@@ -350,6 +350,22 @@
   }
 }
 
+/* The way to a page: quick at first, then slower and slower, never at its end by itself. */
+@keyframes navigation-progress {
+  from {
+    transform: scaleX(0);
+  }
+  10% {
+    transform: scaleX(0.4);
+  }
+  40% {
+    transform: scaleX(0.75);
+  }
+  to {
+    transform: scaleX(0.95);
+  }
+}
+
 /* Animated verdict (game/result-mark.tsx): the ring draws, then the stroke. */
 .qd-mark-ring {
   stroke-dasharray: 176;

@@ -10,6 +10,7 @@ import { useAuth } from '../auth/auth-context';
 import { useInterfaceLanguage } from '../i18n/interface-language';
 import { usePersonalLanguage } from '@/lib/personal-language';
 import { LanguageButton } from '@/components/language-switch';
+import { NavigationProgress } from '@/components/navigation-progress';
 import { APP_NAME, getDemo } from '../config';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -80,6 +81,7 @@ export function RootLayout() {
   if (shell === 'bare') {
     return (
       <div className="qd-shell flex min-h-screen flex-col" data-shell="bare">
+        <NavigationProgress />
         <Outlet />
       </div>
     );
@@ -96,6 +98,7 @@ export function RootLayout() {
       data-shell={shell}
       style={participantHeight === undefined ? undefined : { height: participantHeight }}
     >
+      <NavigationProgress />
       {/* La barre traverse l'écran — c'est la limite du cadre — mais son contenu
           suit exactement les marges de `main` : la marque s'aligne sur le titre
           de la page. Le nom s'efface sous `sm` pour laisser la place à la
