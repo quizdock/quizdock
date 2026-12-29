@@ -26,7 +26,7 @@ import {
 import { parseBundle } from '../../quizzes/portable/step-bundle';
 import { readArchive, archiveLimits } from '../../quizzes/portable/bundle-archive';
 import { communityHosts, communityPrivateHosts, communityRegistries } from './community-config';
-import { allowedArtifactUrl, sourceBase, downloadStore } from './safe-download';
+import { allowedArtifactUrl, allowedUrl, sourceBase, downloadStore } from './safe-download';
 import { templateSteps } from '../store-preview';
 import { CommunityCatalogueDto, CommunityPreviewDto, communityEntrySchema } from './community.dto';
 
@@ -52,7 +52,23 @@ const registrySchema = z.object({
   reports: https.nullish(),
   // The quizzes the store took down, without removing their source.
   takedowns: https.nullish(),
+  // Its likes counter (SPECIFICATIONS-STORE-LIKES), and where the totals are read when not from it.
+  likes: https.nullish(),
+  likesTotals: https.nullish(),
 });
+const totalsSchema = z.object({
+  format: z.literal('quizdock/likes'),
+  version: z.literal(1),
+  generatedAt: z.string().datetime(),
+  quizzes: z.record(z.string().max(600), z.number().int().min(1).max(1_000_000_000)),
+});
+/** A store's likes counter: where a like is sent, and what it had counted when last read. */
+export interface LikesCounter {
+  url: string;
+  registry: string;
+  totals: Record<string, number>;
+  countedAt: Date | null;
+}
 /**
  * A store's takedowns: a quiz by its id, every version, or one version by its sha256,
  * so the author's fixed version comes back by itself.
@@ -113,6 +129,7 @@ type Entry = CommunityCatalogueDto['entries'][number] & {
   sha256: string;
   base: URL;
   preview: string | null;
+  counter: LikesCounter | null;
 };
 interface LoadedBundle {
   bytes: Buffer;
@@ -203,6 +220,7 @@ export class CommunityService {
             );
           }
         }
+        const counter = await this.counterOf(registry, read, fetchIndex);
         const queue = [...sources];
         await Promise.all(
           Array.from({ length: Math.min(4, sources.length) }, async () => {
@@ -267,7 +285,10 @@ export class CommunityService {
                     size: quiz.size,
                     version: quiz.sha256,
                     picture: preview !== null,
+                    // Each host's own view of them: `LikesService`.
+                    likes: null,
                     preview,
+                    counter,
                     url: quiz.url,
                     sha256: quiz.sha256,
                     base,
@@ -290,6 +311,47 @@ export class CommunityService {
     };
     this.snapshot = { expires: Date.now() + 60_000, catalogue, entries };
     return catalogue;
+  }
+  /** The store's likes counter, when it names one this server may reach; its totals, when they read. */
+  private async counterOf(
+    registry: string,
+    read: z.infer<typeof registrySchema>,
+    fetchIndex: (url: string, maxBytes: number) => Promise<Buffer>,
+  ): Promise<LikesCounter | null> {
+    if (!read.likes) return null;
+    const url = read.likes.replace(/\/$/, '');
+    try {
+      allowedUrl(url, communityHosts(), communityPrivateHosts());
+    } catch {
+      this.logger.warn(`No likes for ${registry}: ${url} is not in QUIZ_STORE_HOSTS`);
+      return null;
+    }
+    try {
+      const { quizzes, generatedAt } = totalsSchema.parse(
+        JSON.parse(
+          (await fetchIndex(read.likesTotals ?? `${url}/likes.json`, 1024 * 1024)).toString('utf8'),
+        ),
+      );
+      return { url, registry, totals: quizzes, countedAt: new Date(generatedAt) };
+    } catch (error) {
+      // The hearts stay, without their numbers.
+      this.logger.warn(
+        `Likes unreadable for ${registry}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      return { url, registry, totals: {}, countedAt: null };
+    }
+  }
+  /** The counter of a quiz's store and the quiz's id there; null without a counter. */
+  async counterFor(key: string): Promise<{ counter: LikesCounter; quizId: string } | null> {
+    const { counter, id } = await this.entry(key);
+    return counter && { counter, quizId: id };
+  }
+  /** The counters of the entries listed, by key. */
+  counters(): Map<string, { counter: LikesCounter; quizId: string }> {
+    const found = new Map<string, { counter: LikesCounter; quizId: string }>();
+    for (const [key, { counter, id }] of this.snapshot?.entries ?? [])
+      if (counter) found.set(key, { counter, quizId: id });
+    return found;
   }
   private async entry(key: string): Promise<Entry> {
     if (!communityRegistries().length) throw new NotFoundException('community.disabled');

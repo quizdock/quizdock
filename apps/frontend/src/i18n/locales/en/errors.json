@@ -241,7 +241,11 @@
   "community": {
     "disabled": "The community store is disabled.",
     "download_failed": "The quiz could not be downloaded or verified.",
-    "busy": "The community store is busy. Try again shortly."
+    "busy": "The community store is busy. Try again shortly.",
+    "like_failed": "The like was not sent: the store's counter does not answer.",
+    "likes_limit": "Too many likes from here today. Try again tomorrow.",
+    "like_unknown": "This quiz cannot be liked.",
+    "like_demo": "The demo takes no like: its account is everyone's."
   },
   "admin": {
     "unknown_operation": "Unknown administrative operation.",

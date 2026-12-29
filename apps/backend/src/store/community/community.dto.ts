@@ -23,7 +23,20 @@ export const communityEntrySchema = z.object({
   version: z.string(),
   /** Whether its author published a picture of it, served by `…/picture`. */
   picture: z.boolean(),
+  /** Its likes, one's own included; null when its store counts none. */
+  likes: z
+    .object({
+      /** 0 is never shown. */
+      count: z.number().int().min(0),
+      mine: z.boolean(),
+    })
+    .nullable()
+    .default(null),
 });
+export type CommunityLikes = NonNullable<z.infer<typeof communityEntrySchema>['likes']>;
+export class CommunityLikesDto extends createZodDto(
+  z.object({ count: z.number().int().min(0), mine: z.boolean() }),
+) {}
 export class CommunityCatalogueDto extends createZodDto(
   z.object({
     enabled: z.boolean(),

@@ -590,7 +590,11 @@ describe('Community store', () => {
   });
 
   it('QUIZ_STORE_HOSTS: GitHub by default, lower-cased, plus each registry host', () => {
-    expect([...communityHosts()]).toEqual(['github.com', 'release-assets.githubusercontent.com']);
+    expect([...communityHosts()]).toEqual([
+      'github.com',
+      'release-assets.githubusercontent.com',
+      'quizdock-store-likes.fchaussin.workers.dev',
+    ]);
     setEnv({
       QUIZ_STORE_HOSTS: ' CDN.example.org ,',
       QUIZ_STORE_URL: 'https://Store.example.net/x,nope',

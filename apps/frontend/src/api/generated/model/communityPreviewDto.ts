@@ -9,6 +9,7 @@ import type { CommunityPreviewDtoAudience } from './communityPreviewDtoAudience'
 import type { CommunityPreviewDtoDifficulty } from './communityPreviewDtoDifficulty';
 import type { CommunityPreviewDtoDomain } from './communityPreviewDtoDomain';
 import type { CommunityPreviewDtoInvalid } from './communityPreviewDtoInvalid';
+import type { CommunityPreviewDtoLikes } from './communityPreviewDtoLikes';
 import type { CommunityPreviewDtoMedia } from './communityPreviewDtoMedia';
 import type { CommunityPreviewDtoQuestionsItem } from './communityPreviewDtoQuestionsItem';
 import type { CommunityPreviewDtoSlidesItem } from './communityPreviewDtoSlidesItem';
@@ -49,6 +50,8 @@ export interface CommunityPreviewDto {
   size: number;
   version: string;
   picture: boolean;
+  /** @nullable */
+  likes?: CommunityPreviewDtoLikes;
   questions: CommunityPreviewDtoQuestionsItem[];
   slides: CommunityPreviewDtoSlidesItem[];
   media: CommunityPreviewDtoMedia;

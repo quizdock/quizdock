@@ -2699,6 +2699,64 @@
         ]
       }
     },
+    "/api/v1/community-store/{key}/like": {
+      "put": {
+        "operationId": "CommunityController_like",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunityLikesDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "community-store"
+        ]
+      },
+      "delete": {
+        "operationId": "CommunityController_withdrawLike",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunityLikesDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "community-store"
+        ]
+      }
+    },
     "/api/v1/community-store/{key}/picture": {
       "get": {
         "operationId": "CommunityController_picture",
@@ -11787,6 +11845,25 @@
                 },
                 "picture": {
                   "type": "boolean"
+                },
+                "likes": {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "mine": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "count",
+                    "mine"
+                  ],
+                  "default": null,
+                  "nullable": true
                 }
               },
               "required": [
@@ -11935,6 +12012,25 @@
           },
           "picture": {
             "type": "boolean"
+          },
+          "likes": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "mine": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "count",
+              "mine"
+            ],
+            "default": null,
+            "nullable": true
           },
           "questions": {
             "type": "array",
@@ -13216,6 +13312,23 @@
           "invalid",
           "coverUrl",
           "slideCount"
+        ]
+      },
+      "CommunityLikesDto": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "mine": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "count",
+          "mine"
         ]
       },
       "CommunityTakeDto": {

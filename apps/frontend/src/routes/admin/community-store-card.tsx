@@ -147,7 +147,9 @@ export function CommunityStoreCard() {
           </div>
         </>
       ) : null}
-      <p className="text-muted-foreground text-xs">{on ? t('store.noteOn') : t('store.noteOff')}</p>
+      <p className="text-muted-foreground text-xs">
+        {on ? `${t('store.noteOn')} ${t('store.noteLikes')}` : t('store.noteOff')}
+      </p>
       {reason ? (
         <>
           <Badge variant="muted" className="w-fit gap-1">

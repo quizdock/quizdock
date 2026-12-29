@@ -1,4 +1,14 @@
-import { Body, Controller, Get, Param, Post, Res, StreamableFile } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Put,
+  Res,
+  StreamableFile,
+} from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import type { User } from '@prisma/client';
 import { CurrentUser } from '../../auth/current-user.decorator';
@@ -6,20 +16,40 @@ import type { Response } from 'express';
 import { mediaHeaders } from '../../media/media-response';
 import { QuizDto } from '../../quizzes/dto/quiz.dto';
 import { CommunityService } from './community.service';
-import { CommunityCatalogueDto, CommunityPreviewDto, CommunityTakeDto } from './community.dto';
+import {
+  CommunityCatalogueDto,
+  CommunityLikesDto,
+  CommunityPreviewDto,
+  CommunityTakeDto,
+} from './community.dto';
+import { LikesService } from './likes.service';
 @ApiTags('community-store')
 @Controller('community-store')
 export class CommunityController {
-  constructor(private readonly store: CommunityService) {}
+  constructor(
+    private readonly store: CommunityService,
+    private readonly likes: LikesService,
+  ) {}
   @Get()
   @ApiOkResponse({ type: CommunityCatalogueDto })
-  list() {
-    return this.store.list();
+  list(@CurrentUser() user: User) {
+    return this.likes.list(user.id);
   }
   @Get(':key')
   @ApiOkResponse({ type: CommunityPreviewDto })
-  preview(@Param('key') key: string) {
-    return this.store.preview(key);
+  preview(@CurrentUser() user: User, @Param('key') key: string) {
+    return this.likes.preview(user.id, key);
+  }
+  /** The host likes this quiz: counted by its store, once. */
+  @Put(':key/like')
+  @ApiOkResponse({ type: CommunityLikesDto })
+  like(@CurrentUser() user: User, @Param('key') key: string) {
+    return this.likes.like(user.id, key);
+  }
+  @Delete(':key/like')
+  @ApiOkResponse({ type: CommunityLikesDto })
+  withdrawLike(@CurrentUser() user: User, @Param('key') key: string) {
+    return this.likes.withdraw(user.id, key);
   }
   @Get(':key/picture')
   @ApiOkResponse({ description: "The picture the quiz's author published, WebP or PNG." })

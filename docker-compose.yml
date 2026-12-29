@@ -78,7 +78,7 @@ services:
       MEDIA_MAX_AUDIO_MB: ${MEDIA_MAX_AUDIO_MB:-10}
       IMPORT_MAX_BYTES: ${IMPORT_MAX_BYTES:-52428800}
       QUIZ_STORE_URL: ${QUIZ_STORE_URL:-}
-      QUIZ_STORE_HOSTS: ${QUIZ_STORE_HOSTS-github.com,release-assets.githubusercontent.com}
+      QUIZ_STORE_HOSTS: ${QUIZ_STORE_HOSTS-github.com,release-assets.githubusercontent.com,quizdock-store-likes.fchaussin.workers.dev}
       QUIZ_STORE_PRIVATE_HOSTS: ${QUIZ_STORE_PRIVATE_HOSTS:-}
       UPDATE_CHECK: ${UPDATE_CHECK:-true}
       # The release this stack passes for (an image sets it at build): APP_VERSION=0.12.0

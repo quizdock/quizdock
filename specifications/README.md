@@ -41,6 +41,7 @@ Read them in this order to discover the project:
 | 25 | **[SPECIFICATIONS-MCP.md](./SPECIFICATIONS-MCP.md)** | MCP connector (draft): a chatbot reads and edits a host's quizzes over the stdio connector, the format guide extended, a bundle with media built by a chatbot, media attached from an open library; three lots, open points | Product, backend |
 | 26 | **[SPECIFICATIONS-SOLO.md](./SPECIFICATIONS-SOLO.md)** | Playing alone (delivered): a host plays a quiz alone on one device, auto pace, no console, nothing kept; the participant's device stands for the host | Product, backend, frontend |
 | 27 | **[SPECIFICATIONS-ANSWER-MODEL.md](./SPECIFICATIONS-ANSWER-MODEL.md)** | The answer model (delivered): QTI 3 as the canonical format of assessment content, the QTI engine behind an internal adapter, the game logic kept QuizDock's; candidate-safe items, a conformance matrix, a prototype that decides the library | Backend, frontend, product |
+| 28 | **[SPECIFICATIONS-STORE-LIKES.md](./SPECIFICATIONS-STORE-LIKES.md)** | Likes on the community store: a host's heart, the counter a store names, what is sent and what stays, no ranking | Product, backend, frontend |
 
 > The documents refer to one another (for instance `technique §5`, `RG-13`, `données §2.10`). Any change of behaviour must update **the document it concerns, in the same commit** (see the "test & document" policy, technique §18).
 

@@ -29,6 +29,7 @@ import {
   useRunOperation,
 } from '../admin/admin-api';
 import { OperationPanel } from '../admin/operation-panel';
+import { CommunityStoreCard } from '../admin/community-store-card';
 import { UsageStep } from './usage-step';
 import { SettingEditor } from '../admin/setting-editor';
 import type { SettingsList } from '../admin/settings-model';
@@ -251,7 +252,11 @@ function Wizard({ authMode, onLost }: { authMode: 'none' | 'oidc'; onLost: () =>
       <h2 className="text-lg font-semibold">{t(`setup.step.${step}.title`)}</h2>
       <p className="text-muted-foreground text-sm">{t(`setup.step.${step}.help`)}</p>
       {step === 'usage' ? (
-        <UsageStep />
+        <>
+          <UsageStep />
+          {/* Off unless switched on here: the server then reaches the store. */}
+          <CommunityStoreCard />
+        </>
       ) : step === 'health' ? (
         <HealthStep groups={groups} blocked={blocked} onAgain={() => void doctor.refetch()} />
       ) : step === 'identity' ? (

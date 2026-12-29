@@ -46,6 +46,8 @@
   --main-action: oklch(0.5 0.15 150);
   /* Amber: the second half of a question's time, a double-points badge, the rating
      stars; `--warning-text` for words in it on a light ground. */
+  /* A quiz one likes: its heart. */
+  --like: oklch(0.56 0.23 5);
   --warning: oklch(76.9% 0.188 70.08);
   --warning-text: oklch(53% 0.163 48.998);
   /* The editor's timeline: one colour per channel (time, picture, sound), on its row,
@@ -114,6 +116,7 @@
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 18%);
   --ring: var(--look-primary, oklch(0.7 0.18 264));
+  --like: oklch(0.72 0.19 5);
   --success: oklch(0.7 0.17 150);
   --success-foreground: oklch(0.145 0 0);
   --success-text: oklch(0.75 0.15 150);
@@ -203,6 +206,7 @@
   --color-success-text: var(--success-text);
   --color-main-action: var(--main-action);
   --color-link: var(--link);
+  --color-like: var(--like);
   --color-warning: var(--warning);
   --color-warning-text: var(--warning-text);
   --color-timeline-time: var(--timeline-time);
