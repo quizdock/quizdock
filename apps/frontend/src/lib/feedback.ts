@@ -105,12 +105,12 @@ export function starLink(configured: string | undefined): string | null {
 export const QUIZDOCK_DOCS = 'https://quizdock.github.io/docs/';
 
 /**
- * Where QuizDock's documentation lives: on the same terms as the star — an
- * operator who points the feedback elsewhere, or hides it, is not sent to
- * QuizDock's pages either.
+ * Where QuizDock's documentation lives, or one `page` of it: on the same terms as
+ * the star — an operator who points the feedback elsewhere, or hides it, is not
+ * sent to QuizDock's pages either.
  */
-export function docsLink(configured: string | undefined): string | null {
-  return pointsToQuizDock(configured) ? QUIZDOCK_DOCS : null;
+export function docsLink(configured: string | undefined, page = ''): string | null {
+  return pointsToQuizDock(configured) ? `${QUIZDOCK_DOCS}${page}` : null;
 }
 
 function pointsToQuizDock(configured: string | undefined): boolean {

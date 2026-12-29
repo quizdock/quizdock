@@ -5,8 +5,13 @@ import { useTranslation } from 'react-i18next';
 import { Markdown } from '@/components/markdown';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
+import { appConfig } from '@/config';
+import { docsLink } from '@/lib/feedback';
 import { cn } from '@/lib/utils';
 import { useReadOperation } from './admin-api';
+
+/** The upgrade without the `quizdock` script: docker run, Compose by hand, Portainer, Render. */
+const OTHER_WAYS = 'operator/upgrade/#installed-another-way';
 
 /** The version hidden in this browser, until a newer one is out. */
 const HIDDEN_KEY = 'qd-admin-update-hidden';
@@ -60,8 +65,10 @@ export function UpdateNotice() {
 
 /**
  * The newer release: which one, what it brings in a sentence, what to read before, what changes, and the
- * command that installs it on the server — the web installs nothing. The
- * notice and the health page's Version card show the same.
+ * command that installs it on the server — the web installs nothing. The command
+ * is the `quizdock` script's: the server cannot tell how it was installed, so the
+ * guide to the other ways is always offered. The notice and the health page's
+ * Version card show the same.
  */
 export function UpdateDetails({
   current,
@@ -75,6 +82,7 @@ export function UpdateDetails({
 }) {
   const { t, i18n } = useTranslation('admin');
   const [copied, setCopied] = useState(false);
+  const otherWays = docsLink(appConfig.feedbackUrl, OTHER_WAYS);
   const command = `./quizdock upgrade ${latest.version}`;
   const date = latest.publishedAt
     ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long' }).format(
@@ -109,7 +117,22 @@ export function UpdateDetails({
           {copied ? t('update.copied') : t('update.copy')}
         </Button>
       </div>
-      <p className="text-muted-foreground">{t('update.does')}</p>
+      <p className="text-muted-foreground">
+        {t('update.does')}
+        {otherWays ? (
+          <>
+            {' '}
+            <a
+              href={otherWays}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-foreground underline underline-offset-4"
+            >
+              {t('update.otherWays')}
+            </a>
+          </>
+        ) : null}
+      </p>
       {latest.upgrading.length ? (
         <ReleaseList title={t('update.upgrading')} items={latest.upgrading} markdown open />
       ) : null}

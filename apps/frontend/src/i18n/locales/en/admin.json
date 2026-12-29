@@ -22,8 +22,9 @@
   "update": {
     "available": "QuizDock {{version}} is available.",
     "running": "Installed: {{current}} · published on {{date}}.",
-    "command": "On the server, in QuizDock's folder:",
+    "command": "With the quizdock script, on the server, in its folder:",
     "does": "It backs up, updates the image, applies the migrations, then checks that everything runs.",
+    "otherWays": "Installed another way?",
     "copy": "Copy",
     "copied": "Copied",
     "changes": "What's new",
