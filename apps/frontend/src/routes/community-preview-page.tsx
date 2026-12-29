@@ -1,4 +1,4 @@
-import { StoreTermsLine } from '@/components/store-terms-line';
+import { StoreTermsLine, tagWords } from '@/components/store-terms-line';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
@@ -119,10 +119,11 @@ function CommunityPreview({ entry }: { entry: CommunityPreviewDto }) {
           <Globe aria-hidden className="size-3" />
           {from.label}
         </span>
-        <StoreTermsLine quiz={entry} />
+        <StoreTermsLine quiz={entry} className="text-foreground" />
         <span>
           {from.repository ?? entry.author} · {t('licence', { name: entry.license })}
         </span>
+        {entry.tags.length > 0 ? <span>{tagWords(entry.tags)}</span> : null}
       </p>
       <div className="flex flex-wrap gap-4 text-sm">
         <a

@@ -107,11 +107,11 @@ describe('the store with the community store, and the community preview', () => 
     renderApp('/templates');
     expect(await screen.findByText('Ports')).toBeInTheDocument();
     expect(screen.getByText(/Licence CC0-1.0/)).toBeInTheDocument();
-    fireEvent.change(screen.getByRole('textbox', { name: shown('store:search') }), {
+    fireEvent.change(screen.getByRole('searchbox', { name: shown('store:search') }), {
       target: { value: 'missing' },
     });
     expect(screen.queryByText('Ports')).not.toBeInTheDocument();
-    fireEvent.change(screen.getByRole('textbox', { name: shown('store:search') }), {
+    fireEvent.change(screen.getByRole('searchbox', { name: shown('store:search') }), {
       target: { value: '' },
     });
     fireEvent.click(screen.getByRole('link', { name: /Ports/ }));

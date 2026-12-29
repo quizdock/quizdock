@@ -102,14 +102,15 @@ invalid quiz is annotated without blocking the others, and the zip from the rele
   several languages is one folder there, its media once; an instance offers it in English and in its own language,
   the store in all of them. Their store repository is generated from it at each release, never edited by hand.
 - **The list opens on the host's language** when some quiz speaks it, else on every language. The filter names each
-  language present in its own words, any BCP 47 tag, with its number of quizzes; the others are one click away.
+  language present in its own words, any BCP 47 tag, with its number of quizzes; *Show all* brings the others back.
 - **A topic, an audience and a difficulty, from closed lists** (`quiz-terms.ts`): codes, shown in each reader's
   language, asked of every quiz a store takes. The topic is the quiz's `domain`; `other`, shown *Other…*, is always last,
   and stands for a value this version does not know, which is kept as it is. The audience and the difficulty have no
   catch-all. They came without a new version of the bundle nor of `index.json`: optional fields a reader may ignore.
 - **Tags no longer sort the store**: they are optional, three at most when given (five are still read), shown as small
   plain text on a card and read by the search, as is the topic's name in the reader's language. The list is filtered by
-  language, topic, difficulty and audience, each once a quiz has a value; on a phone the last three are behind *Filters*.
+  language, topic, difficulty and audience, each once a quiz has a value; a choice says how many quizzes the other
+  filters leave it, a filter in use is outlined, *Show all* clears them; on a phone the four are behind *Filters*.
 - **A manager sees every quiz but changes none** (RG-14); whether other hosts may have a quiz stays the owner's call,
   by sharing it as a template (RG-17). No copy from the manager's read-only view.
 - **Versions of the action**: none until the store is stable; authors use `@main`. Then `0.x`, as every repository

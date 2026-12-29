@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockApi, renderApp } from '../test/harness';
 import { nativeName } from '../i18n/languages';
@@ -27,7 +27,7 @@ describe('TemplatesPage (galerie)', () => {
 
     expect(await screen.findByText('Ports du monde')).toBeInTheDocument();
     expect(screen.getByText(/published by Alice/)).toBeInTheDocument();
-    expect(screen.getByText('10 questions')).toBeInTheDocument();
+    expect(screen.getByText('10 questions · Français · #geo')).toBeInTheDocument();
     // La carte mène à l'aperçu : c'est là qu'on décide.
     expect(screen.getByRole('link', { name: /Ports du monde/ })).toHaveAttribute(
       'href',
@@ -77,7 +77,7 @@ describe('TemplatesPage (galerie)', () => {
       await open();
       const topics = screen.getByLabelText<HTMLSelectElement>('Topic');
       expect([...topics.options].map((o) => o.textContent)).toEqual([
-        'All',
+        'All topics',
         'Food · 1',
         'Geography · 1',
         'Other… · 1',
@@ -90,26 +90,27 @@ describe('TemplatesPage (galerie)', () => {
       expect(titles()).toEqual(['Cheeses']);
       // A phone's button says how many are in use.
       expect(screen.getByRole('button', { name: 'Filters · 2' })).toBeInTheDocument();
+      // Each choice says what the other filters leave of it.
+      expect(within(screen.getByLabelText('Audience')).getAllByRole('option')[1]).toHaveTextContent(
+        'Children · 0',
+      );
       choose('Audience', 'children');
       expect(titles()).toEqual([]);
+      fireEvent.click(screen.getByRole('button', { name: 'Show all' }));
+      expect(titles()).toHaveLength(3);
+      expect(screen.queryByRole('button', { name: 'Show all' })).toBeNull();
     });
 
-    it('offers no filter that no quiz answers to, in the language chosen', async () => {
+    it('offers no filter that no quiz answers to', async () => {
       await open([ENTRY]);
       expect(screen.queryByLabelText('Topic')).toBeNull();
       expect(screen.queryByRole('button', { name: 'Filters' })).toBeNull();
-      cleanup();
-      await open();
-      choose('Topic', 'food');
-      choose('Language', 'en');
-      expect(titles()).toEqual(['Potions']);
-      expect(screen.queryByLabelText('Difficulty')).toBeNull();
     });
 
     it('says them on the card with its tags, which the search finds, the topic by its name too', async () => {
       await open();
       expect(screen.getByText('Geography · Easy · Children')).toBeInTheDocument();
-      expect(screen.getByText('pop-culture')).toBeInTheDocument();
+      expect(screen.getByText(/#pop-culture/)).toBeInTheDocument();
       const search = (value: string) =>
         fireEvent.change(screen.getByLabelText('Search the store'), { target: { value } });
       search('geography');
@@ -145,7 +146,7 @@ describe('TemplatesPage (galerie)', () => {
     it('names any language in its own words, one the interface does not speak too', async () => {
       const select = await open('fr', 'br', 'pt-PT', 'fr', 'ko');
       expect([...select.options].map((o) => o.textContent)).toEqual([
-        'All languages · 5',
+        'All languages',
         ...[`${nativeName('br')} · 1`, 'Français · 2', `${nativeName('pt-PT')} · 1`, '한국어 · 1'],
       ]);
       expect(nativeName('br')).toMatch(/^Brezhoneg/);
@@ -159,9 +160,9 @@ describe('TemplatesPage (galerie)', () => {
       const select = await open('fr', 'en', 'en-GB');
       expect(select).toHaveValue('en');
       expect(titles()).toEqual(['Quiz en']);
-      fireEvent.click(screen.getByRole('button', { name: 'All languages · 3' }));
+      expect(screen.getByText('1 quiz in English')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Show all' }));
       expect(titles()).toHaveLength(3);
-      expect(screen.queryByRole('button', { name: /All languages/ })).toBeNull();
     });
 
     it('remembers the language chosen, but not one the store no longer has', async () => {
