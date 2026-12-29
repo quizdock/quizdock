@@ -16,6 +16,7 @@ const MEDIA_ID = '([0-9A-HJKMNP-TV-Z]{26})';
 /** The relations through which a quiz, or a theme, holds a media in a slot (its foreign keys). */
 export const MEDIA_SLOTS = [
   'coverForQuizzes',
+  'coverForSelections',
   // A step's background, and its elements' media: a picture, a video, a sound, a hint's
   // (SPECIFICATIONS-STEP-MODEL §7). The frozen question and slide rows hold none.
   'stepBackgrounds',

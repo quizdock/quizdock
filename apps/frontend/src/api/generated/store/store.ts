@@ -26,6 +26,7 @@ import type {
 
 import type {
   InstalledQuizDto,
+  InstalledSelectionDto,
   QuizDto,
   ShareTemplateDto,
   StoreControllerTakeParams,
@@ -456,6 +457,112 @@ export function useStoreControllerInstalled<TData = Awaited<ReturnType<typeof st
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getStoreControllerInstalledQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type storeControllerInstalledSelectionsResponse200 = {
+  data: InstalledSelectionDto[]
+  status: 200
+}
+
+export type storeControllerInstalledSelectionsResponseSuccess = (storeControllerInstalledSelectionsResponse200) & {
+  headers: Headers;
+};
+;
+
+export type storeControllerInstalledSelectionsResponse = (storeControllerInstalledSelectionsResponseSuccess)
+
+export const getStoreControllerInstalledSelectionsUrl = () => {
+
+
+
+
+  return `/api/v1/store/installed-selections`
+}
+
+export const storeControllerInstalledSelections = async ( options?: Parameters<typeof customFetch>[1]): Promise<storeControllerInstalledSelectionsResponse> => {
+
+  return customFetch<storeControllerInstalledSelectionsResponse>(getStoreControllerInstalledSelectionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getStoreControllerInstalledSelectionsQueryKey = () => {
+    return [
+    `/api/v1/store/installed-selections`
+    ] as const;
+    }
+
+
+export const getStoreControllerInstalledSelectionsQueryOptions = <TData = Awaited<ReturnType<typeof storeControllerInstalledSelections>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerInstalledSelections>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStoreControllerInstalledSelectionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof storeControllerInstalledSelections>>> = ({ signal }) => storeControllerInstalledSelections({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof storeControllerInstalledSelections>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StoreControllerInstalledSelectionsQueryResult = NonNullable<Awaited<ReturnType<typeof storeControllerInstalledSelections>>>
+export type StoreControllerInstalledSelectionsQueryError = unknown
+
+
+export function useStoreControllerInstalledSelections<TData = Awaited<ReturnType<typeof storeControllerInstalledSelections>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerInstalledSelections>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof storeControllerInstalledSelections>>,
+          TError,
+          Awaited<ReturnType<typeof storeControllerInstalledSelections>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStoreControllerInstalledSelections<TData = Awaited<ReturnType<typeof storeControllerInstalledSelections>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerInstalledSelections>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof storeControllerInstalledSelections>>,
+          TError,
+          Awaited<ReturnType<typeof storeControllerInstalledSelections>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStoreControllerInstalledSelections<TData = Awaited<ReturnType<typeof storeControllerInstalledSelections>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerInstalledSelections>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStoreControllerInstalledSelections<TData = Awaited<ReturnType<typeof storeControllerInstalledSelections>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerInstalledSelections>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStoreControllerInstalledSelectionsQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

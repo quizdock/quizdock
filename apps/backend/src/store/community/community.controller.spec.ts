@@ -8,9 +8,11 @@ import type { UsersService } from '../../users/users.service';
 import { CommunityController } from './community.controller';
 import { CommunityService } from './community.service';
 import { LikesService } from './likes.service';
+import { InstalledSelectionsService } from '../installed-selections.service';
 
 describe('community host access', () => {
   let app: INestApplication;
+  const selections = { install: jest.fn().mockResolvedValue({ selectionId: 's', missing: [] }) };
   const store = {
     readMedia: jest.fn().mockResolvedValue({ bytes: Buffer.from('image'), mime: 'image/png' }),
     readPicture: jest.fn().mockResolvedValue({ bytes: Buffer.from('image'), mime: 'image/webp' }),
@@ -28,6 +30,7 @@ describe('community host access', () => {
       providers: [
         { provide: CommunityService, useValue: store },
         { provide: LikesService, useValue: likes },
+        { provide: InstalledSelectionsService, useValue: selections },
       ],
     }).compile();
     app = module.createNestApplication();
@@ -96,5 +99,17 @@ describe('community host access', () => {
       .send({ key: 'key' })
       .expect(201);
     expect(store.take).toHaveBeenCalledWith('user', 'key', undefined);
+  });
+  it('keeps installing a selection host-only, as the caller', async () => {
+    const send = (role: string) =>
+      request(app.getHttpServer())
+        .post('/community-store/selections/key/install')
+        .set('X-Test-Role', role)
+        .send({ another: true });
+    await send('player').expect(403);
+    await send('admin').expect(403);
+    expect(selections.install).not.toHaveBeenCalled();
+    await send('host').expect(201, { selectionId: 's', missing: [] });
+    expect(selections.install).toHaveBeenCalledWith('user', 'key', true);
   });
 });

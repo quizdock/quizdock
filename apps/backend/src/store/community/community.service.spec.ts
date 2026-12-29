@@ -152,7 +152,12 @@ describe('CommunityService', () => {
 
   it('makes no outgoing request when disabled', async () => {
     process.env.QUIZ_STORE_URL = '';
-    expect(await service.list()).toEqual({ enabled: false, entries: [], unavailable: [] });
+    expect(await service.list()).toEqual({
+      enabled: false,
+      entries: [],
+      selections: [],
+      unavailable: [],
+    });
     await expect(service.take('host', 'x')).rejects.toThrow('community.disabled');
     expect(download).not.toHaveBeenCalled();
     expect(portable.importBundle).not.toHaveBeenCalled();
@@ -400,6 +405,82 @@ describe('CommunityService', () => {
     });
   });
 
+  describe('the selections of an index', () => {
+    const selection = (over: object = {}) => ({
+      kind: 'selection',
+      id: 'forge.example/alice/selections/tour',
+      slug: 'tour',
+      preview: 'https://author.example/tour.preview.webp',
+      sha256: 'a'.repeat(64),
+      revision: 2,
+      updatedAt: null,
+      name: 'Tour',
+      description: null,
+      language: 'en',
+      quizzes: [
+        { id: 'forge.example/alice/ports', mode: 'auto', autoStart: false },
+        { id: 'github.com/quizdock/discover-japan', mode: 'manual', autoStart: true },
+      ],
+      ...over,
+    });
+    const listed = async (...selections: unknown[]) => {
+      const usual = download.getMockImplementation()!;
+      download.mockImplementation(async (url, ...rest) =>
+        url === source ? json({ ...index, selections }) : usual(url, ...rest),
+      );
+      return service.list();
+    };
+
+    it('are listed whole, with their picture and where to report them', async () => {
+      const { selections, entries } = await listed(selection());
+      expect(entries).toHaveLength(1);
+      expect(selections).toEqual([
+        {
+          key: expect.stringMatching(/^[a-f0-9]{64}$/),
+          id: 'forge.example/alice/selections/tour',
+          name: 'Tour',
+          description: null,
+          language: 'en',
+          author: 'alice',
+          source,
+          reportUrl: expect.stringContaining('selections%2Ftour'),
+          updatedAt: null,
+          version: 'a'.repeat(64),
+          picture: true,
+          quizzes: selection().quizzes,
+        },
+      ]);
+      expect((await service.selection(selections[0].key)).name).toBe('Tour');
+      await expect(service.selection('b'.repeat(64))).rejects.toThrow('store.selection_not_found');
+    });
+
+    it('one that cannot be read is left out alone, its source kept', async () => {
+      const line = { id: 'forge.example/alice/ports', mode: 'manual', autoStart: true };
+      const { selections, entries, unavailable } = await listed(
+        selection(),
+        'nonsense',
+        selection({ id: 'forge.example/bob/selections/tour' }),
+        selection({ quizzes: [] }),
+        selection({ quizzes: [line, line] }),
+        selection({ quizzes: [{ ...line, id: 'local:01ABC' }] }),
+        selection({ quizzes: [{ ...line, id: './ports' }] }),
+        selection({
+          quizzes: Array.from({ length: 51 }, (_, i) => ({ ...line, id: `f.example/a/q${i}` })),
+        }),
+      );
+      expect(selections).toHaveLength(1);
+      expect(entries).toHaveLength(1);
+      expect(unavailable).toEqual([]);
+    });
+
+    it('none from an index of before, nor a picture outside its source', async () => {
+      expect((await service.list()).selections).toEqual([]);
+      service = new CommunityService(portable as unknown as QuizPortableService);
+      const { selections } = await listed(selection({ preview: 'https://assets.example/x.webp' }));
+      expect(selections[0].picture).toBe(false);
+    });
+  });
+
   describe('takedowns', () => {
     const later = { ...index.quizzes[0], id: 'forge.example/alice/later', slug: 'later' };
     const serveTakedowns = (takedowns: () => Promise<Buffer>) =>
@@ -492,7 +573,12 @@ describe('CommunityService', () => {
           })
         : json({ invalid: true }),
     );
-    expect(await service.list()).toEqual({ enabled: true, entries: [], unavailable: [source] });
+    expect(await service.list()).toEqual({
+      enabled: true,
+      entries: [],
+      selections: [],
+      unavailable: [source],
+    });
   });
   describe('reads a quiz of any version a QuizDock exports', () => {
     const samples = join(__dirname, '../../../samples/discover-china');

@@ -610,6 +610,7 @@ model MediaAsset {
   owner               User           @relation(fields: [ownerId], references: [id])
   blob                MediaBlob?     @relation(fields: [blobSha256], references: [sha256], onDelete: Restrict)
   coverForQuizzes     Quiz[]         @relation("QuizCover")
+  coverForSelections  Selection[]    @relation("SelectionCover")
   questionVisuals     Question[]     @relation("QuestionVisual")
   questionAudios      Question[]     @relation("QuestionAudio")
   questionBackgrounds Question[]     @relation("QuestionBackground")
@@ -867,20 +868,29 @@ model ThemeMedia {
 /// A named, saved, replayable list of quizzes, launched into a room in one go
 /// (SPECIFICATIONS-SELECTION). It refers to its quizzes, never copies them.
 model Selection {
-  id          String   @id @default(ulid()) @db.Char(26)
-  ownerId     String   @map("owner_id") @db.Char(26)
-  name        String   @db.VarChar(60)
-  description String?  @db.VarChar(2000)
+  id                String   @id @default(ulid()) @db.Char(26)
+  ownerId           String   @map("owner_id") @db.Char(26)
+  name              String   @db.VarChar(60)
+  description       String?  @db.VarChar(2000)
   /// Shared with the instance's other hosts: read, launched, or copied — never its quizzes with it.
-  shared      Boolean  @default(false)
+  shared            Boolean  @default(false)
   /// Offered to play alone from the home page (SPECIFICATIONS-SOLO §1.2), its owner's quizzes with it.
-  soloListed  Boolean  @default(false) @map("solo_listed")
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  soloListed        Boolean  @default(false) @map("solo_listed")
+  /// Its own picture; null = the fan of its first quizzes.
+  coverMediaId      String?  @map("cover_media_id") @db.Char(26)
+  /// The store's selection this one was installed from (its id there), as `Quiz.storeSource`.
+  storeSource       String?  @map("store_source")
+  /// Which version of it: the SHA-256 its index gives.
+  storeVersion      String?  @map("store_version")
+  /// What it was right after that: while it still is, its host changed nothing.
+  importFingerprint String?  @map("import_fingerprint") @db.Char(64)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  owner    User             @relation(fields: [ownerId], references: [id])
-  items    SelectionItem[]
-  sessions GameSessionLog[]
+  owner      User             @relation(fields: [ownerId], references: [id])
+  coverMedia MediaAsset?      @relation("SelectionCover", fields: [coverMediaId], references: [id])
+  items      SelectionItem[]
+  sessions   GameSessionLog[]
 
   @@index([ownerId])
   @@map("selection")

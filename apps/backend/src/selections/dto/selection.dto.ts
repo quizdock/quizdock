@@ -22,6 +22,8 @@ export const selectionSchema = z.object({
   /** The quizzes the caller may read, and those of them they may play. */
   quizCount: z.number().int(),
   playableCount: z.number().int(),
+  /** Its own picture; null = the fan of its first quizzes. */
+  coverMediaId: z.string().nullable(),
   /** Its first quizzes the caller may read (three at most), to picture it as a fan. */
   preview: z.array(
     z.object({ quizId: z.string(), language: z.string(), coverMediaId: z.string().nullable() }),

@@ -1,4 +1,5 @@
 import type { GameService } from '../game/game.service';
+import type { MediaService } from '../media/media.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { SelectionsService } from './selections.service';
 
@@ -23,8 +24,9 @@ describe('SelectionsService (integration)', () => {
     if (!process.env.DATABASE_URL?.includes('_test')) {
       throw new Error('DATABASE_URL must point at a test database (see test/jest.global-setup.ts)');
     }
+    const media = { releaseUnused: jest.fn() } as unknown as MediaService;
     prisma = new PrismaService();
-    service = new SelectionsService(prisma, game as unknown as GameService);
+    service = new SelectionsService(prisma, game as unknown as GameService, media);
     const user = (name: string) =>
       prisma.user.create({
         data: { oidcSubject: `local:sel-${name}-${stamp}`, displayName: name, roles: ['host'] },

@@ -29,7 +29,9 @@ import type {
   CommunityLikesDto,
   CommunityPreviewDto,
   CommunityTakeDto,
-  QuizDto
+  InstallSelectionDto,
+  QuizDto,
+  SelectionInstallDto
 } from '../model';
 
 import { customFetch } from '../../http';
@@ -644,7 +646,101 @@ export function useCommunityControllerMedia<TData = Awaited<ReturnType<typeof co
 
 
 
-export type communityControllerTakeResponse201 = {
+export type communityControllerInstallSelectionResponse201 = {
+  data: SelectionInstallDto
+  status: 201
+}
+
+export type communityControllerInstallSelectionResponseSuccess = (communityControllerInstallSelectionResponse201) & {
+  headers: Headers;
+};
+;
+
+export type communityControllerInstallSelectionResponse = (communityControllerInstallSelectionResponseSuccess)
+
+export const getCommunityControllerInstallSelectionUrl = (key: string,) => {
+
+
+
+
+  return `/api/v1/community-store/selections/${key}/install`
+}
+
+export const communityControllerInstallSelection = async (key: string,
+    installSelectionDto: InstallSelectionDto, options?: Parameters<typeof customFetch>[1]): Promise<communityControllerInstallSelectionResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<communityControllerInstallSelectionResponse>(getCommunityControllerInstallSelectionUrl(key),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(installSelectionDto)
+  }
+);}
+
+
+
+
+
+export const getCommunityControllerInstallSelectionMutationKey = () => ['communityControllerInstallSelection'] as const;
+
+export const getCommunityControllerInstallSelectionMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof communityControllerInstallSelection>>, TError,CommunityControllerInstallSelectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof communityControllerInstallSelection>>, TError,CommunityControllerInstallSelectionMutationVariables, TContext> => {
+
+const mutationKey = getCommunityControllerInstallSelectionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof communityControllerInstallSelection>>, CommunityControllerInstallSelectionMutationVariables> = (props) => {
+          const {key,data} = props ?? {};
+
+          return  communityControllerInstallSelection(key,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CommunityControllerInstallSelectionMutationResult = NonNullable<Awaited<ReturnType<typeof communityControllerInstallSelection>>>
+    export type CommunityControllerInstallSelectionMutationBody = InstallSelectionDto
+    export type CommunityControllerInstallSelectionMutationError = unknown
+    export type CommunityControllerInstallSelectionMutationVariables = {key: string;data: InstallSelectionDto}
+
+    export const useCommunityControllerInstallSelection = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof communityControllerInstallSelection>>, TError,CommunityControllerInstallSelectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof communityControllerInstallSelection>>,
+        TError,
+        CommunityControllerInstallSelectionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCommunityControllerInstallSelectionMutationOptions(options), queryClient);
+    }
+    export type communityControllerTakeResponse201 = {
   data: QuizDto
   status: 201
 }

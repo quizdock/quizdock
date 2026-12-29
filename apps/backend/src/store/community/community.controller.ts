@@ -23,12 +23,15 @@ import {
   CommunityTakeDto,
 } from './community.dto';
 import { LikesService } from './likes.service';
+import { InstallSelectionDto, SelectionInstallDto } from '../dto/store-selection.dto';
+import { InstalledSelectionsService } from '../installed-selections.service';
 @ApiTags('community-store')
 @Controller('community-store')
 export class CommunityController {
   constructor(
     private readonly store: CommunityService,
     private readonly likes: LikesService,
+    private readonly selections: InstalledSelectionsService,
   ) {}
   @Get()
   @ApiOkResponse({ type: CommunityCatalogueDto })
@@ -71,6 +74,16 @@ export class CommunityController {
     const { bytes, mime } = await this.store.readMedia(key, name);
     res.set({ ...mediaHeaders(mime), 'Cache-Control': 'private, max-age=300' });
     return new StreamableFile(bytes);
+  }
+  /** Puts the caller's quizzes of a selection in a selection of their own; those they lack are named. */
+  @Post('selections/:key/install')
+  @ApiCreatedResponse({ type: SelectionInstallDto })
+  installSelection(
+    @CurrentUser() user: User,
+    @Param('key') key: string,
+    @Body() body: InstallSelectionDto,
+  ) {
+    return this.selections.install(user.id, key, body.another);
   }
   @Post('take')
   @ApiCreatedResponse({ type: QuizDto })

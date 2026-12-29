@@ -2495,6 +2495,30 @@
         ]
       }
     },
+    "/api/v1/store/installed-selections": {
+      "get": {
+        "operationId": "StoreController_installedSelections",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InstalledSelectionDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "store"
+        ]
+      }
+    },
     "/api/v1/store/installed/{quizId}/update": {
       "post": {
         "operationId": "StoreController_update",
@@ -2804,6 +2828,46 @@
         "responses": {
           "200": {
             "description": "Verified media from the cached community bundle."
+          }
+        },
+        "tags": [
+          "community-store"
+        ]
+      }
+    },
+    "/api/v1/community-store/selections/{key}/install": {
+      "post": {
+        "operationId": "CommunityController_installSelection",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstallSelectionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SelectionInstallDto"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -9677,6 +9741,10 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "coverMediaId": {
+            "type": "string",
+            "nullable": true
+          },
           "preview": {
             "type": "array",
             "items": {
@@ -9717,6 +9785,7 @@
           "editable",
           "quizCount",
           "playableCount",
+          "coverMediaId",
           "preview",
           "createdAt",
           "updatedAt"
@@ -9776,6 +9845,10 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
+          },
+          "coverMediaId": {
+            "type": "string",
+            "nullable": true
           },
           "preview": {
             "type": "array",
@@ -9900,6 +9973,7 @@
           "editable",
           "quizCount",
           "playableCount",
+          "coverMediaId",
           "preview",
           "createdAt",
           "updatedAt",
@@ -10356,6 +10430,26 @@
           "source",
           "quizId",
           "own",
+          "version"
+        ]
+      },
+      "InstalledSelectionDto": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "selectionId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "source",
+          "selectionId",
           "version"
         ]
       },
@@ -11907,6 +12001,90 @@
               ]
             }
           },
+          "selections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "language": {
+                  "type": "string"
+                },
+                "author": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "reportUrl": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "version": {
+                  "type": "string"
+                },
+                "picture": {
+                  "type": "boolean"
+                },
+                "quizzes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "mode": {
+                        "type": "string",
+                        "enum": [
+                          "manual",
+                          "auto"
+                        ]
+                      },
+                      "autoStart": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "mode",
+                      "autoStart"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "key",
+                "id",
+                "name",
+                "description",
+                "language",
+                "author",
+                "source",
+                "reportUrl",
+                "updatedAt",
+                "version",
+                "picture",
+                "quizzes"
+              ]
+            }
+          },
           "unavailable": {
             "type": "array",
             "items": {
@@ -11917,6 +12095,7 @@
         "required": [
           "enabled",
           "entries",
+          "selections",
           "unavailable"
         ]
       },
@@ -13353,6 +13532,32 @@
         "required": [
           "count",
           "mine"
+        ]
+      },
+      "InstallSelectionDto": {
+        "type": "object",
+        "properties": {
+          "another": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SelectionInstallDto": {
+        "type": "object",
+        "properties": {
+          "selectionId": {
+            "type": "string"
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "selectionId",
+          "missing"
         ]
       },
       "CommunityTakeDto": {
@@ -17126,6 +17331,10 @@
                   "type": "string",
                   "nullable": true
                 },
+                "coverMediaId": {
+                  "type": "string",
+                  "nullable": true
+                },
                 "ownerName": {
                   "type": "string"
                 },
@@ -17182,6 +17391,7 @@
                 "id",
                 "name",
                 "description",
+                "coverMediaId",
                 "ownerName",
                 "quizzes"
               ]

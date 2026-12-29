@@ -6,9 +6,11 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { CommunityCatalogueDtoEntriesItem } from './communityCatalogueDtoEntriesItem';
+import type { CommunityCatalogueDtoSelectionsItem } from './communityCatalogueDtoSelectionsItem';
 
 export interface CommunityCatalogueDto {
   enabled: boolean;
   entries: CommunityCatalogueDtoEntriesItem[];
+  selections: CommunityCatalogueDtoSelectionsItem[];
   unavailable: string[];
 }

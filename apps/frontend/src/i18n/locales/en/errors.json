@@ -202,6 +202,8 @@
     "index_unreadable": "The store index cannot be read; ask your administrator.",
     "details_required": "Choose the category, the audience and the difficulty before publishing on the store.",
     "copy_changed": "You changed this quiz: the new version does not take its place.",
+    "selection_not_found": "This selection is no longer in the store.",
+    "selection_empty": "None of its quizzes could be installed.",
     "no_newer": "The store has no newer version of this quiz right now."
   },
   "publication": {
