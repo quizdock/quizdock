@@ -242,6 +242,6 @@ specification.
 
 - Authenticated registries or sources (a token per source).
 - Signed indexes.
-- Editorial curation, ratings.
+- Editorial curation, ratings (likes rank nothing: SPECIFICATIONS-STORE-LIKES).
 - A *Publish* button in QuizDock that pushes to the author's repository.
 - What changed in a new version: no author says it anywhere yet.

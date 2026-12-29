@@ -373,6 +373,7 @@
     "add": "Add",
     "remove": "Remove {{url}}",
     "noteOn": "The server reads these stores, and downloads a quiz only when a host takes it. Its address is visible to them; no user data is sent. Hosts see it at their next page load.",
+    "noteLikes": "A like sends the quiz’s identifier and a random number, nothing else.",
     "noteOff": "Off: no store is asked for anything.",
     "scopeHelp": "To change it here, set ADMIN_WEB_SCOPE=write in the server’s .env, then restart.",
     "confirmTitle": "Change the community store?",
