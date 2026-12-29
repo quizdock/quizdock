@@ -138,7 +138,9 @@ describe('LandingPage — feedback', () => {
   it('invites bug reports, feature ideas, translation fixes on Weblate and questions, and a star', async () => {
     mockApi([]);
     renderApp('/');
-    const feedback = await screen.findByRole('button', { name: 'Feedback' });
+    const feedback = await screen.findByRole('button', {
+      name: 'Something wrong, or missing? Tell us',
+    });
     // In sight on the page, not in the window.
     const star = screen.getByRole('link', { name: 'Give it a star on GitHub' });
     expect(star).toHaveAttribute('href', 'https://github.com/quizdock/quizdock');
