@@ -16,8 +16,7 @@ import { isDemoMode } from '../demo/demo.config';
 import { isManager, type RoleSet } from '../auth/roles';
 import { PrismaService } from '../prisma/prisma.service';
 import { QuizPortableService } from '../quizzes/portable/quiz-portable.service';
-import { instanceLanguage } from '../common/instance-language';
-import { questionCountOf, samplesIn, type SampleBundle } from '../quizzes/samples/samples';
+import { loadSamples, questionCountOf, type SampleBundle } from '../quizzes/samples/samples';
 import { type TemplateSteps, templateSteps } from './store-preview';
 import { parseBundle } from '../quizzes/portable/step-bundle';
 import {
@@ -311,8 +310,7 @@ export class StoreService implements OnModuleInit {
   }
 
   /**
-   * The sample quizzes in the catalogue, in English and in the instance's language
-   * (`samplesIn`). A fresh catalogue gets every one; a
+   * The sample quizzes in the catalogue. A fresh catalogue gets every one; a
    * later release brings the samples it adds, and a new revision of a sample
    * replaces the old one in place (same template, so a copy taken earlier stays
    * linked). A sample the operator withdrew is not brought back. What was seeded
@@ -324,7 +322,7 @@ export class StoreService implements OnModuleInit {
     if (entries === null) return;
     const seeded = await this.readSeeded(entries);
     let changed = false;
-    for (const sample of samplesIn(instanceLanguage())) {
+    for (const sample of loadSamples()) {
       const known = seeded[sample.key];
       const revision = sample.manifest.quiz.revision ?? 1;
       if (known === undefined) {

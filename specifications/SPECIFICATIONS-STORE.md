@@ -98,9 +98,11 @@ invalid quiz is annotated without blocking the others, and the zip from the rele
   The published samples carry theirs, made from their opening picture by `tools/publish-samples`.
 - **No catalogue on the website**: the store is browsed in the app. The site's `/store` page explains it and
   publishes `store.json`; a quiz also installs by hand, from its zip, through the ordinary import.
-- **The sample quizzes have one home**, `apps/backend/samples`, so an offline instance has them. One that speaks
-  several languages is one folder there, its media once; an instance offers it in English and in its own language,
-  the store in all of them. Their store repository is generated from it at each release, never edited by hand.
+- **The sample quizzes have one home**, `apps/backend/samples`, so an offline instance has them. Their folders
+  in the store's repository are generated from it at each release, never edited by hand.
+- **The quizzes in several languages live in that repository** (`quizdock-store-samples`, `sources/`), not in the
+  application: one folder per quiz, its media once, one file of texts per language, and one quiz per language built from
+  them. The store is where they are found.
 - **The list opens on the host's language** when some quiz speaks it, else on every language. The filter names each
   language present in its own words, any BCP 47 tag, with its number of quizzes; *Show all* brings the others back.
 - **A category, an audience and a difficulty, from closed lists** (`quiz-terms.ts`): codes, shown in each reader's
