@@ -83,12 +83,12 @@
   "preview": {
     "title": "Världens huvudstäder",
     "prompt": "Vad heter Turkiets huvudstad?",
-    "phase": "Ögonblick i spelet",
+    "phase": "Skede i spelet",
     "device": "Skärm",
     "phases": {
       "lobby": "Lobby",
       "question": "Fråga",
-      "reveal": "Svar",
+      "reveal": "Rätt svar",
       "podium": "Prispall"
     },
     "devices": {
@@ -145,7 +145,7 @@
   "editor": {
     "from_one": "Från {{parent}} · används i {{count}} quiz. En ändring visas från nästa spel, aldrig under ett pågående spel.",
     "from_other": "Från {{parent}} · används i {{count}} quiz. En ändring visas från deras nästa spel, aldrig under ett pågående spel.",
-    "readOnly": "{{owner}}s tema: bara ägaren eller en administratör kan ändra det. Duplicera det för att skapa ett eget.",
+    "readOnly": "Tema av {{owner}}: bara ägaren eller en administratör kan ändra det. Duplicera det för att skapa ett eget.",
     "saving": "Sparar…",
     "saved": "Sparat",
     "reset": "Ändrat · tillbaka till {{parent}}",
@@ -219,7 +219,7 @@
     "accessibilityHint": "Kontrollerna mäts mot temats färger. Ett tillgängligt tema får ett märke i biblioteket och quizinställningarna, övriga får inget. Projektorer visar färger på sitt eget sätt. Kontrollerna är vägledande och blockerar inget.",
     "license": "Licens",
     "noLicense": "Ingen licens",
-    "licenseHelp": "Villkoren för hur andra får återanvända temat. En licens krävs för gemenskapsbutiken. Du måste ha rättigheterna till bilderna, ikonerna, effekterna och teckensnittet."
+    "licenseHelp": "Villkoren för hur andra får återanvända temat. En licens krävs för gemenskapens quizbibliotek. Du måste ha rättigheterna till bilderna, ikonerna, effekterna och teckensnittet."
   },
   "picker": {
     "legend": "Tema",
