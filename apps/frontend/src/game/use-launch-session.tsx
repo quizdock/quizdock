@@ -5,8 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { meControllerGetPreferences, meControllerUpdatePreferences } from '../api/generated/me/me';
 import { getAuthMode } from '../auth/auth-context';
 import { allowsAnonymousParticipants } from '../config';
-import { type LaunchTarget, type SessionOptions, createSession, startSolo } from './game-client';
+import { type LaunchTarget, type SessionOptions, createSession } from './game-client';
 import { LaunchAccessDialog } from './launch-access-dialog';
+import { useSoloStart } from './use-solo-start';
 
 /**
  * Lance une partie pour un quiz `ready` (ou une sélection) puis route vers la console hôte. La création
@@ -64,25 +65,8 @@ export function useLaunchSession() {
     [start],
   );
 
-  /**
-   * The host plays the quiz alone (SPECIFICATIONS-SOLO): no access to choose, nobody
-   * else gets in; straight to the participant's page, the game already started.
-   */
-  const playAlone = useCallback(
-    async (quizId: string) => {
-      setError(null);
-      setIsLaunching(true);
-      try {
-        const { pin } = await startSolo(quizId);
-        await navigate({ to: '/join/$pin', params: { pin } });
-      } catch (e) {
-        setError(e instanceof Error ? e.message : t('errors.launchFailed'));
-      } finally {
-        setIsLaunching(false);
-      }
-    },
-    [navigate, t],
-  );
+  // The host plays a quiz alone (SPECIFICATIONS-SOLO): no access to choose, nobody else gets in.
+  const solo = useSoloStart();
 
   const onConfirm = (access: ParticipantAccess, remember: boolean) => {
     if (!pending) return;
@@ -103,5 +87,11 @@ export function useLaunchSession() {
     />
   );
 
-  return { launch, playAlone, isLaunching, error, dialog };
+  return {
+    launch,
+    playAlone: solo.start,
+    isLaunching: isLaunching || solo.starting,
+    error: error ?? solo.error,
+    dialog,
+  };
 }
