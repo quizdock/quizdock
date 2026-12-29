@@ -284,7 +284,7 @@ model Quiz {
   /// What the quiz was right after that import: while it still is, importing the same file
   /// again opens this quiz instead of making a second one.
   importFingerprint  String?     @map("import_fingerprint") @db.Char(64)
-  /// The store's quiz this one was installed from (`local:<id>`, `community:<key>`), for the store to say
+  /// The store's quiz this one was installed from (its id in the community store, or `local:<id>`), for the store to say
   /// "Open" to its owner alone: never shown, never in a bundle. Null for any other quiz.
   storeSource        String?     @map("store_source")
   /// Which version of it: a community quiz's SHA-256, a local one's revision. The store offers another

@@ -20,6 +20,7 @@ import { loadSamples, questionCountOf, type SampleBundle } from '../quizzes/samp
 import { type TemplateSteps, templateSteps } from './store-preview';
 import { parseBundle } from '../quizzes/portable/step-bundle';
 import {
+  OFFICIAL_AUTHOR,
   audienceOf,
   difficultyOf,
   domainOf,
@@ -155,6 +156,7 @@ type Details = {
 
 export type ListedEntry = Omit<StoreEntry, 'first' | 'fingerprint' | keyof Details> &
   Details & {
+    canonicalId: string | null;
     coverUrl: string | null;
     first: {
       kind: 'question' | 'slide';
@@ -184,12 +186,17 @@ function shownOf(entry: StoreEntry): Omit<StoreEntry, 'fingerprint'> {
   return shown;
 }
 
-function served(held: StoreEntry, item?: BundleItem): ListedEntry {
+function served(
+  held: StoreEntry,
+  item?: BundleItem,
+  canonicalId: string | null = null,
+): ListedEntry {
   const entry = shownOf(held);
   const first = item ? firstItemOf(item) : entry.first;
   return {
     ...entry,
     ...detailsOf(entry),
+    canonicalId,
     coverUrl: mediaUrl(entry.id, entry.cover),
     first: first
       ? {
@@ -273,6 +280,7 @@ function firstText(blocks: unknown[] | undefined): string {
 export type StorePreview = Omit<StoreEntry, 'fingerprint' | keyof Details> &
   Details &
   TemplateSteps & {
+    canonicalId: string | null;
     coverUrl: string | null;
     slideCount: number;
   };
@@ -321,15 +329,30 @@ export class StoreService implements OnModuleInit {
     const entries = await this.readIndex().catch(() => null);
     if (entries === null) return;
     const seeded = await this.readSeeded(entries);
+    // Said as it goes, from before the first one: a start cut short goes on where it stopped,
+    // rather than take what lacks for withdrawn, or what is there for a host's.
+    const save = () => writeFile(join(this.dir, SEEDED), JSON.stringify(seeded, null, 2), 'utf8');
+    if (entries.length === 0) await save();
+    const taken = new Set(Object.values(seeded).map(({ id }) => id));
     let changed = false;
     for (const sample of loadSamples()) {
       const known = seeded[sample.key];
       const revision = sample.manifest.quiz.revision ?? 1;
       if (known === undefined) {
-        const id = ulid();
+        const left = entries.find(
+          (e) =>
+            e.author?.subject === SAMPLE_SUBJECT &&
+            e.title === sample.manifest.quiz.title &&
+            !taken.has(e.id),
+        );
+        const id = left?.id ?? ulid();
         await this.writeSample(id, sample);
-        await this.updateIndex((current) => [...current, this.sampleEntry(id, sample)]);
+        await this.updateIndex((current) => [
+          ...current.filter((e) => e.id !== id),
+          this.sampleEntry(id, sample),
+        ]);
         seeded[sample.key] = { id, revision };
+        await save();
         changed = true;
       } else if (known.id && !entries.some((e) => e.id === known.id)) {
         seeded[sample.key] = { id: null, revision: known.revision };
@@ -347,7 +370,7 @@ export class StoreService implements OnModuleInit {
       }
     }
     if (!changed) return;
-    await writeFile(join(this.dir, SEEDED), JSON.stringify(seeded, null, 2), 'utf8');
+    await save();
     this.log.log(`Template catalogue: samples ${Object.keys(seeded).join(', ')} up to date`);
   }
 
@@ -412,7 +435,26 @@ export class StoreService implements OnModuleInit {
   async list(): Promise<ListedEntry[]> {
     const entries = await this.readIndex();
     const sorted = [...entries].sort((a, b) => b.sharedAt.localeCompare(a.sharedAt));
-    return Promise.all(sorted.map(async (e) => served(e, await this.firstOnDisk(e.id))));
+    const canonical = await this.canonicalIds(entries);
+    return Promise.all(
+      sorted.map(async (e) => served(e, await this.firstOnDisk(e.id), canonical.get(e.id))),
+    );
+  }
+
+  /** The shipped quizzes of the catalogue: their entry → their id in the community store. */
+  private async canonicalIds(entries: StoreEntry[]): Promise<Map<string, string>> {
+    const ids = new Map<string, string>();
+    for (const [key, { id }] of Object.entries(await this.readSeeded(entries)))
+      if (id) ids.set(id, `${OFFICIAL_AUTHOR}/${key}`);
+    return ids;
+  }
+
+  /** The entry of a shipped quiz, by its id in the community store; null when it is not here. */
+  async shippedEntry(canonicalId: string): Promise<string | null> {
+    const entries = await this.readIndex();
+    for (const [id, canonical] of await this.canonicalIds(entries))
+      if (canonical === canonicalId && entries.some((e) => e.id === id)) return id;
+    return null;
   }
 
   /** The first item of a template's bundle; undefined when the manifest cannot be read. */
@@ -536,7 +578,9 @@ export class StoreService implements OnModuleInit {
     const folder = join(this.dir, this.safeId(id));
     const manifest = await readFile(join(folder, MANIFEST)).catch(() => null);
     if (!manifest) throw new NotFoundException('store.entry_not_found');
-    const entry = (await this.readIndex()).find((e) => e.id === id);
+    const entries = await this.readIndex();
+    const entry = entries.find((e) => e.id === id);
+    const canonicalId = (await this.canonicalIds(entries)).get(id);
     // Rebuilt as a zip so the shared importer validates it exactly like an upload.
     const files: Record<string, Uint8Array> = { [MANIFEST]: new Uint8Array(manifest) };
     for (const name of await readdir(join(folder, 'media')).catch(() => [])) {
@@ -551,7 +595,10 @@ export class StoreService implements OnModuleInit {
       {
         seeding: isDemoMode(),
         ready: true,
-        store: { source: `local:${id}`, version: entry ? String(entry.revision) : null },
+        store: {
+          source: canonicalId ?? `local:${id}`,
+          version: entry ? String(entry.revision) : null,
+        },
         another,
       },
     );
@@ -563,7 +610,8 @@ export class StoreService implements OnModuleInit {
    * médias gardent des identifiants de remplacement, servis par le catalogue.
    */
   async preview(id: string): Promise<StorePreview> {
-    const found = (await this.readIndex()).find((e) => e.id === id);
+    const entries = await this.readIndex();
+    const found = entries.find((e) => e.id === id);
     const raw = await readFile(join(this.dir, this.safeId(id), MANIFEST), 'utf8').catch(() => null);
     if (!found || !raw) throw new NotFoundException('store.entry_not_found');
     const entry = shownOf(found);
@@ -574,6 +622,7 @@ export class StoreService implements OnModuleInit {
     return {
       ...entry,
       ...detailsOf(entry),
+      canonicalId: (await this.canonicalIds(entries)).get(id) ?? null,
       coverUrl: mediaUrl(id, bundle.quiz?.cover),
       slideCount: steps.slides.length,
       ...steps,

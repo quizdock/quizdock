@@ -117,8 +117,8 @@ function CommunityPreview({ entry }: { entry: CommunityPreviewDto }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <PageTitle>{entry.title}</PageTitle>
         <StoreInstall
-          source={`community:${entry.key}`}
-          version={entry.version}
+          source={entry.id}
+          held={entry}
           size={size}
           busy={take.isPending || updating}
           disabled={!!entry.invalid}

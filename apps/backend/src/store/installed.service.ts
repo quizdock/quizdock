@@ -48,12 +48,24 @@ export class InstalledService {
       select: { id: true, storeSource: true, importFingerprint: true },
     });
     if (!quiz) throw new NotFoundException('quiz.not_found');
-    const [, origin, key] = /^(local|community):(.+)$/.exec(quiz.storeSource ?? '') ?? [];
-    if (!key) throw new NotFoundException('store.entry_not_found');
+    const take = await this.sourceOf(quiz.storeSource);
+    if (!take) throw new NotFoundException('store.entry_not_found');
     if (!(await this.portable.isUntouched(quiz))) throw new ConflictException('store.copy_changed');
     // Taken whole first: a download that fails, a file refused, leave the quiz as it was.
-    const from = origin === 'local' ? this.store : this.community;
-    const fresh = await from.take(ownerId, key, true);
+    const fresh = await take(ownerId);
     return this.portable.replaceContent(ownerId, quizId, fresh.id);
+  }
+
+  /**
+   * Where a quiz is taken from now: a host's in the local store; any other by its id, from the
+   * community store when it has it, else from those shipped with the application.
+   */
+  private async sourceOf(source: string | null) {
+    if (!source) return null;
+    const local = source.startsWith('local:') ? source.slice('local:'.length) : null;
+    const key = local ? null : await this.community.keyOf(source);
+    if (key) return (ownerId: string) => this.community.take(ownerId, key, true);
+    const id = local ?? (await this.store.shippedEntry(source));
+    return id ? (ownerId: string) => this.store.take(ownerId, id, true) : null;
   }
 }

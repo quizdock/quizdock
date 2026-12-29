@@ -16,6 +16,8 @@ import type { StorePreviewDtoSlidesItem } from './storePreviewDtoSlidesItem';
 
 export interface StorePreviewDto {
   id: string;
+  /** @nullable */
+  canonicalId: string | null;
   title: string;
   /** @nullable */
   description: string | null;

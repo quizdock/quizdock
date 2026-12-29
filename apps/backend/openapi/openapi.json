@@ -10041,6 +10041,10 @@
           "id": {
             "type": "string"
           },
+          "canonicalId": {
+            "type": "string",
+            "nullable": true
+          },
           "title": {
             "type": "string"
           },
@@ -10285,6 +10289,7 @@
         },
         "required": [
           "id",
+          "canonicalId",
           "title",
           "description",
           "language",
@@ -10359,6 +10364,10 @@
         "properties": {
           "id": {
             "type": "string"
+          },
+          "canonicalId": {
+            "type": "string",
+            "nullable": true
           },
           "title": {
             "type": "string"
@@ -11708,6 +11717,7 @@
         },
         "required": [
           "id",
+          "canonicalId",
           "title",
           "description",
           "language",
@@ -11843,6 +11853,12 @@
                 "version": {
                   "type": "string"
                 },
+                "revision": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "nullable": true
+                },
                 "picture": {
                   "type": "boolean"
                 },
@@ -11886,6 +11902,7 @@
                 "updatedAt",
                 "size",
                 "version",
+                "revision",
                 "picture"
               ]
             }
@@ -12009,6 +12026,12 @@
           },
           "version": {
             "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "nullable": true
           },
           "picture": {
             "type": "boolean"
@@ -13305,6 +13328,7 @@
           "updatedAt",
           "size",
           "version",
+          "revision",
           "picture",
           "questions",
           "slides",

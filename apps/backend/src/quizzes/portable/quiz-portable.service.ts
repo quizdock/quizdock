@@ -45,7 +45,7 @@ const MANIFEST = 'quiz.json';
 
 /** Which quiz of the store a copy is installed from, and which version of it. */
 export interface StoreOrigin {
-  /** `local:<id>`, or `community:<key>`. */
+  /** Its id in the community store, or `local:<id>` for a quiz of the hosts here. */
   source: string;
   version: string | null;
 }

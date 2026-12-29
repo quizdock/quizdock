@@ -13,6 +13,8 @@ import type { StoreEntryDtoFirst } from './storeEntryDtoFirst';
 
 export interface StoreEntryDto {
   id: string;
+  /** @nullable */
+  canonicalId: string | null;
   title: string;
   /** @nullable */
   description: string | null;

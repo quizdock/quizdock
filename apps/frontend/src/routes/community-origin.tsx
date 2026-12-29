@@ -1,3 +1,4 @@
+import { OFFICIAL_AUTHOR } from '@quiz-dock/contracts';
 import type { CommunityCatalogueDtoEntriesItem, StoreEntryDto } from '../api/generated/model';
 
 /**
@@ -21,8 +22,6 @@ export function originOf(entry: Pick<CommunityCatalogueDtoEntriesItem, 'source' 
   }
 }
 
-/** The project's own collections in the community store. */
-const OFFICIAL = 'github.com/quizdock';
 /** Who the shipped samples are by, in the store (`SAMPLE_SUBJECT`, store.service.ts). */
 const SHIPPED = 'system:samples';
 
@@ -38,7 +37,7 @@ export const localOrigin = (entry: Pick<StoreEntryDto, 'author'>): Origin =>
 
 export const communityOrigin = (
   entry: Pick<CommunityCatalogueDtoEntriesItem, 'source' | 'author'>,
-): Origin => (originOf(entry).label === OFFICIAL ? 'official' : 'community');
+): Origin => (originOf(entry).label === OFFICIAL_AUTHOR ? 'official' : 'community');
 
 /**
  * A download the server makes, shown while it runs: the server says nothing of

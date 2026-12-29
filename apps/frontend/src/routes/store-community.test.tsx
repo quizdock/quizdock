@@ -124,7 +124,13 @@ describe('the store with the community store, and the community preview', () => 
     expect(screen.getByRole('button', { name: /Phone/ })).toBeInTheDocument();
   });
   it('lists a quiz without a date after the dated ones', async () => {
-    const undated = { ...entry, key: 'b'.repeat(64), title: 'Atlas', updatedAt: null };
+    const undated = {
+      ...entry,
+      id: 'forge.example/alice/other-2',
+      key: 'b'.repeat(64),
+      title: 'Atlas',
+      updatedAt: null,
+    };
     mockApi([
       host,
       {
@@ -149,7 +155,13 @@ describe('the store with the community store, and the community preview', () => 
     });
     Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() });
     try {
-      const pictured = { ...entry, key: 'b'.repeat(64), title: 'Harbours', picture: true };
+      const pictured = {
+        ...entry,
+        id: 'forge.example/alice/other-3',
+        key: 'b'.repeat(64),
+        title: 'Harbours',
+        picture: true,
+      };
       const fetch = mockApi([
         host,
         { method: 'GET', path: `/community-store/${pictured.key}/picture`, body: '' },
@@ -210,6 +222,7 @@ describe('the store with the community store, and the community preview', () => 
     localStorage.setItem('quizdock.templates.language', '*');
     const fromGithub = {
       ...entry,
+      id: 'forge.example/alice/other-1',
       key: 'c'.repeat(64),
       title: 'Discover China',
       source:
