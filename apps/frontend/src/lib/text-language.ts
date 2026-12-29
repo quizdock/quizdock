@@ -71,6 +71,8 @@ export async function checkLanguage(text: string, chosen: string): Promise<Langu
   for (const piece of pieces) {
     const scores = francAll(piece).map(([code, score]) => [canonical(code), score] as const);
     const [first, second] = scores;
+    // A writing it does not know (Hebrew, Georgian): it votes for nothing.
+    if (first[0] === 'und') continue;
     own = Math.max(own, scores.find(([code]) => code === wanted)?.[1] ?? 0);
     if (first[0] === wanted || first[1] - (second?.[1] ?? 0) >= MARGIN)
       votes.set(first[0], (votes.get(first[0]) ?? 0) + 1);

@@ -29,6 +29,18 @@ Comment s’appelle le robot qui s’est posé sur Mars en février ?`;
     expect(await checkLanguage(FRENCH, 'br')).toEqual({ state: 'unsure' });
   });
 
+  it('never names a writing it does not know: only that it is not the one said', async () => {
+    const HEBREW = `מהי עיר הבירה של צרפת, ומה שמו של הנהר הגדול שעובר במרכז העיר הזאת?
+איזה כוכב לכת הוא הגדול ביותר במערכת השמש שלנו, וכמה ירחים סובבים סביבו?
+מי כתב את הספר המפורסם הזה לפני יותר ממאה שנה, ובאיזו שפה הוא נכתב במקור?`;
+    const GEORGIAN = `რომელია საფრანგეთის დედაქალაქი და რა ჰქვია იმ დიდ მდინარეს, რომელიც მის ცენტრში მიედინება?
+რომელი პლანეტაა ყველაზე დიდი მზის სისტემაში და რამდენი თანამგზავრი ჰყავს მას?
+ვინ დაწერა ეს ცნობილი წიგნი ას წელზე მეტი ხნის წინ და რომელ ენაზე?`;
+    for (const text of [HEBREW, GEORGIAN])
+      expect(await checkLanguage(text, 'en')).toEqual({ state: 'wrong' });
+    expect(await checkLanguage(HEBREW, 'he')).toEqual({ state: 'unsure' });
+  });
+
   it('reads the words of a quiz, not its marks, links nor variables', () => {
     expect(
       wordsOf({

@@ -51,7 +51,10 @@ export class LikesService {
     if (!known || known.withdrawnAt) {
       const token = randomBytes(16).toString('base64url');
       await this.send('PUT', at.counter, token, { quiz: at.quizId });
-      const said = { token, likedAt: new Date(), withdrawnAt: null };
+      // Taken back since the store counted: its total still holds the first one, so this one is not
+      // another. The date of the first says so, until the store counts again.
+      const likedAt = isCounted(at.counter, known) ? known!.likedAt : new Date();
+      const said = { token, likedAt, withdrawnAt: null };
       const id = { userId, registry: at.counter.registry, quizId: at.quizId };
       await this.prisma.storeLike.upsert({
         where: { userId_registry_quizId: id },
@@ -119,16 +122,21 @@ type Counted = { counter: LikesCounter; quizId: string };
 const rowOf = (rows: StoreLike[], { counter, quizId }: Counted) =>
   rows.find((row) => row.registry === counter.registry && row.quizId === quizId);
 
+type LikeDates = Pick<StoreLike, 'likedAt' | 'withdrawnAt'> | null | undefined;
+
+/** Whether the store's total holds this host's like: given before the count, not withdrawn before it. */
+function isCounted({ countedAt }: Pick<LikesCounter, 'countedAt'>, row: LikeDates): boolean {
+  const since = (at: Date) => !countedAt || at > countedAt;
+  return !!row && !since(row.likedAt) && (!row.withdrawnAt || since(row.withdrawnAt));
+}
+
 /** The store's total, put right by what this host did since it was counted. */
 export function likesOf(
-  { totals, countedAt }: Pick<LikesCounter, 'totals' | 'countedAt'>,
+  counter: Pick<LikesCounter, 'totals' | 'countedAt'>,
   quizId: string,
-  row: Pick<StoreLike, 'likedAt' | 'withdrawnAt'> | null | undefined,
+  row: LikeDates,
 ): CommunityLikes {
   const mine = !!row && !row.withdrawnAt;
-  const since = (at: Date | null | undefined) => !!at && (!countedAt || at > countedAt);
-  // Counted there already: liked before the count, and not withdrawn before it.
-  const counted = !!row && !since(row.likedAt) && (!row.withdrawnAt || since(row.withdrawnAt));
-  const count = (totals[quizId] ?? 0) + Number(mine) - Number(counted);
+  const count = (counter.totals[quizId] ?? 0) + Number(mine) - Number(isCounted(counter, row));
   return { count: Math.max(count, Number(mine)), mine };
 }

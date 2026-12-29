@@ -294,9 +294,34 @@ describe('Importing the same file again (integration)', () => {
       expect(await count()).toBe(1);
     });
 
+    it('keeps a change made while the new version downloads, and leaves nothing behind', async () => {
+      const copy = await portable.importBundle(ownerId, file(), from('forge.example/ada/a'));
+      const take = takeNext();
+      const slow = jest.fn(async (owner: string, key: string, another: boolean) => {
+        const fresh = await take(owner, key, another);
+        const step = await prisma.step.findFirstOrThrow({
+          where: { quizId: copy.id, prompt: 'Port?' },
+        });
+        await prisma.step.update({
+          where: { id: step.id },
+          data: { prompt: 'My port?', item: step.item!.replaceAll('Port?', 'My port?') },
+        });
+        return fresh;
+      });
+      await expect(service(slow).update(ownerId, copy.id)).rejects.toThrow('store.copy_changed');
+      const steps = await prisma.step.findMany({ where: { quizId: copy.id } });
+      expect(steps.map((s) => s.prompt)).toContain('My port?');
+      expect(steps).toHaveLength(3);
+      expect(await count()).toBe(1);
+    });
+
     it('is updated from where its newer version is, the community store when nothing says', async () => {
       const id = 'github.com/quizdock/ports';
-      const updated = async (published: number | null | undefined, shipped: number | undefined) => {
+      const updated = async (
+        published: number | null | undefined,
+        shipped: number | undefined,
+        version = '3',
+      ) => {
         const store = {
           take: takeNext(id),
           shipped: async () => (shipped === undefined ? null : { id: 'entry', revision: shipped }),
@@ -306,7 +331,7 @@ describe('Importing the same file again (integration)', () => {
           find: async () => (published === undefined ? null : { key: 'key', revision: published }),
         };
         const copy = await portable.importBundle(ownerId, file(), {
-          store: { source: id, version: '3' },
+          store: { source: id, version },
           another: true,
         });
         await new InstalledService(
@@ -324,6 +349,15 @@ describe('Importing the same file again (integration)', () => {
       expect(await updated(undefined, 11)).toBe('shipped');
       expect(await updated(12, undefined)).toBe('published');
       await expect(updated(undefined, undefined)).rejects.toThrow('store.entry_not_found');
+      // Never back to an older one: the store did not answer, or the application went back.
+      const published = 'a'.repeat(64);
+      await expect(updated(undefined, 11, published)).rejects.toThrow('store.no_newer');
+      await expect(updated(undefined, 11, '12')).rejects.toThrow('store.no_newer');
+      await expect(updated(undefined, 11, '11')).rejects.toThrow('store.no_newer');
+      await expect(updated(9, 11, '12')).rejects.toThrow('store.no_newer');
+      await expect(updated(11, undefined, '12')).rejects.toThrow('store.no_newer');
+      expect(await updated(9, 11, published)).toBe('shipped');
+      expect(await updated(12, 11, published)).toBe('published');
     });
 
     it('a copy put back to draft stays one; a new version unfinished makes a draft', async () => {

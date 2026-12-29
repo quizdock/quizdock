@@ -93,6 +93,23 @@ describe('LikesService (integration)', () => {
     expect(await seen(alice)).toEqual([{ count: 11, mine: false }, null]);
   });
 
+  it('a like taken back then given again counts once, before and after the store recounts', async () => {
+    await service.like(alice, 'k');
+    await prisma.storeLike.updateMany({
+      where: { userId: alice },
+      data: { likedAt: minutesAgo(90) },
+    });
+    // In the store's 12 already.
+    expect(await service.withdraw(alice, 'k')).toEqual({ count: 11, mine: false });
+    expect(await service.like(alice, 'k')).toEqual({ count: 12, mine: true });
+    expect(await service.withdraw(alice, 'k')).toEqual({ count: 11, mine: false });
+    // Recounted while withdrawn: the next like is a new one.
+    counter!.totals = { [QUIZ]: 11 };
+    counter!.countedAt = new Date();
+    await new Promise((done) => setTimeout(done, 5));
+    expect(await service.like(alice, 'k')).toEqual({ count: 12, mine: true });
+  });
+
   it('keeps nothing when the counter does not take it, and says why', async () => {
     for (const [status, code] of [
       [503, 'community.like_failed'],

@@ -1,4 +1,5 @@
 import {
+  OFFICIAL_AUTHOR,
   audienceOf,
   difficultyOf,
   domainOf,
@@ -356,12 +357,21 @@ export class CommunityService {
       if (counter) found.set(key, { counter, quizId: id });
     return found;
   }
-  /** A quiz by its id: its entry's key and its number; null when no store has it, or none is read. */
+  /**
+   * A quiz by its id: its entry's key and its number; null when no store has it, or none is read.
+   * One of the QuizDock project's, from its own collection only: an index says itself whose it is,
+   * and another store's cannot stand for it (as `communityOrigin` shows it).
+   */
   async find(quizId: string): Promise<{ key: string; revision: number | null } | null> {
     if (!communityRegistries().length) return null;
     await this.list();
-    for (const [key, { id, revision }] of this.snapshot?.entries ?? [])
-      if (id === quizId) return { key, revision };
+    const ours = `${OFFICIAL_AUTHOR}/`;
+    for (const [key, { id, revision, source }] of this.snapshot?.entries ?? [])
+      if (
+        id === quizId &&
+        (!id.startsWith(ours) || new URL(source).href.startsWith(`https://${ours}`))
+      )
+        return { key, revision };
     return null;
   }
   private async entry(key: string): Promise<Entry> {

@@ -55,6 +55,7 @@ function makeMedia() {
       kind: file.mimetype.split('/')[0] as 'image' | 'video' | 'audio',
     })),
     readAsset: jest.fn(),
+    releaseUnused: jest.fn(async () => undefined),
     setAlt: jest.fn(async () => ({})),
     setCredit: jest.fn(async () => ({})),
   };

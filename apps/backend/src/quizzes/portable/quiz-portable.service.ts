@@ -1,11 +1,12 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
   PayloadTooLargeException,
 } from '@nestjs/common';
 import { createHash } from 'node:crypto';
-import { type Quiz, QuizStatus } from '@prisma/client';
+import { type Prisma, type Quiz, QuizStatus } from '@prisma/client';
 import { strFromU8, strToU8, type Zippable, zipSync } from 'fflate';
 import { MediaService } from '../../media/media.service';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -42,6 +43,9 @@ import { qtiPackage, type QtiImportReport } from './qti-package';
 export { slugify };
 
 const MANIFEST = 'quiz.json';
+
+/** What a quiz's content is read with: the database, or a transaction on it. */
+type ContentDb = Pick<Prisma.TransactionClient, 'quiz' | 'step' | 'mediaAsset'>;
 
 /** Which quiz of the store a copy is installed from, and which version of it. */
 export interface StoreOrigin {
@@ -162,6 +166,23 @@ export class QuizPortableService {
   ): Promise<
     Quiz & { importReport?: KahootImportReport | QtiImportReport; importWarnings?: string[] }
   > {
+    const stored: string[] = [];
+    try {
+      return await this.importInto(ownerId, file, options, stored);
+    } catch (err) {
+      // Refused, or stopped, after some of its media were stored: nothing holds them.
+      if (stored.length) await this.media.releaseUnused(stored);
+      throw err;
+    }
+  }
+
+  /** `importBundle`, saying in `stored` each media as it stores it. */
+  private async importInto(
+    ownerId: string,
+    file: BundleFile | undefined,
+    options: NonNullable<Parameters<QuizPortableService['importBundle']>[2]>,
+    stored: string[],
+  ): ReturnType<QuizPortableService['importBundle']> {
     if (!file) throw new BadRequestException('import.file_missing');
     // The same file again: the copy its owner already has, unless they changed it since.
     const sha256 = createHash('sha256').update(file.buffer).digest('hex');
@@ -222,6 +243,7 @@ export class QuizPortableService {
         }
         throw err;
       }
+      stored.push(uploaded.mediaId);
       // The alternative text travels with the file (#43, bundle version 2).
       if (meta?.alt) await this.media.setAlt(ownerId, uploaded.mediaId, meta.alt);
       // So does its credit (#53): a CC-BY licence follows the quiz wherever it is shared.
@@ -347,10 +369,13 @@ export class QuizPortableService {
   }
 
   /** Whether a quiz is still what its file made it: its owner changed nothing in it. */
-  async isUntouched(quiz: Pick<Quiz, 'id' | 'importFingerprint'>): Promise<boolean> {
+  async isUntouched(
+    quiz: Pick<Quiz, 'id' | 'importFingerprint'>,
+    db: ContentDb = this.prisma,
+  ): Promise<boolean> {
     return (
       quiz.importFingerprint !== null &&
-      quiz.importFingerprint === (await this.fingerprint(quiz.id))
+      quiz.importFingerprint === (await this.fingerprint(quiz.id, db))
     );
   }
 
@@ -358,8 +383,29 @@ export class QuizPortableService {
    * Puts what quiz `fromId` holds in the place of what `intoId` held, then deletes the first:
    * a new version of an installed quiz. The quiz stays the same one (its selections, its past
    * sessions, whom it is shared with, a status its owner chose), with other steps.
+   * `untouched`: only while it is as it was installed, looked at with the quiz held; else
+   * `store.copy_changed`. When it is not done, the new version is deleted, the quiz left as it was.
    */
-  async replaceContent(ownerId: string, intoId: string, fromId: string): Promise<Quiz> {
+  async replaceContent(
+    ownerId: string,
+    intoId: string,
+    fromId: string,
+    options: { untouched?: boolean } = {},
+  ): Promise<Quiz> {
+    try {
+      return await this.takeContent(ownerId, intoId, fromId, options);
+    } catch (err) {
+      await this.discard(ownerId, fromId);
+      throw err;
+    }
+  }
+
+  private async takeContent(
+    ownerId: string,
+    intoId: string,
+    fromId: string,
+    { untouched }: { untouched?: boolean },
+  ): Promise<Quiz> {
     const [into, from] = await Promise.all(
       [intoId, fromId].map((id) =>
         this.prisma.quiz.findFirstOrThrow({
@@ -370,6 +416,16 @@ export class QuizPortableService {
     );
     const { questions, slides } = await quizSteps(this.prisma, intoId);
     const quiz = await this.prisma.$transaction(async (tx) => {
+      if (untouched) {
+        // Held with its steps: a change saved meanwhile is seen here, a later one waits.
+        await tx.$queryRaw`SELECT 1 FROM "quiz" WHERE "id" = ${intoId}::char(26) FOR UPDATE`;
+        await tx.$queryRaw`SELECT 1 FROM "step" WHERE "quiz_id" = ${intoId}::char(26) FOR UPDATE`;
+        const held = await tx.quiz.findUniqueOrThrow({
+          where: { id: intoId },
+          select: { id: true, importFingerprint: true },
+        });
+        if (!(await this.isUntouched(held, tx))) throw new ConflictException('store.copy_changed');
+      }
       await tx.step.deleteMany({ where: { quizId: intoId } });
       await tx.step.updateMany({ where: { quizId: fromId }, data: { quizId: intoId } });
       await tx.quiz.delete({ where: { id: fromId } });
@@ -407,6 +463,22 @@ export class QuizPortableService {
     return quiz;
   }
 
+  /** Deletes a quiz just made, which nobody has seen yet, and the media it alone holds. */
+  private async discard(ownerId: string, id: string): Promise<void> {
+    const quiz = await this.prisma.quiz.findFirst({
+      where: { id, ownerId },
+      select: { coverMediaId: true },
+    });
+    if (!quiz) return;
+    const { questions, slides } = await quizSteps(this.prisma, id);
+    await this.prisma.quiz.deleteMany({ where: { id } });
+    await this.media.releaseUnused([
+      quiz.coverMediaId,
+      ...questions.flatMap(questionMediaHeld),
+      ...slides.flatMap(slideMediaIds),
+    ]);
+  }
+
   /** The owner's quiz imported from this very file and left as it was, the newest; null if none. */
   private async untouchedImport(ownerId: string, sha256: string): Promise<Quiz | null> {
     const copies = await this.prisma.quiz.findMany({
@@ -426,12 +498,12 @@ export class QuizPortableService {
    * edit: its slug and revision (an export or a share sets them), its status,
    * its dates, the name a media is stored under.
    */
-  async fingerprint(id: string): Promise<string> {
-    const [quiz] = await loadExportable(this.prisma, { id });
+  async fingerprint(id: string, db: ContentDb = this.prisma): Promise<string> {
+    const [quiz] = await loadExportable(db, { id });
     if (!quiz) return '';
     const ids = [...collectMediaIds(quiz)];
     const rows = ids.length
-      ? await this.prisma.mediaAsset.findMany({
+      ? await db.mediaAsset.findMany({
           where: { id: { in: ids } },
           select: { id: true, blobSha256: true, alt: true, credit: true },
         })

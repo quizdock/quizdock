@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { type MediaKind, QuizStatus } from '@prisma/client';
-import { LANGUAGE_RE, SETTINGS, storeDetailsMissing } from '@quiz-dock/contracts';
+import { LANGUAGE_RE, SETTINGS, SLUG_MAX_LENGTH, storeDetailsMissing } from '@quiz-dock/contracts';
 import { PrismaService } from '../../prisma/prisma.service';
 import { collectMediaIds, loadExportable, slugify } from './quiz-bundle';
 import { slugSchema } from './quiz-bundle.schema';
@@ -136,17 +136,25 @@ export class QuizPublicationService {
     };
   }
 
-  /** A name none of the host's other quizzes has: the same one would replace theirs in the collection. */
+  /**
+   * A name none of the host's other quizzes has: the same one would replace theirs in the
+   * collection. A number is added to it, cut so that the whole stays a name a store takes.
+   */
   private async freeSlug(ownerId: string, wanted: string): Promise<string> {
+    const numbered = (n: number) => {
+      const end = `-${n}`;
+      return wanted.slice(0, SLUG_MAX_LENGTH - end.length).replace(/-+$/, '') + end;
+    };
     const taken = await this.prisma.quiz.findMany({
-      where: { ownerId, slug: { startsWith: wanted } },
+      // Those cut to be numbered too.
+      where: { ownerId, slug: { startsWith: wanted.slice(0, SLUG_MAX_LENGTH - 10) } },
       select: { slug: true },
     });
     const has = (slug: string) => taken.some((quiz) => quiz.slug === slug);
     if (!has(wanted)) return wanted;
     let n = 2;
-    while (has(`${wanted}-${n}`)) n++;
-    return `${wanted}-${n}`;
+    while (has(numbered(n))) n++;
+    return numbered(n);
   }
 
   /**

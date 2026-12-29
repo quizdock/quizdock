@@ -1,4 +1,5 @@
 import {
+  HttpException,
   Injectable,
   Logger,
   type OnApplicationBootstrap,
@@ -69,7 +70,10 @@ export class HomeSamplesService implements OnApplicationBootstrap, OnModuleDestr
     }
   }
 
-  /** Creates those that lack, replaces those of another version, deletes those no longer shipped. */
+  /**
+   * Creates those that lack, replaces those of another version, deletes those no longer shipped.
+   * One this server refuses (a picture over its limit) is left out until the next start.
+   */
   async sync(): Promise<void> {
     const samples = loadSamples();
     if (samples.length === 0) return;
@@ -78,10 +82,16 @@ export class HomeSamplesService implements OnApplicationBootstrap, OnModuleDestr
       create: { ...SAMPLES_OWNER, roles: [] },
       update: {},
     });
-    const there = await this.prisma.quiz.findMany({
+    const rows = await this.prisma.quiz.findMany({
       where: { ownerId, storeSource: { startsWith: SOURCE } },
       select: { id: true, storeSource: true, storeVersion: true },
+      orderBy: { createdAt: 'asc' },
     });
+    // One each: a stop between a new version and its place in the old one's leaves two.
+    const there = rows.filter(
+      (quiz, i) => rows.findIndex((r) => r.storeSource === quiz.storeSource) === i,
+    );
+    for (const quiz of rows) if (!there.includes(quiz)) await this.quizzes.remove(ownerId, quiz.id);
     let changed = 0;
     for (const sample of samples) {
       const store = {
@@ -90,11 +100,19 @@ export class HomeSamplesService implements OnApplicationBootstrap, OnModuleDestr
       };
       const known = there.find((quiz) => quiz.storeSource === store.source);
       if (known?.storeVersion === store.version) continue;
-      const fresh = await this.portable.importBundle(
-        ownerId,
-        { buffer: Buffer.from(zipOf(sample)), mimetype: 'application/zip' },
-        { seeding: true, ready: true, store },
-      );
+      const fresh = await this.portable
+        .importBundle(
+          ownerId,
+          { buffer: Buffer.from(zipOf(sample)), mimetype: 'application/zip' },
+          { seeding: true, ready: true, store },
+        )
+        .catch((err: unknown) => {
+          // Refused as it is: asking again changes nothing. Anything else is tried again.
+          if (!(err instanceof HttpException)) throw err;
+          this.log.warn(`Sample "${sample.key}" not offered: ${JSON.stringify(err.getResponse())}`);
+          return null;
+        });
+      if (!fresh) continue;
       if (known) await this.portable.replaceContent(ownerId, known.id, fresh.id);
       changed++;
     }

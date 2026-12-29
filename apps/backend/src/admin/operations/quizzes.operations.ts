@@ -5,7 +5,7 @@ import type { QuizSearchPage } from '@quiz-dock/contracts';
 import { livePinOf } from '../../game/game.keys';
 import { RedisService } from '../../redis/redis.service';
 import { z } from 'zod';
-import { OF_A_HOST } from '../../quizzes/quiz-access';
+import { NOT_SAMPLES_ACCOUNT, OF_A_HOST } from '../../quizzes/quiz-access';
 import { PrismaService } from '../../prisma/prisma.service';
 import { QuizzesService } from '../../quizzes/quizzes.service';
 import {
@@ -20,6 +20,7 @@ const quizId = z.string().trim().min(1).max(64);
 
 /** An owner who can no longer reach their quizzes: an account deleted, or without the host role. */
 const ORPHAN_OWNER: Prisma.UserWhereInput = {
+  ...NOT_SAMPLES_ACCOUNT,
   OR: [{ deletedAt: { not: null } }, { NOT: holdsRole(UserRole.host) }],
 };
 
@@ -90,7 +91,7 @@ export class QuizzesOperations {
               },
             }),
             this.prisma.user.findMany({
-              where: { quizzes: { some: {} } },
+              where: { quizzes: { some: {} }, ...NOT_SAMPLES_ACCOUNT },
               orderBy: { displayName: 'asc' },
               select: {
                 id: true,

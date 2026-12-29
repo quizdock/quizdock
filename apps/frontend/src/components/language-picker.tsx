@@ -32,9 +32,11 @@ export function LanguagePicker({
         options={options}
         value={value}
         onChange={onChange}
-        fromQuery={(query) => {
+        fromQuery={(query, alone) => {
           const code = typedLanguage(query);
-          return code ? languageOption(code, i18n.language) : null;
+          // One without a name is more likely the start of a word, while others match it.
+          const known = code && (alone || languageName(code, i18n.language) !== code);
+          return known ? languageOption(code, i18n.language) : null;
         }}
         emptyText={t('language.none')}
       />
