@@ -1,18 +1,21 @@
 import { useState } from 'react';
 
 /**
- * One of a few choices, as last made in this browser only (a convenience,
+ * One of a few choices (or any that `choices` takes), as last made in this browser only (a convenience,
  * never required): a private window or blocked storage starts on `fallback`.
  */
 export function useStoredChoice<T extends string>(
   key: string,
-  choices: readonly T[],
+  choices: readonly T[] | ((stored: string) => boolean),
   fallback: () => T,
 ): [T, (choice: T) => void] {
   const [choice, setChoice] = useState<T>(() => {
     try {
       const stored = localStorage.getItem(key);
-      return choices.includes(stored as T) ? (stored as T) : fallback();
+      const known =
+        stored !== null &&
+        (typeof choices === 'function' ? choices(stored) : choices.includes(stored as T));
+      return known ? (stored as T) : fallback();
     } catch {
       return fallback();
     }
