@@ -12,6 +12,7 @@ import {
   Plus,
   Search,
   Share2,
+  UserRound,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -21,7 +22,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/input';
 import { ListSkeleton } from '@/components/ui/loading';
-import { MenuItem } from '@/components/ui/menu-item';
+import { MenuItem, MenuSeparator } from '@/components/ui/menu-item';
 import { Popover } from '@/components/ui/popover';
 import { QuizzesHeader } from '@/components/quizzes-header';
 import { FilterField } from '@/components/ui/filter-field';
@@ -225,6 +226,7 @@ function SelectionRow({
   onDelete: () => void;
 }) {
   const { t } = useTranslation(['selections', 'dashboard']);
+  const navigate = useNavigate();
   const others = !s.editable;
   return (
     // As a quiz's line in My quizzes: the whole card hovers, its title's link covers it,
@@ -332,15 +334,34 @@ function SelectionRow({
                 )}
               >
                 {(close) => (
-                  <MenuItem
-                    destructive
-                    onClick={() => {
-                      close();
-                      onDelete();
-                    }}
-                  >
-                    {t('delete')}
-                  </MenuItem>
+                  <div className="flex min-w-48 flex-col">
+                    {s.playableCount > 0 ? (
+                      <>
+                        <MenuItem
+                          onClick={() => {
+                            close();
+                            void navigate({
+                              to: '/play/selection/$selectionId',
+                              params: { selectionId: s.id },
+                            });
+                          }}
+                        >
+                          <UserRound className="size-4" />
+                          {t('dashboard:playAlone')}
+                        </MenuItem>
+                        <MenuSeparator />
+                      </>
+                    ) : null}
+                    <MenuItem
+                      destructive
+                      onClick={() => {
+                        close();
+                        onDelete();
+                      }}
+                    >
+                      {t('delete')}
+                    </MenuItem>
+                  </div>
                 )}
               </Popover>
             )

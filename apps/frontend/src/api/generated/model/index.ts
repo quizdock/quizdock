@@ -359,6 +359,8 @@ export * from './slideDtoZones';
 export * from './slideDtoZonesColumnsItem';
 export * from './soloListingDto';
 export * from './soloListingDtoQuizzesItem';
+export * from './soloListingDtoSelectionsItem';
+export * from './soloListingDtoSelectionsItemQuizzesItem';
 export * from './storeControllerTakeAnother';
 export * from './storeControllerTakeParams';
 export * from './storeEntryDto';

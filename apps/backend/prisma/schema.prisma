@@ -853,6 +853,8 @@ model Selection {
   description String?  @db.VarChar(2000)
   /// Shared with the instance's other hosts: read, launched, or copied — never its quizzes with it.
   shared      Boolean  @default(false)
+  /// Offered to play alone from the home page (SPECIFICATIONS-SOLO §1.2), its owner's quizzes with it.
+  soloListed  Boolean  @default(false) @map("solo_listed")
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 

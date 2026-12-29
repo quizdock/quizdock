@@ -174,17 +174,17 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
   @SubscribeMessage('solo:start')
   async soloStart(
     @ConnectedSocket() socket: GameSocket,
-    @MessageBody() payload: { quizId: string; nickname?: string },
+    @MessageBody() payload: { quizId: string; nickname?: string; selectionId?: string },
   ): Promise<{ pin: string; sessionToken: string; playerId: string; nickname: string }> {
     if (typeof payload?.quizId !== 'string') throw new WsException('validation');
-    if (payload.nickname !== undefined && typeof payload.nickname !== 'string') {
-      throw new WsException('validation');
-    }
+    for (const text of [payload.nickname, payload.selectionId])
+      if (text !== undefined && typeof text !== 'string') throw new WsException('validation');
     const user = socket.data.user ?? null;
     await this.soloStarts.take(ipOf(socket));
     const res = await this.game.createSoloSession(user, payload.quizId, {
       host: !!user && isHost(user.roles),
       nickname: payload.nickname,
+      selectionId: payload.selectionId,
     });
     socket.data.pin = res.pin;
     socket.data.playerId = res.playerId;

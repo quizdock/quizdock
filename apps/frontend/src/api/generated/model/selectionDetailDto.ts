@@ -15,6 +15,7 @@ export interface SelectionDetailDto {
   /** @nullable */
   description: string | null;
   shared: boolean;
+  soloListed: boolean;
   editable: boolean;
   ownerName?: string;
   /**
@@ -36,4 +37,14 @@ export interface SelectionDetailDto {
      * @maximum 9007199254740991
      */
   unsharedCount?: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  soloAddedCount?: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  soloMissingCount?: number;
 }

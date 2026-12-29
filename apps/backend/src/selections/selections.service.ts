@@ -82,6 +82,7 @@ export class SelectionsService {
           ...(dto.name !== undefined ? { name: dto.name } : {}),
           ...(dto.description !== undefined ? { description: dto.description || null } : {}),
           ...(dto.shared !== undefined ? { shared: dto.shared } : {}),
+          ...(dto.soloListed !== undefined ? { soloListed: dto.soloListed } : {}),
           // Its list changed: the selection did too.
           ...(items ? { updatedAt: new Date() } : {}),
         },
@@ -314,6 +315,18 @@ export class SelectionsService {
             unsharedCount: await this.prisma.selectionItem.count({
               where: { selectionId: row.id, quiz: { shared: false } },
             }),
+            soloAddedCount: await this.prisma.selectionItem.count({
+              where: {
+                selectionId: row.id,
+                quiz: { ownerId: row.ownerId, soloListed: false, status: 'ready' },
+              },
+            }),
+            soloMissingCount: await this.prisma.selectionItem.count({
+              where: {
+                selectionId: row.id,
+                quiz: { ownerId: { not: row.ownerId }, soloListed: false },
+              },
+            }),
           }
         : {}),
     };
@@ -332,6 +345,7 @@ export class SelectionsService {
       name: row.name,
       description: row.description,
       shared: row.shared,
+      soloListed: row.soloListed,
       editable,
       ...(editable ? {} : { ownerName }),
       quizCount: lines.length,

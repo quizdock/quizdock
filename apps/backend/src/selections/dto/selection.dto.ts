@@ -13,6 +13,8 @@ export const selectionSchema = z.object({
   description: z.string().nullable(),
   /** Shared with the instance's other hosts: they read it, launch it, or create from it. */
   shared: z.boolean(),
+  /** Offered to play alone from the home page. */
+  soloListed: z.boolean(),
   /** Whether the caller may edit it: theirs. */
   editable: z.boolean(),
   /** Its owner's name, on another host's selection. */
@@ -51,6 +53,10 @@ export const selectionDetailSchema = selectionSchema.extend({
   items: z.array(selectionItemSchema),
   /** On the owner's own selection: how many of its quizzes the other hosts would not see (not shared). */
   unsharedCount: z.number().int().optional(),
+  /** To its owner: their ready quizzes nobody could play alone yet, which offering it opens to all. */
+  soloAddedCount: z.number().int().optional(),
+  /** To its owner: another host's quizzes, not offered by them, left out when it is played alone. */
+  soloMissingCount: z.number().int().optional(),
 });
 export class SelectionDetailDto extends createZodDto(selectionDetailSchema) {}
 
@@ -69,6 +75,7 @@ export class UpdateSelectionDto extends createZodDto(
     name: name.optional(),
     description: description.nullable().optional(),
     shared: z.boolean().optional(),
+    soloListed: z.boolean().optional(),
     /** The quizzes the owner sees, in their new order; those they cannot see keep their place. */
     items: z.array(itemInput).max(SELECTION_ITEMS_MAX).optional(),
   }),

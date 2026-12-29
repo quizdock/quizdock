@@ -85,7 +85,7 @@ Status: **delivered** in v0.16.0.
 
 ## 3. Data (sketch)
 
-- `selection`: id (ULID), owner, name, description, timestamps.
+- `selection`: id (ULID), owner, name, description, shared, offered alone (`solo_listed`, SPECIFICATIONS-SOLO §1.2), timestamps.
 - `selection_item`: selection, quiz (deleted with it), order index, pace, starts on its own.
 - A launch is not stored as such: its sessions carry the selection they came from (`game_session_log.selection_id`,
   set null on delete), as they carry their room (`room_id`).

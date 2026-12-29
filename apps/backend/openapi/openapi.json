@@ -9600,6 +9600,9 @@
           "shared": {
             "type": "boolean"
           },
+          "soloListed": {
+            "type": "boolean"
+          },
           "editable": {
             "type": "boolean"
           },
@@ -9652,6 +9655,7 @@
           "name",
           "description",
           "shared",
+          "soloListed",
           "editable",
           "quizCount",
           "playableCount",
@@ -9694,6 +9698,9 @@
             "nullable": true
           },
           "shared": {
+            "type": "boolean"
+          },
+          "soloListed": {
             "type": "boolean"
           },
           "editable": {
@@ -9813,6 +9820,16 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
+          },
+          "soloAddedCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "soloMissingCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
           }
         },
         "required": [
@@ -9821,6 +9838,7 @@
           "name",
           "description",
           "shared",
+          "soloListed",
           "editable",
           "quizCount",
           "playableCount",
@@ -9863,6 +9881,9 @@
             "nullable": true
           },
           "shared": {
+            "type": "boolean"
+          },
+          "soloListed": {
             "type": "boolean"
           },
           "items": {
@@ -16952,11 +16973,88 @@
                 "ownerName"
               ]
             }
+          },
+          "selections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "ownerName": {
+                  "type": "string"
+                },
+                "quizzes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "coverMediaId": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "language": {
+                        "type": "string"
+                      },
+                      "questionCount": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "durationS": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "ownerName": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "description",
+                      "coverMediaId",
+                      "language",
+                      "questionCount",
+                      "durationS",
+                      "ownerName"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "description",
+                "ownerName",
+                "quizzes"
+              ]
+            }
           }
         },
         "required": [
           "listing",
-          "quizzes"
+          "quizzes",
+          "selections"
         ]
       },
       "JoinAddressesDto": {

@@ -65,6 +65,8 @@ function HomeFooter() {
   });
   const docs = docsLink(appConfig.feedbackUrl);
   const star = starLink(appConfig.feedbackUrl);
+  // "Something wrong, or missing? Tell us:" — the window's title too, its colon left out.
+  const tellUs = t('landing.feedback.intro').replace(/\s*[:：]\s*$/, '');
   const close = () => setOpen(null);
   return (
     <footer className="text-muted-foreground mt-auto flex w-full flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t pt-4 text-xs leading-4">
@@ -81,11 +83,11 @@ function HomeFooter() {
       {/* One address of the operator's own: straight to it. */}
       {links.length === 1 ? (
         <a href={links[0].href} target="_blank" rel="noopener noreferrer" className={FOOTER_LINK}>
-          {t('landing.feedback.other')}
+          {tellUs}
         </a>
       ) : links.length > 1 ? (
         <button type="button" className={FOOTER_LINK} onClick={() => setOpen('feedback')}>
-          {t('landing.feedback.label')}
+          {tellUs}
         </button>
       ) : null}
       {star ? (
@@ -109,7 +111,7 @@ function HomeFooter() {
         </SimpleDialog>
       ) : null}
       {open === 'feedback' ? (
-        <SimpleDialog open title={t('landing.feedback.label')} onClose={close}>
+        <SimpleDialog open title={tellUs} onClose={close}>
           <Feedback links={links} />
         </SimpleDialog>
       ) : null}
@@ -127,7 +129,6 @@ function Feedback({ links }: { links: ReturnType<typeof feedbackLinks> }) {
   const { t } = useTranslation('auth');
   return (
     <div className="text-foreground flex flex-col gap-3 text-left text-sm">
-      <p className="text-muted-foreground">{t('landing.feedback.intro')}</p>
       <ul className="flex flex-col gap-2">
         {links.map((link) => (
           <li key={link.kind}>

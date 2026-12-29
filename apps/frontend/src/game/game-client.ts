@@ -200,6 +200,8 @@ export async function createSession(
 export async function startSolo(
   quizId: string,
   as: { host: true } | { host: false; nickname?: string } = { host: true },
+  /** The offered selection it is played in. */
+  selectionId?: string,
 ): Promise<{ pin: string }> {
   const s = as.host ? await connectHost() : connectPlayer();
   const res = await emitWithAckOrError<{
@@ -207,7 +209,11 @@ export async function startSolo(
     sessionToken: string;
     playerId: string;
     nickname: string;
-  }>(s, 'solo:start', as.host || !as.nickname ? { quizId } : { quizId, nickname: as.nickname });
+  }>(s, 'solo:start', {
+    quizId,
+    ...(as.host || !as.nickname ? {} : { nickname: as.nickname }),
+    ...(selectionId ? { selectionId } : {}),
+  });
   savePlayerSession(res);
   return { pin: res.pin };
 }
