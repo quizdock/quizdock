@@ -21,7 +21,9 @@ export const selectionSchema = z.object({
   quizCount: z.number().int(),
   playableCount: z.number().int(),
   /** Its first quizzes the caller may read (three at most), to picture it as a fan. */
-  preview: z.array(z.object({ quizId: z.string(), coverMediaId: z.string().nullable() })),
+  preview: z.array(
+    z.object({ quizId: z.string(), language: z.string(), coverMediaId: z.string().nullable() }),
+  ),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -31,6 +33,8 @@ export class SelectionDto extends createZodDto(selectionSchema) {}
 export const selectionItemSchema = z.object({
   quizId: z.string(),
   title: z.string(),
+  /** The language it is written in. */
+  language: z.string(),
   /** Its cover, pictured when it has no slide. */
   coverMediaId: z.string().nullable(),
   /** Its owner's name, for another host's quiz. */

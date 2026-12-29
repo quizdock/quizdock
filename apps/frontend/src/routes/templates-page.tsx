@@ -51,6 +51,7 @@ import { useRole } from '../auth/use-role';
 import { languageName, nativeName } from '../i18n/languages';
 import { SlideStage } from '../game/slide-stage';
 import { ListSkeleton, LoadFailed } from '@/components/ui/loading';
+import { QuizPicture } from '@/components/quiz-picture';
 import { QuizzesHeader } from '@/components/quizzes-header';
 import { EmptyState } from '@/components/ui/empty-state';
 import { CommunityPicture } from './community-picture';
@@ -456,11 +457,12 @@ export function TemplatesPage() {
             <span className="text-muted-foreground flex flex-col gap-0.5 text-xs">
               <StoreTermsLine quiz={item.entry} className="text-foreground text-sm" />
               <span>
-                {[
-                  t('questionCount', { count: item.entry.questionCount }),
-                  nativeName(item.entry.language),
-                  ...(item.entry.tags.length > 0 ? [tagWords(item.entry.tags)] : []),
-                ].join(' · ')}
+                {t('questionCount', { count: item.entry.questionCount })}
+                {/* On its picture, but for a list on a phone, which shows none. */}
+                {view === 'list' ? (
+                  <span className="sm:hidden"> · {nativeName(item.entry.language)}</span>
+                ) : null}
+                {item.entry.tags.length > 0 ? ` · ${tagWords(item.entry.tags)}` : null}
               </span>
             </span>
           );
@@ -484,10 +486,10 @@ export function TemplatesPage() {
               key={item.key}
               className="hover:bg-accent/60 relative flex flex-col overflow-hidden rounded-lg border transition-colors"
             >
-              <span className="relative block">
+              <QuizPicture language={item.entry.language}>
                 {picture}
                 <span className="absolute top-2 left-2 flex max-w-[calc(100%-1rem)]">{chip}</span>
-              </span>
+              </QuizPicture>
               <span className="flex flex-1 flex-col gap-2 p-4">
                 {titleLink}
                 {item.entry.description ? (
@@ -505,9 +507,12 @@ export function TemplatesPage() {
               className="hover:bg-accent/60 relative flex flex-col gap-3 rounded-lg border p-3 transition-colors sm:flex-row sm:items-center sm:gap-4"
             >
               {/* Its first step, as the grid shows it, small. */}
-              <span className="hidden w-32 shrink-0 overflow-hidden rounded-md border sm:block">
+              <QuizPicture
+                language={item.entry.language}
+                className="hidden w-32 shrink-0 overflow-hidden rounded-md border sm:block"
+              >
                 {picture}
-              </span>
+              </QuizPicture>
               <span className="flex min-w-0 flex-1 flex-col gap-1">
                 {chip}
                 {titleLink}

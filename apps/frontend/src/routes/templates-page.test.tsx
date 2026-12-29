@@ -26,7 +26,9 @@ describe('TemplatesPage (galerie)', () => {
     renderApp('/templates');
 
     expect(await screen.findByText('Ports du monde')).toBeInTheDocument();
-    expect(screen.getByText('10 questions · Français · #geo')).toBeInTheDocument();
+    expect(screen.getByText('10 questions · #geo')).toBeInTheDocument();
+    // Its language is on its picture.
+    expect(screen.getByTestId('quiz-language')).toHaveTextContent('Français');
     // La carte mène à l'aperçu : c'est là qu'on décide.
     expect(screen.getByRole('link', { name: /Ports du monde/ })).toHaveAttribute(
       'href',
@@ -467,6 +469,34 @@ describe('TemplatePage (aperçu)', () => {
     expect(screen.getByRole('button', { name: 'Install' })).toBeInTheDocument();
     // Not Alice's template, not an admin: nothing to withdraw.
     expect(screen.queryByRole('button', { name: 'More actions' })).toBeNull();
+    localStorage.clear();
+    vi.unstubAllGlobals();
+  });
+
+  it('already installed: opens the copy, and makes another on request', async () => {
+    localStorage.setItem('live.localUser', 'Marc');
+    const fetch = mockApi([
+      { method: 'GET', path: '/me', body: HOST },
+      { method: 'GET', path: `/store/${ENTRY.id}`, body: PREVIEW },
+      {
+        method: 'GET',
+        path: '/store/installed',
+        body: [{ source: `local:${ENTRY.id}`, quizId: 'copy', own: false }],
+      },
+      { method: 'POST', path: /\/take\?another=true$/, body: { id: 'copy-2' } },
+    ]);
+    renderApp(`/templates/${ENTRY.id}`);
+    expect(await screen.findByRole('link', { name: 'Open' })).toHaveAttribute(
+      'href',
+      '/quizzes/copy',
+    );
+    expect(screen.getByText('Français')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Another copy' }));
+    await vi.waitFor(() =>
+      expect(fetch.mock.calls.map(([url]) => String(url))).toContainEqual(
+        expect.stringMatching(/\/take\?another=true$/),
+      ),
+    );
     localStorage.clear();
     vi.unstubAllGlobals();
   });

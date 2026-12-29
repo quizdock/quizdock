@@ -32,7 +32,6 @@
   "slideCount_other": "{{count}} слайда",
   "licence": "Лицензия {{name}}",
   "takeNeedsHost": "Создать квиз из шаблона может только ведущий.",
-  "createFrom": "Создать квиз на его основе",
   "unreadable": "Этот шаблон не читается целиком: копия будет отклонена ({{where}}).",
   "unreadableItem": "элемент {{n}}",
   "unreadableManifest": "его манифест",

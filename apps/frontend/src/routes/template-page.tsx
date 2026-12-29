@@ -3,7 +3,6 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import { ArrowLeft, EllipsisVertical, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { LoadFailed, PageLoading } from '@/components/ui/loading';
@@ -23,6 +22,7 @@ import { apiErrorText } from '../api/http';
 import { StoreTermsLine, tagWords } from '@/components/store-terms-line';
 import { useRole } from '../auth/use-role';
 import { getDemo } from '../config';
+import { nativeName } from '../i18n/languages';
 import { templateRoute } from '../router';
 import { QuizStepsPreview } from './quiz-steps-preview';
 import { StoreInstall, useAfterInstall } from './store-install';
@@ -157,7 +157,7 @@ function TemplateHeader({ template }: { template: StorePreviewDto }) {
       {template.description ? <p className="max-w-prose">{template.description}</p> : null}
       <p className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         <StoreTermsLine quiz={template} className="text-foreground" />
-        <Badge variant="muted">{template.language}</Badge>
+        <span>{nativeName(template.language)}</span>
         <span>{t('questionCount', { count: template.questionCount })}</span>
         {template.slideCount > 0 ? (
           <span>{t('slideCount', { count: template.slideCount })}</span>

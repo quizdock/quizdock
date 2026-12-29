@@ -18,7 +18,6 @@
     "community_other": "Gemenskap · {{count}}",
     "here": "Lokalt"
   },
-  "downloadCopy": "Hämta en kopia · {{size}}",
   "downloading": "Från {{origin}}: hämtar {{size}}…",
   "downloadFailed": "Quizet kunde inte hämtas. Försök igen senare.",
   "tryAgain": "Försök igen",
@@ -41,7 +40,6 @@
   "slideCount_other": "{{count}} presentationsbilder",
   "licence": "Licens {{name}}",
   "takeNeedsHost": "Att skapa ett quiz från butiken är en värdåtgärd.",
-  "createFrom": "Skapa ett quiz från det här",
   "unreadable": "Hela quizet kan inte läsas. En kopia skulle nekas ({{where}}).",
   "unreadableItem": "objekt {{n}}",
   "unreadableManifest": "dess manifest",

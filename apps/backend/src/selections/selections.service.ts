@@ -300,6 +300,7 @@ export class SelectionsService {
       items: lines.map((l) => ({
         quizId: l.quizId,
         title: l.title,
+        language: l.language,
         coverMediaId: l.coverMediaId,
         ...(l.ownerId === userId ? {} : { ownerName: l.ownerName }),
         status: l.status,
@@ -337,7 +338,7 @@ export class SelectionsService {
       playableCount: lines.filter((l) => l.unplayable === null).length,
       preview: lines
         .slice(0, PREVIEW_MAX)
-        .map((l) => ({ quizId: l.quizId, coverMediaId: l.coverMediaId })),
+        .map((l) => ({ quizId: l.quizId, language: l.language, coverMediaId: l.coverMediaId })),
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
     };

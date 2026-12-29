@@ -32,7 +32,6 @@
   "slideCount_other": "{{count}} snímků",
   "licence": "Licence {{name}}",
   "takeNeedsHost": "Vytvořit kvíz ze šablony může jen moderátor.",
-  "createFrom": "Vytvořit z ní kvíz",
   "unreadable": "Tuto šablonu nelze přečíst celou: kopie by byla odmítnuta ({{where}}).",
   "unreadableItem": "položka {{n}}",
   "unreadableManifest": "její manifest",

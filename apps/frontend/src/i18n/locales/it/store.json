@@ -29,7 +29,6 @@
   "slideCount_other": "{{count}} slide",
   "licence": "Licenza {{name}}",
   "takeNeedsHost": "Creare un quiz da un modello è un’azione da conduttore.",
-  "createFrom": "Crea un quiz da questo",
   "unreadable": "Questo modello non può essere letto per intero: una copia verrebbe rifiutata ({{where}}).",
   "unreadableItem": "elemento {{n}}",
   "unreadableManifest": "il suo manifest",

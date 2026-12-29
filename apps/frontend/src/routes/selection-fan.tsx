@@ -1,5 +1,6 @@
 import { ListOrdered } from 'lucide-react';
 import { mediaUrl } from '@/lib/media-url';
+import { QuizPicture } from '@/components/quiz-picture';
 import { cn } from '@/lib/utils';
 import type { SelectionDtoPreviewItem } from '../api/generated/model';
 import { QuizFirstStep } from './quiz-first-step';
@@ -35,18 +36,22 @@ export function SelectionFan({
         </span>
       ) : (
         preview.map((q, i) => (
-          <QuizFirstStep
+          <QuizPicture
             key={q.quizId}
-            quizId={q.quizId}
-            hasCover={!!q.coverMediaId}
-            fallback={<Cover coverMediaId={q.coverMediaId} />}
+            language={q.language}
             className={cn(
               'absolute top-[22%] left-[22%] w-[56%] origin-[50%_250%] overflow-hidden rounded-sm border shadow-sm',
               'motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out',
               // Alone, it stands in the middle; with others, they fan out behind it.
               preview.length === 1 ? PLACES[0] : PLACES[i],
             )}
-          />
+          >
+            <QuizFirstStep
+              quizId={q.quizId}
+              hasCover={!!q.coverMediaId}
+              fallback={<Cover coverMediaId={q.coverMediaId} />}
+            />
+          </QuizPicture>
         ))
       )}
     </span>
@@ -56,20 +61,23 @@ export function SelectionFan({
 /** One quiz of a selection, small, as its first step shows it: a line's thumbnail. */
 export function QuizThumb({
   quizId,
+  language,
   coverMediaId,
   className,
 }: {
   quizId: string;
+  language: string;
   coverMediaId: string | null;
   className?: string;
 }) {
   return (
-    <QuizFirstStep
-      quizId={quizId}
-      hasCover={!!coverMediaId}
-      fallback={<Cover coverMediaId={coverMediaId} />}
-      className={cn('overflow-hidden rounded-sm border', className)}
-    />
+    <QuizPicture language={language} className={cn('overflow-hidden rounded-sm border', className)}>
+      <QuizFirstStep
+        quizId={quizId}
+        hasCover={!!coverMediaId}
+        fallback={<Cover coverMediaId={coverMediaId} />}
+      />
+    </QuizPicture>
   );
 }
 

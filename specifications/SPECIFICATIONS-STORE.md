@@ -28,6 +28,7 @@ to it is in the [documentation](https://quizdock.github.io/docs/host/templates-a
 - **Clonable**: an organisation can run a closed store on another forge or a plain web server. Nothing refers to
   `quizdock` or to GitHub URL patterns.
 - **Copy, never reference** (RG-17): an imported quiz is independent, ready to present unless a step is unfinished, and carries nothing of its origin.
+  Its owner's store alone knows what it was installed from (§3).
 
 **Repositories.** The roles, the flows and the naming are set out at the head of
 [quizdock-store's SPECIFICATION.md](https://github.com/quizdock/quizdock-store/blob/main/SPECIFICATION.md).
@@ -113,6 +114,11 @@ invalid quiz is annotated without blocking the others, and the zip from the rele
   plain text on a card and read by the search, as is the category's name in the reader's language. The list is filtered by
   language, category, difficulty and audience, each once a quiz has a value; a choice says how many quizzes the other
   filters leave it, a filter in use is outlined, *Show all* clears them; on a phone the four are behind *Filters*.
+- **One verb, *Install***, wherever a quiz comes from, on its card and on its page; the host stays in the store. Once
+  installed, the button is *Open*, whatever the copy became; archived or deleted, it is *Install* again. Its page still
+  offers *Another copy*. One's own quiz published here is *Open* from the start. What a copy was installed from is one
+  column of the quiz (`store_source`), asked for by `GET /store/installed` alone: no other answer of the API, no export
+  nor any other host has it, and nothing follows from it, an update least of all.
 - **A manager sees every quiz but changes none** (RG-14); whether other hosts may have a quiz stays the owner's call,
   by sharing it as a template (RG-17). No copy from the manager's read-only view.
 - **Versions of the action**: none until the store is stable; authors use `@main`. Then `0.x`, as every repository
@@ -230,4 +236,4 @@ specification.
 - Signed indexes.
 - Editorial curation, ratings.
 - A *Publish* button in QuizDock that pushes to the author's repository.
-- Update hints on imported copies (a copy carries nothing of its origin, by design).
+- Update hints on installed copies (a copy is independent, by design).

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useGameControllerSolo } from '../api/generated/games/games';
 import type { SoloListingDtoQuizzesItem } from '../api/generated/model';
 import { mediaUrl } from '@/lib/media-url';
+import { QuizPicture } from '@/components/quiz-picture';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -71,6 +72,7 @@ function SoloCard({ quiz }: { quiz: SoloListingDtoQuizzesItem }) {
       className="bg-card hover:border-primary focus-visible:ring-ring flex h-full overflow-hidden rounded-lg border transition-colors sm:flex-col focus-visible:ring-2 focus-visible:outline-none"
     >
       <SoloCover
+        language={quiz.language}
         coverMediaId={quiz.coverMediaId}
         className="h-20 w-28 shrink-0 border-0 sm:aspect-video sm:h-auto sm:w-full"
       />
@@ -82,43 +84,43 @@ function SoloCard({ quiz }: { quiz: SoloListingDtoQuizzesItem }) {
   );
 }
 
-/** "11 questions · ≈ 5 min · EN", as the library says it. */
+/** "11 questions · ≈ 5 min", as the library says it. */
 export function soloFacts(
   t: (key: string, opts?: Record<string, unknown>) => string,
-  quiz: Pick<SoloListingDtoQuizzesItem, 'questionCount' | 'durationS' | 'language'>,
+  quiz: Pick<SoloListingDtoQuizzesItem, 'questionCount' | 'durationS'>,
 ): string {
   return [
     t('dashboard:questionCount', { count: quiz.questionCount }),
     ...(quiz.durationS
       ? [t('dashboard:duration', { n: Math.max(1, Math.round(quiz.durationS / 60)) })]
       : []),
-    quiz.language.toUpperCase(),
   ].join(' · ');
 }
 
-/** The quiz's cover, or a neutral tile, as the library shows it. */
+/** The quiz's cover, or a neutral tile, as the library shows it, its language on it. */
 export function SoloCover({
+  language,
   coverMediaId,
   className,
 }: {
+  language: string;
   coverMediaId: string | null;
   className?: string;
 }) {
-  return coverMediaId ? (
-    <img
-      src={mediaUrl(coverMediaId)}
-      alt=""
-      loading="lazy"
-      className={cn('border object-cover', className)}
-    />
-  ) : (
-    <span
-      className={cn(
-        'bg-muted text-muted-foreground flex items-center justify-center border',
-        className,
+  return (
+    <QuizPicture language={language} className={cn('overflow-hidden border', className)}>
+      {coverMediaId ? (
+        <img
+          src={mediaUrl(coverMediaId)}
+          alt=""
+          loading="lazy"
+          className="size-full object-cover"
+        />
+      ) : (
+        <span className="bg-muted text-muted-foreground flex size-full items-center justify-center">
+          <ListChecks className="size-6" aria-hidden />
+        </span>
       )}
-    >
-      <ListChecks className="size-6" aria-hidden />
-    </span>
+    </QuizPicture>
   );
 }

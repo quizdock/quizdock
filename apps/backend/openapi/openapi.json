@@ -9594,6 +9594,9 @@
                 "quizId": {
                   "type": "string"
                 },
+                "language": {
+                  "type": "string"
+                },
                 "coverMediaId": {
                   "type": "string",
                   "nullable": true
@@ -9601,6 +9604,7 @@
               },
               "required": [
                 "quizId",
+                "language",
                 "coverMediaId"
               ]
             }
@@ -9686,6 +9690,9 @@
                 "quizId": {
                   "type": "string"
                 },
+                "language": {
+                  "type": "string"
+                },
                 "coverMediaId": {
                   "type": "string",
                   "nullable": true
@@ -9693,6 +9700,7 @@
               },
               "required": [
                 "quizId",
+                "language",
                 "coverMediaId"
               ]
             }
@@ -9712,6 +9720,9 @@
                   "type": "string"
                 },
                 "title": {
+                  "type": "string"
+                },
+                "language": {
                   "type": "string"
                 },
                 "coverMediaId": {
@@ -9758,6 +9769,7 @@
               "required": [
                 "quizId",
                 "title",
+                "language",
                 "coverMediaId",
                 "status",
                 "questionCount",

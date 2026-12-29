@@ -27,6 +27,7 @@ import {
 import { useMemo, useRef, useState } from 'react';
 import { isString, isStrings, useSessionState } from '@/lib/use-session-state';
 import { useTranslation } from 'react-i18next';
+import { QuizPicture } from '@/components/quiz-picture';
 import { QuizStatusBadge } from '@/components/quiz-status-badge';
 import { cn } from '@/lib/utils';
 import { Button, buttonVariants, twoLineButton } from '@/components/ui/button';
@@ -600,7 +601,7 @@ export function DashboardPage() {
               />
             </span>
           );
-          const facts = <QuizFacts quiz={quiz} date={date} />;
+          const facts = <QuizFacts quiz={quiz} date={date} pictured={view === 'grid'} />;
           // The title's link covers the whole card: one target, no link wrapping buttons.
           const titleLink = (
             <Link
@@ -616,11 +617,13 @@ export function DashboardPage() {
               key={quiz.id}
               className="hover:bg-accent/60 @container relative flex flex-col overflow-hidden rounded-lg border transition-colors"
             >
-              <QuizFirstStep
-                quizId={quiz.id}
-                hasCover={!!quiz.coverMediaId}
-                fallback={<QuizCover quiz={quiz} className="aspect-video w-full" />}
-              />
+              <QuizPicture language={quiz.language}>
+                <QuizFirstStep
+                  quizId={quiz.id}
+                  hasCover={!!quiz.coverMediaId}
+                  fallback={<QuizCover quiz={quiz} className="aspect-video w-full" />}
+                />
+              </QuizPicture>
               <span className="flex flex-1 flex-col gap-2 p-4">
                 <span className="flex items-start justify-between gap-2">
                   <span className="flex min-w-0 items-center gap-1.5">
@@ -644,12 +647,16 @@ export function DashboardPage() {
               className="hover:bg-accent/60 @container relative flex flex-col gap-3 rounded-lg border p-3 transition-colors sm:flex-row sm:items-center sm:gap-4"
             >
               {/* Its first step, as the grid shows it, small. */}
-              <QuizFirstStep
-                quizId={quiz.id}
-                hasCover={!!quiz.coverMediaId}
-                fallback={<QuizCover quiz={quiz} className="h-full w-full" />}
-                className="hidden w-32 shrink-0 rounded-md border sm:block"
-              />
+              <QuizPicture
+                language={quiz.language}
+                className="hidden w-32 shrink-0 overflow-hidden rounded-md border sm:block"
+              >
+                <QuizFirstStep
+                  quizId={quiz.id}
+                  hasCover={!!quiz.coverMediaId}
+                  fallback={<QuizCover quiz={quiz} className="h-full w-full" />}
+                />
+              </QuizPicture>
               {/* Le titre peut être long : il tronque au lieu de pousser les actions hors écran. */}
               <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="flex min-w-0 items-center gap-2">
@@ -726,8 +733,19 @@ function QuizCover({ quiz, className }: { quiz: QuizDto; className?: string }) {
   );
 }
 
-/** What tells one quiz from another at a glance: size, language, when, whose, tags, licence. */
-function QuizFacts({ quiz, date }: { quiz: QuizDto; date: (iso: string) => string }) {
+/**
+ * What tells one quiz from another at a glance: size, when, whose, tags, licence — and its
+ * language where its picture, which says it, is not shown (a list on a phone).
+ */
+function QuizFacts({
+  quiz,
+  date,
+  pictured,
+}: {
+  quiz: QuizDto;
+  date: (iso: string) => string;
+  pictured: boolean;
+}) {
   const { t } = useTranslation('dashboard');
   return (
     <span className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
@@ -738,7 +756,7 @@ function QuizFacts({ quiz, date }: { quiz: QuizDto; date: (iso: string) => strin
           · {t('duration', { n: Math.max(1, Math.round(quiz.durationS / 60)) })}
         </span>
       ) : null}
-      <span>· {quiz.language.toUpperCase()}</span>
+      {pictured ? null : <span className="sm:hidden">· {quiz.language.toUpperCase()}</span>}
       <span>· {t('updatedOn', { date: date(quiz.updatedAt) })}</span>
       {quiz.ownerName ? <span>· {t('ownedBy', { name: quiz.ownerName })}</span> : null}
       {quiz.license ? <span>· {quiz.license}</span> : null}

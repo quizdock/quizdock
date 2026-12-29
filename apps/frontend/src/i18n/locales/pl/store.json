@@ -32,7 +32,6 @@
   "slideCount_other": "{{count}} slajdu",
   "licence": "Licencja {{name}}",
   "takeNeedsHost": "Tworzenie quizu z szablonu to działanie prowadzącego.",
-  "createFrom": "Utwórz z tego quiz",
   "unreadable": "Tego szablonu nie da się odczytać w całości: kopia zostałaby odrzucona ({{where}}).",
   "unreadableItem": "element {{n}}",
   "unreadableManifest": "jego manifest",
