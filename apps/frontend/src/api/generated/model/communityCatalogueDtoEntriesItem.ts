@@ -5,6 +5,9 @@
  * API REST du builder de quiz et des restitutions
  * OpenAPI spec version: 0.1.0
  */
+import type { CommunityCatalogueDtoEntriesItemAudience } from './communityCatalogueDtoEntriesItemAudience';
+import type { CommunityCatalogueDtoEntriesItemDifficulty } from './communityCatalogueDtoEntriesItemDifficulty';
+import type { CommunityCatalogueDtoEntriesItemDomain } from './communityCatalogueDtoEntriesItemDomain';
 
 export type CommunityCatalogueDtoEntriesItem = {
   key: string;
@@ -14,6 +17,12 @@ export type CommunityCatalogueDtoEntriesItem = {
   description: string | null;
   language: string;
   tags: string[];
+  /** @nullable */
+  domain: CommunityCatalogueDtoEntriesItemDomain;
+  /** @nullable */
+  audience: CommunityCatalogueDtoEntriesItemAudience;
+  /** @nullable */
+  difficulty: CommunityCatalogueDtoEntriesItemDifficulty;
   license: string;
   /**
      * @minimum -9007199254740991

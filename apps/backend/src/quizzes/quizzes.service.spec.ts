@@ -22,6 +22,7 @@ function makeQuiz(over: Partial<Quiz> = {}): Quiz {
     status: QuizStatus.draft,
     language: 'fr',
     questionCount: 0,
+    tags: [],
     createdAt: new Date(),
     updatedAt: new Date(),
     archivedAt: null,
@@ -557,6 +558,29 @@ describe('QuizzesService', () => {
       expect(updateQuizSchema.safeParse({ tags: ['a', 'b', 'c', 'd', 'e', 'f'] }).success).toBe(
         false,
       );
+    });
+
+    it('gives three tags at most; an older quiz keeps its five, and may lose some', async () => {
+      const five = ['a', 'b', 'c', 'd', 'e'];
+      prisma.quiz.update.mockResolvedValue(makeQuiz());
+      const save = (held: string[], tags: string[]) => {
+        prisma.quiz.findFirst.mockResolvedValue(makeQuiz({ tags: held }));
+        return service.update(OWNER, 'q1', { tags });
+      };
+      await expect(save([], ['a', 'b', 'c'])).resolves.toBeDefined();
+      await expect(save(five, five.slice(1))).resolves.toBeDefined();
+      await expect(save(five, ['a', 'x'])).resolves.toBeDefined();
+      await expect(save([], five)).rejects.toThrow(BadRequestException);
+      await expect(save(five, [...five.slice(1), 'x'])).rejects.toThrow(BadRequestException);
+    });
+
+    it('the topic, the audience and the difficulty come from closed lists, null clears them', () => {
+      const ok = (dto: unknown) => updateQuizSchema.safeParse(dto).success;
+      expect(ok({ domain: 'other', audience: 'children', difficulty: 'hard' })).toBe(true);
+      expect(ok({ domain: null, audience: null, difficulty: null })).toBe(true);
+      expect(ok({ domain: 'harbours' })).toBe(false);
+      expect(ok({ audience: 'sailors' })).toBe(false);
+      expect(ok({ difficulty: 'impossible' })).toBe(false);
     });
   });
 

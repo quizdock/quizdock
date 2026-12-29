@@ -1,4 +1,10 @@
-import { sniffMedia, type SniffResult } from '@quiz-dock/contracts';
+import {
+  audienceOf,
+  difficultyOf,
+  domainOf,
+  sniffMedia,
+  type SniffResult,
+} from '@quiz-dock/contracts';
 import { createHash } from 'node:crypto';
 import {
   BadRequestException,
@@ -88,6 +94,10 @@ const indexSchema = z.object({
         description: z.string().max(4000).nullable().optional(),
         language: short,
         tags: z.array(short).max(20),
+        // Absent from an older index; a value this instance does not know says so little.
+        domain: short.nullish(),
+        audience: short.nullish(),
+        difficulty: short.nullish(),
         license: z.enum(['CC0-1.0', 'CC-BY-4.0', 'CC-BY-SA-4.0']),
         questionCount: z.number().int().min(0).max(500),
         // Optional in a bundle: the store's action writes null for a quiz without one.
@@ -243,6 +253,9 @@ export class CommunityService {
                     description: quiz.description ?? null,
                     language: quiz.language,
                     tags: quiz.tags,
+                    domain: domainOf(quiz.domain),
+                    audience: audienceOf(quiz.audience),
+                    difficulty: difficultyOf(quiz.difficulty),
                     license: quiz.license,
                     questionCount: quiz.questionCount,
                     author: source.vendor,

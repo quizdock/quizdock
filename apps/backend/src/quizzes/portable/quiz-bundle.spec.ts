@@ -555,6 +555,37 @@ describe('quiz bundle', () => {
     expect(withQuiz({ license: null, domain: null, namespace: null, tags: [] })).toBe(true);
   });
 
+  it('the topic, the audience and the difficulty travel without a new version; an unknown value is never a refusal', () => {
+    const plain = toBundle(makeQuiz(), pathFor);
+    const told = toBundle({ ...makeQuiz(), audience: 'adults', difficulty: 'hard' }, pathFor);
+    expect(told.version).toBe(plain.version);
+    // Not said, not written: the same manifest as before the fields existed.
+    expect(plain.quiz).not.toHaveProperty('audience');
+    const read = (quiz: Record<string, unknown>) => {
+      const parsed = quizBundleSchema.parse({
+        ...told,
+        quiz: { ...told.quiz, ...quiz },
+        items: [],
+      });
+      const { domain, audience, difficulty } = fromBundle(
+        parsed,
+        () => 'x',
+        () => 'image',
+      );
+      return { domain, audience, difficulty };
+    };
+    expect(read({})).toEqual({ domain: 'geography', audience: 'adults', difficulty: 'hard' });
+    expect(read({ domain: 'harbours', audience: 'sailors', difficulty: 'impossible' })).toEqual({
+      domain: 'harbours',
+      audience: null,
+      difficulty: null,
+    });
+    // How they could be added: a reader drops the quiz fields it does not know.
+    expect(
+      quizBundleSchema.parse({ ...plain, quiz: { ...plain.quiz, mood: 'sunny' } }).quiz,
+    ).not.toHaveProperty('mood');
+  });
+
   it('refuses paths outside media/ and unknown formats', () => {
     const bundle = toBundle(makeQuiz(), pathFor);
     expect(quizBundleSchema.safeParse({ ...bundle, format: 'other' }).success).toBe(false);

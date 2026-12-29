@@ -9,7 +9,7 @@ import { CurrentUser } from '../auth/current-user.decorator';
 import { Public } from '../auth/public.decorator';
 import { QuizDto } from '../quizzes/dto/quiz.dto';
 import { ShareTemplateDto } from './dto/share-template.dto';
-import { StoreEntryDto } from './dto/store-entry.dto';
+import { StoreEntryDto, StorePlaceDto } from './dto/store-entry.dto';
 import { StorePreviewDto } from './dto/store-preview.dto';
 import { StoreService } from './store.service';
 
@@ -48,6 +48,13 @@ export class StoreController {
   @ApiCreatedResponse({ type: StoreEntryDto })
   share(@CurrentUser() user: User, @Body() body: ShareTemplateDto): Promise<StoreEntryDto> {
     return this.store.share(user, body.quizId);
+  }
+
+  /** Where one of the caller's quizzes stands in this store. */
+  @Get('of/:quizId')
+  @ApiOkResponse({ type: StorePlaceDto })
+  placeOf(@CurrentUser() user: User, @Param('quizId') quizId: string): Promise<StorePlaceDto> {
+    return this.store.placeOf(user.id, quizId);
   }
 
   /** Ce que contient un modèle, avant d'en prendre une copie. */

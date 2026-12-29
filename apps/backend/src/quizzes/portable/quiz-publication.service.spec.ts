@@ -16,7 +16,12 @@ const quiz = (over: Record<string, unknown> = {}) => ({
   status: QuizStatus.ready,
   language: 'en',
   license: 'CC-BY-4.0',
-  tags: ['geography'],
+  tags: [],
+  domain: 'geography',
+  audience: 'everyone',
+  difficulty: 'easy',
+  communityAt: null,
+  communitySha256: null,
   coverMediaId: null,
   description: null,
   ...over,
@@ -47,12 +52,14 @@ function setup(found: unknown = quiz(), rows = assets) {
     quiz: {
       findMany: jest.fn(async () => (found ? [found] : [])),
       update: jest.fn(async () => ({})),
+      updateMany: jest.fn(async () => ({ count: found ? 1 : 0 })),
     },
     step: { findMany: jest.fn(async () => (found ? steps : [])) },
     mediaAsset: { findMany: jest.fn(async () => rows) },
   };
   const portable = {
     exportZip: jest.fn(async () => ({ filename: 'x.quizdock.zip', zip: Buffer.alloc(10) })),
+    fingerprint: jest.fn(async () => 'now'),
   };
   const service = new QuizPublicationService(
     prisma as unknown as PrismaService,
@@ -91,17 +98,54 @@ describe('QuizPublicationService', () => {
     expect(await service.report('q1', OWNER)).toMatchObject({ slug: 'capitals', slugSet: true });
   });
 
-  it('blocks a draft, a licence outside the list, no tags, and a bundle over the limit', async () => {
+  it('blocks a draft, a licence or a topic outside its list, what is not said, and a bundle over the limit; never for a lack of tags', async () => {
     process.env.PUBLICATION_MAX_MB = '2';
-    const { service } = setup(quiz({ status: QuizStatus.draft, license: 'MIT', tags: [] }));
+    const { service } = setup(
+      quiz({
+        status: QuizStatus.draft,
+        license: 'MIT',
+        domain: 'harbours',
+        audience: null,
+        difficulty: null,
+      }),
+    );
     const codes = (await service.report('q1', OWNER)).issues.map((i) => `${i.level}:${i.code}`);
     expect(codes).toEqual([
       'block:not_ready',
       'block:license',
-      'block:tags',
+      'block:domain',
+      'block:audience',
+      'block:difficulty',
       'block:too_large',
       'warn:credit_missing',
     ]);
+  });
+
+  it('says whether the quiz changed since its last file for the community store', async () => {
+    const at = new Date('2026-12-29T10:00:00Z');
+    const place = async (communitySha256: string) =>
+      (await setup(quiz({ communityAt: at, communitySha256 })).service.report('q1', OWNER))
+        .community;
+    expect(await place('now')).toEqual({ at: at.toISOString(), changed: false });
+    expect(await place('before')).toEqual({ at: at.toISOString(), changed: true });
+    expect((await setup().service.report('q1', OWNER)).community).toBeNull();
+  });
+
+  it('remembers the file it prepared, and forgets it once withdrawn', async () => {
+    const { service, prisma } = setup();
+    await service.export('q1', OWNER, 'capitals');
+    expect(prisma.quiz.update).toHaveBeenLastCalledWith({
+      where: { id: 'q1' },
+      data: { communityAt: expect.any(Date), communitySha256: 'now' },
+    });
+    await service.withdraw('q1', OWNER);
+    expect(prisma.quiz.updateMany).toHaveBeenCalledWith({
+      where: { id: 'q1', ownerId: OWNER },
+      data: { communityAt: null, communitySha256: null },
+    });
+    await expect(setup(null).service.withdraw('q1', OWNER)).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
   });
 
   it('404s on a quiz the caller does not own', async () => {

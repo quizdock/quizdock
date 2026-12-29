@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { type MediaKind, QuizStatus } from '@prisma/client';
-import { LANGUAGE_RE, isQuizLicense, SETTINGS } from '@quiz-dock/contracts';
+import { LANGUAGE_RE, SETTINGS, storeDetailsMissing } from '@quiz-dock/contracts';
 import { PrismaService } from '../../prisma/prisma.service';
 import { collectMediaIds, loadExportable, slugify } from './quiz-bundle';
 import { slugSchema } from './quiz-bundle.schema';
@@ -21,7 +21,9 @@ export type PublicationIssue =
   | { code: 'not_ready'; level: 'block' }
   | { code: 'license'; level: 'block' }
   | { code: 'language'; level: 'block' }
-  | { code: 'tags'; level: 'block' }
+  | { code: 'domain'; level: 'block' }
+  | { code: 'audience'; level: 'block' }
+  | { code: 'difficulty'; level: 'block' }
   | { code: 'too_large'; level: 'block' }
   | { code: 'credit_missing'; level: 'warn'; count: number };
 
@@ -40,6 +42,11 @@ export interface PublicationReport {
   language: string;
   license: string | null;
   tags: string[];
+  domain: string | null;
+  audience: string | null;
+  difficulty: string | null;
+  /** Its last file for the community store, and whether the quiz changed since; null = none. */
+  community: { at: string; changed: boolean } | null;
   /** Sum of the media and a margin for the manifest: what the zip will weigh, give or take. */
   estimatedBytes: number;
   maxBytes: number;
@@ -96,9 +103,8 @@ export class QuizPublicationService {
 
     const issues: PublicationIssue[] = [];
     if (quiz.status !== QuizStatus.ready) issues.push({ code: 'not_ready', level: 'block' });
-    if (!isQuizLicense(quiz.license)) issues.push({ code: 'license', level: 'block' });
     if (!LANGUAGE_RE.test(quiz.language)) issues.push({ code: 'language', level: 'block' });
-    if (quiz.tags.length === 0) issues.push({ code: 'tags', level: 'block' });
+    for (const code of storeDetailsMissing(quiz)) issues.push({ code, level: 'block' });
     if (estimatedBytes > maxBytes) issues.push({ code: 'too_large', level: 'block' });
     if (uncredited.length) {
       issues.push({ code: 'credit_missing', level: 'warn', count: uncredited.length });
@@ -110,6 +116,15 @@ export class QuizPublicationService {
       language: quiz.language,
       license: quiz.license,
       tags: quiz.tags,
+      domain: quiz.domain,
+      audience: quiz.audience,
+      difficulty: quiz.difficulty,
+      community: quiz.communityAt
+        ? {
+            at: quiz.communityAt.toISOString(),
+            changed: quiz.communitySha256 !== (await this.portable.fingerprint(id)),
+          }
+        : null,
       estimatedBytes,
       maxBytes,
       issues,
@@ -141,6 +156,22 @@ export class QuizPublicationService {
     const bundle = await this.portable.exportZip(id, ownerId);
     // The estimate leaves room for the manifest; the zip itself has the last word.
     if (bundle.zip.length > maxBytes) throw new BadRequestException('publication.too_large');
+    await this.prisma.quiz.update({
+      where: { id },
+      data: {
+        communityAt: new Date(),
+        communitySha256: await this.portable.fingerprint(id),
+      },
+    });
     return bundle;
+  }
+
+  /** No longer published there as far as this instance knows: the file in the collection is its author's to remove. */
+  async withdraw(id: string, ownerId: string): Promise<void> {
+    const { count } = await this.prisma.quiz.updateMany({
+      where: { id, ownerId },
+      data: { communityAt: null, communitySha256: null },
+    });
+    if (count === 0) throw new NotFoundException('quiz.not_found');
   }
 }

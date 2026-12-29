@@ -19,5 +19,7 @@ export interface UserPreferencesDto {
   stepView?: UserPreferencesDtoStepView;
   /** @maxLength 40 */
   whatsNewSeen?: string;
+  /** @maxLength 300 */
+  storeCollection?: string;
   lobby?: UserPreferencesDtoLobby;
 }

@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma, type Quiz, QuizStatus, SessionStatus } from '@prisma/client';
-import { SETTINGS, capabilitiesOf } from '@quiz-dock/contracts';
+import { QUIZ_TAGS_TO_GIVE, SETTINGS, capabilitiesOf } from '@quiz-dock/contracts';
 import { isManager, type RoleSet } from '../auth/roles';
 import { livePinOf } from '../game/game.keys';
 import { type ArchivedQuestion, readArchivedSnapshot } from '../game/snapshot-version';
@@ -461,6 +461,12 @@ export class QuizzesService {
 
   async update(ownerId: string, id: string, dto: UpdateQuizDto): Promise<Quiz> {
     const current = await this.findOwnedOrThrow(ownerId, id);
+    const given = dto.tags?.filter((tag) => !current.tags.includes(tag)) ?? [];
+    if (given.length > 0 && dto.tags!.length > QUIZ_TAGS_TO_GIVE)
+      throw new BadRequestException({
+        code: 'quiz.too_many_tags',
+        params: { max: QUIZ_TAGS_TO_GIVE },
+      });
     await assertAssets(this.prisma, ownerId, expectImage(dto.coverMediaId), [current.coverMediaId]);
     const quiz = await this.prisma.quiz.update({
       where: { id },
@@ -473,6 +479,9 @@ export class QuizzesService {
         mediaTailS: dto.mediaTailS,
         ...(dto.theme !== undefined ? await this.themeColumns(dto.theme) : {}),
         license: dto.license,
+        domain: dto.domain,
+        audience: dto.audience,
+        difficulty: dto.difficulty,
         tags: dto.tags,
         shared: dto.shared,
         soloListed: dto.soloListed,

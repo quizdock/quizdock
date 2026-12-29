@@ -627,6 +627,32 @@
         "tags": [
           "quizzes"
         ]
+      },
+      "delete": {
+        "operationId": "QuizzesController_publicationWithdraw",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "quizzes"
+        ]
       }
     },
     "/api/v1/quizzes/{id}/publication/export": {
@@ -2415,6 +2441,36 @@
         ]
       }
     },
+    "/api/v1/store/of/{quizId}": {
+      "get": {
+        "operationId": "StoreController_placeOf",
+        "parameters": [
+          {
+            "name": "quizId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorePlaceDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "store"
+        ]
+      }
+    },
     "/api/v1/store/{id}": {
       "get": {
         "operationId": "StoreController_preview",
@@ -3892,6 +3948,11 @@
             "type": "string",
             "maxLength": 40
           },
+          "storeCollection": {
+            "type": "string",
+            "maxLength": 300,
+            "format": "uri"
+          },
           "lobby": {
             "type": "object",
             "properties": {
@@ -3947,6 +4008,12 @@
           "whatsNewSeen": {
             "type": "string",
             "maxLength": 40,
+            "nullable": true
+          },
+          "storeCollection": {
+            "type": "string",
+            "maxLength": 300,
+            "format": "uri",
             "nullable": true
           },
           "lobby": {
@@ -4348,6 +4415,18 @@
               "type": "string"
             }
           },
+          "domain": {
+            "type": "string",
+            "nullable": true
+          },
+          "audience": {
+            "type": "string",
+            "nullable": true
+          },
+          "difficulty": {
+            "type": "string",
+            "nullable": true
+          },
           "shared": {
             "type": "boolean"
           },
@@ -4396,6 +4475,9 @@
           "questionCount",
           "license",
           "tags",
+          "domain",
+          "audience",
+          "difficulty",
           "shared",
           "soloListed",
           "createdAt",
@@ -4514,6 +4596,18 @@
             "items": {
               "type": "string"
             }
+          },
+          "domain": {
+            "type": "string",
+            "nullable": true
+          },
+          "audience": {
+            "type": "string",
+            "nullable": true
+          },
+          "difficulty": {
+            "type": "string",
+            "nullable": true
           },
           "shared": {
             "type": "boolean"
@@ -4755,6 +4849,9 @@
           "questionCount",
           "license",
           "tags",
+          "domain",
+          "audience",
+          "difficulty",
           "shared",
           "soloListed",
           "createdAt",
@@ -4784,6 +4881,34 @@
               "type": "string"
             }
           },
+          "domain": {
+            "type": "string",
+            "nullable": true
+          },
+          "audience": {
+            "type": "string",
+            "nullable": true
+          },
+          "difficulty": {
+            "type": "string",
+            "nullable": true
+          },
+          "community": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "string"
+              },
+              "changed": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "at",
+              "changed"
+            ],
+            "nullable": true
+          },
           "estimatedBytes": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -4805,7 +4930,9 @@
                     "not_ready",
                     "license",
                     "language",
-                    "tags",
+                    "domain",
+                    "audience",
+                    "difficulty",
                     "too_large",
                     "credit_missing"
                   ]
@@ -4904,6 +5031,10 @@
           "language",
           "license",
           "tags",
+          "domain",
+          "audience",
+          "difficulty",
+          "community",
           "estimatedBytes",
           "maxBytes",
           "issues",
@@ -5102,6 +5233,18 @@
             "items": {
               "type": "string"
             }
+          },
+          "domain": {
+            "type": "string",
+            "nullable": true
+          },
+          "audience": {
+            "type": "string",
+            "nullable": true
+          },
+          "difficulty": {
+            "type": "string",
+            "nullable": true
           },
           "shared": {
             "type": "boolean"
@@ -6373,6 +6516,9 @@
           "questionCount",
           "license",
           "tags",
+          "domain",
+          "audience",
+          "difficulty",
           "shared",
           "soloListed",
           "editable",
@@ -7065,6 +7211,51 @@
           },
           "soloListed": {
             "type": "boolean"
+          },
+          "domain": {
+            "type": "string",
+            "enum": [
+              "general",
+              "geography",
+              "history",
+              "science",
+              "nature",
+              "mathematics",
+              "languages",
+              "literature",
+              "arts",
+              "music",
+              "screen",
+              "sport",
+              "food",
+              "technology",
+              "society",
+              "work",
+              "other",
+              null
+            ],
+            "nullable": true
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "everyone",
+              "children",
+              "teenagers",
+              "adults",
+              null
+            ],
+            "nullable": true
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "easy",
+              "medium",
+              "hard",
+              null
+            ],
+            "nullable": true
           },
           "tags": {
             "maxItems": 5,
@@ -9710,6 +9901,51 @@
               "type": "string"
             }
           },
+          "domain": {
+            "type": "string",
+            "enum": [
+              "general",
+              "geography",
+              "history",
+              "science",
+              "nature",
+              "mathematics",
+              "languages",
+              "literature",
+              "arts",
+              "music",
+              "screen",
+              "sport",
+              "food",
+              "technology",
+              "society",
+              "work",
+              "other",
+              null
+            ],
+            "nullable": true
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "everyone",
+              "children",
+              "teenagers",
+              "adults",
+              null
+            ],
+            "nullable": true
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "easy",
+              "medium",
+              "hard",
+              null
+            ],
+            "nullable": true
+          },
           "questionCount": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -9897,6 +10133,9 @@
           "description",
           "language",
           "tags",
+          "domain",
+          "audience",
+          "difficulty",
           "questionCount",
           "license",
           "author",
@@ -9917,6 +10156,22 @@
         },
         "required": [
           "quizId"
+        ]
+      },
+      "StorePlaceDto": {
+        "type": "object",
+        "properties": {
+          "entryId": {
+            "type": "string",
+            "nullable": true
+          },
+          "changed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "entryId",
+          "changed"
         ]
       },
       "StorePreviewDto": {
@@ -9940,6 +10195,51 @@
             "items": {
               "type": "string"
             }
+          },
+          "domain": {
+            "type": "string",
+            "enum": [
+              "general",
+              "geography",
+              "history",
+              "science",
+              "nature",
+              "mathematics",
+              "languages",
+              "literature",
+              "arts",
+              "music",
+              "screen",
+              "sport",
+              "food",
+              "technology",
+              "society",
+              "work",
+              "other",
+              null
+            ],
+            "nullable": true
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "everyone",
+              "children",
+              "teenagers",
+              "adults",
+              null
+            ],
+            "nullable": true
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "easy",
+              "medium",
+              "hard",
+              null
+            ],
+            "nullable": true
           },
           "license": {
             "type": "string",
@@ -11232,6 +11532,9 @@
           "description",
           "language",
           "tags",
+          "domain",
+          "audience",
+          "difficulty",
           "license",
           "author",
           "revision",
@@ -11278,6 +11581,51 @@
                     "type": "string"
                   }
                 },
+                "domain": {
+                  "type": "string",
+                  "enum": [
+                    "general",
+                    "geography",
+                    "history",
+                    "science",
+                    "nature",
+                    "mathematics",
+                    "languages",
+                    "literature",
+                    "arts",
+                    "music",
+                    "screen",
+                    "sport",
+                    "food",
+                    "technology",
+                    "society",
+                    "work",
+                    "other",
+                    null
+                  ],
+                  "nullable": true
+                },
+                "audience": {
+                  "type": "string",
+                  "enum": [
+                    "everyone",
+                    "children",
+                    "teenagers",
+                    "adults",
+                    null
+                  ],
+                  "nullable": true
+                },
+                "difficulty": {
+                  "type": "string",
+                  "enum": [
+                    "easy",
+                    "medium",
+                    "hard",
+                    null
+                  ],
+                  "nullable": true
+                },
                 "license": {
                   "type": "string"
                 },
@@ -11323,6 +11671,9 @@
                 "description",
                 "language",
                 "tags",
+                "domain",
+                "audience",
+                "difficulty",
                 "license",
                 "questionCount",
                 "author",
@@ -11373,6 +11724,51 @@
             "items": {
               "type": "string"
             }
+          },
+          "domain": {
+            "type": "string",
+            "enum": [
+              "general",
+              "geography",
+              "history",
+              "science",
+              "nature",
+              "mathematics",
+              "languages",
+              "literature",
+              "arts",
+              "music",
+              "screen",
+              "sport",
+              "food",
+              "technology",
+              "society",
+              "work",
+              "other",
+              null
+            ],
+            "nullable": true
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "everyone",
+              "children",
+              "teenagers",
+              "adults",
+              null
+            ],
+            "nullable": true
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "easy",
+              "medium",
+              "hard",
+              null
+            ],
+            "nullable": true
           },
           "license": {
             "type": "string"
@@ -12671,6 +13067,9 @@
           "description",
           "language",
           "tags",
+          "domain",
+          "audience",
+          "difficulty",
           "license",
           "questionCount",
           "author",

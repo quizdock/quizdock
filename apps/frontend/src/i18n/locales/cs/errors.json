@@ -182,7 +182,6 @@
     "not_ready": "Pro zveřejnění lze exportovat jen připravený kvíz.",
     "license": "Před exportem pro zveřejnění zvolte licenci (CC0, CC BY nebo CC BY-SA).",
     "language": "Jazyk kvízu není platný.",
-    "tags": "Před exportem pro zveřejnění přidejte alespoň jeden štítek.",
     "too_large": "Kvíz je pro komunitní katalog příliš velký."
   },
   "slide": {

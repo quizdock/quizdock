@@ -1,5 +1,6 @@
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
+import { storeDetailsSchema } from '../dto/store-entry.dto';
 import { storePreviewSchema } from '../dto/store-preview.dto';
 export const communityEntrySchema = z.object({
   key: z.string(),
@@ -8,6 +9,7 @@ export const communityEntrySchema = z.object({
   description: z.string().nullable(),
   language: z.string(),
   tags: z.array(z.string()),
+  ...storeDetailsSchema.shape,
   license: z.string(),
   questionCount: z.number().int(),
   author: z.string(),

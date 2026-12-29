@@ -272,6 +272,8 @@ describe('CommunityService', () => {
     expect(a).toEqual(b);
     expect(download).toHaveBeenCalledTimes(2);
     expect(a.entries[0]).toMatchObject({ author: 'alice', registry, source, license: 'CC0-1.0' });
+    // An older index says none of these.
+    expect(a.entries[0]).toMatchObject({ domain: null, audience: null, difficulty: null });
     expect(a.entries[0].reportUrl).toMatch(/^https:\/\/store\.example\/issues\/new\?title=/);
     expect(a.entries[0]).not.toHaveProperty('url');
     await service.list();

@@ -80,6 +80,8 @@ Contributors changing the bundle schema or a content schema run
     "description": "Markdown, inline images allowed: ![map](media/map.png)",
     "language": "en",
     "domain": "geography",
+    "audience": "everyone",
+    "difficulty": "easy",
     "tags": ["capitals", "europe"],
     "license": "CC-BY-4.0",
     "feedbackEnabled": true,
@@ -332,9 +334,9 @@ that arranges no content, a zone its layout has no place for.
 ## Store fields
 
 The `quiz` object carries what a store will need, so bundles
-exported today stay valid there. The licence and the tags are set in the quiz
-settings (*Sharing*); `namespace` and `domain` are not editable yet and export
-at `null`. An imported bundle keeps whatever it carried, except its identity
+exported today stay valid there. The licence, the topic
+(`domain`), the audience, the difficulty and the tags are set in the *Publish* window;
+`namespace` is not editable yet and exports at `null`. An imported bundle keeps whatever it carried, except its identity
 (`slug`, `namespace`).
 
 | Field | Type | Meaning |
@@ -346,9 +348,15 @@ at `null`. An imported bundle keeps whatever it carried, except its identity
 | `revision` | integer ≥ 0 | Publication counter of the quiz the bundle came from: **+1 every time it is offered** to a store. An import starts the copy back at 0 — it has never been shared itself. An integer, not semver. |
 | `updatedAt` | ISO 8601 UTC | When the quiz was last saved (the export moment, since the export itself stamps it). Informative: ignored on import. |
 | `language` | BCP 47 | A dedicated field, never a tag. Set in the quiz settings (*Sharing*); a bundle without one imports in the instance's language (`APP_LANG`). |
-| `domain` | string or `null` | Free text until the Store closes the vocabulary. |
-| `tags` | kebab-case strings, 5 at most | Lowercase, `^[a-z0-9]+(-[a-z0-9]+)*$`, ≤ 30 chars each. |
+| `domain` | string or `null` | What the quiz is about, one code of a closed list: `general`, `geography`, `history`, `science`, `nature`, `mathematics`, `languages`, `literature`, `arts`, `music`, `screen`, `sport`, `food`, `technology`, `society`, `work`, `other`. Each reader shows it in its own language. A store asks for one of these; another value is read and kept, never refused, and shown as `other`. |
+| `audience` | string or `null` | Whom it is for: `everyone`, `children`, `teenagers`, `adults`. Written when set. Another value says nothing. |
+| `difficulty` | string or `null` | `easy`, `medium`, `hard`. Written when set. Another value says nothing. |
+| `tags` | kebab-case strings, 5 at most | Optional, for the search alone; the editor gives three at most. Lowercase, `^[a-z0-9]+(-[a-z0-9]+)*$`, ≤ 30 chars each. |
 | `license` | SPDX identifier or `null` | The quiz settings offer `CC0-1.0`, `CC-BY-4.0` and `CC-BY-SA-4.0`, the three a community store accepts. An imported bundle may carry another identifier: it is kept. Required to share the quiz as a template. |
+
+**A reader ignores a quiz field it does not know**: that is how `audience` and `difficulty`
+were added without a new version, which would have closed new quizzes to older readers for
+two words. A new version is for what an older reader would get wrong.
 
 Every field is optional in the manifest: a bundle exported before they existed
 imports with the defaults above. Nothing about the emitting instance travels —

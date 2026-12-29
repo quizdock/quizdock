@@ -1,6 +1,9 @@
 import { createZodDto } from 'nestjs-zod';
 import {
   LANGUAGE_RE,
+  QUIZ_AUDIENCES,
+  QUIZ_DIFFICULTIES,
+  QUIZ_DOMAINS,
   MEDIA_TAIL_MAX_S,
   QUIZ_LICENSES,
   QUIZ_MAX_TAGS,
@@ -29,7 +32,14 @@ export const updateQuizSchema = z.object({
   shared: z.boolean().optional(),
   /** Offered to play alone from the home page (SPECIFICATIONS-SOLO). */
   soloListed: z.boolean().optional(),
-  /** Replaces the whole list; duplicates are dropped. */
+  /** What it is about, whom it is for, how hard it is; `null` clears it. */
+  domain: z.enum(QUIZ_DOMAINS).nullable().optional(),
+  audience: z.enum(QUIZ_AUDIENCES).nullable().optional(),
+  difficulty: z.enum(QUIZ_DIFFICULTIES).nullable().optional(),
+  /**
+   * Replaces the whole list; duplicates are dropped. Three at most
+   * (`QUIZ_TAGS_TO_GIVE`), unless it only takes some away from an older quiz's five.
+   */
   tags: z
     .array(z.string().regex(TAG_RE).max(TAG_MAX_LENGTH))
     .max(QUIZ_MAX_TAGS)
