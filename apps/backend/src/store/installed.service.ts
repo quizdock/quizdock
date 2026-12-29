@@ -68,10 +68,12 @@ export class InstalledService {
     if (!source) return null;
     const here = (id: string) => (ownerId: string) => this.store.take(ownerId, id, true);
     if (source.startsWith('local:')) return here(source.slice('local:'.length));
-    const [published, shipped] = await Promise.all([
+    const [online, shipped] = await Promise.all([
       this.community.find(source),
       this.store.shipped(source),
     ]);
+    // Another store cannot stand for a shipped quiz, whatever it calls its own.
+    const published = shipped && !online?.official ? null : online;
     if (!published && !shipped) return null;
     const held = installed && /^\d+$/.test(installed) ? Number(installed) : null;
     // The newest number known besides the shipped one's; null when nothing says.

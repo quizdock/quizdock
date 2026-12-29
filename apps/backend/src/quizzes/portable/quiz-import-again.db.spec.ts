@@ -177,7 +177,7 @@ describe('Importing the same file again (integration)', () => {
         { take, shipped: async () => null } as unknown as StoreService,
         {
           take,
-          find: async (id: string) => ({ key: `key of ${id}`, revision: null }),
+          find: async (id: string) => ({ key: `key of ${id}`, revision: null, official: false }),
         } as unknown as CommunityService,
       );
     const installed = (id = ownerId) => service().list(id);
@@ -321,6 +321,7 @@ describe('Importing the same file again (integration)', () => {
         published: number | null | undefined,
         shipped: number | undefined,
         version = '3',
+        official = true,
       ) => {
         const store = {
           take: takeNext(id),
@@ -328,7 +329,8 @@ describe('Importing the same file again (integration)', () => {
         };
         const online = {
           take: takeNext(id),
-          find: async () => (published === undefined ? null : { key: 'key', revision: published }),
+          find: async () =>
+            published === undefined ? null : { key: 'key', revision: published, official },
         };
         const copy = await portable.importBundle(ownerId, file(), {
           store: { source: id, version },
@@ -358,6 +360,11 @@ describe('Importing the same file again (integration)', () => {
       await expect(updated(11, undefined, '12')).rejects.toThrow('store.no_newer');
       expect(await updated(9, 11, published)).toBe('shipped');
       expect(await updated(12, 11, published)).toBe('published');
+      // Another store cannot stand for a shipped quiz; a mirror of one not shipped may.
+      expect(await updated(99, 11, '3', false)).toBe('shipped');
+      await expect(updated(99, 11, '11', false)).rejects.toThrow('store.no_newer');
+      await expect(updated(99, 11, published, false)).rejects.toThrow('store.no_newer');
+      expect(await updated(12, undefined, published, false)).toBe('published');
     });
 
     it('a copy put back to draft stays one; a new version unfinished makes a draft', async () => {

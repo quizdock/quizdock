@@ -79,6 +79,15 @@ describe('The store’s catalogue: each quiz once', () => {
     const items = catalogueOf([], [online(atlas), online({ ...atlas, key: 'k2' })]);
     expect(items.map((i) => i.key)).toEqual(['community:k1']);
   });
+
+  it('a quiz of the project in its own collection and in a mirror listed first: its own', () => {
+    const solar = { id: 'github.com/quizdock/solar-system' };
+    const mirror = online({ ...solar, key: 'mirror', source: 'https://forge.example/index.json' });
+    const shown = (...entries: CommunityCatalogueDtoEntriesItem[]) =>
+      catalogueOf([], entries).map((i) => [i.key, i.origins]);
+    expect(shown(mirror, online(solar))).toEqual([['community:k1', ['official']]]);
+    expect(shown(mirror)).toEqual([['community:mirror', ['community']]]);
+  });
 });
 
 describe('Whether the store holds a newer version', () => {
@@ -91,6 +100,8 @@ describe('Whether the store holds a newer version', () => {
     expect(newer('sha-1', { version: 'sha-2', revision: null })).toBe(true);
     expect(newer('11', { revision: 11 })).toBe(false);
     expect(newer('11', { revision: 12 })).toBe(true);
+    // The application gone back: no update the server would refuse.
+    expect(newer('12', { revision: 11 })).toBe(false);
   });
 
   it('installed as shipped, shown as published: newer by its number alone, never by guess', () => {

@@ -48,13 +48,13 @@ export class LikesService {
   async like(userId: string, key: string): Promise<CommunityLikes> {
     const at = await this.countedOr404(key);
     const known = await this.row(userId, at);
-    if (!known || known.withdrawnAt) {
+    if (!isMine(known)) {
       const token = randomBytes(16).toString('base64url');
       await this.send('PUT', at.counter, token, { quiz: at.quizId });
-      // Taken back since the store counted: its total still holds the first one, so this one is not
-      // another. The date of the first says so, until the store counts again.
-      const likedAt = isCounted(at.counter, known) ? known!.likedAt : new Date();
-      const said = { token, likedAt, withdrawnAt: null };
+      // Taken back since the store counted: its total still holds the first one, which the date
+      // it was withdrawn at goes on saying, until a later count.
+      const withdrawnAt = known && isCounted(at.counter, known) ? known.withdrawnAt : null;
+      const said = { token, likedAt: after(withdrawnAt), withdrawnAt };
       const id = { userId, registry: at.counter.registry, quizId: at.quizId };
       await this.prisma.storeLike.upsert({
         where: { userId_registry_quizId: id },
@@ -68,12 +68,16 @@ export class LikesService {
   async withdraw(userId: string, key: string): Promise<CommunityLikes> {
     const at = await this.countedOr404(key);
     const known = await this.row(userId, at);
-    if (known && !known.withdrawnAt) {
+    if (known && isMine(known)) {
       await this.send('DELETE', at.counter, known.token);
       const { registry, quizId } = known;
       await this.prisma.storeLike.update({
         where: { userId_registry_quizId: { userId, registry, quizId } },
-        data: { withdrawnAt: new Date() },
+        // The second of two, neither counted yet: only the first is left to take off the total.
+        data:
+          known.withdrawnAt && at.counter.countedAt && at.counter.countedAt < known.withdrawnAt
+            ? { likedAt: at.counter.countedAt }
+            : { withdrawnAt: after(known.likedAt) },
       });
     }
     return (await this.read(userId, key))!;
@@ -122,12 +126,24 @@ type Counted = { counter: LikesCounter; quizId: string };
 const rowOf = (rows: StoreLike[], { counter, quizId }: Counted) =>
   rows.find((row) => row.registry === counter.registry && row.quizId === quizId);
 
+/**
+ * Liked and withdrawn, as `store_like` keeps them. A like given again while the store's total still
+ * holds the one before keeps the date that one was withdrawn at: `likedAt` is then the later.
+ */
 type LikeDates = Pick<StoreLike, 'likedAt' | 'withdrawnAt'> | null | undefined;
 
-/** Whether the store's total holds this host's like: given before the count, not withdrawn before it. */
+const isMine = (row: LikeDates): boolean =>
+  !!row && (!row.withdrawnAt || row.likedAt > row.withdrawnAt);
+
+/** Now, and later than `date`: which of the two came last must stay readable. */
+const after = (date: Date | null) => new Date(Math.max(Date.now(), (date?.getTime() ?? 0) + 1));
+
+/** Whether the store's total holds a like of this host's, given now or withdrawn since. */
 function isCounted({ countedAt }: Pick<LikesCounter, 'countedAt'>, row: LikeDates): boolean {
-  const since = (at: Date) => !countedAt || at > countedAt;
-  return !!row && !since(row.likedAt) && (!row.withdrawnAt || since(row.withdrawnAt));
+  if (!row || !countedAt) return false;
+  const liked = row.likedAt <= countedAt;
+  const notYetWithdrawn = !!row.withdrawnAt && countedAt < row.withdrawnAt;
+  return isMine(row) ? liked || notYetWithdrawn : liked && notYetWithdrawn;
 }
 
 /** The store's total, put right by what this host did since it was counted. */
@@ -136,7 +152,7 @@ export function likesOf(
   quizId: string,
   row: LikeDates,
 ): CommunityLikes {
-  const mine = !!row && !row.withdrawnAt;
+  const mine = isMine(row);
   const count = (counter.totals[quizId] ?? 0) + Number(mine) - Number(isCounted(counter, row));
   return { count: Math.max(count, Number(mine)), mine };
 }

@@ -351,7 +351,7 @@ describe('CommunityService', () => {
     );
     expect((await service.list()).entries[0].reportUrl).toBeNull();
   });
-  it('finds a quiz of the project in its own collection only, whatever another store calls its own', async () => {
+  it('finds a quiz of the project in its own collection first, and says when it is another store’s', async () => {
     const official = 'https://github.com/quizdock/samples/index.json';
     const indexOf = (revision: number) =>
       json({
@@ -384,11 +384,20 @@ describe('CommunityService', () => {
       });
     };
     serve(source, official);
-    expect(await service.find('github.com/quizdock/ports')).toMatchObject({ revision: 12 });
+    expect(await service.find('github.com/quizdock/ports')).toMatchObject({
+      revision: 12,
+      official: true,
+    });
     serve(source);
-    expect(await service.find('github.com/quizdock/ports')).toBeNull();
+    expect(await service.find('github.com/quizdock/ports')).toMatchObject({
+      revision: 99,
+      official: false,
+    });
     serve(source, 'https://github.com/quizdock/../mallory/index.json');
-    expect(await service.find('github.com/quizdock/ports')).toBeNull();
+    expect(await service.find('github.com/quizdock/ports')).toMatchObject({
+      revision: 99,
+      official: false,
+    });
   });
 
   describe('takedowns', () => {

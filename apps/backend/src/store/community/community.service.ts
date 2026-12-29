@@ -359,20 +359,22 @@ export class CommunityService {
   }
   /**
    * A quiz by its id: its entry's key and its number; null when no store has it, or none is read.
-   * One of the QuizDock project's, from its own collection only: an index says itself whose it is,
-   * and another store's cannot stand for it (as `communityOrigin` shows it).
+   * An index says itself whose it is: `official` when it is in the QuizDock project's own
+   * collection, which comes first for the project's quizzes (as `catalogueOf` shows them).
    */
-  async find(quizId: string): Promise<{ key: string; revision: number | null } | null> {
+  async find(
+    quizId: string,
+  ): Promise<{ key: string; revision: number | null; official: boolean } | null> {
     if (!communityRegistries().length) return null;
     await this.list();
-    const ours = `${OFFICIAL_AUTHOR}/`;
-    for (const [key, { id, revision, source }] of this.snapshot?.entries ?? [])
-      if (
-        id === quizId &&
-        (!id.startsWith(ours) || new URL(source).href.startsWith(`https://${ours}`))
-      )
-        return { key, revision };
-    return null;
+    const found = [...(this.snapshot?.entries.values() ?? [])]
+      .filter(({ id }) => id === quizId)
+      .map(({ key, revision, source }) => ({
+        key,
+        revision,
+        official: new URL(source).href.startsWith(`https://${OFFICIAL_AUTHOR}/`),
+      }));
+    return found.find(({ official }) => official) ?? found[0] ?? null;
   }
   private async entry(key: string): Promise<Entry> {
     if (!communityRegistries().length) throw new NotFoundException('community.disabled');
