@@ -47,7 +47,7 @@ describe('TemplatesPage (galerie)', () => {
         difficulty: 'hard',
         audience: 'adults',
       },
-      // A topic of a later version: under the catch-all.
+      // A category of a later version: under the catch-all.
       {
         ...ENTRY,
         id: '01ARZ3NDEKTSV4RRFFQ69G5FAX',
@@ -72,18 +72,18 @@ describe('TemplatesPage (galerie)', () => {
       fireEvent.change(screen.getByLabelText(filter), { target: { value } });
     afterEach(() => localStorage.clear());
 
-    it('filters by topic, difficulty and audience, each beside the language', async () => {
+    it('filters by category, difficulty and audience, each beside the language', async () => {
       await open();
-      const topics = screen.getByLabelText<HTMLSelectElement>('Topic');
-      expect([...topics.options].map((o) => o.textContent)).toEqual([
-        'All topics',
+      const categories = screen.getByLabelText<HTMLSelectElement>('Category');
+      expect([...categories.options].map((o) => o.textContent)).toEqual([
+        'All categories',
         'Food · 1',
         'Geography · 1',
         'Other… · 1',
       ]);
-      choose('Topic', 'other');
+      choose('Category', 'other');
       expect(titles()).toEqual(['Potions']);
-      choose('Topic', '');
+      choose('Category', '');
       choose('Difficulty', 'hard');
       choose('Audience', 'adults');
       expect(titles()).toEqual(['Cheeses']);
@@ -102,11 +102,11 @@ describe('TemplatesPage (galerie)', () => {
 
     it('offers no filter that no quiz answers to', async () => {
       await open([ENTRY]);
-      expect(screen.queryByLabelText('Topic')).toBeNull();
+      expect(screen.queryByLabelText('Category')).toBeNull();
       expect(screen.queryByRole('button', { name: 'Filters' })).toBeNull();
     });
 
-    it('says them on the card with its tags, which the search finds, the topic by its name too', async () => {
+    it('says them on the card with its tags, which the search finds, the category by its name too', async () => {
       await open();
       expect(screen.getByText('Geography · Easy · Children')).toBeInTheDocument();
       expect(screen.getByText(/#pop-culture/)).toBeInTheDocument();

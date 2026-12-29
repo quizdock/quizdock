@@ -236,7 +236,7 @@ export function StoreDetailsDialog({
 
   const labels = {
     license: t('settings.licenseLabel'),
-    domain: t('store:topicLabel'),
+    domain: t('store:categoryLabel'),
     audience: t('store:audienceLabel'),
     difficulty: t('store:difficultyLabel'),
   };

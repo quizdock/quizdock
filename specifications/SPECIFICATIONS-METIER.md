@@ -201,7 +201,7 @@ what it is, because everything about the two stores differs:
 - **Duplicates are accepted**: the same quiz may come back through another route
   and coexist with its cousins. That is the price of a model with no leash, and
   it is preferred to the alternatives *(RG-17)*.
-- Only a **READY** quiz may be shared, with a licence, a topic, an audience and a difficulty.
+- Only a **READY** quiz may be shared, with a licence, a category, an audience and a difficulty.
 - Withdrawing an entry removes it from the catalogue and **never** the copies
   people made from it.
 - On a **demo instance** there is no catalogue at all: it is disposable and

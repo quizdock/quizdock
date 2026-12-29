@@ -190,10 +190,10 @@ describe('publishing a quiz', () => {
     expect(dialog.getByLabelText('Licence')).toHaveFocus();
     expect(sent()).toEqual([]);
 
-    // The topics by name, the catch-all last.
-    const topics = within(dialog.getByLabelText('Topic')).getAllByRole('option');
-    expect(topics.at(1)).toHaveTextContent('Arts');
-    expect(topics.at(-1)).toHaveTextContent('Other…');
+    // The categories by name, the catch-all last.
+    const categories = within(dialog.getByLabelText('Category')).getAllByRole('option');
+    expect(categories.at(1)).toHaveTextContent('Arts');
+    expect(categories.at(-1)).toHaveTextContent('Other…');
     fireEvent.change(dialog.getByLabelText('Licence'), { target: { value: 'CC0-1.0' } });
     fireEvent.click(dialog.getByRole('button', { name: 'Hard' }));
     fireEvent.click(dialog.getByRole('button', { name: 'Done' }));
@@ -337,8 +337,8 @@ describe('publishing a quiz', () => {
   it('the settings hold the same choices as the window', async () => {
     const { sent } = open({ of: quiz({ domain: 'chemistry' }) });
     fireEvent.click(await screen.findByRole('button', { name: /^Sharing/ }));
-    // A topic this version does not know: the catch-all, and left as it is.
-    expect(await screen.findByLabelText('Topic')).toHaveValue('other');
+    // A category this version does not know: the catch-all, and left as it is.
+    expect(await screen.findByLabelText('Category')).toHaveValue('other');
     await press('Children');
     await waitFor(() => expect(sent()).toEqual([['PUT', '/quizzes/q1', { audience: 'children' }]]));
   });

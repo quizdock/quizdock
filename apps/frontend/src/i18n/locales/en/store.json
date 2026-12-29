@@ -28,7 +28,7 @@
     "description": "It leaves the store, so nobody takes it again. The copies people already took are theirs and are not touched."
   },
   "search": "Search the store",
-  "searchPlaceholder": "Title, tag, topic, author…",
+  "searchPlaceholder": "Title, tag, category, author…",
   "sortBy": "Sort by",
   "filters": "Filters",
   "showAll": "Show all",
@@ -58,13 +58,13 @@
     "source": "Source: {{source}}",
     "report": "Report a problem"
   },
-  "topicLabel": "Topic",
-  "topicAll": "All topics",
+  "categoryLabel": "Category",
+  "categoryAll": "All categories",
   "audienceLabel": "Audience",
   "audienceAll": "All",
   "difficultyLabel": "Difficulty",
   "difficultyAll": "All",
-  "topic": {
+  "category": {
     "general": "General knowledge",
     "geography": "Geography",
     "history": "History",

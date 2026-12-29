@@ -37,7 +37,7 @@ every language, then the style of each one. It extends the vocabulary ratified i
 - **ready, publish**: a draft is _marked as ready_ (fr _Marquer comme prêt_), which lets it
   be presented. _Publish_ (fr _Publier_) is only for the places a quiz can be found: the
   other hosts here, solo mode, the store. Never one for the other.
-- **topic**: what a quiz is about, the store's first filter (`store:topic.*`). Never the word
+- **category**: what a quiz is about, the store's first filter (`store:category.*`). Never the word
   your language uses for **theme**, which is a quiz's look, if the two would be confused.
 - **scoring** is how an answer earns points; **points** (standard, double, fixed)
   the amount.

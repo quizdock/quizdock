@@ -29,7 +29,7 @@ export interface StoreDetails {
 
 /**
  * The terms a quiz is published under, the same in its settings and in the window that
- * asks for what is missing: a licence, a topic, an audience and a difficulty, each from a
+ * asks for what is missing: a licence, a category, an audience and a difficulty, each from a
  * closed list, and tags for those who want some.
  */
 export function StoreDetailsFields({
@@ -72,12 +72,12 @@ export function StoreDetailsFields({
           </Select>
         )}
       </Field>
-      <Field label={t('store:topicLabel')}>
+      <Field label={t('store:categoryLabel')}>
         {(aria) => (
           <Select
             {...aria}
             data-detail="domain"
-            // A topic not in the list reads as the catch-all, and stays as it is until changed.
+            // A category not in the list reads as the catch-all, and stays as it is until changed.
             value={domainOf(value.domain) ?? ''}
             disabled={disabled}
             onChange={(e) =>
@@ -85,7 +85,7 @@ export function StoreDetailsFields({
             }
           >
             <option value="">{t('publish.choose')}</option>
-            {terms.topics.map(({ code, name }) => (
+            {terms.categories.map(({ code, name }) => (
               <option key={code} value={code}>
                 {name}
               </option>

@@ -555,7 +555,7 @@ describe('quiz bundle', () => {
     expect(withQuiz({ license: null, domain: null, namespace: null, tags: [] })).toBe(true);
   });
 
-  it('the topic, the audience and the difficulty travel without a new version; an unknown value is never a refusal', () => {
+  it('the category, the audience and the difficulty travel without a new version; an unknown value is never a refusal', () => {
     const plain = toBundle(makeQuiz(), pathFor);
     const told = toBundle({ ...makeQuiz(), audience: 'adults', difficulty: 'hard' }, pathFor);
     expect(told.version).toBe(plain.version);

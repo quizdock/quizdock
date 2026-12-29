@@ -38,7 +38,7 @@ Contributors changing the bundle schema or a content schema run
   counter moves when the quiz is *published* on the local store.
 - **The community store's file** — *Publish* → *Community store* (#21). What a
   store would refuse is asked first: the quiz must be *ready*, with a licence
-  among CC0 / CC BY / CC BY-SA, a language, a topic, an audience, a difficulty,
+  among CC0 / CC BY / CC BY-SA, a language, a category, an audience, a difficulty,
   and a bundle within `PUBLICATION_MAX_MB` (20 MB by default, the heaviest media
   listed when it is over). Media without a credit are listed as a reminder, never
   a block: the contributor answers for the rights. The `slug`, the name a store
@@ -335,7 +335,7 @@ that arranges no content, a zone its layout has no place for.
 ## Store fields
 
 The `quiz` object carries what a store will need, so bundles
-exported today stay valid there. The licence, the topic
+exported today stay valid there. The licence, the category
 (`domain`), the audience, the difficulty and the tags are set in the quiz settings
 (*Sharing*), or in the *Publish* window when a store lacks one;
 `namespace` is not editable yet and exports at `null`. An imported bundle keeps whatever it carried, except its identity

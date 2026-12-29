@@ -574,7 +574,7 @@ describe('QuizzesService', () => {
       await expect(save(five, [...five.slice(1), 'x'])).rejects.toThrow(BadRequestException);
     });
 
-    it('the topic, the audience and the difficulty come from closed lists, null clears them', () => {
+    it('the category, the audience and the difficulty come from closed lists, null clears them', () => {
       const ok = (dto: unknown) => updateQuizSchema.safeParse(dto).success;
       expect(ok({ domain: 'other', audience: 'children', difficulty: 'hard' })).toBe(true);
       expect(ok({ domain: null, audience: null, difficulty: null })).toBe(true);

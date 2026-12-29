@@ -19,28 +19,28 @@ export interface StoreTerms {
   difficulty: string | null;
 }
 
-/** The topics, audiences and difficulties by their names, in the reader's language. */
+/** The categories, audiences and difficulties by their names, in the reader's language. */
 export function useStoreTerms() {
   const { t, i18n } = useTranslation('store');
   return useMemo(() => {
-    const topic = (code: QuizDomain) => t(`topic.${code}`);
+    const category = (code: QuizDomain) => t(`category.${code}`);
     const audience = (code: QuizAudience) => t(`audience.${code}`);
     const difficulty = (code: QuizDifficulty) => t(`difficulty.${code}`);
     return {
       /** By name; the catch-all last, wherever its name would sort. */
-      topics: QUIZ_DOMAINS.map((code) => ({ code, name: topic(code) })).sort(
+      categories: QUIZ_DOMAINS.map((code) => ({ code, name: category(code) })).sort(
         (a, b) =>
           Number(a.code === 'other') - Number(b.code === 'other') ||
           a.name.localeCompare(b.name, i18n.language),
       ),
       audiences: QUIZ_AUDIENCES.map((code) => ({ code, name: audience(code) })),
       difficulties: QUIZ_DIFFICULTIES.map((code) => ({ code, name: difficulty(code) })),
-      /** A quiz's topic by its name, for a search. */
-      topicOf: (quiz: Partial<StoreTerms>) => {
+      /** A quiz's category by its name, for a search. */
+      categoryOf: (quiz: Partial<StoreTerms>) => {
         const code = domainOf(quiz.domain);
-        return code ? topic(code) : '';
+        return code ? category(code) : '';
       },
-      /** Those a quiz has, topic, difficulty, audience; a value not in its list reads as the catch-all or nothing. */
+      /** Those a quiz has, category, difficulty, audience; a value not in its list reads as the catch-all or nothing. */
       namesOf: (quiz: Partial<StoreTerms>): string[] => {
         const [d, a, l] = [
           domainOf(quiz.domain),
@@ -48,7 +48,7 @@ export function useStoreTerms() {
           difficultyOf(quiz.difficulty),
         ];
         return [
-          ...(d ? [topic(d)] : []),
+          ...(d ? [category(d)] : []),
           ...(l ? [difficulty(l)] : []),
           ...(a ? [audience(a)] : []),
         ];

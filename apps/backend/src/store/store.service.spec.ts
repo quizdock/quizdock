@@ -100,7 +100,7 @@ describe('StoreService', () => {
     await expect(service.list()).resolves.toHaveLength(1);
   });
 
-  it('refuses a quiz whose topic, audience or difficulty is not said', async () => {
+  it('refuses a quiz whose category, audience or difficulty is not said', async () => {
     for (const lack of [{ domain: null }, { audience: null }, { difficulty: null }])
       await expect(makeService({ ...quiz, ...lack }).service.share(alice, 'q1')).rejects.toThrow(
         'store.details_required',
@@ -121,7 +121,7 @@ describe('StoreService', () => {
     expect(await later.service.placeOf('u1', 'q1')).toEqual({ entryId: null, changed: false });
   });
 
-  it('an entry of an earlier release, or with a topic of its own, is still listed', async () => {
+  it('an entry of an earlier release, or with a category of its own, is still listed', async () => {
     const base = {
       ...quiz,
       id: '01M37GF1YBSEJAYWM6YWN0EX1K',

@@ -171,7 +171,7 @@ export type ListedEntry = Omit<StoreEntry, 'first' | 'fingerprint' | keyof Detai
  * `item` is the first item read from the bundle, when it could be read: the card
  * is drawn from the folder, not from the summary `index.json` kept at share time.
  */
-/** What sorts an entry, as shown: a topic not in the list is `other`, the rest is not said. */
+/** What sorts an entry, as shown: a category not in the list is `other`, the rest is not said. */
 const detailsOf = ({ domain, audience, difficulty }: StoreEntry): Details => ({
   domain: domainOf(domain),
   audience: audienceOf(audience),

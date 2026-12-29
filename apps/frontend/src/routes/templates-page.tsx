@@ -62,16 +62,16 @@ const ALL_LANGUAGES = '*';
 
 type CommunityEntry = CommunityCatalogueDtoEntriesItem;
 
-const FILTERS = ['language', 'topic', 'difficulty', 'audience'] as const;
+const FILTERS = ['language', 'category', 'difficulty', 'audience'] as const;
 type Filter = (typeof FILTERS)[number];
 /** The value each filter is set to; '' for all. */
 type Wanted = Record<Filter, string>;
-const NO_TERMS = { topic: '', difficulty: '', audience: '' };
+const NO_TERMS = { category: '', difficulty: '', audience: '' };
 
-/** What each filter reads on a quiz; a topic not in the list counts as the catch-all. */
+/** What each filter reads on a quiz; a category not in the list counts as the catch-all. */
 const READ: Record<Filter, (e: Partial<StoreTerms> & { language: string }) => string | null> = {
   language: (e) => e.language,
-  topic: (e) => domainOf(e.domain),
+  category: (e) => domainOf(e.domain),
   difficulty: (e) => difficultyOf(e.difficulty),
   audience: (e) => audienceOf(e.audience),
 };
@@ -184,9 +184,9 @@ export function TemplatesPage() {
       return (
         (origin === 'all' || i.kind === origin) &&
         (!needle ||
-          fold([title, description, author, names.topicOf(i.entry), ...words].join(' ')).includes(
-            needle,
-          ))
+          fold(
+            [title, description, author, names.categoryOf(i.entry), ...words].join(' '),
+          ).includes(needle))
       );
     });
     const kept = (i: Item, but?: Filter) =>
@@ -218,10 +218,10 @@ export function TemplatesPage() {
           .sort((a, b) => a.name.localeCompare(b.name)),
       },
       {
-        id: 'topic' as const,
-        label: t('topicLabel'),
-        all: t('topicAll'),
-        options: some('topic', names.topics),
+        id: 'category' as const,
+        label: t('categoryLabel'),
+        all: t('categoryAll'),
+        options: some('category', names.categories),
       },
       {
         id: 'difficulty' as const,

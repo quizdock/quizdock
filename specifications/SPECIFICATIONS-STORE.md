@@ -47,7 +47,7 @@ to it is in the [documentation](https://quizdock.github.io/docs/host/templates-a
 | Piece | Where | Status |
 |---|---|---|
 | Licence (CC0 / CC BY / CC BY-SA) and tags in the quiz settings | #80 | Released |
-| Topic, audience and difficulty from closed lists; the *Publish* window (SPECIFICATIONS-SHARED-PLAY §6) | local branch | Not released |
+| Category, audience and difficulty from closed lists; the *Publish* window (SPECIFICATIONS-SHARED-PLAY §6) | local branch | Not released |
 | Import bounded on the bytes actually unpacked; slug reset on import | #81 | Released |
 | Bundle JSON Schema, one file per manifest version (`schema/quiz-bundle.v3.json`) | #84 | Released |
 | Quiz language: instance language by default, editable | #86 (closes #83) | Released |
@@ -103,13 +103,13 @@ invalid quiz is annotated without blocking the others, and the zip from the rele
   the store in all of them. Their store repository is generated from it at each release, never edited by hand.
 - **The list opens on the host's language** when some quiz speaks it, else on every language. The filter names each
   language present in its own words, any BCP 47 tag, with its number of quizzes; *Show all* brings the others back.
-- **A topic, an audience and a difficulty, from closed lists** (`quiz-terms.ts`): codes, shown in each reader's
-  language, asked of every quiz a store takes. The topic is the quiz's `domain`; `other`, shown *Other…*, is always last,
+- **A category, an audience and a difficulty, from closed lists** (`quiz-terms.ts`): codes, shown in each reader's
+  language, asked of every quiz a store takes. The category is the quiz's `domain`; `other`, shown *Other…*, is always last,
   and stands for a value this version does not know, which is kept as it is. The audience and the difficulty have no
   catch-all. They came without a new version of the bundle nor of `index.json`: optional fields a reader may ignore.
 - **Tags no longer sort the store**: they are optional, three at most when given (five are still read), shown as small
-  plain text on a card and read by the search, as is the topic's name in the reader's language. The list is filtered by
-  language, topic, difficulty and audience, each once a quiz has a value; a choice says how many quizzes the other
+  plain text on a card and read by the search, as is the category's name in the reader's language. The list is filtered by
+  language, category, difficulty and audience, each once a quiz has a value; a choice says how many quizzes the other
   filters leave it, a filter in use is outlined, *Show all* clears them; on a phone the four are behind *Filters*.
 - **A manager sees every quiz but changes none** (RG-14); whether other hosts may have a quiz stays the owner's call,
   by sharing it as a template (RG-17). No copy from the manager's read-only view.
@@ -154,7 +154,7 @@ lot 6b needs 4; lot 7 needs 4, 5, 6 and 6b. Themes come after the opening (lot 8
 ### 4.3 The samples publishable as they are
 
 - [x] Each sample carries a slug and tags, its revision bumped.
-- [x] A test: every sample passes the checks of the community store (licence, language, topic, audience, difficulty, slug, size).
+- [x] A test: every sample passes the checks of the community store (licence, language, category, audience, difficulty, slug, size).
 - [x] A versioned script, `tools/publish-samples/run.sh`, writes `quizzes/<slug>.quizdock/` from
   `apps/backend/samples`; the action's CLI, run on it, publishes 12 and refuses none.
 

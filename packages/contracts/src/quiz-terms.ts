@@ -17,7 +17,7 @@ export const TAG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export const TAG_MAX_LENGTH = 30;
 /** Tags a quiz may hold: older ones kept five. */
 export const QUIZ_MAX_TAGS = 5;
-/** Tags an author may give: the topic sorts the store, tags only help a search. */
+/** Tags an author may give: the category sorts the store, tags only help a search. */
 export const QUIZ_TAGS_TO_GIVE = 3;
 
 /**

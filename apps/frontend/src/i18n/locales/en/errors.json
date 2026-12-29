@@ -200,7 +200,7 @@
     "not_yours": "Only its author, or an administrator, can withdraw a quiz from the store.",
     "invalid_id": "Invalid store entry identifier.",
     "index_unreadable": "The store index cannot be read; ask your administrator.",
-    "details_required": "Choose the topic, the audience and the difficulty before publishing on the store."
+    "details_required": "Choose the category, the audience and the difficulty before publishing on the store."
   },
   "publication": {
     "slug_invalid": "The short name must be lowercase letters, digits and dashes.",
@@ -208,7 +208,7 @@
     "license": "Choose a licence (CC0, CC BY or CC BY-SA) before publishing on the store.",
     "language": "The quiz language is not valid.",
     "too_large": "The quiz is too large for the community store.",
-    "domain": "Choose a topic before publishing on the store.",
+    "domain": "Choose a category before publishing on the store.",
     "audience": "Say whom the quiz is for before publishing on the store.",
     "difficulty": "Say how hard the quiz is before publishing on the store."
   },

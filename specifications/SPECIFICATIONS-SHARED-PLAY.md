@@ -100,7 +100,7 @@ Each pull request comes with the tests that fail without it, and coverage does n
 - **Nothing is sent before *Done***, which closes the window and applies only what was switched. Each place is a job of
   its own, said under the quiz's title: publishing, published or withdrawn, or why it failed with *Try again*. One
   failure never stops the others.
-- **A second window only when a store lacks something**: the licence, the topic, the audience or the difficulty, or, the
+- **A second window only when a store lacks something**: the licence, the category, the audience or the difficulty, or, the
   first time, a language the text does not confirm. Tags are optional. *Later* publishes the rest and leaves the store
   aside; what was filled in is kept on the quiz. The same fields are in the quiz's settings, under *Sharing*, which leads
   to the window and has no switch of its own.
