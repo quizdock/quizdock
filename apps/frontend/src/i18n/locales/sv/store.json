@@ -1,56 +1,8 @@
 {
-  "title": "",
-  "intro": "",
-  "introCommunity": "",
-  "origin": {
-    "label": "",
-    "all": "",
-    "local": "",
-    "community": "",
-    "here": ""
-  },
-  "downloadCopy": "",
-  "downloading": "",
-  "downloadFailed": "",
-  "tryAgain": "",
-  "emptyTitle": "",
-  "empty": "",
-  "withdraw": "",
   "questionCount_one": "{{count}} fråga",
   "questionCount_other": "{{count}} frågor",
-  "takeFailed": "",
-  "withdrawFailed": "",
-  "withdrawConfirm": {
-    "title": "",
-    "description": ""
-  },
-  "share": "",
-  "shareConfirm": {
-    "title": "",
-    "description": ""
-  },
-  "shared": "",
-  "shareFailed": "",
-  "search": "",
   "sortBy": "Sortera efter",
-  "sortRecent": "",
   "sortTitle": "Titel (A–Ö)",
   "sortQuestions": "Flest frågor",
-  "templateCount": "",
-  "noMatch": "Inget quiz matchar sökningen.",
-  "sharedBy": "",
-  "backToCatalogue": "",
-  "slideCount": "",
-  "licence": "",
-  "takeNeedsHost": "",
-  "createFrom": "",
-  "unreadable": "",
-  "unreadableItem": "",
-  "unreadableManifest": "",
-  "more": "",
-  "community": {
-    "unavailable": "",
-    "source": "",
-    "report": ""
-  }
+  "noMatch": "Inget quiz matchar sökningen."
 }
