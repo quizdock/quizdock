@@ -11,6 +11,10 @@ import { slideMediaTests } from '../../test/game/slide-media';
 import { soloTests } from '../../test/game/solo';
 import { timingTests } from '../../test/game/timing';
 
+// The head start of every question, a second and a half in a real room: short, as the other
+// delays of these tests (`GAME_TEST_ENV`), it is a constant and no setting.
+jest.mock('./game.keys', () => ({ ...jest.requireActual('./game.keys'), MEDIA_LEAD_MS: 200 }));
+
 /**
  * Test d'INTÉGRATION : vraie connexion socket.io-client → gateway /game.
  * Requiert Postgres + Redis joignables (dev compose / services CI) ; la base est

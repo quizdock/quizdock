@@ -1,3 +1,4 @@
+import { MEDIA_LEAD_MS } from '../../src/game/game.keys';
 import { BUILTIN_THEME_VALUES, themeWithUrls } from '@quiz-dock/contracts';
 import type { INestApplication } from '@nestjs/common';
 import type { Socket } from 'socket.io-client';
@@ -883,7 +884,7 @@ export function mediaTests(ctx: GameContext): void {
       const start = await q;
       // The pause below lands once the answers are open, the media playing.
       await settle(Math.max(0, start.startedAt - Date.now()) + 50);
-      expect(start.mediaStartAt).toBeGreaterThanOrEqual(sent + 500);
+      expect(start.mediaStartAt).toBeGreaterThanOrEqual(sent + MEDIA_LEAD_MS);
       const lead = start.startedAt - start.mediaStartAt!;
 
       // A pause and a resume move the start with the chrono, at the same distance.
