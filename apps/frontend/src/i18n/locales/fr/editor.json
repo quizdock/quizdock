@@ -696,7 +696,8 @@
         "audio": "Écouter {{name}}",
         "video": "Lire {{name}}"
       },
-      "stopPreview": "Arrêter"
+      "stopPreview": "Arrêter",
+      "inSelection": "Utilisée dans une sélection"
     },
     "creditLabel": "Crédit",
     "creditPlaceholder": "ex. Photo : Lin Wei, CC BY 4.0, openverse.org",
