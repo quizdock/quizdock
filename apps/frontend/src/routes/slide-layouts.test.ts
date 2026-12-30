@@ -1,8 +1,7 @@
 import type { SlideBlock } from '@quiz-dock/contracts';
 import { describe, expect, it } from 'vitest';
-import { applyLayout, blocksEmpty } from './slide-layouts';
+import { placeMedia, blocksEmpty } from './slide-layouts';
 
-const texts = { welcomeTitle: '', welcomeText: '' };
 const kinds = (blocks: SlideBlock[]) =>
   blocks.map((b) => (b.type === 'columns' ? b.columns.map((c) => c.map((l) => l.type)) : b.type));
 
@@ -20,17 +19,13 @@ describe('slide layouts (SPECIFICATIONS-SLIDE-LAYOUTS)', () => {
       { type: 'text', id: 't', md: 'La ville lumière' },
       { type: 'media', id: 'm' },
     ];
-    expect(kinds(applyLayout('mediaAbove', written, texts).blocks)).toEqual([
-      'media',
-      'heading',
-      'text',
-    ]);
+    expect(kinds(placeMedia('mediaAbove', written).blocks)).toEqual(['media', 'heading', 'text']);
     // Beside all of it: no media block, the others untouched.
-    expect(applyLayout('mediaLeft', written, texts)).toEqual({
+    expect(placeMedia('mediaLeft', written)).toEqual({
       blocks: written.slice(0, 2),
       mediaPosition: 'left',
     });
-    expect(applyLayout('mediaBehind', written, texts)).toEqual({
+    expect(placeMedia('mediaBehind', written)).toEqual({
       blocks: written,
       mediaPosition: 'behind',
     });
@@ -42,9 +37,6 @@ describe('slide layouts (SPECIFICATIONS-SLIDE-LAYOUTS)', () => {
         columns: [[{ type: 'text', id: 't', md: 'À gauche' }], [{ type: 'media', id: 'm' }]],
       },
     ];
-    expect(kinds(applyLayout('mediaBelow', inColumn, texts).blocks)).toEqual([
-      [['text'], []],
-      'media',
-    ]);
+    expect(kinds(placeMedia('mediaBelow', inColumn).blocks)).toEqual([[['text'], []], 'media']);
   });
 });

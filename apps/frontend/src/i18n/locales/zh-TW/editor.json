@@ -132,8 +132,6 @@
       "subheading": "副標題",
       "text": "文字",
       "image": "圖片",
-      "columns2": "兩欄",
-      "columns3": "三欄",
       "media": "媒體"
     },
     "dragBlock": "拖曳以重新排序區塊",

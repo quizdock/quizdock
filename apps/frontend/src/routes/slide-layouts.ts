@@ -1,6 +1,4 @@
 import {
-  layoutBlocks,
-  layoutMediaPosition,
   type MediaPosition,
   type SketchPart,
   SLIDE_LAYOUTS,
@@ -12,20 +10,12 @@ import {
 import { blockId, leafEmpty } from './slide-blocks';
 
 /**
- * Ready-made slide layouts (SPECIFICATIONS-SLIDE-LAYOUTS): a starting point, nothing
- * stored. A layout lays its blocks out on an empty slide; the media's own (above,
- * below, left, right, behind, alone) only move the media block or set where the media
- * sits, so that they apply to a slide already written too: the media block places it
- * within the content, left and right beside all of it. Their list is the layouts'
- * registry's (SPECIFICATIONS-STEP-MODEL §5).
+ * The layouts of a slide are the contracts' registry's (SPECIFICATIONS-STEP-MODEL §5). Here, what
+ * the editor does to a slide written with blocks: the media's own layouts (above, below, left,
+ * right, behind, alone) only move its media block, or set where the media sits, left and right
+ * beside all of the content.
  */
 export { SLIDE_LAYOUTS, type SketchPart, type SlideLayout, type SlideLayoutId };
-
-/** Texts a layout writes in (`welcome`, `quote`), in the editor's language. */
-export interface LayoutTexts {
-  welcomeTitle: string;
-  welcomeText: string;
-}
 
 /** The Layouts' media placements, by the position each one sets. */
 export const PLACE_LAYOUT = {
@@ -39,19 +29,6 @@ export const PLACE_LAYOUT = {
 export type PlaceLayoutId = (typeof PLACE_LAYOUT)[MediaPosition];
 
 const media = (): SlideLeafBlock => ({ type: 'media', id: blockId() });
-
-/** A layout's blocks, as the editor writes in them: each under an id of its own. */
-function fresh(blocks: SlideBlock[]): SlideBlock[] {
-  return blocks.map((b) =>
-    b.type === 'columns'
-      ? {
-          ...b,
-          id: blockId(),
-          columns: b.columns.map((c) => c.map((l) => ({ ...l, id: blockId() }))),
-        }
-      : { ...b, id: blockId() },
-  );
-}
 
 /** Whether a slide's blocks hold nothing yet: a layout may lay its own out. */
 export function blocksEmpty(blocks: SlideBlock[]): boolean {
@@ -69,19 +46,11 @@ function withoutMedia(blocks: SlideBlock[]): SlideBlock[] {
   });
 }
 
-/**
- * What a layout makes of a slide: its blocks and where its media sits. The ones that
- * lay blocks out replace an empty slide's; the media's own keep every block, in order.
- */
-export function applyLayout(
-  id: SlideLayoutId,
+/** What placing the media makes of a slide written with blocks: every other one kept, in order. */
+export function placeMedia(
+  id: PlaceLayoutId,
   blocks: SlideBlock[],
-  texts: LayoutTexts,
 ): { blocks: SlideBlock[]; mediaPosition: MediaPosition } {
-  // Those that arrange the content: every place of theirs, to be written in.
-  const zones = id === 'welcome' ? { title: texts.welcomeTitle, text: texts.welcomeText } : {};
-  const laid = layoutBlocks(id, zones, { placeholders: true });
-  if (laid) return { blocks: fresh(laid), mediaPosition: layoutMediaPosition(id) };
   switch (id) {
     case 'mediaAbove':
       return { blocks: [media(), ...withoutMedia(blocks)], mediaPosition: 'bottom' };
@@ -96,7 +65,5 @@ export function applyLayout(
       return { blocks, mediaPosition: 'behind' };
     case 'mediaOnly':
       return { blocks, mediaPosition: 'alone' };
-    default:
-      return { blocks, mediaPosition: layoutMediaPosition(id) };
   }
 }
