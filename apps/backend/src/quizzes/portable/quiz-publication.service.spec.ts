@@ -175,7 +175,8 @@ describe('QuizPublicationService', () => {
       where: { id: 'q1' },
       data: { slug: 'capitals-of-the-world' },
     });
-    expect(portable.exportZip).toHaveBeenCalledWith('q1', OWNER);
+    // With its README: for a collection.
+    expect(portable.exportZip).toHaveBeenCalledWith('q1', OWNER, 'full', true);
   });
 
   it('refuses an invalid slug, and anything that blocks, before touching the quiz', async () => {

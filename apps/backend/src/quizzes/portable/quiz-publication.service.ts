@@ -163,7 +163,7 @@ export class QuizPublicationService {
     if (blocking) throw new BadRequestException(`publication.${blocking.code}`);
 
     await this.prisma.quiz.update({ where: { id }, data: { slug } });
-    const bundle = await this.portable.exportZip(id, ownerId);
+    const bundle = await this.portable.exportZip(id, ownerId, 'full', true);
     // The estimate leaves room for the manifest; the zip itself has the last word.
     if (bundle.zip.length > maxBytes) throw new BadRequestException('publication.too_large');
     await this.prisma.quiz.update({

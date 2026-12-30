@@ -15,6 +15,7 @@ import { freeSlug, slugify } from '../quizzes/portable/quiz-bundle';
 import { languageOf } from '../selections/selection-access';
 import { QuizPortableService } from '../quizzes/portable/quiz-portable.service';
 import { readableBy } from '../quizzes/quiz-access';
+import { collectionReadme, README } from './collection-readme';
 import type { LocalPublicationDto, SelectionPublicationDto } from './dto/selection-publication.dto';
 import { LocalSelectionsService } from './local-selections.service';
 import { selectionFingerprint } from './selection-fingerprint';
@@ -172,7 +173,14 @@ export class SelectionPublicationService {
       updatedAt: communityAt!.toISOString(),
       quizzes: once(quizzes).map(({ id: quiz, ...line }) => ({ quiz, ...line })),
     };
-    const files: Zippable = { 'selection.json': strToU8(`${JSON.stringify(manifest, null, 2)}\n`) };
+    const files: Zippable = {
+      'selection.json': strToU8(`${JSON.stringify(manifest, null, 2)}\n`),
+      [README]: collectionReadme({
+        title: selection.name,
+        description: selection.description,
+        quizzes: lines.map(({ quiz }) => quiz.title),
+      }),
+    };
     if (preview) files['preview.webp'] = [new Uint8Array(preview), { level: 0 }];
     return {
       filename: `${slug}.quizdock-selection.zip`,

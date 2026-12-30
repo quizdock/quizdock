@@ -46,7 +46,7 @@ Contributors changing the bundle schema or a content schema run
   time and kept. The file is `<slug>.quizdock.zip`.
   `GET /api/v1/quizzes/:id/publication` returns the checks and whether the quiz
   changed since its last file, `POST /api/v1/quizzes/:id/publication/export`
-  (`{"slug"}`) the zip, `DELETE /api/v1/quizzes/:id/publication` forgets it.
+  (`{"slug"}`) the zip, with a `README.md` for the collection that no import reads, `DELETE /api/v1/quizzes/:id/publication` forgets it.
 - **Import** — dashboard → *Import* (zip, or a bare `quiz.json` when there is
   no media), `POST /api/v1/quizzes/import` (multipart field `file`), or
   `qd quiz:import <file> <sub|email>`. The result is a **new draft** owned by
