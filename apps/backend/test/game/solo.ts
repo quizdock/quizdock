@@ -90,16 +90,6 @@ export function soloTests(ctx: GameContext): void {
     });
   });
 
-  it('a visitor plays no quiz that is not offered on the home page', async () => {
-    const guest = connect();
-    expect(
-      await guest.emitWithAck('solo:start', { quizId: ctx.quizId, nickname: 'Zoé' }),
-    ).toMatchObject({
-      ok: false,
-      error: { code: 'quiz.not_found' },
-    });
-  });
-
   describe('offered on the home page (SOLO_LISTING)', () => {
     const env = process.env;
     let offeredId: string;

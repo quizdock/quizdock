@@ -69,7 +69,7 @@ describe('text-only validation', () => {
       field: 'format',
     });
   });
-  it('requires media to remain absent and never fetches URLs', () => {
+  it('requires media to remain absent, and refuses a URL as a media path', () => {
     expect(
       validateTextQuiz(JSON.stringify(bundle([{ ...question, media: 'media/a.png' }]))),
     ).toMatchObject({

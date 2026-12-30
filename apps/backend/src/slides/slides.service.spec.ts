@@ -239,17 +239,21 @@ describe('SlidesService', () => {
       ).rejects.toBeInstanceOf(BadRequestException);
     });
 
-    it('rejects an item from another quiz or a duplicate', async () => {
+    it.each([
+      ['an item from another quiz', { kind: 'question' as const, id: id('other') }],
+      ['a duplicate', { kind: 'question' as const, id: id('q1') }],
+    ])('rejects %s', async (_label, wrong) => {
       await expect(
         service.reorderItems(OWNER, 'quiz-1', {
           items: [
             { kind: 'question', id: id('q1') },
-            { kind: 'question', id: id('q1') },
+            wrong,
             { kind: 'slide', id: id('s1') },
             { kind: 'slide', id: id('s2') },
           ],
         }),
-      ).rejects.toBeInstanceOf(BadRequestException);
+      ).rejects.toMatchObject({ response: { message: 'quiz.item_not_in_quiz' } });
+      expect(prisma.$executeRaw).not.toHaveBeenCalled();
     });
 
     it('puts the steps in the order given, each slide then before the question that follows it', async () => {

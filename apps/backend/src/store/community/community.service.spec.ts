@@ -478,19 +478,23 @@ describe('CommunityService', () => {
 
     it('one that cannot be read is left out alone, its source kept', async () => {
       const line = { id: 'forge.example/alice/ports', mode: 'manual', autoStart: true };
+      /** One with an identity of its own, its lines alone at fault. */
+      const lines = (slug: string, quizzes: object[]) =>
+        selection({ id: `forge.example/alice/selections/${slug}`, slug, quizzes });
       const { selections, entries, unavailable } = await listed(
         selection(),
         'nonsense',
         selection({ id: 'forge.example/bob/selections/tour' }),
-        selection({ quizzes: [] }),
-        selection({ quizzes: [line, line] }),
-        selection({ quizzes: [{ ...line, id: 'local:01ABC' }] }),
-        selection({ quizzes: [{ ...line, id: './ports' }] }),
-        selection({
-          quizzes: Array.from({ length: 51 }, (_, i) => ({ ...line, id: `f.example/a/q${i}` })),
-        }),
+        lines('empty', []),
+        lines('twice', [line, line]),
+        lines('local', [{ ...line, id: 'local:01ABC' }]),
+        lines('relative', [{ ...line, id: './ports' }]),
+        lines(
+          'long',
+          Array.from({ length: 51 }, (_, i) => ({ ...line, id: `f.example/a/q${i}` })),
+        ),
       );
-      expect(selections).toHaveLength(1);
+      expect(selections.map((s) => s.id)).toEqual(['forge.example/alice/selections/tour']);
       expect(entries).toHaveLength(1);
       expect(unavailable).toEqual([]);
     });
@@ -553,30 +557,6 @@ describe('CommunityService', () => {
       expect(catalogue.unavailable).toEqual([]);
     });
   });
-  it('checks the checksum then delegates persistence to the existing importer', async () => {
-    const entry = (await service.list()).entries[0];
-    portable.importBundle.mockResolvedValue({ id: 'copy' });
-    expect(await service.take('host', entry.key)).toEqual({ id: 'copy' });
-    expect(portable.importBundle).toHaveBeenCalledWith(
-      'host',
-      {
-        buffer: archive,
-        mimetype: 'application/zip',
-      },
-      {
-        ready: true,
-        store: { source: entry.id, version: entry.version, revision: entry.revision },
-        another: false,
-      },
-    );
-    expect(await service.preview(entry.key)).toMatchObject({
-      title: 'Ports',
-      questions: [expect.objectContaining({ prompt: 'Port?' })],
-      slides: [],
-      invalid: null,
-    });
-    expect(download).toHaveBeenCalledTimes(3);
-  });
   it('never imports bytes with a wrong checksum', async () => {
     const entry = (await service.list()).entries[0];
     download.mockResolvedValueOnce(Buffer.alloc(archive.length));
@@ -585,35 +565,59 @@ describe('CommunityService', () => {
     await service.take('host', entry.key);
     expect(portable.importBundle).toHaveBeenCalledTimes(1);
   });
-  it('isolates an unavailable source and leaves the internal catalogue independent', async () => {
+  it('a source it cannot read is said unavailable, the others still listed', async () => {
+    const other = 'https://author.example/bob/index.json';
+    const theirs = {
+      ...index,
+      source: { ...index.source, vendor: 'bob' },
+      quizzes: [
+        {
+          ...index.quizzes[0],
+          id: 'forge.example/bob/ports',
+          url: 'https://author.example/bob/ports.zip',
+        },
+      ],
+    };
     download.mockImplementation(async (url) =>
       url === registry
         ? json({
             format: 'quizdock/registry',
             version: 1,
-            sources: [{ host: 'forge.example', vendor: 'alice', index: source }],
+            sources: [
+              { host: 'forge.example', vendor: 'alice', index: source },
+              { host: 'forge.example', vendor: 'bob', index: other },
+            ],
           })
-        : json({ invalid: true }),
+        : json(url === other ? theirs : { invalid: true }),
     );
-    expect(await service.list()).toEqual({
-      enabled: true,
-      entries: [],
-      selections: [],
-      unavailable: [source],
-    });
+    const catalogue = await service.list();
+    expect(catalogue).toMatchObject({ enabled: true, selections: [], unavailable: [source] });
+    expect(catalogue.entries.map((e) => e.id)).toEqual(['forge.example/bob/ports']);
   });
   describe('reads a quiz of any version a QuizDock exports', () => {
     const samples = join(__dirname, '../../../samples/discover-china');
     const sample = JSON.parse(readFileSync(join(samples, 'quiz.json'), 'utf8')) as {
       version: number;
-      steps: { type: string }[];
+      steps: { type: string; prompt?: string }[];
     };
     const zip = (manifest: unknown, media: Record<string, Uint8Array> = {}) =>
       Buffer.from(zipSync({ 'quiz.json': strToU8(JSON.stringify(manifest)), ...media }));
     const legacy = JSON.parse(strFromZip(archive)) as Record<string, unknown>;
     const cases = [
-      { version: 9, bytes: zip({ ...legacy, version: 9 }), questions: 1, slides: 0 },
-      { version: 10, bytes: zip({ ...legacy, version: 10 }), questions: 1, slides: 0 },
+      {
+        version: 9,
+        bytes: zip({ ...legacy, version: 9 }),
+        questions: 1,
+        slides: 0,
+        prompt: 'Port?',
+      },
+      {
+        version: 10,
+        bytes: zip({ ...legacy, version: 10 }),
+        questions: 1,
+        slides: 0,
+        prompt: 'Port?',
+      },
       {
         version: sample.version,
         bytes: zip(
@@ -627,6 +631,7 @@ describe('CommunityService', () => {
         ),
         questions: sample.steps.filter((step) => step.type !== 'slide').length,
         slides: sample.steps.filter((step) => step.type === 'slide').length,
+        prompt: sample.steps.find((step) => step.type !== 'slide')!.prompt,
       },
     ];
     const serve = (quizzes: object[], bytes: Buffer, sourceFields: object = {}) =>
@@ -662,11 +667,12 @@ describe('CommunityService', () => {
       const [entry] = (await service.list()).entries;
       expect(entry).toBeDefined();
       const preview = await service.preview(entry.key);
-      expect(preview.invalid).toBeNull();
+      expect(preview).toMatchObject({ title, invalid: null });
       expect(preview.questions).toHaveLength(c.questions);
+      expect(preview.questions[0].prompt).toBe(c.prompt);
       expect(preview.slides).toHaveLength(c.slides);
       portable.importBundle.mockResolvedValue({ id: 'copy' });
-      await service.take('host', entry.key);
+      expect(await service.take('host', entry.key)).toEqual({ id: 'copy' });
       expect(portable.importBundle).toHaveBeenCalledWith(
         'host',
         {

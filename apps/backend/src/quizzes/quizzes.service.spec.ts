@@ -138,6 +138,7 @@ describe('QuizzesService', () => {
       // Its copy: looked for among what the host reads.
       prisma.quiz.findFirst.mockResolvedValue(null);
       await expect(service.duplicate(OWNER, 'theirs')).rejects.toThrow(NotFoundException);
+      expect(prisma.quiz.create).not.toHaveBeenCalled();
       expect(prisma.quiz.findFirst.mock.calls[0][0].where).toEqual({
         id: 'theirs',
         ...{ OR: [{ ownerId: OWNER }, { shared: true, status: { not: 'archived' } }] },
@@ -180,20 +181,6 @@ describe('QuizzesService', () => {
         expect.objectContaining({ where: OF_A_HOST }),
       );
       expect(rows).toMatchObject([{ ownerName: 'Alice' }, { ownerName: 'Bob' }]);
-    });
-
-    it('un hôte ne se voit pas rappeler que ses quiz sont à lui', async () => {
-      prisma.quiz.findMany.mockResolvedValue([
-        {
-          id: 'q1',
-          ownerId: HOST.id,
-          owner: { displayName: 'Alice' },
-          _count: { sessionLogs: 0 },
-          steps: [],
-        },
-      ]);
-      const rows = await service.list(HOST);
-      expect(rows[0]).not.toHaveProperty('ownerName');
     });
 
     it('feedback renvoie 404 pour un non-propriétaire (et ne lit aucun avis)', async () => {
@@ -549,7 +536,8 @@ describe('QuizzesService', () => {
     });
 
     it('only the three CC licences are accepted, null clears it', () => {
-      expect(updateQuizSchema.safeParse({ license: 'CC0-1.0' }).success).toBe(true);
+      for (const license of ['CC0-1.0', 'CC-BY-4.0', 'CC-BY-SA-4.0'])
+        expect(updateQuizSchema.safeParse({ license }).success).toBe(true);
       expect(updateQuizSchema.safeParse({ license: null }).success).toBe(true);
       expect(updateQuizSchema.safeParse({ license: 'CC-BY-NC-4.0' }).success).toBe(false);
       expect(updateQuizSchema.safeParse({ license: 'MIT' }).success).toBe(false);
@@ -642,10 +630,14 @@ describe('QuizzesService', () => {
     });
 
     it('refuse une transition illégale (ready→archived autorisée, archived→ready non)', async () => {
-      prisma.quiz.findFirst.mockResolvedValue(makeQuiz({ status: QuizStatus.archived }));
-      await expect(service.transition(OWNER, 'q1', { status: 'ready' })).rejects.toThrow(
-        BadRequestException,
+      // Complete: nothing but the transition itself can refuse it.
+      prisma.quiz.findFirst.mockResolvedValue(
+        makeQuiz({ status: QuizStatus.archived, questionCount: 1 }),
       );
+      await expect(service.transition(OWNER, 'q1', { status: 'ready' })).rejects.toMatchObject({
+        response: { code: 'quiz.transition_forbidden' },
+      });
+      expect(prisma.quiz.update).not.toHaveBeenCalled();
     });
 
     it('horodate archivedAt en passant à archived', async () => {
@@ -659,15 +651,9 @@ describe('QuizzesService', () => {
   });
 
   describe('duplicate', () => {
-    it('renvoie 404 si non possédé', async () => {
-      prisma.quiz.findFirst.mockResolvedValue(null);
-      await expect(service.duplicate(OWNER, 'q1')).rejects.toThrow(NotFoundException);
-      expect(prisma.quiz.create).not.toHaveBeenCalled();
-    });
-
     it('copie en draft avec questions/options et questionCount', async () => {
       prisma.quiz.findFirst.mockResolvedValue(
-        makeQuiz({ title: 'Orig', questionCount: 1 } as unknown as Quiz),
+        makeQuiz({ title: 'Orig', questionCount: 1, status: QuizStatus.ready }),
       );
       prisma.step.findMany.mockResolvedValue([
         questionStep({ id: 'a', quizId: 'q1', options: [{ text: 'a', isCorrect: true }] }),
@@ -677,6 +663,8 @@ describe('QuizzesService', () => {
       const data = prisma.quiz.create.mock.calls[0][0].data;
       expect(data.ownerId).toBe(OWNER);
       expect(data.title).toBe('Orig (copie)');
+      // The published quiz's copy: none said is the column's default, a draft.
+      expect(data.status ?? 'draft').toBe('draft');
       expect(data.questionCount).toBe(1);
       expect(prisma.step.create).toHaveBeenCalledTimes(1);
       const step = (

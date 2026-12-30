@@ -24,6 +24,11 @@ function workbook(rows = row(9, good), extra: Record<string, Uint8Array> = {}) {
 }
 
 describe('Kahoot spreadsheet', () => {
+  const env = process.env;
+  afterEach(() => {
+    process.env = env;
+  });
+
   it('preserves sparse answer positions and the correct answer, with a file title', () => {
     const result = kahootSpreadsheet(workbook(), 'Capitals.xlsx')!;
     expect(result.bundle.quiz).toEqual({ title: 'Capitals' });
@@ -112,6 +117,7 @@ describe('Kahoot spreadsheet', () => {
     ).toThrow('import.bundle_too_large');
   });
   it('persists through the normal transaction with instance language and no licence', async () => {
+    process.env = { ...env, APP_LANG: 'tr' };
     const create = jest.fn().mockResolvedValue({ id: 'draft' });
     const step = { create: jest.fn() };
     const prisma = {
@@ -135,8 +141,8 @@ describe('Kahoot spreadsheet', () => {
       status: 'draft',
       license: null,
       questionCount: 1,
+      language: 'tr',
     });
-    expect(create.mock.calls[0][0].data.language).toBeTruthy();
     expect(step.create.mock.calls[0][0].data).toMatchObject({ quizId: 'draft', orderIndex: 0 });
     expect(media.upload).not.toHaveBeenCalled();
   });

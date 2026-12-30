@@ -32,24 +32,8 @@ describe('the shipped samples', () => {
   const samples = loadSamples();
 
   it('all in English', () => {
-    expect(samples.map((s) => [s.key, s.manifest.quiz.language])).toEqual([
-      ['discover-brazil', 'en'],
-      ['discover-china', 'en'],
-      ['discover-czechia', 'en'],
-      ['discover-estonia', 'en'],
-      ['discover-france', 'en'],
-      ['discover-germany', 'en'],
-      ['discover-india', 'en'],
-      ['discover-italy', 'en'],
-      ['discover-japan', 'en'],
-      ['discover-poland', 'en'],
-      ['discover-portugal', 'en'],
-      ['discover-russia', 'en'],
-      ['discover-spain', 'en'],
-      ['discover-taiwan', 'en'],
-      ['discover-turkiye', 'en'],
-      ['discover-united-kingdom', 'en'],
-    ]);
+    expect(samples).not.toHaveLength(0);
+    expect(samples.filter((s) => s.manifest.quiz.language !== 'en').map((s) => s.key)).toEqual([]);
   });
 
   it('each has a cover, the picture its first slide opens on', () => {
@@ -117,10 +101,18 @@ describe('the shipped samples', () => {
       }
     });
 
-    it('shows every question type, a picture and a slide with media', () => {
-      const types = new Set(
-        stepsOf(sample.manifest).flatMap((step) => (step.type === 'slide' ? [] : [step.type])),
+    it('shows eight question types, a question with a picture and a slide with media', () => {
+      const steps = stepsOf(sample.manifest);
+      const questions = steps.filter((step) => step.type !== 'slide');
+      const types = new Set(questions.map((step) => step.type));
+      const pictured = questions.filter((q) => q.elements?.some((e) => e.kind === 'image'));
+      expect(pictured).not.toHaveLength(0);
+      // Beyond the picture the first slide opens on, laid behind it.
+      const slides = steps.filter((step) => step.type === 'slide');
+      const withMedia = slides.filter((s) =>
+        JSON.stringify({ ...s, background: undefined }).includes('media/'),
       );
+      expect(withMedia).not.toHaveLength(0);
       expect([...types].sort()).toEqual([
         'image_choice',
         'multiple_choice',

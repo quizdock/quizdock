@@ -145,6 +145,9 @@ describe('ThemePortableService (integration)', () => {
     });
     expect(theme).toMatchObject({ ownerId: other.id, name: 'Bats', parent: 'night' });
     expect(theme.media[0].media.kind).toBe('icon');
+    const stored = (await media.readAsset(theme.media[0].media.id))!.buffer.toString();
+    expect(stored).toContain('d="M1 1H23V23Z"');
+    expect(stored).not.toContain('onclick');
     // Recomputed, never the bundle's word: white text on a yellow answer.
     expect((theme.accessibility as { status: string }).status).not.toBe('compliant');
   });

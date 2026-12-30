@@ -10,7 +10,7 @@ import { GameService } from '../../src/game/game.service';
 import { withLive } from '../../src/game/live-question';
 import { PrismaService } from '../../src/prisma/prisma.service';
 import { GRACE_MS } from '../../src/game/game.keys';
-import { type GameContext, nextEvent, settle, shortenTimer } from '../game-harness';
+import { type GameContext, nextEvent, settle, shortenTimer, stateEvent } from '../game-harness';
 import { editQuestion } from '../step-seed';
 
 /** The question loop: start (allowlist), answers, a single reveal, the podium, review, and the form refreshed live. */
@@ -39,6 +39,7 @@ export function questionLoopTests(ctx: GameContext): void {
       player.on('question:start', resolve),
     );
 
+    const askedAt = Date.now();
     host.emit('host:start', { pin });
     const q = (await qStart) as {
       questionIndex: number;
@@ -49,7 +50,8 @@ export function questionLoopTests(ctx: GameContext): void {
 
     expect(q.questionIndex).toBe(0);
     expect(q.endsAt - q.startedAt).toBe(5000); // timeLimitS=5
-    expect(q.startedAt).toBeGreaterThan(Date.now() - 100); // fenêtre de lecture future
+    // The reading window: the answers open that long after the start.
+    expect(q.startedAt - askedAt).toBeGreaterThanOrEqual(Number(process.env.GAME_READ_DELAY_MS));
     // Anti-cheat: the explanation (#5) is never part of question:start.
     expect(q).not.toHaveProperty('answerExplanation');
     // Anti-triche §7 : aucune option ne porte le flag correct.
@@ -343,22 +345,17 @@ export function questionLoopTests(ctx: GameContext): void {
       startedAt: number;
       interaction: { choices: Array<{ id: string; text: string }> };
     }>((resolve) => p1.on('question:start', (q) => resolve(q as never)));
-    // Le REVEAL ne doit PAS attendre le timer (5 s) : il converge dès que les 2 ont répondu.
-    const revealP = new Promise<void>((resolve) =>
-      p1.on('game:state', (s) => {
-        if ((s as { state: string }).state === 'REVEAL') resolve();
-      }),
-    );
 
     host.emit('host:start', { pin });
     const q = await qStart;
     const lyonId = q.interaction.choices.find((o) => o.text === 'Lyon')!.id; // mauvaise réponse pour tous
     await new Promise((r) => setTimeout(r, Math.max(0, q.startedAt - Date.now()) + 50));
+    const reveal = stateEvent(p1, 'REVEAL', 1_500); // well before the 5 s timer
     p1.emit('player:submit', { pin, questionIndex: 0, answer: lyonId });
     p2.emit('player:submit', { pin, questionIndex: 0, answer: lyonId });
 
     // Doit révéler car les 2 connectés ont répondu — peu importe que ce soit faux.
-    await revealP;
+    await reveal;
   }, 15_000);
 
   it('everyone answered: the reveal a moment later, the last tick heard apart from the gong', async () => {
