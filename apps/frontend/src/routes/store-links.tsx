@@ -11,7 +11,7 @@ export function StoreLinks({
 }: {
   entry: { page: string | null; reportUrl: string | null; download?: string };
 }) {
-  const { t } = useTranslation('store');
+  const { t } = useTranslation(['store', 'editor']);
   const outside = { target: '_blank', rel: 'noopener noreferrer' };
   return (
     <>
@@ -22,7 +22,7 @@ export function StoreLinks({
           className={buttonVariants({ variant: 'outline', size: 'sm' })}
         >
           <Download aria-hidden className="size-4" />
-          {t('community.download')}
+          {t('editor:qtiExport.download')}
         </a>
       ) : null}
       {entry.page ? (

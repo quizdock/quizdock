@@ -74,7 +74,6 @@
   "more": "More actions",
   "community": {
     "unavailable": "Some sources could not be loaded. Try again later.",
-    "download": "Download",
     "source": "Source: {{source}}",
     "report": "Report a problem"
   },
