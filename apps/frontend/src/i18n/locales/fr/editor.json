@@ -32,15 +32,15 @@
     "feedbackDescription": "Ce que les participants pensent du quiz : à la fin d’une partie, ils peuvent le noter sur 5 et laisser un commentaire.",
     "themeDescription": "L’apparence du quiz sur la projection et les téléphones des participants, du salon au podium.",
     "soundTailDescription": "La pause gardée après l’audio ou la vidéo d’une question, avant de passer à la suite. Le niveau sonore et qui entend l’audio se règlent dans le salon.",
-    "sharingDescription": "Qui peut voir le quiz. Une licence et des tags permettent de le proposer au store.",
+    "sharingDescription": "Où l’on peut trouver le quiz, et ce qui le classe dans un store.",
     "sharingSummary_one": "{{license}} · {{count}} tag",
     "sharingSummary_many": "{{license}} · {{count}} tags",
     "sharingSummary_other": "{{license}} · {{count}} tags",
     "noLicense": "Aucune licence",
     "languageLabel": "Langue",
-    "languageHelp": "La langue dans laquelle le quiz est rédigé. Les animateurs la voient dans le store, et le store communautaire filtre par elle.",
+    "languageHelp": "La langue dans laquelle le quiz est rédigé, n’importe laquelle. Le store filtre par elle.",
     "licenseLabel": "Licence",
-    "licenseHelp": "Les conditions auxquelles d’autres peuvent réutiliser le quiz. Obligatoire pour le proposer au store. Vous devez détenir les droits sur son contenu et ses médias.",
+    "licenseHelp": "Ce que les autres peuvent faire du quiz. Vous devez détenir les droits sur son contenu et ses médias.",
     "license": {
       "cc0": "CC0 — sans condition",
       "ccBy": "CC BY 4.0 — citer l’auteur",
@@ -48,14 +48,15 @@
     },
     "tagsLabel": "Tags",
     "tagsPlaceholder": "Ajouter un tag…",
-    "tagsHelp": "Jusqu’à 5 mots-clés pour retrouver le quiz dans le store. Entrée pour en ajouter un.",
+    "tagsHelp": "Jusqu’à 3 mots-clés, pour la recherche. Entrée pour en ajouter un.",
     "removeTag": "Retirer le tag {{tag}}",
     "saveError": "Impossible d’enregistrer la modification.",
     "soloListedOn": "sur la page d’accueil",
     "sharedOn": "Partagé",
     "sharedOff": "Privé",
     "saving": "Enregistrement…",
-    "saved": "Enregistré"
+    "saved": "Enregistré",
+    "storeOn": "sur le store"
   },
   "broadcast": {
     "presenting": "Lancement…",
@@ -204,7 +205,8 @@
     "undo": "Rétablir",
     "emptySkipped": "Vide — ignoré à l’enregistrement.",
     "moveToDraft": {
-      "title": "Enregistrer cette slide vide ?"
+      "title": "Enregistrer cette slide vide ?",
+      "why": "Ce quiz est prêt : il peut être présenté à tout moment, et une slide doit montrer quelque chose. Repassez-le en brouillon pour enregistrer celle-ci telle quelle, ou continuez à l’éditer."
     },
     "media": {
       "state": {
@@ -241,7 +243,8 @@
   },
   "archiveConfirm": {
     "title": "Archiver ce quiz ?",
-    "confirmLabel": "Archiver"
+    "confirmLabel": "Archiver",
+    "consequence": "« {{title}} » ne peut plus être présenté et quitte la liste (son filtre le montre encore). Restauré, il revient en brouillon, à marquer de nouveau comme prêt."
   },
   "questionForm": {
     "typeLabel": "Type",
@@ -378,7 +381,8 @@
     "moveToDraft": {
       "title": "Enregistrer cette question inachevée ?",
       "confirmLabel": "Passer en brouillon et enregistrer",
-      "cancelLabel": "Continuer à modifier"
+      "cancelLabel": "Continuer à modifier",
+      "why": "Ce quiz est prêt : il peut être présenté à tout moment et n’accepte que des questions complètes. Repassez-le en brouillon pour enregistrer celle-ci telle quelle, ou continuez à l’éditer."
     },
     "optionActions": "Actions du choix {{index}}",
     "removeOptionShort": "Retirer",
@@ -716,7 +720,8 @@
   },
   "status": {
     "ready": "Prêt à présenter.",
-    "archived": "Archivé — restaurez-le pour le modifier ou le présenter."
+    "archived": "Archivé — restaurez-le pour le modifier ou le présenter.",
+    "toFinish": "Brouillon — marquez le quiz comme prêt pour le présenter."
   },
   "deleteItemConfirm": {
     "questionTitle": "Supprimer cette question ?",
@@ -759,7 +764,11 @@
   },
   "publishChecklist": {
     "untitled": "Question sans texte",
-    "open": "Ouvrir"
+    "open": "Ouvrir",
+    "toFinish_one": "{{count}} étape à finir avant que le quiz soit prêt",
+    "toFinish_other": "{{count}} étapes à finir avant que le quiz soit prêt",
+    "toFinish_many": "{{count}} étapes à finir avant que le quiz soit prêt",
+    "why": "Un quiz prêt peut être présenté à tout moment : chaque question doit donc être complète. Un brouillon garde tout ce que vous enregistrez."
   },
   "formIssues": {
     "errors_one": "1 erreur",
@@ -845,7 +854,10 @@
         "textEntry": "une réponse d’un genre que QuizDock n’accepte pas",
         "upload": "un fichier à envoyer"
       }
-    }
+    },
+    "toFinish_one": "{{count}} question à finir avant que le quiz soit prêt : elle est signalée dans la liste.",
+    "toFinish_other": "{{count}} questions à finir avant que le quiz soit prêt : elles sont signalées dans la liste.",
+    "toFinish_many": "{{count}} questions à finir avant que le quiz soit prêt : elles sont signalées dans la liste."
   },
   "quizTimeline": {
     "legend": "Déroulé du quiz",
@@ -975,6 +987,86 @@
       "fifties_many": "{{count}} 50:50",
       "layouts": "les mises en page",
       "theme": "le thème"
+    }
+  },
+  "language": {
+    "none": "Aucune langue de ce nom. Vous pouvez aussi taper son code, comme « rcf ».",
+    "notSpoken": "QuizDock ne parle pas cette langue ({{language}}) : les boutons des participants resteront en {{shown}}.",
+    "confirm": "Assurez-vous d’avoir choisi la bonne langue.",
+    "wrong": "Cette langue ne semble pas être la bonne.",
+    "other": "Le texte semble être dans une autre langue : {{language}}.",
+    "switch": "Choisir : {{language}}"
+  },
+  "publish": {
+    "open": "Publier",
+    "title": "Publier « {{title}} »",
+    "where": "Où peut-on le trouver ?",
+    "done": "Terminé",
+    "place": {
+      "hosts": "Autres animateurs d’ici",
+      "home": "Mode solo (page d’accueil)",
+      "local": "Store local",
+      "community": "Store communautaire"
+    },
+    "help": {
+      "hosts": "Ils peuvent le présenter tel quel, sans le modifier.",
+      "home": "Chacun peut y jouer seul, sans animateur.",
+      "local": "Les animateurs d’ici en prennent une copie, à adapter.",
+      "community": "Des animateurs du monde entier pourront le jouer et l’adapter."
+    },
+    "notReady": "Ce quiz n’est pas prêt. Marquez-le comme prêt pour le publier ailleurs.",
+    "changed": "Le quiz a été modifié depuis sa publication ici.",
+    "update": "Mettre à jour",
+    "job": {
+      "publishing": "Publication…",
+      "withdrawing": "Retrait…",
+      "published": "Publié",
+      "withdrawn": "Retiré",
+      "fileReady": "Fichier prêt, à déposer dans votre collection",
+      "toRemove": "À retirer de votre collection",
+      "failed": "Cela n’a pas fonctionné."
+    },
+    "tooLarge": "Trop lourd pour ce store : {{size}}, pour {{max}} au plus. Allégez ou retirez les médias les plus lourds :",
+    "uncredited_one": "{{count}} média sans crédit",
+    "uncredited_other": "{{count}} médias sans crédit",
+    "uncredited_many": "{{count}} médias sans crédit",
+    "credit": "Vous êtes responsable des droits sur chaque image, audio et vidéo publiés. Créditez-les dans votre médiathèque (auteur, licence, source).",
+    "kind": {
+      "image": "Image",
+      "video": "Vidéo",
+      "audio": "Audio"
+    },
+    "choose": "Choisir…",
+    "optional": "facultatif",
+    "details": {
+      "title": "Avant de publier sur le store",
+      "intro": "Il ne manque que ça. QuizDock s’en souviendra.",
+      "missing": "Il manque : {{list}}.",
+      "later": "Plus tard"
+    },
+    "deposit": {
+      "title": "Déposez votre quiz",
+      "intro": "Le store communautaire vit sur GitHub : le dernier geste est le vôtre.",
+      "file": "Le fichier est téléchargé.",
+      "unzip": "{{file}}, {{size}}. Décompressez-le : vous obtenez un dossier.",
+      "drop": "Déposez le dossier dans votre collection.",
+      "dropHelp": "Dans son dossier « quizzes » : Add file, puis Upload files.",
+      "create": "La première fois, créez-la : il faut un compte, gratuit.",
+      "open": "Ouvrir ma collection",
+      "createButton": "Créer ma collection",
+      "address": "Adresse de votre collection",
+      "addressWrong": "Ce n’est pas une adresse web.",
+      "online": "C’est en ligne.",
+      "onlineHelp": "Quelques minutes plus tard. La première fois, inscrivez votre collection : elle est relue avant.",
+      "register": "Inscrire ma collection"
+    },
+    "remove": {
+      "title": "Retirez le quiz de votre collection",
+      "intro": "Le store communautaire lit votre collection sur GitHub : le dernier geste est le vôtre.",
+      "open": "Ouvrez votre collection.",
+      "delete": "Dans son dossier « quizzes », supprimez le dossier « {{folder}} ».",
+      "gone": "Il quitte le store quelques minutes plus tard.",
+      "copies": "Les copies déjà prises restent à leurs propriétaires."
     }
   }
 }

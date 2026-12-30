@@ -16,14 +16,15 @@
     "not_found": "Quiz introuvable.",
     "not_ready": "Le quiz doit être « prêt » pour être joué (RG-02).",
     "empty": "Le quiz ne comporte aucune question.",
-    "requires_question": "Ajoutez au moins une question pour publier le quiz.",
+    "requires_question": "Ajoutez au moins une question avant de marquer le quiz comme prêt.",
     "transition_forbidden": "Transition d’état interdite : {{from}} → {{target}}.",
     "in_use": "Ce quiz est en cours dans un salon : fermez d’abord le salon.",
     "item_not_in_quiz": "Cet élément n’appartient plus à ce quiz : rechargez la page.",
     "reorder_incomplete": "L’ordre envoyé ne contient pas tous les éléments : rechargez la page et réessayez.",
-    "incomplete_one": "1 étape est inachevée : complétez-la pour publier le quiz.",
-    "incomplete_many": "{{count}} étapes sont inachevées : complétez-les pour publier le quiz.",
-    "incomplete_other": "{{count}} étapes sont inachevées : complétez-les pour publier le quiz."
+    "incomplete_one": "{{count}} étape est inachevée : complétez-la avant de marquer le quiz comme prêt.",
+    "incomplete_many": "{{count}} étapes sont inachevées : complétez-les avant de marquer le quiz comme prêt.",
+    "incomplete_other": "{{count}} étapes sont inachevées : complétez-les avant de marquer le quiz comme prêt.",
+    "too_many_tags": "{{max}} tags au maximum."
   },
   "session": {
     "not_found": "Salon introuvable ou fermé.",
@@ -118,7 +119,7 @@
       "no_visual": "Un choix d’images n’a ni image ni vidéo propre : ses réponses sont les images.",
       "picture_required": "Choisissez une image pour cette réponse."
     },
-    "incomplete_in_ready_quiz": "Ce quiz est publié : repassez-le en brouillon pour enregistrer une question inachevée.",
+    "incomplete_in_ready_quiz": "Ce quiz est prêt : repassez-le en brouillon pour enregistrer une question inachevée.",
     "multi_select": {
       "not_allowed": "Plusieurs bonnes images ne concernent qu’un choix d’images."
     },
@@ -182,27 +183,31 @@
     "too_many_attempts": "Trop de phrases secrètes incorrectes : réessayez dans 15 minutes."
   },
   "store": {
-    "demo_disabled": "Les quiz ne peuvent pas être proposés au store sur une démo.",
-    "not_ready": "Seul un quiz « prêt » peut être proposé au store.",
-    "license_required": "Choisissez une licence avant de le proposer au store : un quiz y est fait pour être réutilisé, ses conditions voyagent avec lui.",
+    "demo_disabled": "Les quiz ne peuvent pas être publiés sur le store d’une démo.",
+    "not_ready": "Seul un quiz « prêt » peut être publié sur le store.",
+    "license_required": "Choisissez une licence avant de publier sur le store : un quiz y est fait pour être réutilisé, ses conditions voyagent avec lui.",
     "entry_not_found": "Ce quiz n’est plus dans le store.",
     "not_yours": "Seul son auteur, ou un administrateur, peut retirer un quiz du store.",
     "invalid_id": "Identifiant de quiz du store invalide.",
-    "index_unreadable": "L’index du store est illisible ; prévenez votre administrateur."
+    "index_unreadable": "L’index du store est illisible ; prévenez votre administrateur.",
+    "details_required": "Choisissez la catégorie, le public et la difficulté avant de publier sur le store."
   },
   "publication": {
     "slug_invalid": "Le nom court ne peut contenir que des minuscules, des chiffres et des tirets.",
-    "not_ready": "Seul un quiz prêt peut être exporté pour publication.",
-    "license": "Choisissez une licence (CC0, CC BY ou CC BY-SA) avant d’exporter pour publication.",
+    "not_ready": "Seul un quiz « prêt » peut être publié sur le store.",
+    "license": "Choisissez une licence (CC0, CC BY ou CC BY-SA) avant de publier sur le store.",
     "language": "La langue du quiz n’est pas valide.",
-    "too_large": "Le quiz est trop volumineux pour le store communautaire."
+    "too_large": "Le quiz est trop volumineux pour le store communautaire.",
+    "domain": "Choisissez une catégorie avant de publier sur le store.",
+    "audience": "Dites à qui s’adresse le quiz avant de le publier sur le store.",
+    "difficulty": "Dites si le quiz est facile ou difficile avant de le publier sur le store."
   },
   "slide": {
     "two_sounds": "Une slide joue un seul audio à la fois : coupez le son de sa vidéo ou retirez son audio.",
     "background_conflict": "Un fond est une image ou un dégradé, pas les deux.",
     "empty": "La slide n’affiche rien : ajoutez un titre, un texte, une image, un fond ou une vidéo.",
     "not_found": "Cette slide n’existe plus : elle a été supprimée entre-temps.",
-    "incomplete_in_ready_quiz": "Ce quiz est publié : repassez-le en brouillon pour enregistrer une slide qui ne montre rien.",
+    "incomplete_in_ready_quiz": "Ce quiz est prêt : repassez-le en brouillon pour enregistrer une slide qui ne montre rien.",
     "two_visuals": "Une slide montre une image ou une vidéo, pas les deux.",
     "layout_unknown": "Cette mise en page de slide n’existe pas.",
     "layout_with_blocks": "Une slide avec une mise en page ne peut pas avoir aussi ses propres blocs.",
