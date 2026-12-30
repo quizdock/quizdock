@@ -60,7 +60,7 @@ describe('readArchive', () => {
   it('refuses what is not a zip it can read', () => {
     const zip = zipSync({ 'quiz.json': strToU8('{"a":1}') });
     const broken = zip.slice(0, 40);
-    expect(refusal(() => readArchive(broken, all, LIMITS))).not.toBeNull();
+    expect(refusal(() => readArchive(broken, all, LIMITS))).toBe('import.invalid_bundle');
   });
 });
 

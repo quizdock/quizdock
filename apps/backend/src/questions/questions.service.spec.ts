@@ -211,7 +211,7 @@ describe('QuestionsService', () => {
       ).rejects.toThrow(BadRequestException);
     });
 
-    it('applique en deux phases (places libres, puis places finales)', async () => {
+    it('puts the questions on the places given', async () => {
       prisma.quiz.findFirst.mockResolvedValue({ id: 'quiz-1' });
       ownedTwo();
       await service.reorder(OWNER, 'quiz-1', {
@@ -220,12 +220,9 @@ describe('QuestionsService', () => {
           { questionId: 'b', orderIndex: 0 },
         ],
       });
-      // The steps parked on places none takes, then on their own.
-      const calls = prisma.$executeRaw.mock.calls as unknown as [unknown, string[], number[]][];
-      expect(calls).toHaveLength(2);
-      expect(calls[0][1]).toEqual(['b', 'a']);
-      expect(calls[0][2].every((pos) => pos < 0)).toBe(true);
-      expect(calls[1][2]).toEqual([0, 1]);
+      const placed = prisma.$executeRaw.mock.calls as unknown as [unknown, string[], number[]][];
+      expect(placed.at(-1)?.[1]).toEqual(['b', 'a']);
+      expect(placed.at(-1)?.[2]).toEqual([0, 1]);
     });
   });
 

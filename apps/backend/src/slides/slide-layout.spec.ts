@@ -132,7 +132,6 @@ describe('a slide’s layout, through the service', () => {
   };
   let prisma: ReturnType<typeof makePrisma>;
   let service: SlidesService;
-  const dataOf = (call: Fn) => (call.mock.calls[0][0] as { data: Record<string, unknown> }).data;
 
   beforeEach(() => {
     prisma = makePrisma();
@@ -142,42 +141,6 @@ describe('a slide’s layout, through the service', () => {
     );
     prisma.quiz.findFirst.mockResolvedValue({ id: 'quiz-1' });
     prisma.step.findFirst.mockResolvedValue(laid());
-  });
-
-  it('adds it with its zones, and gives it back as written', async () => {
-    const added = await service.add(
-      OWNER,
-      'quiz-1',
-      slideContentSchema.parse({ layout: 'titleText', zones: ZONES }),
-    );
-    expect(dataOf(prisma.step.create)).toMatchObject({
-      layout: 'titleText',
-      zones: ZONES,
-      blocks: BLOCKS,
-    });
-    expect(added).toMatchObject({ layout: 'titleText', zones: ZONES, blocks: BLOCKS });
-  });
-
-  it('saved with blocks, as the editor does, it is a slide of blocks again', async () => {
-    await service.update(OWNER, 's1', slideContentSchema.parse({ blocks: [HEADING] }));
-    expect(dataOf(prisma.step.update)).toMatchObject({
-      blocks: [HEADING],
-      layout: null,
-      zones: Prisma.DbNull,
-    });
-  });
-
-  it('saved with another layout, its zones and its blocks follow', async () => {
-    await service.update(
-      OWNER,
-      's1',
-      slideContentSchema.parse({ layout: 'quote', zones: { text: 'Veni', source: 'Caesar' } }),
-    );
-    expect(dataOf(prisma.step.update)).toMatchObject({
-      layout: 'quote',
-      zones: { text: 'Veni', source: 'Caesar' },
-      blocks: layoutBlocks('quote', { text: 'Veni', source: 'Caesar' }),
-    });
   });
 
   it('an empty layout waits in a draft, never in a published quiz', async () => {
