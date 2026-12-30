@@ -192,7 +192,7 @@ describe('LoginPage', () => {
       return replace;
     };
 
-    it('tries once, silently, then leaves the button to the user', async () => {
+    it('tries through the provider at once, silently', async () => {
       const fetchMock = provider();
       const replace = leaving();
       renderApp('/login', 'oidc');
@@ -206,12 +206,13 @@ describe('LoginPage', () => {
     it('none on the way back from a declined attempt, nor after a sign-out', async () => {
       const fetchMock = provider();
       const replace = leaving();
-      renderApp('/login?interactive=true', 'oidc');
+      const back = renderApp('/login?interactive=true', 'oidc');
       expect(await screen.findByRole('button', { name: /Sign in/ })).toBeEnabled();
+      back.unmount();
 
       localStorage.setItem('live.oidcSignedOut', '1');
       renderApp('/login', 'oidc');
-      await screen.findAllByRole('button', { name: /Sign in/ });
+      expect(await screen.findByRole('button', { name: /Sign in/ })).toBeEnabled();
       expect(replace).not.toHaveBeenCalled();
       expect(fetchMock).not.toHaveBeenCalledWith(
         expect.stringContaining('/auth/login'),

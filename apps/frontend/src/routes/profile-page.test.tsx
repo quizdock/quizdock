@@ -137,7 +137,7 @@ describe('ProfilePage', () => {
       ]);
       renderApp('/profile');
       expect(await screen.findByText('Interface language')).toBeInTheDocument();
-      expect(screen.queryByText('Participant access')).toBeNull();
+      expect(screen.queryByLabelText('Participant access at launch')).toBeNull();
     });
   });
 });

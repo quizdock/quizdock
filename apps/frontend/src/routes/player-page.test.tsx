@@ -1,5 +1,6 @@
 import { GameState } from '@quiz-dock/contracts';
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { useSyncExternalStore } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { GameView } from '../game/use-game-session';
 import { configureAnonymousParticipants } from '../config';
@@ -9,11 +10,28 @@ import { interactionOf, revealed } from '../test/live';
 import { shown } from '../test/shown';
 import { resetMixerForTests } from '../game/media/audio-mixer';
 
-const { fakeSocket, hookState, audio } = vi.hoisted(() => ({
-  fakeSocket: { emit: vi.fn(), emitWithAck: vi.fn(() => Promise.resolve({ ok: true })) },
-  hookState: { value: null as unknown },
-  audio: { unlocked: true },
-}));
+const { fakeSocket, hookState, audio } = vi.hoisted(() => {
+  // What the server says, followed by the page: a new value draws it again.
+  let value: unknown = null;
+  const followers = new Set<() => void>();
+  return {
+    fakeSocket: { emit: vi.fn(), emitWithAck: vi.fn(() => Promise.resolve({ ok: true })) },
+    hookState: {
+      get value() {
+        return value;
+      },
+      set value(next: unknown) {
+        value = next;
+        followers.forEach((redraw) => redraw());
+      },
+      follow: (redraw: () => void) => {
+        followers.add(redraw);
+        return () => followers.delete(redraw);
+      },
+    },
+    audio: { unlocked: true },
+  };
+});
 const markJoined = vi.fn();
 const markReady = vi.fn();
 const showOnScreen = vi.fn();
@@ -52,7 +70,7 @@ const peekSession = vi.fn(() =>
 
 vi.mock('../game/use-game-session', () => ({
   useGameSession: (pin: string) => ({
-    view: hookState.value,
+    view: useSyncExternalStore(hookState.follow, () => hookState.value),
     socket: fakeSocket,
     markJoined,
     markReady,
@@ -212,8 +230,17 @@ describe('PlayerPage (client participant)', () => {
     await waitFor(() =>
       expect(joinSession).toHaveBeenCalledWith('771122', 'Alice', undefined, 'remote'),
     );
+    cleanup();
+
+    remoteLobby();
+    renderApp('/join/771122');
+    await waitFor(() => expect(screen.getByRole('radio', { name: /Remote/ })).toBeChecked());
     fireEvent.click(screen.getByRole('radio', { name: /On site/ }));
-    expect(screen.getByRole('radio', { name: /On site/ })).toBeChecked();
+    fireEvent.change(screen.getByPlaceholderText('Your nickname'), { target: { value: 'Bob' } });
+    fireEvent.click(screen.getByRole('button', { name: /Join the lobby/ }));
+    await waitFor(() =>
+      expect(joinSession).toHaveBeenCalledWith('771122', 'Bob', undefined, 'room'),
+    );
   });
 
   it('listen first: the phone says to listen, and counts down to the answers', async () => {
@@ -406,6 +433,8 @@ describe('PlayerPage (client participant)', () => {
       'href',
       '/join',
     );
+    expect(screen.getByText('You have been removed from the lobby.')).toBeInTheDocument();
+    expect(screen.getByText('The host banned you for 5 minutes.')).toBeInTheDocument();
   });
 
   it('the host gone: it waits, and shows it', async () => {
@@ -492,16 +521,19 @@ describe('PlayerPage (client participant)', () => {
     renderApp('/join/771122');
     await screen.findByText('Dans l’ordre ?');
 
-    // The host adds 5 s: the same question comes back with a later end…
-    hookState.value = view({
-      state: GameState.Answering,
-      questionIndex: 0,
-      question: ordering(now + 25_000),
-    });
-    // …while the player moves Alpha down.
+    // The player moves Alpha down…
     fireEvent.click(screen.getAllByRole('button', { name: 'Move down' })[0]);
     const text = () => document.body.textContent ?? '';
     await waitFor(() => expect(text().indexOf('Beta')).toBeLessThan(text().indexOf('Alpha')));
+    // …then the host adds 5 s: the same question comes back with a later end.
+    act(() => {
+      hookState.value = view({
+        state: GameState.Answering,
+        questionIndex: 0,
+        question: ordering(now + 25_000),
+      });
+    });
+    expect(text().indexOf('Beta')).toBeLessThan(text().indexOf('Alpha'));
   });
 
   it('at the reveal, an ordering never sent is not shown as the answer', async () => {
@@ -526,14 +558,15 @@ describe('PlayerPage (client participant)', () => {
     hookState.value = view({ state: GameState.Answering, questionIndex: 0, question });
     renderApp('/join/771122');
     await screen.findByText('Dans l’ordre ?');
-    hookState.value = view({
-      state: GameState.Reveal,
-      questionIndex: 0,
-      question,
-      reveal: revealed(['Gamma', 'Beta', 'Alpha']),
+    act(() => {
+      hookState.value = view({
+        state: GameState.Reveal,
+        questionIndex: 0,
+        question,
+        reveal: revealed(['Gamma', 'Beta', 'Alpha']),
+      });
     });
-    renderApp('/join/771122');
-    expect(await screen.findAllByText('Dans l’ordre ?')).not.toHaveLength(0);
+    expect(await screen.findByText('Gamma → Beta → Alpha')).toBeInTheDocument();
     expect(screen.queryByText(shown('live:reveal.yourAnswer'))).toBeNull();
   });
 
@@ -640,6 +673,7 @@ describe('PlayerPage (client participant)', () => {
       renderApp('/join/771122');
       fireEvent.click(await screen.findByRole('button', { name: /Share the projection/ }));
       expect(await screen.findByText(/Link copied/)).toBeInTheDocument();
+      expect(screen.getByRole('img', { name: 'Share the projection' })).toBeInTheDocument();
     });
 
     it('switches this phone to the big screen and back', async () => {

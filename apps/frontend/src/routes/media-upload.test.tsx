@@ -196,7 +196,7 @@ describe('MediaUpload', () => {
     fireEvent.click(screen.getByRole('button', { name: 'My images' }));
     const pick = await screen.findByRole('button', { name: 'Use temple.webp' });
     // Only an unused media can be deleted from the library.
-    expect(screen.queryByRole('button', { name: 'Supprimer temple.webp' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Delete temple.webp' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Delete free.webp' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Openverse/ })).toHaveAttribute('target', '_blank');
     fireEvent.click(pick);

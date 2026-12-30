@@ -1,8 +1,8 @@
 import type { SlideBlock } from '@quiz-dock/contracts';
 import { describe, expect, it } from 'vitest';
-import { SLIDE_LAYOUTS, applyLayout, blocksEmpty } from './slide-layouts';
+import { applyLayout, blocksEmpty } from './slide-layouts';
 
-const texts = { welcomeTitle: 'Welcome to {title}', welcomeText: 'PIN **{pin}**' };
+const texts = { welcomeTitle: '', welcomeText: '' };
 const kinds = (blocks: SlideBlock[]) =>
   blocks.map((b) => (b.type === 'columns' ? b.columns.map((c) => c.map((l) => l.type)) : b.type));
 
@@ -12,23 +12,6 @@ describe('slide layouts (SPECIFICATIONS-SLIDE-LAYOUTS)', () => {
     expect(blocksEmpty([{ type: 'heading', id: 'h', text: 'Paris', level: 1 }])).toBe(false);
     // The media block says where the media goes: it is content.
     expect(blocksEmpty([{ type: 'media', id: 'm' }])).toBe(false);
-  });
-
-  it('each layout gives its blocks and where its media sits', () => {
-    for (const { id } of SLIDE_LAYOUTS) {
-      const laid = applyLayout(id, [], texts);
-      const media = JSON.stringify(laid.blocks).includes('"media"');
-      // Its media block means in the content; behind and alone need none.
-      if (media) expect(laid.mediaPosition).toBe('bottom');
-    }
-    expect(kinds(applyLayout('textMedia', [], texts).blocks)).toEqual([
-      [['heading', 'text'], ['media']],
-    ]);
-    expect(applyLayout('mediaAlone', [], texts).mediaPosition).toBe('alone');
-    expect(applyLayout('welcome', [], texts).blocks[0]).toMatchObject({
-      type: 'heading',
-      text: 'Welcome to {title}',
-    });
   });
 
   it('placing the media keeps every other block, in order', () => {

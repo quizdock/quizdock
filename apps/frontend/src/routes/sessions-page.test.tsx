@@ -111,7 +111,8 @@ describe('Session history: the room (#89)', () => {
     mockApi([{ method: 'GET', path: '/quizzes/q1/sessions/s1', body: detail(null) }]);
     renderApp('/quizzes/q1/history/s1');
     expect(await screen.findByText('Manche A')).toBeInTheDocument();
-    expect(screen.queryByText('Lobby')).toBeNull();
+    expect(screen.queryByText('(this session)')).toBeNull();
+    expect(screen.queryByText(/lobby standings/i)).toBeNull();
   });
 
   it('a quiz stopped after one question: played out of all, the others not played, the rate out of its answers', async () => {

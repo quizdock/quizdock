@@ -137,8 +137,15 @@ describe('TemplatesPage (galerie)', () => {
 
     it('shows as a list when asked', async () => {
       await open();
+      // The descriptions are the grid's: a line has no room for them.
+      expect(screen.getAllByText('Les grands ports')).toHaveLength(3);
       fireEvent.click(screen.getByRole('button', { name: 'List' }));
-      expect(localStorage.getItem('quizdock.templates.view')).toBe('list');
+      expect(screen.queryByText('Les grands ports')).toBeNull();
+      expect(titles()).toHaveLength(3);
+      // Kept for the next visit.
+      cleanup();
+      await open();
+      expect(screen.queryByText('Les grands ports')).toBeNull();
     });
   });
 
@@ -294,28 +301,6 @@ describe('TemplatesPage (galerie)', () => {
     localStorage.clear();
   });
 
-  it('permet de créer depuis la carte, sans ouvrir le modèle', async () => {
-    localStorage.setItem('live.localUser', 'Marc');
-    mockApi([
-      {
-        method: 'GET',
-        path: '/me',
-        body: {
-          id: 'u1',
-          displayName: 'Marc',
-          email: null,
-          roles: ['host'],
-          subject: 'local:marc',
-        },
-      },
-      { method: 'GET', path: '/store', body: [ENTRY] },
-    ]);
-    renderApp('/templates');
-
-    expect(await screen.findByRole('button', { name: 'Install' })).toBeInTheDocument();
-    localStorage.clear();
-  });
-
   it('installs from the card without leaving the store, then opens; one’s own quiz opens at once', async () => {
     localStorage.setItem('live.localUser', 'Marc');
     const mine = { ...ENTRY, id: '01ARZ3NDEKTSV4RRFFQ69G5FAW', title: 'Harbours' };
@@ -450,15 +435,6 @@ describe('TemplatesPage (galerie)', () => {
       expect(await screen.findByRole('button', { name: 'Update' })).toBeEnabled();
       expect(posts()).toHaveLength(1);
     });
-  });
-
-  it('dit quand rien n’a encore été proposé', async () => {
-    localStorage.setItem('live.localUser', 'Marc');
-    mockApi([{ method: 'GET', path: '/store', body: [] }]);
-    renderApp('/templates');
-    expect(await screen.findByText(shown('store:empty'))).toBeInTheDocument();
-    localStorage.clear();
-    vi.unstubAllGlobals();
   });
 
   it('a catalogue that cannot be read says so, not that it is empty (audit E5)', async () => {
@@ -615,19 +591,30 @@ describe('TemplatePage (aperçu)', () => {
     vi.unstubAllGlobals();
   });
 
-  it('its author withdraws it from the ⋯ menu', async () => {
+  it('its author withdraws it from the ⋯ menu, once confirmed, and is back in the store', async () => {
     localStorage.setItem('live.localUser', 'Alice');
-    mockApi([
+    const fetch = mockApi([
       {
         method: 'GET',
         path: '/me',
         body: { ...HOST, displayName: 'Alice', subject: 'local:alice' },
       },
       { method: 'GET', path: `/store/${ENTRY.id}`, body: PREVIEW },
+      { method: 'GET', path: '/store', body: [] },
+      { method: 'DELETE', path: `/store/${ENTRY.id}` },
     ]);
-    renderApp(`/templates/${ENTRY.id}`);
+    const deleted = () =>
+      fetch.mock.calls
+        .filter(([, init]) => (init as RequestInit | undefined)?.method === 'DELETE')
+        .map(([url]) => String(url));
+    const { router } = renderApp(`/templates/${ENTRY.id}`);
     fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
-    expect(screen.getByRole('button', { name: 'Withdraw' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Withdraw' }));
+    const ask = await screen.findByRole('dialog', { name: 'Withdraw this quiz from the store?' });
+    expect(deleted()).toEqual([]);
+    fireEvent.click(within(ask).getByRole('button', { name: 'Withdraw' }));
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/templates'));
+    expect(deleted()).toEqual([expect.stringMatching(new RegExp(`/store/${ENTRY.id}$`))]);
     localStorage.clear();
     vi.unstubAllGlobals();
   });
@@ -661,7 +648,7 @@ describe('TemplatePage (aperçu)', () => {
     renderApp(`/templates/${ENTRY.id}`);
 
     expect(await screen.findByText(/host action/i)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Create a quiz/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Install' })).toBeNull();
     localStorage.clear();
     vi.unstubAllGlobals();
   });

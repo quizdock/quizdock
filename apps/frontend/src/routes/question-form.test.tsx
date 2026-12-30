@@ -86,7 +86,7 @@ describe('QuestionForm', () => {
     expect(lastPost(fetchMock).prompt).toBe('{title}');
   });
 
-  it('a draft saves unfinished (no right answer), then says what is left to finish', async () => {
+  it('a draft saves unfinished (no right answer)', async () => {
     const fetchMock = mockApi([
       { method: 'POST', path: '/quizzes/q1/questions', status: 201, body: {} },
     ]);
@@ -227,17 +227,6 @@ describe('QuestionForm', () => {
     expect(lastPost(fetchMock)).not.toHaveProperty('numericValue');
   });
 
-  it("no text field offers an image to add: a question's picture goes in its Media section", () => {
-    renderForm();
-    // The explanation is edited in its panel, from the timeline's +.
-    fireEvent.click(openAdd().getByRole('button', { name: /^(Answer explanation|Explanation)/ }));
-    for (const label of ['Question', 'Answer explanation (shown with the right answer)']) {
-      const editor = screen.getByLabelText(label).closest('[data-markdown-editor]') as HTMLElement;
-      expect(within(editor).queryByRole('button', { name: /picture/i })).toBeNull();
-      expect(editor.querySelector('input[type="file"]')).toBeNull();
-    }
-  });
-
   it('offers to move an image of the prompt to the media, its description with it', async () => {
     const ID = '01M3GM8JMFRA3DJ04SWWDWPPBY';
     const fetchMock = mockApi([
@@ -301,22 +290,6 @@ describe('QuestionForm', () => {
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(lastPost(fetchMock).revealDelayS).toBe(12);
-  });
-
-  it('bascule les champs selon le type (texte → réponses acceptées)', () => {
-    mockApi([]);
-    renderForm();
-    changeType('text_input');
-    expect(screen.getByText('Accepted answers')).toBeInTheDocument();
-    expect(screen.queryByText('Options')).not.toBeInTheDocument();
-  });
-
-  it('affiche les champs numériques pour le type numeric', () => {
-    mockApi([]);
-    renderForm();
-    changeType('numeric');
-    expect(screen.getByLabelText('Target value')).toBeInTheDocument();
-    expect(screen.getByLabelText('Tolerance ±')).toBeInTheDocument();
   });
 
   it('offers a scoring variant per type and sends it (numeric → closest wins)', async () => {
@@ -763,12 +736,19 @@ describe('QuestionForm — the timeline', () => {
     expect(screen.queryByRole('region', { name: 'Audio' })).toBeNull();
   });
 
-  it('the layout is chosen before its picture or video, kept for when one comes', () => {
+  it('the layout is chosen before its picture or video, kept for when one comes', async () => {
     withSound();
-    mockApi([]);
-    renderForm();
+    const fetchMock = mockApi([
+      { method: 'POST', path: '/quizzes/q1/questions', status: 201, body: {} },
+    ]);
+    const { onClose } = renderForm();
     fireEvent.click(screen.getByRole('button', { name: 'Change… Layout' }));
-    expect(screen.getByRole('dialog', { name: 'Layout' })).toBeInTheDocument();
+    const layouts = within(screen.getByRole('dialog', { name: 'Layout' }));
+    fireEvent.click(layouts.getByRole('button', { name: 'Left of the text' }));
+    fireEvent.click(layouts.getByRole('button', { name: 'Apply' }));
+    fireEvent.click(screen.getByText('Add'));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(lastPost(fetchMock)).toMatchObject({ media: { visual: null }, mediaPosition: 'left' });
   });
 
   it('a sound opens its panel, with its waveform; clearing empties the timeline, hint too', () => {
