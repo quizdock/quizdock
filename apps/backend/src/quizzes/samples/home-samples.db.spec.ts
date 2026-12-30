@@ -9,6 +9,7 @@ import { QuizPortableService } from '../portable/quiz-portable.service';
 import { OF_A_HOST, SAMPLES_SUBJECT } from '../quiz-access';
 import { QuizzesService } from '../quizzes.service';
 import { HomeSamplesService } from './home-samples.service';
+import { samplesOwner } from './sample-quizzes.service';
 
 /** The shipped samples of the home page, on the test database, with two small samples. */
 describe('The samples to play alone on the home page (integration)', () => {
@@ -168,5 +169,11 @@ describe('The samples to play alone on the home page (integration)', () => {
     const search = await run('quizzes.search', { orphans: true, limit: 100 });
     expect(search).not.toContain(id);
     expect(search).not.toContain(owner);
+  });
+
+  it('one account for them, however many ask for it as a new installation starts', async () => {
+    await clean();
+    const owners = await Promise.all(Array.from({ length: 8 }, () => samplesOwner(prisma)));
+    expect(new Set(owners.map(({ id }) => id)).size).toBe(1);
   });
 });

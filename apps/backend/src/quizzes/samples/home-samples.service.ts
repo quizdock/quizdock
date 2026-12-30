@@ -13,7 +13,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../../redis/redis.service';
 import { QuizPortableService } from '../portable/quiz-portable.service';
 import { QuizzesService } from '../quizzes.service';
-import { SAMPLES_OWNER, zipOf } from './sample-quizzes.service';
+import { samplesOwner, zipOf } from './sample-quizzes.service';
 import { loadSamples } from './samples';
 
 /** What such a quiz is installed from (`Quiz.storeSource`): `sample:<folder>`. */
@@ -77,11 +77,7 @@ export class HomeSamplesService implements OnApplicationBootstrap, OnModuleDestr
   async sync(): Promise<void> {
     const samples = loadSamples();
     if (samples.length === 0) return;
-    const { id: ownerId } = await this.prisma.user.upsert({
-      where: { oidcSubject: SAMPLES_OWNER.oidcSubject },
-      create: { ...SAMPLES_OWNER, roles: [] },
-      update: {},
-    });
+    const { id: ownerId } = await samplesOwner(this.prisma);
     const rows = await this.prisma.quiz.findMany({
       where: { ownerId, storeSource: { startsWith: SOURCE } },
       select: { id: true, storeSource: true, storeVersion: true },
