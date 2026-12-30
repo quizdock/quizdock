@@ -40,7 +40,7 @@ import { PublishFromList } from './publish-from-list';
 import { QuizThumb, SelectionFan } from './selection-fan';
 import { type Quiz, settle, type Settled, type Version } from './selection-quizzes';
 
-type Pictured = Pick<SelectionDto, 'id' | 'coverMediaId' | 'preview'>;
+type Pictured = Pick<SelectionDto, 'id' | 'language' | 'coverMediaId' | 'preview'>;
 
 /** How long what went well stays said. */
 const SAID_MS = 6000;
@@ -57,6 +57,7 @@ export function SelectionPictureField({ selection }: { selection: Pictured }) {
   return (
     <div className="flex flex-wrap items-start gap-4">
       <SelectionFan
+        language={selection.language}
         coverMediaId={coverMediaId}
         preview={preview}
         className="w-40 shrink-0 rounded-md border"
@@ -123,7 +124,7 @@ export function PublishSelection({
   selection: SelectionDto;
   onClose: () => void;
 }) {
-  const { t, i18n } = useTranslation(['selections', 'common', 'editor']);
+  const { t } = useTranslation(['selections', 'common', 'editor']);
   const { id, name, coverMediaId } = selection;
   const client = useQueryClient();
   const report = useSelectionPublicationControllerReport(id);
@@ -177,10 +178,9 @@ export function PublishSelection({
         typeof url === 'string' && /^\/api\/v1\/(selections|store|quizzes)/.test(url),
     });
 
-  /** What a store is sent: the language it is written in, the versions chosen, its picture. */
+  /** What a store is sent: the versions chosen, its picture. */
   const formOf = async () => {
     const form = new FormData();
-    form.set('language', i18n.language);
     const fromStore = lines.filter(({ quiz, version }) => quiz.changed && version === 'store');
     if (fromStore.length > 0)
       form.set('fromStore', fromStore.map(({ quiz }) => quiz.quizId).join(','));

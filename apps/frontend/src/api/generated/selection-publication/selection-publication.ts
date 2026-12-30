@@ -260,7 +260,6 @@ export const getSelectionPublicationControllerHereUrl = (id: string,) => {
 export const selectionPublicationControllerHere = async (id: string,
     selectionExportDto: SelectionExportDto, options?: Parameters<typeof customFetch>[1]): Promise<selectionPublicationControllerHereResponse> => {
     const formData = new FormData();
-formData.append(`language`, selectionExportDto.language);
 if(selectionExportDto.fromStore !== undefined) {
  formData.append(`fromStore`, selectionExportDto.fromStore);
  }
@@ -345,7 +344,6 @@ export const getSelectionPublicationControllerExportUrl = (id: string,) => {
 export const selectionPublicationControllerExport = async (id: string,
     selectionExportDto: SelectionExportDto, options?: Parameters<typeof customFetch>[1]): Promise<selectionPublicationControllerExportResponse> => {
     const formData = new FormData();
-formData.append(`language`, selectionExportDto.language);
 if(selectionExportDto.fromStore !== undefined) {
  formData.append(`fromStore`, selectionExportDto.fromStore);
  }

@@ -96,6 +96,8 @@ describe('The selections of the store', () => {
       standing = [] as object[],
       update = 201,
       here = [] as object[],
+      selections = [tour] as object[],
+      entries = [ports, rivers, cheeses] as object[],
     } = {},
   ) => {
     const api = mockApi([
@@ -109,8 +111,8 @@ describe('The selections of the store', () => {
         path: '/community-store',
         body: {
           enabled: true,
-          entries: [ports, rivers, cheeses],
-          selections: [tour],
+          entries,
+          selections,
           unavailable: [],
         },
       },
@@ -175,6 +177,21 @@ describe('The selections of the store', () => {
     fireEvent.change(category, { target: { value: '' } });
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'ports' } });
     expect(cards()).toEqual(['Tour', 'Ports']);
+  });
+
+  it('are found in their own language, and in those of their quizzes', async () => {
+    const holding = { ...tour, language: 'mul' };
+    const unsaid = { ...cheeses, language: 'und' };
+    open('/templates', { selections: [holding], entries: [ports, rivers, unsaid] });
+    await screen.findByRole('link', { name: 'Tour' });
+    const language = screen.getByRole('combobox', { name: /Language/ });
+    expect(within(language).getByRole('option', { name: /Multilingual/ })).toBeInTheDocument();
+    expect(within(language).queryByRole('option', { name: /Not specified/ })).toBeNull();
+    // Cheeses does not say its own: it is in none of them left out.
+    fireEvent.change(language, { target: { value: 'mul' } });
+    expect(cards()).toEqual(['Tour', 'Cheeses']);
+    fireEvent.change(language, { target: { value: 'fr' } });
+    expect(cards()).toEqual(['Tour', 'Rivers', 'Cheeses']);
   });
 
   it('install the quizzes the host lacks, then themselves', async () => {

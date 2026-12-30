@@ -349,7 +349,7 @@ exported today stay valid there. The licence, the category
 | `namespace` | string or `null` | Reserved for a Store submission (`<username>/<slug>`); `null` on a local export. Ignored on import. |
 | `revision` | integer ≥ 0 | Publication counter of the quiz the bundle came from: **+1 every time it is published** on a local store. An import starts the copy back at 0 — it has never been shared itself. An integer, not semver. |
 | `updatedAt` | ISO 8601 UTC | When the quiz was last saved (the export moment, since the export itself stamps it). Informative: ignored on import. |
-| `language` | BCP 47 | A dedicated field, never a tag. Any language. Set in the quiz settings; a new quiz takes its host's; a bundle without one imports in the instance's language (`APP_LANG`). |
+| `language` | BCP 47 | A dedicated field, never a tag. Any language, `mul` for several, `und` when it is not said (a code that is none reads so). Set in the quiz settings; a new quiz takes its host's; a bundle without one imports in the instance's language (`APP_LANG`). |
 | `domain` | string or `null` | What the quiz is about, one code of a closed list: `general`, `geography`, `history`, `science`, `nature`, `mathematics`, `languages`, `literature`, `arts`, `music`, `screen`, `sport`, `food`, `technology`, `society`, `work`, `other`. Each reader shows it in its own language. A store asks for one of these; another value is read and kept, never refused, and shown as `other`. |
 | `audience` | string or `null` | Whom it is for: `everyone`, `children`, `teenagers`, `adults`. Written when set. Another value says nothing. |
 | `difficulty` | string or `null` | `easy`, `medium`, `hard`. Written when set. Another value says nothing. |

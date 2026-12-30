@@ -1,3 +1,4 @@
+import { LanguageLabel } from '@/components/language-label';
 import type { RoomSelectionPayload, RoomStandingsPayload } from '@quiz-dock/contracts';
 import { Link } from '@tanstack/react-router';
 import { BookmarkPlus, CircleCheck, Circle, ListChecks, ListPlus, Square } from 'lucide-react';
@@ -551,7 +552,9 @@ export function QuizPicker({
               ) : null}
               <span className="text-muted-foreground flex flex-wrap items-center gap-x-2 text-xs">
                 <span>{t('control.quizQuestions', { count: q.questionCount })}</span>
-                <span>· {q.language.toUpperCase()}</span>
+                <span className="empty:hidden">
+                  <LanguageLabel language={q.language} short before="· " />
+                </span>
                 <span>· {t('control.pickerUpdated', { date: date(q.updatedAt) })}</span>
                 {q.editable === false ? (
                   <span>· {t('control.pickerShared', { name: q.ownerName ?? '' })}</span>

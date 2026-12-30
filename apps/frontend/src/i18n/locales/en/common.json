@@ -54,6 +54,10 @@
     "banner": "Public demo — one host account shared by all visitors; everything is wiped every hour."
   },
   "chromiumOnly": "This page is built for Chrome, Edge or another Chromium browser. In this browser, uploading and playing videos and audio may not work well.",
+  "language": {
+    "several": "Multilingual",
+    "unspecified": "Not specified"
+  },
   "play": "Play",
   "pause": "Pause",
   "position": "Position in the audio",

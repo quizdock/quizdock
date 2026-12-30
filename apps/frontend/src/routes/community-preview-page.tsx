@@ -14,7 +14,7 @@ import {
 } from '../api/generated/community-store/community-store';
 import { apiErrorText, getAuthHeaders } from '../api/http';
 import { useRole } from '../auth/use-role';
-import { nativeName } from '../i18n/languages';
+import { LanguageLabel } from '@/components/language-label';
 import { communityPreviewRoute } from '../router';
 import type { CommunityPreviewDto } from '../api/generated/model';
 import { QuizStepsPreview } from './quiz-steps-preview';
@@ -134,7 +134,9 @@ function CommunityPreview({ entry }: { entry: CommunityPreviewDto }) {
           {from.label}
         </span>
         <StoreTermsLine quiz={entry} className="text-foreground" />
-        <span>{nativeName(entry.language)}</span>
+        <span className="empty:hidden">
+          <LanguageLabel language={entry.language} />
+        </span>
         <span>
           {from.repository ?? entry.author} · {t('licence', { name: entry.license })}
         </span>

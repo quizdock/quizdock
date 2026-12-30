@@ -12,6 +12,7 @@ export type SoloListingDtoSelectionsItem = {
   name: string;
   /** @nullable */
   description: string | null;
+  language: string;
   /** @nullable */
   coverMediaId: string | null;
   ownerName: string;

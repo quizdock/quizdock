@@ -27,6 +27,7 @@ describe('Installing a selection of the store (integration)', () => {
     id: 'forge.example/alice/selections/tour',
     name: 'Tour',
     description: 'Two ports.',
+    language: 'en',
     version: 'v1',
     revision: 1 as number | null,
     picture: true,
@@ -93,7 +94,12 @@ describe('Installing a selection of the store (integration)', () => {
     const { selectionId, missing } = await service.install(ownerId, 'key');
     expect(missing).toEqual(['f/b/gone']);
     const made = await read(selectionId);
-    expect(made).toMatchObject({ name: 'Tour', description: 'Two ports.', storeVersion: 'v1' });
+    expect(made).toMatchObject({
+      name: 'Tour',
+      description: 'Two ports.',
+      language: 'en',
+      storeVersion: 'v1',
+    });
     expect(made.items.map((i) => [i.quizId, i.mode, i.autoStart])).toEqual([
       [copies['f/a/ports'], 'auto', false],
       [copies['f/c/rivers'], 'manual', true],
@@ -172,6 +178,7 @@ describe('Installing a selection of the store (integration)', () => {
     const second = {
       ...first,
       name: 'Grand tour',
+      language: 'Any of them',
       version: 'v2',
       revision: 2,
       quizzes: [line('f/b/gone', 'auto'), line('f/a/ports')],
@@ -194,6 +201,7 @@ describe('Installing a selection of the store (integration)', () => {
       expect(await service.update(ownerId, 'key')).toEqual({ selectionId, missing: [] });
       const now = await read(selectionId);
       expect(now).toMatchObject({ name: 'Grand tour', storeVersion: 'v2', shared: true });
+      expect(now.language).toBe('und'); // no language of that name
       expect(now.items.map((i) => [i.quizId, i.mode])).toEqual([
         [gone, 'auto'],
         [copies['f/a/ports'], 'manual'],

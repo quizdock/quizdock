@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Selection } from '@prisma/client';
-import type { GameMode } from '@quiz-dock/contracts';
+import { commonLanguage, type GameMode } from '@quiz-dock/contracts';
 import { GameService } from '../game/game.service';
 import { readArchivedSnapshot } from '../game/snapshot-version';
 import { assertAssets, expectImage } from '../media/assert-assets';
@@ -17,6 +17,7 @@ import type {
 import {
   SELECTION_ITEMS_MAX,
   type SelectionLine,
+  languageOf,
   linesOf,
   visibleSelection,
 } from './selection-access';
@@ -73,6 +74,7 @@ export class SelectionsService {
     const row = await this.findOwned(userId, id);
     await assertAssets(this.prisma, userId, expectImage(dto.coverMediaId), [row.coverMediaId]);
     const items = dto.items ? await this.mergedItems(userId, row.id, dto.items) : null;
+    const language = dto.language && (await this.chosenLanguage(userId, row.id, dto.language));
     const updated = await this.prisma.$transaction(async (tx) => {
       if (items) {
         await tx.selectionItem.deleteMany({ where: { selectionId: row.id } });
@@ -87,6 +89,7 @@ export class SelectionsService {
           ...(dto.description !== undefined ? { description: dto.description || null } : {}),
           ...(dto.shared !== undefined ? { shared: dto.shared } : {}),
           ...(dto.soloListed !== undefined ? { soloListed: dto.soloListed } : {}),
+          ...(language !== undefined ? { language } : {}),
           ...(dto.coverMediaId !== undefined ? { coverMediaId: dto.coverMediaId } : {}),
           // Its list changed: the selection did too.
           ...(items ? { updatedAt: new Date() } : {}),
@@ -107,7 +110,10 @@ export class SelectionsService {
   async duplicate(userId: string, id: string): Promise<SelectionDetailDto> {
     const source = await this.findVisible(userId, id);
     const lines = await linesOf(this.prisma, source.id, userId);
-    return this.createWith(userId, source.name, source.description, lines, source.coverMediaId);
+    return this.createWith(userId, source.name, source.description, lines, {
+      coverMediaId: source.coverMediaId,
+      language: source.language,
+    });
   }
 
   /**
@@ -202,19 +208,25 @@ export class SelectionsService {
     return [...rooms.values()].sort((a, b) => b.startedAt.localeCompare(a.startedAt));
   }
 
+  /** The language its owner chose; its quizzes' own is no choice: it follows them (null). */
+  private async chosenLanguage(userId: string, id: string, wanted: string) {
+    const lines = await linesOf(this.prisma, id, userId);
+    return wanted === commonLanguage(lines.map((line) => line.language)) ? null : wanted;
+  }
+
   private async createWith(
     userId: string,
     name: string,
     description: string | null,
     items: Pick<SelectionLine, 'quizId' | 'mode' | 'autoStart'>[],
-    coverMediaId: string | null = null,
+    says: Partial<Pick<Selection, 'coverMediaId' | 'language'>> = {},
   ): Promise<SelectionDetailDto> {
     const row = await this.prisma.selection.create({
       data: {
         ownerId: userId,
         name,
         description,
-        coverMediaId,
+        ...says,
         items: {
           create: items.map(({ quizId, mode, autoStart }, orderIndex) => ({
             quizId,
@@ -353,6 +365,7 @@ export class SelectionsService {
       ownerId: row.ownerId,
       name: row.name,
       description: row.description,
+      language: languageOf(row, lines),
       shared: row.shared,
       soloListed: row.soloListed,
       editable,
@@ -362,7 +375,7 @@ export class SelectionsService {
       coverMediaId: row.coverMediaId,
       preview: lines
         .slice(0, PREVIEW_MAX)
-        .map((l) => ({ quizId: l.quizId, language: l.language, coverMediaId: l.coverMediaId })),
+        .map((l) => ({ quizId: l.quizId, coverMediaId: l.coverMediaId })),
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
     };

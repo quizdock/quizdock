@@ -20,7 +20,7 @@ export function Fan({
   quizzes,
   className,
 }: {
-  quizzes: { id: string; language: string; picture: ReactNode }[];
+  quizzes: { id: string; picture: ReactNode }[];
   className?: string;
 }) {
   return (
@@ -31,18 +31,17 @@ export function Fan({
         </span>
       ) : (
         quizzes.map((quiz, i) => (
-          <QuizPicture
+          <span
             key={quiz.id}
-            language={quiz.language}
             className={cn(
-              'absolute top-[22%] left-[22%] w-[56%] origin-[50%_250%] overflow-hidden rounded-sm border shadow-sm',
+              'absolute block top-[22%] left-[22%] w-[56%] origin-[50%_250%] overflow-hidden rounded-sm border shadow-sm',
               'motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out',
               // Alone, it stands in the middle; with others, they fan out behind it.
               quizzes.length === 1 ? PLACES[0] : PLACES[i],
             )}
           >
             {quiz.picture}
-          </QuizPicture>
+          </span>
         ))
       )}
     </span>
@@ -71,26 +70,33 @@ export function OwnPicture({ mediaId, className }: { mediaId: string; className?
 
 /** A selection's picture for a visitor, who reads no quiz: its own, else the covers of its first ones. */
 export function CoverFan({
+  language,
   coverMediaId = null,
   quizzes,
   className,
 }: {
+  language: string;
   coverMediaId?: string | null;
-  quizzes: { id: string; language: string; coverMediaId: string | null }[];
+  quizzes: { id: string; coverMediaId: string | null }[];
   className?: string;
 }) {
-  if (coverMediaId) return <OwnPicture mediaId={coverMediaId} className={className} />;
   return (
-    <Fan
-      className={className}
-      quizzes={quizzes.map(({ coverMediaId, ...quiz }) => ({
-        ...quiz,
-        picture: (
-          <span className="block aspect-video">
-            <Cover coverMediaId={coverMediaId} />
-          </span>
-        ),
-      }))}
-    />
+    <QuizPicture language={language} className={cn('overflow-hidden', className)}>
+      {coverMediaId ? (
+        <OwnPicture mediaId={coverMediaId} className="size-full" />
+      ) : (
+        <Fan
+          className="size-full"
+          quizzes={quizzes.map(({ id, coverMediaId }) => ({
+            id,
+            picture: (
+              <span className="block aspect-video">
+                <Cover coverMediaId={coverMediaId} />
+              </span>
+            ),
+          }))}
+        />
+      )}
+    </QuizPicture>
   );
 }

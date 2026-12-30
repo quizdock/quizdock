@@ -1,5 +1,5 @@
 import { type Prisma, QuizStatus } from '@prisma/client';
-import type { GameMode } from '@quiz-dock/contracts';
+import { commonLanguage, type GameMode } from '@quiz-dock/contracts';
 import type { PrismaService } from '../prisma/prisma.service';
 import { readableBy } from '../quizzes/quiz-access';
 
@@ -82,6 +82,12 @@ export async function linesOf(
     unplayable: unplayableReason(quiz),
   }));
 }
+
+/** The language a selection is in: the one its owner says, else its quizzes'. */
+export const languageOf = (
+  selection: { language: string | null },
+  quizzes: { language: string }[],
+): string => selection.language ?? commonLanguage(quizzes.map((quiz) => quiz.language));
 
 /** The next quiz of the queue: the first playable one the room has not played yet. */
 export function nextOf(lines: SelectionLine[], played: ReadonlySet<string>): SelectionLine | null {

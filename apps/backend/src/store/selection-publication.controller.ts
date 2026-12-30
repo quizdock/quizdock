@@ -33,8 +33,7 @@ import { PREVIEW_MAX_BYTES, SelectionPublicationService } from './selection-publ
 
 const Preview = () => FileUpload('preview', () => PREVIEW_MAX_BYTES, 'publication.preview');
 type File = { buffer: Buffer } | undefined;
-const said = ({ language, fromStore }: SelectionExportDto, preview: File) => ({
-  language,
+const said = ({ fromStore }: SelectionExportDto, preview: File) => ({
   fromStore: fromStore?.split(',') ?? [],
   preview: preview?.buffer,
 });

@@ -216,6 +216,28 @@ describe('SelectionsService (integration)', () => {
     );
   });
 
+  it('is in the language of its quizzes, until its owner says another', async () => {
+    const [fr, ca, de] = await Promise.all(
+      ['fr', 'fr-CA', 'de'].map((language) => quiz(ann, language, { language })),
+    );
+    const { id, language } = await service.create(ann, { name: 'Languages' });
+    expect(language).toBe('und');
+    const holding = async (...ids: string[]) =>
+      (await service.update(ann, id, { items: items(...ids) })).language;
+    expect(await holding(fr.id, ca.id)).toBe('fr');
+    expect(await holding(fr.id, de.id)).toBe('mul');
+
+    const say = async (said: string) =>
+      (await service.update(ann, id, { language: said })).language;
+    expect(await say('en')).toBe('en');
+    expect(await holding(de.id)).toBe('en');
+    expect((await service.duplicate(ann, id)).language).toBe('en');
+    // Their own language is no choice: it follows them again.
+    expect(await say('de')).toBe('de');
+    expect(await holding(fr.id)).toBe('fr');
+    expect((await service.list(ann)).find((s) => s.id === id)!.language).toBe('fr');
+  });
+
   it('takes a picture of its owner’s, and lets the former one go', async () => {
     const picture = (ownerId: string, kind: 'image' | 'audio' = 'image') =>
       prisma.mediaAsset.create({

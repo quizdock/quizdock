@@ -12,6 +12,7 @@ import {
   difficultyOf,
   fieldsOf,
   ownFieldsOf,
+  readLanguage,
   SLUG_MAX_LENGTH,
 } from '@quiz-dock/contracts';
 import { ZodError } from 'zod';
@@ -767,7 +768,7 @@ export function fromBundle(
   return {
     title: quiz.title,
     description: quiz.description ? mdIn(quiz.description, idFor) : null,
-    language: quiz.language ?? instanceLanguage(),
+    language: quiz.language ? readLanguage(quiz.language) : instanceLanguage(),
     feedbackEnabled: quiz.feedbackEnabled ?? true,
     mediaTailS: quiz.mediaTailS ?? MEDIA_TAIL_DEFAULT_S,
     coverMediaId: quiz.cover ? idFor(quiz.cover) : null,

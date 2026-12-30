@@ -1,3 +1,5 @@
+import { languageName } from '@/i18n/languages';
+import { LanguagePicker } from '@/components/language-picker';
 import {
   DndContext,
   type DragEndEvent,
@@ -185,7 +187,7 @@ function PresentButton({ selection, size }: { selection: SelectionDetailDto; siz
 }
 
 function SelectionEditor({ selection }: { selection: SelectionDetailDto }) {
-  const { t } = useTranslation(['selections', 'editor']);
+  const { t, i18n } = useTranslation(['selections', 'editor']);
   const queryClient = useQueryClient();
   const update = useSelectionsControllerUpdate();
   const [name, setName] = useState(selection.name);
@@ -336,6 +338,17 @@ function SelectionEditor({ selection }: { selection: SelectionDetailDto }) {
                   ].join(' ')}
                 />
               ) : null}
+            </Disclosure>
+            <Disclosure
+              flush
+              title={t('editor:settings.languageLabel')}
+              value={languageName(selection.language, i18n.language)}
+            >
+              <LanguagePicker
+                value={selection.language}
+                interfaceFollows={false}
+                onChange={(language) => save({ language })}
+              />
             </Disclosure>
             <Disclosure
               flush

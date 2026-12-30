@@ -1,7 +1,13 @@
 // The languages and namespaces, apart from `index.ts`: importing them does not
 // initialise i18next again.
 
-import { UI_LANGUAGES, type UiLanguage } from '@quiz-dock/contracts';
+import {
+  SEVERAL_LANGUAGES,
+  UI_LANGUAGES,
+  UNSPECIFIED_LANGUAGE,
+  type UiLanguage,
+} from '@quiz-dock/contracts';
+import i18next from 'i18next';
 import { appConfig } from '../config';
 
 /** The namespaces, one file each per language. */
@@ -41,8 +47,17 @@ const IN_PROGRESS =
 export const supportedLngs = [...UI_LANGUAGES, ...IN_PROGRESS] as readonly AppLang[];
 export type Namespace = (typeof namespaces)[number];
 
+/** What is said, in the interface's words, of a content in no single language; null of any other. */
+function noSingleLanguage(tag: string): string | null {
+  if (tag === SEVERAL_LANGUAGES) return i18next.t('common:language.several');
+  if (tag === UNSPECIFIED_LANGUAGE) return i18next.t('common:language.unspecified');
+  return null;
+}
+
 /** A language's name in the interface's language (`fr` → "French" in English), for a menu. */
 export function languageName(tag: string, interfaceLang: string): string {
+  const other = noSingleLanguage(tag);
+  if (other) return other;
   try {
     return new Intl.DisplayNames([interfaceLang], { type: 'language' }).of(tag) ?? tag;
   } catch {
@@ -73,6 +88,8 @@ const NATIVE: Partial<Record<string, string>> = { zh: '中文（简体）', 'zh-
  * own in a list one cannot read.
  */
 export function nativeName(tag: string): string {
+  const other = noSingleLanguage(tag);
+  if (other) return other;
   const own = NATIVE[tag] ?? languageName(tag, tag);
   // A quiz may be in any language: one Intl does not know is said by its tag.
   if (own === tag) return tag;

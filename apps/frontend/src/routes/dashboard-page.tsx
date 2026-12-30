@@ -1,3 +1,6 @@
+import { nativeName } from '../i18n/languages';
+import { UNSPECIFIED_LANGUAGE, isInLanguage } from '@quiz-dock/contracts';
+import { LanguageLabel } from '@/components/language-label';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import {
@@ -111,7 +114,13 @@ export function DashboardPage() {
   const [tags, setTags] = useSessionState<string[]>(`${FILTERS}.tags`, [], isStrings);
   const [page, setPage] = useState(1);
   const [view, setView] = useStoredView('quizdock.quizzes.view');
-  const languages = useMemo(() => [...new Set(quizzes.map((q) => q.language))].sort(), [quizzes]);
+  const languages = useMemo(
+    () =>
+      [...new Set(quizzes.map((q) => q.language))]
+        .filter((tag) => tag !== UNSPECIFIED_LANGUAGE)
+        .sort(),
+    [quizzes],
+  );
   const others = useMemo(
     () =>
       [
@@ -140,7 +149,7 @@ export function DashboardPage() {
     const kept = quizzes.filter(
       (q) =>
         (statuses.length === 0 || statuses.includes(q.status)) &&
-        (!language || q.language === language) &&
+        (!language || isInLanguage(q.language, language)) &&
         (!owner || ownerKey(q) === owner) &&
         tags.every((tag) => q.tags.includes(tag)) &&
         (!needle || fold(`${q.title} ${q.description ?? ''}`).includes(needle)),
@@ -429,7 +438,7 @@ export function DashboardPage() {
                   <option value="">{t('languageAll')}</option>
                   {languages.map((l) => (
                     <option key={l} value={l}>
-                      {l.toUpperCase()}
+                      {nativeName(l)}
                     </option>
                   ))}
                 </Select>
@@ -763,7 +772,11 @@ function QuizFacts({
           · {t('duration', { n: Math.max(1, Math.round(quiz.durationS / 60)) })}
         </span>
       ) : null}
-      {pictured ? null : <span className="sm:hidden">· {quiz.language.toUpperCase()}</span>}
+      {pictured ? null : (
+        <span className="empty:hidden sm:hidden">
+          <LanguageLabel language={quiz.language} short before="· " />
+        </span>
+      )}
       <span>· {t('updatedOn', { date: date(quiz.updatedAt) })}</span>
       {quiz.ownerName ? <span>· {t('ownedBy', { name: quiz.ownerName })}</span> : null}
       {keptNothing ? <span>· {t('resultsNotKept')}</span> : null}

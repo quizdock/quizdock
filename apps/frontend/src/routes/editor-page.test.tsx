@@ -342,13 +342,13 @@ describe('EditorPage', () => {
     expect(screen.getByText(/does not speak this language \(Breton\)/)).toBeInTheDocument();
     fireEvent.focus(field);
     const shownLanguages = () => within(screen.getByRole('listbox')).getAllByRole('option');
-    // The quiz's, the host's, those of their quizzes, then every other.
+    // Several and none, the quiz's, the host's, those of their quizzes, then every other.
     await waitFor(() =>
       expect(
         shownLanguages()
-          .slice(0, 3)
+          .slice(0, 5)
           .map((o) => o.textContent),
-      ).toEqual(['BrezhonegBreton', 'English', 'Occitan']),
+      ).toEqual(['Multilingual', 'Not specified', 'BrezhonegBreton', 'English', 'Occitan']),
     );
     const type = (text: string) => {
       fireEvent.change(field, { target: { value: text } });

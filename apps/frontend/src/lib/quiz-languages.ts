@@ -1,9 +1,9 @@
-import { isLanguage } from '@quiz-dock/contracts';
+import { SEVERAL_LANGUAGES, UNSPECIFIED_LANGUAGE } from '@quiz-dock/contracts';
 import type { ComboboxOption } from '@/components/ui/combobox';
 import { languageName, nativeName } from '../i18n/languages';
 
 /**
- * The languages a quiz may be offered in: ISO 639-1, the regional ones people ask for, and
+ * The languages a quiz or a selection may be offered in: ISO 639-1, the regional ones people ask for, and
  * some without a two-letter code. Not a limit: any other is taken by its code.
  */
 const CODES = (
@@ -24,9 +24,9 @@ export function languageOption(code: string, uiLanguage: string): ComboboxOption
   return { value: code, label: own, hint: same ? undefined : name, keywords: `${name} ${code}` };
 }
 
-/** Every language offered, those `first` at the top, then by the reader's names for them. */
+/** Every language offered: several and none said, those `first`, then by the reader's names for them. */
 export function languageOptions(first: string[], uiLanguage: string): ComboboxOption[] {
-  const top = [...new Set(first)];
+  const top = [...new Set([SEVERAL_LANGUAGES, UNSPECIFIED_LANGUAGE, ...first])];
   // One this browser has no name for is found by its code, not listed as one.
   const named = (code: string) =>
     languageName(code, uiLanguage) !== code || nativeName(code) !== code;
@@ -34,14 +34,4 @@ export function languageOptions(first: string[], uiLanguage: string): ComboboxOp
     languageName(a, uiLanguage).localeCompare(languageName(b, uiLanguage), uiLanguage),
   );
   return [...top, ...rest].map((code) => languageOption(code, uiLanguage));
-}
-
-/** A code typed in the picker, for a language it does not list; null when it is not one. */
-export function typedLanguage(text: string): string | null {
-  try {
-    const [code] = Intl.getCanonicalLocales(text.trim());
-    return code && isLanguage(code) ? code : null;
-  } catch {
-    return null;
-  }
 }

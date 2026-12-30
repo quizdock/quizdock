@@ -29,7 +29,7 @@ import {
 import { apiErrorText } from '../api/http';
 import { useRole } from '../auth/use-role';
 import { getDemo } from '../config';
-import { nativeName } from '../i18n/languages';
+import { LanguageLabel } from '@/components/language-label';
 import { storeSelectionRoute } from '../router';
 import { originOf } from './community-origin';
 import { OriginLabel } from './store-card';
@@ -169,6 +169,7 @@ function Selection({ selection }: { selection: StoreSelection }) {
             </span>
             <span>
               <SelectionFacts selection={selection} />
+              <LanguageLabel language={entry.language} before=" · " />
             </span>
             {here && selection.date ? (
               <span>
@@ -376,8 +377,8 @@ function Line({ place, line: { source, item, state } }: { place: number; line: S
         )}
         {item ? (
           <span className="text-muted-foreground text-sm">
-            {t('questionCount', { count: item.entry.questionCount })} ·{' '}
-            {nativeName(item.entry.language)}
+            {t('questionCount', { count: item.entry.questionCount })}
+            <LanguageLabel language={item.entry.language} before=" · " />
           </span>
         ) : null}
       </span>

@@ -1,4 +1,4 @@
-import { baseLanguage } from '@quiz-dock/contracts';
+import { baseLanguage, canonicalLanguage, oneLanguage } from '@quiz-dock/contracts';
 import { contentLang } from '../i18n/content-language';
 
 /**
@@ -40,7 +40,7 @@ const KNOWN = new Set(
 
 /** `fra` → `fr`, `cmn` → `zh`: as a quiz says its language. */
 function canonical(code: string): string {
-  return Intl.getCanonicalLocales(code)[0];
+  return canonicalLanguage(code) ?? code;
 }
 
 const DENSE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
@@ -63,6 +63,8 @@ function piecesOf(text: string): string[] {
 }
 
 export async function checkLanguage(text: string, chosen: string): Promise<LanguageCheck> {
+  // In several languages, or not said: there is nothing to compare with.
+  if (!oneLanguage(chosen)) return { state: 'same' };
   const wanted = canonical(baseLanguage(chosen));
   if (weigh(text) < MIN_LETTERS || !KNOWN.has(wanted)) return { state: 'unsure' };
   const { francAll } = await import('franc-min');
