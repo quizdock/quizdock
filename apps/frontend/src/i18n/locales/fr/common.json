@@ -70,5 +70,9 @@
   "whatsNew": {
     "title": "Nouveautés de la version {{version}}",
     "notes": "Notes de version"
+  },
+  "language": {
+    "several": "Multilingue",
+    "unspecified": "Non précisée"
   }
 }
