@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createSession } from '../game/game-client';
 import { mockApi, renderApp, setMarkdownField } from '../test/harness';
 import { shown } from '../test/shown';
 
@@ -119,6 +120,7 @@ describe('EditorPage', () => {
   });
   beforeEach(() => localStorage.setItem('live.localUser', 'Marc'));
   afterEach(() => {
+    vi.useRealTimers();
     localStorage.clear();
     vi.unstubAllGlobals();
   });
@@ -217,6 +219,9 @@ describe('EditorPage', () => {
   });
 
   it('has one main action, what the status calls for next: never Present waiting on a draft', async () => {
+    // Held: the clicks are as close or as far apart as said below, however slow the page.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.mocked(createSession).mockClear();
     const read = { method: 'GET', path: '/quizzes/q1', body: detail() };
     mockApi([
       read,
@@ -238,9 +243,13 @@ describe('EditorPage', () => {
     const present = await screen.findByRole('button', { name: PRESENT() });
     expect(present).toBeEnabled();
     expect(screen.queryByRole('button', { name: MARK_READY() })).toBeNull();
-    // The end of a double click on Publish opens no lobby.
+    // The end of a double click on Publish opens no lobby; a click made after it does.
     fireEvent.click(present);
-    expect(router.state.location.pathname).toBe('/quizzes/q1');
+    expect(createSession).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1000);
+    fireEvent.click(present);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/session/482913/console'));
+    expect(createSession).toHaveBeenCalledTimes(1);
   });
 
   it('an archived quiz is restored from the same place', async () => {

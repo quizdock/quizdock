@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { appConfig } from '../../config';
 import { mockApi } from '../../test/harness';
+import { useReadOperation } from './admin-api';
 import { UpdateNotice } from './update-notice';
 
 const status = (over: Record<string, unknown> = {}) => ({
@@ -28,6 +29,12 @@ const status = (over: Record<string, unknown> = {}) => ({
   },
 });
 
+/** Shows once the notice has its answer, whatever it makes of it. */
+function Checked() {
+  const answer = useReadOperation('version.check').data?.data;
+  return answer ? <p>checked on {answer.current}</p> : null;
+}
+
 function show(body: unknown) {
   mockApi([{ method: 'POST', path: '/admin/operations/version.check', body }]);
   render(
@@ -35,7 +42,7 @@ function show(body: unknown) {
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
       <UpdateNotice />
-      <p>page</p>
+      <Checked />
     </QueryClientProvider>,
   );
 }
@@ -70,13 +77,13 @@ describe('UpdateNotice', () => {
     expect(screen.queryByRole('link', { name: 'Installed another way?' })).not.toBeInTheDocument();
   });
 
-  it("shows the release's announcement as plain text, and nothing when it has none", async () => {
+  it('leaves no empty line for a release without an announcement', async () => {
     show(status());
     await screen.findByText('QuizDock 0.13.0 is available.');
-    expect(screen.queryByText(/redesigned/)).not.toBeInTheDocument();
+    expect(document.querySelector('p:empty')).toBeNull();
   });
 
-  it('shows the announcement the release carries', async () => {
+  it('shows the announcement the release carries, as plain text', async () => {
     const base = status().result.data;
     show(status({ latest: { ...base.latest, announcement: 'The **editor** is redesigned.' } }));
     expect(await screen.findByText('The **editor** is redesigned.')).toBeInTheDocument();
@@ -95,7 +102,7 @@ describe('UpdateNotice', () => {
 
   it('says nothing when the instance is up to date', async () => {
     show(status({ updateAvailable: false, current: '0.13.0' }));
-    await screen.findByText('page');
+    await screen.findByText('checked on 0.13.0');
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 });

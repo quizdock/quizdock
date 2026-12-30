@@ -180,6 +180,8 @@ describe('AuthProvider (mode oidc)', () => {
 
 describe('OIDC session lifecycle', () => {
   afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
     configureAuth('none');
   });
@@ -214,8 +216,13 @@ describe('OIDC session lifecycle', () => {
     await waitFor(() => expect(assign).toHaveBeenCalledWith('/quizzes/q1'));
   });
 
-  it('keeps the session alive while signed in, hidden tab or not', async () => {
+  it.each([
+    ['shown', false],
+    ['hidden', true],
+  ] as const)('keeps the session alive while signed in, in a tab %s', async (state, hidden) => {
     vi.useFakeTimers();
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(hidden);
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(hidden ? 'hidden' : 'visible');
     const fetchMock = authBackend({ '/api/v1/me': [200, { displayName: 'Marie' }] });
     configureAuth('oidc', true);
     bindOidcSession();
@@ -225,7 +232,6 @@ describe('OIDC session lifecycle', () => {
     fetchMock.mockClear();
     await vi.advanceTimersByTimeAsync(4 * 60_000);
     expect(fetchMock).not.toHaveBeenCalled();
-    vi.useRealTimers();
   });
 
   it('forgets the tokens an earlier version kept in the browser', () => {
