@@ -19,6 +19,7 @@
  * the folder (self-test on a scratch copy).
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -66,17 +67,9 @@ if (!locales.includes(REFERENCE)) {
   console.error(`Reference locale "${REFERENCE}" not found in ${localesDir}`);
   process.exit(2);
 }
-/** The languages the app ships, read from `RELEASED` in languages.ts. */
-const shipped = new Set(
-  [
-    ...readFileSync(
-      resolve(dirname(fileURLToPath(import.meta.url)), '../src/i18n/languages.ts'),
-      'utf8',
-    )
-      .match(/const RELEASED = \[([^\]]*)\]/)[1]
-      .matchAll(/'([^']+)'/g),
-  ].map((m) => m[1]),
-);
+/** The languages the app ships; a folder of another is still being translated. */
+const { UI_LANGUAGES } = createRequire(import.meta.url)('@quiz-dock/contracts');
+const shipped = new Set(UI_LANGUAGES);
 const data = Object.fromEntries(locales.map((l) => [l, loadLocale(l)]));
 const reference = data[REFERENCE];
 
