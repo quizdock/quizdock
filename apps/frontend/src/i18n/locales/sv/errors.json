@@ -16,13 +16,14 @@
     "not_found": "Quizet hittades inte.",
     "not_ready": "Quizet måste vara ”klart” för att kunna spelas (RG-02).",
     "empty": "Quizet har inga frågor.",
-    "requires_question": "Lägg till minst en fråga för att publicera quizet.",
+    "requires_question": "Lägg till minst en fråga innan du markerar quizet som klart.",
     "transition_forbidden": "Otillåten tillståndsövergång: {{from}} → {{target}}.",
     "in_use": "Quizet spelas i en lobby. Stäng lobbyn först.",
     "item_not_in_quiz": "Objektet tillhör inte längre det här quizet. Läs in sidan på nytt.",
     "reorder_incomplete": "Några objekt saknas i den skickade ordningen. Läs in sidan på nytt och försök igen.",
-    "incomplete_one": "Ett steg är ofärdigt. Slutför det för att publicera quizet.",
-    "incomplete_other": "{{count}} steg är ofärdiga. Slutför dem för att publicera quizet."
+    "incomplete_one": "1 steg är ofärdigt. Slutför det innan du markerar quizet som klart.",
+    "incomplete_other": "{{count}} steg är ofärdiga. Slutför dem innan du markerar quizet som klart.",
+    "too_many_tags": "Högst {{max}} taggar."
   },
   "session": {
     "not_found": "Lobbyn hittades inte eller är stängd.",
@@ -83,7 +84,7 @@
     "in_use": "Mediet används fortfarande av ett quiz eller en session. Ta bort det därifrån först.",
     "playing": "En lobby spelar upp mediet just nu. Försök igen när lobbyn stängts.",
     "not_adopted_yet": "Filen flyttas till delad lagring. Försök igen om en stund.",
-    "embed_bounds": "Frågans medier har ogiltiga start- och sluttider."
+    "embed_bounds": "Videons start- och sluttider stämmer inte. Sluttiden måste vara efter starttiden."
   },
   "restore_points": {
     "not_found": "Återställningspunkten finns inte längre på servern.",
@@ -136,7 +137,7 @@
       "not_allowed": "Den här frågetypen har inte det här fältet.",
       "invalid": "Värdet ligger utanför intervallet eller har fel typ."
     },
-    "incomplete_in_ready_quiz": "Quizet är publicerat. Flytta tillbaka det till utkast för att spara en ofärdig fråga.",
+    "incomplete_in_ready_quiz": "Quizet är klart. Flytta tillbaka det till utkast för att spara en ofärdig fråga.",
     "multi_select": {
       "not_allowed": "Flera rätta bilder gäller bara bildval."
     },
@@ -192,27 +193,31 @@
     "too_many_attempts": "För många felaktiga lösenfraser. Försök igen om 15 minuter."
   },
   "store": {
-    "demo_disabled": "Quiz kan inte erbjudas i butiken i demoversionen.",
-    "not_ready": "Bara quiz som markerats som ”klart” kan erbjudas i butiken.",
-    "license_required": "Ange en licens innan du erbjuder quizet i butiken. Ett quiz där är avsett att återanvändas och villkoren behöver följa med.",
-    "entry_not_found": "Det här quizet finns inte längre i butiken.",
-    "not_yours": "Bara författaren eller en administratör kan dra tillbaka ett quiz från butiken.",
-    "invalid_id": "Ogiltigt ID för butiksposten.",
-    "index_unreadable": "Butiksindexet kan inte läsas. Kontakta administratören."
+    "demo_disabled": "Quiz kan inte publiceras i demoversionens quizbibliotek.",
+    "not_ready": "Bara quiz som markerats som ”klart” kan publiceras i quizbiblioteket.",
+    "license_required": "Ange en licens innan du publicerar quizet i quizbiblioteket. Quiz där är avsedda att återanvändas, så villkoren behöver följa med.",
+    "entry_not_found": "Det här quizet finns inte längre i quizbiblioteket.",
+    "not_yours": "Bara författaren eller en administratör kan dra tillbaka ett quiz från quizbiblioteket.",
+    "invalid_id": "Ogiltig identifierare för posten i quizbiblioteket.",
+    "index_unreadable": "Quizbibliotekets index kan inte läsas. Kontakta administratören.",
+    "details_required": "Välj kategori, målgrupp och svårighetsgrad innan du publicerar i quizbiblioteket."
   },
   "publication": {
     "slug_invalid": "Kortnamnet får bara innehålla små bokstäver, siffror och bindestreck.",
-    "not_ready": "Bara ett färdigt quiz kan exporteras för publicering.",
-    "license": "Välj en licens (CC0, CC BY eller CC BY-SA) före export för publicering.",
+    "not_ready": "Bara quiz som markerats som ”klart” kan publiceras i quizbiblioteket.",
+    "license": "Välj en licens (CC0, CC BY eller CC BY-SA) innan du publicerar i quizbiblioteket.",
     "language": "Quizets språk är ogiltigt.",
-    "too_large": "Quizet är för stort för gemenskapsbutiken."
+    "too_large": "Quizet är för stort för gemenskapens quizbibliotek.",
+    "domain": "Välj en kategori innan du publicerar i quizbiblioteket.",
+    "audience": "Ange vem quizet är till för innan du publicerar i quizbiblioteket.",
+    "difficulty": "Ange quizets svårighetsgrad innan du publicerar i quizbiblioteket."
   },
   "slide": {
     "two_sounds": "En presentationsbild spelar ett ljud i taget. Stäng av videons ljud eller ta bort dess ljudspår.",
     "background_conflict": "En bakgrund är en bild eller en övertoning, inte båda.",
     "empty": "Presentationsbilden visar inget. Lägg till en rubrik, text, en bild, en bakgrund eller en video.",
     "not_found": "Presentationsbilden finns inte längre. Den har tagits bort under tiden.",
-    "incomplete_in_ready_quiz": "Quizet är publicerat. Flytta tillbaka det till utkast för att spara en tom presentationsbild.",
+    "incomplete_in_ready_quiz": "Quizet är klart. Flytta tillbaka det till utkast för att spara en tom presentationsbild.",
     "two_visuals": "En presentationsbild visar en bild eller en video, inte båda.",
     "layout_unknown": "Den här layouten för presentationsbilder finns inte.",
     "layout_with_blocks": "En presentationsbild med en layout kan inte också ha egna block.",
@@ -233,9 +238,9 @@
     "rate_limit": "För många anslutningsbegäranden. Försök igen om en minut."
   },
   "community": {
-    "disabled": "Gemenskapsbutiken är inaktiverad.",
+    "disabled": "Gemenskapens quizbibliotek är inaktiverat.",
     "download_failed": "Quizet kunde inte hämtas eller verifieras.",
-    "busy": "Gemenskapsbutiken är upptagen. Försök igen om en stund."
+    "busy": "Gemenskapens quizbibliotek är upptaget. Försök igen om en stund."
   },
   "admin": {
     "unknown_operation": "Okänd administrativ åtgärd.",

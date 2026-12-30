@@ -22,14 +22,15 @@
   "update": {
     "available": "QuizDock {{version}} är tillgänglig.",
     "running": "Installerad: {{current}} · publicerad {{date}}.",
-    "command": "På servern, i QuizDocks mapp:",
+    "command": "Med skriptet quizdock, på servern, i dess mapp:",
     "does": "Den säkerhetskopierar, uppdaterar avbildningen, kör migreringarna och kontrollerar sedan att allt fungerar.",
     "copy": "Kopiera",
     "copied": "Kopierat",
     "changes": "Nyheter",
     "upgrading": "Före uppgradering",
     "github": "Visa på GitHub",
-    "hide": "Dölj till nästa version"
+    "hide": "Dölj till nästa version",
+    "otherWays": "Installerat på annat sätt?"
   },
   "settings": {
     "search": "Sök efter en inställning",
@@ -116,7 +117,7 @@
   },
   "value": {
     "empty": "—",
-    "set": "Ange",
+    "set": "Angivet",
     "notSet": "Inte angivet",
     "on": "På",
     "off": "Av"
@@ -133,7 +134,7 @@
     "rules": "Hör ihop med",
     "doc": "I dokumentationen",
     "history": "Senaste ändringar",
-    "noHistory": "Ändras aldrig via administrationen."
+    "noHistory": "Har aldrig ändrats via administrationen."
   },
   "outside": {
     "title": "Utanför programmet",
@@ -173,13 +174,13 @@
     "TRUST_PROXY": "Betrodda proxyservrar",
     "APP_PUBLIC_URL": "Offentlig adress",
     "HOST_LAN_IPS": "Lokala nätverksadresser",
-    "QUIZ_STORE_URL": "Gemenskapsbutiker",
+    "QUIZ_STORE_URL": "Gemenskapens quizbibliotek",
     "QUIZ_STORE_HOSTS": "Värdar som tillåts för hämtningar",
     "UPDATE_CHECK": "Sök efter nya versioner",
     "DATABASE_URL": "Databas",
     "REDIS_URL": "Redis",
-    "MEDIA_DIR": "Mediamapp",
-    "STORE_DIR": "Butiksmapp",
+    "MEDIA_DIR": "Mediemapp",
+    "STORE_DIR": "Mapp för quizbiblioteket",
     "SAMPLES_DIR": "Mapp för exempelquiz",
     "CLIENT_DIR": "Mapp för webbappen",
     "MEDIA_MAX_BYTES": "Största bild",
@@ -189,7 +190,7 @@
     "PUBLICATION_MAX_MB": "Största quiz för publicering",
     "MEDIA_LIBRARY_LINKS": "Kostnadsfria mediebibliotek",
     "GAME_READ_DELAY_MS": "Lästid före tidtagningen",
-    "GAME_ALL_ANSWERED_DELAY_MS": "Pausa när alla har svarat",
+    "GAME_ALL_ANSWERED_DELAY_MS": "Paus när alla har svarat",
     "GAME_AUTO_ADVANCE_MS": "Autoläge: tid per steg",
     "GAME_MEDIA_WAIT_S": "Vänta på ljud och videor",
     "LIVE_MOTION": "Övergångar på spelskärmarna",
@@ -304,7 +305,7 @@
   },
   "columns": {
     "name": "Namn",
-    "subject": "Ämne",
+    "subject": "Kontoidentifierare",
     "email": "E-post",
     "roles": "Roller",
     "granted": "Beviljad",
@@ -361,22 +362,22 @@
     "demo_read_only": "Offentlig demo: endast läsning."
   },
   "store": {
-    "title": "Gemenskapsbutik",
+    "title": "Gemenskapens quizbibliotek",
     "intro": "Värdar hämtar quiz som andra författare publicerar.",
-    "official": "Den officiella butiken",
-    "others": "Andra butiker",
+    "official": "Det officiella quizbiblioteket",
+    "others": "Andra quizbibliotek",
     "othersMax_one": "(upp till {{count}})",
     "othersMax_other": "(upp till {{count}})",
-    "otherLabel": "Adress till en annan butik",
+    "otherLabel": "Adress till ett annat quizbibliotek",
     "add": "Lägg till",
     "remove": "Ta bort {{url}}",
-    "noteOn": "Servern läser dessa butiker och hämtar ett quiz först när en värd väljer det. Serverns adress visas för butikerna. Inga användardata skickas. Värdarna ser det när sidan laddas nästa gång.",
-    "noteOff": "Av: inga förfrågningar skickas till någon butik.",
+    "noteOn": "Servern läser dessa quizbibliotek och hämtar ett quiz först när en värd väljer det. Serverns adress visas för quizbiblioteken. Inga användardata skickas. Värdarna ser det när sidan laddas nästa gång.",
+    "noteOff": "Av: inga förfrågningar skickas till något quizbibliotek.",
     "scopeHelp": "För att ändra det här anger du ADMIN_WEB_SCOPE=write i serverns .env och startar sedan om.",
-    "confirmTitle": "Ändra gemenskapsbutiken?",
-    "confirmOn_one": "Servern kommer att läsa denna butik från och med nu.",
-    "confirmOn_other": "Servern kommer att läsa dessa {{count}} butiker från och med nu.",
-    "confirmOff": "Servern slutar läsa alla butiker. Kopior som värdarna redan hämtat förblir deras."
+    "confirmTitle": "Ändra gemenskapens quizbibliotek?",
+    "confirmOn_one": "Servern kommer att läsa det här quizbiblioteket från och med nu.",
+    "confirmOn_other": "Servern kommer att läsa dessa {{count}} quizbibliotek från och med nu.",
+    "confirmOff": "Servern slutar läsa alla quizbibliotek. Kopior som värdarna redan hämtat förblir deras."
   },
   "quizzes": {
     "search": "Sök efter ett quiz",
@@ -669,7 +670,7 @@
       "admins_other": "{{count}} administratörer",
       "drafts_one": "{{count}} utkast",
       "drafts_other": "{{count}} utkast",
-      "archived_one": "{{count}} arkiverade",
+      "archived_one": "{{count}} arkiverat",
       "archived_other": "{{count}} arkiverade"
     },
     "history": {
@@ -737,11 +738,11 @@
     "again": "Kontrollera igen",
     "migrations": {
       "title": "Databasmigreringar",
-      "applied_one": "{{count}} tillämpade",
+      "applied_one": "{{count}} tillämpad",
       "applied_other": "{{count}} tillämpade",
       "pending_one": "{{count}} väntande",
       "pending_other": "{{count}} väntande",
-      "failed_one": "{{count}} misslyckade",
+      "failed_one": "{{count}} misslyckad",
       "failed_other": "{{count}} misslyckade",
       "list": "Tillämpade migreringar, nyaste först"
     },
@@ -777,7 +778,7 @@
     },
     "unset": "{{key}} är inte angivet.",
     "postgres_ok": "PostgreSQL kan nås",
-    "postgres_superuser": "QuizDock ansluter som superanvändare i PostgreSQL. Kör ./quizdock db:roles på servern för att ge det en egen roll. Säkerhetskopiera först.",
+    "postgres_superuser": "QuizDock ansluter som superanvändare i PostgreSQL. På servern ger ./quizdock db:roles det en egen roll och tar först en säkerhetskopia.",
     "migrations_applied_one": "{{count}} migrering tillämpad",
     "migrations_applied_other": "{{count}} migreringar tillämpade",
     "migrations_pending_one": "{{count}} migrering väntar: kör migreringssteget.",
@@ -855,7 +856,7 @@
     "opacity": "Opacitet",
     "accessibility": "Tillgänglighet",
     "accessible": "Tillgängligt",
-    "accessibilityHint": "Mäts utifrån färgerna utan att anges separat. Bara ett tillgängligt utseende uppfyller kraven.",
+    "accessibilityHint": "Bedöms utifrån färgerna, inte genom en egen försäkran. Bara ett tillgängligt utseende märks som tillgängligt.",
     "checksMet": "{{met}} av {{total}} kontroller godkända",
     "check": {
       "button_text_contrast": "Den vita texten på huvudknapparna når 4,5:1",
@@ -885,9 +886,9 @@
   },
   "restore": {
     "title": "Återställningspunkter",
-    "kept_one": "{{count}} sparade · QUIZDOCK_RESTORE_POINTS",
+    "kept_one": "{{count}} sparad · QUIZDOCK_RESTORE_POINTS",
     "kept_other": "{{count}} sparade · QUIZDOCK_RESTORE_POINTS",
-    "intro": "Varje uppgradering som byter utgåva sparar databasen, medierna och butiken som de var. Filer som är oförändrade mellan punkter lagras en gång.",
+    "intro": "Varje uppgradering som byter utgåva sparar databasen, medierna och quizbiblioteket som de var. Filer som är oförändrade mellan punkter lagras en gång.",
     "standalone": "För att gå tillbaka till en tidigare utgåva: avbildningen med en enda container sparar inga återställningspunkter. `./quizdock restore` återställer en säkerhetskopia.",
     "off": "För att gå tillbaka till en tidigare utgåva: inga återställningspunkter sparas. Ange QUIZDOCK_RESTORE_POINTS=2 i .env så sparas de vid kommande uppgraderingar.",
     "noneYet": "Ingen återställningspunkt ännu: nästa uppgradering som byter utgåva sparar en.",
@@ -907,12 +908,12 @@
       "sessions_other": "{{count}} sessioner genomförda",
       "accounts_one": "{{count}} konto skapat",
       "accounts_other": "{{count}} konton skapade",
-      "media_one": "{{count}} medier uppladdade",
+      "media_one": "{{count}} medium uppladdat",
       "media_other": "{{count}} medier uppladdade"
     },
     "approximate": "Ungefärliga antal: borttagningar och vissa ändringar räknas inte.",
     "onServer": "Återgången görs på servern i mappen där QuizDock installerades:",
-    "what": "Först skapas en säkerhetskopia, sedan stoppas QuizDock. Databasen, medierna och butiken från punkten återställs och {{release}} startas igen. Administrationen startar inget.",
+    "what": "Först skapas en säkerhetskopia, sedan stoppas QuizDock. Databasen, medierna och quizbiblioteket från punkten återställs och {{release}} startas igen. Administrationen startar inget.",
     "copy": "Kopiera",
     "col": {
       "release": "Går tillbaka till",

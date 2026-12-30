@@ -19,7 +19,7 @@
   "deleteSelection": "Radera urvalet",
   "quizCount_one": "{{count}} quiz",
   "quizCount_other": "{{count}} quiz",
-  "playableCount_one": "{{count}} spelbara",
+  "playableCount_one": "{{count}} spelbart",
   "playableCount_other": "{{count}} spelbara",
   "sharedMark": "Delat",
   "createFrom": "Skapa ett urval\nfrån det här",
@@ -62,5 +62,5 @@
   "participants_one": "{{count}} deltagare",
   "participants_other": "{{count}} deltagare",
   "successRate": "{{rate}} rätt",
-  "readOnlyNotice": "{{owner}}s urval: du kan presentera det eller skapa ett eget från det, men inte ändra det."
+  "readOnlyNotice": "Urval av {{owner}}: du kan presentera det eller skapa ett eget från det, men inte ändra det."
 }

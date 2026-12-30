@@ -63,7 +63,7 @@
   "seeAllSessions": "Visa alla lobbyer",
   "allQuizzes": "Alla quiz",
   "ownedBy": "av {{name}}",
-  "browseTemplates": "Bläddra i butiken",
+  "browseTemplates": "Bläddra i quizbiblioteket",
   "browseTemplatesHint": "Färdiga quiz som du kan utgå från. Inget läggs till bland dina quiz förrän du ber om det.",
   "mediaAdmin": {
     "kind": {
@@ -83,9 +83,9 @@
     },
     "cleanup": {
       "title": "Städning",
-      "orphans_one": "{{count}} oanvända medier ({{size}})",
+      "orphans_one": "{{count}} oanvänt medium ({{size}})",
       "orphans_other": "{{count}} oanvända medier ({{size}})",
-      "waiting_one": "– {{count}} har fortfarande en dags respit.",
+      "waiting_one": "– {{count}} har fortfarande sin respit på en dag.",
       "waiting_other": "– {{count}} har fortfarande sin respit på en dag.",
       "stray_one": "{{count}} fil på disken utan motsvarande medium ({{size}})",
       "stray_other": "{{count}} filer på disken utan motsvarande medium ({{size}})",
@@ -182,7 +182,7 @@
       "help": "Tillgängliga för alla värdar under Globala medier i biblioteket. De städas aldrig bort och ett tillbakadragande förstör aldrig ett quiz. Ingen alternativtext anges här. Värdarna skriver den för sina quiz på respektive språk.",
       "addFailed": "Mediet kunde inte läggas till.",
       "empty": "Inga globala medier ännu. Släpp filer ovanför eller lägg till dem från vyn Alla.",
-      "credit": "Upphov (författare, licens, källa)",
+      "credit": "Upphovsinformation (upphovsperson, licens och källa)",
       "remove": "Dra tillbaka",
       "removeTitle": "Dra tillbaka det här globala mediet?",
       "removeDescription": "Värdarna hittar det inte längre i biblioteket. Quiz som använder det behåller sin kopia.",
@@ -210,7 +210,7 @@
     },
     "bulk": {
       "selectPage": "Markera alla",
-      "selected_one": "{{count}} markerade",
+      "selected_one": "{{count}} markerad",
       "selected_other": "{{count}} markerade",
       "tick": "Välj {{name}}",
       "promote": "Lägg till bland globala medier",
@@ -219,7 +219,7 @@
       "deleteTitle_one": "Radera {{count}} fil?",
       "deleteTitle_other": "Radera {{count}} filer?",
       "withdraw": "Dra tillbaka från globala medier",
-      "withdrawTitle_one": "Dra tillbaka {{count}} globala medier?",
+      "withdrawTitle_one": "Dra tillbaka {{count}} globalt medium?",
       "withdrawTitle_other": "Dra tillbaka {{count}} globala medier?",
       "playing_one": "Utelämnad, en lobby spelar upp den: {{names}}.",
       "playing_other": "Utelämnade, lobbyer spelar upp dem: {{names}}.",
@@ -243,8 +243,9 @@
   "quizActions": "Åtgärder för ”{{title}}”",
   "results": "Resultat",
   "newQuizBlank": "Tomt quiz",
-  "newQuizFromTemplate": "Från butiken…",
+  "newQuizFromTemplate": "Från quizbiblioteket…",
   "newQuizImport": "Importera en fil…",
   "duration": "≈ {{n}} min",
-  "durationHint": "Beräknad längd i automatiskt läge"
+  "durationHint": "Beräknad längd i automatiskt läge",
+  "markReady": "Markera som klart"
 }

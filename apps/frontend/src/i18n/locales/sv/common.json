@@ -24,14 +24,14 @@
   },
   "draft": {
     "restored": "Utkastet återställdes – dina osparade ändringar har hämtats tillbaka.",
-    "discard": "Kasta utkastet"
+    "discard": "Kassera utkastet"
   },
   "titles": {
     "login": "Logga in",
     "dashboard": "Mina quiz",
     "editor": "Redigerare",
     "preview": "Förhandsvisning",
-    "feedback": "Granskningar",
+    "feedback": "Recensioner",
     "sessions": "Historik",
     "session": "Lobby",
     "player": "Deltagare",
@@ -39,9 +39,9 @@
     "screen": "Projektion",
     "join": "Gå med",
     "live": "Öppna lobbyer",
-    "templates": "Butik",
+    "templates": "Quizbibliotek",
     "profile": "Mitt konto",
-    "template": "Butiksquiz",
+    "template": "Quiz från quizbiblioteket",
     "instanceMedia": "Globala medier",
     "admin": "Administration",
     "setup": "Konfiguration",

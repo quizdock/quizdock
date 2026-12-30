@@ -22,14 +22,15 @@
   "update": {
     "available": "QuizDock {{version}} est disponible.",
     "running": "Version installée : {{current}} · publiée le {{date}}.",
-    "command": "Sur le serveur, dans le dossier de QuizDock :",
+    "command": "Avec le script quizdock, sur le serveur, dans son dossier :",
     "does": "Sauvegarde, mise à jour de l’image, migrations, puis vérification que tout fonctionne.",
     "copy": "Copier",
     "copied": "Copiée",
     "changes": "Nouveautés",
     "upgrading": "Avant de mettre à jour",
     "github": "Voir sur GitHub",
-    "hide": "Masquer jusqu’à la prochaine version"
+    "hide": "Masquer jusqu’à la prochaine version",
+    "otherWays": "Installé autrement ?"
   },
   "settings": {
     "search": "Chercher un réglage",
