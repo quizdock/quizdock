@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { UI_LANGUAGES } from '../languages';
 
 /**
  * The settings registry (administration spec §1, §3.1): every environment
@@ -183,26 +184,6 @@ const isUrl = (value: string, schemes = ['http', 'https']) =>
 const isOrigin = (value: string) => /^https?:\/\/[^\s/?#]+\/?$/i.test(value);
 
 // ── Shared values ───────────────────────────────────────────────────────────
-
-/** The languages the interface speaks (`APP_LANG`). */
-export const UI_LANGUAGES = [
-  'en',
-  'fr',
-  'es',
-  'zh',
-  'zh-TW',
-  'tr',
-  'de',
-  'hi',
-  'it',
-  'ja',
-  'pl',
-  'ru',
-  'pt-PT',
-  'pt-BR',
-  'cs',
-  'sv',
-] as const;
 
 export type MediaLibraryKind = 'image' | 'video' | 'audio';
 export const MEDIA_LIBRARY_KINDS: MediaLibraryKind[] = ['image', 'video', 'audio'];

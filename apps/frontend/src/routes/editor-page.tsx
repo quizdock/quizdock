@@ -82,7 +82,8 @@ import { quizItems, moveItem, slideLabel, type QuizItem } from '@/lib/quiz-items
 import { QuizVariables, slideQuizFieldsOf } from './quiz-stage-preview';
 import { useMediaQuery } from '@/lib/use-media-query';
 import { useUnsavedGuard } from '@/lib/use-unsaved-guard';
-import { languageName, licenseName } from '@/lib/quiz-terms';
+import { languageName } from '@/i18n/languages';
+import { licenseName } from '@/lib/quiz-terms';
 import { ChromiumNotice } from '@/components/chromium-notice';
 import { SettingsLine } from '@/components/ui/settings-line';
 import { Drawer } from '@/components/ui/drawer';

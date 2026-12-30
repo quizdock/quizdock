@@ -1,4 +1,4 @@
-import { LANGUAGE_RE } from '@quiz-dock/contracts';
+import { languageSchema } from '@quiz-dock/contracts';
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 import { SELECTION_ITEMS_MAX } from '../../selections/selection-access';
@@ -51,7 +51,7 @@ export class LocalPublicationDto extends createZodDto(
 export class SelectionExportDto extends createZodDto(
   z.object({
     /** The language its name and description are written in. */
-    language: z.string().regex(LANGUAGE_RE),
+    language: languageSchema,
     /** The quizzes changed here for which the store's version is named: their ids, comma-separated. */
     fromStore: z
       .string()

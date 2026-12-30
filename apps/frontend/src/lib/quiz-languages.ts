@@ -1,7 +1,6 @@
-import { LANGUAGE_RE } from '@quiz-dock/contracts';
+import { isLanguage } from '@quiz-dock/contracts';
 import type { ComboboxOption } from '@/components/ui/combobox';
-import { nativeName } from '../i18n/languages';
-import { languageName } from './quiz-terms';
+import { languageName, nativeName } from '../i18n/languages';
 
 /**
  * The languages a quiz may be offered in: ISO 639-1, the regional ones people ask for, and
@@ -41,7 +40,7 @@ export function languageOptions(first: string[], uiLanguage: string): ComboboxOp
 export function typedLanguage(text: string): string | null {
   try {
     const [code] = Intl.getCanonicalLocales(text.trim());
-    return code && code.length <= 10 && LANGUAGE_RE.test(code) ? code : null;
+    return code && isLanguage(code) ? code : null;
   } catch {
     return null;
   }

@@ -1,3 +1,4 @@
+import { spokenAs } from '@quiz-dock/contracts';
 import i18next from 'i18next';
 import { useEffect, useReducer } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,11 +8,7 @@ const files = import.meta.glob<{ default: Record<string, unknown> }>('./locales/
 
 /** The language the app speaks for a quiz's BCP 47 tag (`fr-CA` → `fr`), if it speaks it. */
 export function contentLang(tag: string): AppLang | null {
-  const lower = tag.toLowerCase();
-  const exact = supportedLngs.find((lang) => lang.toLowerCase() === lower);
-  if (exact) return exact;
-  const base = lower.split('-')[0];
-  return supportedLngs.find((lang) => lang === base) ?? null;
+  return spokenAs(tag, supportedLngs);
 }
 
 /** Loads one namespace of a language other than the instance's. */

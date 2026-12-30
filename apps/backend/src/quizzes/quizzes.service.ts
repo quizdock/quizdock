@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma, type Quiz, QuizStatus, SessionStatus } from '@prisma/client';
-import { QUIZ_TAGS_TO_GIVE, SETTINGS, capabilitiesOf } from '@quiz-dock/contracts';
+import { QUIZ_TAGS_TO_GIVE, SETTINGS, baseLanguage, capabilitiesOf } from '@quiz-dock/contracts';
 import { isManager, type RoleSet } from '../auth/roles';
 import { livePinOf } from '../game/game.keys';
 import { type ArchivedQuestion, readArchivedSnapshot } from '../game/snapshot-version';
@@ -651,9 +651,8 @@ function toSessionSummary(
 
 /** A copy's title mark, in the quiz's language (the interface's; English otherwise). */
 function copySuffix(language: string): string {
-  const base = language.split('-')[0];
-  if (language === 'zh-TW' || base === 'zh') return '（副本）';
   const marks: Record<string, string> = {
+    zh: '（副本）',
     fr: '(copie)',
     es: '(copia)',
     tr: '(kopya)',
@@ -664,7 +663,7 @@ function copySuffix(language: string): string {
     pl: '(kopia)',
     ru: '(копия)',
   };
-  return marks[base] ?? '(copy)';
+  return marks[baseLanguage(language)] ?? '(copy)';
 }
 
 type QuestionStatRow = {

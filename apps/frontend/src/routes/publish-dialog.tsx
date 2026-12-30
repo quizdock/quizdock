@@ -8,7 +8,7 @@ import { Modal } from '@/components/ui/modal';
 import { Notice } from '@/components/ui/notice';
 import { Switch } from '@/components/ui/switch';
 import { PLACES, type Place, type Places } from '@/lib/places';
-import { languageName } from '@/lib/quiz-terms';
+import { languageName } from '@/i18n/languages';
 import { type LanguageCheck, checkLanguage, wordsOf } from '@/lib/text-language';
 import { cn } from '@/lib/utils';
 import type { PublicationReportDto, QuizDetailDto, UpdateQuizDto } from '../api/generated/model';

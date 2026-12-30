@@ -1,6 +1,7 @@
 // The languages and namespaces, apart from `index.ts`: importing them does not
 // initialise i18next again.
 
+import { UI_LANGUAGES, type UiLanguage } from '@quiz-dock/contracts';
 import { appConfig } from '../config';
 
 /** The namespaces, one file each per language. */
@@ -20,26 +21,8 @@ export const namespaces = [
   'admin',
 ] as const;
 
-/** The languages the interface is released in (`UI_LANGUAGES`, `APP_LANG`). */
-const RELEASED = [
-  'en',
-  'fr',
-  'es',
-  'zh',
-  'zh-TW',
-  'tr',
-  'de',
-  'hi',
-  'it',
-  'ja',
-  'pl',
-  'ru',
-  'pt-PT',
-  'pt-BR',
-  'cs',
-  'sv',
-] as const;
-export type AppLang = (typeof RELEASED)[number];
+/** A language the interface is released in. */
+export type AppLang = UiLanguage;
 
 /**
  * A translation staging (built with `VITE_LOCALES_IN_PROGRESS=all`) offers too the
@@ -51,11 +34,11 @@ const IN_PROGRESS =
   import.meta.env.VITE_LOCALES_IN_PROGRESS === 'all'
     ? Object.keys(import.meta.glob('./locales/*/common.json'))
         .map((path) => path.split('/')[2])
-        .filter((tag) => !(RELEASED as readonly string[]).includes(tag))
+        .filter((tag) => !(UI_LANGUAGES as readonly string[]).includes(tag))
     : [];
 
 /** The languages offered: the released ones, and on a staging those in progress. */
-export const supportedLngs = [...RELEASED, ...IN_PROGRESS] as readonly AppLang[];
+export const supportedLngs = [...UI_LANGUAGES, ...IN_PROGRESS] as readonly AppLang[];
 export type Namespace = (typeof namespaces)[number];
 
 /** A language's name in the interface's language (`fr` → "French" in English), for a menu. */

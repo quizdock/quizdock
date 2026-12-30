@@ -1,3 +1,4 @@
+import { baseLanguage } from '@quiz-dock/contracts';
 import { contentLang } from '../i18n/content-language';
 
 /**
@@ -62,7 +63,7 @@ function piecesOf(text: string): string[] {
 }
 
 export async function checkLanguage(text: string, chosen: string): Promise<LanguageCheck> {
-  const wanted = canonical(chosen.split('-')[0]);
+  const wanted = canonical(baseLanguage(chosen));
   if (weigh(text) < MIN_LETTERS || !KNOWN.has(wanted)) return { state: 'unsure' };
   const { francAll } = await import('franc-min');
   const pieces = piecesOf(text);

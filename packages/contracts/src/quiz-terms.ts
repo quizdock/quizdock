@@ -96,9 +96,3 @@ export function toSlug(text: string, maxLength = SLUG_MAX_LENGTH): string {
 export function toTag(text: string): string {
   return toSlug(text, TAG_MAX_LENGTH);
 }
-
-/**
- * A quiz's language, a BCP 47 tag ("en", "zh-TW"): any there is, not only those the
- * interface speaks. A quiz is monolingual.
- */
-export const LANGUAGE_RE = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;

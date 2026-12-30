@@ -2,10 +2,9 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Combobox } from '@/components/ui/combobox';
 import { languageOption, languageOptions, typedLanguage } from '@/lib/quiz-languages';
-import { languageName } from '@/lib/quiz-terms';
 import { useQuizzesControllerList } from '../api/generated/quizzes/quizzes';
 import { contentLang } from '../i18n/content-language';
-import { resolveLang } from '../i18n/languages';
+import { languageName, resolveLang } from '../i18n/languages';
 
 /**
  * A quiz's language: any there is, not only those the interface speaks. Found by its own

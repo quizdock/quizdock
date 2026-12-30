@@ -1,3 +1,7 @@
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { UI_LANGUAGES } from '@quiz-dock/contracts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Read again by each test: the list is made as the module loads, from its environment.
@@ -29,5 +33,34 @@ describe('supportedLngs', () => {
     const { supportedLngs } = await import('./languages');
     expect(supportedLngs).toContain('fr');
     expect(supportedLngs).toContain('et');
+  });
+});
+
+describe('the languages of the interface are listed once (`UI_LANGUAGES`)', () => {
+  const root = resolve(__dirname, '../../../..');
+
+  it('each has its translations, and its line in the translation form', async () => {
+    const { languageOption } = await import('../lib/feedback');
+    const form = readFileSync(`${root}/.github/ISSUE_TEMPLATE/translation.yml`, 'utf8');
+    const options = [...form.matchAll(/^ +- (.+ \([\w-]+\))$/gm)].map(([, option]) => option);
+    expect(options).toEqual(UI_LANGUAGES.map(languageOption));
+    for (const lang of UI_LANGUAGES)
+      expect(existsSync(`${__dirname}/locales/${lang}/common.json`), lang).toBe(true);
+  });
+
+  it('no other file lists them again, names them or reads their tags its own way', () => {
+    const files = execFileSync('git', ['ls-files', 'apps', 'packages'], { cwd: root })
+      .toString()
+      .split('\n')
+      .filter(
+        (file) =>
+          /^\w+\/[\w-]+\/src\/.+\.tsx?$/.test(file) && !/\.(test|spec)\.|\/generated\//.test(file),
+      );
+    const itsOwnWay = /DisplayNames|LANGUAGE_RE\b|'fr', *'|^ *'pt-BR',$|anguage\.split\('-'\)/m;
+    const found = files.filter((file) => itsOwnWay.test(readFileSync(`${root}/${file}`, 'utf8')));
+    expect(found).toEqual([
+      'apps/frontend/src/i18n/languages.ts',
+      'packages/contracts/src/languages.ts',
+    ]);
   });
 });
