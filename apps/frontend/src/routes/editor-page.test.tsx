@@ -125,19 +125,24 @@ describe('EditorPage', () => {
     vi.unstubAllGlobals();
   });
 
-  it('affiche le quiz, ses métadonnées et ses questions', async () => {
-    mockApi([{ method: 'GET', path: '/quizzes/q1', body: detail() }]);
+  it('shows the quiz, its settings at a glance, and its questions', async () => {
+    mockApi([
+      {
+        method: 'GET',
+        path: '/quizzes/q1',
+        body: detail({ language: 'de', license: 'CC0-1.0', tags: ['geo'] }),
+      },
+    ]);
     renderApp('/quizzes/q1');
 
-    // The page loads on demand: a busy run takes longer than findBy's default second.
-    expect(await screen.findByDisplayValue('Mon quiz', {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(await screen.findByDisplayValue('Mon quiz')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: LANGUAGE })).toHaveTextContent('German');
+    expect(screen.getByRole('button', { name: SHARING })).toHaveTextContent('CC0 · 1 tag');
     // Listed in the sequence and opened in the editing pane (first item is auto-selected).
     expect(screen.getAllByText('Capitale de la France ?').length).toBeGreaterThanOrEqual(1);
   });
 
-  it('affiche les avis des joueurs (moyenne + commentaires) côté propriétaire', async () => {
-    // Le handler feedback est listé AVANT /quizzes/q1 (le matcher `includes` prend
-    // le premier qui correspond, et l'URL feedback contient aussi « /quizzes/q1 »).
+  it('gives its owner the average of the reviews, and the way to them', async () => {
     mockApi([
       {
         method: 'GET',
@@ -146,9 +151,7 @@ describe('EditorPage', () => {
           count: 2,
           average: 4.5,
           distribution: [0, 0, 0, 1, 1],
-          items: [
-            { id: 'f1', rating: 5, comment: 'Génial', nickname: 'Zoé', createdAt: '2026-01-02' },
-          ],
+          items: [],
           page: 1,
           pageSize: 1,
           total: 2,
@@ -158,8 +161,6 @@ describe('EditorPage', () => {
     ]);
     renderApp('/quizzes/q1');
 
-    // Plus de tiroir « Réglages » : le résumé des avis est à même la page, son détail
-    // dans sa modale.
     expect(await screen.findByRole('button', { name: /4\.5 ★/ })).toBeInTheDocument();
     await openSetting(FEEDBACK);
     expect(await screen.findByText('4.5')).toBeInTheDocument();
@@ -415,9 +416,10 @@ describe('EditorPage', () => {
       expect(await screen.findByText(/Alice's quiz: you can read it/)).toBeInTheDocument();
       // Each step as it shows: its label, and the question on its stage.
       expect(screen.getAllByText('Capitale de la France ?').length).toBeGreaterThan(0);
-      expect(screen.queryByRole('button', { name: 'Export' })).toBeNull();
       expect(screen.queryByText(MARK_READY())).toBeNull();
-      expect(screen.queryByLabelText('Licence')).toBeNull();
+      // Neither the ⋯ menu nor the settings line, where the rest is.
+      expect(screen.queryByRole('button', { name: 'More' })).toBeNull();
+      expect(screen.queryByRole('button', { name: SHARING })).toBeNull();
     });
   });
 
@@ -588,7 +590,7 @@ describe('EditorPage', () => {
     }
 
     it('a setting that saves shows no error', async () => {
-      mockApi([
+      const fetchMock = mockApi([
         { method: 'PUT', path: '/quizzes/q1', body: detail() },
         { method: 'GET', path: '/quizzes/q1', body: detail() },
       ]);
@@ -597,7 +599,13 @@ describe('EditorPage', () => {
       fireEvent.change(await screen.findByLabelText('Licence', { selector: 'select' }), {
         target: { value: 'CC0-1.0' },
       });
-      await new Promise((r) => setTimeout(r, 50));
+      // Saved, and the quiz read again: an error would be there by now.
+      await waitFor(() => {
+        const quiz = fetchMock.mock.calls
+          .filter(([url]) => String(url).endsWith('/quizzes/q1'))
+          .map(([, opts]) => opts?.method ?? 'GET');
+        expect(quiz.slice(quiz.indexOf('PUT'))).toEqual(['PUT', 'GET']);
+      });
       expect(screen.queryByText(FAILED)).toBeNull();
     });
 

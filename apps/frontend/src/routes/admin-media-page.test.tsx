@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, within, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { mockApi } from '../test/harness';
+import { shown } from '../test/shown';
 import { AdminMediaPage } from './admin-media-page';
 
 const me = (roles: string[]) => ({
@@ -232,7 +233,12 @@ describe('AdminMediaPage', () => {
     renderPage();
     fireEvent.click(await screen.findByRole('button', { name: /^night-market\.webp/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Delete night-market.webp' }));
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Delete' })).toBeDisabled());
+    const dialog = await screen.findByRole('dialog', { name: 'Delete this file?' });
+    // The reason first: the button is greyed too while it is not known yet.
+    expect(
+      await within(dialog).findByText(shown('dashboard:mediaAdmin.delete.playing')),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Delete' })).toBeDisabled();
   });
 
   it('shows sizes, puts a file among the global media, and edits a global media credit (#62)', async () => {

@@ -32,12 +32,6 @@ describe('DashboardPage', () => {
     vi.unstubAllGlobals();
   });
 
-  it('affiche les quiz du animateur', async () => {
-    mockApi([{ method: 'GET', path: '/quizzes', body: [quiz({ title: 'Histoire' })] }]);
-    renderApp('/quizzes');
-    expect(await screen.findByText('Histoire')).toBeInTheDocument();
-  });
-
   it('an own quiz says « Modifier » on its card, to its editor; someone else’s does not', async () => {
     mockApi([
       {
@@ -333,12 +327,6 @@ describe('DashboardPage', () => {
     expect(localStorage.getItem('quizdock.quizzes.view')).toBe('grid');
   });
 
-  it('affiche un état vide sans quiz', async () => {
-    mockApi([{ method: 'GET', path: '/quizzes', body: [] }]);
-    renderApp('/quizzes');
-    expect(await screen.findByText(/No quiz/)).toBeInTheDocument();
-  });
-
   it('sans quiz, propose les deux façons de commencer', async () => {
     mockApi([{ method: 'GET', path: '/quizzes', body: [] }]);
     renderApp('/quizzes');
@@ -503,13 +491,13 @@ describe('DashboardPage', () => {
   });
 
   it('filtre, trie et pagine une banque qui dépasse un écran', async () => {
-    // 25 quiz : au-delà d'une page (20), de quoi exercer les trois contrôles.
+    // 25 quizzes: more than a page (20). Each order starts with another one.
     const many = Array.from({ length: 25 }, (_, i) =>
       quiz({
         id: `q${i}`,
         title: `Quiz ${String(i).padStart(2, '0')}`,
         status: i === 0 ? 'ready' : 'draft',
-        questionCount: i,
+        questionCount: (i * 7) % 25,
         updatedAt: `2026-01-${String((i % 28) + 1).padStart(2, '0')}T00:00:00.000Z`,
       }),
     );
@@ -519,6 +507,22 @@ describe('DashboardPage', () => {
     expect(await screen.findByText('25 quizzes')).toBeInTheDocument();
     expect(screen.getByText('Page 1 of 2')).toBeInTheDocument();
 
+    const first = () => screen.getAllByText(/^Quiz \d\d$/)[0].textContent;
+    const sortBy = (value: string) =>
+      fireEvent.change(screen.getByLabelText('Sort by'), { target: { value } });
+    expect(first()).toBe('Quiz 24'); // the last changed
+    sortBy('title');
+    expect(first()).toBe('Quiz 00');
+    sortBy('questions');
+    expect(first()).toBe('Quiz 07');
+
+    // A search starts again from the first page, its own results on several too.
+    fireEvent.click(screen.getByRole('button', { name: /Next/ }));
+    expect(screen.getByText('Page 2 of 2')).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText('Search a quiz'), { target: { value: 'QUIZ' } });
+    expect(await screen.findByText('Page 1 of 2')).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText('Search a quiz'), { target: { value: '' } });
+
     // Filtre par statut : un seul quiz est « prêt ».
     // The statuses are ticked in a list (draft and ready by default, archived out): ready alone.
     fireEvent.click(screen.getByRole('button', { name: 'Status' }));
@@ -527,7 +531,7 @@ describe('DashboardPage', () => {
     await waitFor(() => expect(screen.getByText('1 quiz')).toBeInTheDocument());
     expect(screen.queryByText('Page 1 of 2')).toBeNull();
 
-    // Recherche : insensible à la casse et aux accents, et elle ramène à la page 1.
+    // Recherche : insensible à la casse et aux accents.
     fireEvent.click(screen.getByRole('checkbox', { name: 'Draft' }));
     fireEvent.change(screen.getByPlaceholderText('Search a quiz'), {
       target: { value: 'quiz 1' },
@@ -545,14 +549,20 @@ describe('DashboardPage', () => {
     const many = Array.from({ length: 25 }, (_, i) =>
       quiz({ id: `q${i}`, title: `Quiz ${String(i).padStart(2, '0')}` }),
     );
-    mockApi([{ method: 'GET', path: '/quizzes', body: many }]);
+    const other = quiz({ id: 'other', title: 'Histoire' });
+    mockApi([{ method: 'GET', path: '/quizzes', body: [...many, other] }]);
     renderApp('/quizzes');
 
-    expect(await screen.findByText('Quiz 00')).toBeInTheDocument();
+    expect(await screen.findByText('26 quizzes')).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText('Search a quiz'), { target: { value: 'quiz' } });
+    expect(await screen.findByText('25 quizzes')).toBeInTheDocument();
     expect(screen.queryByText('Quiz 24')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Next/ }));
     expect(await screen.findByText('Quiz 24')).toBeInTheDocument();
     expect(screen.getByText('Page 2 of 2')).toBeInTheDocument();
+    expect(screen.getByText('25 quizzes')).toBeInTheDocument();
+    expect(screen.queryByText('Histoire')).toBeNull();
+    expect(screen.getByPlaceholderText('Search a quiz')).toHaveValue('quiz');
   });
 
   it('says so when a quiz cannot be created, or copied (audit E3)', async () => {

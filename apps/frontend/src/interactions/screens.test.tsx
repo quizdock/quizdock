@@ -346,31 +346,37 @@ describe('the answer revealed on the room’s screens', () => {
   const counted = (container: HTMLElement) =>
     [...container.querySelectorAll('[data-correct]')].map((el) => el.getAttribute('data-correct'));
 
+  /** Whether the answers sit in a text size of their own, which sizes them. */
+  const larger = (container: HTMLElement) =>
+    container.querySelector('.qd-answers')!.parentElement!.closest('[class*="text-["]') !== null;
+
   it('a choice’s tiles stay where they were, the right one marked; larger on the projection', () => {
     const projected = render(
       <RoomReveal question={question('single_choice')} reveal={reveal()} surface="screen" />,
     );
     expect(counted(projected.container)).toEqual(['true', 'false', 'false']);
-    expect(projected.container.firstElementChild).toHaveClass('w-full', 'text-[1.2em]');
+    expect(larger(projected.container)).toBe(true);
     expect(projected.container.querySelector('.qd-distribution')).toBeNull();
     projected.unmount();
     const console_ = render(
       <RoomReveal question={question('single_choice')} reveal={reveal()} surface="console" />,
     );
     expect(counted(console_.container)).toEqual(['true', 'false', 'false']);
-    expect(console_.container.firstElementChild).toHaveClass('qd-answers');
+    expect(larger(console_.container)).toBe(false);
   });
 
-  it('pictures stay where they were: fitted to the projection, narrow on the console', () => {
+  it('pictures stay where they were: fitted to the projection’s height, not on the console', () => {
+    // The grid worked out from its container's two sides (`screenFitWidth`).
+    const fitted = (container: HTMLElement) =>
+      container.querySelector<HTMLElement>('.qd-answers')!.style.width !== '';
     const q = question('image_choice', pictures());
     const projected = render(<RoomReveal question={q} reveal={reveal()} surface="screen" />);
     expect(screen.getAllByRole('img')).toHaveLength(2);
-    expect(projected.container.querySelector('.flex-1')).not.toBeNull();
-    expect(projected.container.querySelector('.max-w-xl')).toBeNull();
+    expect(fitted(projected.container)).toBe(true);
     projected.unmount();
     const console_ = render(<RoomReveal question={q} reveal={reveal()} surface="console" />);
     expect(screen.getAllByRole('img')).toHaveLength(2);
-    expect(console_.container.querySelector('.max-w-xl')).not.toBeNull();
+    expect(fitted(console_.container)).toBe(false);
   });
 
   it('an order and a typed answer are said there as anywhere', () => {

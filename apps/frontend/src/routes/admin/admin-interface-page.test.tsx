@@ -40,7 +40,7 @@ describe('AdminInterfacePage', () => {
     expect(await screen.findAllByText(en.look.accessible)).not.toHaveLength(0);
     const main = screen.getAllByLabelText(en.look.primary)[0];
     fireEvent.change(main, { target: { value: '#fe9a00' } });
-    await waitFor(() => expect(sets).toHaveLength(1), { timeout: 2000 });
+    await waitFor(() => expect(sets).toHaveLength(1));
     expect(sets[0]).toMatchObject({ primary: '#fe9a00' });
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(en.look.saved));
     // White text on amber falls short: no badge, the checks counted.
