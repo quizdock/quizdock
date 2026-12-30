@@ -73,11 +73,6 @@ describe('GameService.joinSession (nom affiché)', () => {
     expect(res.nickname).toBe('Whatever');
   });
 
-  it('keeps the typed nickname for a guest, whatever the option', async () => {
-    const res = await makeService(false).joinSession(PIN, 'Whatever', null);
-    expect(res.nickname).toBe('Whatever');
-  });
-
   it('discriminates homonyms instead of refusing them', async () => {
     const res = await makeService(false, ['alice account']).joinSession(PIN, 'Whatever', user);
     expect(res.nickname).toBe('Alice Account (2)');
@@ -87,6 +82,18 @@ describe('GameService.joinSession (nom affiché)', () => {
     await expect(
       makeService(true, ['whatever']).joinSession(PIN, 'Whatever', user),
     ).rejects.toThrow(ConflictException);
+  });
+
+  it('in local mode the PIN is the only barrier: a guest comes in under the name typed', async () => {
+    const mode = process.env.AUTH_MODE;
+    process.env.AUTH_MODE = 'none';
+    try {
+      const res = await makeService(false).joinSession(PIN, 'Whatever', null);
+      expect(res.nickname).toBe('Whatever');
+    } finally {
+      if (mode === undefined) delete process.env.AUTH_MODE;
+      else process.env.AUTH_MODE = mode;
+    }
   });
 
   describe('participant access (RG-15, #57)', () => {
@@ -122,12 +129,6 @@ describe('GameService.joinSession (nom affiché)', () => {
         user,
       );
       expect(res.nickname).toBe('Typed');
-    });
-
-    it('keeps the PIN as the only barrier in local mode', async () => {
-      process.env.AUTH_MODE = 'none';
-      const res = await makeService(false).joinSession(PIN, 'Guest', null);
-      expect(res.nickname).toBe('Guest');
     });
 
     it('refuses newcomers once the host closed the game', async () => {

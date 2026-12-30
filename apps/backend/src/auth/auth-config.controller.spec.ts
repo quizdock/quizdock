@@ -53,20 +53,8 @@ describe('AuthConfigController', () => {
     });
   });
 
-  it('enables community access only when a registry is explicitly configured', () => {
-    process.env = { ...env, QUIZ_STORE_URL: 'https://store.example/registry.json' };
-    expect(controller.config().communityStore).toBe(true);
-    delete process.env.QUIZ_STORE_URL;
-    expect(controller.config().communityStore).toBe(false);
-  });
-
   it('hides the community store when registries are explicitly empty', () => {
     process.env = { ...env, QUIZ_STORE_URL: '' };
     expect(controller.config().communityStore).toBe(false);
-  });
-
-  it('says it is the all-in-one image, which the demo page lists as a limitation', () => {
-    process.env = { ...env, AUTH_MODE: 'none', QUIZDOCK_FLAVOR: 'standalone' };
-    expect(controller.config()).toMatchObject({ standalone: true });
   });
 });

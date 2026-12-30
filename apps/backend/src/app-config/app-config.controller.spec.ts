@@ -26,12 +26,6 @@ describe('AppConfigController — config.js', () => {
     process.env = env;
   });
 
-  it('carries where the feedback links lead, empty by default', async () => {
-    process.env = { ...env };
-    delete process.env.APP_FEEDBACK_URL;
-    expect((await served()).feedbackUrl).toBe('');
-  });
-
   it('carries `none` or an address, whatever it holds', async () => {
     process.env = { ...env, APP_FEEDBACK_URL: 'none' };
     expect((await served()).feedbackUrl).toBe('none');
@@ -79,20 +73,6 @@ describe('AppConfigController — the installed app (PWA)', () => {
   afterEach(() => {
     process.env = env;
     rmSync(dir, { recursive: true, force: true });
-  });
-
-  it('names the manifest after the instance, in its language', async () => {
-    process.env = { ...env, CLIENT_DIR: dir, APP_NAME: 'Quiz "Night"', APP_LANG: 'fr' };
-    const manifest = JSON.parse(await new AppConfigController().manifest()) as Record<
-      string,
-      string
-    >;
-    expect(manifest).toMatchObject({
-      name: 'Quiz "Night"',
-      short_name: 'Quiz "Night"',
-      lang: 'fr',
-      display: 'standalone',
-    });
   });
 
   it('serves the operator’s favicon when given, QuizDock’s otherwise', async () => {

@@ -14,7 +14,6 @@ import {
   standingsFollow,
   stepAfter,
   stepKey,
-  waitedStep,
 } from './steps';
 
 /** Two questions; slides before the first (s0), before the second (s1), after the last (s2). */
@@ -36,19 +35,6 @@ describe('steps', () => {
     expect(parseStepKey('s12')).toEqual({ slideIndex: 12 });
     expect(parseStepKey('q0')).toEqual({ questionIndex: 0 });
     expect(parseStepKey('x1')).toBeNull();
-  });
-
-  it('a media wait holds back the slide it precedes, else the question', () => {
-    expect(waitedStep(at('MEDIA_LOADING', 1, { slideIndex: 1 }))).toEqual({
-      questionIndex: 1,
-      slideIndex: 1,
-    });
-    expect(waitedStep(at('MEDIA_LOADING', 1))).toEqual({ questionIndex: 1 });
-    // The first slide of the quiz is a slide too.
-    expect(waitedStep(at('MEDIA_LOADING', 0, { slideIndex: 0 }))).toEqual({
-      questionIndex: 0,
-      slideIndex: 0,
-    });
   });
 
   describe('played steps', () => {

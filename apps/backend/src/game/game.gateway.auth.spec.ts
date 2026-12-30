@@ -19,7 +19,7 @@ describe('GameGateway.playerJoin', () => {
     pin: '123456',
     playerId: 'p1',
     sessionToken: 'tok',
-    nickname: 'Alice',
+    nickname: 'Alice (2)',
     avatar: 'Alice',
     playerCount: 1,
   };
@@ -62,7 +62,7 @@ describe('GameGateway.playerJoin', () => {
     expect(game.joinSession).toHaveBeenCalledWith('123456', 'Alice', user, undefined, undefined);
     // L'accusé porte le pseudo **retenu** : l'écran du participant doit montrer
     // le même nom que la salle (nom du compte, ou homonyme suffixé).
-    expect(ack.nickname).toBe('Alice');
+    expect(ack.nickname).toBe('Alice (2)');
   });
 
   it('hands no account for a guest socket', async () => {

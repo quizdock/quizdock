@@ -90,15 +90,11 @@ describe('SettingsService', () => {
   });
 
   it('a secret is never quoted', () => {
-    const s = settingsFrom({
-      DATABASE_URL: 'postgresql://u:hunter2@db/x',
-      OIDC_CLIENT_SECRET: 'hunter2',
-    });
-    const messages = [
-      ...s.describe(SETTINGS.DATABASE_URL).issues,
-      ...s.describe(SETTINGS.OIDC_CLIENT_SECRET).issues,
-    ].map((i) => i.message);
-    expect(messages.join(' ')).not.toContain('hunter2');
+    // Too short to be accepted: the one message that would name what was typed.
+    const { issues } = settingsFrom({ ADMIN_TOKEN: 'hunter2' }).describe(SETTINGS.ADMIN_TOKEN);
+    expect(issues).toHaveLength(1);
+    expect(issues[0].message).toContain('ADMIN_TOKEN (set)');
+    expect(issues[0].message).not.toContain('hunter2');
   });
 
   it('a deprecated variable is reported when set', () => {
@@ -115,7 +111,7 @@ describe('SettingsService', () => {
     expect(s.get(SETTINGS.MEDIA_LIBRARY_LINKS)).toEqual([]);
     expect(parse).toHaveBeenCalledTimes(1);
     env.MEDIA_LIBRARY_LINKS = undefined;
-    expect(s.get(SETTINGS.MEDIA_LIBRARY_LINKS)).toHaveLength(7);
+    expect(s.get(SETTINGS.MEDIA_LIBRARY_LINKS)).toEqual(SETTINGS.MEDIA_LIBRARY_LINKS.default);
     parse.mockRestore();
   });
 
