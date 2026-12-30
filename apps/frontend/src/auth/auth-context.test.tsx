@@ -180,6 +180,8 @@ describe('AuthProvider (mode oidc)', () => {
 
 describe('OIDC session lifecycle', () => {
   afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
     configureAuth('none');
   });
@@ -214,19 +216,23 @@ describe('OIDC session lifecycle', () => {
     await waitFor(() => expect(assign).toHaveBeenCalledWith('/quizzes/q1'));
   });
 
-  it('keeps the session alive while signed in, hidden tab or not', async () => {
-    vi.useFakeTimers();
-    const fetchMock = authBackend({ '/api/v1/me': [200, { displayName: 'Marie' }] });
-    configureAuth('oidc', true);
-    bindOidcSession();
-    await vi.advanceTimersByTimeAsync(4 * 60_000);
-    expect(fetchMock).toHaveBeenCalledWith('/api/v1/me', expect.anything());
-    configureAuth('oidc', false);
-    fetchMock.mockClear();
-    await vi.advanceTimersByTimeAsync(4 * 60_000);
-    expect(fetchMock).not.toHaveBeenCalled();
-    vi.useRealTimers();
-  });
+  it.each([false, true])(
+    'keeps the session alive while signed in, tab hidden: %s',
+    async (hidden) => {
+      vi.useFakeTimers();
+      vi.spyOn(document, 'hidden', 'get').mockReturnValue(hidden);
+      vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(hidden ? 'hidden' : 'visible');
+      const fetchMock = authBackend({ '/api/v1/me': [200, { displayName: 'Marie' }] });
+      configureAuth('oidc', true);
+      bindOidcSession();
+      await vi.advanceTimersByTimeAsync(4 * 60_000);
+      expect(fetchMock).toHaveBeenCalledWith('/api/v1/me', expect.anything());
+      configureAuth('oidc', false);
+      fetchMock.mockClear();
+      await vi.advanceTimersByTimeAsync(4 * 60_000);
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
 
   it('forgets the tokens an earlier version kept in the browser', () => {
     localStorage.setItem('oidc.user:https://idp:quiz-dock-frontend', '{"access_token":"x"}');

@@ -24,7 +24,7 @@ describe('the interface language (#209)', () => {
   );
 
   it("falls back to the instance's for a language the app does not speak", async () => {
-    await setInterfaceLanguage('ko');
+    await setInterfaceLanguage('qaa');
     expect(i18next.language).toBe('en');
   });
 });

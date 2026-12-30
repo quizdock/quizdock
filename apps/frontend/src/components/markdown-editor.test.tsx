@@ -64,15 +64,14 @@ describe('MarkdownEditor', () => {
 
   it('keeps code out of the bar: it is typed in the source', () => {
     render(<Harness initial="Hello" />);
-    expect(screen.queryByRole('button', { name: 'Code' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Bloc de code' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Bold' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /code/i })).toBeNull();
   });
 
-  it('inline profile offers no list/code-block tools', () => {
+  it('inline profile offers no list', () => {
     render(<Harness profile="inline" initial="one" />);
     expect(screen.getByRole('button', { name: 'Bold' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Bulleted list' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Bloc de code' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /list/i })).toBeNull();
   });
 
   it('inline profile round-trips Markdown through source mode (custom doc node)', () => {

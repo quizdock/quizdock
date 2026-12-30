@@ -42,6 +42,7 @@ describe('LiveSessions (barre du haut)', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: /2 live/ }));
     expect(screen.getByText('Open lobbies')).toBeInTheDocument();
+    expect(screen.getByText('111111')).toBeInTheDocument();
     expect(screen.getByText('222222')).toBeInTheDocument();
     expect(screen.getByText('3 participants')).toBeInTheDocument();
   });
@@ -70,23 +71,6 @@ describe('LiveSessions (barre du haut)', () => {
     // Le menu dit que la portée change ; le détail « animée par qui » est sur la
     // page dédiée, où une ligne a la place de le porter.
     expect(screen.getByText(shown('dashboard:allSessions'))).toBeInTheDocument();
-  });
-
-  it('reste dans la barre, pas dans le burger : une partie en cours se voit', async () => {
-    mockApi([
-      {
-        method: 'GET',
-        path: '/games/mine',
-        body: [{ pin: '111111', quizId: 'q1', title: 'Histoire', state: 'LOBBY', playerCount: 0 }],
-      },
-      { method: 'GET', path: '/quizzes', body: [] },
-    ]);
-    renderApp('/quizzes');
-
-    // L'indicateur est accessible sans ouvrir quoi que ce soit, à toute taille.
-    fireEvent.click(await screen.findByRole('button', { name: /1 live/ }));
-    expect(screen.getByText('Open lobbies')).toBeInTheDocument();
-    expect(screen.getByText('111111')).toBeInTheDocument();
   });
 
   it('plafonne la liste et renvoie vers la page dédiée', async () => {

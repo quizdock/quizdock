@@ -22,34 +22,25 @@ function flatKeys(value: unknown, prefix = ''): string[] {
 const PLURAL = /_(zero|one|two|few|many|other)$/;
 
 /**
- * The keys a language must carry, and those it may carry, for one namespace.
- * A plural group (`X_one`, `X_other`…) needs the forms of the language's own
- * grammar — cardinal (`_few`, `_many` in Russian or Polish, `_many` for millions
- * in French, Spanish or Italian) or ordinal (`_ordinal_many`: the 6th in Hindi,
- * the 8th in Italian) — as Weblate writes them; it may keep English's others
- * (`_one` in Chinese), which i18next never picks. Anything else is `en`'s key.
+ * The keys a language may carry, for one namespace: `en`'s, and for a plural group
+ * (`X_one`, `X_other`…) the forms of the language's own grammar — cardinal (`_few`,
+ * `_many` in Russian or Polish, `_many` for millions in French, Spanish or Italian) or
+ * ordinal (`_ordinal_many`: the 6th in Hindi, the 8th in Italian) — as Weblate writes
+ * them. It may keep English's others (`_one` in Chinese), which i18next never picks.
  */
-function expectedKeys(
-  enKeys: string[],
-  lang: string,
-): { required: Set<string>; allowed: Set<string> } {
+function allowedKeys(enKeys: string[], lang: string): Set<string> {
   const cardinal = new Intl.PluralRules(lang).resolvedOptions().pluralCategories;
   const ordinal = new Intl.PluralRules(lang, { type: 'ordinal' }).resolvedOptions()
     .pluralCategories;
-  const required = new Set<string>();
   const allowed = new Set<string>(enKeys);
   for (const key of enKeys) {
-    if (!PLURAL.test(key)) {
-      required.add(key);
-      continue;
-    }
+    if (!PLURAL.test(key)) continue;
     const stem = key.replace(PLURAL, '_');
     for (const form of stem.endsWith('_ordinal_') ? ordinal : cardinal) {
-      required.add(`${stem}${form}`);
       allowed.add(`${stem}${form}`);
     }
   }
-  return { required, allowed };
+  return allowed;
 }
 
 /**
@@ -66,7 +57,7 @@ describe('locale keys', () => {
       const translated = resources[lang] as Record<string, unknown>;
       const problems: string[] = [];
       for (const [ns, enDict] of Object.entries(reference)) {
-        const { allowed } = expectedKeys(flatKeys(enDict), lang);
+        const allowed = allowedKeys(flatKeys(enDict), lang);
         const langKeys = new Set(flatKeys(translated[ns] ?? {}));
         const extra = [...langKeys].filter((k) => !allowed.has(k));
         if (extra.length) problems.push(`${ns}: extra ${extra.join(', ')}`);

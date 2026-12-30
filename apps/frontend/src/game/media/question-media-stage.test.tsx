@@ -2,6 +2,7 @@ import type { LiveQuestionMedia } from '@quiz-dock/contracts';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../../i18n';
+import { addClockSample, resetClock } from '../clock';
 import { unlockAudio } from './audio-unlock';
 import { QuestionMediaStage } from './question-media-stage';
 
@@ -33,6 +34,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup(); // unmount (and release the elements) while the media stubs still stand
   vi.restoreAllMocks();
+  resetClock();
 });
 
 const refused = () => Object.assign(new Error('blocked'), { name: 'NotAllowedError' });
@@ -228,7 +230,15 @@ describe('QuestionMediaStage', () => {
     expect(onPosition).toHaveBeenCalledWith(0, expect.any(Boolean));
   });
 
-  it('a screen that does not play the sound draws it where the projection is, without loading it', async () => {
+  it('a screen that does not play the sound draws it where the projection is, without playing it', async () => {
+    // jsdom draws nothing: each bar's opacity says whether it has been played.
+    const bars: number[] = [];
+    const canvas = {
+      globalAlpha: 1,
+      clearRect: () => void (bars.length = 0),
+      fillRect: () => void bars.push(canvas.globalAlpha),
+    };
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(canvas as never);
     render(
       <QuestionMediaStage
         media={sound}
@@ -239,6 +249,8 @@ describe('QuestionMediaStage', () => {
     await act(async () => undefined);
     expect(play).not.toHaveBeenCalled();
     expect(screen.getByRole('img', { name: /Waveform/ })).toBeInTheDocument();
+    // Two seconds of four: half of the 200 bars, the playhead left out.
+    expect(bars.slice(0, 200).filter((alpha) => alpha === 1)).toHaveLength(100);
   });
   it('a device that starts late jumps to where the projection is', async () => {
     render(
@@ -254,10 +266,14 @@ describe('QuestionMediaStage', () => {
     expect(el.currentTime).toBeGreaterThanOrEqual(5);
   });
   it('waits for the common start, on the server’s clock', async () => {
-    render(<QuestionMediaStage media={sound} mode="play" startAt={Date.now() + 300} />);
+    // This device is five seconds behind the server: read on its own clock, the start
+    // would be more than five seconds away.
+    const now = Date.now();
+    addClockSample(now, now + 5000, now);
+    render(<QuestionMediaStage media={sound} mode="play" startAt={now + 5300} />);
     await act(async () => undefined);
     expect(play).not.toHaveBeenCalled();
-    await waitFor(() => expect(play).toHaveBeenCalledTimes(1), { timeout: 1000 });
+    await waitFor(() => expect(play).toHaveBeenCalledTimes(1), { timeout: 3000 });
   });
 
   it('arriving late, starts where the media is', async () => {

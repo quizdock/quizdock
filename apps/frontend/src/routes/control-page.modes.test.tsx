@@ -84,6 +84,8 @@ describe('the console, by what the question’s type offers', () => {
     const { container } = renderApp('/session/482913/console');
     await screen.findAllByText('La question ?');
     expect(alts()).toEqual(['Picture 0', 'Picture 1']);
+    const tiles = [...container.querySelectorAll('.qd-answers [data-correct]')];
+    expect(tiles.map((el) => el.getAttribute('data-correct'))).toEqual(['true', 'false']);
     expect(container.querySelector('.qd-distribution')).toBeNull();
   });
 

@@ -31,6 +31,7 @@ import { QuestionForm } from '../routes/question-form';
 import { buildPayload, initialValues } from '../routes/question-form-model';
 import { QuestionProperties } from '../routes/step-properties';
 import { type AnswerFieldsProps, registerInteractionEditor } from './editor';
+import { newOption } from './option-values';
 
 /**
  * An interaction no screen knows (SPECIFICATIONS-ANSWER-MODEL §8 septies): a cursor on a
@@ -222,6 +223,17 @@ describe('an interaction no screen knows', () => {
     const values = initialValues(stored());
     expect(buildPayload(values)).toMatchObject({ fields: { lower: 0, upper: 100 } });
     expect(buildPayload({ ...values, type: 'numeric' }).fields).toBeUndefined();
+  });
+
+  it('sends nothing of the types before it: neither their options nor a tolerance', () => {
+    const sent = buildPayload({
+      ...initialValues(stored()),
+      options: [newOption(0, 'Paris', true), newOption(1, 'Lyon')],
+      numericTolerance: 2,
+    });
+    expect(sent).toMatchObject({ numericValue: 40 });
+    expect(JSON.parse(JSON.stringify(sent))).not.toHaveProperty('options');
+    expect(JSON.parse(JSON.stringify(sent))).not.toHaveProperty('numericTolerance');
   });
 
   it('has its own icon and colour, in the one tone of the types', () => {

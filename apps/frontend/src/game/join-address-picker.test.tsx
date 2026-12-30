@@ -6,12 +6,17 @@ import { JoinAddressPicker } from './join-address-picker';
 
 const renderPicker = (current: string, onChange = vi.fn(), room?: string) => {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const view = render(
+  const picker = (address: string) => (
     <QueryClientProvider client={qc}>
-      <JoinAddressPicker current={current} onChange={onChange} room={room} />
-    </QueryClientProvider>,
+      <JoinAddressPicker current={address} onChange={onChange} room={room} />
+    </QueryClientProvider>
   );
-  return Object.assign(onChange, { unmount: view.unmount });
+  const view = render(picker(current));
+  return Object.assign(onChange, {
+    unmount: view.unmount,
+    /** The session's address changed: the server took the choice. */
+    settle: (address: string) => view.rerender(picker(address)),
+  });
 };
 
 describe('JoinAddressPicker', () => {
@@ -80,7 +85,13 @@ describe('JoinAddressPicker', () => {
   });
 
   it('lets the host type any address and remembers the session’s choice', async () => {
-    mockApi([{ method: 'GET', path: '/games/join-addresses', body: { publicUrl: null, lan: [] } }]);
+    mockApi([
+      {
+        method: 'GET',
+        path: '/games/join-addresses',
+        body: { publicUrl: null, lanIps: [], lanSource: 'hidden' },
+      },
+    ]);
     const onChange = renderPicker('http://quiz.example.org');
     const select = (await screen.findByLabelText('Invitation address')) as HTMLSelectElement;
     expect(select.value).toBe('__custom__'); // not among the candidates → custom
@@ -89,8 +100,10 @@ describe('JoinAddressPicker', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
     expect(onChange).toHaveBeenCalledWith('10.0.0.7:18081');
+    // As the server made it an address: that one is remembered, not what was typed.
+    onChange.settle('http://10.0.0.7:18081');
     await waitFor(() =>
-      expect(localStorage.getItem('live.joinBaseUrl')).toBe('http://quiz.example.org'),
+      expect(localStorage.getItem('live.joinBaseUrl')).toBe('http://10.0.0.7:18081'),
     );
   });
 
