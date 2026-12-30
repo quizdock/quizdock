@@ -15,7 +15,7 @@ structure is also published as a JSON Schema: https://raw.githubusercontent.com/
 - `version` — `12` with a `matching` question; `3` without one, which older instances read too.
 - `quiz.title` — required, at most 200 characters.
 - `quiz.description` — optional, Markdown.
-- `quiz.language` — the BCP 47 code of the quiz's language (`en`, `fr`, `es`, `zh-TW`…).
+- `quiz.language` — the BCP 47 code of the quiz's language (`en`, `fr`, `es`, `zh-TW`…), or `mul` for several.
 - `items` — the questions and slides, in playing order, at most 500.
 
 ## Questions

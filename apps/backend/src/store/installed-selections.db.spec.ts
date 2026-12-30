@@ -12,7 +12,8 @@ describe('Installing a selection of the store (integration)', () => {
   let prisma: PrismaService;
   let service: InstalledSelectionsService;
   let ownerId: string;
-  /** The host's copies, by the store's ids. */
+  /** The host's copies, by the store's ids: all of them, and those a test leaves. */
+  let quizzes: Record<string, string>;
   let copies: Record<string, string>;
   let picture: () => Promise<{ bytes: Buffer; mime: string }>;
   const png = Buffer.from(
@@ -26,6 +27,7 @@ describe('Installing a selection of the store (integration)', () => {
     id: 'forge.example/alice/selections/tour',
     name: 'Tour',
     description: 'Two ports.',
+    language: 'en',
     version: 'v1',
     revision: 1 as number | null,
     picture: true,
@@ -60,11 +62,18 @@ describe('Installing a selection of the store (integration)', () => {
         data: { oidcSubject: `local:selections-${Date.now()}`, displayName: 'S', roles: ['host'] },
       })
     ).id;
-    copies = {
+    quizzes = {
       'f/c/rivers': await quiz('Rivers', 'f/c/rivers'),
       'f/a/ports': await quiz('Ports', 'f/a/ports'),
     };
+  });
+  // Each test starts from a host who installed nothing yet.
+  beforeEach(async () => {
+    tour = first;
+    copies = { ...quizzes };
+    changed = [];
     picture = async () => ({ bytes: png, mime: 'image/png' });
+    await prisma.selection.deleteMany({ where: { ownerId } });
   });
   afterAll(async () => {
     await prisma.selection.deleteMany({ where: { ownerId } });
@@ -85,7 +94,12 @@ describe('Installing a selection of the store (integration)', () => {
     const { selectionId, missing } = await service.install(ownerId, 'key');
     expect(missing).toEqual(['f/b/gone']);
     const made = await read(selectionId);
-    expect(made).toMatchObject({ name: 'Tour', description: 'Two ports.', storeVersion: 'v1' });
+    expect(made).toMatchObject({
+      name: 'Tour',
+      description: 'Two ports.',
+      language: 'en',
+      storeVersion: 'v1',
+    });
     expect(made.items.map((i) => [i.quizId, i.mode, i.autoStart])).toEqual([
       [copies['f/a/ports'], 'auto', false],
       [copies['f/c/rivers'], 'manual', true],
@@ -125,7 +139,7 @@ describe('Installing a selection of the store (integration)', () => {
   });
 
   it('asked again, gives the one already there; another one only when asked for', async () => {
-    const [there] = await service.list(ownerId);
+    const there = await service.install(ownerId, 'key');
     expect((await service.install(ownerId, 'key')).selectionId).toBe(there.selectionId);
     const { selectionId } = await service.install(ownerId, 'key', true);
     expect(selectionId).not.toBe(there.selectionId);
@@ -136,10 +150,8 @@ describe('Installing a selection of the store (integration)', () => {
     picture = () => Promise.reject(new Error('unreachable'));
     const { selectionId } = await service.install(ownerId, 'key', true);
     expect((await read(selectionId)).coverMediaId).toBeNull();
-    const all = copies;
     copies = {};
     await expect(service.install(ownerId, 'key', true)).rejects.toThrow('store.selection_empty');
-    copies = all;
   });
 
   it('one they published here is their own: nothing to install nor to update', async () => {
@@ -153,7 +165,6 @@ describe('Installing a selection of the store (integration)', () => {
     });
     const mine = (await service.list(ownerId)).find((s) => s.selectionId === id);
     expect(mine).toMatchObject({ source: 'local:here'.padEnd(32, '0'), own: true, changed: false });
-    await prisma.selection.delete({ where: { id } });
   });
 
   it('one of this server’s store is installed the same way, and is another', async () => {
@@ -167,6 +178,7 @@ describe('Installing a selection of the store (integration)', () => {
     const second = {
       ...first,
       name: 'Grand tour',
+      language: 'Any of them',
       version: 'v2',
       revision: 2,
       quizzes: [line('f/b/gone', 'auto'), line('f/a/ports')],
@@ -177,10 +189,6 @@ describe('Installing a selection of the store (integration)', () => {
       gone = await quiz('Gone', 'f/b/gone');
     });
     beforeEach(async () => {
-      tour = first;
-      delete copies['f/b/gone'];
-      picture = async () => ({ bytes: png, mime: 'image/png' });
-      await prisma.selection.deleteMany({ where: { ownerId } });
       ({ selectionId } = await service.install(ownerId, 'key'));
       await prisma.selection.update({ where: { id: selectionId }, data: { shared: true } });
       tour = second;
@@ -193,6 +201,7 @@ describe('Installing a selection of the store (integration)', () => {
       expect(await service.update(ownerId, 'key')).toEqual({ selectionId, missing: [] });
       const now = await read(selectionId);
       expect(now).toMatchObject({ name: 'Grand tour', storeVersion: 'v2', shared: true });
+      expect(now.language).toBe('und'); // no language of that name
       expect(now.items.map((i) => [i.quizId, i.mode])).toEqual([
         [gone, 'auto'],
         [copies['f/a/ports'], 'manual'],

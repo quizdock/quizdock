@@ -12,7 +12,7 @@ import {
 } from '@quiz-dock/contracts';
 import type { QuizSnapshot, SnapshotSlide } from './game.types';
 import { hasSoundOrVideo, questionHasSound, slideHasSound } from './snapshot';
-import { sequenceOf, stepAfter } from './steps';
+import { sequenceOf } from './steps';
 
 /** Who fetches: a screen (projection, console) or a participant, by presence. */
 export type PreloadDevice = 'screen' | PlayerPresence;
@@ -78,11 +78,6 @@ export type PreloadStep = { questionIndex: number; slideIndex?: number };
 /** The first step of question `index`: the first slide anchored before it, else itself; null past the end. */
 export function firstStepOf(snapshot: QuizSnapshot, index: number): PreloadStep | null {
   return sequenceOf(snapshot).find((step) => step.questionIndex === index) ?? null;
-}
-
-/** The step after slide `slideIndex`: the next slide on the same anchor, else its question. */
-export function stepAfterSlide(snapshot: QuizSnapshot, slideIndex: number): PreloadStep | null {
-  return stepAfter(snapshot, { slideIndex });
 }
 
 /** The step's audio target and what a device of it plays (a question's media, or a slide's). */

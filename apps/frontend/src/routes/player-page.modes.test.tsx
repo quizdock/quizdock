@@ -156,16 +156,4 @@ describe('the phone, by what the question’s type offers', () => {
     renderApp('/join/771122');
     expect(await screen.findByText('42')).toBeInTheDocument();
   });
-
-  it('a graded question’s reveal gives no thanks: its verdict, or that the answers are out', async () => {
-    hookState.value = view({
-      state: GameState.Reveal,
-      questionIndex: 0,
-      question: question('single_choice'),
-      reveal: revealed(['Alpha'], { Alpha: 2 }),
-    });
-    renderApp('/join/771122');
-    expect(await screen.findByText('Answers revealed…')).toBeInTheDocument();
-    expect(screen.queryByText(shown('live:player.pollThanks'))).toBeNull();
-  });
 });

@@ -36,6 +36,9 @@ export type CommunityCatalogueDtoEntriesItem = {
   /** @nullable */
   homepage: string | null;
   /** @nullable */
+  page: string | null;
+  download: string;
+  /** @nullable */
   reportUrl: string | null;
   /** @nullable */
   updatedAt: string | null;

@@ -65,7 +65,7 @@ import {
   complete,
   holdsMedia,
 } from './slide-blocks';
-import { PLACE_LAYOUT, type SlideLayoutId, applyLayout, blocksEmpty } from './slide-layouts';
+import { PLACE_LAYOUT, type SlideLayoutId, blocksEmpty, placeMedia } from './slide-layouts';
 import { SlideLayoutsButton } from './slide-layouts-modal';
 import { layoutHoldsMedia, placeAfter, zonesToSave } from './slide-zones';
 import { SlideZonesEditor } from './slide-zones-editor';
@@ -357,7 +357,7 @@ export function SlideForm({
     const place = PLACES.find((p) => PLACE_LAYOUT[p] === id);
     if (place) {
       // A slide written with blocks moves its media block; one with a layout sets the position.
-      if (!values.layout) patch(applyLayout(id, values.blocks, NO_TEXTS));
+      if (!values.layout) patch(placeMedia(PLACE_LAYOUT[place], values.blocks));
       else if (place !== values.mediaPosition) laidOut({ mediaPosition: place });
       return;
     }
@@ -529,7 +529,7 @@ export function SlideForm({
                   patch(
                     values.layout
                       ? { mediaPosition: place }
-                      : applyLayout(PLACE_LAYOUT[place], values.blocks, NO_TEXTS),
+                      : placeMedia(PLACE_LAYOUT[place], values.blocks),
                   )
                 }
                 places={
@@ -674,8 +674,6 @@ export function SlideForm({
 /** The media's places, and those out of the content. */
 const PLACES = ['top', 'bottom', 'left', 'right', 'behind', 'alone'] as const;
 const OUT_OF_CONTENT: MediaPosition[] = ['behind', 'alone'];
-/** Placing the media writes no text. */
-const NO_TEXTS = { welcomeTitle: '', welcomeText: '' };
 
 /**
  * Where the media sits now: its position, or in the content by its block — above when

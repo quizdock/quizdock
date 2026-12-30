@@ -66,7 +66,7 @@ describe('SettingEditor', () => {
     fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '80' } });
     fireEvent.click(save);
     expect(await screen.findByText('Change MEDIA_MAX_VIDEO_MB to "80".')).toBeInTheDocument();
-    mockApi([
+    const confirmed = mockApi([
       {
         method: 'POST',
         path: '/admin/operations/settings.set',
@@ -75,8 +75,12 @@ describe('SettingEditor', () => {
     ]);
     fireEvent.click(await screen.findByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(screen.getByRole('status')).toBeInTheDocument());
-    expect(bodies(fetchMock)).toEqual([
-      ['settings.set', { params: { key: 'MEDIA_MAX_VIDEO_MB', value: '80' } }],
+    const params = { key: 'MEDIA_MAX_VIDEO_MB', value: '80' };
+    expect(bodies(fetchMock)).toEqual([['settings.set', { params }]]);
+    // The same change, with what the server gave to confirm it.
+    expect(bodies(confirmed)[0]).toEqual([
+      'settings.set',
+      { params, confirmation: 'tok-tok-tok-tok-tok-tok' },
     ]);
   });
 

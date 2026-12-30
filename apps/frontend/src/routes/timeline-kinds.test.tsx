@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { QuizTimeline } from './quiz-timeline';
 import type { QuizTimelineStep } from './quiz-timeline-model';
 import { StepTimeline } from './step-timeline';
+import { elementKindUi } from '../steps/element-kind-ui';
 import { AddElementModal } from './step-timeline-editing';
 import { questionTimeline, slideTimeline } from './step-timeline-model';
 
@@ -113,15 +114,7 @@ describe('the + of a step’s timeline lists each kind with its icon and colour'
       .getAllByRole('button')
       .filter((b) => b.querySelector('span[aria-hidden]'))
       .map((b) => b.querySelector<HTMLElement>('span[aria-hidden]')!.style.color);
-    expect(colours).toEqual([
-      'var(--timeline-visual)',
-      'var(--timeline-visual)',
-      'var(--timeline-time)',
-      'var(--warning)',
-      'var(--warning)',
-      'var(--timeline-explanation)',
-      'var(--timeline-audio)',
-    ]);
+    expect(colours).toEqual(kinds.map((kind) => elementKindUi(kind).color));
   });
 });
 
@@ -135,25 +128,29 @@ describe('the quiz’s timeline marks each element as its kind says', () => {
     marks: [],
     elements,
   });
+  /** What is placed in the step's time: where from, over how much, in what colour. */
   const marksOf = (container: HTMLElement) =>
-    [...container.querySelectorAll<HTMLElement>('span.absolute.inset-y-px')].map((el) => ({
-      moment: el.className.includes('justify-start'),
-      background: el.style.background,
-    }));
+    [...container.querySelectorAll<HTMLElement>('span')]
+      .filter((el) => el.style.left && el.style.width)
+      .map(({ style }) => ({
+        from: Math.round(parseFloat(style.left)),
+        over: Math.round(parseFloat(style.width)),
+        background: style.background,
+        strength: Number(/ (\d+)%/.exec(style.background)?.[1]),
+      }));
 
   it('a moment is marked where it starts, lighter; a media over its length, in its colour', () => {
+    const elements: QuizTimelineStep['elements'] = [
+      { kind: 'image', row: 'visual', from: 0, to: 30 },
+      { kind: 'video', row: 'visual', from: 0, to: 15 },
+      { kind: 'hint', row: 'visual', from: 9, to: 30 },
+      { kind: 'fifty', row: 'visual', from: 15, to: 30 },
+      { kind: 'explanation', row: 'visual', from: 24, to: 30 },
+      { kind: 'audio', row: 'audio', from: 0, to: 30 },
+    ];
     const { container } = render(
       <QuizTimeline
-        steps={[
-          step([
-            { kind: 'image', row: 'visual', from: 0, to: 30 },
-            { kind: 'video', row: 'visual', from: 0, to: 30 },
-            { kind: 'hint', row: 'visual', from: 10, to: 30 },
-            { kind: 'fifty', row: 'visual', from: 15, to: 30 },
-            { kind: 'explanation', row: 'visual', from: 25, to: 30 },
-            { kind: 'audio', row: 'audio', from: 0, to: 30 },
-          ]),
-        ]}
+        steps={[step(elements)]}
         labels={[{ number: 1, name: 'Question' }]}
         selected={null}
         onOpen={vi.fn()}
@@ -161,15 +158,21 @@ describe('the quiz’s timeline marks each element as its kind says', () => {
         onScale={vi.fn()}
       />,
     );
-    const mix = (color: string, percent: number) =>
-      `color-mix(in oklab, ${color} ${percent}%, var(--card))`;
-    expect(marksOf(container)).toEqual([
-      { moment: false, background: mix('var(--timeline-visual)', 70) },
-      { moment: false, background: mix('var(--timeline-visual)', 70) },
-      { moment: true, background: mix('var(--warning)', 45) },
-      { moment: true, background: mix('var(--warning)', 45) },
-      { moment: true, background: mix('var(--timeline-explanation)', 45) },
-      { moment: false, background: mix('var(--timeline-audio)', 70) },
+    const marks = marksOf(container);
+    expect(marks.map(({ from, over }) => [from, over])).toEqual([
+      [0, 100],
+      [0, 50],
+      [30, 70],
+      [50, 50],
+      [80, 20],
+      [0, 100],
     ]);
+    const [image, video, hint, fifty, explanation, audio] = marks;
+    elements.forEach(({ kind }, i) =>
+      expect(marks[i].background, kind).toContain(elementKindUi(kind).mark!.color),
+    );
+    const lightestMedia = Math.min(...[image, video, audio].map((m) => m.strength));
+    for (const moment of [hint, fifty, explanation])
+      expect(moment.strength).toBeLessThan(lightestMedia);
   });
 });

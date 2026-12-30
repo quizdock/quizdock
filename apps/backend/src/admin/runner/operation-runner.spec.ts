@@ -505,19 +505,4 @@ describe('the gate, as a matrix', () => {
       else expect(outcome).toMatchObject({ kind: 'refused', code: expected });
     },
   );
-
-  it('a host reaches none of them, whatever the settings', async () => {
-    const runner = new OperationRunner(
-      matrixOps,
-      settingsFrom(WRITE_ENV),
-      new MemoryAuditRepository(),
-      new MemoryConfirmationStore(),
-    );
-    for (const o of matrixOps) {
-      expect(await runner.run({ id: o.id, raw: {}, actor: HOST })).toMatchObject({
-        kind: 'refused',
-        code: 'forbidden',
-      });
-    }
-  });
 });

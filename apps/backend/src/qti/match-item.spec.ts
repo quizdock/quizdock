@@ -6,7 +6,6 @@ import {
 } from '@quiz-dock/contracts';
 import type { SnapshotQuestion } from '../game/game.types';
 import { liveOf } from '../game/live-question';
-import { tallyOf } from '../game/reveal';
 import { questionAnswers } from '../questions/question-data';
 import { exportItem } from './item-export';
 import { mixedPlaces } from '../interactions/match/preset';
@@ -135,17 +134,6 @@ describe('a match (SPECIFICATIONS-ANSWER-MODEL §8 quinquies)', () => {
     const whole = played('standard');
     expect(credit(whole, liveOf(whole).correct as string[])).toBe(1);
     expect(credit(whole, (liveOf(whole).correct as string[]).slice(0, 2))).toBe(0);
-  });
-
-  it('says how many made each pair', () => {
-    const q = played();
-    const right = liveOf(q).correct as string[];
-    const records = [right, right.slice(0, 1)].map((answer) => ({ answer, isCorrect: false }));
-    expect(tallyOf(q, records as never)).toEqual({
-      answered: 2,
-      right: 0,
-      counts: { [right[0]]: 2, [right[1]]: 1, [right[2]]: 1 },
-    });
   });
 
   it('goes to another tool with both its sides, its texts as HTML', () => {

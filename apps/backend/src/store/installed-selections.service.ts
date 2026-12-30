@@ -1,5 +1,6 @@
 import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Prisma, QuizStatus } from '@prisma/client';
+import { readLanguage } from '@quiz-dock/contracts';
 import { MediaService } from '../media/media.service';
 import { PrismaService } from '../prisma/prisma.service';
 import type { z } from 'zod';
@@ -132,6 +133,7 @@ export class InstalledSelectionsService {
     const says = {
       name: selection.name,
       description: selection.description,
+      language: readLanguage(selection.language),
       coverMediaId: selection.picture ? await this.pictureOf(ownerId, key) : null,
     };
     const { id } = await this.prisma.selection.create({
@@ -179,6 +181,7 @@ export class InstalledSelectionsService {
         const says = {
           name: selection.name,
           description: selection.description,
+          language: readLanguage(selection.language),
           // One that could not be read is no reason to lose the one there.
           coverMediaId: selection.picture ? (picture ?? held.coverMediaId) : null,
         };

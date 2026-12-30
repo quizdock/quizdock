@@ -63,6 +63,7 @@ import { readSnapshot } from './snapshot-version';
 import { isForeignKeyViolation, isUniqueViolation } from './prisma-errors';
 import {
   type SelectionLine,
+  languageOf,
   linesOf,
   nextOf,
   visibleSelection,
@@ -463,6 +464,7 @@ export class GameService {
         id: true,
         name: true,
         description: true,
+        language: true,
         coverMediaId: true,
         owner: { select: { displayName: true } },
       },
@@ -480,10 +482,12 @@ export class GameService {
           orderBy: { orderIndex: 'asc' },
           select: { quiz: { select: SOLO_QUIZ_SELECT } },
         });
+        const quizzes = items.map(({ quiz }) => listedSoloQuiz(quiz));
         return {
           ...selection,
+          language: languageOf(selection, quizzes),
           ownerName: owner.displayName,
-          quizzes: items.map(({ quiz }) => listedSoloQuiz(quiz)),
+          quizzes,
         };
       }),
     );

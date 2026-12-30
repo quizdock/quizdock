@@ -878,6 +878,8 @@ model Selection {
   shared            Boolean   @default(false)
   /// Offered to play alone from the home page (SPECIFICATIONS-SOLO §1.2), its owner's quizzes with it.
   soloListed        Boolean   @default(false) @map("solo_listed")
+  /// The language its owner says it is in; null = its quizzes' (`commonLanguage`).
+  language          String?   @db.VarChar(10)
   /// Its own picture; null = the fan of its first quizzes.
   coverMediaId      String?   @map("cover_media_id") @db.Char(26)
   /// The store's selection this one was installed from (its id there), as `Quiz.storeSource`.

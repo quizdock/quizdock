@@ -1,4 +1,11 @@
-import { audienceOf, difficultyOf, domainOf } from '@quiz-dock/contracts';
+import { LanguageLabel } from '@/components/language-label';
+import {
+  audienceOf,
+  difficultyOf,
+  domainOf,
+  UNSPECIFIED_LANGUAGE,
+  isInLanguage,
+} from '@quiz-dock/contracts';
 import { Link } from '@tanstack/react-router';
 import {
   LayoutGrid,
@@ -78,7 +85,15 @@ const read = (filter: Filter, item: StoreItem): (string | null)[] =>
     ? READ_QUIZ[filter](item)
     : filter === 'origin'
       ? item.origins
-      : quizzesFound(item).flatMap(READ_QUIZ[filter]);
+      : [
+          ...(filter === 'language' ? [item.entry.language] : []),
+          ...quizzesFound(item).flatMap(READ_QUIZ[filter]),
+        ];
+/** Whether a filter set to `value` keeps it. */
+const keeps = (filter: Filter, item: StoreItem, value: string): boolean =>
+  read(filter, item).some((said) =>
+    filter === 'language' ? isInLanguage(said!, value) : said === value,
+  );
 
 type StoreItem = CatalogueItem | StoreSelection;
 const isSelection = (item: StoreItem): item is StoreSelection => item.kind === 'selection';
@@ -156,7 +171,11 @@ export function TemplatesPage() {
     [kind, selections, items],
   );
   const names = useStoreTerms();
-  const languages = useMemo(() => new Set(items.map((i) => i.entry.language)), [items]);
+  const languages = useMemo(() => {
+    const said = new Set([...items, ...selections].flatMap((i) => read('language', i) as string[]));
+    said.delete(UNSPECIFIED_LANGUAGE);
+    return said;
+  }, [items, selections]);
   // The one last chosen, else the host's own when some quiz speaks it, else all of them.
   const language =
     chosen === ALL_LANGUAGES || languages.has(chosen)
@@ -187,7 +206,7 @@ export function TemplatesPage() {
       return !needle || fold([...said, i.entry.description].join(' ')).includes(needle);
     });
     const kept = (i: StoreItem, but?: Filter) =>
-      FILTERS.every((f) => f === but || !wanted[f] || read(f, i).includes(wanted[f]));
+      FILTERS.every((f) => f === but || !wanted[f] || keeps(f, i, wanted[f]));
     const sorted = found.filter((i) => kept(i));
     if (sort === 'title')
       sorted.sort((a, b) => titleOf(a).localeCompare(titleOf(b), i18n.language));
@@ -197,7 +216,7 @@ export function TemplatesPage() {
     return {
       shown: sorted,
       countOf: (filter: Filter, code: string) =>
-        found.filter((i) => kept(i, filter) && read(filter, i).includes(code)).length,
+        found.filter((i) => kept(i, filter) && keeps(filter, i, code)).length,
     };
   }, [all, search, wanted, names, sort, i18n.language]);
   // Each filter's choices: the values some quiz has, whatever the other filters leave of them.
@@ -483,7 +502,9 @@ export function TemplatesPage() {
                     {t('questionCount', { count: item.entry.questionCount })}
                     {/* On its picture, but for a list on a phone, which shows none. */}
                     {grid ? null : (
-                      <span className="sm:hidden"> · {nativeName(item.entry.language)}</span>
+                      <span className="sm:hidden">
+                        <LanguageLabel language={item.entry.language} before=" · " />
+                      </span>
                     )}
                     {item.entry.tags.length > 0 ? ` · ${tagWords(item.entry.tags)}` : null}
                   </span>

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { UserRole } from '@prisma/client';
 import { zipSync } from 'fflate';
-import { parseBundle } from '../quizzes/portable/step-bundle';
+import { loadSamples } from '../quizzes/samples/samples';
 import type { PrismaService } from '../prisma/prisma.service';
 import type { QuizPortableService } from '../quizzes/portable/quiz-portable.service';
 import { StoreService } from './store.service';
@@ -207,26 +207,19 @@ describe('StoreService', () => {
   });
 
   it('withdrawing: the author or an admin, and the copies are never touched', async () => {
-    const { service } = makeService();
-    const entry = await service.share(alice, 'q1');
+    for (const who of [alice, { ...bob, roles: [UserRole.admin] }]) {
+      const { service, prisma } = makeService();
+      const entry = await service.share(alice, 'q1');
+      (prisma.quiz.update as jest.Mock).mockClear();
 
-    await expect(service.withdraw(bob, entry.id)).rejects.toThrow(ForbiddenException);
-    await service.withdraw({ ...bob, roles: [UserRole.admin] }, entry.id);
-    expect(existsSync(join(dir, entry.id))).toBe(false);
-    await expect(service.list()).resolves.toHaveLength(0);
-    // The entry is gone; nothing else was removed.
-    await expect(service.take(bob.id, entry.id)).rejects.toThrow(NotFoundException);
-  });
-
-  it('l’aperçu dit ce que le modèle contient, médias servis par le catalogue', async () => {
-    const { service } = makeService();
-    const entry = await service.share(alice, 'q1');
-    const preview = await service.preview(entry.id);
-
-    expect(preview).toMatchObject({ id: entry.id, title: 'Ports', questionCount: 3 });
-    // Le bundle de test ne porte qu'un manifeste minimal : l'aperçu ne s'effondre
-    // pas, il dit quel élément une copie refuserait.
-    expect(preview).toMatchObject({ questions: [], slides: [], invalid: { item: null } });
+      await expect(service.withdraw(bob, entry.id)).rejects.toThrow(ForbiddenException);
+      await service.withdraw(who, entry.id);
+      expect(existsSync(join(dir, entry.id))).toBe(false);
+      await expect(service.list()).resolves.toHaveLength(0);
+      // The entry is gone; no quiz was written to.
+      await expect(service.take(bob.id, entry.id)).rejects.toThrow(NotFoundException);
+      expect(prisma.quiz.update).not.toHaveBeenCalled();
+    }
   });
 
   it('la carte reçoit la première diapositive entière, médias servis par le catalogue', async () => {
@@ -381,63 +374,40 @@ describe('StoreService', () => {
     await expect(service.take(bob.id, '../../etc')).rejects.toThrow(BadRequestException);
   });
 
-  it('les modèles d’usine sont importables tels quels', async () => {
-    // Le bundle amorcé doit passer la validation de l'importeur : sans ce garde,
-    // une divergence de mapping ne se voit qu'au moment où quelqu'un s'en sert.
+  it('the samples’ cards draw their first slide, its picture served by the catalogue', async () => {
     const { service } = makeService();
     await service.onModuleInit();
     const seeded = await service.list();
     expect(seeded.length).toBeGreaterThan(0);
     expect(seeded.every((e) => e.author.name === 'fchaussin')).toBe(true);
-    // Their cards draw the intro slide itself: its zones, its picture (behind or its
-    // own), its outline.
     for (const entry of seeded) {
       // What the intro holds is the sample's content, not this test's concern.
       const slide = entry.first?.slide;
       expect(slide?.blocks.length).toBeGreaterThan(0);
-      expect(slide).toMatchObject({ textTone: 'light', textOutline: true });
       const picture = slide?.image?.url ?? (slide?.background as { url?: string } | null)?.url;
       expect(picture).toMatch(new RegExp(`^/api/v1/store/${entry.id}/media/`));
-    }
-
-    for (const entry of seeded) {
-      const manifest = JSON.parse(
-        readFileSync(join(dir, entry.id, 'quiz.json'), 'utf8'),
-      ) as unknown;
-      expect(parseBundle(manifest).success).toBe(true);
     }
   });
 
   describe('the samples a release ships', () => {
     const titles = async (service: StoreService) =>
       (await service.list()).map((e) => e.title).sort();
-    const SAMPLES = [
-      'Discover Brazil',
-      'Discover China',
-      'Discover Czechia',
-      'Discover Estonia',
-      'Discover France',
-      'Discover Germany',
-      'Discover India',
-      'Discover Italy',
-      'Discover Japan',
-      'Discover Poland',
-      'Discover Portugal',
-      'Discover Russia',
-      'Discover Spain',
-      'Discover Taiwan',
-      'Discover Türkiye',
-      'Discover the United Kingdom',
-    ];
+    const shipped = loadSamples();
+    const SAMPLES = shipped.map((sample) => sample.manifest.quiz.title).sort();
     const but = (title: string) => SAMPLES.filter((t) => t !== title);
 
     it('a new catalogue gets every sample, its media with it', async () => {
       const { service } = makeService();
       await service.onModuleInit();
       const seeded = await service.list();
-      expect(seeded.map((e) => e.language)).toEqual(SAMPLES.map(() => 'en'));
-      expect(seeded.filter((e) => e.tags.length !== 1).map((e) => e.title)).toEqual([]);
+      expect(seeded.map((e) => e.title).sort()).toEqual(SAMPLES);
       for (const entry of seeded) {
+        const { manifest, manifestText } = shipped.find(
+          (sample) => sample.manifest.quiz.title === entry.title,
+        )!;
+        const { language, tags } = manifest.quiz;
+        expect(entry).toMatchObject({ language, tags });
+        expect(readFileSync(join(dir, entry.id, 'quiz.json'), 'utf8')).toBe(manifestText);
         expect(existsSync(join(dir, entry.id, 'media'))).toBe(true);
         const istanbul = await service.readMedia(entry.id, 'istanbul.webp').catch(() => null);
         expect(istanbul !== null).toBe(entry.title === 'Discover Türkiye');
@@ -565,6 +535,9 @@ describe('StoreService', () => {
       const entry = await service.share(alice, 'q1');
       writeFileSync(join(dir, entry.id, 'quiz.json'), '{ not json');
       await expect(service.preview(entry.id)).resolves.toMatchObject({
+        id: entry.id,
+        title: 'Ports',
+        questionCount: 3,
         questions: [],
         slides: [],
         invalid: { item: null },

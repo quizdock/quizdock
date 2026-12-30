@@ -1,8 +1,7 @@
 import type { SlideBlock } from '@quiz-dock/contracts';
 import { describe, expect, it } from 'vitest';
-import { SLIDE_LAYOUTS, applyLayout, blocksEmpty } from './slide-layouts';
+import { placeMedia, blocksEmpty } from './slide-layouts';
 
-const texts = { welcomeTitle: 'Welcome to {title}', welcomeText: 'PIN **{pin}**' };
 const kinds = (blocks: SlideBlock[]) =>
   blocks.map((b) => (b.type === 'columns' ? b.columns.map((c) => c.map((l) => l.type)) : b.type));
 
@@ -14,40 +13,19 @@ describe('slide layouts (SPECIFICATIONS-SLIDE-LAYOUTS)', () => {
     expect(blocksEmpty([{ type: 'media', id: 'm' }])).toBe(false);
   });
 
-  it('each layout gives its blocks and where its media sits', () => {
-    for (const { id } of SLIDE_LAYOUTS) {
-      const laid = applyLayout(id, [], texts);
-      const media = JSON.stringify(laid.blocks).includes('"media"');
-      // Its media block means in the content; behind and alone need none.
-      if (media) expect(laid.mediaPosition).toBe('bottom');
-    }
-    expect(kinds(applyLayout('textMedia', [], texts).blocks)).toEqual([
-      [['heading', 'text'], ['media']],
-    ]);
-    expect(applyLayout('mediaAlone', [], texts).mediaPosition).toBe('alone');
-    expect(applyLayout('welcome', [], texts).blocks[0]).toMatchObject({
-      type: 'heading',
-      text: 'Welcome to {title}',
-    });
-  });
-
   it('placing the media keeps every other block, in order', () => {
     const written: SlideBlock[] = [
       { type: 'heading', id: 'h', text: 'Paris', level: 1 },
       { type: 'text', id: 't', md: 'La ville lumière' },
       { type: 'media', id: 'm' },
     ];
-    expect(kinds(applyLayout('mediaAbove', written, texts).blocks)).toEqual([
-      'media',
-      'heading',
-      'text',
-    ]);
+    expect(kinds(placeMedia('mediaAbove', written).blocks)).toEqual(['media', 'heading', 'text']);
     // Beside all of it: no media block, the others untouched.
-    expect(applyLayout('mediaLeft', written, texts)).toEqual({
+    expect(placeMedia('mediaLeft', written)).toEqual({
       blocks: written.slice(0, 2),
       mediaPosition: 'left',
     });
-    expect(applyLayout('mediaBehind', written, texts)).toEqual({
+    expect(placeMedia('mediaBehind', written)).toEqual({
       blocks: written,
       mediaPosition: 'behind',
     });
@@ -59,9 +37,6 @@ describe('slide layouts (SPECIFICATIONS-SLIDE-LAYOUTS)', () => {
         columns: [[{ type: 'text', id: 't', md: 'À gauche' }], [{ type: 'media', id: 'm' }]],
       },
     ];
-    expect(kinds(applyLayout('mediaBelow', inColumn, texts).blocks)).toEqual([
-      [['text'], []],
-      'media',
-    ]);
+    expect(kinds(placeMedia('mediaBelow', inColumn).blocks)).toEqual([[['text'], []], 'media']);
   });
 });

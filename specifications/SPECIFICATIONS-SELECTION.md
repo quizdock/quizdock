@@ -13,6 +13,8 @@ Status: **delivered** in v0.16.0.
 - **A selection** is content, like a quiz: it belongs to its host and sits next to *My quizzes*. It holds:
   - its **name** (and an optional description), which carries the context: *History, year 8*, *Company night*;
   - its **quizzes, in order**;
+  - its **language**: its quizzes' as long as its owner chooses none, so it follows them: the one they share, whatever
+    their regions, else *Multilingual*. Choosing the one they share follows them again;
   - for each quiz, what depends on the quiz itself: its **pace** (`manual` / `auto`, LIVE §8) and whether the
     **next quiz starts on its own** after the lobby countdown (LIVE §11.4).
 - **Launching** a selection opens a room on its first playable quiz. From there, the room is an ordinary room (ROOM §1): same

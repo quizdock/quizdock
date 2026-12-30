@@ -27,6 +27,9 @@ module.exports = {
   // la fin des tests (le teardown best-effort peut laisser des handles ouverts).
   forceExit: true,
   testTimeout: 20000,
+  // Another order each time, so that no test leans on the one before. A failure is replayed with
+  // the seed the run prints: `jest --randomize --seed=<seed>`.
+  randomize: true,
   // A database of their own for the integration tests (never the development one),
   // copied per worker, with a Redis database per worker: 15 at most (see the setup).
   globalSetup: '<rootDir>/../test/jest.global-setup.ts',

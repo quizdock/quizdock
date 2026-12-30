@@ -1,8 +1,11 @@
+import { gameKeys, MEDIA_LEAD_MS } from '../../src/game/game.keys';
+import { GameService } from '../../src/game/game.service';
 import { BUILTIN_THEME_VALUES, themeWithUrls } from '@quiz-dock/contracts';
 import type { INestApplication } from '@nestjs/common';
 import type { Socket } from 'socket.io-client';
 import { MediaService } from '../../src/media/media.service';
 import { PrismaService } from '../../src/prisma/prisma.service';
+import { RedisService } from '../../src/redis/redis.service';
 import { type GameContext, type GameHarness, nextEvent, settle } from '../game-harness';
 
 /** Sound and video: what each device receives, remote play, who hears the sound, readiness, synchronised start, listen first, media administration. */
@@ -156,14 +159,21 @@ export function mediaTests(ctx: GameContext): void {
       // The game's pause does not count as played: at the resume, the sound is re-anchored
       // where it stood when the clock froze.
       await settle(300);
+      const frozen = nextEvent(screen, 'game:mode', {
+        where: (m: { paused: boolean }) => m.paused,
+      });
+      const askedAt = Date.now();
       host.emit('host:pause', { pin, paused: true });
+      await frozen;
+      const frozenAt = Date.now();
       await settle(600);
       const resumed = nextEvent<{ t: number; playing: boolean }>(screen, 'media:control');
       host.emit('host:pause', { pin, paused: false });
       const again = await resumed;
       expect(again.playing).toBe(true);
-      expect(again.t).toBeGreaterThan(0.2);
-      expect(again.t).toBeLessThan(0.8);
+      expect(again.t).toBeGreaterThanOrEqual((askedAt - restarted.at) / 1000);
+      // With room for the freeze to settle, yet less than the pause itself.
+      expect(again.t).toBeLessThan((frozenAt - restarted.at + 300) / 1000);
 
       // A screen that opens now lands where the host put the sound, not on the common start.
       const late = connect({ localUser: 'Animateur' }); // the host's own projection window
@@ -612,6 +622,7 @@ export function mediaTests(ctx: GameContext): void {
         for (let i = 0; i < 50 && !(last && check(last)); i++) {
           await new Promise((r) => setTimeout(r, 40));
         }
+        expect(last && check(last)).toBe(true);
         return last as unknown as Readiness;
       };
 
@@ -666,10 +677,17 @@ export function mediaTests(ctx: GameContext): void {
       // Changing one's mind counts too.
       await room.emitWithAck('player:ready', { pin, ready: false });
       r = await until((x) => x.ready === 1);
+      expect(r.players.find((p) => p.ready)?.playerId).toBe(playerId);
 
       // A socket of another game cannot mark this one.
+      const { id } = (await app.get(GameService).getMeta(pin))!;
+      const marked = () => app.get(RedisService).smembers(gameKeys.ready(id, 0));
+      const before = await marked();
+      expect(before).toContain(playerId);
       const stranger = connect();
       stranger.emit('media:ready', { pin, questionIndex: 0 });
+      await settle();
+      expect((await marked()).sort()).toEqual(before.sort());
       host.emit('host:end', { pin });
     } finally {
       await prisma.quiz.delete({ where: { id: withSound.id } });
@@ -883,7 +901,7 @@ export function mediaTests(ctx: GameContext): void {
       const start = await q;
       // The pause below lands once the answers are open, the media playing.
       await settle(Math.max(0, start.startedAt - Date.now()) + 50);
-      expect(start.mediaStartAt).toBeGreaterThanOrEqual(sent + 500);
+      expect(start.mediaStartAt).toBeGreaterThanOrEqual(sent + MEDIA_LEAD_MS);
       const lead = start.startedAt - start.mediaStartAt!;
 
       // A pause and a resume move the start with the chrono, at the same distance.

@@ -1,7 +1,10 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../api/http';
+import type { QuizImportDtoImportReport } from '../api/generated/model';
 import en from '../i18n/locales/en/editor.json';
+
+type QtiReport = Extract<QuizImportDtoImportReport, { source: 'qti' }>;
 
 const { navigate, state } = vi.hoisted(() => ({
   navigate: vi.fn(),
@@ -117,18 +120,46 @@ describe('the report of a QTI import', () => {
     await show(qti({ simplified: simplified(6), left: left(2) }));
     expect(folded(/6 questions to check/)).toBe(true);
     expect(folded(/2 questions not imported/)).toBe(true);
+    expect(
+      screen
+        .getByText(/6 questions to check/)
+        .compareDocumentPosition(screen.getByText(/2 questions not imported/)) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
-  it('every reason, change and interaction it may name has its words', () => {
-    // As the server lists them (`QTI_LEFT_REASONS`, `QTI_CHANGES`).
-    expect(Object.keys(words.reasons)).toHaveLength(18);
-    expect(Object.keys(words.changes)).toHaveLength(6);
-  });
-
-  it('closed, it does not come back', async () => {
-    await show(qti());
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-    expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ state: {}, replace: true }));
+  it('every reason and change it may name has its words', () => {
+    // As the server's own types list them: one more there, and this no longer compiles.
+    const reasons: Record<QtiReport['left'][number]['reason'], true> = {
+      formula: true,
+      table: true,
+      random: true,
+      sound_or_video: true,
+      picture: true,
+      media_missing: true,
+      unreadable: true,
+      interaction: true,
+      several: true,
+      no_question: true,
+      shared_text: true,
+      steps: true,
+      choices: true,
+      choice_pictures: true,
+      partial_order: true,
+      pairs: true,
+      no_answer: true,
+      too_long: true,
+    };
+    const changes: Record<QtiReport['simplified'][number]['changes'][number]['code'], true> = {
+      answer_worth: true,
+      weights: true,
+      order_share: true,
+      pair_share: true,
+      tolerance: true,
+      grading: true,
+    };
+    expect(Object.keys(words.reasons).sort()).toEqual(Object.keys(reasons).sort());
+    expect(Object.keys(words.changes).sort()).toEqual(Object.keys(changes).sort());
   });
 });
 

@@ -12,6 +12,7 @@ import { ulid } from 'ulid';
 import { isDemoMode } from '../demo/demo.config';
 import { PrismaService } from '../prisma/prisma.service';
 import { freeSlug, slugify } from '../quizzes/portable/quiz-bundle';
+import { languageOf } from '../selections/selection-access';
 import { QuizPortableService } from '../quizzes/portable/quiz-portable.service';
 import { readableBy } from '../quizzes/quiz-access';
 import type { LocalPublicationDto, SelectionPublicationDto } from './dto/selection-publication.dto';
@@ -27,8 +28,6 @@ const STORE_ID_RE = /^[^/:\s]+(:\d+)?(\/[^/\s]+){2,}$/;
 
 /** What the author answers when it is published. */
 export interface SelectionExport {
-  /** The language they wrote its name and description in. */
-  language: string;
   /** The quizzes they changed, but for which the selection names the store's version. */
   fromStore: string[];
   /** Its own picture, reduced: WebP. */
@@ -72,7 +71,7 @@ export class SelectionPublicationService {
   async publishHere(
     id: string,
     user: Pick<User, 'id' | 'displayName' | 'oidcSubject'>,
-    { language, fromStore, preview }: SelectionExport,
+    { fromStore, preview }: SelectionExport,
   ): Promise<LocalPublicationDto> {
     if (isDemoMode()) throw new ForbiddenException('store.demo_disabled');
     checkPreview(preview);
@@ -97,7 +96,10 @@ export class SelectionPublicationService {
     const said = {
       name: selection.name,
       description: selection.description,
-      language,
+      language: languageOf(
+        selection,
+        lines.map(({ quiz }) => quiz),
+      ),
       quizzes: once(quizzes),
     };
     const sha256 = hashOf(said, preview);
@@ -135,7 +137,7 @@ export class SelectionPublicationService {
   async export(
     id: string,
     ownerId: string,
-    { language, fromStore, preview }: SelectionExport,
+    { fromStore, preview }: SelectionExport,
   ): Promise<{ filename: string; zip: Buffer }> {
     checkPreview(preview);
     const { selection, lines, fingerprint } = await this.read(id, ownerId);
@@ -163,7 +165,10 @@ export class SelectionPublicationService {
       revision,
       name: selection.name,
       description: selection.description,
-      language,
+      language: languageOf(
+        selection,
+        lines.map(({ quiz }) => quiz),
+      ),
       updatedAt: communityAt!.toISOString(),
       quizzes: once(quizzes).map(({ id: quiz, ...line }) => ({ quiz, ...line })),
     };

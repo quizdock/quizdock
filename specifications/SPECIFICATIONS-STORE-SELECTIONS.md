@@ -83,7 +83,7 @@ community store's quizzes by their ids. A `local:` reference never leaves its se
 ## 4. Installing
 
 - **The store shows selections among the quizzes**, with a filter *Quizzes / Selections*. The other filters keep a selection
-  when one of its quizzes matches.
+  when one of its quizzes matches; the language, when it is its own too.
 - **Its picture** is the one its author chose, else the fan *My selections* shows, made of its first quizzes' pictures. Its
   author has nothing to provide. A picture chosen in the selection's settings shows everywhere the fan does: *My
   selections*, the home page, the store, where it is published as `preview`. An installed selection keeps it.
@@ -140,7 +140,7 @@ Each quiz is named by a reference:
 - QuizDock cannot see a collection: that the quizzes were deposited is checked by the action.
 - The file is `<slug>.quizdock-selection.zip`: `selection.json` and the picture, cut to 16:9, 1280 × 720 at most.
 - **Its number moves when it says something else** than the last file made. The short name stays when the selection is renamed.
-- Its language is the one its author uses QuizDock in.
+- Its language is the one its author chose in its settings, else its quizzes' (SPECIFICATIONS-SELECTION).
 
 ## 7. Data (sketch)
 

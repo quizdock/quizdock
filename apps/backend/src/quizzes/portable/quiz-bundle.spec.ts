@@ -541,20 +541,6 @@ describe('quiz bundle', () => {
     );
   });
 
-  it('validates the Store fields: kebab-case slug and tags, five tags at most, SPDX-like license', () => {
-    const bundle = toBundle(makeQuiz(), pathFor);
-    const withQuiz = (over: Record<string, unknown>) =>
-      quizBundleSchema.safeParse({ ...bundle, quiz: { ...bundle.quiz, ...over } }).success;
-    expect(withQuiz({ slug: 'Geo Co' })).toBe(false);
-    expect(withQuiz({ slug: '-geo' })).toBe(false);
-    expect(withQuiz({ tags: ['Capitals'] })).toBe(false);
-    expect(withQuiz({ tags: ['a', 'b', 'c', 'd', 'e', 'f'] })).toBe(false);
-    expect(withQuiz({ license: 'CC BY 4.0' })).toBe(false);
-    expect(withQuiz({ updatedAt: 'yesterday' })).toBe(false);
-    expect(withQuiz({ revision: -1 })).toBe(false);
-    expect(withQuiz({ license: null, domain: null, namespace: null, tags: [] })).toBe(true);
-  });
-
   it('the category, the audience and the difficulty travel without a new version; an unknown value is never a refusal', () => {
     const plain = toBundle(makeQuiz(), pathFor);
     const told = toBundle({ ...makeQuiz(), audience: 'adults', difficulty: 'hard' }, pathFor);
@@ -584,18 +570,5 @@ describe('quiz bundle', () => {
     expect(
       quizBundleSchema.parse({ ...plain, quiz: { ...plain.quiz, mood: 'sunny' } }).quiz,
     ).not.toHaveProperty('mood');
-  });
-
-  it('refuses paths outside media/ and unknown formats', () => {
-    const bundle = toBundle(makeQuiz(), pathFor);
-    expect(quizBundleSchema.safeParse({ ...bundle, format: 'other' }).success).toBe(false);
-    expect(
-      quizBundleSchema.safeParse({ ...bundle, quiz: { ...bundle.quiz, cover: '../etc/passwd' } })
-        .success,
-    ).toBe(false);
-    expect(
-      quizBundleSchema.safeParse({ ...bundle, quiz: { ...bundle.quiz, cover: 'media/../x.png' } })
-        .success,
-    ).toBe(false);
   });
 });

@@ -23,7 +23,7 @@ describe('LivePage', () => {
     vi.unstubAllGlobals();
   });
 
-  it('cherche par titre, par PIN ou par animateur, filtre et pagine', async () => {
+  it('searches by title, by PIN or by host, filters by state, and pages', async () => {
     const many = [
       ...Array.from({ length: 21 }, (_, i) =>
         session({ pin: String(200000 + i), title: `Partie ${i}`, playerCount: i }),
@@ -36,41 +36,21 @@ describe('LivePage', () => {
     expect(await screen.findByText('22 lobbies')).toBeInTheDocument();
     expect(screen.getByText('Page 1 of 2')).toBeInTheDocument();
 
-    // Le PIN se cherche : c'est souvent tout ce qu'on a sous les yeux.
-    fireEvent.change(screen.getByPlaceholderText(/Search a lobby/), {
-      target: { value: '999999' },
-    });
-    await waitFor(() => expect(screen.getByText('1 lobby')).toBeInTheDocument());
-    expect(screen.getByText('Géographie')).toBeInTheDocument();
-    expect(screen.getByText(/hosted by Carol/)).toBeInTheDocument();
+    const search = (value: string) =>
+      fireEvent.change(screen.getByPlaceholderText(/Search a lobby/), { target: { value } });
+    // The PIN too: often all one has in front of them.
+    for (const sought of ['999999', 'geographie', 'carol']) {
+      search(sought);
+      expect(await screen.findByText('1 lobby')).toBeInTheDocument();
+      expect(screen.getByText('Géographie')).toBeInTheDocument();
+      expect(screen.getByText(/hosted by Carol/)).toBeInTheDocument();
+      search('');
+      expect(await screen.findByText('22 lobbies')).toBeInTheDocument();
+    }
 
     // Et l'état : salon ou en jeu.
-    fireEvent.change(screen.getByPlaceholderText(/Search a lobby/), {
-      target: { value: '' },
-    });
     fireEvent.change(screen.getByLabelText('State'), { target: { value: 'playing' } });
     await waitFor(() => expect(screen.getByText('1 lobby')).toBeInTheDocument());
-  });
-
-  it('arrête une session après confirmation', async () => {
-    const fetchMock = mockApi([
-      { method: 'GET', path: '/games/mine', body: [session()] },
-      { method: 'POST', path: '/games/482913/end', status: 204, body: {} },
-    ]);
-    renderApp('/live');
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Close the lobby…' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Close the lobby' }));
-
-    await waitFor(() =>
-      expect(
-        fetchMock.mock.calls.some(
-          ([url, opts]) =>
-            String(url).includes('/games/482913/end') &&
-            (opts as RequestInit | undefined)?.method === 'POST',
-        ),
-      ).toBe(true),
-    );
   });
 
   const closing = async (over: Record<string, unknown>, untick = false) => {
@@ -84,7 +64,10 @@ describe('LivePage', () => {
     if (untick) fireEvent.click(keep!);
     fireEvent.click(await screen.findByRole('button', { name: 'Close the lobby' }));
     const ended = () =>
-      fetchMock.mock.calls.map(([url]) => String(url)).find((url) => url.includes('/end'));
+      fetchMock.mock.calls
+        .filter(([, init]) => (init as RequestInit | undefined)?.method === 'POST')
+        .map(([url]) => String(url))
+        .find((url) => url.includes('/games/482913/end'));
     await waitFor(() => expect(ended()).toBeDefined());
     return { offered: keep !== null, url: ended()! };
   };

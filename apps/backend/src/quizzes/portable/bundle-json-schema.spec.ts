@@ -51,6 +51,10 @@ const VALID: [string, unknown][] = [
     }),
   ],
   [
+    'the Store fields said to be none',
+    bundle({ license: null, domain: null, namespace: null, tags: [] }),
+  ],
+  [
     'media metadata',
     bundle({}, { media: { 'media/paris.webp': { alt: 'The Eiffel Tower', credit: 'Own work' } } }),
   ],
@@ -62,6 +66,11 @@ const INVALID: [string, unknown][] = [
   ['a newer version', bundle({}, { version: BUNDLE_VERSION + 1 })],
   ['another format', bundle({}, { format: 'kahoot' })],
   ['a slug that is not kebab-case', bundle({ slug: 'Not A Slug' })],
+  ['a slug that starts with a dash', bundle({ slug: '-geo' })],
+  ['a licence that is not an identifier', bundle({ license: 'CC BY 4.0' })],
+  ['a revision below zero', bundle({ revision: -1 })],
+  ['a cover outside media/', bundle({ cover: '../etc/passwd' })],
+  ['a cover that climbs out of media/', bundle({ cover: 'media/../x.png' })],
   ['six tags', bundle({ tags: ['a', 'b', 'c', 'd', 'e', 'f'] })],
   ['a tag with capitals', bundle({ tags: ['Europe'] })],
   ['a media path outside media/', bundle({}, { items: [{ ...question, media: '../etc/passwd' }] })],

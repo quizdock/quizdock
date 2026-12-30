@@ -18,14 +18,6 @@ export function basePointsFor(mode: PointsMode): number {
   return basePointsOf(mode);
 }
 
-/**
- * Exactitude d'une réponse selon le type (§4). **Côté serveur uniquement.**
- * Le sondage (`poll`) n'a pas de bonne réponse → toujours `false` (0 point).
- */
-export function gradeAnswer(question: SnapshotQuestion, answer: AnswerValue): boolean {
-  return creditFor(question, answer) === 1;
-}
-
 /** Longest text answer taken in: far beyond any accepted answer (200), short of abuse. */
 export const ANSWER_TEXT_MAX = 1000;
 /** Values in one answer, and the length of each (a pair names two choices): far beyond any question's. */

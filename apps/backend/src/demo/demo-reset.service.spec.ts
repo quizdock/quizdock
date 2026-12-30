@@ -14,6 +14,8 @@ function makeService(games: Record<string, string>, quizzesOfDemoUser = 0) {
     $transaction: jest.fn().mockResolvedValue([]),
     gameSessionLog: { deleteMany },
     quiz: { deleteMany, count: jest.fn().mockResolvedValue(quizzesOfDemoUser) },
+    selection: { deleteMany },
+    theme: { deleteMany },
     mediaAsset: { deleteMany },
     mediaBlob: { deleteMany },
     hostSeat: { deleteMany },
@@ -45,16 +47,15 @@ function makeService(games: Record<string, string>, quizzesOfDemoUser = 0) {
     media,
     seat,
     demoUser,
-    deleteMany,
   };
 }
 
 describe('DemoResetService', () => {
-  it('reset: every table, the media files, the live state, then the shared host', async () => {
-    const { service, prisma, redis, media, seat, samples, demoUser, deleteMany } = makeService({});
+  it('reset: the tables, the media files, the live state, then the shared host', async () => {
+    const { service, prisma, redis, media, seat, samples, demoUser } = makeService({});
     await service.reset();
-    expect(deleteMany).toHaveBeenCalledTimes(6);
-    expect(prisma.$transaction).toHaveBeenCalledWith(new Array(6).fill('op'));
+    // Which tables, and in what order: `demo-reset.db.spec.ts`, on a real database.
+    expect(prisma.$transaction).toHaveBeenCalledTimes(1);
     expect(media.removeAllFiles).toHaveBeenCalled();
     expect(redis.flushdb).toHaveBeenCalled();
     expect(seat.provision).toHaveBeenCalledWith(

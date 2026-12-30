@@ -22,7 +22,7 @@ import { apiErrorText } from '../api/http';
 import { StoreTermsLine, tagWords } from '@/components/store-terms-line';
 import { useRole } from '../auth/use-role';
 import { getDemo } from '../config';
-import { nativeName } from '../i18n/languages';
+import { LanguageLabel } from '@/components/language-label';
 import { templateRoute } from '../router';
 import { QuizStepsPreview } from './quiz-steps-preview';
 import { sourceOfLocal } from './store-catalogue';
@@ -175,7 +175,9 @@ function TemplateHeader({ template }: { template: StorePreviewDto }) {
       {template.description ? <p className="max-w-prose">{template.description}</p> : null}
       <p className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         <StoreTermsLine quiz={template} className="text-foreground" />
-        <span>{nativeName(template.language)}</span>
+        <span className="empty:hidden">
+          <LanguageLabel language={template.language} />
+        </span>
         <span>{t('questionCount', { count: template.questionCount })}</span>
         {template.slideCount > 0 ? (
           <span>{t('slideCount', { count: template.slideCount })}</span>

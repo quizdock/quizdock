@@ -210,12 +210,7 @@ describe('RestorePointsCard', () => {
         method: 'POST',
         path: '/admin/operations/restore-points.upload/file',
         status: 422,
-        body: {
-          kind: 'refused',
-          code: 'invalid_params',
-          message: 'restore_points.not_ours',
-          domain: { code: 'restore_points.not_ours', status: 422 },
-        },
+        body: { code: 'restore_points.not_ours' },
       },
     ]);
     show(<RestorePointsCard status={status()} writable />);
@@ -226,6 +221,8 @@ describe('RestorePointsCard', () => {
     ).toBeInTheDocument();
     const input = dialog.querySelector('input[type=file]') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File(['x'], 'p.zip')] } });
-    expect(await within(dialog).findByRole('alert')).toBeInTheDocument();
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      shown('errors:restore_points.not_ours'),
+    );
   });
 });

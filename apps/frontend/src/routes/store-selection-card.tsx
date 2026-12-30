@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Fan } from '@/components/cover-fan';
+import { QuizPicture } from '@/components/quiz-picture';
 import { ListActions, MAIN_ACTION_LINE } from '@/components/list-actions';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -21,31 +22,32 @@ export function StoreSelectionPicture({
   selection: StoreSelection;
   className?: string;
 }) {
+  const pictured = (picture: ReactNode) => (
+    <QuizPicture language={selection.entry.language} className={cn('overflow-hidden', className)}>
+      {picture}
+    </QuizPicture>
+  );
   if (selection.entry.picture)
-    return (
-      <span className={cn('block', className)}>
-        {selection.origins[0] === 'here' ? (
-          <img
-            src={`/api/v1/store/selections/${selection.entry.key}/picture?v=${selection.entry.version.slice(0, 8)}`}
-            alt=""
-            className="aspect-video w-full object-cover"
-          />
-        ) : (
-          <CommunityPicture entryKey={selection.entry.key} />
-        )}
-      </span>
+    return pictured(
+      selection.origins[0] === 'here' ? (
+        <img
+          src={`/api/v1/store/selections/${selection.entry.key}/picture?v=${selection.entry.version.slice(0, 8)}`}
+          alt=""
+          className="aspect-video w-full object-cover"
+        />
+      ) : (
+        <CommunityPicture entryKey={selection.entry.key} />
+      ),
     );
-  return (
+  return pictured(
     <Fan
-      className={className}
       quizzes={quizzesFound(selection)
         .slice(0, 3)
         .map((item) => ({
           id: item.key,
-          language: item.entry.language,
           picture: <StorePicture item={item} />,
         }))}
-    />
+    />,
   );
 }
 

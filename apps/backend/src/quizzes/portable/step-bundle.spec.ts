@@ -16,7 +16,7 @@ import {
   type ImportedQuiz,
   toBundle,
 } from './quiz-bundle';
-import { quizBundleSchema } from './quiz-bundle.schema';
+import { BUNDLE_VERSION, quizBundleSchema } from './quiz-bundle.schema';
 import { beyondItems, bundleOf, itemsBundleOf, parseBundle, toStepBundle } from './step-bundle';
 import { anyBundleSchema, type StepBundleItem, stepBundleSchema } from './step-bundle.schema';
 
@@ -534,7 +534,7 @@ describe('a manifest of any version', () => {
     expect(parseBundle(ITEMS)).toEqual(quizBundleSchema.safeParse(ITEMS));
     expect(parseBundle({ ...ITEMS, version: undefined }).success).toBe(true);
     expect(parseBundle({ ...ITEMS, version: 12 })).toMatchObject({ success: true });
-    expect(parseBundle({ ...ITEMS, version: 13 }).success).toBe(false);
+    expect(parseBundle({ ...ITEMS, version: BUNDLE_VERSION + 1 }).success).toBe(false);
     expect(parseBundle(null).success).toBe(false);
   });
 

@@ -93,10 +93,12 @@ describe('the projection, by what the question’s type offers', () => {
     const { container } = renderApp('/session/482913/projection');
     await screen.findByText('La question ?');
     expect(alts()).toEqual(['Picture 0', 'Picture 1']);
+    const tiles = [...container.querySelectorAll('.qd-answers [data-correct]')];
+    expect(tiles.map((el) => el.getAttribute('data-correct'))).toEqual(['true', 'false']);
     expect(container.querySelector('.qd-distribution')).toBeNull();
   });
 
-  it('at the reveal a choice’s tiles stay where they were, larger, the right one marked', async () => {
+  it('at the reveal a choice’s tiles stay where they were, the right one marked', async () => {
     hookState.value = view({
       state: GameState.Reveal,
       questionIndex: 0,
@@ -107,7 +109,6 @@ describe('the projection, by what the question’s type offers', () => {
     await screen.findByText('La question ?');
     const tiles = [...container.querySelectorAll('.qd-answers [data-correct]')];
     expect(tiles.map((el) => el.getAttribute('data-correct'))).toEqual(['true', 'false', 'false']);
-    expect(container.querySelector('.qd-answers')!.parentElement).toHaveClass('text-[1.2em]');
   });
 
   it('at the reveal an order is said by its options’ texts, a typed answer by its value', async () => {

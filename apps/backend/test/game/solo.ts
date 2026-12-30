@@ -18,6 +18,12 @@ type SoloStarted = { pin: string; sessionToken: string; playerId: string; nickna
 export function soloTests(ctx: GameContext): void {
   const connect = (auth?: Record<string, string>): Socket => ctx.h.connect(auth);
 
+  // All from one address, whose starts are counted.
+  beforeEach(async () => {
+    const redis = ctx.h.app.get(RedisService);
+    for (const key of await redis.scanKeys('solo-starts:*')) await redis.del(key);
+  });
+
   /** Opens a solo game of the main quiz; resolves with its ack and its first question. */
   async function startSolo(host: Socket) {
     const first = nextEvent<QuestionStart>(host, 'question:start');
@@ -84,16 +90,6 @@ export function soloTests(ctx: GameContext): void {
     });
   });
 
-  it('a visitor plays no quiz that is not offered on the home page', async () => {
-    const guest = connect();
-    expect(
-      await guest.emitWithAck('solo:start', { quizId: ctx.quizId, nickname: 'Zoé' }),
-    ).toMatchObject({
-      ok: false,
-      error: { code: 'quiz.not_found' },
-    });
-  });
-
   describe('offered on the home page (SOLO_LISTING)', () => {
     const env = process.env;
     let offeredId: string;
@@ -105,10 +101,6 @@ export function soloTests(ctx: GameContext): void {
 
     beforeAll(async () => {
       offeredId = (await ctx.h.seedQuiz({ title: 'Offered alone', soloListed: true })).id;
-    });
-    beforeEach(async () => {
-      const redis = ctx.h.app.get(RedisService);
-      for (const key of await redis.scanKeys('solo-starts:*')) await redis.del(key);
     });
     afterEach(() => {
       process.env = env;

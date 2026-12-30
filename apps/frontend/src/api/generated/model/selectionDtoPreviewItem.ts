@@ -8,7 +8,6 @@
 
 export type SelectionDtoPreviewItem = {
   quizId: string;
-  language: string;
   /** @nullable */
   coverMediaId: string | null;
 };

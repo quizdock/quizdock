@@ -113,8 +113,12 @@ describe('ThemesService (integration)', () => {
   });
 
   it('takes an icon uploaded for it, sanitised, and compares icons by their file', async () => {
-    const a = await themes.uploadAsset(owner, 'icon', { buffer: icon('M0 0H24V24Z') });
+    // The same drawing, one with a script the stored file must not keep.
+    const a = await themes.uploadAsset(owner, 'icon', {
+      buffer: icon('M0 0H24V24Z" onclick="alert(1)'),
+    });
     const b = await themes.uploadAsset(owner, 'icon', { buffer: icon('M0 0H24V24Z') });
+    expect((await media.readAsset(a.mediaId))!.buffer.toString()).not.toContain('onclick');
     expect(a.strokeRemoved).toBe(false);
     const t = await themes.create(owner, {
       name: 'Twins',

@@ -118,6 +118,9 @@ const quiz = (id: string, title: string, over: Record<string, unknown> = {}) => 
   ...over,
 });
 
+// Some tests hold the clock, to read the seconds shown.
+afterEach(() => vi.useRealTimers());
+
 describe('ControlPage: who is ready in the lobby (#104)', () => {
   afterEach(() => {
     localStorage.clear();
@@ -636,6 +639,7 @@ describe('ControlPage (console hôte)', () => {
   });
 
   it("LOBBY: the next quiz's countdown, and the host's stop (#198)", async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
     localStorage.setItem('live.localUser', 'Animateur');
     hookState.value = view({
       players: [{ playerId: 'p1', nickname: 'Alice' }],
@@ -704,6 +708,7 @@ describe('ControlPage (console hôte)', () => {
   });
 
   it('the time bar measures the answers’ window, lengthened by the host too (audit F5)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
     localStorage.setItem('live.localUser', 'Animateur');
     const now = Date.now();
     hookState.value = view({
@@ -751,6 +756,7 @@ describe('ControlPage (console hôte)', () => {
   });
 
   it('carries the branding hooks: the console, its state, its chrono (lot 5)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
     localStorage.setItem('live.localUser', 'Animateur');
     const now = Date.now();
     hookState.value = view({

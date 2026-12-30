@@ -145,15 +145,22 @@ describe('audio mixer (SPECIFICATIONS-MEDIA §9)', () => {
     expect((mixer.strips.sfx.level as unknown as FakeGain).gain.targets).toEqual([1]);
   });
 
-  it('mutes the whole page on the master, and plays a buffer into its bus', () => {
-    const mixer = mod.getMixer()!;
+  it('mutes the whole page on the master', () => {
     mod.setMasterMuted(true);
-    expect((mixer.master as unknown as FakeGain).gain.targets).toEqual([0]);
-    const stop = mod.playBuffer({} as AudioBuffer, 'sfx');
-    const sfxIn = mixer.strips.sfx.level as unknown as FakeNode;
-    // A source with its own gain, into the SFX bus.
-    expect(typeof stop).toBe('function');
-    expect(sfxIn.out[0]).toBe(mixer.strips.sfx.duck);
+    expect((mod.getMixer()!.master as unknown as FakeGain).gain.targets).toEqual([0]);
+  });
+
+  it('plays a buffer into its bus, through a gain of its own', () => {
+    const mixer = mod.getMixer()!;
+    const made = vi.spyOn(mixer.ctx as unknown as FakeContext, 'createBufferSource');
+    const buffer = {} as AudioBuffer;
+    mod.playBuffer(buffer, 'sfx', { gain: 0.5 });
+    const source = made.mock.results[0].value as ReturnType<FakeContext['createBufferSource']>;
+    expect(source.buffer).toBe(buffer);
+    expect(source.start).toHaveBeenCalledTimes(1);
+    const own = source.out[0] as FakeGain;
+    expect(own.gain.ramps).toEqual([0.5]);
+    expect(own.out[0]).toBe(mixer.strips.sfx.level);
   });
 
   it('fades a media in to its own level and out to silence, so nothing clicks', async () => {

@@ -20,6 +20,8 @@ export const listedSoloSelectionSchema = z.object({
   id: z.string(),
   name: z.string(),
   description: z.string().nullable(),
+  /** The language it is in, its quizzes' unless its owner says another. */
+  language: z.string(),
   /** Its own picture; null = the fan of its quizzes. */
   coverMediaId: z.string().nullable(),
   ownerName: z.string(),

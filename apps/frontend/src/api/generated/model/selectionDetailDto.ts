@@ -14,6 +14,7 @@ export interface SelectionDetailDto {
   name: string;
   /** @nullable */
   description: string | null;
+  language: string;
   shared: boolean;
   soloListed: boolean;
   editable: boolean;

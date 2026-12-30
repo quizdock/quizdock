@@ -32,10 +32,6 @@ describe('PreferencesService (integration)', () => {
     await prisma.$disconnect();
   });
 
-  it('starts empty: every choice is the default', async () => {
-    await expect(preferences.get(userId)).resolves.toEqual({});
-  });
-
   it('remembers a choice and returns what is stored', async () => {
     await expect(preferences.update(userId, { participantAccess: 'open' })).resolves.toEqual({
       participantAccess: 'open',

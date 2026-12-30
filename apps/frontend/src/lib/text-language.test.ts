@@ -17,6 +17,13 @@ describe('the language of a text, on one quiz in every language', () => {
 });
 
 describe('the language of a text', () => {
+  it('is compared with nothing when several are said, or none', async () => {
+    for (const said of ['mul', 'und'])
+      expect(
+        await checkLanguage('Un texte en français, assez long pour être reconnu. '.repeat(5), said),
+      ).toEqual({ state: 'same' });
+  });
+
   const FRENCH = `Quelle est la plus grande planète du système solaire ?
 Vénus est plus chaude que Mercure, alors qu’elle est plus loin du Soleil.
 Comment s’appelle le robot qui s’est posé sur Mars en février ?`;

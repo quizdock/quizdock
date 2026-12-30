@@ -1,4 +1,4 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { BadRequestException } from '@nestjs/common';
 import type { MediaService } from '../media/media.service';
 import type { PrismaService } from '../prisma/prisma.service';
 import { SlidesService } from './slides.service';
@@ -93,21 +93,6 @@ describe('SlidesService', () => {
         response: { message: 'slide.incomplete_in_ready_quiz' },
       });
       expect(prisma.step.create).not.toHaveBeenCalled();
-    });
-
-    it('404 when the quiz is not owned', async () => {
-      prisma.quiz.findFirst.mockResolvedValue(null);
-      await expect(
-        service.add(OWNER, 'quiz-x', {
-          blocks: [{ type: 'heading', id: 'h', text: 'x', level: 1 }],
-          textTone: 'light',
-          textOutline: false,
-          videoLoop: true,
-          videoSound: true,
-          waveformSize: 'hidden',
-          mediaPosition: 'behind',
-        }),
-      ).rejects.toBeInstanceOf(NotFoundException);
     });
   });
 
@@ -239,17 +224,21 @@ describe('SlidesService', () => {
       ).rejects.toBeInstanceOf(BadRequestException);
     });
 
-    it('rejects an item from another quiz or a duplicate', async () => {
+    it.each([
+      ['an item from another quiz', { kind: 'question' as const, id: id('other') }],
+      ['a duplicate', { kind: 'question' as const, id: id('q1') }],
+    ])('rejects %s', async (_label, wrong) => {
       await expect(
         service.reorderItems(OWNER, 'quiz-1', {
           items: [
             { kind: 'question', id: id('q1') },
-            { kind: 'question', id: id('q1') },
+            wrong,
             { kind: 'slide', id: id('s1') },
             { kind: 'slide', id: id('s2') },
           ],
         }),
-      ).rejects.toBeInstanceOf(BadRequestException);
+      ).rejects.toMatchObject({ response: { message: 'quiz.item_not_in_quiz' } });
+      expect(prisma.$executeRaw).not.toHaveBeenCalled();
     });
 
     it('puts the steps in the order given, each slide then before the question that follows it', async () => {

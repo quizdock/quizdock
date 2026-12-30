@@ -37,7 +37,9 @@ describe('buildSnapshot', () => {
   it('carries the version of its shape, and keeps it when its form is refreshed', () => {
     const snap = buildSnapshot(quiz());
     expect(snap.version).toBe(SNAPSHOT_VERSION);
-    expect(refreshSnapshotForm({ ...snap, version: 1 }, quiz()).version).toBe(1);
+    // A game started by another release keeps the shape it was written in.
+    const other = SNAPSHOT_VERSION + 1;
+    expect(refreshSnapshotForm({ ...snap, version: other }, quiz()).version).toBe(other);
   });
 
   it('résout basePoints depuis pointsMode (1000/2000/0)', () => {
@@ -176,7 +178,7 @@ describe('buildSnapshot', () => {
     expect(start.interaction.cardinality).toBe('multiple');
     expect(start.interaction.choices.map((c) => c.picture?.alt)).toEqual(['Un chat', 'Asset alt']);
     // Never the answer key before the reveal.
-    expect(JSON.stringify(start)).not.toContain('isCorrect');
+    expect(JSON.stringify(start)).not.toMatch(/correct/i);
   });
 
   it('carries an audio track with its waveform and the gain it plays at', () => {

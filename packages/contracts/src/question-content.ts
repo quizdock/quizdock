@@ -207,11 +207,6 @@ export const SCORING_BY_TYPE = Object.fromEntries(
 export const scoringsFor = (type: QuestionTypeName, multiSelect: boolean): readonly Scoring[] =>
   scoringsOf(type, { multiSelect });
 
-/** Types built on a list of options. */
-export const OPTION_TYPES: readonly QuestionTypeName[] = QUESTION_TYPES.filter(
-  (type) => capabilitiesOf(type).options,
-);
-
 const optionInputSchema = z.object({
   text: z.string().trim().max(OPTION_TEXT_MAX).optional(),
   mediaId: z.string().length(26).optional(),

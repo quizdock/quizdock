@@ -78,14 +78,21 @@ describe('SlideForm (UI system §3)', () => {
     localStorage.clear();
   });
 
-  it('flags an empty block, left out when saved', () => {
-    mockApi([]);
+  it('flags an empty block, left out when saved', async () => {
+    const fetchMock = mockApi(PUT_OK);
     renderBlocks();
     expect(screen.getByText('Empty — skipped when saved.')).toBeInTheDocument();
     fireEvent.change(screen.getByPlaceholderText('Heading…'), {
       target: { value: 'Bienvenue' },
     });
     expect(screen.queryByText('Empty — skipped when saved.')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Heading' }));
+    expect(screen.getByText('Empty — skipped when saved.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(putBlocks(fetchMock)).toHaveLength(1));
+    expect(putBlocks(fetchMock)[0].blocks).toEqual([
+      expect.objectContaining({ type: 'heading', text: 'Bienvenue' }),
+    ]);
   });
 
   it('a variable picked from a heading’s bar is written where the caret is', () => {
@@ -148,7 +155,7 @@ describe('SlideForm (UI system §3)', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Add' }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(posted(fetchMock)[0].blocks).toEqual([]);
+    expect(posted(fetchMock)[0].zones).toEqual({});
   });
 
   it('in a ready quiz, an empty slide offers to go back to draft', async () => {
@@ -203,11 +210,13 @@ describe('SlideForm — media and display time', () => {
         mutations: { retry: false },
       },
     });
+    const onClose = vi.fn();
     render(
       <QueryClientProvider client={queryClient}>
-        <SlideForm quizId="q1" slide={slide} onClose={vi.fn()} />
+        <SlideForm quizId="q1" slide={slide} onClose={onClose} />
       </QueryClientProvider>,
     );
+    return onClose;
   };
   const put = (fetchMock: ReturnType<typeof mockApi>) =>
     fetchMock.mock.calls
@@ -216,7 +225,7 @@ describe('SlideForm — media and display time', () => {
 
   it('as a question’s (SPECIFICATIONS-STEP-EDITOR): Cmd+S saves it, it stays open, its preview pins', async () => {
     const fetchMock = mockApi([{ method: 'PUT', path: '/slides/s1', status: 200, body: {} }]);
-    renderSlide(slideWith({ displayDelayS: 12 }));
+    const onClose = renderSlide(slideWith({ displayDelayS: 12 }));
     // The room's screen, projection or phone, pinned at the top from the start.
     expect(screen.getByRole('button', { name: 'Unpin' })).toBeInTheDocument();
     expect(screen.queryByRole('switch', { name: 'Show the answer' })).toBeNull();
@@ -234,6 +243,7 @@ describe('SlideForm — media and display time', () => {
     await waitFor(() => expect(put(fetchMock)).toHaveLength(1));
     // Saved: still open, clean, and saying so.
     expect(await screen.findByText('Saved')).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByLabelText('Duration (s)')).toHaveValue(13);
   });
 
@@ -344,8 +354,8 @@ describe('SlideForm — blocks', () => {
   it('adds only headings and texts: columns and the media come with the layouts', () => {
     mockApi([]);
     renderBlocks();
-    for (const gone of ['Subheading', 'Media', '2 columns', '3 columns'])
-      expect(screen.queryByRole('button', { name: gone })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Text' })).toBeInTheDocument();
+    const bar = screen.getByRole('button', { name: 'Text' }).parentElement!;
+    const offered = within(bar).getAllByRole('button');
+    expect(offered.map((button) => button.textContent)).toEqual(['Heading', 'Text']);
   });
 });

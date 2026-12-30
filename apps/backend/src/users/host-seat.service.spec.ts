@@ -237,7 +237,12 @@ describe('HostSeatService.state / release', () => {
       where: { id: alice.id },
       data: { roles: ['host'] },
     });
-    await expect(service.release({ ...bob, oidcSubject: 'oidc-123' } as User)).resolves.toBe(false);
+    // The holder's own row, signed in through a provider: the seat is not theirs to free.
+    const provider = makeService({ id: 1, userId: alice.id, expiresAt: null });
+    await expect(
+      provider.service.release({ ...alice, oidcSubject: 'oidc-123' } as User),
+    ).resolves.toBe(false);
+    expect(provider.prisma.hostSeat.deleteMany).not.toHaveBeenCalled();
   });
 });
 

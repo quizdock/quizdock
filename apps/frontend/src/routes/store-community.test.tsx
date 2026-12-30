@@ -16,6 +16,9 @@ const entry = {
   registry: 'https://store.example/registry.json',
   source: 'https://author.example/index.json',
   homepage: null,
+  page: 'https://github.com/alice/quizdock-store-collection/tree/HEAD/quizzes/ports.quizdock',
+  download:
+    'https://github.com/alice/quizdock-store-collection/releases/download/quizzes/ports.zip',
   reportUrl: 'https://author.example/issues/new',
   updatedAt: '2026-09-29T12:00:00Z',
   size: 100,
@@ -115,7 +118,14 @@ describe('the store with the community store, and the community preview', () => 
     });
     fireEvent.click(screen.getByRole('link', { name: /Ports/ }));
     expect((await screen.findAllByText('Port?')).length).toBeGreaterThan(0);
-    expect(screen.getByRole('link', { name: /Source/ })).toHaveAttribute('href', entry.source);
+    expect(screen.getByText(/Licence CC0-1\.0/)).toBeInTheDocument();
+    // Where its files are read, said as it is; its file, by a button of its own.
+    expect(
+      screen.getByRole('link', {
+        name: 'Source: github.com/alice/quizdock-store-collection/tree/HEAD/quizzes/ports.quizdock',
+      }),
+    ).toHaveAttribute('href', entry.page);
+    expect(screen.getByRole('link', { name: 'Download' })).toHaveAttribute('href', entry.download);
     expect(screen.getByRole('link', { name: 'Report a problem' })).toHaveAttribute(
       'href',
       entry.reportUrl,
@@ -378,7 +388,7 @@ describe('the store with the community store, and the community preview', () => 
     await screen.findByText('Ports');
     expect(router.state.location.pathname).toBe('/templates');
   });
-  it('redirects to internal templates without a community request when disabled', async () => {
+  it('asks nothing of the community store when it is off', async () => {
     configureCommunityStore(false);
     const fetch = mockApi([host, { method: 'GET', path: '/store', body: [] }]);
     renderApp('/templates');

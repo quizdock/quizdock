@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { getGameControllerListedQueryKey } from '../api/generated/games/games';
 import { configureDemo, configureStandalone } from '../config';
 import { mockApi, renderApp } from '../test/harness';
 
@@ -128,8 +129,12 @@ describe('LandingPage — the open lobbies (LOBBY_LISTING)', () => {
   });
 
   it('shows nothing while no lobby is listed', async () => {
-    mockApi([{ path: '/games/listed', body: { listing: false, lobbies: [] } }]);
-    renderApp('/');
+    mockApi([{ path: '/games/listed', body: { listing: true, lobbies: [] } }]);
+    const { queryClient } = renderApp('/');
+    // The answer read, not awaited still.
+    await waitFor(() =>
+      expect(queryClient.getQueryData(getGameControllerListedQueryKey())).toBeDefined(),
+    );
     expect(await screen.findByText(/Join a lobby/i)).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Live lobbies' })).toBeNull();
   });

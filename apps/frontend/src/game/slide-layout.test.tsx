@@ -35,9 +35,10 @@ describe('a slide’s picture against its blocks (SPECIFICATIONS-STEP-EDITOR)', 
         })}
       />,
     );
-    const bg = [...container.querySelectorAll('img, [style*="background-image"]')];
-    expect(bg.length).toBeGreaterThan(0);
-    expect(container.querySelector('video')).not.toBeNull();
+    const picture = container.querySelector('img, [style*="background-image"]')!;
+    const video = container.querySelector('video')!;
+    // Drawn later, hence over it.
+    expect(picture.compareDocumentPosition(video) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('placed on the left, the blocks beside it; alone, the blocks for a screen reader only', () => {

@@ -362,16 +362,3 @@ export function withQuestionsOrdered(steps: SequenceStep[], questionIds: string[
   }
   return [...questionIds.flatMap((id) => groups.get(id) ?? []), ...pending];
 }
-
-/** The legacy sequence's view: slides before their question, the unanchored ones at the end. */
-export function sequenceOf(
-  questions: { id: string }[],
-  slides: { id: string; beforeQuestionId: string | null; orderIndex: number }[],
-): string[] {
-  const before = (anchor: string | null) =>
-    slides
-      .filter((s) => s.beforeQuestionId === anchor)
-      .sort((a, b) => a.orderIndex - b.orderIndex)
-      .map((s) => s.id);
-  return [...questions.flatMap((q) => [...before(q.id), q.id]), ...before(null)];
-}

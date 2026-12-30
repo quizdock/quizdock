@@ -38,6 +38,7 @@ const selection = (over: object = {}) => ({
   quizCount: 2,
   playableCount: 2,
   coverMediaId: null,
+  language: 'en',
   preview: [],
   items: [],
   createdAt: '2026-10-01T00:00:00.000Z',
@@ -154,7 +155,7 @@ describe('Publishing a selection', () => {
     expect(window.getByRole('status')).toHaveTextContent('All set');
     fireEvent.click(done(window));
     expect(await screen.findByText('Published, with 1 of your quizzes')).toBeInTheDocument();
-    expect(sent()).toEqual([[`POST ${HERE}`, { language: 'en' }]]);
+    expect(sent()).toEqual([[`POST ${HERE}`, {}]]);
     // Nothing to deposit: it is there already.
     expect(screen.queryByRole('dialog')).toBeNull();
   });
@@ -183,7 +184,7 @@ describe('Publishing a selection', () => {
     expect(done(window)).toBeEnabled();
   });
 
-  it('in the community store, makes its file, then says where to deposit it', async () => {
+  it('in the community store, a quiz of one’s own not published there holds it back', async () => {
     const { window, sent } = await open([ports, rivers, quiz('q3', 'New', { here: 'e3' })]);
     flip(window, 'Community store');
     // Published here is not published there: that quiz has a file of its own.
@@ -202,7 +203,7 @@ describe('Publishing a selection', () => {
     expect(
       await screen.findByRole('heading', { name: 'Add your selection to your collection' }),
     ).toBeInTheDocument();
-    expect(sent()).toEqual([[`POST ${FILE}`, { language: 'en' }]]);
+    expect(sent()).toEqual([[`POST ${FILE}`, {}]]);
     // One's own quizzes go beside it; the others stay with their authors.
     const beside = screen.getByText('Your own quizzes must be there too.').closest('li')!;
     expect(within(beside).getByText('Ports')).toBeInTheDocument();
@@ -235,8 +236,8 @@ describe('Publishing a selection', () => {
     fireEvent.click(done(window));
     await screen.findByRole('heading', { name: 'Add your selection to your collection' });
     expect(sent()).toEqual([
-      [`POST ${HERE}`, { language: 'en', fromStore: 'q2' }],
-      [`POST ${FILE}`, { language: 'en', fromStore: 'q2' }],
+      [`POST ${HERE}`, { fromStore: 'q2' }],
+      [`POST ${FILE}`, { fromStore: 'q2' }],
     ]);
   });
 
@@ -257,10 +258,7 @@ describe('Publishing a selection', () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/folder “tour.quizdock-selection”/)).toBeInTheDocument();
     expect(screen.getByText('Updated')).toBeInTheDocument();
-    expect(sent()).toEqual([
-      [`POST ${HERE}`, { language: 'en' }],
-      ['DELETE selections/s1/publication'],
-    ]);
+    expect(sent()).toEqual([[`POST ${HERE}`, {}], ['DELETE selections/s1/publication']]);
   });
 
   it('leaves the local store when switched off, its quizzes staying', async () => {

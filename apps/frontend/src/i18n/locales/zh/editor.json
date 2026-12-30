@@ -132,8 +132,6 @@
       "subheading": "副标题",
       "text": "文字",
       "image": "图片",
-      "columns2": "两栏",
-      "columns3": "三栏",
       "media": "媒体"
     },
     "dragBlock": "拖动以排序区块",

@@ -10000,6 +10000,9 @@
             "type": "string",
             "nullable": true
           },
+          "language": {
+            "type": "string"
+          },
           "shared": {
             "type": "boolean"
           },
@@ -10034,9 +10037,6 @@
                 "quizId": {
                   "type": "string"
                 },
-                "language": {
-                  "type": "string"
-                },
                 "coverMediaId": {
                   "type": "string",
                   "nullable": true
@@ -10044,7 +10044,6 @@
               },
               "required": [
                 "quizId",
-                "language",
                 "coverMediaId"
               ]
             }
@@ -10061,6 +10060,7 @@
           "ownerId",
           "name",
           "description",
+          "language",
           "shared",
           "soloListed",
           "editable",
@@ -10105,6 +10105,9 @@
             "type": "string",
             "nullable": true
           },
+          "language": {
+            "type": "string"
+          },
           "shared": {
             "type": "boolean"
           },
@@ -10139,9 +10142,6 @@
                 "quizId": {
                   "type": "string"
                 },
-                "language": {
-                  "type": "string"
-                },
                 "coverMediaId": {
                   "type": "string",
                   "nullable": true
@@ -10149,7 +10149,6 @@
               },
               "required": [
                 "quizId",
-                "language",
                 "coverMediaId"
               ]
             }
@@ -10249,6 +10248,7 @@
           "ownerId",
           "name",
           "description",
+          "language",
           "shared",
           "soloListed",
           "editable",
@@ -10298,6 +10298,11 @@
           },
           "soloListed": {
             "type": "boolean"
+          },
+          "language": {
+            "type": "string",
+            "maxLength": 10,
+            "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
           },
           "coverMediaId": {
             "type": "string",
@@ -10822,6 +10827,10 @@
           "source": {
             "type": "string"
           },
+          "page": {
+            "type": "string",
+            "nullable": true
+          },
           "reportUrl": {
             "type": "string",
             "nullable": true
@@ -10880,6 +10889,7 @@
           "language",
           "author",
           "source",
+          "page",
           "reportUrl",
           "updatedAt",
           "version",
@@ -12419,6 +12429,13 @@
                   "type": "string",
                   "nullable": true
                 },
+                "page": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "download": {
+                  "type": "string"
+                },
                 "reportUrl": {
                   "type": "string",
                   "nullable": true
@@ -12480,6 +12497,8 @@
                 "registry",
                 "source",
                 "homepage",
+                "page",
+                "download",
                 "reportUrl",
                 "updatedAt",
                 "size",
@@ -12515,6 +12534,10 @@
                 },
                 "source": {
                   "type": "string"
+                },
+                "page": {
+                  "type": "string",
+                  "nullable": true
                 },
                 "reportUrl": {
                   "type": "string",
@@ -12571,6 +12594,7 @@
                 "language",
                 "author",
                 "source",
+                "page",
                 "reportUrl",
                 "updatedAt",
                 "version",
@@ -12684,6 +12708,13 @@
           "homepage": {
             "type": "string",
             "nullable": true
+          },
+          "page": {
+            "type": "string",
+            "nullable": true
+          },
+          "download": {
+            "type": "string"
           },
           "reportUrl": {
             "type": "string",
@@ -13998,6 +14029,8 @@
           "registry",
           "source",
           "homepage",
+          "page",
+          "download",
           "reportUrl",
           "updatedAt",
           "size",
@@ -14157,18 +14190,11 @@
       "SelectionExportDto": {
         "type": "object",
         "properties": {
-          "language": {
-            "type": "string",
-            "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
-          },
           "fromStore": {
             "type": "string",
             "maxLength": 3250
           }
-        },
-        "required": [
-          "language"
-        ]
+        }
       },
       "LocalPublicationDto": {
         "type": "object",
@@ -17943,6 +17969,9 @@
                   "type": "string",
                   "nullable": true
                 },
+                "language": {
+                  "type": "string"
+                },
                 "coverMediaId": {
                   "type": "string",
                   "nullable": true
@@ -18003,6 +18032,7 @@
                 "id",
                 "name",
                 "description",
+                "language",
                 "coverMediaId",
                 "ownerName",
                 "quizzes"

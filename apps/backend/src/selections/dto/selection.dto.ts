@@ -1,3 +1,4 @@
+import { languageSchema } from '@quiz-dock/contracts';
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 import { SELECTION_ITEMS_MAX } from '../selection-access';
@@ -11,6 +12,8 @@ export const selectionSchema = z.object({
   ownerId: z.string(),
   name: z.string(),
   description: z.string().nullable(),
+  /** The language it is in: the one its owner chose, else its quizzes'. */
+  language: z.string(),
   /** Shared with the instance's other hosts: they read it, launch it, or create from it. */
   shared: z.boolean(),
   /** Offered to play alone from the home page. */
@@ -25,9 +28,7 @@ export const selectionSchema = z.object({
   /** Its own picture; null = the fan of its first quizzes. */
   coverMediaId: z.string().nullable(),
   /** Its first quizzes the caller may read (three at most), to picture it as a fan. */
-  preview: z.array(
-    z.object({ quizId: z.string(), language: z.string(), coverMediaId: z.string().nullable() }),
-  ),
+  preview: z.array(z.object({ quizId: z.string(), coverMediaId: z.string().nullable() })),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -78,6 +79,8 @@ export class UpdateSelectionDto extends createZodDto(
     description: description.nullable().optional(),
     shared: z.boolean().optional(),
     soloListed: z.boolean().optional(),
+    /** The language it is in; its quizzes' own follows them, whatever becomes of the list. */
+    language: languageSchema.optional(),
     /** Its own picture, one of the owner's; null = the fan of its first quizzes. */
     coverMediaId: z.string().max(64).nullable().optional(),
     /** The quizzes the owner sees, in their new order; those they cannot see keep their place. */

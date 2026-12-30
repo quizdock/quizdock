@@ -1,9 +1,9 @@
-import { interactions, QUESTION_TYPES, stepTypes } from '@quiz-dock/contracts';
+import { QUESTION_TYPES, stepTypes } from '@quiz-dock/contracts';
 import { describe, expect, it } from 'vitest';
 import { capsOf } from '@/steps/step-caps';
 import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 import { type FormValues, buildPayload, initialValues } from '../routes/question-form-model';
-import { interactionEditor, registerInteractionEditor } from './editor';
+import { interactionEditor } from './editor';
 import { newOption } from './option-values';
 import { interactionScreens } from './screens';
 
@@ -62,26 +62,6 @@ describe('how a question of an interaction is read and sent (SPECIFICATIONS-ANSW
 });
 
 describe('what the question’s form sends of its answers, by interaction', () => {
-  it('a new interaction sends its own fields once it is declared, and no other file knows it', () => {
-    interactions.register({ id: 'test.slider', name: 'slider', fields: () => ['numeric'] });
-    stepTypes.register({
-      id: 'test.test_slider',
-      name: 'test_slider',
-      step: 'question',
-      interaction: 'slider',
-      baseType: 'float',
-      graded: true,
-      scorings: [],
-      defaults: { timeLimitS: 20 },
-    });
-    registerInteractionEditor('slider', {
-      ...interactionEditor(null),
-      payload: (v) => ({ numericValue: v.numericValue ?? undefined }),
-    });
-    const v = values({ type: 'test_slider' as never, numericValue: 40, numericTolerance: 2 });
-    expect(answersOf(v)).toEqual({ numericValue: 40 });
-  });
-
   const option = (text: string, slot: number, isCorrect: boolean) => ({
     text,
     color: newOption(slot).color,

@@ -33,7 +33,7 @@ describe('contentSecurityPolicy', () => {
     const policy = contentSecurityPolicy(
       settingsFrom({ APP_LOGO_URL: 'http://cdn.example.org/logo.svg' }),
     );
-    expect(directive(policy, 'img-src')).toContain('http://cdn.example.org');
+    expect(directive(policy, 'img-src')).toBe("'self' data: blob: https: http://cdn.example.org");
   });
 
   it('ignores a configured URL it cannot read', () => {

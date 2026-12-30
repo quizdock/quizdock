@@ -132,6 +132,8 @@ const indexSchema = z.object({
         updatedAt: z.string().datetime().nullable().optional(),
         // The picture its author published beside the zip; absent from an older index.
         preview: https.nullish(),
+        // Its folder on the author's forge, when it is not where its short name says.
+        page: https.nullish(),
       }),
     )
     .max(500),
@@ -144,6 +146,7 @@ const indexSelectionSchema = z.object({
   revision: z.number().int().min(0).nullish(),
   updatedAt: z.string().datetime().nullish(),
   preview: https.nullish(),
+  page: https.nullish(),
   name: z.string().trim().min(1).max(60),
   description: z.string().max(2000).nullish(),
   language: short,
@@ -163,6 +166,22 @@ const indexSelectionSchema = z.object({
     .max(SELECTION_ITEMS_MAX)
     .refine((lines) => new Set(lines.map((l) => l.id)).size === lines.length),
 });
+/**
+ * Where a quiz or a selection is read, on GitHub: the folder its author unzipped, which QuizDock
+ * named after its short name. Its index may say another, for one sorted or renamed, in the
+ * collection only: it does not lead elsewhere. On another forge, whose addresses are its own, the
+ * collection.
+ */
+export function pageOf(
+  homepage: string | null | undefined,
+  folder: string,
+  said: string | null | undefined,
+): string | null {
+  if (!homepage) return null;
+  const home = new URL(homepage).href.replace(/\/$/, '');
+  if (said && new URL(said).href.startsWith(`${home}/`)) return said;
+  return new URL(home).host === 'github.com' ? `${home}/tree/HEAD/${folder}` : home;
+}
 const MAX_SELECTIONS = 200;
 /** What an entry holds that the catalogue does not say: where its picture is read. */
 interface Pictured {
@@ -335,6 +354,8 @@ export class CommunityService {
                     registry,
                     source: source.index,
                     homepage: index.source.homepage ?? null,
+                    page: pageOf(index.source.homepage, `quizzes/${quiz.slug}.quizdock`, quiz.page),
+                    download: quiz.url,
                     reportUrl,
                     updatedAt: quiz.updatedAt ?? null,
                     size: quiz.size,
@@ -370,6 +391,11 @@ export class CommunityService {
                     language: selection.language,
                     author: source.vendor,
                     source: source.index,
+                    page: pageOf(
+                      index.source.homepage,
+                      `selections/${selection.slug}.quizdock-selection`,
+                      selection.page,
+                    ),
                     reportUrl,
                     updatedAt: selection.updatedAt ?? null,
                     version: selection.sha256,

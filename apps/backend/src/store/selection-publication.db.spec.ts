@@ -86,7 +86,6 @@ describe('Publishing a selection (integration)', () => {
     ).id;
   const made = async (id: string, over: object = {}) => {
     const { filename, zip } = await service.export(id, ann, {
-      language: 'en',
       fromStore: [],
       ...over,
     });
@@ -101,8 +100,8 @@ describe('Publishing a selection (integration)', () => {
   it('names a quiz of the store by its id, one’s own by its short name, in order and at its pace', async () => {
     const id = await selection(
       'Tour d’Europe',
-      await quiz(published('ports')),
-      await quiz({ storeSource: 'forge.example/bob/rivers' }),
+      await quiz({ ...published('ports'), language: 'en' }),
+      await quiz({ storeSource: 'forge.example/bob/rivers', language: 'en' }),
     );
     const { filename, files, said } = await made(id);
     expect(filename).toBe('tour-d-europe.quizdock-selection.zip');
@@ -215,7 +214,7 @@ describe('Publishing a selection (integration)', () => {
   describe('in this server’s store', () => {
     const user = () => ({ id: ann, displayName: 'Ann', oidcSubject: 'local:ann' });
     const publish = (id: string, over: object = {}) =>
-      service.publishHere(id, user(), { language: 'en', fromStore: [], ...over });
+      service.publishHere(id, user(), { fromStore: [], ...over });
     const complete = {
       status: 'ready',
       license: 'CC0-1.0',
@@ -288,11 +287,15 @@ describe('Publishing a selection (integration)', () => {
       expect((await service.report(id, ann)).local).toEqual({ entryId, changed: true });
       await publish(id);
       expect(here.get(entryId)).toMatchObject({ revision: 2, name: 'Grand tour' });
+      await prisma.selection.update({ where: { id }, data: { language: 'mul' } });
+      expect((await service.report(id, ann)).local).toEqual({ entryId, changed: true });
+      await publish(id);
+      expect(here.get(entryId)).toMatchObject({ revision: 3, language: 'mul' });
       // Withdrawn then published again, its number goes on: the copies taken see a newer one.
       here.clear();
       expect((await service.report(id, ann)).local).toBeNull();
       expect((await publish(id)).entryId).toBe(entryId);
-      expect(here.get(entryId)!.revision).toBe(3);
+      expect(here.get(entryId)!.revision).toBe(4);
     });
 
     it('of a quiz changed here, names the store’s when asked, else publishes its owner’s', async () => {

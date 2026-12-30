@@ -1,3 +1,5 @@
+import { nativeName } from '../i18n/languages';
+
 /** The project's repository: where feedback goes unless the operator says otherwise. */
 export const QUIZDOCK_REPOSITORY = 'https://github.com/quizdock/quizdock';
 
@@ -11,25 +13,8 @@ export interface FeedbackLink {
 /** Where QuizDock's interface is translated. */
 export const QUIZDOCK_TRANSLATIONS = 'https://hosted.weblate.org/engage/quizdock/';
 
-/** The interface languages, as the translation form lists them. */
-const LANGUAGE_OPTION: Record<string, string> = {
-  en: 'English (en)',
-  fr: 'Français (fr)',
-  es: 'Español (es)',
-  zh: '简体中文 (zh)',
-  'zh-TW': '繁體中文 (zh-TW)',
-  tr: 'Türkçe (tr)',
-  de: 'Deutsch (de)',
-  hi: 'हिन्दी (hi)',
-  it: 'Italiano (it)',
-  ja: '日本語 (ja)',
-  pl: 'Polski (pl)',
-  ru: 'Русский (ru)',
-  'pt-PT': 'Português (Portugal) (pt-PT)',
-  'pt-BR': 'Português (Brasil) (pt-BR)',
-  cs: 'Čeština (cs)',
-  sv: 'Svenska (sv)',
-};
+/** An interface language, as the translation form lists it (`.github/ISSUE_TEMPLATE/translation.yml`). */
+export const languageOption = (lang: string) => `${nativeName(lang)} (${lang})`;
 
 /** Browsers, most specific first (Edge and Chrome both say "Chrome"; Chrome says "Safari"). */
 const BROWSERS: Array<[string, RegExp]> = [
@@ -85,7 +70,7 @@ export function feedbackLinks(
         ? QUIZDOCK_TRANSLATIONS
         : issue('translation.yml', {
             version,
-            ...(LANGUAGE_OPTION[context.lang] ? { language: LANGUAGE_OPTION[context.lang] } : {}),
+            language: languageOption(context.lang),
           }),
     },
     { kind: 'question', href: `${repository}/discussions/new?category=q-a` },

@@ -1,4 +1,4 @@
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import type { RoomSoundsPayload } from '@quiz-dock/contracts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -145,12 +145,16 @@ describe('game sounds (#93)', () => {
     ducked.length = 0;
     holdFades.length = 0;
     levels.length = 0;
+    trackGains.length = 0;
     vi.stubGlobal(
       'fetch',
       vi.fn((url: string) => Promise.resolve(new Response(new TextEncoder().encode(url)))),
     );
   });
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
 
   it('on the projection, the console sets the media bus and mutes the whole room (#150)', () => {
     const { rerender } = renderHook(({ s }) => useGameSounds(s, game(), true, true), {
@@ -393,19 +397,25 @@ describe('game sounds (#93)', () => {
     });
     const preset = (name: 'answers' | 'allGame' | 'allGameQuieter', url: string) =>
       applyMusicPreset(name, { url }, silentMusic(0.6));
-    /** Renders the music, waits for its files to be fetched. */
+    /** Renders the music, its files loaded and what that changes done: it plays now, or is held. */
     async function play(sounds: RoomSoundsPayload, first: ReturnType<typeof game>) {
       const hook = renderHook(({ g, s }) => useGameSounds(s, g, true), {
         initialProps: { g: first, s: sounds },
       });
-      await vi.waitFor(() => expect(fetch).toHaveBeenCalled());
+      const files = Object.values(sounds.music).flatMap(({ source }) =>
+        source.kind === 'sound' ? source.url : [],
+      );
+      await act(async () => {
+        await vi.waitFor(() =>
+          expect(trackGains.map(([url]) => url)).toEqual(expect.arrayContaining(files)),
+        );
+      });
       return hook;
     }
 
     it('While players answer (#93): held anywhere else, never from the top again', async () => {
       const sounds = withMusic(preset('answers', '/m/a1'));
       const { rerender } = await play(sounds, game({ media: ownSound, mediaStartAt: Date.now() }));
-      await Promise.resolve();
       // A question whose own sound plays now: no music over it.
       expect(track).toEqual([]);
       rerender({ g: game({ questionIndex: 1 }), s: sounds });
@@ -428,10 +438,12 @@ describe('game sounds (#93)', () => {
 
     it('waits for the answers to open: never over the reading of the question', async () => {
       const sounds = withMusic(preset('answers', '/m/a2'));
-      await play(sounds, game({ startedAt: Date.now() + 300 }));
-      await Promise.resolve();
+      vi.useFakeTimers();
+      await play(sounds, game({ startedAt: Date.now() + 10_000 }));
+      await act(async () => vi.advanceTimersByTime(9000));
       expect(track).toEqual([]); // still reading
-      await vi.waitFor(() => expect(track).toEqual(['play /m/a2']), { timeout: 2000 });
+      await act(async () => vi.advanceTimersByTime(1000));
+      expect(track).toEqual(['play /m/a2']);
     });
 
     it('comes back once the question’s own sound is over, not while the host holds it', async () => {
@@ -446,7 +458,6 @@ describe('game sounds (#93)', () => {
           anchor: { t: 1, at: Date.now(), playing: false },
         }),
       );
-      await Promise.resolve();
       expect(track).toEqual([]);
       // Played to its end (started 10 s ago, 2 s long): the music comes back.
       rerender({ g: game({ media: short, mediaStartAt: Date.now() - 10_000 }), s: sounds });

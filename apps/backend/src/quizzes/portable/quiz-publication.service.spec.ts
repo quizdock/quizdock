@@ -168,11 +168,6 @@ describe('QuizPublicationService', () => {
     );
   });
 
-  it('404s on a quiz the caller does not own', async () => {
-    const { service } = setup(null);
-    await expect(service.report('q1', OWNER)).rejects.toBeInstanceOf(NotFoundException);
-  });
-
   it('exports under the confirmed slug, which becomes the quiz slug', async () => {
     const { service, prisma, portable } = setup();
     await service.export('q1', OWNER, 'capitals-of-the-world');

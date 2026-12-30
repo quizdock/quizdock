@@ -4,7 +4,6 @@ import {
   placeSteps,
   type QuestionView,
   quizSteps,
-  sequenceOf,
   type SlideView,
   STEP_INCLUDE,
   withQuestionAdded,
@@ -18,6 +17,19 @@ import {
   slideStepColumns,
   type SlideColumns,
 } from '../src/steps/step-writes';
+
+/** The sequence a seed describes: slides before their question, the unanchored ones at the end. */
+function sequenceOf(
+  questions: { id: string }[],
+  slides: { id: string; beforeQuestionId: string | null; orderIndex: number }[],
+): string[] {
+  const before = (anchor: string | null) =>
+    slides
+      .filter((s) => s.beforeQuestionId === anchor)
+      .sort((a, b) => a.orderIndex - b.orderIndex)
+      .map((s) => s.id);
+  return [...questions.flatMap((q) => [...before(q.id), q.id]), ...before(null)];
+}
 
 /**
  * Tests write questions and slides as they read them, the columns they always had;

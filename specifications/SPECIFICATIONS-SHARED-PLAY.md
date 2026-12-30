@@ -112,6 +112,11 @@ Each pull request comes with the tests that fail without it, and coverage does n
   three messages: another language is named, with a button to switch; *This language does not look right*; or, when
   nothing can be said, *Make sure the language is right*. Nothing is said when it matches. Tuned on the sample quizzes in
   sixteen languages, so as never to raise a false alarm nor name a wrong language.
+- **Two choices that are no single language**, for a quiz as for a selection: *Multilingual* (`mul`) and *Not specified*
+  (`und`), codes of the standard. The text is then compared with nothing, and the participants' screens stay in the
+  instance's language. *Not specified* shows no label and is kept by every language filter: nothing says it is not in it.
+- **Everything known of languages is in one place**, `packages/contracts/src/languages.ts`: those the interface speaks,
+  what a language looks like, how two compare. A test fails when another file lists them or reads their codes its own way.
 - **The community store** ends with its author's own step, on GitHub: unzip the file, drop the folder in the
   collection, and register the collection once. Its address is kept in the host's preferences (`storeCollection`). A file
   over the limit is said beside the switch with its heaviest media, as are the media without a credit.

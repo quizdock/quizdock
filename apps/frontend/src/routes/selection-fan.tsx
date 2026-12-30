@@ -10,30 +10,35 @@ import { QuizFirstStep } from './quiz-first-step';
  * step. An empty one is a neutral tile of the same size.
  */
 export function SelectionFan({
+  language,
   coverMediaId,
   preview,
   className,
 }: {
+  language: string;
   coverMediaId: string | null;
   preview: SelectionDtoPreviewItem[];
   className?: string;
 }) {
-  if (coverMediaId) return <OwnPicture mediaId={coverMediaId} className={className} />;
   return (
-    <Fan
-      className={className}
-      quizzes={preview.map((q) => ({
-        id: q.quizId,
-        language: q.language,
-        picture: (
-          <QuizFirstStep
-            quizId={q.quizId}
-            hasCover={!!q.coverMediaId}
-            fallback={<Cover coverMediaId={q.coverMediaId} />}
-          />
-        ),
-      }))}
-    />
+    <QuizPicture language={language} className={cn('overflow-hidden', className)}>
+      {coverMediaId ? (
+        <OwnPicture mediaId={coverMediaId} />
+      ) : (
+        <Fan
+          quizzes={preview.map((q) => ({
+            id: q.quizId,
+            picture: (
+              <QuizFirstStep
+                quizId={q.quizId}
+                hasCover={!!q.coverMediaId}
+                fallback={<Cover coverMediaId={q.coverMediaId} />}
+              />
+            ),
+          }))}
+        />
+      )}
+    </QuizPicture>
   );
 }
 

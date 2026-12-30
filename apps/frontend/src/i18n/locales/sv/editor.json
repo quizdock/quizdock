@@ -135,8 +135,6 @@
       "subheading": "Underrubrik",
       "text": "Text",
       "image": "Bild",
-      "columns2": "2 kolumner",
-      "columns3": "3 kolumner",
       "media": "Medier"
     },
     "dragBlock": "Dra för att ändra blockets ordning",

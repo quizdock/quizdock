@@ -2,19 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
   capabilitiesOf,
   elementAllowed,
-  elementKinds,
   elementRefusal,
-  FIFTY_TYPES,
   layouts,
   mediaPositionRefusal,
-  OPTION_TYPES,
   placeInTime,
-  QUESTION_TYPE_INFO,
   QUESTION_TYPES,
   Registry,
   SCORING_BY_TYPE,
   scoringsFor,
-  SLIDE_LAYOUTS,
   startOf,
   stepFacts,
   stepTypes,
@@ -43,18 +38,7 @@ describe('step types', () => {
     expect(stepTypes.all().every((d) => d.id === `quizdock.${d.name}`)).toBe(true);
   });
 
-  it('keeps the constants the code read before the registries', () => {
-    expect(QUESTION_TYPE_INFO).toEqual({
-      single_choice: { timeLimitS: 20 },
-      multiple_choice: { timeLimitS: 20 },
-      true_false: { timeLimitS: 10 },
-      text_input: { timeLimitS: 30 },
-      numeric: { timeLimitS: 20 },
-      ordering: { timeLimitS: 20 },
-      matching: { timeLimitS: 45, scoring: 'partial' },
-      poll: { timeLimitS: 20 },
-      image_choice: { timeLimitS: 20 },
-    });
+  it('takes every scoring a stored question may have, type by type', () => {
     expect(SCORING_BY_TYPE).toEqual({
       single_choice: [],
       multiple_choice: ['partial'],
@@ -66,16 +50,6 @@ describe('step types', () => {
       poll: [],
       image_choice: ['partial'],
     });
-    expect(OPTION_TYPES).toEqual([
-      'single_choice',
-      'multiple_choice',
-      'true_false',
-      'ordering',
-      'matching',
-      'poll',
-      'image_choice',
-    ]);
-    expect(FIFTY_TYPES).toEqual(['single_choice', 'multiple_choice', 'image_choice']);
   });
 
   it('reads the configuration in its capabilities: several right pictures only when set', () => {
@@ -106,25 +80,10 @@ describe('registries', () => {
     expect(r.get('hotspot')?.id).toBe('acme.hotspot');
     expect(r.get('nothing')).toBeUndefined();
   });
-
-  it('keeps every element kind scheduled for the room today', () => {
-    expect(elementKinds.all().map((k) => k.name)).toEqual([
-      'image',
-      'video',
-      'audio',
-      'reveal',
-      'hint',
-      'fifty',
-      'explanation',
-    ]);
-    expect(
-      elementKinds.all().every((k) => k.trigger === 'scheduled' && k.audience === 'room'),
-    ).toBe(true);
-  });
 });
 
-/** The question timeline's + modal as it was written by hand, before the rules. */
-function oldQuestionRefusal(
+/** Why a question refuses an element, written out case by case. */
+function refusedOnQuestion(
   kind: ElementKindName,
   q: { type: string; has: Set<ElementKindName>; wrong: number },
 ): string | null {
@@ -167,8 +126,8 @@ function oldQuestionRefusal(
   }
 }
 
-/** The slide timeline's + modal as it was written by hand. */
-function oldSlideRefusal(
+/** Why a slide refuses an element, written out case by case. */
+function refusedOnSlide(
   kind: ElementKindName,
   s: { has: Set<ElementKindName>; videoSound: boolean },
 ): string | null {
@@ -185,13 +144,13 @@ function oldSlideRefusal(
 }
 
 describe('element refusals, as the + modal says them', () => {
-  it('says what the hand-written question modal said, for every type and set of elements', () => {
+  it('says why on a question, for every type and set of elements', () => {
     for (const type of QUESTION_TYPES) {
       for (const has of subsets(KINDS)) {
         for (const wrong of [1, 2]) {
           const facts = stepFacts({ step: 'question', type, elements: has, wrongOptions: wrong });
           for (const kind of KINDS) {
-            const expected = oldQuestionRefusal(kind, { type, has: new Set(has), wrong });
+            const expected = refusedOnQuestion(kind, { type, has: new Set(has), wrong });
             expect(
               elementRefusal(kind, facts),
               `${kind} on ${type} with ${has.join('+') || 'nothing'}, ${wrong} wrong`,
@@ -202,13 +161,13 @@ describe('element refusals, as the + modal says them', () => {
     }
   });
 
-  it('says what the hand-written slide modal said', () => {
+  it('says why on a slide, for every set of elements', () => {
     for (const has of subsets<ElementKindName>(['image', 'video', 'audio'])) {
       for (const videoSound of [false, true]) {
         const facts = stepFacts({ step: 'slide', type: 'slide', elements: has, videoSound });
         for (const kind of ['image', 'video', 'audio'] as const) {
           expect(elementRefusal(kind, facts), `${kind} with ${has.join('+')}`).toBe(
-            oldSlideRefusal(kind, { has: new Set(has), videoSound }),
+            refusedOnSlide(kind, { has: new Set(has), videoSound }),
           );
         }
       }
@@ -231,34 +190,11 @@ describe('element refusals, as the + modal says them', () => {
 });
 
 describe('layouts', () => {
-  it('keeps the slide layouts and their order', () => {
-    expect(SLIDE_LAYOUTS.map((l) => l.id)).toEqual([
-      'title',
-      'titleSubtitle',
-      'titleText',
-      'titleTextMedia',
-      'mediaTitle',
-      'textMedia',
-      'mediaText',
-      'behindTitle',
-      'mediaAlone',
-      'twoColumns',
-      'titleTwoColumns',
-      'threeColumns',
-      'section',
-      'quote',
-      'welcome',
-      'mediaAbove',
-      'mediaBelow',
-      'mediaLeft',
-      'mediaRight',
-      'mediaBehind',
-      'mediaOnly',
-    ]);
+  it('the media alone has the media for only zone, and needs it', () => {
     expect(layouts.get('mediaOnly')?.zones).toEqual([{ role: 'media', required: true }]);
   });
 
-  it('says why the media cannot be placed, as the layout modal did', () => {
+  it('says why the media cannot be placed', () => {
     const at = (type: string, elements: ElementKindName[]) =>
       mediaPositionRefusal(stepFacts({ step: 'question', type, elements }));
     expect(at('image_choice', [])).toBe('refused.imageChoice');

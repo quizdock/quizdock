@@ -128,16 +128,32 @@ export function selectionTests(ctx: GameContext): void {
   it('arms the lobby countdown only for a quiz that starts on its own', async () => {
     const first = await ctx.h.seedQuiz({ title: 'Opening' });
     const second = await ctx.h.seedQuiz({ title: 'Follows' });
-    const id = await selectionOf([first.id, second.id], { autoStart: true });
-    const host = ctx.h.connectHost();
-    const { pin } = await host.emitWithAck('host:create', { selectionId: id });
-    const { socket: player } = await ctx.h.join(pin, 'Uma');
-    await toPodium(host, pin, player);
-    const countdown = nextEvent<{ startAt: number | null }>(host, 'lobby:countdown', {
-      where: (c) => c.startAt !== null,
-    });
-    await host.emitWithAck('host:back-to-lobby', { pin, archive: false });
-    expect((await countdown).startAt).toBeGreaterThan(Date.now());
+    /** A room back in its lobby on the selection's second quiz, and the countdowns it heard of. */
+    const backOnSecond = async (autoStart: boolean) => {
+      const id = await selectionOf([first.id, second.id], { autoStart });
+      const host = ctx.h.connectHost();
+      const { pin } = await host.emitWithAck('host:create', { selectionId: id });
+      const { socket: player } = await ctx.h.join(pin, 'Uma');
+      await toPodium(host, pin, player);
+      const armed: number[] = [];
+      host.on('lobby:countdown', (c: { startAt: number | null }) => {
+        if (c.startAt !== null) armed.push(c.startAt);
+      });
+      const lobby = nextEvent(host, 'game:outline', {
+        where: (o: { quizId: string }) => o.quizId === second.id,
+      });
+      const countdown = autoStart
+        ? nextEvent(host, 'lobby:countdown', {
+            where: (c: { startAt: number | null }) => c.startAt !== null,
+          })
+        : null;
+      await host.emitWithAck('host:back-to-lobby', { pin, archive: false });
+      await lobby;
+      await (countdown ?? settle(300));
+      return armed;
+    };
+    expect((await backOnSecond(true))[0]).toBeGreaterThan(Date.now());
+    expect(await backOnSecond(false)).toEqual([]);
   }, 30_000);
 
   it("another host's launch of a shared selection never reaches its owner", async () => {

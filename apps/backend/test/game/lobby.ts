@@ -136,15 +136,10 @@ export function lobbyTests(ctx: GameContext): void {
     await p1.emitWithAck('player:join', { pin, nickname: 'Bob' });
 
     const p2 = connect();
-    // En cas d'erreur serveur (ConflictException), l'ack n'est jamais appelé → le
-    // filtre WS émet l'event `error` typé du contrat ({ code, message }).
-    const err = await Promise.race([
-      new Promise<{ code: string }>((resolve) => p2.on('error', resolve)),
-      p2
-        .emitWithAck('player:join', { pin, nickname: 'bob' })
-        .then(() => ({ code: 'accepted' as const })),
-    ]);
-    expect(err.code).toBe('nickname.taken');
+    expect(await p2.emitWithAck('player:join', { pin, nickname: 'bob' })).toMatchObject({
+      ok: false,
+      error: { code: 'nickname.taken' },
+    });
   }, 15_000);
 
   it('host:join-url: the invitation address reaches every screen, also on (re)attach, and locks at start', async () => {
@@ -202,11 +197,11 @@ export function lobbyTests(ctx: GameContext): void {
       process.env = env;
     });
 
-    const errorOf = (socket: Socket, event: string, payload: unknown) =>
-      Promise.race([
-        new Promise<{ code: string }>((resolve) => socket.once('error', resolve)),
-        socket.emitWithAck(event, payload).then(() => ({ code: 'accepted' as const })),
-      ]);
+    /** The code a request is refused with, read in its own answer. */
+    const errorOf = async (socket: Socket, event: string, payload: unknown) => {
+      const { error } = (await socket.emitWithAck(event, payload)) as { error?: { code: string } };
+      return error ?? { code: 'accepted' };
+    };
 
     it('refuses open access unless the server allows it', async () => {
       const host = connect({ localUser: 'Animateur' });

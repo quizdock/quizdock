@@ -121,8 +121,11 @@ describe('SettingsPage', () => {
     renderPage();
     await screen.findByRole('heading', { name: 'Reading time before the timer' });
     fireEvent.change(screen.getByPlaceholderText('Search a setting'), {
-      target: { value: 'chrono' },
+      target: { value: 'reading' },
     });
+    expect(
+      screen.getByRole('heading', { name: 'Reading time before the timer' }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Authentication mode' })).toBeNull();
     fireEvent.change(screen.getByPlaceholderText('Search a setting'), { target: { value: '' } });
     fireEvent.click(screen.getByRole('button', { name: 'With a problem' }));

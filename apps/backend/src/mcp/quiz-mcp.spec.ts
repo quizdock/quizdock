@@ -106,10 +106,12 @@ describe('QuizDock MCP', () => {
     const drain = context.drain().then(() => {
       drained = true;
     });
-    expect(drained).toBe(false);
+    await new Promise((resolve) => setImmediate(resolve)); // a drain that waits for nothing ends here
+    const drainedInFlight = drained;
+    // The write is let through before judging: left hanging, it would outlive the test.
     finish({ id: 'draft', title: 'QA' });
     await first;
     await drain;
-    expect(drained).toBe(true);
+    expect([drainedInFlight, drained]).toEqual([false, true]);
   });
 });

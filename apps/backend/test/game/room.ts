@@ -1,6 +1,7 @@
 import type { Socket } from 'socket.io-client';
 import { GAME_TTL_S, gameKeys } from '../../src/game/game.keys';
 import { GameService } from '../../src/game/game.service';
+import { DEFAULT_ROOM_SOUNDS } from '../../src/game/game.types';
 import { RedisService } from '../../src/redis/redis.service';
 import { UserRole } from '@prisma/client';
 import { MediaService } from '../../src/media/media.service';
@@ -477,46 +478,16 @@ export function roomTests(ctx: GameContext): void {
       const screen = connect({ localUser: 'Animateur' }); // the host's own projection window
       const first = nextEvent<Record<string, unknown>>(screen, 'room:sounds');
       await screen.emitWithAck('spectator:join', { pin });
-      expect(await first).toEqual({
-        tick: false,
-        gong: false,
-        countdown: false,
-        ding: false,
-        tickUrl: null,
-        gongUrl: null,
-        dingUrl: null,
-        countdownUrl: null,
-        hint: false,
-        fifty: false,
-        hintSynth: 'notes',
-        fiftySynth: 'strokes',
-        hintUrl: null,
-        fiftyUrl: null,
-        // No music in any period until the host picks a sound (SPECIFICATIONS-MEDIA §9.3).
-        music: Object.fromEntries(
-          ['lobby', 'reading', 'answers', 'reveal', 'slide', 'podium'].map((p) => [
-            p,
-            { source: { kind: 'none' }, volume: 0.5, restart: false, fadeOut: true },
-          ]),
-        ),
-        musicPreset: 'answers',
-        musicUnderStep: 0,
-        sfxLevel: 0.8,
-        musicLevel: 1,
-        musicMuted: false,
-        sfxMuted: false,
-        // The quiz's own sound at full level, and the room's sound on (#150).
-        mediaLevel: 1,
-        mediaMuted: false,
-        muted: false,
-        // The room's master over every bus, at full level until the console moves it.
-        masterLevel: 1,
-        musicSetting: null,
-        // Each library sound's loudness correction: none while the room plays none.
-        gains: {},
-        audioTarget: 'projection_remote',
-        loudnessTargetLufs: -16,
-      });
+      const fresh = await first;
+      expect(fresh).toMatchObject({ tick: false, gong: false, countdown: false, ding: false });
+      expect(fresh).toMatchObject({ hint: false, fifty: false });
+      // No music in any period until the host picks a sound (SPECIFICATIONS-MEDIA §9.3).
+      const music = Object.values(fresh.music as Record<string, { source: { kind: string } }>);
+      expect(music).not.toHaveLength(0);
+      expect(music.filter((period) => period.source.kind !== 'none')).toEqual([]);
+      // The rest as a new room has it, never the sounds' media ids.
+      const sent = Object.entries(DEFAULT_ROOM_SOUNDS).filter(([name]) => !name.endsWith('Id'));
+      expect(fresh).toEqual({ ...Object.fromEntries(sent), gains: {} });
 
       type Music = Record<string, { source: Record<string, unknown>; volume: number }>;
       const track = { kind: 'sound', url: '/api/v1/media/room-track' };
@@ -865,6 +836,7 @@ export function roomTests(ctx: GameContext): void {
     const host = connect({ localUser: 'Animateur' });
     const pin = await ctx.h.createGame(host, ctx.quizId);
     const { socket: player } = await ctx.h.join(pin, 'Timo');
+    const second = await ctx.h.seedQuiz({ title: 'Next quiz' });
     let hostGone = false;
     player.on('game:state', (s: { state: string }) => {
       if (s.state === 'HOST_DISCONNECTED') hostGone = true;
@@ -875,7 +847,6 @@ export function roomTests(ctx: GameContext): void {
     await settle(50);
     // Quiz 2 opens within that grace (through the service: the host is away);
     // the grace was quiz 1's, not its.
-    const second = await ctx.h.seedQuiz({ title: 'Next quiz' });
     const secondId = await game.openGame(pin, second.id);
     await settle(Number(process.env.GAME_HOST_GRACE_MS) + 300);
 

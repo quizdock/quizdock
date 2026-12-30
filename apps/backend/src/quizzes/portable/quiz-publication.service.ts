@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { type MediaKind, QuizStatus } from '@prisma/client';
-import { LANGUAGE_RE, SETTINGS, SLUG_MAX_LENGTH, storeDetailsMissing } from '@quiz-dock/contracts';
+import { isLanguage, SETTINGS, SLUG_MAX_LENGTH, storeDetailsMissing } from '@quiz-dock/contracts';
 import { PrismaService } from '../../prisma/prisma.service';
 import { collectMediaIds, freeSlug, loadExportable, slugify } from './quiz-bundle';
 import { slugSchema } from './quiz-bundle.schema';
@@ -103,7 +103,7 @@ export class QuizPublicationService {
 
     const issues: PublicationIssue[] = [];
     if (quiz.status !== QuizStatus.ready) issues.push({ code: 'not_ready', level: 'block' });
-    if (!LANGUAGE_RE.test(quiz.language)) issues.push({ code: 'language', level: 'block' });
+    if (!isLanguage(quiz.language)) issues.push({ code: 'language', level: 'block' });
     for (const code of storeDetailsMissing(quiz)) issues.push({ code, level: 'block' });
     if (estimatedBytes > maxBytes) issues.push({ code: 'too_large', level: 'block' });
     if (uncredited.length) {

@@ -40,6 +40,7 @@ const tour = {
   language: 'en',
   author: 'alice',
   source: ports.source,
+  page: 'https://github.com/alice/collection/tree/HEAD/selections/tour.quizdock-selection',
   reportUrl: null,
   updatedAt: '2026-12-02T12:00:00Z',
   version: 's1',
@@ -95,6 +96,8 @@ describe('The selections of the store', () => {
       standing = [] as object[],
       update = 201,
       here = [] as object[],
+      selections = [tour] as object[],
+      entries = [ports, rivers, cheeses] as object[],
     } = {},
   ) => {
     const api = mockApi([
@@ -108,8 +111,8 @@ describe('The selections of the store', () => {
         path: '/community-store',
         body: {
           enabled: true,
-          entries: [ports, rivers, cheeses],
-          selections: [tour],
+          entries,
+          selections,
           unavailable: [],
         },
       },
@@ -176,6 +179,21 @@ describe('The selections of the store', () => {
     expect(cards()).toEqual(['Tour', 'Ports']);
   });
 
+  it('are found in their own language, and in those of their quizzes', async () => {
+    const holding = { ...tour, language: 'mul' };
+    const unsaid = { ...cheeses, language: 'und' };
+    open('/templates', { selections: [holding], entries: [ports, rivers, unsaid] });
+    await screen.findByRole('link', { name: 'Tour' });
+    const language = screen.getByRole('combobox', { name: /Language/ });
+    expect(within(language).getByRole('option', { name: /Multilingual/ })).toBeInTheDocument();
+    expect(within(language).queryByRole('option', { name: /Not specified/ })).toBeNull();
+    // Cheeses does not say its own: it is in none of them left out.
+    fireEvent.change(language, { target: { value: 'mul' } });
+    expect(cards()).toEqual(['Tour', 'Cheeses']);
+    fireEvent.change(language, { target: { value: 'fr' } });
+    expect(cards()).toEqual(['Tour', 'Rivers', 'Cheeses']);
+  });
+
   it('install the quizzes the host lacks, then themselves', async () => {
     const posted = open('/templates', { copies: [copyOf(ports)] });
     const card = (await screen.findByRole('link', { name: 'Tour' })).closest('li')!;
@@ -210,6 +228,14 @@ describe('The selections of the store', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Install' }));
     expect(await screen.findByText(/2 quizzes could not be installed/)).toBeInTheDocument();
     expect(posted().at(-1)).toEqual(['install', undefined]);
+  });
+
+  it('say where they are read; they have no file to download', async () => {
+    open(`/templates/selections/${tour.key}`);
+    expect(
+      await screen.findByRole('link', { name: /^Source: github\.com\/alice/ }),
+    ).toHaveAttribute('href', tour.page);
+    expect(screen.queryByRole('link', { name: 'Download' })).toBeNull();
   });
 
   it('are opened once installed, or installed again beside', async () => {

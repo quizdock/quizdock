@@ -85,6 +85,7 @@ function SelectionCard({ selection }: { selection: SoloListingDtoSelectionsItem 
       className={SOLO_CARD}
     >
       <CoverFan
+        language={selection.language}
         coverMediaId={selection.coverMediaId}
         quizzes={selection.quizzes.slice(0, 3)}
         className="h-20 w-28 shrink-0 sm:aspect-video sm:h-auto sm:w-full"

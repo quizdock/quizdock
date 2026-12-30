@@ -17,6 +17,10 @@ export const communityEntrySchema = z.object({
   registry: z.string(),
   source: z.string(),
   homepage: z.string().nullable(),
+  /** Where its files are read on its author's forge: its folder, else their collection. */
+  page: z.string().nullable(),
+  /** Its file, as its author publishes it. */
+  download: z.string(),
   reportUrl: z.string().nullable(),
   updatedAt: z.string().nullable(),
   size: z.number().int(),
@@ -51,6 +55,8 @@ export const communitySelectionSchema = z.object({
   language: z.string(),
   author: z.string(),
   source: z.string(),
+  /** Where its file is read on its author's forge: its folder, else their collection. */
+  page: z.string().nullable(),
   reportUrl: z.string().nullable(),
   updatedAt: z.string().nullable(),
   /** Which version of it this is: another one once it says something else. */
