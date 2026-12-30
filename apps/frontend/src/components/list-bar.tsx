@@ -23,7 +23,15 @@ export function ListBar<S extends string>({
   count,
   onShowAll,
 }: {
-  search: { label: string; value: string; onChange: (value: string) => void };
+  search: {
+    label: string;
+    /** What it finds, when its label does not say enough. */
+    hint?: string;
+    value: string;
+    onChange: (value: string) => void;
+    /** On a line of its own: more filters than one line holds. */
+    alone?: boolean;
+  };
   /** The filters, each a `FilterField`. */
   children?: ReactNode;
   /** How many of them the host changed. */
@@ -43,7 +51,12 @@ export function ListBar<S extends string>({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end gap-3">
-        <label className="relative min-w-[10rem] flex-1 sm:min-w-[12rem]">
+        <label
+          className={cn(
+            'relative min-w-[10rem] flex-1 sm:min-w-[12rem]',
+            search.alone && 'sm:basis-full',
+          )}
+        >
           <span className="sr-only">{search.label}</span>
           <Search
             aria-hidden
@@ -53,7 +66,7 @@ export function ListBar<S extends string>({
             type="search"
             value={search.value}
             onChange={(e) => search.onChange(e.target.value)}
-            placeholder={search.label}
+            placeholder={search.hint ?? search.label}
             className="pl-8"
           />
         </label>

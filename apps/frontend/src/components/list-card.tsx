@@ -21,6 +21,7 @@ export function ListItems({ view, children }: { view: ListView; children: ReactN
 export function ListCard({
   view,
   picture,
+  labels,
   mark,
   title,
   badge,
@@ -31,6 +32,8 @@ export function ListCard({
   view: ListView;
   /** Sized by the class it is given. */
   picture: (className: string) => ReactNode;
+  /** What it is, where it comes from: on the picture, or above the title of a line. */
+  labels?: ReactNode;
   /** Before the title: a lock on what is read-only. */
   mark?: ReactNode;
   /** A link, with `cardLink`. */
@@ -40,13 +43,20 @@ export function ListCard({
   /** On a card only: a line has no room for it. */
   description?: string | null;
   facts: ReactNode;
-  /** A `ListActions`. */
-  actions: ReactNode;
+  /** A `ListActions`; none for who can only look. */
+  actions?: ReactNode;
 }) {
-  const item = 'hover:bg-accent/60 @container relative flex flex-col rounded-lg border';
+  const item = 'group hover:bg-accent/60 @container relative flex flex-col rounded-lg border';
   return view === 'grid' ? (
     <li className={cn(item, 'overflow-hidden transition-colors')}>
-      {picture('')}
+      <span className="relative block">
+        {picture('')}
+        {labels ? (
+          <span className="absolute inset-x-2 top-2 z-20 flex items-start justify-between gap-2">
+            {labels}
+          </span>
+        ) : null}
+      </span>
       <span className="flex flex-1 flex-col gap-2 p-4">
         <span className="flex items-start justify-between gap-2">
           <span className="flex min-w-0 items-center gap-1.5">
@@ -60,7 +70,7 @@ export function ListCard({
         ) : null}
         <span className="mt-auto pt-1">{facts}</span>
       </span>
-      <span className="flex justify-end border-t p-3">{actions}</span>
+      {actions ? <span className="flex justify-end border-t p-3">{actions}</span> : null}
     </li>
   ) : (
     <li className={cn(item, 'gap-3 p-3 transition-colors sm:flex-row sm:items-center sm:gap-4')}>
@@ -68,6 +78,7 @@ export function ListCard({
       {picture('hidden w-32 shrink-0 overflow-hidden rounded-md border sm:block')}
       {/* A long title is cut short: it never pushes the actions out. */}
       <span className="flex min-w-0 flex-1 flex-col gap-1">
+        {labels ? <span className="flex flex-wrap gap-2">{labels}</span> : null}
         <span className="flex min-w-0 items-center gap-2">
           {mark}
           {title}
