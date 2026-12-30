@@ -18,13 +18,18 @@ to it is in the [documentation](https://quizdock.github.io/docs/host/templates-a
   offline included (#31), loses nothing: the internal template catalogue (#39) stays the main way to share.
 - **Authors host their own quizzes**, as in Obsidian community plugins or Homebrew taps. Each author has one
   repository created from the template [`quizdock/quizdock-store-collection`](https://github.com/quizdock/quizdock-store-collection)
-  and keeps that name: an author's collection. It holds as many quizzes as they like, **one folder per quiz** (the
+  under any name: an author's collection. An author may have several. It holds as many quizzes as they like, **one folder per quiz** (the
   file *Publish* gives for the community store, unzipped). The release of that repository builds the zips and an `index.json`.
 - **The store is a registry of sources**: [`quizdock/quizdock-store`](https://github.com/quizdock/quizdock-store) lists
   index URLs. A maintainer reviews each source once, from a registration form; reports and removal are the
   safeguard afterwards.
-- **Identity**: `<forge host>/<vendor>/<slug>` (`github.com/alice/world-capitals`), built by the store from the
-  platform and the bundle `slug`. It only appears in `index.json`.
+- **Identity**: its address, `<forge host>/<vendor>/<repository>/<slug>`
+  (`github.com/alice/quizdock-store-collection/world-capitals`), put together from what `index.json` says of its source
+  and the bundle `slug`. Two collections of one account may use the same slug.
+- **The former address, without the repository** (`github.com/alice/world-capitals`), is still read wherever one was kept:
+  an installed copy, a selection, a like, a takedown, an index's `id`. It is taken for the quiz of the first source that
+  had it, those of `github.com/quizdock` for the samples' collection. QuizDock never writes it. **Temporary**: all of it is
+  behind `store/community/former-address.ts`.
 - **Clonable**: an organisation can run a closed store on another forge or a plain web server. Nothing refers to
   `quizdock` or to GitHub URL patterns.
 - **Copy, never reference** (RG-17): an imported quiz is independent, ready to present unless a step is unfinished, and carries nothing of its origin.
@@ -117,8 +122,8 @@ invalid quiz is annotated without blocking the others, and the zip from the rele
 - **The origin is a filter as the others**: *Built-in* (shipped with the application), *Local* (published by a host here),
   *Official* (the collections of `github.com/quizdock`), *Community* (any other source), each offered once some quiz
   has it. The card's label says the same, but for a community quiz, which names its forge and account.
-- **One identity per quiz**: its id in the community store, `<forge host>/<vendor>/<slug>`. A quiz shipped with the
-  application is the one the project publishes under `github.com/quizdock/<its folder>`: the store shows it **once**, as
+- **One identity per quiz**: its address in the community store, `<forge host>/<vendor>/<repository>/<slug>`. A quiz shipped with the
+  application is the one the project publishes under `github.com/quizdock/quizdock-store-samples/<its folder>`: the store shows it **once**, as
   published, what that one does not say filled in from the shipped copy — or as shipped, when its number (`revision`,
   which the publish action writes in the index) says the application is ahead of the store. The shipped one stands in
   while the community store is off or does not answer, the same quiz still: installed from one, it is known from the
@@ -246,7 +251,7 @@ specification.
 - [ ] Practise the review procedure on the first registrations and adjust the form.
 - [ ] Watch the load of moderation: one maintainer for now.
 - [x] Moderation an author cannot bypass (2026-12-16): the report link opens the registry's `reports` tracker,
-  never the source's; instances leave out the quizzes in the registry's `takedowns` file (by id, or one version by
+  never the source's; instances leave out the quizzes in the registry's `takedowns` file (by address, or one version by
   sha256); `banned.json` stays on the store's side, where its CI refuses a registry listing a banned account. See
   the store's specification, *Moderation*. In QuizDock since 0.23.0; the site's `store.json` should leave out the takedowns too.
 

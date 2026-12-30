@@ -1,6 +1,7 @@
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import type { CommunityService } from './community/community.service';
 import type { LocalSelectionEntry, LocalSelectionsService } from './local-selections.service';
 
 const entry = (id: string, over: Partial<LocalSelectionEntry> = {}): LocalSelectionEntry => ({
@@ -26,7 +27,9 @@ describe('The selections of this server’s store', () => {
     dir = await mkdtemp(join(tmpdir(), 'store-'));
     process.env.STORE_DIR = dir;
     const { LocalSelectionsService: Service } = await import('./local-selections.service');
-    service = new Service();
+    service = new Service({
+      addressOf: async (address: string) => address.replace(/^old\//, 'f/a/'),
+    } as unknown as CommunityService);
   });
   afterEach(async () => {
     delete process.env.DEMO_MODE;

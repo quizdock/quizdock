@@ -1,6 +1,7 @@
 import { strFromU8, unzipSync } from 'fflate';
 import { PrismaService } from '../prisma/prisma.service';
 import type { QuizPortableService } from '../quizzes/portable/quiz-portable.service';
+import type { CommunityService } from './community/community.service';
 import type { LocalSelectionEntry, LocalSelectionsService } from './local-selections.service';
 import { SelectionPublicationService } from './selection-publication.service';
 import type { StoreService } from './store.service';
@@ -41,6 +42,7 @@ describe('Publishing a selection (integration)', () => {
         find: async (id: string) => here.get(id),
         put: async (entry: LocalSelectionEntry) => void here.set(entry.id, entry),
       } as unknown as LocalSelectionsService,
+      { addressOf: async (address: string) => address } as unknown as CommunityService,
     );
     const user = async (name: string) =>
       (

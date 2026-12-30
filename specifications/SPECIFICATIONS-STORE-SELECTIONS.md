@@ -16,7 +16,7 @@ A selection names each of its quizzes by a **reference**, written as an import i
 |---|---|
 | `./discover-france` | A quiz of the **same collection**, by its short name (`slug`) |
 | `./europe/discover-france` | The same, with the sorting folder it is in, under `quizzes/` |
-| `github.com/quizdock/discover-japan` | A quiz of **another collection**, by its id in the store |
+| `github.com/quizdock/quizdock-store-samples/discover-japan` | A quiz of **another collection**, by its address in the store |
 
 - **`./` first: relative; anything else: absolute.** No `../`: a reference never leaves its collection by a path.
 - **The short name decides, the folders help.** A short name is unique in a collection, whatever its sorting. A quiz moved
@@ -25,10 +25,13 @@ A selection names each of its quizzes by a **reference**, written as an import i
 - **A reference names a quiz, never one of its versions.** A collection serves the current version of each quiz only: a
   version written down would soon be nowhere. An author corrects a quiz without touching the selections that hold it.
 
+- **A reference without its repository** (`github.com/quizdock/discover-japan`), the former form, is still read, with a
+  warning in the action's report, and never written. It is temporary (SPECIFICATIONS-STORE §1).
+
 **One converter**, used wherever a reference is read or written:
 
-- *reading*, a relative reference becomes the absolute id of its collection. QuizDock handles nothing else;
-- *publishing*, a quiz deposited with the selection becomes relative, any other keeps its absolute id. A collection can then
+- *reading*, a relative reference becomes the absolute address in its collection. QuizDock handles nothing else;
+- *publishing*, a quiz deposited with the selection becomes relative, any other keeps its absolute address, another collection of the same author's included. A collection can then
   move to another repository, or be copied from a template, without breaking its selections.
 
 ## 2. In a collection
@@ -50,7 +53,7 @@ A selection names each of its quizzes by a **reference**, written as an import i
   "updatedAt": "2026-12-29T20:00:00Z",
   "quizzes": [
     { "quiz": "./europe/discover-france", "mode": "manual", "autoStart": true },
-    { "quiz": "github.com/quizdock/discover-japan", "mode": "auto", "autoStart": true }
+    { "quiz": "github.com/quizdock/quizdock-store-samples/discover-japan", "mode": "auto", "autoStart": true }
   ]
 }
 ```
@@ -60,7 +63,7 @@ A selection names each of its quizzes by a **reference**, written as an import i
 - **Each line keeps its pace** (`mode`) and whether it starts on its own (`autoStart`), as a selection does. 1 to 50
   lines, each quiz once.
 - **No licence of its own**: it holds no content. Each quiz keeps its licence.
-- **Its id** is `<forge host>/<vendor>/selections/<slug>`, beside the themes': a quiz and a selection may share a slug.
+- **Its address** is `<forge host>/<vendor>/<repository>/selections/<slug>`, beside the themes': a quiz and a selection may share a slug.
 - **The action checks relative references only.** Another collection may be unreachable, or change after: the reader
   deals with what it does not find (§4). An absolute reference to its own collection is taken, with a note.
 
@@ -72,7 +75,7 @@ from before ignores the list.
 
 The selections published on a server (*Local*) say what one of a collection's index does, and are shown, installed and
 updated as those. A quiz there has the id its installed copies carry, `local:<id>`; a selection refers to those, and to the
-community store's quizzes by their ids. A `local:` reference never leaves its server.
+community store's quizzes by their addresses. A `local:` reference never leaves its server.
 
 - They are in `selections.json`, beside the quizzes' `index.json`, their pictures in `selections/`. A file of their own: a
   release from before writes `index.json` whole, and would lose them.
@@ -128,7 +131,7 @@ Each quiz is named by a reference:
 
 | The quiz | In the community store | In the local store |
 |---|---|---|
-| Installed from a community store, left as it was | Its id there | The same |
+| Installed from a community store, left as it was | Its address there | The same |
 | The host's own | `./<slug>`, once published there: deposited in the same collection | `local:<id>`; published along with the selection when it is not there yet |
 | Installed, then changed | The host chooses: the store's version, or theirs as one of their own | The same |
 | Another host's | None: only its owner publishes it | `local:<id>`, once its owner published it |

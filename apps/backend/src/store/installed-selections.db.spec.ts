@@ -47,6 +47,8 @@ describe('Installing a selection of the store (integration)', () => {
       {
         selection: async () => tour,
         readPicture: () => picture(),
+        // One kept in its former form.
+        addressOf: async (address: string) => address.replace(/^old\//, 'f/'),
       } as unknown as CommunityService,
       {
         list: async () => Object.entries(copies).map(([source, quizId]) => ({ source, quizId })),
@@ -89,6 +91,17 @@ describe('Installing a selection of the store (integration)', () => {
       where: { id },
       include: { items: { orderBy: { orderIndex: 'asc' } } },
     });
+
+  it('finds one installed under its former address, instead of installing it twice', async () => {
+    const { selectionId } = await service.install(ownerId, 'key');
+    await prisma.selection.update({
+      where: { id: selectionId },
+      data: { storeSource: tour.id.replace('forge.example/', 'old/') },
+    });
+    tour = { ...tour, id: tour.id.replace('forge.example/', 'f/') };
+    expect((await service.install(ownerId, 'key')).selectionId).toBe(selectionId);
+    expect((await service.list(ownerId)).map((s) => s.source)).toEqual([tour.id]);
+  });
 
   it('holds the quizzes the host has, in its order and at its pace, and names the others', async () => {
     const { selectionId, missing } = await service.install(ownerId, 'key');

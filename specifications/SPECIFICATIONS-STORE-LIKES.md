@@ -54,7 +54,7 @@ Three requests, the same whatever runs behind them. An organisation may write it
 
 | Request | Effect |
 |---|---|
-| `PUT /likes/<token>` with `{ "quiz": "<id>" }` | Counts a like. Sent twice, it counts once |
+| `PUT /likes/<token>` with `{ "address": "<address>" }` | Counts a like. Sent twice, it counts once |
 | `DELETE /likes/<token>` | Withdraws it. Unknown token: nothing, same answer |
 | `GET /likes.json` | The totals of the quizzes liked at least once |
 
@@ -63,16 +63,19 @@ Three requests, the same whatever runs behind them. An organisation may write it
   "format": "quizdock/likes",
   "version": 1,
   "generatedAt": "2027-01-10T04:00:00Z",
-  "quizzes": { "github.com/alice/world-capitals": 12 }
+  "quizzes": { "github.com/alice/quizdock-store-collection/world-capitals": 12 }
 }
 ```
 
 - **`<token>`**: 128 random bits drawn by QuizDock for that one like. It proves the right to withdraw it, and links it to
   nothing: two likes of one host, or of one server, cannot be told to be so.
-- **Only known quizzes**: the counter keeps its registry's list in its database, read again every hour, and refuses an id it does not find there. A quiz
+- **Only known quizzes**: the counter keeps its registry's list in its database, read again every hour, and refuses an address it does not find there. A quiz
   taken down or gone leaves the totals.
 
-**What the counter keeps**: the token's hash, the quiz's id, the day. No name, no account, no server.
+- **The former address, for a time**: QuizDock also sends `quiz`, the address without its repository, for a counter that
+  only knows that one, and adds the total kept under it to the quiz's own.
+
+**What the counter keeps**: the token's hash, the quiz's address, the day. No name, no account, no server.
 **The sender's IP address** is seen, as by any service. It only serves the daily limit of likes (withdrawing one is
 never limited), as a hash salted with bytes
 drawn each day, and is erased with them.
@@ -84,7 +87,7 @@ drawn each day, and is erased with them.
 
 ## 5. In QuizDock
 
-- **`store_like`**: the account, the store, the quiz's id, the token, when it was liked, when it was withdrawn. Unique per
+- **`store_like`**: the account, the store, the quiz's address, the token, when it was liked, when it was withdrawn. Unique per
   account, store and quiz. One given again before the store recounts keeps the date the first was withdrawn at: the total
   still holds that one. This link between a host and a quiz never leaves the server.
 - **`PUT` and `DELETE /community-store/:key/like`**, for hosts. QuizDock sends the request first and writes the like

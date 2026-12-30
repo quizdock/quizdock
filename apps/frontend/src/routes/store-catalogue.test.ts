@@ -3,7 +3,7 @@ import type { CommunityCatalogueDtoEntriesItem, StoreEntryDto } from '../api/gen
 import { catalogueOf } from './store-catalogue';
 import { standingOf } from './store-install';
 
-const JAPAN = 'github.com/quizdock/discover-japan';
+const JAPAN = 'github.com/quizdock/quizdock-store-samples/discover-japan';
 const collection = (owner: string) =>
   `https://github.com/${owner}/collection/releases/download/quizzes/index.json`;
 const local = (over: Partial<StoreEntryDto>) =>
@@ -81,7 +81,7 @@ describe('The store’s catalogue: each quiz once', () => {
   });
 
   it('a quiz of the project in its own collection and in a mirror listed first: its own', () => {
-    const solar = { id: 'github.com/quizdock/solar-system' };
+    const solar = { id: 'github.com/quizdock/quizdock-store-samples/solar-system' };
     const mirror = online({ ...solar, key: 'mirror', source: 'https://forge.example/index.json' });
     const shown = (...entries: CommunityCatalogueDtoEntriesItem[]) =>
       catalogueOf([], entries).map((i) => [i.key, i.origins]);

@@ -66,7 +66,14 @@ export class InstalledSelectionsService {
       orderBy: { createdAt: 'asc' },
     });
     const bySource = new Map<string, InstalledSelection>();
-    const add = (row: (typeof rows)[number], source: string, own: boolean) =>
+    const add = async (row: (typeof rows)[number], source: string, own: boolean) => {
+      const quizzes = row.items.map(async ({ quizId, quiz }) => ({
+        quizId,
+        title: quiz.title,
+        source: quiz.storeSource && (await this.community.addressOf(quiz.storeSource, 'quiz')),
+        version: quiz.status === QuizStatus.archived ? null : quiz.storeVersion,
+        revision: quiz.status === QuizStatus.archived ? null : quiz.storeRevision,
+      }));
       bySource.set(source, {
         source,
         selectionId: row.id,
@@ -74,16 +81,14 @@ export class InstalledSelectionsService {
         version: own ? null : row.storeVersion,
         revision: own ? null : row.storeRevision,
         changed: !own && selectionFingerprint(row) !== row.importFingerprint,
-        quizzes: row.items.map(({ quizId, quiz }) => ({
-          quizId,
-          title: quiz.title,
-          source: quiz.storeSource,
-          version: quiz.status === QuizStatus.archived ? null : quiz.storeVersion,
-          revision: quiz.status === QuizStatus.archived ? null : quiz.storeRevision,
-        })),
+        quizzes: await Promise.all(quizzes),
       });
-    for (const row of rows) if (row.storeSource) add(row, row.storeSource, false);
-    for (const row of rows) if (row.publicationId) add(row, `local:${row.publicationId}`, true);
+    };
+    for (const row of rows)
+      if (row.storeSource)
+        await add(row, await this.community.addressOf(row.storeSource, 'selection'), false);
+    for (const row of rows)
+      if (row.publicationId) await add(row, `local:${row.publicationId}`, true);
     return [...bySource.values()];
   }
 

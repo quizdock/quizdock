@@ -4,7 +4,7 @@ import { storeDetailsSchema } from '../dto/store-entry.dto';
 import { storePreviewSchema } from '../dto/store-preview.dto';
 export const communityEntrySchema = z.object({
   key: z.string(),
-  /** The quiz's own id (`github.com/alice/world-capitals`), the same in every store. */
+  /** The quiz's own address (`github.com/alice/quizzes/world-capitals`), the same in every store. */
   id: z.string(),
   title: z.string(),
   description: z.string().nullable(),
@@ -44,10 +44,10 @@ export type CommunityLikes = NonNullable<z.infer<typeof communityEntrySchema>['l
 export class CommunityLikesDto extends createZodDto(
   z.object({ count: z.number().int().min(0), mine: z.boolean() }),
 ) {}
-/** A selection of a store: a list of quizzes named by their ids, never a copy of them. */
+/** A selection of a store: a list of quizzes named by their addresses, never a copy of them. */
 export const communitySelectionSchema = z.object({
   key: z.string(),
-  /** Its own id (`github.com/alice/selections/european-tour`). */
+  /** Its own address (`github.com/alice/quizzes/selections/european-tour`). */
   id: z.string(),
   name: z.string(),
   description: z.string().nullable(),
