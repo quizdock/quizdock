@@ -349,6 +349,10 @@ standings are the quiz's.
 The lobby of a room's next quiz (not its first: players are still joining there) starts
 on its own.
 
+- **A podium has its standings beside it** (`PodiumBoard`), on the projection, the console and the room's closing
+  screen: the quiz's when it has more than three players, the room's from its second quiz. Under it where the width
+  does not hold both (a phone, an upright screen). As many whole rows as the height holds, ten at most, never one cut.
+  A participant's phone keeps to their own rank and score.
 - **The way back**: a quiz ends at its podium, or the host stops it on the way with
   **Stop the quiz…** (« Arrêter le quiz… »), the only way to give one up. Either way the
   room goes back to its lobby **with no quiz chosen**, and the next quiz is picked **in
