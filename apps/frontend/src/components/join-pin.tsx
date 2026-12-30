@@ -107,10 +107,9 @@ export function JoinPin({ autoFocus = false }: { autoFocus?: boolean }) {
           className="absolute inset-0 h-full w-full cursor-text text-[1em] opacity-0"
         />
       </div>
-      {/* Its height kept while there is nothing to say: what shows then moves nothing. */}
       <div
         id={`${id}-state`}
-        className="flex min-h-10 w-full flex-col items-center gap-3"
+        className="flex w-full flex-col items-center gap-3 empty:-mt-4"
         role="status"
       >
         {check.state === 'checking' ? (
