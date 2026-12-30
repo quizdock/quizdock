@@ -61,6 +61,14 @@ describe('StepTypeModal', () => {
   afterEach(() => localStorage.clear());
 
   it('adds a question of the type picked, with its layout and its first words', async () => {
+    const fetch = mockApi([
+      { method: 'GET', path: '/quizzes/q1', body: detail() },
+      { method: 'POST', path: '/quizzes/q1/questions', status: 201, body: {} },
+    ]);
+    const posted = () => {
+      const call = fetch.mock.calls.find(([, init]) => init?.method === 'POST');
+      return call && JSON.parse(String(call[1].body));
+    };
     renderApp('/quizzes/q1');
     const modal = await openModal();
     // Every question type and the slide, in one place.
@@ -82,6 +90,10 @@ describe('StepTypeModal', () => {
     );
     expect(screen.getByText(en.questionType.true_false)).toBeInTheDocument();
     expect(screen.getAllByRole('radio')[0]).toBeChecked();
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    await waitFor(() =>
+      expect(posted()).toMatchObject({ type: 'true_false', mediaPosition: 'left' }),
+    );
   });
 
   it('adds a slide laid out as picked, its zones written', async () => {
