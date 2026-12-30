@@ -1124,6 +1124,39 @@ export function LeaderboardList({
   );
 }
 
+/**
+ * Standings under their title, as many whole rows as the height it is given holds, `max` at
+ * most: beside a podium, or under it.
+ */
+export function FittedStandings({
+  title,
+  rows,
+  max = 10,
+  track,
+  className,
+}: {
+  title: ReactNode;
+  rows: LeaderboardRow[];
+  max?: number;
+  track?: string;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const count = Math.min(rows.length, max);
+  const { fit } = useRowsThatFit(ref, count, 1);
+  return (
+    <div ref={ref} className={cn('flex min-h-0 flex-col gap-[0.6em]', className)}>
+      {/* Without the height for a single row, nothing: it keeps its place, to be measured. */}
+      <h3
+        className={cn('text-muted-foreground text-[1.1em] font-semibold', fit > 0 || 'invisible')}
+      >
+        {title}
+      </h3>
+      {fit > 0 ? <LeaderboardList rows={rows} max={fit} track={track} /> : null}
+    </div>
+  );
+}
+
 /** One player of a ranked list: rank, avatar, nickname, score, on a bar as long as the score. */
 function StandingsRow({
   row,
@@ -1256,9 +1289,10 @@ export function StandingsBoard({
 /**
  * How many of `count` rows the box's list (`.qd-leaderboard`) has the height for, under
  * the box's other children, and in how many columns: all of them in one until the box is
- * laid out; then two when one column does not hold them and the box is wider than tall.
+ * laid out; then two (`maxColumns`) when one column does not hold them and the box is wider
+ * than tall.
  */
-function useRowsThatFit(ref: RefObject<HTMLElement | null>, count: number) {
+function useRowsThatFit(ref: RefObject<HTMLElement | null>, count: number, maxColumns = 2) {
   const [layout, setLayout] = useState({ fit: count, columns: 1 });
   // A row's size, kept for when none is shown to measure.
   const size = useRef({ row: 0, gap: 0, chrome: 0 });
@@ -1284,7 +1318,7 @@ function useRowsThatFit(ref: RefObject<HTMLElement | null>, count: number) {
         .reduce((sum, child) => sum + (child as HTMLElement).offsetHeight + boxGap, 0);
       const room = box.clientHeight - above - chrome;
       const lines = Math.max(0, Math.floor((room + gap) / (row + gap)));
-      const columns = lines < count && box.clientWidth > box.clientHeight ? 2 : 1;
+      const columns = lines < count && box.clientWidth > box.clientHeight ? maxColumns : 1;
       const fit = Math.min(count, lines * columns);
       setLayout((was) => (was.fit === fit && was.columns === columns ? was : { fit, columns }));
     };
@@ -1292,7 +1326,7 @@ function useRowsThatFit(ref: RefObject<HTMLElement | null>, count: number) {
     const observer = new ResizeObserver(measure);
     observer.observe(box);
     return () => observer.disconnect();
-  }, [ref, count]);
+  }, [ref, count, maxColumns]);
   return { fit: Math.min(layout.fit, count), columns: layout.columns };
 }
 

@@ -9,6 +9,7 @@ import {
   RoomSelectionPanel,
   SaveAsSelectionButton,
   QuizPickButton,
+  PodiumBoard,
   RoomStandingsPanel,
   roomLabel,
 } from '../game/room-components';
@@ -97,7 +98,6 @@ import {
   ConnectionLost,
   AnswerExplanation,
   LeaderboardList,
-  Podium,
   SlideView,
   timeTone,
 } from '../game/live-components';
@@ -1122,14 +1122,13 @@ function HostConsole({
     );
   } else if (phase === 'podium') {
     centre = (
-      <div className="flex flex-col items-center gap-6">
-        <SectionTitle className="text-2xl">{t('control.podium')}</SectionTitle>
-        {view.podium ? <Podium rows={view.podium.podium} /> : null}
-        {/* The quiz's podium first, then the room's (#89) once it has played more than one. */}
-        {view.standings && view.standings.quizzesPlayed > 1 ? (
-          <RoomStandingsPanel standings={view.standings} />
-        ) : null}
-      </div>
+      <PodiumBoard
+        title={<SectionTitle className="text-2xl">{t('control.podium')}</SectionTitle>}
+        podium={view.podium?.podium ?? []}
+        leaderboard={view.leaderboard?.top}
+        standings={view.standings}
+        className="text-sm"
+      />
     );
     status = t('control.statusQuizOver');
     primary = (

@@ -1,4 +1,9 @@
-import { LobbyCountdown, RoomStandingsPanel, roomLabel } from '../game/room-components';
+import {
+  LobbyCountdown,
+  PodiumBoard,
+  RoomStandingsPanel,
+  roomLabel,
+} from '../game/room-components';
 import { useAudienceLanguage } from '../i18n/interface-language';
 import { useWakeLock } from '@/lib/use-wake-lock';
 import { LiveMotion } from '../game/motion/level';
@@ -21,10 +26,8 @@ import {
   ConnectionLost,
   AnswerExplanation,
   AnswerRules,
-  LeaderboardList,
   StandingsBoard,
   QuestionClockBar,
-  Podium,
   SlideView,
   TYPE_BASE,
 } from '../game/live-components';
@@ -398,12 +401,18 @@ export function ScreenSurface({
     const series = view.standings && view.standings.quizzesPlayed > 1 ? view.standings : null;
     top = band('top', where(t('screen.phaseClosed')), null, null);
     stage = series ? (
-      <div className="flex w-full max-w-[28em] flex-col items-center gap-[1.5em]">
+      <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-[1em]">
         <h2 className="text-[2em] font-bold">{t('screen.roomPodium')}</h2>
-        <p className="text-muted-foreground text-[1.25em]">
-          {t('room.afterQuizzes', { count: series.quizzesPlayed })}
-        </p>
-        <Podium rows={series.top.slice(0, 3)} />
+        {series.top.length > 3 ? null : (
+          <p className="text-muted-foreground text-[1.25em]">
+            {t('room.afterQuizzes', { count: series.quizzesPlayed })}
+          </p>
+        )}
+        {/* Three at most: the podium already says it all. */}
+        <PodiumBoard
+          podium={series.top.slice(0, 3)}
+          standings={series.top.length > 3 ? series : null}
+        />
         <p className="text-[1.5em] font-semibold">{t('screen.thanks')}</p>
       </div>
     ) : (
@@ -449,20 +458,12 @@ export function ScreenSurface({
   } else if (view.state === 'PODIUM' && view.podium) {
     top = band('top', where(t('screen.phasePodium')), null, null);
     stage = (
-      <div className="flex w-full max-w-[32em] flex-col items-center gap-[1.5em]">
-        <Podium rows={view.podium.podium} />
-        {/* Then the room's standings (#89) once it has played more than one quiz. */}
-        {view.standings && view.standings.quizzesPlayed > 1 ? (
-          <RoomStandingsPanel standings={view.standings} className="text-[1.1em]" />
-        ) : view.leaderboard && view.leaderboard.top.length > 3 ? (
-          <div className="flex w-full flex-col gap-[0.5em]">
-            <h3 className="text-muted-foreground text-[1.25em] font-semibold">
-              {t('screen.overallRanking')}
-            </h3>
-            <LeaderboardList rows={view.leaderboard.top} />
-          </div>
-        ) : null}
-      </div>
+      <PodiumBoard
+        podium={view.podium.podium}
+        leaderboard={view.leaderboard?.top}
+        standings={view.standings}
+        className="text-[1.1em]"
+      />
     );
     // Small, but seen by the room: the attribution a CC-BY licence asks for.
     bottom = view.podium.credits?.length
@@ -990,7 +991,10 @@ export function ScreenSurface({
                 (view.state === 'ANSWERING' ||
                   view.state === 'QUESTION_SHOW' ||
                   view.state === 'REVEAL' ||
-                  view.state === 'LEADERBOARD') &&
+                  view.state === 'LEADERBOARD' ||
+                  // The standings take the height the podium leaves, and no more.
+                  view.state === 'PODIUM' ||
+                  view.state === 'ENDED') &&
                 'h-dvh',
               // One typographic base for the whole projected page; everything inside is in em.
               boxed ? TYPE_BASE.stage : TYPE_BASE.screen,
