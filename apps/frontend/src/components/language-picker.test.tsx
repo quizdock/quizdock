@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { languageOption } from '@/lib/quiz-languages';
 import { LanguagePicker } from './language-picker';
 
 vi.mock('../api/generated/quizzes/quizzes', () => ({
@@ -31,12 +32,15 @@ describe('LanguagePicker', () => {
   });
 
   it('adds nothing for a word being typed, nor a language listed already', () => {
-    expect(type('fr').filter((l) => l?.startsWith('français'))).toHaveLength(
-      new Set(type('fr').filter((l) => l?.startsWith('français'))).size,
-    );
+    const named = (code: string) => {
+      const { label, hint = '' } = languageOption(code, 'en');
+      return `${label}${hint}`;
+    };
+    expect(type('fr').filter((l) => l === named('fr'))).toHaveLength(1);
+    // Another code of a language listed already (German's three-letter one).
+    expect(type('ger').filter((l) => l === named('de'))).toHaveLength(1);
     // Reads as a code, and names nothing: the start of a name.
-    expect(type('spani').every((l) => /spani/i.test(l ?? ''))).toBe(true);
-    expect(type('ger').some((l) => l === 'ger')).toBe(false);
+    expect(type('jap')).toEqual([named('ja')]);
   });
 
   it('still takes a code nothing else matches', () => {

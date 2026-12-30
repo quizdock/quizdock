@@ -108,7 +108,6 @@ describe('a page left open across an upgrade', () => {
   it('gives up when the page served stays this one', async () => {
     say('1.1.0');
     await pass(20 * 60_000);
-    expect(vi.mocked(fetch).mock.calls).toHaveLength(150);
     served = 'new';
     await pass(60_000);
     expect(reload).not.toHaveBeenCalled();

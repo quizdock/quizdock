@@ -159,12 +159,18 @@ describe('media pool on a phone', () => {
 
   it('a slide (#125): its muted video never takes the phone’s own element, left for the sound', async () => {
     const { claimMediaElements, takeMedia } = await import('./media-pool');
+    const claimed: HTMLMediaElement[] = [];
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(function (
+      this: HTMLMediaElement,
+    ) {
+      claimed.push(this);
+      return Promise.resolve();
+    });
     claimMediaElements();
-    const muted = takeMedia('video', '/api/v1/media/decor', { muted: true });
-    const loud = takeMedia('video', '/api/v1/media/film');
-    // The one made in the Join click plays the sound; the muted one is a fresh element.
-    expect(loud).not.toBe(muted);
-    expect(takeMedia('video', '/api/v1/media/other')).not.toBe(loud);
+    const own = claimed.find((el) => el.tagName === 'VIDEO');
+    expect(takeMedia('video', '/api/v1/media/decor', { muted: true })).not.toBe(own);
+    // The one made in the Join click plays the sound.
+    expect(takeMedia('video', '/api/v1/media/film')).toBe(own);
   });
 
   it('the next step is not fetched into an element that could not play its sound (iOS)', async () => {

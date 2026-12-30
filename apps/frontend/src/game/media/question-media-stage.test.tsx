@@ -230,7 +230,15 @@ describe('QuestionMediaStage', () => {
     expect(onPosition).toHaveBeenCalledWith(0, expect.any(Boolean));
   });
 
-  it('a screen that does not play the sound draws it without playing it', async () => {
+  it('a screen that does not play the sound draws it where the projection is, without playing it', async () => {
+    // jsdom draws nothing: each bar's opacity says whether it has been played.
+    const bars: number[] = [];
+    const canvas = {
+      globalAlpha: 1,
+      clearRect: () => void (bars.length = 0),
+      fillRect: () => void bars.push(canvas.globalAlpha),
+    };
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(canvas as never);
     render(
       <QuestionMediaStage
         media={sound}
@@ -241,6 +249,8 @@ describe('QuestionMediaStage', () => {
     await act(async () => undefined);
     expect(play).not.toHaveBeenCalled();
     expect(screen.getByRole('img', { name: /Waveform/ })).toBeInTheDocument();
+    // Two seconds of four: half of the 200 bars, the playhead left out.
+    expect(bars.slice(0, 200).filter((alpha) => alpha === 1)).toHaveLength(100);
   });
   it('a device that starts late jumps to where the projection is', async () => {
     render(

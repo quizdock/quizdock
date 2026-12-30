@@ -10,13 +10,15 @@ describe('loading states', () => {
   });
 
   it('a page shows the wheel and its word', () => {
-    render(<PageLoading label="Connexion…" />);
-    expect(screen.getByText('Connexion…')).toBeVisible();
+    const { rerender } = render(<Spinner label="Connexion…" />);
+    // Alone, the wheel keeps its word for screen readers (no stylesheet here: by its class).
+    expect(screen.getByText('Connexion…')).toHaveClass('sr-only');
+    rerender(<PageLoading label="Connexion…" />);
+    expect(screen.getByText('Connexion…')).not.toHaveClass('sr-only');
   });
 
   it('a list keeps the shape of what comes, one placeholder per row', () => {
-    const { container } = render(<ListSkeleton rows={3} />);
-    expect(screen.getByRole('status')).toBeInTheDocument();
-    expect(container.querySelectorAll('.rounded-lg.border')).toHaveLength(3);
+    render(<ListSkeleton rows={3} />);
+    expect(screen.getByRole('status').children).toHaveLength(3);
   });
 });

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { UI_LANGUAGES } from '@quiz-dock/contracts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -18,21 +18,22 @@ describe('nativeName', () => {
 });
 
 describe('supportedLngs', () => {
+  const released: readonly string[] = UI_LANGUAGES;
+  const inProgress = readdirSync(`${__dirname}/locales`).filter((tag) => !released.includes(tag));
+
   afterEach(() => {
     vi.unstubAllEnvs();
   });
 
   it('offers the released languages only, by default', async () => {
     const { supportedLngs } = await import('./languages');
-    expect(supportedLngs).toContain('fr');
-    expect(supportedLngs).not.toContain('et');
+    expect(supportedLngs).toEqual(released);
   });
 
   it('offers the locales in progress too on a translation staging', async () => {
     vi.stubEnv('VITE_LOCALES_IN_PROGRESS', 'all');
     const { supportedLngs } = await import('./languages');
-    expect(supportedLngs).toContain('fr');
-    expect(supportedLngs).toContain('et');
+    expect(supportedLngs).toEqual([...released, ...inProgress]);
   });
 });
 

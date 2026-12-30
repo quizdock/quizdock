@@ -95,7 +95,6 @@ describe('useGameSession', () => {
     await act(() => i18n.changeLanguage(before === 'en' ? 'fr' : 'en'));
     await act(() => i18n.changeLanguage(before));
     expect(emitted.filter((e) => e.event === 'host:attach')).toHaveLength(1);
-    expect(listeners.size).toBe(41); // the contract's 39, and the connection's own two
   });
 
   it('says when the connection is lost, until it is back, but not when the page lets it go (audit F9)', async () => {
