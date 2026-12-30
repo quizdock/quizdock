@@ -1,3 +1,4 @@
+import { GRID } from '@/components/list-card';
 import { LanguageLabel } from '@/components/language-label';
 import {
   audienceOf,
@@ -432,11 +433,7 @@ export function TemplatesPage() {
         <PublishFromList key={publishing} quizId={publishing} onClose={() => setPublishing(null)} />
       ) : null}
 
-      <ul
-        className={
-          view === 'grid' ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3' : 'flex flex-col gap-2'
-        }
-      >
+      <ul className={view === 'grid' ? GRID : 'flex flex-col gap-2'}>
         {visible.map((item) => {
           const grid = view === 'grid';
           const from =
