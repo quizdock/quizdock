@@ -3,7 +3,6 @@ import { NestFactory } from '@nestjs/core';
 import type { Prisma } from '@prisma/client';
 import { type Socket, io } from 'socket.io-client';
 import { AppModule } from '../src/app.module';
-import { HomeSamplesService } from '../src/quizzes/samples/home-samples.service';
 import { PrismaService } from '../src/prisma/prisma.service';
 import type { QuestionView } from '../src/steps/step-rows';
 import { type QuestionSeed, seedQuestions } from './step-seed';
@@ -61,8 +60,6 @@ export interface GameHarness {
 
 /** The test settings of the engine: short windows so a game runs in milliseconds. */
 const GAME_TEST_ENV: Record<string, string> = {
-  // A test's quizzes alone on the home page: the shipped samples fill a new installation's.
-  SOLO_SAMPLES: 'unlisted',
   GAME_READ_DELAY_MS: '150', // reading window before the timer
   GAME_ALL_ANSWERED_DELAY_MS: '50', // everyone answered: the reveal a moment later
   GAME_HOST_GRACE_MS: '200', // host grace (§7.1)
@@ -100,9 +97,6 @@ export async function bootGameApp(): Promise<GameHarness> {
   // request to 127.0.0.1 then reaches that program: a 401 or a 404 from nowhere, now
   // and then. Bound to 127.0.0.1, a server never gets such a port.
   await app.listen(0, '127.0.0.1');
-  // It looks again every 30 s: in a long suite, once the settings above are put back, it would
-  // write the shipped samples under the suite that comes next.
-  app.get(HomeSamplesService).onModuleDestroy();
   const prisma = app.get(PrismaService);
 
   // In local mode the role comes from the host seat: give it to the test host

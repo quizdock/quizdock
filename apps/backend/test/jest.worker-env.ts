@@ -19,4 +19,8 @@ if (redis) {
   process.env.REDIS_URL = url.toString();
 }
 
+// An application that starts creates the shipped samples of the home page, for as long as it takes:
+// a suite over by then would leave them to the next one of this worker, in the same database.
+process.env.SOLO_SAMPLES = 'unlisted';
+
 export {};
