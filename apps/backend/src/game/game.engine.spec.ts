@@ -8,7 +8,7 @@ import {
   type QuestionRevealPayload,
 } from '@quiz-dock/contracts';
 import { GameEngine } from './game.engine';
-import { type GameId, gameKeys } from './game.keys';
+import { type GameId, gameKeys, GRACE_MS, READINESS_EVERY_MS } from './game.keys';
 import { GameService } from './game.service';
 import {
   DEFAULT_ROOM_SOUNDS,
@@ -24,6 +24,10 @@ import type { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
 import type { SessionArchiveService } from './session-archive.service';
 import { onTestRedis } from '../../test/test-targets';
+
+// The head start of every question, a second and a half in a real room: short, it is a
+// constant and no setting. What a question brings (hints, its end) comes after it.
+jest.mock('./game.keys', () => ({ ...jest.requireActual('./game.keys'), MEDIA_LEAD_MS: 200 }));
 
 /**
  * Characterization of the game engine through its public API only: a real
@@ -148,6 +152,9 @@ async function eventually(check: () => Promise<boolean>, timeoutMs = 2_000): Pro
     await new Promise((r) => setTimeout(r, 10));
   }
 }
+
+/** Lets the clock go past `at`, and what was due by then run: for what must not happen. */
+const past = (at: number) => new Promise((r) => setTimeout(r, Math.max(0, at - Date.now()) + 100));
 
 describe('GameEngine (characterization)', () => {
   let redis: RedisService;
@@ -458,7 +465,7 @@ describe('GameEngine (characterization)', () => {
       expect(m.state).toBe('ANSWERING');
       expect(m.questionEndsAt - m.questionStartedAt).toBe(20_000);
       // The allowlist: nothing tells which option is right.
-      expect(JSON.stringify(roomOf('question:start')[0])).not.toContain('isCorrect');
+      expect(JSON.stringify(roomOf('question:start')[0])).not.toMatch(/correct/i);
     });
 
     it('host:next needs a reveal or a slide; a double click moves one step only', async () => {
@@ -767,10 +774,15 @@ describe('GameEngine (characterization)', () => {
       expect((await scoreOf('p1')).streak).toBe(1);
     });
 
-    it('reveals once whoever gets there first (host, then all answered)', async () => {
+    it('reveals once whoever gets there first (the host twice, everyone answered)', async () => {
+      process.env.GAME_ALL_ANSWERED_DELAY_MS = '60000'; // the second path is called below
       const t0 = await startedAt(snapshotOf([question()]), { p1: player('Ann') });
-      await Promise.all([engine.reveal(pin, HOST), engine.reveal(pin, HOST)]);
-      await engine.submit(pin, 'p1', 0, await wrongOption(), t0 + 1);
+      expect((await engine.submit(pin, 'p1', 0, await wrongOption(), t0 + 1)).accepted).toBe(true);
+      await Promise.all([
+        engine.reveal(pin, HOST),
+        engine.advanceToReveal(pin, 0, 'all', gameId),
+        engine.reveal(pin, HOST),
+      ]);
       const reveals = roomOf<{ state: string }>('game:state').filter((s) => s.state === 'REVEAL');
       expect(reveals).toHaveLength(1);
     });
@@ -897,9 +909,9 @@ describe('GameEngine (characterization)', () => {
         options: [option(true), wrong, option(false)],
         fifty: { afterS: 0, penaltyPct: 25, struck: [wrong.id] },
       });
-      await startedAt(snapshotOf([q]), { p1: player('Ann') });
+      const t0 = await startedAt(snapshotOf([q]), { p1: player('Ann') });
       await engine.setHints(pin, HOST, false);
-      await new Promise((r) => setTimeout(r, 50));
+      await past(t0);
       expect(roomOf('question:hint')).toHaveLength(0);
     });
 
@@ -1013,7 +1025,7 @@ describe('GameEngine (characterization)', () => {
       await seed(hinted(0), {}, { p1: player('Ann') });
       await engine.setHints(pin, HOST, false);
       await engine.start(pin, HOST);
-      await new Promise((r) => setTimeout(r, 50));
+      await past((await meta()).questionStartedAt);
       expect(roomOf('question:hint')).toHaveLength(0);
       expect(roomOf('game:hints')).toEqual([{ enabled: false }]);
       await engine.setHints(pin, HOST, true);
@@ -1107,12 +1119,14 @@ describe('GameEngine (characterization)', () => {
     it('resuming thaws the chrono on the frozen remainder', async () => {
       await startedAt(snapshotOf([question()]), { p1: player('Ann') });
       await engine.setPaused(pin, HOST, true);
+      await setGame({ pausedRemainingMs: 8000 }); // as if paused 8 s before the end
+      const endsAt = Date.now() + 8_000;
       await engine.setPaused(pin, HOST, false);
       const m = await meta();
       expect(m.clockFrozen).toBe(false);
       const time = roomOf<{ startedAt: number; endsAt: number }>('question:time').at(-1)!;
       expect(time.endsAt).toBe(m.questionEndsAt);
-      expect(m.questionEndsAt - Date.now()).toBeGreaterThan(18_000);
+      expect(Math.abs(m.questionEndsAt - endsAt)).toBeLessThan(500);
     });
   });
 
@@ -1795,13 +1809,14 @@ describe('GameEngine (characterization)', () => {
 
     describe('a timer of a step left behind does nothing', () => {
       it('the end of the question before does not reveal the one after', async () => {
-        await startedAt(snapshotOf([question({ timeLimitS: 0.2 }), question()]), {
+        await startedAt(snapshotOf([question({ timeLimitS: 0.5 }), question()]), {
           p1: player('Ann'),
         });
+        const firstEnd = (await meta()).questionEndsAt + GRACE_MS;
         await engine.reveal(pin, HOST);
         await engine.next(pin, HOST); // the quiz's standings
         await engine.next(pin, HOST);
-        await new Promise((r) => setTimeout(r, 700)); // past the first question's end
+        await past(firstEnd);
         const m = await meta();
         expect([m.state, m.currentIndex]).toEqual(['ANSWERING', 1]);
       });
@@ -1821,22 +1836,26 @@ describe('GameEngine (characterization)', () => {
       });
 
       it('the auto pace of a slide does not move on from the question after it', async () => {
-        await seed(snapshotOf([question()], [slide(0, 0.2)]), { mode: 'auto' });
+        await seed(snapshotOf([question()], [slide(0, 0.6)]), { mode: 'auto' });
         await engine.start(pin, HOST);
+        const autoAt = (await meta()).autoNextAt!;
+        expect(autoAt).toBeGreaterThan(Date.now());
         await engine.next(pin, HOST); // the host is faster than the slide's timer
-        await new Promise((r) => setTimeout(r, 500));
+        await past(autoAt);
         const m = await meta();
         expect([m.state, m.currentIndex]).toEqual(['ANSWERING', 0]);
       });
 
       it('the auto pace of a reveal does not skip the question after it', async () => {
-        await startedAt(snapshotOf([question({ revealDelayS: 0.2 }), question(), question()]), {
+        await startedAt(snapshotOf([question({ revealDelayS: 0.6 }), question(), question()]), {
           p1: player('Ann'),
         });
         await engine.setMode(pin, HOST, 'auto');
         await engine.reveal(pin, HOST);
+        const autoAt = (await meta()).autoNextAt!;
+        expect(autoAt).toBeGreaterThan(Date.now());
         await engine.next(pin, HOST); // the host moves on before the auto pace
-        await new Promise((r) => setTimeout(r, 500));
+        await past(autoAt);
         const m = await meta();
         expect([m.state, m.currentIndex]).toEqual(['LEADERBOARD', 0]);
       });
@@ -1930,8 +1949,12 @@ describe('GameEngine (characterization)', () => {
     });
 
     it('a lobby count still waiting when the game starts never goes out after it', async () => {
+      const ann = join('p1');
       const console = join();
-      await seed(snapshotOf([question(), question()]), {}, { p1: player('Ann') });
+      // A slide first, then a question with a sound: the console hears its readiness on the slide.
+      const audio = { url: '/media/a.mp3', durationMs: 2_000, peaks: [], gainDb: 0 };
+      const sounding = question({ media: { visual: null, audio } });
+      await seed(snapshotOf([sounding], [slide(0)]), {}, { p1: player('Ann') });
       const now = Date.now();
       const clock = jest.spyOn(Date, 'now').mockReturnValue(now);
       try {
@@ -1941,14 +1964,12 @@ describe('GameEngine (characterization)', () => {
       } finally {
         clock.mockRestore();
       }
-      const lobby = console
-        .of<{ lobby?: boolean; ready: number }>('media:readiness')
-        .filter((p) => p.lobby);
-      // The waiting lobby count never goes out after the start.
-      await new Promise((r) => setTimeout(r, 150));
-      expect(
-        console.of<{ lobby?: boolean }>('media:readiness').filter((p) => p.lobby),
-      ).toHaveLength(lobby.length);
+      // The start sent its own, in place of the one waiting: nothing more at the window's end.
+      const heard = () => [console.of('media:readiness').length, ann.of('lobby:count').length];
+      expect(console.of<{ lobby?: boolean }>('media:readiness').at(-1)?.lobby).toBeUndefined();
+      const atStart = heard();
+      await past(Date.now() + READINESS_EVERY_MS);
+      expect(heard()).toEqual(atStart);
     });
   });
 
