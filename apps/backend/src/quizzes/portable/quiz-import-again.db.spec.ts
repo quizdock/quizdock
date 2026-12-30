@@ -184,7 +184,15 @@ describe('Importing the same file again (integration)', () => {
 
     it('the copy, whatever its owner makes of it, until it is archived or deleted', async () => {
       const copy = await portable.importBundle(ownerId, file(), from('forge.example/ada/a'));
-      const known = [{ source: 'forge.example/ada/a', quizId: copy.id, own: false, version: 'v1' }];
+      const known = [
+        {
+          source: 'forge.example/ada/a',
+          quizId: copy.id,
+          own: false,
+          version: 'v1',
+          revision: null,
+        },
+      ];
       expect(await installed()).toEqual(known);
       expect(await installed(otherId)).toEqual([]);
       // Asked for by name alone: no answer of the API carries it.
@@ -213,7 +221,13 @@ describe('Importing the same file again (integration)', () => {
       );
       expect(second.id).not.toBe(first.id);
       expect(await installed()).toEqual([
-        { source: 'forge.example/ada/a', quizId: second.id, own: false, version: 'v1' },
+        {
+          source: 'forge.example/ada/a',
+          quizId: second.id,
+          own: false,
+          version: 'v1',
+          revision: null,
+        },
       ]);
     });
 
@@ -225,8 +239,20 @@ describe('Importing the same file again (integration)', () => {
       const publicationId = '01M37GF1YBSEJAYWM6YWN0EX1K';
       await prisma.quiz.update({ where: { id: before.id }, data: { publicationId } });
       expect(await installed()).toEqual([
-        { source: 'forge.example/ada/a', quizId: before.id, own: false, version: 'v1' },
-        { source: `local:${publicationId}`, quizId: before.id, own: true, version: null },
+        {
+          source: 'forge.example/ada/a',
+          quizId: before.id,
+          own: false,
+          version: 'v1',
+          revision: null,
+        },
+        {
+          source: `local:${publicationId}`,
+          quizId: before.id,
+          own: true,
+          version: null,
+          revision: null,
+        },
       ]);
     });
 
@@ -322,6 +348,7 @@ describe('Importing the same file again (integration)', () => {
         shipped: number | undefined,
         version = '3',
         official = true,
+        revision: number | null = null,
       ) => {
         const store = {
           take: takeNext(id),
@@ -333,7 +360,7 @@ describe('Importing the same file again (integration)', () => {
             published === undefined ? null : { key: 'key', revision: published, official },
         };
         const copy = await portable.importBundle(ownerId, file(), {
-          store: { source: id, version },
+          store: { source: id, version, revision },
           another: true,
         });
         await new InstalledService(
@@ -360,6 +387,12 @@ describe('Importing the same file again (integration)', () => {
       await expect(updated(11, undefined, '12')).rejects.toThrow('store.no_newer');
       expect(await updated(9, 11, published)).toBe('shipped');
       expect(await updated(12, 11, published)).toBe('published');
+      // A file's number, when it was kept: not an older one, the same one published again.
+      await expect(updated(10, undefined, published, true, 11)).rejects.toThrow('store.no_newer');
+      expect(await updated(11, undefined, published, true, 11)).toBe('published');
+      expect(await updated(null, undefined, published, true, 11)).toBe('published');
+      expect(await updated(undefined, 12, published, true, 11)).toBe('shipped');
+      await expect(updated(undefined, 11, published, true, 11)).rejects.toThrow('store.no_newer');
       // Another store cannot stand for a shipped quiz; a mirror of one not shipped may.
       expect(await updated(99, 11, '3', false)).toBe('shipped');
       await expect(updated(99, 11, '11', false)).rejects.toThrow('store.no_newer');

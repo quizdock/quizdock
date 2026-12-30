@@ -1,12 +1,29 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  Put,
+  Res,
+  StreamableFile,
+  UploadedFile,
+  UseInterceptors,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiConsumes,
   ApiCreatedResponse,
   ApiNoContentResponse,
   ApiOkResponse,
+  ApiProduces,
   ApiTags,
 } from '@nestjs/swagger';
 import type { User } from '@prisma/client';
+import type { Response } from 'express';
+import { FileUpload } from '../common/file-upload.interceptor';
 import { CurrentUser } from '../auth/current-user.decorator';
 import {
   CreateSelectionDto,
@@ -16,6 +33,8 @@ import {
   SelectionLaunchDto,
   UpdateSelectionDto,
 } from './dto/selection.dto';
+import { SelectionExportDto, SelectionPublicationDto } from './dto/selection-publication.dto';
+import { PREVIEW_MAX_BYTES, SelectionPublicationService } from './selection-publication.service';
 import { SelectionsService } from './selections.service';
 
 /**
@@ -26,7 +45,10 @@ import { SelectionsService } from './selections.service';
 @ApiBearerAuth()
 @Controller('selections')
 export class SelectionsController {
-  constructor(private readonly selections: SelectionsService) {}
+  constructor(
+    private readonly selections: SelectionsService,
+    private readonly publication: SelectionPublicationService,
+  ) {}
 
   @Get()
   @ApiOkResponse({ type: SelectionDto, isArray: true })
@@ -78,6 +100,44 @@ export class SelectionsController {
   @ApiCreatedResponse({ type: SelectionDetailDto })
   duplicate(@CurrentUser() user: User, @Param('id') id: string): Promise<SelectionDetailDto> {
     return this.selections.duplicate(user.id, id);
+  }
+
+  /** By what the community store would know its quizzes, before its file is made (its owner only). */
+  @Get(':id/publication')
+  @ApiOkResponse({ type: SelectionPublicationDto })
+  publicationReport(
+    @CurrentUser() user: User,
+    @Param('id') id: string,
+  ): Promise<SelectionPublicationDto> {
+    return this.publication.report(id, user.id);
+  }
+
+  /** The file to deposit in one's collection: `selection.json` and its picture. */
+  @Post(':id/publication/export')
+  @HttpCode(200)
+  @ApiConsumes('multipart/form-data')
+  @ApiProduces('application/zip')
+  @ApiOkResponse({
+    description: 'Zip (selection.json + preview.webp), named after its short name.',
+  })
+  @UseInterceptors(FileUpload('preview', () => PREVIEW_MAX_BYTES, 'publication.preview'))
+  async publicationExport(
+    @CurrentUser() user: User,
+    @Param('id') id: string,
+    @Body() { language, fromStore }: SelectionExportDto,
+    @Res({ passthrough: true }) res: Response,
+    @UploadedFile() preview?: { buffer: Buffer },
+  ): Promise<StreamableFile> {
+    const { filename, zip } = await this.publication.export(id, user.id, {
+      language,
+      fromStore: fromStore?.split(',') ?? [],
+      preview: preview?.buffer,
+    });
+    res.set({
+      'Content-Type': 'application/zip',
+      'Content-Disposition': `attachment; filename="${filename}"`,
+    });
+    return new StreamableFile(zip);
   }
 
   /** Its launches compared, from their archived sessions (its owner only). */

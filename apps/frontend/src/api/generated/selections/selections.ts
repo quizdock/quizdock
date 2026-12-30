@@ -28,8 +28,10 @@ import type {
   CreateSelectionDto,
   SelectionDetailDto,
   SelectionDto,
+  SelectionExportDto,
   SelectionFromRoomDto,
   SelectionLaunchDto,
+  SelectionPublicationDto,
   UpdateSelectionDto
 } from '../model';
 
@@ -704,6 +706,197 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getSelectionsControllerDuplicateMutationOptions(options), queryClient);
+    }
+    export type selectionsControllerPublicationReportResponse200 = {
+  data: SelectionPublicationDto
+  status: 200
+}
+
+export type selectionsControllerPublicationReportResponseSuccess = (selectionsControllerPublicationReportResponse200) & {
+  headers: Headers;
+};
+;
+
+export type selectionsControllerPublicationReportResponse = (selectionsControllerPublicationReportResponseSuccess)
+
+export const getSelectionsControllerPublicationReportUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/selections/${id}/publication`
+}
+
+export const selectionsControllerPublicationReport = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<selectionsControllerPublicationReportResponse> => {
+
+  return customFetch<selectionsControllerPublicationReportResponse>(getSelectionsControllerPublicationReportUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getSelectionsControllerPublicationReportQueryKey = (id: string,) => {
+    return [
+    `/api/v1/selections/${id}/publication`
+    ] as const;
+    }
+
+
+export const getSelectionsControllerPublicationReportQueryOptions = <TData = Awaited<ReturnType<typeof selectionsControllerPublicationReport>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof selectionsControllerPublicationReport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSelectionsControllerPublicationReportQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof selectionsControllerPublicationReport>>> = ({ signal }) => selectionsControllerPublicationReport(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof selectionsControllerPublicationReport>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SelectionsControllerPublicationReportQueryResult = NonNullable<Awaited<ReturnType<typeof selectionsControllerPublicationReport>>>
+export type SelectionsControllerPublicationReportQueryError = unknown
+
+
+export function useSelectionsControllerPublicationReport<TData = Awaited<ReturnType<typeof selectionsControllerPublicationReport>>, TError = unknown>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof selectionsControllerPublicationReport>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof selectionsControllerPublicationReport>>,
+          TError,
+          Awaited<ReturnType<typeof selectionsControllerPublicationReport>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSelectionsControllerPublicationReport<TData = Awaited<ReturnType<typeof selectionsControllerPublicationReport>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof selectionsControllerPublicationReport>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof selectionsControllerPublicationReport>>,
+          TError,
+          Awaited<ReturnType<typeof selectionsControllerPublicationReport>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSelectionsControllerPublicationReport<TData = Awaited<ReturnType<typeof selectionsControllerPublicationReport>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof selectionsControllerPublicationReport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useSelectionsControllerPublicationReport<TData = Awaited<ReturnType<typeof selectionsControllerPublicationReport>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof selectionsControllerPublicationReport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSelectionsControllerPublicationReportQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type selectionsControllerPublicationExportResponse200 = {
+  data: void
+  status: 200
+}
+
+export type selectionsControllerPublicationExportResponseSuccess = (selectionsControllerPublicationExportResponse200) & {
+  headers: Headers;
+};
+;
+
+export type selectionsControllerPublicationExportResponse = (selectionsControllerPublicationExportResponseSuccess)
+
+export const getSelectionsControllerPublicationExportUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/selections/${id}/publication/export`
+}
+
+export const selectionsControllerPublicationExport = async (id: string,
+    selectionExportDto: SelectionExportDto, options?: Parameters<typeof customFetch>[1]): Promise<selectionsControllerPublicationExportResponse> => {
+    const formData = new FormData();
+formData.append(`language`, selectionExportDto.language);
+if(selectionExportDto.fromStore !== undefined) {
+ formData.append(`fromStore`, selectionExportDto.fromStore);
+ }
+
+  return customFetch<selectionsControllerPublicationExportResponse>(getSelectionsControllerPublicationExportUrl(id),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+);}
+
+
+
+
+
+export const getSelectionsControllerPublicationExportMutationKey = () => ['selectionsControllerPublicationExport'] as const;
+
+export const getSelectionsControllerPublicationExportMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof selectionsControllerPublicationExport>>, TError,SelectionsControllerPublicationExportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof selectionsControllerPublicationExport>>, TError,SelectionsControllerPublicationExportMutationVariables, TContext> => {
+
+const mutationKey = getSelectionsControllerPublicationExportMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof selectionsControllerPublicationExport>>, SelectionsControllerPublicationExportMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  selectionsControllerPublicationExport(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SelectionsControllerPublicationExportMutationResult = NonNullable<Awaited<ReturnType<typeof selectionsControllerPublicationExport>>>
+    export type SelectionsControllerPublicationExportMutationBody = SelectionExportDto
+    export type SelectionsControllerPublicationExportMutationError = unknown
+    export type SelectionsControllerPublicationExportMutationVariables = {id: string;data: SelectionExportDto}
+
+    export const useSelectionsControllerPublicationExport = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof selectionsControllerPublicationExport>>, TError,SelectionsControllerPublicationExportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof selectionsControllerPublicationExport>>,
+        TError,
+        SelectionsControllerPublicationExportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSelectionsControllerPublicationExportMutationOptions(options), queryClient);
     }
     export type selectionsControllerLaunchesResponse200 = {
   data: SelectionLaunchDto[]

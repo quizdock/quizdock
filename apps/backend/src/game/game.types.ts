@@ -344,6 +344,8 @@ export interface ListedSoloSelection {
   id: string;
   name: string;
   description: string | null;
+  /** Its own picture; null = the fan of its quizzes. */
+  coverMediaId: string | null;
   ownerName: string;
   quizzes: ListedSoloQuiz[];
 }

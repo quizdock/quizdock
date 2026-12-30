@@ -170,6 +170,19 @@ export const communityPreviewRoute = createRoute({
   ),
 });
 
+export const storeSelectionRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/community/selections/$key',
+  beforeLoad: (ctx) => {
+    requireAuth(ctx);
+    if (!hasCommunityStore()) throw redirect({ to: '/templates' });
+  },
+  component: lazyRouteComponent(
+    () => import('./routes/store-selection-page'),
+    'StoreSelectionPage',
+  ),
+});
+
 export const editorRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/quizzes/$quizId',
@@ -458,6 +471,7 @@ export const routeTree = rootRoute.addChildren([
   themeRoute,
   communityRoute,
   communityPreviewRoute,
+  storeSelectionRoute,
   templateRoute,
   liveRoute,
   profileRoute,

@@ -82,6 +82,8 @@ const installedQuizSchema = z.object({
    * own quiz.
    */
   version: z.string().nullable(),
+  /** That version's number, when it is known: an older one is no update. */
+  revision: z.number().int().nullable(),
 });
 export type InstalledQuiz = z.infer<typeof installedQuizSchema>;
 export class InstalledQuizDto extends createZodDto(installedQuizSchema) {}

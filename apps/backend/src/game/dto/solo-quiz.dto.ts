@@ -20,6 +20,8 @@ export const listedSoloSelectionSchema = z.object({
   id: z.string(),
   name: z.string(),
   description: z.string().nullable(),
+  /** Its own picture; null = the fan of its quizzes. */
+  coverMediaId: z.string().nullable(),
   ownerName: z.string(),
   quizzes: z.array(listedSoloQuizSchema),
 });

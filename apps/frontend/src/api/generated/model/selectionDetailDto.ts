@@ -28,6 +28,8 @@ export interface SelectionDetailDto {
      * @maximum 9007199254740991
      */
   playableCount: number;
+  /** @nullable */
+  coverMediaId: string | null;
   preview: SelectionDetailDtoPreviewItem[];
   createdAt: string;
   updatedAt: string;

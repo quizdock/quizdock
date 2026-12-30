@@ -26,6 +26,8 @@ import {
   TakeTemplateQueryDto,
 } from './dto/store-entry.dto';
 import { StorePreviewDto } from './dto/store-preview.dto';
+import { InstalledSelectionDto } from './dto/store-selection.dto';
+import { InstalledSelectionsService } from './installed-selections.service';
 import { InstalledService } from './installed.service';
 import { StoreService } from './store.service';
 
@@ -53,6 +55,7 @@ export class StoreController {
   constructor(
     private readonly store: StoreService,
     private readonly mine: InstalledService,
+    private readonly mySelections: InstalledSelectionsService,
   ) {}
 
   @Get()
@@ -81,6 +84,13 @@ export class StoreController {
   @ApiOkResponse({ type: InstalledQuizDto, isArray: true })
   installed(@CurrentUser() user: User): Promise<InstalledQuizDto[]> {
     return this.mine.list(user.id);
+  }
+
+  /** The store's selections the caller has already. */
+  @Get('installed-selections')
+  @ApiOkResponse({ type: InstalledSelectionDto, isArray: true })
+  installedSelections(@CurrentUser() user: User): Promise<InstalledSelectionDto[]> {
+    return this.mySelections.list(user.id);
   }
 
   /** Puts the store's present version in the place of an installed quiz left as it was; 409 otherwise. */

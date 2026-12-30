@@ -6,16 +6,19 @@ import { useTranslation } from 'react-i18next';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { cn } from '@/lib/utils';
+import { useCommunityControllerTake } from '../api/generated/community-store/community-store';
 import type { InstalledQuizDto } from '../api/generated/model';
 import { getQuizzesControllerListQueryKey } from '../api/generated/quizzes/quizzes';
 import {
   getStoreControllerInstalledQueryKey,
   useStoreControllerInstalled,
+  useStoreControllerTake,
   useStoreControllerUpdate,
 } from '../api/generated/store/store';
 import { ApiError } from '../api/http';
 import { useRole } from '../auth/use-role';
 import { PublishFromList } from './publish-from-list';
+import type { CatalogueItem } from './store-catalogue';
 
 /** What the host has of the store already: the copies they installed, the quizzes they published. */
 export function useInstalled(): (source: string) => InstalledQuizDto | undefined {
@@ -38,6 +41,10 @@ export interface HeldVersion {
   revision?: number | null;
 }
 
+/** Whether the store went back, both numbers known: a stale index, a former file put back. */
+export const isOlder = (store: number | null | undefined, held: number | null | undefined) =>
+  store != null && held != null && store < held;
+
 /**
  * Installed at a version, against the one the store holds now. One quiz may be installed as
  * shipped, by its number, and be shown from the community store, by its file: only what can be
@@ -48,7 +55,7 @@ export function standingOf(
   { version, revision }: HeldVersion,
 ): Standing {
   const at = installed?.version;
-  if (!at) return { installed, newer: false };
+  if (!at || isOlder(revision, installed.revision)) return { installed, newer: false };
   const newer = /^\d+$/.test(at)
     ? // A shipped quiz goes forward only: an older one is no update.
       revision != null &&
@@ -97,6 +104,16 @@ export function useUpdateInstalled() {
   return { run, dialog };
 }
 
+/** Installs a quiz of the store, wherever it comes from: one copy, or `another` beside it. */
+export function useCopyQuiz(): (item: CatalogueItem, another: boolean) => Promise<unknown> {
+  const take = useStoreControllerTake();
+  const download = useCommunityControllerTake();
+  return (item, another) =>
+    item.kind === 'local'
+      ? take.mutateAsync({ id: item.entry.id, params: another ? { another: 'true' } : undefined })
+      : download.mutateAsync({ data: { key: item.entry.key, another } });
+}
+
 /** Once a copy is made: the store and My quizzes both know it. */
 export function useAfterInstall(): () => Promise<void> {
   const client = useQueryClient();
@@ -108,39 +125,54 @@ export function useAfterInstall(): () => Promise<void> {
   };
 }
 
-/** The way to a quiz the host has already. */
+/** The way to a quiz the host has already, or to a selection. */
 export function OpenInstalled({
   quizId,
+  selectionId,
   variant = 'default',
   size = 'default',
   className,
 }: {
-  quizId: string;
+  quizId?: string;
+  selectionId?: string;
   variant?: 'default' | 'outline';
   size?: 'default' | 'sm';
   className?: string;
 }) {
   const { t } = useTranslation('store');
-  return (
-    <Link
-      to="/quizzes/$quizId"
-      params={{ quizId }}
-      className={cn(buttonVariants({ variant, size }), className)}
-    >
-      <ArrowRight aria-hidden className="size-4 rtl:rotate-180" />
-      {t('open')}
-    </Link>
+  const look = {
+    className: cn(buttonVariants({ variant, size }), className),
+    children: (
+      <>
+        <ArrowRight aria-hidden className="size-4 rtl:rotate-180" />
+        {t('open')}
+      </>
+    ),
+  };
+  return selectionId ? (
+    <Link to="/selections/$selectionId" params={{ selectionId }} {...look} />
+  ) : (
+    <Link to="/quizzes/$quizId" params={{ quizId: quizId! }} {...look} />
   );
 }
 
 /** What the main button says, and while the copy is made. */
-export function InstallLabel({ busy, newer = false }: { busy: boolean; newer?: boolean }) {
+export function InstallLabel({
+  busy,
+  newer = false,
+  label,
+}: {
+  busy: boolean;
+  newer?: boolean;
+  /** Said instead: how far an installation of several is. */
+  label?: string;
+}) {
   const { t } = useTranslation('store');
   const Icon = busy ? LoaderCircle : newer ? RefreshCw : Download;
   return (
     <>
       <Icon aria-hidden className={busy ? 'size-4 motion-safe:animate-spin' : 'size-4'} />
-      {newer ? t(busy ? 'updating' : 'update') : t(busy ? 'installing' : 'install')}
+      {label ?? (newer ? t(busy ? 'updating' : 'update') : t(busy ? 'installing' : 'install'))}
     </>
   );
 }

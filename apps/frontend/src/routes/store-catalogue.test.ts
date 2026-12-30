@@ -91,7 +91,22 @@ describe('The store’s catalogue: each quiz once', () => {
 });
 
 describe('Whether the store holds a newer version', () => {
-  const at = (version: string | null) => ({ source: JAPAN, quizId: 'q', own: false, version });
+  it('never an older file, when both say their number; the same one published again is', () => {
+    const newer = (revision: number | null) =>
+      standingOf(
+        { source: JAPAN, quizId: 'q', own: false, version: 'sha-1', revision: 2 },
+        { version: 'sha-2', revision },
+      ).newer;
+    expect([1, 2, 3, null].map(newer)).toEqual([false, true, true, true]);
+  });
+
+  const at = (version: string | null) => ({
+    source: JAPAN,
+    quizId: 'q',
+    own: false,
+    version,
+    revision: null,
+  });
   const newer = (version: string | null, held: Parameters<typeof standingOf>[1]) =>
     standingOf(at(version), held).newer;
 

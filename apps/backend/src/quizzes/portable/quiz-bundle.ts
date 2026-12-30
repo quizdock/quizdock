@@ -12,6 +12,7 @@ import {
   difficultyOf,
   fieldsOf,
   ownFieldsOf,
+  SLUG_MAX_LENGTH,
 } from '@quiz-dock/contracts';
 import { ZodError } from 'zod';
 import {
@@ -79,6 +80,21 @@ export function slugify(text: string): string {
     .replace(/^-+|-+$/g, '')
     .slice(0, 60)
     .replace(/-+$/, '');
+}
+
+/**
+ * A name none of the others has: the same one would replace theirs in the collection. A number is
+ * added to it, cut so that the whole stays a name a store takes.
+ */
+export function freeSlug(wanted: string, taken: ReadonlySet<string>): string {
+  const numbered = (n: number) => {
+    const end = `-${n}`;
+    return wanted.slice(0, SLUG_MAX_LENGTH - end.length).replace(/-+$/, '') + end;
+  };
+  if (!taken.has(wanted)) return wanted;
+  let n = 2;
+  while (taken.has(numbered(n))) n++;
+  return numbered(n);
 }
 
 /** The slug a quiz travels under: its own, or one derived from the title. */

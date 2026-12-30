@@ -22,6 +22,8 @@ export const selectionSchema = z.object({
   /** The quizzes the caller may read, and those of them they may play. */
   quizCount: z.number().int(),
   playableCount: z.number().int(),
+  /** Its own picture; null = the fan of its first quizzes. */
+  coverMediaId: z.string().nullable(),
   /** Its first quizzes the caller may read (three at most), to picture it as a fan. */
   preview: z.array(
     z.object({ quizId: z.string(), language: z.string(), coverMediaId: z.string().nullable() }),
@@ -76,6 +78,8 @@ export class UpdateSelectionDto extends createZodDto(
     description: description.nullable().optional(),
     shared: z.boolean().optional(),
     soloListed: z.boolean().optional(),
+    /** Its own picture, one of the owner's; null = the fan of its first quizzes. */
+    coverMediaId: z.string().max(64).nullable().optional(),
     /** The quizzes the owner sees, in their new order; those they cannot see keep their place. */
     items: z.array(itemInput).max(SELECTION_ITEMS_MAX).optional(),
   }),

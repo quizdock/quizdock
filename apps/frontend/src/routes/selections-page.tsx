@@ -33,6 +33,7 @@ import { isString, useSessionState } from '@/lib/use-session-state';
 import { useStoredView } from '@/lib/use-stored-view';
 import { cn } from '@/lib/utils';
 import { apiErrorText } from '../api/http';
+import { hasCommunityStore } from '../config';
 import type { SelectionDto } from '../api/generated/model';
 import {
   getSelectionsControllerListQueryKey,
@@ -42,6 +43,7 @@ import {
   useSelectionsControllerRemove,
 } from '../api/generated/selections/selections';
 import { useLaunchSession } from '../game/use-launch-session';
+import { PublishSelection } from './publish-selection';
 import { SelectionFan } from './selection-fan';
 
 /** Where the list's filters are kept for the tab's visit. */
@@ -66,6 +68,7 @@ export function SelectionsPage() {
   const [sort, setSort] = useSessionState(`${FILTERS}.sort`, 'recent', isSort);
   const [view, setView] = useStoredView('quizdock.selections.view');
   const [toDelete, setToDelete] = useState<SelectionDto | null>(null);
+  const [toPublish, setToPublish] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const create = useSelectionsControllerCreate();
   const duplicate = useSelectionsControllerDuplicate();
@@ -89,6 +92,7 @@ export function SelectionsPage() {
     );
 
   const all = data?.data ?? [];
+  const publishing = all.find((s) => s.id === toPublish);
   const others = [
     ...new Set(all.flatMap((s) => (!s.editable && s.ownerName ? [s.ownerName] : []))),
   ].sort((a, b) => a.localeCompare(b));
@@ -183,6 +187,7 @@ export function SelectionsPage() {
                   launching={isLaunching}
                   onPresent={() => void launch({ selectionId: s.id })}
                   onCopy={() => onCopy(s)}
+                  onPublish={() => setToPublish(s.id)}
                   onDelete={() => setToDelete(s)}
                 />
               ))}
@@ -191,6 +196,9 @@ export function SelectionsPage() {
         </>
       )}
       {launchDialog}
+      {publishing ? (
+        <PublishSelection selection={publishing} onClose={() => setToPublish(null)} />
+      ) : null}
       <ConfirmDialog
         open={toDelete !== null}
         destructive
@@ -215,6 +223,7 @@ function SelectionRow({
   launching,
   onPresent,
   onCopy,
+  onPublish,
   onDelete,
 }: {
   selection: SelectionDto;
@@ -223,6 +232,8 @@ function SelectionRow({
   launching: boolean;
   onPresent: () => void;
   onCopy: () => void;
+  /** Opens its *Publish* window. */
+  onPublish: () => void;
   onDelete: () => void;
 }) {
   const { t } = useTranslation(['selections', 'dashboard']);
@@ -239,9 +250,10 @@ function SelectionRow({
     >
       {/* Its first quizzes fanned out, as a quiz's card shows its first step. */}
       {grid ? (
-        <SelectionFan preview={s.preview} />
+        <SelectionFan coverMediaId={s.coverMediaId} preview={s.preview} />
       ) : (
         <SelectionFan
+          coverMediaId={s.coverMediaId}
           preview={s.preview}
           className="hidden w-32 shrink-0 rounded-md border sm:block"
         />
@@ -348,6 +360,20 @@ function SelectionRow({
                         >
                           <UserRound className="size-4" />
                           {t('dashboard:playAlone')}
+                        </MenuItem>
+                        <MenuSeparator />
+                      </>
+                    ) : null}
+                    {hasCommunityStore() ? (
+                      <>
+                        <MenuItem
+                          onClick={() => {
+                            close();
+                            onPublish();
+                          }}
+                        >
+                          <Share2 className="size-4" />
+                          {t('publish.open')}
                         </MenuItem>
                         <MenuSeparator />
                       </>

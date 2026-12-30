@@ -463,6 +463,7 @@ export class GameService {
         id: true,
         name: true,
         description: true,
+        coverMediaId: true,
         owner: { select: { displayName: true } },
       },
     });

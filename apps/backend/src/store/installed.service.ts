@@ -24,17 +24,36 @@ export class InstalledService {
         status: { not: QuizStatus.archived },
         OR: [{ storeSource: { not: null } }, { publicationId: { not: null } }],
       },
-      select: { id: true, storeSource: true, storeVersion: true, publicationId: true },
+      select: {
+        id: true,
+        storeSource: true,
+        storeVersion: true,
+        storeRevision: true,
+        publicationId: true,
+      },
       orderBy: { createdAt: 'asc' },
     });
     const bySource = new Map<string, InstalledQuiz>();
-    for (const { id, storeSource: source, storeVersion: version } of quizzes)
-      if (source) bySource.set(source, { source, quizId: id, own: false, version });
+    for (const { id, storeSource: source, storeVersion: version, storeRevision } of quizzes)
+      if (source)
+        bySource.set(source, { source, quizId: id, own: false, version, revision: storeRevision });
     for (const { id, publicationId } of quizzes) {
       const source = `local:${publicationId}`;
-      if (publicationId) bySource.set(source, { source, quizId: id, own: true, version: null });
+      if (publicationId)
+        bySource.set(source, { source, quizId: id, own: true, version: null, revision: null });
     }
     return [...bySource.values()];
+  }
+
+  /** Which of these quizzes of a host's they changed since installing them. */
+  async changedAmong(ownerId: string, quizIds: string[]): Promise<Set<string>> {
+    const quizzes = await this.prisma.quiz.findMany({
+      where: { id: { in: quizIds }, ownerId },
+      select: { id: true, importFingerprint: true },
+    });
+    const changed = new Set<string>();
+    for (const quiz of quizzes) if (!(await this.portable.isUntouched(quiz))) changed.add(quiz.id);
+    return changed;
   }
 
   /**
@@ -46,10 +65,16 @@ export class InstalledService {
   async update(ownerId: string, quizId: string): Promise<Quiz> {
     const quiz = await this.prisma.quiz.findFirst({
       where: { id: quizId, ownerId, status: { not: QuizStatus.archived } },
-      select: { id: true, storeSource: true, storeVersion: true, importFingerprint: true },
+      select: {
+        id: true,
+        storeSource: true,
+        storeVersion: true,
+        storeRevision: true,
+        importFingerprint: true,
+      },
     });
     if (!quiz) throw new NotFoundException('quiz.not_found');
-    const take = await this.sourceOf(quiz.storeSource, quiz.storeVersion);
+    const take = await this.sourceOf(quiz);
     if (!take) throw new NotFoundException('store.entry_not_found');
     if (!(await this.portable.isUntouched(quiz))) throw new ConflictException('store.copy_changed');
     // Taken whole first: a download that fails, a file refused, leave the quiz as it was.
@@ -60,11 +85,15 @@ export class InstalledService {
   /**
    * Where a quiz is taken from now: a host's in the local store; any other by its id, from the
    * community store or from those shipped with the application, the newer one when both have it
-   * and say it (as `catalogueOf` shows it), else the published one. `installed`: the version held,
-   * a shipped quiz's number or a published one's sha256. The shipped one takes its place only when
+   * and say it (as `catalogueOf` shows it), else the published one. The version
+   * held is a shipped quiz's number or a published one's sha256, with its number when known. The shipped one takes its place only when
    * known to be newer: a store that does not answer now is no reason to go back.
    */
-  private async sourceOf(source: string | null, installed: string | null) {
+  private async sourceOf({
+    storeSource: source,
+    storeVersion: installed,
+    storeRevision,
+  }: Pick<Quiz, 'storeSource' | 'storeVersion' | 'storeRevision'>) {
     if (!source) return null;
     const here = (id: string) => (ownerId: string) => this.store.take(ownerId, id, true);
     if (source.startsWith('local:')) return here(source.slice('local:'.length));
@@ -75,12 +104,15 @@ export class InstalledService {
     // Another store cannot stand for a shipped quiz, whatever it calls its own.
     const published = shipped && !online?.official ? null : online;
     if (!published && !shipped) return null;
-    const held = installed && /^\d+$/.test(installed) ? Number(installed) : null;
+    const asShipped = installed !== null && /^\d+$/.test(installed);
+    const held = asShipped ? Number(installed) : storeRevision;
     // The newest number known besides the shipped one's; null when nothing says.
     const known = published ? published.revision : held;
     if (shipped && known !== null && shipped.revision > Math.max(known, held ?? 0))
       return here(shipped.id);
-    if (published && (published.revision === null || published.revision > (held ?? -1)))
+    // A file published again under its number is another version; a shipped quiz's number is all it has.
+    const least = held === null ? 0 : asShipped ? held + 1 : held;
+    if (published && (published.revision === null || published.revision >= least))
       return (ownerId: string) => this.community.take(ownerId, published.key, true);
     throw new ConflictException('store.no_newer');
   }

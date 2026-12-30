@@ -42,4 +42,15 @@ describe('Modal', () => {
     expect(inner).toHaveBeenCalledTimes(1);
     expect(outer).not.toHaveBeenCalled();
   });
+
+  it('stays when a file input in it is left without a file', () => {
+    const onClose = vi.fn();
+    render(
+      <Modal onClose={onClose}>
+        <input type="file" aria-label="File" />
+      </Modal>,
+    );
+    fireEvent(screen.getByLabelText('File'), new Event('cancel', { bubbles: true }));
+    expect(onClose).not.toHaveBeenCalled();
+  });
 });

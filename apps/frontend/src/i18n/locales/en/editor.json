@@ -1035,7 +1035,11 @@
       "addressWrong": "This is not a web address.",
       "online": "It is online.",
       "onlineHelp": "A few minutes later. The first time, register your collection: it is reviewed before.",
-      "register": "Register my collection"
+      "register": "Register my collection",
+      "selectionTitle": "Add your selection to your collection",
+      "selectionDrop": "In its “selections” folder: Add file, then Upload files.",
+      "beside": "Your own quizzes must be there too.",
+      "besideHelp": "In its “quizzes” folder. The others stay with their authors."
     },
     "remove": {
       "title": "Remove the quiz from your collection",

@@ -12,6 +12,8 @@ export type SoloListingDtoSelectionsItem = {
   name: string;
   /** @nullable */
   description: string | null;
+  /** @nullable */
+  coverMediaId: string | null;
   ownerName: string;
   quizzes: SoloListingDtoSelectionsItemQuizzesItem[];
 };

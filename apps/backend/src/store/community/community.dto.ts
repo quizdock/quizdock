@@ -40,10 +40,34 @@ export type CommunityLikes = NonNullable<z.infer<typeof communityEntrySchema>['l
 export class CommunityLikesDto extends createZodDto(
   z.object({ count: z.number().int().min(0), mine: z.boolean() }),
 ) {}
+/** A selection of a store: a list of quizzes named by their ids, never a copy of them. */
+export const communitySelectionSchema = z.object({
+  key: z.string(),
+  /** Its own id (`github.com/alice/selections/european-tour`). */
+  id: z.string(),
+  name: z.string(),
+  description: z.string().nullable(),
+  /** The language it is presented in; its quizzes have theirs. */
+  language: z.string(),
+  author: z.string(),
+  source: z.string(),
+  reportUrl: z.string().nullable(),
+  updatedAt: z.string().nullable(),
+  /** Which version of it this is: another one once it says something else. */
+  version: z.string(),
+  /** That version's number, when its store says it. */
+  revision: z.number().int().nullable(),
+  /** Whether its author published a picture of it, served by `…/picture`. */
+  picture: z.boolean(),
+  quizzes: z.array(
+    z.object({ id: z.string(), mode: z.enum(['manual', 'auto']), autoStart: z.boolean() }),
+  ),
+});
 export class CommunityCatalogueDto extends createZodDto(
   z.object({
     enabled: z.boolean(),
     entries: z.array(communityEntrySchema),
+    selections: z.array(communitySelectionSchema),
     unavailable: z.array(z.string()),
   }),
 ) {}

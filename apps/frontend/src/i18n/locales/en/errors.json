@@ -202,7 +202,10 @@
     "index_unreadable": "The store index cannot be read; ask your administrator.",
     "details_required": "Choose the category, the audience and the difficulty before publishing on the store.",
     "copy_changed": "You changed this quiz: the new version does not take its place.",
-    "no_newer": "The store has no newer version of this quiz right now."
+    "selection_not_found": "This selection is no longer in the store.",
+    "selection_changed": "You changed this selection: the new version does not take its place.",
+    "selection_empty": "None of its quizzes could be installed.",
+    "no_newer": "The store has no newer version right now."
   },
   "publication": {
     "slug_invalid": "The short name must be lowercase letters, digits and dashes.",
@@ -212,7 +215,10 @@
     "too_large": "The quiz is too large for the community store.",
     "domain": "Choose a category before publishing on the store.",
     "audience": "Say whom the quiz is for before publishing on the store.",
-    "difficulty": "Say how hard the quiz is before publishing on the store."
+    "difficulty": "Say how hard the quiz is before publishing on the store.",
+    "quiz_unpublished": "One of its quizzes is not in the store yet: publish it, or take it out of the selection.",
+    "selection_empty": "Put a quiz in the selection before publishing it.",
+    "preview": "This picture cannot go with the selection: choose another one."
   },
   "slide": {
     "two_sounds": "A slide plays one audio at a time: mute its video or remove its audio.",

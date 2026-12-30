@@ -11,7 +11,7 @@ import { settings } from '../admin/settings/settings.service';
 const KEPT_COLUMNS = { loudnessTargetLufs: true, audioTarget: true } as const;
 
 /** What a quiz was installed from: its owner's store alone asks for it, by name. */
-const PRIVATE_COLUMNS = { storeSource: true, storeVersion: true } as const;
+const PRIVATE_COLUMNS = { storeSource: true, storeVersion: true, storeRevision: true } as const;
 
 /**
  * Client Prisma exposé en injection NestJS.

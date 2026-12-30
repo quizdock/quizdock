@@ -3,6 +3,8 @@ import type { Selection } from '@prisma/client';
 import type { GameMode } from '@quiz-dock/contracts';
 import { GameService } from '../game/game.service';
 import { readArchivedSnapshot } from '../game/snapshot-version';
+import { assertAssets, expectImage } from '../media/assert-assets';
+import { MediaService } from '../media/media.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { readableBy } from '../quizzes/quiz-access';
 import type {
@@ -33,6 +35,7 @@ export class SelectionsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly game: GameService,
+    private readonly media: MediaService,
   ) {}
 
   /** The caller's selections, and the shared ones they may read something of. */
@@ -68,6 +71,7 @@ export class SelectionsService {
 
   async update(userId: string, id: string, dto: UpdateSelectionDto): Promise<SelectionDetailDto> {
     const row = await this.findOwned(userId, id);
+    await assertAssets(this.prisma, userId, expectImage(dto.coverMediaId), [row.coverMediaId]);
     const items = dto.items ? await this.mergedItems(userId, row.id, dto.items) : null;
     const updated = await this.prisma.$transaction(async (tx) => {
       if (items) {
@@ -83,24 +87,27 @@ export class SelectionsService {
           ...(dto.description !== undefined ? { description: dto.description || null } : {}),
           ...(dto.shared !== undefined ? { shared: dto.shared } : {}),
           ...(dto.soloListed !== undefined ? { soloListed: dto.soloListed } : {}),
+          ...(dto.coverMediaId !== undefined ? { coverMediaId: dto.coverMediaId } : {}),
           // Its list changed: the selection did too.
           ...(items ? { updatedAt: new Date() } : {}),
         },
       });
     });
+    await this.media.releaseUnused([row.coverMediaId], [updated.coverMediaId]);
     return this.detail(updated, userId);
   }
 
   async remove(userId: string, id: string): Promise<void> {
     const row = await this.findOwned(userId, id);
     await this.prisma.selection.delete({ where: { id: row.id } });
+    await this.media.releaseUnused([row.coverMediaId]);
   }
 
   /** *Create a selection from this*: the caller's own, on the quizzes they may read — copying none. */
   async duplicate(userId: string, id: string): Promise<SelectionDetailDto> {
     const source = await this.findVisible(userId, id);
     const lines = await linesOf(this.prisma, source.id, userId);
-    return this.createWith(userId, source.name, source.description, lines);
+    return this.createWith(userId, source.name, source.description, lines, source.coverMediaId);
   }
 
   /**
@@ -200,12 +207,14 @@ export class SelectionsService {
     name: string,
     description: string | null,
     items: Pick<SelectionLine, 'quizId' | 'mode' | 'autoStart'>[],
+    coverMediaId: string | null = null,
   ): Promise<SelectionDetailDto> {
     const row = await this.prisma.selection.create({
       data: {
         ownerId: userId,
         name,
         description,
+        coverMediaId,
         items: {
           create: items.map(({ quizId, mode, autoStart }, orderIndex) => ({
             quizId,
@@ -350,6 +359,7 @@ export class SelectionsService {
       ...(editable ? {} : { ownerName }),
       quizCount: lines.length,
       playableCount: lines.filter((l) => l.unplayable === null).length,
+      coverMediaId: row.coverMediaId,
       preview: lines
         .slice(0, PREVIEW_MAX)
         .map((l) => ({ quizId: l.quizId, language: l.language, coverMediaId: l.coverMediaId })),

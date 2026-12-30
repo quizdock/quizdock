@@ -26,6 +26,7 @@ import {
   ListPlus,
   Pencil,
   Play,
+  Share2,
   Trash2,
 } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
@@ -45,7 +46,7 @@ import { SortableRow } from '@/components/sortable-row';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { apiErrorText } from '../api/http';
-import { appConfig } from '../config';
+import { appConfig, hasCommunityStore } from '../config';
 import type { SelectionDetailDto, SelectionDetailDtoItemsItem } from '../api/generated/model';
 import { useQuizzesControllerList } from '../api/generated/quizzes/quizzes';
 import {
@@ -59,6 +60,7 @@ import {
 } from '../api/generated/selections/selections';
 import { QuizPicker } from '../game/room-components';
 import { useLaunchSession } from '../game/use-launch-session';
+import { PublishSelection, SelectionPictureField } from './publish-selection';
 import { QuizThumb } from './selection-fan';
 import { selectionRoute } from '../router';
 
@@ -117,7 +119,7 @@ function SaveState({ pending, saved }: { pending: boolean; saved: boolean }) {
 }
 
 /** The rest of what can be done with the selection, as the quiz editor's ⋮ More. */
-function MoreMenu({ onDelete }: { onDelete: () => void }) {
+function MoreMenu({ onPublish, onDelete }: { onPublish: () => void; onDelete: () => void }) {
   const { t } = useTranslation(['selections', 'editor']);
   return (
     <Popover
@@ -131,6 +133,20 @@ function MoreMenu({ onDelete }: { onDelete: () => void }) {
     >
       {(close) => (
         <div className="flex min-w-56 flex-col">
+          {hasCommunityStore() ? (
+            <>
+              <MenuItem
+                onClick={() => {
+                  close();
+                  onPublish();
+                }}
+              >
+                <Share2 className="size-4" />
+                {t('publish.open')}
+              </MenuItem>
+              <MenuSeparator />
+            </>
+          ) : null}
           <MenuItem
             destructive
             onClick={() => {
@@ -183,6 +199,7 @@ function SelectionEditor({ selection }: { selection: SelectionDetailDto }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [editingDescription, setEditingDescription] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [publishing, setPublishing] = useState(false);
   const remove = useSelectionsControllerRemove();
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
@@ -247,7 +264,7 @@ function SelectionEditor({ selection }: { selection: SelectionDetailDto }) {
             />
             <SaveState pending={update.isPending} saved={update.isSuccess} />
           </div>
-          <MoreMenu onDelete={() => setDeleting(true)} />
+          <MoreMenu onPublish={() => setPublishing(true)} onDelete={() => setDeleting(true)} />
         </div>
         <div className="grid items-start gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-1">
@@ -324,6 +341,13 @@ function SelectionEditor({ selection }: { selection: SelectionDetailDto }) {
                 />
               ) : null}
             </Disclosure>
+            <Disclosure
+              flush
+              title={t('picture.label')}
+              value={t(selection.coverMediaId ? 'picture.isOwn' : 'picture.isFan')}
+            >
+              <SelectionPictureField selection={selection} />
+            </Disclosure>
           </div>
         </div>
         <div className="bg-muted/40 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl px-5 py-3">
@@ -335,6 +359,9 @@ function SelectionEditor({ selection }: { selection: SelectionDetailDto }) {
           <PresentButton selection={selection} size="sm" />
         </div>
       </header>
+      {publishing ? (
+        <PublishSelection selection={selection} onClose={() => setPublishing(false)} />
+      ) : null}
       <ConfirmDialog
         open={deleting}
         destructive

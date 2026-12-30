@@ -20,6 +20,11 @@ export interface UpdateSelectionDto {
   description?: string | null;
   shared?: boolean;
   soloListed?: boolean;
+  /**
+     * @maxLength 64
+     * @nullable
+     */
+  coverMediaId?: string | null;
   /** @maxItems 50 */
   items?: UpdateSelectionDtoItemsItem[];
 }

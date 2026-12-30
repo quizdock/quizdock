@@ -1,21 +1,24 @@
-import { Cover, Fan } from '@/components/cover-fan';
+import { Cover, Fan, OwnPicture } from '@/components/cover-fan';
 import { QuizPicture } from '@/components/quiz-picture';
 import { cn } from '@/lib/utils';
 import type { SelectionDtoPreviewItem } from '../api/generated/model';
 import { QuizFirstStep } from './quiz-first-step';
 
 /**
- * A selection's picture: its first quizzes fanned out, each as its first step shows
+ * A selection's picture: its own, else its first quizzes fanned out, each as its first step shows
  * it, the first in front — what it holds at a glance, as a quiz's card shows its first
  * step. An empty one is a neutral tile of the same size.
  */
 export function SelectionFan({
+  coverMediaId,
   preview,
   className,
 }: {
+  coverMediaId: string | null;
   preview: SelectionDtoPreviewItem[];
   className?: string;
 }) {
+  if (coverMediaId) return <OwnPicture mediaId={coverMediaId} className={className} />;
   return (
     <Fan
       className={className}
