@@ -17,6 +17,8 @@ export interface LocalSelectionDto {
   author: string;
   source: string;
   /** @nullable */
+  page: string | null;
+  /** @nullable */
   reportUrl: string | null;
   /** @nullable */
   updatedAt: string | null;

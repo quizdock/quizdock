@@ -132,6 +132,9 @@ invalid quiz is annotated without blocking the others, and the zip from the rele
   offers *Another copy*. One's own quiz published here is *Open* from the start. What a copy was installed from, and
   at which version, are three columns of the quiz (`store_source`, `store_version`, `store_revision`), asked for by `GET /store/installed`
   alone: no other answer of the API, no export nor any other host has them.
+- **A community quiz says where it is read**: its folder in its author's collection on GitHub, deduced from its short name
+  (`quizzes/<slug>.quizdock`), or the one its index says (`page`) when it was sorted or renamed; on another forge, the
+  collection. *Download* gives its file as published. A selection has the same link, and no file.
 - **A new version changes nothing without a click**: when the store holds another version than the one installed, the
   button is *Update*. The new one takes the place of a copy **left as it was** (its import fingerprint says so): the
   same quiz, with its selections, its sharing and its past sessions, which each hold their own snapshot. A copy its

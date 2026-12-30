@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { strToU8, unzipSync, zipSync } from 'fflate';
 import { BUNDLE_VERSION, STEPS_BUNDLE_VERSION } from '../../quizzes/portable/quiz-bundle.schema';
 import { downloadStore } from './safe-download';
-import { CommunityService } from './community.service';
+import { CommunityService, pageOf } from './community.service';
 import type { QuizPortableService } from '../../quizzes/portable/quiz-portable.service';
 jest.mock('./safe-download', () => ({
   ...jest.requireActual('./safe-download'),
@@ -65,6 +65,26 @@ const index = {
 const json = (v: unknown) => Buffer.from(JSON.stringify(v));
 const strFromZip = (bytes: Buffer) =>
   Buffer.from(unzipSync(new Uint8Array(bytes))['quiz.json']).toString('utf8');
+describe('Where a quiz of the store is read', () => {
+  const home = 'https://github.com/alice/quizdock-store-collection';
+  const folder = 'quizzes/ports.quizdock';
+
+  it('is its folder on GitHub, by its short name, or the one its index says there', () => {
+    expect(pageOf(`${home}/`, folder, null)).toBe(`${home}/tree/HEAD/${folder}`);
+    const sorted = `${home}/tree/main/quizzes/europe/x`;
+    expect(pageOf(home, folder, sorted)).toBe(sorted);
+  });
+
+  it('is never elsewhere, nor guessed on another forge', () => {
+    for (const other of ['https://github.com/mallory/x', `${home}-of-mallory/tree/main/x`])
+      expect(pageOf(home, folder, other)).toBe(`${home}/tree/HEAD/${folder}`);
+    expect(pageOf('https://forge.example/alice/q', folder, undefined)).toBe(
+      'https://forge.example/alice/q',
+    );
+    expect(pageOf(null, folder, `${home}/x`)).toBeNull();
+  });
+});
+
 describe('CommunityService', () => {
   const env = process.env;
   let service: CommunityService;
@@ -443,6 +463,7 @@ describe('CommunityService', () => {
           language: 'en',
           author: 'alice',
           source,
+          page: 'https://author.example',
           reportUrl: expect.stringContaining('selections%2Ftour'),
           updatedAt: null,
           version: 'a'.repeat(64),

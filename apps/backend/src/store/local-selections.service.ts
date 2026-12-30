@@ -149,6 +149,7 @@ function shownOf(entry: LocalSelectionEntry): Omit<LocalSelection, 'own'> {
     language,
     author: author.name,
     source: '',
+    page: null,
     reportUrl: null,
     updatedAt: entry.sharedAt,
     version: entry.sha256,

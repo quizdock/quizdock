@@ -51,6 +51,7 @@ describe('The selections of this server’s store', () => {
       language: 'en',
       author: 'Ann',
       source: '',
+      page: null,
       reportUrl: null,
       updatedAt: '2026-12-30T10:00:00.000Z',
       version: 'a'.repeat(64),

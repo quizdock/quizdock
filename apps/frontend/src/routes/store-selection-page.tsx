@@ -40,6 +40,7 @@ import {
   useSelectionStanding,
 } from './selection-standing';
 import { InstallLabel, OpenInstalled } from './store-install';
+import { StoreLinks } from './store-links';
 import { StorePicture } from './store-picture';
 import { progressLabel, SelectionFacts, StoreSelectionPicture } from './store-selection-card';
 import { quizzesFound, type StoreSelection } from './store-selections';
@@ -178,6 +179,11 @@ function Selection({ selection }: { selection: StoreSelection }) {
               </span>
             ) : null}
           </p>
+          {here ? null : (
+            <div className="flex flex-wrap items-center gap-4 text-sm">
+              <StoreLinks entry={{ page: entry.page, reportUrl: entry.reportUrl }} />
+            </div>
+          )}
           {note && isHost ? <p className="bg-muted rounded-md px-4 py-2 text-sm">{note}</p> : null}
           <span className="flex flex-wrap gap-2">
             {!isHost ? null : installed && updates ? (

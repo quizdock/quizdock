@@ -10822,6 +10822,10 @@
           "source": {
             "type": "string"
           },
+          "page": {
+            "type": "string",
+            "nullable": true
+          },
           "reportUrl": {
             "type": "string",
             "nullable": true
@@ -10880,6 +10884,7 @@
           "language",
           "author",
           "source",
+          "page",
           "reportUrl",
           "updatedAt",
           "version",
@@ -12419,6 +12424,13 @@
                   "type": "string",
                   "nullable": true
                 },
+                "page": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "download": {
+                  "type": "string"
+                },
                 "reportUrl": {
                   "type": "string",
                   "nullable": true
@@ -12480,6 +12492,8 @@
                 "registry",
                 "source",
                 "homepage",
+                "page",
+                "download",
                 "reportUrl",
                 "updatedAt",
                 "size",
@@ -12515,6 +12529,10 @@
                 },
                 "source": {
                   "type": "string"
+                },
+                "page": {
+                  "type": "string",
+                  "nullable": true
                 },
                 "reportUrl": {
                   "type": "string",
@@ -12571,6 +12589,7 @@
                 "language",
                 "author",
                 "source",
+                "page",
                 "reportUrl",
                 "updatedAt",
                 "version",
@@ -12684,6 +12703,13 @@
           "homepage": {
             "type": "string",
             "nullable": true
+          },
+          "page": {
+            "type": "string",
+            "nullable": true
+          },
+          "download": {
+            "type": "string"
           },
           "reportUrl": {
             "type": "string",
@@ -13998,6 +14024,8 @@
           "registry",
           "source",
           "homepage",
+          "page",
+          "download",
           "reportUrl",
           "updatedAt",
           "size",

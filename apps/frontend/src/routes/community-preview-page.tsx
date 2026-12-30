@@ -19,6 +19,7 @@ import { communityPreviewRoute } from '../router';
 import type { CommunityPreviewDto } from '../api/generated/model';
 import { QuizStepsPreview } from './quiz-steps-preview';
 import { DownloadBar, originOf } from './community-origin';
+import { StoreLinks } from './store-links';
 import { StoreInstall, useAfterInstall, useUpdateInstalled } from './store-install';
 import { formatBytes } from '@/lib/format';
 
@@ -141,19 +142,7 @@ function CommunityPreview({ entry }: { entry: CommunityPreviewDto }) {
       </p>
       <div className="flex flex-wrap items-center gap-4 text-sm">
         {entry.likes ? <LikeButton entryKey={entry.key} likes={entry.likes} /> : null}
-        <a
-          href={entry.source}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="break-all underline"
-        >
-          {t('community.source', { source: entry.id })}
-        </a>
-        {entry.reportUrl ? (
-          <a href={entry.reportUrl} target="_blank" rel="noopener noreferrer" className="underline">
-            {t('community.report')}
-          </a>
-        ) : null}
+        <StoreLinks entry={entry} />
       </div>
       {update.dialog}
       {updateError ? (
