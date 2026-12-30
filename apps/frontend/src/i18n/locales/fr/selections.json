@@ -67,5 +67,68 @@
   "participants_many": "{{count}} participants",
   "participants_other": "{{count}} participants",
   "successRate": "{{rate}} de bonnes réponses",
-  "readOnlyNotice": "Sélection de {{owner}} : vous pouvez la présenter ou en créer la vôtre, pas la modifier."
+  "readOnlyNotice": "Sélection de {{owner}} : vous pouvez la présenter ou en créer la vôtre, pas la modifier.",
+  "soloLabel": "Mode solo (page d’accueil)",
+  "soloHelp": "Tout le monde peut la jouer seul, un quiz après l’autre, sans animateur.",
+  "soloAdded_one": "{{count}} de ses quiz n’était pas encore proposé seul : tout le monde pourra le jouer, à l’intérieur de cette sélection.",
+  "soloAdded_other": "{{count}} de ses quiz n’étaient pas encore proposés seuls : tout le monde pourra les jouer, à l’intérieur de cette sélection.",
+  "soloAdded_many": "{{count}} de ses quiz n’étaient pas encore proposés seuls : tout le monde pourra les jouer, à l’intérieur de cette sélection.",
+  "soloMissing_one": "{{count}} quiz d’un autre animateur n’y sera pas : c’est à lui de le proposer.",
+  "soloMissing_other": "{{count}} quiz d’autres animateurs n’y seront pas : c’est à eux de les proposer.",
+  "soloMissing_many": "{{count}} quiz d’autres animateurs n’y seront pas : c’est à eux de les proposer.",
+  "picture": {
+    "label": "Vignette",
+    "isOwn": "La vôtre",
+    "isFan": "Celle de ses quiz",
+    "own": "Affichée partout où l’on voit la sélection, store compris.",
+    "fan": "Les images de ses premiers quiz, sauf si vous en choisissez une.",
+    "choose": "Choisir une image"
+  },
+  "publish": {
+    "where": "Où peut-on la trouver ?",
+    "help": {
+      "hosts": "Ils peuvent la présenter telle quelle, sans la modifier.",
+      "home": "Chacun peut y jouer seul, un quiz après l’autre, sans animateur.",
+      "local": "Les animateurs d’ici en prennent une copie, avec ses quiz.",
+      "community": "Des animateurs du monde entier pourront la jouer et l’adapter."
+    },
+    "changed": "La sélection a été modifiée depuis sa publication ici : « Terminé » la met à jour.",
+    "leaves": "Elle quitte ce store. Ses quiz y restent, et les copies déjà prises aussi.",
+    "quizzes": "Ses quiz",
+    "intro": "La sélection dit où les trouver, elle n’en contient aucune copie.",
+    "ready": "Tout est prêt",
+    "empty": "Mettez-y d’abord un quiz.",
+    "failed": "Cela n’a pas fonctionné. Réessayez plus tard.",
+    "quizReady": "Prêt",
+    "withIt": "Sera publié ici avec elle",
+    "complete": "Compléter",
+    "needsFile": "Store communautaire : il faut aussi son fichier.",
+    "notReady": "Encore un brouillon : marquez-le prêt d’abord.",
+    "theirs": "C’est à lui de le publier, ou retirez-le de la sélection.",
+    "is": {
+      "store": "Du store",
+      "published": "Votre quiz, publié",
+      "unpublished": "Votre quiz, jamais publié",
+      "edited": "Du store, modifié par vous",
+      "theirs": "Quiz d’un autre animateur"
+    },
+    "version": {
+      "choose": "Quelle version ?",
+      "store": "Celle du store",
+      "own": "La vôtre"
+    },
+    "said": {
+      "published": "Publiée",
+      "withdrawn": "Retirée",
+      "updated": "Mise à jour",
+      "fileReady": "Fichier prêt, à déposer dans votre collection",
+      "toRemove": "À retirer de votre collection",
+      "withQuizzes_one": "Publiée, avec {{count}} de vos quiz",
+      "withQuizzes_other": "Publiée, avec {{count}} de vos quiz",
+      "withQuizzes_many": "Publiée, avec {{count}} de vos quiz"
+    },
+    "left_one": "Encore {{count}} quiz à régler",
+    "left_other": "Encore {{count}} quiz à régler",
+    "left_many": "Encore {{count}} quiz à régler"
+  }
 }
