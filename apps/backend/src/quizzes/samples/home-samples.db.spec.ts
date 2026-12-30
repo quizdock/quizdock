@@ -76,8 +76,8 @@ describe('The samples to play alone on the home page (integration)', () => {
     portable = new QuizPortableService(prisma, media);
     quizzes = new QuizzesService(prisma, redis, media);
     service = new HomeSamplesService(prisma, portable, quizzes, redis);
-    await clean();
   });
+  beforeEach(clean);
   afterAll(async () => {
     await clean();
     await prisma.$disconnect();
@@ -110,6 +110,8 @@ describe('The samples to play alone on the home page (integration)', () => {
   });
 
   it('puts back on the list what a rollback took off it', async () => {
+    ship({ key: 'a', title: 'Ports', revision: 1 });
+    await service.sync();
     await prisma.quiz.updateMany({
       where: { owner: { oidcSubject: SAMPLES_SUBJECT } },
       data: { soloListed: false },
@@ -162,6 +164,8 @@ describe('The samples to play alone on the home page (integration)', () => {
       const outcome = await op.run({} as never, op.params.parse(raw) as never);
       return JSON.stringify(outcome);
     };
+    ship({ key: 'a', title: 'Ports', revision: 1 });
+    await service.sync();
     const [{ id }] = await offered();
     const owner = (await prisma.user.findUniqueOrThrow({ where: { oidcSubject: SAMPLES_SUBJECT } }))
       .id;
@@ -172,7 +176,6 @@ describe('The samples to play alone on the home page (integration)', () => {
   });
 
   it('one account for them, however many ask for it as a new installation starts', async () => {
-    await clean();
     const owners = await Promise.all(Array.from({ length: 8 }, () => samplesOwner(prisma)));
     expect(new Set(owners.map(({ id }) => id)).size).toBe(1);
   });

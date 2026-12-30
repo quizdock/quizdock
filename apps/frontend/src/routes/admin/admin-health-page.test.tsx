@@ -18,6 +18,8 @@ const output = [
   { level: 'line', text: '1 problem.' },
 ];
 
+const PUBLISHED = '2026-10-02T18:09:17Z';
+
 describe('groupChecks', () => {
   it('a line opens a group; a closing line without checks is left out', () => {
     expect(groupChecks(output as never)).toEqual([
@@ -48,7 +50,7 @@ describe('HealthPage', () => {
           output: [],
           latest: {
             version: '0.13.0',
-            publishedAt: '2026-10-02T18:09:17Z',
+            publishedAt: PUBLISHED,
             url: '',
             changes: [],
             upgrading: [],
@@ -71,7 +73,11 @@ describe('HealthPage', () => {
     expect(
       await screen.findByText(shown('admin:health.version.current', { version: '0.12.0' })),
     ).toBeInTheDocument();
-    expect(screen.getByText('0.13.0 available since October 2, 2026')).toBeInTheDocument();
+    // The day it is where the page is read: not the same everywhere.
+    const date = new Intl.DateTimeFormat('en', { dateStyle: 'long' }).format(new Date(PUBLISHED));
+    expect(
+      screen.getByText(shown('admin:health.version.available', { version: '0.13.0', date })),
+    ).toBeInTheDocument();
     // The notice's content, one click away.
     fireEvent.click(screen.getByRole('button', { name: 'See the update' }));
     expect(screen.getByText('./quizdock upgrade 0.13.0')).toBeInTheDocument();

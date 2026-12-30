@@ -43,7 +43,8 @@ const liveOf = (q: QuizDetailDtoQuestionsItem) => {
 describe('how a question of an interaction is read and sent (SPECIFICATIONS-ANSWER-MODEL §8 septies)', () => {
   it('every interaction a type is answered by is known', () => {
     const unknown = interactionScreens('acme.locate');
-    for (const d of stepTypes.all()) {
+    // Those declared by a test, here or run before, have the screens it gave them.
+    for (const d of stepTypes.all().filter(({ id }) => !id.startsWith('test.'))) {
       if (d.interaction) expect(interactionScreens(d.interaction), d.name).not.toBe(unknown);
     }
     expect(interactionScreens(null)).toBe(unknown);

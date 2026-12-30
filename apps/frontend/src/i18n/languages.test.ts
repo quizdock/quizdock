@@ -1,4 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+// Read again by each test: the list is made as the module loads, from its environment.
+beforeEach(() => vi.resetModules());
 
 describe('nativeName', () => {
   it('says a language in its own words, or by its tag when no one knows it', async () => {
@@ -13,7 +16,6 @@ describe('nativeName', () => {
 describe('supportedLngs', () => {
   afterEach(() => {
     vi.unstubAllEnvs();
-    vi.resetModules();
   });
 
   it('offers the released languages only, by default', async () => {

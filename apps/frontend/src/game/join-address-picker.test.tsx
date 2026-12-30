@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockApi } from '../test/harness';
@@ -16,6 +16,7 @@ const renderPicker = (current: string, onChange = vi.fn(), room?: string) => {
 
 describe('JoinAddressPicker', () => {
   afterEach(() => {
+    cleanup(); // while it is on screen, it still writes the address it remembers
     localStorage.clear();
     vi.unstubAllGlobals();
   });

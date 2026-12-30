@@ -18,6 +18,12 @@ type SoloStarted = { pin: string; sessionToken: string; playerId: string; nickna
 export function soloTests(ctx: GameContext): void {
   const connect = (auth?: Record<string, string>): Socket => ctx.h.connect(auth);
 
+  // All from one address, whose starts are counted.
+  beforeEach(async () => {
+    const redis = ctx.h.app.get(RedisService);
+    for (const key of await redis.scanKeys('solo-starts:*')) await redis.del(key);
+  });
+
   /** Opens a solo game of the main quiz; resolves with its ack and its first question. */
   async function startSolo(host: Socket) {
     const first = nextEvent<QuestionStart>(host, 'question:start');
@@ -105,10 +111,6 @@ export function soloTests(ctx: GameContext): void {
 
     beforeAll(async () => {
       offeredId = (await ctx.h.seedQuiz({ title: 'Offered alone', soloListed: true })).id;
-    });
-    beforeEach(async () => {
-      const redis = ctx.h.app.get(RedisService);
-      for (const key of await redis.scanKeys('solo-starts:*')) await redis.del(key);
     });
     afterEach(() => {
       process.env = env;

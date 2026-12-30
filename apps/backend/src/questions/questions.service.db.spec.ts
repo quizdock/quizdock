@@ -6,6 +6,19 @@ import { QuestionsService } from './questions.service';
 import { SlidesService } from '../slides/slides.service';
 import type { SlideContent } from '../slides/dto/slide-content.schema';
 
+const question = (prompt: string) =>
+  ({
+    type: 'single_choice',
+    prompt,
+    timeLimitS: 20,
+    pointsMode: 'standard',
+    options: [
+      { color: 'red', shape: 'triangle', isCorrect: true },
+      { color: 'blue', shape: 'circle', isCorrect: false },
+    ],
+    acceptedAnswers: [],
+  }) as unknown as QuestionContent;
+
 /**
  * Against the test database: adding a question must not run several queries at
  * once on the one connection a transaction holds. pg deprecates it (a warning
@@ -27,6 +40,8 @@ describe('QuestionsService (integration)', () => {
       data: { oidcSubject: `local:questions-db-${Date.now()}`, displayName: 'Q', roles: ['host'] },
     });
     ownerId = owner.id;
+  });
+  beforeEach(async () => {
     quizId = (await prisma.quiz.create({ data: { ownerId, title: 'Q' } })).id;
   });
 
@@ -47,26 +62,16 @@ describe('QuestionsService (integration)', () => {
       if ((this._queryQueue?.length ?? 0) > 0) overlapping++;
       return (query as (...a: unknown[]) => unknown).apply(this, args);
     } as never);
-    const question = await service.add(ownerId, quizId, {
-      type: 'single_choice',
-      prompt: 'Q ?',
-      timeLimitS: 20,
-      pointsMode: 'standard',
-      options: [
-        { color: 'red', shape: 'triangle', isCorrect: true },
-        { color: 'blue', shape: 'circle', isCorrect: false },
-      ],
-      acceptedAnswers: [],
-    } as unknown as QuestionContent);
+    const added = await service.add(ownerId, quizId, question('Q ?'));
 
     spy.mockRestore();
-    expect(question.options).toHaveLength(2);
+    expect(added.options).toHaveLength(2);
     expect(overlapping).toBe(0);
     expect((await prisma.quiz.findUniqueOrThrow({ where: { id: quizId } })).questionCount).toBe(1);
   });
 
   it('deletes a played question, and then its quiz, the archive following', async () => {
-    const question = await prisma.step.findFirstOrThrow({ where: { quizId } });
+    const played = await service.add(ownerId, quizId, question('Played'));
     const now = new Date();
     const session = await prisma.gameSessionLog.create({
       data: {
@@ -77,7 +82,7 @@ describe('QuestionsService (integration)', () => {
         startedAt: now,
         endedAt: now,
         retainUntil: now,
-        questionStats: { create: { stepId: question.id, orderIndex: 0 } },
+        questionStats: { create: { stepId: played.id, orderIndex: 0 } },
         playerResults: { create: { nickname: 'Ada', finalRank: 1 } },
       },
       include: { playerResults: true },
@@ -86,7 +91,7 @@ describe('QuestionsService (integration)', () => {
       data: {
         sessionLogId: session.id,
         playerResultLogId: session.playerResults[0].id,
-        stepId: question.id,
+        stepId: played.id,
         orderIndex: 0,
         answerValue: 'x',
         isCorrect: false,
@@ -96,7 +101,7 @@ describe('QuestionsService (integration)', () => {
     });
 
     // The question goes; its results stay, read by their position in the snapshot.
-    await service.remove(ownerId, question.id);
+    await service.remove(ownerId, played.id);
     const stat = await prisma.questionResultStat.findFirstOrThrow({
       where: { sessionLogId: session.id },
     });
@@ -121,18 +126,6 @@ describe('A quiz’s sequence written from several places at once (integration)'
   let ownerId: string;
   let quizId: string;
 
-  const question = (prompt: string) =>
-    ({
-      type: 'single_choice',
-      prompt,
-      timeLimitS: 20,
-      pointsMode: 'standard',
-      options: [
-        { color: 'red', shape: 'triangle', isCorrect: true },
-        { color: 'blue', shape: 'circle', isCorrect: false },
-      ],
-      acceptedAnswers: [],
-    }) as unknown as QuestionContent;
   const slide = {
     blocks: [{ type: 'heading', id: 'h', text: 'Hi', level: 1 }],
     textTone: 'light',
@@ -156,6 +149,8 @@ describe('A quiz’s sequence written from several places at once (integration)'
       data: { oidcSubject: `local:sequence-db-${Date.now()}`, displayName: 'S', roles: ['host'] },
     });
     ownerId = owner.id;
+  });
+  beforeEach(async () => {
     quizId = (await prisma.quiz.create({ data: { ownerId, title: 'S' } })).id;
   });
 
@@ -195,6 +190,10 @@ describe('A quiz’s sequence written from several places at once (integration)'
   });
 
   it('reorders while questions are added: both go through, the sequence whole', async () => {
+    for (const prompt of ['A', 'B', 'C']) {
+      await slides.add(ownerId, quizId, slide);
+      await questions.add(ownerId, quizId, question(prompt));
+    }
     const before = await questions.reorder(ownerId, quizId, {
       items: (await prisma.step.findMany({ where: { quizId, type: { not: 'slide' } } })).map(
         (q, orderIndex) => ({ questionId: q.id, orderIndex }),

@@ -175,9 +175,12 @@ const OIDC_WRITE = {
 describe('the admin API', () => {
   let nest: INestApplication;
   let audit: MemoryAuditRepository;
-  beforeAll(async () => ({ app: nest, audit } = await app(OIDC_WRITE)));
-  afterAll(() => nest.close());
-  beforeEach(() => (ran.length = 0));
+  // One each: a few refusals only are audited per account and window.
+  beforeEach(async () => {
+    ran.length = 0;
+    ({ app: nest, audit } = await app(OIDC_WRITE));
+  });
+  afterEach(() => nest.close());
 
   const call = (role: string | null, method: 'get' | 'post' | 'put' | 'delete', path: string) => {
     const r = request(nest.getHttpServer())[method](path);

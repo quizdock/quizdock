@@ -35,6 +35,10 @@ describe('AdminModule (integration)', () => {
     close = () => app.close();
     await prisma.user.create({ data: { oidcSubject: subject, displayName: 'Ada', roles: [] } });
   });
+  // Ada holds no role at the start of each test, whatever the one before gave her.
+  beforeEach(() =>
+    prisma.user.update({ where: { oidcSubject: subject }, data: { roles: [], assignedRoles: [] } }),
+  );
 
   afterAll(async () => {
     await prisma.instanceSetting.deleteMany({ where: { updatedBy: 'tester' } });
@@ -325,10 +329,12 @@ describe('AdminModule (integration)', () => {
       runner.run({ id, raw, actor: cli, confirmation });
     let quizId: string;
 
-    beforeAll(async () => {
+    beforeEach(async () => {
       const owner = await prisma.user.findUniqueOrThrow({ where: { oidcSubject: subject } });
       quizId = (await prisma.quiz.create({ data: { ownerId: owner.id, title: 'Capitals' } })).id;
     });
+    // One of them deletes it.
+    afterEach(() => prisma.quiz.deleteMany({ where: { id: quizId } }));
 
     it('is found by its title, its owner, its status, and among the orphans', async () => {
       type Search = {

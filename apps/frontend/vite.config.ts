@@ -68,6 +68,9 @@ export default defineConfig({
     // Whole pages (the editor) take ~0.4 s alone, but more than 5 s when the pre-push
     // hook runs the backend's suite alongside: a slow machine is not a failing test.
     testTimeout: 15_000,
+    // Another order each time, so that no test leans on the one before. A failure is replayed
+    // with the seed the run prints: `vitest run --sequence.seed=<seed>`.
+    sequence: { shuffle: { files: true, tests: true } },
     // From Node 25 on, Node has a `localStorage` of its own, which shadows jsdom's:
     // a test would write to one while the code reads the other. jsdom's, always.
     execArgv: ['--no-experimental-webstorage'],

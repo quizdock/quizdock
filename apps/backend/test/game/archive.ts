@@ -55,7 +55,7 @@ export function archiveTests(ctx: GameContext): void {
     await settle(300);
 
     const sessions = await prisma.gameSessionLog.findMany({
-      where: { quizId },
+      where: { quizId, pin }, // the other games of this quiz have archives too
       include: { playerResults: true, questionStats: true, answerLogs: true },
     });
     expect(sessions).toHaveLength(1); // idempotent malgré le double host:end

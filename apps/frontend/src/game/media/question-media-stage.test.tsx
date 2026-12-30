@@ -2,6 +2,7 @@ import type { LiveQuestionMedia } from '@quiz-dock/contracts';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../../i18n';
+import { unlockAudio } from './audio-unlock';
 import { QuestionMediaStage } from './question-media-stage';
 
 const video: LiveQuestionMedia = {
@@ -183,6 +184,9 @@ describe('QuestionMediaStage', () => {
   });
 
   it('muted by its owner, it plays on silently, and gets its sound back', async () => {
+    // On a page allowed to sound: until then, nothing unmutes it.
+    await act(async () => void (await unlockAudio()));
+    play.mockClear();
     const { rerender } = render(<QuestionMediaStage media={sound} mode="play" muted />);
     await waitFor(() => expect(play).toHaveBeenCalledTimes(1));
     const el = play.mock.calls[0][0] as HTMLMediaElement;
