@@ -105,17 +105,20 @@ const todo = SHOTS.filter(([, name]) => mode !== 'one' || name === only).slice(
 );
 for (const component of [...new Set(todo.map(([c]) => c))]) {
   const units = await unitsOf(component);
-  const there = (await call('GET', `components/${PROJECT}/${component}/screenshots/?page_size=200`))
-    .results;
+  const captures = async () =>
+    (await call('GET', `components/${PROJECT}/${component}/screenshots/?page_size=200`)).results;
+  const there = await captures();
+  // A text is linked to one capture, the first to show it: ten of the editor would help nobody.
+  const linked = new Set(there.flatMap((s) => s.units.map(idOf)));
   for (const [, name, file] of todo.filter(([c]) => c === component)) {
     const shown = (keys[file] ?? [])
       .filter((key) => key.startsWith(`${component}:`))
       .flatMap((key) => units.get(key.slice(component.length + 1)) ?? []);
     const old = there.find((s) => s.name === name);
-    const known = new Set((old?.units ?? []).map(idOf));
-    const missing = [...new Set(shown.map(idOf))].filter((id) => !known.has(id));
+    const missing = [...new Set(shown.map(idOf))].filter((id) => !linked.has(id));
+    missing.forEach((id) => linked.add(id));
     console.log(
-      `${component} · ${name}: ${old ? 'replaced' : 'new'}, ${known.size} texts, ${missing.length} more`,
+      `${component} · ${name}: ${old ? 'replaced' : 'new'}, ${old?.units.length ?? 0} texts, ${missing.length} more`,
     );
     if (mode === 'look') continue;
     const form = new FormData();
@@ -131,17 +134,13 @@ for (const component of [...new Set(todo.map(([c]) => c))]) {
       form.set('project_slug', PROJECT);
       form.set('component_slug', component);
       form.set('language_code', 'en');
-      at = await call('POST', 'screenshots/', form);
+      await call('POST', 'screenshots/', form);
+      at = (await captures()).find((s) => s.name === name);
     }
     for (const unit_id of missing) await call('POST', `screenshots/${at.id}/units/`, { unit_id });
     if (mode === 'one') {
-      const {
-        id,
-        name: said,
-        units: linked,
-        file_url,
-      } = await call('GET', `screenshots/${at.id}/`);
-      console.log({ id, name: said, texts: linked.length, file_url });
+      const { id, name: said, units: texts, file_url } = await call('GET', `screenshots/${at.id}/`);
+      console.log({ id, name: said, texts: texts.length, file_url });
     }
   }
 }
