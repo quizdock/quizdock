@@ -10,7 +10,7 @@ describe('RoomTimers', () => {
     return { timers: new RoomTimers(log as unknown as Logger), log };
   };
 
-  it('runs a task once its delay is over, a negative delay at once', async () => {
+  it('runs a task whose time has passed already at once', async () => {
     const { timers } = build();
     const task = jest.fn(async () => undefined);
     timers.arm('reveal', '1', -50, task);

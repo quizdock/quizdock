@@ -52,7 +52,10 @@ describe('results', () => {
     const timed = rankingOf(ranked);
     expect(ranked.map((p) => p.id)).toEqual(['d', 'b', 'c', 'a']);
     expect(personalLeaderboard(timed, 'b').you).toEqual({ score: 500, rank: 2 });
-    expect(personalPodium(timed, 'a', null).you).toEqual({ score: 500, rank: 4 });
+    const podium = personalPodium(timed, 'a', null);
+    expect(podium.you).toEqual({ score: 500, rank: 4 });
+    // Four ranked, three on the podium.
+    expect(podium.podium.map((r) => r.nickname)).toEqual(['Dan', 'Bob', 'Cid']);
     // Room ties still use arrival, even when the quiz's tie uses time.
     expect(scoreTable(ranked, [], false).find((r) => r.playerId === 'a')).toMatchObject({
       quizRank: 4,

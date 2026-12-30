@@ -233,6 +233,21 @@ describe('the admin API', () => {
       'thing.upload',
       'media.remove',
     ]);
+    const { app: readOnly } = await app({ ...OIDC_WRITE, ADMIN_WEB_SCOPE: 'read' });
+    try {
+      const { body } = await request(readOnly.getHttpServer())
+        .get('/admin/operations')
+        .set('X-Test-Role', 'admin')
+        .expect(200);
+      expect(body.operations).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ id: 'thing.read', reachable: true }),
+          expect.objectContaining({ id: 'thing.drop', reachable: false, refusal: 'scope_read' }),
+        ]),
+      );
+    } finally {
+      await readOnly.close();
+    }
   });
 
   it('runs an operation, asks for a confirmation when it must', async () => {
