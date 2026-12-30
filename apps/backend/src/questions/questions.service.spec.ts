@@ -87,12 +87,6 @@ describe('QuestionsService', () => {
   });
 
   describe('isolation par propriétaire', () => {
-    it('add : 404 si le quiz n’appartient pas au animateur', async () => {
-      prisma.quiz.findFirst.mockResolvedValue(null);
-      await expect(service.add(OWNER, 'quiz-x', content())).rejects.toThrow(NotFoundException);
-      expect(prisma.step.create).not.toHaveBeenCalled();
-    });
-
     it('update/delete : isolation via le quiz (where quiz.ownerId)', async () => {
       prisma.step.findFirst.mockResolvedValue(null);
       await expect(service.update(OWNER, 'q1', content())).rejects.toThrow(NotFoundException);

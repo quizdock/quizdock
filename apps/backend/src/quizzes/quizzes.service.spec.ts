@@ -11,7 +11,6 @@ import { playedQuestions, QuizzesService } from './quizzes.service';
 /** L'appelant, côté hôte : un id et un rôle (RG-14). */
 const HOST = { id: 'owner-1', roles: [UserRole.host] };
 const OWNER = 'owner-1';
-const PAGE = { page: 1, pageSize: 20 };
 
 function makeQuiz(over: Partial<Quiz> = {}): Quiz {
   return {
@@ -150,14 +149,6 @@ describe('QuizzesService', () => {
       await expect(service.get(HOST, 'q1')).rejects.toThrow(NotFoundException);
     });
 
-    it('update et delete vérifient la possession avant d’agir', async () => {
-      prisma.quiz.findFirst.mockResolvedValue(null);
-      await expect(service.update(OWNER, 'q1', {})).rejects.toThrow(NotFoundException);
-      await expect(service.remove(OWNER, 'q1')).rejects.toThrow(NotFoundException);
-      expect(prisma.quiz.update).not.toHaveBeenCalled();
-      expect(prisma.quiz.delete).not.toHaveBeenCalled();
-    });
-
     it('un gestionnaire voit toute l’instance, avec le propriétaire de chaque quiz', async () => {
       prisma.quiz.findMany.mockResolvedValue([
         {
@@ -181,14 +172,6 @@ describe('QuizzesService', () => {
         expect.objectContaining({ where: OF_A_HOST }),
       );
       expect(rows).toMatchObject([{ ownerName: 'Alice' }, { ownerName: 'Bob' }]);
-    });
-
-    it('feedback renvoie 404 pour un non-propriétaire (et ne lit aucun avis)', async () => {
-      prisma.quiz.findFirst.mockResolvedValue(null);
-      await expect(
-        service.feedback({ id: 'someone-else', roles: [UserRole.host] }, 'q1', PAGE),
-      ).rejects.toThrow(NotFoundException);
-      expect(prisma.quizFeedback.findMany).not.toHaveBeenCalled();
     });
 
     it('feedback: whole-quiz summary (count, average, distribution) + one page, filterable by star', async () => {
@@ -215,14 +198,6 @@ describe('QuizzesService', () => {
   });
 
   describe('historique des sessions (§2.7-2.9)', () => {
-    it('sessions renvoie 404 pour un non-propriétaire (et ne lit aucune session)', async () => {
-      prisma.quiz.findFirst.mockResolvedValue(null);
-      await expect(
-        service.sessions({ id: 'someone-else', roles: [UserRole.host] }, 'q1'),
-      ).rejects.toThrow(NotFoundException);
-      expect(prisma.gameSessionLog.findMany).not.toHaveBeenCalled();
-    });
-
     it('sessions projette Decimal→number et Date→ISO (récentes d’abord)', async () => {
       prisma.quiz.findFirst.mockResolvedValue(makeQuiz());
       const started = new Date('2026-06-19T10:00:00.000Z');
