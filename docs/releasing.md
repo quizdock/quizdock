@@ -124,6 +124,7 @@ enforced by commitlint). The type/scope drive the changelog grouping:
    | `tools/generate-api/run.sh` | the API changed: the OpenAPI file and the client it generates |
    | `tools/live-check/run.sh` | a live screen changed: a room played for real, its pictures kept |
    | `tools/screenshots/run.sh` | a screen changed: the screenshots the README, the site and Docker Hub show |
+   | `tools/screenshots/weblate.mjs` | after them: the same ones beside the texts they show, for the translators |
    | `tools/sample-media/run.sh` | a sample quiz's media list changed: its files fetched and prepared |
    | `tools/publish-samples/run.sh` | every release: the samples written into the store collection (`quizdock/quizdock-store-samples`) |
 3. **`dev` goes into `main` with a merge commit**, never a squash, so that `main` keeps
