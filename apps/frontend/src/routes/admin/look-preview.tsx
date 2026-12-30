@@ -104,7 +104,6 @@ function PreviewPage({
       <h2 className="mb-3 font-semibold">{t('auth:landing.joinTitle')}</h2>
       <p className="text-muted-foreground mb-3 text-sm">{t('join:hint')}</p>
       {pin}
-      <p className="text-muted-foreground mt-3 text-xs">{t('join:checkedAt6')}</p>
     </Card>
   );
   const nav = (current?: string) => (

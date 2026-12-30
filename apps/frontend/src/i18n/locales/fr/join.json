@@ -5,6 +5,5 @@
   "hint": "Saisissez le PIN affiché sur le grand écran",
   "checking": "Recherche du salon…",
   "notFound": "Aucun salon ouvert avec ce PIN. Vérifiez le grand écran.",
-  "locked": "Ce salon n’accepte plus de nouveaux participants ; un participant qui revient y entre encore.",
-  "checkedAt6": "Vérifié dès le 6ᵉ chiffre."
+  "locked": "Ce salon n’accepte plus de nouveaux participants ; un participant qui revient y entre encore."
 }

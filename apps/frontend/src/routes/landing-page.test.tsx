@@ -73,7 +73,8 @@ describe('LandingPage — the PIN', () => {
     // Digits only; nothing to join until the PIN is whole.
     expect(field).toHaveValue('771');
     expect(screen.queryByRole('button', { name: 'Continue' })).toBeNull();
-    expect(screen.getByText('Checked as soon as the 6th digit is in.')).toBeInTheDocument();
+    // Nothing said of how it works: the page is quiet until there is something to say.
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
   });
 
   it('offers the hosts their way in from the header, never under the lists', async () => {
