@@ -89,13 +89,12 @@ export function resilienceTests(ctx: GameContext): void {
     expect(attachAck.ok).toBe(true);
     expect((await stateP).state).toBe('LOBBY');
 
-    // Socket non authentifié : refus (event error typé).
+    // Socket non authentifié : refus.
     const anon = connect();
-    const err = await Promise.race([
-      new Promise<{ code: string }>((resolve) => anon.on('error', resolve)),
-      anon.emitWithAck('host:attach', { pin }).then(() => ({ code: 'accepted' as const })),
-    ]);
-    expect(err.code).not.toBe('accepted');
+    expect(await anon.emitWithAck('host:attach', { pin })).toMatchObject({
+      ok: false,
+      error: { code: 'host.auth_required' },
+    });
   }, 15_000);
 
   it('player:reconnect (§6.1) : restaure la place via le jeton et renvoie l’état', async () => {
@@ -103,7 +102,10 @@ export function resilienceTests(ctx: GameContext): void {
     const { pin } = await host.emitWithAck('host:create', { quizId });
 
     const player = connect();
-    const { sessionToken } = await player.emitWithAck('player:join', { pin, nickname: 'Gina' });
+    const { sessionToken, playerId } = await player.emitWithAck('player:join', {
+      pin,
+      nickname: 'Gina',
+    });
     player.disconnect();
     await new Promise((r) => setTimeout(r, 100));
 
@@ -111,9 +113,17 @@ export function resilienceTests(ctx: GameContext): void {
     const stateP = new Promise<{ state: string }>((resolve) =>
       back.on('game:state', (s) => resolve(s as never)),
     );
+    const roster = nextEvent<{ players: { playerId: string; nickname: string }[] }>(
+      back,
+      'game:roster',
+    );
     const ack = await back.emitWithAck('player:reconnect', { sessionToken });
     expect(ack.ok).toBe(true);
     expect((await stateP).state).toBe('LOBBY');
+    // The same player in the same place, not another one beside.
+    expect((await roster).players).toEqual([
+      expect.objectContaining({ playerId, nickname: 'Gina' }),
+    ]);
   }, 15_000);
 
   it('convergence sur les connectés (§8) : le départ du dernier non-répondant déclenche REVEAL', async () => {
