@@ -865,6 +865,7 @@ export function roomTests(ctx: GameContext): void {
     const host = connect({ localUser: 'Animateur' });
     const pin = await ctx.h.createGame(host, ctx.quizId);
     const { socket: player } = await ctx.h.join(pin, 'Timo');
+    const second = await ctx.h.seedQuiz({ title: 'Next quiz' });
     let hostGone = false;
     player.on('game:state', (s: { state: string }) => {
       if (s.state === 'HOST_DISCONNECTED') hostGone = true;
@@ -875,7 +876,6 @@ export function roomTests(ctx: GameContext): void {
     await settle(50);
     // Quiz 2 opens within that grace (through the service: the host is away);
     // the grace was quiz 1's, not its.
-    const second = await ctx.h.seedQuiz({ title: 'Next quiz' });
     const secondId = await game.openGame(pin, second.id);
     await settle(Number(process.env.GAME_HOST_GRACE_MS) + 300);
 
