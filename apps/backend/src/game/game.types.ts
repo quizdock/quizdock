@@ -339,6 +339,17 @@ export interface ListedSoloQuiz {
   ownerName: string;
 }
 
+/** A selection the home page offers to play alone: the quizzes of it anyone may play. */
+export interface ListedSoloSelection {
+  id: string;
+  name: string;
+  description: string | null;
+  /** Its own picture; null = the fan of its quizzes. */
+  coverMediaId: string | null;
+  ownerName: string;
+  quizzes: ListedSoloQuiz[];
+}
+
 /** The room fields, as the game view (`GameMeta`) carries them. */
 export const ROOM_FIELDS = [
   'roomId',

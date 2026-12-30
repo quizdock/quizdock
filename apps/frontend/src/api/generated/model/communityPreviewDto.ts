@@ -5,7 +5,11 @@
  * API REST du builder de quiz et des restitutions
  * OpenAPI spec version: 0.1.0
  */
+import type { CommunityPreviewDtoAudience } from './communityPreviewDtoAudience';
+import type { CommunityPreviewDtoDifficulty } from './communityPreviewDtoDifficulty';
+import type { CommunityPreviewDtoDomain } from './communityPreviewDtoDomain';
 import type { CommunityPreviewDtoInvalid } from './communityPreviewDtoInvalid';
+import type { CommunityPreviewDtoLikes } from './communityPreviewDtoLikes';
 import type { CommunityPreviewDtoMedia } from './communityPreviewDtoMedia';
 import type { CommunityPreviewDtoQuestionsItem } from './communityPreviewDtoQuestionsItem';
 import type { CommunityPreviewDtoSlidesItem } from './communityPreviewDtoSlidesItem';
@@ -18,6 +22,12 @@ export interface CommunityPreviewDto {
   description: string | null;
   language: string;
   tags: string[];
+  /** @nullable */
+  domain: CommunityPreviewDtoDomain;
+  /** @nullable */
+  audience: CommunityPreviewDtoAudience;
+  /** @nullable */
+  difficulty: CommunityPreviewDtoDifficulty;
   license: string;
   /**
      * @minimum -9007199254740991
@@ -30,6 +40,9 @@ export interface CommunityPreviewDto {
   /** @nullable */
   homepage: string | null;
   /** @nullable */
+  page: string | null;
+  download: string;
+  /** @nullable */
   reportUrl: string | null;
   /** @nullable */
   updatedAt: string | null;
@@ -38,7 +51,16 @@ export interface CommunityPreviewDto {
      * @maximum 9007199254740991
      */
   size: number;
+  version: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     * @nullable
+     */
+  revision: number | null;
   picture: boolean;
+  /** @nullable */
+  likes?: CommunityPreviewDtoLikes;
   questions: CommunityPreviewDtoQuestionsItem[];
   slides: CommunityPreviewDtoSlidesItem[];
   media: CommunityPreviewDtoMedia;

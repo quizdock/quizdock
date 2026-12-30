@@ -13,13 +13,6 @@
     "title": "Retirar este modelo?",
     "description": "Ele sai do catálogo, para que ninguém o volte a levar. As cópias que as pessoas já levaram são delas e não são tocadas."
   },
-  "share": "Oferecer como modelo",
-  "shareConfirm": {
-    "title": "Oferecer este quiz como modelo?",
-    "description": "Uma cópia vai para o catálogo desta instância. Outros anfitriões levam a própria cópia e alteram-na como quiserem; o teu quiz nunca é modificado pelo que eles fizerem. Oferecê-lo novamente mais tarde substitui a entrada, e retirá-lo nunca remove as cópias já levadas."
-  },
-  "shared": "Oferecido como modelo (revisão {{n}}).",
-  "shareFailed": "Não foi possível oferecer este quiz como modelo.",
   "search": "Procurar um modelo",
   "sortBy": "Ordenar por",
   "sortRecent": "Oferecidos recentemente",
@@ -36,7 +29,6 @@
   "slideCount_other": "{{count}} slides",
   "licence": "Licença {{name}}",
   "takeNeedsHost": "Criar um quiz a partir de um modelo é uma ação de anfitrião.",
-  "createFrom": "Criar um quiz a partir deste",
   "unreadable": "Este modelo não pode ser lido na íntegra: uma cópia seria recusada ({{where}}).",
   "unreadableItem": "item {{n}}",
   "unreadableManifest": "o seu manifesto",

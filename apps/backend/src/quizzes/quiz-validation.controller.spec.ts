@@ -1,8 +1,10 @@
 import { QuizValidationController } from './quiz-validation.controller';
+
 describe('validation endpoint', () => {
-  it('returns validation without persistence or per-user counters', () => {
-    const controller = new QuizValidationController();
-    for (let n = 0; n < 70; n++)
-      expect(controller.validate({ json: '{}' })).toMatchObject({ valid: false, warnings: [] });
+  it('answers the verdict on the quiz it is sent', () => {
+    const verdict = (json: string) => new QuizValidationController().validate({ json });
+    expect(verdict('{}')).toMatchObject({ valid: false, warnings: [] });
+    const quiz = { format: 'quizdock/quiz', quiz: { title: 'Ports' }, items: [] };
+    expect(verdict(JSON.stringify(quiz))).toMatchObject({ valid: true, errors: [] });
   });
 });

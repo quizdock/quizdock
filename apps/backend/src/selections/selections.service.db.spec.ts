@@ -1,4 +1,5 @@
 import type { GameService } from '../game/game.service';
+import type { MediaService } from '../media/media.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { SelectionsService } from './selections.service';
 
@@ -13,6 +14,7 @@ describe('SelectionsService (integration)', () => {
   let ann: string;
   let bob: string;
   const stamp = Date.now();
+  const released = jest.fn();
 
   const quiz = (ownerId: string, title: string, over: Record<string, unknown> = {}) =>
     prisma.quiz.create({
@@ -23,8 +25,9 @@ describe('SelectionsService (integration)', () => {
     if (!process.env.DATABASE_URL?.includes('_test')) {
       throw new Error('DATABASE_URL must point at a test database (see test/jest.global-setup.ts)');
     }
+    const media = { releaseUnused: released } as unknown as MediaService;
     prisma = new PrismaService();
-    service = new SelectionsService(prisma, game as unknown as GameService);
+    service = new SelectionsService(prisma, game as unknown as GameService, media);
     const user = (name: string) =>
       prisma.user.create({
         data: { oidcSubject: `local:sel-${name}-${stamp}`, displayName: name, roles: ['host'] },
@@ -211,5 +214,53 @@ describe('SelectionsService (integration)', () => {
     expect(await prisma.gameSessionLog.count({ where: { quizId: a.id, selectionId: null } })).toBe(
       2,
     );
+  });
+
+  it('is in the language of its quizzes, until its owner says another', async () => {
+    const [fr, ca, de] = await Promise.all(
+      ['fr', 'fr-CA', 'de'].map((language) => quiz(ann, language, { language })),
+    );
+    const { id, language } = await service.create(ann, { name: 'Languages' });
+    expect(language).toBe('und');
+    const holding = async (...ids: string[]) =>
+      (await service.update(ann, id, { items: items(...ids) })).language;
+    expect(await holding(fr.id, ca.id)).toBe('fr');
+    expect(await holding(fr.id, de.id)).toBe('mul');
+
+    const say = async (said: string) =>
+      (await service.update(ann, id, { language: said })).language;
+    expect(await say('en')).toBe('en');
+    expect(await holding(de.id)).toBe('en');
+    expect((await service.duplicate(ann, id)).language).toBe('en');
+    // Their own language is no choice: it follows them again.
+    expect(await say('de')).toBe('de');
+    expect(await holding(fr.id)).toBe('fr');
+    expect((await service.list(ann)).find((s) => s.id === id)!.language).toBe('fr');
+  });
+
+  it('takes a picture of its owner’s, and lets the former one go', async () => {
+    const picture = (ownerId: string, kind: 'image' | 'audio' = 'image') =>
+      prisma.mediaAsset.create({
+        data: { ownerId, kind, mime: 'image/webp', sizeBytes: 1, url: '' },
+      });
+    const [first, second, theirs, sound] = await Promise.all([
+      picture(ann),
+      picture(ann),
+      picture(bob),
+      picture(ann, 'audio'),
+    ]);
+    const s = await service.create(ann, { name: 'Pictured' });
+    const set = (coverMediaId: string | null) => service.update(ann, s.id, { coverMediaId });
+    expect((await set(first.id)).coverMediaId).toBe(first.id);
+    await expect(set(theirs.id)).rejects.toThrow('media.not_found');
+    await expect(set(sound.id)).rejects.toThrow('media.wrong_kind');
+    await set(second.id);
+    expect(released).toHaveBeenLastCalledWith([first.id], [second.id]);
+    expect((await set(null)).coverMediaId).toBeNull();
+    // Another change leaves it alone.
+    await set(first.id);
+    expect((await service.update(ann, s.id, { name: 'Renamed' })).coverMediaId).toBe(first.id);
+    await prisma.selection.delete({ where: { id: s.id } });
+    await prisma.mediaAsset.deleteMany({ where: { ownerId: { in: [ann, bob] } } });
   });
 });

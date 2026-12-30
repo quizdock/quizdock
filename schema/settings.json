@@ -18,7 +18,7 @@
           "default": "`en`",
           "level": "C4",
           "description": "UI language for the instance, by default (no browser detection): anyone may pick their own, kept in their account or on their device; the projection speaks the quiz's language or the lobby's, and so does a player's phone unless they picked theirs. New quizzes start in this language; each quiz can be set to another in its settings.",
-          "accepts": "`en` · `fr` · `es` · `zh` · `zh-TW` · `tr` · `de` · `hi` · `it` · `ja` · `pl` · `ru` · `pt-PT` · `pt-BR` · `cs`",
+          "accepts": "`en` · `fr` · `es` · `zh` · `zh-TW` · `tr` · `de` · `hi` · `it` · `ja` · `pl` · `ru` · `pt-PT` · `pt-BR` · `cs` · `sv`",
           "applies": "live",
           "administration": true
         },
@@ -111,6 +111,15 @@
           "administration": true
         },
         {
+          "key": "SOLO_SAMPLES",
+          "default": "`listed`",
+          "level": "C3",
+          "description": "Whether the sample quizzes shipped with QuizDock are among the quizzes to play alone on the home page, while `SOLO_LISTING=listed`: `listed`, the default of a new installation. An installation that was there before this setting starts with `unlisted`, set in the administration. They belong to no host, follow each release, and are never in *My quizzes*.",
+          "accepts": "`unlisted` · `listed`",
+          "applies": "live",
+          "administration": true
+        },
+        {
           "key": "OIDC_ISSUER",
           "default": "—",
           "level": "C1",
@@ -159,7 +168,7 @@
           "key": "OIDC_AUDIENCE",
           "default": "—",
           "level": "C1",
-          "description": "Expected `aud`. Left unset = audience check skipped.",
+          "description": "Expected `aud` of a Bearer token. Unset: the token must be for `OIDC_CLIENT_ID` (`aud`, `azp` or `client_id`).",
           "accepts": "text",
           "applies": "restart",
           "administration": false
@@ -244,9 +253,9 @@
         },
         {
           "key": "QUIZ_STORE_HOSTS",
-          "default": "`github.com,release-assets.githubusercontent.com`",
+          "default": "`github.com,release-assets.githubusercontent.com,quizdock-store-likes.fchaussin.workers.dev`",
           "level": "C2",
-          "description": "Additional exact host names allowed for source indexes, artifacts and redirects. Registry hosts are allowed automatically. Empty: the registry hosts only.",
+          "description": "Additional exact host names allowed for source indexes, artifacts, redirects and the likes counter of a store. Registry hosts are allowed automatically. Empty: the registry hosts only.",
           "accepts": "comma-separated host names",
           "applies": "live",
           "administration": true
@@ -385,7 +394,7 @@
           "key": "PUBLICATION_MAX_MB",
           "default": "`20`",
           "level": "C3",
-          "description": "Largest bundle the editor's *Export for publication* allows, in MB: the limit of the community store, kept under GitHub's 25 MB web-upload limit. An organisation running its own store may set another.",
+          "description": "Largest bundle the *Publish* window accepts for the community store, in MB: that store's limit, kept under GitHub's 25 MB web-upload limit. An organisation running its own store may set another.",
           "accepts": "1 to 100 (MB)",
           "applies": "live",
           "administration": true

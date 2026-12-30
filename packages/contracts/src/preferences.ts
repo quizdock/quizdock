@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { LANGUAGE_RE } from './quiz-terms';
+import { languageOrNoneSchema, languageSchema } from './languages';
 
 /**
  * How participants get into a live game (#57): with an account of the identity
@@ -33,11 +33,7 @@ export const lobbyPreferencesSchema = z.object({
   /** Participants pick the name shown (RG-15); read only where they have an account. */
   pickOwnName: z.boolean().optional(),
   /** The language of the audience's screens (#209); '' = each quiz's. */
-  audienceLanguage: z
-    .string()
-    .regex(new RegExp(`^$|${LANGUAGE_RE.source}`))
-    .max(10)
-    .optional(),
+  audienceLanguage: languageOrNoneSchema.optional(),
   /** Whether the screens move between steps. */
   motion: z.boolean().optional(),
 });
@@ -59,7 +55,7 @@ export const userPreferencesSchema = z.object({
    * The interface language of the host's own screens (#209), a BCP 47 tag; absent =
    * the instance's. Kept in `user.locale`, not with the other keys.
    */
-  language: z.string().regex(LANGUAGE_RE).max(10).optional(),
+  language: languageSchema.optional(),
   /** How the builder shows a step's media; absent = the timeline. */
   stepView: z.enum(STEP_VIEWS).optional(),
   /**
@@ -67,6 +63,11 @@ export const userPreferencesSchema = z.object({
    * comes back with the next one. Absent = never closed.
    */
   whatsNewSeen: z.string().max(40).optional(),
+  /** The host's collection for the community store (their repository's page); absent = none yet. */
+  storeCollection: z
+    .url({ protocol: /^https?$/ })
+    .max(300)
+    .optional(),
   /** What the host's next lobbies open with; absent = the application's defaults. */
   lobby: lobbyPreferencesSchema.optional(),
 });

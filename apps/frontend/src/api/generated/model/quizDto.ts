@@ -36,6 +36,12 @@ export interface QuizDto {
   /** @nullable */
   license: string | null;
   tags: string[];
+  /** @nullable */
+  domain: string | null;
+  /** @nullable */
+  audience: string | null;
+  /** @nullable */
+  difficulty: string | null;
   shared: boolean;
   soloListed: boolean;
   editable?: boolean;

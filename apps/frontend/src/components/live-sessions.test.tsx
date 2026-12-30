@@ -1,6 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockApi, renderApp } from '../test/harness';
+import { shown } from '../test/shown';
 
 /**
  * Les sessions en cours vivent dans la barre du haut, pas dans « Mes quiz » :
@@ -21,8 +22,8 @@ describe('LiveSessions (barre du haut)', () => {
     ]);
     renderApp('/quizzes');
     // « Quiz » est à la fois le lien de navigation et le titre de la page.
-    expect(await screen.findByRole('heading', { name: 'Quiz' })).toBeInTheDocument();
-    expect(screen.queryByText(/en direct/)).toBeNull();
+    expect(await screen.findByRole('heading', { name: 'Quizzes' })).toBeInTheDocument();
+    expect(screen.queryByText(/ live/)).toBeNull();
   });
 
   it('compte les sessions et les détaille au clic', async () => {
@@ -39,8 +40,9 @@ describe('LiveSessions (barre du haut)', () => {
     ]);
     renderApp('/quizzes');
 
-    fireEvent.click(await screen.findByRole('button', { name: /2 en direct/ }));
-    expect(screen.getByText('Salons ouverts')).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: /2 live/ }));
+    expect(screen.getByText('Open lobbies')).toBeInTheDocument();
+    expect(screen.getByText('111111')).toBeInTheDocument();
     expect(screen.getByText('222222')).toBeInTheDocument();
     expect(screen.getByText('3 participants')).toBeInTheDocument();
   });
@@ -65,27 +67,10 @@ describe('LiveSessions (barre du haut)', () => {
     ]);
     renderApp('/quizzes');
 
-    fireEvent.click(await screen.findByRole('button', { name: /1 en direct/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /1 live/ }));
     // Le menu dit que la portée change ; le détail « animée par qui » est sur la
     // page dédiée, où une ligne a la place de le porter.
-    expect(screen.getByText('Tous les salons de l’instance')).toBeInTheDocument();
-  });
-
-  it('reste dans la barre, pas dans le burger : une partie en cours se voit', async () => {
-    mockApi([
-      {
-        method: 'GET',
-        path: '/games/mine',
-        body: [{ pin: '111111', quizId: 'q1', title: 'Histoire', state: 'LOBBY', playerCount: 0 }],
-      },
-      { method: 'GET', path: '/quizzes', body: [] },
-    ]);
-    renderApp('/quizzes');
-
-    // L'indicateur est accessible sans ouvrir quoi que ce soit, à toute taille.
-    fireEvent.click(await screen.findByRole('button', { name: /1 en direct/ }));
-    expect(screen.getByText('Salons ouverts')).toBeInTheDocument();
-    expect(screen.getByText('111111')).toBeInTheDocument();
+    expect(screen.getByText(shown('dashboard:allSessions'))).toBeInTheDocument();
   });
 
   it('plafonne la liste et renvoie vers la page dédiée', async () => {
@@ -102,11 +87,11 @@ describe('LiveSessions (barre du haut)', () => {
     ]);
     renderApp('/quizzes');
 
-    fireEvent.click(await screen.findByRole('button', { name: /12 en direct/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /12 live/ }));
     // Cinq aperçus, pas douze : le menu est une porte d'entrée.
     expect(screen.getByText('Partie 0')).toBeInTheDocument();
     expect(screen.queryByText('Partie 11')).toBeNull();
-    expect(screen.getByRole('link', { name: /Voir tous les salons \(12\)/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /See all lobbies \(12\)/ })).toHaveAttribute(
       'href',
       '/live',
     );

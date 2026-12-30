@@ -66,13 +66,6 @@ Three known gaps left by the review of the changes after v0.13.2, each rare or h
 
 What [the audit](security/audit-2026-10-03.md) found and did not close.
 
-- **Bearer tokens not bound to the client** (S3) — `apps/backend/src/auth/oidc/oidc-client.ts`:
-  a browser session takes its identity from the ID token, whose audience is
-  `OIDC_CLIENT_ID`; a `Bearer` token, without `OIDC_AUDIENCE`, is not checked against
-  any client (`azp` or `aud`). Why: requiring it would break Bearer clients holding
-  another `client_id`, which the documentation allows. Cost: in a shared realm, another
-  application's access tokens are accepted as Bearer. Way out: require the binding
-  unless an audience or a list of accepted clients is configured.
 - **Deprecated ways of reading tokens** — `apps/backend/src/auth/oidc/deprecations.ts`:
   roles read from the access token when the ID token lacks them, and a `Bearer` token
   neither marked `at+jwt` (RFC 9068) nor introspected, judged on its claims. Logged and

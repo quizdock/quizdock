@@ -1,6 +1,6 @@
 import { createZodDto } from 'nestjs-zod';
 import {
-  LANGUAGE_RE,
+  languageSchema,
   PARTICIPANT_ACCESS,
   STEP_VIEWS,
   lobbyPreferencesSchema,
@@ -18,9 +18,14 @@ export class UserPreferencesDto extends createZodDto(userPreferencesSchema) {}
 export const updatePreferencesSchema = z
   .object({
     participantAccess: z.enum(PARTICIPANT_ACCESS).nullable().optional(),
-    language: z.string().regex(LANGUAGE_RE).max(10).nullable().optional(),
+    language: languageSchema.nullable().optional(),
     stepView: z.enum(STEP_VIEWS).nullable().optional(),
     whatsNewSeen: z.string().max(40).nullable().optional(),
+    storeCollection: z
+      .url({ protocol: /^https?$/ })
+      .max(300)
+      .nullable()
+      .optional(),
     lobby: lobbyPreferencesSchema.strict().nullable().optional(),
   })
   .strict();

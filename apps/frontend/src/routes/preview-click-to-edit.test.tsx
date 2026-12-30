@@ -28,7 +28,7 @@ describe('the preview, clicked, goes to the field that writes it', () => {
     mockApi([]);
     renderForm();
     // An empty prompt shows nothing to click.
-    setMarkdownField('Énoncé', 'Où est-ce ?');
+    setMarkdownField('Question', 'Où est-ce ?');
     (document.activeElement as HTMLElement | null)?.blur();
     const [prompt] = marked('prompt');
     expect(prompt).toBeDefined();
@@ -80,7 +80,7 @@ describe('the preview, clicked, goes to the field that writes it', () => {
     fireEvent.focusIn(row.querySelector<HTMLElement>('[contenteditable="true"], input, textarea')!);
     expect(document.querySelector(`[data-edit="${key}"]`)).toHaveAttribute('data-edit-selected');
     // Another field, writing no part: no part outlined.
-    fireEvent.focusIn(screen.getByRole('button', { name: 'Changer…' }));
+    fireEvent.focusIn(screen.getByRole('button', { name: 'Change…' }));
     expect(document.querySelector('[data-edit-selected]')).toBeNull();
   });
 
@@ -101,15 +101,15 @@ describe('the preview, clicked, goes to the field that writes it', () => {
         />
       </QueryClientProvider>,
     );
-    const moment = screen.getByRole('group', { name: 'Moment de la question' });
-    expect(within(moment).getByRole('button', { name: 'Réponses' })).toHaveAttribute(
+    const moment = screen.getByRole('group', { name: 'Moment of the question' });
+    expect(within(moment).getByRole('button', { name: 'Answers' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
     expect(marked('explanation')).toHaveLength(0);
     // Its drawer opened from the timeline: the explanation is shown with the right answer.
-    fireEvent.click(screen.getByRole('button', { name: /Explication, affichée/ }));
-    expect(within(moment).getByRole('button', { name: 'Bonne réponse' })).toHaveAttribute(
+    fireEvent.click(screen.getByRole('button', { name: /Explanation, shown/ }));
+    expect(within(moment).getByRole('button', { name: 'Answer' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );

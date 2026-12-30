@@ -9,6 +9,7 @@ import {
 import { type EnteredSince, type RestorePointsStatus, SETTINGS } from '@quiz-dock/contracts';
 import { z } from 'zod';
 import { PrismaService } from '../../prisma/prisma.service';
+import { NOT_SAMPLES_ACCOUNT, OF_A_HOST } from '../../quizzes/quiz-access';
 import { RedisService } from '../../redis/redis.service';
 import {
   deletePoint,
@@ -64,15 +65,18 @@ export class RestorePointsOperations {
     private readonly redis: RedisService,
   ) {}
 
-  /** What was entered since a date: what a rollback through a point taken then loses. */
+  /**
+   * What was entered since a date: what a rollback through a point taken then loses. Not the
+   * samples of the home page, which each release makes itself.
+   */
   private async since(at: Date): Promise<EnteredSince> {
     const after = { gt: at };
     const [quizzesChanged, quizzesCreated, sessions, accounts, media] = await Promise.all([
-      this.prisma.quiz.count({ where: { updatedAt: after } }),
-      this.prisma.quiz.count({ where: { createdAt: after } }),
+      this.prisma.quiz.count({ where: { updatedAt: after, ...OF_A_HOST } }),
+      this.prisma.quiz.count({ where: { createdAt: after, ...OF_A_HOST } }),
       this.prisma.gameSessionLog.count({ where: { startedAt: after } }),
-      this.prisma.user.count({ where: { createdAt: after } }),
-      this.prisma.mediaAsset.count({ where: { createdAt: after } }),
+      this.prisma.user.count({ where: { createdAt: after, ...NOT_SAMPLES_ACCOUNT } }),
+      this.prisma.mediaAsset.count({ where: { createdAt: after, owner: NOT_SAMPLES_ACCOUNT } }),
     ]);
     return { quizzesChanged, quizzesCreated, sessions, accounts, media };
   }

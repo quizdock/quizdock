@@ -1,6 +1,6 @@
 {
   "title": "Administration",
-  "adminOnly": "Cette page est réservée aux administrateurs de l’instance.",
+  "adminOnly": "Cette page est réservée aux administrateurs.",
   "sections": {
     "statistics": "Statistiques",
     "settings": "Réglages",
@@ -13,7 +13,7 @@
     "interface": "Interface"
   },
   "token": {
-    "unset": "Mode local : rien ne peut être changé depuis le web tant qu’ADMIN_TOKEN n’est pas défini dans .env (32 caractères ou plus), puis l’instance redémarrée.",
+    "unset": "Mode local : rien ne peut être changé depuis le web tant qu’ADMIN_TOKEN n’est pas défini dans .env (32 caractères ou plus) et QuizDock redémarré.",
     "ask": "Mode local : saisissez le jeton d’administration (ADMIN_TOKEN) pour modifier quoi que ce soit. Il n’est gardé que dans cet onglet.",
     "use": "Utiliser",
     "given": "Jeton d’administration fourni pour cet onglet.",
@@ -21,15 +21,16 @@
   },
   "update": {
     "available": "QuizDock {{version}} est disponible.",
-    "running": "Cette instance tourne en {{current}} · publiée le {{date}}.",
-    "command": "Sur le serveur, dans le dossier de l’instance :",
-    "does": "Sauvegarde, mise à jour de l’image, migrations, puis vérification de santé.",
+    "running": "Version installée : {{current}} · publiée le {{date}}.",
+    "command": "Avec le script quizdock, sur le serveur, dans son dossier :",
+    "does": "Sauvegarde, mise à jour de l’image, migrations, puis vérification que tout fonctionne.",
     "copy": "Copier",
     "copied": "Copiée",
     "changes": "Nouveautés",
     "upgrading": "Avant de mettre à jour",
     "github": "Voir sur GitHub",
-    "hide": "Masquer jusqu’à la prochaine version"
+    "hide": "Masquer jusqu’à la prochaine version",
+    "otherWays": "Installé autrement ?"
   },
   "settings": {
     "search": "Chercher un réglage",
@@ -54,12 +55,12 @@
     "access": {
       "read": "Le web affiche tous les réglages et n’en modifie aucun (ADMIN_WEB_SCOPE=read).",
       "write": "Le web peut modifier les réglages des niveaux C2 à C4 (ADMIN_WEB_SCOPE=write) ; C1 jamais.",
-      "how": "Cela se règle dans .env, puis l’instance redémarrée.",
+      "how": "Cela se règle dans .env, puis QuizDock doit redémarrer.",
       "locks": "Verrouillés par ADMIN_LOCK :",
       "safeMode": "Mode sans échec (ADMIN_OVERRIDES=ignore) : les valeurs modifiées ici sont conservées mais pas appliquées.",
       "token": "Mode local : une modification demande le jeton d’administration.",
       "noToken": "Mode local : rien ne peut être changé depuis le web tant qu’ADMIN_TOKEN n’est pas défini.",
-      "readWhy": "C’est le réglage par défaut : rien ne modifie l’instance depuis un navigateur tant que l’exploitant du serveur ne l’autorise pas.",
+      "readWhy": "C’est le réglage par défaut : rien ne se modifie depuis un navigateur tant que la personne qui gère le serveur ne l’autorise pas.",
       "doc": "Comment autoriser les modifications"
     },
     "columns": {
@@ -94,7 +95,7 @@
   "criticality": {
     "C1": "Critique : démarrage, données ou sécurité. Affiché, jamais modifié depuis le web.",
     "C2": "Élevé : qui peut entrer, combien peut être stocké. Chaque modification est confirmée.",
-    "C3": "Normal : le comportement de l’instance.",
+    "C3": "Normal : le comportement de QuizDock.",
     "C4": "Cosmétique : apparence et formulations."
   },
   "applies": {
@@ -105,7 +106,7 @@
   "appliesHelp": {
     "live": "À sa prochaine utilisation : un quiz en cours la suit.",
     "next-room": "Dans les salons ouverts après la modification ; un salon en cours garde la sienne.",
-    "restart": "Lu une seule fois au démarrage : l’instance doit redémarrer."
+    "restart": "Lu une seule fois au démarrage : QuizDock doit redémarrer."
   },
   "readOnly": {
     "critical": "Critique : jamais depuis le web",
@@ -201,7 +202,8 @@
     "ADMIN_OVERRIDES": "Valeurs modifiées depuis le web",
     "QUIZDOCK_FLAVOR": "Variante de l’image",
     "APP_VERSION": "Version",
-    "PRISMA_SKIP_CONNECT": "Démarrer sans base de données"
+    "PRISMA_SKIP_CONNECT": "Démarrer sans base de données",
+    "SOLO_SAMPLES": "Quiz d’exemple parmi les quiz à jouer seul"
   },
   "operations": {
     "health": {
@@ -250,10 +252,10 @@
       "list": "Audit"
     },
     "media": {
-      "upload": "Ajouter un média à ceux de l’instance",
-      "promote": "Promouvoir un fichier en média de l’instance",
+      "upload": "Ajouter un fichier aux médias globaux",
+      "promote": "Promouvoir un fichier en média global",
       "credit": "Crédit d’un média",
-      "remove": "Retirer un média de ceux de l’instance",
+      "remove": "Retirer un fichier des médias globaux",
       "delete-file": "Supprimer un fichier",
       "sweep": "Nettoyer les médias"
     },
@@ -444,7 +446,7 @@
       "video": "Vidéos",
       "audio": "Audios"
     },
-    "noLinks": "Aucune médiathèque : l’éditeur n’en affiche aucune (une instance sans Internet).",
+    "noLinks": "Aucune médiathèque : l’éditeur n’en affiche aucune (un serveur sans Internet).",
     "saved": {
       "live": "Enregistré : s’applique dès maintenant.",
       "next-room": "Enregistré : s’applique aux salons ouverts à partir de maintenant.",
@@ -456,14 +458,14 @@
     "count_many": "{{count}} réglages modifiés ici.",
     "count_other": "{{count}} réglages modifiés ici.",
     "export": "Exporter en .env",
-    "exportHelp": "Pour les fixer dans .env (puis les annuler ici), ou les reporter sur une autre instance :",
+    "exportHelp": "Pour les fixer dans .env (puis les annuler ici), ou les reporter sur un autre serveur :",
     "resetAll": "Tout annuler"
   },
   "setup": {
-    "title": "Mise en service de cette instance",
-    "invite": "Cette instance n’est pas encore entièrement configurée.",
+    "title": "Mise en service de QuizDock",
+    "invite": "QuizDock n’est pas encore entièrement configuré.",
     "inviteLink": "La mettre en service",
-    "closed": "Cette instance est en service : l’assistant est fermé (`qd setup.reopen` le rouvre, depuis un shell).",
+    "closed": "QuizDock est en service : l’assistant est fermé (`qd setup.reopen` le rouvre, depuis un shell).",
     "home": "Accueil",
     "signIn": "Avec un fournisseur d’identité, la mise en service demande un compte connecté — avec le rôle administrateur du fournisseur, pour la terminer.",
     "signInLink": "Se connecter",
@@ -471,16 +473,16 @@
     "previous": "Précédent",
     "next": "Suivant",
     "finish": "Terminer la mise en service",
-    "finished": "L’instance est en service.",
+    "finished": "QuizDock est en service.",
     "finishedHelp": "L’assistant est fermé pour de bon. Tout ce qui a été réglé ici pourra être modifié plus tard depuis l’administration, dans la limite d’ADMIN_WEB_SCOPE.",
     "token": {
       "title": "Jeton de mise en service",
-      "help": "Qui atteint une instance neuve ne doit pas pouvoir se l’approprier : donnez le jeton de mise en service écrit dans les journaux de l’instance au démarrage (ou fourni par `qd setup.token` dans le conteneur), ou l’ADMIN_TOKEN de l’instance si elle en a un (sur Render : l’onglet Environment du service). Le jeton de mise en service ne sert qu’une fois et expire 24 heures après sa création.",
+      "help": "Le premier venu ne doit pas pouvoir s’approprier les lieux : donnez le jeton de mise en service écrit dans les journaux du serveur au démarrage (ou fourni par `qd setup.token` dans le conteneur), ou ADMIN_TOKEN s’il est défini (sur Render : l’onglet Environment du service). Le jeton de mise en service ne sert qu’une fois et expire 24 heures après sa création.",
       "label": "Jeton",
       "open": "Commencer"
     },
     "public": {
-      "address": "Cette instance est atteinte depuis internet, à l’adresse {{origin}} : aucun réseau local à régler. Testez cette adresse depuis un téléphone en données mobiles, puis faites-en l’adresse d’invitation.",
+      "address": "QuizDock est atteint depuis internet, à l’adresse {{origin}} : aucun réseau local à régler. Testez cette adresse depuis un téléphone en données mobiles, puis faites-en l’adresse pour rejoindre.",
       "access": "Atteinte depuis internet en mode local : quiconque a son adresse peut prendre le siège d’animateur et présenter des quiz. Verrouillez-le par une phrase secrète en le prenant. N’y gardez rien de privé ; des comptes demandent un fournisseur d’identité (AUTH_MODE=oidc).",
       "tokenSet": "ADMIN_TOKEN est défini : l’administration web reste fermée à qui ne l’a pas.",
       "tokenUnset": "Sans ADMIN_TOKEN, l’administration web ne change plus rien une fois la mise en service terminée."
@@ -488,11 +490,11 @@
     "step": {
       "usage": {
         "title": "Usage",
-        "help": "Trois questions sur l’usage de l’instance : chaque réponse règle plusieurs réglages à la fois. Tout peut s’ajuster aux étapes suivantes, ou plus tard depuis l’administration."
+        "help": "Trois questions sur l’usage de QuizDock : chaque réponse règle plusieurs réglages à la fois. Tout peut s’ajuster aux étapes suivantes, ou plus tard depuis l’administration."
       },
       "health": {
         "title": "Santé",
-        "help": "La base de données, Redis, les migrations, les dossiers, les variables critiques. Ce qui échoue ici se corrige dans .env, puis l’instance redémarrée."
+        "help": "La base de données, Redis, les migrations, les dossiers, les variables critiques. Ce qui échoue ici se corrige dans .env, puis QuizDock doit redémarrer."
       },
       "identity": {
         "title": "Identité",
@@ -508,7 +510,7 @@
       },
       "limits": {
         "title": "Limites et rythme",
-        "help": "Les valeurs par défaut conviennent à la plupart des instances : ne modifiez une valeur que si la vôtre diffère."
+        "help": "Les valeurs par défaut conviennent à la plupart des usages : ne modifiez une valeur que si la vôtre diffère."
       },
       "content": {
         "title": "Contenu",
@@ -535,15 +537,15 @@
         "docker": "Docker Desktop, un réseau bridge : le conteneur ne voit pas les adresses de la machine elle-même — indiquez-les dans HOST_LAN_IPS."
       },
       "expired": "Ce test a expiré : relancez-le.",
-      "adoptHelp": "Une fois une adresse atteinte depuis un téléphone, faites-en l’adresse pour rejoindre de l’instance : chaque salon part d’elle (APP_PUBLIC_URL). Un animateur peut encore en choisir une autre pour une partie.",
-      "adoptReadOnly": "L’administration ne peut pas modifier les réglages ici : l’adresse pour rejoindre de l’instance reste celle de l’exploitant (APP_PUBLIC_URL). Un animateur choisit l’adresse de chaque partie dans le salon.",
+      "adoptHelp": "Une fois une adresse atteinte depuis un téléphone, faites-en l’adresse pour rejoindre : chaque salon part d’elle (APP_PUBLIC_URL). Un animateur peut encore en choisir une autre pour une partie.",
+      "adoptReadOnly": "L’administration ne peut pas modifier les réglages ici : l’adresse pour rejoindre reste celle définie sur le serveur (APP_PUBLIC_URL). Un animateur choisit l’adresse de chaque partie dans le salon.",
       "other": "Autre adresse",
       "add": "Ajouter",
-      "current": "L’adresse pour rejoindre de l’instance",
+      "current": "L’adresse pour rejoindre",
       "use": "Utiliser pour les invitations"
     },
     "access": {
-      "firstAdmin": "Mode local : le nom qui administrera l’instance (il se connecte avec). Les modifications depuis le web demandent aussi ADMIN_TOKEN.",
+      "firstAdmin": "Mode local : le nom qui administrera QuizDock (à saisir pour se connecter). Les modifications depuis le web demandent aussi ADMIN_TOKEN.",
       "oidcAdmin": "Avec un fournisseur d’identité, le rôle administrateur vient de lui (ou de `qd user:set-role`)."
     },
     "content": {
@@ -565,7 +567,7 @@
       "not-applicable": "laissé tel quel : seulement avec un fournisseur d’identité (AUTH_MODE=oidc)"
     },
     "internet": {
-      "question": "Cette instance accède-t-elle à Internet ?",
+      "question": "Ce serveur accède-t-il à Internet ?",
       "answers": {
         "connected": {
           "title": "Oui",
@@ -641,7 +643,7 @@
       "question": "Question {{index}} sur {{total}}"
     },
     "instance": {
-      "title": "L’instance",
+      "title": "Vue d’ensemble",
       "accounts": "Comptes",
       "quizzes": "Quiz prêts à jouer",
       "media": "Médias",
@@ -747,7 +749,7 @@
     },
     "version": {
       "title": "Version",
-      "current": "Cette instance : {{version}}",
+      "current": "Version installée : {{version}}",
       "available": "{{version}} disponible depuis le {{date}}",
       "upToDate": "La dernière version stable",
       "dev": "Une version de développement : pas de comparaison",
@@ -806,9 +808,9 @@
       "bearer-unproven": "Un jeton Bearer accepté sur ses seuls claims (dernière fois {{last}}). Faites marquer les jetons d’accès par le fournisseur (RFC 9068) ou donnez à QuizDock un client confidentiel ; cela cesse en 1.0."
     }
   },
-  "demoReadOnly": "Démo publique : l’administration est montrée telle quelle, et rien ne peut y être modifié. Sur votre propre instance, elle est à vous.",
+  "demoReadOnly": "Démo publique : l’administration est montrée telle quelle, et rien ne peut y être modifié. Sur votre propre serveur, elle est à vous.",
   "branding": {
-    "intro": "Qui est l’instance : son nom, sa langue, son logo, où vont les retours. Chaque ligne est une variable d’environnement, modifiée ici comme le fait la page Réglages.",
+    "intro": "Ce que tout le monde voit : le nom, la langue, le logo, où vont les retours. Chaque ligne est une variable d’environnement, modifiée ici comme le fait la page Réglages.",
     "APP_NAME": "Nom de l’application",
     "APP_NAME_hint": "Affiché dans l’en-tête, les titres d’onglet et l’application installée.",
     "APP_LANG": "Langue de l’interface",
@@ -817,7 +819,7 @@
     "APP_LOGO_URL_hint": "Un fichier logo.svg (ou .png…) dans le dossier branding/, ou une adresse https ici.",
     "APP_FEEDBACK_URL": "Où mènent les liens de retour",
     "APP_FEEDBACK_URL_hint": "Les liens « Dites-le-nous » de l’accueil ; none les masque.",
-    "logoDefault": "Celui de QuizDock, tant que l’instance n’a pas le sien.",
+    "logoDefault": "Celui de QuizDock, tant que vous n’avez pas mis le vôtre.",
     "css": "Votre propre CSS",
     "cssHint": "Un branding/override.css est chargé en dernier, pour ce que ces réglages ne couvrent pas."
   },
@@ -854,7 +856,7 @@
       "logo": "Logo en filigrane",
       "picture": "Image"
     },
-    "logoHint": "La forme du logo de l’identité — celui de QuizDock tant que l’instance n’a pas défini le sien — dans la couleur du texte, estompée, centrée.",
+    "logoHint": "La forme du logo de l’identité — celui de QuizDock tant que vous n’avez pas mis le vôtre — dans la couleur du texte, estompée, centrée.",
     "size": "Taille",
     "opacity": "Opacité",
     "accessibility": "Accessibilité",
@@ -899,13 +901,14 @@
     "add": "Ajouter",
     "remove": "Retirer {{url}}",
     "noteOn": "Le serveur lit ces stores, et ne télécharge un quiz que lorsqu’un animateur le prend. Son adresse leur est visible ; aucune donnée d’utilisateur n’est envoyée. Les animateurs le voient au prochain chargement de page.",
-    "noteOff": "Désactivé : l’instance n’envoie aucune requête à un store.",
+    "noteOff": "Désactivé : aucune requête n’est envoyée à un store.",
     "scopeHelp": "Pour le changer ici, mettez ADMIN_WEB_SCOPE=write dans le .env du serveur, puis redémarrez.",
     "confirmTitle": "Changer le store communautaire ?",
     "confirmOn_one": "Le serveur lira désormais ce store.",
     "confirmOn_other": "Le serveur lira désormais ces {{count}} stores.",
     "confirmOn_many": "Le serveur lira désormais ces {{count}} stores.",
-    "confirmOff": "Le serveur ne lira plus aucun store. Les copies déjà prises restent aux animateurs."
+    "confirmOff": "Le serveur ne lira plus aucun store. Les copies déjà prises restent aux animateurs.",
+    "noteLikes": "Un like envoie l’identifiant du quiz et un numéro au hasard, rien d’autre."
   },
   "restore": {
     "title": "Points de restauration",
@@ -961,15 +964,15 @@
     "legendRest": "Reste du disque",
     "legendFree": "{{free}} libres sur {{total}}",
     "upload": "Envoyer un point de restauration",
-    "uploadHint": "Uniquement un point produit par cette instance, si le disque a la place.",
+    "uploadHint": "Uniquement un point téléchargé d’ici, si le disque a la place.",
     "downloadTitle": "Télécharger le point de restauration du {{date}}",
     "sensitive": "Cette archive contient",
     "sensitiveWhat": "toute la base de données : comptes, quiz, résultats.",
     "sensitiveKeep": "Gardez-la là où seuls les administrateurs ont accès.",
-    "downloadWhat": "Une seule archive, construite pendant le téléchargement (environ {{size}}). Le fichier .env n’y est pas ; l’archive est signée par cette instance, la seule à pouvoir la reprendre.",
+    "downloadWhat": "Une seule archive, construite pendant le téléchargement (environ {{size}}). Le fichier .env n’y est pas ; l’archive est signée par ce serveur, le seul à pouvoir la reprendre.",
     "uploadTitle": "Envoyer un point de restauration",
     "uploadWhat": "Une archive téléchargée depuis cette administration redevient un point de restauration.",
-    "uploadOther": "Refusée si elle a été téléchargée depuis une autre instance, ou modifiée depuis.",
+    "uploadOther": "Refusée si elle vient d’un autre serveur, ou si elle a été modifiée depuis.",
     "uploadRoom": "Refusée si le disque manque de place ({{free}} libres actuellement).",
     "uploadRoomUnknown": "Refusée si le disque manque de place.",
     "uploadLarge": "Trop volumineuse pour le navigateur : extrayez-la dans backups/restore-points/ sur le serveur.",

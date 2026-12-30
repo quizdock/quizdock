@@ -1,5 +1,5 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
-import { strToU8, unzipSync, zipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import type { MediaService } from '../../media/media.service';
 import type { PrismaService } from '../../prisma/prisma.service';
 import { BUNDLE_VERSION } from './quiz-bundle.schema';
@@ -55,6 +55,7 @@ function makeMedia() {
       kind: file.mimetype.split('/')[0] as 'image' | 'video' | 'audio',
     })),
     readAsset: jest.fn(),
+    releaseUnused: jest.fn(async () => undefined),
     setAlt: jest.fn(async () => ({})),
     setCredit: jest.fn(async () => ({})),
   };
@@ -412,6 +413,32 @@ describe('QuizPortableService', () => {
       });
       expect(json.quiz).not.toHaveProperty('id');
       expect(json.items[0].media).toBe('media/01ARZ3NDEKTSV4RRFFQ69G5FAV.jpg');
+    });
+
+    it('for a collection, says itself in a README beside; for anyone else, not', async () => {
+      const picture = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
+      prisma.quiz.findMany.mockResolvedValue([
+        {
+          id: 'q',
+          title: 'Paris',
+          description: `By night.\n\n![](/api/v1/media/${picture})`,
+          tags: [],
+        },
+      ]);
+      prisma.step.findMany.mockResolvedValue([]);
+      prisma.quiz.update.mockResolvedValue({ slug: 'paris', revision: 1, updatedAt: new Date() });
+      media.readAsset.mockResolvedValue({
+        buffer: Buffer.from([9]),
+        mime: 'image/jpeg',
+        asset: { kind: 'image', alt: null, peaks: [] },
+      });
+      const files = async (forCollection: boolean) =>
+        unzipSync(new Uint8Array((await service.exportZip('q', OWNER, 'full', forCollection)).zip));
+      expect(Object.keys(await files(false))).not.toContain('README.md');
+      // Its pictures as the folder holds them, for the forge to show.
+      expect(strFromU8((await files(true))['README.md'])).toBe(
+        `# Paris\n\nBy night.\n\n![](media/${picture}.jpg)\n`,
+      );
     });
 
     it('404s on a quiz the caller does not own', async () => {

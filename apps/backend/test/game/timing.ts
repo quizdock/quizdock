@@ -1,6 +1,6 @@
 import type { Socket } from 'socket.io-client';
 import { PrismaService } from '../../src/prisma/prisma.service';
-import { type GameContext, type GameHarness, nextEvent, stateEvent } from '../game-harness';
+import { type GameContext, type GameHarness, nextEvent, settle, stateEvent } from '../game-harness';
 import { seedSlide } from '../step-seed';
 
 /** Time: adjusting the timer, pause, automatic mode, per-question reveal delay, slides. */
@@ -43,7 +43,7 @@ export function timingTests(ctx: GameContext): void {
     const player = connect();
     await player.emitWithAck('player:join', { pin, nickname: 'Ugo' });
 
-    const qStart = new Promise<{ startedAt: number }>((resolve) =>
+    const qStart = new Promise<{ startedAt: number; endsAt: number }>((resolve) =>
       player.on('question:start', (q) => resolve(q as never)),
     );
     host.emit('host:start', { pin });
@@ -60,12 +60,16 @@ export function timingTests(ctx: GameContext): void {
     expect(paused.remainingMs).toBeGreaterThan(0);
     expect(paused.remainingMs).toBeLessThanOrEqual(5000);
 
+    const frozenAt = Date.now();
+    await settle(400);
     const timeP = new Promise<{ endsAt: number }>((resolve) =>
       player.on('question:time', (t) => resolve(t as never)),
     );
+    const heldMs = Date.now() - frozenAt;
     host.emit('host:pause', { pin, paused: false });
     const t = await timeP;
-    expect(t.endsAt).toBeGreaterThan(Date.now()); // chrono relancé dans le futur
+    // The end moves by the time held: the pause took nothing from the players.
+    expect(t.endsAt - q.endsAt).toBeGreaterThanOrEqual(heldMs);
   }, 15_000);
 
   it('mode auto : après le reveal, enchaîne seul (host:next implicite) → podium', async () => {
@@ -204,7 +208,9 @@ export function timingTests(ctx: GameContext): void {
     );
     expect(slides[0].blocks[0]).toMatchObject({ type: 'heading', text: 'Welcome' });
 
-    // Manual mode: nothing advances by itself, the host moves on.
+    // Manual mode: nothing advances by itself (the automatic pace would have), the host moves on.
+    await settle(Number(process.env.GAME_AUTO_ADVANCE_MS) + 200);
+    expect(states).toEqual(['SLIDE_SHOW']);
     host.emit('host:next', { pin });
     const q = await qStart;
     expect(states).toEqual(['SLIDE_SHOW', 'ANSWERING']);

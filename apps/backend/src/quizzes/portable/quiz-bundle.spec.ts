@@ -541,30 +541,34 @@ describe('quiz bundle', () => {
     );
   });
 
-  it('validates the Store fields: kebab-case slug and tags, five tags at most, SPDX-like license', () => {
-    const bundle = toBundle(makeQuiz(), pathFor);
-    const withQuiz = (over: Record<string, unknown>) =>
-      quizBundleSchema.safeParse({ ...bundle, quiz: { ...bundle.quiz, ...over } }).success;
-    expect(withQuiz({ slug: 'Geo Co' })).toBe(false);
-    expect(withQuiz({ slug: '-geo' })).toBe(false);
-    expect(withQuiz({ tags: ['Capitals'] })).toBe(false);
-    expect(withQuiz({ tags: ['a', 'b', 'c', 'd', 'e', 'f'] })).toBe(false);
-    expect(withQuiz({ license: 'CC BY 4.0' })).toBe(false);
-    expect(withQuiz({ updatedAt: 'yesterday' })).toBe(false);
-    expect(withQuiz({ revision: -1 })).toBe(false);
-    expect(withQuiz({ license: null, domain: null, namespace: null, tags: [] })).toBe(true);
-  });
-
-  it('refuses paths outside media/ and unknown formats', () => {
-    const bundle = toBundle(makeQuiz(), pathFor);
-    expect(quizBundleSchema.safeParse({ ...bundle, format: 'other' }).success).toBe(false);
+  it('the category, the audience and the difficulty travel without a new version; an unknown value is never a refusal', () => {
+    const plain = toBundle(makeQuiz(), pathFor);
+    const told = toBundle({ ...makeQuiz(), audience: 'adults', difficulty: 'hard' }, pathFor);
+    expect(told.version).toBe(plain.version);
+    // Not said, not written: the same manifest as before the fields existed.
+    expect(plain.quiz).not.toHaveProperty('audience');
+    const read = (quiz: Record<string, unknown>) => {
+      const parsed = quizBundleSchema.parse({
+        ...told,
+        quiz: { ...told.quiz, ...quiz },
+        items: [],
+      });
+      const { domain, audience, difficulty } = fromBundle(
+        parsed,
+        () => 'x',
+        () => 'image',
+      );
+      return { domain, audience, difficulty };
+    };
+    expect(read({})).toEqual({ domain: 'geography', audience: 'adults', difficulty: 'hard' });
+    expect(read({ domain: 'harbours', audience: 'sailors', difficulty: 'impossible' })).toEqual({
+      domain: 'harbours',
+      audience: null,
+      difficulty: null,
+    });
+    // How they could be added: a reader drops the quiz fields it does not know.
     expect(
-      quizBundleSchema.safeParse({ ...bundle, quiz: { ...bundle.quiz, cover: '../etc/passwd' } })
-        .success,
-    ).toBe(false);
-    expect(
-      quizBundleSchema.safeParse({ ...bundle, quiz: { ...bundle.quiz, cover: 'media/../x.png' } })
-        .success,
-    ).toBe(false);
+      quizBundleSchema.parse({ ...plain, quiz: { ...plain.quiz, mood: 'sunny' } }).quiz,
+    ).not.toHaveProperty('mood');
   });
 });

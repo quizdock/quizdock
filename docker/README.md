@@ -77,12 +77,13 @@ The variables most instances set:
 | Variable | Default | What it does |
 |---|---|---|
 | `APP_NAME` | `QuizDock` | The name in the header, the tab title and share texts. |
-| `APP_LANG` | `en` | The instance's interface language, by default (anyone may pick theirs, kept in their account or on their device; the big screen speaks the quiz's or the lobby's, a player's phone too unless they picked theirs): `en`, `fr`, `es`, `zh`, `zh-TW`, `tr`, `de`, `hi`, `it`, `ja`, `pl`, `ru`, `pt-PT`, `pt-BR`, `cs`. |
+| `APP_LANG` | `en` | The instance's interface language, by default (anyone may pick theirs, kept in their account or on their device; the big screen speaks the quiz's or the lobby's, a player's phone too unless they picked theirs): `en`, `fr`, `es`, `zh`, `zh-TW`, `tr`, `de`, `hi`, `it`, `ja`, `pl`, `ru`, `pt-PT`, `pt-BR`, `cs`, `sv`. |
 | `AUTH_MODE` | `none` | `none`: local mode, no identity provider, one host seat. `oidc`: sign-in with your provider. |
 | `APP_PUBLIC_URL` | — | The public address, offered first as the invitation address (QR code, join link). |
 | `ALLOW_ANONYMOUS_PARTICIPANTS` | `false` | OIDC mode only: lets hosts open a game to a PIN and a nickname. |
 | `LOBBY_LISTING` | `unlisted` (`listed` in `:standalone`) | `listed`: the home page lists the open lobbies, joined in one click; each host can take theirs off the list. |
 | `SOLO_LISTING` | `listed` | The home page lists the quizzes their hosts offer to play alone, for any visitor allowed to join a lobby; each host chooses, quiz by quiz. `unlisted`: none is listed. |
+| `SOLO_SAMPLES` | `listed` | The shipped sample quizzes are among them, on a new installation. `unlisted`: only the hosts' own. |
 | `MEDIA_LIBRARY_LINKS` | seven free libraries | The free media libraries the editor links to; `none` hides them. |
 | `UPDATE_CHECK` | `true` | Asks GitHub, at most once a day, whether a newer release is out; `false` turns it off. |
 

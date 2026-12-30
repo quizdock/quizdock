@@ -4,9 +4,9 @@
     "login_failed": "La connexion n’a pas pu aboutir. Réessayez.",
     "cross_origin": "Cette requête ne vient pas d’une page de l’application.",
     "host_required": "Rôle animateur requis.",
-    "host_only": "Action réservée aux animateurs : un administrateur gère l’instance, il ne présente pas.",
+    "host_only": "Action réservée aux animateurs : un administrateur gère, il ne présente pas.",
     "admin_required": "Rôle administrateur requis.",
-    "oidc_disabled": "La connexion par un fournisseur d’identité n’est pas activée sur cette instance."
+    "oidc_disabled": "La connexion par un fournisseur d’identité n’est pas activée ici."
   },
   "host": {
     "auth_required": "Authentification animateur requise.",
@@ -16,14 +16,15 @@
     "not_found": "Quiz introuvable.",
     "not_ready": "Le quiz doit être « prêt » pour être joué (RG-02).",
     "empty": "Le quiz ne comporte aucune question.",
-    "requires_question": "Un quiz doit comporter au moins une question pour passer à « prêt » (RG-02).",
+    "requires_question": "Ajoutez au moins une question avant de marquer le quiz comme prêt.",
     "transition_forbidden": "Transition d’état interdite : {{from}} → {{target}}.",
     "in_use": "Ce quiz est en cours dans un salon : fermez d’abord le salon.",
     "item_not_in_quiz": "Cet élément n’appartient plus à ce quiz : rechargez la page.",
     "reorder_incomplete": "L’ordre envoyé ne contient pas tous les éléments : rechargez la page et réessayez.",
-    "incomplete_one": "1 étape est inachevée : complétez-la pour publier le quiz.",
-    "incomplete_many": "{{count}} étapes sont inachevées : complétez-les pour publier le quiz.",
-    "incomplete_other": "{{count}} étapes sont inachevées : complétez-les pour publier le quiz."
+    "incomplete_one": "{{count}} étape est inachevée : complétez-la avant de marquer le quiz comme prêt.",
+    "incomplete_many": "{{count}} étapes sont inachevées : complétez-les avant de marquer le quiz comme prêt.",
+    "incomplete_other": "{{count}} étapes sont inachevées : complétez-les avant de marquer le quiz comme prêt.",
+    "too_many_tags": "{{max}} tags au maximum."
   },
   "session": {
     "not_found": "Salon introuvable ou fermé.",
@@ -65,10 +66,10 @@
     "file_too_large": "Fichier trop volumineux (maximum {{maxMb}} Mo pour ce type de média).",
     "image_too_large": "Cette image est trop grande (au plus {{maxMp}} mégapixels).",
     "not_found": "Média introuvable.",
-    "demo_disabled": "L'envoi de médias est désactivé sur l'instance de démo.",
+    "demo_disabled": "L’envoi de médias est désactivé sur la démo.",
     "video_with_audio": "Une vidéo a déjà son propre audio : retirez la piste audio ou la vidéo.",
     "wrong_kind": "Ce média n’est pas du type attendu à cet emplacement.",
-    "embeds_disabled": "Les vidéos YouTube et Vimeo sont désactivées sur cette instance.",
+    "embeds_disabled": "Les vidéos YouTube et Vimeo sont désactivées ici.",
     "invalid": "Médias de la question invalides.",
     "quicktime": "Les fichiers QuickTime (.mov) ne sont pas acceptés. Exportez la vidéo en MP4 (H.264), par exemple avec HandBrake (handbrake.fr).",
     "unsupported_video_codec": "Codec vidéo non pris en charge ({{codec}}). Seul le H.264 est lu partout. Une vidéo filmée sur iPhone est souvent en HEVC : convertissez-la en MP4 H.264, par exemple avec HandBrake (handbrake.fr), ou réglez l’appareil photo sur « Le plus compatible ».",
@@ -118,7 +119,7 @@
       "no_visual": "Un choix d’images n’a ni image ni vidéo propre : ses réponses sont les images.",
       "picture_required": "Choisissez une image pour cette réponse."
     },
-    "incomplete_in_ready_quiz": "Ce quiz est publié : repassez-le en brouillon pour enregistrer une question inachevée.",
+    "incomplete_in_ready_quiz": "Ce quiz est prêt : repassez-le en brouillon pour enregistrer une question inachevée.",
     "multi_select": {
       "not_allowed": "Plusieurs bonnes images ne concernent qu’un choix d’images."
     },
@@ -182,28 +183,40 @@
     "too_many_attempts": "Trop de phrases secrètes incorrectes : réessayez dans 15 minutes."
   },
   "store": {
-    "demo_disabled": "Les quiz ne peuvent pas être proposés au store sur une instance de démonstration.",
-    "not_ready": "Seul un quiz « prêt » peut être proposé au store.",
-    "license_required": "Choisissez une licence avant de le proposer au store : un quiz y est fait pour être réutilisé, ses conditions voyagent avec lui.",
+    "demo_disabled": "Les quiz ne peuvent pas être publiés sur le store d’une démo.",
+    "not_ready": "Seul un quiz « prêt » peut être publié sur le store.",
+    "license_required": "Choisissez une licence avant de publier sur le store : un quiz y est fait pour être réutilisé, ses conditions voyagent avec lui.",
     "entry_not_found": "Ce quiz n’est plus dans le store.",
     "not_yours": "Seul son auteur, ou un administrateur, peut retirer un quiz du store.",
     "invalid_id": "Identifiant de quiz du store invalide.",
-    "index_unreadable": "L’index du store est illisible ; prévenez votre administrateur."
+    "index_unreadable": "L’index du store est illisible ; prévenez votre administrateur.",
+    "details_required": "Choisissez la catégorie, le public et la difficulté avant de publier sur le store.",
+    "copy_changed": "Vous avez modifié ce quiz : la nouvelle version ne prend pas sa place.",
+    "no_newer": "Le store n’a pas de version plus récente de ce quiz pour le moment.",
+    "selection_not_found": "Cette sélection n’est plus dans le store.",
+    "selection_empty": "Aucun de ses quiz n’a pu être installé.",
+    "selection_changed": "Vous avez modifié cette sélection : la nouvelle version ne prend pas sa place."
   },
   "publication": {
     "slug_invalid": "Le nom court ne peut contenir que des minuscules, des chiffres et des tirets.",
-    "not_ready": "Seul un quiz prêt peut être exporté pour publication.",
-    "license": "Choisissez une licence (CC0, CC BY ou CC BY-SA) avant d’exporter pour publication.",
+    "not_ready": "Seul un quiz « prêt » peut être publié sur le store.",
+    "license": "Choisissez une licence (CC0, CC BY ou CC BY-SA) avant de publier sur le store.",
     "language": "La langue du quiz n’est pas valide.",
-    "tags": "Ajoutez au moins un tag avant d’exporter pour publication.",
-    "too_large": "Le quiz est trop volumineux pour le store communautaire."
+    "too_large": "Le quiz est trop volumineux pour le store communautaire.",
+    "domain": "Choisissez une catégorie avant de publier sur le store.",
+    "audience": "Dites à qui s’adresse le quiz avant de le publier sur le store.",
+    "difficulty": "Dites si le quiz est facile ou difficile avant de le publier sur le store.",
+    "quiz_unpublished": "L’un de ses quiz n’est pas encore dans le store : publiez-le, ou retirez-le de la sélection.",
+    "selection_empty": "Mettez un quiz dans la sélection avant de la publier.",
+    "preview": "Cette image ne peut pas accompagner la sélection : choisissez-en une autre.",
+    "quiz_theirs": "L’un de ses quiz est à un autre animateur : c’est à lui de le publier, ou retirez-le de la sélection."
   },
   "slide": {
     "two_sounds": "Une slide joue un seul audio à la fois : coupez le son de sa vidéo ou retirez son audio.",
     "background_conflict": "Un fond est une image ou un dégradé, pas les deux.",
     "empty": "La slide n’affiche rien : ajoutez un titre, un texte, une image, un fond ou une vidéo.",
     "not_found": "Cette slide n’existe plus : elle a été supprimée entre-temps.",
-    "incomplete_in_ready_quiz": "Ce quiz est publié : repassez-le en brouillon pour enregistrer une slide qui ne montre rien.",
+    "incomplete_in_ready_quiz": "Ce quiz est prêt : repassez-le en brouillon pour enregistrer une slide qui ne montre rien.",
     "two_visuals": "Une slide montre une image ou une vidéo, pas les deux.",
     "layout_unknown": "Cette mise en page de slide n’existe pas.",
     "layout_with_blocks": "Une slide avec une mise en page ne peut pas avoir aussi ses propres blocs.",
@@ -226,12 +239,16 @@
   "community": {
     "disabled": "Le store communautaire est désactivé.",
     "download_failed": "Le quiz n’a pas pu être téléchargé ou vérifié.",
-    "busy": "Le store communautaire est occupé. Réessayez dans un instant."
+    "busy": "Le store communautaire est occupé. Réessayez dans un instant.",
+    "like_failed": "Le like n’a pas été envoyé : le compteur du store ne répond pas.",
+    "likes_limit": "Trop de likes depuis ici aujourd’hui. Réessayez demain.",
+    "like_unknown": "Ce quiz ne peut pas recevoir de like.",
+    "like_demo": "La démo ne prend pas de likes : son compte est celui de tout le monde."
   },
   "admin": {
     "unknown_operation": "Opération d’administration inconnue.",
     "forbidden": "Rôle administrateur requis.",
-    "scope_read": "L’administration web est en lecture seule sur cette instance (ADMIN_WEB_SCOPE=read).",
+    "scope_read": "L’administration web est en lecture seule (ADMIN_WEB_SCOPE=read).",
     "local_mode_token": "Mode local : fournissez le jeton d’administration (ADMIN_TOKEN) pour modifier quoi que ce soit.",
     "locked": "Verrouillé par ADMIN_LOCK : {{keys}}.",
     "critical": "Un réglage critique ne se modifie jamais depuis le web.",
@@ -257,7 +274,7 @@
     "not_found": "Thème introuvable.",
     "not_owner": "Seuls son propriétaire ou un administrateur peuvent modifier ce thème.",
     "in_use": "Ce thème est encore utilisé par des quiz ({{count}}) : donnez-leur d’abord un autre thème.",
-    "is_default": "C’est le thème par défaut de l’instance : choisissez d’abord un autre thème par défaut.",
+    "is_default": "C’est le thème par défaut : choisissez-en d’abord un autre.",
     "invalid_media": "Un fichier de ce thème manque ou n’est pas du type attendu à sa place.",
     "ref_one_of": "Choisissez un thème livré ou un thème de la bibliothèque, pas les deux.",
     "icon_invalid": "Ce fichier n’est pas une icône SVG lisible.",
@@ -266,7 +283,7 @@
     "icon_too_large": "Icône trop volumineuse ({{maxKb}} Ko au plus).",
     "font_invalid": "Ce fichier n’est pas une police WOFF2 complète.",
     "font_too_large": "Police trop volumineuse ({{maxMb}} Mo au plus).",
-    "unknown": "Cette instance ne connaît pas le thème du bundle : le quiz prend le thème par défaut.",
+    "unknown": "Le thème de ce quiz n’existe pas ici : le quiz prend le thème par défaut.",
     "fallback": "Un fichier du thème du bundle n’a pas pu être utilisé : le quiz prend le thème dont il dérive.",
     "unknown_icon": "Cette icône ne fait pas partie de la banque d’icônes.",
     "unknown_picture": "Cette image ne fait pas partie de celles livrées avec QuizDock."
@@ -296,7 +313,7 @@
     "exists": "Un point de restauration de ce nom est déjà sur le serveur.",
     "no_room": "Le disque n’a pas la place pour ce point de restauration.",
     "archive_invalid": "Ce fichier n’est pas un point de restauration écrit par QuizDock.",
-    "not_ours": "Ce point de restauration n’a pas été téléchargé depuis cette instance, ou a été modifié depuis : sur un serveur réinstallé, passez par `./quizdock restore` dans le terminal.",
+    "not_ours": "Ce point de restauration n’a pas été téléchargé d’ici, ou a été modifié depuis : sur un serveur réinstallé, passez par `./quizdock restore` dans le terminal.",
     "too_large": "Trop volumineux pour le navigateur ({{maxMb}} Mo au plus) : extrayez-le dans backups/restore-points/ sur le serveur.",
     "link_expired": "Ce lien de téléchargement a expiré : redemandez le téléchargement."
   },

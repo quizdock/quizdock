@@ -30,7 +30,7 @@
   "running_other": "{{count}} salons ouverts",
   "seatTaken": "Le siège d’animateur est occupé par quelqu’un d’autre : vous ne pouvez rejoindre des salons qu’en tant que participant.",
   "seatBackToLogin": "Retour à la connexion",
-  "allSessions": "Tous les salons de l’instance",
+  "allSessions": "Tous les salons",
   "hostedBy": "animée par {{name}}",
   "search": "Rechercher un quiz",
   "filterStatus": "Statut",
@@ -260,12 +260,13 @@
   "statusCount_one": "{{count}} statut",
   "statusCount_many": "{{count}} statuts",
   "statusCount_other": "{{count}} statuts",
-  "publishToPresent": "Publier pour présenter",
   "quizActions": "Actions pour « {{title}} »",
   "results": "Résultats",
   "newQuizBlank": "Quiz vierge",
   "newQuizFromTemplate": "Depuis le store…",
   "newQuizImport": "Importer un fichier…",
   "duration": "≈ {{n}} min",
-  "durationHint": "Durée estimée en mode auto"
+  "durationHint": "Durée estimée en mode auto",
+  "markReady": "Marquer comme prêt",
+  "resultsNotKept": "résultats non gardés"
 }

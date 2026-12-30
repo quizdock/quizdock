@@ -1,6 +1,11 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createSession } from '../game/game-client';
 import { mockApi, renderApp, setMarkdownField } from '../test/harness';
+import { shown } from '../test/shown';
+
+const MARK_READY = () => shown('dashboard:markReady');
+const PRESENT = () => shown('editor:broadcast.present');
 
 vi.mock('../game/game-client', () => ({
   createSession: vi.fn().mockResolvedValue({ pin: '482913' }),
@@ -67,13 +72,13 @@ const detail = (over: Record<string, unknown> = {}) => ({
 
 /** Opens the header's ⋯ Plus menu and picks one of its lines. */
 async function more(item: string) {
-  fireEvent.click(await screen.findByRole('button', { name: 'Plus' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'More' }));
   fireEvent.click(await screen.findByRole('button', { name: item }));
 }
 
 /** Opens a step's ⋯ in the list and picks one of its lines. */
 async function stepMenu(step: string, item: string) {
-  const trigger = await screen.findByRole('button', { name: `Actions pour « ${step} »` });
+  const trigger = await screen.findByRole('button', { name: `Actions for “${step}”` });
   fireEvent.click(trigger);
   // The menu opens next to its trigger, in a portal appended to the page: the last match.
   fireEvent.click(screen.getAllByRole('button', { name: item }).at(-1)!);
@@ -82,13 +87,21 @@ async function stepMenu(step: string, item: string) {
 /** Opens a group of the quiz's settings: each lives in its own modal. */
 const openSetting = async (name: RegExp) =>
   fireEvent.click(await screen.findByRole('button', { name }));
-const FEEDBACK = /^Avis des participants/;
-const SHARING = /^Partage/;
-const LANGUAGE = /^Langue/;
+const FEEDBACK = /^Participant feedback/;
+const SHARING = /^Sharing/;
+const LANGUAGE = /^Language/;
 
 /** A step's row in the list (its ⋯ carries a label, the row does not). */
 const stepRow = (name: RegExp) =>
   screen.getAllByRole('button', { name }).find((b) => !b.hasAttribute('aria-label'))!;
+
+/** Types in the language field, then picks the first language found. */
+const pickLanguage = async (text: string) => {
+  fireEvent.change(await screen.findByRole('combobox', { name: 'Language' }), {
+    target: { value: text },
+  });
+  fireEvent.click(within(screen.getByRole('listbox')).getAllByRole('option')[0]);
+};
 
 describe('EditorPage', () => {
   const q = (id: string, prompt: string, orderIndex: number) => ({
@@ -107,23 +120,29 @@ describe('EditorPage', () => {
   });
   beforeEach(() => localStorage.setItem('live.localUser', 'Marc'));
   afterEach(() => {
+    vi.useRealTimers();
     localStorage.clear();
     vi.unstubAllGlobals();
   });
 
-  it('affiche le quiz, ses métadonnées et ses questions', async () => {
-    mockApi([{ method: 'GET', path: '/quizzes/q1', body: detail() }]);
+  it('shows the quiz, its settings at a glance, and its questions', async () => {
+    mockApi([
+      {
+        method: 'GET',
+        path: '/quizzes/q1',
+        body: detail({ language: 'de', license: 'CC0-1.0', tags: ['geo'] }),
+      },
+    ]);
     renderApp('/quizzes/q1');
 
-    // The page loads on demand: a busy run takes longer than findBy's default second.
-    expect(await screen.findByDisplayValue('Mon quiz', {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(await screen.findByDisplayValue('Mon quiz')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: LANGUAGE })).toHaveTextContent('German');
+    expect(screen.getByRole('button', { name: SHARING })).toHaveTextContent('CC0 · 1 tag');
     // Listed in the sequence and opened in the editing pane (first item is auto-selected).
     expect(screen.getAllByText('Capitale de la France ?').length).toBeGreaterThanOrEqual(1);
   });
 
-  it('affiche les avis des joueurs (moyenne + commentaires) côté propriétaire', async () => {
-    // Le handler feedback est listé AVANT /quizzes/q1 (le matcher `includes` prend
-    // le premier qui correspond, et l'URL feedback contient aussi « /quizzes/q1 »).
+  it('gives its owner the average of the reviews, and the way to them', async () => {
     mockApi([
       {
         method: 'GET',
@@ -132,9 +151,7 @@ describe('EditorPage', () => {
           count: 2,
           average: 4.5,
           distribution: [0, 0, 0, 1, 1],
-          items: [
-            { id: 'f1', rating: 5, comment: 'Génial', nickname: 'Zoé', createdAt: '2026-01-02' },
-          ],
+          items: [],
           page: 1,
           pageSize: 1,
           total: 2,
@@ -144,12 +161,10 @@ describe('EditorPage', () => {
     ]);
     renderApp('/quizzes/q1');
 
-    // Plus de tiroir « Réglages » : le résumé des avis est à même la page, son détail
-    // dans sa modale.
     expect(await screen.findByRole('button', { name: /4\.5 ★/ })).toBeInTheDocument();
     await openSetting(FEEDBACK);
     expect(await screen.findByText('4.5')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Voir les 2 avis/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /See all 2 reviews/ })).toHaveAttribute(
       'href',
       '/quizzes/q1/reviews',
     );
@@ -179,99 +194,13 @@ describe('EditorPage', () => {
       .spyOn(HTMLAnchorElement.prototype, 'click')
       .mockImplementation(() => undefined);
     renderApp('/quizzes/q1');
-    await more('Exporter');
+    await more('Export');
     await waitFor(() => expect(click).toHaveBeenCalled());
-    expect(screen.queryByText(/Impossible d’exporter/)).toBeNull();
+    expect(screen.queryByText(/Could not export/)).toBeNull();
     const anchor = click.mock.instances[0] as unknown as HTMLAnchorElement;
     expect(anchor.download).toBe('histoire.quizdock.zip');
     expect(exportHeaders?.['X-Local-User']).toBeDefined();
     click.mockRestore();
-  });
-
-  describe('export for publication (#21)', () => {
-    const report = (over: Record<string, unknown> = {}) => ({
-      slug: 'histoire',
-      slugSet: true,
-      language: 'fr',
-      license: 'CC-BY-4.0',
-      tags: ['histoire'],
-      estimatedBytes: 3 * 1024 * 1024,
-      maxBytes: 20 * 1024 * 1024,
-      issues: [],
-      heaviest: [],
-      uncredited: [],
-      ...over,
-    });
-
-    it('lists what blocks and keeps the download disabled', async () => {
-      mockApi([
-        {
-          method: 'GET',
-          path: '/quizzes/q1/publication',
-          body: report({
-            license: null,
-            tags: [],
-            issues: [
-              { code: 'not_ready', level: 'block' },
-              { code: 'license', level: 'block' },
-              { code: 'tags', level: 'block' },
-              { code: 'credit_missing', level: 'warn', count: 1 },
-            ],
-            uncredited: [{ id: 'm1', kind: 'image', name: 'carte.webp', sizeBytes: 10 }],
-          }),
-        },
-        { method: 'GET', path: '/quizzes/q1', body: detail() },
-      ]);
-      renderApp('/quizzes/q1');
-      await more('Exporter pour publication');
-      const dialog = within((await screen.findByText('Nom court')).closest('dialog')!);
-      expect(dialog.getByText('Le quiz n’est pas prêt')).toBeInTheDocument();
-      expect(dialog.getByText('Aucune licence')).toBeInTheDocument();
-      expect(dialog.getByText('Aucun tag')).toBeInTheDocument();
-      expect(dialog.getByText('1 média sans crédit')).toBeInTheDocument();
-      expect(dialog.getByText('carte.webp')).toBeInTheDocument();
-      expect(dialog.getByRole('button', { name: 'Télécharger' })).toBeDisabled();
-    });
-
-    it('downloads under the confirmed slug, warning when it changes', async () => {
-      const fetchMock = mockApi([
-        { method: 'GET', path: '/quizzes/q1/publication', body: report() },
-        { method: 'GET', path: '/quizzes/q1', body: detail() },
-      ]);
-      const json = fetchMock.getMockImplementation() as (
-        u: string,
-        o?: RequestInit,
-      ) => Promise<Response>;
-      let body: unknown;
-      fetchMock.mockImplementation(async (url: string, opts?: RequestInit) => {
-        if (!String(url).includes('/publication/export')) return json(url, opts);
-        body = JSON.parse(String(opts?.body));
-        return new Response(new Blob(['PK']), {
-          status: 200,
-          headers: {
-            'content-disposition': 'attachment; filename="histoire-de-france.quizdock.zip"',
-          },
-        });
-      });
-      Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:x'), revokeObjectURL: vi.fn() });
-      const click = vi
-        .spyOn(HTMLAnchorElement.prototype, 'click')
-        .mockImplementation(() => undefined);
-      renderApp('/quizzes/q1');
-      await more('Exporter pour publication');
-      const input = await screen.findByLabelText('Nom court');
-      expect(input).toHaveValue('histoire');
-      fireEvent.change(input, { target: { value: 'Histoire de France' } });
-      fireEvent.blur(input);
-      expect(input).toHaveValue('histoire-de-france');
-      expect(within(input.closest('dialog')!).getByRole('status')).toHaveTextContent(
-        '« histoire »',
-      );
-      fireEvent.click(screen.getByRole('button', { name: 'Télécharger' }));
-      await waitFor(() => expect(click).toHaveBeenCalled());
-      expect(body).toEqual({ slug: 'histoire-de-france' });
-      click.mockRestore();
-    });
   });
 
   it('publie le quiz (PATCH status) au clic', async () => {
@@ -281,13 +210,61 @@ describe('EditorPage', () => {
     ]);
     renderApp('/quizzes/q1');
 
-    fireEvent.click(await screen.findByText('Publier (prêt)'));
+    fireEvent.click(await screen.findByText(MARK_READY()));
     await waitFor(() => {
       const patched = fetchMock.mock.calls.some(
         ([url, opts]) => String(url).includes('/quizzes/q1/status') && opts?.method === 'PATCH',
       );
       expect(patched).toBe(true);
     });
+  });
+
+  it('has one main action, what the status calls for next: never Present waiting on a draft', async () => {
+    // Held: the clicks are as close or as far apart as said below, however slow the page.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.mocked(createSession).mockClear();
+    const read = { method: 'GET', path: '/quizzes/q1', body: detail() };
+    mockApi([
+      read,
+      {
+        method: 'PATCH',
+        path: '/quizzes/q1/status',
+        // Answered once published: from then on, the quiz reads as ready.
+        get body() {
+          read.body = detail({ status: 'ready' });
+          return read.body;
+        },
+      },
+    ]);
+    const { router } = renderApp('/quizzes/q1');
+    const publish = await screen.findByRole('button', { name: MARK_READY() });
+    expect(screen.queryByRole('button', { name: PRESENT() })).toBeNull();
+
+    fireEvent.click(publish);
+    const present = await screen.findByRole('button', { name: PRESENT() });
+    expect(present).toBeEnabled();
+    expect(screen.queryByRole('button', { name: MARK_READY() })).toBeNull();
+    // The end of a double click on Publish opens no lobby; a click made after it does.
+    fireEvent.click(present);
+    expect(createSession).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1000);
+    fireEvent.click(present);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/session/482913/console'));
+    expect(createSession).toHaveBeenCalledTimes(1);
+  });
+
+  it('an archived quiz is restored from the same place', async () => {
+    const fetchMock = mockApi([
+      { method: 'GET', path: '/quizzes/q1', body: detail({ status: 'archived' }) },
+      { method: 'PATCH', path: '/quizzes/q1/status', body: detail() },
+    ]);
+    renderApp('/quizzes/q1');
+    fireEvent.click(await screen.findByRole('button', { name: shown('editor:broadcast.restore') }));
+    await waitFor(() => {
+      const call = fetchMock.mock.calls.find(([url]) => String(url).includes('/q1/status'));
+      expect(String(call?.[1]?.body)).toContain('draft');
+    });
+    expect(screen.queryByRole('button', { name: PRESENT() })).toBeNull();
   });
 
   it('publishing an unfinished quiz lists what is missing, each step one click away', async () => {
@@ -303,17 +280,19 @@ describe('EditorPage', () => {
     ]);
     renderApp('/quizzes/q1');
 
-    fireEvent.click(await screen.findByText('Publier (prêt)'));
+    fireEvent.click(await screen.findByText(MARK_READY()));
     const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByText('1 étape à finir avant de publier')).toBeInTheDocument();
-    expect(within(dialog).getByText('Ajoutez au moins 2 réponses.')).toBeInTheDocument();
-    expect(within(dialog).getByText('Cochez la bonne réponse.')).toBeInTheDocument();
+    expect(
+      within(dialog).getByText('1 step to finish before the quiz is ready'),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText('Add at least 2 answers.')).toBeInTheDocument();
+    expect(within(dialog).getByText('Tick the right answer.')).toBeInTheDocument();
     // Nothing was sent: the list says what to do first.
     expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/status'))).toBe(false);
     // The unfinished step says so in the list too.
-    expect(screen.getAllByText(/Inachevée/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Unfinished/).length).toBeGreaterThan(0);
 
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Ouvrir' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Open' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
@@ -325,8 +304,10 @@ describe('EditorPage', () => {
         body: detail({ questions: [{ ...q('a', 'Première', 0), options: [] }] }),
       },
     ]);
-    const { router } = renderApp('/quizzes/q1?publish=true');
-    expect(await screen.findByText('1 étape à finir avant de publier')).toBeInTheDocument();
+    const { router } = renderApp('/quizzes/q1?ready=true');
+    expect(
+      await screen.findByText('1 step to finish before the quiz is ready'),
+    ).toBeInTheDocument();
     // Done once: the address is clean again.
     await waitFor(() => expect(router.state.location.search).toEqual({}));
   });
@@ -348,34 +329,51 @@ describe('EditorPage', () => {
     });
     await waitFor(() => expect(patches()).toContainEqual({ license: 'CC-BY-4.0' }));
 
-    const input = screen.getByPlaceholderText('Ajouter un tag…');
+    const input = screen.getByPlaceholderText('Add a tag…');
     fireEvent.change(input, { target: { value: 'Pop Culture ' } });
     fireEvent.keyDown(input, { key: 'Enter' });
     await waitFor(() => expect(patches()).toContainEqual({ tags: ['histoire', 'pop-culture'] }));
 
-    fireEvent.click(screen.getByLabelText('Retirer le tag histoire'));
+    fireEvent.click(screen.getByLabelText('Remove tag histoire'));
     await waitFor(() => expect(patches()).toContainEqual({ tags: [] }));
   });
 
-  it('sets the language of the quiz, offered by name with the instance language first (#83)', async () => {
+  it('sets the language of the quiz: any, by its own name or its code (#83)', async () => {
     const fetchMock = mockApi([
-      { method: 'GET', path: '/quizzes/q1', body: detail({ language: 'fr' }) },
+      { method: 'GET', path: '/quizzes/q1', body: detail({ language: 'br' }) },
       { method: 'PUT', path: '/quizzes/q1', body: detail() },
+      { method: 'GET', path: '/quizzes', body: [detail({ language: 'oc' })] },
     ]);
     renderApp('/quizzes/q1');
     await openSetting(LANGUAGE);
-    const select = await screen.findByLabelText('Langue', { selector: 'select' });
-    const options = within(select).getAllByRole('option');
-    // Tests pin the UI to French: French is the instance's language, listed first.
-    expect(options[0]).toHaveTextContent('français');
-    expect(options.map((o) => (o as HTMLOptionElement).value)).toContain('zh-TW');
-
-    fireEvent.change(select, { target: { value: 'de' } });
+    const field = await screen.findByRole('combobox', { name: 'Language' });
+    expect(field).toHaveValue('Brezhoneg');
+    // The interface does not speak it: what stays in another language is said.
+    expect(screen.getByText(/does not speak this language \(Breton\)/)).toBeInTheDocument();
+    fireEvent.focus(field);
+    const shownLanguages = () => within(screen.getByRole('listbox')).getAllByRole('option');
+    // Several and none, the quiz's, the host's, those of their quizzes, then every other.
+    await waitFor(() =>
+      expect(
+        shownLanguages()
+          .slice(0, 5)
+          .map((o) => o.textContent),
+      ).toEqual(['Multilingual', 'Not specified', 'BrezhonegBreton', 'English', 'Occitan']),
+    );
+    const type = (text: string) => {
+      fireEvent.change(field, { target: { value: text } });
+      return shownLanguages().map((o) => o.textContent);
+    };
+    expect(type('한국')).toEqual(['한국어Korean']);
+    expect(type('korean')).toEqual(['한국어Korean']);
+    // One it does not list, by its code.
+    expect(type('tlh')).toHaveLength(1);
+    fireEvent.click(shownLanguages()[0]);
     await waitFor(() => {
       const bodies = fetchMock.mock.calls
         .filter(([url, opts]) => String(url).endsWith('/quizzes/q1') && opts?.method === 'PUT')
         .map(([, opts]) => JSON.parse(String(opts?.body)) as Record<string, unknown>);
-      expect(bodies).toContainEqual({ language: 'de' });
+      expect(bodies).toContainEqual({ language: 'tlh' });
     });
   });
 
@@ -393,9 +391,7 @@ describe('EditorPage', () => {
     fireEvent.change(title, { target: { value: 'Mon quiz révisé' } });
     // The language is changed on its own, then the title is saved.
     await openSetting(LANGUAGE);
-    fireEvent.change(screen.getByLabelText('Langue', { selector: 'select' }), {
-      target: { value: 'de' },
-    });
+    await pickLanguage('Deutsch');
     await waitFor(() => expect(puts()).toContainEqual({ language: 'de' }));
     // Leaving the field saves it.
     fireEvent.blur(title);
@@ -417,14 +413,13 @@ describe('EditorPage', () => {
         },
       ]);
       renderApp('/quizzes/q1');
-      expect(
-        await screen.findByText(/Quiz de Alice : vous pouvez le consulter/),
-      ).toBeInTheDocument();
+      expect(await screen.findByText(/Alice's quiz: you can read it/)).toBeInTheDocument();
       // Each step as it shows: its label, and the question on its stage.
       expect(screen.getAllByText('Capitale de la France ?').length).toBeGreaterThan(0);
-      expect(screen.queryByRole('button', { name: 'Exporter' })).toBeNull();
-      expect(screen.queryByText('Publier (prêt)')).toBeNull();
-      expect(screen.queryByLabelText('Licence')).toBeNull();
+      expect(screen.queryByText(MARK_READY())).toBeNull();
+      // Neither the ⋯ menu nor the settings line, where the rest is.
+      expect(screen.queryByRole('button', { name: 'More' })).toBeNull();
+      expect(screen.queryByRole('button', { name: SHARING })).toBeNull();
     });
   });
 
@@ -440,15 +435,13 @@ describe('EditorPage', () => {
       ]);
       const { router } = renderApp('/quizzes/q1');
       expect(
-        await screen.findByRole('button', { name: /Créer un quiz\s+à partir de ceci/ }),
+        await screen.findByRole('button', { name: /Create a quiz\s+from this/ }),
       ).toBeInTheDocument();
-      fireEvent.click(
-        screen.getByRole('button', { name: /Présenter\s+sans garder les résultats/ }),
-      );
+      fireEvent.click(screen.getByRole('button', { name: /Present\s+without keeping results/ }));
       await waitFor(() => expect(router.state.location.pathname).toBe('/session/482913/console'));
     });
 
-    it('offers no presenting while it is a draft', async () => {
+    it('offers neither presenting nor copying while it is a draft', async () => {
       mockApi([
         {
           method: 'GET',
@@ -458,15 +451,14 @@ describe('EditorPage', () => {
         { method: 'GET', path: '/me', body: { id: 'h', displayName: 'H', roles: ['host'] } },
       ]);
       renderApp('/quizzes/q1');
-      expect(
-        await screen.findByRole('button', { name: /Créer un quiz\s+à partir de ceci/ }),
-      ).toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: /Présenter\s+sans garder/ })).toBeNull();
+      expect(await screen.findByText('Preview')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Create a quiz\s+from this/ })).toBeNull();
+      expect(screen.queryByRole('button', { name: /Present\s+without keeping/ })).toBeNull();
     });
   });
 
   describe('a save the server refuses says so, instead of snapping back in silence (#82)', () => {
-    const FAILED = 'Impossible d’enregistrer la modification.';
+    const FAILED = 'Could not save the change.';
     const refused = (method: string, path: string) => ({ method, path, status: 500, body: {} });
     const slide = {
       id: 's1',
@@ -494,7 +486,7 @@ describe('EditorPage', () => {
         request: ['PUT', '/quizzes/q1'],
         act: async () => {
           await openSetting(FEEDBACK);
-          fireEvent.click(await screen.findByLabelText('Autoriser les avis des participants'));
+          fireEvent.click(await screen.findByLabelText('Allow participant feedback'));
         },
       },
       {
@@ -512,9 +504,7 @@ describe('EditorPage', () => {
         request: ['PUT', '/quizzes/q1'],
         act: async () => {
           await openSetting(LANGUAGE);
-          fireEvent.change(await screen.findByLabelText('Langue', { selector: 'select' }), {
-            target: { value: 'de' },
-          });
+          await pickLanguage('Deutsch');
         },
       },
       {
@@ -522,7 +512,7 @@ describe('EditorPage', () => {
         request: ['PUT', '/quizzes/q1'],
         act: async () => {
           await openSetting(SHARING);
-          const input = await screen.findByPlaceholderText('Ajouter un tag…');
+          const input = await screen.findByPlaceholderText('Add a tag…');
           fireEvent.change(input, { target: { value: 'histoire' } });
           fireEvent.keyDown(input, { key: 'Enter' });
         },
@@ -531,16 +521,16 @@ describe('EditorPage', () => {
         name: 'the status (publish)',
         request: ['PATCH', '/quizzes/q1/status'],
         act: async () => {
-          fireEvent.click(await screen.findByText('Publier (prêt)'));
+          fireEvent.click(await screen.findByText(MARK_READY()));
         },
       },
       {
         name: 'the status (archive)',
         request: ['PATCH', '/quizzes/q1/status'],
         act: async () => {
-          await more('Archiver');
-          const ask = await screen.findByRole('dialog', { name: 'Archiver ce quiz ?' });
-          fireEvent.click(within(ask).getByRole('button', { name: 'Archiver' }));
+          await more('Archive');
+          const ask = await screen.findByRole('dialog', { name: 'Archive this quiz?' });
+          fireEvent.click(within(ask).getByRole('button', { name: 'Archive' }));
         },
       },
       {
@@ -548,15 +538,15 @@ describe('EditorPage', () => {
         quiz: twoQuestions(),
         request: ['PATCH', '/quizzes/q1/items/reorder'],
         act: async () => {
-          await stepMenu('Première', 'Descendre');
+          await stepMenu('Première', 'Move down');
         },
       },
       {
         name: 'deleting a question',
         request: ['DELETE', '/questions/qq'],
         act: async () => {
-          await stepMenu('Capitale de la France ?', 'Supprimer la question');
-          fireEvent.click(await screen.findByRole('button', { name: 'Supprimer' }));
+          await stepMenu('Capitale de la France ?', 'Delete question');
+          fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
         },
       },
       {
@@ -564,16 +554,16 @@ describe('EditorPage', () => {
         quiz: detail({ slides: [slide] }),
         request: ['DELETE', '/slides/s1'],
         act: async () => {
-          await stepMenu('Bienvenue', 'Supprimer la slide');
-          fireEvent.click(await screen.findByRole('button', { name: 'Supprimer' }));
+          await stepMenu('Bienvenue', 'Delete the slide');
+          fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
         },
       },
       {
         name: 'deleting the quiz',
         request: ['DELETE', '/quizzes/q1'],
         act: async () => {
-          await more('Supprimer le quiz');
-          fireEvent.click(await screen.findByRole('button', { name: 'Supprimer' }));
+          await more('Delete quiz');
+          fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
         },
       },
     ];
@@ -600,7 +590,7 @@ describe('EditorPage', () => {
     }
 
     it('a setting that saves shows no error', async () => {
-      mockApi([
+      const fetchMock = mockApi([
         { method: 'PUT', path: '/quizzes/q1', body: detail() },
         { method: 'GET', path: '/quizzes/q1', body: detail() },
       ]);
@@ -609,7 +599,13 @@ describe('EditorPage', () => {
       fireEvent.change(await screen.findByLabelText('Licence', { selector: 'select' }), {
         target: { value: 'CC0-1.0' },
       });
-      await new Promise((r) => setTimeout(r, 50));
+      // Saved, and the quiz read again: an error would be there by now.
+      await waitFor(() => {
+        const quiz = fetchMock.mock.calls
+          .filter(([url]) => String(url).endsWith('/quizzes/q1'))
+          .map(([, opts]) => opts?.method ?? 'GET');
+        expect(quiz.slice(quiz.indexOf('PUT'))).toEqual(['PUT', 'GET']);
+      });
       expect(screen.queryByText(FAILED)).toBeNull();
     });
 
@@ -637,7 +633,7 @@ describe('EditorPage', () => {
       },
     ]);
     renderApp('/quizzes/q1');
-    const publish = await screen.findByText('Publier (prêt)');
+    const publish = await screen.findByText(MARK_READY());
     expect(publish).toBeDisabled();
   });
 
@@ -656,14 +652,14 @@ describe('EditorPage', () => {
     const { router } = renderApp('/quizzes/q1');
 
     // Only this quiz's sessions, each linking to its console.
-    expect(await screen.findByText('1 salon le joue')).toBeInTheDocument();
+    expect(await screen.findByText('1 lobby is playing it')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /111111/ })).toHaveAttribute(
       'href',
       '/session/111111/console',
     );
     expect(screen.queryByText(/222222/)).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: /Présenter/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Present/ }));
     // createSession is mocked (pin 482913): the editor hands over to the session's console.
     await waitFor(() => expect(router.state.location.pathname).toBe('/session/482913/console'));
   });
@@ -679,7 +675,7 @@ describe('EditorPage', () => {
     fireEvent.change(title, { target: { value: 'Mon quiz révisé' } });
     fireEvent.keyDown(title, { key: 'Enter' });
     fireEvent.blur(title);
-    expect(await screen.findByText('Enregistré')).toBeInTheDocument();
+    expect(await screen.findByText('Saved')).toBeInTheDocument();
     const put = fetchMock.mock.calls.find(([, o]) => (o as RequestInit)?.method === 'PUT');
     expect(JSON.parse(String((put![1] as RequestInit).body))).toEqual({ title: 'Mon quiz révisé' });
   });
@@ -708,10 +704,10 @@ describe('EditorPage', () => {
       );
 
     // In the header's ⋯, after its separator.
-    await more('Supprimer le quiz');
+    await more('Delete quiz');
     expect(deleted()).toBe(false); // la modal s'ouvre, rien n'est supprimé encore
 
-    fireEvent.click(screen.getByRole('button', { name: 'Supprimer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(deleted()).toBe(true));
   });
 
@@ -729,10 +725,10 @@ describe('EditorPage', () => {
     ]);
     renderApp('/quizzes/q1');
 
-    const trigger = await screen.findByRole('button', { name: 'Actions pour « Première »' });
+    const trigger = await screen.findByRole('button', { name: 'Actions for “Première”' });
     const down = () => {
       fireEvent.click(trigger);
-      fireEvent.click(screen.getAllByRole('button', { name: 'Descendre' }).at(-1)!);
+      fireEvent.click(screen.getAllByRole('button', { name: 'Move down' }).at(-1)!);
     };
     down(); // the first question goes down
     down(); // a second move before the list is read again: held
@@ -782,7 +778,7 @@ describe('EditorPage', () => {
     renderApp('/quizzes/q1');
 
     // The sequence's rows, not the quiz timeline's blocks above it.
-    const timeline = await screen.findByRole('region', { name: 'Déroulé du quiz' });
+    const timeline = await screen.findByRole('region', { name: "The quiz's flow" });
     const rows = (await screen.findAllByRole('listitem')).filter((r) => !timeline.contains(r));
     expect(rows.map((r) => r.textContent)).toEqual([
       expect.stringContaining('Première'),
@@ -794,9 +790,9 @@ describe('EditorPage', () => {
       within(timeline)
         .getAllByRole('button', { name: /^(Slide|Q\d)/ })
         .map((b) => b.getAttribute('aria-label')?.split(' · ')[0]),
-    ).toEqual(['Q1', 'Slide « Interlude »', 'Q2']);
+    ).toEqual(['Q1', 'Slide “Interlude”', 'Q2']);
     // The slide moves above « Première », from its ⋯ (the open step is « Première »).
-    await stepMenu('Interlude', 'Monter');
+    await stepMenu('Interlude', 'Move up');
     await waitFor(() => {
       const call = fetchMock.mock.calls.find(
         ([url, opts]) => String(url).includes('/items/reorder') && opts?.method === 'PATCH',
@@ -823,15 +819,15 @@ describe('EditorPage', () => {
     ]);
     renderApp('/quizzes/q1');
     await screen.findAllByRole('button', { name: /Première/ });
-    const fold = () => screen.queryAllByRole('button', { name: 'Réduire la liste' });
-    const unfold = () => screen.queryAllByRole('button', { name: 'Déplier la liste' });
+    const fold = () => screen.queryAllByRole('button', { name: 'Collapse the list' });
+    const unfold = () => screen.queryAllByRole('button', { name: 'Expand the list' });
     expect(unfold()).toHaveLength(0);
     // Writing the open step: the list gives it its room.
-    fireEvent.focusIn(await screen.findByLabelText('Énoncé'));
+    fireEvent.focusIn(await screen.findByLabelText('Question'));
     await waitFor(() => expect(unfold().length).toBeGreaterThan(0));
     // Kept open, it stays while the fields are written.
     fireEvent.click(unfold()[0]!);
-    fireEvent.focusIn(screen.getByLabelText('Énoncé'));
+    fireEvent.focusIn(screen.getByLabelText('Question'));
     expect(unfold()).toHaveLength(0);
     expect(fold()).toHaveLength(1);
     expect(localStorage.getItem('editor.sidebar')).toBe('open');
@@ -853,9 +849,9 @@ describe('EditorPage', () => {
     await screen.findAllByRole('button', { name: /Première/ });
     fireEvent.click(stepRow(/Première/));
     // Two « Enregistrer »: the settings one (folded details, first in DOM) and the item form's.
-    const save = (await screen.findAllByRole('button', { name: 'Enregistrer' })).at(-1)!;
+    const save = (await screen.findAllByRole('button', { name: 'Save' })).at(-1)!;
     expect(save).toBeDisabled(); // nothing changed yet
-    setMarkdownField('Énoncé', 'Première (modifiée)');
+    setMarkdownField('Question', 'Première (modifiée)');
     expect(save).toBeEnabled();
 
     // Opening another item while dirty → confirm dialog, the form stays until confirmed.
@@ -864,15 +860,15 @@ describe('EditorPage', () => {
     // the editor-level confirm is the last open dialog in the DOM.
     const openDialog = await waitFor(() => {
       const d = [...document.querySelectorAll('dialog[open]')]
-        .filter((x) => x.textContent?.includes('Abandonner les modifications ?'))
+        .filter((x) => x.textContent?.includes('Discard changes?'))
         .at(-1);
       if (!d) throw new Error('no open confirm dialog');
       return d as HTMLElement;
     });
-    expect(openDialog.textContent).toContain('Abandonner les modifications ?');
+    expect(openDialog.textContent).toContain('Discard changes?');
     expect(localStorage.getItem('draft:quiz:q1:question:a')).not.toBeNull();
-    fireEvent.click(within(openDialog).getByRole('button', { name: 'Abandonner et continuer' }));
-    await waitFor(() => expect(screen.getByLabelText('Énoncé').textContent).toContain('Seconde'));
+    fireEvent.click(within(openDialog).getByRole('button', { name: 'Discard and continue' }));
+    await waitFor(() => expect(screen.getByLabelText('Question').textContent).toContain('Seconde'));
     // Discarded for good: no draft brings the changes back when it is opened again.
     expect(localStorage.getItem('draft:quiz:q1:question:a')).toBeNull();
   });
@@ -893,18 +889,18 @@ describe('EditorPage', () => {
 
     await screen.findAllByRole('button', { name: /Première/ });
     fireEvent.click(stepRow(/Première/));
-    await screen.findAllByRole('button', { name: 'Enregistrer' });
-    setMarkdownField('Énoncé', 'Première (modifiée)');
+    await screen.findAllByRole('button', { name: 'Save' });
+    setMarkdownField('Question', 'Première (modifiée)');
     fireEvent.click(stepRow(/Seconde/));
     const openDialog = await waitFor(() => {
       const d = [...document.querySelectorAll('dialog[open]')]
-        .filter((x) => x.textContent?.includes('Abandonner les modifications ?'))
+        .filter((x) => x.textContent?.includes('Discard changes?'))
         .at(-1);
       if (!d) throw new Error('no open confirm dialog');
       return d as HTMLElement;
     });
-    fireEvent.click(within(openDialog).getByRole('button', { name: 'Enregistrer et continuer' }));
-    await waitFor(() => expect(screen.getByLabelText('Énoncé').textContent).toContain('Seconde'));
+    fireEvent.click(within(openDialog).getByRole('button', { name: 'Save and continue' }));
+    await waitFor(() => expect(screen.getByLabelText('Question').textContent).toContain('Seconde'));
     const put = fetchMock.mock.calls.find(
       ([url, opts]) => String(url).includes('/questions/a') && opts?.method === 'PUT',
     );
@@ -917,20 +913,20 @@ describe('EditorPage', () => {
     expect(await screen.findByDisplayValue('Mon quiz')).toBeInTheDocument();
     mockApi([{ method: 'GET', path: '/quizzes/q1', status: 500, body: {} }]);
     window.dispatchEvent(new Event('visibilitychange')); // back to the tab: read again
-    expect(await screen.findByRole('button', { name: /Réessayer/ })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Try again/ })).toBeInTheDocument();
     expect(screen.getByDisplayValue('Mon quiz')).toBeInTheDocument();
   });
 
   it('says the quiz is not found only when the server says so (audit E5)', async () => {
     mockApi([{ method: 'GET', path: '/quizzes/q1', status: 500, body: {} }]);
     const { unmount } = renderApp('/quizzes/q1');
-    expect(await screen.findByText('Une erreur est survenue.')).toBeInTheDocument();
-    expect(screen.queryByText('Quiz introuvable.')).toBeNull();
+    expect(await screen.findByText('An error occurred.')).toBeInTheDocument();
+    expect(screen.queryByText('Quiz not found.')).toBeNull();
     unmount();
     mockApi([
       { method: 'GET', path: '/quizzes/q1', status: 404, body: { code: 'quiz.not_found' } },
     ]);
     renderApp('/quizzes/q1');
-    expect(await screen.findByText('Quiz introuvable.')).toBeInTheDocument();
+    expect(await screen.findByText('Quiz not found.')).toBeInTheDocument();
   });
 });

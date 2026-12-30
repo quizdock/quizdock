@@ -8,6 +8,7 @@ const createSession = vi.fn<(...args: unknown[]) => Promise<{ pin: string }>>(as
   pin: '482913',
 }));
 const navigate = vi.fn();
+vi.mock('../auth/use-role', () => ({ useRole: () => ({ isHost: true }) }));
 vi.mock('./game-client', () => ({ createSession: (...a: unknown[]) => createSession(...a) }));
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => navigate }));
 
@@ -30,7 +31,7 @@ function Launcher() {
   return (
     <>
       <button type="button" onClick={() => void launch('quiz1', { fullCapture: true })}>
-        Présenter
+        Present
       </button>
       {dialog}
     </>
@@ -48,7 +49,7 @@ describe('useLaunchSession (#57)', () => {
   it('starts at once when open access is not offered', async () => {
     const api = mockApi([]);
     render(<Launcher />);
-    fireEvent.click(screen.getByRole('button', { name: 'Présenter' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Present' }));
     await waitFor(() => expect(createSession).toHaveBeenCalledWith('quiz1', { fullCapture: true }));
     // No question asked, so no remembered choice read either.
     expect(api).not.toHaveBeenCalled();
@@ -59,15 +60,15 @@ describe('useLaunchSession (#57)', () => {
     configureAnonymousParticipants(true);
     const api = mockApi([{ method: 'GET', path: '/me/preferences', body: {} }]);
     render(<Launcher />);
-    fireEvent.click(screen.getByRole('button', { name: 'Présenter' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Present' }));
 
     // Accounts required unless the host picks otherwise.
     await waitFor(() =>
-      expect(screen.getByRole('radio', { name: /Comptes requis/ })).toBeChecked(),
+      expect(screen.getByRole('radio', { name: /Accounts required/ })).toBeChecked(),
     );
-    expect(screen.getByRole('checkbox', { name: /Se souvenir de mon choix/ })).not.toBeChecked();
-    fireEvent.click(screen.getByRole('radio', { name: /Accès libre/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Lancer' }));
+    expect(screen.getByRole('checkbox', { name: /Remember my choice/ })).not.toBeChecked();
+    fireEvent.click(screen.getByRole('radio', { name: /Open access/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
 
     await waitFor(() =>
       expect(createSession).toHaveBeenCalledWith('quiz1', {
@@ -92,11 +93,11 @@ describe('useLaunchSession (#57)', () => {
       { method: 'PATCH', path: '/me/preferences', body: { participantAccess: 'open' } },
     ]);
     render(<Launcher />);
-    fireEvent.click(screen.getByRole('button', { name: 'Présenter' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Present' }));
 
-    fireEvent.click(await screen.findByRole('radio', { name: /Accès libre/ }));
-    fireEvent.click(screen.getByRole('checkbox', { name: /Se souvenir de mon choix/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Lancer' }));
+    fireEvent.click(await screen.findByRole('radio', { name: /Open access/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Remember my choice/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
 
     await waitFor(() =>
       expect(
@@ -114,7 +115,7 @@ describe('useLaunchSession (#57)', () => {
     configureAnonymousParticipants(true);
     mockApi([{ method: 'GET', path: '/me/preferences', body: { participantAccess: 'open' } }]);
     render(<Launcher />);
-    fireEvent.click(screen.getByRole('button', { name: 'Présenter' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Present' }));
 
     await waitFor(() =>
       expect(createSession).toHaveBeenCalledWith('quiz1', {
@@ -122,6 +123,6 @@ describe('useLaunchSession (#57)', () => {
         participantAccess: 'open',
       }),
     );
-    expect(screen.queryByRole('radio', { name: /Accès libre/ })).toBeNull();
+    expect(screen.queryByRole('radio', { name: /Open access/ })).toBeNull();
   });
 });

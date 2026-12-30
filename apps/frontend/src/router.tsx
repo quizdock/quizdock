@@ -170,13 +170,23 @@ export const communityPreviewRoute = createRoute({
   ),
 });
 
+export const storeSelectionRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/templates/selections/$key',
+  beforeLoad: requireAuth,
+  component: lazyRouteComponent(
+    () => import('./routes/store-selection-page'),
+    'StoreSelectionPage',
+  ),
+});
+
 export const editorRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/quizzes/$quizId',
   beforeLoad: requireAuth,
-  // `publish`: arrived from « Publish to present » — publish, or list what is missing.
-  validateSearch: (search: Record<string, unknown>): { publish?: boolean } =>
-    search.publish === true || search.publish === 'true' ? { publish: true } : {},
+  // `ready`: arrived from « Mark as ready » — mark it, or list what is missing.
+  validateSearch: (search: Record<string, unknown>): { ready?: boolean } =>
+    search.ready === true || search.ready === 'true' ? { ready: true } : {},
   component: lazyRouteComponent(() => import('./routes/editor-page'), 'EditorPage'),
 });
 
@@ -352,6 +362,14 @@ export const playAloneRoute = createRoute({
   component: lazyRouteComponent(() => import('./routes/play-alone-page'), 'PlayAlonePage'),
 });
 
+/** A selection played alone, one quiz after the other. */
+export const playSelectionRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/play/selection/$selectionId',
+  beforeLoad: requireAuthWhenOidc,
+  component: lazyRouteComponent(() => import('./routes/play-selection-page'), 'PlaySelectionPage'),
+});
+
 /** The setup wizard of a fresh instance (SPECIFICATIONS-ADMIN §3.8): public, behind its token. */
 export const setupRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -450,6 +468,7 @@ export const routeTree = rootRoute.addChildren([
   themeRoute,
   communityRoute,
   communityPreviewRoute,
+  storeSelectionRoute,
   templateRoute,
   liveRoute,
   profileRoute,
@@ -479,6 +498,7 @@ export const routeTree = rootRoute.addChildren([
   joinWithPinRoute,
   joinScreenRoute,
   playAloneRoute,
+  playSelectionRoute,
   ...legacyRedirects,
 ]);
 

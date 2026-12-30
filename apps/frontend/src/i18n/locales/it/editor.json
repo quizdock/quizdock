@@ -50,15 +50,12 @@
     "tagsHelp": "Fino a 5 parole chiave per trovare il quiz tra i modelli. Premi Invio per aggiungerne una.",
     "removeTag": "Rimuovi il tag {{tag}}",
     "saveError": "Impossibile salvare la modifica.",
-    "sharedLabel": "Condividi con gli altri conduttori dell’istanza",
-    "sharedHelp": "Lo vedono tra i loro quiz, in sola lettura: possono presentarlo senza conservare i risultati, o crearne una propria copia. Se non spuntato, resta solo tuo.",
     "sharedOn": "Condiviso",
     "sharedOff": "Privato",
     "saving": "Salvataggio…",
     "saved": "Salvato"
   },
   "broadcast": {
-    "publish": "Pubblica (pronto)",
     "presenting": "Avvio…",
     "present": "Presenta",
     "backToDraft": "Torna a bozza",
@@ -139,8 +136,6 @@
       "subheading": "Sottotitolo",
       "text": "Testo",
       "image": "Immagine",
-      "columns2": "2 colonne",
-      "columns3": "3 colonne",
       "media": "Media"
     },
     "dragBlock": "Trascina per riordinare il blocco",
@@ -205,8 +200,7 @@
     "undo": "Annulla",
     "emptySkipped": "Vuota — ignorata al salvataggio.",
     "moveToDraft": {
-      "title": "Salvare questa slide vuota?",
-      "description": "Questo quiz è pubblicato, quindi può essere presentato in qualsiasi momento: una slide deve mostrare qualcosa. Riporta il quiz in bozza per salvarla così com’è, oppure continua a modificarla."
+      "title": "Salvare questa slide vuota?"
     },
     "media": {
       "state": {
@@ -243,7 +237,6 @@
   },
   "archiveConfirm": {
     "title": "Archiviare questo quiz?",
-    "description": "«{{title}}» non può più essere presentato ed esce dall’elenco (il suo filtro lo mostra di nuovo). Ripristinato, torna in bozza, da pubblicare di nuovo.",
     "confirmLabel": "Archivia"
   },
   "questionForm": {
@@ -371,7 +364,6 @@
     "addAnswerMax": "{{max}} risposte al massimo",
     "moveToDraft": {
       "title": "Salvare questa domanda incompleta?",
-      "description": "Questo quiz è pubblicato, quindi può essere presentato in qualsiasi momento: accetta solo domande complete. Riportalo in bozza per salvarla così com’è, oppure continua a modificarla.",
       "confirmLabel": "Riporta in bozza e salva",
       "cancelLabel": "Continua a modificare"
     },
@@ -702,7 +694,6 @@
     "colour": "Colore"
   },
   "status": {
-    "draft": "Bozza — pubblica il quiz per presentarlo.",
     "ready": "Pronto da presentare.",
     "archived": "Archiviato — ripristinalo per modificarlo o presentarlo."
   },
@@ -731,42 +722,6 @@
     "players_other": "{{count}} partecipanti",
     "liveEditsHint": "Le modifiche di impaginazione e presentazione (sfondi, contrasto, spiegazioni, slide) raggiungono le sale che lo stanno giocando al passaggio successivo; domande e risposte restano come al lancio."
   },
-  "publication": {
-    "open": "Esporta per la pubblicazione",
-    "title": "Esporta per la pubblicazione",
-    "description": "Verifica il quiz rispetto a ciò che il catalogo della comunità accetta, poi scarica il file da caricare nel tuo repository quizdock-extensions.",
-    "download": "Scarica",
-    "checking": "Verifica del quiz…",
-    "failed": "Impossibile preparare l’esportazione.",
-    "check": {
-      "ready": "Il quiz è pronto",
-      "notReady": "Il quiz non è pronto",
-      "language": "Lingua: {{language}}",
-      "license": "Licenza: {{license}}",
-      "noLicense": "Nessuna licenza",
-      "tags": "Tag: {{tags}}",
-      "noTags": "Nessun tag",
-      "size": "Dimensione: {{size}} su {{max}}",
-      "uncredited_one": "{{count}} media senza crediti",
-      "uncredited_many": "{{count}} media senza crediti",
-      "uncredited_other": "{{count}} media senza crediti",
-      "credited": "Ogni media ha i suoi crediti"
-    },
-    "fix": {
-      "ready": "Prima segna il quiz come pronto (Pubblica).",
-      "settings": "Impostala nelle impostazioni del quiz, sotto Condivisione.",
-      "size": "Alleggerisci o rimuovi i media più pesanti:",
-      "credit": "Sei responsabile dei diritti di ogni immagine, audio e video che pubblichi. Indica i crediti nella tua libreria dei media (autore, licenza, fonte)."
-    },
-    "kind": {
-      "image": "Immagine",
-      "video": "Video",
-      "audio": "Audio"
-    },
-    "slugLabel": "Nome breve",
-    "slugHelp": "Come il catalogo riconosce questo quiz nel tuo repository. File: {{file}}",
-    "slugChanged": "Cambiarlo da «{{previous}}» crea un nuovo quiz per il catalogo: elimina il vecchio file dal tuo repository."
-  },
   "readOnly": {
     "notice": "Quiz di {{owner}}: puoi leggerlo, non modificarlo.",
     "presentWithoutResults": "Presenta\nsenza conservare i risultati",
@@ -781,10 +736,6 @@
     "empty": "Ancora nessuna domanda."
   },
   "publishChecklist": {
-    "title_one": "1 passaggio da completare prima di pubblicare",
-    "title_many": "{{count}} passaggi da completare prima di pubblicare",
-    "title_other": "{{count}} passaggi da completare prima di pubblicare",
-    "description": "Un quiz pubblicato può essere presentato in qualsiasi momento, quindi ogni domanda deve essere completa. Le bozze conservano tutto ciò che salvi.",
     "untitled": "Domanda senza testo",
     "open": "Apri"
   },
@@ -801,9 +752,6 @@
     "imported_many": "{{count}} domande importate da Kahoot.",
     "imported_other": "{{count}} domande importate da Kahoot.",
     "media": "Immagini e audio non vengono importati.",
-    "incomplete_one": "1 domanda da completare prima di pubblicare: è segnalata nell’elenco.",
-    "incomplete_many": "{{count}} domande da completare prima di pubblicare: sono segnalate nell’elenco.",
-    "incomplete_other": "{{count}} domande da completare prima di pubblicare: sono segnalate nell’elenco.",
     "skipped": "Riga {{row}} esclusa: {{reason}}",
     "reasons": {
       "invalid_time": "un limite di tempo fuori da {{min}}–{{max}} secondi",

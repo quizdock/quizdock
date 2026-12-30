@@ -180,7 +180,6 @@
     "not_ready": "Yalnızca hazır bir quiz yayınlanmak üzere dışa aktarılabilir.",
     "license": "Yayınlanmak üzere dışa aktarmadan önce bir lisans (CC0, CC BY veya CC BY-SA) seçin.",
     "language": "Quiz dili geçerli değil.",
-    "tags": "Yayınlanmak üzere dışa aktarmadan önce en az bir etiket ekleyin.",
     "too_large": "Quiz topluluk mağazası için çok büyük."
   },
   "slide": {

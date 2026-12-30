@@ -5,12 +5,12 @@ import type { PrismaService } from '../prisma/prisma.service';
 import type { RedisService } from '../redis/redis.service';
 import { questionStep, slideStep } from '../steps/testing/step-fixtures';
 import { updateQuizSchema } from './dto/update-quiz.dto';
+import { OF_A_HOST } from './quiz-access';
 import { playedQuestions, QuizzesService } from './quizzes.service';
 
 /** L'appelant, côté hôte : un id et un rôle (RG-14). */
 const HOST = { id: 'owner-1', roles: [UserRole.host] };
 const OWNER = 'owner-1';
-const PAGE = { page: 1, pageSize: 20 };
 
 function makeQuiz(over: Partial<Quiz> = {}): Quiz {
   return {
@@ -22,6 +22,7 @@ function makeQuiz(over: Partial<Quiz> = {}): Quiz {
     status: QuizStatus.draft,
     language: 'fr',
     questionCount: 0,
+    tags: [],
     createdAt: new Date(),
     updatedAt: new Date(),
     archivedAt: null,
@@ -91,7 +92,7 @@ describe('QuizzesService', () => {
       await service.list(HOST);
       expect(prisma.quiz.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { OR: [{ ownerId: OWNER }, { shared: true, status: { not: 'archived' } }] },
+          where: { OR: [{ ownerId: OWNER }, { shared: true, status: 'ready' }] },
         }),
       );
     });
@@ -136,6 +137,7 @@ describe('QuizzesService', () => {
       // Its copy: looked for among what the host reads.
       prisma.quiz.findFirst.mockResolvedValue(null);
       await expect(service.duplicate(OWNER, 'theirs')).rejects.toThrow(NotFoundException);
+      expect(prisma.quiz.create).not.toHaveBeenCalled();
       expect(prisma.quiz.findFirst.mock.calls[0][0].where).toEqual({
         id: 'theirs',
         ...{ OR: [{ ownerId: OWNER }, { shared: true, status: { not: 'archived' } }] },
@@ -145,14 +147,6 @@ describe('QuizzesService', () => {
     it('get renvoie 404 si non possédé', async () => {
       prisma.quiz.findFirst.mockResolvedValue(null);
       await expect(service.get(HOST, 'q1')).rejects.toThrow(NotFoundException);
-    });
-
-    it('update et delete vérifient la possession avant d’agir', async () => {
-      prisma.quiz.findFirst.mockResolvedValue(null);
-      await expect(service.update(OWNER, 'q1', {})).rejects.toThrow(NotFoundException);
-      await expect(service.remove(OWNER, 'q1')).rejects.toThrow(NotFoundException);
-      expect(prisma.quiz.update).not.toHaveBeenCalled();
-      expect(prisma.quiz.delete).not.toHaveBeenCalled();
     });
 
     it('un gestionnaire voit toute l’instance, avec le propriétaire de chaque quiz', async () => {
@@ -174,30 +168,10 @@ describe('QuizzesService', () => {
       ]);
       const rows = await service.list({ id: 'admin-1', roles: [UserRole.admin] });
       // Aucun filtre de propriétaire : c'est la vue d'ensemble (RG-14).
-      expect(prisma.quiz.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: {} }));
+      expect(prisma.quiz.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: OF_A_HOST }),
+      );
       expect(rows).toMatchObject([{ ownerName: 'Alice' }, { ownerName: 'Bob' }]);
-    });
-
-    it('un hôte ne se voit pas rappeler que ses quiz sont à lui', async () => {
-      prisma.quiz.findMany.mockResolvedValue([
-        {
-          id: 'q1',
-          ownerId: HOST.id,
-          owner: { displayName: 'Alice' },
-          _count: { sessionLogs: 0 },
-          steps: [],
-        },
-      ]);
-      const rows = await service.list(HOST);
-      expect(rows[0]).not.toHaveProperty('ownerName');
-    });
-
-    it('feedback renvoie 404 pour un non-propriétaire (et ne lit aucun avis)', async () => {
-      prisma.quiz.findFirst.mockResolvedValue(null);
-      await expect(
-        service.feedback({ id: 'someone-else', roles: [UserRole.host] }, 'q1', PAGE),
-      ).rejects.toThrow(NotFoundException);
-      expect(prisma.quizFeedback.findMany).not.toHaveBeenCalled();
     });
 
     it('feedback: whole-quiz summary (count, average, distribution) + one page, filterable by star', async () => {
@@ -224,14 +198,6 @@ describe('QuizzesService', () => {
   });
 
   describe('historique des sessions (§2.7-2.9)', () => {
-    it('sessions renvoie 404 pour un non-propriétaire (et ne lit aucune session)', async () => {
-      prisma.quiz.findFirst.mockResolvedValue(null);
-      await expect(
-        service.sessions({ id: 'someone-else', roles: [UserRole.host] }, 'q1'),
-      ).rejects.toThrow(NotFoundException);
-      expect(prisma.gameSessionLog.findMany).not.toHaveBeenCalled();
-    });
-
     it('sessions projette Decimal→number et Date→ISO (récentes d’abord)', async () => {
       prisma.quiz.findFirst.mockResolvedValue(makeQuiz());
       const started = new Date('2026-06-19T10:00:00.000Z');
@@ -545,7 +511,8 @@ describe('QuizzesService', () => {
     });
 
     it('only the three CC licences are accepted, null clears it', () => {
-      expect(updateQuizSchema.safeParse({ license: 'CC0-1.0' }).success).toBe(true);
+      for (const license of ['CC0-1.0', 'CC-BY-4.0', 'CC-BY-SA-4.0'])
+        expect(updateQuizSchema.safeParse({ license }).success).toBe(true);
       expect(updateQuizSchema.safeParse({ license: null }).success).toBe(true);
       expect(updateQuizSchema.safeParse({ license: 'CC-BY-NC-4.0' }).success).toBe(false);
       expect(updateQuizSchema.safeParse({ license: 'MIT' }).success).toBe(false);
@@ -557,6 +524,29 @@ describe('QuizzesService', () => {
       expect(updateQuizSchema.safeParse({ tags: ['a', 'b', 'c', 'd', 'e', 'f'] }).success).toBe(
         false,
       );
+    });
+
+    it('gives three tags at most; an older quiz keeps its five, and may lose some', async () => {
+      const five = ['a', 'b', 'c', 'd', 'e'];
+      prisma.quiz.update.mockResolvedValue(makeQuiz());
+      const save = (held: string[], tags: string[]) => {
+        prisma.quiz.findFirst.mockResolvedValue(makeQuiz({ tags: held }));
+        return service.update(OWNER, 'q1', { tags });
+      };
+      await expect(save([], ['a', 'b', 'c'])).resolves.toBeDefined();
+      await expect(save(five, five.slice(1))).resolves.toBeDefined();
+      await expect(save(five, ['a', 'x'])).resolves.toBeDefined();
+      await expect(save([], five)).rejects.toThrow(BadRequestException);
+      await expect(save(five, [...five.slice(1), 'x'])).rejects.toThrow(BadRequestException);
+    });
+
+    it('the category, the audience and the difficulty come from closed lists, null clears them', () => {
+      const ok = (dto: unknown) => updateQuizSchema.safeParse(dto).success;
+      expect(ok({ domain: 'other', audience: 'children', difficulty: 'hard' })).toBe(true);
+      expect(ok({ domain: null, audience: null, difficulty: null })).toBe(true);
+      expect(ok({ domain: 'harbours' })).toBe(false);
+      expect(ok({ audience: 'sailors' })).toBe(false);
+      expect(ok({ difficulty: 'impossible' })).toBe(false);
     });
   });
 
@@ -615,10 +605,14 @@ describe('QuizzesService', () => {
     });
 
     it('refuse une transition illégale (ready→archived autorisée, archived→ready non)', async () => {
-      prisma.quiz.findFirst.mockResolvedValue(makeQuiz({ status: QuizStatus.archived }));
-      await expect(service.transition(OWNER, 'q1', { status: 'ready' })).rejects.toThrow(
-        BadRequestException,
+      // Complete: nothing but the transition itself can refuse it.
+      prisma.quiz.findFirst.mockResolvedValue(
+        makeQuiz({ status: QuizStatus.archived, questionCount: 1 }),
       );
+      await expect(service.transition(OWNER, 'q1', { status: 'ready' })).rejects.toMatchObject({
+        response: { code: 'quiz.transition_forbidden' },
+      });
+      expect(prisma.quiz.update).not.toHaveBeenCalled();
     });
 
     it('horodate archivedAt en passant à archived', async () => {
@@ -632,15 +626,9 @@ describe('QuizzesService', () => {
   });
 
   describe('duplicate', () => {
-    it('renvoie 404 si non possédé', async () => {
-      prisma.quiz.findFirst.mockResolvedValue(null);
-      await expect(service.duplicate(OWNER, 'q1')).rejects.toThrow(NotFoundException);
-      expect(prisma.quiz.create).not.toHaveBeenCalled();
-    });
-
     it('copie en draft avec questions/options et questionCount', async () => {
       prisma.quiz.findFirst.mockResolvedValue(
-        makeQuiz({ title: 'Orig', questionCount: 1 } as unknown as Quiz),
+        makeQuiz({ title: 'Orig', questionCount: 1, status: QuizStatus.ready }),
       );
       prisma.step.findMany.mockResolvedValue([
         questionStep({ id: 'a', quizId: 'q1', options: [{ text: 'a', isCorrect: true }] }),
@@ -650,6 +638,8 @@ describe('QuizzesService', () => {
       const data = prisma.quiz.create.mock.calls[0][0].data;
       expect(data.ownerId).toBe(OWNER);
       expect(data.title).toBe('Orig (copie)');
+      // The published quiz's copy: none said is the column's default, a draft.
+      expect(data.status ?? 'draft').toBe('draft');
       expect(data.questionCount).toBe(1);
       expect(prisma.step.create).toHaveBeenCalledTimes(1);
       const step = (

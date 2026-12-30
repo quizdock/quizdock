@@ -8,16 +8,38 @@ import { isDemoMode } from '../../demo/demo.config';
 import { MediaService } from '../../media/media.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { QuizPortableService } from '../portable/quiz-portable.service';
+import { SAMPLES_SUBJECT } from '../quiz-access';
 import { loadSamples, type SampleBundle } from './samples';
 import { SETTINGS } from '@quiz-dock/contracts';
 import { settings } from '../../admin/settings/settings.service';
 
 /**
- * Owner of the samples' media in the instance's media: an account nobody signs in
+ * Owner of the samples' media in the instance's media, and of the samples the home page offers
+ * to play alone (home-samples.service.ts): an account nobody signs in
  * to (no role; `system:` is no identity provider's subject). The admin page lists
  * instance media as global whoever owns them.
  */
-const SAMPLES_OWNER = { oidcSubject: 'system:samples', displayName: 'QuizDock' };
+const SAMPLES_OWNER = { oidcSubject: SAMPLES_SUBJECT, displayName: 'QuizDock' };
+
+/**
+ * The samples' account, made the first time it is asked for. A new installation asks twice at once,
+ * for the instance's media and for the home page: the second to write finds the first one's.
+ */
+export async function samplesOwner(prisma: PrismaService): Promise<{ id: string }> {
+  const where = { oidcSubject: SAMPLES_SUBJECT };
+  const there = await prisma.user.findUnique({ where, select: { id: true } });
+  if (there) return there;
+  try {
+    return await prisma.user.create({
+      data: { ...SAMPLES_OWNER, roles: [] },
+      select: { id: true },
+    });
+  } catch (err) {
+    const meanwhile = await prisma.user.findUnique({ where, select: { id: true } });
+    if (meanwhile) return meanwhile;
+    throw err;
+  }
+}
 
 /** In the media folder once the samples' media were offered to the instance. */
 const MARKER = '.samples-media';
@@ -88,13 +110,7 @@ export class SampleQuizzesService implements OnApplicationBootstrap {
     if (existsSync(marker)) return;
     const curated = (await this.prisma.mediaAsset.count({ where: { instance: true } })) > 0;
     let added = 0;
-    const owner = curated
-      ? null
-      : await this.prisma.user.upsert({
-          where: { oidcSubject: SAMPLES_OWNER.oidcSubject },
-          create: { ...SAMPLES_OWNER, roles: [] },
-          update: {},
-        });
+    const owner = curated ? null : await samplesOwner(this.prisma);
     for (const sample of loadSamples()) {
       if (!owner) break;
       for (const [path, buffer] of Object.entries(sample.files)) {
@@ -124,7 +140,7 @@ export class SampleQuizzesService implements OnApplicationBootstrap {
 }
 
 /** A sample as the zip an export would give. */
-function zipOf(sample: SampleBundle): Uint8Array {
+export function zipOf(sample: SampleBundle): Uint8Array {
   return zipSync({
     'quiz.json': strToU8(sample.manifestText),
     ...Object.fromEntries(Object.entries(sample.files).map(([p, b]) => [p, new Uint8Array(b)])),

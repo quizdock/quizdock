@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { getGameControllerListedQueryKey } from '../api/generated/games/games';
 import { configureDemo, configureStandalone } from '../config';
 import { mockApi, renderApp } from '../test/harness';
 
@@ -28,8 +29,8 @@ describe('LandingPage — demo limitations', () => {
   it('says nothing on an ordinary instance', async () => {
     mockApi([]);
     renderApp('/');
-    expect(await screen.findByText(/Rejoindre un salon/i)).toBeInTheDocument();
-    expect(screen.queryByText(/Ce que cette démo ne fait pas/i)).not.toBeInTheDocument();
+    expect(await screen.findByText(/Join a lobby/i)).toBeInTheDocument();
+    expect(screen.queryByText(/What this demo does not do/i)).not.toBeInTheDocument();
   });
 
   it('lists the guards in demo mode, starting with the shared account', async () => {
@@ -37,18 +38,18 @@ describe('LandingPage — demo limitations', () => {
     mockApi([]);
     renderApp('/');
     // One line in the footer, the whole of it on a click.
-    fireEvent.click(await screen.findByRole('button', { name: 'Ce que cette démo ne fait pas' }));
-    expect(screen.getByText(/chaque visiteur est demo_user/i)).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: 'What this demo does not do' }));
+    expect(screen.getByText(/every visitor is demo_user/i)).toBeInTheDocument();
     // The three samples the backend puts back in the shared bank at each reset.
-    expect(screen.getByText(/quiz d’exemple, un par pays/i)).toBeInTheDocument();
-    expect(screen.getByText(/Aucun envoi de média/i)).toBeInTheDocument();
+    expect(screen.getByText(/sample quizzes, one per country/i)).toBeInTheDocument();
+    expect(screen.getByText(/No media upload/i)).toBeInTheDocument();
     // The reset waits for an open room, but not past DEMO_RESET_MAX_DEFER_MS.
-    expect(screen.getByText(/effacé chaque heure : quiz.*3 heures au plus/i)).toBeInTheDocument();
+    expect(screen.getByText(/wiped every hour: quizzes.*3 hours/i)).toBeInTheDocument();
     // Not the all-in-one image: that limitation is not this instance's.
-    expect(screen.queryByText(/Image tout-en-un/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/All-in-one image/i)).not.toBeInTheDocument();
     // And the point of the whole block: self-hosting has none of these.
-    expect(screen.getByText(/Hébergé chez vous/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Héberger la vôtre/i })).toHaveAttribute(
+    expect(screen.getByText(/Self-hosted/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Host your own/i })).toHaveAttribute(
       'href',
       'https://quizdock.github.io',
     );
@@ -59,8 +60,8 @@ describe('LandingPage — demo limitations', () => {
     configureStandalone(true);
     mockApi([]);
     renderApp('/');
-    fireEvent.click(await screen.findByRole('button', { name: 'Ce que cette démo ne fait pas' }));
-    expect(screen.getByText(/Image tout-en-un/i)).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: 'What this demo does not do' }));
+    expect(screen.getByText(/All-in-one image/i)).toBeInTheDocument();
   });
 });
 
@@ -68,23 +69,21 @@ describe('LandingPage — the PIN', () => {
   it('names its field for screen readers, and checks the PIN at its 6th digit (audit F14)', async () => {
     mockApi([]);
     renderApp('/');
-    const field = await screen.findByRole('textbox', { name: 'PIN, 6 chiffres' });
+    const field = await screen.findByRole('textbox', { name: 'PIN, 6 digits' });
     fireEvent.change(field, { target: { value: '77a1' } });
     // Digits only; nothing to join until the PIN is whole.
     expect(field).toHaveValue('771');
-    expect(screen.queryByRole('button', { name: 'Continuer' })).toBeNull();
-    expect(screen.getByText('Vérifié dès le 6ᵉ chiffre.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Continue' })).toBeNull();
+    // Nothing said of how it works: the page is quiet until there is something to say.
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
   });
 
   it('offers the hosts their way in from the header, never under the lists', async () => {
     mockApi([]);
     renderApp('/');
     const header = await screen.findByRole('banner');
-    expect(within(header).getByRole('link', { name: /Se connecter/ })).toHaveAttribute(
-      'href',
-      '/login',
-    );
-    expect(screen.getAllByRole('link', { name: /Se connecter/ })).toHaveLength(1);
+    expect(within(header).getByRole('link', { name: /Sign in/ })).toHaveAttribute('href', '/login');
+    expect(screen.getAllByRole('link', { name: /Sign in/ })).toHaveLength(1);
   });
 });
 
@@ -110,30 +109,34 @@ describe('LandingPage — the open lobbies (LOBBY_LISTING)', () => {
       },
     ]);
     renderApp('/');
-    expect(await screen.findByRole('heading', { name: 'Salons en direct' })).toBeInTheDocument();
-    const first = screen.getByRole('link', { name: /Salon de Ada/ });
+    expect(await screen.findByRole('heading', { name: 'Live lobbies' })).toBeInTheDocument();
+    const first = screen.getByRole('link', { name: /Ada's lobby/ });
     expect(first).toHaveAttribute('href', '/join/482913');
-    expect(first).toHaveTextContent('En attente');
-    expect(screen.getAllByLabelText('Participants : 3')).toHaveLength(2);
-    expect(screen.getByRole('link', { name: /Friday/ })).toHaveTextContent('En cours');
+    expect(first).toHaveTextContent('Waiting');
+    expect(screen.getAllByLabelText('Participants: 3')).toHaveLength(2);
+    expect(screen.getByRole('link', { name: /Friday/ })).toHaveTextContent('Under way');
   });
 
   it('reads the list again as soon as the server says it changed', async () => {
     mockApi([{ path: '/games/listed', body: { listing: true, lobbies: [lobby] } }]);
     renderApp('/');
-    expect(await screen.findByRole('link', { name: /Salon de Ada/ })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /Ada's lobby/ })).toBeInTheDocument();
     await waitFor(() => expect(fakeSocket.emit).toHaveBeenCalledWith('listing:watch'));
     // The host took it off the list.
     mockApi([{ path: '/games/listed', body: { listing: true, lobbies: [] } }]);
     act(() => listeners.get('lobbies:changed')?.());
-    await waitFor(() => expect(screen.queryByRole('link', { name: /Salon de Ada/ })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('link', { name: /Ada's lobby/ })).toBeNull());
   });
 
   it('shows nothing while no lobby is listed', async () => {
-    mockApi([{ path: '/games/listed', body: { listing: false, lobbies: [] } }]);
-    renderApp('/');
-    expect(await screen.findByText(/Rejoindre un salon/i)).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Salons en direct' })).toBeNull();
+    mockApi([{ path: '/games/listed', body: { listing: true, lobbies: [] } }]);
+    const { queryClient } = renderApp('/');
+    // The answer read, not awaited still.
+    await waitFor(() =>
+      expect(queryClient.getQueryData(getGameControllerListedQueryKey())).toBeDefined(),
+    );
+    expect(await screen.findByText(/Join a lobby/i)).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Live lobbies' })).toBeNull();
   });
 });
 
@@ -141,24 +144,26 @@ describe('LandingPage — feedback', () => {
   it('invites bug reports, feature ideas, translation fixes on Weblate and questions, and a star', async () => {
     mockApi([]);
     renderApp('/');
-    fireEvent.click(await screen.findByRole('button', { name: 'Retours' }));
-    const bug = screen.getByRole('link', { name: 'Signaler un bug' });
+    const feedback = await screen.findByRole('button', {
+      name: 'Something wrong, or missing? Tell us',
+    });
+    // In sight on the page, not in the window.
+    const star = screen.getByRole('link', { name: 'Give it a star on GitHub' });
+    expect(star).toHaveAttribute('href', 'https://github.com/quizdock/quizdock');
+    fireEvent.click(feedback);
+    const bug = screen.getByRole('link', { name: 'Report a bug' });
     expect(bug.getAttribute('href')).toMatch(
       /^https:\/\/github\.com\/quizdock\/quizdock\/issues\/new\?template=bug\.yml&version=/,
     );
     expect(bug).toHaveAttribute('target', '_blank');
-    expect(screen.getByRole('link', { name: 'Proposer une fonctionnalité' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Corriger une traduction' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Suggest a feature' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Fix a translation' })).toHaveAttribute(
       'href',
       'https://hosted.weblate.org/engage/quizdock/',
     );
-    expect(screen.getByRole('link', { name: 'Poser une question' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Ask a question' })).toHaveAttribute(
       'href',
       'https://github.com/quizdock/quizdock/discussions/new?category=q-a',
-    );
-    expect(screen.getByRole('link', { name: 'Donnez-lui une étoile sur GitHub' })).toHaveAttribute(
-      'href',
-      'https://github.com/quizdock/quizdock',
     );
   });
 

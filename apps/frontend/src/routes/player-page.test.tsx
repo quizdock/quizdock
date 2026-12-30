@@ -1,5 +1,6 @@
 import { GameState } from '@quiz-dock/contracts';
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { useSyncExternalStore } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { GameView } from '../game/use-game-session';
 import { configureAnonymousParticipants } from '../config';
@@ -9,11 +10,28 @@ import { interactionOf, revealed } from '../test/live';
 import { shown } from '../test/shown';
 import { resetMixerForTests } from '../game/media/audio-mixer';
 
-const { fakeSocket, hookState, audio } = vi.hoisted(() => ({
-  fakeSocket: { emit: vi.fn(), emitWithAck: vi.fn(() => Promise.resolve({ ok: true })) },
-  hookState: { value: null as unknown },
-  audio: { unlocked: true },
-}));
+const { fakeSocket, hookState, audio } = vi.hoisted(() => {
+  // What the server says, followed by the page: a new value draws it again.
+  let value: unknown = null;
+  const followers = new Set<() => void>();
+  return {
+    fakeSocket: { emit: vi.fn(), emitWithAck: vi.fn(() => Promise.resolve({ ok: true })) },
+    hookState: {
+      get value() {
+        return value;
+      },
+      set value(next: unknown) {
+        value = next;
+        followers.forEach((redraw) => redraw());
+      },
+      follow: (redraw: () => void) => {
+        followers.add(redraw);
+        return () => followers.delete(redraw);
+      },
+    },
+    audio: { unlocked: true },
+  };
+});
 const markJoined = vi.fn();
 const markReady = vi.fn();
 const showOnScreen = vi.fn();
@@ -52,7 +70,7 @@ const peekSession = vi.fn(() =>
 
 vi.mock('../game/use-game-session', () => ({
   useGameSession: (pin: string) => ({
-    view: hookState.value,
+    view: useSyncExternalStore(hookState.follow, () => hookState.value),
     socket: fakeSocket,
     markJoined,
     markReady,
@@ -161,17 +179,17 @@ describe('PlayerPage (client participant)', () => {
     joinSession.mockResolvedValue({ sessionToken: 't', playerId: 'p1', nickname: 'Alice' });
     renderApp('/join/771122');
 
-    fireEvent.change(await screen.findByPlaceholderText('Votre pseudo'), {
+    fireEvent.change(await screen.findByPlaceholderText('Your nickname'), {
       target: { value: 'Alice' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /Rejoindre le salon/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Join the lobby/ }));
 
     await waitFor(() =>
       expect(joinSession).toHaveBeenCalledWith('771122', 'Alice', undefined, 'room'),
     );
     await waitFor(() => expect(markJoined).toHaveBeenCalled());
     // A quiz without sound still asks where they play from: remote gets the answers' text (#92).
-    expect(screen.getByRole('radio', { name: /Dans la salle/ })).toBeChecked();
+    expect(screen.getByRole('radio', { name: /On site/ })).toBeChecked();
     expect(claimMediaElements).not.toHaveBeenCalled();
   });
 
@@ -181,12 +199,12 @@ describe('PlayerPage (client participant)', () => {
     joinSession.mockResolvedValue({ sessionToken: 't', playerId: 'p1', nickname: 'Alice' });
     renderApp('/join/771122');
 
-    expect(await screen.findByRole('radio', { name: /Dans la salle/ })).toBeChecked();
-    fireEvent.click(screen.getByRole('radio', { name: /À distance/ }));
-    fireEvent.change(screen.getByPlaceholderText('Votre pseudo'), {
+    expect(await screen.findByRole('radio', { name: /On site/ })).toBeChecked();
+    fireEvent.click(screen.getByRole('radio', { name: /Remote/ }));
+    fireEvent.change(screen.getByPlaceholderText('Your nickname'), {
       target: { value: 'Alice' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /Rejoindre le salon/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Join the lobby/ }));
 
     await waitFor(() =>
       expect(joinSession).toHaveBeenCalledWith('771122', 'Alice', undefined, 'remote'),
@@ -206,14 +224,23 @@ describe('PlayerPage (client participant)', () => {
     remoteLobby();
     joinSession.mockResolvedValue({ sessionToken: 't', playerId: 'p1', nickname: 'Alice' });
     renderApp('/join/771122');
-    await waitFor(() => expect(screen.getByRole('radio', { name: /À distance/ })).toBeChecked());
-    fireEvent.change(screen.getByPlaceholderText('Votre pseudo'), { target: { value: 'Alice' } });
-    fireEvent.click(screen.getByRole('button', { name: /Rejoindre le salon/ }));
+    await waitFor(() => expect(screen.getByRole('radio', { name: /Remote/ })).toBeChecked());
+    fireEvent.change(screen.getByPlaceholderText('Your nickname'), { target: { value: 'Alice' } });
+    fireEvent.click(screen.getByRole('button', { name: /Join the lobby/ }));
     await waitFor(() =>
       expect(joinSession).toHaveBeenCalledWith('771122', 'Alice', undefined, 'remote'),
     );
-    fireEvent.click(screen.getByRole('radio', { name: /Dans la salle/ }));
-    expect(screen.getByRole('radio', { name: /Dans la salle/ })).toBeChecked();
+    cleanup();
+
+    remoteLobby();
+    renderApp('/join/771122');
+    await waitFor(() => expect(screen.getByRole('radio', { name: /Remote/ })).toBeChecked());
+    fireEvent.click(screen.getByRole('radio', { name: /On site/ }));
+    fireEvent.change(screen.getByPlaceholderText('Your nickname'), { target: { value: 'Bob' } });
+    fireEvent.click(screen.getByRole('button', { name: /Join the lobby/ }));
+    await waitFor(() =>
+      expect(joinSession).toHaveBeenCalledWith('771122', 'Bob', undefined, 'room'),
+    );
   });
 
   it('listen first: the phone says to listen, and counts down to the answers', async () => {
@@ -241,7 +268,7 @@ describe('PlayerPage (client participant)', () => {
     });
     renderApp('/join/771122');
     expect(await screen.findByText(shown('live:player.listenFirst'))).toBeInTheDocument();
-    expect(screen.getByLabelText('Écoute en cours')).toHaveTextContent('🎧');
+    expect(screen.getByLabelText('Listening')).toHaveTextContent('🎧');
   });
 
   it('listen first, paused: the phone shows what is left of the listening, as the screen (audit F5)', async () => {
@@ -273,7 +300,7 @@ describe('PlayerPage (client participant)', () => {
       } as never,
     });
     renderApp('/join/771122');
-    expect(await screen.findByRole('timer', { name: 'Écoute en cours' })).toHaveTextContent('4');
+    expect(await screen.findByRole('timer', { name: 'Listening' })).toHaveTextContent('4');
   });
 
   it.each([false, true])(
@@ -390,7 +417,7 @@ describe('PlayerPage (client participant)', () => {
     });
     hookState.value = view({ state: GameState.MediaLoading, questionIndex: 1 });
     renderApp('/join/771122');
-    expect(await screen.findByText('La question arrive…')).toBeInTheDocument();
+    expect(await screen.findByText('The question is on its way…')).toBeInTheDocument();
   });
 
   it('removed from the room: says so, and offers another room (UI system §4)', async () => {
@@ -402,10 +429,12 @@ describe('PlayerPage (client participant)', () => {
     });
     hookState.value = view({ state: GameState.Lobby, kicked: { minutes: 5 } });
     renderApp('/join/771122');
-    expect(await screen.findByRole('link', { name: 'Rejoindre un autre salon' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Join another lobby' })).toHaveAttribute(
       'href',
       '/join',
     );
+    expect(screen.getByText('You have been removed from the lobby.')).toBeInTheDocument();
+    expect(screen.getByText('The host banned you for 5 minutes.')).toBeInTheDocument();
   });
 
   it('the host gone: it waits, and shows it', async () => {
@@ -417,7 +446,7 @@ describe('PlayerPage (client participant)', () => {
     });
     hookState.value = view({ state: GameState.HostDisconnected, hostName: 'Claire' });
     renderApp('/join/771122');
-    expect(await screen.findByText(/dès que Claire revient/)).toBeInTheDocument();
+    expect(await screen.findByText(/as soon as Claire is back/)).toBeInTheDocument();
   });
 
   it('LOBBY : salon avec le pseudo', async () => {
@@ -430,7 +459,7 @@ describe('PlayerPage (client participant)', () => {
     hookState.value = view({ state: GameState.Lobby });
     renderApp('/join/771122');
 
-    expect(await screen.findByText(/^dans /)).toBeInTheDocument();
+    expect(await screen.findByText(/^in /)).toBeInTheDocument();
     expect(screen.getAllByText('Bob').length).toBeGreaterThan(0);
   });
 
@@ -443,7 +472,7 @@ describe('PlayerPage (client participant)', () => {
     });
     hookState.value = view({ state: GameState.Lobby, keepResults: false, personalTracking: false });
     renderApp('/join/771122');
-    expect(await screen.findByText(/Rien de ce quiz n’est enregistré/)).toBeInTheDocument();
+    expect(await screen.findByText(/Nothing of this quiz is recorded/)).toBeInTheDocument();
   });
 
   it('leaving closes this device’s connection for good, so it can join another game (audit F1)', async () => {
@@ -456,9 +485,9 @@ describe('PlayerPage (client participant)', () => {
     hookState.value = view({ state: GameState.Lobby });
     renderApp('/join/771122');
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Quitter' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Leave' }));
     const dialog = await screen.findByRole('dialog');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Quitter' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Leave' }));
     // Forgotten, not just disconnected: the next join opens a new connection.
     await waitFor(() => expect(disconnectGame).toHaveBeenCalled());
   });
@@ -492,16 +521,19 @@ describe('PlayerPage (client participant)', () => {
     renderApp('/join/771122');
     await screen.findByText('Dans l’ordre ?');
 
-    // The host adds 5 s: the same question comes back with a later end…
-    hookState.value = view({
-      state: GameState.Answering,
-      questionIndex: 0,
-      question: ordering(now + 25_000),
-    });
-    // …while the player moves Alpha down.
-    fireEvent.click(screen.getAllByRole('button', { name: 'Descendre' })[0]);
+    // The player moves Alpha down…
+    fireEvent.click(screen.getAllByRole('button', { name: 'Move down' })[0]);
     const text = () => document.body.textContent ?? '';
     await waitFor(() => expect(text().indexOf('Beta')).toBeLessThan(text().indexOf('Alpha')));
+    // …then the host adds 5 s: the same question comes back with a later end.
+    act(() => {
+      hookState.value = view({
+        state: GameState.Answering,
+        questionIndex: 0,
+        question: ordering(now + 25_000),
+      });
+    });
+    expect(text().indexOf('Beta')).toBeLessThan(text().indexOf('Alpha'));
   });
 
   it('at the reveal, an ordering never sent is not shown as the answer', async () => {
@@ -526,14 +558,15 @@ describe('PlayerPage (client participant)', () => {
     hookState.value = view({ state: GameState.Answering, questionIndex: 0, question });
     renderApp('/join/771122');
     await screen.findByText('Dans l’ordre ?');
-    hookState.value = view({
-      state: GameState.Reveal,
-      questionIndex: 0,
-      question,
-      reveal: revealed(['Gamma', 'Beta', 'Alpha']),
+    act(() => {
+      hookState.value = view({
+        state: GameState.Reveal,
+        questionIndex: 0,
+        question,
+        reveal: revealed(['Gamma', 'Beta', 'Alpha']),
+      });
     });
-    renderApp('/join/771122');
-    expect(await screen.findAllByText('Dans l’ordre ?')).not.toHaveLength(0);
+    expect(await screen.findByText('Gamma → Beta → Alpha')).toBeInTheDocument();
     expect(screen.queryByText(shown('live:reveal.yourAnswer'))).toBeNull();
   });
 
@@ -544,15 +577,15 @@ describe('PlayerPage (client participant)', () => {
       loadPlayerSession.mockReturnValue(session);
       hookState.value = view({ state: GameState.Lobby, quizTitle: null });
       renderApp('/join/771122');
-      await screen.findByText(/^dans /);
-      expect(screen.queryByRole('button', { name: 'Je suis prêt' })).toBeNull();
+      await screen.findByText(/^in /);
+      expect(screen.queryByRole('button', { name: "I'm ready" })).toBeNull();
     });
 
     it('says so once the server took it', async () => {
       loadPlayerSession.mockReturnValue(session);
       hookState.value = view({ state: GameState.Lobby, quizTitle: 'Capitales' });
       renderApp('/join/771122');
-      fireEvent.click(await screen.findByRole('button', { name: 'Je suis prêt' }));
+      fireEvent.click(await screen.findByRole('button', { name: "I'm ready" }));
       await waitFor(() => expect(markReady).toHaveBeenCalledWith(true));
       expect(fakeSocket.emitWithAck).toHaveBeenCalledWith('player:ready', {
         pin: '771122',
@@ -569,9 +602,9 @@ describe('PlayerPage (client participant)', () => {
         lobbyCount: { ready: 2, total: 5 },
       });
       renderApp('/join/771122');
-      expect(await screen.findByText(/À suivre : Capitales/)).toBeInTheDocument();
-      expect(screen.getByText(/5 participants dans le salon/)).toBeInTheDocument();
-      expect(screen.getByText(/2 sur 5 prêts/)).toBeInTheDocument();
+      expect(await screen.findByText(/Up next: Capitales/)).toBeInTheDocument();
+      expect(screen.getByText(/5 participants in the lobby/)).toBeInTheDocument();
+      expect(screen.getByText(/2 of 5 ready/)).toBeInTheDocument();
     });
 
     it('with no quiz picked yet: how many are here, and nobody asked to be ready', async () => {
@@ -582,32 +615,32 @@ describe('PlayerPage (client participant)', () => {
         lobbyCount: { ready: 0, total: 5 },
       });
       renderApp('/join/771122');
-      expect(await screen.findByText(/5 participants dans le salon/)).toBeInTheDocument();
-      expect(screen.queryByText(/sur 5 prêts/)).not.toBeInTheDocument();
+      expect(await screen.findByText(/5 participants in the lobby/)).toBeInTheDocument();
+      expect(screen.queryByText(/of 5 ready/)).not.toBeInTheDocument();
     });
 
     it('a new avatar stays a draft until saved: the top bar keeps the room’s, Cancel goes back', async () => {
       loadPlayerSession.mockReturnValue(session);
       hookState.value = view({ state: GameState.Lobby });
       renderApp('/join/771122');
-      await screen.findByText(/^dans /);
+      await screen.findByText(/^in /);
       const topbarAvatar = () =>
         document.getElementById('participant-topbar')?.querySelector('svg, img')?.outerHTML;
       const before = topbarAvatar();
       expect(before).toBeTruthy();
-      fireEvent.click(screen.getByRole('button', { name: /Avatar aléatoire/ }));
+      fireEvent.click(screen.getByRole('button', { name: /Random avatar/ }));
       expect(topbarAvatar()).toBe(before);
       expect(fakeSocket.emit).not.toHaveBeenCalledWith('player:avatar', expect.anything());
-      fireEvent.click(screen.getByRole('button', { name: 'Garder l’avatar actuel' }));
-      expect(screen.queryByRole('button', { name: 'Garder l’avatar actuel' })).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Keep the current avatar' }));
+      expect(screen.queryByRole('button', { name: 'Keep the current avatar' })).toBeNull();
     });
 
     it('once ready, waits for the host and can take it back', async () => {
       loadPlayerSession.mockReturnValue(session);
       hookState.value = view({ state: GameState.Lobby, youReady: true, quizTitle: 'Capitales' });
       renderApp('/join/771122');
-      expect(await screen.findByText(/Prêt — en attente de l’animateur/)).toBeInTheDocument();
-      fireEvent.click(screen.getByRole('button', { name: 'Pas encore' }));
+      expect(await screen.findByText(/Ready — waiting for the host/)).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Not yet' }));
       await waitFor(() => expect(markReady).toHaveBeenCalledWith(false));
     });
   });
@@ -628,7 +661,7 @@ describe('PlayerPage (client participant)', () => {
         players: [{ playerId: 'p1', nickname: 'Bob', presence: 'remote' }],
       });
       renderApp('/join/771122');
-      fireEvent.click(await screen.findByRole('button', { name: /Partager la projection/ }));
+      fireEvent.click(await screen.findByRole('button', { name: /Share the projection/ }));
       await waitFor(() => expect(share).toHaveBeenCalled());
       const { url } = (share.mock.calls[0] as unknown as [{ url: string }])[0];
       expect(url).toMatch(/\/join\/771122\/screen\?sound=1$/);
@@ -638,20 +671,21 @@ describe('PlayerPage (client participant)', () => {
       loadPlayerSession.mockReturnValue(session);
       hookState.value = view({ state: GameState.Lobby });
       renderApp('/join/771122');
-      fireEvent.click(await screen.findByRole('button', { name: /Partager la projection/ }));
-      expect(await screen.findByText(/Lien copié/)).toBeInTheDocument();
+      fireEvent.click(await screen.findByRole('button', { name: /Share the projection/ }));
+      expect(await screen.findByText(/Link copied/)).toBeInTheDocument();
+      expect(screen.getByRole('img', { name: 'Share the projection' })).toBeInTheDocument();
     });
 
     it('switches this phone to the big screen and back', async () => {
       loadPlayerSession.mockReturnValue(session);
       hookState.value = view({ state: GameState.Lobby, hostName: 'Billy' });
       renderApp('/join/771122');
-      fireEvent.click(await screen.findByRole('button', { name: 'Afficher le grand écran' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Show the big screen' }));
       // The projection's lobby: the PIN in big, the room's name as its title.
-      expect(await screen.findByRole('heading', { name: 'Salon de Billy' })).toBeInTheDocument();
-      expect(screen.queryByText(/^dans /)).toBeNull();
-      fireEvent.click(screen.getByRole('button', { name: 'Revenir à mes réponses' }));
-      expect(await screen.findByText(/^dans /)).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { name: "Billy's lobby" })).toBeInTheDocument();
+      expect(screen.queryByText(/^in /)).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Back to my answers' }));
+      expect(await screen.findByText(/^in /)).toBeInTheDocument();
     });
   });
 
@@ -682,9 +716,9 @@ describe('PlayerPage (client participant)', () => {
         rateable: { quizId: 'quiz-1', feedbackEnabled: true },
       });
       renderApp('/join/771122');
-      expect(await screen.findByText(/Dans le salon : #1 — 900 pts/)).toBeInTheDocument();
-      expect(screen.getByText(/En attente du quiz suivant/)).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /Envoyer mon avis/ })).toBeInTheDocument();
+      expect(await screen.findByText(/In the lobby: #1 — 900 pts/)).toBeInTheDocument();
+      expect(screen.getByText(/Waiting for the next quiz/)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Send my feedback/ })).toBeInTheDocument();
     });
 
     it('asks this phone for sound when the next quiz has some and it never enabled it', async () => {
@@ -692,7 +726,7 @@ describe('PlayerPage (client participant)', () => {
       audio.unlocked = false;
       hookState.value = view({ state: GameState.Lobby, standings, quizHasSound: true });
       renderApp('/join/771122');
-      fireEvent.click(await screen.findByRole('button', { name: /Activer le son/ }));
+      fireEvent.click(await screen.findByRole('button', { name: /Enable audio/ }));
       expect(claimMediaElements).toHaveBeenCalled();
     });
 
@@ -706,7 +740,7 @@ describe('PlayerPage (client participant)', () => {
       });
       renderApp('/join/771122');
       expect(await screen.findByText('Podium')).toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: /Envoyer mon avis/ })).toBeNull();
+      expect(screen.queryByRole('button', { name: /Send my feedback/ })).toBeNull();
       // Still in the room at a podium: no way out to another PIN from here.
       expect(screen.queryByRole('link', { name: /autre partie|another/i })).toBeNull();
     });
@@ -723,9 +757,7 @@ describe('PlayerPage (client participant)', () => {
     // Sans compte (mode local), l'avis parle du pseudo, pas d'un compte inexistant.
     hookState.value = view({ state: GameState.Lobby });
     const guest = renderApp('/join/771122');
-    expect(
-      await screen.findByText(/enregistrés avec les résultats de chaque quiz/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/recorded with each quiz's results/i)).toBeInTheDocument();
     guest.unmount();
 
     hookState.value = view({ state: GameState.Lobby });
@@ -740,9 +772,7 @@ describe('PlayerPage (client participant)', () => {
 
     hookState.value = view({ state: GameState.Lobby, personalTracking: false });
     renderApp('/join/771122');
-    expect(
-      await screen.findByText(/résultats individuels ne sont pas enregistrés/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/individual results are not recorded/i)).toBeInTheDocument();
   });
 
   it("ANSWERING : l'image de la question s'affiche sur le téléphone (#41)", async () => {
@@ -766,7 +796,7 @@ describe('PlayerPage (client participant)', () => {
       } as never,
     });
     const withImage = renderApp('/join/771122');
-    const img = await screen.findByRole('img', { name: /Illustration de la question/i });
+    const img = await screen.findByRole('img', { name: /Illustration of the question/i });
     expect(img).toHaveAttribute('src', '/api/v1/media/abc');
     // Les boutons de réponse restent atteignables : l'image ne les remplace pas.
     expect(screen.getByRole('button', { name: /Paris/ })).toBeInTheDocument();
@@ -785,7 +815,7 @@ describe('PlayerPage (client participant)', () => {
     });
     const background = renderApp('/join/771122');
     expect(await screen.findByRole('button', { name: /Paris/ })).toBeInTheDocument();
-    expect(screen.queryByRole('img', { name: /Illustration de la question/i })).toBeNull();
+    expect(screen.queryByRole('img', { name: /Illustration of the question/i })).toBeNull();
     expect(screen.queryByTestId('stage')).toBeNull();
     // A background sound: no waveform on the phone, the answers keep the room (#92)…
     expect(screen.queryByTestId('followed')).toBeNull();
@@ -835,8 +865,8 @@ describe('PlayerPage (client participant)', () => {
     const stage = await screen.findByTestId('stage');
     expect(stage).toHaveAttribute('data-audible', 'true');
     // On a phone the sound button opens its panel (one tap more); the mute is in it.
-    fireEvent.click(await screen.findByRole('button', { name: 'Couper le son' }));
-    fireEvent.click(screen.getAllByRole('button', { name: 'Couper le son' })[1]);
+    fireEvent.click(await screen.findByRole('button', { name: 'Mute' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Mute' })[1]);
     expect(screen.getByTestId('stage')).toHaveAttribute('data-muted', 'true');
     heard.unmount();
     sessionStorage.clear();
@@ -850,7 +880,7 @@ describe('PlayerPage (client participant)', () => {
     });
     renderApp('/join/771122');
     expect(await screen.findByTestId('stage')).toHaveAttribute('data-audible', 'false');
-    expect(screen.queryByRole('button', { name: 'Couper le son' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Mute' })).toBeNull();
   });
 
   it('ANSWERING : taper une option émet player:submit puis verrouille', async () => {
@@ -876,7 +906,7 @@ describe('PlayerPage (client participant)', () => {
       questionIndex: 0,
       answer: 'opt-paris',
     });
-    expect(await screen.findByText(/Réponse enregistrée/)).toBeInTheDocument();
+    expect(await screen.findByText(/Answer saved/)).toBeInTheDocument();
   });
 
   it('a refused answer is never shown as saved: too late, it says so; too early, the tiles come back', async () => {
@@ -898,13 +928,13 @@ describe('PlayerPage (client participant)', () => {
       });
     hookState.value = answering({ answerAccepted: false, answerRefusal: 'late', answerAckAt: 1 });
     const { unmount } = renderApp('/join/771122');
-    expect(await screen.findByRole('alert')).toHaveTextContent(/trop tard/);
-    expect(screen.queryByText(/Réponse enregistrée/)).toBeNull();
+    expect(await screen.findByRole('alert')).toHaveTextContent(/too late/);
+    expect(screen.queryByText(/Answer saved/)).toBeNull();
     unmount();
 
     hookState.value = answering({ answerAccepted: false, answerRefusal: 'early', answerAckAt: 2 });
     renderApp('/join/771122');
-    expect(await screen.findByText(/Trop tôt/)).toBeInTheDocument();
+    expect(await screen.findByText(/Too early/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Paris/ })).toBeEnabled();
   });
 
@@ -928,12 +958,12 @@ describe('PlayerPage (client participant)', () => {
     });
     renderApp('/join/771122');
 
-    fireEvent.click(await screen.findByRole('button', { name: /A/ }));
-    fireEvent.click(screen.getByRole('button', { name: /B/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'A' }));
+    fireEvent.click(screen.getByRole('button', { name: 'B' }));
     // Aucun submit tant que « Valider » n'est pas cliqué (sinon on perdrait au 1ᵉʳ clic).
     expect(fakeSocket.emit).not.toHaveBeenCalledWith('player:submit', expect.anything());
 
-    fireEvent.click(screen.getByRole('button', { name: /Valider/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Submit/ }));
     expect(fakeSocket.emit).toHaveBeenCalledWith('player:submit', {
       pin: '771122',
       questionIndex: 0,
@@ -959,10 +989,10 @@ describe('PlayerPage (client participant)', () => {
     renderApp('/join/771122');
 
     // The answers are open: the input has the focus, the phone's keyboard with it.
-    const input = await screen.findByPlaceholderText(/nombre/);
+    const input = await screen.findByPlaceholderText(/number/);
     expect(input).toHaveFocus();
     fireEvent.change(input, { target: { value: '42' } });
-    fireEvent.click(screen.getByRole('button', { name: /Valider/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Submit/ }));
     expect(fakeSocket.emit).toHaveBeenCalledWith('player:submit', {
       pin: '771122',
       questionIndex: 0,
@@ -977,11 +1007,11 @@ describe('PlayerPage (client participant)', () => {
     });
     renderApp('/join/771122');
 
-    expect(await screen.findByText('Juste !')).toBeInTheDocument();
+    expect(await screen.findByText('Correct!')).toBeInTheDocument();
     expect(screen.getByText('+850 points')).toBeInTheDocument();
     // Said too, in the region a screen reader follows.
-    expect(screen.getByText('Juste ! +850 points')).toHaveAttribute('aria-live', 'polite');
-    expect(screen.getByText(/Rang : 3/)).toBeInTheDocument();
+    expect(screen.getByText('Correct! +850 points')).toHaveAttribute('aria-live', 'polite');
+    expect(screen.getByText(/Rank: #3/)).toBeInTheDocument();
   });
 
   it('REVEAL: a screen reader hears the verdict shown — partly right, or thanks for a poll', async () => {
@@ -1019,7 +1049,7 @@ describe('PlayerPage (client participant)', () => {
     });
     renderApp('/join/771122');
 
-    const box = await screen.findByRole('region', { name: 'Explication' });
+    const box = await screen.findByRole('region', { name: 'Explanation' });
     expect(box.querySelector('strong')?.textContent).toBe('capital');
   });
 
@@ -1056,8 +1086,8 @@ describe('PlayerPage (client participant)', () => {
     hookState.value = view({ state: GameState.Reveal, reveal: revealed([]) });
     renderApp('/join/771122');
 
-    await screen.findByText(/réponses/i);
-    expect(screen.queryByRole('region', { name: 'Explication' })).toBeNull();
+    await screen.findByText(/answers/i);
+    expect(screen.queryByRole('region', { name: 'Explanation' })).toBeNull();
   });
 
   describe('participant access (#57)', () => {
@@ -1075,7 +1105,7 @@ describe('PlayerPage (client participant)', () => {
       peekSession.mockResolvedValueOnce({ hasSound: false, participantAccess: 'open' });
       hookState.value = view({ status: 'no-session' });
       const { router } = renderApp('/join/771122', 'oidc');
-      expect(await screen.findByPlaceholderText('Votre pseudo')).toBeInTheDocument();
+      expect(await screen.findByPlaceholderText('Your nickname')).toBeInTheDocument();
       await waitFor(() => expect(peekSession).toHaveBeenCalled());
       expect(router.state.location.pathname).toBe('/join/771122');
     });
@@ -1147,7 +1177,7 @@ describe('PlayerPage (client participant)', () => {
       fireEvent.click(await screen.findByRole('button', { name: 'Picture 0' }));
       fireEvent.click(screen.getByRole('button', { name: 'Picture 3' }));
       expect(fakeSocket.emit).not.toHaveBeenCalledWith('player:submit', expect.anything());
-      fireEvent.click(screen.getByRole('button', { name: 'Valider ma réponse' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Submit my answer' }));
       expect(fakeSocket.emit).toHaveBeenCalledWith('player:submit', {
         pin: '771122',
         questionIndex: 0,

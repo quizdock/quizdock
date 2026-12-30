@@ -93,7 +93,7 @@ describe('ConsoleTransport', () => {
     expect(onCommand).not.toHaveBeenCalled();
     expect(onGamePause).toHaveBeenCalledWith(true);
     // Back to the top stays possible.
-    fireEvent.click(screen.getByRole('button', { name: /Relancer|Restart/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Restart/ }));
     expect(onCommand).toHaveBeenCalledWith({ action: 'restart' });
   });
 
@@ -110,7 +110,7 @@ describe('ConsoleTransport', () => {
       />,
     );
     // Held at 0:04: the button offers to play, not to pause again.
-    expect(screen.getByRole('button', { name: 'Lire' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument();
     expect(screen.getByRole('slider')).toHaveAttribute('aria-valuenow', '4');
     rerender(
       <ConsoleTransport

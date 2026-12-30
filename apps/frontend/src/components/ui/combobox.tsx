@@ -31,6 +31,7 @@ export function Combobox<T extends ComboboxOption>({
   value,
   onChange,
   placeholder,
+  fromQuery,
   emptyText,
   className,
   inline = false,
@@ -42,6 +43,11 @@ export function Combobox<T extends ComboboxOption>({
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
+  /**
+   * What a text may stand for beside the options it matches (a code typed whole), shown after them;
+   * `alone` when it matches none.
+   */
+  fromQuery?: (query: string, alone: boolean) => T | null;
   /** Shown when nothing matches what was typed. */
   emptyText: string;
   className?: string;
@@ -61,10 +67,12 @@ export function Combobox<T extends ComboboxOption>({
   const shown = useMemo(() => {
     if (!query) return options;
     const q = fold(query);
-    return options.filter((o) =>
+    const found = options.filter((o) =>
       fold(`${o.label} ${o.hint ?? ''} ${o.keywords ?? ''}`).includes(q),
     );
-  }, [options, query]);
+    const typed = fromQuery?.(query, found.length === 0);
+    return typed && !found.some((o) => o.value === typed.value) ? [...found, typed] : found;
+  }, [options, query, fromQuery]);
 
   const pick = (option: T) => {
     onChange(option.value);
@@ -115,7 +123,11 @@ export function Combobox<T extends ComboboxOption>({
             setActive(0);
             setOpen(true);
           }}
-          onFocus={() => setOpen(true)}
+          onFocus={(e) => {
+            setOpen(true);
+            // The current choice gives way to what is typed.
+            e.currentTarget.select();
+          }}
           onBlur={() => {
             setOpen(false);
             if (!inline) setQuery(null);

@@ -18,9 +18,9 @@ describe('StepTimeline', () => {
         })}
       />,
     );
-    expect(screen.getByText('20 s → 28 s')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Image, toute la durée' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Son, 30 s' })).toBeInTheDocument();
+    expect(screen.getByText('20 sec → 28 sec')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Picture, the whole time' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Sound, 30 s' })).toBeInTheDocument();
   });
 
   it('a slide moved on by hand has no end of its own', () => {
@@ -35,6 +35,6 @@ describe('StepTimeline', () => {
         })}
       />,
     );
-    expect(screen.getAllByText('Manuel').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('By hand').length).toBeGreaterThan(0);
   });
 });

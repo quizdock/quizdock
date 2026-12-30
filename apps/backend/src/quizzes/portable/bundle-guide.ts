@@ -62,6 +62,8 @@ export const GUIDE_FIELDS = {
       'revision',
       'updatedAt',
       'domain',
+      'audience',
+      'difficulty',
       'tags',
       'license',
     ],
@@ -226,7 +228,7 @@ structure is also published as a JSON Schema: ${bundleSchemaId(version)}
 - \`version\` — \`${version}\` with a ${OWN_FIELD_TYPES.map((t) => `\`${t}\``).join(' or ')} question; \`${plain}\` without one, which older instances read too.
 - \`quiz.title\` — required, at most ${quiz.title.maxLength} characters.
 - \`quiz.description\` — optional, Markdown.
-- \`quiz.language\` — the BCP 47 code of the quiz's language (\`en\`, \`fr\`, \`es\`, \`zh-TW\`…).
+- \`quiz.language\` — the BCP 47 code of the quiz's language (\`en\`, \`fr\`, \`es\`, \`zh-TW\`…), or \`mul\` for several.
 - \`items\` — the questions and slides, in playing order, at most ${jsonSchema(quizBundleSchema).properties.items.maxItems}.
 
 ## Questions

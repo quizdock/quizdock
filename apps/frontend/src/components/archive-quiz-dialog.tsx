@@ -20,7 +20,7 @@ export function ArchiveQuizDialog({
     <ConfirmDialog
       open={title !== null}
       title={t('archiveConfirm.title')}
-      description={t('archiveConfirm.description', { title: title ?? '' })}
+      description={t('archiveConfirm.consequence', { title: title ?? '' })}
       confirmLabel={t('archiveConfirm.confirmLabel')}
       onConfirm={onConfirm}
       onCancel={onCancel}

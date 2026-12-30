@@ -6,8 +6,10 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { SoloListingDtoQuizzesItem } from './soloListingDtoQuizzesItem';
+import type { SoloListingDtoSelectionsItem } from './soloListingDtoSelectionsItem';
 
 export interface SoloListingDto {
   listing: boolean;
   quizzes: SoloListingDtoQuizzesItem[];
+  selections: SoloListingDtoSelectionsItem[];
 }

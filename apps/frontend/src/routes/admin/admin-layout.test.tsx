@@ -30,7 +30,7 @@ describe('AdminLayout', () => {
   it('tells a host the administration is for administrators, whatever its page', async () => {
     mockApi([me(['host'])]);
     renderLayout();
-    expect(await screen.findByText(/réservée aux administrateurs/)).toBeInTheDocument();
+    expect(await screen.findByText(/for administrators/)).toBeInTheDocument();
     expect(screen.queryByText('the page')).toBeNull();
   });
 

@@ -755,7 +755,86 @@ export function useQuizzesControllerPublicationReport<TData = Awaited<ReturnType
 
 
 
-export type quizzesControllerPublicationExportResponse200 = {
+export type quizzesControllerPublicationWithdrawResponse204 = {
+  data: void
+  status: 204
+}
+
+export type quizzesControllerPublicationWithdrawResponseSuccess = (quizzesControllerPublicationWithdrawResponse204) & {
+  headers: Headers;
+};
+;
+
+export type quizzesControllerPublicationWithdrawResponse = (quizzesControllerPublicationWithdrawResponseSuccess)
+
+export const getQuizzesControllerPublicationWithdrawUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/quizzes/${id}/publication`
+}
+
+export const quizzesControllerPublicationWithdraw = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<quizzesControllerPublicationWithdrawResponse> => {
+
+  return customFetch<quizzesControllerPublicationWithdrawResponse>(getQuizzesControllerPublicationWithdrawUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getQuizzesControllerPublicationWithdrawMutationKey = () => ['quizzesControllerPublicationWithdraw'] as const;
+
+export const getQuizzesControllerPublicationWithdrawMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof quizzesControllerPublicationWithdraw>>, TError,QuizzesControllerPublicationWithdrawMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof quizzesControllerPublicationWithdraw>>, TError,QuizzesControllerPublicationWithdrawMutationVariables, TContext> => {
+
+const mutationKey = getQuizzesControllerPublicationWithdrawMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof quizzesControllerPublicationWithdraw>>, QuizzesControllerPublicationWithdrawMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  quizzesControllerPublicationWithdraw(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type QuizzesControllerPublicationWithdrawMutationResult = NonNullable<Awaited<ReturnType<typeof quizzesControllerPublicationWithdraw>>>
+
+    export type QuizzesControllerPublicationWithdrawMutationError = unknown
+    export type QuizzesControllerPublicationWithdrawMutationVariables = {id: string}
+
+    export const useQuizzesControllerPublicationWithdraw = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof quizzesControllerPublicationWithdraw>>, TError,QuizzesControllerPublicationWithdrawMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof quizzesControllerPublicationWithdraw>>,
+        TError,
+        QuizzesControllerPublicationWithdrawMutationVariables,
+        TContext
+      > => {
+      return useMutation(getQuizzesControllerPublicationWithdrawMutationOptions(options), queryClient);
+    }
+    export type quizzesControllerPublicationExportResponse200 = {
   data: void
   status: 200
 }

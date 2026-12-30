@@ -15,11 +15,25 @@ export const publicationReportSchema = z.object({
   language: z.string(),
   license: z.string().nullable(),
   tags: z.array(z.string()),
+  domain: z.string().nullable(),
+  audience: z.string().nullable(),
+  difficulty: z.string().nullable(),
+  /** Its last file for the community store, and whether the quiz changed since; null = none. */
+  community: z.object({ at: z.string(), changed: z.boolean() }).nullable(),
   estimatedBytes: z.number().int(),
   maxBytes: z.number().int(),
   issues: z.array(
     z.object({
-      code: z.enum(['not_ready', 'license', 'language', 'tags', 'too_large', 'credit_missing']),
+      code: z.enum([
+        'not_ready',
+        'license',
+        'language',
+        'domain',
+        'audience',
+        'difficulty',
+        'too_large',
+        'credit_missing',
+      ]),
       level: z.enum(['block', 'warn']),
       count: z.number().int().optional(),
     }),

@@ -37,7 +37,7 @@ describe('MediaUpload', () => {
   it('the file picker is reached by the keyboard (hidden from sight only)', () => {
     mockApi([LIMITS]);
     renderUpload(null);
-    const input = screen.getByLabelText('Fichier média');
+    const input = screen.getByLabelText('Media file');
     expect(input).not.toHaveAttribute('hidden');
     input.focus();
     expect(document.activeElement).toBe(input);
@@ -54,7 +54,7 @@ describe('MediaUpload', () => {
       },
     ]);
     const { onChange } = renderUpload(null);
-    const input = screen.getByLabelText('Fichier média');
+    const input = screen.getByLabelText('Media file');
     const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]);
     const file = new File([png], 'photo.png', { type: 'image/png' });
     fireEvent.change(input, { target: { files: [file] } });
@@ -78,12 +78,12 @@ describe('MediaUpload', () => {
         <MediaUpload value={null} onChange={onChange} kind="video" />
       </QueryClientProvider>,
     );
-    fireEvent.change(screen.getByLabelText('Fichier média'), {
+    fireEvent.change(screen.getByLabelText('Media file'), {
       target: {
         files: [new File([new Uint8Array(8)], 'IMG_0042.mov', { type: 'video/quicktime' })],
       },
     });
-    expect(await screen.findByRole('alert')).toHaveTextContent(/Chrome, Edge ou Safari.*HandBrake/);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Chrome, Edge or Safari.*HandBrake/);
     expect(posted(fetchMock)).toBe(false);
     expect(onChange).not.toHaveBeenCalled();
   });
@@ -108,27 +108,27 @@ describe('MediaUpload', () => {
       notices: ['media.notice.gifFirstFrame'],
     });
     renderUpload(null);
-    fireEvent.change(screen.getByLabelText('Fichier média'), {
+    fireEvent.change(screen.getByLabelText('Media file'), {
       target: { files: [new File([new Uint8Array(8)], 'dance.gif', { type: 'image/gif' })] },
     });
-    expect(await screen.findByText(/seule sa première image/)).toBeInTheDocument();
+    expect(await screen.findByText(/only its first frame/)).toBeInTheDocument();
   });
 
   it('turns away a file whose content is not what its name says', async () => {
     const fetchMock = mockApi([LIMITS]);
     renderUpload(null);
-    fireEvent.change(screen.getByLabelText('Fichier média'), {
+    fireEvent.change(screen.getByLabelText('Media file'), {
       target: { files: [new File(['<svg/>'], 'photo.png', { type: 'image/png' })] },
     });
-    expect(await screen.findByRole('alert')).toHaveTextContent(/Format non pris en charge/);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Unsupported format/);
     expect(posted(fetchMock)).toBe(false);
   });
 
   it('affiche l’aperçu et permet de retirer le média', () => {
     mockApi([]);
     const { onChange } = renderUpload('media-123');
-    expect(screen.getByAltText('média de la question')).toBeInTheDocument();
-    fireEvent.click(screen.getByText('Retirer le média'));
+    expect(screen.getByAltText('question media')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Remove media'));
     expect(onChange).toHaveBeenCalledWith(null);
   });
 
@@ -139,7 +139,7 @@ describe('MediaUpload', () => {
     ]);
     renderUpload('media-123');
 
-    const field = await screen.findByLabelText(/Texte alternatif/);
+    const field = await screen.findByLabelText(/Alternative text/);
     await waitFor(() => expect(field).toHaveValue('Le port'));
 
     fireEvent.change(field, { target: { value: 'Rotterdam' } });
@@ -193,11 +193,11 @@ describe('MediaUpload', () => {
       },
     ]);
     const { onChange } = renderUpload(null);
-    fireEvent.click(screen.getByRole('button', { name: 'Mes images' }));
-    const pick = await screen.findByRole('button', { name: 'Utiliser temple.webp' });
+    fireEvent.click(screen.getByRole('button', { name: 'My images' }));
+    const pick = await screen.findByRole('button', { name: 'Use temple.webp' });
     // Only an unused media can be deleted from the library.
-    expect(screen.queryByRole('button', { name: 'Supprimer temple.webp' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Supprimer free.webp' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Delete temple.webp' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Delete free.webp' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Openverse/ })).toHaveAttribute('target', '_blank');
     fireEvent.click(pick);
     await waitFor(() =>
@@ -220,7 +220,7 @@ describe('MediaUpload', () => {
       },
     ]);
     renderUpload('media-123');
-    const field = await screen.findByLabelText(/Crédit/);
+    const field = await screen.findByLabelText(/Credit/);
     fireEvent.change(field, { target: { value: 'Photo : Lin, CC BY 4.0' } });
     fireEvent.blur(field);
     await waitFor(() =>
@@ -263,13 +263,13 @@ describe('MediaUpload', () => {
       },
     ]);
     const { onChange } = renderUpload(null);
-    fireEvent.click(screen.getByRole('button', { name: 'Mes images' }));
-    fireEvent.click(await screen.findByRole('tab', { name: 'Médias globaux' }));
-    const pick = await screen.findByRole('button', { name: 'Utiliser logo.webp' });
+    fireEvent.click(screen.getByRole('button', { name: 'My images' }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'Global media' }));
+    const pick = await screen.findByRole('button', { name: 'Use logo.webp' });
     expect(screen.getByText('512 × 512')).toBeInTheDocument();
     expect(screen.getByText('In-house')).toBeInTheDocument();
     // Nothing of the instance's can be deleted from here.
-    expect(screen.queryByRole('button', { name: /^Supprimer/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Delete/ })).toBeNull();
     fireEvent.click(pick);
     await waitFor(() =>
       expect(onChange).toHaveBeenCalledWith('m-copy', expect.objectContaining({ kind: 'image' })),
@@ -310,7 +310,7 @@ describe('MediaUpload', () => {
         <MediaUpload value={null} onChange={onChange} kind="video" />
       </QueryClientProvider>,
     );
-    fireEvent.change(screen.getByLabelText('Fichier média'), {
+    fireEvent.change(screen.getByLabelText('Media file'), {
       target: {
         files: [new File([new Uint8Array([1, 2, 3])], 'scooters.webm', { type: 'video/webm' })],
       },
@@ -337,7 +337,7 @@ describe('MediaUpload', () => {
       { method: 'PUT', path: '/media/media-123/alt', status: 500, body: {} },
     ]);
     renderUpload('media-123');
-    const field = await screen.findByLabelText(/Texte alternatif/);
+    const field = await screen.findByLabelText(/Alternative text/);
     await waitFor(() => expect(field).toHaveValue('Le port'));
     fireEvent.change(field, { target: { value: 'Rotterdam' } });
     fireEvent.blur(field);

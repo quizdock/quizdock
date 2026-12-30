@@ -107,8 +107,8 @@ describe('SetupService (§3.8)', () => {
 
   it('once completed, closed for good: no token works, no session lasts; reopened from a shell', async () => {
     const { service } = setup();
-    const token = await service.newToken(actor);
     const session = await service.open(await service.newToken(actor), 'a');
+    const token = await service.newToken(actor); // never used: only the closing refuses it
     await service.complete(actor);
     expect(await service.completed()).toBe(true);
     expect(await service.session(session!)).toBe(false);

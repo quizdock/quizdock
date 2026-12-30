@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import fr from '../i18n/locales/fr/editor.json';
+import en from '../i18n/locales/en/editor.json';
 import { mockApi, renderApp } from '../test/harness';
 
 vi.mock('../game/game-client', () => ({
@@ -49,8 +49,8 @@ const detail = () => ({
 /** The list's one add button, then its modal. */
 async function openModal() {
   await screen.findAllByRole('button', { name: /Capitale de la France/ });
-  fireEvent.click(screen.getAllByRole('button', { name: fr.stepModal.add })[0]);
-  return within(screen.getByRole('dialog', { name: fr.stepModal.add }));
+  fireEvent.click(screen.getAllByRole('button', { name: en.stepModal.add })[0]);
+  return within(screen.getByRole('dialog', { name: en.stepModal.add }));
 }
 
 describe('StepTypeModal', () => {
@@ -61,46 +61,58 @@ describe('StepTypeModal', () => {
   afterEach(() => localStorage.clear());
 
   it('adds a question of the type picked, with its layout and its first words', async () => {
+    const fetch = mockApi([
+      { method: 'GET', path: '/quizzes/q1', body: detail() },
+      { method: 'POST', path: '/quizzes/q1/questions', status: 201, body: {} },
+    ]);
+    const posted = () => {
+      const call = fetch.mock.calls.find(([, init]) => init?.method === 'POST');
+      return call && JSON.parse(String(call[1].body));
+    };
     renderApp('/quizzes/q1');
     const modal = await openModal();
     // Every question type and the slide, in one place.
-    expect(modal.getByRole('button', { name: fr.slides.kind })).toBeInTheDocument();
-    fireEvent.click(modal.getByRole('button', { name: fr.questionType.true_false }));
-    expect(modal.getByText(fr.questionTypeHelp.true_false)).toBeInTheDocument();
-    fireEvent.click(modal.getByRole('button', { name: fr.questionForm.mediaPosition.left }));
-    fireEvent.change(modal.getByLabelText(fr.questionForm.promptLabel), {
+    expect(modal.getByRole('button', { name: en.slides.kind })).toBeInTheDocument();
+    fireEvent.click(modal.getByRole('button', { name: en.questionType.true_false }));
+    expect(modal.getByText(en.questionTypeHelp.true_false)).toBeInTheDocument();
+    fireEvent.click(modal.getByRole('button', { name: en.questionForm.mediaPosition.left }));
+    fireEvent.change(modal.getByLabelText(en.questionForm.promptLabel), {
       target: { value: 'La Loire est le plus long fleuve de France.' },
     });
-    fireEvent.click(modal.getByRole('button', { name: fr.stepModal.create }));
+    fireEvent.click(modal.getByRole('button', { name: en.stepModal.create }));
 
     await waitFor(() =>
-      expect(screen.queryByRole('dialog', { name: fr.stepModal.add })).toBeNull(),
+      expect(screen.queryByRole('dialog', { name: en.stepModal.add })).toBeNull(),
     );
     // The question's whole form, as a change of type would have set it: True ticked.
-    expect(screen.getByLabelText(fr.questionForm.promptLabel).textContent).toContain(
+    expect(screen.getByLabelText(en.questionForm.promptLabel).textContent).toContain(
       'La Loire est le plus long fleuve de France.',
     );
-    expect(screen.getByText(fr.questionType.true_false)).toBeInTheDocument();
+    expect(screen.getByText(en.questionType.true_false)).toBeInTheDocument();
     expect(screen.getAllByRole('radio')[0]).toBeChecked();
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    await waitFor(() =>
+      expect(posted()).toMatchObject({ type: 'true_false', mediaPosition: 'left' }),
+    );
   });
 
   it('adds a slide laid out as picked, its zones written', async () => {
     renderApp('/quizzes/q1');
     const modal = await openModal();
-    fireEvent.click(modal.getByRole('button', { name: fr.slides.kind }));
-    fireEvent.click(modal.getByRole('button', { name: fr.slideLayouts.layout.quote }));
-    fireEvent.change(modal.getByLabelText(fr.slideForm.block.text), {
+    fireEvent.click(modal.getByRole('button', { name: en.slides.kind }));
+    fireEvent.click(modal.getByRole('button', { name: en.slideLayouts.layout.quote }));
+    fireEvent.change(modal.getByLabelText(en.slideForm.block.text), {
       target: { value: 'Une citation' },
     });
-    fireEvent.change(modal.getByLabelText(fr.slideLayouts.source), {
+    fireEvent.change(modal.getByLabelText(en.slideLayouts.source), {
       target: { value: 'Quelqu’un' },
     });
-    fireEvent.click(modal.getByRole('button', { name: fr.stepModal.create }));
+    fireEvent.click(modal.getByRole('button', { name: en.stepModal.create }));
 
     await waitFor(() =>
-      expect(screen.queryByRole('dialog', { name: fr.stepModal.add })).toBeNull(),
+      expect(screen.queryByRole('dialog', { name: en.stepModal.add })).toBeNull(),
     );
-    expect(screen.getAllByText(fr.slideLayouts.layout.quote).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(en.slideLayouts.layout.quote).length).toBeGreaterThan(0);
     expect(document.body.textContent).toContain('Une citation');
     expect(document.body.textContent).toContain('Quelqu’un');
   });
@@ -108,8 +120,8 @@ describe('StepTypeModal', () => {
   it('says when a layout has nothing to write', async () => {
     renderApp('/quizzes/q1');
     const modal = await openModal();
-    fireEvent.click(modal.getByRole('button', { name: fr.slides.kind }));
-    fireEvent.click(modal.getByRole('button', { name: fr.slideLayouts.layout.mediaAlone }));
-    expect(modal.getByText(fr.stepModal.noText)).toBeInTheDocument();
+    fireEvent.click(modal.getByRole('button', { name: en.slides.kind }));
+    fireEvent.click(modal.getByRole('button', { name: en.slideLayouts.layout.mediaAlone }));
+    expect(modal.getByText(en.stepModal.noText)).toBeInTheDocument();
   });
 });

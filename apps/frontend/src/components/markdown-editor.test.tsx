@@ -37,7 +37,7 @@ describe('MarkdownEditor', () => {
     fireEvent.change(textarea, { target: { value: '_it_ **b**' } });
     expect(screen.getByTestId('value').textContent).toBe('_it_ **b**');
     // back to visual: the source edit is reflected in the rich text
-    fireEvent.click(screen.getByRole('button', { name: 'Éditeur visuel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Visual editor' }));
     const editor = screen.getByLabelText('Body');
     expect(editor.querySelector('em')?.textContent).toBe('it');
     expect(editor.querySelector('strong')?.textContent).toBe('b');
@@ -46,9 +46,9 @@ describe('MarkdownEditor', () => {
   it('serialises toolbar formatting back to Markdown', () => {
     render(<Harness initial="Hello" />);
     // wrapping the current block needs no selection, unlike marks
-    fireEvent.click(screen.getByRole('button', { name: 'Liste à puces' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Bulleted list' }));
     expect(screen.getByTestId('value').textContent).toBe('- Hello');
-    expect(screen.getByRole('button', { name: 'Liste à puces' }).getAttribute('aria-pressed')).toBe(
+    expect(screen.getByRole('button', { name: 'Bulleted list' }).getAttribute('aria-pressed')).toBe(
       'true',
     );
   });
@@ -58,28 +58,27 @@ describe('MarkdownEditor', () => {
     const editor = screen.getByLabelText('Body');
     // Everything selected, as Ctrl+A does (the editor's own command, not the DOM's).
     fireEvent.keyDown(editor, { key: 'a', ctrlKey: true });
-    fireEvent.click(screen.getByRole('button', { name: 'Effacer la mise en forme' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear formatting' }));
     expect(screen.getByTestId('value').textContent).toBe('Hello');
   });
 
   it('keeps code out of the bar: it is typed in the source', () => {
     render(<Harness initial="Hello" />);
-    expect(screen.queryByRole('button', { name: 'Code' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Bloc de code' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Bold' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /code/i })).toBeNull();
   });
 
-  it('inline profile offers no list/code-block tools', () => {
+  it('inline profile offers no list', () => {
     render(<Harness profile="inline" initial="one" />);
-    expect(screen.getByRole('button', { name: 'Gras' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Liste à puces' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Bloc de code' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Bold' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /list/i })).toBeNull();
   });
 
   it('inline profile round-trips Markdown through source mode (custom doc node)', () => {
     render(<Harness profile="inline" initial="one" />);
     fireEvent.click(screen.getByRole('button', { name: 'Markdown' }));
     fireEvent.change(screen.getByLabelText('Body'), { target: { value: '**one** two' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Éditeur visuel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Visual editor' }));
     const editor = screen.getByLabelText('Body');
     expect(editor.querySelector('strong')?.textContent).toBe('one');
     expect(editor.querySelectorAll('p')).toHaveLength(1);

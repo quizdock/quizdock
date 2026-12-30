@@ -19,6 +19,7 @@ describe('AdminModule (integration)', () => {
   let prisma: PrismaService;
   let close: () => Promise<void>;
   const subject = `local:admin-db-${Date.now()}`;
+  const email = `lovelace-${Date.now()}@example.org`;
   const cli = { via: 'cli' as const, name: 'tester' };
 
   beforeAll(async () => {
@@ -33,8 +34,14 @@ describe('AdminModule (integration)', () => {
     runner = app.get(OperationRunner);
     prisma = app.get(PrismaService);
     close = () => app.close();
-    await prisma.user.create({ data: { oidcSubject: subject, displayName: 'Ada', roles: [] } });
+    await prisma.user.create({
+      data: { oidcSubject: subject, displayName: 'Ada', email, roles: [] },
+    });
   });
+  // Ada holds no role at the start of each test, whatever the one before gave her.
+  beforeEach(() =>
+    prisma.user.update({ where: { oidcSubject: subject }, data: { roles: [], assignedRoles: [] } }),
+  );
 
   afterAll(async () => {
     await prisma.instanceSetting.deleteMany({ where: { updatedBy: 'tester' } });
@@ -54,27 +61,15 @@ describe('AdminModule (integration)', () => {
   });
 
   it('stats.live counts the instance as the database holds it, the games played right now', async () => {
-    // Other suites write to the same database meanwhile, deleting and creating: the
-    // figures are checked against counts that did not move while they were read.
-    const counts = () =>
-      Promise.all([
-        prisma.user.count({ where: { deletedAt: null } }),
-        prisma.quiz.count({ where: { status: 'draft' } }),
-        prisma.gameSessionLog.count(),
-      ]);
-    let stats!: LiveStats;
-    let stable: number[] | null = null;
-    for (let attempt = 0; attempt < 20 && !stable; attempt++) {
-      const before = await counts();
-      const outcome = await runner.run({ id: 'stats.live', raw: {}, actor: cli });
-      const after = await counts();
-      stats = (outcome as { result: { data: LiveStats } }).result.data;
-      if (before.every((n, i) => n === after[i])) stable = before;
-    }
-    expect(stable).not.toBeNull();
-    expect(stats.instance.accounts.total).toBe(stable![0]);
-    expect(stats.instance.quizzes.draft).toBe(stable![1]);
-    expect(stats.instance.history.sessions).toBe(stable![2]);
+    const outcome = await runner.run({ id: 'stats.live', raw: {}, actor: cli });
+    const stats = (outcome as { result: { data: LiveStats } }).result.data;
+    expect(stats.instance.accounts.total).toBe(
+      await prisma.user.count({ where: { deletedAt: null } }),
+    );
+    expect(stats.instance.quizzes.draft).toBe(
+      await prisma.quiz.count({ where: { status: 'draft' } }),
+    );
+    expect(stats.instance.history.sessions).toBe(await prisma.gameSessionLog.count());
     expect(stats.totals.games).toBe(stats.games.length);
     expect(stats.totals.lobby + stats.totals.playing).toBe(stats.totals.games);
   });
@@ -83,7 +78,9 @@ describe('AdminModule (integration)', () => {
     type Page = { result: { data: { total: number; items: { subject: string }[] } } };
     const search = async (raw: Record<string, unknown>) =>
       ((await runner.run({ id: 'users.search', raw, actor: cli })) as Page).result.data;
-    expect((await search({ q: 'admin-db' })).items.map((i) => i.subject)).toEqual([subject]);
+    for (const q of ['ada', 'admin-db', 'LOVELACE'])
+      expect((await search({ q })).items.map((i) => i.subject)).toEqual([subject]);
+    expect((await search({ q: 'nobody-here' })).total).toBe(0);
     // Ada holds no role yet: a participant.
     expect((await search({ q: 'admin-db', role: 'player' })).total).toBe(1);
     expect((await search({ q: 'admin-db', role: 'host' })).total).toBe(0);
@@ -94,8 +91,8 @@ describe('AdminModule (integration)', () => {
     const seatOf = async () =>
       ((await runner.run({ id: 'users.search', raw: {}, actor: cli })) as Page).result.data;
     const user = await prisma.user.findUniqueOrThrow({ where: { oidcSubject: subject } });
-    // The seat is shared state of the test database (the game suites hold it for their
-    // host while they run): whose it was is given back at once.
+    // One seat for the whole database: a suite run earlier may have left it held, so it is
+    // given back as it was.
     const previous = await prisma.hostSeat.findUnique({ where: { id: 1 } });
     const hold = (expiresAt: Date) =>
       prisma.hostSeat.upsert({
@@ -171,9 +168,14 @@ describe('AdminModule (integration)', () => {
       }),
     ).toMatchObject({ kind: 'refused', code: 'not_found' });
     const refusals = await prisma.adminAudit.count({
-      where: { actor: 'tester', outcome: 'refused' },
+      where: {
+        actor: 'tester',
+        operation: 'users.set-role',
+        outcome: 'refused',
+        params: { path: ['user'], equals: 'local:nobody-here' },
+      },
     });
-    expect(refusals).toBeGreaterThan(0);
+    expect(refusals).toBe(1);
   });
 
   it('settings.list never gives a secret away', async () => {
@@ -325,10 +327,12 @@ describe('AdminModule (integration)', () => {
       runner.run({ id, raw, actor: cli, confirmation });
     let quizId: string;
 
-    beforeAll(async () => {
+    beforeEach(async () => {
       const owner = await prisma.user.findUniqueOrThrow({ where: { oidcSubject: subject } });
       quizId = (await prisma.quiz.create({ data: { ownerId: owner.id, title: 'Capitals' } })).id;
     });
+    // One of them deletes it.
+    afterEach(() => prisma.quiz.deleteMany({ where: { id: quizId } }));
 
     it('is found by its title, its owner, its status, and among the orphans', async () => {
       type Search = {
@@ -353,10 +357,12 @@ describe('AdminModule (integration)', () => {
     });
 
     it('an account is found by its name, subject or e-mail', async () => {
-      const found = (await run('users.find', { q: 'admin-db' })) as {
-        result: { data: { accounts: { subject: string }[] } };
-      };
-      expect(found.result.data.accounts.map((a) => a.subject)).toEqual([subject]);
+      for (const q of ['ada', 'admin-db', 'LOVELACE']) {
+        const found = (await run('users.find', { q })) as {
+          result: { data: { accounts: { subject: string }[] } };
+        };
+        expect(found.result.data.accounts.map((a) => a.subject)).toEqual([subject]);
+      }
     });
 
     it('is archived, then restored as a draft', async () => {
@@ -438,7 +444,8 @@ describe('AdminModule (integration)', () => {
     it('every operation has a JSON Schema of its parameters and a line of CLI help', () => {
       for (const d of runner.catalogue(cli)) {
         expect(d.params).toMatchObject({ type: 'object' });
-        expect(operationsHelp([d])).toContain(d.id);
+        expect([d.id, d.summary.trim()]).not.toEqual([d.id, '']);
+        expect(operationsHelp([d])).toContain(d.summary);
       }
     });
 

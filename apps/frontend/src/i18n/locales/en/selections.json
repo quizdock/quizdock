@@ -32,6 +32,12 @@
   "sharedHelp": "They see it among their selections, read-only: they can present it — the quizzes shared with them, keeping nothing — or create their own from it. Its quizzes are not shared with it.",
   "unsharedWarning_one": "{{count}} of its quizzes is not shared: they will not see it.",
   "unsharedWarning_other": "{{count}} of its quizzes are not shared: they will not see them.",
+  "soloLabel": "Solo mode (home page)",
+  "soloHelp": "Anyone can play it alone, one quiz after the other, without a host.",
+  "soloAdded_one": "{{count}} of its quizzes was not offered alone yet: anyone can play it, inside this selection.",
+  "soloAdded_other": "{{count}} of its quizzes were not offered alone yet: anyone can play them, inside this selection.",
+  "soloMissing_one": "{{count}} quiz of another host is left out: theirs to offer.",
+  "soloMissing_other": "{{count}} quizzes of other hosts are left out: theirs to offer.",
   "quizzes": "Quizzes, in order",
   "addQuiz": "Add a quiz",
   "addQuizDescription": "One of your quizzes, or one shared with you. Each quiz once.",
@@ -62,5 +68,58 @@
   "participants_one": "{{count}} participant",
   "participants_other": "{{count}} participants",
   "successRate": "{{rate}} right",
-  "readOnlyNotice": "{{owner}}’s selection: you can present it or create your own from it, not change it."
+  "readOnlyNotice": "{{owner}}’s selection: you can present it or create your own from it, not change it.",
+  "picture": {
+    "label": "Picture",
+    "isOwn": "Yours",
+    "isFan": "From its quizzes",
+    "own": "Shown wherever the selection is, the store included.",
+    "fan": "The pictures of its first quizzes, unless you choose one.",
+    "choose": "Choose a picture"
+  },
+  "publish": {
+    "where": "Where can people find it?",
+    "help": {
+      "hosts": "They can present it as it is, without changing it.",
+      "home": "Anyone can play it alone, one quiz after the other, without a host.",
+      "local": "The hosts here take a copy of it, with its quizzes.",
+      "community": "Hosts all over the world can play it and adapt it."
+    },
+    "changed": "The selection has changed since it was published there: “Done” updates it.",
+    "leaves": "It leaves this store. Its quizzes stay there, and so do the copies already taken.",
+    "quizzes": "Its quizzes",
+    "intro": "The selection says where they are, it holds no copy of them.",
+    "ready": "All set",
+    "left_one": "{{count}} quiz still to settle",
+    "left_other": "{{count}} quizzes still to settle",
+    "empty": "Put a quiz in it first.",
+    "failed": "It did not work. Try again later.",
+    "quizReady": "Ready",
+    "withIt": "Will be published here with it",
+    "complete": "Complete",
+    "needsFile": "Community store: its own file is needed too.",
+    "notReady": "Still a draft: mark it as ready first.",
+    "theirs": "Theirs to publish, or take it out of the selection.",
+    "is": {
+      "store": "From the store",
+      "published": "Your quiz, published",
+      "unpublished": "Your quiz, never published",
+      "edited": "From the store, changed by you",
+      "theirs": "Another host’s quiz"
+    },
+    "version": {
+      "choose": "Which version?",
+      "store": "The store’s",
+      "own": "Yours"
+    },
+    "said": {
+      "published": "Published",
+      "withdrawn": "Withdrawn",
+      "updated": "Updated",
+      "withQuizzes_one": "Published, with {{count}} of your quizzes",
+      "withQuizzes_other": "Published, with {{count}} of your quizzes",
+      "fileReady": "File ready, to add to your collection",
+      "toRemove": "To remove from your collection"
+    }
+  }
 }

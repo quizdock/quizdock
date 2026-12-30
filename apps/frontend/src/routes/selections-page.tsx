@@ -7,19 +7,22 @@ import {
   List as ListIcon,
   ListOrdered,
   Lock,
+  Pencil,
   Play,
   Plus,
   Search,
   Share2,
+  UserRound,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, twoLineButton } from '@/components/ui/button';
+import { IconAction, iconAction, ListActions, MAIN_ACTION_LINE } from '@/components/list-actions';
+import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/input';
 import { ListSkeleton } from '@/components/ui/loading';
-import { MenuItem } from '@/components/ui/menu-item';
+import { MenuItem, MenuSeparator } from '@/components/ui/menu-item';
 import { Popover } from '@/components/ui/popover';
 import { QuizzesHeader } from '@/components/quizzes-header';
 import { FilterField } from '@/components/ui/filter-field';
@@ -39,6 +42,7 @@ import {
   useSelectionsControllerRemove,
 } from '../api/generated/selections/selections';
 import { useLaunchSession } from '../game/use-launch-session';
+import { PublishSelection } from './publish-selection';
 import { SelectionFan } from './selection-fan';
 
 /** Where the list's filters are kept for the tab's visit. */
@@ -63,6 +67,7 @@ export function SelectionsPage() {
   const [sort, setSort] = useSessionState(`${FILTERS}.sort`, 'recent', isSort);
   const [view, setView] = useStoredView('quizdock.selections.view');
   const [toDelete, setToDelete] = useState<SelectionDto | null>(null);
+  const [toPublish, setToPublish] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const create = useSelectionsControllerCreate();
   const duplicate = useSelectionsControllerDuplicate();
@@ -86,6 +91,7 @@ export function SelectionsPage() {
     );
 
   const all = data?.data ?? [];
+  const publishing = all.find((s) => s.id === toPublish);
   const others = [
     ...new Set(all.flatMap((s) => (!s.editable && s.ownerName ? [s.ownerName] : []))),
   ].sort((a, b) => a.localeCompare(b));
@@ -109,6 +115,9 @@ export function SelectionsPage() {
     <section className="flex flex-col gap-6">
       <QuizzesHeader actions={newButton} />
       <p className="text-muted-foreground max-w-(--container-content-sm) text-sm">{t('intro')}</p>
+      {publishing ? (
+        <PublishSelection selection={publishing} onClose={() => setToPublish(null)} />
+      ) : null}
       {error || launchError ? (
         <p className="text-destructive text-sm" role="alert">
           {error ?? launchError}
@@ -180,6 +189,7 @@ export function SelectionsPage() {
                   launching={isLaunching}
                   onPresent={() => void launch({ selectionId: s.id })}
                   onCopy={() => onCopy(s)}
+                  onPublish={() => setToPublish(s.id)}
                   onDelete={() => setToDelete(s)}
                 />
               ))}
@@ -212,6 +222,7 @@ function SelectionRow({
   launching,
   onPresent,
   onCopy,
+  onPublish,
   onDelete,
 }: {
   selection: SelectionDto;
@@ -220,9 +231,12 @@ function SelectionRow({
   launching: boolean;
   onPresent: () => void;
   onCopy: () => void;
+  /** Opens its *Publish* window. */
+  onPublish: () => void;
   onDelete: () => void;
 }) {
-  const { t } = useTranslation('selections');
+  const { t } = useTranslation(['selections', 'dashboard', 'editor']);
+  const navigate = useNavigate();
   const others = !s.editable;
   return (
     // As a quiz's line in My quizzes: the whole card hovers, its title's link covers it,
@@ -235,9 +249,11 @@ function SelectionRow({
     >
       {/* Its first quizzes fanned out, as a quiz's card shows its first step. */}
       {grid ? (
-        <SelectionFan preview={s.preview} />
+        <SelectionFan language={s.language} coverMediaId={s.coverMediaId} preview={s.preview} />
       ) : (
         <SelectionFan
+          language={s.language}
+          coverMediaId={s.coverMediaId}
           preview={s.preview}
           className="hidden w-32 shrink-0 rounded-md border sm:block"
         />
@@ -269,63 +285,110 @@ function SelectionRow({
           ) : null}
         </span>
       </span>
-      {/* The main action at the right, its ⋮ last. */}
-      <span
-        className={cn('relative z-10 flex items-center justify-end gap-2', grid && 'border-t p-3')}
-      >
-        {others ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            className={twoLineButton}
-            onClick={onCopy}
-          >
-            <CopyPlus className="size-4 shrink-0" />
-            {t('createFrom')}
-          </Button>
-        ) : null}
-        <Button
-          type="button"
-          size="sm"
-          variant="main-action"
-          disabled={launching || s.playableCount === 0}
-          onClick={onPresent}
-        >
-          <Play className="size-4" />
-          {t('present')}
-        </Button>
-        {others ? (
-          // No ⋮ on another host's: its place kept, so the main actions line up.
-          <span className="size-8 shrink-0" aria-hidden />
-        ) : (
-          <Popover
-            align="end"
-            trigger={({ toggle }) => (
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-8"
-                onClick={toggle}
-                aria-label={t('actions', { name: s.name })}
+      <span className={cn(grid ? 'border-t p-3' : 'sm:shrink-0')}>
+        <ListActions
+          grid={grid}
+          others={
+            others ? (
+              <IconAction label={t('createFrom').replace('\n', ' ')}>
+                <button
+                  type="button"
+                  aria-label={t('createFrom').replace('\n', ' ')}
+                  className={iconAction}
+                  onClick={onCopy}
+                >
+                  <CopyPlus className="size-4" />
+                </button>
+              </IconAction>
+            ) : (
+              <IconAction label={t('dashboard:edit')}>
+                <Link
+                  aria-label={t('dashboard:edit')}
+                  to="/selections/$selectionId"
+                  params={{ selectionId: s.id }}
+                  className={iconAction}
+                >
+                  <Pencil className="size-4" />
+                </Link>
+              </IconAction>
+            )
+          }
+          main={
+            <Button
+              type="button"
+              size="sm"
+              variant="main-action"
+              className={grid ? undefined : MAIN_ACTION_LINE}
+              disabled={launching || s.playableCount === 0}
+              onClick={onPresent}
+            >
+              <Play className="size-4" />
+              {t('present')}
+            </Button>
+          }
+          menu={
+            others ? (
+              // No ⋮ on another host's: its place kept, so the main actions line up.
+              <span className="size-8 shrink-0" aria-hidden />
+            ) : (
+              <Popover
+                align="end"
+                trigger={({ toggle }) => (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="size-8"
+                    onClick={toggle}
+                    aria-label={t('actions', { name: s.name })}
+                  >
+                    <EllipsisVertical className="size-4" />
+                  </Button>
+                )}
               >
-                <EllipsisVertical className="size-4" />
-              </Button>
-            )}
-          >
-            {(close) => (
-              <MenuItem
-                destructive
-                onClick={() => {
-                  close();
-                  onDelete();
-                }}
-              >
-                {t('delete')}
-              </MenuItem>
-            )}
-          </Popover>
-        )}
+                {(close) => (
+                  <div className="flex min-w-48 flex-col">
+                    {s.playableCount > 0 ? (
+                      <>
+                        <MenuItem
+                          onClick={() => {
+                            close();
+                            void navigate({
+                              to: '/play/selection/$selectionId',
+                              params: { selectionId: s.id },
+                            });
+                          }}
+                        >
+                          <UserRound className="size-4" />
+                          {t('dashboard:playAlone')}
+                        </MenuItem>
+                        <MenuSeparator />
+                      </>
+                    ) : null}
+                    <MenuItem
+                      onClick={() => {
+                        close();
+                        onPublish();
+                      }}
+                    >
+                      <Share2 className="size-4" />
+                      {t('editor:publish.open')}
+                    </MenuItem>
+                    <MenuSeparator />
+                    <MenuItem
+                      destructive
+                      onClick={() => {
+                        close();
+                        onDelete();
+                      }}
+                    >
+                      {t('delete')}
+                    </MenuItem>
+                  </div>
+                )}
+              </Popover>
+            )
+          }
+        />
       </span>
     </li>
   );

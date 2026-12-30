@@ -1,6 +1,7 @@
 import { randomBytes, randomInt } from 'node:crypto';
 import { liveMotionDefault } from './live-motion';
-import { listsLobbies, listsSoloQuizzes } from './lobby-listing';
+import { OF_A_HOST, SAMPLES_SUBJECT } from '../quizzes/quiz-access';
+import { listsLobbies, listsSamples, listsSoloQuizzes } from './lobby-listing';
 import { DURATION_STEP_SELECT, quizDurationS, timingsOf } from '../quizzes/quiz-duration';
 import { settings } from '../admin/settings/settings.service';
 import {
@@ -62,6 +63,7 @@ import { readSnapshot } from './snapshot-version';
 import { isForeignKeyViolation, isUniqueViolation } from './prisma-errors';
 import {
   type SelectionLine,
+  languageOf,
   linesOf,
   nextOf,
   visibleSelection,
@@ -72,6 +74,7 @@ import type {
   GameMeta,
   ListedLobby,
   ListedSoloQuiz,
+  ListedSoloSelection,
   PlayerRecord,
   PlayerScore,
   QuizSnapshot,
@@ -226,6 +229,55 @@ type ActiveGame = {
  * gère pas le transport : il est appelé par le gateway (`host:create`,
  * `player:join`) et renvoie des données ; la diffusion socket reste au gateway.
  */
+/** The quizzes the home page offers to play alone: their host's choice, and the shipped samples while listed. */
+const offeredSolo = (): Prisma.QuizWhereInput => ({
+  soloListed: true,
+  status: QuizStatus.ready,
+  ...(listsSamples() ? {} : OF_A_HOST),
+});
+
+/**
+ * The quizzes an offered selection lets anyone play: its owner's, whether they offer them by
+ * themselves or not. Another host's stays its host's to offer.
+ */
+const offeredInSelection = (selectionId: string): Prisma.QuizWhereInput => ({
+  status: QuizStatus.ready,
+  owner: { selections: { some: { id: selectionId, soloListed: true } } },
+  selectionItems: { some: { selectionId } },
+});
+
+/** What the home page says of a quiz to play alone. */
+const SOLO_QUIZ_SELECT = {
+  id: true,
+  title: true,
+  description: true,
+  coverMediaId: true,
+  language: true,
+  questionCount: true,
+  mediaTailS: true,
+  owner: { select: { displayName: true, oidcSubject: true } },
+  steps: { select: DURATION_STEP_SELECT },
+} satisfies Prisma.QuizSelect;
+
+function listedSoloQuiz({
+  owner,
+  steps,
+  mediaTailS,
+  ...quiz
+}: Prisma.QuizGetPayload<{ select: typeof SOLO_QUIZ_SELECT }>): ListedSoloQuiz {
+  const { questions, slides } = timingsOf(steps);
+  const autoAdvanceMs = settings.get(SETTINGS.GAME_AUTO_ADVANCE_MS);
+  return {
+    ...quiz,
+    ownerName: owner.displayName,
+    durationS: quizDurationS(questions, slides, {
+      readMs: settings.get(SETTINGS.GAME_READ_DELAY_MS),
+      tailS: mediaTailS,
+      autoAdvanceS: autoAdvanceMs ? Math.round(autoAdvanceMs / 1000) : null,
+    }),
+  };
+}
+
 @Injectable()
 export class GameService {
   /**
@@ -344,11 +396,17 @@ export class GameService {
   async createSoloSession(
     player: { id: string; displayName: string } | null,
     quizId: string,
-    opts: { host: boolean; nickname?: string },
+    opts: { host: boolean; nickname?: string; selectionId?: string },
   ): Promise<JoinSessionResult> {
     const offered = listsSoloQuizzes()
       ? await this.prisma.quiz.findFirst({
-          where: { id: quizId, soloListed: true, status: QuizStatus.ready },
+          where: {
+            id: quizId,
+            OR: [
+              offeredSolo(),
+              ...(opts.selectionId ? [offeredInSelection(opts.selectionId)] : []),
+            ],
+          },
           select: { ownerId: true },
         })
       : null;
@@ -378,33 +436,62 @@ export class GameService {
   async listedSoloQuizzes(): Promise<ListedSoloQuiz[]> {
     if (!listsSoloQuizzes()) return [];
     const rows = await this.prisma.quiz.findMany({
-      where: { soloListed: true, status: QuizStatus.ready, questionCount: { gt: 0 } },
+      where: { ...offeredSolo(), questionCount: { gt: 0 } },
+      orderBy: { updatedAt: 'desc' },
+      select: SOLO_QUIZ_SELECT,
+    });
+    // The hosts' own first, the shipped samples after them, by title.
+    const shipped = (row: (typeof rows)[number]) => row.owner.oidcSubject === SAMPLES_SUBJECT;
+    rows.sort(
+      (a, b) =>
+        Number(shipped(a)) - Number(shipped(b)) ||
+        (shipped(a) ? a.title.localeCompare(b.title) : 0),
+    );
+    return rows.map(listedSoloQuiz);
+  }
+
+  /**
+   * The selections the home page offers to play alone, their owner's choice, the latest first:
+   * of each, the quizzes a visitor may play (`offeredInSelection`, or offered by themselves).
+   * One with none left does not show.
+   */
+  async listedSoloSelections(): Promise<ListedSoloSelection[]> {
+    if (!listsSoloQuizzes()) return [];
+    const selections = await this.prisma.selection.findMany({
+      where: { soloListed: true },
       orderBy: { updatedAt: 'desc' },
       select: {
         id: true,
-        title: true,
+        name: true,
         description: true,
-        coverMediaId: true,
         language: true,
-        questionCount: true,
-        mediaTailS: true,
+        coverMediaId: true,
         owner: { select: { displayName: true } },
-        steps: { select: DURATION_STEP_SELECT },
       },
     });
-    const autoAdvanceMs = settings.get(SETTINGS.GAME_AUTO_ADVANCE_MS);
-    return rows.map(({ owner, steps, mediaTailS, ...quiz }) => {
-      const { questions, slides } = timingsOf(steps);
-      return {
-        ...quiz,
-        ownerName: owner.displayName,
-        durationS: quizDurationS(questions, slides, {
-          readMs: settings.get(SETTINGS.GAME_READ_DELAY_MS),
-          tailS: mediaTailS,
-          autoAdvanceS: autoAdvanceMs ? Math.round(autoAdvanceMs / 1000) : null,
-        }),
-      };
-    });
+    const listed = await Promise.all(
+      selections.map(async ({ owner, ...selection }) => {
+        const items = await this.prisma.selectionItem.findMany({
+          where: {
+            selectionId: selection.id,
+            quiz: {
+              questionCount: { gt: 0 },
+              OR: [offeredSolo(), offeredInSelection(selection.id)],
+            },
+          },
+          orderBy: { orderIndex: 'asc' },
+          select: { quiz: { select: SOLO_QUIZ_SELECT } },
+        });
+        const quizzes = items.map(({ quiz }) => listedSoloQuiz(quiz));
+        return {
+          ...selection,
+          language: languageOf(selection, quizzes),
+          ownerName: owner.displayName,
+          quizzes,
+        };
+      }),
+    );
+    return listed.filter((selection) => selection.quizzes.length > 0);
   }
 
   /**

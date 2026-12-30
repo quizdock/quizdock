@@ -5,6 +5,7 @@
  * API REST du builder de quiz et des restitutions
  * OpenAPI spec version: 0.1.0
  */
+import type { PublicationReportDtoCommunity } from './publicationReportDtoCommunity';
 import type { PublicationReportDtoHeaviestItem } from './publicationReportDtoHeaviestItem';
 import type { PublicationReportDtoIssuesItem } from './publicationReportDtoIssuesItem';
 import type { PublicationReportDtoUncreditedItem } from './publicationReportDtoUncreditedItem';
@@ -16,6 +17,14 @@ export interface PublicationReportDto {
   /** @nullable */
   license: string | null;
   tags: string[];
+  /** @nullable */
+  domain: string | null;
+  /** @nullable */
+  audience: string | null;
+  /** @nullable */
+  difficulty: string | null;
+  /** @nullable */
+  community: PublicationReportDtoCommunity;
   /**
      * @minimum -9007199254740991
      * @maximum 9007199254740991

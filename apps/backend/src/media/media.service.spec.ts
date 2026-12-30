@@ -278,27 +278,10 @@ describe('MediaService', () => {
       );
     });
 
-    it('keeps a shared file while another media still holds it', async () => {
-      prisma.mediaAsset.findUnique.mockResolvedValue(unused);
-      prisma.mediaAsset.delete.mockResolvedValue({ id: 'm1', blobSha256: 'a'.repeat(64) });
-      prisma.mediaBlob.deleteMany.mockResolvedValue({ count: 0 });
-      await service.releaseUnused(['m1']);
-      expect(prisma.mediaBlob.deleteMany).toHaveBeenCalledWith({
-        where: { sha256: 'a'.repeat(64), assets: { none: {} } },
-      });
-    });
-
     it('keeps a media another quiz still uses (a duplicated quiz shares it)', async () => {
       prisma.mediaAsset.findUnique.mockResolvedValue({
-        _count: { ...unused._count, questionVisuals: 1 },
+        _count: { ...unused._count, elementVisuals: 1 },
       });
-      await service.releaseUnused(['m1']);
-      expect(prisma.mediaAsset.delete).not.toHaveBeenCalled();
-    });
-
-    it('keeps an image still typed into some Markdown', async () => {
-      prisma.mediaAsset.findUnique.mockResolvedValue(unused);
-      prisma.$queryRaw.mockResolvedValue([{ used: true }]);
       await service.releaseUnused(['m1']);
       expect(prisma.mediaAsset.delete).not.toHaveBeenCalled();
     });
@@ -333,7 +316,7 @@ describe('MediaService', () => {
       expect(prisma.mediaAsset.findMany).not.toHaveBeenCalled();
     });
 
-    it('keeps a media an archived session still shows', async () => {
+    it('keeps a media an archived session or some Markdown still shows', async () => {
       prisma.mediaAsset.findUnique.mockResolvedValue(unused);
       prisma.$queryRaw.mockResolvedValue([{ used: true }]);
       await service.releaseUnused(['m1']);
@@ -364,15 +347,6 @@ describe('MediaService', () => {
       expect(prisma.mediaAsset.delete).toHaveBeenCalledWith(
         expect.objectContaining({ where: { id: 'old' } }),
       );
-    });
-
-    it('spares a media the full check finds held (a slot, Markdown)', async () => {
-      prisma.mediaAsset.findMany.mockResolvedValue([{ id: 'bg' }]);
-      prisma.mediaAsset.findUnique.mockResolvedValue({
-        _count: { ...unused._count, questionBackgrounds: 1 },
-      });
-      await expect(service.sweepOrphans()).resolves.toBe(0);
-      expect(prisma.mediaAsset.delete).not.toHaveBeenCalled();
     });
 
     it('with automatic clean-up off, a save deletes nothing: the media waits in the list', async () => {

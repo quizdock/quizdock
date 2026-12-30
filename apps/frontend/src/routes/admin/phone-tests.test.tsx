@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { SettingsList } from '@quiz-dock/contracts';
 import { describe, expect, it } from 'vitest';
+import { shown } from '../../test/shown';
 import { PhoneTests } from './phone-tests';
 
 const data = (scope: 'read' | 'write'): SettingsList =>
@@ -31,25 +32,21 @@ const show = (scope: 'read' | 'write') =>
 describe('PhoneTests, from the administration', () => {
   it("names the instance's invitation address, and says a reached one can replace it", () => {
     show('write');
-    expect(screen.getByText('L’adresse pour rejoindre de l’instance')).toBeInTheDocument();
-    expect(
-      screen.getByText(/faites-en l’adresse pour rejoindre de l’instance/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(shown('admin:setup.phone.current'))).toBeInTheDocument();
+    expect(screen.getByText(shown('admin:setup.phone.adoptHelp'))).toBeInTheDocument();
   });
 
   it('says so when the administration cannot change the address', () => {
     show('read');
-    expect(
-      screen.getByText(/L’administration ne peut pas modifier les réglages ici/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/The administration cannot change settings here/)).toBeInTheDocument();
   });
 
   it('tests an address typed by hand', () => {
     show('write');
-    fireEvent.change(screen.getByLabelText('Autre adresse'), {
+    fireEvent.change(screen.getByLabelText('Another address'), {
       target: { value: 'http://192.168.1.20:18080/join' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Ajouter' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
     expect(screen.getByText('http://192.168.1.20:18080')).toBeInTheDocument();
   });
 });

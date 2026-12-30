@@ -12,13 +12,6 @@
     "title": "撤下该模板？",
     "description": "它将离开目录，不会再被取用。已经取走的副本属于取用者，不受影响。"
   },
-  "share": "作为模板提供",
-  "shareConfirm": {
-    "title": "将该测验作为模板提供？",
-    "description": "一份副本会进入本实例的目录。其他主持人取用自己的副本并随意修改；他们的操作绝不会改动你的测验。之后再次提供会替换该条目，撤回也绝不会删除已取用的副本。"
-  },
-  "shared": "已作为模板提供（修订 {{n}}）。",
-  "shareFailed": "无法将该测验作为模板提供。",
   "search": "搜索模板",
   "sortBy": "排序方式",
   "sortRecent": "最近提供",
@@ -33,7 +26,6 @@
   "slideCount_other": "{{count}} 张幻灯片",
   "licence": "许可协议 {{name}}",
   "takeNeedsHost": "以模板创建测验是主持人的操作。",
-  "createFrom": "以此创建测验",
   "unreadable": "此模板无法完整读取：创建副本会被拒绝（{{where}}）。",
   "unreadableItem": "第 {{n}} 项",
   "unreadableManifest": "其清单",

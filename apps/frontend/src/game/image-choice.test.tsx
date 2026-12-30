@@ -1,8 +1,7 @@
-import { OptionColor, OptionShape, type LiveChoice } from '@quiz-dock/contracts';
+import { OptionColor, OptionShape, TILE_RATIO, type LiveChoice } from '@quiz-dock/contracts';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { ImageChoiceGrid, screenFitWidth } from './image-choice';
-import { choiceLabel } from './interaction';
 import { Distribution } from './live-components';
 import { revealed } from '../test/live';
 
@@ -16,6 +15,8 @@ const pictures = (count: number): LiveChoice[] =>
     shape: SHAPES[i],
     picture: { src: `/api/v1/media/p${i}`, alt: `Picture ${i}` },
   }));
+
+const grid = (container: HTMLElement) => container.querySelector('ul')!;
 
 describe('ImageChoiceGrid', () => {
   it('lays the pictures out in their order, two columns, each framed in its colour', () => {
@@ -41,10 +42,28 @@ describe('ImageChoiceGrid', () => {
   it('fits the screen: sized on both sides of its container, one or two rows', () => {
     const { container } = render(<ImageChoiceGrid fit="screen" options={pictures(4)} />);
     expect((container.firstElementChild as HTMLElement).style.containerType).toBe('size');
-    // One row of two 4:3 tiles: 8/3 as wide as it is high, plus the gap between them.
-    expect(screenFitWidth(2)).toBe(`min(100cqw, calc((100cqh - 0em) * ${8 / 3} + 0.6em))`);
-    // Two rows: 4/3 as wide as its height less the gap between the rows.
-    expect(screenFitWidth(4)).toBe(`min(100cqw, calc((100cqh - 0.6em) * ${4 / 3} + 0.6em))`);
+    expect(grid(container).style.width).not.toBe('');
+
+    /** The grid's width and height (px) in a container of this size, 10 px to the em. */
+    const fitted = (count: number, wide: number, high: number) => {
+      const px = screenFitWidth(count)
+        .replace(/([\d.]+)(cqw|cqh|em)/g, (_, n, unit) =>
+          String(Number(n) * { cqw: wide / 100, cqh: high / 100, em: 10 }[unit as 'em']),
+        )
+        .replace(/calc/g, '')
+        .replace('min(', 'Math.min(');
+      const width = new Function(`return ${px}`)() as number;
+      const gap = 10 * parseFloat(grid(container).style.gap);
+      const rows = count / 2;
+      return { width, height: (rows * (width - gap)) / 2 / TILE_RATIO + (rows - 1) * gap };
+    };
+    for (const count of [2, 4]) {
+      // Room in height: as wide as the container. Room in width: as high as it.
+      expect(fitted(count, 500, 5000).width).toBeCloseTo(500);
+      expect(fitted(count, 500, 5000).height).toBeLessThan(5000);
+      expect(fitted(count, 5000, 500).height).toBeCloseTo(500);
+      expect(fitted(count, 5000, 500).width).toBeLessThan(5000);
+    }
   });
 
   it('at the reveal: the wrong ones dimmed, the right one ticked, each with its count', () => {
@@ -70,11 +89,6 @@ describe('ImageChoiceGrid', () => {
 });
 
 describe('a picture answer elsewhere', () => {
-  it('is named by its alt, never by its colour alone', () => {
-    expect(choiceLabel(pictures(1)[0])).toBe('Picture 0');
-    expect(choiceLabel({ text: '', color: OptionColor.Red })).toBe('red');
-  });
-
   it('shows its picture and its alt in the distribution', () => {
     render(<Distribution options={pictures(2)} reveal={revealed(['o0'], { o0: 1, o1: 2 })} />);
     expect(screen.getByText('Picture 1')).toBeInTheDocument();
@@ -89,7 +103,7 @@ describe('ImageChoiceGrid — a 50:50 out', () => {
   it('a struck picture is said so and not picked', () => {
     const onPick = vi.fn();
     render(<ImageChoiceGrid options={pictures(3)} onPick={onPick} struckIds={['o0']} />);
-    const struck = screen.getByRole('button', { name: 'Picture 0 (rayée)' });
+    const struck = screen.getByRole('button', { name: 'Picture 0 (struck)' });
     fireEvent.click(struck);
     expect(onPick).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Picture 2' }));

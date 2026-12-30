@@ -2,6 +2,7 @@ import { BUILTIN_THEME_VALUES, GameState, silentMusic } from '@quiz-dock/contrac
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { GameView } from '../game/use-game-session';
+import i18n from '../i18n';
 import { mockApi, renderApp } from '../test/harness';
 import { shown, shownLike } from '../test/shown';
 import { interactionOf } from '../test/live';
@@ -117,6 +118,9 @@ const quiz = (id: string, title: string, over: Record<string, unknown> = {}) => 
   ...over,
 });
 
+// Some tests hold the clock, to read the seconds shown.
+afterEach(() => vi.useRealTimers());
+
 describe('ControlPage: who is ready in the lobby (#104)', () => {
   afterEach(() => {
     localStorage.clear();
@@ -146,12 +150,12 @@ describe('ControlPage: who is ready in the lobby (#104)', () => {
       },
     });
     renderApp('/session/482913/console');
-    expect(await screen.findByTestId('readiness')).toHaveTextContent('Prêts : 1 / 3 participants');
+    expect(await screen.findByTestId('readiness')).toHaveTextContent('Ready: 1 / 3 participants');
     // In Ada's row (the column's head says Prêt too).
     expect(
-      within(screen.getByRole('row', { name: /Ada/ })).getByLabelText('Prêt'),
+      within(screen.getByRole('row', { name: /Ada/ })).getByLabelText('Ready'),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText('Prêt, médias en chargement')).toBeInTheDocument(); // Bob
+    expect(screen.getByLabelText('Ready, loading the media')).toBeInTheDocument(); // Bob
   });
 });
 
@@ -239,11 +243,11 @@ describe('ControlPage: the room’s name (#89)', () => {
     localStorage.setItem('live.localUser', 'Animateur');
     hookState.value = view({ hostName: 'Billy', quizTitle: 'Capitals' });
     renderApp('/session/482913/console');
-    expect(await screen.findByRole('heading', { name: 'Salon de Billy' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: "Billy's lobby" })).toBeInTheDocument();
     expect(screen.getByText('Capitals')).toBeInTheDocument(); // the quiz, under the room
 
-    fireEvent.click(screen.getByRole('button', { name: 'Renommer le salon' }));
-    const input = screen.getByRole('textbox', { name: 'Nom du salon' });
+    fireEvent.click(screen.getByRole('button', { name: 'Rename the lobby' }));
+    const input = screen.getByRole('textbox', { name: 'Lobby name' });
     fireEvent.change(input, { target: { value: 'Soirée quiz' } });
     fireEvent.submit(input.closest('form')!);
     expect(fakeSocket.emit).toHaveBeenCalledWith('host:room-name', {
@@ -266,11 +270,11 @@ describe('ControlPage: the lobby’s settings, kept for the next ones', () => {
     hookState.value = view({});
     const { unmount } = renderApp('/session/482913/console');
     const group = await screen.findByRole('group', { name: 'Participants' });
-    expect(within(group).getByRole('button', { name: 'Dans la salle' })).toHaveAttribute(
+    expect(within(group).getByRole('button', { name: 'On site' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
-    fireEvent.click(within(group).getByRole('button', { name: 'À distance' }));
+    fireEvent.click(within(group).getByRole('button', { name: 'Remote' }));
     expect(fakeSocket.emit).toHaveBeenCalledWith('host:options', {
       pin: '482913',
       defaultPresence: 'remote',
@@ -278,7 +282,7 @@ describe('ControlPage: the lobby’s settings, kept for the next ones', () => {
     unmount();
     hookState.value = view({ state: GameState.Podium, podium: { podium: [] } });
     renderApp('/session/482913/console');
-    await screen.findByRole('button', { name: /Retour au salon/ });
+    await screen.findByRole('button', { name: /Back to the lobby/ });
     expect(screen.queryByRole('group', { name: 'Participants' })).toBeNull();
   });
 
@@ -312,7 +316,7 @@ describe('ControlPage: the lobby’s settings, kept for the next ones', () => {
     const boxes = dialog.getAllByRole('checkbox');
     expect(boxes).toHaveLength(3);
     boxes.forEach((box) => expect(box).toBeChecked());
-    expect(dialog.getByRole('checkbox', { name: /Participants\s*À distance/ })).toBeChecked();
+    expect(dialog.getByRole('checkbox', { name: /Participants\s*Remote/ })).toBeChecked();
     fireEvent.click(boxes[2]); // the animations
     fireEvent.click(dialog.getByRole('button', { name: shown('live:control.lobbyDefaults.save') }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
@@ -373,9 +377,9 @@ describe('ControlPage: the room’s next quiz (#89)', () => {
       podium: { podium: [{ nickname: 'Ada', score: 900, rank: 1 }] },
     });
     renderApp('/session/482913/console');
-    fireEvent.click(await screen.findByRole('button', { name: /Retour au salon/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Back to the lobby/ }));
     const dialog = await screen.findByRole('dialog');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Retour au salon' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Back to the lobby' }));
     expect(fakeSocket.emit).toHaveBeenCalledWith(
       'host:back-to-lobby',
       { pin: '482913', archive: true },
@@ -388,12 +392,12 @@ describe('ControlPage: the room’s next quiz (#89)', () => {
     hookState.value = view({ state: GameState.Answering, quizId: 'q1' });
     renderApp('/session/482913/console');
     // One Stop, its two ways of equal weight in its menu.
-    fireEvent.click(await screen.findByRole('button', { name: 'Arrêter' }));
-    expect(screen.getByText('Fermer le salon…')).toBeInTheDocument();
-    fireEvent.click(screen.getByText('Arrêter le quiz…'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Stop' }));
+    expect(screen.getByText('Close the lobby…')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Stop the quiz…'));
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByRole('checkbox'));
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Arrêter le quiz' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Stop the quiz' }));
     expect(fakeSocket.emit).toHaveBeenCalledWith(
       'host:back-to-lobby',
       { pin: '482913', archive: false },
@@ -412,16 +416,16 @@ describe('ControlPage: the room’s next quiz (#89)', () => {
         items: [
           { quizId: 'q1', title: 'Géographie', played: true },
           { quizId: 'q2', title: 'Histoire', played: false },
-          { quizId: 'q3', title: 'Musique', played: false },
+          { quizId: 'q3', title: 'Music', played: false },
         ],
         nextQuizId: 'q2',
       },
     });
     renderApp('/session/482913/console');
-    expect(await screen.findByText(/Sélection : Vendredi soir/)).toHaveTextContent('2 sur 3');
-    expect(screen.getByText('Histoire').closest('li')).toHaveTextContent('suivant');
+    expect(await screen.findByText(/Selection: Vendredi soir/)).toHaveTextContent('2 of 3');
+    expect(screen.getByText('Histoire').closest('li')).toHaveTextContent('next');
     // A selection already: nothing to save.
-    expect(screen.queryByRole('button', { name: /Enregistrer comme sélection/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Save as a selection/ })).toBeNull();
   });
 
   it('a room that played quizzes, from no selection, can be saved as one', async () => {
@@ -431,7 +435,7 @@ describe('ControlPage: the room’s next quiz (#89)', () => {
         method: 'POST',
         path: '/selections/from-room',
         status: 201,
-        body: { id: 'saved', name: 'Salon', items: [] },
+        body: { id: 'saved', name: 'Lobby', items: [] },
       },
     ]);
     hookState.value = view({
@@ -441,8 +445,8 @@ describe('ControlPage: the room’s next quiz (#89)', () => {
       standings: { quizzesPlayed: 2, playedQuizIds: ['q1', 'q2'], top: [] },
     });
     renderApp('/session/482913/console');
-    fireEvent.click(await screen.findByRole('button', { name: /Enregistrer comme sélection/ }));
-    expect(await screen.findByRole('link', { name: /Enregistré comme sélection/ })).toHaveAttribute(
+    fireEvent.click(await screen.findByRole('button', { name: /Save as a selection/ }));
+    expect(await screen.findByRole('link', { name: /Saved as a selection/ })).toHaveAttribute(
       'href',
       '/selections/saved',
     );
@@ -459,10 +463,10 @@ describe('ControlPage: the room’s next quiz (#89)', () => {
       podium: { podium: [{ nickname: 'Ada', score: 900, rank: 1 }] },
     });
     const { unmount } = renderApp('/session/482913/console');
-    fireEvent.click(await screen.findByRole('button', { name: /Retour au salon/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Back to the lobby/ }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).queryByRole('checkbox')).toBeNull();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Retour au salon' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Back to the lobby' }));
     expect(fakeSocket.emit).toHaveBeenCalledWith(
       'host:back-to-lobby',
       { pin: '482913', archive: false },
@@ -472,10 +476,8 @@ describe('ControlPage: the room’s next quiz (#89)', () => {
 
     hookState.value = view({ state: GameState.Lobby, quizId: 'q1', keepResults: false });
     renderApp('/session/482913/console');
-    expect(
-      (await screen.findAllByText(/Le quiz d’un autre animateur, présenté tel quel/)).length,
-    ).toBe(2);
-    expect(screen.getByRole('switch', { name: /Enregistrer toutes les réponses/ })).toBeDisabled();
+    expect((await screen.findAllByText(/Another host’s quiz, presented as it is/)).length).toBe(2);
+    expect(screen.getByRole('switch', { name: /Record all answers/ })).toBeDisabled();
   });
 
   it('in a lobby with no quiz, picks the host’s next playable quiz', async () => {
@@ -523,10 +525,10 @@ describe('ControlPage: the room’s next quiz (#89)', () => {
     renderApp('/session/482913/console');
 
     // Nothing to start: the room's standings, and the quiz to choose.
-    expect(await screen.findByText(/Classement du salon/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Démarrer/ })).toBeNull();
+    expect(await screen.findByText(/Lobby standings/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Start/ })).toBeNull();
     // Offered twice when there is room: the bar's primary action, and the quiz column's own.
-    fireEvent.click(screen.getAllByRole('button', { name: /Choisir le quiz/ })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: /Choose the quiz/ })[0]);
     const picker = await screen.findByRole('combobox', { name: 'Quiz' });
     fireEvent.focus(picker);
     await waitFor(() =>
@@ -538,16 +540,16 @@ describe('ControlPage: the room’s next quiz (#89)', () => {
     expect(screen.queryByRole('option', { name: /Empty/ })).toBeNull();
     // Another host's shared quiz too, said to keep nothing.
     expect(screen.getByRole('option', { name: /Shared by Bea/ })).toHaveTextContent(
-      'de Bea, rien n’est gardé',
+      'by Bea, nothing kept',
     );
     // A tag narrows the list; the search looks into the description too.
     fireEvent.click(screen.getByRole('button', { name: 'history' }));
     expect(screen.queryByRole('option', { name: /Round two/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'history' }));
     // Every quiz the room played is marked, and can be left out.
-    expect(screen.getByRole('option', { name: /Round three/ })).toHaveTextContent('déjà joué');
-    expect(screen.getByRole('option', { name: /Round two/ })).not.toHaveTextContent('déjà joué');
-    const played = screen.getByRole('combobox', { name: 'Joués dans ce salon' });
+    expect(screen.getByRole('option', { name: /Round three/ })).toHaveTextContent('played');
+    expect(screen.getByRole('option', { name: /Round two/ })).not.toHaveTextContent('played');
+    const played = screen.getByRole('combobox', { name: 'Played in this lobby' });
     fireEvent.change(played, { target: { value: 'fresh' } });
     expect(screen.queryByRole('option', { name: /Round three/ })).toBeNull();
     fireEvent.change(played, { target: { value: '' } });
@@ -555,7 +557,7 @@ describe('ControlPage: the room’s next quiz (#89)', () => {
     expect(within(screen.getByRole('listbox')).getAllByRole('option')).toHaveLength(1);
     expect(screen.getByRole('status')).toHaveTextContent('1 quiz'); // counted after the search
     fireEvent.click(screen.getByRole('option', { name: /Round two/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Ouvrir ce quiz/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Open this quiz/ }));
     expect(fakeSocket.emit).toHaveBeenCalledWith(
       'host:next-quiz',
       { pin: '482913', quizId: 'q2' },
@@ -576,14 +578,14 @@ describe('ControlPage (console hôte)', () => {
     hookState.value = view({ players: [{ playerId: 'p1', nickname: 'Alice' }] });
     const { container } = renderApp('/session/482913/console');
 
-    expect(await screen.findByLabelText('Code PIN')).toHaveTextContent('482913');
-    expect(container.querySelector('svg[aria-label="QR code pour rejoindre"]')).toBeTruthy();
+    expect(await screen.findByLabelText('PIN code')).toHaveTextContent('482913');
+    expect(container.querySelector('svg[aria-label="QR code to join"]')).toBeTruthy();
     expect(screen.getByTestId('player-count')).toHaveTextContent('1');
     // The players' column says too whether newcomers get in.
-    expect(screen.getAllByText('Ouverte aux nouveaux').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Open to newcomers').length).toBeGreaterThan(0);
     expect(screen.getByText('Alice')).toBeInTheDocument();
 
-    act(() => screen.getByRole('button', { name: /Démarrer/ }).click());
+    act(() => screen.getByRole('button', { name: /Start/ }).click());
     expect(fakeSocket.emit).toHaveBeenCalledWith('host:start', { pin: '482913' });
   });
 
@@ -624,10 +626,10 @@ describe('ControlPage (console hôte)', () => {
       answerCount: { answered: 0, total: 1 },
     });
     renderApp('/session/482913/console');
-    const gear = await screen.findByRole('button', { name: 'Réglages du salon' });
+    const gear = await screen.findByRole('button', { name: 'Lobby settings' });
     act(() => gear.click());
     const dialog = await screen.findByRole('dialog');
-    fireEvent.change(within(dialog).getByRole('combobox', { name: 'Langue de l’interface' }), {
+    fireEvent.change(within(dialog).getByRole('combobox', { name: 'Interface language' }), {
       target: { value: 'tr' },
     });
     expect(fakeSocket.emit).toHaveBeenCalledWith('host:options', {
@@ -637,14 +639,15 @@ describe('ControlPage (console hôte)', () => {
   });
 
   it("LOBBY: the next quiz's countdown, and the host's stop (#198)", async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
     localStorage.setItem('live.localUser', 'Animateur');
     hookState.value = view({
       players: [{ playerId: 'p1', nickname: 'Alice' }],
       lobbyStartAt: Date.now() + 20_000,
     });
     renderApp('/session/482913/console');
-    expect(await screen.findByRole('timer')).toHaveTextContent('Départ dans 20 s');
-    act(() => screen.getByRole('button', { name: /Arrêter le compte à rebours/ }).click());
+    expect(await screen.findByRole('timer')).toHaveTextContent('Starts in 20 s');
+    act(() => screen.getByRole('button', { name: /Stop the countdown/ }).click());
     expect(fakeSocket.emit).toHaveBeenCalledWith('host:lobby-countdown-stop', { pin: '482913' });
   });
 
@@ -664,17 +667,17 @@ describe('ControlPage (console hôte)', () => {
       },
     });
     renderApp('/session/482913/console');
-    await screen.findByLabelText('Code PIN');
+    await screen.findByLabelText('PIN code');
     // The column's head, then the participant's row: the cell's sign and the avatar's badge.
-    expect(screen.getAllByLabelText('Participe à distance').length).toBeGreaterThan(1);
+    expect(screen.getAllByLabelText('Participating remotely').length).toBeGreaterThan(1);
     // Who is still loading the first question's sound: Alice, the projection is ready.
     expect(screen.getByTestId('readiness')).toHaveTextContent('1 / 2');
-    expect(screen.getByTestId('readiness')).toHaveTextContent('projection prête');
-    expect(screen.getByLabelText('Médias en chargement')).toBeInTheDocument();
+    expect(screen.getByTestId('readiness')).toHaveTextContent('projection ready');
+    expect(screen.getByLabelText('Loading the media')).toBeInTheDocument();
     // The host is told the media reach the phones ahead.
-    expect(screen.getByText(/quelques secondes avant/)).toBeInTheDocument();
+    expect(screen.getByText(/a few seconds/)).toBeInTheDocument();
     // Who hears is the room's, in its Audio tab (SPECIFICATIONS-MEDIA §11): not asked here.
-    expect(screen.queryByText('Qui entend l’audio')).not.toBeInTheDocument();
+    expect(screen.queryByText('Who hears the audio')).not.toBeInTheDocument();
   });
 
   it('MEDIA_LOADING: names who is still loading, and starts anyway on request', async () => {
@@ -699,12 +702,13 @@ describe('ControlPage (console hôte)', () => {
       mediaWait: { questionIndex: 1, until: Date.now() + 8000 },
     });
     renderApp('/session/482913/console');
-    expect(await screen.findByText('Encore en chargement : Alice')).toBeInTheDocument();
-    act(() => screen.getByRole('button', { name: /Lancer quand même/ }).click());
+    expect(await screen.findByText('Still loading: Alice')).toBeInTheDocument();
+    act(() => screen.getByRole('button', { name: /Start anyway/ }).click());
     expect(fakeSocket.emit).toHaveBeenCalledWith('host:next', { pin: '482913' });
   });
 
   it('the time bar measures the answers’ window, lengthened by the host too (audit F5)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
     localStorage.setItem('live.localUser', 'Animateur');
     const now = Date.now();
     hookState.value = view({
@@ -723,7 +727,7 @@ describe('ControlPage (console hôte)', () => {
       answerCount: { answered: 0, total: 3 },
     });
     renderApp('/session/482913/console');
-    const bar = await screen.findByRole('progressbar', { name: 'Temps restant' });
+    const bar = await screen.findByRole('progressbar', { name: 'Time remaining' });
     expect(Number(bar.getAttribute('aria-valuenow'))).toBe(50);
   });
 
@@ -748,10 +752,11 @@ describe('ControlPage (console hôte)', () => {
     });
     const { container } = renderApp('/session/482913/console');
     await screen.findByText('Capitale ?');
-    expect(container.querySelector('span[aria-label="Temps restant"]')).toHaveTextContent('⏸ 7');
+    expect(container.querySelector('span[aria-label="Time remaining"]')).toHaveTextContent('⏸ 7');
   });
 
   it('carries the branding hooks: the console, its state, its chrono (lot 5)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
     localStorage.setItem('live.localUser', 'Animateur');
     const now = Date.now();
     hookState.value = view({
@@ -790,7 +795,7 @@ describe('ControlPage (console hôte)', () => {
     // In the host's context and in the projection's preview.
     expect(screen.getAllByText(/2 \/ 3/).length).toBeGreaterThan(0);
 
-    act(() => screen.getByRole('button', { name: /Révéler/ }).click());
+    act(() => screen.getByRole('button', { name: /Reveal/ }).click());
     expect(fakeSocket.emit).toHaveBeenCalledWith('host:reveal', { pin: '482913' });
   });
 
@@ -827,7 +832,7 @@ describe('ControlPage (console hôte)', () => {
     vi.stubGlobal('navigator', { ...navigator, share });
 
     renderApp('/session/482913/console');
-    const btn = await screen.findByRole('button', { name: /Partager/ });
+    const btn = await screen.findByRole('button', { name: /Share/ });
     await act(async () => {
       btn.click();
     });
@@ -841,12 +846,15 @@ describe('ControlPage (console hôte)', () => {
 
   it('previews the projection in the room’s language, the console staying in its own', async () => {
     localStorage.setItem('live.localUser', 'Animateur');
-    hookState.value = view({ state: GameState.Lobby, language: 'en' });
+    hookState.value = view({ state: GameState.Lobby, language: 'fr' });
     renderApp('/session/482913/console');
     fireEvent.click(await screen.findByRole('tab', { name: /Projection/ }));
-    expect(await screen.findByText('Join at')).toBeInTheDocument(); // the room's English
-    expect(screen.getByRole('tab', { name: /Console/ })).toBeInTheDocument(); // the host's French
-    expect(screen.queryByText('Rejoignez sur')).toBeNull();
+    // The room's French, whatever Weblate makes it say; the host's English.
+    const joinAt = () => i18n.getFixedT('fr', 'live')('screen.joinAt');
+    await waitFor(() => expect(joinAt()).not.toBe('Join at'));
+    expect(await screen.findByText(joinAt())).toBeInTheDocument();
+    expect(screen.getAllByText('Open to newcomers').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Join at')).toBeNull();
   });
 
   it('the projection on another computer is shared as its link alone', async () => {
@@ -855,16 +863,12 @@ describe('ControlPage (console hôte)', () => {
     const share = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal('navigator', { ...navigator, share });
     renderApp('/session/482913/console');
-    fireEvent.click(
-      await screen.findByRole('button', { name: /Projeter depuis un autre appareil/ }),
-    );
+    fireEvent.click(await screen.findByRole('button', { name: /Project from another device/ }));
     const popover = screen
-      .getByText(/Projeter depuis un autre appareil/, { selector: 'span' })
+      .getByText(/Project from another device/, { selector: 'span' })
       .closest('form')!;
     await act(async () => {
-      within(popover)
-        .getByRole('button', { name: /Partager/ })
-        .click();
+      within(popover).getByRole('button', { name: /Share/ }).click();
     });
     await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
     expect(share.mock.calls[0][0]).toEqual({
@@ -878,12 +882,12 @@ describe('ControlPage (console hôte)', () => {
     hookState.value = view({});
     vi.stubGlobal('navigator', { ...navigator, share: undefined, clipboard: undefined });
     renderApp('/session/482913/console');
-    const btn = await screen.findByRole('button', { name: /Partager/ });
+    const btn = await screen.findByRole('button', { name: /Share/ });
     await act(async () => {
       btn.click();
     });
     expect(
-      await screen.findByText(/Copiez cette adresse et envoyez-la : .*\/join\/482913/),
+      await screen.findByText(/Copy this address and send it: .*\/join\/482913/),
     ).toBeInTheDocument();
     vi.unstubAllGlobals();
   });
@@ -895,7 +899,7 @@ describe('ControlPage (console hôte)', () => {
 
     // One control for it in every phase (UI system §2.1): the second row's toggle button.
     const lock = await screen.findByRole('button', {
-      name: 'Fermer le salon aux nouveaux participants',
+      name: 'Close the lobby to new participants',
     });
     act(() => fireEvent.click(lock));
     expect(fakeSocket.emit).toHaveBeenCalledWith('host:lock', { pin: '482913', locked: true });
@@ -914,9 +918,9 @@ describe('ControlPage (console hôte)', () => {
     renderApp('/session/482913/console');
 
     // Set once a session: behind the gear, beside the projection's window.
-    const gear = await screen.findByRole('button', { name: 'Réglages du salon' });
+    const gear = await screen.findByRole('button', { name: 'Lobby settings' });
     act(() => gear.click());
-    const motion = await screen.findByRole('switch', { name: 'Transitions animées' });
+    const motion = await screen.findByRole('switch', { name: 'Animated transitions' });
     expect(motion).toHaveAttribute('aria-checked', 'true');
     act(() => motion.click());
     expect(fakeSocket.emit).toHaveBeenCalledWith('host:motion', { pin: '482913', on: false });
@@ -939,7 +943,7 @@ describe('ControlPage (console hôte)', () => {
     hookState.value = running;
     const first = renderApp('/session/482913/console');
 
-    const live = await screen.findByLabelText('en cours');
+    const live = await screen.findByLabelText('in progress');
     expect(live.closest('li')?.firstElementChild).toHaveClass('live-step-breathe');
     first.unmount();
 
@@ -949,7 +953,7 @@ describe('ControlPage (console hôte)', () => {
     expect(still.closest('li')).toHaveAttribute('aria-current', 'step');
     expect(still.closest('li')?.firstElementChild).toHaveClass('ring-inset');
     expect(still).toHaveClass('paused-blink');
-    expect(screen.queryByLabelText('en cours')).toBeNull();
+    expect(screen.queryByLabelText('in progress')).toBeNull();
   });
 
   it('the room settings are in tabs: audio, music, effects, screens; a muted room says so on its tab', async () => {
@@ -997,30 +1001,30 @@ describe('ControlPage (console hôte)', () => {
     });
     renderApp('/session/482913/console');
 
-    const gear = await screen.findByRole('button', { name: 'Réglages du salon' });
+    const gear = await screen.findByRole('button', { name: 'Lobby settings' });
     act(() => gear.click());
     const dialog = await screen.findByRole('dialog');
     const audio = within(dialog).getByRole('tab', { name: /Audio/ });
     expect(audio).toHaveAttribute('aria-selected', 'true');
-    expect(within(audio).getByLabelText('Salon muet')).toBeInTheDocument();
+    expect(within(audio).getByLabelText('Lobby muted')).toBeInTheDocument();
     // Every tab is laid out (the tallest sets the height); the open one is the panel.
     const panel = () => within(within(dialog).getByRole('tabpanel'));
-    expect(panel().getByRole('switch', { name: 'Audio de la projection' })).toBeInTheDocument();
+    expect(panel().getByRole('switch', { name: 'Projection audio' })).toBeInTheDocument();
     // Every channel's level side by side on the Audio tab.
-    for (const name of ['Médias', 'Musique', 'Effets']) {
+    for (const name of ['Media', 'Music', 'Effects']) {
       expect(panel().getByRole('slider', { name })).toBeInTheDocument();
     }
     // The music and the effects have their own tabs, out of the audio one.
-    expect(panel().queryByRole('combobox', { name: 'Quand elle joue' })).toBeNull();
-    expect(panel().queryByRole('switch', { name: 'Un effet à chaque réponse' })).toBeNull();
-    act(() => within(dialog).getByRole('tab', { name: 'Musique' }).click());
-    expect(panel().getByRole('combobox', { name: 'Quand elle joue' })).toBeInTheDocument();
-    expect(panel().queryByRole('switch', { name: 'Audio de la projection' })).toBeNull();
-    act(() => within(dialog).getByRole('tab', { name: 'Effets sonores' }).click());
-    expect(panel().getByRole('switch', { name: 'Un effet à chaque réponse' })).toBeInTheDocument();
-    act(() => within(dialog).getByRole('tab', { name: 'Écrans' }).click());
-    expect(panel().getByRole('combobox', { name: 'Langue de l’interface' })).toBeInTheDocument();
-    expect(panel().getByRole('switch', { name: 'Transitions animées' })).toBeInTheDocument();
+    expect(panel().queryByRole('combobox', { name: 'When it plays' })).toBeNull();
+    expect(panel().queryByRole('switch', { name: 'An effect at each answer' })).toBeNull();
+    act(() => within(dialog).getByRole('tab', { name: 'Music' }).click());
+    expect(panel().getByRole('combobox', { name: 'When it plays' })).toBeInTheDocument();
+    expect(panel().queryByRole('switch', { name: 'Projection audio' })).toBeNull();
+    act(() => within(dialog).getByRole('tab', { name: 'Sound effects' }).click());
+    expect(panel().getByRole('switch', { name: 'An effect at each answer' })).toBeInTheDocument();
+    act(() => within(dialog).getByRole('tab', { name: 'Screens' }).click());
+    expect(panel().getByRole('combobox', { name: 'Interface language' })).toBeInTheDocument();
+    expect(panel().getByRole('switch', { name: 'Animated transitions' })).toBeInTheDocument();
   });
 
   it('ANSWERING: beside the PIN, the host takes the lobby off the home page, or back (LOBBY_LISTING)', async () => {
@@ -1034,9 +1038,9 @@ describe('ControlPage (console hôte)', () => {
       listed: { on: true, offered: true },
     });
     renderApp('/session/482913/console');
-    const listed = await screen.findByRole('button', { name: "Page d'accueil" });
+    const listed = await screen.findByRole('button', { name: 'Home page' });
     expect(listed).toHaveAttribute('aria-pressed', 'true');
-    expect(listed).toHaveTextContent('Affiché');
+    expect(listed).toHaveTextContent('Listed');
     act(() => listed.click());
     expect(fakeSocket.emit).toHaveBeenCalledWith('host:listed', { pin: '482913', on: false });
   });
@@ -1046,7 +1050,7 @@ describe('ControlPage (console hôte)', () => {
     hookState.value = view({ listed: { on: false, offered: false } });
     renderApp('/session/482913/console');
     await screen.findByTestId('player-count');
-    expect(screen.queryByRole('button', { name: "Page d'accueil" })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Home page' })).toBeNull();
   });
 
   it('LOBBY: open access greys personal tracking out, and says why (#57)', async () => {
@@ -1054,8 +1058,8 @@ describe('ControlPage (console hôte)', () => {
     hookState.value = view({ participantAccess: 'open', personalTracking: false });
     renderApp('/session/482913/console');
 
-    expect(await screen.findByRole('switch', { name: 'Suivi individuel' })).toBeDisabled();
-    expect(screen.getByText(/Indisponible en accès libre/)).toBeInTheDocument();
+    expect(await screen.findByRole('switch', { name: 'Personalised tracking' })).toBeDisabled();
+    expect(screen.getByText(/Unavailable in open access/)).toBeInTheDocument();
   });
 
   it('ANSWERING: the lock set in the lobby can be lifted during the game (#57)', async () => {
@@ -1071,7 +1075,7 @@ describe('ControlPage (console hôte)', () => {
     renderApp('/session/482913/console');
 
     const lock = await screen.findByRole('button', {
-      name: 'Fermer le salon aux nouveaux participants',
+      name: 'Close the lobby to new participants',
     });
     expect(lock).toHaveAttribute('aria-pressed', 'true');
     act(() => lock.click());

@@ -34,6 +34,11 @@ every language, then the style of each one. It extends the vocabulary ratified i
   **community store**, the ones offered from repositories, which an instance may
   read. The software sense, as in App Store or KDE Store: a place to find and take
   things, free here. Never a shop's word (fr _boutique_, _magasin_): nothing is sold.
+- **ready, publish**: a draft is _marked as ready_ (fr _Marquer comme prêt_), which lets it
+  be presented. _Publish_ (fr _Publier_) is only for the places a quiz can be found: the
+  other hosts here, solo mode, the store. Never one for the other.
+- **category**: what a quiz is about, the store's first filter (`store:category.*`). Never the word
+  your language uses for **theme**, which is a quiz's look, if the two would be confused.
 - **scoring** is how an answer earns points; **points** (standard, double, fixed)
   the amount.
 - **Short labels**: a key ending in `Short` is the button's or the chip's text where room is
@@ -44,8 +49,9 @@ every language, then the style of each one. It extends the vocabulary ratified i
 - **Variables and tags**: keep `{{variables}}` and `<tags>` exactly as written, and
   move them wherever the grammar needs them. Fill every plural form Weblate shows.
 - **No operator's word on screen**: a host or a participant does not know what an
-  _instance_ is. Say _Local_, _here_, _the default_, or nothing; the word stays in the
-  administration's own screens and in the operator documentation.
+  _instance_ is. Say _Local_, _here_, _the default_, or nothing. In the administration,
+  say _QuizDock_ for what runs, _this server_ for the machine; the word stays in the
+  settings' reference (`schema/settings.json`) and in the operator documentation.
 - **No code shows**: error codes (`quiz.not_found`…) are translated in `errors`.
 
 ## Each language
@@ -81,6 +87,9 @@ every language, then the style of each one. It extends the vocabulary ratified i
 - **Russian (`ru`)**: four plural forms, always with `{{count}}`; ordinals
   `{{count}}-е`; _квиз_ rather than _викторина_; «…» quotes, polite lowercase _вы_.
   Machine-assisted: native review welcome.
+- **Swedish (`sv`)**: informal _du_; imperative for buttons (_Spara_, _Avbryt_);
+  quotes ”…”, the same mark on both sides, ordinals `{{count}}:a` / `{{count}}:e`,
+  decimal comma; two plural forms. Translated by Daniel Nylander.
 - **Traditional Chinese (`zh-TW`)**: Taiwan usage (資料, 檔案, 儲存, 簡報 for a slide,
   畫面 for an app screen, 螢幕 for the physical one); 「」 quotes. Contributed and
   reviewed by [@noeFly](https://github.com/noeFly) (#1, #16).

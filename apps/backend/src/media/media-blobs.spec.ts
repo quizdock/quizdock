@@ -142,6 +142,8 @@ describe('MediaService — shared files (integration)', () => {
   });
 
   it('deletes a blob no media holds once its grace period is over', async () => {
+    // Another suite of this worker may leave some behind (an application started, its samples' media).
+    await prisma.mediaBlob.deleteMany({ where: { assets: { none: {} } } });
     const bytes = png(`blob-${Date.now()}`);
     const { mediaId } = await upload(bytes);
     await prisma.mediaAsset.delete({ where: { id: mediaId } });

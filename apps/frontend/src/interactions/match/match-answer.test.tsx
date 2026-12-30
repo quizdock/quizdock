@@ -6,8 +6,7 @@ import {
 } from '@quiz-dock/contracts';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
-import i18n from '../../i18n';
+import { describe, expect, it, vi } from 'vitest';
 import { interactionOf, revealed } from '../../test/live';
 import { AnswerControl, Answers, PhoneReveal, RoomReveal } from '../screens';
 
@@ -63,8 +62,6 @@ const held = () =>
   screen.queryAllByRole('button', { pressed: true }).map((b) => b.getAttribute('aria-label'));
 
 describe('two lists to pair (SPECIFICATIONS-ANSWER-MODEL §8 quinquies)', () => {
-  beforeAll(() => i18n.changeLanguage('en'));
-
   it('pairs an item tapped with the next one of the other list, and holds the next to pair', () => {
     const submit = vi.fn();
     render(<Phone submit={submit} />);

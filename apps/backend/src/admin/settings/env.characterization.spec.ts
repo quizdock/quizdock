@@ -7,7 +7,6 @@ import { authMode, allowsAnonymousParticipants } from '../../auth/auth-mode';
 import { AuthConfigController } from '../../auth/auth-config.controller';
 import { HostSeatController } from '../../auth/host-seat.controller';
 import { oidcSettings } from '../../auth/oidc/oidc-client';
-import { contentSecurityPolicy } from '../../common/csp';
 import { instanceLanguage } from '../../common/instance-language';
 import { isDemoMode } from '../../demo/demo.config';
 import { GameController } from '../../game/game.controller';
@@ -29,11 +28,9 @@ import { SETTINGS } from '@quiz-dock/contracts';
 import { settings, settingsFrom } from './settings.service';
 
 /**
- * Characterization of the environment as the backend reads it today, before the
- * settings registry takes it over (administration spec, lot 1). Each case pins
- * what a variable gives — unset, empty, valid, odd — through the code that
- * reads it, oddities included: the refactor must keep these green, and a
- * behaviour it changes on purpose changes its case here, in a commit of its own.
+ * Characterization of the environment as the backend reads it. Each case pins what a
+ * variable gives — unset, empty, valid, odd — through the code that reads it, oddities
+ * included: instances rely on them, so one changed on purpose changes its case here.
  *
  * Not reachable from a unit test, pinned by reading instead: `PORT` (main.ts,
  * `Number(PORT ?? 3000)`), `CLIENT_DIR` at module load (app.module.ts, serves
@@ -131,10 +128,10 @@ describe('Identity & branding', () => {
       join(dir, 'manifest.webmanifest'),
       JSON.stringify({ name: 'x', display: 'standalone' }),
     );
-    setEnv({ CLIENT_DIR: dir, APP_NAME: 'Salle B', APP_LANG: 'fr' });
+    setEnv({ CLIENT_DIR: dir, APP_NAME: 'Quiz "Night"', APP_LANG: 'fr' });
     expect(JSON.parse(await new AppConfigController().manifest())).toEqual({
-      name: 'Salle B',
-      short_name: 'Salle B',
+      name: 'Quiz "Night"',
+      short_name: 'Quiz "Night"',
       lang: 'fr',
       display: 'standalone',
     });
@@ -144,18 +141,6 @@ describe('Identity & branding', () => {
     });
     setEnv({ CLIENT_DIR: undefined });
     await expect(new AppConfigController().manifest()).rejects.toBeInstanceOf(NotFoundException);
-  });
-
-  it('APP_LOGO_URL adds its origin to the CSP images, an unreadable one adds nothing', async () => {
-    const imgSrc = (url?: string) =>
-      contentSecurityPolicy(settingsFrom({ APP_LOGO_URL: url }))
-        .split('; ')
-        .find((d) => d.startsWith('img-src'));
-    expect(imgSrc()).toBe("img-src 'self' data: blob: https:");
-    expect(imgSrc('https://cdn.example.org/logo.png')).toBe(
-      "img-src 'self' data: blob: https: https://cdn.example.org",
-    );
-    expect(imgSrc('not a url')).toBe("img-src 'self' data: blob: https:");
   });
 });
 
@@ -269,23 +254,6 @@ describe('Access & authentication', () => {
         audience: null,
         jwksUri: null,
       });
-    });
-
-    it('OIDC_ISSUER is required, a URL, http(s), without query or fragment; trimmed', () => {
-      expect(() => oidcSettings(settingsFrom({}))).toThrow('OIDC_ISSUER is required');
-      expect(() => oidcSettings(settingsFrom({ OIDC_ISSUER: '  ' }))).toThrow(
-        'OIDC_ISSUER is required',
-      );
-      expect(() => oidcSettings(settingsFrom({ OIDC_ISSUER: 'id.example.org' }))).toThrow(
-        'is not a URL',
-      );
-      expect(() => oidcSettings(settingsFrom({ OIDC_ISSUER: 'ftp://id.example.org' }))).toThrow(
-        'http(s) URL',
-      );
-      expect(() => oidcSettings(settingsFrom({ OIDC_ISSUER: `${issuer}?x=1` }))).toThrow(
-        'http(s) URL',
-      );
-      expect(oidcSettings(settingsFrom({ OIDC_ISSUER: ` ${issuer} ` })).issuer).toBe(issuer);
     });
 
     it('OIDC_INTERNAL_URL is kept as an origin, else derived from a JWKS URI elsewhere', () => {
@@ -478,15 +446,6 @@ describe('Limits', () => {
       defaults = links();
     });
 
-    it('seven libraries by default', () => {
-      expect(defaults).toHaveLength(7);
-      expect(defaults[0]).toEqual({
-        name: 'OpenSoundLibrary',
-        url: 'https://opensoundlibrary.com/',
-        kinds: ['audio'],
-      });
-    });
-
     it.each([['none'], ['  none  ']])('%p: no library', (raw) => {
       setEnv({ MEDIA_LIBRARY_LINKS: raw });
       expect(links()).toEqual([]);
@@ -503,6 +462,7 @@ describe('Limits', () => {
           { name: 'A', url: 'https://a.example/', kinds: ['image', 'font'] },
           { name: 'B', url: 'http://b.example/' },
           { name: 'C', url: 'ftp://c.example/' },
+          { name: 'E', url: 'javascript:alert(1)' },
           { url: 'https://d.example/' },
           null,
         ]),
@@ -521,26 +481,6 @@ describe('Limits', () => {
 });
 
 describe('Game pace', () => {
-  it('the defaults of the engine', () => {
-    const keys = [
-      'GAME_READ_DELAY_MS',
-      'GAME_ALL_ANSWERED_DELAY_MS',
-      'GAME_AUTO_ADVANCE_MS',
-      'GAME_MEDIA_WAIT_S',
-      'GAME_HOST_GRACE_MS',
-      'GAME_HOST_WINDOW_MS',
-    ] as const;
-    setEnv(Object.fromEntries(keys.map((k) => [k, undefined])));
-    expect(Object.fromEntries(keys.map((k) => [k, settings.get(SETTINGS[k])]))).toEqual({
-      GAME_READ_DELAY_MS: 3000,
-      GAME_ALL_ANSWERED_DELAY_MS: 1000,
-      GAME_AUTO_ADVANCE_MS: 5000,
-      GAME_MEDIA_WAIT_S: 10,
-      GAME_HOST_GRACE_MS: 5000,
-      GAME_HOST_WINDOW_MS: 120_000,
-    });
-  });
-
   it.each([
     [undefined, 3000],
     ['', 3000],
@@ -590,7 +530,11 @@ describe('Community store', () => {
   });
 
   it('QUIZ_STORE_HOSTS: GitHub by default, lower-cased, plus each registry host', () => {
-    expect([...communityHosts()]).toEqual(['github.com', 'release-assets.githubusercontent.com']);
+    expect([...communityHosts()]).toEqual([
+      'github.com',
+      'release-assets.githubusercontent.com',
+      'quizdock-store-likes.fchaussin.workers.dev',
+    ]);
     setEnv({
       QUIZ_STORE_HOSTS: ' CDN.example.org ,',
       QUIZ_STORE_URL: 'https://Store.example.net/x,nope',

@@ -21,6 +21,9 @@ export interface SampleBundle {
       language?: string | null;
       license?: string | null;
       tags?: string[];
+      domain?: string | null;
+      audience?: string | null;
+      difficulty?: string | null;
       revision?: number;
     };
     media?: Record<

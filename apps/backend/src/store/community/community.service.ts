@@ -1,4 +1,11 @@
-import { sniffMedia, type SniffResult } from '@quiz-dock/contracts';
+import {
+  OFFICIAL_AUTHOR,
+  audienceOf,
+  difficultyOf,
+  domainOf,
+  sniffMedia,
+  type SniffResult,
+} from '@quiz-dock/contracts';
 import { createHash } from 'node:crypto';
 import {
   BadRequestException,
@@ -20,9 +27,15 @@ import {
 import { parseBundle } from '../../quizzes/portable/step-bundle';
 import { readArchive, archiveLimits } from '../../quizzes/portable/bundle-archive';
 import { communityHosts, communityPrivateHosts, communityRegistries } from './community-config';
-import { allowedArtifactUrl, sourceBase, downloadStore } from './safe-download';
+import { allowedArtifactUrl, allowedUrl, sourceBase, downloadStore } from './safe-download';
 import { templateSteps } from '../store-preview';
-import { CommunityCatalogueDto, CommunityPreviewDto, communityEntrySchema } from './community.dto';
+import {
+  CommunityCatalogueDto,
+  CommunityPreviewDto,
+  communityEntrySchema,
+  communitySelectionSchema,
+} from './community.dto';
+import { SELECTION_ITEMS_MAX } from '../../selections/selection-access';
 
 const short = z.string().min(1).max(200);
 /** An HTTPS address; plain HTTP too on a host the operator declared private. */
@@ -46,7 +59,23 @@ const registrySchema = z.object({
   reports: https.nullish(),
   // The quizzes the store took down, without removing their source.
   takedowns: https.nullish(),
+  // Its likes counter (SPECIFICATIONS-STORE-LIKES), and where the totals are read when not from it.
+  likes: https.nullish(),
+  likesTotals: https.nullish(),
 });
+const totalsSchema = z.object({
+  format: z.literal('quizdock/likes'),
+  version: z.literal(1),
+  generatedAt: z.string().datetime(),
+  quizzes: z.record(z.string().max(600), z.number().int().min(1).max(1_000_000_000)),
+});
+/** A store's likes counter: where a like is sent, and what it had counted when last read. */
+export interface LikesCounter {
+  url: string;
+  registry: string;
+  totals: Record<string, number>;
+  countedAt: Date | null;
+}
 /**
  * A store's takedowns: a quiz by its id, every version, or one version by its sha256,
  * so the author's fixed version comes back by itself.
@@ -74,6 +103,8 @@ const indexSchema = z.object({
   version: z.literal(1),
   // Null as absent: the store's CLI writes null for the ones it was not given.
   source: identity.extend({ homepage: https.nullish(), issues: https.nullish() }),
+  // Absent from an older index. Read one by one: one this server cannot read is left out alone.
+  selections: z.array(z.unknown()).nullish(),
   quizzes: z
     .array(
       z.object({
@@ -83,26 +114,87 @@ const indexSchema = z.object({
         sha256: z.string().regex(/^[a-f0-9]{64}$/),
         size: z.number().int().positive(),
         // Any version: one this instance cannot read yet is left out alone, not its source.
-        bundleVersion: z.number().int().min(1),
+        // 0 for a quiz written by hand without one.
+        bundleVersion: z.number().int().min(0),
+        // Which publication of it, when its index says it: comparable with a shipped quiz's own.
+        revision: z.number().int().min(0).nullish(),
         title: short,
         description: z.string().max(4000).nullable().optional(),
         language: short,
         tags: z.array(short).max(20),
+        // Absent from an older index; a value this instance does not know says so little.
+        domain: short.nullish(),
+        audience: short.nullish(),
+        difficulty: short.nullish(),
         license: z.enum(['CC0-1.0', 'CC-BY-4.0', 'CC-BY-SA-4.0']),
         questionCount: z.number().int().min(0).max(500),
         // Optional in a bundle: the store's action writes null for a quiz without one.
         updatedAt: z.string().datetime().nullable().optional(),
         // The picture its author published beside the zip; absent from an older index.
         preview: https.nullish(),
+        // Its folder on the author's forge, when it is not where its short name says.
+        page: https.nullish(),
       }),
     )
     .max(500),
 });
+/** A selection of an index, whole: its quizzes by their ids (SPECIFICATIONS-STORE-SELECTIONS §2). */
+const indexSelectionSchema = z.object({
+  id: z.string().max(600),
+  slug: short.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  sha256: z.string().regex(/^[a-f0-9]{64}$/),
+  revision: z.number().int().min(0).nullish(),
+  updatedAt: z.string().datetime().nullish(),
+  preview: https.nullish(),
+  page: https.nullish(),
+  name: z.string().trim().min(1).max(60),
+  description: z.string().max(2000).nullish(),
+  language: short,
+  quizzes: z
+    .array(
+      z.object({
+        // An id of a store: a quiz of another server's hosts (`local:…`) is nobody's here.
+        id: z
+          .string()
+          .max(600)
+          .regex(/^[^/:\s]+(:\d+)?(\/[^/\s]+){2,}$/),
+        mode: z.enum(['manual', 'auto']),
+        autoStart: z.boolean(),
+      }),
+    )
+    .min(1)
+    .max(SELECTION_ITEMS_MAX)
+    .refine((lines) => new Set(lines.map((l) => l.id)).size === lines.length),
+});
+/**
+ * Where a quiz or a selection is read, on GitHub: the folder its author unzipped, which QuizDock
+ * named after its short name. Its index may say another, for one sorted or renamed, in the
+ * collection only: it does not lead elsewhere. On another forge, whose addresses are its own, the
+ * collection.
+ */
+export function pageOf(
+  homepage: string | null | undefined,
+  folder: string,
+  said: string | null | undefined,
+): string | null {
+  if (!homepage) return null;
+  const home = new URL(homepage).href.replace(/\/$/, '');
+  if (said && new URL(said).href.startsWith(`${home}/`)) return said;
+  return new URL(home).host === 'github.com' ? `${home}/tree/HEAD/${folder}` : home;
+}
+const MAX_SELECTIONS = 200;
+/** What an entry holds that the catalogue does not say: where its picture is read. */
+interface Pictured {
+  preview: string | null;
+  base: URL;
+}
+type SelectionEntry = CommunityCatalogueDto['selections'][number] & Pictured;
 type Entry = CommunityCatalogueDto['entries'][number] & {
   url: string;
   sha256: string;
   base: URL;
   preview: string | null;
+  counter: LikesCounter | null;
 };
 interface LoadedBundle {
   bytes: Buffer;
@@ -122,6 +214,14 @@ interface Picture {
   bytes: Buffer;
   mime: string;
 }
+/** A picture outside its source's directory is no picture; what it pictures stays. */
+function pictureIn(base: URL, url: string | null | undefined): string | null {
+  try {
+    return url ? allowedArtifactUrl(url, base).href : null;
+  } catch {
+    return null;
+  }
+}
 const PICTURE_CACHE_MS = 10 * 60_000;
 const PICTURE_CACHE_ENTRIES = 100;
 const PICTURE_DOWNLOADS = 4;
@@ -134,6 +234,7 @@ export class CommunityService {
     expires: number;
     catalogue: CommunityCatalogueDto;
     entries: Map<string, Entry>;
+    selections: Map<string, SelectionEntry>;
   } | null = null;
   private downloads = 0;
   private readonly bundles = new Map<
@@ -149,7 +250,8 @@ export class CommunityService {
   constructor(private readonly portable: QuizPortableService) {}
 
   async list(): Promise<CommunityCatalogueDto> {
-    if (!communityRegistries().length) return { enabled: false, entries: [], unavailable: [] };
+    if (!communityRegistries().length)
+      return { enabled: false, entries: [], selections: [], unavailable: [] };
     if (this.snapshot && this.snapshot.expires > Date.now()) return this.snapshot.catalogue;
     if (this.pending) return this.pending;
     this.pending = this.load();
@@ -161,6 +263,7 @@ export class CommunityService {
   }
   private async load(): Promise<CommunityCatalogueDto> {
     const entries = new Map<string, Entry>();
+    const selections = new Map<string, SelectionEntry>();
     const unavailable: string[] = [];
     const hosts = communityHosts();
     const privateHosts = communityPrivateHosts();
@@ -179,6 +282,23 @@ export class CommunityService {
         const read = registrySchema.parse(
           JSON.parse((await fetchIndex(registry, 1024 * 1024)).toString('utf8')),
         );
+        /** An entry's key here, and where to report it. */
+        const listed = (
+          from: string,
+          what: string,
+          { id, sha256 }: { id: string; sha256: string },
+        ) => {
+          const key = createHash('sha256').update(`${registry}\n${from}\n${id}`).digest('hex');
+          if (!read.reports) return { key, reportUrl: null };
+          const report = new URL(read.reports);
+          report.pathname = report.pathname.replace(/\/$/, '') + '/new';
+          report.searchParams.set('title', `Report: ${id}`);
+          report.searchParams.set(
+            'body',
+            `${what}: ${id}\nSource: ${from}\nRegistry: ${registry}\nSHA256: ${sha256}\n\nDescribe the error or takedown request:`,
+          );
+          return { key, reportUrl: report.href };
+        };
         const sources = read.sources;
         // Unreadable takedowns leave the store open: the failure is logged, never shown.
         let takedowns: Takedowns = [];
@@ -193,6 +313,7 @@ export class CommunityService {
             );
           }
         }
+        const counter = await this.counterOf(registry, read, fetchIndex);
         const queue = [...sources];
         await Promise.all(
           Array.from({ length: Math.min(4, sources.length) }, async () => {
@@ -214,27 +335,8 @@ export class CommunityService {
                     continue;
                   const base = sourceBase(source.index);
                   allowedArtifactUrl(quiz.url, base);
-                  // A picture outside its source's directory is no picture; the quiz stays.
-                  let preview: string | null = null;
-                  try {
-                    if (quiz.preview) preview = allowedArtifactUrl(quiz.preview, base).href;
-                  } catch {
-                    preview = null;
-                  }
-                  const key = createHash('sha256')
-                    .update(`${registry}\n${source.index}\n${quiz.id}`)
-                    .digest('hex');
-                  let reportUrl: string | null = null;
-                  if (read.reports) {
-                    const report = new URL(read.reports);
-                    report.pathname = report.pathname.replace(/\/$/, '') + '/new';
-                    report.searchParams.set('title', `Report: ${quiz.id}`);
-                    report.searchParams.set(
-                      'body',
-                      `Quiz: ${quiz.id}\nSource: ${source.index}\nRegistry: ${registry}\nSHA256: ${quiz.sha256}\n\nDescribe the error or takedown request:`,
-                    );
-                    reportUrl = report.href;
-                  }
+                  const preview = pictureIn(base, quiz.preview);
+                  const { key, reportUrl } = listed(source.index, 'Quiz', quiz);
                   if (entries.size >= 5000) throw new Error('Catalogue limit');
                   entries.set(key, {
                     key,
@@ -243,19 +345,64 @@ export class CommunityService {
                     description: quiz.description ?? null,
                     language: quiz.language,
                     tags: quiz.tags,
+                    domain: domainOf(quiz.domain),
+                    audience: audienceOf(quiz.audience),
+                    difficulty: difficultyOf(quiz.difficulty),
                     license: quiz.license,
                     questionCount: quiz.questionCount,
                     author: source.vendor,
                     registry,
                     source: source.index,
                     homepage: index.source.homepage ?? null,
+                    page: pageOf(index.source.homepage, `quizzes/${quiz.slug}.quizdock`, quiz.page),
+                    download: quiz.url,
                     reportUrl,
                     updatedAt: quiz.updatedAt ?? null,
                     size: quiz.size,
+                    version: quiz.sha256,
+                    revision: quiz.revision ?? null,
                     picture: preview !== null,
+                    // Each host's own view of them: `LikesService`.
+                    likes: null,
                     preview,
+                    counter,
                     url: quiz.url,
                     sha256: quiz.sha256,
+                    base,
+                  });
+                }
+                for (const said of (index.selections ?? []).slice(0, MAX_SELECTIONS)) {
+                  const { data: selection } = indexSelectionSchema.safeParse(said);
+                  if (
+                    !selection ||
+                    selection.id !==
+                      `${source.host}/${source.vendor}/selections/${selection.slug}` ||
+                    takenDown(takedowns, selection.id, selection.sha256)
+                  )
+                    continue;
+                  const { key, reportUrl } = listed(source.index, 'Selection', selection);
+                  const base = sourceBase(source.index);
+                  const preview = pictureIn(base, selection.preview);
+                  selections.set(key, {
+                    key,
+                    id: selection.id,
+                    name: selection.name,
+                    description: selection.description ?? null,
+                    language: selection.language,
+                    author: source.vendor,
+                    source: source.index,
+                    page: pageOf(
+                      index.source.homepage,
+                      `selections/${selection.slug}.quizdock-selection`,
+                      selection.page,
+                    ),
+                    reportUrl,
+                    updatedAt: selection.updatedAt ?? null,
+                    version: selection.sha256,
+                    revision: selection.revision ?? null,
+                    picture: preview !== null,
+                    quizzes: selection.quizzes,
+                    preview,
                     base,
                   });
                 }
@@ -272,10 +419,71 @@ export class CommunityService {
     const catalogue = {
       enabled: true,
       entries: [...entries.values()].map((entry) => communityEntrySchema.parse(entry)),
+      selections: [...selections.values()].map((s) => communitySelectionSchema.parse(s)),
       unavailable,
     };
-    this.snapshot = { expires: Date.now() + 60_000, catalogue, entries };
+    this.snapshot = { expires: Date.now() + 60_000, catalogue, entries, selections };
     return catalogue;
+  }
+  /** The store's likes counter, when it names one this server may reach; its totals, when they read. */
+  private async counterOf(
+    registry: string,
+    read: z.infer<typeof registrySchema>,
+    fetchIndex: (url: string, maxBytes: number) => Promise<Buffer>,
+  ): Promise<LikesCounter | null> {
+    if (!read.likes) return null;
+    const url = read.likes.replace(/\/$/, '');
+    try {
+      allowedUrl(url, communityHosts(), communityPrivateHosts());
+    } catch {
+      this.logger.warn(`No likes for ${registry}: ${url} is not in QUIZ_STORE_HOSTS`);
+      return null;
+    }
+    try {
+      const { quizzes, generatedAt } = totalsSchema.parse(
+        JSON.parse(
+          (await fetchIndex(read.likesTotals ?? `${url}/likes.json`, 1024 * 1024)).toString('utf8'),
+        ),
+      );
+      return { url, registry, totals: quizzes, countedAt: new Date(generatedAt) };
+    } catch (error) {
+      // The hearts stay, without their numbers.
+      this.logger.warn(
+        `Likes unreadable for ${registry}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      return { url, registry, totals: {}, countedAt: null };
+    }
+  }
+  /** The counter of a quiz's store and the quiz's id there; null without a counter. */
+  async counterFor(key: string): Promise<{ counter: LikesCounter; quizId: string } | null> {
+    const { counter, id } = await this.entry(key);
+    return counter && { counter, quizId: id };
+  }
+  /** The counters of the entries listed, by key. */
+  counters(): Map<string, { counter: LikesCounter; quizId: string }> {
+    const found = new Map<string, { counter: LikesCounter; quizId: string }>();
+    for (const [key, { counter, id }] of this.snapshot?.entries ?? [])
+      if (counter) found.set(key, { counter, quizId: id });
+    return found;
+  }
+  /**
+   * A quiz by its id: its entry's key and its number; null when no store has it, or none is read.
+   * An index says itself whose it is: `official` when it is in the QuizDock project's own
+   * collection, which comes first for the project's quizzes (as `catalogueOf` shows them).
+   */
+  async find(
+    quizId: string,
+  ): Promise<{ key: string; revision: number | null; official: boolean } | null> {
+    if (!communityRegistries().length) return null;
+    await this.list();
+    const found = [...(this.snapshot?.entries.values() ?? [])]
+      .filter(({ id }) => id === quizId)
+      .map(({ key, revision, source }) => ({
+        key,
+        revision,
+        official: new URL(source).href.startsWith(`https://${OFFICIAL_AUTHOR}/`),
+      }));
+    return found.find(({ official }) => official) ?? found[0] ?? null;
   }
   private async entry(key: string): Promise<Entry> {
     if (!communityRegistries().length) throw new NotFoundException('community.disabled');
@@ -371,9 +579,18 @@ export class CommunityService {
       this.downloads--;
     }
   }
-  async take(ownerId: string, key: string) {
-    const { bytes } = await this.download(await this.entry(key));
-    return this.portable.importBundle(ownerId, { buffer: bytes, mimetype: 'application/zip' });
+  async take(ownerId: string, key: string, another = false) {
+    const entry = await this.entry(key);
+    const { bytes } = await this.download(entry);
+    return this.portable.importBundle(
+      ownerId,
+      { buffer: bytes, mimetype: 'application/zip' },
+      {
+        ready: true,
+        store: { source: entry.id, version: entry.sha256, revision: entry.revision },
+        another,
+      },
+    );
   }
   async preview(key: string): Promise<CommunityPreviewDto> {
     const entry = await this.entry(key);
@@ -390,9 +607,17 @@ export class CommunityService {
       slideCount: steps.slides.length,
     };
   }
-  /** The picture a quiz's author published, read through this server: a browser never contacts the store. */
+  /** The selection of this key, as its store says it. */
+  async selection(key: string): Promise<SelectionEntry> {
+    await this.list();
+    const found = this.snapshot?.selections.get(key);
+    if (!found) throw new NotFoundException('store.selection_not_found');
+    return found;
+  }
+  /** The picture the author of a quiz or of a selection published, read through this server: a browser never contacts the store. */
   async readPicture(key: string): Promise<Picture> {
-    const entry = await this.entry(key);
+    await this.list();
+    const entry: Pictured = this.snapshot?.selections.get(key) ?? (await this.entry(key));
     if (!entry.preview) throw new NotFoundException('store.entry_not_found');
     const url = entry.preview;
     const now = Date.now();

@@ -68,10 +68,10 @@ describe('AuditPage', () => {
     );
     const row = (await screen.findByText('GAME_READ_DELAY_MS')).closest('tr')!;
     expect(within(row).getByText('4500')).toBeInTheDocument();
-    expect(within(row).getByText('Ce qui a été remplacé')).toBeInTheDocument();
+    expect(within(row).getByText('What it replaced')).toBeInTheDocument();
     expect(within(row).queryByText('before')).toBeNull();
     const refused = screen.getByText('local:marc').closest('tr')!;
-    expect(within(refused).getByText('Refusé')).toBeInTheDocument();
+    expect(within(refused).getByText('Refused')).toBeInTheDocument();
 
     // Only what changes is offered: reads are never audited.
     const select = screen.getByRole('combobox');

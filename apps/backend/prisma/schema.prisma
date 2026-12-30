@@ -186,8 +186,28 @@ model User {
   playerResults  PlayerResultLog[]
   hostSeat       HostSeat?
   musicSettings  MusicSetting[]
+  storeLikes     StoreLike[]
 
   @@map("user")
+}
+
+/// A host's like of a community store's quiz (SPECIFICATIONS-STORE-LIKES): who liked what stays on this
+/// server; the store's counter has the quiz and `token`, a random number that withdraws it.
+model StoreLike {
+  userId      String    @map("user_id") @db.Char(26)
+  /// The store: the address of the registry it was read from.
+  registry    String
+  /// The quiz's id there (`github.com/alice/world-capitals`).
+  quizId      String    @map("quiz_id")
+  token       String
+  likedAt     DateTime  @default(now()) @map("liked_at") @db.Timestamptz(6)
+  /// Kept once withdrawn, to correct the store's total until it is counted again.
+  withdrawnAt DateTime? @map("withdrawn_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, registry, quizId])
+  @@map("store_like")
 }
 
 /// Local mode (`AUTH_MODE=none`): the single **host seat**. One row at most (`id = 1`,
@@ -234,9 +254,17 @@ model Quiz {
   /// template for everyone holding a copy (RG-17). Null when never shared, and
   /// on an imported copy: a copy carries nothing of its origin.
   publicationId      String?     @map("publication_id") @db.Char(26)
+  /// What it is about: a code of `QUIZ_DOMAINS`; an imported one may be another, shown as `other`.
   domain             String?
+  /// Whom it is for (`QUIZ_AUDIENCES`) and how hard it is (`QUIZ_DIFFICULTIES`); null = not said.
+  audience           String?
+  difficulty         String?
   tags               String[]    @default([])
   license            String?
+  /// When its file for the community store was last prepared, and what the quiz was then: whether it
+  /// changed since. Null = not published there, as far as this instance knows.
+  communityAt        DateTime?   @map("community_at") @db.Timestamptz(6)
+  communitySha256    String?     @map("community_sha256") @db.Char(64)
   /// Players may rate the quiz at the end of a session (§2.11); off = no panel, `player:rate` refused.
   feedbackEnabled    Boolean     @default(true) @map("feedback_enabled")
   /// Pause kept after a question's sound or video before its time can run out (s, 0–30):
@@ -256,6 +284,14 @@ model Quiz {
   /// What the quiz was right after that import: while it still is, importing the same file
   /// again opens this quiz instead of making a second one.
   importFingerprint  String?     @map("import_fingerprint") @db.Char(64)
+  /// The store's quiz this one was installed from (its id in the community store, or `local:<id>`), for the store to say
+  /// "Open" to its owner alone: never shown, never in a bundle. Null for any other quiz.
+  storeSource        String?     @map("store_source")
+  /// Which version of it: a community quiz's SHA-256, a local one's revision. The store offers another
+  /// one once it holds it; null = not known.
+  storeVersion       String?     @map("store_version")
+  /// The number of that version, when the store says one: an older one is never offered.
+  storeRevision      Int?        @map("store_revision")
   createdAt          DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt          DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
   archivedAt         DateTime?   @map("archived_at") @db.Timestamptz(6)
@@ -576,6 +612,7 @@ model MediaAsset {
   owner               User           @relation(fields: [ownerId], references: [id])
   blob                MediaBlob?     @relation(fields: [blobSha256], references: [sha256], onDelete: Restrict)
   coverForQuizzes     Quiz[]         @relation("QuizCover")
+  coverForSelections  Selection[]    @relation("SelectionCover")
   questionVisuals     Question[]     @relation("QuestionVisual")
   questionAudios      Question[]     @relation("QuestionAudio")
   questionBackgrounds Question[]     @relation("QuestionBackground")
@@ -833,18 +870,43 @@ model ThemeMedia {
 /// A named, saved, replayable list of quizzes, launched into a room in one go
 /// (SPECIFICATIONS-SELECTION). It refers to its quizzes, never copies them.
 model Selection {
-  id          String   @id @default(ulid()) @db.Char(26)
-  ownerId     String   @map("owner_id") @db.Char(26)
-  name        String   @db.VarChar(60)
-  description String?  @db.VarChar(2000)
+  id                String    @id @default(ulid()) @db.Char(26)
+  ownerId           String    @map("owner_id") @db.Char(26)
+  name              String    @db.VarChar(60)
+  description       String?   @db.VarChar(2000)
   /// Shared with the instance's other hosts: read, launched, or copied — never its quizzes with it.
-  shared      Boolean  @default(false)
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  shared            Boolean   @default(false)
+  /// Offered to play alone from the home page (SPECIFICATIONS-SOLO §1.2), its owner's quizzes with it.
+  soloListed        Boolean   @default(false) @map("solo_listed")
+  /// The language its owner says it is in; null = its quizzes' (`commonLanguage`).
+  language          String?   @db.VarChar(10)
+  /// Its own picture; null = the fan of its first quizzes.
+  coverMediaId      String?   @map("cover_media_id") @db.Char(26)
+  /// The store's selection this one was installed from (its id there), as `Quiz.storeSource`.
+  storeSource       String?   @map("store_source")
+  /// Which version of it: the SHA-256 its index gives.
+  storeVersion      String?   @map("store_version")
+  /// The number of that version, as `Quiz.storeRevision`.
+  storeRevision     Int?      @map("store_revision")
+  /// What it was right after that: while it still is, its host changed nothing.
+  importFingerprint String?   @map("import_fingerprint") @db.Char(64)
+  /// Its entry in this server's store, minted when first published there and kept, as `Quiz.publicationId`.
+  publicationId     String?  @map("publication_id") @db.Char(26)
+  /// Its short name in a community store, set when its first file is made; its number there, one more
+  /// each time that file says something else.
+  slug              String?
+  revision          Int       @default(0)
+  /// When that file last changed, and what the selection was then: whether it changed since. Null =
+  /// not published there, as far as this server knows.
+  communityAt       DateTime? @map("community_at") @db.Timestamptz(6)
+  communitySha256   String?   @map("community_sha256") @db.Char(64)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  owner    User             @relation(fields: [ownerId], references: [id])
-  items    SelectionItem[]
-  sessions GameSessionLog[]
+  owner      User             @relation(fields: [ownerId], references: [id])
+  coverMedia MediaAsset?      @relation("SelectionCover", fields: [coverMediaId], references: [id])
+  items      SelectionItem[]
+  sessions   GameSessionLog[]
 
   @@index([ownerId])
   @@map("selection")

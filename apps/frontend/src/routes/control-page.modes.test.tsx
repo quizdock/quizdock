@@ -2,7 +2,7 @@ import { GameState } from '@quiz-dock/contracts';
 import { screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GameView } from '../game/use-game-session';
-import live from '../i18n/locales/fr/live.json';
+import live from '../i18n/locales/en/live.json';
 import { renderApp } from '../test/harness';
 import { interactionOf, revealed } from '../test/live';
 
@@ -84,6 +84,8 @@ describe('the console, by what the question’s type offers', () => {
     const { container } = renderApp('/session/482913/console');
     await screen.findAllByText('La question ?');
     expect(alts()).toEqual(['Picture 0', 'Picture 1']);
+    const tiles = [...container.querySelectorAll('.qd-answers [data-correct]')];
+    expect(tiles.map((el) => el.getAttribute('data-correct'))).toEqual(['true', 'false']);
     expect(container.querySelector('.qd-distribution')).toBeNull();
   });
 

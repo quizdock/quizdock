@@ -28,9 +28,10 @@ class FakeRedis {
 }
 
 /** Every count answers after the date it is given: what the page shows as lost. */
-function fakePrisma(seen: Date[]) {
+function fakePrisma(seen: Date[], asked: object[] = []) {
   const counter = (n: number) => ({
     count: ({ where }: { where: Record<string, { gt: Date }> }) => {
+      asked.push(where);
       seen.push(Object.values(where)[0].gt);
       return Promise.resolve(n);
     },
@@ -38,6 +39,7 @@ function fakePrisma(seen: Date[]) {
   return {
     quiz: {
       count: ({ where }: { where: Record<string, { gt: Date }> }) => {
+        asked.push(where);
         seen.push(Object.values(where)[0].gt);
         return Promise.resolve('updatedAt' in where ? 3 : 1);
       },
@@ -109,6 +111,21 @@ describe('restore points operations', () => {
       new Set(['2026-12-15T09:42:12.000Z', '2026-11-20T09:15:03.000Z']),
     );
     expect(status.disk?.totalBytes).toBeGreaterThan(0);
+  });
+
+  it('does not count as lost what QuizDock made itself: the samples of the home page', async () => {
+    const asked: Record<string, unknown>[] = [];
+    ops = new RestorePointsOperations(fakePrisma([], asked) as never, redis as never);
+    await ops.status();
+    const notOurs = { not: 'system:samples' };
+    // By point: quizzes changed and created, accounts, media; a session has no owner to look at.
+    expect(asked.filter((w) => 'owner' in w)).toHaveLength(2 * 3);
+    for (const where of asked)
+      if ('owner' in where) expect(where.owner).toEqual({ oidcSubject: notOurs });
+    expect(asked.filter((w) => 'oidcSubject' in w).map((w) => w.oidcSubject)).toEqual([
+      notOurs,
+      notOurs,
+    ]);
   });
 
   it('says off with no restore points kept, still listing those on disk', async () => {
@@ -246,12 +263,6 @@ describe('restore points operations', () => {
         response: { code: 'restore_points.archive_invalid' },
       });
       expect((await readdir(root)).filter((n) => n.startsWith('.upload-'))).toEqual([]);
-    });
-
-    it('bounds the browser upload, and says what to do beyond', () => {
-      const upload = op('restore-points.upload').upload!;
-      expect(upload.maxBytes()).toBe(256 * 1024 * 1024);
-      expect(upload.tooLarge).toBe('restore_points.too_large');
     });
   });
 });

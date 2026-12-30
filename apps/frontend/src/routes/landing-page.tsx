@@ -24,7 +24,7 @@ export function LandingPage() {
   const { isHost } = useRole();
 
   return (
-    <section className="qd-home flex w-full flex-1 flex-col items-center gap-8 text-center">
+    <section className="qd-home home-page flex w-full flex-1 flex-col items-center gap-8 text-center">
       <ShowcaseBackdrop />
       <SetupInvite />
       {/* A signed-in host lands here too: their way on, before anything to scroll past. */}
@@ -50,7 +50,10 @@ export function LandingPage() {
 
 const FOOTER_LINK = 'text-link underline underline-offset-2';
 
-/** What is only to know, in one line: a demo's limits, the documentation, feedback, the version. */
+/**
+ * What is only to know, in one line: a demo's limits, the documentation, feedback, an invitation to
+ * star QuizDock on GitHub (gone when the operator points the feedback elsewhere), the version.
+ */
 function HomeFooter() {
   const { t, i18n } = useTranslation('auth');
   const [open, setOpen] = useState<'demo' | 'feedback' | null>(null);
@@ -61,9 +64,12 @@ function HomeFooter() {
     userAgent: typeof navigator === 'undefined' ? '' : navigator.userAgent,
   });
   const docs = docsLink(appConfig.feedbackUrl);
+  const star = starLink(appConfig.feedbackUrl);
+  // "Something wrong, or missing? Tell us:" — the window's title too, its colon left out.
+  const tellUs = t('landing.feedback.intro').replace(/\s*[:：]\s*$/, '');
   const close = () => setOpen(null);
   return (
-    <footer className="text-muted-foreground mt-auto flex w-full flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t pt-4 text-xs">
+    <footer className="text-muted-foreground mt-auto flex w-full flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t pt-4 text-xs leading-4">
       {demo ? (
         <button type="button" className={FOOTER_LINK} onClick={() => setOpen('demo')}>
           {t('landing.demoTitle')}
@@ -77,12 +83,26 @@ function HomeFooter() {
       {/* One address of the operator's own: straight to it. */}
       {links.length === 1 ? (
         <a href={links[0].href} target="_blank" rel="noopener noreferrer" className={FOOTER_LINK}>
-          {t('landing.feedback.other')}
+          {tellUs}
         </a>
       ) : links.length > 1 ? (
         <button type="button" className={FOOTER_LINK} onClick={() => setOpen('feedback')}>
-          {t('landing.feedback.label')}
+          {tellUs}
         </button>
+      ) : null}
+      {star ? (
+        <span className="inline-flex flex-wrap items-center justify-center gap-x-1">
+          {t('landing.feedback.star')}
+          <a
+            href={star}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(FOOTER_LINK, 'inline-flex items-center gap-1')}
+          >
+            <Star aria-hidden className="text-muted-foreground size-3.5" />
+            {t('landing.feedback.starLink')}
+          </a>
+        </span>
       ) : null}
       <span>{t('landing.version', { name: APP_NAME, version: APP_VERSION })}</span>
       {demo && open === 'demo' ? (
@@ -91,7 +111,7 @@ function HomeFooter() {
         </SimpleDialog>
       ) : null}
       {open === 'feedback' ? (
-        <SimpleDialog open title={t('landing.feedback.label')} onClose={close}>
+        <SimpleDialog open title={tellUs} onClose={close}>
           <Feedback links={links} />
         </SimpleDialog>
       ) : null}
@@ -102,15 +122,13 @@ function HomeFooter() {
 /**
  * An invitation to report a bug, suggest a feature, fix a translation or ask
  * a question — as GitHub forms filled in with the version, browser and
- * language —, and to star QuizDock on GitHub. The operator points it elsewhere,
+ * language. The operator points it elsewhere,
  * or hides it, with `APP_FEEDBACK_URL`.
  */
 function Feedback({ links }: { links: ReturnType<typeof feedbackLinks> }) {
   const { t } = useTranslation('auth');
-  const star = starLink(appConfig.feedbackUrl);
   return (
     <div className="text-foreground flex flex-col gap-3 text-left text-sm">
-      <p className="text-muted-foreground">{t('landing.feedback.intro')}</p>
       <ul className="flex flex-col gap-2">
         {links.map((link) => (
           <li key={link.kind}>
@@ -120,20 +138,6 @@ function Feedback({ links }: { links: ReturnType<typeof feedbackLinks> }) {
           </li>
         ))}
       </ul>
-      {star ? (
-        <p className="border-t pt-3">
-          {t('landing.feedback.star')}{' '}
-          <a
-            href={star}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={cn(FOOTER_LINK, 'inline-flex items-center gap-1')}
-          >
-            <Star aria-hidden className="size-3.5" />
-            {t('landing.feedback.starLink')}
-          </a>
-        </p>
-      ) : null}
     </div>
   );
 }

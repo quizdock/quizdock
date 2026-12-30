@@ -13,7 +13,9 @@ export interface SelectionDto {
   name: string;
   /** @nullable */
   description: string | null;
+  language: string;
   shared: boolean;
+  soloListed: boolean;
   editable: boolean;
   ownerName?: string;
   /**
@@ -26,6 +28,8 @@ export interface SelectionDto {
      * @maximum 9007199254740991
      */
   playableCount: number;
+  /** @nullable */
+  coverMediaId: string | null;
   preview: SelectionDtoPreviewItem[];
   createdAt: string;
   updatedAt: string;

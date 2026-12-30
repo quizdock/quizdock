@@ -50,15 +50,12 @@
     "tagsHelp": "Até 5 palavras-chave para encontrar o quiz entre os modelos. Prime Enter para adicionar.",
     "removeTag": "Remover a etiqueta {{tag}}",
     "saveError": "Não foi possível guardar a alteração.",
-    "sharedLabel": "Partilhar com os outros anfitriões da instância",
-    "sharedHelp": "Eles veem-no nos respetivos quizzes, apenas em leitura: podem apresentá-lo sem guardar resultados ou criar a própria cópia a partir dele. Desmarcada, mantém-no só para ti.",
     "sharedOn": "Partilhado",
     "sharedOff": "Privado",
     "saving": "A guardar…",
     "saved": "Guardado"
   },
   "broadcast": {
-    "publish": "Publicar (pronto)",
     "presenting": "A iniciar…",
     "present": "Apresentar",
     "backToDraft": "Voltar ao rascunho",
@@ -139,8 +136,6 @@
       "subheading": "Subtítulo",
       "text": "Texto",
       "image": "Imagem",
-      "columns2": "2 colunas",
-      "columns3": "3 colunas",
       "media": "Multimédia"
     },
     "dragBlock": "Arrasta para reordenar o bloco",
@@ -205,8 +200,7 @@
     "undo": "Anular",
     "emptySkipped": "Vazio — ignorado ao guardar.",
     "moveToDraft": {
-      "title": "Guardar este slide vazio?",
-      "description": "Este quiz está publicado, por isso pode ser apresentado a qualquer momento: um slide tem de mostrar algo. Volta a pôr o quiz em rascunho para guardar este tal como está, ou continua a editar."
+      "title": "Guardar este slide vazio?"
     },
     "media": {
       "state": {
@@ -243,7 +237,6 @@
   },
   "archiveConfirm": {
     "title": "Arquivar este quiz?",
-    "description": "“{{title}}” deixa de poder ser apresentado e sai da lista (o respetivo filtro volta a mostrá-lo). Se for restaurado, volta como rascunho, para publicar de novo.",
     "confirmLabel": "Arquivar"
   },
   "questionForm": {
@@ -371,7 +364,6 @@
     "addAnswerMax": "Máx. de {{max}} respostas",
     "moveToDraft": {
       "title": "Guardar esta pergunta incompleta?",
-      "description": "Este quiz está publicado, por isso pode ser apresentado a qualquer momento: só aceita perguntas completas. Volta a pô-lo em rascunho para guardar esta tal como está, ou continua a editar.",
       "confirmLabel": "Passar a rascunho e guardar",
       "cancelLabel": "Continuar a editar"
     },
@@ -699,7 +691,6 @@
     "colour": "Cor"
   },
   "status": {
-    "draft": "Rascunho — publica o quiz para o apresentares.",
     "ready": "Pronto a apresentar.",
     "archived": "Arquivado — restaura-o para o editares ou apresentares."
   },
@@ -728,42 +719,6 @@
     "players_other": "{{count}} participantes",
     "liveEditsHint": "As edições de aspeto e apresentação (fundos, contraste, explicações, slides) chegam aos lobbies que o estão a jogar no passo seguinte; perguntas e respostas mantêm-se como foram lançadas."
   },
-  "publication": {
-    "open": "Exportar para publicação",
-    "title": "Exportar para publicação",
-    "description": "Verifica o quiz face ao que a loja da comunidade aceita e depois transfere o ficheiro para carregares no teu repositório quizdock-extensions.",
-    "download": "Transferir",
-    "checking": "A verificar o quiz…",
-    "failed": "Não foi possível preparar a exportação.",
-    "check": {
-      "ready": "O quiz está pronto",
-      "notReady": "O quiz não está pronto",
-      "language": "Idioma: {{language}}",
-      "license": "Licença: {{license}}",
-      "noLicense": "Sem licença",
-      "tags": "Etiquetas: {{tags}}",
-      "noTags": "Sem etiquetas",
-      "size": "Tamanho: {{size}} de {{max}}",
-      "uncredited_one": "{{count}} multimédia sem crédito",
-      "uncredited_many": "{{count}} multimédia sem crédito",
-      "uncredited_other": "{{count}} multimédia sem crédito",
-      "credited": "Todos os multimédia têm crédito"
-    },
-    "fix": {
-      "ready": "Primeiro, marca o quiz como pronto (Publicar).",
-      "settings": "Define-o nas definições do quiz, em Partilha.",
-      "size": "Torna mais leves ou remove os multimédia mais pesados:",
-      "credit": "És responsável pelos direitos de todas as imagens, áudios e vídeos que publicas. Indica o crédito na tua biblioteca de multimédia (autor, licença, fonte)."
-    },
-    "kind": {
-      "image": "Imagem",
-      "video": "Vídeo",
-      "audio": "Áudio"
-    },
-    "slugLabel": "Nome curto",
-    "slugHelp": "É assim que a loja conhece este quiz no teu repositório. Ficheiro: {{file}}",
-    "slugChanged": "Alterá-lo a partir de “{{previous}}” cria um novo quiz para a loja: elimina o ficheiro antigo do teu repositório."
-  },
   "readOnly": {
     "notice": "Quiz de {{owner}}: podes lê-lo, mas não alterá-lo.",
     "presentWithoutResults": "Apresentar\nsem guardar resultados",
@@ -778,10 +733,6 @@
     "empty": "Ainda não há perguntas."
   },
   "publishChecklist": {
-    "title_one": "1 passo a concluir antes de publicar",
-    "title_many": "{{count}} passos a concluir antes de publicar",
-    "title_other": "{{count}} passos a concluir antes de publicar",
-    "description": "Um quiz publicado pode ser apresentado a qualquer momento, por isso cada pergunta tem de estar completa. Os rascunhos mantêm tudo o que guardares.",
     "untitled": "Pergunta sem texto",
     "open": "Abrir"
   },
@@ -798,9 +749,6 @@
     "imported_many": "{{count}} perguntas importadas do Kahoot.",
     "imported_other": "{{count}} perguntas importadas do Kahoot.",
     "media": "Imagens e áudio não são importados.",
-    "incomplete_one": "1 pergunta a concluir antes de publicar: está assinalada na lista.",
-    "incomplete_many": "{{count}} perguntas a concluir antes de publicar: estão assinaladas na lista.",
-    "incomplete_other": "{{count}} perguntas a concluir antes de publicar: estão assinaladas na lista.",
     "skipped": "Linha {{row}} ignorada: {{reason}}",
     "reasons": {
       "invalid_time": "um limite de tempo fora dos {{min}}–{{max}} segundos",

@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import {
   AUDIO_TARGET_DEFAULT,
-  LANGUAGE_RE,
+  isLanguage,
   type AnswerAck,
   type AnswerRefusal,
   elementKinds,
@@ -435,7 +435,7 @@ export class GameEngine {
    */
   private async setAudienceLanguage(ref: GameRef, language: string): Promise<void> {
     if (typeof language !== 'string') return;
-    if (language !== '' && !(LANGUAGE_RE.test(language) && language.length <= 10)) return;
+    if (language !== '' && !isLanguage(language)) return;
     await this.redis.hset(gameKeys.room(ref.pin), roomHash({ audienceLanguage: language }));
     const [snapshot, meta] = await Promise.all([
       this.game.getSnapshot(ref.id),

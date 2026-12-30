@@ -38,14 +38,14 @@ function setup(onPick = vi.fn()) {
 describe('the media library: hearing before picking', () => {
   it('plays one entry at a time', async () => {
     setup();
-    fireEvent.click(await screen.findByRole('button', { name: 'Écouter Jingle' }));
-    expect(screen.getByRole('button', { name: 'Arrêter' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Écouter Loop' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Listen to Jingle' }));
+    expect(screen.getByRole('button', { name: 'Stop' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Listen to Loop' }));
     // The first stopped as the second started: one stop button, Jingle can be heard again.
-    expect(screen.getAllByRole('button', { name: 'Arrêter' })).toHaveLength(1);
-    expect(screen.getByRole('button', { name: 'Écouter Jingle' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Arrêter' }));
-    expect(screen.queryByRole('button', { name: 'Arrêter' })).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Stop' })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Listen to Jingle' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
+    expect(screen.queryByRole('button', { name: 'Stop' })).toBeNull();
   });
 
   it('stops what plays on the page when it opens', () => {
@@ -60,9 +60,9 @@ describe('the media library: hearing before picking', () => {
 
   it('picks the entry, its preview stopped', async () => {
     const onPick = setup();
-    fireEvent.click(await screen.findByRole('button', { name: 'Écouter Jingle' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Utiliser Jingle' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Listen to Jingle' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Use Jingle' }));
     expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ id: 'a' }));
-    expect(screen.queryByRole('button', { name: 'Arrêter' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Stop' })).toBeNull();
   });
 });

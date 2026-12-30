@@ -1,7 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../api/http';
-import i18n from '../i18n';
 
 const { report, download } = vi.hoisted(() => ({
   report: { value: undefined as unknown },
@@ -36,10 +35,8 @@ const show = (value: unknown) => {
 const button = () => screen.getByRole('button', { name: 'Download', hidden: true });
 
 describe('exporting a quiz as QTI', () => {
-  beforeEach(() => i18n.changeLanguage('en'));
   afterEach(async () => {
     download.mockReset();
-    await i18n.changeLanguage('fr');
   });
 
   it('says what goes and what stays, and no more for a plain quiz', () => {
@@ -90,7 +87,7 @@ describe('exporting a quiz as QTI', () => {
     expect(download).toHaveBeenCalledWith('/api/v1/quizzes/q1/qti/export', 'quiz.qti.zip');
   });
 
-  it('stays open and says why when it fails; with no question to take, it cannot start', async () => {
+  it('stays open and says why when it fails', async () => {
     download.mockRejectedValue(new ApiError(400, { code: 'export.qti_empty' }));
     const onClose = show(of());
     fireEvent.click(button());

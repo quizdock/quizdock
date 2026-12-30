@@ -19,7 +19,19 @@ import { QuizPortableService } from '../quizzes/portable/quiz-portable.service';
 import { loadSamples, questionCountOf, type SampleBundle } from '../quizzes/samples/samples';
 import { type TemplateSteps, templateSteps } from './store-preview';
 import { parseBundle } from '../quizzes/portable/step-bundle';
-import { layoutBlocks, type MediaPosition, SETTINGS } from '@quiz-dock/contracts';
+import {
+  OFFICIAL_AUTHOR,
+  audienceOf,
+  difficultyOf,
+  domainOf,
+  layoutBlocks,
+  type MediaPosition,
+  type QuizAudience,
+  type QuizDifficulty,
+  type QuizDomain,
+  SETTINGS,
+  storeDetailsMissing,
+} from '@quiz-dock/contracts';
 import { settings } from '../admin/settings/settings.service';
 
 /** One entry of the catalogue, as `index.json` holds it. */
@@ -30,6 +42,12 @@ export interface StoreEntry {
   description: string | null;
   language: string;
   tags: string[];
+  /** As the quiz says them; absent from an entry of an earlier release. */
+  domain?: string | null;
+  audience?: string | null;
+  difficulty?: string | null;
+  /** What the quiz was when it was published: whether it changed since. Absent before. */
+  fingerprint?: string;
   questionCount: number;
   license: string | null;
   author: { name: string; subject: string };
@@ -130,26 +148,55 @@ export interface ServedSlide {
 }
 
 /** Une entrée telle que l'API la rend : les chemins deviennent des URL servies. */
-export type ListedEntry = Omit<StoreEntry, 'first'> & {
-  coverUrl: string | null;
-  first: {
-    kind: 'question' | 'slide';
-    text: string;
-    media: string | null;
-    gradient: { angle: number; colors: string[] } | null;
-    /** Present when the first item is a slide. */
-    slide: ServedSlide | null;
-  } | null;
+type Details = {
+  domain: QuizDomain | null;
+  audience: QuizAudience | null;
+  difficulty: QuizDifficulty | null;
 };
+
+export type ListedEntry = Omit<StoreEntry, 'first' | 'fingerprint' | keyof Details> &
+  Details & {
+    canonicalId: string | null;
+    coverUrl: string | null;
+    first: {
+      kind: 'question' | 'slide';
+      text: string;
+      media: string | null;
+      gradient: { angle: number; colors: string[] } | null;
+      /** Present when the first item is a slide. */
+      slide: ServedSlide | null;
+    } | null;
+  };
 
 /**
  * `item` is the first item read from the bundle, when it could be read: the card
  * is drawn from the folder, not from the summary `index.json` kept at share time.
  */
-function served(entry: StoreEntry, item?: BundleItem): ListedEntry {
+/** What sorts an entry, as shown: a category not in the list is `other`, the rest is not said. */
+const detailsOf = ({ domain, audience, difficulty }: StoreEntry): Details => ({
+  domain: domainOf(domain),
+  audience: audienceOf(audience),
+  difficulty: difficultyOf(difficulty),
+});
+
+/** An entry without what only the server needs. */
+function shownOf(entry: StoreEntry): Omit<StoreEntry, 'fingerprint'> {
+  const shown = { ...entry };
+  delete shown.fingerprint;
+  return shown;
+}
+
+function served(
+  held: StoreEntry,
+  item?: BundleItem,
+  canonicalId: string | null = null,
+): ListedEntry {
+  const entry = shownOf(held);
   const first = item ? firstItemOf(item) : entry.first;
   return {
     ...entry,
+    ...detailsOf(entry),
+    canonicalId,
     coverUrl: mediaUrl(entry.id, entry.cover),
     first: first
       ? {
@@ -230,8 +277,10 @@ function firstText(blocks: unknown[] | undefined): string {
 }
 
 /** L'aperçu d'un modèle : son entrée de catalogue, plus ce qu'en donnerait une copie. */
-export type StorePreview = StoreEntry &
+export type StorePreview = Omit<StoreEntry, 'fingerprint' | keyof Details> &
+  Details &
   TemplateSteps & {
+    canonicalId: string | null;
     coverUrl: string | null;
     slideCount: number;
   };
@@ -269,7 +318,7 @@ export class StoreService implements OnModuleInit {
   }
 
   /**
-   * The sample quizzes in the catalogue. A fresh catalogue gets every sample; a
+   * The sample quizzes in the catalogue. A fresh catalogue gets every one; a
    * later release brings the samples it adds, and a new revision of a sample
    * replaces the old one in place (same template, so a copy taken earlier stays
    * linked). A sample the operator withdrew is not brought back. What was seeded
@@ -280,15 +329,30 @@ export class StoreService implements OnModuleInit {
     const entries = await this.readIndex().catch(() => null);
     if (entries === null) return;
     const seeded = await this.readSeeded(entries);
+    // Said as it goes, from before the first one: a start cut short goes on where it stopped,
+    // rather than take what lacks for withdrawn, or what is there for a host's.
+    const save = () => writeFile(join(this.dir, SEEDED), JSON.stringify(seeded, null, 2), 'utf8');
+    if (entries.length === 0) await save();
+    const taken = new Set(Object.values(seeded).map(({ id }) => id));
     let changed = false;
     for (const sample of loadSamples()) {
       const known = seeded[sample.key];
       const revision = sample.manifest.quiz.revision ?? 1;
       if (known === undefined) {
-        const id = ulid();
+        const left = entries.find(
+          (e) =>
+            e.author?.subject === SAMPLE_SUBJECT &&
+            e.title === sample.manifest.quiz.title &&
+            !taken.has(e.id),
+        );
+        const id = left?.id ?? ulid();
         await this.writeSample(id, sample);
-        await this.updateIndex((current) => [...current, this.sampleEntry(id, sample)]);
+        await this.updateIndex((current) => [
+          ...current.filter((e) => e.id !== id),
+          this.sampleEntry(id, sample),
+        ]);
         seeded[sample.key] = { id, revision };
+        await save();
         changed = true;
       } else if (known.id && !entries.some((e) => e.id === known.id)) {
         seeded[sample.key] = { id: null, revision: known.revision };
@@ -306,7 +370,7 @@ export class StoreService implements OnModuleInit {
       }
     }
     if (!changed) return;
-    await writeFile(join(this.dir, SEEDED), JSON.stringify(seeded, null, 2), 'utf8');
+    await save();
     this.log.log(`Template catalogue: samples ${Object.keys(seeded).join(', ')} up to date`);
   }
 
@@ -346,6 +410,9 @@ export class StoreService implements OnModuleInit {
       description: quiz.description ?? null,
       language: quiz.language ?? 'en',
       tags: quiz.tags ?? [],
+      domain: quiz.domain ?? null,
+      audience: quiz.audience ?? null,
+      difficulty: quiz.difficulty ?? null,
       questionCount: questionCountOf(sample),
       license: quiz.license ?? SAMPLE_LICENSE,
       author: { name: SAMPLE_AUTHOR, subject: SAMPLE_SUBJECT },
@@ -368,7 +435,26 @@ export class StoreService implements OnModuleInit {
   async list(): Promise<ListedEntry[]> {
     const entries = await this.readIndex();
     const sorted = [...entries].sort((a, b) => b.sharedAt.localeCompare(a.sharedAt));
-    return Promise.all(sorted.map(async (e) => served(e, await this.firstOnDisk(e.id))));
+    const canonical = await this.canonicalIds(entries);
+    return Promise.all(
+      sorted.map(async (e) => served(e, await this.firstOnDisk(e.id), canonical.get(e.id))),
+    );
+  }
+
+  /** The shipped quizzes of the catalogue: their entry → their id in the community store. */
+  private async canonicalIds(entries: StoreEntry[]): Promise<Map<string, string>> {
+    const ids = new Map<string, string>();
+    for (const [key, { id }] of Object.entries(await this.readSeeded(entries)))
+      if (id) ids.set(id, `${OFFICIAL_AUTHOR}/${key}`);
+    return ids;
+  }
+
+  /** A shipped quiz, by its id in the community store: its entry and its number; null when it is not here. */
+  async shipped(canonicalId: string): Promise<{ id: string; revision: number } | null> {
+    const entries = await this.readIndex();
+    const ids = await this.canonicalIds(entries);
+    const entry = entries.find((e) => ids.get(e.id) === canonicalId);
+    return entry ? { id: entry.id, revision: entry.revision } : null;
   }
 
   /** The first item of a template's bundle; undefined when the manifest cannot be read. */
@@ -401,6 +487,9 @@ export class StoreService implements OnModuleInit {
         description: true,
         language: true,
         tags: true,
+        domain: true,
+        audience: true,
+        difficulty: true,
         license: true,
         status: true,
         questionCount: true,
@@ -411,6 +500,9 @@ export class StoreService implements OnModuleInit {
     if (quiz.status !== QuizStatus.ready) throw new BadRequestException('store.not_ready');
     // A template is meant to be reused, so the terms travel with it.
     if (!quiz.license) throw new BadRequestException('store.license_required');
+    // What the store sorts by.
+    if (storeDetailsMissing(quiz).length > 0)
+      throw new BadRequestException('store.details_required');
 
     const id = quiz.publicationId ?? ulid();
     const stamped = await this.prisma.quiz.update({
@@ -442,6 +534,10 @@ export class StoreService implements OnModuleInit {
       description: quiz.description,
       language: quiz.language,
       tags: quiz.tags,
+      domain: quiz.domain,
+      audience: quiz.audience,
+      difficulty: quiz.difficulty,
+      fingerprint: await this.portable.fingerprint(quiz.id),
       questionCount: quiz.questionCount,
       license: quiz.license,
       author: { name: user.displayName, subject: user.oidcSubject },
@@ -455,14 +551,41 @@ export class StoreService implements OnModuleInit {
     return served(entry, firstStep);
   }
 
+  /** The quizzes published here, by their entries' ids. */
+  async entryIds(): Promise<Set<string>> {
+    return new Set((await this.readIndex()).map(({ id }) => id));
+  }
+
+  /** Where one's own quiz stands here: its entry, and whether it changed since it was published. */
+  async placeOf(ownerId: string, quizId: string) {
+    const quiz = await this.prisma.quiz.findFirst({
+      where: { id: quizId, ownerId },
+      select: { publicationId: true },
+    });
+    if (!quiz) throw new NotFoundException('quiz.not_found');
+    const entry = quiz.publicationId
+      ? (await this.readIndex()).find((e) => e.id === quiz.publicationId)
+      : undefined;
+    return {
+      entryId: entry?.id ?? null,
+      changed: entry?.fingerprint
+        ? entry.fingerprint !== (await this.portable.fingerprint(quizId))
+        : false,
+    };
+  }
+
   /**
-   * Takes a copy: a new **draft** in the taker's bank, with its own media. The
-   * copy carries nothing of its origin — no back-reference, no update signal.
+   * Takes a copy: a new quiz in the taker's bank, ready to present unless a step is
+   * unfinished, with its own media. The copy carries nothing of its origin: no update signal,
+   * and what it was installed from is known to its owner's store alone.
    */
-  async take(ownerId: string, id: string) {
+  async take(ownerId: string, id: string, another = false) {
     const folder = join(this.dir, this.safeId(id));
     const manifest = await readFile(join(folder, MANIFEST)).catch(() => null);
     if (!manifest) throw new NotFoundException('store.entry_not_found');
+    const entries = await this.readIndex();
+    const entry = entries.find((e) => e.id === id);
+    const canonicalId = (await this.canonicalIds(entries)).get(id);
     // Rebuilt as a zip so the shared importer validates it exactly like an upload.
     const files: Record<string, Uint8Array> = { [MANIFEST]: new Uint8Array(manifest) };
     for (const name of await readdir(join(folder, 'media')).catch(() => [])) {
@@ -474,7 +597,16 @@ export class StoreService implements OnModuleInit {
     return this.portable.importBundle(
       ownerId,
       { buffer: zip, mimetype: 'application/zip', originalname: `${id}.quizdock.zip` },
-      { seeding: isDemoMode() },
+      {
+        seeding: isDemoMode(),
+        ready: true,
+        store: {
+          source: canonicalId ?? `local:${id}`,
+          version: entry ? String(entry.revision) : null,
+          revision: entry?.revision,
+        },
+        another,
+      },
     );
   }
 
@@ -484,15 +616,19 @@ export class StoreService implements OnModuleInit {
    * médias gardent des identifiants de remplacement, servis par le catalogue.
    */
   async preview(id: string): Promise<StorePreview> {
-    const entry = (await this.readIndex()).find((e) => e.id === id);
+    const entries = await this.readIndex();
+    const found = entries.find((e) => e.id === id);
     const raw = await readFile(join(this.dir, this.safeId(id), MANIFEST), 'utf8').catch(() => null);
-    if (!entry || !raw) throw new NotFoundException('store.entry_not_found');
+    if (!found || !raw) throw new NotFoundException('store.entry_not_found');
+    const entry = shownOf(found);
     // Le catalogue est un dossier : un manifeste retouché à la main ne doit pas
     // faire tomber l'aperçu, il dit alors quel élément la copie refuserait.
     const bundle = parseOr<{ quiz?: { cover?: string | null } }>(raw, {});
     const steps = templateSteps(bundle, id, (path) => mediaUrl(id, path));
     return {
       ...entry,
+      ...detailsOf(entry),
+      canonicalId: (await this.canonicalIds(entries)).get(id) ?? null,
       coverUrl: mediaUrl(id, bundle.quiz?.cover),
       slideCount: steps.slides.length,
       ...steps,

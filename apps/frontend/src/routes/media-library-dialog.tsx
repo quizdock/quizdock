@@ -231,10 +231,12 @@ export function MediaLibraryDialog({
                     <span className="text-muted-foreground flex items-center justify-between gap-1 text-xs">
                       {item.usedIn > 0
                         ? t('media.library.usedIn', { count: item.usedIn })
-                        : item.inHistory
-                          ? t('media.library.inHistory')
-                          : t('media.library.unused')}
-                      {item.usedIn === 0 && !item.inHistory ? (
+                        : item.inSelection
+                          ? t('media.library.inSelection')
+                          : item.inHistory
+                            ? t('media.library.inHistory')
+                            : t('media.library.unused')}
+                      {item.usedIn === 0 && !item.inSelection && !item.inHistory ? (
                         <button
                           type="button"
                           onClick={() => setToDelete(item)}

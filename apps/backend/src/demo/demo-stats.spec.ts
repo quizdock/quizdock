@@ -46,8 +46,8 @@ describe('demo statistics', () => {
     expect(countsAsPageView(request({ headers: { 'user-agent': '' } }))).toBe(false);
   });
 
-  it('sends a hash and a country, never the IP nor the user-agent, after the response', () => {
-    const next = jest.fn() as NextFunction;
+  it('sends a hash and a country, never the IP nor the user-agent, once the request has gone on', () => {
+    const next = jest.fn(() => expect(fetchSpy).not.toHaveBeenCalled()) as NextFunction;
     demoStatsMiddleware(target)(
       request({ headers: { 'x-forwarded-for': '203.0.113.7, 10.0.0.2', 'cf-ipcountry': 'FR' } }),
       {} as Response,

@@ -6,7 +6,7 @@ import { LiveMotion } from '../game/motion/level';
 import { BackdropFade, StepEnter } from '../game/motion/step-transition';
 import { type Backdrop, stepKeyOf } from '../game/motion/step';
 import { FittedStage } from '../game/slide-stage';
-import { NICKNAME_MAX, type PlayerPresence, fillVariables, playsSound } from '@quiz-dock/contracts';
+import { type PlayerPresence, fillVariables, playsSound } from '@quiz-dock/contracts';
 import {
   Ban,
   Check,
@@ -35,10 +35,9 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Markdown } from '@/components/markdown';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { hasGameSounds, useRoomMedia } from '../game/media/use-room-media';
 import { Avatar } from '../game/avatar';
+import { SoloRunEnd } from '../game/solo-run-end';
 import {
   joinSession,
   clearPlayerSession,
@@ -49,7 +48,6 @@ import {
   type SessionPeek,
   saveAvatarSeed,
   disconnectGame,
-  startSolo,
 } from '../game/game-client';
 import { ResultMark } from '../game/result-mark';
 import {
@@ -61,12 +59,15 @@ import {
   SlideView,
   TYPE_BASE,
 } from '../game/live-components';
+import { runOf, saveRun } from '@/lib/solo-run';
 import { cn } from '@/lib/utils';
 import { Surface } from '../game/surface';
 import { LiveTheme, themeBackdrop } from '../game/theme';
 import { RevealEffect } from '../game/reveal-effect';
-import { unlockAudio } from '../game/media/audio-unlock';
-import { claimMediaElements, mediaElementsClaimed } from '../game/media/media-pool';
+import { claimDeviceSound } from '../game/media/claim-sound';
+import { mediaElementsClaimed } from '../game/media/media-pool';
+import { NicknameField } from '../game/nickname-field';
+import { useSoloStart } from '../game/use-solo-start';
 import { FollowedWaveform, QuestionMediaStage } from '../game/media/question-media-stage';
 import { SlidePlaybackContext } from '../game/media/slide-media';
 import { RoomVariables } from '../game/slide-variables';
@@ -177,8 +178,15 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
   // A solo game leads back where it came from: a host's quizzes, or the home page.
   const { isHost } = useRole();
   const soloHome = isHost ? '/quizzes' : '/';
+  const soloOver = !!view.solo && (view.state === 'PODIUM' || view.state === 'ENDED');
+  const soloScore = soloOver ? view.podium?.you?.score : undefined;
+  useEffect(() => {
+    const run = runOf(pin);
+    if (run && soloScore !== undefined) saveRun({ ...run, last: soloScore });
+  }, [pin, soloScore]);
   const [nickname, setNickname] = useState(() => loadPlayerSession()?.nickname ?? loadNickname());
   const [joining, setJoining] = useState(false);
+  const solo = useSoloStart();
   // Asked only when the quiz plays sound: a remote player then gets it on their device.
   const [hasSound, setHasSound] = useState(false);
   // Whose room this PIN opens, said on the nickname form (the peek tells before joining).
@@ -211,8 +219,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
   const [, setClaims] = useState(0);
   const soundReady = mediaElementsClaimed();
   const claimSound = () => {
-    claimMediaElements();
-    void unlockAudio();
+    claimDeviceSound();
     setClaims((n) => n + 1);
   };
 
@@ -337,10 +344,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
   const onJoin = async (e: FormEvent) => {
     e.preventDefault();
     // Inside the click: the only moment a phone lets its media start with sound later.
-    if (hasSound) {
-      claimMediaElements();
-      void unlockAudio();
-    }
+    if (hasSound) claimDeviceSound();
     setError(null);
     setJoining(true);
     try {
@@ -383,22 +387,6 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
       /* cancelled or refused: the QR code below still carries it */
     }
     setSharedLink(url);
-  };
-
-  /** A solo game played again: another one, on its own PIN. */
-  const playAgain = async (quizId: string) => {
-    setError(null);
-    setJoining(true);
-    try {
-      const { pin: next } = await startSolo(
-        quizId,
-        isHost ? { host: true } : { host: false, nickname: nickname.trim() || undefined },
-      );
-      await navigate({ to: '/join/$pin', params: { pin: next } });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t('player.joinFailed'));
-      setJoining(false);
-    }
   };
 
   const submit = (answer: string | string[] | number) => {
@@ -628,6 +616,29 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
     </p>
   ) : null;
 
+  // A quiz of a selection played alone, over: its score and what comes next — also when the page is
+  // read again, its room gone since.
+  const run = runOf(pin);
+  const runScore = soloOver ? (view.podium?.you?.score ?? run?.last ?? 0) : run?.last;
+  if (run && runScore !== undefined) {
+    const scores = [...run.scores, runScore];
+    return wrap(
+      <SoloRunEnd
+        run={run}
+        score={runScore}
+        busy={solo.starting}
+        error={solo.error}
+        home={isHost ? '/selections' : '/'}
+        onNext={() =>
+          void solo.start(run.quizzes[scores.length].id, { nickname, run: { ...run, scores } })
+        }
+        onAgain={() =>
+          void solo.start(run.quizzes[0].id, { nickname, run: { ...run, scores: [] } })
+        }
+      />,
+    );
+  }
+
   // ── Écran « Rejoindre » (pas de session locale valide) ─────────────────────
   if (view.status === 'no-session') {
     return wrap(
@@ -655,21 +666,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
             {t('player.randomAvatar')}
           </Button>
         </div>
-        <Label>
-          {t('player.nickname')}
-          <Input
-            autoFocus
-            value={nickname}
-            maxLength={NICKNAME_MAX}
-            onChange={(e) => setNickname(e.target.value)}
-            placeholder={t('player.nicknamePlaceholder')}
-            required
-          />
-          {/* The limit is shown before it is met, never refused after. */}
-          <span className="text-muted-foreground self-end text-xs tabular-nums">
-            {nickname.length} / {NICKNAME_MAX}
-          </span>
-        </Label>
+        <NicknameField value={nickname} onChange={setNickname} />
         <PresenceChoice value={wantedPresence} onChange={setPresence} />
         {error ? <p className="text-destructive text-sm">{error}</p> : null}
         <Button type="submit" size="lg" className="mt-auto" disabled={joining || !nickname.trim()}>
@@ -788,7 +785,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
   // partagent la même structure pour que le panneau d'avis (et le commentaire en
   // cours de saisie) survive à la transition PODIUM → ENDED déclenchée par l'hôte.
   // A solo game's end (SPECIFICATIONS-SOLO): the score alone, nothing to rate or join.
-  if (view.solo && (view.state === 'PODIUM' || view.state === 'ENDED')) {
+  if (soloOver) {
     const quizId = view.podium?.quizId;
     return wrap(
       <>
@@ -805,14 +802,14 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
             />
           </p>
         ) : null}
-        {error ? <p className="text-destructive">{error}</p> : null}
+        {solo.error ? <p className="text-destructive">{solo.error}</p> : null}
         <div className="flex w-full flex-col gap-2">
           {quizId ? (
             <Button
               type="button"
               size="lg"
-              disabled={joining}
-              onClick={() => void playAgain(quizId)}
+              disabled={solo.starting}
+              onClick={() => void solo.start(quizId, { nickname })}
             >
               <RotateCcw className="size-4" />
               {t('player.solo.again')}

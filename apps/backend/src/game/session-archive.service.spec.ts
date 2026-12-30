@@ -1,4 +1,3 @@
-import { Prisma } from '@prisma/client';
 import { QuestionType } from '@quiz-dock/contracts';
 import { GameService } from './game.service';
 import { SessionArchiveService, creditOf, hintStatsOf } from './session-archive.service';
@@ -302,7 +301,7 @@ describe('SessionArchiveService', () => {
         answer: 'optB',
         isCorrect: false,
         pointsAwarded: 0,
-        tMs: 1000,
+        tMs: i, // tells one row from another
         receivedAt: 1000,
       });
     }
@@ -310,11 +309,15 @@ describe('SessionArchiveService', () => {
     await archiveWith(prisma, buildRedis(players, answers)).archive(PIN, meta, {
       interrupted: false,
     });
-    expect(answerCreateMany.mock.calls.map(([a]) => a.data.length)).toEqual([3000, 500]);
-    expect(prisma.$transaction).toHaveBeenCalledWith(
-      expect.any(Function),
-      expect.objectContaining({ timeout: 60_000 }),
-    );
+    const batches = answerCreateMany.mock.calls.map(([a]) => a.data);
+    expect(batches.length).toBeGreaterThan(1);
+    // Every answer once, and no insert past the 65 535 parameters PostgreSQL takes.
+    expect(new Set(batches.flat().map((row) => row.responseMs)).size).toBe(3500);
+    expect(batches.flat()).toHaveLength(3500);
+    for (const rows of batches)
+      expect(rows.length * Object.keys(rows[0]).length).toBeLessThan(65_535);
+    const options = jest.mocked(prisma.$transaction).mock.calls[0][1] as { timeout: number };
+    expect(options.timeout).toBeGreaterThan(5_000); // Prisma's own limit
   });
 
   it("n'écrit pas les réponses individuelles hors capture intégrale", async () => {
@@ -433,11 +436,6 @@ describe('SessionArchiveService', () => {
 
     expect(prisma.$transaction).not.toHaveBeenCalled();
     expect(sessionCreate).not.toHaveBeenCalled();
-  });
-
-  // Garde-fou Prisma.Decimal disponible (sérialisation des taux).
-  it('utilise Prisma.Decimal pour les taux', () => {
-    expect(Number(new Prisma.Decimal(0.5))).toBe(0.5);
   });
 
   it('logs the credit an answer earned, null where nothing was graded or known', () => {

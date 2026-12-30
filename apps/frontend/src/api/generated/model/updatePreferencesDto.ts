@@ -25,6 +25,11 @@ export interface UpdatePreferencesDto {
      * @nullable
      */
   whatsNewSeen?: string | null;
+  /**
+     * @maxLength 300
+     * @nullable
+     */
+  storeCollection?: string | null;
   /** @nullable */
   lobby?: UpdatePreferencesDtoLobby;
 }

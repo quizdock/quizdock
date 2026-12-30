@@ -5,6 +5,10 @@
  * API REST du builder de quiz et des restitutions
  * OpenAPI spec version: 0.1.0
  */
+import type { CommunityCatalogueDtoEntriesItemAudience } from './communityCatalogueDtoEntriesItemAudience';
+import type { CommunityCatalogueDtoEntriesItemDifficulty } from './communityCatalogueDtoEntriesItemDifficulty';
+import type { CommunityCatalogueDtoEntriesItemDomain } from './communityCatalogueDtoEntriesItemDomain';
+import type { CommunityCatalogueDtoEntriesItemLikes } from './communityCatalogueDtoEntriesItemLikes';
 
 export type CommunityCatalogueDtoEntriesItem = {
   key: string;
@@ -14,6 +18,12 @@ export type CommunityCatalogueDtoEntriesItem = {
   description: string | null;
   language: string;
   tags: string[];
+  /** @nullable */
+  domain: CommunityCatalogueDtoEntriesItemDomain;
+  /** @nullable */
+  audience: CommunityCatalogueDtoEntriesItemAudience;
+  /** @nullable */
+  difficulty: CommunityCatalogueDtoEntriesItemDifficulty;
   license: string;
   /**
      * @minimum -9007199254740991
@@ -26,6 +36,9 @@ export type CommunityCatalogueDtoEntriesItem = {
   /** @nullable */
   homepage: string | null;
   /** @nullable */
+  page: string | null;
+  download: string;
+  /** @nullable */
   reportUrl: string | null;
   /** @nullable */
   updatedAt: string | null;
@@ -34,5 +47,14 @@ export type CommunityCatalogueDtoEntriesItem = {
      * @maximum 9007199254740991
      */
   size: number;
+  version: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     * @nullable
+     */
+  revision: number | null;
   picture: boolean;
+  /** @nullable */
+  likes?: CommunityCatalogueDtoEntriesItemLikes;
 };

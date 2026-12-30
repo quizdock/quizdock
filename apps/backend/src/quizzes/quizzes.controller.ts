@@ -154,6 +154,14 @@ export class QuizzesController {
     return new StreamableFile(zip);
   }
 
+  /** Forgets that the quiz was published on the community store; its collection is not touched. */
+  @Delete(':id/publication')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  publicationWithdraw(@CurrentUser() user: User, @Param('id') id: string): Promise<void> {
+    return this.publication.withdraw(id, user.id);
+  }
+
   /** What a QTI package takes of the quiz, and what stays: said before it is downloaded. */
   @Get(':id/qti')
   @ApiOkResponse({ type: QtiExportReportDto })

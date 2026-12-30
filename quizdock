@@ -244,7 +244,7 @@ cmd_init() {
   fi
   info "QuizDock setup ($want_mode mode)"
   ask app_name "Application name" "QuizDock"
-  ask app_lang "Instance language (en, fr, es, zh, zh-TW, tr, de, hi, it, ja, pl, ru, pt-PT, pt-BR, cs)" "en"
+  ask app_lang "Instance language (en, fr, es, zh, zh-TW, tr, de, hi, it, ja, pl, ru, pt-PT, pt-BR, cs, sv)" "en"
   ask port "HTTP port on this host" "18080"
   if [ "$want_mode" = full ]; then
     auth_mode=oidc
@@ -267,6 +267,9 @@ cmd_init() {
   # The web administration starts read-only (ADMIN_WEB_SCOPE=read): the choice is made here, once.
   ask web_changes "Let administrators change settings from the browser? (y/N)" "N"
   case "$web_changes" in y | Y | yes | YES) web_scope=write ;; *) web_scope=read ;; esac
+  # Off unless asked for: the server then reaches the official store (OFFICIAL_STORE_URL in the contracts).
+  ask store_on "Turn the community store on? Hosts take quizzes other authors publish, and can like them. (y/N)" "N"
+  case "$store_on" in y | Y | yes | YES) store_url=https://raw.githubusercontent.com/quizdock/quizdock-store/main/registry.json ;; *) store_url="" ;; esac
   admin_token=""
   # Local mode has no accounts: a change from the web also needs this token.
   if [ "$web_scope" = write ] && [ "$auth_mode" = none ]; then admin_token="$(random_secret)"; fi
@@ -328,6 +331,8 @@ cmd_init() {
     if [ "$want_mode" = full ]; then say "ALLOW_ANONYMOUS_PARTICIPANTS=true"
     else say "ALLOW_ANONYMOUS_PARTICIPANTS=false"; fi
     say "MEDIA_MAX_BYTES=10485760"
+    say "# The community store hosts take quizzes from; empty = off, nothing is asked for outside."
+    say "QUIZ_STORE_URL=$store_url"
     say "# What the web administration may change: read (nothing) or write (settings C2 to C4, roles)."
     say "ADMIN_WEB_SCOPE=$web_scope"
     if [ -n "$admin_token" ]; then

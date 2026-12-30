@@ -186,7 +186,7 @@ export function SessionsPage() {
   );
 }
 
-/** No session yet: the way to one (present it, or publish it to present it). */
+/** No session yet: the way to one (present it, or mark it as ready first). */
 function NoSessionYet({ quizId }: { quizId: string }) {
   const { t } = useTranslation(['sessions', 'dashboard']);
   const navigate = useNavigate();
@@ -213,12 +213,12 @@ function NoSessionYet({ quizId }: { quizId: string }) {
                 void navigate({
                   to: '/quizzes/$quizId',
                   params: { quizId },
-                  search: { publish: true },
+                  search: { ready: true },
                 })
               }
             >
               <CircleCheckBig className="size-4" />
-              {t('dashboard:publishToPresent')}
+              {t('dashboard:markReady')}
             </Button>
           ) : null}
           {error ? <p className="text-destructive text-sm">{error}</p> : null}

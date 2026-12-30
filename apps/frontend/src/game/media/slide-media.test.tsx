@@ -73,6 +73,7 @@ describe('SlideView with media (#125)', () => {
     await act(async () => undefined);
     expect(container.querySelector('video')).toBeNull();
     expect(played).toHaveLength(0);
+    expect(container.querySelector('canvas')).not.toBeNull();
   });
 
   it('builds nothing that plays without a playback (the builder, a preview)', async () => {

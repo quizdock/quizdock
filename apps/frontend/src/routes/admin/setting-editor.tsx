@@ -16,6 +16,7 @@ import {
   problemOf,
   rawOf,
 } from './settings-model';
+import { nativeName } from '../../i18n/languages';
 
 /**
  * The control of a row the web may change (§3.7): by type, checked as it is
@@ -75,7 +76,7 @@ export function SettingEditor({ row }: { row: SettingRow; access: SettingsAccess
         >
           {control.options.map((o) => (
             <option key={o} value={o}>
-              {row.key === 'APP_LANG' ? languageName(o) : o}
+              {row.key === 'APP_LANG' ? nativeName(o) : o}
             </option>
           ))}
         </Select>
@@ -293,13 +294,4 @@ function LinksEditor({
       ) : null}
     </div>
   );
-}
-
-/** A language code as its own speakers name it (`fr` → français), the code if unknown. */
-function languageName(code: string): string {
-  try {
-    return new Intl.DisplayNames([code], { type: 'language' }).of(code) ?? code;
-  } catch {
-    return code;
-  }
 }

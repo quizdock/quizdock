@@ -42,7 +42,13 @@ describe('ThemesPage', () => {
     // The page loads on demand: a busy run takes longer than findBy's default second.
     expect(await screen.findByText('Forêt', {}, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.getByText('Océan')).toBeInTheDocument(); // everyone's by default
-    fireEvent.change(screen.getByRole('combobox', { name: 'Propriétaire' }), {
+    const search = (value: string) =>
+      fireEvent.change(screen.getByLabelText('Search by name'), { target: { value } });
+    search('foret'); // accents aside
+    expect(screen.getByText('Forêt')).toBeInTheDocument();
+    expect(screen.queryByText('Océan')).toBeNull();
+    search('');
+    fireEvent.change(screen.getByRole('combobox', { name: 'Owner' }), {
       target: { value: 'b' },
     });
     expect(screen.queryByText('Forêt')).toBeNull();

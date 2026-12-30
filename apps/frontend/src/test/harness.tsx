@@ -4,7 +4,6 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { vi } from 'vitest';
 import { type AuthMode, AuthProvider, configureAuth } from '../auth/auth-context';
 import editorEn from '../i18n/locales/en/editor.json';
-import editorFr from '../i18n/locales/fr/editor.json';
 import { routeTree } from '../router';
 
 export interface ApiHandler {
@@ -78,18 +77,13 @@ export function setMarkdownField(label: string, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 }
 
-/** A type's name on the French screens: English until it is translated. */
-const nameOf = (type: keyof typeof editorEn.questionType) =>
-  (editorFr.questionType as Partial<typeof editorEn.questionType>)[type] ??
-  editorEn.questionType[type];
-
 /**
- * Changes the open question's type as its form does: "Changer…", the type's card in
- * the step modal, then "Appliquer".
+ * Changes the open question's type as its form does: "Change…", the type's card in
+ * the step modal, then "Apply".
  */
 export function changeType(type: keyof typeof editorEn.questionType) {
-  fireEvent.click(screen.getByRole('button', { name: editorFr.stepModal.change }));
-  const modal = within(screen.getByRole('dialog', { name: editorFr.stepModal.changeTitle }));
-  fireEvent.click(modal.getByRole('button', { name: nameOf(type) }));
-  fireEvent.click(modal.getByRole('button', { name: editorFr.timeline.layoutApply }));
+  fireEvent.click(screen.getByRole('button', { name: editorEn.stepModal.change }));
+  const modal = within(screen.getByRole('dialog', { name: editorEn.stepModal.changeTitle }));
+  fireEvent.click(modal.getByRole('button', { name: editorEn.questionType[type] }));
+  fireEvent.click(modal.getByRole('button', { name: editorEn.timeline.layoutApply }));
 }

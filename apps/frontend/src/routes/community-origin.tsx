@@ -1,4 +1,5 @@
-import type { CommunityCatalogueDtoEntriesItem } from '../api/generated/model';
+import { OFFICIAL_AUTHOR } from '@quiz-dock/contracts';
+import type { CommunityCatalogueDtoEntriesItem, StoreEntryDto } from '../api/generated/model';
 
 /**
  * Where a community quiz comes from, as a person reads it: the forge and the
@@ -20,6 +21,23 @@ export function originOf(entry: Pick<CommunityCatalogueDtoEntriesItem, 'source' 
     return { label: entry.author, repository: null };
   }
 }
+
+/** Who the shipped samples are by, in the store (`SAMPLE_SUBJECT`, store.service.ts). */
+const SHIPPED = 'system:samples';
+
+/**
+ * Where a quiz of the store comes from: shipped with the application, published by a host
+ * here, by the QuizDock project, or by anyone else in the community store.
+ */
+export const ORIGINS = ['builtin', 'here', 'official', 'community'] as const;
+export type Origin = (typeof ORIGINS)[number];
+
+export const localOrigin = (entry: Pick<StoreEntryDto, 'author'>): Origin =>
+  entry.author.subject === SHIPPED ? 'builtin' : 'here';
+
+export const communityOrigin = (
+  entry: Pick<CommunityCatalogueDtoEntriesItem, 'source' | 'author'>,
+): Origin => (originOf(entry).label === OFFICIAL_AUTHOR ? 'official' : 'community');
 
 /**
  * A download the server makes, shown while it runs: the server says nothing of

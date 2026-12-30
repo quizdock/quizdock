@@ -5,7 +5,10 @@
  * API REST du builder de quiz et des restitutions
  * OpenAPI spec version: 0.1.0
  */
+import type { StorePreviewDtoAudience } from './storePreviewDtoAudience';
 import type { StorePreviewDtoAuthor } from './storePreviewDtoAuthor';
+import type { StorePreviewDtoDifficulty } from './storePreviewDtoDifficulty';
+import type { StorePreviewDtoDomain } from './storePreviewDtoDomain';
 import type { StorePreviewDtoInvalid } from './storePreviewDtoInvalid';
 import type { StorePreviewDtoMedia } from './storePreviewDtoMedia';
 import type { StorePreviewDtoQuestionsItem } from './storePreviewDtoQuestionsItem';
@@ -13,11 +16,19 @@ import type { StorePreviewDtoSlidesItem } from './storePreviewDtoSlidesItem';
 
 export interface StorePreviewDto {
   id: string;
+  /** @nullable */
+  canonicalId: string | null;
   title: string;
   /** @nullable */
   description: string | null;
   language: string;
   tags: string[];
+  /** @nullable */
+  domain: StorePreviewDtoDomain;
+  /** @nullable */
+  audience: StorePreviewDtoAudience;
+  /** @nullable */
+  difficulty: StorePreviewDtoDifficulty;
   /** @nullable */
   license: string | null;
   author: StorePreviewDtoAuthor;

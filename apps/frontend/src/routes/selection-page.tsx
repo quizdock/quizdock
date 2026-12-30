@@ -1,3 +1,5 @@
+import { languageName } from '@/i18n/languages';
+import { LanguagePicker } from '@/components/language-picker';
 import {
   DndContext,
   type DragEndEvent,
@@ -26,6 +28,7 @@ import {
   ListPlus,
   Pencil,
   Play,
+  Share2,
   Trash2,
 } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
@@ -45,6 +48,7 @@ import { SortableRow } from '@/components/sortable-row';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { apiErrorText } from '../api/http';
+import { appConfig } from '../config';
 import type { SelectionDetailDto, SelectionDetailDtoItemsItem } from '../api/generated/model';
 import { useQuizzesControllerList } from '../api/generated/quizzes/quizzes';
 import {
@@ -58,6 +62,7 @@ import {
 } from '../api/generated/selections/selections';
 import { QuizPicker } from '../game/room-components';
 import { useLaunchSession } from '../game/use-launch-session';
+import { PublishSelection, SelectionPictureField } from './publish-selection';
 import { QuizThumb } from './selection-fan';
 import { selectionRoute } from '../router';
 
@@ -116,7 +121,7 @@ function SaveState({ pending, saved }: { pending: boolean; saved: boolean }) {
 }
 
 /** The rest of what can be done with the selection, as the quiz editor's ⋮ More. */
-function MoreMenu({ onDelete }: { onDelete: () => void }) {
+function MoreMenu({ onPublish, onDelete }: { onPublish: () => void; onDelete: () => void }) {
   const { t } = useTranslation(['selections', 'editor']);
   return (
     <Popover
@@ -130,6 +135,16 @@ function MoreMenu({ onDelete }: { onDelete: () => void }) {
     >
       {(close) => (
         <div className="flex min-w-56 flex-col">
+          <MenuItem
+            onClick={() => {
+              close();
+              onPublish();
+            }}
+          >
+            <Share2 className="size-4" />
+            {t('editor:publish.open')}
+          </MenuItem>
+          <MenuSeparator />
           <MenuItem
             destructive
             onClick={() => {
@@ -172,7 +187,7 @@ function PresentButton({ selection, size }: { selection: SelectionDetailDto; siz
 }
 
 function SelectionEditor({ selection }: { selection: SelectionDetailDto }) {
-  const { t } = useTranslation(['selections', 'editor']);
+  const { t, i18n } = useTranslation(['selections', 'editor']);
   const queryClient = useQueryClient();
   const update = useSelectionsControllerUpdate();
   const [name, setName] = useState(selection.name);
@@ -182,6 +197,7 @@ function SelectionEditor({ selection }: { selection: SelectionDetailDto }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [editingDescription, setEditingDescription] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [publishing, setPublishing] = useState(false);
   const remove = useSelectionsControllerRemove();
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
@@ -246,7 +262,7 @@ function SelectionEditor({ selection }: { selection: SelectionDetailDto }) {
             />
             <SaveState pending={update.isPending} saved={update.isSuccess} />
           </div>
-          <MoreMenu onDelete={() => setDeleting(true)} />
+          <MoreMenu onPublish={() => setPublishing(true)} onDelete={() => setDeleting(true)} />
         </div>
         <div className="grid items-start gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-1">
@@ -285,7 +301,10 @@ function SelectionEditor({ selection }: { selection: SelectionDetailDto }) {
               flush
               title={t('sharingLegend')}
               value={
-                selection.shared ? t('editor:settings.sharedOn') : t('editor:settings.sharedOff')
+                [
+                  ...(selection.shared ? [t('editor:settings.sharedOn')] : []),
+                  ...(selection.soloListed ? [t('soloLabel')] : []),
+                ].join(' · ') || t('editor:settings.sharedOff')
               }
             >
               <CheckboxField
@@ -300,6 +319,43 @@ function SelectionEditor({ selection }: { selection: SelectionDetailDto }) {
                     : t('sharedHelp')
                 }
               />
+              {appConfig.soloListing || selection.soloListed ? (
+                <CheckboxField
+                  className="mb-2"
+                  checked={selection.soloListed}
+                  disabled={update.isPending}
+                  onChange={(soloListed) => save({ soloListed })}
+                  label={t('soloLabel')}
+                  hint={[
+                    t('soloHelp'),
+                    // What it opens to all, said before as after.
+                    ...(selection.soloAddedCount
+                      ? [t('soloAdded', { count: selection.soloAddedCount })]
+                      : []),
+                    ...(selection.soloMissingCount
+                      ? [t('soloMissing', { count: selection.soloMissingCount })]
+                      : []),
+                  ].join(' ')}
+                />
+              ) : null}
+            </Disclosure>
+            <Disclosure
+              flush
+              title={t('editor:settings.languageLabel')}
+              value={languageName(selection.language, i18n.language)}
+            >
+              <LanguagePicker
+                value={selection.language}
+                interfaceFollows={false}
+                onChange={(language) => save({ language })}
+              />
+            </Disclosure>
+            <Disclosure
+              flush
+              title={t('picture.label')}
+              value={t(selection.coverMediaId ? 'picture.isOwn' : 'picture.isFan')}
+            >
+              <SelectionPictureField selection={selection} />
             </Disclosure>
           </div>
         </div>
@@ -312,6 +368,9 @@ function SelectionEditor({ selection }: { selection: SelectionDetailDto }) {
           <PresentButton selection={selection} size="sm" />
         </div>
       </header>
+      {publishing ? (
+        <PublishSelection selection={selection} onClose={() => setPublishing(false)} />
+      ) : null}
       <ConfirmDialog
         open={deleting}
         destructive
@@ -456,7 +515,7 @@ function ItemRow({
       </span>
       {/* Its first step, small: which quiz it is at a glance. */}
       <span aria-hidden onClick={onSelect} className={cn('w-20', item.unplayable && 'opacity-60')}>
-        <QuizThumb quizId={item.quizId} coverMediaId={item.coverMediaId} />
+        <QuizThumb quizId={item.quizId} language={item.language} coverMediaId={item.coverMediaId} />
       </span>
       <button
         type="button"
@@ -667,6 +726,7 @@ function AddQuizDialog({
         onAdd({
           quizId: quiz.id,
           title: quiz.title,
+          language: quiz.language,
           coverMediaId: quiz.coverMediaId,
           ...(quiz.editable === false ? { ownerName: quiz.ownerName } : {}),
           status: quiz.status,
@@ -803,7 +863,11 @@ function SelectionReadOnly({ selection }: { selection: SelectionDetailDto }) {
               {i + 1}.
             </span>
             <span className={cn('w-20 shrink-0', item.unplayable && 'opacity-60')}>
-              <QuizThumb quizId={item.quizId} coverMediaId={item.coverMediaId} />
+              <QuizThumb
+                quizId={item.quizId}
+                language={item.language}
+                coverMediaId={item.coverMediaId}
+              />
             </span>
             <span className={cn('flex min-w-0 flex-col', item.unplayable && 'opacity-60')}>
               <span className="truncate font-medium">{item.title}</span>

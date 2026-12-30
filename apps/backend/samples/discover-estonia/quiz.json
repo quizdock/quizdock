@@ -7,13 +7,11 @@
     "description": "Sample quiz — geography, history and culture of Estonia.",
     "language": "en",
     "license": "CC-BY-4.0",
-    "tags": [
-      "geography",
-      "history",
-      "culture",
-      "estonia"
-    ],
-    "revision": 2,
+    "tags": ["geography"],
+    "domain": "geography",
+    "audience": "everyone",
+    "difficulty": "easy",
+    "revision": 4,
     "feedbackEnabled": true,
     "cover": "media/tallinn.webp"
   },

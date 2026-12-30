@@ -2,6 +2,8 @@ import type { LiveQuestionMedia } from '@quiz-dock/contracts';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../../i18n';
+import { addClockSample, resetClock } from '../clock';
+import { unlockAudio } from './audio-unlock';
 import { QuestionMediaStage } from './question-media-stage';
 
 const video: LiveQuestionMedia = {
@@ -32,6 +34,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup(); // unmount (and release the elements) while the media stubs still stand
   vi.restoreAllMocks();
+  resetClock();
 });
 
 const refused = () => Object.assign(new Error('blocked'), { name: 'NotAllowedError' });
@@ -58,7 +61,7 @@ describe('QuestionMediaStage', () => {
     render(<QuestionMediaStage media={sound} mode="still" />);
     await act(async () => undefined);
     expect(play).not.toHaveBeenCalled();
-    expect(screen.getByRole('img', { name: /Forme d’onde/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Waveform/ })).toBeInTheDocument();
   });
 
   it('a refused video plays muted and says so, with a way to turn the sound on', async () => {
@@ -66,11 +69,11 @@ describe('QuestionMediaStage', () => {
       throw refused();
     });
     render(<QuestionMediaStage media={video} mode="play" />);
-    expect(await screen.findByRole('alert')).toHaveTextContent(/sans le son/);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/without audio/);
     const el = document.querySelector('video') as HTMLVideoElement;
     expect(el.muted).toBe(true);
     expect(play).toHaveBeenCalledTimes(2); // muted retry
-    fireEvent.click(screen.getByRole('button', { name: /Activer le son/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Turn audio on/ }));
     await waitFor(() => expect(el.muted).toBe(false));
   });
 
@@ -79,8 +82,8 @@ describe('QuestionMediaStage', () => {
       throw refused();
     });
     render(<QuestionMediaStage media={sound} mode="play" />);
-    expect(await screen.findByRole('alert')).toHaveTextContent(/Son bloqué/);
-    expect(screen.getByRole('button', { name: /Activer le son/ })).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Audio blocked/);
+    expect(screen.getByRole('button', { name: /Turn audio on/ })).toBeInTheDocument();
   });
 
   it('after an interruption, resumes a second before where it was', async () => {
@@ -183,6 +186,9 @@ describe('QuestionMediaStage', () => {
   });
 
   it('muted by its owner, it plays on silently, and gets its sound back', async () => {
+    // On a page allowed to sound: until then, nothing unmutes it.
+    await act(async () => void (await unlockAudio()));
+    play.mockClear();
     const { rerender } = render(<QuestionMediaStage media={sound} mode="play" muted />);
     await waitFor(() => expect(play).toHaveBeenCalledTimes(1));
     const el = play.mock.calls[0][0] as HTMLMediaElement;
@@ -193,13 +199,13 @@ describe('QuestionMediaStage', () => {
   it('draws the waveform at the size the author picked', async () => {
     const large = { ...sound, audio: { ...sound.audio!, size: 'L' as const } };
     render(<QuestionMediaStage media={large} mode="still" />);
-    expect(screen.getByRole('img', { name: /Forme d’onde/ })).toHaveClass('h-[5em]');
+    expect(screen.getByRole('img', { name: /Waveform/ })).toHaveClass('h-[5em]');
   });
   it('a hidden waveform: the sound plays, nothing is drawn — except on the console', async () => {
     const hidden = { ...sound, audio: { ...sound.audio!, size: 'hidden' as const } };
     const { unmount } = render(<QuestionMediaStage media={hidden} mode="play" />);
     await waitFor(() => expect(play).toHaveBeenCalled());
-    expect(screen.queryByRole('img', { name: /Forme d’onde/ })).toBeNull();
+    expect(screen.queryByRole('img', { name: /Waveform/ })).toBeNull();
     unmount();
 
     render(
@@ -209,11 +215,11 @@ describe('QuestionMediaStage', () => {
         follow={{ questionIndex: 0, t: 0, playing: false, receivedAt: performance.now() }}
       />,
     );
-    expect(screen.queryByRole('img', { name: /Forme d’onde/ })).toBeNull();
+    expect(screen.queryByRole('img', { name: /Waveform/ })).toBeNull();
     cleanup();
 
     render(<QuestionMediaStage media={hidden} mode="still" showHiddenWaveform />);
-    expect(screen.getByRole('img', { name: /Forme d’onde/ })).toHaveClass('h-[2.5em]');
+    expect(screen.getByRole('img', { name: /Waveform/ })).toHaveClass('h-[2.5em]');
   });
   it('the projection says where it is in the sound, for the other screens', async () => {
     const onPosition = vi.fn();
@@ -224,7 +230,15 @@ describe('QuestionMediaStage', () => {
     expect(onPosition).toHaveBeenCalledWith(0, expect.any(Boolean));
   });
 
-  it('a screen that does not play the sound draws it where the projection is, without loading it', async () => {
+  it('a screen that does not play the sound draws it where the projection is, without playing it', async () => {
+    // jsdom draws nothing: each bar's opacity says whether it has been played.
+    const bars: number[] = [];
+    const canvas = {
+      globalAlpha: 1,
+      clearRect: () => void (bars.length = 0),
+      fillRect: () => void bars.push(canvas.globalAlpha),
+    };
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(canvas as never);
     render(
       <QuestionMediaStage
         media={sound}
@@ -234,7 +248,9 @@ describe('QuestionMediaStage', () => {
     );
     await act(async () => undefined);
     expect(play).not.toHaveBeenCalled();
-    expect(screen.getByRole('img', { name: /Forme d’onde/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Waveform/ })).toBeInTheDocument();
+    // Two seconds of four: half of the 200 bars, the playhead left out.
+    expect(bars.slice(0, 200).filter((alpha) => alpha === 1)).toHaveLength(100);
   });
   it('a device that starts late jumps to where the projection is', async () => {
     render(
@@ -250,10 +266,14 @@ describe('QuestionMediaStage', () => {
     expect(el.currentTime).toBeGreaterThanOrEqual(5);
   });
   it('waits for the common start, on the server’s clock', async () => {
-    render(<QuestionMediaStage media={sound} mode="play" startAt={Date.now() + 300} />);
+    // This device is five seconds behind the server: read on its own clock, the start
+    // would be more than five seconds away.
+    const now = Date.now();
+    addClockSample(now, now + 5000, now);
+    render(<QuestionMediaStage media={sound} mode="play" startAt={now + 5300} />);
     await act(async () => undefined);
     expect(play).not.toHaveBeenCalled();
-    await waitFor(() => expect(play).toHaveBeenCalledTimes(1), { timeout: 1000 });
+    await waitFor(() => expect(play).toHaveBeenCalledTimes(1), { timeout: 3000 });
   });
 
   it('arriving late, starts where the media is', async () => {

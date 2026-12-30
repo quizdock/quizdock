@@ -57,7 +57,7 @@ describe('SettingEditor', () => {
       },
     ]);
     renderEditor();
-    const save = screen.getByRole('button', { name: 'Enregistrer' });
+    const save = screen.getByRole('button', { name: 'Save' });
     expect(save).toBeDisabled();
     fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '800' } });
     // Out of range: said as typed, not sent.
@@ -66,17 +66,21 @@ describe('SettingEditor', () => {
     fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '80' } });
     fireEvent.click(save);
     expect(await screen.findByText('Change MEDIA_MAX_VIDEO_MB to "80".')).toBeInTheDocument();
-    mockApi([
+    const confirmed = mockApi([
       {
         method: 'POST',
         path: '/admin/operations/settings.set',
         body: { kind: 'result', result: { outcome: 'done', notes: [] } },
       },
     ]);
-    fireEvent.click(await screen.findByRole('button', { name: 'Confirmer' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(screen.getByRole('status')).toBeInTheDocument());
-    expect(bodies(fetchMock)).toEqual([
-      ['settings.set', { params: { key: 'MEDIA_MAX_VIDEO_MB', value: '80' } }],
+    const params = { key: 'MEDIA_MAX_VIDEO_MB', value: '80' };
+    expect(bodies(fetchMock)).toEqual([['settings.set', { params }]]);
+    // The same change, with what the server gave to confirm it.
+    expect(bodies(confirmed)[0]).toEqual([
+      'settings.set',
+      { params, confirmation: 'tok-tok-tok-tok-tok-tok' },
     ]);
   });
 
@@ -89,7 +93,7 @@ describe('SettingEditor', () => {
       },
     ]);
     renderEditor({ source: 'override', value: 80, envValue: 50 });
-    fireEvent.click(screen.getByRole('button', { name: 'Revenir à .env' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back to .env' }));
     await waitFor(() =>
       expect(bodies(fetchMock)).toEqual([
         ['settings.reset', { params: { key: 'MEDIA_MAX_VIDEO_MB' } }],

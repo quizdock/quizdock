@@ -55,7 +55,7 @@ describe('Session report: what the hints and the 50:50s cost', () => {
   it('has no column for them when none came', async () => {
     open([question(0), question(1)]);
     const shown = await headers();
-    expect(shown).not.toContain('Indice');
+    expect(shown).not.toContain('Hint');
     expect(shown).not.toContain('50:50');
   });
 
@@ -65,12 +65,12 @@ describe('Session report: what the hints and the 50:50s cost', () => {
       question(1, { fifty: { atMs: 20_000, after: 1, lost: 80, struck: 2 } }),
     ]);
     const shown = await headers();
-    expect(shown.slice(-2)).toEqual(['Indice', '50:50']);
+    expect(shown.slice(-2)).toEqual(['Hint', '50:50']);
     const first = screen.getByText('Question 1').closest('tr')!;
-    expect(within(first).getByText(/à 10 s · 3 réponses après · −150 pts/)).toBeInTheDocument();
+    expect(within(first).getByText(/at 10 s · 3 answers after · −150 pts/)).toBeInTheDocument();
     const second = screen.getByText('Question 2').closest('tr')!;
     expect(
-      within(second).getByText(/à 20 s · 1 réponse après · −80 pts · 2 rayées/),
+      within(second).getByText(/at 20 s · 1 answer after · −80 pts · 2 struck/),
     ).toBeInTheDocument();
     // A question none came on says so in that column.
     expect(within(second).getAllByText('—').length).toBeGreaterThan(0);
@@ -80,6 +80,6 @@ describe('Session report: what the hints and the 50:50s cost', () => {
     open([question(0, { fifty: { atMs: 5000, after: 2, lost: 40, struck: 1 } })]);
     const shown = await headers();
     expect(shown).toContain('50:50');
-    expect(shown).not.toContain('Indice');
+    expect(shown).not.toContain('Hint');
   });
 });

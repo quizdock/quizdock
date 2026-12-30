@@ -11,6 +11,7 @@ import { Prisma, QuizStatus, UserRole } from '@prisma/client';
 import { holdsRole } from '../../users/user-filters';
 import { z } from 'zod';
 import { GameService } from '../../game/game.service';
+import { OF_A_HOST } from '../../quizzes/quiz-access';
 import { PrismaService } from '../../prisma/prisma.service';
 import { type AdminOperation, defineOperation, done } from './operation';
 
@@ -95,7 +96,7 @@ export class StatsOperations {
       this.prisma.user.count({ where: alive }),
       this.prisma.user.count({ where: { ...alive, ...holdsRole(UserRole.host) } }),
       this.prisma.user.count({ where: { ...alive, ...holdsRole(UserRole.admin) } }),
-      this.prisma.quiz.groupBy({ by: ['status'], _count: true }),
+      this.prisma.quiz.groupBy({ by: ['status'], where: OF_A_HOST, _count: true }),
       // One file counted once, however many media share it (the media page's own key).
       this.prisma.$queryRaw<Array<{ files: number; bytes: bigint | null }>>`
         SELECT COUNT(*)::int AS files, SUM(bytes) AS bytes FROM (

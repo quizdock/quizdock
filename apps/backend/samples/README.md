@@ -15,8 +15,9 @@ tools/sample-media/run.sh [<folder>] [--force]
 It writes the files under `media/` and each file's name, alt text, credit (and a sound's
 waveform and loudness) into the `media` map of `quiz.json`.
 `apps/backend/src/quizzes/samples/samples.spec.ts` checks every sample: a bundle the importer
-takes, ready to play and to pass *Export for publication*; every question type but matching; every slide
+takes, ready to play and to pass the community store's checks; every question type but matching; every slide
 laid out by a layout; one aid at most per question; every media credited and used.
 
 At each release, `tools/publish-samples/run.sh` writes them into the store collection
-(`quizdock/quizdock-store-samples`), each with a preview picture for the store's cards.
+(`quizdock/quizdock-store-samples`), each with a preview picture for the store's cards. The
+quizzes in several languages are not shipped: they live in that repository, in `sources/`.

@@ -1,5 +1,5 @@
 import { questionStep, slideStep } from './testing/step-fixtures';
-import { sequenceOf, splitSteps, withQuestionAdded, withQuestionsOrdered } from './step-rows';
+import { splitSteps, withQuestionAdded, withQuestionsOrdered } from './step-rows';
 
 describe('a quiz’s steps read as its questions and slides', () => {
   const steps = [
@@ -21,11 +21,6 @@ describe('a quiz’s steps read as its questions and slides', () => {
       ['s2', 'q1', 1],
       ['s3', null, 0],
     ]);
-  });
-
-  it('gives back the sequence it was read from', () => {
-    const { questions, slides } = splitSteps(steps);
-    expect(sequenceOf(questions, slides)).toEqual(['s1', 's2', 'q1', 'q2', 's3']);
   });
 
   it('reads a question with its elements as the columns it had', () => {

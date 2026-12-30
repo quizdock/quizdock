@@ -9,7 +9,7 @@ import {
 } from '@quiz-dock/contracts';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import fr from '../i18n/locales/fr/live.json';
+import en from '../i18n/locales/en/live.json';
 import {
   type AnswerDraft,
   AnswerControl,
@@ -66,7 +66,7 @@ const control = (
   const view = render(<AnswerControl question={q} {...props} />);
   return { ...props, ...view };
 };
-const send = () => screen.getByRole('button', { name: fr.player.submitAnswer });
+const send = () => screen.getByRole('button', { name: en.player.submitAnswer });
 
 describe('how an interaction plays on the live screens (SPECIFICATIONS-ANSWER-MODEL §8 ter)', () => {
   it('every interaction QuizDock’s types are answered by has its own', () => {
@@ -108,11 +108,11 @@ describe('how an interaction plays on the live screens (SPECIFICATIONS-ANSWER-MO
     };
     for (const [where, shown] of Object.entries(screens)) {
       const { container, unmount } = render(shown);
-      expect(container.textContent, where).toBe(fr.player.unsupportedType);
+      expect(container.textContent, where).toBe(en.player.unsupportedType);
       unmount();
     }
     const { container } = control(q);
-    expect(container.textContent).toBe(fr.player.unsupportedType);
+    expect(container.textContent).toBe(en.player.unsupportedType);
   });
 });
 
@@ -154,8 +154,8 @@ describe('what a screen shows of the answers while the question runs', () => {
 
   it('a typed answer says where it is given', () => {
     for (const type of ['numeric', 'text_input']) {
-      expect(shown(question(type), 'screen').text).toBe(fr.screen.answerOnPhone);
-      expect(shown(question(type), 'console').text).toBe(fr.control.freeAnswer);
+      expect(shown(question(type), 'screen').text).toBe(en.screen.answerOnPhone);
+      expect(shown(question(type), 'console').text).toBe(en.control.freeAnswer);
       expect(shown(question(type), 'phone').input).toBe(1);
     }
   });
@@ -168,7 +168,7 @@ describe('the phone’s control, by interaction', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Lyon' }));
     expect(onPick).toHaveBeenCalledWith('o1');
     // One right answer: the tap sends, no button.
-    expect(screen.queryByRole('button', { name: fr.player.submitAnswer })).toBeNull();
+    expect(screen.queryByRole('button', { name: en.player.submitAnswer })).toBeNull();
     expect(submit).not.toHaveBeenCalled();
   });
 
@@ -213,7 +213,7 @@ describe('the phone’s control, by interaction', () => {
     expect(several.submit).toHaveBeenCalledWith(['o1']);
     several.unmount();
     control(question('image_choice', pictures()));
-    expect(screen.queryByRole('button', { name: fr.player.submitAnswer })).toBeNull();
+    expect(screen.queryByRole('button', { name: en.player.submitAnswer })).toBeNull();
   });
 
   it('an answer the 50:50 struck is not picked', () => {
@@ -242,7 +242,7 @@ describe('the phone’s control, by interaction', () => {
 
   it('a number is typed in a numeric field, and sent as a number once it is one', () => {
     const empty = control(question('numeric'));
-    const field = screen.getByPlaceholderText(fr.player.answerNumberPlaceholder);
+    const field = screen.getByPlaceholderText(en.player.answerNumberPlaceholder);
     expect(field).toHaveAttribute('type', 'number');
     expect(field).toHaveAttribute('inputmode', 'decimal');
     expect(send()).toBeDisabled();
@@ -260,7 +260,7 @@ describe('the phone’s control, by interaction', () => {
     const blank = control(question('text_input'), {
       draft: draft({ typed: '   ' }),
     });
-    const field = screen.getByPlaceholderText(fr.player.answerPlaceholder);
+    const field = screen.getByPlaceholderText(en.player.answerPlaceholder);
     expect(field).toHaveAttribute('type', 'text');
     expect(send()).toBeDisabled();
     blank.unmount();
@@ -274,7 +274,7 @@ describe('the phone’s control, by interaction', () => {
   it('a choice or an order without options cannot be answered, and says so', () => {
     for (const type of ['single_choice', 'ordering']) {
       const { unmount } = control(question(type, []));
-      expect(screen.getByText(fr.player.unsupportedType)).toBeInTheDocument();
+      expect(screen.getByText(en.player.unsupportedType)).toBeInTheDocument();
       unmount();
     }
   });
@@ -297,17 +297,17 @@ describe('the answer revealed, by interaction', () => {
     const { container } = render(
       <RevealAnswer question={question('ordering')} reveal={reveal(['o2', 'o0', 'o1'])} />,
     );
-    expect(container.textContent).toBe(`${fr.reveal.goodOrder} Nice → Paris → Lyon`);
+    expect(container.textContent).toBe(`${en.reveal.goodOrder} Nice → Paris → Lyon`);
   });
 
   it('a typed answer says the right value, the accepted ones joined', () => {
     const one = render(<RevealAnswer question={question('numeric')} reveal={reveal([42])} />);
-    expect(one.container.textContent).toBe(`${fr.reveal.goodAnswer} 42`);
+    expect(one.container.textContent).toBe(`${en.reveal.goodAnswer} 42`);
     one.unmount();
     const several = render(
       <RevealAnswer question={question('text_input')} reveal={reveal(['Paris', 'Paname'])} />,
     );
-    expect(several.container.textContent).toBe(`${fr.reveal.goodAnswer} Paris ou Paname`);
+    expect(several.container.textContent).toBe(`${en.reveal.goodAnswer} Paris or Paname`);
   });
 
   it('a numeric answer lists the closest ones under it', () => {
@@ -319,7 +319,7 @@ describe('the answer revealed, by interaction', () => {
         })}
       />,
     );
-    expect(screen.getByText(fr.reveal.closestTitle)).toBeInTheDocument();
+    expect(screen.getByText(en.reveal.closestTitle)).toBeInTheDocument();
     expect(screen.getByText('Hana')).toBeInTheDocument();
   });
 });
@@ -346,31 +346,37 @@ describe('the answer revealed on the room’s screens', () => {
   const counted = (container: HTMLElement) =>
     [...container.querySelectorAll('[data-correct]')].map((el) => el.getAttribute('data-correct'));
 
+  /** Whether the answers sit in a text size of their own, which sizes them. */
+  const larger = (container: HTMLElement) =>
+    container.querySelector('.qd-answers')!.parentElement!.closest('[class*="text-["]') !== null;
+
   it('a choice’s tiles stay where they were, the right one marked; larger on the projection', () => {
     const projected = render(
       <RoomReveal question={question('single_choice')} reveal={reveal()} surface="screen" />,
     );
     expect(counted(projected.container)).toEqual(['true', 'false', 'false']);
-    expect(projected.container.firstElementChild).toHaveClass('w-full', 'text-[1.2em]');
+    expect(larger(projected.container)).toBe(true);
     expect(projected.container.querySelector('.qd-distribution')).toBeNull();
     projected.unmount();
     const console_ = render(
       <RoomReveal question={question('single_choice')} reveal={reveal()} surface="console" />,
     );
     expect(counted(console_.container)).toEqual(['true', 'false', 'false']);
-    expect(console_.container.firstElementChild).toHaveClass('qd-answers');
+    expect(larger(console_.container)).toBe(false);
   });
 
-  it('pictures stay where they were: fitted to the projection, narrow on the console', () => {
+  it('pictures stay where they were: fitted to the projection’s height, not on the console', () => {
+    // The grid worked out from its container's two sides (`screenFitWidth`).
+    const fitted = (container: HTMLElement) =>
+      container.querySelector<HTMLElement>('.qd-answers')!.style.width !== '';
     const q = question('image_choice', pictures());
     const projected = render(<RoomReveal question={q} reveal={reveal()} surface="screen" />);
     expect(screen.getAllByRole('img')).toHaveLength(2);
-    expect(projected.container.querySelector('.flex-1')).not.toBeNull();
-    expect(projected.container.querySelector('.max-w-xl')).toBeNull();
+    expect(fitted(projected.container)).toBe(true);
     projected.unmount();
     const console_ = render(<RoomReveal question={q} reveal={reveal()} surface="console" />);
     expect(screen.getAllByRole('img')).toHaveLength(2);
-    expect(console_.container.querySelector('.max-w-xl')).not.toBeNull();
+    expect(fitted(console_.container)).toBe(false);
   });
 
   it('an order and a typed answer are said there as anywhere', () => {
@@ -382,7 +388,7 @@ describe('the answer revealed on the room’s screens', () => {
           surface={surface}
         />,
       );
-      expect(order.container.textContent).toBe(`${fr.reveal.goodOrder} Lyon → Paris → Nice`);
+      expect(order.container.textContent).toBe(`${en.reveal.goodOrder} Lyon → Paris → Nice`);
       order.unmount();
       const typed = render(
         <RoomReveal
@@ -391,14 +397,14 @@ describe('the answer revealed on the room’s screens', () => {
           surface={surface}
         />,
       );
-      expect(typed.container.textContent).toBe(`${fr.reveal.goodAnswer} Paris`);
+      expect(typed.container.textContent).toBe(`${en.reveal.goodAnswer} Paris`);
       typed.unmount();
     }
   });
 });
 
 describe('the answer revealed on the phone, with what its participant answered', () => {
-  const said = (answer: string) => `${fr.reveal.yourAnswer} ${answer}`;
+  const said = (answer: string) => `${en.reveal.yourAnswer} ${answer}`;
 
   it('a choice lists the answers, the participant’s and the right one marked', () => {
     const { container } = render(
@@ -410,7 +416,7 @@ describe('the answer revealed on the phone, with what its participant answered',
     expect(rows.map((li) => li.getAttribute('data-correct'))).toEqual(['true', 'false', 'false']);
     expect(rows.map((li) => li.hasAttribute('data-picked'))).toEqual([false, true, false]);
     expect(container.querySelector('.qd-distribution')).toBeNull();
-    expect(container.textContent).not.toContain(fr.reveal.yourAnswer);
+    expect(container.textContent).not.toContain(en.reveal.yourAnswer);
   });
 
   it('an order says the one sent by the options’ texts, over the right one', () => {
@@ -422,7 +428,7 @@ describe('the answer revealed on the phone, with what its participant answered',
       />,
     );
     expect(container.textContent).toBe(
-      `${said('Nice → Lyon → Paris')}${fr.reveal.goodOrder} Paris → Lyon → Nice`,
+      `${said('Nice → Lyon → Paris')}${en.reveal.goodOrder} Paris → Lyon → Nice`,
     );
   });
 
@@ -430,7 +436,7 @@ describe('the answer revealed on the phone, with what its participant answered',
     const { container } = render(
       <PhoneReveal question={question('numeric')} reveal={reveal([42])} yourAnswer={40} />,
     );
-    expect(container.textContent).toBe(`${said('40')}${fr.reveal.goodAnswer} 42`);
+    expect(container.textContent).toBe(`${said('40')}${en.reveal.goodAnswer} 42`);
   });
 
   it('nothing sent, nothing said: the right answer alone', () => {
@@ -442,7 +448,7 @@ describe('the answer revealed on the phone, with what its participant answered',
           yourAnswer={null}
         />,
       );
-      expect(container.textContent, type).not.toContain(fr.reveal.yourAnswer);
+      expect(container.textContent, type).not.toContain(en.reveal.yourAnswer);
       unmount();
     }
   });

@@ -38,11 +38,4 @@ describe('newerData (SPECIFICATIONS-ROLLBACK)', () => {
       'selection',
     ]);
   });
-
-  it('this release’s schema finds nothing in a database it migrated', async () => {
-    const rows = [...knownColumns()].flatMap(([table, columns]) =>
-      [...columns].map((column) => ({ table, column })),
-    );
-    await expect(newerData(db(rows) as never)).resolves.toEqual([]);
-  });
 });

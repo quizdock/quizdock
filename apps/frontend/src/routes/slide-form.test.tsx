@@ -65,7 +65,7 @@ const PUT_OK = [{ method: 'PUT', path: '/slides/s1', status: 200, body: {} }];
 
 /** The slide's display time: the drawer of its timeline's time row. */
 const openTimeSettings = () =>
-  fireEvent.click(screen.getByRole('button', { name: /^Durée minimale|^Manuel/ }));
+  fireEvent.click(screen.getByRole('button', { name: /^Minimum duration|^Manual/ }));
 
 const posted = (fetchMock: ReturnType<typeof mockApi>) =>
   fetchMock.mock.calls
@@ -78,23 +78,30 @@ describe('SlideForm (UI system §3)', () => {
     localStorage.clear();
   });
 
-  it('flags an empty block, left out when saved', () => {
-    mockApi([]);
+  it('flags an empty block, left out when saved', async () => {
+    const fetchMock = mockApi(PUT_OK);
     renderBlocks();
-    expect(screen.getByText('Vide — ignoré à l’enregistrement.')).toBeInTheDocument();
-    fireEvent.change(screen.getByPlaceholderText('Titre…'), {
+    expect(screen.getByText('Empty — skipped when saved.')).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText('Heading…'), {
       target: { value: 'Bienvenue' },
     });
-    expect(screen.queryByText('Vide — ignoré à l’enregistrement.')).toBeNull();
+    expect(screen.queryByText('Empty — skipped when saved.')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Heading' }));
+    expect(screen.getByText('Empty — skipped when saved.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(putBlocks(fetchMock)).toHaveLength(1));
+    expect(putBlocks(fetchMock)[0].blocks).toEqual([
+      expect.objectContaining({ type: 'heading', text: 'Bienvenue' }),
+    ]);
   });
 
   it('a variable picked from a heading’s bar is written where the caret is', () => {
     mockApi([]);
     renderForm();
-    const heading = screen.getByPlaceholderText('Titre…') as HTMLInputElement;
+    const heading = screen.getByPlaceholderText('Heading…') as HTMLInputElement;
     fireEvent.change(heading, { target: { value: 'Bienvenue' } });
     heading.setSelectionRange(0, 0);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Insérer une variable' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Insert a variable' })[0]);
     fireEvent.click(screen.getByRole('button', { name: /\{title\}/ }));
     expect(heading).toHaveValue('{title}Bienvenue');
   });
@@ -102,23 +109,23 @@ describe('SlideForm (UI system §3)', () => {
   it('the picker shows what the quiz’s variables read, the lobby’s described', () => {
     mockApi([]);
     renderForm('draft', vi.fn(), { title: 'Discover France', questionCount: 12 });
-    fireEvent.click(screen.getAllByRole('button', { name: 'Insérer une variable' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Insert a variable' })[0]);
     expect(screen.getByRole('button', { name: '{title} Discover France' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '{questions} 12' })).toBeInTheDocument();
-    const lobby = screen.getByRole('group', { name: 'Salon' });
-    expect(within(lobby).getByRole('button', { name: /^\{pin\} Le PIN/ })).toBeInTheDocument();
+    const lobby = screen.getByRole('group', { name: 'Lobby' });
+    expect(within(lobby).getByRole('button', { name: /^\{pin\} / })).toBeInTheDocument();
     expect(within(screen.getByRole('group', { name: 'Quiz' })).queryByText('{pin}')).toBeNull();
   });
 
   it('a variable picked from a text’s bar is saved as written', async () => {
     const fetchMock = mockApi(PUT_OK);
     renderBlocks();
-    fireEvent.change(screen.getByPlaceholderText('Titre…'), { target: { value: 'Bienvenue' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Texte' }));
-    const pickers = screen.getAllByRole('button', { name: 'Insérer une variable' });
+    fireEvent.change(screen.getByPlaceholderText('Heading…'), { target: { value: 'Bienvenue' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Text' }));
+    const pickers = screen.getAllByRole('button', { name: 'Insert a variable' });
     fireEvent.click(pickers[pickers.length - 1]);
     fireEvent.click(screen.getByRole('button', { name: /\{questions\}/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(putBlocks(fetchMock)).toHaveLength(1));
     expect(JSON.stringify(putBlocks(fetchMock)[0].blocks)).toContain('"md":"{questions}"');
   });
@@ -126,12 +133,12 @@ describe('SlideForm (UI system §3)', () => {
   it('a removed block can be taken back', () => {
     mockApi([]);
     renderBlocks();
-    fireEvent.change(screen.getByPlaceholderText('Titre…'), {
+    fireEvent.change(screen.getByPlaceholderText('Heading…'), {
       target: { value: 'Bienvenue' },
     });
-    fireEvent.click(screen.getAllByRole('button', { name: 'Retirer le bloc' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Remove the block' })[0]);
     expect(screen.queryByDisplayValue('Bienvenue')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Rétablir' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
     expect(screen.getByDisplayValue('Bienvenue')).toBeInTheDocument();
   });
 
@@ -140,25 +147,25 @@ describe('SlideForm (UI system §3)', () => {
       { method: 'POST', path: '/quizzes/q1/slides', status: 201, body: {} },
     ]);
     const onClose = renderForm();
-    fireEvent.change(screen.getByPlaceholderText('Titre…'), {
+    fireEvent.change(screen.getByPlaceholderText('Heading…'), {
       target: { value: 'x' },
     });
-    fireEvent.change(screen.getByPlaceholderText('Titre…'), {
+    fireEvent.change(screen.getByPlaceholderText('Heading…'), {
       target: { value: ' ' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Ajouter' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(posted(fetchMock)[0].blocks).toEqual([]);
+    expect(posted(fetchMock)[0].zones).toEqual({});
   });
 
-  it('in a published quiz, an empty slide offers to go back to draft', async () => {
+  it('in a ready quiz, an empty slide offers to go back to draft', async () => {
     const fetchMock = mockApi([]);
     renderForm('ready');
-    fireEvent.change(screen.getByPlaceholderText('Titre…'), {
+    fireEvent.change(screen.getByPlaceholderText('Heading…'), {
       target: { value: ' ' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Ajouter' }));
-    expect(await screen.findByText('Enregistrer cette slide vide ?')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    expect(await screen.findByText('Save this empty slide?')).toBeInTheDocument();
     expect(posted(fetchMock)).toHaveLength(0);
   });
 });
@@ -203,11 +210,13 @@ describe('SlideForm — media and display time', () => {
         mutations: { retry: false },
       },
     });
+    const onClose = vi.fn();
     render(
       <QueryClientProvider client={queryClient}>
-        <SlideForm quizId="q1" slide={slide} onClose={vi.fn()} />
+        <SlideForm quizId="q1" slide={slide} onClose={onClose} />
       </QueryClientProvider>,
     );
+    return onClose;
   };
   const put = (fetchMock: ReturnType<typeof mockApi>) =>
     fetchMock.mock.calls
@@ -216,13 +225,13 @@ describe('SlideForm — media and display time', () => {
 
   it('as a question’s (SPECIFICATIONS-STEP-EDITOR): Cmd+S saves it, it stays open, its preview pins', async () => {
     const fetchMock = mockApi([{ method: 'PUT', path: '/slides/s1', status: 200, body: {} }]);
-    renderSlide(slideWith({ displayDelayS: 12 }));
+    const onClose = renderSlide(slideWith({ displayDelayS: 12 }));
     // The room's screen, projection or phone, pinned at the top from the start.
-    expect(screen.getByRole('button', { name: 'Désépingler' })).toBeInTheDocument();
-    expect(screen.queryByRole('switch', { name: 'Montrer la réponse' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Unpin' })).toBeInTheDocument();
+    expect(screen.queryByRole('switch', { name: 'Show the answer' })).toBeNull();
     openTimeSettings();
-    fireEvent.change(screen.getByLabelText('Durée (s)'), { target: { value: '13' } });
-    screen.getByLabelText('Durée (s)').dispatchEvent(
+    fireEvent.change(screen.getByLabelText('Duration (s)'), { target: { value: '13' } });
+    screen.getByLabelText('Duration (s)').dispatchEvent(
       new KeyboardEvent('keydown', {
         key: 's',
         code: 'KeyS',
@@ -233,8 +242,9 @@ describe('SlideForm — media and display time', () => {
     );
     await waitFor(() => expect(put(fetchMock)).toHaveLength(1));
     // Saved: still open, clean, and saying so.
-    expect(await screen.findByText('Enregistré')).toBeInTheDocument();
-    expect(screen.getByLabelText('Durée (s)')).toHaveValue(13);
+    expect(await screen.findByText('Saved')).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Duration (s)')).toHaveValue(13);
   });
 
   it('saves a loaded slide as it was, but for the one change', async () => {
@@ -252,10 +262,10 @@ describe('SlideForm — media and display time', () => {
       } as Partial<QuizDetailDtoSlidesItem>),
     );
     openTimeSettings();
-    fireEvent.change(screen.getByLabelText('Durée (s)'), {
+    fireEvent.change(screen.getByLabelText('Duration (s)'), {
       target: { value: '13' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(put(fetchMock)).toHaveLength(1));
     expect(put(fetchMock)[0]).toEqual({
       blocks: [
@@ -283,10 +293,10 @@ describe('SlideForm — media and display time', () => {
     const fetchMock = mockApi([{ method: 'PUT', path: '/slides/s1', status: 200, body: {} }]);
     renderSlide(slideWith({ videoMediaId: VIDEO, videoSound: true, audioMediaId: SOUND }));
     openTimeSettings();
-    fireEvent.change(screen.getByLabelText('Enchaînement (mode automatique)'), {
+    fireEvent.change(screen.getByLabelText('Auto-advance (automatic mode)'), {
       target: { value: 'manual' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(put(fetchMock)).toHaveLength(1));
     expect(put(fetchMock)[0]).toMatchObject({
       videoMediaId: VIDEO,
@@ -305,10 +315,10 @@ describe('SlideForm — media and display time', () => {
     // Start from another mode, so that choosing this one is a change.
     renderSlide(slideWith({ displayDelayS: mode === 'custom' ? null : 7 }));
     openTimeSettings();
-    fireEvent.change(screen.getByLabelText('Enchaînement (mode automatique)'), {
+    fireEvent.change(screen.getByLabelText('Auto-advance (automatic mode)'), {
       target: { value: mode },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(put(fetchMock)).toHaveLength(1));
     expect(put(fetchMock)[0].displayDelayS).toBe(sent);
   });
@@ -323,17 +333,17 @@ describe('SlideForm — blocks', () => {
   it('saves the blocks in order, a heading at its level', async () => {
     const fetchMock = mockApi(PUT_OK);
     renderBlocks();
-    fireEvent.change(screen.getByPlaceholderText('Titre…'), {
+    fireEvent.change(screen.getByPlaceholderText('Heading…'), {
       target: { value: 'Bienvenue' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Titre' }));
-    fireEvent.change(screen.getAllByRole('combobox', { name: 'Niveau' })[1], {
+    fireEvent.click(screen.getByRole('button', { name: 'Heading' }));
+    fireEvent.change(screen.getAllByRole('combobox', { name: 'Level' })[1], {
       target: { value: '2' },
     });
-    fireEvent.change(screen.getAllByPlaceholderText('Titre…')[1], {
+    fireEvent.change(screen.getAllByPlaceholderText('Heading…')[1], {
       target: { value: 'Programme' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(putBlocks(fetchMock)).toHaveLength(1));
     expect(putBlocks(fetchMock)[0].blocks).toEqual([
       expect.objectContaining({ type: 'heading', text: 'Bienvenue', level: 1 }),
@@ -344,8 +354,8 @@ describe('SlideForm — blocks', () => {
   it('adds only headings and texts: columns and the media come with the layouts', () => {
     mockApi([]);
     renderBlocks();
-    for (const gone of ['Sous-titre', 'Média', '2 colonnes', '3 colonnes'])
-      expect(screen.queryByRole('button', { name: gone })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Texte' })).toBeInTheDocument();
+    const bar = screen.getByRole('button', { name: 'Text' }).parentElement!;
+    const offered = within(bar).getAllByRole('button');
+    expect(offered.map((button) => button.textContent)).toEqual(['Heading', 'Text']);
   });
 });

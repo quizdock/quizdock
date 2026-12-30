@@ -11,7 +11,8 @@ import { anyBundleSchema } from './step-bundle.schema';
  * The bundle manifest (`quiz.json`) as a published JSON Schema, generated from
  * `anyBundleSchema` so the two never drift (a test compares them): a file validates
  * every version up to its own, the steps of version 11 or the items before. One file
- * per manifest version, never rewritten once published: a tool outside
+ * per manifest version, never rewritten once published but for an optional quiz field a reader may
+ * ignore (`audience`, `difficulty`): a tool outside
  * QuizDock (the community store, #21) pins the version it validates against,
  * not an app release.
  *

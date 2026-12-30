@@ -1,3 +1,6 @@
+import { nativeName } from '../i18n/languages';
+import { UNSPECIFIED_LANGUAGE, isInLanguage } from '@quiz-dock/contracts';
+import { LanguageLabel } from '@/components/language-label';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import {
@@ -18,8 +21,8 @@ import {
   Plus,
   Search,
   SearchX,
-  CircleCheckBig,
   Sparkles,
+  Share2,
   Trash2,
   Upload,
   UserRound,
@@ -27,9 +30,11 @@ import {
 import { useMemo, useRef, useState } from 'react';
 import { isString, isStrings, useSessionState } from '@/lib/use-session-state';
 import { useTranslation } from 'react-i18next';
+import { QuizPicture } from '@/components/quiz-picture';
 import { QuizStatusBadge } from '@/components/quiz-status-badge';
 import { cn } from '@/lib/utils';
-import { Button, buttonVariants, twoLineButton } from '@/components/ui/button';
+import { IconAction, iconAction, ListActions, MAIN_ACTION_LINE } from '@/components/list-actions';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { ArchiveQuizDialog } from '@/components/archive-quiz-dialog';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { MenuItem, MenuSeparator } from '@/components/ui/menu-item';
@@ -49,6 +54,7 @@ import { useRole } from '../auth/use-role';
 import { useLaunchSession } from '../game/use-launch-session';
 import { addStarter } from './quiz-starter';
 import { useCopyQuiz } from './use-copy-quiz';
+import { PublishFromList } from './publish-from-list';
 import { QuizFirstStep } from './quiz-first-step';
 import {
   getQuizzesControllerListQueryKey,
@@ -108,7 +114,13 @@ export function DashboardPage() {
   const [tags, setTags] = useSessionState<string[]>(`${FILTERS}.tags`, [], isStrings);
   const [page, setPage] = useState(1);
   const [view, setView] = useStoredView('quizdock.quizzes.view');
-  const languages = useMemo(() => [...new Set(quizzes.map((q) => q.language))].sort(), [quizzes]);
+  const languages = useMemo(
+    () =>
+      [...new Set(quizzes.map((q) => q.language))]
+        .filter((tag) => tag !== UNSPECIFIED_LANGUAGE)
+        .sort(),
+    [quizzes],
+  );
   const others = useMemo(
     () =>
       [
@@ -137,7 +149,7 @@ export function DashboardPage() {
     const kept = quizzes.filter(
       (q) =>
         (statuses.length === 0 || statuses.includes(q.status)) &&
-        (!language || q.language === language) &&
+        (!language || isInLanguage(q.language, language)) &&
         (!owner || ownerKey(q) === owner) &&
         tags.every((tag) => q.tags.includes(tag)) &&
         (!needle || fold(`${q.title} ${q.description ?? ''}`).includes(needle)),
@@ -195,8 +207,8 @@ export function DashboardPage() {
     if (creating) return;
     setCreating(true);
     create.mutate(
-      // No language: the server gives the instance's (#83).
-      { data: { title: t('newQuiz') } },
+      // In the host's language, as its first texts are.
+      { data: { title: t('newQuiz'), language: i18n.language } },
       {
         onSuccess: async (res) => {
           // A draft to start from: an intro slide and a first question (see `addStarter`).
@@ -221,6 +233,7 @@ export function DashboardPage() {
   const remove = useQuizzesControllerRemove();
   const [pendingDelete, setPendingDelete] = useState<QuizDto | null>(null);
   const [pendingArchive, setPendingArchive] = useState<QuizDto | null>(null);
+  const [publishing, setPublishing] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const act = async (action: () => Promise<unknown>) => {
     setActionError(null);
@@ -425,7 +438,7 @@ export function DashboardPage() {
                   <option value="">{t('languageAll')}</option>
                   {languages.map((l) => (
                     <option key={l} value={l}>
-                      {l.toUpperCase()}
+                      {nativeName(l)}
                     </option>
                   ))}
                 </Select>
@@ -467,6 +480,10 @@ export function DashboardPage() {
         <EmptyState icon={SearchX}>{t('noMatch')}</EmptyState>
       ) : null}
 
+      {publishing ? (
+        <PublishFromList key={publishing} quizId={publishing} onClose={() => setPublishing(null)} />
+      ) : null}
+
       <ul
         className={
           view === 'grid' ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3' : 'flex flex-col gap-2'
@@ -475,132 +492,129 @@ export function DashboardPage() {
         {visible.map((quiz) => {
           // Someone else's: shared with the instance (or a manager's overview) — read, copied.
           const readOnly = quiz.editable === false;
-          // Narrow, a card's buttons keep only their icon: the label stays for assistive tech,
-          // and in the tooltip. The card's own width decides (a container), list or grid.
-          const label = view === 'grid' ? '@max-sm:sr-only' : '@max-2xl:sr-only';
+          const grid = view === 'grid';
+          const wide = grid ? undefined : MAIN_ACTION_LINE;
           const lock = readOnly ? (
             <Lock className="text-muted-foreground size-3.5 shrink-0" aria-label={t('readOnly')} />
           ) : null;
-          // One action in view (UI system §3): present a ready quiz, publish a draft to present
-          // it, copy someone else's; the rest in the card's ⋮. The card itself opens the quiz.
-          // Another host's shared quiz: copied, or presented as it is, keeping nothing — the main
-          // action last, where a card always has it.
+          // One action in words, what the quiz calls for: present it, go on writing a draft, restore
+          // an archived one (UI system §3). Marking a draft as ready is the editor's, where what is
+          // missing shows.
           const presentShared =
             readOnly && quiz.shared && quiz.status === 'ready' && quiz.questionCount > 0;
-          const main = managerOnly ? null : readOnly ? (
-            quiz.shared ? (
-              <>
-                <Button
-                  title={t('createFrom')}
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  className={twoLineButton}
-                  disabled={copying}
-                  onClick={() => copy(quiz.id)}
-                >
-                  <CopyPlus className="size-4 shrink-0" />
-                  <span className={label}>{t('createFrom')}</span>
-                </Button>
-                {presentShared ? (
-                  <Button
-                    title={t('presentWithoutResults')}
-                    type="button"
-                    size="sm"
-                    variant="main-action"
-                    className={twoLineButton}
-                    disabled={isLaunching}
-                    onClick={() => void launch(quiz.id)}
-                  >
-                    <Play className="size-4 shrink-0" />
-                    <span className={label}>{t('presentWithoutResults')}</span>
-                  </Button>
-                ) : null}
-              </>
-            ) : null
-          ) : quiz.status === 'ready' ? (
+          const main = managerOnly ? null : presentShared ||
+            (!readOnly && quiz.status === 'ready') ? (
             <Button
-              title={t('present')}
+              // Another host's: presented as it is, keeping nothing — said beside its facts too.
+              title={presentShared ? t('presentWithoutResults').replace('\n', ' ') : undefined}
               type="button"
               size="sm"
               variant="main-action"
+              className={wide}
               disabled={isLaunching}
               onClick={() => void launch(quiz.id)}
             >
               <Play className="size-4" />
-              <span className={label}>{t('present')}</span>
+              {t('present')}
             </Button>
-          ) : quiz.status === 'draft' ? (
+          ) : readOnly ? null : quiz.status === 'archived' ? (
             <Button
-              title={t('publishToPresent')}
               type="button"
               size="sm"
-              onClick={() =>
-                void navigate({
-                  to: '/quizzes/$quizId',
-                  params: { quizId: quiz.id },
-                  search: { publish: true },
-                })
-              }
+              variant="outline"
+              className={wide}
+              onClick={() => void setStatus(quiz, 'draft')}
             >
-              <CircleCheckBig className="size-4" />
-              <span className={label}>{t('publishToPresent')}</span>
+              <ArchiveRestore className="size-4" />
+              {t('editor:broadcast.restore')}
             </Button>
-          ) : null;
-          const actions = (
-            // Above the card's link, so they stay their own buttons.
-            // The main action at the right, where the eye ends, its ⋮ last (UI system §3).
-            <span className="relative z-10 flex items-center gap-2">
+          ) : (
+            <Link
+              to="/quizzes/$quizId"
+              params={{ quizId: quiz.id }}
+              className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), wide)}
+            >
+              <Pencil className="size-4" />
+              {t('edit')}
+            </Link>
+          );
+          const others = (
+            <>
               {/* Its results, once played: part of a teacher's way, not hidden in the menu. */}
               {quiz.sessionCount ? (
-                <Button
-                  title={t('results')}
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() =>
-                    void navigate({ to: '/quizzes/$quizId/history', params: { quizId: quiz.id } })
-                  }
-                >
-                  <ChartColumn className="size-4" />
-                  <span className={label}>{t('results')}</span>
-                </Button>
+                <IconAction label={t('results')}>
+                  <Link
+                    aria-label={t('results')}
+                    to="/quizzes/$quizId/history"
+                    params={{ quizId: quiz.id }}
+                    className={iconAction}
+                  >
+                    <ChartColumn className="size-4" />
+                  </Link>
+                </IconAction>
               ) : null}
-              {main}
-              {/* Its editor, said in so many words: the card's own click is not obvious.
-                  Always just left of the ⋮, which every card has: found in the same place. */}
-              {!readOnly && !managerOnly ? (
-                <Link
-                  title={t('edit')}
-                  to="/quizzes/$quizId"
-                  params={{ quizId: quiz.id }}
-                  className={buttonVariants({ variant: 'outline', size: 'sm' })}
-                >
-                  <Pencil className="size-4" />
-                  <span className={label}>{t('edit')}</span>
-                </Link>
+              {presentShared && !managerOnly ? (
+                <IconAction label={t('createFrom').replace('\n', ' ')}>
+                  <button
+                    type="button"
+                    aria-label={t('createFrom').replace('\n', ' ')}
+                    className={iconAction}
+                    disabled={copying}
+                    onClick={() => copy(quiz.id)}
+                  >
+                    <CopyPlus className="size-4" />
+                  </button>
+                </IconAction>
               ) : null}
-              <QuizMenu
-                quiz={quiz}
-                own={!readOnly && !managerOnly}
-                onStatus={(status) =>
-                  status === 'archived' ? setPendingArchive(quiz) : void setStatus(quiz, status)
-                }
-                onDelete={() => setPendingDelete(quiz)}
-                // Whatever the host may present, they may play alone (SPECIFICATIONS-SOLO).
-                onPlayAlone={
-                  !managerOnly &&
-                  quiz.status === 'ready' &&
-                  quiz.questionCount > 0 &&
-                  (!readOnly || quiz.shared) &&
-                  !isLaunching
-                    ? () => void playAlone(quiz.id)
-                    : undefined
-                }
-              />
-            </span>
+              {/* Its editor, though the card opens it too: a card's click is not obvious. */}
+              {!readOnly && !managerOnly && quiz.status !== 'draft' ? (
+                <IconAction label={t('edit')}>
+                  <Link
+                    aria-label={t('edit')}
+                    to="/quizzes/$quizId"
+                    params={{ quizId: quiz.id }}
+                    className={iconAction}
+                  >
+                    <Pencil className="size-4" />
+                  </Link>
+                </IconAction>
+              ) : null}
+            </>
           );
-          const facts = <QuizFacts quiz={quiz} date={date} />;
+          const actions = (
+            <ListActions
+              grid={grid}
+              others={others}
+              main={main}
+              menu={
+                <QuizMenu
+                  quiz={quiz}
+                  own={!readOnly && !managerOnly}
+                  onArchive={() => setPendingArchive(quiz)}
+                  onPublish={() => setPublishing(quiz.id)}
+                  onDelete={() => setPendingDelete(quiz)}
+                  // Whatever the host may present, they may play alone (SPECIFICATIONS-SOLO).
+                  onPlayAlone={
+                    !managerOnly &&
+                    quiz.status === 'ready' &&
+                    quiz.questionCount > 0 &&
+                    (!readOnly || quiz.shared) &&
+                    !isLaunching
+                      ? () => void playAlone(quiz.id)
+                      : undefined
+                  }
+                />
+              }
+            />
+          );
+          const facts = (
+            <QuizFacts
+              quiz={quiz}
+              date={date}
+              pictured={grid}
+              keptNothing={presentShared && !managerOnly}
+            />
+          );
           // The title's link covers the whole card: one target, no link wrapping buttons.
           const titleLink = (
             <Link
@@ -616,11 +630,13 @@ export function DashboardPage() {
               key={quiz.id}
               className="hover:bg-accent/60 @container relative flex flex-col overflow-hidden rounded-lg border transition-colors"
             >
-              <QuizFirstStep
-                quizId={quiz.id}
-                hasCover={!!quiz.coverMediaId}
-                fallback={<QuizCover quiz={quiz} className="aspect-video w-full" />}
-              />
+              <QuizPicture language={quiz.language}>
+                <QuizFirstStep
+                  quizId={quiz.id}
+                  hasCover={!!quiz.coverMediaId}
+                  fallback={<QuizCover quiz={quiz} className="aspect-video w-full" />}
+                />
+              </QuizPicture>
               <span className="flex flex-1 flex-col gap-2 p-4">
                 <span className="flex items-start justify-between gap-2">
                   <span className="flex min-w-0 items-center gap-1.5">
@@ -644,12 +660,16 @@ export function DashboardPage() {
               className="hover:bg-accent/60 @container relative flex flex-col gap-3 rounded-lg border p-3 transition-colors sm:flex-row sm:items-center sm:gap-4"
             >
               {/* Its first step, as the grid shows it, small. */}
-              <QuizFirstStep
-                quizId={quiz.id}
-                hasCover={!!quiz.coverMediaId}
-                fallback={<QuizCover quiz={quiz} className="h-full w-full" />}
-                className="hidden w-32 shrink-0 rounded-md border sm:block"
-              />
+              <QuizPicture
+                language={quiz.language}
+                className="hidden w-32 shrink-0 overflow-hidden rounded-md border sm:block"
+              >
+                <QuizFirstStep
+                  quizId={quiz.id}
+                  hasCover={!!quiz.coverMediaId}
+                  fallback={<QuizCover quiz={quiz} className="h-full w-full" />}
+                />
+              </QuizPicture>
               {/* Le titre peut être long : il tronque au lieu de pousser les actions hors écran. */}
               <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="flex min-w-0 items-center gap-2">
@@ -726,8 +746,22 @@ function QuizCover({ quiz, className }: { quiz: QuizDto; className?: string }) {
   );
 }
 
-/** What tells one quiz from another at a glance: size, language, when, whose, tags, licence. */
-function QuizFacts({ quiz, date }: { quiz: QuizDto; date: (iso: string) => string }) {
+/**
+ * What tells one quiz from another at a glance: size, when, whose, tags, licence — and its
+ * language where its picture, which says it, is not shown (a list on a phone).
+ */
+function QuizFacts({
+  quiz,
+  date,
+  pictured,
+  keptNothing,
+}: {
+  quiz: QuizDto;
+  date: (iso: string) => string;
+  pictured: boolean;
+  /** Another host's, which one may present: its results are not kept. */
+  keptNothing: boolean;
+}) {
   const { t } = useTranslation('dashboard');
   return (
     <span className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
@@ -738,9 +772,14 @@ function QuizFacts({ quiz, date }: { quiz: QuizDto; date: (iso: string) => strin
           · {t('duration', { n: Math.max(1, Math.round(quiz.durationS / 60)) })}
         </span>
       ) : null}
-      <span>· {quiz.language.toUpperCase()}</span>
+      {pictured ? null : (
+        <span className="empty:hidden sm:hidden">
+          <LanguageLabel language={quiz.language} short before="· " />
+        </span>
+      )}
       <span>· {t('updatedOn', { date: date(quiz.updatedAt) })}</span>
       {quiz.ownerName ? <span>· {t('ownedBy', { name: quiz.ownerName })}</span> : null}
+      {keptNothing ? <span>· {t('resultsNotKept')}</span> : null}
       {quiz.license ? <span>· {quiz.license}</span> : null}
       {quiz.tags.slice(0, 3).map((tag) => (
         <span key={tag} className="bg-muted rounded px-1">
@@ -756,14 +795,16 @@ function QuizFacts({ quiz, date }: { quiz: QuizDto; date: (iso: string) => strin
 function QuizMenu({
   quiz,
   own,
-  onStatus,
+  onPublish,
+  onArchive,
   onDelete,
   onPlayAlone,
 }: {
   quiz: QuizDto;
   /** The caller's own quiz: they may archive and delete it. */
   own: boolean;
-  onStatus: (status: 'draft' | 'archived') => void;
+  onPublish: () => void;
+  onArchive: () => void;
   onDelete: () => void;
   /** Absent when the caller may not play it (not ready, not theirs to present). */
   onPlayAlone?: () => void;
@@ -820,21 +861,23 @@ function QuizMenu({
           </MenuItem>
           {own ? (
             <>
-              {quiz.status === 'archived' ? (
+              {quiz.status === 'archived' ? null : (
                 <MenuItem
                   onClick={() => {
                     close();
-                    onStatus('draft');
+                    onPublish();
                   }}
                 >
-                  <ArchiveRestore className="size-4" />
-                  {t('editor:broadcast.restore')}
+                  <Share2 className="size-4" />
+                  {t('editor:publish.open')}
                 </MenuItem>
-              ) : (
+              )}
+              {/* An archived one is restored from its card. */}
+              {quiz.status === 'archived' ? null : (
                 <MenuItem
                   onClick={() => {
                     close();
-                    onStatus('archived');
+                    onArchive();
                   }}
                 >
                   <Archive className="size-4" />

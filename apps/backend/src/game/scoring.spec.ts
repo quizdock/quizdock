@@ -4,7 +4,6 @@ import { editDistance, lenientMatch } from '../qti/quizdock-operators';
 import {
   basePointsFor,
   creditFor,
-  gradeAnswer,
   isAnswerValue,
   isDeferred,
   rankClosest,
@@ -100,6 +99,10 @@ describe('streakBonus', () => {
     expect(streakBonus(streak)).toBe(expected);
   });
 });
+
+/** Whether an answer is wholly right: full credit. */
+const gradeAnswer = (question: SnapshotQuestion, answer: AnswerValue) =>
+  creditFor(question, answer) === 1;
 
 // ─── gradeAnswer par type (§4) ───────────────────────────────────────────────
 
@@ -205,16 +208,15 @@ describe('scoreAnswer', () => {
   });
 
   it('after the hint: its share of the question points goes, never of the streak bonus', () => {
-    const { good, q } = single();
+    const { good, bad, q } = single();
     // 1000 instant points − 25 %, then the third right answer's +200 untouched.
     expect(
       scoreAnswer({ question: q, answer: good.id, tMs: 0, prevStreak: 2, hintPenaltyPct: 25 }),
     ).toMatchObject({ correct: true, points: 750 + 200, newStreak: 3 });
     // A wrong answer after the hint stays at 0.
     expect(
-      scoreAnswer({ question: q, answer: 'inconnu', tMs: 0, prevStreak: 2, hintPenaltyPct: 25 })
-        .points,
-    ).toBe(0);
+      scoreAnswer({ question: q, answer: bad.id, tMs: 0, prevStreak: 2, hintPenaltyPct: 25 }),
+    ).toMatchObject({ correct: false, points: 0, newStreak: 0 });
   });
 
   it('after the hint and the 50:50: both shares go, each told apart, never more than all', () => {
@@ -305,12 +307,15 @@ describe('scoreAnswer', () => {
   });
 
   it('mode none incorrect : série NEUTRE (ne casse pas la série)', () => {
-    const q = question({ type: QuestionType.SingleChoice, basePoints: 0, options: [opt(), opt()] });
-    expect(scoreAnswer({ question: q, answer: 'inconnu', tMs: 0, prevStreak: 4 })).toMatchObject({
-      correct: false,
-      points: 0,
-      newStreak: 4,
+    const { bad, q } = single();
+    const r = scoreAnswer({
+      question: { ...q, basePoints: 0 },
+      answer: bad.id,
+      tMs: 0,
+      prevStreak: 4,
     });
+    expect(r).toMatchObject({ correct: false, points: 0, newStreak: 4 });
+    expect(r.refused).toBeUndefined(); // a wrong answer, taken as one
   });
 
   it('sondage (poll) : 0 point et série NEUTRE', () => {
@@ -529,43 +534,33 @@ describe('image choice', () => {
     ['one right only', (o) => [o[0].id]],
     ['duplicates', (o) => [o[0].id, o[0].id]],
   ];
-  const cases = answers.flatMap(([label, pick]) =>
-    [0, 7_000, 20_000].flatMap((tMs) =>
-      [0, 3].flatMap((prevStreak) =>
-        [PointsMode.Standard, PointsMode.Double, PointsMode.Fixed].map(
-          (pointsMode) => [label, pick, tMs, prevStreak, pointsMode] as const,
-        ),
-      ),
+  /** The type only changes the grading; time, streak and points mode come after it. */
+  const play = { tMs: 7_000, prevStreak: 3 };
+
+  it.each(answers)('single: %s → as a single choice', (_label, pick) => {
+    const options = pictures().map((o, i) => ({ ...o, isCorrect: i === 0 }));
+    const image = question({ options, type: QuestionType.ImageChoice });
+    const single = question({ options, type: QuestionType.SingleChoice });
+    const answer = pick(options);
+    expect(scoreAnswer({ question: image, answer, ...play })).toEqual(
+      scoreAnswer({ question: single, answer, ...play }),
+    );
+  });
+
+  it.each(
+    answers.flatMap(([label, pick]) =>
+      (['standard', 'partial'] as const).map((scoring) => [label, scoring, pick] as const),
     ),
-  );
-
-  it.each(cases)(
-    'single: %s at %i ms, streak %i, %s → as a single choice',
-    (_label, pick, tMs, prevStreak, pointsMode) => {
-      const options = pictures().map((o, i) => ({ ...o, isCorrect: i === 0 }));
-      const base = { options, pointsMode, basePoints: basePointsFor(pointsMode) };
-      const image = question({ ...base, type: QuestionType.ImageChoice });
-      const single = question({ ...base, type: QuestionType.SingleChoice });
-      const answer = pick(options);
-      expect(scoreAnswer({ question: image, answer, tMs, prevStreak })).toEqual(
-        scoreAnswer({ question: single, answer, tMs, prevStreak }),
-      );
-    },
-  );
-
-  it.each(cases.flatMap((c) => (['standard', 'partial'] as const).map((s) => [...c, s] as const)))(
-    'multiple: %s at %i ms, streak %i, %s, %s → as a multiple choice',
-    (_label, pick, tMs, prevStreak, pointsMode, scoring) => {
-      const options = pictures();
-      const base = { options, pointsMode, scoring, basePoints: basePointsFor(pointsMode) };
-      const image = question({ ...base, type: QuestionType.ImageChoice, multiSelect: true });
-      const multiple = question({ ...base, type: QuestionType.MultipleChoice });
-      const answer = pick(options);
-      expect(scoreAnswer({ question: image, answer, tMs, prevStreak })).toEqual(
-        scoreAnswer({ question: multiple, answer, tMs, prevStreak }),
-      );
-    },
-  );
+  )('multiple: %s, %s scoring → as a multiple choice', (_label, scoring, pick) => {
+    const options = pictures();
+    const base = { options, scoring };
+    const image = question({ ...base, type: QuestionType.ImageChoice, multiSelect: true });
+    const multiple = question({ ...base, type: QuestionType.MultipleChoice });
+    const answer = pick(options);
+    expect(scoreAnswer({ question: image, answer, ...play })).toEqual(
+      scoreAnswer({ question: multiple, answer, ...play }),
+    );
+  });
 
   it('single refuses a list, multiple a lone id', () => {
     const options = pictures();

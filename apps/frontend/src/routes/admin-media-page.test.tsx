@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, within, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { mockApi } from '../test/harness';
+import { shown } from '../test/shown';
 import { AdminMediaPage } from './admin-media-page';
 
 const me = (roles: string[]) => ({
@@ -77,14 +78,14 @@ describe('AdminMediaPage', () => {
   it("shows the volume, the clean-up and what holds it back, and the instance's files", async () => {
     mockApi([me(['admin']), overview, files]);
     renderPage();
-    expect(await screen.findByText(/3 fichiers/)).toBeInTheDocument();
+    expect(await screen.findByText(/3 files/)).toBeInTheDocument();
     // The matcher folds the narrow no-break space French puts before a unit.
-    expect(screen.getByText(/Billy 12 Mo/)).toBeInTheDocument();
-    expect(screen.getByText(/1 fichier dans un ancien format \(PNG\)/)).toBeInTheDocument();
-    expect(screen.getByText(/plus ancienne que le volume médias/)).toBeInTheDocument();
+    expect(screen.getByText(/Billy 12 MB/)).toBeInTheDocument();
+    expect(screen.getByText(/1 file in an older format \(PNG\)/)).toBeInTheDocument();
+    expect(screen.getByText(/older than the media volume/)).toBeInTheDocument();
     expect(await screen.findByText('night-market.webp')).toBeInTheDocument();
     expect(screen.getByText(/Billy, Alice/)).toBeInTheDocument();
-    expect(screen.getByText('dans 2 quiz')).toBeInTheDocument();
+    expect(screen.getByText('in 2 quizzes')).toBeInTheDocument();
   });
 
   it('lists what a clean-up deletes by kind, every row ticked; what is unticked stays', async () => {
@@ -140,14 +141,14 @@ describe('AdminMediaPage', () => {
       },
     ]);
     renderPage();
-    fireEvent.click(await screen.findByRole('button', { name: 'Revoir et nettoyer…' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Médias que rien n’utilise' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Review and clean up…' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Media nothing uses' });
     expect(await within(dialog).findByText('cream-tea.webp')).toBeInTheDocument();
     expect(within(dialog).getByText('Images')).toBeInTheDocument();
-    expect(within(dialog).getByText('Audios')).toBeInTheDocument();
-    expect(within(dialog).getByText('Fichiers sur disque sans média')).toBeInTheDocument();
-    fireEvent.click(within(dialog).getByRole('checkbox', { name: 'Supprimer cream-tea.webp' }));
-    fireEvent.click(within(dialog).getByRole('button', { name: /^Supprimer 2 éléments · libère/ }));
+    expect(within(dialog).getByText('Audio')).toBeInTheDocument();
+    expect(within(dialog).getByText('Files on disk with no media')).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('checkbox', { name: 'Delete cream-tea.webp' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Delete 2 items · frees/ }));
     await waitFor(() => {
       const post = fetchMock.mock.calls.find(
         ([url, opts]) =>
@@ -159,9 +160,7 @@ describe('AdminMediaPage', () => {
         files: true,
       });
     });
-    expect(
-      await screen.findByText('Supprimés : 1 médias, 1 fichiers sur disque.'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Deleted: 1 media, 1 files on disk.')).toBeInTheDocument();
   });
 
   it('automatic clean-up is off; turning it on goes through the warning', async () => {
@@ -172,15 +171,15 @@ describe('AdminMediaPage', () => {
       { method: 'PUT', path: '/admin/media/auto-cleanup', status: 204 },
     ]);
     renderPage();
-    const toggle = await screen.findByRole('switch', { name: 'Nettoyage automatique' });
+    const toggle = await screen.findByRole('switch', { name: 'Automatic clean-up' });
     expect(toggle).toHaveAttribute('aria-checked', 'false');
     fireEvent.click(toggle);
-    const dialog = await screen.findByRole('dialog', { name: 'Nettoyer sans demander ?' });
-    expect(within(dialog).getByText(/Supprimés pour de bon/)).toBeInTheDocument();
+    const dialog = await screen.findByRole('dialog', { name: 'Clean up without asking?' });
+    expect(within(dialog).getByText(/Deleted for good/)).toBeInTheDocument();
     const put = () =>
       fetchMock.mock.calls.find(([url]) => String(url).includes('/admin/media/auto-cleanup'));
     expect(put()).toBeUndefined();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Activer' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Turn on' }));
     await waitFor(() =>
       expect(JSON.parse(String((put()?.[1] as RequestInit).body))).toEqual({ on: true }),
     );
@@ -204,11 +203,11 @@ describe('AdminMediaPage', () => {
     ]);
     renderPage();
     fireEvent.click(await screen.findByRole('button', { name: /^night-market\.webp/ }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Supprimer night-market.webp' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Supprimer ce fichier ?' });
-    expect(await within(dialog).findByText('« Discover Taiwan » (Billy)')).toBeInTheDocument();
-    expect(within(dialog).getByText('3 sessions archivées')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Supprimer' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete night-market.webp' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Delete this file?' });
+    expect(await within(dialog).findByText('“Discover Taiwan” (Billy)')).toBeInTheDocument();
+    expect(within(dialog).getByText('3 archived sessions')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
     await waitFor(() =>
       expect(
         fetchMock.mock.calls.some(
@@ -233,8 +232,13 @@ describe('AdminMediaPage', () => {
     ]);
     renderPage();
     fireEvent.click(await screen.findByRole('button', { name: /^night-market\.webp/ }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Supprimer night-market.webp' }));
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Supprimer' })).toBeDisabled());
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete night-market.webp' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Delete this file?' });
+    // The reason first: the button is greyed too while it is not known yet.
+    expect(
+      await within(dialog).findByText(shown('dashboard:mediaAdmin.delete.playing')),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Delete' })).toBeDisabled();
   });
 
   it('shows sizes, puts a file among the global media, and edits a global media credit (#62)', async () => {
@@ -272,7 +276,7 @@ describe('AdminMediaPage', () => {
     expect(await screen.findByText(/1920 × 1080/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /^night-market\.webp/ }));
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Ajouter night-market.webp aux médias globaux' }),
+      await screen.findByRole('button', { name: 'Add night-market.webp to the global media' }),
     );
     await waitFor(() =>
       expect(
@@ -288,9 +292,9 @@ describe('AdminMediaPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Global', pressed: false }));
     expect(await screen.findByText('logo.webp')).toBeInTheDocument();
     expect(screen.getByText(/· Global$/)).toBeInTheDocument();
-    expect(screen.queryByLabelText('Texte alternatif')).toBeNull();
+    expect(screen.queryByLabelText('Alternative text')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /^logo\.webp/ }));
-    const credit = screen.getByLabelText('Crédit');
+    const credit = screen.getByLabelText('Credit');
     expect(credit).toHaveValue('In-house');
     fireEvent.change(credit, { target: { value: 'CC0' } });
     fireEvent.blur(credit);
@@ -304,7 +308,7 @@ describe('AdminMediaPage', () => {
         ),
       ).toBe(true),
     );
-    expect(screen.getByRole('button', { name: 'Retirer' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Withdraw' })).toBeInTheDocument();
   });
 
   it('deletes the files ticked at once, leaving out one a room plays', async () => {
@@ -331,13 +335,13 @@ describe('AdminMediaPage', () => {
     ]);
     renderPage();
     await screen.findByText('anthem.mp3');
-    fireEvent.click(screen.getByLabelText('Tout sélectionner'));
-    expect(screen.getByText('2 sélectionnés')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Supprimer' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Supprimer 1 fichier ?' });
+    fireEvent.click(screen.getByLabelText('Select all'));
+    expect(screen.getByText('2 selected')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Delete 1 file?' });
     expect(await within(dialog).findByText(/anthem\.mp3/)).toBeInTheDocument();
-    expect(within(dialog).getByText('« Discover Taiwan » (Billy)')).toBeInTheDocument();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Supprimer' }));
+    expect(within(dialog).getByText('“Discover Taiwan” (Billy)')).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
     await waitFor(() =>
       expect(
         fetchMock.mock.calls.some(
@@ -370,12 +374,12 @@ describe('AdminMediaPage', () => {
     renderPage();
     await screen.findByText(/1920 × 1080/);
     fireEvent.click(screen.getByRole('button', { name: 'Global', pressed: false }));
-    const zone = (await screen.findByText(/Déposez ici des images/)).parentElement!;
-    expect(screen.getByLabelText('Choisir des fichiers')).toHaveAttribute('multiple');
+    const zone = (await screen.findByText(/Drop images/)).parentElement!;
+    expect(screen.getByLabelText('Choose files')).toHaveAttribute('multiple');
     const notes = new File(['x'], 'notes.txt', { type: 'text/plain' });
     fireEvent.drop(zone, { dataTransfer: { files: [notes] } });
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'notes.txt — Ni une image, ni une vidéo, ni un fichier audio.',
+      'notes.txt — Not an image, a video or an audio file.',
     );
   });
 
@@ -383,8 +387,8 @@ describe('AdminMediaPage', () => {
     mockApi([me(['admin']), overview, files]);
     renderPage();
     expect(await screen.findByText('night-market.webp')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Grille' }));
-    expect(screen.getByRole('button', { name: 'Grille' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Grid' }));
+    expect(screen.getByRole('button', { name: 'Grid' })).toHaveAttribute('aria-pressed', 'true');
     expect(document.querySelector('ul.grid')).not.toBeNull();
   });
 
@@ -430,14 +434,14 @@ describe('AdminMediaPage', () => {
     expect(panel).toHaveTextContent('Billy, Alice');
     expect(panel.querySelector('img')).toHaveAttribute('src', '/api/v1/media/m1');
     // Where it is used, before any deletion is asked for.
-    expect(await within(panel).findByText('« Discover Taiwan » (Billy)')).toBeInTheDocument();
+    expect(await within(panel).findByText('“Discover Taiwan” (Billy)')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /^jingle\.m4a/ }));
     const shown = await screen.findByRole('complementary', { name: 'jingle.m4a' });
     expect(shown).toHaveTextContent('1:23');
     // The sound plays over its waveform.
     expect(shown.querySelector('audio')).toHaveAttribute('src', '/api/v1/media/m2');
-    expect(await within(shown).findByText('Rien ne l’utilise.')).toBeInTheDocument();
+    expect(await within(shown).findByText('Nothing uses it.')).toBeInTheDocument();
   });
 
   it('says so when the media cannot be read, instead of loading forever (audit E5)', async () => {
@@ -447,6 +451,6 @@ describe('AdminMediaPage', () => {
       { ...files, status: 500, body: {} },
     ]);
     renderPage();
-    await waitFor(() => expect(screen.getAllByText('Une erreur est survenue.')).toHaveLength(2));
+    await waitFor(() => expect(screen.getAllByText('An error occurred.')).toHaveLength(2));
   });
 });

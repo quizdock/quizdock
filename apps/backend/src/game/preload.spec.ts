@@ -6,7 +6,6 @@ import {
   preloadFor,
   slideMediaForDevice,
   snapshotHasMedia,
-  stepAfterSlide,
 } from './preload';
 import type { SnapshotSlide } from './game.types';
 
@@ -71,6 +70,8 @@ describe('preloadFor', () => {
           },
         ],
       },
+      { beforeQuestionIndex: 0, background: { url: '/bg-2' }, blocks: [] },
+      { beforeQuestionIndex: 1, background: { url: '/bg-elsewhere' }, blocks: [] },
     ],
   } as unknown as QuizSnapshot;
 
@@ -89,20 +90,18 @@ describe('preloadFor', () => {
       questionIndex: 0,
       slideIndex: 0,
       media: { visual: null, audio: null },
-      images: ['/bg', '/slide-img'],
+      images: ['/bg', '/slide-img', '/bg-2'],
     });
+    // From the second one: not those already shown.
+    expect(
+      preloadFor(snapshot, { questionIndex: 0, slideIndex: 1 }, 'projection_remote', 'room')
+        ?.images,
+    ).toEqual(['/bg-2']);
   });
 
   it('has nothing to say when there is nothing to fetch', () => {
     expect(preloadFor(snapshot, { questionIndex: 1 }, 'projection_remote', 'room')).toBeNull();
     expect(preloadFor(snapshot, { questionIndex: 2 }, 'projection_remote', 'screen')).toBeNull();
-  });
-
-  it('walks the steps: the slides before a question, then the question', () => {
-    expect(firstStepOf(snapshot, 0)).toEqual({ questionIndex: 0, slideIndex: 0 });
-    expect(stepAfterSlide(snapshot, 0)).toEqual({ questionIndex: 0 });
-    expect(firstStepOf(snapshot, 1)).toEqual({ questionIndex: 1 });
-    expect(firstStepOf(snapshot, 2)).toBeNull();
   });
 
   it('tells whether the quiz has anything to fetch at all', () => {
@@ -170,20 +169,17 @@ describe('slideMediaForDevice (#125)', () => {
   });
 });
 
-describe('the step after a slide', () => {
+describe('the first step of a question', () => {
   /** Two slides before the first question (s0, s1), one closing the quiz (s2). */
   const quiz = {
     questions: [{}, {}],
     slides: [{ beforeQuestionIndex: 0 }, { beforeQuestionIndex: 0 }, { beforeQuestionIndex: 2 }],
   } as unknown as QuizSnapshot;
 
-  it('the next slide before the same question, else that question; nothing closes the quiz', () => {
+  it('the first slide before it, else itself; the closing slide past the last; null after', () => {
     expect(firstStepOf(quiz, 0)).toEqual({ questionIndex: 0, slideIndex: 0 });
-    expect(stepAfterSlide(quiz, 0)).toEqual({ questionIndex: 0, slideIndex: 1 });
-    expect(stepAfterSlide(quiz, 1)).toEqual({ questionIndex: 0 });
+    expect(firstStepOf(quiz, 1)).toEqual({ questionIndex: 1 });
     expect(firstStepOf(quiz, 2)).toEqual({ questionIndex: 2, slideIndex: 2 });
-    expect(stepAfterSlide(quiz, 2)).toBeNull();
-    expect(stepAfterSlide(quiz, 3)).toBeNull();
-    expect(stepAfterSlide(quiz, -1)).toBeNull();
+    expect(firstStepOf(quiz, 3)).toBeNull();
   });
 });

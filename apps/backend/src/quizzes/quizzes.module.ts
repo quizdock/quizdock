@@ -7,6 +7,7 @@ import { QuizPortableService } from './portable/quiz-portable.service';
 import { QuizPublicationService } from './portable/quiz-publication.service';
 import { QuizQtiExportService } from './portable/quiz-qti-export.service';
 import { QuizzesService } from './quizzes.service';
+import { HomeSamplesService } from './samples/home-samples.service';
 import { SampleQuizzesService } from './samples/sample-quizzes.service';
 
 import { QuizValidationController } from './quiz-validation.controller';
@@ -17,6 +18,7 @@ import { QuizValidationController } from './quiz-validation.controller';
   providers: [
     QuizzesService,
     SampleQuizzesService,
+    HomeSamplesService,
     QuizPortableService,
     QuizPublicationService,
     QuizQtiExportService,

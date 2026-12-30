@@ -7,9 +7,13 @@ import {
   questionFiftySchema,
   questionHintSchema,
   MEDIA_TAIL_DEFAULT_S,
+  audienceOf,
   capabilitiesOf,
+  difficultyOf,
   fieldsOf,
   ownFieldsOf,
+  readLanguage,
+  SLUG_MAX_LENGTH,
 } from '@quiz-dock/contracts';
 import { ZodError } from 'zod';
 import {
@@ -77,6 +81,21 @@ export function slugify(text: string): string {
     .replace(/^-+|-+$/g, '')
     .slice(0, 60)
     .replace(/-+$/, '');
+}
+
+/**
+ * A name none of the others has: the same one would replace theirs in the collection. A number is
+ * added to it, cut so that the whole stays a name a store takes.
+ */
+export function freeSlug(wanted: string, taken: ReadonlySet<string>): string {
+  const numbered = (n: number) => {
+    const end = `-${n}`;
+    return wanted.slice(0, SLUG_MAX_LENGTH - end.length).replace(/-+$/, '') + end;
+  };
+  if (!taken.has(wanted)) return wanted;
+  let n = 2;
+  while (taken.has(numbered(n))) n++;
+  return numbered(n);
 }
 
 /** The slug a quiz travels under: its own, or one derived from the title. */
@@ -427,6 +446,9 @@ export function quizOut(quiz: Quiz, pathFor: PathFor) {
     description: quiz.description ? mdOut(quiz.description, pathFor) : null,
     language: quiz.language,
     domain: quiz.domain,
+    // Only when set: absent as before, so an older copy is still known as untouched.
+    ...(quiz.audience ? { audience: quiz.audience } : {}),
+    ...(quiz.difficulty ? { difficulty: quiz.difficulty } : {}),
     tags: quiz.tags,
     license: quiz.license,
     feedbackEnabled: quiz.feedbackEnabled,
@@ -477,6 +499,8 @@ export interface ImportedQuiz {
   namespace: string | null;
   revision: number;
   domain: string | null;
+  audience: string | null;
+  difficulty: string | null;
   tags: string[];
   license: string | null;
   questions: QuestionContent[];
@@ -744,7 +768,7 @@ export function fromBundle(
   return {
     title: quiz.title,
     description: quiz.description ? mdIn(quiz.description, idFor) : null,
-    language: quiz.language ?? instanceLanguage(),
+    language: quiz.language ? readLanguage(quiz.language) : instanceLanguage(),
     feedbackEnabled: quiz.feedbackEnabled ?? true,
     mediaTailS: quiz.mediaTailS ?? MEDIA_TAIL_DEFAULT_S,
     coverMediaId: quiz.cover ? idFor(quiz.cover) : null,
@@ -752,6 +776,8 @@ export function fromBundle(
     namespace: quiz.namespace ?? null,
     revision: quiz.revision ?? 0,
     domain: quiz.domain ?? null,
+    audience: audienceOf(quiz.audience),
+    difficulty: difficultyOf(quiz.difficulty),
     tags: quiz.tags ?? [],
     license: quiz.license ?? null,
     questions,

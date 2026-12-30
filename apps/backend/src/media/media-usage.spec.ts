@@ -50,6 +50,16 @@ describe('Where a media is used (integration)', () => {
   const redis = { scanKeys: jest.fn(async () => [] as string[]) } as unknown as RedisService;
   const janitor = { last: jest.fn(async () => null), run: jest.fn(async () => null) };
   const image = (id: string) => `![](${mediaUrl(id)})`;
+  const upload = async (name: string) => {
+    const buffer = Buffer.concat([PNG_1X1, Buffer.from(`${name}-${Date.now()}-${Math.random()}`)]);
+    const { mediaId } = await media.upload(ownerId, {
+      buffer,
+      mimetype: 'image/png',
+      size: buffer.length,
+      originalname: `${name}.png`,
+    });
+    return mediaId;
+  };
   const placeOf = (id: string) => (Object.keys(ids) as Place[]).find((p) => ids[p] === id);
 
   beforeAll(async () => {
@@ -74,18 +84,8 @@ describe('Where a media is used (integration)', () => {
     ).id;
 
     for (const place of [...IN_QUIZ, 'archive', 'unused'] as Place[]) {
-      const buffer = Buffer.concat([
-        PNG_1X1,
-        Buffer.from(`${place}-${Date.now()}-${Math.random()}`),
-      ]);
-      const { mediaId } = await media.upload(ownerId, {
-        buffer,
-        mimetype: 'image/png',
-        size: buffer.length,
-        originalname: `${place}.png`,
-      });
-      await media.setCredit(ownerId, mediaId, `credit ${place}`);
-      ids[place] = mediaId;
+      ids[place] = await upload(place);
+      await media.setCredit(ownerId, ids[place], `credit ${place}`);
     }
     quizId = (
       await prisma.quiz.create({
@@ -196,8 +196,11 @@ describe('Where a media is used (integration)', () => {
     for (const place of [...IN_QUIZ, 'archive'] as const) {
       await expect(media.remove(ownerId, ids[place])).rejects.toThrow(ConflictException);
     }
-    await media.releaseUnused(Object.values(ids));
+    // One of its own to let go: the other tests count the unused one.
+    const spare = await upload('spare');
+    const { unused, ...held } = ids;
+    await media.releaseUnused([...Object.values(held), spare]);
     const left = await prisma.mediaAsset.findMany({ where: { ownerId }, select: { id: true } });
-    expect(left.map((m) => placeOf(m.id)).sort()).toEqual([...IN_QUIZ, 'archive'].sort());
+    expect(left.map((m) => m.id).sort()).toEqual([...Object.values(held), unused].sort());
   });
 });

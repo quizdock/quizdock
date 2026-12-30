@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { UI_LANGUAGES } from '../languages';
 
 /**
  * The settings registry (administration spec §1, §3.1): every environment
@@ -94,6 +95,9 @@ export interface SettingPreset<T> {
   requires?: { key: 'AUTH_MODE'; value: string };
 }
 
+/** The QuizDock project's own account in the community store: its quizzes' ids start with it. */
+export const OFFICIAL_AUTHOR = 'github.com/quizdock';
+
 /** The community store QuizDock runs: what the administration turns on in one switch. */
 export const OFFICIAL_STORE_URL =
   'https://raw.githubusercontent.com/quizdock/quizdock-store/main/registry.json';
@@ -180,25 +184,6 @@ const isUrl = (value: string, schemes = ['http', 'https']) =>
 const isOrigin = (value: string) => /^https?:\/\/[^\s/?#]+\/?$/i.test(value);
 
 // ── Shared values ───────────────────────────────────────────────────────────
-
-/** The languages the interface speaks (`APP_LANG`). */
-export const UI_LANGUAGES = [
-  'en',
-  'fr',
-  'es',
-  'zh',
-  'zh-TW',
-  'tr',
-  'de',
-  'hi',
-  'it',
-  'ja',
-  'pl',
-  'ru',
-  'pt-PT',
-  'pt-BR',
-  'cs',
-] as const;
 
 export type MediaLibraryKind = 'image' | 'video' | 'audio';
 export const MEDIA_LIBRARY_KINDS: MediaLibraryKind[] = ['image', 'video', 'audio'];
@@ -416,6 +401,18 @@ export const SETTINGS = {
     applies: 'live',
     overridable: true,
   }),
+  SOLO_SAMPLES: define({
+    key: 'SOLO_SAMPLES',
+    description:
+      'Whether the sample quizzes shipped with QuizDock are among the quizzes to play alone on the home page, while `SOLO_LISTING=listed`: `listed`, the default of a new installation. An installation that was there before this setting starts with `unlisted`, set in the administration. They belong to no host, follow each release, and are never in *My quizzes*.',
+    category: 'access',
+    criticality: 'C3',
+    schema: oneOf(['unlisted', 'listed'] as const, (raw) => raw.trim().toLowerCase()),
+    accepts: '`unlisted` · `listed`',
+    default: 'listed' as 'unlisted' | 'listed',
+    applies: 'live',
+    overridable: true,
+  }),
   OIDC_ISSUER: define({
     key: 'OIDC_ISSUER',
     description:
@@ -484,7 +481,8 @@ export const SETTINGS = {
   }),
   OIDC_AUDIENCE: define({
     key: 'OIDC_AUDIENCE',
-    description: 'Expected `aud`. Left unset = audience check skipped.',
+    description:
+      'Expected `aud` of a Bearer token. Unset: the token must be for `OIDC_CLIENT_ID` (`aud`, `azp` or `client_id`).',
     category: 'access',
     criticality: 'C1',
     schema: text(),
@@ -627,12 +625,17 @@ export const SETTINGS = {
   QUIZ_STORE_HOSTS: define({
     key: 'QUIZ_STORE_HOSTS',
     description:
-      'Additional exact host names allowed for source indexes, artifacts and redirects. Registry hosts are allowed automatically. Empty: the registry hosts only.',
+      'Additional exact host names allowed for source indexes, artifacts, redirects and the likes counter of a store. Registry hosts are allowed automatically. Empty: the registry hosts only.',
     category: 'network',
     criticality: 'C2',
     schema: list((h) => h.toLowerCase()),
     accepts: 'comma-separated host names',
-    default: ['github.com', 'release-assets.githubusercontent.com'],
+    default: [
+      'github.com',
+      'release-assets.githubusercontent.com',
+      // The likes counter of the public store (SPECIFICATIONS-STORE-LIKES).
+      'quizdock-store-likes.fchaussin.workers.dev',
+    ],
     allowEmpty: true,
     applies: 'live',
     overridable: true,
@@ -845,7 +848,7 @@ export const SETTINGS = {
   PUBLICATION_MAX_MB: define({
     key: 'PUBLICATION_MAX_MB',
     description:
-      "Largest bundle the editor's *Export for publication* allows, in MB: the limit of the community store, kept under GitHub's 25 MB web-upload limit. An organisation running its own store may set another.",
+      "Largest bundle the *Publish* window accepts for the community store, in MB: that store's limit, kept under GitHub's 25 MB web-upload limit. An organisation running its own store may set another.",
     category: 'limits',
     criticality: 'C3',
     schema: number({ positive: true }),

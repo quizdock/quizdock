@@ -5,15 +5,14 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma, type Quiz, QuizStatus, SessionStatus } from '@prisma/client';
-import { SETTINGS, capabilitiesOf } from '@quiz-dock/contracts';
+import { QUIZ_TAGS_TO_GIVE, SETTINGS, baseLanguage, capabilitiesOf } from '@quiz-dock/contracts';
 import { isManager, type RoleSet } from '../auth/roles';
 import { livePinOf } from '../game/game.keys';
 import { type ArchivedQuestion, readArchivedSnapshot } from '../game/snapshot-version';
 import { MediaService } from '../media/media.service';
 import { assertAssets, expectImage } from '../media/assert-assets';
 import { PrismaService } from '../prisma/prisma.service';
-import { questionMediaHeld, storedQuestionIssues } from '../questions/question-data';
-import { slideIssues } from '../slides/dto/slide-content.schema';
+import { questionMediaHeld } from '../questions/question-data';
 import { toQuestionOutput } from '../questions/questions.service';
 import { toSlideOutput } from '../slides/slides.service';
 import { loadStepRows, quizSteps } from '../steps/step-rows';
@@ -27,7 +26,8 @@ import type { TransitionQuizDto } from './dto/transition-quiz.dto';
 import type { UpdateQuizDto } from './dto/update-quiz.dto';
 import { roomStandings } from './room-standings';
 import { instanceLanguage } from '../common/instance-language';
-import { readableBy, requireQuiz } from './quiz-access';
+import { OF_A_HOST, readableBy, requireQuiz } from './quiz-access';
+import { incompleteSteps } from './quiz-complete';
 import { DURATION_STEP_SELECT, quizDurationS, timingsOf } from './quiz-duration';
 import { settings } from '../admin/settings/settings.service';
 
@@ -62,7 +62,10 @@ export class QuizzesService {
   > {
     const manager = isManager(user.roles);
     const rows = await this.prisma.quiz.findMany({
-      where: manager ? {} : readableBy(user.id),
+      // Another host's draft waits for its owner to say it is ready; its link still opens it.
+      where: manager
+        ? OF_A_HOST
+        : { OR: [{ ownerId: user.id }, { shared: true, status: QuizStatus.ready }] },
       orderBy: { createdAt: 'desc' },
       include: {
         owner: { select: { displayName: true } },
@@ -461,6 +464,12 @@ export class QuizzesService {
 
   async update(ownerId: string, id: string, dto: UpdateQuizDto): Promise<Quiz> {
     const current = await this.findOwnedOrThrow(ownerId, id);
+    const given = dto.tags?.filter((tag) => !current.tags.includes(tag)) ?? [];
+    if (given.length > 0 && dto.tags!.length > QUIZ_TAGS_TO_GIVE)
+      throw new BadRequestException({
+        code: 'quiz.too_many_tags',
+        params: { max: QUIZ_TAGS_TO_GIVE },
+      });
     await assertAssets(this.prisma, ownerId, expectImage(dto.coverMediaId), [current.coverMediaId]);
     const quiz = await this.prisma.quiz.update({
       where: { id },
@@ -473,6 +482,9 @@ export class QuizzesService {
         mediaTailS: dto.mediaTailS,
         ...(dto.theme !== undefined ? await this.themeColumns(dto.theme) : {}),
         license: dto.license,
+        domain: dto.domain,
+        audience: dto.audience,
+        difficulty: dto.difficulty,
         tags: dto.tags,
         shared: dto.shared,
         soloListed: dto.soloListed,
@@ -532,7 +544,7 @@ export class QuizzesService {
     }
     // Every question complete (UI system §1.5, level 3): the editor lists what is missing.
     if (target === QuizStatus.ready) {
-      const incomplete = await this.incompleteQuestions(id);
+      const incomplete = await incompleteSteps(this.prisma, id);
       if (incomplete > 0) {
         throw new BadRequestException({ code: 'quiz.incomplete', params: { count: incomplete } });
       }
@@ -549,15 +561,6 @@ export class QuizzesService {
               : undefined,
       },
     });
-  }
-
-  /** How many of the quiz's steps (questions and slides) miss something to be played. */
-  private async incompleteQuestions(quizId: string): Promise<number> {
-    const { questions, slides } = await quizSteps(this.prisma, quizId);
-    return (
-      questions.filter((q) => storedQuestionIssues(q).length > 0).length +
-      slides.filter((s) => slideIssues({ ...s, blocks: s.blocks as unknown[] }).length > 0).length
-    );
   }
 
   /** Récupère un quiz en garantissant l'appartenance au animateur (sinon 404). */
@@ -648,9 +651,8 @@ function toSessionSummary(
 
 /** A copy's title mark, in the quiz's language (the interface's; English otherwise). */
 function copySuffix(language: string): string {
-  const base = language.split('-')[0];
-  if (language === 'zh-TW' || base === 'zh') return '（副本）';
   const marks: Record<string, string> = {
+    zh: '（副本）',
     fr: '(copie)',
     es: '(copia)',
     tr: '(kopya)',
@@ -661,7 +663,7 @@ function copySuffix(language: string): string {
     pl: '(kopia)',
     ru: '(копия)',
   };
-  return marks[base] ?? '(copy)';
+  return marks[baseLanguage(language)] ?? '(copy)';
 }
 
 type QuestionStatRow = {

@@ -69,10 +69,10 @@ describe('PlayerPage (intégration socket réel)', () => {
   it('join → suit l’état → répond, le tout sur un seul et même socket', async () => {
     renderApp('/join/771122');
 
-    fireEvent.change(await screen.findByPlaceholderText('Votre pseudo'), {
+    fireEvent.change(await screen.findByPlaceholderText('Your nickname'), {
       target: { value: 'Alice' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /Rejoindre le salon/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Join the lobby/ }));
 
     await waitFor(() =>
       expect(
@@ -104,15 +104,15 @@ describe('PlayerPage (intégration socket réel)', () => {
     // join ET submit sur le même socket (sinon le serveur rejette le submit).
     expect(sock.emitted.some((e) => e.event === 'player:join')).toBe(true);
     expect(sock.emitted.some((e) => e.event === 'player:submit')).toBe(true);
-    expect(await screen.findByText(/Réponse enregistrée/)).toBeInTheDocument();
+    expect(await screen.findByText(/Answer saved/)).toBeInTheDocument();
   });
 
   it('an answer given while the connection is down goes once the player is back', async () => {
     renderApp('/join/771122');
-    fireEvent.change(await screen.findByPlaceholderText('Votre pseudo'), {
+    fireEvent.change(await screen.findByPlaceholderText('Your nickname'), {
       target: { value: 'Alice' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /Rejoindre le salon/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Join the lobby/ }));
     await waitFor(() => expect(sockets).toHaveLength(1));
     const sock = sockets[0] as FakeSocket;
     await waitFor(() => expect(sock.emitted.some((e) => e.event === 'player:join')).toBe(true));
@@ -132,7 +132,7 @@ describe('PlayerPage (intégration socket réel)', () => {
 
     sock.handlers.get('disconnect')?.('transport close');
     fireEvent.click(await screen.findByRole('button', { name: /Paris/ }));
-    expect(await screen.findByText(/votre réponse partira dès son retour/)).toBeInTheDocument();
+    expect(await screen.findByText(/your answer goes as soon as it is back/)).toBeInTheDocument();
     expect(sock.emitted.some((e) => e.event === 'player:submit')).toBe(false);
 
     // Back: the player rejoins the room first, then the answer goes.
@@ -143,6 +143,6 @@ describe('PlayerPage (intégration socket réel)', () => {
         'player:submit',
       ]),
     );
-    expect(await screen.findByText(/Réponse enregistrée/)).toBeInTheDocument();
+    expect(await screen.findByText(/Answer saved/)).toBeInTheDocument();
   });
 });

@@ -1,4 +1,9 @@
-import { MEDIA_POSITIONS } from '@quiz-dock/contracts';
+import {
+  MEDIA_POSITIONS,
+  QUIZ_AUDIENCES,
+  QUIZ_DIFFICULTIES,
+  QUIZ_DOMAINS,
+} from '@quiz-dock/contracts';
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 
@@ -20,14 +25,28 @@ export const servedSlideSchema = z.object({
   position: z.enum(MEDIA_POSITIONS),
 });
 
+/** What a store sorts a quiz by. */
+export const storeDetailsSchema = z.object({
+  /** A code of `QUIZ_DOMAINS` (`other` for one not in the list), whom it is for, how hard; null = not said. */
+  domain: z.enum(QUIZ_DOMAINS).nullable(),
+  audience: z.enum(QUIZ_AUDIENCES).nullable(),
+  difficulty: z.enum(QUIZ_DIFFICULTIES).nullable(),
+});
+
 /** One template in the catalogue (#39) — what browsing shows without opening a bundle. */
 export const storeEntrySchema = z.object({
   /** ULID of the template: names the entry and its folder, stable across a re-share. */
   id: z.string(),
+  /**
+   * The quiz's id in the community store (`github.com/quizdock/discover-japan`), for one shipped with
+   * the application: the same quiz as the one published there. Null for a host's.
+   */
+  canonicalId: z.string().nullable(),
   title: z.string(),
   description: z.string().nullable(),
   language: z.string(),
   tags: z.array(z.string()),
+  ...storeDetailsSchema.shape,
   questionCount: z.number().int(),
   license: z.string().nullable(),
   author: z.object({ name: z.string(), subject: z.string() }),
@@ -49,3 +68,40 @@ export const storeEntrySchema = z.object({
 });
 
 export class StoreEntryDto extends createZodDto(storeEntrySchema) {}
+
+const installedQuizSchema = z.object({
+  /** The store's quiz: its id in the community store, shipped or not, or `local:<id>`. */
+  source: z.string(),
+  /** The caller's quiz: the last copy they installed of it, or the one they published. */
+  quizId: z.string(),
+  /** Whether it is the very quiz they published. */
+  own: z.boolean(),
+  /**
+   * The version it was installed at, to compare with the one the store holds: a community quiz's
+   * `version` (a SHA-256), a local or shipped one's `revision`. Null when not known, or for one's
+   * own quiz.
+   */
+  version: z.string().nullable(),
+  /** That version's number, when it is known: an older one is no update. */
+  revision: z.number().int().nullable(),
+});
+export type InstalledQuiz = z.infer<typeof installedQuizSchema>;
+export class InstalledQuizDto extends createZodDto(installedQuizSchema) {}
+
+/** `POST /store/:id/take`. */
+export class TakeTemplateQueryDto extends createZodDto(
+  z.object({
+    /** A new copy beside the one already installed. */
+    another: z.enum(['true']).optional(),
+  }),
+) {}
+
+/** `GET /store/of/:quizId`: where one's own quiz stands in the local store. */
+export class StorePlaceDto extends createZodDto(
+  z.object({
+    /** Its entry; null = not published there. */
+    entryId: z.string().nullable(),
+    /** Whether the quiz changed since. */
+    changed: z.boolean(),
+  }),
+) {}

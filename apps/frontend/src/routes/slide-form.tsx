@@ -65,7 +65,7 @@ import {
   complete,
   holdsMedia,
 } from './slide-blocks';
-import { PLACE_LAYOUT, type SlideLayoutId, applyLayout, blocksEmpty } from './slide-layouts';
+import { PLACE_LAYOUT, type SlideLayoutId, blocksEmpty, placeMedia } from './slide-layouts';
 import { SlideLayoutsButton } from './slide-layouts-modal';
 import { layoutHoldsMedia, placeAfter, zonesToSave } from './slide-zones';
 import { SlideZonesEditor } from './slide-zones-editor';
@@ -139,7 +139,7 @@ function arrangedAs(
 
 /** How long a removed block can be taken back. */
 const UNDO_MS = 10_000;
-/** The server's refusal of an empty slide saved in a published quiz. */
+/** The server's refusal of an empty slide saved in a ready quiz. */
 const INCOMPLETE_IN_READY = 'slide.incomplete_in_ready_quiz';
 
 /**
@@ -162,7 +162,7 @@ export function SlideForm({
 }: {
   quizId: string;
   slide?: QuizDetailDtoSlidesItem;
-  /** A published quiz only takes slides that show something: else back to draft, or keep editing. */
+  /** A ready quiz only takes slides that show something: else back to draft, or keep editing. */
   quizStatus?: string;
   onMoveToDraft?: () => Promise<void>;
   /** The quiz's fields its variables read in the preview; the room's stay as written. */
@@ -357,7 +357,7 @@ export function SlideForm({
     const place = PLACES.find((p) => PLACE_LAYOUT[p] === id);
     if (place) {
       // A slide written with blocks moves its media block; one with a layout sets the position.
-      if (!values.layout) patch(applyLayout(id, values.blocks, NO_TEXTS));
+      if (!values.layout) patch(placeMedia(PLACE_LAYOUT[place], values.blocks));
       else if (place !== values.mediaPosition) laidOut({ mediaPosition: place });
       return;
     }
@@ -529,7 +529,7 @@ export function SlideForm({
                   patch(
                     values.layout
                       ? { mediaPosition: place }
-                      : applyLayout(PLACE_LAYOUT[place], values.blocks, NO_TEXTS),
+                      : placeMedia(PLACE_LAYOUT[place], values.blocks),
                   )
                 }
                 places={
@@ -562,7 +562,7 @@ export function SlideForm({
       askDraft={{
         open: askDraft,
         title: t('slideForm.moveToDraft.title'),
-        description: t('slideForm.moveToDraft.description'),
+        description: t('slideForm.moveToDraft.why'),
         confirmLabel: t('questionForm.moveToDraft.confirmLabel'),
         cancelLabel: t('questionForm.moveToDraft.cancelLabel'),
         onCancel: () => setAskDraft(false),
@@ -674,8 +674,6 @@ export function SlideForm({
 /** The media's places, and those out of the content. */
 const PLACES = ['top', 'bottom', 'left', 'right', 'behind', 'alone'] as const;
 const OUT_OF_CONTENT: MediaPosition[] = ['behind', 'alone'];
-/** Placing the media writes no text. */
-const NO_TEXTS = { welcomeTitle: '', welcomeText: '' };
 
 /**
  * Where the media sits now: its position, or in the content by its block — above when

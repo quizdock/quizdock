@@ -3,8 +3,8 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { QuizDetailDtoQuestionsItem } from '../api/generated/model';
 import { AnswerRules } from '../game/live-components';
-import fr from '../i18n/locales/fr/editor.json';
-import live from '../i18n/locales/fr/live.json';
+import en from '../i18n/locales/en/editor.json';
+import live from '../i18n/locales/en/live.json';
 import { QuestionPreview } from './quiz-stage-preview';
 import { QuestionProperties } from './step-properties';
 import { stepView } from './step-view';
@@ -85,8 +85,8 @@ describe('a question’s properties, by what its type offers', () => {
   it('a choice dims its wrong answers and says the right one', () => {
     const { container } = render(<QuestionProperties question={question()} />);
     expect(marks(container)).toEqual([false, true, true]);
-    expect(screen.getAllByText(fr.questionForm.correct)).toHaveLength(1);
-    expect(labels(container)).toContain(fr.questionForm.pointsLabel);
+    expect(screen.getAllByText(en.questionForm.correct)).toHaveLength(1);
+    expect(labels(container)).toContain(en.questionForm.pointsLabel);
   });
 
   it('a poll dims none, and has no points to say', () => {
@@ -97,8 +97,8 @@ describe('a question’s properties, by what its type offers', () => {
     });
     const { container } = render(<QuestionProperties question={poll} />);
     expect(marks(container)).toEqual([false, false, false]);
-    expect(labels(container)).not.toContain(fr.questionForm.pointsLabel);
-    expect(labels(container)).toContain(fr.questionForm.optionsLegend);
+    expect(labels(container)).not.toContain(en.questionForm.pointsLabel);
+    expect(labels(container)).toContain(en.questionForm.optionsLegend);
   });
 
   it('an order lists its options in the right order, each with its rank, none dimmed', () => {
@@ -106,14 +106,14 @@ describe('a question’s properties, by what its type offers', () => {
     const rows = [...container.querySelectorAll('li')].map((li) => li.textContent);
     expect(rows).toEqual(['1.Beta', '2.Gamma', '3.Alpha']);
     expect(marks(container)).toEqual([false, false, false]);
-    expect(screen.getByText(fr.readOnly.props.orderShown)).toBeInTheDocument();
+    expect(screen.getByText(en.readOnly.props.orderShown)).toBeInTheDocument();
   });
 
   it('a choice lists its options as written, with no rank and no word on their order', () => {
     const { container } = render(<QuestionProperties question={question()} />);
     const rows = [...container.querySelectorAll('li')].map((li) => li.textContent);
-    expect(rows).toEqual([`Alpha${fr.questionForm.correct}`, 'Beta', 'Gamma']);
-    expect(screen.queryByText(fr.readOnly.props.orderShown)).toBeNull();
+    expect(rows).toEqual([`Alpha${en.questionForm.correct}`, 'Beta', 'Gamma']);
+    expect(screen.queryByText(en.readOnly.props.orderShown)).toBeNull();
   });
 
   it('a typed text says its accepted answers, a number its value, a choice neither', () => {
@@ -126,9 +126,9 @@ describe('a question’s properties, by what its type offers', () => {
         })}
       />,
     );
-    expect(labels(text.container)).toContain(fr.questionForm.acceptedAnswersLegend);
-    expect(labels(text.container)).not.toContain(fr.questionForm.numericValueLabel);
-    expect(labels(text.container)).not.toContain(fr.questionForm.optionsLegend);
+    expect(labels(text.container)).toContain(en.questionForm.acceptedAnswersLegend);
+    expect(labels(text.container)).not.toContain(en.questionForm.numericValueLabel);
+    expect(labels(text.container)).not.toContain(en.questionForm.optionsLegend);
     expect(screen.getByText('Paris · Paname')).toBeInTheDocument();
     text.unmount();
     const number = render(
@@ -136,12 +136,12 @@ describe('a question’s properties, by what its type offers', () => {
         question={question({ type: 'numeric', options: [], numericValue: '42' })}
       />,
     );
-    expect(labels(number.container)).toContain(fr.questionForm.numericValueLabel);
-    expect(labels(number.container)).not.toContain(fr.questionForm.acceptedAnswersLegend);
+    expect(labels(number.container)).toContain(en.questionForm.numericValueLabel);
+    expect(labels(number.container)).not.toContain(en.questionForm.acceptedAnswersLegend);
     number.unmount();
     const choice = render(<QuestionProperties question={question()} />);
-    expect(labels(choice.container)).not.toContain(fr.questionForm.acceptedAnswersLegend);
-    expect(labels(choice.container)).not.toContain(fr.questionForm.numericValueLabel);
+    expect(labels(choice.container)).not.toContain(en.questionForm.acceptedAnswersLegend);
+    expect(labels(choice.container)).not.toContain(en.questionForm.numericValueLabel);
   });
 });
 
@@ -151,7 +151,7 @@ describe('a question on the stage’s preview, by what its type offers', () => {
   it('a choice dims its wrong answers and marks the right one', () => {
     const { container } = render(<QuestionPreview question={question()} />);
     expect(dimmed(tiles(container))).toEqual([false, true, true]);
-    expect(screen.getAllByLabelText(fr.preview.correctAnswer)).toHaveLength(1);
+    expect(screen.getAllByLabelText(en.preview.correctAnswer)).toHaveLength(1);
     expect(container.textContent).not.toContain('#1');
   });
 
@@ -172,6 +172,8 @@ describe('a question on the stage’s preview, by what its type offers', () => {
       'Picture 0',
       'Picture 1',
     ]);
+    const marks = [...container.querySelectorAll('[data-correct]')];
+    expect(marks.map((el) => el.getAttribute('data-correct'))).toEqual(['true', 'false']);
     // Pictures, not the tiles of a text choice: no text kept from before shows.
     expect(container.textContent).not.toContain('kept from before');
   });
@@ -187,7 +189,7 @@ describe('a question on the stage’s preview, by what its type offers', () => {
         })}
       />,
     );
-    expect(number.container.textContent).toContain('Cible : 42 (± 2)');
+    expect(number.container.textContent).toContain('Target: 42 (± 2)');
     number.unmount();
     const text = render(
       <QuestionPreview
@@ -199,7 +201,7 @@ describe('a question on the stage’s preview, by what its type offers', () => {
         })}
       />,
     );
-    expect(text.container.textContent).not.toContain('Cible');
+    expect(text.container.textContent).not.toContain('Target');
     expect(text.container.textContent).toContain('Paris');
   });
 });

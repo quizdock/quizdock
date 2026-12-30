@@ -1,5 +1,6 @@
 import {
   isQuizLicense,
+  storeDetailsMissing,
   isSlideArrangement,
   LANGUAGE_RE,
   questionIssues,
@@ -31,24 +32,8 @@ describe('the shipped samples', () => {
   const samples = loadSamples();
 
   it('all in English', () => {
-    expect(samples.map((s) => [s.key, s.manifest.quiz.language])).toEqual([
-      ['discover-brazil', 'en'],
-      ['discover-china', 'en'],
-      ['discover-czechia', 'en'],
-      ['discover-estonia', 'en'],
-      ['discover-france', 'en'],
-      ['discover-germany', 'en'],
-      ['discover-india', 'en'],
-      ['discover-italy', 'en'],
-      ['discover-japan', 'en'],
-      ['discover-poland', 'en'],
-      ['discover-portugal', 'en'],
-      ['discover-russia', 'en'],
-      ['discover-spain', 'en'],
-      ['discover-taiwan', 'en'],
-      ['discover-turkiye', 'en'],
-      ['discover-united-kingdom', 'en'],
-    ]);
+    expect(samples).not.toHaveLength(0);
+    expect(samples.filter((s) => s.manifest.quiz.language !== 'en').map((s) => s.key)).toEqual([]);
   });
 
   it('each has a cover, the picture its first slide opens on', () => {
@@ -63,17 +48,25 @@ describe('the shipped samples', () => {
     const parsed = parseBundle(sample.manifest);
     const read = parsed.success ? parsed.data : undefined;
 
-    it('passes the checks of Export for publication, so a store takes it as it is', () => {
+    it('passes the checks of the community store, which takes it as it is', () => {
       const quiz = sample.manifest.quiz as typeof sample.manifest.quiz & {
         slug?: string;
         tags?: string[];
+        license: string;
+        domain: string;
+        audience: string;
+        difficulty: string;
       };
+      // What a store sorts it by, all said.
+      expect(storeDetailsMissing(quiz)).toEqual([]);
+      expect(quiz.domain).toBe('geography');
       // Its slug is its folder's name: its identity in the store, from one release to the next.
       expect(quiz.slug).toBe(sample.key);
       expect(slugSchema.safeParse(quiz.slug).success).toBe(true);
       expect(isQuizLicense(quiz.license)).toBe(true);
       expect(quiz.language).toMatch(LANGUAGE_RE);
-      expect(quiz.tags?.length).toBeGreaterThan(0);
+      // One broad tag: enough for a release that filters by tags, no pile of them in the store.
+      expect(quiz.tags).toEqual(['geography']);
       for (const tag of quiz.tags ?? []) expect(tagSchema.safeParse(tag).success).toBe(true);
       const dir = join(__dirname, '../../../samples', sample.key);
       const size = (path: string): number =>
@@ -108,10 +101,18 @@ describe('the shipped samples', () => {
       }
     });
 
-    it('shows every question type, a picture and a slide with media', () => {
-      const types = new Set(
-        stepsOf(sample.manifest).flatMap((step) => (step.type === 'slide' ? [] : [step.type])),
+    it('shows eight question types, a question with a picture and a slide with media', () => {
+      const steps = stepsOf(sample.manifest);
+      const questions = steps.filter((step) => step.type !== 'slide');
+      const types = new Set(questions.map((step) => step.type));
+      const pictured = questions.filter((q) => q.elements?.some((e) => e.kind === 'image'));
+      expect(pictured).not.toHaveLength(0);
+      // Beyond the picture the first slide opens on, laid behind it.
+      const slides = steps.filter((step) => step.type === 'slide');
+      const withMedia = slides.filter((s) =>
+        JSON.stringify({ ...s, background: undefined }).includes('media/'),
       );
+      expect(withMedia).not.toHaveLength(0);
       expect([...types].sort()).toEqual([
         'image_choice',
         'multiple_choice',

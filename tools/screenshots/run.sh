@@ -1,5 +1,5 @@
 #!/bin/sh
-# The demo stack and the screenshots taken on it. The stack (project quizdock-demo, or DEMO_PROJECT)
+# The demo stack and the screenshots taken on it (weblate.mjs sends them to the translators). The stack (project quizdock-demo, or DEMO_PROJECT)
 # runs the dev images and sources on a database of its own, at
 # http://localhost:${DEMO_PORT:-15183}, and stays up for demos. The screenshots
 # use a host of their own (Mei): its bank is emptied and filled with the sample
@@ -11,6 +11,7 @@
 #   tools/screenshots/run.sh --film    only the demo GIF
 #   tools/screenshots/run.sh --matching   only the matching question
 #   SHOTS_OUT=/some/dir tools/screenshots/run.sh
+#   KEYS=1 tools/screenshots/run.sh    with keys.json beside them: the texts each one shows, for Weblate
 #   DEMO_PROJECT=quizdock-shots tools/screenshots/run.sh   on a database of its own, the demo's left as it is
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
@@ -25,7 +26,7 @@ stack() {
 # In the frontend's network: the pages are at localhost:5173, as in dev.
 net="container:$project-frontend-1"
 browser() {
-  docker run --rm --network "$net" --ipc host \
+  docker run --rm --network "$net" --ipc host -e KEYS="${KEYS:-}" \
     -v "$here:/shots:ro" -v quizdock-demo-playwright:/work -v "$out:/out" \
     mcr.microsoft.com/playwright:v1.61.1-noble sh -c "cd /work \
       && { [ -d node_modules/playwright ] || npm install --no-audit --no-fund \

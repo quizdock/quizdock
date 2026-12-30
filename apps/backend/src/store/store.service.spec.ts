@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { UserRole } from '@prisma/client';
 import { zipSync } from 'fflate';
-import { parseBundle } from '../quizzes/portable/step-bundle';
+import { loadSamples } from '../quizzes/samples/samples';
 import type { PrismaService } from '../prisma/prisma.service';
 import type { QuizPortableService } from '../quizzes/portable/quiz-portable.service';
 import { StoreService } from './store.service';
@@ -28,6 +28,9 @@ describe('StoreService', () => {
     description: 'Harbours of the world',
     language: 'fr',
     tags: ['geo'],
+    domain: 'geography',
+    audience: 'adults',
+    difficulty: 'hard',
     license: 'CC-BY-4.0',
     status: 'ready',
     questionCount: 3,
@@ -66,6 +69,7 @@ describe('StoreService', () => {
     const portable = {
       exportZip: jest.fn().mockResolvedValue({ filename: 'ports.zip', zip }),
       importBundle: jest.fn().mockResolvedValue({ id: 'copy-1', title: 'Ports' }),
+      fingerprint: jest.fn().mockResolvedValue('now'),
     } as unknown as QuizPortableService;
     return { service: new StoreService(prisma, portable), prisma, portable };
   }
@@ -84,6 +88,9 @@ describe('StoreService', () => {
     // The folder is named by the template id, never by the slug.
     expect(existsSync(join(dir, entry.id, 'quiz.json'))).toBe(true);
     expect(existsSync(join(dir, entry.id, 'media', 'pic.jpg'))).toBe(true);
+    // What sorts it; what it was then stays on the server.
+    expect(entry).toMatchObject({ domain: 'geography', audience: 'adults', difficulty: 'hard' });
+    expect(entry).not.toHaveProperty('fingerprint');
     const index = JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8')) as { entries: [] };
     expect(index.entries).toHaveLength(1);
     // The publication id is kept on the quiz, and the counter moves.
@@ -91,6 +98,55 @@ describe('StoreService', () => {
       expect.objectContaining({ data: { publicationId: entry.id, revision: { increment: 1 } } }),
     );
     await expect(service.list()).resolves.toHaveLength(1);
+  });
+
+  it('refuses a quiz whose category, audience or difficulty is not said', async () => {
+    for (const lack of [{ domain: null }, { audience: null }, { difficulty: null }])
+      await expect(makeService({ ...quiz, ...lack }).service.share(alice, 'q1')).rejects.toThrow(
+        'store.details_required',
+      );
+  });
+
+  it('says where one’s own quiz stands: not there, there, changed since, withdrawn', async () => {
+    expect(await makeService().service.placeOf('u1', 'q1')).toEqual({
+      entryId: null,
+      changed: false,
+    });
+    const { id } = await makeService().service.share(alice, 'q1');
+    const later = makeService({ ...quiz, publicationId: id });
+    expect(await later.service.placeOf('u1', 'q1')).toEqual({ entryId: id, changed: false });
+    (later.portable.fingerprint as jest.Mock).mockResolvedValue('edited');
+    expect(await later.service.placeOf('u1', 'q1')).toEqual({ entryId: id, changed: true });
+    await later.service.withdraw(alice, id);
+    expect(await later.service.placeOf('u1', 'q1')).toEqual({ entryId: null, changed: false });
+  });
+
+  it('an entry of an earlier release, or with a category of its own, is still listed', async () => {
+    const base = {
+      ...quiz,
+      id: '01M37GF1YBSEJAYWM6YWN0EX1K',
+      author: { name: 'A', subject: 'a' },
+      revision: 1,
+      sharedAt: '2026-09-23T16:09:32.368Z',
+    };
+    const before: Record<string, unknown> = { ...base };
+    for (const later of ['domain', 'audience', 'difficulty']) delete before[later];
+    writeFileSync(
+      join(dir, 'index.json'),
+      JSON.stringify({
+        entries: [
+          before,
+          { ...base, id: '01M37GF1YBSEJAYWM6YWN0EX1M', domain: 'harbours', audience: 'sailors' },
+        ],
+      }),
+    );
+    const listed = await makeService().service.list();
+    expect(listed.map((e) => [e.domain, e.audience, e.difficulty])).toEqual(
+      expect.arrayContaining([
+        [null, null, null],
+        ['other', null, 'hard'],
+      ]),
+    );
   });
 
   it('keeps the same template id when shared again, and does not pile up entries', async () => {
@@ -123,7 +179,14 @@ describe('StoreService', () => {
     const [ownerId, file, options] = (portable.importBundle as jest.Mock).mock.calls[0];
     expect(ownerId).toBe('u2');
     expect(file.buffer.length).toBeGreaterThan(0);
-    expect(options).toEqual({ seeding: false });
+    expect(options).toEqual({
+      seeding: false,
+      ready: true,
+      store: { source: `local:${entry.id}`, version: '1', revision: 1 },
+      another: false,
+    });
+    await service.take(bob.id, entry.id, true);
+    expect((portable.importBundle as jest.Mock).mock.calls[1][2]).toMatchObject({ another: true });
   });
 
   it("on a demo, a template is copied with its media (the application's own)", async () => {
@@ -137,30 +200,26 @@ describe('StoreService', () => {
       if (before === undefined) delete process.env.DEMO_MODE;
       else process.env.DEMO_MODE = before;
     }
-    expect((portable.importBundle as jest.Mock).mock.calls[0][2]).toEqual({ seeding: true });
+    expect((portable.importBundle as jest.Mock).mock.calls[0][2]).toMatchObject({
+      seeding: true,
+      ready: true,
+    });
   });
 
   it('withdrawing: the author or an admin, and the copies are never touched', async () => {
-    const { service } = makeService();
-    const entry = await service.share(alice, 'q1');
+    for (const who of [alice, { ...bob, roles: [UserRole.admin] }]) {
+      const { service, prisma } = makeService();
+      const entry = await service.share(alice, 'q1');
+      (prisma.quiz.update as jest.Mock).mockClear();
 
-    await expect(service.withdraw(bob, entry.id)).rejects.toThrow(ForbiddenException);
-    await service.withdraw({ ...bob, roles: [UserRole.admin] }, entry.id);
-    expect(existsSync(join(dir, entry.id))).toBe(false);
-    await expect(service.list()).resolves.toHaveLength(0);
-    // The entry is gone; nothing else was removed.
-    await expect(service.take(bob.id, entry.id)).rejects.toThrow(NotFoundException);
-  });
-
-  it('l’aperçu dit ce que le modèle contient, médias servis par le catalogue', async () => {
-    const { service } = makeService();
-    const entry = await service.share(alice, 'q1');
-    const preview = await service.preview(entry.id);
-
-    expect(preview).toMatchObject({ id: entry.id, title: 'Ports', questionCount: 3 });
-    // Le bundle de test ne porte qu'un manifeste minimal : l'aperçu ne s'effondre
-    // pas, il dit quel élément une copie refuserait.
-    expect(preview).toMatchObject({ questions: [], slides: [], invalid: { item: null } });
+      await expect(service.withdraw(bob, entry.id)).rejects.toThrow(ForbiddenException);
+      await service.withdraw(who, entry.id);
+      expect(existsSync(join(dir, entry.id))).toBe(false);
+      await expect(service.list()).resolves.toHaveLength(0);
+      // The entry is gone; no quiz was written to.
+      await expect(service.take(bob.id, entry.id)).rejects.toThrow(NotFoundException);
+      expect(prisma.quiz.update).not.toHaveBeenCalled();
+    }
   });
 
   it('la carte reçoit la première diapositive entière, médias servis par le catalogue', async () => {
@@ -315,68 +374,89 @@ describe('StoreService', () => {
     await expect(service.take(bob.id, '../../etc')).rejects.toThrow(BadRequestException);
   });
 
-  it('les modèles d’usine sont importables tels quels', async () => {
-    // Le bundle amorcé doit passer la validation de l'importeur : sans ce garde,
-    // une divergence de mapping ne se voit qu'au moment où quelqu'un s'en sert.
+  it('the samples’ cards draw their first slide, its picture served by the catalogue', async () => {
     const { service } = makeService();
     await service.onModuleInit();
     const seeded = await service.list();
     expect(seeded.length).toBeGreaterThan(0);
     expect(seeded.every((e) => e.author.name === 'fchaussin')).toBe(true);
-    // Their cards draw the intro slide itself: its zones, its picture (behind or its
-    // own), its outline.
     for (const entry of seeded) {
       // What the intro holds is the sample's content, not this test's concern.
       const slide = entry.first?.slide;
       expect(slide?.blocks.length).toBeGreaterThan(0);
-      expect(slide).toMatchObject({ textTone: 'light', textOutline: true });
       const picture = slide?.image?.url ?? (slide?.background as { url?: string } | null)?.url;
       expect(picture).toMatch(new RegExp(`^/api/v1/store/${entry.id}/media/`));
-    }
-
-    for (const entry of seeded) {
-      const manifest = JSON.parse(
-        readFileSync(join(dir, entry.id, 'quiz.json'), 'utf8'),
-      ) as unknown;
-      expect(parseBundle(manifest).success).toBe(true);
     }
   });
 
   describe('the samples a release ships', () => {
     const titles = async (service: StoreService) =>
       (await service.list()).map((e) => e.title).sort();
-    const SAMPLES = [
-      'Discover Brazil',
-      'Discover China',
-      'Discover Czechia',
-      'Discover Estonia',
-      'Discover France',
-      'Discover Germany',
-      'Discover India',
-      'Discover Italy',
-      'Discover Japan',
-      'Discover Poland',
-      'Discover Portugal',
-      'Discover Russia',
-      'Discover Spain',
-      'Discover Taiwan',
-      'Discover Türkiye',
-      'Discover the United Kingdom',
-    ];
+    const shipped = loadSamples();
+    const SAMPLES = shipped.map((sample) => sample.manifest.quiz.title).sort();
     const but = (title: string) => SAMPLES.filter((t) => t !== title);
 
     it('a new catalogue gets every sample, its media with it', async () => {
       const { service } = makeService();
       await service.onModuleInit();
       const seeded = await service.list();
-      expect(seeded.map((e) => e.language)).toEqual(SAMPLES.map(() => 'en'));
-      // Each with its tags, for the store's tag filter.
-      expect(seeded.filter((e) => !e.tags.includes('geography')).map((e) => e.title)).toEqual([]);
+      expect(seeded.map((e) => e.title).sort()).toEqual(SAMPLES);
       for (const entry of seeded) {
+        const { manifest, manifestText } = shipped.find(
+          (sample) => sample.manifest.quiz.title === entry.title,
+        )!;
+        const { language, tags } = manifest.quiz;
+        expect(entry).toMatchObject({ language, tags });
+        expect(readFileSync(join(dir, entry.id, 'quiz.json'), 'utf8')).toBe(manifestText);
         expect(existsSync(join(dir, entry.id, 'media'))).toBe(true);
         const istanbul = await service.readMedia(entry.id, 'istanbul.webp').catch(() => null);
         expect(istanbul !== null).toBe(entry.title === 'Discover Türkiye');
       }
+    });
+
+    it('a first start cut short: the next one goes on, none twice nor taken for withdrawn', async () => {
+      // Stopped at the third one, its entry written, not yet said in samples.json.
+      const { service } = makeService();
+      const inner = service as unknown as { writeSample: (...a: unknown[]) => Promise<void> };
+      const write = inner.writeSample.bind(service);
+      let written = 0;
+      inner.writeSample = async (...args) => {
+        if (++written > 3) throw new Error('stopped');
+        return write(...args);
+      };
+      await expect(service.onModuleInit()).rejects.toThrow('stopped');
+      const seeded = join(dir, 'samples.json');
+      const said = JSON.parse(readFileSync(seeded, 'utf8')) as Record<string, unknown>;
+      delete said['discover-czechia'];
+      writeFileSync(seeded, JSON.stringify(said));
+
+      const again = makeService().service;
+      await again.onModuleInit();
+      const listed = await again.list();
+      expect(listed.map((e) => e.title).sort()).toEqual(SAMPLES);
+      expect(listed.filter((e) => !e.canonicalId)).toEqual([]);
+    });
+
+    it('are the quizzes published in the community store: one identity, kept by their copies', async () => {
+      const { service, portable } = makeService();
+      await service.onModuleInit();
+      const japan = (await service.list()).find((e) => e.title === 'Discover Japan')!;
+      expect(japan.canonicalId).toBe('github.com/quizdock/discover-japan');
+      expect((await service.preview(japan.id)).canonicalId).toBe(japan.canonicalId);
+      expect(await service.shipped('github.com/quizdock/discover-japan')).toEqual({
+        id: japan.id,
+        revision: japan.revision,
+      });
+      expect(await service.shipped('github.com/alice/discover-japan')).toBeNull();
+      await service.take(bob.id, japan.id);
+      expect((portable.importBundle as jest.Mock).mock.calls[0][2].store).toEqual({
+        source: 'github.com/quizdock/discover-japan',
+        version: String(japan.revision),
+        revision: japan.revision,
+      });
+      // A host's own has none.
+      const { id } = await service.share(alice, 'q1');
+      expect((await service.list()).find((e) => e.id === id)?.canonicalId).toBeNull();
     });
 
     it('a catalogue of an earlier release: the samples updated in place, the new ones added, a withdrawn one left out', async () => {
@@ -455,6 +535,9 @@ describe('StoreService', () => {
       const entry = await service.share(alice, 'q1');
       writeFileSync(join(dir, entry.id, 'quiz.json'), '{ not json');
       await expect(service.preview(entry.id)).resolves.toMatchObject({
+        id: entry.id,
+        title: 'Ports',
+        questionCount: 3,
         questions: [],
         slides: [],
         invalid: { item: null },

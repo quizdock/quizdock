@@ -13,6 +13,8 @@ Status: **delivered** in v0.16.0.
 - **A selection** is content, like a quiz: it belongs to its host and sits next to *My quizzes*. It holds:
   - its **name** (and an optional description), which carries the context: *History, year 8*, *Company night*;
   - its **quizzes, in order**;
+  - its **language**: its quizzes' as long as its owner chooses none, so it follows them: the one they share, whatever
+    their regions, else *Multilingual*. Choosing the one they share follows them again;
   - for each quiz, what depends on the quiz itself: its **pace** (`manual` / `auto`, LIVE §8) and whether the
     **next quiz starts on its own** after the lobby countdown (LIVE §11.4).
 - **Launching** a selection opens a room on its first playable quiz. From there, the room is an ordinary room (ROOM §1): same
@@ -45,8 +47,8 @@ Status: **delivered** in v0.16.0.
     the other hosts will not see;
   - a selection **created from** a shared one refers to the same quizzes, copying none; whoever wants results keeps
     their own copy of the quiz they need;
-  - **beyond the instance** (a bundle, the template catalogue, the store), where everything travels as a copy, is
-    outside this brief.
+  - **beyond the instance** (the store) is outside this brief: see
+    [SPECIFICATIONS-STORE-SELECTIONS.md](./SPECIFICATIONS-STORE-SELECTIONS.md).
 - **The list is a queue the host may leave** (2026-10-14). The room's lobby picks the selection's next quiz on its own:
   the first quiz of the list the room has not played yet (the room already knows them, `playedQuizIds`), so no cursor
   is stored. *Change quiz* stays: a quiz picked outside the list is played, and the queue goes on where it was; a
@@ -85,7 +87,7 @@ Status: **delivered** in v0.16.0.
 
 ## 3. Data (sketch)
 
-- `selection`: id (ULID), owner, name, description, timestamps.
+- `selection`: id (ULID), owner, name, description, shared, offered alone (`solo_listed`, SPECIFICATIONS-SOLO §1.2), timestamps.
 - `selection_item`: selection, quiz (deleted with it), order index, pace, starts on its own.
 - A launch is not stored as such: its sessions carry the selection they came from (`game_session_log.selection_id`,
   set null on delete), as they carry their room (`room_id`).

@@ -24,13 +24,14 @@ import {
   RevealAnswer,
   RoomReveal,
 } from './screens';
-import fr from '../i18n/locales/fr/editor.json';
+import en from '../i18n/locales/en/editor.json';
 import { revealed } from '../test/live';
 import { mockApi } from '../test/harness';
 import { QuestionForm } from '../routes/question-form';
 import { buildPayload, initialValues } from '../routes/question-form-model';
 import { QuestionProperties } from '../routes/step-properties';
 import { type AnswerFieldsProps, registerInteractionEditor } from './editor';
+import { newOption } from './option-values';
 
 /**
  * An interaction no screen knows (SPECIFICATIONS-ANSWER-MODEL §8 septies): a cursor on a
@@ -208,8 +209,8 @@ describe('an interaction no screen knows', () => {
     // The preview is the screens' own, on what is being written.
     expect(screen.getAllByText('20 … 100').length).toBeGreaterThan(0);
 
-    fireEvent.click(screen.getByText('Enregistrer'));
-    expect(await screen.findByText('Enregistré')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Save'));
+    expect(await screen.findByText('Saved')).toBeInTheDocument();
     const put = fetchMock.mock.calls.find(([, opts]) => opts?.method === 'PUT')!;
     expect(JSON.parse(String((put[1] as RequestInit).body))).toMatchObject({
       type: SLIDER,
@@ -224,6 +225,17 @@ describe('an interaction no screen knows', () => {
     expect(buildPayload({ ...values, type: 'numeric' }).fields).toBeUndefined();
   });
 
+  it('sends nothing of the types before it: neither their options nor a tolerance', () => {
+    const sent = buildPayload({
+      ...initialValues(stored()),
+      options: [newOption(0, 'Paris', true), newOption(1, 'Lyon')],
+      numericTolerance: 2,
+    });
+    expect(sent).toMatchObject({ numericValue: 40 });
+    expect(JSON.parse(JSON.stringify(sent))).not.toHaveProperty('options');
+    expect(JSON.parse(JSON.stringify(sent))).not.toHaveProperty('numericTolerance');
+  });
+
   it('has its own icon and colour, in the one tone of the types', () => {
     expect(questionTypeColor(SLIDER)).toBe('oklch(var(--question-tone) 120)');
     const { container } = render(<QuestionTypeIcon type={SLIDER} />);
@@ -233,7 +245,7 @@ describe('an interaction no screen knows', () => {
   it('is said in words where a question is read', () => {
     render(<QuestionProperties question={stored()} />);
     expect(screen.getByText('from 0 to 100: 40')).toBeInTheDocument();
-    expect(screen.queryByText(fr.questionForm.optionsLegend)).toBeNull();
+    expect(screen.queryByText(en.questionForm.optionsLegend)).toBeNull();
   });
 
   it('is answered on the phone within its bounds, shown in the room and revealed', () => {

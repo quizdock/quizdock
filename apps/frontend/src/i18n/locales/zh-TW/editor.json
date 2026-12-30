@@ -49,15 +49,12 @@
     "tagsHelp": "最多 5 個關鍵字，方便在範本中找到此測驗。按 Enter 新增。",
     "removeTag": "移除標籤 {{tag}}",
     "saveError": "無法儲存變更。",
-    "sharedLabel": "與本實例的其他主持人共享",
-    "sharedHelp": "他們會在自己的測驗中看到它（唯讀）：可以不保留結果地示範它，或建立自己的副本。不勾選則只有你能看到。",
     "sharedOn": "已共享",
     "sharedOff": "私人",
     "saving": "正在儲存…",
     "saved": "已儲存"
   },
   "broadcast": {
-    "publish": "發布（就緒）",
     "presenting": "正在啟動…",
     "present": "示範",
     "backToDraft": "退回草稿",
@@ -135,8 +132,6 @@
       "subheading": "副標題",
       "text": "文字",
       "image": "圖片",
-      "columns2": "兩欄",
-      "columns3": "三欄",
       "media": "媒體"
     },
     "dragBlock": "拖曳以重新排序區塊",
@@ -201,8 +196,7 @@
     "undo": "復原",
     "emptySkipped": "空白——儲存時略過。",
     "moveToDraft": {
-      "title": "儲存這張空白投影片？",
-      "description": "此測驗已發布，隨時可以演示，投影片必須顯示內容。改回草稿即可照原樣儲存，或繼續編輯。"
+      "title": "儲存這張空白投影片？"
     },
     "media": {
       "state": {
@@ -239,7 +233,6 @@
   },
   "archiveConfirm": {
     "title": "歸檔此測驗？",
-    "description": "「{{title}}」將無法再展示，並從清單中移出（篩選可再次顯示）。還原後會變回草稿，需要重新發布。",
     "confirmLabel": "歸檔"
   },
   "questionForm": {
@@ -367,7 +360,6 @@
     "addAnswerMax": "最多 {{max}} 個答案",
     "moveToDraft": {
       "title": "儲存這道未完成的題目？",
-      "description": "此測驗已發布，隨時可以演示，只接受完整的題目。改回草稿即可照原樣儲存這道題，或繼續編輯。",
       "confirmLabel": "改回草稿並儲存",
       "cancelLabel": "繼續編輯"
     },
@@ -695,7 +687,6 @@
     "colour": "顏色"
   },
   "status": {
-    "draft": "草稿 - 發布後即可開始演示。",
     "ready": "可以開始演示。",
     "archived": "已歸檔 - 還原後可編輯或演示。"
   },
@@ -722,41 +713,6 @@
     "players_other": "{{count}} 名玩家",
     "liveEditsHint": "版面修改（背景、對比度、解析、簡報）會在正在進行它的房間的下一步生效；題目和答案保持啟動時的版本。"
   },
-  "publication": {
-    "open": "匯出以發布",
-    "title": "匯出以發布",
-    "description": "依社群目錄的要求檢查測驗，然後下載要上傳到你的 quizdock-extensions 儲存庫的檔案。",
-    "download": "下載",
-    "checking": "正在檢查測驗…",
-    "failed": "無法準備匯出。",
-    "check": {
-      "ready": "測驗已就緒",
-      "notReady": "測驗尚未就緒",
-      "language": "語言：{{language}}",
-      "license": "授權條款：{{license}}",
-      "noLicense": "無授權條款",
-      "tags": "標籤：{{tags}}",
-      "noTags": "無標籤",
-      "size": "大小：{{size}} / {{max}}",
-      "uncredited_one": "{{count}} 個媒體沒有姓名標示",
-      "uncredited_other": "{{count}} 個媒體沒有姓名標示",
-      "credited": "所有媒體都有姓名標示"
-    },
-    "fix": {
-      "ready": "請先將測驗設為就緒（發布）。",
-      "settings": "請在測驗設定的「分享」中設定。",
-      "size": "請壓縮或移除最大的媒體：",
-      "credit": "你須對發布的每張圖片、每段音訊與影片的權利負責。請在媒體庫中標示（作者、授權條款、來源）。"
-    },
-    "kind": {
-      "image": "圖片",
-      "video": "影片",
-      "audio": "音訊"
-    },
-    "slugLabel": "短名稱",
-    "slugHelp": "目錄在你的儲存庫中識別此測驗的名稱。檔案：{{file}}",
-    "slugChanged": "變更它（原為「{{previous}}」）會在目錄中產生新的測驗：請從儲存庫刪除舊檔案。"
-  },
   "readOnly": {
     "notice": "{{owner}} 的測驗：你可以檢視，但不能修改。",
     "presentWithoutResults": "不保留結果地\n示範",
@@ -770,9 +726,6 @@
     "empty": "還沒有題目。"
   },
   "publishChecklist": {
-    "title_one": "發布前還有 1 個步驟要完成",
-    "title_other": "發布前還有 {{count}} 個步驟要完成",
-    "description": "已發布的測驗隨時可以演示，因此每道題都必須完整。草稿會保留你儲存的任何內容。",
     "untitled": "沒有文字的題目",
     "open": "開啟"
   },
@@ -786,8 +739,6 @@
     "imported_one": "已從 Kahoot 匯入 1 道題。",
     "imported_other": "已從 Kahoot 匯入 {{count}} 道題。",
     "media": "圖片和音訊不會匯入。",
-    "incomplete_one": "發布前有 1 道題需要完成，已在清單中標出。",
-    "incomplete_other": "發布前有 {{count}} 道題需要完成，已在清單中標出。",
     "skipped": "第 {{row}} 列未匯入：{{reason}}",
     "reasons": {
       "invalid_time": "時限不在 {{min}}–{{max}} 秒之間",

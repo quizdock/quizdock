@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
-import { OPTION_TYPES, QUESTION_TYPES, stepTypes } from '@quiz-dock/contracts';
+import { QUESTION_TYPES, stepTypes } from '@quiz-dock/contracts';
 import { describe, expect, it } from 'vitest';
 import { fixedOptionsOf } from '../interactions/editor';
 import { capsOf, severalRightIsSet } from './step-caps';
@@ -10,7 +10,7 @@ describe('what a step offers, read by the screens and the editor (SPECIFICATIONS
     [false, true].map((multiSelect) => [type, multiSelect] as const),
   );
 
-  it.each(CASES)('%s (several right: %s) offers what its name used to say', (type, multiSelect) => {
+  it.each(CASES)('%s (several right: %s) offers what its type says', (type, multiSelect) => {
     const caps = capsOf({ type, multiSelect });
     const typed = type === 'numeric' || type === 'text_input';
     const others: Record<string, string> = { ordering: 'order', matching: 'match' };
@@ -33,7 +33,7 @@ describe('what a step offers, read by the screens and the editor (SPECIFICATIONS
     expect(!caps.graded).toBe(type === 'poll');
     expect(caps.mediaOptions).toBe(type === 'image_choice');
     expect(caps.fixedOptions !== null).toBe(type === 'true_false');
-    expect(caps.options).toBe((OPTION_TYPES as readonly string[]).includes(type));
+    expect(caps.options).toBe(!typed);
     expect(caps.severalRight).toBe(
       type === 'multiple_choice' || (type === 'image_choice' && multiSelect),
     );

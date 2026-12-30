@@ -26,6 +26,7 @@ import type {
 
 import type {
   CommunityCatalogueDto,
+  CommunityLikesDto,
   CommunityPreviewDto,
   CommunityTakeDto,
   QuizDto
@@ -265,7 +266,165 @@ export function useCommunityControllerPreview<TData = Awaited<ReturnType<typeof 
 
 
 
-export type communityControllerPictureResponse200 = {
+export type communityControllerLikeResponse200 = {
+  data: CommunityLikesDto
+  status: 200
+}
+
+export type communityControllerLikeResponseSuccess = (communityControllerLikeResponse200) & {
+  headers: Headers;
+};
+;
+
+export type communityControllerLikeResponse = (communityControllerLikeResponseSuccess)
+
+export const getCommunityControllerLikeUrl = (key: string,) => {
+
+
+
+
+  return `/api/v1/community-store/${key}/like`
+}
+
+export const communityControllerLike = async (key: string, options?: Parameters<typeof customFetch>[1]): Promise<communityControllerLikeResponse> => {
+
+  return customFetch<communityControllerLikeResponse>(getCommunityControllerLikeUrl(key),
+  {
+    ...options,
+    method: 'PUT'
+
+
+  }
+);}
+
+
+
+
+
+export const getCommunityControllerLikeMutationKey = () => ['communityControllerLike'] as const;
+
+export const getCommunityControllerLikeMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof communityControllerLike>>, TError,CommunityControllerLikeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof communityControllerLike>>, TError,CommunityControllerLikeMutationVariables, TContext> => {
+
+const mutationKey = getCommunityControllerLikeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof communityControllerLike>>, CommunityControllerLikeMutationVariables> = (props) => {
+          const {key} = props ?? {};
+
+          return  communityControllerLike(key,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CommunityControllerLikeMutationResult = NonNullable<Awaited<ReturnType<typeof communityControllerLike>>>
+
+    export type CommunityControllerLikeMutationError = unknown
+    export type CommunityControllerLikeMutationVariables = {key: string}
+
+    export const useCommunityControllerLike = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof communityControllerLike>>, TError,CommunityControllerLikeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof communityControllerLike>>,
+        TError,
+        CommunityControllerLikeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCommunityControllerLikeMutationOptions(options), queryClient);
+    }
+    export type communityControllerWithdrawLikeResponse200 = {
+  data: CommunityLikesDto
+  status: 200
+}
+
+export type communityControllerWithdrawLikeResponseSuccess = (communityControllerWithdrawLikeResponse200) & {
+  headers: Headers;
+};
+;
+
+export type communityControllerWithdrawLikeResponse = (communityControllerWithdrawLikeResponseSuccess)
+
+export const getCommunityControllerWithdrawLikeUrl = (key: string,) => {
+
+
+
+
+  return `/api/v1/community-store/${key}/like`
+}
+
+export const communityControllerWithdrawLike = async (key: string, options?: Parameters<typeof customFetch>[1]): Promise<communityControllerWithdrawLikeResponse> => {
+
+  return customFetch<communityControllerWithdrawLikeResponse>(getCommunityControllerWithdrawLikeUrl(key),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getCommunityControllerWithdrawLikeMutationKey = () => ['communityControllerWithdrawLike'] as const;
+
+export const getCommunityControllerWithdrawLikeMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof communityControllerWithdrawLike>>, TError,CommunityControllerWithdrawLikeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof communityControllerWithdrawLike>>, TError,CommunityControllerWithdrawLikeMutationVariables, TContext> => {
+
+const mutationKey = getCommunityControllerWithdrawLikeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof communityControllerWithdrawLike>>, CommunityControllerWithdrawLikeMutationVariables> = (props) => {
+          const {key} = props ?? {};
+
+          return  communityControllerWithdrawLike(key,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CommunityControllerWithdrawLikeMutationResult = NonNullable<Awaited<ReturnType<typeof communityControllerWithdrawLike>>>
+
+    export type CommunityControllerWithdrawLikeMutationError = unknown
+    export type CommunityControllerWithdrawLikeMutationVariables = {key: string}
+
+    export const useCommunityControllerWithdrawLike = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof communityControllerWithdrawLike>>, TError,CommunityControllerWithdrawLikeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof communityControllerWithdrawLike>>,
+        TError,
+        CommunityControllerWithdrawLikeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCommunityControllerWithdrawLikeMutationOptions(options), queryClient);
+    }
+    export type communityControllerPictureResponse200 = {
   data: void
   status: 200
 }

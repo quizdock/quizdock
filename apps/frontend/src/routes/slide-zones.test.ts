@@ -14,8 +14,8 @@ const ARRANGEMENTS = SLIDE_LAYOUTS.filter((l) => l.scope === 'empty').map((l) =>
 /** Every zone there is, written. */
 const ALL: StepZones = {
   title: 'Titre ',
-  subtitle: 'Sous-titre',
-  text: 'Texte',
+  subtitle: 'Subheading',
+  text: 'Text',
   source: 'Source',
   columns: [
     { title: 'A', text: 'a' },
@@ -51,8 +51,8 @@ describe('a slide’s zones as its editor writes them (SPECIFICATIONS-STEP-MODEL
     expect(zonesToSave('title', { title: 'Bienvenue ' })).toEqual({ title: 'Bienvenue' });
     expect(zonesToSave('titleText', { title: ' ', text: '' })).toEqual({});
     // A column written alone keeps its rank.
-    const zones = setZone({}, { zone: 'text', column: 1 }, 'Droite');
-    expect(zonesToSave('twoColumns', zones)).toEqual({ columns: [{}, { text: 'Droite' }] });
+    const zones = setZone({}, { zone: 'text', column: 1 }, 'Right');
+    expect(zonesToSave('twoColumns', zones)).toEqual({ columns: [{}, { text: 'Right' }] });
     expect(slideContentSchema.safeParse({ layout: 'twoColumns', zones }).success).toBe(true);
   });
 

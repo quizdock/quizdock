@@ -7,7 +7,7 @@ import type { RedisService } from '../redis/redis.service';
 import { MediaLibraryService } from './media-library.service';
 import { MediaService } from './media.service';
 import { PNG_1X1 } from './testing/png';
-import { seedQuestions, seedSlide } from '../../test/step-seed';
+import { seedQuestions } from '../../test/step-seed';
 
 /** The author's library on the test database: grouping, usages, credits, guarded delete. */
 describe('MediaLibraryService (integration)', () => {
@@ -91,25 +91,16 @@ describe('MediaLibraryService (integration)', () => {
     expect(await library.list(ownerId, { kind: 'audio' })).toEqual([]);
   });
 
-  it('tells a media kept for past results from an unused one', async () => {
-    const a = await upload('archived.webp');
-    const quiz = await quizUsing(a.mediaId);
-    await prisma.gameSessionLog.create({
-      data: {
-        quizId: quiz.id,
-        hostId: ownerId,
-        pin: '123456',
-        language: 'en',
-        startedAt: new Date(),
-        endedAt: new Date(),
-        retainUntil: new Date(Date.now() + 86_400_000),
-        quizSnapshot: { questions: [{ media: { visual: { url: `/api/v1/media/${a.mediaId}` } } }] },
-      },
+  it('tells a selection’s picture from an unused one', async () => {
+    const { mediaId } = await upload('europe.webp');
+    const { id } = await prisma.selection.create({
+      data: { ownerId, name: 'Tour', coverMediaId: mediaId },
     });
-    await prisma.stepElement.deleteMany({ where: { step: { quizId: quiz.id } } });
     const [item] = await library.list(ownerId);
-    expect(item).toMatchObject({ usedIn: 0, inHistory: true });
-    await expect(media.remove(ownerId, a.mediaId)).rejects.toThrow(ConflictException);
+    expect(item).toMatchObject({ usedIn: 0, inSelection: true });
+    await expect(media.remove(ownerId, mediaId)).rejects.toThrow(ConflictException);
+    await prisma.selection.delete({ where: { id } });
+    expect((await library.list(ownerId))[0]).toMatchObject({ inSelection: false });
   });
 
   it('searches the name, the alt text and the credit', async () => {
@@ -157,40 +148,6 @@ describe('MediaLibraryService (integration)', () => {
     expect(await prisma.mediaAsset.count({ where: { id: { in: [b.mediaId, c.mediaId] } } })).toBe(
       0,
     );
-  });
-
-  it("collects a quiz's credits, from its slots and from a slide's image block", async () => {
-    const a = await upload('a.webp');
-    const b = await upload('b.webp');
-    const c = await upload('c.webp');
-    await media.setCredit(ownerId, a.mediaId, 'Sound: Wang, CC BY');
-    await media.setCredit(ownerId, b.mediaId, 'Photo: Chen, CC BY-SA');
-    await media.setCredit(ownerId, c.mediaId, 'Not in this quiz');
-    const quiz = await quizUsing(a.mediaId);
-    await seedSlide(prisma, quiz.id, null, {
-      blocks: [{ type: 'image', mediaId: b.mediaId, size: 'medium' }],
-    });
-    expect(await library.creditsOf(quiz.id)).toEqual([
-      'Photo: Chen, CC BY-SA',
-      'Sound: Wang, CC BY',
-    ]);
-  });
-
-  it('reads the libraries to link to from the environment', () => {
-    process.env = { ...env, MEDIA_LIBRARY_LINKS: 'none' };
-    expect(library.links()).toEqual([]);
-    process.env = {
-      ...env,
-      MEDIA_LIBRARY_LINKS: JSON.stringify([
-        { name: 'Ours', url: 'https://media.example.org', kinds: ['image', 'bogus'] },
-        { name: 'Bad', url: 'javascript:alert(1)' },
-      ]),
-    };
-    expect(library.links()).toEqual([
-      { name: 'Ours', url: 'https://media.example.org', kinds: ['image'] },
-    ]);
-    process.env = { ...env, MEDIA_LIBRARY_LINKS: '{not json' };
-    expect(library.links().map((l) => l.name)).toContain('OpenSoundLibrary');
   });
 
   it('offers several free libraries for every kind by default', () => {

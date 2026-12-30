@@ -1,8 +1,10 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../api/http';
+import type { QuizImportDtoImportReport } from '../api/generated/model';
 import en from '../i18n/locales/en/editor.json';
-import i18n from '../i18n';
+
+type QtiReport = Extract<QuizImportDtoImportReport, { source: 'qti' }>;
 
 const { navigate, state } = vi.hoisted(() => ({
   navigate: vi.fn(),
@@ -39,7 +41,6 @@ const show = async (
   report: Record<string, unknown>,
   numberOf = (id: string): number | null => Number(id.slice(1)),
 ) => {
-  await i18n.changeLanguage('en');
   state.value = { importReport: report, importFile: 'geography.zip' };
   const onOpen = vi.fn();
   render(<ImportReportNotice quizId="quiz" numberOf={numberOf} onOpen={onOpen} />);
@@ -49,14 +50,12 @@ const folded = (title: RegExp) => !screen.getByText(title).closest('details')!.o
 
 describe('a quiz bundle whose theme did not come along', () => {
   it('says which theme is used instead, until closed', async () => {
-    await i18n.changeLanguage('en');
     state.value = { importFile: 'quiz.zip', importWarnings: ['theme.fallback'] };
     render(<ImportReportNotice quizId="quiz" numberOf={() => null} onOpen={vi.fn()} />);
     expect(screen.getByRole('alert')).toHaveTextContent(en.importReport.warnings.theme_fallback);
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ state: {}, replace: true }));
     navigate.mockClear();
-    await i18n.changeLanguage('fr');
   });
 
   it('says nothing of a bundle that came in whole', () => {
@@ -71,7 +70,6 @@ describe('a quiz bundle whose theme did not come along', () => {
 describe('the report of a QTI import', () => {
   afterEach(async () => {
     navigate.mockClear();
-    await i18n.changeLanguage('fr');
   });
 
   it('says how many questions came in, from which file, and nothing more when all is well', async () => {
@@ -122,24 +120,51 @@ describe('the report of a QTI import', () => {
     await show(qti({ simplified: simplified(6), left: left(2) }));
     expect(folded(/6 questions to check/)).toBe(true);
     expect(folded(/2 questions not imported/)).toBe(true);
+    expect(
+      screen
+        .getByText(/6 questions to check/)
+        .compareDocumentPosition(screen.getByText(/2 questions not imported/)) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
-  it('every reason, change and interaction it may name has its words', () => {
-    // As the server lists them (`QTI_LEFT_REASONS`, `QTI_CHANGES`).
-    expect(Object.keys(words.reasons)).toHaveLength(18);
-    expect(Object.keys(words.changes)).toHaveLength(6);
-  });
-
-  it('closed, it does not come back', async () => {
-    await show(qti());
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-    expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ state: {}, replace: true }));
+  it('every reason and change it may name has its words', () => {
+    // As the server's own types list them: one more there, and this no longer compiles.
+    const reasons: Record<QtiReport['left'][number]['reason'], true> = {
+      formula: true,
+      table: true,
+      random: true,
+      sound_or_video: true,
+      picture: true,
+      media_missing: true,
+      unreadable: true,
+      interaction: true,
+      several: true,
+      no_question: true,
+      shared_text: true,
+      steps: true,
+      choices: true,
+      choice_pictures: true,
+      partial_order: true,
+      pairs: true,
+      no_answer: true,
+      too_long: true,
+    };
+    const changes: Record<QtiReport['simplified'][number]['changes'][number]['code'], true> = {
+      answer_worth: true,
+      weights: true,
+      order_share: true,
+      pair_share: true,
+      tolerance: true,
+      grading: true,
+    };
+    expect(Object.keys(words.reasons).sort()).toEqual(Object.keys(reasons).sort());
+    expect(Object.keys(words.changes).sort()).toEqual(Object.keys(changes).sort());
   });
 });
 
 describe('a file that could not be imported', () => {
   it('says why, item by item when the server does', async () => {
-    await i18n.changeLanguage('en');
     const onClose = vi.fn();
     const error = new ApiError(400, {
       code: 'import.qti_empty',
@@ -158,6 +183,5 @@ describe('a file that could not be imported', () => {
     render(<ImportRefused error={new Error('x')} fallback="No" onClose={onClose} />);
     expect(screen.getByRole('alert')).toHaveTextContent('No');
     expect(screen.queryByRole('listitem')).toBeNull();
-    await i18n.changeLanguage('fr');
   });
 });

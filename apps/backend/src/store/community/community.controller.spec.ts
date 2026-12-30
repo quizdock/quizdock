@@ -7,20 +7,28 @@ import type { AuthProvider } from '../../auth/auth-provider';
 import type { UsersService } from '../../users/users.service';
 import { CommunityController } from './community.controller';
 import { CommunityService } from './community.service';
+import { LikesService } from './likes.service';
 
 describe('community host access', () => {
   let app: INestApplication;
   const store = {
-    list: jest.fn().mockResolvedValue({ enabled: true, entries: [], unavailable: [] }),
-    preview: jest.fn().mockResolvedValue({ title: 'Quiz' }),
     readMedia: jest.fn().mockResolvedValue({ bytes: Buffer.from('image'), mime: 'image/png' }),
     readPicture: jest.fn().mockResolvedValue({ bytes: Buffer.from('image'), mime: 'image/webp' }),
     take: jest.fn().mockResolvedValue({ id: 'draft' }),
   };
+  const likes = {
+    list: jest.fn().mockResolvedValue({ enabled: true, entries: [], unavailable: [] }),
+    preview: jest.fn().mockResolvedValue({ title: 'Quiz' }),
+    like: jest.fn().mockResolvedValue({ count: 1, mine: true }),
+    withdraw: jest.fn().mockResolvedValue({ count: 0, mine: false }),
+  };
   beforeAll(async () => {
     const module = await Test.createTestingModule({
       controllers: [CommunityController],
-      providers: [{ provide: CommunityService, useValue: store }],
+      providers: [
+        { provide: CommunityService, useValue: store },
+        { provide: LikesService, useValue: likes },
+      ],
     }).compile();
     app = module.createNestApplication();
     const provider: AuthProvider = {
@@ -42,7 +50,7 @@ describe('community host access', () => {
     await app.close();
   });
   beforeEach(() => {
-    Object.values(store).forEach((fn) => fn.mockClear());
+    [...Object.values(store), ...Object.values(likes)].forEach((fn) => fn.mockClear());
   });
   it.each([
     ['', 401],
@@ -60,9 +68,20 @@ describe('community host access', () => {
       if (role) call.set('X-Test-Role', role);
       await call.expect(status);
     }
-    expect(store.list).toHaveBeenCalledTimes(role === 'host' ? 1 : 0);
-    expect(store.preview).toHaveBeenCalledTimes(role === 'host' ? 1 : 0);
+    expect(likes.list).toHaveBeenCalledTimes(role === 'host' ? 1 : 0);
+    expect(likes.preview).toHaveBeenCalledTimes(role === 'host' ? 1 : 0);
     expect(store.readMedia).toHaveBeenCalledTimes(role === 'host' ? 1 : 0);
+  });
+  it('keeps liking host-only too, as the caller', async () => {
+    const send = (method: 'put' | 'delete', role: string) =>
+      request(app.getHttpServer())[method]('/community-store/key/like').set('X-Test-Role', role);
+    await send('put', 'player').expect(403);
+    await send('delete', 'admin').expect(403);
+    expect(likes.like).not.toHaveBeenCalled();
+    await send('put', 'host').expect(200, { count: 1, mine: true });
+    await send('delete', 'host').expect(200, { count: 0, mine: false });
+    expect(likes.like).toHaveBeenCalledWith('user', 'key');
+    expect(likes.withdraw).toHaveBeenCalledWith('user', 'key');
   });
   it('keeps taking a copy host-only too', async () => {
     await request(app.getHttpServer())
@@ -76,6 +95,6 @@ describe('community host access', () => {
       .set('X-Test-Role', 'host')
       .send({ key: 'key' })
       .expect(201);
-    expect(store.take).toHaveBeenCalledWith('user', 'key');
+    expect(store.take).toHaveBeenCalledWith('user', 'key', undefined);
   });
 });

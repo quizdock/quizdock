@@ -3,10 +3,20 @@ import { ChevronDown, ListChecks, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGameControllerSolo } from '../api/generated/games/games';
-import type { SoloListingDtoQuizzesItem } from '../api/generated/model';
+import type {
+  SoloListingDtoQuizzesItem,
+  SoloListingDtoSelectionsItem,
+} from '../api/generated/model';
+import { CoverFan } from './cover-fan';
+import { HomeSection } from './home-section';
 import { mediaUrl } from '@/lib/media-url';
+import { QuizPicture } from '@/components/quiz-picture';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+
+/** A card of the list, a quiz's or a selection's. */
+const SOLO_CARD =
+  'group bg-card hover:border-primary focus-visible:ring-ring flex h-full overflow-hidden rounded-lg border transition-colors sm:flex-col focus-visible:ring-2 focus-visible:outline-none';
 
 /** How many quizzes show at first, and how many more each time. */
 const BATCH = 6;
@@ -15,31 +25,33 @@ const BATCH = 6;
  * The quizzes their hosts offer to play alone, under the open lobbies of the home
  * page (`SOLO_LISTING`, SPECIFICATIONS-SOLO): each one leads to `/play/$quizId`.
  * Nothing at all while the instance lists none, or none is offered. A long list comes
- * by batches and scrolls in its own frame, for the page around it to stay in reach.
+ * by batches.
  */
 export function SoloQuizzes() {
   const { t } = useTranslation(['auth', 'dashboard']);
   const { data } = useGameControllerSolo({ query: { retry: false } });
   const quizzes = data?.status === 200 ? data.data.quizzes : [];
+  // `selections` is absent from an older server's answer, for the time of an upgrade.
+  const selections = (data?.status === 200 && data.data.selections) || [];
+  const total = selections.length + quizzes.length;
   const [shown, setShown] = useState(BATCH);
-  if (quizzes.length === 0) return null;
-  const left = quizzes.length - shown;
+  if (total === 0) return null;
+  const left = total - shown;
   return (
-    <section
-      className="flex w-full max-w-5xl flex-col gap-3 text-left"
-      aria-labelledby="solo-quizzes"
+    <HomeSection
+      id="solo-quizzes"
+      icon={UserRound}
+      iconClass="text-primary"
+      title={t('landing.solo.title')}
+      intro={t('landing.solo.intro')}
     >
-      <div className="flex flex-col gap-1">
-        <h2 id="solo-quizzes" className="flex items-center gap-2 text-lg font-semibold">
-          <UserRound className="text-primary size-5" aria-hidden />
-          {t('landing.solo.title')}
-        </h2>
-        <p className="text-muted-foreground text-sm">{t('landing.solo.intro')}</p>
-      </div>
-      {/* The frame's height cuts a card short: there is more to scroll to. The margin and
-          padding keep a card's focus ring whole inside it. */}
-      <ul className="-m-1 grid max-h-[26rem] auto-rows-max gap-3 overflow-y-auto p-1 sm:grid-cols-2 lg:grid-cols-3">
-        {quizzes.slice(0, shown).map((quiz) => (
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {selections.slice(0, shown).map((selection) => (
+          <li key={selection.id}>
+            <SelectionCard selection={selection} />
+          </li>
+        ))}
+        {quizzes.slice(0, Math.max(0, shown - selections.length)).map((quiz) => (
           <li key={quiz.id}>
             <SoloCard quiz={quiz} />
           </li>
@@ -57,7 +69,35 @@ export function SoloQuizzes() {
           {t('landing.solo.more', { left })}
         </Button>
       ) : null}
-    </section>
+    </HomeSection>
+  );
+}
+
+/** A selection to play alone, one quiz after the other: its covers fanned out, how much it holds. */
+function SelectionCard({ selection }: { selection: SoloListingDtoSelectionsItem }) {
+  const { t } = useTranslation(['auth', 'dashboard']);
+  const sum = (of: 'questionCount' | 'durationS') =>
+    selection.quizzes.reduce((n, quiz) => n + quiz[of], 0);
+  return (
+    <Link
+      to="/play/selection/$selectionId"
+      params={{ selectionId: selection.id }}
+      className={SOLO_CARD}
+    >
+      <CoverFan
+        language={selection.language}
+        coverMediaId={selection.coverMediaId}
+        quizzes={selection.quizzes.slice(0, 3)}
+        className="h-20 w-28 shrink-0 sm:aspect-video sm:h-auto sm:w-full"
+      />
+      <span className="flex min-w-0 flex-1 flex-col justify-center gap-1 px-3 py-2.5">
+        <span className="truncate font-semibold">{selection.name}</span>
+        <span className="text-muted-foreground text-xs">
+          {t('landing.solo.quizzes', { count: selection.quizzes.length })} ·{' '}
+          {soloFacts(t, { questionCount: sum('questionCount'), durationS: sum('durationS') })}
+        </span>
+      </span>
+    </Link>
   );
 }
 
@@ -65,12 +105,9 @@ export function SoloQuizzes() {
 function SoloCard({ quiz }: { quiz: SoloListingDtoQuizzesItem }) {
   const { t } = useTranslation(['auth', 'dashboard']);
   return (
-    <Link
-      to="/play/$quizId"
-      params={{ quizId: quiz.id }}
-      className="bg-card hover:border-primary focus-visible:ring-ring flex h-full overflow-hidden rounded-lg border transition-colors sm:flex-col focus-visible:ring-2 focus-visible:outline-none"
-    >
+    <Link to="/play/$quizId" params={{ quizId: quiz.id }} className={SOLO_CARD}>
       <SoloCover
+        language={quiz.language}
         coverMediaId={quiz.coverMediaId}
         className="h-20 w-28 shrink-0 border-0 sm:aspect-video sm:h-auto sm:w-full"
       />
@@ -82,43 +119,43 @@ function SoloCard({ quiz }: { quiz: SoloListingDtoQuizzesItem }) {
   );
 }
 
-/** "11 questions · ≈ 5 min · EN", as the library says it. */
+/** "11 questions · ≈ 5 min", as the library says it. */
 export function soloFacts(
   t: (key: string, opts?: Record<string, unknown>) => string,
-  quiz: Pick<SoloListingDtoQuizzesItem, 'questionCount' | 'durationS' | 'language'>,
+  quiz: Pick<SoloListingDtoQuizzesItem, 'questionCount' | 'durationS'>,
 ): string {
   return [
     t('dashboard:questionCount', { count: quiz.questionCount }),
     ...(quiz.durationS
       ? [t('dashboard:duration', { n: Math.max(1, Math.round(quiz.durationS / 60)) })]
       : []),
-    quiz.language.toUpperCase(),
   ].join(' · ');
 }
 
-/** The quiz's cover, or a neutral tile, as the library shows it. */
+/** The quiz's cover, or a neutral tile, as the library shows it, its language on it. */
 export function SoloCover({
+  language,
   coverMediaId,
   className,
 }: {
+  language: string;
   coverMediaId: string | null;
   className?: string;
 }) {
-  return coverMediaId ? (
-    <img
-      src={mediaUrl(coverMediaId)}
-      alt=""
-      loading="lazy"
-      className={cn('border object-cover', className)}
-    />
-  ) : (
-    <span
-      className={cn(
-        'bg-muted text-muted-foreground flex items-center justify-center border',
-        className,
+  return (
+    <QuizPicture language={language} className={cn('overflow-hidden border', className)}>
+      {coverMediaId ? (
+        <img
+          src={mediaUrl(coverMediaId)}
+          alt=""
+          loading="lazy"
+          className="size-full object-cover"
+        />
+      ) : (
+        <span className="bg-muted text-muted-foreground flex size-full items-center justify-center">
+          <ListChecks className="size-6" aria-hidden />
+        </span>
       )}
-    >
-      <ListChecks className="size-6" aria-hidden />
-    </span>
+    </QuizPicture>
   );
 }

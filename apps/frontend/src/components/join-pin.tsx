@@ -109,7 +109,7 @@ export function JoinPin({ autoFocus = false }: { autoFocus?: boolean }) {
       </div>
       <div
         id={`${id}-state`}
-        className="flex min-h-10 w-full flex-col items-center gap-3"
+        className="flex w-full flex-col items-center gap-3 empty:-mt-4"
         role="status"
       >
         {check.state === 'checking' ? (
@@ -133,9 +133,7 @@ export function JoinPin({ autoFocus = false }: { autoFocus?: boolean }) {
               {t('continue')}
             </Button>
           </>
-        ) : (
-          <span className="text-muted-foreground text-xs">{t('checkedAt6')}</span>
-        )}
+        ) : null}
       </div>
     </form>
   );

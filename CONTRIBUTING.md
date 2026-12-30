@@ -15,6 +15,8 @@ Thanks for helping! A few things make a pull request easy to take in.
 
 - Setting up: [README › Development](README.md#development).
 - `pnpm lint`, `pnpm typecheck` and `pnpm test` pass.
+- A test makes what it needs and passes alone: the suites run in a random order, and a failure is
+  replayed with the seed its run prints.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/)
   (`feat(import): …`, `fix(game): …`); a git hook checks them.
 - A changed API: regenerate the client with `pnpm generate:api` and commit it

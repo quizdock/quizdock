@@ -12,13 +12,6 @@
     "title": "Bu şablon geri çekilsin mi?",
     "description": "Şablon katalogdan kaldırılır; yeni kopya alınamaz. Daha önce alınan kopyalar etkilenmez."
   },
-  "share": "Şablon olarak sun",
-  "shareConfirm": {
-    "title": "Bu quiz şablon olarak sunulsun mu?",
-    "description": "Bu örneğin kataloğuna bir kopya gider. Diğer sunucular kendi kopyalarını alır ve dilediği gibi değiştirir; sizin quiziniz onların yaptıklarından asla etkilenmez. Daha sonra yeniden sunmak kaydı değiştirir; kaydı geri çekmek alınmış kopyaları asla silmez."
-  },
-  "shared": "Şablon olarak sunuldu (revizyon {{n}}).",
-  "shareFailed": "Bu quiz şablon olarak sunulamadı.",
   "search": "Şablon arayın",
   "sortBy": "Sırala",
   "sortRecent": "Son sunulanlar",
@@ -33,7 +26,6 @@
   "slideCount_other": "{{count}} slayt",
   "licence": "Lisans: {{name}}",
   "takeNeedsHost": "Bir şablondan quiz oluşturmak bir sunucu eylemidir.",
-  "createFrom": "Bu quizden yeni bir quiz oluştur",
   "unreadable": "Bu şablonun tamamı okunamıyor: kopyası kabul edilmez ({{where}}).",
   "unreadableItem": "{{n}}. öğe",
   "unreadableManifest": "bildirim dosyası",

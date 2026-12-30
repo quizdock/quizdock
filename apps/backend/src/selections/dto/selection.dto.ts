@@ -1,3 +1,4 @@
+import { languageSchema } from '@quiz-dock/contracts';
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 import { SELECTION_ITEMS_MAX } from '../selection-access';
@@ -11,8 +12,12 @@ export const selectionSchema = z.object({
   ownerId: z.string(),
   name: z.string(),
   description: z.string().nullable(),
+  /** The language it is in: the one its owner chose, else its quizzes'. */
+  language: z.string(),
   /** Shared with the instance's other hosts: they read it, launch it, or create from it. */
   shared: z.boolean(),
+  /** Offered to play alone from the home page. */
+  soloListed: z.boolean(),
   /** Whether the caller may edit it: theirs. */
   editable: z.boolean(),
   /** Its owner's name, on another host's selection. */
@@ -20,6 +25,8 @@ export const selectionSchema = z.object({
   /** The quizzes the caller may read, and those of them they may play. */
   quizCount: z.number().int(),
   playableCount: z.number().int(),
+  /** Its own picture; null = the fan of its first quizzes. */
+  coverMediaId: z.string().nullable(),
   /** Its first quizzes the caller may read (three at most), to picture it as a fan. */
   preview: z.array(z.object({ quizId: z.string(), coverMediaId: z.string().nullable() })),
   createdAt: z.string(),
@@ -31,6 +38,8 @@ export class SelectionDto extends createZodDto(selectionSchema) {}
 export const selectionItemSchema = z.object({
   quizId: z.string(),
   title: z.string(),
+  /** The language it is written in. */
+  language: z.string(),
   /** Its cover, pictured when it has no slide. */
   coverMediaId: z.string().nullable(),
   /** Its owner's name, for another host's quiz. */
@@ -47,6 +56,10 @@ export const selectionDetailSchema = selectionSchema.extend({
   items: z.array(selectionItemSchema),
   /** On the owner's own selection: how many of its quizzes the other hosts would not see (not shared). */
   unsharedCount: z.number().int().optional(),
+  /** To its owner: their ready quizzes nobody could play alone yet, which offering it opens to all. */
+  soloAddedCount: z.number().int().optional(),
+  /** To its owner: another host's quizzes, not offered by them, left out when it is played alone. */
+  soloMissingCount: z.number().int().optional(),
 });
 export class SelectionDetailDto extends createZodDto(selectionDetailSchema) {}
 
@@ -65,6 +78,11 @@ export class UpdateSelectionDto extends createZodDto(
     name: name.optional(),
     description: description.nullable().optional(),
     shared: z.boolean().optional(),
+    soloListed: z.boolean().optional(),
+    /** The language it is in; its quizzes' own follows them, whatever becomes of the list. */
+    language: languageSchema.optional(),
+    /** Its own picture, one of the owner's; null = the fan of its first quizzes. */
+    coverMediaId: z.string().max(64).nullable().optional(),
     /** The quizzes the owner sees, in their new order; those they cannot see keep their place. */
     items: z.array(itemInput).max(SELECTION_ITEMS_MAX).optional(),
   }),

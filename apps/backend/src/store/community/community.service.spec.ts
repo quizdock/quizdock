@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { strToU8, unzipSync, zipSync } from 'fflate';
 import { BUNDLE_VERSION, STEPS_BUNDLE_VERSION } from '../../quizzes/portable/quiz-bundle.schema';
 import { downloadStore } from './safe-download';
-import { CommunityService } from './community.service';
+import { CommunityService, pageOf } from './community.service';
 import type { QuizPortableService } from '../../quizzes/portable/quiz-portable.service';
 jest.mock('./safe-download', () => ({
   ...jest.requireActual('./safe-download'),
@@ -65,6 +65,26 @@ const index = {
 const json = (v: unknown) => Buffer.from(JSON.stringify(v));
 const strFromZip = (bytes: Buffer) =>
   Buffer.from(unzipSync(new Uint8Array(bytes))['quiz.json']).toString('utf8');
+describe('Where a quiz of the store is read', () => {
+  const home = 'https://github.com/alice/quizdock-store-collection';
+  const folder = 'quizzes/ports.quizdock';
+
+  it('is its folder on GitHub, by its short name, or the one its index says there', () => {
+    expect(pageOf(`${home}/`, folder, null)).toBe(`${home}/tree/HEAD/${folder}`);
+    const sorted = `${home}/tree/main/quizzes/europe/x`;
+    expect(pageOf(home, folder, sorted)).toBe(sorted);
+  });
+
+  it('is never elsewhere, nor guessed on another forge', () => {
+    for (const other of ['https://github.com/mallory/x', `${home}-of-mallory/tree/main/x`])
+      expect(pageOf(home, folder, other)).toBe(`${home}/tree/HEAD/${folder}`);
+    expect(pageOf('https://forge.example/alice/q', folder, undefined)).toBe(
+      'https://forge.example/alice/q',
+    );
+    expect(pageOf(null, folder, `${home}/x`)).toBeNull();
+  });
+});
+
 describe('CommunityService', () => {
   const env = process.env;
   let service: CommunityService;
@@ -92,9 +112,72 @@ describe('CommunityService', () => {
   afterEach(() => {
     process.env = env;
   });
+  describe('the likes counter its registry names', () => {
+    const counter = 'https://store.example/counter';
+    const answer = (named: object, totals?: unknown) =>
+      download.mockImplementation(async (url) => {
+        if (url === registry)
+          return json({
+            format: 'quizdock/registry',
+            version: 1,
+            sources: [{ host: 'forge.example', vendor: 'alice', index: source }],
+            ...named,
+          });
+        if (url === source) return json(index);
+        if (totals === undefined) throw new Error('unreachable');
+        return json(totals);
+      });
+    const totals = {
+      format: 'quizdock/likes',
+      version: 1,
+      generatedAt: '2026-12-29T04:00:00.000Z',
+      quizzes: { 'forge.example/alice/ports': 12 },
+    };
+    const read = async () => {
+      const { entries } = await service.list();
+      expect(entries).toHaveLength(1);
+      return service.counterFor(entries[0].key);
+    };
+
+    it('none without the field: no heart, nothing asked', async () => {
+      answer({});
+      expect(await read()).toBeNull();
+      expect(service.counters().size).toBe(0);
+      expect(download).toHaveBeenCalledTimes(2);
+    });
+
+    it('its totals, from the file beside the registry or from the counter itself', async () => {
+      answer({ likes: `${counter}/`, likesTotals: 'https://store.example/likes.json' }, totals);
+      expect(await read()).toMatchObject({
+        quizId: 'forge.example/alice/ports',
+        counter: { url: counter, totals: totals.quizzes },
+      });
+      expect(download.mock.calls.map(([url]) => url)).toContain('https://store.example/likes.json');
+      service = new CommunityService(portable as unknown as QuizPortableService);
+      answer({ likes: counter }, totals);
+      await read();
+      expect(download.mock.calls.map(([url]) => url)).toContain(`${counter}/likes.json`);
+    });
+
+    it('unreadable totals leave the heart, without its number', async () => {
+      answer({ likes: counter });
+      expect(await read()).toMatchObject({ counter: { totals: {}, countedAt: null } });
+    });
+
+    it('a counter on a host the operator did not allow is no counter', async () => {
+      answer({ likes: 'https://elsewhere.example' }, totals);
+      expect(await read()).toBeNull();
+    });
+  });
+
   it('makes no outgoing request when disabled', async () => {
     process.env.QUIZ_STORE_URL = '';
-    expect(await service.list()).toEqual({ enabled: false, entries: [], unavailable: [] });
+    expect(await service.list()).toEqual({
+      enabled: false,
+      entries: [],
+      selections: [],
+      unavailable: [],
+    });
     await expect(service.take('host', 'x')).rejects.toThrow('community.disabled');
     expect(download).not.toHaveBeenCalled();
     expect(portable.importBundle).not.toHaveBeenCalled();
@@ -272,6 +355,8 @@ describe('CommunityService', () => {
     expect(a).toEqual(b);
     expect(download).toHaveBeenCalledTimes(2);
     expect(a.entries[0]).toMatchObject({ author: 'alice', registry, source, license: 'CC0-1.0' });
+    // An older index says none of these.
+    expect(a.entries[0]).toMatchObject({ domain: null, audience: null, difficulty: null });
     expect(a.entries[0].reportUrl).toMatch(/^https:\/\/store\.example\/issues\/new\?title=/);
     expect(a.entries[0]).not.toHaveProperty('url');
     await service.list();
@@ -291,6 +376,137 @@ describe('CommunityService', () => {
     );
     expect((await service.list()).entries[0].reportUrl).toBeNull();
   });
+  it('finds a quiz of the project in its own collection first, and says when it is another store’s', async () => {
+    const official = 'https://github.com/quizdock/samples/index.json';
+    const indexOf = (revision: number) =>
+      json({
+        ...index,
+        source: { ...index.source, host: 'github.com', vendor: 'quizdock' },
+        quizzes: [{ ...index.quizzes[0], id: 'github.com/quizdock/ports', revision }],
+      });
+    const serve = (...sources: string[]) => {
+      process.env.QUIZ_STORE_HOSTS = 'author.example,github.com';
+      service = new CommunityService(portable as unknown as QuizPortableService);
+      download.mockImplementation(async (url) => {
+        if (url === registry)
+          return json({
+            format: 'quizdock/registry',
+            version: 1,
+            sources: sources.map((at) => ({ host: 'github.com', vendor: 'quizdock', index: at })),
+          });
+        if (url === source) return indexOf(99);
+        return json({
+          ...JSON.parse(indexOf(12).toString()),
+          quizzes: [
+            {
+              ...index.quizzes[0],
+              id: 'github.com/quizdock/ports',
+              revision: 12,
+              url: 'https://github.com/quizdock/samples/ports.zip',
+            },
+          ],
+        });
+      });
+    };
+    serve(source, official);
+    expect(await service.find('github.com/quizdock/ports')).toMatchObject({
+      revision: 12,
+      official: true,
+    });
+    serve(source);
+    expect(await service.find('github.com/quizdock/ports')).toMatchObject({
+      revision: 99,
+      official: false,
+    });
+    serve(source, 'https://github.com/quizdock/../mallory/index.json');
+    expect(await service.find('github.com/quizdock/ports')).toMatchObject({
+      revision: 99,
+      official: false,
+    });
+  });
+
+  describe('the selections of an index', () => {
+    const selection = (over: object = {}) => ({
+      kind: 'selection',
+      id: 'forge.example/alice/selections/tour',
+      slug: 'tour',
+      preview: 'https://author.example/tour.preview.webp',
+      sha256: 'a'.repeat(64),
+      revision: 2,
+      updatedAt: null,
+      name: 'Tour',
+      description: null,
+      language: 'en',
+      quizzes: [
+        { id: 'forge.example/alice/ports', mode: 'auto', autoStart: false },
+        { id: 'github.com/quizdock/discover-japan', mode: 'manual', autoStart: true },
+      ],
+      ...over,
+    });
+    const listed = async (...selections: unknown[]) => {
+      const usual = download.getMockImplementation()!;
+      download.mockImplementation(async (url, ...rest) =>
+        url === source ? json({ ...index, selections }) : usual(url, ...rest),
+      );
+      return service.list();
+    };
+
+    it('are listed whole, with their picture and where to report them', async () => {
+      const { selections, entries } = await listed(selection());
+      expect(entries).toHaveLength(1);
+      expect(selections).toEqual([
+        {
+          key: expect.stringMatching(/^[a-f0-9]{64}$/),
+          id: 'forge.example/alice/selections/tour',
+          name: 'Tour',
+          description: null,
+          language: 'en',
+          author: 'alice',
+          source,
+          page: 'https://author.example',
+          reportUrl: expect.stringContaining('selections%2Ftour'),
+          updatedAt: null,
+          version: 'a'.repeat(64),
+          revision: 2,
+          picture: true,
+          quizzes: selection().quizzes,
+        },
+      ]);
+      expect((await service.selection(selections[0].key)).name).toBe('Tour');
+      await expect(service.selection('b'.repeat(64))).rejects.toThrow('store.selection_not_found');
+    });
+
+    it('one that cannot be read is left out alone, its source kept', async () => {
+      const line = { id: 'forge.example/alice/ports', mode: 'manual', autoStart: true };
+      /** One with an identity of its own, its lines alone at fault. */
+      const lines = (slug: string, quizzes: object[]) =>
+        selection({ id: `forge.example/alice/selections/${slug}`, slug, quizzes });
+      const { selections, entries, unavailable } = await listed(
+        selection(),
+        'nonsense',
+        selection({ id: 'forge.example/bob/selections/tour' }),
+        lines('empty', []),
+        lines('twice', [line, line]),
+        lines('local', [{ ...line, id: 'local:01ABC' }]),
+        lines('relative', [{ ...line, id: './ports' }]),
+        lines(
+          'long',
+          Array.from({ length: 51 }, (_, i) => ({ ...line, id: `f.example/a/q${i}` })),
+        ),
+      );
+      expect(selections.map((s) => s.id)).toEqual(['forge.example/alice/selections/tour']);
+      expect(entries).toHaveLength(1);
+      expect(unavailable).toEqual([]);
+    });
+
+    it('none from an index of before, nor a picture outside its source', async () => {
+      expect((await service.list()).selections).toEqual([]);
+      service = new CommunityService(portable as unknown as QuizPortableService);
+      const { selections } = await listed(selection({ preview: 'https://assets.example/x.webp' }));
+      expect(selections[0].picture).toBe(false);
+    });
+  });
+
   describe('takedowns', () => {
     const later = { ...index.quizzes[0], id: 'forge.example/alice/later', slug: 'later' };
     const serveTakedowns = (takedowns: () => Promise<Buffer>) =>
@@ -341,22 +557,6 @@ describe('CommunityService', () => {
       expect(catalogue.unavailable).toEqual([]);
     });
   });
-  it('checks the checksum then delegates persistence to the existing importer', async () => {
-    const entry = (await service.list()).entries[0];
-    portable.importBundle.mockResolvedValue({ id: 'copy' });
-    expect(await service.take('host', entry.key)).toEqual({ id: 'copy' });
-    expect(portable.importBundle).toHaveBeenCalledWith('host', {
-      buffer: archive,
-      mimetype: 'application/zip',
-    });
-    expect(await service.preview(entry.key)).toMatchObject({
-      title: 'Ports',
-      questions: [expect.objectContaining({ prompt: 'Port?' })],
-      slides: [],
-      invalid: null,
-    });
-    expect(download).toHaveBeenCalledTimes(3);
-  });
   it('never imports bytes with a wrong checksum', async () => {
     const entry = (await service.list()).entries[0];
     download.mockResolvedValueOnce(Buffer.alloc(archive.length));
@@ -365,30 +565,59 @@ describe('CommunityService', () => {
     await service.take('host', entry.key);
     expect(portable.importBundle).toHaveBeenCalledTimes(1);
   });
-  it('isolates an unavailable source and leaves the internal catalogue independent', async () => {
+  it('a source it cannot read is said unavailable, the others still listed', async () => {
+    const other = 'https://author.example/bob/index.json';
+    const theirs = {
+      ...index,
+      source: { ...index.source, vendor: 'bob' },
+      quizzes: [
+        {
+          ...index.quizzes[0],
+          id: 'forge.example/bob/ports',
+          url: 'https://author.example/bob/ports.zip',
+        },
+      ],
+    };
     download.mockImplementation(async (url) =>
       url === registry
         ? json({
             format: 'quizdock/registry',
             version: 1,
-            sources: [{ host: 'forge.example', vendor: 'alice', index: source }],
+            sources: [
+              { host: 'forge.example', vendor: 'alice', index: source },
+              { host: 'forge.example', vendor: 'bob', index: other },
+            ],
           })
-        : json({ invalid: true }),
+        : json(url === other ? theirs : { invalid: true }),
     );
-    expect(await service.list()).toEqual({ enabled: true, entries: [], unavailable: [source] });
+    const catalogue = await service.list();
+    expect(catalogue).toMatchObject({ enabled: true, selections: [], unavailable: [source] });
+    expect(catalogue.entries.map((e) => e.id)).toEqual(['forge.example/bob/ports']);
   });
   describe('reads a quiz of any version a QuizDock exports', () => {
     const samples = join(__dirname, '../../../samples/discover-china');
     const sample = JSON.parse(readFileSync(join(samples, 'quiz.json'), 'utf8')) as {
       version: number;
-      steps: { type: string }[];
+      steps: { type: string; prompt?: string }[];
     };
     const zip = (manifest: unknown, media: Record<string, Uint8Array> = {}) =>
       Buffer.from(zipSync({ 'quiz.json': strToU8(JSON.stringify(manifest)), ...media }));
     const legacy = JSON.parse(strFromZip(archive)) as Record<string, unknown>;
     const cases = [
-      { version: 9, bytes: zip({ ...legacy, version: 9 }), questions: 1, slides: 0 },
-      { version: 10, bytes: zip({ ...legacy, version: 10 }), questions: 1, slides: 0 },
+      {
+        version: 9,
+        bytes: zip({ ...legacy, version: 9 }),
+        questions: 1,
+        slides: 0,
+        prompt: 'Port?',
+      },
+      {
+        version: 10,
+        bytes: zip({ ...legacy, version: 10 }),
+        questions: 1,
+        slides: 0,
+        prompt: 'Port?',
+      },
       {
         version: sample.version,
         bytes: zip(
@@ -402,6 +631,7 @@ describe('CommunityService', () => {
         ),
         questions: sample.steps.filter((step) => step.type !== 'slide').length,
         slides: sample.steps.filter((step) => step.type === 'slide').length,
+        prompt: sample.steps.find((step) => step.type !== 'slide')!.prompt,
       },
     ];
     const serve = (quizzes: object[], bytes: Buffer, sourceFields: object = {}) =>
@@ -437,15 +667,37 @@ describe('CommunityService', () => {
       const [entry] = (await service.list()).entries;
       expect(entry).toBeDefined();
       const preview = await service.preview(entry.key);
-      expect(preview.invalid).toBeNull();
+      expect(preview).toMatchObject({ title, invalid: null });
       expect(preview.questions).toHaveLength(c.questions);
+      expect(preview.questions[0].prompt).toBe(c.prompt);
       expect(preview.slides).toHaveLength(c.slides);
       portable.importBundle.mockResolvedValue({ id: 'copy' });
-      await service.take('host', entry.key);
-      expect(portable.importBundle).toHaveBeenCalledWith('host', {
-        buffer: c.bytes,
-        mimetype: 'application/zip',
-      });
+      expect(await service.take('host', entry.key)).toEqual({ id: 'copy' });
+      expect(portable.importBundle).toHaveBeenCalledWith(
+        'host',
+        {
+          buffer: c.bytes,
+          mimetype: 'application/zip',
+        },
+        {
+          ready: true,
+          store: { source: entry.id, version: entry.version, revision: entry.revision },
+          another: false,
+        },
+      );
+    });
+
+    it('lists a quiz written by hand, without a version (0), and the rest of its source', async () => {
+      const byHand = { ...index.quizzes[0], id: 'forge.example/alice/hand', slug: 'hand' };
+      const usual = download.getMockImplementation()!;
+      download.mockImplementation(async (url, ...rest) =>
+        url === source
+          ? json({ ...index, quizzes: [...index.quizzes, { ...byHand, bundleVersion: 0 }] })
+          : usual(url, ...rest),
+      );
+      const { entries, unavailable } = await service.list();
+      expect(entries.map((e) => e.id)).toEqual([index.quizzes[0].id, byHand.id]);
+      expect(unavailable).toEqual([]);
     });
 
     it('leaves out alone a quiz of a version this instance cannot read yet', async () => {

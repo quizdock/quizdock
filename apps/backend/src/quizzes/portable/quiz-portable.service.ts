@@ -1,16 +1,24 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
   PayloadTooLargeException,
 } from '@nestjs/common';
 import { createHash } from 'node:crypto';
-import { type Quiz, QuizStatus } from '@prisma/client';
+import { type Prisma, type Quiz, QuizStatus } from '@prisma/client';
 import { strFromU8, strToU8, type Zippable, zipSync } from 'fflate';
 import { MediaService } from '../../media/media.service';
 import { PrismaService } from '../../prisma/prisma.service';
-import { questionMediaIds, questionStepCreate } from '../../questions/question-data';
+import {
+  questionMediaHeld,
+  questionMediaIds,
+  questionStepCreate,
+} from '../../questions/question-data';
 import { slideStepCreate } from '../../slides/slide-data';
+import { slideMediaIds } from '../../slides/slide-media';
+import { quizSteps } from '../../steps/step-rows';
+import { incompleteSteps } from '../quiz-complete';
 import { archiveLimits, readArchive } from './bundle-archive';
 import {
   BundleContentError,
@@ -31,10 +39,32 @@ import { ThemesService } from '../../themes/themes.service';
 import { EXT_BY_MIME, MIME_BY_EXT } from './media-types';
 import { kahootSpreadsheet, type KahootImportReport } from './kahoot-spreadsheet';
 import { qtiPackage, type QtiImportReport } from './qti-package';
+import { collectionReadme, README } from '../../store/collection-readme';
 
 export { slugify };
 
 const MANIFEST = 'quiz.json';
+
+/** What a quiz's content is read with: the database, or a transaction on it. */
+type ContentDb = Pick<Prisma.TransactionClient, 'quiz' | 'step' | 'mediaAsset'>;
+
+/** Which quiz of the store a copy is installed from, and which version of it. */
+export interface StoreOrigin {
+  /** Its id in the community store, or `local:<id>` for a quiz of the hosts here. */
+  source: string;
+  version: string | null;
+  /** That version's number, when the store says one. */
+  revision?: number | null;
+}
+
+const storeColumns = (store?: StoreOrigin) =>
+  store
+    ? {
+        storeSource: store.source,
+        storeVersion: store.version,
+        storeRevision: store.revision ?? null,
+      }
+    : {};
 
 export interface BundleFile {
   buffer: Buffer;
@@ -67,6 +97,8 @@ export class QuizPortableService {
     ownerId?: string,
     /** What the bundle says of the quiz's theme (docs/themes.md). */
     theme: ThemeExport = 'full',
+    /** For a collection of the store: a README beside. */
+    forCollection = false,
   ): Promise<{ filename: string; zip: Buffer }> {
     const [found] = await loadExportable(this.prisma, { id, ownerId });
     if (!found) throw new NotFoundException('quiz.not_found');
@@ -120,28 +152,61 @@ export class QuizPortableService {
       { theme: themeBlock, styles: theme !== 'none' },
     );
     files[MANIFEST] = strToU8(JSON.stringify(bundle, null, 2));
+    if (forCollection) files[README] = collectionReadme(bundle.quiz);
     const zip = Buffer.from(zipSync(files, { level: 6 }));
     return { filename: `${slugOf(quiz)}.quizdock.zip`, zip };
   }
 
   /**
    * Imports a zip bundle or a bare `quiz.json`, a Kahoot sheet, a QTI package or item, as
-   * a new draft of `ownerId`.
+   * a new draft of `ownerId` — or, `ready`, a quiz to present at once when nothing is
+   * missing from it.
    */
   async importBundle(
     ownerId: string,
     file: BundleFile | undefined,
-    /** The application's own bundle (a sample): its media are taken on a demo too. */
-    options: { seeding?: boolean } = {},
+    options: {
+      /** The application's own bundle (a sample): its media are taken on a demo too. */
+      seeding?: boolean;
+      /** From the store: finished by its author, there is nothing to publish again. */
+      ready?: boolean;
+      /** The store's quiz it is, and its version: kept on the copy, for its owner's store alone. */
+      store?: StoreOrigin;
+      /** A new copy, even beside one left as it was. */
+      another?: boolean;
+    } = {},
   ): Promise<
     Quiz & { importReport?: KahootImportReport | QtiImportReport; importWarnings?: string[] }
   > {
+    const stored: string[] = [];
+    try {
+      return await this.importInto(ownerId, file, options, stored);
+    } catch (err) {
+      // Refused, or stopped, after some of its media were stored: nothing holds them.
+      if (stored.length) await this.media.releaseUnused(stored);
+      throw err;
+    }
+  }
+
+  /** `importBundle`, saying in `stored` each media as it stores it. */
+  private async importInto(
+    ownerId: string,
+    file: BundleFile | undefined,
+    options: NonNullable<Parameters<QuizPortableService['importBundle']>[2]>,
+    stored: string[],
+  ): ReturnType<QuizPortableService['importBundle']> {
     if (!file) throw new BadRequestException('import.file_missing');
     // The same file again: the copy its owner already has, unless they changed it since.
     const sha256 = createHash('sha256').update(file.buffer).digest('hex');
-    if (!options.seeding) {
+    if (!options.seeding && !options.another) {
       const already = await this.untouchedImport(ownerId, sha256);
-      if (already) return already;
+      if (already && !options.store) return already;
+      // Imported by hand, or before the store kept what it installs: it knows it from now on.
+      if (already)
+        return this.prisma.quiz.update({
+          where: { id: already.id },
+          data: { ...storeColumns(options.store), updatedAt: already.updatedAt },
+        });
     }
     const kahoot = kahootSpreadsheet(file.buffer, file.originalname);
     const qti = kahoot
@@ -190,6 +255,7 @@ export class QuizPortableService {
         }
         throw err;
       }
+      stored.push(uploaded.mediaId);
       // The alternative text travels with the file (#43, bundle version 2).
       if (meta?.alt) await this.media.setAlt(ownerId, uploaded.mediaId, meta.alt);
       // So does its credit (#53): a CC-BY licence follows the quiz wherever it is shared.
@@ -242,6 +308,8 @@ export class QuizPortableService {
           // and the bundle's number stays what it always was — the origin's (#39).
           revision: 0,
           domain: imported.domain,
+          audience: imported.audience,
+          difficulty: imported.difficulty,
           tags: imported.tags,
           license: imported.license,
           status: QuizStatus.draft,
@@ -288,13 +356,21 @@ export class QuizPortableService {
       }
       return quiz;
     });
+    const ready =
+      options.ready &&
+      result.questionCount > 0 &&
+      (await incompleteSteps(this.prisma, result.id)) === 0;
     // What it is now is what the file made it: kept to tell an untouched copy later.
-    const origin = options.seeding
-      ? {}
-      : await this.prisma.quiz.update({
-          where: { id: result.id },
-          data: { importSha256: sha256, importFingerprint: await this.fingerprint(result.id) },
-        });
+    const data = {
+      ...(ready ? { status: QuizStatus.ready } : {}),
+      ...storeColumns(options.store),
+      ...(options.seeding
+        ? {}
+        : { importSha256: sha256, importFingerprint: await this.fingerprint(result.id) }),
+    };
+    const origin = Object.keys(data).length
+      ? await this.prisma.quiz.update({ where: { id: result.id }, data })
+      : {};
     return {
       ...result,
       ...origin,
@@ -302,6 +378,118 @@ export class QuizPortableService {
       ...(qti ? { importReport: qti.report(questionIds) } : {}),
       ...(theme.warnings.length ? { importWarnings: theme.warnings } : {}),
     };
+  }
+
+  /** Whether a quiz is still what its file made it: its owner changed nothing in it. */
+  async isUntouched(
+    quiz: Pick<Quiz, 'id' | 'importFingerprint'>,
+    db: ContentDb = this.prisma,
+  ): Promise<boolean> {
+    return (
+      quiz.importFingerprint !== null &&
+      quiz.importFingerprint === (await this.fingerprint(quiz.id, db))
+    );
+  }
+
+  /**
+   * Puts what quiz `fromId` holds in the place of what `intoId` held, then deletes the first:
+   * a new version of an installed quiz. The quiz stays the same one (its selections, its past
+   * sessions, whom it is shared with, a status its owner chose), with other steps.
+   * `untouched`: only while it is as it was installed, looked at with the quiz held; else
+   * `store.copy_changed`. When it is not done, the new version is deleted, the quiz left as it was.
+   */
+  async replaceContent(
+    ownerId: string,
+    intoId: string,
+    fromId: string,
+    options: { untouched?: boolean } = {},
+  ): Promise<Quiz> {
+    try {
+      return await this.takeContent(ownerId, intoId, fromId, options);
+    } catch (err) {
+      await this.discard(ownerId, fromId);
+      throw err;
+    }
+  }
+
+  private async takeContent(
+    ownerId: string,
+    intoId: string,
+    fromId: string,
+    { untouched }: { untouched?: boolean },
+  ): Promise<Quiz> {
+    const [into, from] = await Promise.all(
+      [intoId, fromId].map((id) =>
+        this.prisma.quiz.findFirstOrThrow({
+          where: { id, ownerId },
+          omit: { storeSource: false, storeVersion: false, storeRevision: false },
+        }),
+      ),
+    );
+    const { questions, slides } = await quizSteps(this.prisma, intoId);
+    const quiz = await this.prisma.$transaction(async (tx) => {
+      if (untouched) {
+        // Held with its steps: a change saved meanwhile is seen here, a later one waits.
+        await tx.$queryRaw`SELECT 1 FROM "quiz" WHERE "id" = ${intoId}::char(26) FOR UPDATE`;
+        await tx.$queryRaw`SELECT 1 FROM "step" WHERE "quiz_id" = ${intoId}::char(26) FOR UPDATE`;
+        const held = await tx.quiz.findUniqueOrThrow({
+          where: { id: intoId },
+          select: { id: true, importFingerprint: true },
+        });
+        if (!(await this.isUntouched(held, tx))) throw new ConflictException('store.copy_changed');
+      }
+      await tx.step.deleteMany({ where: { quizId: intoId } });
+      await tx.step.updateMany({ where: { quizId: fromId }, data: { quizId: intoId } });
+      await tx.quiz.delete({ where: { id: fromId } });
+      return tx.quiz.update({
+        where: { id: intoId },
+        data: {
+          title: from.title,
+          description: from.description,
+          language: from.language,
+          feedbackEnabled: from.feedbackEnabled,
+          mediaTailS: from.mediaTailS,
+          coverMediaId: from.coverMediaId,
+          themeId: from.themeId,
+          themeBuiltin: from.themeBuiltin,
+          domain: from.domain,
+          audience: from.audience,
+          difficulty: from.difficulty,
+          tags: from.tags,
+          license: from.license,
+          questionCount: from.questionCount,
+          importSha256: from.importSha256,
+          importFingerprint: from.importFingerprint,
+          storeSource: from.storeSource,
+          storeVersion: from.storeVersion,
+          storeRevision: from.storeRevision,
+          // Ready only when the new version is too; a draft its owner wanted stays one.
+          status: from.status === QuizStatus.ready ? into.status : QuizStatus.draft,
+        },
+      });
+    });
+    await this.media.releaseUnused([
+      into.coverMediaId,
+      ...questions.flatMap(questionMediaHeld),
+      ...slides.flatMap(slideMediaIds),
+    ]);
+    return quiz;
+  }
+
+  /** Deletes a quiz just made, which nobody has seen yet, and the media it alone holds. */
+  private async discard(ownerId: string, id: string): Promise<void> {
+    const quiz = await this.prisma.quiz.findFirst({
+      where: { id, ownerId },
+      select: { coverMediaId: true },
+    });
+    if (!quiz) return;
+    const { questions, slides } = await quizSteps(this.prisma, id);
+    await this.prisma.quiz.deleteMany({ where: { id } });
+    await this.media.releaseUnused([
+      quiz.coverMediaId,
+      ...questions.flatMap(questionMediaHeld),
+      ...slides.flatMap(slideMediaIds),
+    ]);
   }
 
   /** The owner's quiz imported from this very file and left as it was, the newest; null if none. */
@@ -312,7 +500,7 @@ export class QuizPortableService {
       take: 5,
     });
     for (const copy of copies) {
-      if (copy.importFingerprint === (await this.fingerprint(copy.id))) return copy;
+      if (await this.isUntouched(copy)) return copy;
     }
     return null;
   }
@@ -323,12 +511,12 @@ export class QuizPortableService {
    * edit: its slug and revision (an export or a share sets them), its status,
    * its dates, the name a media is stored under.
    */
-  private async fingerprint(id: string): Promise<string> {
-    const [quiz] = await loadExportable(this.prisma, { id });
+  async fingerprint(id: string, db: ContentDb = this.prisma): Promise<string> {
+    const [quiz] = await loadExportable(db, { id });
     if (!quiz) return '';
     const ids = [...collectMediaIds(quiz)];
     const rows = ids.length
-      ? await this.prisma.mediaAsset.findMany({
+      ? await db.mediaAsset.findMany({
           where: { id: { in: ids } },
           select: { id: true, blobSha256: true, alt: true, credit: true },
         })
@@ -336,7 +524,11 @@ export class QuizPortableService {
     const byId = new Map(rows.map((row) => [row.id, row]));
     const pathOf = (mediaId: string) => `media/${byId.get(mediaId)?.blobSha256 ?? mediaId}`;
     const meta: Record<string, BundleMediaMeta> = {};
-    for (const row of rows) {
+    // In the quiz's own order: the database gives its rows in any, and another one from day to day; a
+    // quiz nobody touched would read as changed.
+    for (const id of ids) {
+      const row = byId.get(id);
+      if (!row) continue;
       meta[pathOf(row.id)] = { alt: row.alt, ...(row.credit ? { credit: row.credit } : {}) };
     }
     const bundle = bundleOf(quiz, pathOf, meta, { styles: true });

@@ -53,19 +53,9 @@
       "heading": "Päis",
       "subheading": "Alapealkiri",
       "text": "Tekst",
-      "image": "Pilt",
-      "columns2": "2 veergu",
-      "columns3": "3 veergu"
+      "image": "Pilt"
     },
     "videoSound": "Heliriba"
-  },
-  "publication": {
-    "kind": {
-      "image": "Pilt",
-      "video": "Video",
-      "audio": "Heliriba"
-    },
-    "slugLabel": "Lühinimi"
   },
   "background": {
     "kind": {
