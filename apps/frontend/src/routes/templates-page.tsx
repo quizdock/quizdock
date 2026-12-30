@@ -420,7 +420,8 @@ export function TemplatesPage() {
       >
         {visible.map((item) => {
           const grid = view === 'grid';
-          const from = item.kind === 'local' ? null : originOf(item.entry);
+          const from =
+            item.kind === 'local' || item.origins[0] === 'here' ? null : originOf(item.entry);
           const label = <OriginLabel origin={item.origins[0]} from={from?.label ?? null} />;
           if (isSelection(item))
             return (
@@ -434,12 +435,15 @@ export function TemplatesPage() {
                 }
                 disabled={taking !== null}
                 error={failed[item.key] ?? null}
-                onInstall={(standing) =>
-                  void onCard(
-                    item.key,
-                    t(standing.newer ? 'selection.updateFailed' : 'selection.failed'),
-                    () => installSelection.run(standing),
-                  )
+                onInstall={
+                  isHost
+                    ? (standing) =>
+                        void onCard(
+                          item.key,
+                          t(standing.newer ? 'selection.updateFailed' : 'selection.failed'),
+                          () => installSelection.run(standing),
+                        )
+                    : undefined
                 }
               />
             );

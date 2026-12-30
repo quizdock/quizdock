@@ -1,14 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import {
-  getCommunityControllerCopiesQueryKey,
-  useCommunityControllerInstallSelection,
-  useCommunityControllerUpdateSelection,
-} from '../api/generated/community-store/community-store';
 import { getSelectionsControllerListQueryKey } from '../api/generated/selections/selections';
 import {
+  getStoreControllerCopiesQueryKey,
   getStoreControllerInstalledSelectionsQueryKey,
+  useStoreControllerInstallSelection,
   useStoreControllerUpdate,
+  useStoreControllerUpdateSelection,
 } from '../api/generated/store/store';
 import type { SelectionStanding } from './selection-standing';
 import { useAfterInstall, useCopyQuiz } from './store-install';
@@ -32,8 +30,8 @@ export function useInstallSelection() {
   const copy = useCopyQuiz();
   const renew = useStoreControllerUpdate();
   const afterInstall = useAfterInstall();
-  const install = useCommunityControllerInstallSelection();
-  const update = useCommunityControllerUpdateSelection();
+  const install = useStoreControllerInstallSelection();
+  const update = useStoreControllerUpdateSelection();
   const [progress, setProgress] = useState<InstallProgress | null>(null);
 
   const run = async (
@@ -65,7 +63,7 @@ export function useInstallSelection() {
       await Promise.all([
         afterInstall(),
         client.invalidateQueries({ queryKey: getStoreControllerInstalledSelectionsQueryKey() }),
-        client.invalidateQueries({ queryKey: getCommunityControllerCopiesQueryKey(key) }),
+        client.invalidateQueries({ queryKey: getStoreControllerCopiesQueryKey(key) }),
         client.invalidateQueries({ queryKey: getSelectionsControllerListQueryKey() }),
       ]);
       setProgress(null);

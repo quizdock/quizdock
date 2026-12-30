@@ -551,6 +551,11 @@ export class StoreService implements OnModuleInit {
     return served(entry, firstStep);
   }
 
+  /** The quizzes published here, by their entries' ids. */
+  async entryIds(): Promise<Set<string>> {
+    return new Set((await this.readIndex()).map(({ id }) => id));
+  }
+
   /** Where one's own quiz stands here: its entry, and whether it changed since it was published. */
   async placeOf(ownerId: string, quizId: string) {
     const quiz = await this.prisma.quiz.findFirst({

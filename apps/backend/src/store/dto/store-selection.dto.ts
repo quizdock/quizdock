@@ -1,5 +1,14 @@
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
+import { communitySelectionSchema } from '../community/community.dto';
+
+/** A selection of this server's store: as a community store's, `id` being `local:<id>`, `source` empty. */
+export const localSelectionSchema = communitySelectionSchema.extend({
+  /** The caller published it. */
+  own: z.boolean(),
+});
+export type LocalSelection = z.infer<typeof localSelectionSchema>;
+export class LocalSelectionDto extends createZodDto(localSelectionSchema) {}
 
 /** A selection of the store the caller has: `source` is its id there, `version` the one installed. */
 export const installedSelectionSchema = z.object({

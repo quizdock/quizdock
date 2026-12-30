@@ -217,6 +217,7 @@
     "audience": "Say whom the quiz is for before publishing on the store.",
     "difficulty": "Say how hard the quiz is before publishing on the store.",
     "quiz_unpublished": "One of its quizzes is not in the store yet: publish it, or take it out of the selection.",
+    "quiz_theirs": "One of its quizzes is another host’s: theirs to publish, or take it out of the selection.",
     "selection_empty": "Put a quiz in the selection before publishing it.",
     "preview": "This picture cannot go with the selection: choose another one."
   },

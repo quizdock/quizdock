@@ -1047,7 +1047,9 @@
       "open": "Open your collection.",
       "delete": "In its “quizzes” folder, delete the folder “{{folder}}”.",
       "gone": "It leaves the store a few minutes later.",
-      "copies": "The copies already taken stay with their owners."
+      "copies": "The copies already taken stay with their owners.",
+      "selectionTitle": "Remove the selection from your collection",
+      "selectionDelete": "In its “selections” folder, delete the folder “{{folder}}”."
     }
   }
 }

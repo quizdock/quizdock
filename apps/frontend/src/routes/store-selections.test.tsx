@@ -93,12 +93,15 @@ describe('The selections of the store', () => {
       missing = ['github.com/bob/gone'],
       standing = [] as object[],
       update = 201,
+      here = [] as object[],
     } = {},
   ) => {
     const api = mockApi([
       { path: '/me', body: { id: 'host', roles: ['host'], displayName: 'Marc' } },
       { path: '/store', body: [] },
       { path: '/store/installed', body: copies },
+      { path: '/store/selections', body: here },
+      { method: 'DELETE', path: /\/store\/selections\/[^/]+$/ },
       { path: '/store/installed-selections', body: mine },
       {
         path: '/community-store',
@@ -112,14 +115,14 @@ describe('The selections of the store', () => {
       { method: 'POST', path: '/community-store/take', status: take, body: { id: 'copy' } },
       {
         method: 'POST',
-        path: `/community-store/selections/${tour.key}/install`,
+        path: /\/store\/selections\/[^/]+\/install$/,
         status: 201,
         body: { selectionId: 'mine', missing },
       },
-      { path: `/community-store/selections/${tour.key}/copies`, body: standing },
+      { path: `/store/selections/${tour.key}/copies`, body: standing },
       {
         method: 'POST',
-        path: `/community-store/selections/${tour.key}/update`,
+        path: `/store/selections/${tour.key}/update`,
         status: 201,
         body: { selectionId: 'mine', missing: [] },
       },
@@ -186,7 +189,7 @@ describe('The selections of the store', () => {
   });
 
   it('go without a quiz that fails, and say so', async () => {
-    const posted = open(`/community/selections/${tour.key}`, {
+    const posted = open(`/templates/selections/${tour.key}`, {
       take: 400,
       copies: [copyOf(ports)],
       missing: [rivers.id, 'github.com/bob/gone'],
@@ -209,7 +212,7 @@ describe('The selections of the store', () => {
   });
 
   it('are opened once installed, or installed again beside', async () => {
-    const posted = open(`/community/selections/${tour.key}`, {
+    const posted = open(`/templates/selections/${tour.key}`, {
       copies: [copyOf(ports), copyOf(rivers)],
       mine: [installedTour([copyOf(ports), copyOf(rivers)])],
     });
@@ -225,7 +228,7 @@ describe('The selections of the store', () => {
     within(screen.getByRole('list'))
       .getAllByRole('listitem')
       .map((li) => li.lastElementChild!.textContent);
-  const page = `/community/selections/${tour.key}`;
+  const page = `/templates/selections/${tour.key}`;
 
   it('say what an update changes, then bring the quizzes and, last, the selection', async () => {
     const old = copyOf(ports, 'v0');
@@ -340,8 +343,56 @@ describe('The selections of the store', () => {
     await waitFor(() => expect(posted()).toEqual([['update', tour.key]]));
   });
 
+  describe('of this server’s store', () => {
+    const KEY = '01JLOCAL';
+    const local = (over: object = {}) => ({
+      ...tour,
+      key: KEY,
+      id: `local:${KEY}`,
+      name: 'Our week',
+      author: 'Ann',
+      source: '',
+      own: false,
+      quizzes: [line(ports.id)],
+      ...over,
+    });
+
+    it('stand among the others, said local, and are installed as they are', async () => {
+      const posted = open('/templates', { here: [local()], copies: [copyOf(ports)] });
+      const card = (await screen.findByRole('link', { name: 'Our week' })).closest('li')!;
+      expect(within(card).getByText('Local')).toBeInTheDocument();
+      fireEvent.click(within(card).getByRole('button', { name: 'Install' }));
+      await waitFor(() => expect(posted()).toEqual([['install', undefined]]));
+    });
+
+    it('show without a community store', async () => {
+      configureCommunityStore(false);
+      open(`/templates/selections/${KEY}`, { here: [local()] });
+      expect(await screen.findByRole('heading', { name: 'Our week' })).toBeInTheDocument();
+      expect(screen.getByText(/published by Ann/)).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Withdraw' })).toBeNull();
+    });
+
+    it('are withdrawn by their author, once confirmed', async () => {
+      open(`/templates/selections/${KEY}`, { here: [local({ own: true })] });
+      fireEvent.click(await screen.findByRole('button', { name: 'Withdraw' }));
+      const dialog = within(screen.getByRole('dialog'));
+      expect(dialog.getByText(/Its quizzes stay there/)).toBeInTheDocument();
+      fireEvent.click(dialog.getByRole('button', { name: 'Withdraw' }));
+      await waitFor(() =>
+        expect(
+          vi
+            .mocked(fetch)
+            .mock.calls.some(
+              ([url, o]) => o?.method === 'DELETE' && String(url).endsWith(`/selections/${KEY}`),
+            ),
+        ).toBe(true),
+      );
+    });
+  });
+
   it('one gone from the store is said to be', async () => {
-    open(`/community/selections/${keyOf('e')}`);
+    open(`/templates/selections/${keyOf('e')}`);
     expect(
       await screen.findByText('This selection is no longer in the store.'),
     ).toBeInTheDocument();

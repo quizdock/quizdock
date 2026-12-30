@@ -172,11 +172,8 @@ export const communityPreviewRoute = createRoute({
 
 export const storeSelectionRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/community/selections/$key',
-  beforeLoad: (ctx) => {
-    requireAuth(ctx);
-    if (!hasCommunityStore()) throw redirect({ to: '/templates' });
-  },
+  path: '/templates/selections/$key',
+  beforeLoad: requireAuth,
   component: lazyRouteComponent(
     () => import('./routes/store-selection-page'),
     'StoreSelectionPage',

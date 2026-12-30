@@ -161,6 +161,11 @@
     "notUpdated_one": "{{count}} quiz could not be updated: it is as it was.",
     "notUpdated_other": "{{count}} quizzes could not be updated: they are as they were.",
     "needsHost": "Installing a selection from the store is a host action.",
-    "gone": "This selection is no longer in the store."
+    "gone": "This selection is no longer in the store.",
+    "withdrawFailed": "Could not withdraw this selection from the store.",
+    "withdrawConfirm": {
+      "title": "Withdraw this selection from the store?",
+      "description": "It leaves the store, so nobody installs it again. Its quizzes stay there, and the copies people already took are theirs."
+    }
   }
 }

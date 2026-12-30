@@ -5,6 +5,7 @@
  * API REST du builder de quiz et des restitutions
  * OpenAPI spec version: 0.1.0
  */
+import type { SelectionPublicationDtoQuizzesItemMissingItem } from './selectionPublicationDtoQuizzesItemMissingItem';
 
 export type SelectionPublicationDtoQuizzesItem = {
   quizId: string;
@@ -18,4 +19,7 @@ export type SelectionPublicationDtoQuizzesItem = {
   changed: boolean;
   /** @nullable */
   slug: string | null;
+  /** @nullable */
+  here: string | null;
+  missing: SelectionPublicationDtoQuizzesItemMissingItem[];
 };

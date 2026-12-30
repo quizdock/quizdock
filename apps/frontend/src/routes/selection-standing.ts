@@ -1,11 +1,13 @@
-import { useCommunityControllerCopies } from '../api/generated/community-store/community-store';
 import type {
   InstalledQuizDto,
   InstalledSelectionDto,
   InstalledSelectionDtoQuizzesItem,
   SelectionCopyDto,
 } from '../api/generated/model';
-import { useStoreControllerInstalledSelections } from '../api/generated/store/store';
+import {
+  useStoreControllerCopies,
+  useStoreControllerInstalledSelections,
+} from '../api/generated/store/store';
 import { useRole } from '../auth/use-role';
 import type { CatalogueItem } from './store-catalogue';
 import { isOlder, standingOf, useInstalled } from './store-install';
@@ -96,7 +98,7 @@ export function useSelectionStanding(selection: StoreSelection): SelectionStandi
     selectionStandingOf(selection, installed, quizInstalled, []).lines.some(
       (line) => line.state === 'newVersion',
     );
-  const copies = useCommunityControllerCopies(selection.entry.key, { query: { enabled: newer } });
+  const copies = useStoreControllerCopies(selection.entry.key, { query: { enabled: newer } });
   const known = copies.data?.status === 200 ? copies.data.data : null;
   // Not to be read: the update itself never takes the place of a changed quiz.
   return selectionStandingOf(
