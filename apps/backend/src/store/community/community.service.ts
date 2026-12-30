@@ -27,6 +27,13 @@ import {
 import { parseBundle } from '../../quizzes/portable/step-bundle';
 import { readArchive, archiveLimits } from '../../quizzes/portable/bundle-archive';
 import { communityHosts, communityPrivateHosts, communityRegistries } from './community-config';
+import {
+  formerAddress,
+  type Kind,
+  maybeFormer,
+  officialAddress,
+  repositoryFrom,
+} from './former-address';
 import { allowedArtifactUrl, allowedUrl, sourceBase, downloadStore } from './safe-download';
 import { templateSteps } from '../store-preview';
 import {
@@ -77,7 +84,7 @@ export interface LikesCounter {
   countedAt: Date | null;
 }
 /**
- * A store's takedowns: a quiz by its id, every version, or one version by its sha256,
+ * A store's takedowns: a quiz by its address, every version, or one version by its sha256,
  * so the author's fixed version comes back by itself.
  */
 const takedownsSchema = z.object({
@@ -86,7 +93,9 @@ const takedownsSchema = z.object({
   quizzes: z
     .array(
       z.object({
+        /** The former address, which older servers read. */
         id: z.string().max(600),
+        address: z.string().max(600).nullish(),
         sha256: z
           .string()
           .regex(/^[a-f0-9]{64}$/)
@@ -96,13 +105,25 @@ const takedownsSchema = z.object({
     .max(10_000),
 });
 type Takedowns = z.infer<typeof takedownsSchema>['quizzes'];
-const takenDown = (takedowns: Takedowns, id: string, sha256: string) =>
-  takedowns.some((t) => t.id === id && (!t.sha256 || t.sha256 === sha256));
+const takenDown = (takedowns: Takedowns, id: string, former: string, sha256: string) =>
+  takedowns.some(
+    (t) =>
+      (t.address ? t.address === id : t.id === id || t.id === former) &&
+      (!t.sha256 || t.sha256 === sha256),
+  );
 const indexSchema = z.object({
   format: z.literal('quizdock/index'),
   version: z.literal(1),
   // Null as absent: the store's CLI writes null for the ones it was not given.
-  source: identity.extend({ homepage: https.nullish(), issues: https.nullish() }),
+  source: identity.extend({
+    repository: z
+      .string()
+      .max(200)
+      .regex(/^[\w.-]+$/)
+      .nullish(),
+    homepage: https.nullish(),
+    issues: https.nullish(),
+  }),
   // Absent from an older index. Read one by one: one this server cannot read is left out alone.
   selections: z.array(z.unknown()).nullish(),
   quizzes: z
@@ -138,7 +159,10 @@ const indexSchema = z.object({
     )
     .max(500),
 });
-/** A selection of an index, whole: its quizzes by their ids (SPECIFICATIONS-STORE-SELECTIONS §2). */
+/** An address of a store: a quiz of another server's hosts (`local:…`) is nobody's here. */
+export const STORE_ADDRESS_RE = /^[^/:\s]+(:\d+)?(\/[^/\s]+){2,}$/;
+const storeAddress = z.string().max(600).regex(STORE_ADDRESS_RE);
+/** A selection of an index, whole: its quizzes by their addresses (SPECIFICATIONS-STORE-SELECTIONS §2). */
 const indexSelectionSchema = z.object({
   id: z.string().max(600),
   slug: short.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
@@ -153,17 +177,17 @@ const indexSelectionSchema = z.object({
   quizzes: z
     .array(
       z.object({
-        // An id of a store: a quiz of another server's hosts (`local:…`) is nobody's here.
-        id: z
-          .string()
-          .max(600)
-          .regex(/^[^/:\s]+(:\d+)?(\/[^/\s]+){2,}$/),
+        id: storeAddress,
+        address: storeAddress.nullish(),
         mode: z.enum(['manual', 'auto']),
         autoStart: z.boolean(),
       }),
     )
     .min(1)
     .max(SELECTION_ITEMS_MAX)
+    .transform((lines) =>
+      lines.map(({ address, ...line }) => ({ ...line, id: address ?? line.id })),
+    )
     .refine((lines) => new Set(lines.map((l) => l.id)).size === lines.length),
 });
 /**
@@ -187,15 +211,24 @@ const MAX_SELECTIONS = 200;
 interface Pictured {
   preview: string | null;
   base: URL;
+  /** Its former address, and its source's place in the stores: the first one's holds it. */
+  former: string;
+  rank: number;
 }
 type SelectionEntry = CommunityCatalogueDto['selections'][number] & Pictured;
-type Entry = CommunityCatalogueDto['entries'][number] & {
-  url: string;
-  sha256: string;
-  base: URL;
-  preview: string | null;
-  counter: LikesCounter | null;
-};
+type Entry = CommunityCatalogueDto['entries'][number] &
+  Pictured & { url: string; sha256: string; counter: LikesCounter | null };
+/** Where a quiz's likes are counted. */
+export interface Counted {
+  counter: LikesCounter;
+  quizId: string;
+  former: string;
+}
+/** The former addresses, each the first source's that had it. */
+function byFormer(known: Map<string, Pictured & { id: string }>): Map<string, string> {
+  const inOrder = [...known.values()].sort((a, b) => b.rank - a.rank);
+  return new Map(inOrder.map(({ former, id }) => [former, id]));
+}
 interface LoadedBundle {
   bytes: Buffer;
   /** The manifest as written, for the preview, which reads it as an import does. */
@@ -235,6 +268,8 @@ export class CommunityService {
     catalogue: CommunityCatalogueDto;
     entries: Map<string, Entry>;
     selections: Map<string, SelectionEntry>;
+    /** The addresses, by the former ones. */
+    former: Record<Kind, Map<string, string>>;
   } | null = null;
   private downloads = 0;
   private readonly bundles = new Map<
@@ -265,6 +300,7 @@ export class CommunityService {
     const entries = new Map<string, Entry>();
     const selections = new Map<string, SelectionEntry>();
     const unavailable: string[] = [];
+    let ranks = 0;
     const hosts = communityHosts();
     const privateHosts = communityPrivateHosts();
     const deadline = Date.now() + 25_000;
@@ -315,6 +351,8 @@ export class CommunityService {
         }
         const counter = await this.counterOf(registry, read, fetchIndex);
         const queue = [...sources];
+        const first = ranks;
+        ranks += sources.length;
         await Promise.all(
           Array.from({ length: Math.min(4, sources.length) }, async () => {
             let source: (typeof sources)[number] | undefined;
@@ -325,22 +363,32 @@ export class CommunityService {
                 );
                 if (index.source.host !== source.host || index.source.vendor !== source.vendor)
                   throw new Error('Source mismatch');
+                const rank = first + sources.indexOf(source);
+                const repository =
+                  index.source.repository ?? repositoryFrom(source, index.source.homepage);
+                const collection = [source.host, source.vendor, repository]
+                  .filter(Boolean)
+                  .join('/');
                 for (const quiz of index.quizzes) {
+                  const id = `${collection}/${quiz.slug}`;
+                  const former = formerAddress(source, 'quiz', quiz.slug);
                   if (
-                    quiz.id !== `${source.host}/${source.vendor}/${quiz.slug}` ||
+                    quiz.id !== former ||
                     quiz.size > publicationMaxBytes() ||
                     quiz.bundleVersion > BUNDLE_VERSION ||
-                    takenDown(takedowns, quiz.id, quiz.sha256)
+                    takenDown(takedowns, id, former, quiz.sha256)
                   )
                     continue;
                   const base = sourceBase(source.index);
                   allowedArtifactUrl(quiz.url, base);
                   const preview = pictureIn(base, quiz.preview);
-                  const { key, reportUrl } = listed(source.index, 'Quiz', quiz);
+                  const { key, reportUrl } = listed(source.index, 'Quiz', { ...quiz, id });
                   if (entries.size >= 5000) throw new Error('Catalogue limit');
                   entries.set(key, {
                     key,
-                    id: quiz.id,
+                    id,
+                    former,
+                    rank,
                     title: quiz.title,
                     description: quiz.description ?? null,
                     language: quiz.language,
@@ -373,19 +421,22 @@ export class CommunityService {
                 }
                 for (const said of (index.selections ?? []).slice(0, MAX_SELECTIONS)) {
                   const { data: selection } = indexSelectionSchema.safeParse(said);
-                  if (
-                    !selection ||
-                    selection.id !==
-                      `${source.host}/${source.vendor}/selections/${selection.slug}` ||
-                    takenDown(takedowns, selection.id, selection.sha256)
-                  )
+                  if (!selection) continue;
+                  const id = `${collection}/selections/${selection.slug}`;
+                  const former = formerAddress(source, 'selection', selection.slug);
+                  if (selection.id !== former || takenDown(takedowns, id, former, selection.sha256))
                     continue;
-                  const { key, reportUrl } = listed(source.index, 'Selection', selection);
+                  const { key, reportUrl } = listed(source.index, 'Selection', {
+                    ...selection,
+                    id,
+                  });
                   const base = sourceBase(source.index);
                   const preview = pictureIn(base, selection.preview);
                   selections.set(key, {
                     key,
-                    id: selection.id,
+                    id,
+                    former,
+                    rank,
                     name: selection.name,
                     description: selection.description ?? null,
                     language: selection.language,
@@ -416,13 +467,19 @@ export class CommunityService {
         unavailable.push(registry);
       }
     }
+    const former = { quiz: byFormer(entries), selection: byFormer(selections) };
+    for (const selection of selections.values())
+      selection.quizzes = selection.quizzes.map((line) => ({
+        ...line,
+        id: officialAddress(line.id, 'quiz') ?? former.quiz.get(line.id) ?? line.id,
+      }));
     const catalogue = {
       enabled: true,
       entries: [...entries.values()].map((entry) => communityEntrySchema.parse(entry)),
       selections: [...selections.values()].map((s) => communitySelectionSchema.parse(s)),
       unavailable,
     };
-    this.snapshot = { expires: Date.now() + 60_000, catalogue, entries, selections };
+    this.snapshot = { expires: Date.now() + 60_000, catalogue, entries, selections, former };
     return catalogue;
   }
   /** The store's likes counter, when it names one this server may reach; its totals, when they read. */
@@ -454,20 +511,38 @@ export class CommunityService {
       return { url, registry, totals: {}, countedAt: null };
     }
   }
-  /** The counter of a quiz's store and the quiz's id there; null without a counter. */
-  async counterFor(key: string): Promise<{ counter: LikesCounter; quizId: string } | null> {
-    const { counter, id } = await this.entry(key);
-    return counter && { counter, quizId: id };
+  /** The counter of a quiz's store and the quiz's address there; null without a counter. */
+  async counterFor(key: string): Promise<Counted | null> {
+    return this.countedOf(await this.entry(key));
   }
   /** The counters of the entries listed, by key. */
-  counters(): Map<string, { counter: LikesCounter; quizId: string }> {
-    const found = new Map<string, { counter: LikesCounter; quizId: string }>();
-    for (const [key, { counter, id }] of this.snapshot?.entries ?? [])
-      if (counter) found.set(key, { counter, quizId: id });
+  counters(): Map<string, Counted> {
+    const found = new Map<string, Counted>();
+    for (const [key, entry] of this.snapshot?.entries ?? []) {
+      const counted = this.countedOf(entry);
+      if (counted) found.set(key, counted);
+    }
     return found;
   }
+  /** Of two quizzes with one former address, the likes kept under it are the first source's. */
+  private countedOf({ counter, id, former }: Entry): Counted | null {
+    const holds = this.snapshot?.former.quiz.get(former) === id;
+    return counter && { counter, quizId: id, former: holds ? former : id };
+  }
   /**
-   * A quiz by its id: its entry's key and its number; null when no store has it, or none is read.
+   * The address of a quiz or a selection, for one kept in its former form; any other as it is.
+   * The stores are read only for one that may be former and is not the project's.
+   */
+  async addressOf(address: string, kind: Kind): Promise<string> {
+    const official = officialAddress(address, kind);
+    if (official) return official;
+    if (!STORE_ADDRESS_RE.test(address) || !maybeFormer(address, kind)) return address;
+    if (!communityRegistries().length) return address;
+    await this.list();
+    return this.snapshot?.former[kind].get(address) ?? address;
+  }
+  /**
+   * A quiz by its address: its entry's key and its number; null when no store has it, or none is read.
    * An index says itself whose it is: `official` when it is in the QuizDock project's own
    * collection, which comes first for the project's quizzes (as `catalogueOf` shows them).
    */

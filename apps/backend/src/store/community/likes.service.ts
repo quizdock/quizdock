@@ -5,7 +5,7 @@ import { isDemoMode } from '../../demo/demo.config';
 import { PrismaService } from '../../prisma/prisma.service';
 import { communityHosts, communityPrivateHosts } from './community-config';
 import type { CommunityCatalogueDto, CommunityLikes, CommunityPreviewDto } from './community.dto';
-import { CommunityService, type LikesCounter } from './community.service';
+import { CommunityService, type Counted, type LikesCounter } from './community.service';
 import { sendToStore } from './safe-download';
 
 /** What a counter says of a refusal, as the host reads it. */
@@ -35,7 +35,7 @@ export class LikesService {
       ...catalogue,
       entries: catalogue.entries.map((entry) => {
         const at = counters.get(entry.key);
-        return at ? { ...entry, likes: likesOf(at.counter, at.quizId, rowOf(mine, at)) } : entry;
+        return at ? { ...entry, likes: likesOf(at.counter, totalOf(at), rowOf(mine, at)) } : entry;
       }),
     };
   }
@@ -50,12 +50,15 @@ export class LikesService {
     const known = await this.row(userId, at);
     if (!isMine(known)) {
       const token = randomBytes(16).toString('base64url');
-      await this.send('PUT', at.counter, token, { quiz: at.quizId });
+      await this.send('PUT', at.counter, token, {
+        quiz: at.former,
+        address: at.quizId,
+      });
       // Taken back since the store counted: its total still holds the first one, which the date
       // it was withdrawn at goes on saying, until a later count.
       const withdrawnAt = known && isCounted(at.counter, known) ? known.withdrawnAt : null;
       const said = { token, likedAt: after(withdrawnAt), withdrawnAt };
-      const id = { userId, registry: at.counter.registry, quizId: at.quizId };
+      const id = { userId, registry: at.counter.registry, quizId: known?.quizId ?? at.quizId };
       await this.prisma.storeLike.upsert({
         where: { userId_registry_quizId: id },
         create: { ...id, ...said },
@@ -85,13 +88,14 @@ export class LikesService {
 
   private async read(userId: string, key: string): Promise<CommunityLikes | null> {
     const at = await this.store.counterFor(key);
-    return at && likesOf(at.counter, at.quizId, await this.row(userId, at));
+    return at && likesOf(at.counter, totalOf(at), await this.row(userId, at));
   }
 
-  private row(userId: string, { counter, quizId }: Counted) {
-    return this.prisma.storeLike.findUnique({
-      where: { userId_registry_quizId: { userId, registry: counter.registry, quizId } },
+  private async row(userId: string, at: Counted) {
+    const rows = await this.prisma.storeLike.findMany({
+      where: { userId, registry: at.counter.registry, quizId: { in: [at.quizId, at.former] } },
     });
+    return rowOf(rows, at);
   }
 
   private async countedOr404(key: string): Promise<Counted> {
@@ -121,10 +125,16 @@ export class LikesService {
   }
 }
 
-type Counted = { counter: LikesCounter; quizId: string };
+/** A host's like of a quiz, one kept under its former address included. */
+const rowOf = (rows: StoreLike[], { counter, quizId, former }: Counted) => {
+  const at = (address: string) =>
+    rows.find((row) => row.registry === counter.registry && row.quizId === address);
+  return at(quizId) ?? at(former);
+};
 
-const rowOf = (rows: StoreLike[], { counter, quizId }: Counted) =>
-  rows.find((row) => row.registry === counter.registry && row.quizId === quizId);
+/** The likes counted of a quiz, those sent under its former address included. */
+const totalOf = ({ counter: { totals }, quizId, former }: Counted) =>
+  (totals[quizId] ?? 0) + (former === quizId ? 0 : (totals[former] ?? 0));
 
 /**
  * Liked and withdrawn, as `store_like` keeps them. A like given again while the store's total still
@@ -148,11 +158,11 @@ function isCounted({ countedAt }: Pick<LikesCounter, 'countedAt'>, row: LikeDate
 
 /** The store's total, put right by what this host did since it was counted. */
 export function likesOf(
-  counter: Pick<LikesCounter, 'totals' | 'countedAt'>,
-  quizId: string,
+  counter: Pick<LikesCounter, 'countedAt'>,
+  total: number,
   row: LikeDates,
 ): CommunityLikes {
   const mine = isMine(row);
-  const count = (counter.totals[quizId] ?? 0) + Number(mine) - Number(isCounted(counter, row));
+  const count = total + Number(mine) - Number(isCounted(counter, row));
   return { count: Math.max(count, Number(mine)), mine };
 }

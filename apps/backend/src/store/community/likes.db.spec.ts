@@ -15,12 +15,13 @@ describe('LikesService (integration)', () => {
   let service: LikesService;
   let alice: string;
   let bob: string;
-  const QUIZ = 'github.com/ada/ports';
+  const QUIZ = 'github.com/ada/quizzes/ports';
+  const FORMER = 'github.com/ada/ports';
   let counter: LikesCounter | null;
   const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000);
   const store = {
-    counterFor: async () => counter && { counter, quizId: QUIZ },
-    counters: () => new Map(counter ? [['k', { counter, quizId: QUIZ }]] : []),
+    counterFor: async () => counter && { counter, quizId: QUIZ, former: FORMER },
+    counters: () => new Map(counter ? [['k', { counter, quizId: QUIZ, former: FORMER }]] : []),
     list: async () => ({
       enabled: true,
       unavailable: [],
@@ -76,7 +77,7 @@ describe('LikesService (integration)', () => {
     expect(liked[0]).toBe('PUT');
     expect(liked[1]).toMatch(/^https:\/\/count\.example\/likes\/[\w-]{22}$/);
     // The quiz's id and a random number: nothing about the host.
-    expect(liked[2]).toEqual({ quiz: QUIZ });
+    expect(liked[2]).toEqual({ quiz: FORMER, address: QUIZ });
     expect(withdrawn.slice(0, 3)).toEqual(['DELETE', liked[1], undefined]);
   });
 
@@ -137,6 +138,19 @@ describe('LikesService (integration)', () => {
     expect(await service.withdraw(alice, 'k')).toEqual({ count: 11, mine: false });
     totals(11, recount);
     expect((await seen(alice))[0]).toEqual({ count: 11, mine: false });
+  });
+
+  it('a like and a total kept under the former address are still that quiz’s', async () => {
+    counter!.totals = { [QUIZ]: 3, [FORMER]: 9 };
+    const { registry } = counter!;
+    const token = 'x'.repeat(22);
+    await prisma.storeLike.create({
+      data: { userId: alice, registry, quizId: FORMER, token, likedAt: minutesAgo(90) },
+    });
+    expect((await seen(alice))[0]).toEqual({ count: 12, mine: true });
+    expect(await service.withdraw(alice, 'k')).toEqual({ count: 11, mine: false });
+    expect(await service.like(alice, 'k')).toEqual({ count: 12, mine: true });
+    expect(await prisma.storeLike.count({ where: { userId: alice } })).toBe(1);
   });
 
   it('keeps nothing when the counter does not take it, and says why', async () => {

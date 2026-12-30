@@ -441,16 +441,18 @@ describe('StoreService', () => {
       const { service, portable } = makeService();
       await service.onModuleInit();
       const japan = (await service.list()).find((e) => e.title === 'Discover Japan')!;
-      expect(japan.canonicalId).toBe('github.com/quizdock/discover-japan');
+      expect(japan.canonicalId).toBe('github.com/quizdock/quizdock-store-samples/discover-japan');
       expect((await service.preview(japan.id)).canonicalId).toBe(japan.canonicalId);
-      expect(await service.shipped('github.com/quizdock/discover-japan')).toEqual({
+      expect(
+        await service.shipped('github.com/quizdock/quizdock-store-samples/discover-japan'),
+      ).toEqual({
         id: japan.id,
         revision: japan.revision,
       });
       expect(await service.shipped('github.com/alice/discover-japan')).toBeNull();
       await service.take(bob.id, japan.id);
       expect((portable.importBundle as jest.Mock).mock.calls[0][2].store).toEqual({
-        source: 'github.com/quizdock/discover-japan',
+        source: 'github.com/quizdock/quizdock-store-samples/discover-japan',
         version: String(japan.revision),
         revision: japan.revision,
       });

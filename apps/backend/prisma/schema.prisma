@@ -197,7 +197,8 @@ model StoreLike {
   userId      String    @map("user_id") @db.Char(26)
   /// The store: the address of the registry it was read from.
   registry    String
-  /// The quiz's id there (`github.com/alice/world-capitals`).
+  /// The quiz's address there (`github.com/alice/quizdock-store-collection/world-capitals`), or the former
+  /// one, without the repository.
   quizId      String    @map("quiz_id")
   token       String
   likedAt     DateTime  @default(now()) @map("liked_at") @db.Timestamptz(6)
@@ -284,7 +285,7 @@ model Quiz {
   /// What the quiz was right after that import: while it still is, importing the same file
   /// again opens this quiz instead of making a second one.
   importFingerprint  String?     @map("import_fingerprint") @db.Char(64)
-  /// The store's quiz this one was installed from (its id in the community store, or `local:<id>`), for the store to say
+  /// The store's quiz this one was installed from (its address in the community store, or `local:<id>`), for the store to say
   /// "Open" to its owner alone: never shown, never in a bundle. Null for any other quiz.
   storeSource        String?     @map("store_source")
   /// Which version of it: a community quiz's SHA-256, a local one's revision. The store offers another
@@ -882,7 +883,7 @@ model Selection {
   language          String?   @db.VarChar(10)
   /// Its own picture; null = the fan of its first quizzes.
   coverMediaId      String?   @map("cover_media_id") @db.Char(26)
-  /// The store's selection this one was installed from (its id there), as `Quiz.storeSource`.
+  /// The store's selection this one was installed from (its address there), as `Quiz.storeSource`.
   storeSource       String?   @map("store_source")
   /// Which version of it: the SHA-256 its index gives.
   storeVersion      String?   @map("store_version")

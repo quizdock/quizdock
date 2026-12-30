@@ -12,6 +12,7 @@ import { SETTINGS } from '@quiz-dock/contracts';
 import { settings } from '../admin/settings/settings.service';
 import { isManager, type RoleSet } from '../auth/roles';
 import { isDemoMode } from '../demo/demo.config';
+import { CommunityService } from './community/community.service';
 import type { LocalSelection } from './dto/store-selection.dto';
 
 /** A selection of this server's store, as its file holds it: what an index says of one, and its author. */
@@ -29,7 +30,7 @@ export interface LocalSelectionEntry {
   fingerprint: string;
   sharedAt: string;
   picture: boolean;
-  /** By their ids: in the community store, or `local:<id>` here. */
+  /** By their addresses in the community store, or `local:<id>` here. */
   quizzes: { id: string; mode: 'manual' | 'auto'; autoStart: boolean }[];
 }
 
@@ -49,6 +50,8 @@ export class LocalSelectionsService {
   /** The last change of the file, which the next one waits for. */
   private writes: Promise<unknown> = Promise.resolve();
 
+  constructor(private readonly community: CommunityService) {}
+
   /** Whether a key names one of them: a community store's is a hash. */
   holds(key: string): boolean {
     return ID_RE.test(key);
@@ -57,9 +60,14 @@ export class LocalSelectionsService {
   /** As the community store's are listed, newest first. */
   async list(subject: string): Promise<LocalSelection[]> {
     const entries = await this.entries();
-    return [...entries]
-      .sort((a, b) => b.sharedAt.localeCompare(a.sharedAt))
-      .map((entry) => ({ ...shownOf(entry), own: entry.author.subject === subject }));
+    return Promise.all(
+      [...entries]
+        .sort((a, b) => b.sharedAt.localeCompare(a.sharedAt))
+        .map(async (entry) => ({
+          ...(await this.shownOf(entry)),
+          own: entry.author.subject === subject,
+        })),
+    );
   }
 
   async find(id: string): Promise<LocalSelectionEntry | undefined> {
@@ -69,7 +77,15 @@ export class LocalSelectionsService {
   async selection(key: string): Promise<Omit<LocalSelection, 'own'>> {
     const entry = await this.find(key);
     if (!entry) throw new NotFoundException('store.selection_not_found');
-    return shownOf(entry);
+    return this.shownOf(entry);
+  }
+
+  private async shownOf(entry: LocalSelectionEntry): Promise<Omit<LocalSelection, 'own'>> {
+    const quizzes = entry.quizzes.map(async (line) => ({
+      ...line,
+      id: await this.community.addressOf(line.id, 'quiz'),
+    }));
+    return { ...shownOf(entry), quizzes: await Promise.all(quizzes) };
   }
 
   async readPicture(key: string): Promise<{ bytes: Buffer; mime: string }> {
