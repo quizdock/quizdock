@@ -52,7 +52,7 @@ export function BuiltinThemePage({ themeKey }: { themeKey: BuiltinTheme }) {
             {isHost ? (
               <Button type="button" onClick={() => start(themeKey)} disabled={busy}>
                 <CopyPlus className="size-4" />
-                {t('newFrom')}
+                {t('customize')}
               </Button>
             ) : null}
             {isManager && !isDefault ? (

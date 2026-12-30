@@ -2,9 +2,7 @@ import {
   AlertTriangle,
   Film,
   Image as ImageIcon,
-  LayoutGrid,
   Library,
-  List as ListIcon,
   Music,
   Pause,
   Play,
@@ -13,7 +11,6 @@ import {
   Upload,
   X,
   ImagePlus,
-  Search,
   SearchX,
   MousePointerClick,
   Shapes,
@@ -31,6 +28,7 @@ import { Input } from '@/components/ui/input';
 import { Pagination } from '@/components/ui/pagination';
 import { Segmented } from '@/components/ui/segmented';
 import { Switch } from '@/components/ui/switch';
+import { ListBar } from '@/components/list-bar';
 import { FilterField } from '@/components/ui/filter-field';
 import { Select } from '@/components/ui/select';
 import { WaveformPlayer } from '@/components/waveform-player';
@@ -68,7 +66,7 @@ import { Drawer } from '@/components/ui/drawer';
 import { useMediaQuery } from '@/lib/use-media-query';
 import { cn } from '@/lib/utils';
 import { getDemo } from '../config';
-import { useSessionState } from '@/lib/use-session-state';
+import { isString, useSessionState } from '@/lib/use-session-state';
 
 /**
  * A page's length, typed by the administrator within what the server serves (100).
@@ -539,6 +537,11 @@ function SoundPreview({ url, name }: { url: string; name: string }) {
 }
 
 type Scope = 'all' | 'global';
+const isScope = (v: unknown): v is Scope => v === 'all' || v === 'global';
+type Show = '' | 'unused' | 'legacy';
+const isShow = (v: unknown): v is Show => v === '' || v === 'unused' || v === 'legacy';
+type Sort = 'size' | 'usage' | 'recent';
+const isSort = (v: unknown): v is Sort => v === 'size' || v === 'usage' || v === 'recent';
 /**
  * Every file of the instance, one list: *All*, or *Global* — the media the
  * instance provides to every host (#62), owned by "Global", added here or from
@@ -549,15 +552,23 @@ function Files() {
   const { t, i18n } = useTranslation('dashboard');
   const overview = useMediaAdminControllerOverview();
   const owners = (overview.data?.data.byOwner ?? []).filter((o) => o.ownerId !== GLOBAL);
-  const [scope, setScope] = useState<Scope>('all');
+  const [scope, setScope] = useSessionState<Scope>(
+    'quizdock.adminMedia.filter.scope',
+    'all',
+    isScope,
+  );
   const [view, setView] = useStoredView('quizdock.adminMedia.view');
-  const [kind, setKind] = useState('');
-  const [ownerId, setOwnerId] = useState('');
+  const [kind, setKind] = useSessionState('quizdock.adminMedia.filter.kind', '', isString);
+  const [ownerId, setOwnerId] = useSessionState('quizdock.adminMedia.filter.owner', '', isString);
   // One menu for the files to look at closely: those nothing uses, or in an older format.
-  const [show, setShow] = useState<'' | 'unused' | 'legacy'>('');
-  const [sort, setSort] = useState<'size' | 'usage' | 'recent'>('size');
-  const [search, setSearch] = useState('');
-  const [q, setQ] = useState('');
+  const [show, setShow] = useSessionState<Show>('quizdock.adminMedia.filter.show', '', isShow);
+  const [sort, setSort] = useSessionState<Sort>(
+    'quizdock.adminMedia.filter.sort',
+    'recent',
+    isSort,
+  );
+  const [search, setSearch] = useSessionState('quizdock.adminMedia.filter.search', '', isString);
+  const [q, setQ] = useState(search.trim());
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useSessionState(
     'quizdock.adminMedia.pageSize',
@@ -587,6 +598,15 @@ function Files() {
   }, [search]);
   useEffect(() => setPage(1), [scope, kind, ownerId, show, sort, q, pageSize]);
   useEffect(() => setChecked(new Set()), [scope, kind, ownerId, show, sort, q, page, pageSize]);
+
+  // *All* or *Global* is where one looks, not a filter: it stays.
+  const inUse = [kind, show, scope === 'all' && ownerId].filter(Boolean).length;
+  const showAll = () => {
+    setSearch('');
+    setKind('');
+    setShow('');
+    setOwnerId('');
+  };
 
   const params: MediaAdminControllerFilesParams = {
     sort,
@@ -714,23 +734,32 @@ function Files() {
             ]}
           />
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Segmented
-            label={t('mediaAdmin.files.view')}
-            value={view}
-            onChange={setView}
-            options={[
-              { value: 'list', label: t('mediaAdmin.files.viewList'), icon: ListIcon },
-              { value: 'grid', label: t('mediaAdmin.files.viewGrid'), icon: LayoutGrid },
-            ]}
-          />
-        </div>
       </div>
 
       {/* The filters and the actions stay in reach while the files scroll. */}
       <div className="bg-background sticky top-0 z-20 flex flex-col gap-2 border-b py-2">
-        <div className="flex flex-wrap items-end gap-2">
-          <FilterField label={t('mediaAdmin.files.kind')}>
+        <ListBar
+          search={{
+            label: t('mediaAdmin.files.search'),
+            value: search,
+            onChange: setSearch,
+            alone: true,
+          }}
+          inUse={inUse}
+          sort={{
+            value: sort,
+            onChange: setSort,
+            options: [
+              { value: 'recent', label: t('mediaAdmin.files.byDate') },
+              { value: 'size', label: t('mediaAdmin.files.bySize') },
+              { value: 'usage', label: t('mediaAdmin.files.byUsage') },
+            ],
+          }}
+          view={{ value: view, onChange: setView }}
+          count={list ? t('mediaAdmin.disk.files', { count: list.total }) : null}
+          onShowAll={inUse > 0 || search ? showAll : undefined}
+        >
+          <FilterField label={t('mediaAdmin.files.kind')} on={kind !== ''}>
             <Select
               className="w-full sm:w-36"
               value={kind}
@@ -744,7 +773,7 @@ function Files() {
               ))}
             </Select>
           </FilterField>
-          <FilterField label={t('mediaAdmin.files.show')}>
+          <FilterField label={t('mediaAdmin.files.show')} on={show !== ''}>
             <Select
               className="w-full sm:w-40"
               value={show}
@@ -756,7 +785,7 @@ function Files() {
             </Select>
           </FilterField>
           {scope === 'all' ? (
-            <FilterField label={t('mediaAdmin.files.owner')}>
+            <FilterField label={t('mediaAdmin.files.owner')} on={ownerId !== ''}>
               <Select
                 className="w-full sm:w-44"
                 value={ownerId}
@@ -773,32 +802,6 @@ function Files() {
               </Select>
             </FilterField>
           ) : null}
-          <FilterField label={t('mediaAdmin.files.sort')}>
-            <Select
-              className="w-full sm:w-44"
-              value={sort}
-              onChange={(e) => setSort(e.target.value as typeof sort)}
-            >
-              <option value="size">{t('mediaAdmin.files.bySize')}</option>
-              <option value="usage">{t('mediaAdmin.files.byUsage')}</option>
-              <option value="recent">{t('mediaAdmin.files.byDate')}</option>
-            </Select>
-          </FilterField>
-          {/* A search field, as on the other administration lists: its icon, its clear button. */}
-          <label className="relative min-w-56 flex-1">
-            <span className="sr-only">{t('mediaAdmin.files.search')}</span>
-            <Search
-              aria-hidden
-              className="text-muted-foreground absolute top-1/2 left-2.5 size-4 -translate-y-1/2"
-            />
-            <Input
-              type="search"
-              className="pl-8"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={t('mediaAdmin.files.search')}
-            />
-          </label>
           <FilterField label={t('mediaAdmin.files.perPage')}>
             <Input
               type="number"
@@ -816,7 +819,7 @@ function Files() {
               onBlur={() => setPageSizeText(String(pageSize))}
             />
           </FilterField>
-        </div>
+        </ListBar>
         {readOnly ? null : (
           <div className="flex min-h-8 flex-wrap items-center gap-2 text-sm">
             <label className="flex items-center gap-1.5">

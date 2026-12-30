@@ -81,6 +81,7 @@ describe('The selections of the store', () => {
   });
   afterEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     configureCommunityStore(false);
     vi.unstubAllGlobals();
   });
@@ -158,10 +159,12 @@ describe('The selections of the store', () => {
     expect(within(card).getByText('github.com/alice')).toBeInTheDocument();
     expect(card).toHaveTextContent('3 quizzes · 20 questions');
     expect(screen.getByRole('status')).toHaveTextContent('3 quizzes · 1 selection');
-    fireEvent.click(screen.getByRole('button', { name: 'Selections' }));
+    const show = (value: string) =>
+      fireEvent.change(screen.getByLabelText('Show'), { target: { value } });
+    show('selections');
     expect(cards()).toEqual(['Tour']);
     expect(screen.getByRole('status')).toHaveTextContent(/^1 selection/);
-    fireEvent.click(screen.getByRole('button', { name: 'Quizzes' }));
+    show('quizzes');
     expect(cards()).toHaveLength(3);
     expect(cards()).not.toContain('Tour');
   });

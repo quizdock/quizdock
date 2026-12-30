@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, within, render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { mockApi } from '../test/harness';
 import { shown } from '../test/shown';
 import { AdminMediaPage } from './admin-media-page';
@@ -75,6 +75,9 @@ function renderPage() {
 }
 
 describe('AdminMediaPage', () => {
+  // The filters last as long as the tab.
+  afterEach(() => sessionStorage.clear());
+
   it("shows the volume, the clean-up and what holds it back, and the instance's files", async () => {
     mockApi([me(['admin']), overview, files]);
     renderPage();

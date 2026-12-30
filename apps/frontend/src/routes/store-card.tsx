@@ -44,60 +44,9 @@ export function SelectionLabel() {
 }
 
 /**
- * A quiz or a selection in the store's list, a card of the grid or a line: the whole of it hovers,
- * its title's link covers it, the action above it stays its own button.
+ * What a card of the store offers: on a line as wide on every one, whatever it says of the
+ * install — a wait, a failure.
  */
-export function StoreCard({
-  grid,
-  picture,
-  labels,
-  title,
-  description,
-  facts,
-  action,
-}: {
-  grid: boolean;
-  /** Sized by the class it is given. */
-  picture: (className: string) => ReactNode;
-  /** Where it comes from, and what it is. */
-  labels: ReactNode;
-  /** A link, with `cardLink`. */
-  title: ReactNode;
-  description: string | null;
-  facts: ReactNode;
-  action: ReactNode;
-}) {
-  return grid ? (
-    <li className="hover:bg-accent/60 group relative flex flex-col overflow-hidden rounded-lg border transition-colors">
-      <span className="relative block">
-        {picture('')}
-        <span className="absolute inset-x-2 top-2 z-20 flex items-start justify-between gap-2">
-          {labels}
-        </span>
-      </span>
-      <span className="flex flex-1 flex-col gap-2 p-4">
-        {title}
-        {description ? (
-          <span className="text-muted-foreground line-clamp-2 text-sm">{description}</span>
-        ) : null}
-        <span className="mt-auto pt-1">{facts}</span>
-      </span>
-      {action ? <span className="flex flex-col border-t p-3">{action}</span> : null}
-    </li>
-  ) : (
-    <li className="hover:bg-accent/60 group relative flex flex-col gap-3 rounded-lg border p-3 transition-colors sm:flex-row sm:items-center sm:gap-4">
-      {/* As the grid shows it, small. */}
-      {picture('hidden w-32 shrink-0 overflow-hidden rounded-md border sm:block')}
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="flex flex-wrap gap-2">{labels}</span>
-        {title}
-        {facts}
-      </span>
-      {action ? <span className="flex flex-col sm:w-72">{action}</span> : null}
-    </li>
-  );
+export function StoreActions({ grid, children }: { grid: boolean; children: ReactNode }) {
+  return <span className={cn('flex w-full flex-col', !grid && 'sm:w-72')}>{children}</span>;
 }
-
-/** The title's link of a `StoreCard`. */
-export const cardLink =
-  "min-w-0 truncate font-semibold after:absolute after:inset-0 after:content-['']";

@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { mockApi } from '../../test/harness';
 import { shown } from '../../test/shown';
 import { AccountsPage } from './admin-accounts-page';
@@ -85,6 +85,9 @@ const calls = (fetchMock: ReturnType<typeof mockApi>, id: string) =>
     .map(([, init]) => JSON.parse(String((init as RequestInit).body)).params);
 
 describe('AccountsPage', () => {
+  // The filters last as long as the tab.
+  afterEach(() => sessionStorage.clear());
+
   it('lists the accounts with their roles, quizzes and games; a participant says so', async () => {
     renderPage();
     const claire = (await screen.findByText('Claire')).closest('tr')!;

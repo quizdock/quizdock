@@ -4,11 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { Fan } from '@/components/cover-fan';
 import { QuizPicture } from '@/components/quiz-picture';
 import { ListActions, MAIN_ACTION_LINE } from '@/components/list-actions';
+import { cardLink, ListCard } from '@/components/list-card';
 import { Button } from '@/components/ui/button';
+import type { ListView } from '@/lib/use-stored-view';
 import { cn } from '@/lib/utils';
 import { CommunityPicture } from './community-picture';
 import { type SelectionStanding, useSelectionStanding } from './selection-standing';
-import { cardLink, SelectionLabel, StoreCard } from './store-card';
+import { SelectionLabel, StoreActions } from './store-card';
 import { InstallLabel, OpenInstalled } from './store-install';
 import { StorePicture } from './store-picture';
 import { quizzesFound, type StoreSelection } from './store-selections';
@@ -78,7 +80,7 @@ export function progressLabel(
 /** A selection among the store's quizzes. */
 export function SelectionCard({
   selection,
-  grid,
+  view,
   label,
   progress,
   disabled,
@@ -86,7 +88,7 @@ export function SelectionCard({
   onInstall,
 }: {
   selection: StoreSelection;
-  grid: boolean;
+  view: ListView;
   /** Where it comes from. */
   label: ReactNode;
   progress: InstallProgress | null;
@@ -96,12 +98,13 @@ export function SelectionCard({
   onInstall?: (standing: SelectionStanding) => void;
 }) {
   const { t } = useTranslation('store');
+  const grid = view === 'grid';
   const wide = grid ? undefined : MAIN_ACTION_LINE;
   const standing = useSelectionStanding(selection);
   const { installed, newer } = standing;
   return (
-    <StoreCard
-      grid={grid}
+    <ListCard
+      view={view}
       picture={(className) => <StoreSelectionPicture selection={selection} className={className} />}
       labels={
         <>
@@ -124,48 +127,54 @@ export function SelectionCard({
           <SelectionFacts selection={selection} />
         </span>
       }
-      action={
+      actions={
         !onInstall ? null : (
-          <ListActions
-            grid={grid}
-            others={
-              error ? (
-                <span role="alert" className="text-destructive text-sm">
-                  {error}
-                </span>
-              ) : installed ? (
-                <span role="status" className="text-muted-foreground text-sm">
-                  {t(
-                    newer ? 'newVersion' : installed.own ? 'selection.own' : 'selection.installed',
-                  )}
-                </span>
-              ) : null
-            }
-            main={
-              installed && (!newer || installed.changed) ? (
-                <OpenInstalled
-                  selectionId={installed.selectionId}
-                  variant="outline"
-                  size="sm"
-                  className={wide}
-                />
-              ) : (
-                <Button
-                  type="button"
-                  size="sm"
-                  className={wide}
-                  disabled={disabled}
-                  onClick={() => onInstall?.(standing)}
-                >
-                  <InstallLabel
-                    busy={progress !== null}
-                    newer={newer}
-                    label={progress ? progressLabel(t, progress) : undefined}
+          <StoreActions grid={grid}>
+            <ListActions
+              grid={grid}
+              others={
+                error ? (
+                  <span role="alert" className="text-destructive text-sm">
+                    {error}
+                  </span>
+                ) : installed ? (
+                  <span role="status" className="text-muted-foreground text-sm">
+                    {t(
+                      newer
+                        ? 'newVersion'
+                        : installed.own
+                          ? 'selection.own'
+                          : 'selection.installed',
+                    )}
+                  </span>
+                ) : null
+              }
+              main={
+                installed && (!newer || installed.changed) ? (
+                  <OpenInstalled
+                    selectionId={installed.selectionId}
+                    variant="outline"
+                    size="sm"
+                    className={wide}
                   />
-                </Button>
-              )
-            }
-          />
+                ) : (
+                  <Button
+                    type="button"
+                    size="sm"
+                    className={wide}
+                    disabled={disabled}
+                    onClick={() => onInstall?.(standing)}
+                  >
+                    <InstallLabel
+                      busy={progress !== null}
+                      newer={newer}
+                      label={progress ? progressLabel(t, progress) : undefined}
+                    />
+                  </Button>
+                )
+              }
+            />
+          </StoreActions>
         )
       }
     />

@@ -83,6 +83,27 @@ describe('SelectionsPage', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/session/482913/console'));
   });
 
+  it('says when each changed, and narrows by language or by what it is about', async () => {
+    localStorage.setItem('live.localUser', 'Marc');
+    const body = [
+      selection({ description: 'For the science club' }),
+      selection({ id: 's2', name: 'Demain', language: 'fr' }),
+    ];
+    mockApi([{ method: 'GET', path: '/selections', body }]);
+    renderApp('/selections');
+    expect(await screen.findByText('2 selections', {}, LAZY)).toBeInTheDocument();
+    expect(screen.getAllByText(/modified/)).toHaveLength(2);
+    fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'fr' } });
+    expect(screen.getByText('1 selection')).toBeInTheDocument();
+    expect(screen.queryByText('Vendredi soir')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Show all' }));
+    fireEvent.change(screen.getByLabelText('Search the selections'), {
+      target: { value: 'science' },
+    });
+    expect(screen.getByText('Vendredi soir')).toBeInTheDocument();
+    expect(screen.queryByText('Demain')).toBeNull();
+  });
+
   it('says when there is none yet, and creates one', async () => {
     localStorage.setItem('live.localUser', 'Marc');
     const fetchMock = mockApi([

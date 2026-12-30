@@ -27,22 +27,26 @@ export function TagFilter({
       aria-label={label}
     >
       {tags.map((tag) => (
-        <button
-          key={tag}
-          type="button"
-          aria-pressed={selected.includes(tag)}
-          onClick={() => toggle(tag)}
-          className={cn(
-            'rounded-full border px-2 py-0.5 text-xs transition-colors',
-            selected.includes(tag)
-              ? 'bg-primary text-primary-foreground border-primary'
-              : 'hover:bg-accent',
-          )}
-        >
-          {tag}
-        </button>
+        <Chip key={tag} label={tag} on={selected.includes(tag)} onClick={() => toggle(tag)} />
       ))}
     </div>
+  );
+}
+
+/** A filter that is on or off: a tag, or a trait some items have. */
+export function Chip({ label, on, onClick }: { label: string; on: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className={cn(
+        'w-fit rounded-full border px-2 py-0.5 text-xs transition-colors',
+        on ? 'bg-primary text-primary-foreground border-primary' : 'hover:bg-accent',
+      )}
+    >
+      {label}
+    </button>
   );
 }
 

@@ -93,6 +93,7 @@ describe('the store with the community store, and the community preview', () => 
   });
   afterEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     configureCommunityStore(false);
     vi.unstubAllGlobals();
     vi.restoreAllMocks();

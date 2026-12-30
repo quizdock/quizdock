@@ -496,7 +496,7 @@ describe('DashboardPage', () => {
       quiz({
         id: `q${i}`,
         title: `Quiz ${String(i).padStart(2, '0')}`,
-        status: i === 0 ? 'ready' : 'draft',
+        status: i === 3 ? 'ready' : 'draft',
         questionCount: (i * 7) % 25,
         updatedAt: `2026-01-${String((i % 28) + 1).padStart(2, '0')}T00:00:00.000Z`,
       }),
@@ -543,6 +543,43 @@ describe('DashboardPage', () => {
       target: { value: 'introuvable' },
     });
     expect(await screen.findByText(/No quiz matches/)).toBeInTheDocument();
+  });
+
+  it('drafts stay on top, whatever the order', async () => {
+    const at = (day: number) => `2026-01-0${day}T00:00:00.000Z`;
+    const body = [
+      quiz({ id: 'a', title: 'Alps', status: 'ready', updatedAt: at(4) }),
+      quiz({ id: 'c', title: 'Cities', updatedAt: at(1) }),
+      quiz({ id: 'b', title: 'Boats', status: 'ready', updatedAt: at(3) }),
+      quiz({ id: 'd', title: 'Dogs', updatedAt: at(2) }),
+    ];
+    mockApi([{ method: 'GET', path: '/quizzes', body }]);
+    renderApp('/quizzes');
+    await screen.findByText('Alps');
+    const titles = () =>
+      screen.getAllByText(/^(Alps|Boats|Cities|Dogs)$/).map((title) => title.textContent);
+    expect(titles()).toEqual(['Dogs', 'Cities', 'Alps', 'Boats']);
+    fireEvent.change(screen.getByLabelText('Sort by'), { target: { value: 'title' } });
+    expect(titles()).toEqual(['Cities', 'Dogs', 'Alps', 'Boats']);
+  });
+
+  it('« Show all » takes every filter off, those of the start included, and leaves', async () => {
+    const body = [
+      quiz({ id: 'a', title: 'Alps', tags: ['geo'] }),
+      quiz({ id: 'b', title: 'Boats', status: 'archived' }),
+      quiz({ id: 'c', title: 'Cities', editable: false, shared: true, ownerName: 'Billy' }),
+    ];
+    mockApi([{ method: 'GET', path: '/quizzes', body }]);
+    renderApp('/quizzes');
+    expect(await screen.findByText('1 quiz')).toBeInTheDocument();
+    // As it starts, nothing the host asked for.
+    expect(screen.queryByRole('button', { name: 'Show all' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'geo' }));
+    expect(screen.getByRole('button', { name: 'Filters · 1' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Show all' }));
+    expect(screen.getByText('3 quizzes')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Show all' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Filters' })).toBeInTheDocument();
   });
 
   it('tourne les pages sans perdre le filtre', async () => {
