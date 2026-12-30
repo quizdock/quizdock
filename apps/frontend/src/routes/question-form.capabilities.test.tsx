@@ -87,9 +87,12 @@ describe('QuestionForm — what the type offers', () => {
     changeType('text_input');
     const accepted = screen.getByText('Accepted answers').closest('fieldset')!;
     expect(within(accepted).getAllByRole('textbox')).toHaveLength(1);
+    // No list of choices to write.
+    expect(screen.queryByLabelText('choice 1')).toBeNull();
     changeType('numeric');
     expect(screen.queryByText('Accepted answers')).toBeNull();
     expect(screen.getByLabelText('Target value')).toBeInTheDocument();
+    expect(screen.getByLabelText('Tolerance ±')).toBeInTheDocument();
   });
 
   it('a poll has no points to set, and no right answer to tick', () => {
@@ -235,7 +238,7 @@ describe('QuestionForm — its elements, by kind', () => {
     expect(screen.queryByRole('button', { name: 'Clear the timeline' })).toBeNull();
   });
 
-  it('a hint’s drawer does not open without a hint', () => {
+  it('a hint’s drawer closes when the timeline is cleared', () => {
     draft({ hint: HINT });
     mockApi([]);
     renderForm();

@@ -172,6 +172,8 @@ describe('a question on the stage’s preview, by what its type offers', () => {
       'Picture 0',
       'Picture 1',
     ]);
+    const marks = [...container.querySelectorAll('[data-correct]')];
+    expect(marks.map((el) => el.getAttribute('data-correct'))).toEqual(['true', 'false']);
     // Pictures, not the tiles of a text choice: no text kept from before shows.
     expect(container.textContent).not.toContain('kept from before');
   });

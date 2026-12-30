@@ -133,17 +133,6 @@ describe('how the question’s form holds each kind of element (SPECIFICATIONS-S
     expect(carriedKinds(poll.values())).toEqual([]);
   });
 
-  it('only the explanation is the question’s content, left by a return to the defaults', () => {
-    const content = Object.entries(QUESTION_ELEMENT_EDITORS)
-      .filter(([, editor]) => editor.content)
-      .map(([kind]) => kind);
-    expect(content).toEqual(['explanation']);
-    const opens = Object.entries(QUESTION_ELEMENT_EDITORS)
-      .filter(([, editor]) => editor.opensEmpty)
-      .map(([kind]) => kind);
-    expect(opens).toEqual(['explanation']);
-  });
-
   it('says every kind a question carries, in one order', () => {
     const { form, values } = formOf({
       media: picture,

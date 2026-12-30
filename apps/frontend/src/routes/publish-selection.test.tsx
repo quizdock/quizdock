@@ -184,7 +184,7 @@ describe('Publishing a selection', () => {
     expect(done(window)).toBeEnabled();
   });
 
-  it('in the community store, makes its file, then says where to deposit it', async () => {
+  it('in the community store, a quiz of one’s own not published there holds it back', async () => {
     const { window, sent } = await open([ports, rivers, quiz('q3', 'New', { here: 'e3' })]);
     flip(window, 'Community store');
     // Published here is not published there: that quiz has a file of its own.

@@ -87,7 +87,7 @@ describe('exporting a quiz as QTI', () => {
     expect(download).toHaveBeenCalledWith('/api/v1/quizzes/q1/qti/export', 'quiz.qti.zip');
   });
 
-  it('stays open and says why when it fails; with no question to take, it cannot start', async () => {
+  it('stays open and says why when it fails', async () => {
     download.mockRejectedValue(new ApiError(400, { code: 'export.qti_empty' }));
     const onClose = show(of());
     fireEvent.click(button());
