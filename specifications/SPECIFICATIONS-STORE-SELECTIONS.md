@@ -138,7 +138,9 @@ Each quiz is named by a reference:
   it was.
 - **"Done" updates a store that has an older selection**, and withdraws from a place switched off.
 - QuizDock cannot see a collection: that the quizzes were deposited is checked by the action.
-- The file is `<slug>.quizdock-selection.zip`: `selection.json` and the picture, cut to 16:9, 1280 × 720 at most.
+- The file is `<slug>.quizdock-selection.zip`: `selection.json`, the picture, cut to 16:9, 1280 × 720 at most, and a
+  `README.md` with its name, its description and its quizzes, which its forge shows where the store's *Source* leads. A
+  quiz's file for a collection has one too. Neither is ever a file alone: macOS would unzip it without its folder.
 - **Its number moves when it says something else** than the last file made. The short name stays when the selection is renamed.
 - Its language is the one its author chose in its settings, else its quizzes' (SPECIFICATIONS-SELECTION).
 

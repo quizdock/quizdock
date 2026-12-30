@@ -94,6 +94,7 @@ describe('Publishing a selection (integration)', () => {
       filename,
       files: Object.keys(files),
       said: JSON.parse(strFromU8(files['selection.json'])),
+      readme: strFromU8(files['README.md']),
     };
   };
 
@@ -103,9 +104,11 @@ describe('Publishing a selection (integration)', () => {
       await quiz({ ...published('ports'), language: 'en' }),
       await quiz({ storeSource: 'forge.example/bob/rivers', language: 'en' }),
     );
-    const { filename, files, said } = await made(id);
+    const { filename, files, said, readme } = await made(id);
     expect(filename).toBe('tour-d-europe.quizdock-selection.zip');
-    expect(files).toEqual(['selection.json']);
+    // Never a file alone: macOS would unzip it without its folder.
+    expect(files.sort()).toEqual(['README.md', 'selection.json']);
+    expect(readme).toBe('# Tour d’Europe\n\nBy boat.\n\n1. Ports\n2. Ports\n');
     expect(said).toEqual({
       format: 'quizdock/selection',
       version: 1,
@@ -183,7 +186,7 @@ describe('Publishing a selection (integration)', () => {
     const id = await selection('Tour', await quiz(published('ports')));
     const before = await prisma.selection.findUniqueOrThrow({ where: { id } });
     const first = await made(id, { preview: webp });
-    expect(first.files).toEqual(['selection.json', 'preview.webp']);
+    expect(first.files).toEqual(['selection.json', 'README.md', 'preview.webp']);
     expect((await made(id)).said).toEqual(first.said);
     await prisma.selection.update({ where: { id }, data: { name: 'Grand tour' } });
     expect((await service.report(id, ann)).community).toMatchObject({ changed: true });

@@ -39,6 +39,7 @@ import { ThemesService } from '../../themes/themes.service';
 import { EXT_BY_MIME, MIME_BY_EXT } from './media-types';
 import { kahootSpreadsheet, type KahootImportReport } from './kahoot-spreadsheet';
 import { qtiPackage, type QtiImportReport } from './qti-package';
+import { collectionReadme, README } from '../../store/collection-readme';
 
 export { slugify };
 
@@ -96,6 +97,8 @@ export class QuizPortableService {
     ownerId?: string,
     /** What the bundle says of the quiz's theme (docs/themes.md). */
     theme: ThemeExport = 'full',
+    /** For a collection of the store: a README beside. */
+    forCollection = false,
   ): Promise<{ filename: string; zip: Buffer }> {
     const [found] = await loadExportable(this.prisma, { id, ownerId });
     if (!found) throw new NotFoundException('quiz.not_found');
@@ -149,6 +152,7 @@ export class QuizPortableService {
       { theme: themeBlock, styles: theme !== 'none' },
     );
     files[MANIFEST] = strToU8(JSON.stringify(bundle, null, 2));
+    if (forCollection) files[README] = collectionReadme(bundle.quiz);
     const zip = Buffer.from(zipSync(files, { level: 6 }));
     return { filename: `${slugOf(quiz)}.quizdock.zip`, zip };
   }
