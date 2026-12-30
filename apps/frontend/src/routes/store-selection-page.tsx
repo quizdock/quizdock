@@ -190,21 +190,23 @@ function Selection({ selection }: { selection: StoreSelection }) {
             ) : installed ? (
               <>
                 <OpenInstalled selectionId={installed.selectionId} />
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={!!progress}
-                  onClick={() => void install(true)}
-                >
-                  {progress ? (
-                    label
-                  ) : (
-                    <>
-                      <CopyPlus aria-hidden className="size-4" />
-                      {t(newer ? 'changed.confirm' : 'anotherCopy')}
-                    </>
-                  )}
-                </Button>
+                {installed.own ? null : (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={!!progress}
+                    onClick={() => void install(true)}
+                  >
+                    {progress ? (
+                      label
+                    ) : (
+                      <>
+                        <CopyPlus aria-hidden className="size-4" />
+                        {t(newer ? 'changed.confirm' : 'anotherCopy')}
+                      </>
+                    )}
+                  </Button>
+                )}
               </>
             ) : (
               <Button
@@ -221,7 +223,7 @@ function Selection({ selection }: { selection: StoreSelection }) {
           </span>
           {installed && !newer && !left.missing ? (
             <span role="status" className="text-muted-foreground text-sm">
-              {t('selection.installed')}
+              {t(installed.own ? 'selection.own' : 'selection.installed')}
             </span>
           ) : null}
           {left.missing > 0 ? (

@@ -66,14 +66,15 @@ export function selectionStandingOf(
   });
   const added = lines.filter((l) => l.state !== 'notFound' && !held(l.source)).length;
   const older = isOlder(selection.entry.revision, installed?.revision);
-  const another = installed !== undefined && installed.version !== selection.entry.version;
+  const another =
+    installed !== undefined && !installed.own && installed.version !== selection.entry.version;
   return {
     selection,
     installed,
     lines,
-    added: installed ? added : 0,
+    added: installed && !installed.own ? added : 0,
     removed:
-      installed && !installed.changed
+      installed && !installed.own && !installed.changed
         ? installed.quizzes.filter((q) => !selection.quizzes.some((l) => l.source === q.source))
         : [],
     newer:
@@ -81,6 +82,7 @@ export function selectionStandingOf(
       (another ||
         // One its host changed differs from the store's by their own doing.
         (installed !== undefined &&
+          !installed.own &&
           !installed.changed &&
           (added > 0 || lines.some((l) => l.state === 'newVersion')))),
   };

@@ -60,6 +60,7 @@ const installedTour = (copies: ReturnType<typeof copyOf>[], over: object = {}) =
   selectionId: 'mine',
   version: 's1',
   revision: 2,
+  own: false,
   changed: false,
   quizzes: copies.map(({ quizId, source, version, revision }) => ({
     quizId,
@@ -371,6 +372,18 @@ describe('The selections of the store', () => {
       expect(await screen.findByRole('heading', { name: 'Our week' })).toBeInTheDocument();
       expect(screen.getByText(/published by Ann/)).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Withdraw' })).toBeNull();
+    });
+
+    it('one’s own is opened, never installed', async () => {
+      const mine = installedTour([], { source: `local:${KEY}`, version: null, own: true });
+      open(`/templates/selections/${KEY}`, { here: [local({ own: true })], mine: [mine] });
+      expect(await screen.findByText('Your selection')).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Open' })).toHaveAttribute(
+        'href',
+        '/selections/mine',
+      );
+      for (const name of ['Install', 'Update', 'Another copy'])
+        expect(screen.queryByRole('button', { name })).toBeNull();
     });
 
     it('are withdrawn by their author, once confirmed', async () => {

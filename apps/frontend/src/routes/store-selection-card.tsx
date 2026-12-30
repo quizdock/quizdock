@@ -133,7 +133,9 @@ export function SelectionCard({
                 </span>
               ) : installed ? (
                 <span role="status" className="text-muted-foreground text-sm">
-                  {t(newer ? 'newVersion' : 'selection.installed')}
+                  {t(
+                    newer ? 'newVersion' : installed.own ? 'selection.own' : 'selection.installed',
+                  )}
                 </span>
               ) : null
             }

@@ -10741,6 +10741,9 @@
             "maximum": 9007199254740991,
             "nullable": true
           },
+          "own": {
+            "type": "boolean"
+          },
           "changed": {
             "type": "boolean"
           },
@@ -10785,6 +10788,7 @@
           "selectionId",
           "version",
           "revision",
+          "own",
           "changed",
           "quizzes"
         ]

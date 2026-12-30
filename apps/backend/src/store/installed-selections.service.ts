@@ -57,32 +57,32 @@ export class InstalledSelectionsService {
     private readonly local: LocalSelectionsService,
   ) {}
 
-  /** The last one installed of each. */
+  /** The last one installed of each, and those they published here, as their own. */
   async list(ownerId: string): Promise<InstalledSelection[]> {
     const rows = await this.prisma.selection.findMany({
-      where: { ownerId, storeSource: { not: null } },
+      where: { ownerId, OR: [{ storeSource: { not: null } }, { publicationId: { not: null } }] },
       include: WITH_QUIZZES,
       orderBy: { createdAt: 'asc' },
     });
-    const bySource = new Map(
-      rows.map((row) => [
-        row.storeSource!,
-        {
-          source: row.storeSource!,
-          selectionId: row.id,
-          version: row.storeVersion,
-          revision: row.storeRevision,
-          changed: selectionFingerprint(row) !== row.importFingerprint,
-          quizzes: row.items.map(({ quizId, quiz }) => ({
-            quizId,
-            title: quiz.title,
-            source: quiz.storeSource,
-            version: quiz.status === QuizStatus.archived ? null : quiz.storeVersion,
-            revision: quiz.status === QuizStatus.archived ? null : quiz.storeRevision,
-          })),
-        },
-      ]),
-    );
+    const bySource = new Map<string, InstalledSelection>();
+    const add = (row: (typeof rows)[number], source: string, own: boolean) =>
+      bySource.set(source, {
+        source,
+        selectionId: row.id,
+        own,
+        version: own ? null : row.storeVersion,
+        revision: own ? null : row.storeRevision,
+        changed: !own && selectionFingerprint(row) !== row.importFingerprint,
+        quizzes: row.items.map(({ quizId, quiz }) => ({
+          quizId,
+          title: quiz.title,
+          source: quiz.storeSource,
+          version: quiz.status === QuizStatus.archived ? null : quiz.storeVersion,
+          revision: quiz.status === QuizStatus.archived ? null : quiz.storeRevision,
+        })),
+      });
+    for (const row of rows) if (row.storeSource) add(row, row.storeSource, false);
+    for (const row of rows) if (row.publicationId) add(row, `local:${row.publicationId}`, true);
     return [...bySource.values()];
   }
 
@@ -158,7 +158,7 @@ export class InstalledSelectionsService {
   async update(ownerId: string, key: string): Promise<SelectionInstall> {
     const selection = await this.storeOf(key).selection(key);
     const there = await this.installed(ownerId, selection.id);
-    if (!there) throw new NotFoundException('selection.not_found');
+    if (!there || there.own) throw new NotFoundException('selection.not_found');
     if (isOlder(selection.revision, there.revision)) throw new ConflictException('store.no_newer');
     if (there.changed) throw new ConflictException('store.selection_changed');
     const { items, missing } = await this.linesFor(ownerId, selection, there);

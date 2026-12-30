@@ -124,6 +124,7 @@
     "installing": "Installing {{at}} of {{of}}…",
     "updating": "Updating {{at}} of {{of}}…",
     "installed": "In your selections",
+    "own": "Your selection",
     "failed": "Could not install this selection. Try again later.",
     "updateFailed": "Could not update this selection. Its list is as it was.",
     "toInstall_one": "{{count}} quiz to install",

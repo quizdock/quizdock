@@ -16,6 +16,8 @@ export const installedSelectionSchema = z.object({
   selectionId: z.string(),
   version: z.string().nullable(),
   revision: z.number().int().nullable(),
+  /** The very one they published here. */
+  own: z.boolean(),
   /** Its host changed it since: the store's never takes its place. */
   changed: z.boolean(),
   /**

@@ -102,6 +102,7 @@ describe('Installing a selection of the store (integration)', () => {
         selectionId,
         version: 'v1',
         revision: 1,
+        own: false,
         changed: false,
         quizzes: [
           {
@@ -139,6 +140,20 @@ describe('Installing a selection of the store (integration)', () => {
     copies = {};
     await expect(service.install(ownerId, 'key', true)).rejects.toThrow('store.selection_empty');
     copies = all;
+  });
+
+  it('one they published here is their own: nothing to install nor to update', async () => {
+    const { id } = await prisma.selection.create({
+      data: {
+        ownerId,
+        name: 'Mine',
+        publicationId: 'here'.padEnd(26, '0'),
+        items: { create: [{ quizId: copies['f/a/ports'], orderIndex: 0 }] },
+      },
+    });
+    const mine = (await service.list(ownerId)).find((s) => s.selectionId === id);
+    expect(mine).toMatchObject({ source: 'local:here'.padEnd(32, '0'), own: true, changed: false });
+    await prisma.selection.delete({ where: { id } });
   });
 
   it('one of this server’s store is installed the same way, and is another', async () => {
