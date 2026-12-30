@@ -19,7 +19,7 @@ import { Badge } from '@/components/ui/badge';
 import { IconAction, iconAction, ListActions, MAIN_ACTION_LINE } from '@/components/list-actions';
 import { ListBar } from '@/components/list-bar';
 import { cardLink, ListCard, ListItems } from '@/components/list-card';
-import { TagFilter } from '@/components/tag-filter';
+import { Chip } from '@/components/tag-filter';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Pagination } from '@/components/ui/pagination';
 import { Button } from '@/components/ui/button';
@@ -232,12 +232,10 @@ export function ThemesPage() {
         }}
         view={{ value: view, onChange: setView }}
         chips={
-          // Pressed or not, as a tag.
-          <TagFilter
-            label={t('accessible')}
-            tags={[t('accessibleOnly')]}
-            selected={accessibleOnly ? [t('accessibleOnly')] : []}
-            onChange={(on) => setAccessibleOnly(on.length > 0)}
+          <Chip
+            label={t('accessibleOnly')}
+            on={accessibleOnly}
+            onClick={() => setAccessibleOnly(!accessibleOnly)}
           />
         }
         count={t('count', { count: shown.length })}

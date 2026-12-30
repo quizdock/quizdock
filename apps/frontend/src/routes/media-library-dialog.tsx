@@ -1,9 +1,8 @@
-import { ExternalLink, Images, Play, Search, SearchX, Square, Trash2, X } from 'lucide-react';
+import { ExternalLink, Images, Play, SearchX, Square, Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { Input } from '@/components/ui/input';
 import type { MediaKind } from '@/lib/media-prepare';
 import { apiErrorText } from '../api/http';
 import {
@@ -17,6 +16,7 @@ import { formatDimensions } from '@/lib/dimensions';
 import { Waveform } from '../game/media/waveform';
 import { Spinner } from '@/components/ui/loading';
 import { Modal } from '@/components/ui/modal';
+import { SearchField } from '@/components/ui/search-field';
 import { EmptyState } from '@/components/ui/empty-state';
 import { formatDate } from '@/lib/format';
 import { getMixer } from '../game/media/audio-mixer';
@@ -143,16 +143,7 @@ export function MediaLibraryDialog({
           ))}
         </div>
 
-        <label className="relative">
-          <Search className="text-muted-foreground absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t('media.library.search')}
-            aria-label={t('media.library.search')}
-            className="pl-8"
-          />
-        </label>
+        <SearchField label={t('media.library.search')} value={search} onChange={setSearch} />
 
         {error ? (
           <p role="alert" className="text-destructive text-sm">

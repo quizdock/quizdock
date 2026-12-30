@@ -7,7 +7,6 @@ import {
   ExternalLink,
   EllipsisVertical,
   Radio,
-  Search,
   Trash2,
   UserRoundCog,
   SearchX,
@@ -20,6 +19,8 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { QuizStatusBadge } from '@/components/quiz-status-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { ListBar } from '@/components/list-bar';
+import { Chip } from '@/components/tag-filter';
 import { FilterField } from '@/components/ui/filter-field';
 import { Input } from '@/components/ui/input';
 import { LoadFailed, Spinner } from '@/components/ui/loading';
@@ -29,6 +30,8 @@ import { Pagination } from '@/components/ui/pagination';
 import { Popover } from '@/components/ui/popover';
 import { Select } from '@/components/ui/select';
 import { formatAgo } from '@/lib/format';
+import { PAGE_SIZE } from '@/lib/use-pages';
+import { isBoolean, isString, useSessionState } from '@/lib/use-session-state';
 import { useDebounced } from '@/lib/use-debounced';
 import { cn } from '@/lib/utils';
 import { saveBase64 } from '../../api/download';
@@ -36,8 +39,6 @@ import { useCatalogue, useReadOperation } from './admin-api';
 import { CommunityStoreCard } from './community-store-card';
 import { useOperationAction } from './use-operation-action';
 import { OperationPanel } from './operation-panel';
-
-const PAGE = 25;
 
 type QuizItem = QuizSearchItem;
 
@@ -49,10 +50,14 @@ type QuizItem = QuizSearchItem;
  */
 export function AdminQuizzesPage() {
   const { t, i18n } = useTranslation('admin');
-  const [q, setQ] = useState('');
-  const [owner, setOwner] = useState('');
-  const [status, setStatus] = useState('');
-  const [orphans, setOrphans] = useState(false);
+  const [q, setQ] = useSessionState('quizdock.adminQuizzes.filter.q', '', isString);
+  const [owner, setOwner] = useSessionState('quizdock.adminQuizzes.filter.owner', '', isString);
+  const [status, setStatus] = useSessionState('quizdock.adminQuizzes.filter.status', '', isString);
+  const [orphans, setOrphans] = useSessionState(
+    'quizdock.adminQuizzes.filter.orphans',
+    false,
+    isBoolean,
+  );
   const [page, setPage] = useState(1);
   const sought = useDebounced(q.trim());
   const params = {
@@ -60,12 +65,12 @@ export function AdminQuizzesPage() {
     ...(owner ? { owner } : {}),
     ...(status ? { status } : {}),
     ...(orphans ? { orphans: true } : {}),
-    limit: PAGE,
-    offset: (page - 1) * PAGE,
+    limit: PAGE_SIZE,
+    offset: (page - 1) * PAGE_SIZE,
   };
   const search = useReadOperation('quizzes.search', params);
   const data = search.data?.data;
-  const pages = Math.max(1, Math.ceil((data?.total ?? 0) / PAGE));
+  const pages = Math.max(1, Math.ceil((data?.total ?? 0) / PAGE_SIZE));
   // The last row of the last page gone (deleted, archived away): back to a page that has rows.
   useEffect(() => {
     if (data && page > pages) setPage(pages);
@@ -75,26 +80,37 @@ export function AdminQuizzesPage() {
     setPage(1);
   };
 
+  const inUse = [owner, status, orphans].filter(Boolean).length;
+  const showAll = () =>
+    filter(() => {
+      setQ('');
+      setOwner('');
+      setStatus('');
+      setOrphans(false);
+    });
+
   return (
     <div className="flex flex-col gap-4">
       <PageActions />
       <CommunityStoreCard />
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="relative min-w-56 flex-1">
-          <span className="sr-only">{t('quizzes.search')}</span>
-          <Search
-            aria-hidden
-            className="text-muted-foreground absolute top-1/2 left-2.5 size-4 -translate-y-1/2"
+      <ListBar
+        search={{
+          label: t('quizzes.search'),
+          value: q,
+          onChange: (next) => filter(() => setQ(next)),
+        }}
+        inUse={inUse}
+        chips={
+          <Chip
+            label={t('quizzes.orphans')}
+            on={orphans}
+            onClick={() => filter(() => setOrphans(!orphans))}
           />
-          <Input
-            type="search"
-            value={q}
-            placeholder={t('quizzes.search')}
-            onChange={(e) => filter(() => setQ(e.target.value))}
-            className="pl-8"
-          />
-        </label>
-        <FilterField label={t('quizzes.owner')}>
+        }
+        count={data ? t('quizzes.count', { count: data.total }) : null}
+        onShowAll={inUse > 0 || q ? showAll : undefined}
+      >
+        <FilterField label={t('quizzes.owner')} on={owner !== ''}>
           <Select value={owner} onChange={(e) => filter(() => setOwner(e.target.value))}>
             <option value="">{t('quizzes.everyone')}</option>
             {(data?.owners ?? []).map((o) => (
@@ -104,7 +120,7 @@ export function AdminQuizzesPage() {
             ))}
           </Select>
         </FilterField>
-        <FilterField label={t('quizzes.status')}>
+        <FilterField label={t('quizzes.status')} on={status !== ''}>
           <Select value={status} onChange={(e) => filter(() => setStatus(e.target.value))}>
             <option value="">{t('quizzes.anyStatus')}</option>
             {(['draft', 'ready', 'archived'] as const).map((s) => (
@@ -114,18 +130,7 @@ export function AdminQuizzesPage() {
             ))}
           </Select>
         </FilterField>
-        <button
-          type="button"
-          aria-pressed={orphans}
-          onClick={() => filter(() => setOrphans((o) => !o))}
-          className={cn(
-            'rounded-full border px-3 py-1.5 text-xs',
-            orphans ? 'bg-primary text-primary-foreground border-transparent' : 'hover:bg-accent',
-          )}
-        >
-          {t('quizzes.orphans')}
-        </button>
-      </div>
+      </ListBar>
 
       {search.isError && data ? <StaleNotice onRetry={() => void search.refetch()} /> : null}
       {search.isError && !data ? (
@@ -135,16 +140,11 @@ export function AdminQuizzesPage() {
       ) : data.items.length === 0 ? (
         <EmptyState icon={SearchX}>{t('quizzes.none')}</EmptyState>
       ) : (
-        <>
-          <p className="text-muted-foreground text-sm">
-            {t('quizzes.count', { count: data.total })}
-          </p>
-          <DataTable
-            columns={quizColumns(t, i18n.language)}
-            data={data.items}
-            rowId={(quiz) => quiz.id}
-          />
-        </>
+        <DataTable
+          columns={quizColumns(t, i18n.language)}
+          data={data.items}
+          rowId={(quiz) => quiz.id}
+        />
       )}
       <Pagination page={page} pages={pages} onChange={setPage} />
     </div>

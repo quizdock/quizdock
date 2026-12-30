@@ -36,6 +36,7 @@ const shown = (value: unknown) => {
 export function AuditPage() {
   const { t, i18n } = useTranslation('admin');
   const catalogue = useCatalogue();
+  // Never kept: a filter left on would hide what just happened.
   const [operation, setOperation] = useState('');
   const [before, setBefore] = useState<string[]>([]);
   const audit = useReadOperation('audit.list', {
@@ -50,7 +51,7 @@ export function AuditPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <FilterField label={t('audit.filter')}>
+      <FilterField label={t('audit.filter')} on={operation !== ''} className="sm:self-start">
         <Select
           className="w-full sm:w-72"
           value={operation}

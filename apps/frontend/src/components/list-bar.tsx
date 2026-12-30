@@ -1,9 +1,9 @@
-import { LayoutGrid, List as ListIcon, Search } from 'lucide-react';
+import { LayoutGrid, List as ListIcon } from 'lucide-react';
 import { type ReactNode, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { FilterField } from '@/components/ui/filter-field';
-import { Input } from '@/components/ui/input';
+import { SearchField } from '@/components/ui/search-field';
 import { Segmented } from '@/components/ui/segmented';
 import { Select } from '@/components/ui/select';
 import type { ListView } from '@/lib/use-stored-view';
@@ -51,25 +51,13 @@ export function ListBar<S extends string>({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end gap-3">
-        <label
-          className={cn(
-            'relative min-w-[10rem] flex-1 sm:min-w-[12rem]',
-            search.alone && 'sm:basis-full',
-          )}
-        >
-          <span className="sr-only">{search.label}</span>
-          <Search
-            aria-hidden
-            className="text-muted-foreground absolute top-1/2 left-2.5 size-4 -translate-y-1/2"
-          />
-          <Input
-            type="search"
-            value={search.value}
-            onChange={(e) => search.onChange(e.target.value)}
-            placeholder={search.hint ?? search.label}
-            className="pl-8"
-          />
-        </label>
+        <SearchField
+          label={search.label}
+          hint={search.hint}
+          value={search.value}
+          onChange={search.onChange}
+          className={cn('min-w-[10rem] flex-1 sm:min-w-[12rem]', search.alone && 'sm:basis-full')}
+        />
         <Button
           type="button"
           variant="outline"

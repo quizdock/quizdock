@@ -30,8 +30,8 @@ export function ListCard({
   actions,
 }: {
   view: ListView;
-  /** Sized by the class it is given. */
-  picture: (className: string) => ReactNode;
+  /** Sized by the class it is given; none for what has no look of its own. */
+  picture?: (className: string) => ReactNode;
   /** What it is, where it comes from: on the picture, or above the title of a line. */
   labels?: ReactNode;
   /** Before the title: a lock on what is read-only. */
@@ -50,7 +50,7 @@ export function ListCard({
   return view === 'grid' ? (
     <li className={cn(item, 'overflow-hidden transition-colors')}>
       <span className="relative block">
-        {picture('')}
+        {picture?.('')}
         {labels ? (
           <span className="absolute inset-x-2 top-2 z-20 flex items-start justify-between gap-2">
             {labels}
@@ -75,7 +75,7 @@ export function ListCard({
   ) : (
     <li className={cn(item, 'gap-3 p-3 transition-colors sm:flex-row sm:items-center sm:gap-4')}>
       {/* As the grid shows it, small. */}
-      {picture('hidden w-32 shrink-0 overflow-hidden rounded-md border sm:block')}
+      {picture?.('hidden w-32 shrink-0 overflow-hidden rounded-md border sm:block')}
       {/* A long title is cut short: it never pushes the actions out. */}
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         {labels ? <span className="flex flex-wrap gap-2">{labels}</span> : null}

@@ -12,6 +12,8 @@ import {
 } from '@tanstack/react-table';
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { Pagination } from '@/components/ui/pagination';
+import { usePages } from '@/lib/use-pages';
 import { cn } from '@/lib/utils';
 import { formatPercent } from '@/lib/format';
 
@@ -39,6 +41,7 @@ export function DataTable<TData extends RowData>({
   footer,
   caption,
   rowId,
+  paged,
 }: {
   columns: DataColumn<TData>[];
   data: TData[];
@@ -48,6 +51,11 @@ export function DataTable<TData extends RowData>({
    */
   rowId?: (row: TData) => string;
   initialSort?: SortingState;
+  /**
+   * Cut into pages once sorted, whole when absent. It says what narrows the rows: another one
+   * starts again from the first page (`usePages`).
+   */
+  paged?: string;
   onRowClick?: (row: TData) => void;
   className?: string;
   footer?: ReactNode;
@@ -61,6 +69,11 @@ export function DataTable<TData extends RowData>({
     ...(rowId ? { getRowId: (row: TData) => rowId(row) } : {}),
     initialState: { sorting: initialSort },
   });
+  const { rows } = table.getRowModel();
+  const sorting = table
+    .getHeaderGroups()
+    .flatMap(({ headers }) => headers.map(({ id, column }) => `${id}:${column.getIsSorted()}`));
+  const pages = usePages(rows, `${paged}|${sorting}`);
   return (
     <div className={cn('overflow-x-auto', className)}>
       <table className="w-full text-sm">
@@ -117,7 +130,7 @@ export function DataTable<TData extends RowData>({
           ))}
         </thead>
         <tbody>
-          {table.getRowModel().rows.map((row) => (
+          {(paged === undefined ? rows : pages.visible).map((row) => (
             <tr
               key={row.id}
               onClick={onRowClick ? () => onRowClick(row.original) : undefined}
@@ -147,6 +160,11 @@ export function DataTable<TData extends RowData>({
         </tbody>
       </table>
       {footer}
+      {paged === undefined ? null : (
+        <div className="pt-3">
+          <Pagination page={pages.page} pages={pages.pages} onChange={pages.setPage} />
+        </div>
+      )}
     </div>
   );
 }

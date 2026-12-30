@@ -1,5 +1,5 @@
 import type { AccountItem, AccountsPage } from '@quiz-dock/contracts';
-import { Armchair, EllipsisVertical, Search, ShieldCheck, Users } from 'lucide-react';
+import { Armchair, EllipsisVertical, ShieldCheck, Users } from 'lucide-react';
 import { type FormEvent, useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StaleNotice } from '@/components/ui/stale-notice';
@@ -8,8 +8,8 @@ import { Button } from '@/components/ui/button';
 import { CheckboxField } from '@/components/ui/checkbox-field';
 import { DataTable, type DataColumn } from '@/components/ui/data-table';
 import { EmptyState } from '@/components/ui/empty-state';
+import { ListBar } from '@/components/list-bar';
 import { FilterField } from '@/components/ui/filter-field';
-import { Input } from '@/components/ui/input';
 import { LoadFailed, Spinner } from '@/components/ui/loading';
 import { MenuItem } from '@/components/ui/menu-item';
 import { Modal } from '@/components/ui/modal';
@@ -17,6 +17,8 @@ import { Pagination } from '@/components/ui/pagination';
 import { Popover } from '@/components/ui/popover';
 import { Select } from '@/components/ui/select';
 import { formatAgo } from '@/lib/format';
+import { PAGE_SIZE } from '@/lib/use-pages';
+import { isString, useSessionState } from '@/lib/use-session-state';
 import { useDebounced } from '@/lib/use-debounced';
 import { useCatalogue, useReadOperation } from './admin-api';
 import { useOperationAction } from './use-operation-action';
@@ -26,8 +28,6 @@ type Role = 'host' | 'admin';
 type Account = AccountItem;
 type AccountsData = AccountsPage;
 
-const PAGE = 25;
-
 /**
  * The accounts of the instance (§0.1, Instance domain): searched, filtered by
  * role, each with its roles, its quizzes, its games; granting or revoking a
@@ -35,18 +35,18 @@ const PAGE = 25;
  */
 export function AccountsPage() {
   const { t, i18n } = useTranslation('admin');
-  const [q, setQ] = useState('');
-  const [role, setRole] = useState('');
+  const [q, setQ] = useSessionState('quizdock.adminAccounts.filter.q', '', isString);
+  const [role, setRole] = useSessionState('quizdock.adminAccounts.filter.role', '', isString);
   const [page, setPage] = useState(1);
   const sought = useDebounced(q.trim());
   const read = useReadOperation('users.search', {
     ...(sought ? { q: sought } : {}),
     ...(role ? { role } : {}),
-    limit: PAGE,
-    offset: (page - 1) * PAGE,
+    limit: PAGE_SIZE,
+    offset: (page - 1) * PAGE_SIZE,
   });
   const data = read.data?.data;
-  const pages = Math.max(1, Math.ceil((data?.total ?? 0) / PAGE));
+  const pages = Math.max(1, Math.ceil((data?.total ?? 0) / PAGE_SIZE));
   useEffect(() => {
     if (data && page > pages) setPage(pages);
   }, [data, page, pages]);
@@ -54,22 +54,17 @@ export function AccountsPage() {
   return (
     <div className="flex flex-col gap-4">
       {data?.localMode ? <SeatCard seat={data.seat} /> : null}
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="relative min-w-56 flex-1">
-          <span className="sr-only">{t('accounts.search')}</span>
-          <Search
-            aria-hidden
-            className="text-muted-foreground absolute top-1/2 left-2.5 size-4 -translate-y-1/2"
-          />
-          <Input
-            type="search"
-            value={q}
-            placeholder={t('accounts.search')}
-            onChange={(e) => (setQ(e.target.value), setPage(1))}
-            className="pl-8"
-          />
-        </label>
-        <FilterField label={t('accounts.role')}>
+      <ListBar
+        search={{
+          label: t('accounts.search'),
+          value: q,
+          onChange: (next) => (setQ(next), setPage(1)),
+        }}
+        inUse={role ? 1 : 0}
+        count={data ? t('accounts.count', { count: data.total }) : null}
+        onShowAll={role || q ? () => (setQ(''), setRole(''), setPage(1)) : undefined}
+      >
+        <FilterField label={t('accounts.role')} on={role !== ''}>
           <Select value={role} onChange={(e) => (setRole(e.target.value), setPage(1))}>
             <option value="">{t('accounts.anyRole')}</option>
             {(['admin', 'host', 'player'] as const).map((r) => (
@@ -79,7 +74,7 @@ export function AccountsPage() {
             ))}
           </Select>
         </FilterField>
-      </div>
+      </ListBar>
 
       {read.isError && data ? <StaleNotice onRetry={() => void read.refetch()} /> : null}
       {read.isError && !data ? (
@@ -89,16 +84,11 @@ export function AccountsPage() {
       ) : data.items.length === 0 ? (
         <EmptyState icon={Users}>{t('accounts.none')}</EmptyState>
       ) : (
-        <>
-          <p className="text-muted-foreground text-sm">
-            {t('accounts.count', { count: data.total })}
-          </p>
-          <DataTable
-            columns={accountColumns(t, i18n.language)}
-            data={data.items}
-            rowId={(account) => account.subject}
-          />
-        </>
+        <DataTable
+          columns={accountColumns(t, i18n.language)}
+          data={data.items}
+          rowId={(account) => account.subject}
+        />
       )}
       <Pagination page={page} pages={pages} onChange={setPage} />
     </div>
