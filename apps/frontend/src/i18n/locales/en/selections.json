@@ -68,5 +68,38 @@
   "participants_one": "{{count}} participant",
   "participants_other": "{{count}} participants",
   "successRate": "{{rate}} right",
-  "readOnlyNotice": "{{owner}}’s selection: you can present it or create your own from it, not change it."
+  "readOnlyNotice": "{{owner}}’s selection: you can present it or create your own from it, not change it.",
+  "picture": {
+    "label": "Picture",
+    "isOwn": "Yours",
+    "isFan": "From its quizzes",
+    "own": "Shown wherever the selection is, the store included.",
+    "fan": "The pictures of its first quizzes, unless you choose one.",
+    "choose": "Choose a picture"
+  },
+  "publish": {
+    "open": "Publish to the store",
+    "title": "Publish “{{name}}” to the community store",
+    "intro": "The selection says where its quizzes are, it holds no copy of them.",
+    "quizzes": "Its quizzes",
+    "publish": "Publish",
+    "ready": "All set",
+    "left_one": "{{count}} quiz still to settle",
+    "left_other": "{{count}} quizzes still to settle",
+    "empty": "Put a quiz in it first.",
+    "failed": "The file could not be made. Try again later.",
+    "quizReady": "Ready",
+    "where": {
+      "store": "From the store",
+      "published": "Your quiz, published",
+      "unpublished": "Your quiz, never published",
+      "edited": "From the store, changed since",
+      "theirs": "Another host’s: theirs to publish, or take it out"
+    },
+    "version": {
+      "choose": "Choose…",
+      "store": "The store’s",
+      "own": "Yours"
+    }
+  }
 }

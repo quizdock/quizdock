@@ -14,6 +14,7 @@ describe('SelectionsService (integration)', () => {
   let ann: string;
   let bob: string;
   const stamp = Date.now();
+  const released = jest.fn();
 
   const quiz = (ownerId: string, title: string, over: Record<string, unknown> = {}) =>
     prisma.quiz.create({
@@ -24,7 +25,7 @@ describe('SelectionsService (integration)', () => {
     if (!process.env.DATABASE_URL?.includes('_test')) {
       throw new Error('DATABASE_URL must point at a test database (see test/jest.global-setup.ts)');
     }
-    const media = { releaseUnused: jest.fn() } as unknown as MediaService;
+    const media = { releaseUnused: released } as unknown as MediaService;
     prisma = new PrismaService();
     service = new SelectionsService(prisma, game as unknown as GameService, media);
     const user = (name: string) =>
@@ -213,5 +214,31 @@ describe('SelectionsService (integration)', () => {
     expect(await prisma.gameSessionLog.count({ where: { quizId: a.id, selectionId: null } })).toBe(
       2,
     );
+  });
+
+  it('takes a picture of its owner’s, and lets the former one go', async () => {
+    const picture = (ownerId: string, kind: 'image' | 'audio' = 'image') =>
+      prisma.mediaAsset.create({
+        data: { ownerId, kind, mime: 'image/webp', sizeBytes: 1, url: '' },
+      });
+    const [first, second, theirs, sound] = await Promise.all([
+      picture(ann),
+      picture(ann),
+      picture(bob),
+      picture(ann, 'audio'),
+    ]);
+    const s = await service.create(ann, { name: 'Pictured' });
+    const set = (coverMediaId: string | null) => service.update(ann, s.id, { coverMediaId });
+    expect((await set(first.id)).coverMediaId).toBe(first.id);
+    await expect(set(theirs.id)).rejects.toThrow('media.not_found');
+    await expect(set(sound.id)).rejects.toThrow('media.wrong_kind');
+    await set(second.id);
+    expect(released).toHaveBeenLastCalledWith([first.id], [second.id]);
+    expect((await set(null)).coverMediaId).toBeNull();
+    // Another change leaves it alone.
+    await set(first.id);
+    expect((await service.update(ann, s.id, { name: 'Renamed' })).coverMediaId).toBe(first.id);
+    await prisma.selection.delete({ where: { id: s.id } });
+    await prisma.mediaAsset.deleteMany({ where: { ownerId: { in: [ann, bob] } } });
   });
 });

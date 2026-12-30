@@ -88,6 +88,11 @@ export function usePublish(quiz: QuizDetailDto, { opened = false }: { opened?: b
       queryClient.invalidateQueries({
         queryKey: getQuizzesControllerPublicationReportQueryKey(quiz.id),
       }),
+      // A selection it is in may be waiting for it, to be published too.
+      queryClient.invalidateQueries({
+        predicate: ({ queryKey: [url] }) =>
+          typeof url === 'string' && /\/selections\/[^/]+\/publication$/.test(url),
+      }),
     ]);
   // Edited: whether a store's copy still is the quiz is asked again.
   const seen = useRef(quiz);

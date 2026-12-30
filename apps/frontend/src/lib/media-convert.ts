@@ -81,7 +81,11 @@ async function convertImage(file: File, limit: number): Promise<ConvertedMedia> 
 }
 
 /** WebP from the browser's own encoder, or from a WASM one where it has none (Safari). */
-async function encodeWebp(bitmap: ImageBitmap, width: number, height: number): Promise<Blob> {
+export async function encodeWebp(
+  bitmap: ImageBitmap,
+  width: number,
+  height: number,
+): Promise<Blob> {
   const canvas =
     typeof OffscreenCanvas === 'function'
       ? new OffscreenCanvas(width, height)

@@ -3,6 +3,7 @@ import type { Selection } from '@prisma/client';
 import type { GameMode } from '@quiz-dock/contracts';
 import { GameService } from '../game/game.service';
 import { readArchivedSnapshot } from '../game/snapshot-version';
+import { assertAssets, expectImage } from '../media/assert-assets';
 import { MediaService } from '../media/media.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { readableBy } from '../quizzes/quiz-access';
@@ -70,6 +71,7 @@ export class SelectionsService {
 
   async update(userId: string, id: string, dto: UpdateSelectionDto): Promise<SelectionDetailDto> {
     const row = await this.findOwned(userId, id);
+    await assertAssets(this.prisma, userId, expectImage(dto.coverMediaId), [row.coverMediaId]);
     const items = dto.items ? await this.mergedItems(userId, row.id, dto.items) : null;
     const updated = await this.prisma.$transaction(async (tx) => {
       if (items) {
@@ -85,11 +87,13 @@ export class SelectionsService {
           ...(dto.description !== undefined ? { description: dto.description || null } : {}),
           ...(dto.shared !== undefined ? { shared: dto.shared } : {}),
           ...(dto.soloListed !== undefined ? { soloListed: dto.soloListed } : {}),
+          ...(dto.coverMediaId !== undefined ? { coverMediaId: dto.coverMediaId } : {}),
           // Its list changed: the selection did too.
           ...(items ? { updatedAt: new Date() } : {}),
         },
       });
     });
+    await this.media.releaseUnused([row.coverMediaId], [updated.coverMediaId]);
     return this.detail(updated, userId);
   }
 

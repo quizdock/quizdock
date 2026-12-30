@@ -8,18 +8,20 @@ import { ApiError, getAuthHeaders } from './http';
 export async function downloadFile(
   url: string,
   fallbackName: string,
-  /** A POST with a JSON body, when the download needs parameters. */
+  /** A POST with a JSON body, or a form, when the download needs parameters. */
   body?: unknown,
 ): Promise<{ name: string; size: number }> {
   const res = await fetch(
     url,
     body === undefined
       ? { headers: getAuthHeaders() }
-      : {
-          method: 'POST',
-          headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        },
+      : body instanceof FormData
+        ? { method: 'POST', headers: getAuthHeaders(), body }
+        : {
+            method: 'POST',
+            headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          },
   );
   if (!res.ok) {
     const text = await res.text();

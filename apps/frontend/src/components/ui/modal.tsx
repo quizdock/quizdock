@@ -49,6 +49,8 @@ export function Modal({
       ref={ref}
       {...dialog}
       onCancel={(e) => {
+        // A file input's own: no file was picked, the dialog stays.
+        if (e.target !== ref.current) return;
         e.preventDefault(); // Escape goes through onClose, not straight to closed
         // React bubbles it through the component tree: a dialog opened from another must not close that one too.
         e.stopPropagation();

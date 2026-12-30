@@ -54,13 +54,23 @@ function useCollection() {
 }
 
 /** The last step on the community store, its author's own: their file goes in their collection. */
-export function DepositDialog({ file, onClose }: { file: StoreFile | null; onClose: () => void }) {
+export function DepositDialog({
+  file,
+  selectionQuizzes,
+  onClose,
+}: {
+  file: StoreFile | null;
+  /** The file is a selection's: the titles of its author's own quizzes, deposited beside it. */
+  selectionQuizzes?: string[];
+  onClose: () => void;
+}) {
   const { t, i18n } = useTranslation('editor');
   // As it was when the window opened: giving one's address does not take the first steps away.
   const { address } = useCollection();
+  const beside = selectionQuizzes ?? [];
   return (
     <PublishWindow
-      title={t('publish.deposit.title')}
+      title={t(selectionQuizzes ? 'publish.deposit.selectionTitle' : 'publish.deposit.title')}
       intro={t('publish.deposit.intro')}
       onClose={onClose}
       actions={
@@ -79,11 +89,21 @@ export function DepositDialog({ file, onClose }: { file: StoreFile | null; onClo
             : null}
         </Step>
         <Step n={2} title={t('publish.deposit.drop')}>
-          {t('publish.deposit.dropHelp')}
+          {t(selectionQuizzes ? 'publish.deposit.selectionDrop' : 'publish.deposit.dropHelp')}
           {address ? null : <> {t('publish.deposit.create')}</>}
-          <CollectionLinks create />
+          <CollectionLinks create folder={selectionQuizzes ? 'selections' : 'quizzes'} />
         </Step>
-        <Step n={3} title={t('publish.deposit.online')}>
+        {beside.length > 0 ? (
+          <Step n={3} title={t('publish.deposit.beside')}>
+            {t('publish.deposit.besideHelp')}
+            <ul className="mt-1 list-disc pl-5">
+              {beside.map((title, i) => (
+                <li key={i}>{title}</li>
+              ))}
+            </ul>
+          </Step>
+        ) : null}
+        <Step n={beside.length > 0 ? 4 : 3} title={t('publish.deposit.online')}>
           {t('publish.deposit.onlineHelp')}
           <div className="mt-2">
             <OutLink href={REGISTER}>{t('publish.deposit.register')}</OutLink>
@@ -153,7 +173,14 @@ function OutLink({ href, children }: { href: string; children: ReactNode }) {
 }
 
 /** The way to one's collection: its address, given once, then a link. */
-function CollectionLinks({ create = false }: { create?: boolean }) {
+function CollectionLinks({
+  create = false,
+  folder = 'quizzes',
+}: {
+  create?: boolean;
+  /** The one of the collection the file goes in. */
+  folder?: 'quizzes' | 'selections';
+}) {
   const { t } = useTranslation('editor');
   const id = useId();
   const { address, keep } = useCollection();
@@ -171,7 +198,7 @@ function CollectionLinks({ create = false }: { create?: boolean }) {
         {address ? (
           <OutLink
             href={
-              /^https:\/\/github\.com\//.test(address) ? `${address}/tree/HEAD/quizzes` : address
+              /^https:\/\/github\.com\//.test(address) ? `${address}/tree/HEAD/${folder}` : address
             }
           >
             {t('publish.deposit.open')}
