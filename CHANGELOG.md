@@ -4,6 +4,114 @@ All notable changes to QuizDock are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com); versions follow
 [Semantic Versioning](https://semver.org). Generated from conventional commits.
 
+## [0.25.0] - 2026-12-30
+
+### Bug Fixes
+
+- The file for a collection unzips as a folder, and says itself on its forge *(store)*
+- The locale check reads the languages where they are listed *(i18n)*
+- The reset takes the visitors' selections and themes too *(demo)*
+- The Download button uses the word already translated *(store)*
+- No empty space under the PIN while there is nothing to say *(home)*
+- The picture of a selection is no longer said to be unused *(media)*
+- A new installation gets the shared media of the sample quizzes again *(samples)*
+- A quiz nobody touched no longer reads as changed *(store)*
+- The PIN field no longer explains when it is checked *(home)*
+- What the host has of a selection is asked for with the list, not after its pictures *(store)*
+- A quiz without a format version no longer hides its whole collection *(store)*
+- Four defects of the fixes before, found in a second review *(store)*
+- Eleven defects found in review, each with the test that shows it *(store)*
+- A shipped quiz newer than the published one shows and updates first *(store)*
+- A quiz's preview fits the window, whatever stands above it *(frontend)*
+- The publish window opens on its title, not on an open list of languages *(editor)*
+- Translators stand among the changelog's contributors *(release)*
+- The administration no longer says "instance" *(i18n)*
+- The preview's bar keeps every button whole on a laptop *(editor)*
+- A Bearer token must be for QuizDock's own client *(auth)*
+- No "instance" on the hosts' and participants' screens, the store says Local *(i18n)*
+
+### Build
+
+- Bump softprops/action-gh-release *(deps)*
+
+### Documentation
+
+- The captures go to the translators too *(releasing)*
+- Every capture taken again, with the store and the selections *(screenshots)*
+- The store and its selections, in the README and the gallery
+- What is built of the selections in the store *(specs)*
+- A selection may have a picture of its own, else its fan *(specs)*
+- Selections in the store, a list of references to quizzes *(specs)*
+- The size limit speaks of the publish window *(settings)*
+- Publishing from one window, and what a store sorts a quiz by *(specs)*
+- What is delivered or fixed said as such, in the specs and the dated audits
+- No link that scrolls the page *(readme)*
+- Playing alone and remote, imports, the bench's release, the home page's links *(readme)*
+- Every screen taken again, as in 0.24, and matching *(screenshots)*
+- Matching pictured, a database of its own for the captures *(screenshots)*
+
+### Features
+
+- A podium has its standings beside it, on the projection and the console *(live)*
+- A selection has a language; a quiz or a selection may be in several, or say none
+- A community quiz links to its folder in the collection, and has a Download button *(store)*
+- Each text linked to one capture in Weblate *(screenshots)*
+- The home page, the store and the selections, and the captures for Weblate *(screenshots)*
+- One's own published selection is opened from the store, not installed *(store)*
+- A selection is published where a quiz is, this server's store included *(store)*
+- A selection is published in the community store, with a picture of its own *(store)*
+- An installed selection is updated with its quizzes, never to an older version *(store)*
+- Selections among the store's quizzes, installed with the quizzes they lack *(store)*
+- The server reads a store's selections and installs one from the host's quizzes *(store)*
+- Each quiz once, a shipped one as the project publishes it *(store)*
+- The installer and the setup ask for the store, and say what a like sends *(store)*
+- A host likes a community quiz, counted by its store *(store)*
+- The footer says it in one phrase again: something wrong, or missing? tell us *(home)*
+- A selection played alone, by its host or from the home page *(solo)*
+- The invitation to star QuizDock is in the footer, on its one line *(home)*
+- The invitation to star QuizDock is in sight, no longer in the feedback window *(home)*
+- From the store once a quiz is installed, and from My quizzes *(publish)*
+- The page scrolls section by section, no longer in a frame inside it *(home)*
+- A new installation has sample quizzes to play alone from the start *(home)*
+- An installed quiz is updated to the store's new version, on request *(store)*
+- Another host's draft waits to be ready before it shows *(quizzes)*
+- One main action in words on every list, always in the same place *(frontend)*
+- The origin is a filter: built-in, local, official, community *(store)*
+- A quiz's language on its picture, wherever quizzes are listed *(frontend)*
+- A quiz installs in one word, then opens from its card *(store)*
+- The update notice says whom its command is for, and links to the other ways *(admin)*
+- The app says it is loading, at first and from page to page *(frontend)*
+- A quiz has a category, not a topic *(store)*
+- A card in two lines, its author, licence and date on its page *(store)*
+- Four filters on one line, each choice with what the others leave *(store)*
+- Filter by topic, difficulty and audience, no longer by a wall of tags *(store)*
+- Publish from one window, a switch for each place a quiz goes to *(editor)*
+- Any language, the host's for a new quiz, and a check that the text matches *(quizzes)*
+- A topic, an audience and a difficulty, from closed lists *(quizzes)*
+- A draft is marked as ready, publish is for the places a quiz goes to *(editor)*
+- One broad tag each, no more pile of them in the store *(samples)*
+- One sample in several languages, the Solar System in the sixteen *(samples)*
+- The list opens on the host's language, the others one click away *(store)*
+- The Solar System *(samples)*
+- Swedish released, translated by Daniel Nylander *(i18n)*
+- One main action, what the quiz's status calls for next *(editor)*
+- A complete copy arrives ready to present *(store)*
+
+### Refactor
+
+- Two functions only their tests called are gone *(game)*
+- A list of types nothing reads any more is gone *(contracts)*
+- Placing the media is all that is left of the layouts of blocks *(editor)*
+- Everything known of languages is said once, in the contracts *(i18n)*
+- One way to start a solo game, one page before it, one nickname field *(solo)*
+- The Solar System lives in the store's repository, not in the application *(samples)*
+
+### Contributors
+
+- Francois Chaussin
+- Daniel Nylander (Swedish)
+- dependabot[bot]
+
 ## [0.24.0] - 2026-12-26
 
 ### ⚠️ Breaking changes
@@ -332,8 +440,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com); versions follow
 
 - Francois Chaussin
 - ramoneees
+- Marián Hlaváč (Czech)
+- kahntrazt (Polish)
 - Marián Hlaváč
-- Marián Hlaváč
 
 ## [0.19.0] - 2026-12-07
 
@@ -409,6 +518,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com); versions follow
 
 - Francois Chaussin
 - dependabot[bot]
+- Gabriel Machado Lunardi (Portuguese (Brazil))
 - lutfullahkabalak
 
 ## [0.18.0] - 2026-11-23
@@ -543,7 +653,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com); versions follow
 
 - Francois Chaussin
 - dependabot[bot]
-- lutfullahkabalak
+- lutfullahkabalak (Turkish)
+- Priit Jõerüüt (Estonian)
 - Lütfullah Kabalak
 
 ## [0.17.1] - 2026-11-01
@@ -594,7 +705,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com); versions follow
 
 - Francois Chaussin
 - lutfullahkabalak
-- François CHAUSSIN
+- Priit Jõerüüt (Estonian)
 - dependabot[bot]
 
 ## [0.16.0] - 2026-10-14
@@ -725,6 +836,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com); versions follow
 ### Contributors
 
 - Francois Chaussin
+- Priit Jõerüüt (Estonian)
 - dependabot[bot]
 
 ## [0.14.1] - 2026-10-05
@@ -809,7 +921,6 @@ Format based on [Keep a Changelog](https://keepachangelog.com); versions follow
 - Francois Chaussin
 - dependabot[bot]
 - lutfullahkabalak
-- François CHAUSSIN
 
 ## [0.13.2] - 2026-10-03
 
@@ -1024,7 +1135,6 @@ Format based on [Keep a Changelog](https://keepachangelog.com); versions follow
 ### Contributors
 
 - Francois Chaussin
-- François CHAUSSIN
 - lutfullahkabalak
 
 ## [0.12.0] - 2026-10-01
@@ -1054,9 +1164,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com); versions follow
 
 ### Contributors
 
-- François CHAUSSIN
-- lutfullahkabalak
 - Francois Chaussin
+- lutfullahkabalak
 
 ## [0.11.0] - 2026-09-30
 
