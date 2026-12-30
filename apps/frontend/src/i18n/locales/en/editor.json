@@ -682,6 +682,7 @@
         "video": "My videos",
         "audio": "My audio"
       },
+      "inSelection": "Used in a selection",
       "inHistory": "Kept for past results",
       "tab": {
         "mine": "My media",

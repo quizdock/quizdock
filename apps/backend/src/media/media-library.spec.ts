@@ -112,6 +112,18 @@ describe('MediaLibraryService (integration)', () => {
     await expect(media.remove(ownerId, a.mediaId)).rejects.toThrow(ConflictException);
   });
 
+  it('tells a selection’s picture from an unused one', async () => {
+    const { mediaId } = await upload('europe.webp');
+    const { id } = await prisma.selection.create({
+      data: { ownerId, name: 'Tour', coverMediaId: mediaId },
+    });
+    const [item] = await library.list(ownerId);
+    expect(item).toMatchObject({ usedIn: 0, inSelection: true });
+    await expect(media.remove(ownerId, mediaId)).rejects.toThrow(ConflictException);
+    await prisma.selection.delete({ where: { id } });
+    expect((await library.list(ownerId))[0]).toMatchObject({ inSelection: false });
+  });
+
   it('searches the name, the alt text and the credit', async () => {
     const a = await upload('temple.webp');
     await upload('night-market.webp');
