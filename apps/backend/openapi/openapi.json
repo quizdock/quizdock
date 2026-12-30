@@ -7995,6 +7995,9 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "inSelection": {
+            "type": "boolean"
+          },
           "inHistory": {
             "type": "boolean"
           }
@@ -8013,6 +8016,7 @@
           "sizeBytes",
           "createdAt",
           "usedIn",
+          "inSelection",
           "inHistory"
         ]
       },

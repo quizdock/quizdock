@@ -520,7 +520,11 @@ export class QuizPortableService {
     const byId = new Map(rows.map((row) => [row.id, row]));
     const pathOf = (mediaId: string) => `media/${byId.get(mediaId)?.blobSha256 ?? mediaId}`;
     const meta: Record<string, BundleMediaMeta> = {};
-    for (const row of rows) {
+    // In the quiz's own order: the database gives its rows in any, and another one from day to day; a
+    // quiz nobody touched would read as changed.
+    for (const id of ids) {
+      const row = byId.get(id);
+      if (!row) continue;
       meta[pathOf(row.id)] = { alt: row.alt, ...(row.credit ? { credit: row.credit } : {}) };
     }
     const bundle = bundleOf(quiz, pathOf, meta, { styles: true });

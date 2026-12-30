@@ -19,7 +19,27 @@ import { settings } from '../../admin/settings/settings.service';
  * to (no role; `system:` is no identity provider's subject). The admin page lists
  * instance media as global whoever owns them.
  */
-export const SAMPLES_OWNER = { oidcSubject: SAMPLES_SUBJECT, displayName: 'QuizDock' };
+const SAMPLES_OWNER = { oidcSubject: SAMPLES_SUBJECT, displayName: 'QuizDock' };
+
+/**
+ * The samples' account, made the first time it is asked for. A new installation asks twice at once,
+ * for the instance's media and for the home page: the second to write finds the first one's.
+ */
+export async function samplesOwner(prisma: PrismaService): Promise<{ id: string }> {
+  const where = { oidcSubject: SAMPLES_SUBJECT };
+  const there = await prisma.user.findUnique({ where, select: { id: true } });
+  if (there) return there;
+  try {
+    return await prisma.user.create({
+      data: { ...SAMPLES_OWNER, roles: [] },
+      select: { id: true },
+    });
+  } catch (err) {
+    const meanwhile = await prisma.user.findUnique({ where, select: { id: true } });
+    if (meanwhile) return meanwhile;
+    throw err;
+  }
+}
 
 /** In the media folder once the samples' media were offered to the instance. */
 const MARKER = '.samples-media';
@@ -90,13 +110,7 @@ export class SampleQuizzesService implements OnApplicationBootstrap {
     if (existsSync(marker)) return;
     const curated = (await this.prisma.mediaAsset.count({ where: { instance: true } })) > 0;
     let added = 0;
-    const owner = curated
-      ? null
-      : await this.prisma.user.upsert({
-          where: { oidcSubject: SAMPLES_OWNER.oidcSubject },
-          create: { ...SAMPLES_OWNER, roles: [] },
-          update: {},
-        });
+    const owner = curated ? null : await samplesOwner(this.prisma);
     for (const sample of loadSamples()) {
       if (!owner) break;
       for (const [path, buffer] of Object.entries(sample.files)) {

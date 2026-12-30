@@ -65,6 +65,11 @@ room's standings is also listed in order with its pace (`room:{pin}:played-order
 which *Save as a selection* reads. A session archived from a room its host opened from
 their own selection carries `selection_id`; another host's launch never does.
 
+A selection is played alone too (`solo:start { quizId, selectionId }`): each quiz is a solo
+game of its own, started by the page once the one before is over, and the page adds up the
+scores. Offered on the home page (`selection.solo_listed`), it opens its owner's ready quizzes
+to anyone, inside it; another host's only when they offer it.
+
 ## States
 
 `LOBBY → ([MEDIA_LOADING →] SLIDE_SHOW | [MEDIA_LOADING →] ANSWERING → REVEAL [→ LEADERBOARD])* → PODIUM → ENDED`,

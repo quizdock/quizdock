@@ -22,6 +22,10 @@ services:
       ADMIN_TOKEN: demo-stack-admin-token-not-a-secret
       # The address the captures show: reserved for documentation (RFC 5737), never a real one.
       HOST_LAN_IPS: 192.0.2.100
+      # Set up already: the home page as participants find it.
+      SETUP_WIZARD: skip
+      # The store with the community's quizzes and selections, as an instance that turned it on.
+      QUIZ_STORE_URL: https://raw.githubusercontent.com/quizdock/quizdock-store/main/registry.json
   frontend:
     image: quiz-dock-frontend:latest
     pull_policy: never

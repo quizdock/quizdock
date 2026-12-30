@@ -24,6 +24,8 @@ export interface MediaLibraryItem {
   createdAt: string;
   /** How many of the author's quizzes use it. */
   usedIn: number;
+  /** The picture of one of the author's selections: kept too. */
+  inSelection: boolean;
   /** Shown in a past session's results: kept, even once no quiz uses it. */
   inHistory: boolean;
 }
@@ -72,13 +74,18 @@ export class MediaLibraryService {
       shown AS (
         SELECT DISTINCT m.file FROM mine m JOIN (${ARCHIVED_MEDIA_REFS}) a ON a.media_id = m.id
       ),
+      pictured AS (
+        SELECT DISTINCT m.file FROM mine m JOIN selection x ON x.cover_media_id = m.id
+      ),
       latest AS (
         SELECT DISTINCT ON (file) * FROM mine ORDER BY file, created_at DESC
       )
       SELECT l.id, l.url, l.kind, l.name, l.alt, l.credit, l.duration_ms AS "durationMs",
              l.peaks, l.width, l.height, l.size_bytes AS "sizeBytes", l.created_at AS "createdAt",
-             COALESCE(u.n, 0) AS "usedIn", s.file IS NOT NULL AS "inHistory"
+             COALESCE(u.n, 0) AS "usedIn", p.file IS NOT NULL AS "inSelection",
+             s.file IS NOT NULL AS "inHistory"
       FROM latest l LEFT JOIN used u ON u.file = l.file LEFT JOIN shown s ON s.file = l.file
+           LEFT JOIN pictured p ON p.file = l.file
       ${
         q
           ? Prisma.sql`WHERE l.name ILIKE ${q} OR l.alt ILIKE ${q} OR l.credit ILIKE ${q}`
@@ -198,6 +205,7 @@ function toItem(m: MediaAsset): MediaLibraryItem {
     sizeBytes: Number(m.sizeBytes),
     createdAt: m.createdAt.toISOString(),
     usedIn: 0,
+    inSelection: false,
     inHistory: false,
   };
 }

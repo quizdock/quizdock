@@ -72,6 +72,7 @@ describe('Importing the same file again (integration)', () => {
   });
   afterAll(async () => {
     await prisma.quiz.deleteMany({ where: { ownerId: { in: [ownerId, otherId] } } });
+    await prisma.mediaAsset.deleteMany({ where: { ownerId: { in: [ownerId, otherId] } } });
     await prisma.user.deleteMany({ where: { id: { in: [ownerId, otherId] } } });
     await prisma.$disconnect();
   });
@@ -89,6 +90,54 @@ describe('Importing the same file again (integration)', () => {
     await portable.exportZip(first.id, ownerId); // sets its slug
     await prisma.quiz.update({ where: { id: first.id }, data: { status: 'ready' } });
     expect((await portable.importBundle(ownerId, file())).id).toBe(first.id);
+  });
+
+  it('still knows it whatever the order the database gives its media in', async () => {
+    const pixel = (n: number) =>
+      new Uint8Array([
+        ...Buffer.from(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+          'base64',
+        ),
+        n,
+      ]);
+    const names = ['a', 'b', 'c', 'd'];
+    const manifest = {
+      format: 'quizdock/quiz',
+      version: 5,
+      quiz: { title: 'Pictures', language: 'en' },
+      media: Object.fromEntries(
+        names.map((name) => [`media/${name}.png`, { alt: `Picture ${name}` }]),
+      ),
+      items: names.map((name) => ({
+        kind: 'question',
+        type: 'text_input',
+        prompt: `Which one is ${name}?`,
+        timeLimitS: 20,
+        media: `media/${name}.png`,
+        acceptedAnswers: [name],
+      })),
+    };
+    const zip = zipSync({
+      'quiz.json': strToU8(JSON.stringify(manifest)),
+      ...Object.fromEntries(names.map((name, i) => [`media/${name}.png`, pixel(i)])),
+    });
+    const quiz = await portable.importBundle(ownerId, {
+      buffer: Buffer.from(zip),
+      mimetype: 'application/zip',
+    });
+    expect(await prisma.mediaAsset.count({ where: { ownerId } })).toBe(4);
+    const held = await prisma.quiz.findUniqueOrThrow({ where: { id: quiz.id } });
+    const backwards = {
+      quiz: prisma.quiz,
+      step: prisma.step,
+      mediaAsset: {
+        findMany: async (args: Parameters<typeof prisma.mediaAsset.findMany>[0]) =>
+          (await prisma.mediaAsset.findMany(args)).reverse(),
+      },
+    } as never;
+    expect(await portable.isUntouched(held)).toBe(true);
+    expect(await portable.isUntouched(held, backwards)).toBe(true);
   });
 
   it.each([

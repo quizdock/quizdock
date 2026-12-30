@@ -47,5 +47,6 @@ export interface MediaLibraryItemDto {
      * @maximum 9007199254740991
      */
   usedIn: number;
+  inSelection: boolean;
   inHistory: boolean;
 }

@@ -53,6 +53,8 @@ async function api(method, path, body) {
 
 /** Network idle, every picture decoded, fonts ready, then a beat for transitions. */
 async function settle(page, ms = 600) {
+  // What the page asks for once it is drawn (the lists' first steps) has started by then.
+  await sleep(700);
   await page.waitForLoadState('networkidle').catch(() => undefined);
   await page
     .evaluate(async () => {
@@ -74,6 +76,28 @@ async function settle(page, ms = 600) {
   await sleep(ms);
 }
 
+/**
+ * The texts a page shows, by their keys (`store:install`), for Weblate's captures: i18next's `cimode`
+ * writes each key in the place of its text. The dev server's page gives the application's own i18next.
+ */
+const keys = {};
+async function keysOf(page, within = 'body') {
+  return page.evaluate(async (selector) => {
+    const { default: i18n } = await import('/src/i18n/index.ts');
+    const language = i18n.language;
+    i18n.options.supportedLngs = [...i18n.options.supportedLngs, 'cimode'];
+    i18n.options.appendNamespaceToCIMode = true;
+    await i18n.changeLanguage('cimode');
+    await new Promise((r) => setTimeout(r, 300));
+    const root = document.querySelector(selector) ?? document.body;
+    const said = [root.innerText];
+    for (const el of root.querySelectorAll('[aria-label],[placeholder],[title]'))
+      said.push(el.getAttribute('aria-label'), el.getAttribute('placeholder'), el.title);
+    await i18n.changeLanguage(language);
+    return [...new Set(said.join('\n').match(/\b[a-z]+:[A-Za-z]\w*(?:\.\w+)*/g) ?? [])];
+  }, within);
+}
+
 const failed = [];
 /** A step that may fail without stopping the others: it is reported at the end. */
 async function attempt(name, fn) {
@@ -88,13 +112,14 @@ async function attempt(name, fn) {
 const isLiveScreen = (url) =>
   /\/session\/[^/]+\/projection|\/join(\/|$|\?)/.test(new globalThis.URL(url).pathname);
 
-async function shot(page, name, { locator, clip, settleMs, piece = false } = {}) {
+async function shot(page, name, { locator, clip, settleMs, piece = false, within } = {}) {
   try {
     await settle(page, settleMs);
     const path = `${piece ? WORK : OUT}/${name}.png`;
     const take = (to) =>
       locator ? locator.screenshot({ path: to }) : page.screenshot({ path: to, clip });
     await take(path);
+    if (process.env.KEYS) keys[name] = await keysOf(page, within).catch(() => []);
     // The interface again in dark (`<name>.dark.png`): the app follows the system live.
     if (!piece && !isLiveScreen(page.url())) {
       await page.emulateMedia({ colorScheme: 'dark' });
@@ -218,6 +243,8 @@ async function takeSamples() {
   for (const game of await api('GET', '/games/mine')) {
     await api('POST', `/games/${game.pin}/end`).catch(() => undefined);
   }
+  for (const selection of (await api('GET', '/selections')).filter((s) => s.editable))
+    await api('DELETE', `/selections/${selection.id}`);
   // An administrator lists every host's quizzes: only Mei's own are emptied.
   for (const quiz of (await api('GET', '/quizzes')).filter((q) => q.editable)) {
     if (quiz.status === 'ready')
@@ -229,9 +256,8 @@ async function takeSamples() {
   for (const e of [...entries].sort((a, b) => a.sharedAt.localeCompare(b.sharedAt))) {
     const quiz = await api('POST', `/store/${e.id}/take`);
     await api('PATCH', `/quizzes/${quiz.id}/status`, { status: 'ready' });
-    quizzes[
-      e.title.includes('Türkiye') ? 'turkiye' : e.title.includes('France') ? 'france' : 'taiwan'
-    ] = quiz.id;
+    quizzes[e.title.includes('Türkiye') ? 'turkiye' : e.title.split(' ').at(-1).toLowerCase()] =
+      quiz.id;
   }
   log('quizzes', JSON.stringify(quizzes));
   return quizzes;
@@ -262,6 +288,8 @@ async function authoring(browser, quizzes) {
   await shot(page, 'my-quizzes');
   await page.goto(`${URL}/templates`);
   await shot(page, 'templates');
+
+  await selections(page, quizzes);
 
   await page.goto(`${URL}/quizzes/${quizzes.france}`);
   await openStep(page, /How tall is the Eiffel Tower/);
@@ -375,6 +403,65 @@ async function authoring(browser, quizzes) {
       log('FAILED', name, String(err).split('\n')[0]);
     }
   }
+  await context.close();
+}
+
+/**
+ * The selections: one of the store before it is installed, the host's own list, one of theirs, and
+ * the window that publishes it, with a quiz of theirs that goes along.
+ */
+async function selections(page, quizzes) {
+  await attempt('store-selection', async () => {
+    // Some of its quizzes to install, some already there: what installing it brings.
+    for (const name of ['portugal', 'spain', 'germany'])
+      await api('DELETE', `/quizzes/${quizzes[name]}`);
+    for (const name of ['Around the world', 'A tour of Europe']) {
+      await page.goto(`${URL}/templates`);
+      await page.getByRole('button', { name: 'Selections', exact: true }).click();
+      await page.getByRole('link', { name }).click();
+      await page.getByRole('heading', { level: 1, name }).waitFor();
+      if (name === 'A tour of Europe') await shot(page, 'store-selection');
+      await page.getByRole('button', { name: 'Install', exact: true }).click();
+      await page.getByRole('link', { name: 'Open', exact: true }).waitFor({ timeout: 60_000 });
+    }
+  });
+  await attempt('my-selections', async () => {
+    const warmUp = await api('POST', `/quizzes/${quizzes.taiwan}/duplicate`);
+    await api('PUT', `/quizzes/${warmUp.id}`, {
+      title: 'Friday warm-up',
+      license: 'CC-BY-4.0',
+      domain: 'geography',
+      audience: 'everyone',
+      difficulty: 'easy',
+    });
+    await api('PATCH', `/quizzes/${warmUp.id}/status`, { status: 'ready' });
+    const own = await api('POST', '/selections', {
+      name: 'Friday quiz night',
+      description: 'A warm-up, then two countries.',
+    });
+    await api('PUT', `/selections/${own.id}`, {
+      items: [warmUp.id, quizzes.france, quizzes.turkiye].map((quizId) => ({ quizId })),
+    });
+    await page.goto(`${URL}/selections`);
+    await shot(page, 'my-selections');
+    await page.goto(`${URL}/selections/${own.id}`);
+    await shot(page, 'selection');
+    await page.getByRole('button', { name: 'More', exact: true }).first().click();
+    await page.getByRole('button', { name: 'Publish', exact: true }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('switch', { name: 'Local store' }).click();
+    await dialog.getByText('Will be published here with it').waitFor();
+    await shot(page, 'publish-selection', { within: 'dialog[open]' });
+    await page.keyboard.press('Escape');
+  });
+}
+
+/** The home page, as someone without an account sees it: a lobby to join, quizzes to play alone. */
+async function home(browser) {
+  const context = await browser.newContext({ viewport: DESKTOP, locale: 'en-US' });
+  const page = await context.newPage();
+  await page.goto(URL);
+  await shot(page, 'home');
   await context.close();
 }
 
@@ -859,11 +946,13 @@ if (mode === 'setup') {
   const browser = await chromium.launch();
   try {
     if (mode === 'shoot') {
+      await home(browser);
       await authoring(browser, quizzes);
       await live(browser, quizzes);
     }
     if (mode !== 'film') await attempt('matching', () => matching(browser));
     const frames = mode === 'matching' ? [] : await film(browser, quizzes);
+    if (process.env.KEYS) writeFileSync(`${OUT}/keys.json`, JSON.stringify(keys, null, 2));
     writeFileSync(`${WORK}/assemble.json`, JSON.stringify({ composites, frames }, null, 2));
   } finally {
     await browser.close();
