@@ -642,10 +642,14 @@ describe('QuizzesService', () => {
     });
 
     it('refuse une transition illégale (ready→archived autorisée, archived→ready non)', async () => {
-      prisma.quiz.findFirst.mockResolvedValue(makeQuiz({ status: QuizStatus.archived }));
-      await expect(service.transition(OWNER, 'q1', { status: 'ready' })).rejects.toThrow(
-        BadRequestException,
+      // Complete: nothing but the transition itself can refuse it.
+      prisma.quiz.findFirst.mockResolvedValue(
+        makeQuiz({ status: QuizStatus.archived, questionCount: 1 }),
       );
+      await expect(service.transition(OWNER, 'q1', { status: 'ready' })).rejects.toMatchObject({
+        response: { code: 'quiz.transition_forbidden' },
+      });
+      expect(prisma.quiz.update).not.toHaveBeenCalled();
     });
 
     it('horodate archivedAt en passant à archived', async () => {
