@@ -267,5 +267,6 @@
   "newQuizImport": "Importer un fichier…",
   "duration": "≈ {{n}} min",
   "durationHint": "Durée estimée en mode auto",
-  "markReady": "Marquer comme prêt"
+  "markReady": "Marquer comme prêt",
+  "resultsNotKept": "résultats non gardés"
 }

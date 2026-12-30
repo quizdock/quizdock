@@ -696,7 +696,8 @@
         "audio": "Écouter {{name}}",
         "video": "Lire {{name}}"
       },
-      "stopPreview": "Arrêter"
+      "stopPreview": "Arrêter",
+      "inSelection": "Utilisée dans une sélection"
     },
     "creditLabel": "Crédit",
     "creditPlaceholder": "ex. Photo : Lin Wei, CC BY 4.0, openverse.org",
@@ -998,7 +999,7 @@
   "publish": {
     "open": "Publier",
     "title": "Publier « {{title}} »",
-    "where": "Où peut-on le trouver ?",
+    "where": "Où peut-on la trouver ?",
     "done": "Terminé",
     "place": {
       "hosts": "Autres animateurs d’ici",
@@ -1007,10 +1008,10 @@
       "community": "Store communautaire"
     },
     "help": {
-      "hosts": "Ils peuvent le présenter tel quel, sans le modifier.",
+      "hosts": "Ils peuvent la présenter telle quelle, sans la modifier.",
       "home": "Chacun peut y jouer seul, sans animateur.",
       "local": "Les animateurs d’ici en prennent une copie, à adapter.",
-      "community": "Des animateurs du monde entier pourront le jouer et l’adapter."
+      "community": "Des animateurs du monde entier pourront la jouer et l’adapter."
     },
     "notReady": "Ce quiz n’est pas prêt. Marquez-le comme prêt pour le publier ailleurs.",
     "changed": "Le quiz a été modifié depuis sa publication ici.",
@@ -1056,7 +1057,11 @@
       "addressWrong": "Ce n’est pas une adresse web.",
       "online": "C’est en ligne.",
       "onlineHelp": "Quelques minutes plus tard. La première fois, inscrivez votre collection : elle est relue avant.",
-      "register": "Inscrire ma collection"
+      "register": "Inscrire ma collection",
+      "selectionTitle": "Déposez votre sélection dans votre collection",
+      "selectionDrop": "Dans son dossier « selections » : Add file, puis Upload files.",
+      "beside": "Vos propres quiz doivent y être aussi.",
+      "besideHelp": "Dans son dossier « quizzes ». Les autres restent chez leur auteur."
     },
     "remove": {
       "title": "Retirez le quiz de votre collection",
@@ -1064,7 +1069,9 @@
       "open": "Ouvrez votre collection.",
       "delete": "Dans son dossier « quizzes », supprimez le dossier « {{folder}} ».",
       "gone": "Il quitte le store quelques minutes plus tard.",
-      "copies": "Les copies déjà prises restent à leurs propriétaires."
+      "copies": "Les copies déjà prises restent à leurs propriétaires.",
+      "selectionTitle": "Retirez la sélection de votre collection",
+      "selectionDelete": "Dans son dossier « selections », supprimez le dossier « {{folder}} »."
     }
   }
 }

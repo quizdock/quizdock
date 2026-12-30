@@ -190,7 +190,12 @@
     "not_yours": "Seul son auteur, ou un administrateur, peut retirer un quiz du store.",
     "invalid_id": "Identifiant de quiz du store invalide.",
     "index_unreadable": "L’index du store est illisible ; prévenez votre administrateur.",
-    "details_required": "Choisissez la catégorie, le public et la difficulté avant de publier sur le store."
+    "details_required": "Choisissez la catégorie, le public et la difficulté avant de publier sur le store.",
+    "copy_changed": "Vous avez modifié ce quiz : la nouvelle version ne prend pas sa place.",
+    "no_newer": "Le store n’a pas de version plus récente de ce quiz pour le moment.",
+    "selection_not_found": "Cette sélection n’est plus dans le store.",
+    "selection_empty": "Aucun de ses quiz n’a pu être installé.",
+    "selection_changed": "Vous avez modifié cette sélection : la nouvelle version ne prend pas sa place."
   },
   "publication": {
     "slug_invalid": "Le nom court ne peut contenir que des minuscules, des chiffres et des tirets.",
@@ -200,7 +205,11 @@
     "too_large": "Le quiz est trop volumineux pour le store communautaire.",
     "domain": "Choisissez une catégorie avant de publier sur le store.",
     "audience": "Dites à qui s’adresse le quiz avant de le publier sur le store.",
-    "difficulty": "Dites si le quiz est facile ou difficile avant de le publier sur le store."
+    "difficulty": "Dites si le quiz est facile ou difficile avant de le publier sur le store.",
+    "quiz_unpublished": "L’un de ses quiz n’est pas encore dans le store : publiez-le, ou retirez-le de la sélection.",
+    "selection_empty": "Mettez un quiz dans la sélection avant de la publier.",
+    "preview": "Cette image ne peut pas accompagner la sélection : choisissez-en une autre.",
+    "quiz_theirs": "L’un de ses quiz est à un autre animateur : c’est à lui de le publier, ou retirez-le de la sélection."
   },
   "slide": {
     "two_sounds": "Une slide joue un seul audio à la fois : coupez le son de sa vidéo ou retirez son audio.",
@@ -230,7 +239,11 @@
   "community": {
     "disabled": "Le store communautaire est désactivé.",
     "download_failed": "Le quiz n’a pas pu être téléchargé ou vérifié.",
-    "busy": "Le store communautaire est occupé. Réessayez dans un instant."
+    "busy": "Le store communautaire est occupé. Réessayez dans un instant.",
+    "like_failed": "Le like n’a pas été envoyé : le compteur du store ne répond pas.",
+    "likes_limit": "Trop de likes depuis ici aujourd’hui. Réessayez demain.",
+    "like_unknown": "Ce quiz ne peut pas recevoir de like.",
+    "like_demo": "La démo ne prend pas de likes : son compte est celui de tout le monde."
   },
   "admin": {
     "unknown_operation": "Opération d’administration inconnue.",

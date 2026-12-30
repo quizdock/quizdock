@@ -202,7 +202,8 @@
     "ADMIN_OVERRIDES": "Valeurs modifiées depuis le web",
     "QUIZDOCK_FLAVOR": "Variante de l’image",
     "APP_VERSION": "Version",
-    "PRISMA_SKIP_CONNECT": "Démarrer sans base de données"
+    "PRISMA_SKIP_CONNECT": "Démarrer sans base de données",
+    "SOLO_SAMPLES": "Quiz d’exemple parmi les quiz à jouer seul"
   },
   "operations": {
     "health": {
@@ -906,7 +907,8 @@
     "confirmOn_one": "Le serveur lira désormais ce store.",
     "confirmOn_other": "Le serveur lira désormais ces {{count}} stores.",
     "confirmOn_many": "Le serveur lira désormais ces {{count}} stores.",
-    "confirmOff": "Le serveur ne lira plus aucun store. Les copies déjà prises restent aux animateurs."
+    "confirmOff": "Le serveur ne lira plus aucun store. Les copies déjà prises restent aux animateurs.",
+    "noteLikes": "Un like envoie l’identifiant du quiz et un numéro au hasard, rien d’autre."
   },
   "restore": {
     "title": "Points de restauration",

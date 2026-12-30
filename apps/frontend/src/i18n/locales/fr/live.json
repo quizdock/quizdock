@@ -544,7 +544,14 @@
       "back": "Retour à mes quiz",
       "home": "Retour à l’accueil",
       "leaveTitle": "Arrêter la partie ?",
-      "leaveDescription": "La partie s’arrête ici et rien n’en est gardé."
+      "leaveDescription": "La partie s’arrête ici et rien n’en est gardé.",
+      "progress": "Quiz terminé · {{n}} sur {{total}}",
+      "upNext": "Ensuite",
+      "next": "Quiz suivant",
+      "stop": "Arrêter ici",
+      "selectionDone": "Sélection terminée",
+      "total": "Votre total : <b>{{score}} pts</b>",
+      "backToSelections": "Retour à mes sélections"
     },
     "partly": "En partie juste"
   },
