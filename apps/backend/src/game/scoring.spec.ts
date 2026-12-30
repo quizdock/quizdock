@@ -4,7 +4,6 @@ import { editDistance, lenientMatch } from '../qti/quizdock-operators';
 import {
   basePointsFor,
   creditFor,
-  gradeAnswer,
   isAnswerValue,
   isDeferred,
   rankClosest,
@@ -100,6 +99,10 @@ describe('streakBonus', () => {
     expect(streakBonus(streak)).toBe(expected);
   });
 });
+
+/** Whether an answer is wholly right: full credit. */
+const gradeAnswer = (question: SnapshotQuestion, answer: AnswerValue) =>
+  creditFor(question, answer) === 1;
 
 // ─── gradeAnswer par type (§4) ───────────────────────────────────────────────
 
