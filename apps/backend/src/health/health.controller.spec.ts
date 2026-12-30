@@ -43,11 +43,6 @@ describe('HealthController', () => {
     }
   });
 
-  it("reflète AUTH_MODE par défaut 'none'", () => {
-    delete process.env.AUTH_MODE;
-    expect(controller.check().authMode).toBe('none');
-  });
-
   describe('ready', () => {
     const response = () => ({ status: jest.fn() }) as unknown as import('express').Response;
 

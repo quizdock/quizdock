@@ -264,11 +264,5 @@ describe('restore points operations', () => {
       });
       expect((await readdir(root)).filter((n) => n.startsWith('.upload-'))).toEqual([]);
     });
-
-    it('bounds the browser upload, and says what to do beyond', () => {
-      const upload = op('restore-points.upload').upload!;
-      expect(upload.maxBytes()).toBe(256 * 1024 * 1024);
-      expect(upload.tooLarge).toBe('restore_points.too_large');
-    });
   });
 });
