@@ -1,6 +1,9 @@
 import { useMemo } from 'react';
 import { useCommunityControllerList } from '../api/generated/community-store/community-store';
-import { useStoreControllerList } from '../api/generated/store/store';
+import {
+  useStoreControllerInstalledSelections,
+  useStoreControllerList,
+} from '../api/generated/store/store';
 import { useRole } from '../auth/use-role';
 import { hasCommunityStore } from '../config';
 import { catalogueOf } from './store-catalogue';
@@ -12,6 +15,8 @@ export function useStoreCatalogue() {
   const community = hasCommunityStore() && isHost;
   const list = useStoreControllerList();
   const remote = useCommunityControllerList({ query: { enabled: community } });
+  // Asked for along with the list: once it shows, its pictures would hold this back.
+  useStoreControllerInstalledSelections({ query: { enabled: community } });
   const local = list.data?.data;
   const store = community ? remote.data?.data : undefined;
   const items = useMemo(() => catalogueOf(local ?? [], store?.entries ?? []), [local, store]);

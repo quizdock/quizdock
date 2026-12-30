@@ -315,6 +315,21 @@ describe('The selections of the store', () => {
     expect(screen.queryByRole('button', { name: 'Update' })).toBeNull();
   });
 
+  it('the host’s are asked for before the store has answered', async () => {
+    const asked: string[] = [];
+    const never = new Promise<Response>(() => {});
+    open('/templates');
+    const answer = globalThis.fetch;
+    vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
+      asked.push(String(url));
+      return /community-store$/.test(String(url)) ? never : answer(url, init);
+    });
+    await waitFor(() =>
+      expect(asked.some((url) => url.endsWith('/store/installed-selections'))).toBe(true),
+    );
+    expect(screen.queryByRole('link', { name: 'Tour' })).toBeNull();
+  });
+
   it('are updated from their card', async () => {
     const posted = open('/templates', {
       copies: [copyOf(ports), copyOf(rivers)],
