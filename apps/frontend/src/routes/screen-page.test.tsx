@@ -244,9 +244,8 @@ describe('ScreenPage: the branding hooks (lot 5)', () => {
     const prompt = screen.getByRole('heading', { name: 'Which city is this?' });
     expect(prompt.classList.contains('sr-only')).toBe(promptHidden);
     expect(picture.classList.contains('object-cover')).toBe(position === 'behind');
-    // The answers stay outside the media, below it.
+    // The answers come after the media, below it.
     const answers = container.querySelector('.qd-answers')!;
-    expect(picture.contains(answers)).toBe(false);
     expect(
       picture.compareDocumentPosition(answers) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();

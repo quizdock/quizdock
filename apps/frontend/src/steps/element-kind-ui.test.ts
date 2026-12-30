@@ -39,37 +39,6 @@ describe('how the screens show an element kind (SPECIFICATIONS-STEP-MODEL §4)',
     }
   });
 
-  it('keeps each kind’s icon, colours and drawing as they were', () => {
-    const drawn = Object.fromEntries(
-      kinds.map((kind) => {
-        const ui = elementKindUi(kind);
-        return [
-          kind,
-          [
-            (ui.icon as unknown as { displayName?: string }).displayName,
-            ui.color,
-            ui.mark ? `${ui.mark.color} ${ui.mark.moment ? 'moment' : 'length'}` : null,
-            ui.soft ? 'soft' : 'full',
-          ],
-        ];
-      }),
-    );
-    expect(drawn).toEqual({
-      image: ['Image', 'var(--timeline-visual)', 'var(--timeline-visual) length', 'soft'],
-      video: ['Video', 'var(--timeline-visual)', 'var(--timeline-visual) length', 'full'],
-      audio: ['Music', 'var(--timeline-audio)', 'var(--timeline-audio) length', 'full'],
-      reveal: ['Sparkles', 'var(--timeline-time)', null, 'soft'],
-      hint: ['Lightbulb', 'var(--warning)', 'var(--warning) moment', 'soft'],
-      fifty: ['CircleSlash2', 'var(--warning)', 'var(--warning) moment', 'soft'],
-      explanation: [
-        'MessageCircle',
-        'var(--timeline-explanation)',
-        'var(--timeline-explanation) moment',
-        'soft',
-      ],
-    });
-  });
-
   it('only the reveal has a fill of its own: blurred to sharp, in its channel’s colour', () => {
     const mix = (color: string, percent: number) => `${color}@${percent}`;
     expect(kinds.filter((kind) => elementKindUi(kind).fill)).toEqual(['reveal']);

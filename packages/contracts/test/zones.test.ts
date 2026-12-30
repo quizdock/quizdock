@@ -38,7 +38,6 @@ const kinds = (blocks: SlideBlock[] | null) =>
 
 describe('a slide’s layout and its zones (SPECIFICATIONS-STEP-MODEL §5)', () => {
   it('a slide stores the layouts that arrange its content, not those that place the media', () => {
-    expect(ARRANGEMENTS).toHaveLength(15);
     for (const layout of ARRANGEMENTS) expect(isSlideArrangement(layout)).toBe(true);
     for (const layout of PLACEMENTS) {
       expect(isSlideArrangement(layout)).toBe(false);

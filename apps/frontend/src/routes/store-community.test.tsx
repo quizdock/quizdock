@@ -118,6 +118,7 @@ describe('the store with the community store, and the community preview', () => 
     });
     fireEvent.click(screen.getByRole('link', { name: /Ports/ }));
     expect((await screen.findAllByText('Port?')).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Licence CC0-1\.0/)).toBeInTheDocument();
     // Where its files are read, said as it is; its file, by a button of its own.
     expect(
       screen.getByRole('link', {
@@ -387,7 +388,7 @@ describe('the store with the community store, and the community preview', () => 
     await screen.findByText('Ports');
     expect(router.state.location.pathname).toBe('/templates');
   });
-  it('redirects to internal templates without a community request when disabled', async () => {
+  it('asks nothing of the community store when it is off', async () => {
     configureCommunityStore(false);
     const fetch = mockApi([host, { method: 'GET', path: '/store', body: [] }]);
     renderApp('/templates');
