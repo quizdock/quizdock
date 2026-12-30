@@ -50,6 +50,69 @@ export function PublishWindow({
   );
 }
 
+/** The places something can be found, a quiz or a selection: one switch each. */
+export function PlaceList({
+  available,
+  on,
+  locked,
+  help,
+  note,
+  onChange,
+  children,
+}: {
+  available: Places;
+  on: (place: Place) => boolean;
+  /** Whether its switch cannot be moved, as it stands. */
+  locked: (place: Place, on: boolean) => boolean;
+  help: (place: Place) => string;
+  /** What is to be known of it there, now. */
+  note: (place: Place) => string | null;
+  onChange: (place: Place, on: boolean) => void;
+  /** Under a place's own line. */
+  children?: (place: Place, on: boolean) => ReactNode;
+}) {
+  const { t } = useTranslation('editor');
+  const id = useId();
+  return (
+    <ul className="flex flex-col">
+      {PLACES.filter((p) => available[p]).map((p) => {
+        const here = on(p);
+        const said = note(p);
+        return (
+          <li
+            key={p}
+            className={cn(
+              'flex flex-col gap-2 border-t py-3 first:border-t-0',
+              p === 'community' && 'bg-primary/5 border-primary/40 mt-2 rounded-lg border px-4',
+            )}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <p id={`${id}-${p}`} className="font-medium">
+                  {t(`publish.place.${p}`)}
+                </p>
+                <p id={`${id}-${p}-help`} className="text-muted-foreground text-sm">
+                  {help(p)}
+                </p>
+                {said ? <p className="text-warning-text text-sm">{said}</p> : null}
+              </div>
+              <Switch
+                className="mt-0.5"
+                checked={here}
+                disabled={locked(p, here)}
+                aria-labelledby={`${id}-${p}`}
+                aria-describedby={`${id}-${p}-help`}
+                onCheckedChange={(next) => onChange(p, next)}
+              />
+            </div>
+            {children?.(p, here)}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 /**
  * Where a quiz can be found: one switch a place. Nothing is sent before "Done", which
  * applies what changed; the window is closed by then.
@@ -75,7 +138,6 @@ export function PublishDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation(['editor', 'common']);
-  const id = useId();
   // Only what was switched: a place read late, or changed elsewhere, is not undone.
   const [wanted, setWanted] = useState<Partial<Places>>({});
   const [busy, setBusy] = useState(false);
@@ -104,45 +166,20 @@ export function PublishDialog({
       }
     >
       {ready ? null : <Notice tone="info">{t('publish.notReady')}</Notice>}
-      <ul className="flex flex-col">
-        {PLACES.filter((p) => available[p]).map((p) => {
-          const on = wanted[p] ?? live[p];
-          return (
-            <li
-              key={p}
-              className={cn(
-                'flex flex-col gap-2 border-t py-3 first:border-t-0',
-                p === 'community' && 'bg-primary/5 border-primary/40 mt-2 rounded-lg border px-4',
-              )}
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <p id={`${id}-${p}`} className="font-medium">
-                    {t(`publish.place.${p}`)}
-                  </p>
-                  <p id={`${id}-${p}-help`} className="text-muted-foreground text-sm">
-                    {t(`publish.help.${p}`)}
-                  </p>
-                  {outdated[p] ? (
-                    <p className="text-warning-text text-sm">{t('publish.changed')}</p>
-                  ) : null}
-                </div>
-                <Switch
-                  className="mt-0.5"
-                  checked={on}
-                  disabled={!on && (!ready || (p === 'community' && tooLarge))}
-                  aria-labelledby={`${id}-${p}`}
-                  aria-describedby={`${id}-${p}-help`}
-                  onCheckedChange={(next) => setWanted((all) => ({ ...all, [p]: next }))}
-                />
-              </div>
-              {p === 'community' && report ? (
-                <MediaNotes report={report} tooLarge={tooLarge} going={on && !live.community} />
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
+      <PlaceList
+        available={available}
+        on={(p) => wanted[p] ?? live[p]}
+        locked={(p, on) => !on && (!ready || (p === 'community' && tooLarge))}
+        help={(p) => t(`publish.help.${p}`)}
+        note={(p) => (outdated[p] ? t('publish.changed') : null)}
+        onChange={(p, next) => setWanted((all) => ({ ...all, [p]: next }))}
+      >
+        {(p, on) =>
+          p === 'community' && report ? (
+            <MediaNotes report={report} tooLarge={tooLarge} going={on && !live.community} />
+          ) : null
+        }
+      </PlaceList>
     </PublishWindow>
   );
 }

@@ -888,11 +888,14 @@ model Selection {
   storeRevision     Int?      @map("store_revision")
   /// What it was right after that: while it still is, its host changed nothing.
   importFingerprint String?   @map("import_fingerprint") @db.Char(64)
+  /// Its entry in this server's store, minted when first published there and kept, as `Quiz.publicationId`.
+  publicationId     String?  @map("publication_id") @db.Char(26)
   /// Its short name in a community store, set when its first file is made; its number there, one more
   /// each time that file says something else.
   slug              String?
   revision          Int       @default(0)
-  /// When that file last changed, and what it said (SHA-256); null = never published.
+  /// When that file last changed, and what the selection was then: whether it changed since. Null =
+  /// not published there, as far as this server knows.
   communityAt       DateTime? @map("community_at") @db.Timestamptz(6)
   communitySha256   String?   @map("community_sha256") @db.Char(64)
   createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)

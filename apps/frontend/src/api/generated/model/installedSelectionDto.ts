@@ -18,6 +18,7 @@ export interface InstalledSelectionDto {
      * @nullable
      */
   revision: number | null;
+  own: boolean;
   changed: boolean;
   quizzes: InstalledSelectionDtoQuizzesItem[];
 }

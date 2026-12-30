@@ -115,11 +115,20 @@ export function DepositDialog({
 }
 
 /** Taking a quiz off the community store: its folder leaves the collection, by hand. */
-export function RemoveDialog({ slug, onClose }: { slug: string; onClose: () => void }) {
+export function RemoveDialog({
+  slug,
+  selection = false,
+  onClose,
+}: {
+  slug: string;
+  /** The folder of a selection, not of a quiz. */
+  selection?: boolean;
+  onClose: () => void;
+}) {
   const { t } = useTranslation('editor');
   return (
     <PublishWindow
-      title={t('publish.remove.title')}
+      title={t(selection ? 'publish.remove.selectionTitle' : 'publish.remove.title')}
       intro={t('publish.remove.intro')}
       onClose={onClose}
       actions={
@@ -130,9 +139,14 @@ export function RemoveDialog({ slug, onClose }: { slug: string; onClose: () => v
     >
       <ol className="flex flex-col gap-4">
         <Step n={1} title={t('publish.remove.open')}>
-          <CollectionLinks />
+          <CollectionLinks folder={selection ? 'selections' : 'quizzes'} />
         </Step>
-        <Step n={2} title={t('publish.remove.delete', { folder: slug })} />
+        <Step
+          n={2}
+          title={t(selection ? 'publish.remove.selectionDelete' : 'publish.remove.delete', {
+            folder: slug,
+          })}
+        />
         <Step n={3} title={t('publish.remove.gone')}>
           {t('publish.remove.copies')}
         </Step>

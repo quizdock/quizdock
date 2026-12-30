@@ -78,28 +78,48 @@
     "choose": "Choose a picture"
   },
   "publish": {
-    "open": "Publish to the store",
-    "title": "Publish “{{name}}” to the community store",
-    "intro": "The selection says where its quizzes are, it holds no copy of them.",
+    "where": "Where can people find it?",
+    "help": {
+      "hosts": "They can present it as it is, without changing it.",
+      "home": "Anyone can play it alone, one quiz after the other, without a host.",
+      "local": "The hosts here take a copy of it, with its quizzes.",
+      "community": "Hosts all over the world can play it and adapt it."
+    },
+    "changed": "The selection has changed since it was published there: “Done” updates it.",
+    "leaves": "It leaves this store. Its quizzes stay there, and so do the copies already taken.",
     "quizzes": "Its quizzes",
-    "publish": "Publish",
+    "intro": "The selection says where they are, it holds no copy of them.",
     "ready": "All set",
     "left_one": "{{count}} quiz still to settle",
     "left_other": "{{count}} quizzes still to settle",
     "empty": "Put a quiz in it first.",
-    "failed": "The file could not be made. Try again later.",
+    "failed": "It did not work. Try again later.",
     "quizReady": "Ready",
-    "where": {
+    "withIt": "Will be published here with it",
+    "complete": "Complete",
+    "needsFile": "Community store: its own file is needed too.",
+    "notReady": "Still a draft: mark it as ready first.",
+    "theirs": "Theirs to publish, or take it out of the selection.",
+    "is": {
       "store": "From the store",
       "published": "Your quiz, published",
       "unpublished": "Your quiz, never published",
-      "edited": "From the store, changed since",
-      "theirs": "Another host’s: theirs to publish, or take it out"
+      "edited": "From the store, changed by you",
+      "theirs": "Another host’s quiz"
     },
     "version": {
-      "choose": "Choose…",
+      "choose": "Which version?",
       "store": "The store’s",
       "own": "Yours"
+    },
+    "said": {
+      "published": "Published",
+      "withdrawn": "Withdrawn",
+      "updated": "Updated",
+      "withQuizzes_one": "Published, with {{count}} of your quizzes",
+      "withQuizzes_other": "Published, with {{count}} of your quizzes",
+      "fileReady": "File ready, to add to your collection",
+      "toRemove": "To remove from your collection"
     }
   }
 }

@@ -3,6 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import type { Prisma } from '@prisma/client';
 import { type Socket, io } from 'socket.io-client';
 import { AppModule } from '../src/app.module';
+import { HomeSamplesService } from '../src/quizzes/samples/home-samples.service';
 import { PrismaService } from '../src/prisma/prisma.service';
 import type { QuestionView } from '../src/steps/step-rows';
 import { type QuestionSeed, seedQuestions } from './step-seed';
@@ -99,6 +100,9 @@ export async function bootGameApp(): Promise<GameHarness> {
   // request to 127.0.0.1 then reaches that program: a 401 or a 404 from nowhere, now
   // and then. Bound to 127.0.0.1, a server never gets such a port.
   await app.listen(0, '127.0.0.1');
+  // It looks again every 30 s: in a long suite, once the settings above are put back, it would
+  // write the shipped samples under the suite that comes next.
+  app.get(HomeSamplesService).onModuleDestroy();
   const prisma = app.get(PrismaService);
 
   // In local mode the role comes from the host seat: give it to the test host

@@ -1,8 +1,9 @@
-import { createHash } from 'node:crypto';
 import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Prisma, QuizStatus } from '@prisma/client';
 import { MediaService } from '../media/media.service';
 import { PrismaService } from '../prisma/prisma.service';
+import type { z } from 'zod';
+import type { communitySelectionSchema } from './community/community.dto';
 import { CommunityService } from './community/community.service';
 import type {
   InstalledSelection,
@@ -10,17 +11,13 @@ import type {
   SelectionInstall,
 } from './dto/store-selection.dto';
 import { InstalledService } from './installed.service';
+import { LocalSelectionsService } from './local-selections.service';
+import { selectionFingerprint } from './selection-fingerprint';
 
-/** What a selection says, as one hash: whether its host changed it since it was installed. */
-export function selectionFingerprint(selection: {
-  name: string;
-  description: string | null;
-  coverMediaId: string | null;
-  items: { quizId: string; mode: string; autoStart: boolean }[];
-}): string {
-  const { name, description, coverMediaId, items } = selection;
-  const said = [name, description, coverMediaId, items.map((i) => [i.quizId, i.mode, i.autoStart])];
-  return createHash('sha256').update(JSON.stringify(said)).digest('hex');
+/** What installing asks of a store of selections. */
+interface SelectionStore {
+  selection(key: string): Promise<z.infer<typeof communitySelectionSchema>>;
+  readPicture(key: string): Promise<{ bytes: Buffer; mime: string }>;
 }
 
 /** Whether the store went back, both numbers known: a stale index, a former file put back. */
@@ -57,34 +54,35 @@ export class InstalledSelectionsService {
     private readonly media: MediaService,
     private readonly community: CommunityService,
     private readonly quizzes: InstalledService,
+    private readonly local: LocalSelectionsService,
   ) {}
 
-  /** The last one installed of each. */
+  /** The last one installed of each, and those they published here, as their own. */
   async list(ownerId: string): Promise<InstalledSelection[]> {
     const rows = await this.prisma.selection.findMany({
-      where: { ownerId, storeSource: { not: null } },
+      where: { ownerId, OR: [{ storeSource: { not: null } }, { publicationId: { not: null } }] },
       include: WITH_QUIZZES,
       orderBy: { createdAt: 'asc' },
     });
-    const bySource = new Map(
-      rows.map((row) => [
-        row.storeSource!,
-        {
-          source: row.storeSource!,
-          selectionId: row.id,
-          version: row.storeVersion,
-          revision: row.storeRevision,
-          changed: selectionFingerprint(row) !== row.importFingerprint,
-          quizzes: row.items.map(({ quizId, quiz }) => ({
-            quizId,
-            title: quiz.title,
-            source: quiz.storeSource,
-            version: quiz.status === QuizStatus.archived ? null : quiz.storeVersion,
-            revision: quiz.status === QuizStatus.archived ? null : quiz.storeRevision,
-          })),
-        },
-      ]),
-    );
+    const bySource = new Map<string, InstalledSelection>();
+    const add = (row: (typeof rows)[number], source: string, own: boolean) =>
+      bySource.set(source, {
+        source,
+        selectionId: row.id,
+        own,
+        version: own ? null : row.storeVersion,
+        revision: own ? null : row.storeRevision,
+        changed: !own && selectionFingerprint(row) !== row.importFingerprint,
+        quizzes: row.items.map(({ quizId, quiz }) => ({
+          quizId,
+          title: quiz.title,
+          source: quiz.storeSource,
+          version: quiz.status === QuizStatus.archived ? null : quiz.storeVersion,
+          revision: quiz.status === QuizStatus.archived ? null : quiz.storeRevision,
+        })),
+      });
+    for (const row of rows) if (row.storeSource) add(row, row.storeSource, false);
+    for (const row of rows) if (row.publicationId) add(row, `local:${row.publicationId}`, true);
     return [...bySource.values()];
   }
 
@@ -93,7 +91,7 @@ export class InstalledSelectionsService {
    * at in full, so asked for only when one of them has a new version.
    */
   async copies(ownerId: string, key: string): Promise<SelectionCopy[]> {
-    const { id, quizzes } = await this.community.selection(key);
+    const { id, quizzes } = await this.storeOf(key).selection(key);
     const there = await this.installed(ownerId, id);
     const copies = await this.copiesOf(ownerId, there);
     const found = quizzes.flatMap(({ id: source }) => {
@@ -126,7 +124,7 @@ export class InstalledSelectionsService {
    * that failed. The one already there is given back, unless `another` is asked for.
    */
   async install(ownerId: string, key: string, another = false): Promise<SelectionInstall> {
-    const selection = await this.community.selection(key);
+    const selection = await this.storeOf(key).selection(key);
     const there = another ? undefined : await this.installed(ownerId, selection.id);
     const { items, missing } = await this.linesFor(ownerId, selection, there);
     if (there) return { selectionId: there.selectionId, missing };
@@ -158,9 +156,9 @@ export class InstalledSelectionsService {
    * nor to an older version (`store.no_newer`).
    */
   async update(ownerId: string, key: string): Promise<SelectionInstall> {
-    const selection = await this.community.selection(key);
+    const selection = await this.storeOf(key).selection(key);
     const there = await this.installed(ownerId, selection.id);
-    if (!there) throw new NotFoundException('selection.not_found');
+    if (!there || there.own) throw new NotFoundException('selection.not_found');
     if (isOlder(selection.revision, there.revision)) throw new ConflictException('store.no_newer');
     if (there.changed) throw new ConflictException('store.selection_changed');
     const { items, missing } = await this.linesFor(ownerId, selection, there);
@@ -203,6 +201,11 @@ export class InstalledSelectionsService {
     return { selectionId, missing };
   }
 
+  /** The store a selection of this key is in: this server's, or a community one. */
+  private storeOf(key: string): SelectionStore {
+    return this.local.holds(key) ? this.local : this.community;
+  }
+
   private async installed(ownerId: string, source: string) {
     return (await this.list(ownerId)).find((selection) => selection.source === source);
   }
@@ -217,7 +220,7 @@ export class InstalledSelectionsService {
   /** The lines of the store's selection the host's quizzes make, and the ids of those they lack. */
   private async linesFor(
     ownerId: string,
-    { quizzes }: Awaited<ReturnType<CommunityService['selection']>>,
+    { quizzes }: Awaited<ReturnType<SelectionStore['selection']>>,
     there?: InstalledSelection,
   ) {
     const copies = await this.copiesOf(ownerId, there);
@@ -233,7 +236,7 @@ export class InstalledSelectionsService {
   /** Its author's picture, kept as a media of the host's; null without it, the fan stands in. */
   private async pictureOf(ownerId: string, key: string): Promise<string | null> {
     try {
-      const { bytes, mime } = await this.community.readPicture(key);
+      const { bytes, mime } = await this.storeOf(key).readPicture(key);
       const { mediaId } = await this.media.upload(ownerId, {
         buffer: bytes,
         mimetype: mime,

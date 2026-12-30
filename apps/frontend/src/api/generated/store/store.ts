@@ -25,9 +25,13 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  InstallSelectionDto,
   InstalledQuizDto,
   InstalledSelectionDto,
+  LocalSelectionDto,
   QuizDto,
+  SelectionCopyDto,
+  SelectionInstallDto,
   ShareTemplateDto,
   StoreControllerTakeParams,
   StoreEntryDto,
@@ -574,7 +578,577 @@ export function useStoreControllerInstalledSelections<TData = Awaited<ReturnType
 
 
 
-export type storeControllerUpdateResponse201 = {
+export type storeControllerListSelectionsResponse200 = {
+  data: LocalSelectionDto[]
+  status: 200
+}
+
+export type storeControllerListSelectionsResponseSuccess = (storeControllerListSelectionsResponse200) & {
+  headers: Headers;
+};
+;
+
+export type storeControllerListSelectionsResponse = (storeControllerListSelectionsResponseSuccess)
+
+export const getStoreControllerListSelectionsUrl = () => {
+
+
+
+
+  return `/api/v1/store/selections`
+}
+
+export const storeControllerListSelections = async ( options?: Parameters<typeof customFetch>[1]): Promise<storeControllerListSelectionsResponse> => {
+
+  return customFetch<storeControllerListSelectionsResponse>(getStoreControllerListSelectionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getStoreControllerListSelectionsQueryKey = () => {
+    return [
+    `/api/v1/store/selections`
+    ] as const;
+    }
+
+
+export const getStoreControllerListSelectionsQueryOptions = <TData = Awaited<ReturnType<typeof storeControllerListSelections>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerListSelections>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStoreControllerListSelectionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof storeControllerListSelections>>> = ({ signal }) => storeControllerListSelections({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof storeControllerListSelections>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StoreControllerListSelectionsQueryResult = NonNullable<Awaited<ReturnType<typeof storeControllerListSelections>>>
+export type StoreControllerListSelectionsQueryError = unknown
+
+
+export function useStoreControllerListSelections<TData = Awaited<ReturnType<typeof storeControllerListSelections>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerListSelections>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof storeControllerListSelections>>,
+          TError,
+          Awaited<ReturnType<typeof storeControllerListSelections>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStoreControllerListSelections<TData = Awaited<ReturnType<typeof storeControllerListSelections>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerListSelections>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof storeControllerListSelections>>,
+          TError,
+          Awaited<ReturnType<typeof storeControllerListSelections>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStoreControllerListSelections<TData = Awaited<ReturnType<typeof storeControllerListSelections>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerListSelections>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStoreControllerListSelections<TData = Awaited<ReturnType<typeof storeControllerListSelections>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerListSelections>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStoreControllerListSelectionsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type storeControllerSelectionPictureResponse200 = {
+  data: void
+  status: 200
+}
+
+export type storeControllerSelectionPictureResponseSuccess = (storeControllerSelectionPictureResponse200) & {
+  headers: Headers;
+};
+;
+
+export type storeControllerSelectionPictureResponse = (storeControllerSelectionPictureResponseSuccess)
+
+export const getStoreControllerSelectionPictureUrl = (key: string,) => {
+
+
+
+
+  return `/api/v1/store/selections/${key}/picture`
+}
+
+export const storeControllerSelectionPicture = async (key: string, options?: Parameters<typeof customFetch>[1]): Promise<storeControllerSelectionPictureResponse> => {
+
+  return customFetch<storeControllerSelectionPictureResponse>(getStoreControllerSelectionPictureUrl(key),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getStoreControllerSelectionPictureQueryKey = (key: string,) => {
+    return [
+    `/api/v1/store/selections/${key}/picture`
+    ] as const;
+    }
+
+
+export const getStoreControllerSelectionPictureQueryOptions = <TData = Awaited<ReturnType<typeof storeControllerSelectionPicture>>, TError = unknown>(key: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerSelectionPicture>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStoreControllerSelectionPictureQueryKey(key);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof storeControllerSelectionPicture>>> = ({ signal }) => storeControllerSelectionPicture(key, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: key !== null && key !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof storeControllerSelectionPicture>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StoreControllerSelectionPictureQueryResult = NonNullable<Awaited<ReturnType<typeof storeControllerSelectionPicture>>>
+export type StoreControllerSelectionPictureQueryError = unknown
+
+
+export function useStoreControllerSelectionPicture<TData = Awaited<ReturnType<typeof storeControllerSelectionPicture>>, TError = unknown>(
+ key: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerSelectionPicture>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof storeControllerSelectionPicture>>,
+          TError,
+          Awaited<ReturnType<typeof storeControllerSelectionPicture>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStoreControllerSelectionPicture<TData = Awaited<ReturnType<typeof storeControllerSelectionPicture>>, TError = unknown>(
+ key: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerSelectionPicture>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof storeControllerSelectionPicture>>,
+          TError,
+          Awaited<ReturnType<typeof storeControllerSelectionPicture>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStoreControllerSelectionPicture<TData = Awaited<ReturnType<typeof storeControllerSelectionPicture>>, TError = unknown>(
+ key: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerSelectionPicture>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStoreControllerSelectionPicture<TData = Awaited<ReturnType<typeof storeControllerSelectionPicture>>, TError = unknown>(
+ key: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerSelectionPicture>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStoreControllerSelectionPictureQueryOptions(key,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type storeControllerInstallSelectionResponse201 = {
+  data: SelectionInstallDto
+  status: 201
+}
+
+export type storeControllerInstallSelectionResponseSuccess = (storeControllerInstallSelectionResponse201) & {
+  headers: Headers;
+};
+;
+
+export type storeControllerInstallSelectionResponse = (storeControllerInstallSelectionResponseSuccess)
+
+export const getStoreControllerInstallSelectionUrl = (key: string,) => {
+
+
+
+
+  return `/api/v1/store/selections/${key}/install`
+}
+
+export const storeControllerInstallSelection = async (key: string,
+    installSelectionDto: InstallSelectionDto, options?: Parameters<typeof customFetch>[1]): Promise<storeControllerInstallSelectionResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<storeControllerInstallSelectionResponse>(getStoreControllerInstallSelectionUrl(key),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(installSelectionDto)
+  }
+);}
+
+
+
+
+
+export const getStoreControllerInstallSelectionMutationKey = () => ['storeControllerInstallSelection'] as const;
+
+export const getStoreControllerInstallSelectionMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof storeControllerInstallSelection>>, TError,StoreControllerInstallSelectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof storeControllerInstallSelection>>, TError,StoreControllerInstallSelectionMutationVariables, TContext> => {
+
+const mutationKey = getStoreControllerInstallSelectionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof storeControllerInstallSelection>>, StoreControllerInstallSelectionMutationVariables> = (props) => {
+          const {key,data} = props ?? {};
+
+          return  storeControllerInstallSelection(key,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StoreControllerInstallSelectionMutationResult = NonNullable<Awaited<ReturnType<typeof storeControllerInstallSelection>>>
+    export type StoreControllerInstallSelectionMutationBody = InstallSelectionDto
+    export type StoreControllerInstallSelectionMutationError = unknown
+    export type StoreControllerInstallSelectionMutationVariables = {key: string;data: InstallSelectionDto}
+
+    export const useStoreControllerInstallSelection = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof storeControllerInstallSelection>>, TError,StoreControllerInstallSelectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof storeControllerInstallSelection>>,
+        TError,
+        StoreControllerInstallSelectionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStoreControllerInstallSelectionMutationOptions(options), queryClient);
+    }
+    export type storeControllerCopiesResponse200 = {
+  data: SelectionCopyDto[]
+  status: 200
+}
+
+export type storeControllerCopiesResponseSuccess = (storeControllerCopiesResponse200) & {
+  headers: Headers;
+};
+;
+
+export type storeControllerCopiesResponse = (storeControllerCopiesResponseSuccess)
+
+export const getStoreControllerCopiesUrl = (key: string,) => {
+
+
+
+
+  return `/api/v1/store/selections/${key}/copies`
+}
+
+export const storeControllerCopies = async (key: string, options?: Parameters<typeof customFetch>[1]): Promise<storeControllerCopiesResponse> => {
+
+  return customFetch<storeControllerCopiesResponse>(getStoreControllerCopiesUrl(key),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getStoreControllerCopiesQueryKey = (key: string,) => {
+    return [
+    `/api/v1/store/selections/${key}/copies`
+    ] as const;
+    }
+
+
+export const getStoreControllerCopiesQueryOptions = <TData = Awaited<ReturnType<typeof storeControllerCopies>>, TError = unknown>(key: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerCopies>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStoreControllerCopiesQueryKey(key);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof storeControllerCopies>>> = ({ signal }) => storeControllerCopies(key, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: key !== null && key !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof storeControllerCopies>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StoreControllerCopiesQueryResult = NonNullable<Awaited<ReturnType<typeof storeControllerCopies>>>
+export type StoreControllerCopiesQueryError = unknown
+
+
+export function useStoreControllerCopies<TData = Awaited<ReturnType<typeof storeControllerCopies>>, TError = unknown>(
+ key: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerCopies>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof storeControllerCopies>>,
+          TError,
+          Awaited<ReturnType<typeof storeControllerCopies>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStoreControllerCopies<TData = Awaited<ReturnType<typeof storeControllerCopies>>, TError = unknown>(
+ key: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerCopies>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof storeControllerCopies>>,
+          TError,
+          Awaited<ReturnType<typeof storeControllerCopies>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStoreControllerCopies<TData = Awaited<ReturnType<typeof storeControllerCopies>>, TError = unknown>(
+ key: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerCopies>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useStoreControllerCopies<TData = Awaited<ReturnType<typeof storeControllerCopies>>, TError = unknown>(
+ key: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storeControllerCopies>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStoreControllerCopiesQueryOptions(key,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type storeControllerUpdateSelectionResponse201 = {
+  data: SelectionInstallDto
+  status: 201
+}
+
+export type storeControllerUpdateSelectionResponseSuccess = (storeControllerUpdateSelectionResponse201) & {
+  headers: Headers;
+};
+;
+
+export type storeControllerUpdateSelectionResponse = (storeControllerUpdateSelectionResponseSuccess)
+
+export const getStoreControllerUpdateSelectionUrl = (key: string,) => {
+
+
+
+
+  return `/api/v1/store/selections/${key}/update`
+}
+
+export const storeControllerUpdateSelection = async (key: string, options?: Parameters<typeof customFetch>[1]): Promise<storeControllerUpdateSelectionResponse> => {
+
+  return customFetch<storeControllerUpdateSelectionResponse>(getStoreControllerUpdateSelectionUrl(key),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getStoreControllerUpdateSelectionMutationKey = () => ['storeControllerUpdateSelection'] as const;
+
+export const getStoreControllerUpdateSelectionMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof storeControllerUpdateSelection>>, TError,StoreControllerUpdateSelectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof storeControllerUpdateSelection>>, TError,StoreControllerUpdateSelectionMutationVariables, TContext> => {
+
+const mutationKey = getStoreControllerUpdateSelectionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof storeControllerUpdateSelection>>, StoreControllerUpdateSelectionMutationVariables> = (props) => {
+          const {key} = props ?? {};
+
+          return  storeControllerUpdateSelection(key,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StoreControllerUpdateSelectionMutationResult = NonNullable<Awaited<ReturnType<typeof storeControllerUpdateSelection>>>
+
+    export type StoreControllerUpdateSelectionMutationError = unknown
+    export type StoreControllerUpdateSelectionMutationVariables = {key: string}
+
+    export const useStoreControllerUpdateSelection = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof storeControllerUpdateSelection>>, TError,StoreControllerUpdateSelectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof storeControllerUpdateSelection>>,
+        TError,
+        StoreControllerUpdateSelectionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStoreControllerUpdateSelectionMutationOptions(options), queryClient);
+    }
+    export type storeControllerWithdrawSelectionResponse200 = {
+  data: void
+  status: 200
+}
+
+export type storeControllerWithdrawSelectionResponseSuccess = (storeControllerWithdrawSelectionResponse200) & {
+  headers: Headers;
+};
+;
+
+export type storeControllerWithdrawSelectionResponse = (storeControllerWithdrawSelectionResponseSuccess)
+
+export const getStoreControllerWithdrawSelectionUrl = (key: string,) => {
+
+
+
+
+  return `/api/v1/store/selections/${key}`
+}
+
+export const storeControllerWithdrawSelection = async (key: string, options?: Parameters<typeof customFetch>[1]): Promise<storeControllerWithdrawSelectionResponse> => {
+
+  return customFetch<storeControllerWithdrawSelectionResponse>(getStoreControllerWithdrawSelectionUrl(key),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getStoreControllerWithdrawSelectionMutationKey = () => ['storeControllerWithdrawSelection'] as const;
+
+export const getStoreControllerWithdrawSelectionMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof storeControllerWithdrawSelection>>, TError,StoreControllerWithdrawSelectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof storeControllerWithdrawSelection>>, TError,StoreControllerWithdrawSelectionMutationVariables, TContext> => {
+
+const mutationKey = getStoreControllerWithdrawSelectionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof storeControllerWithdrawSelection>>, StoreControllerWithdrawSelectionMutationVariables> = (props) => {
+          const {key} = props ?? {};
+
+          return  storeControllerWithdrawSelection(key,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StoreControllerWithdrawSelectionMutationResult = NonNullable<Awaited<ReturnType<typeof storeControllerWithdrawSelection>>>
+
+    export type StoreControllerWithdrawSelectionMutationError = unknown
+    export type StoreControllerWithdrawSelectionMutationVariables = {key: string}
+
+    export const useStoreControllerWithdrawSelection = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof storeControllerWithdrawSelection>>, TError,StoreControllerWithdrawSelectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof storeControllerWithdrawSelection>>,
+        TError,
+        StoreControllerWithdrawSelectionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStoreControllerWithdrawSelectionMutationOptions(options), queryClient);
+    }
+    export type storeControllerUpdateResponse201 = {
   data: QuizDto
   status: 201
 }

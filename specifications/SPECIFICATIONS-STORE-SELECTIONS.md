@@ -4,9 +4,7 @@
 > written, what a collection holds, what installing and updating one does. Selections inside one server are in
 > [SPECIFICATIONS-SELECTION.md](./SPECIFICATIONS-SELECTION.md), the store in [SPECIFICATIONS-STORE.md](./SPECIFICATIONS-STORE.md).
 
-Status: **in progress** (local branches, not released). The format and the screens (mock) were agreed on 2026-12-29. Built: a
-collection's `selections/` read by the action, a selection installed, updated and published for the community store, with
-its picture. Left: the local index (§3), and publishing a selection on this server.
+Status: **in progress** (local branches, not released). The format and the screens (mock) were agreed on 2026-12-29. Built.
 
 ---
 
@@ -72,12 +70,15 @@ from before ignores the list.
 
 ## 3. The local index
 
-The quizzes and selections published on a server (*Local*) are listed in the same format, for its signed-in hosts only.
-A quiz there has the id its installed copies already carry, `local:<id>`. A selection of the local store refers to those, and
-to the community store's quizzes by their ids. The page reads one format, whatever the origin.
+The selections published on a server (*Local*) say what one of a collection's index does, and are shown, installed and
+updated as those. A quiz there has the id its installed copies carry, `local:<id>`; a selection refers to those, and to the
+community store's quizzes by their ids. A `local:` reference never leaves its server.
 
-Published to a collection, a `local:` reference becomes `./<slug>`: the quiz is deposited beside the selection. A `local:`
-reference never leaves its server.
+- They are in `selections.json`, beside the quizzes' `index.json`, their pictures in `selections/`. A file of their own: a
+  release from before writes `index.json` whole, and would lose them.
+- Only the hosts and the administrators of the server read them. Its author, or an administrator, withdraws one: its quizzes
+  stay in the store, as the copies already taken.
+- To its author it is *Your selection*: opened, not installed.
 
 ## 4. Installing
 
@@ -120,27 +121,30 @@ could not be installed before. One click, after saying what it does (*1 quiz add
 
 ## 6. Publishing
 
-From a selection's `⋮`, the *Publish* window of a quiz: here, on this server; or for the community store, a file to deposit
-in one's collection. Each quiz becomes a reference:
+From a selection's `⋮`, the *Publish* window of a quiz: a switch a place, the hosts here, solo mode, the local store, the
+community store. The first two are also in the selection's settings: the same setting. The rest is asked for a store only.
 
-| The quiz | Its reference |
-|---|---|
-| Installed from a store, left as it was | Its id in that store |
-| The host's own, already published | `./<slug>`: deposited in the same collection |
-| The host's own, never published | None yet: *Publish* it first |
-| Installed, then changed | The host chooses: the store's version, or theirs once published |
-| Another host's | None: only its owner publishes it |
+Each quiz is named by a reference:
 
-Nothing is published while one of them has no reference: take it out, or publish it. QuizDock cannot see a collection:
-that the quizzes were deposited is checked by the action.
+| The quiz | In the community store | In the local store |
+|---|---|---|
+| Installed from a community store, left as it was | Its id there | The same |
+| The host's own | `./<slug>`, once published there: deposited in the same collection | `local:<id>`; published along with the selection when it is not there yet |
+| Installed, then changed | The host chooses: the store's version, or theirs as one of their own | The same |
+| Another host's | None: only its owner publishes it | `local:<id>`, once its owner published it |
 
+- **Nothing is published while a quiz has no reference.** The window says what each one lacks: a category, being ready, a
+  file of its own, a choice, its owner. In the local store all are looked at first: one that cannot be leaves everything as
+  it was.
+- **"Done" updates a store that has an older selection**, and withdraws from a place switched off.
+- QuizDock cannot see a collection: that the quizzes were deposited is checked by the action.
 - The file is `<slug>.quizdock-selection.zip`: `selection.json` and the picture, cut to 16:9, 1280 × 720 at most.
 - **Its number moves when it says something else** than the last file made. The short name stays when the selection is renamed.
 - Its language is the one its author uses QuizDock in.
 
 ## 7. Data (sketch)
 
-- `selection`: `cover_media_id`, its own picture; `slug`, `revision`, `community_at`, `community_sha256`: its last file; `store_source`, `store_version`,
+- `selection`: `cover_media_id`, its own picture; `slug`, `revision`, `community_at`, `community_sha256`: its last file; `publication_id`: its entry in the local store; `store_source`, `store_version`,
   `store_revision`, `import_fingerprint`, as a quiz has them. New columns, with their `down.sql`.
 - Nothing on `selection_item`: a line's quiz knows where it came from.
 

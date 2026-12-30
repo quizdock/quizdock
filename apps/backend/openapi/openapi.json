@@ -2350,79 +2350,6 @@
         ]
       }
     },
-    "/api/v1/selections/{id}/publication": {
-      "get": {
-        "operationId": "SelectionsController_publicationReport",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SelectionPublicationDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "selections"
-        ]
-      }
-    },
-    "/api/v1/selections/{id}/publication/export": {
-      "post": {
-        "operationId": "SelectionsController_publicationExport",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "$ref": "#/components/schemas/SelectionExportDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Zip (selection.json + preview.webp), named after its short name."
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "selections"
-        ]
-      }
-    },
     "/api/v1/selections/{id}/launches": {
       "get": {
         "operationId": "SelectionsController_launches",
@@ -2585,6 +2512,179 @@
                 }
               }
             }
+          }
+        },
+        "tags": [
+          "store"
+        ]
+      }
+    },
+    "/api/v1/store/selections": {
+      "get": {
+        "operationId": "StoreController_listSelections",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LocalSelectionDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "store"
+        ]
+      }
+    },
+    "/api/v1/store/selections/{key}/picture": {
+      "get": {
+        "operationId": "StoreController_selectionPicture",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "WebP."
+          }
+        },
+        "tags": [
+          "store"
+        ]
+      }
+    },
+    "/api/v1/store/selections/{key}/install": {
+      "post": {
+        "operationId": "StoreController_installSelection",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstallSelectionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SelectionInstallDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "store"
+        ]
+      }
+    },
+    "/api/v1/store/selections/{key}/copies": {
+      "get": {
+        "operationId": "StoreController_copies",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SelectionCopyDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "store"
+        ]
+      }
+    },
+    "/api/v1/store/selections/{key}/update": {
+      "post": {
+        "operationId": "StoreController_updateSelection",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SelectionInstallDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "store"
+        ]
+      }
+    },
+    "/api/v1/store/selections/{key}": {
+      "delete": {
+        "operationId": "StoreController_withdrawSelection",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
           }
         },
         "tags": [
@@ -2908,109 +3008,6 @@
         ]
       }
     },
-    "/api/v1/community-store/selections/{key}/install": {
-      "post": {
-        "operationId": "CommunityController_installSelection",
-        "parameters": [
-          {
-            "name": "key",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/InstallSelectionDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SelectionInstallDto"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "community-store"
-        ]
-      }
-    },
-    "/api/v1/community-store/selections/{key}/copies": {
-      "get": {
-        "operationId": "CommunityController_copies",
-        "parameters": [
-          {
-            "name": "key",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/SelectionCopyDto"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "community-store"
-        ]
-      }
-    },
-    "/api/v1/community-store/selections/{key}/update": {
-      "post": {
-        "operationId": "CommunityController_updateSelection",
-        "parameters": [
-          {
-            "name": "key",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SelectionInstallDto"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "community-store"
-        ]
-      }
-    },
     "/api/v1/community-store/take": {
       "post": {
         "operationId": "CommunityController_take",
@@ -3039,6 +3036,150 @@
         },
         "tags": [
           "community-store"
+        ]
+      }
+    },
+    "/api/v1/selections/{id}/publication": {
+      "get": {
+        "operationId": "SelectionPublicationController_report",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SelectionPublicationDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "selection-publication"
+        ]
+      },
+      "delete": {
+        "operationId": "SelectionPublicationController_forget",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "selection-publication"
+        ]
+      }
+    },
+    "/api/v1/selections/{id}/publication/here": {
+      "post": {
+        "operationId": "SelectionPublicationController_here",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectionExportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalPublicationDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "selection-publication"
+        ]
+      }
+    },
+    "/api/v1/selections/{id}/publication/export": {
+      "post": {
+        "operationId": "SelectionPublicationController_export",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectionExportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Zip (selection.json + preview.webp), named after its short name."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "selection-publication"
         ]
       }
     },
@@ -10190,80 +10331,6 @@
           }
         }
       },
-      "SelectionPublicationDto": {
-        "type": "object",
-        "properties": {
-          "publishedAt": {
-            "type": "string",
-            "nullable": true
-          },
-          "quizzes": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "quizId": {
-                  "type": "string"
-                },
-                "title": {
-                  "type": "string"
-                },
-                "language": {
-                  "type": "string"
-                },
-                "coverMediaId": {
-                  "type": "string",
-                  "nullable": true
-                },
-                "own": {
-                  "type": "boolean"
-                },
-                "store": {
-                  "type": "string",
-                  "nullable": true
-                },
-                "changed": {
-                  "type": "boolean"
-                },
-                "slug": {
-                  "type": "string",
-                  "nullable": true
-                }
-              },
-              "required": [
-                "quizId",
-                "title",
-                "language",
-                "coverMediaId",
-                "own",
-                "store",
-                "changed",
-                "slug"
-              ]
-            }
-          }
-        },
-        "required": [
-          "publishedAt",
-          "quizzes"
-        ]
-      },
-      "SelectionExportDto": {
-        "type": "object",
-        "properties": {
-          "language": {
-            "type": "string",
-            "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
-          },
-          "fromStore": {
-            "type": "string",
-            "maxLength": 3250
-          }
-        },
-        "required": [
-          "language"
-        ]
-      },
       "SelectionLaunchDto": {
         "type": "object",
         "properties": {
@@ -10674,6 +10741,9 @@
             "maximum": 9007199254740991,
             "nullable": true
           },
+          "own": {
+            "type": "boolean"
+          },
           "changed": {
             "type": "boolean"
           },
@@ -10718,8 +10788,153 @@
           "selectionId",
           "version",
           "revision",
+          "own",
           "changed",
           "quizzes"
+        ]
+      },
+      "LocalSelectionDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "language": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "reportUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "version": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "nullable": true
+          },
+          "picture": {
+            "type": "boolean"
+          },
+          "quizzes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "manual",
+                    "auto"
+                  ]
+                },
+                "autoStart": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "mode",
+                "autoStart"
+              ]
+            }
+          },
+          "own": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "id",
+          "name",
+          "description",
+          "language",
+          "author",
+          "source",
+          "reportUrl",
+          "updatedAt",
+          "version",
+          "revision",
+          "picture",
+          "quizzes",
+          "own"
+        ]
+      },
+      "InstallSelectionDto": {
+        "type": "object",
+        "properties": {
+          "another": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SelectionInstallDto": {
+        "type": "object",
+        "properties": {
+          "selectionId": {
+            "type": "string"
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "selectionId",
+          "missing"
+        ]
+      },
+      "SelectionCopyDto": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "quizId": {
+            "type": "string"
+          },
+          "changed": {
+            "type": "boolean"
+          },
+          "alsoIn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "source",
+          "quizId",
+          "changed",
+          "alsoIn"
         ]
       },
       "StorePreviewDto": {
@@ -13810,58 +14025,6 @@
           "mine"
         ]
       },
-      "InstallSelectionDto": {
-        "type": "object",
-        "properties": {
-          "another": {
-            "type": "boolean"
-          }
-        }
-      },
-      "SelectionInstallDto": {
-        "type": "object",
-        "properties": {
-          "selectionId": {
-            "type": "string"
-          },
-          "missing": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "selectionId",
-          "missing"
-        ]
-      },
-      "SelectionCopyDto": {
-        "type": "object",
-        "properties": {
-          "source": {
-            "type": "string"
-          },
-          "quizId": {
-            "type": "string"
-          },
-          "changed": {
-            "type": "boolean"
-          },
-          "alsoIn": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "source",
-          "quizId",
-          "changed",
-          "alsoIn"
-        ]
-      },
       "CommunityTakeDto": {
         "type": "object",
         "properties": {
@@ -13875,6 +14038,149 @@
         },
         "required": [
           "key"
+        ]
+      },
+      "SelectionPublicationDto": {
+        "type": "object",
+        "properties": {
+          "local": {
+            "type": "object",
+            "properties": {
+              "changed": {
+                "type": "boolean"
+              },
+              "entryId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "changed",
+              "entryId"
+            ],
+            "nullable": true
+          },
+          "community": {
+            "type": "object",
+            "properties": {
+              "changed": {
+                "type": "boolean"
+              },
+              "at": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "changed",
+              "at",
+              "slug"
+            ],
+            "nullable": true
+          },
+          "quizzes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "quizId": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "language": {
+                  "type": "string"
+                },
+                "coverMediaId": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "own": {
+                  "type": "boolean"
+                },
+                "store": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "changed": {
+                  "type": "boolean"
+                },
+                "slug": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "here": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "missing": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "not_ready",
+                      "license",
+                      "domain",
+                      "audience",
+                      "difficulty"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "quizId",
+                "title",
+                "language",
+                "coverMediaId",
+                "own",
+                "store",
+                "changed",
+                "slug",
+                "here",
+                "missing"
+              ]
+            }
+          }
+        },
+        "required": [
+          "local",
+          "community",
+          "quizzes"
+        ]
+      },
+      "SelectionExportDto": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+          },
+          "fromStore": {
+            "type": "string",
+            "maxLength": 3250
+          }
+        },
+        "required": [
+          "language"
+        ]
+      },
+      "LocalPublicationDto": {
+        "type": "object",
+        "properties": {
+          "entryId": {
+            "type": "string"
+          },
+          "quizzesPublished": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "entryId",
+          "quizzesPublished"
         ]
       },
       "CreateQuestionDto": {

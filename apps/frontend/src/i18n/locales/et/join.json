@@ -5,6 +5,5 @@
   "hint": "Sisesta PIN-kood, mida näed suurel ekraanil",
   "checking": "Otsin ooteruumi…",
   "notFound": "Selle PIN-koodi alusel ei leidu ühtegi avatud ooteruumi. Vaata suurt ekraani.",
-  "locked": "See ooteruum on uustulijatele suletud - tagasitulev osaleja aga saab veel siseneda.",
-  "checkedAt6": "Kontrollitakse kohe peale kuuenda numbri sisestust."
+  "locked": "See ooteruum on uustulijatele suletud - tagasitulev osaleja aga saab veel siseneda."
 }

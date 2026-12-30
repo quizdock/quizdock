@@ -1,4 +1,5 @@
-import { Link } from '@tanstack/react-router';
+import { useQueryClient } from '@tanstack/react-query';
+import { Link, useNavigate } from '@tanstack/react-router';
 import {
   ArrowLeft,
   Ban,
@@ -9,18 +10,25 @@ import {
   Minus,
   Pencil,
   RefreshCw,
+  Trash2,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { QuizPicture } from '@/components/quiz-picture';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { LoadFailed, PageLoading } from '@/components/ui/loading';
 import { Notice } from '@/components/ui/notice';
 import { PageTitle } from '@/components/ui/page-title';
 import { formatBytes } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import {
+  getStoreControllerListSelectionsQueryKey,
+  useStoreControllerWithdrawSelection,
+} from '../api/generated/store/store';
 import { apiErrorText } from '../api/http';
 import { useRole } from '../auth/use-role';
+import { getDemo } from '../config';
 import { nativeName } from '../i18n/languages';
 import { storeSelectionRoute } from '../router';
 import { originOf } from './community-origin';
@@ -42,10 +50,10 @@ import { useStoreCatalogue } from './use-store-catalogue';
 export function StoreSelectionPage() {
   const { t } = useTranslation('store');
   const { key } = storeSelectionRoute.useParams();
-  const { isHost } = useRole();
+  const { isHost, isManager } = useRole();
   const { selections, loading, communityError } = useStoreCatalogue();
   const selection = selections.find((s) => s.entry.key === key);
-  if (!isHost) return <Notice tone="warning">{t('selection.needsHost')}</Notice>;
+  if (!isHost && !isManager) return <Notice tone="warning">{t('selection.needsHost')}</Notice>;
   if (loading) return <PageLoading />;
   if (communityError) return <LoadFailed error={communityError} />;
   return (
@@ -115,14 +123,15 @@ function useWhatItBrings({
 }
 
 function Selection({ selection }: { selection: StoreSelection }) {
-  const { t } = useTranslation('store');
+  const { t, i18n } = useTranslation('store');
   const standing = useSelectionStanding(selection);
   const { installed, newer, lines, removed } = standing;
   const { run, progress } = useInstallSelection();
   const [error, setError] = useState<string | null>(null);
   const [left, setLeft] = useState({ missing: 0, notUpdated: 0 });
   const { entry } = selection;
-  const from = originOf(entry);
+  const here = selection.origins[0] === 'here';
+  const { isHost, isManager } = useRole();
   const note = useWhatItBrings(standing);
   const updates = newer && !installed?.changed;
 
@@ -152,15 +161,26 @@ function Selection({ selection }: { selection: StoreSelection }) {
           {entry.description ? <p>{entry.description}</p> : null}
           <p className="text-muted-foreground flex flex-wrap items-center gap-2 text-sm">
             <span className="text-foreground">
-              <OriginLabel origin={selection.origins[0]} from={from.label} />
+              <OriginLabel
+                origin={selection.origins[0]}
+                from={here ? null : originOf(entry).label}
+              />
             </span>
             <span>
               <SelectionFacts selection={selection} />
             </span>
+            {here && selection.date ? (
+              <span>
+                {t('sharedBy', {
+                  name: entry.author,
+                  date: new Date(selection.date).toLocaleDateString(i18n.language),
+                })}
+              </span>
+            ) : null}
           </p>
-          {note ? <p className="bg-muted rounded-md px-4 py-2 text-sm">{note}</p> : null}
+          {note && isHost ? <p className="bg-muted rounded-md px-4 py-2 text-sm">{note}</p> : null}
           <span className="flex flex-wrap gap-2">
-            {installed && updates ? (
+            {!isHost ? null : installed && updates ? (
               <>
                 <OpenInstalled selectionId={installed.selectionId} variant="outline" />
                 <Button type="button" disabled={!!progress} onClick={() => void install(false)}>
@@ -170,21 +190,23 @@ function Selection({ selection }: { selection: StoreSelection }) {
             ) : installed ? (
               <>
                 <OpenInstalled selectionId={installed.selectionId} />
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={!!progress}
-                  onClick={() => void install(true)}
-                >
-                  {progress ? (
-                    label
-                  ) : (
-                    <>
-                      <CopyPlus aria-hidden className="size-4" />
-                      {t(newer ? 'changed.confirm' : 'anotherCopy')}
-                    </>
-                  )}
-                </Button>
+                {installed.own ? null : (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={!!progress}
+                    onClick={() => void install(true)}
+                  >
+                    {progress ? (
+                      label
+                    ) : (
+                      <>
+                        <CopyPlus aria-hidden className="size-4" />
+                        {t(newer ? 'changed.confirm' : 'anotherCopy')}
+                      </>
+                    )}
+                  </Button>
+                )}
               </>
             ) : (
               <Button
@@ -195,10 +217,13 @@ function Selection({ selection }: { selection: StoreSelection }) {
                 {label}
               </Button>
             )}
+            {here && !getDemo() && (entry.own || isManager) ? (
+              <WithdrawSelection entryKey={entry.key} />
+            ) : null}
           </span>
           {installed && !newer && !left.missing ? (
             <span role="status" className="text-muted-foreground text-sm">
-              {t('selection.installed')}
+              {t(installed.own ? 'selection.own' : 'selection.installed')}
             </span>
           ) : null}
           {left.missing > 0 ? (
@@ -267,6 +292,50 @@ function Said({ state }: { state: LineState | 'removed' }) {
       <Icon aria-hidden className="size-4 shrink-0" />
       {t(`selection.quiz.${state}`)}
     </span>
+  );
+}
+
+/** Takes one out of this server's store: its author, or an administrator. */
+function WithdrawSelection({ entryKey }: { entryKey: string }) {
+  const { t } = useTranslation('store');
+  const client = useQueryClient();
+  const navigate = useNavigate();
+  const withdraw = useStoreControllerWithdrawSelection();
+  const [confirming, setConfirming] = useState(false);
+  return (
+    <>
+      <Button type="button" variant="ghost" onClick={() => setConfirming(true)}>
+        <Trash2 aria-hidden className="size-4" />
+        {t('withdraw')}
+      </Button>
+      {withdraw.error ? (
+        <p role="alert" className="text-destructive text-sm">
+          {apiErrorText(withdraw.error, t('selection.withdrawFailed'))}
+        </p>
+      ) : null}
+      <ConfirmDialog
+        open={confirming}
+        destructive
+        title={t('selection.withdrawConfirm.title')}
+        description={t('selection.withdrawConfirm.description')}
+        confirmLabel={t('withdraw')}
+        onCancel={() => setConfirming(false)}
+        onConfirm={() => {
+          setConfirming(false);
+          withdraw.mutate(
+            { key: entryKey },
+            {
+              onSuccess: async () => {
+                await client.invalidateQueries({
+                  queryKey: getStoreControllerListSelectionsQueryKey(),
+                });
+                await navigate({ to: '/templates' });
+              },
+            },
+          );
+        }}
+      />
+    </>
   );
 }
 

@@ -33,7 +33,6 @@ import { isString, useSessionState } from '@/lib/use-session-state';
 import { useStoredView } from '@/lib/use-stored-view';
 import { cn } from '@/lib/utils';
 import { apiErrorText } from '../api/http';
-import { hasCommunityStore } from '../config';
 import type { SelectionDto } from '../api/generated/model';
 import {
   getSelectionsControllerListQueryKey,
@@ -116,6 +115,9 @@ export function SelectionsPage() {
     <section className="flex flex-col gap-6">
       <QuizzesHeader actions={newButton} />
       <p className="text-muted-foreground max-w-(--container-content-sm) text-sm">{t('intro')}</p>
+      {publishing ? (
+        <PublishSelection selection={publishing} onClose={() => setToPublish(null)} />
+      ) : null}
       {error || launchError ? (
         <p className="text-destructive text-sm" role="alert">
           {error ?? launchError}
@@ -196,9 +198,6 @@ export function SelectionsPage() {
         </>
       )}
       {launchDialog}
-      {publishing ? (
-        <PublishSelection selection={publishing} onClose={() => setToPublish(null)} />
-      ) : null}
       <ConfirmDialog
         open={toDelete !== null}
         destructive
@@ -236,7 +235,7 @@ function SelectionRow({
   onPublish: () => void;
   onDelete: () => void;
 }) {
-  const { t } = useTranslation(['selections', 'dashboard']);
+  const { t } = useTranslation(['selections', 'dashboard', 'editor']);
   const navigate = useNavigate();
   const others = !s.editable;
   return (
@@ -364,20 +363,16 @@ function SelectionRow({
                         <MenuSeparator />
                       </>
                     ) : null}
-                    {hasCommunityStore() ? (
-                      <>
-                        <MenuItem
-                          onClick={() => {
-                            close();
-                            onPublish();
-                          }}
-                        >
-                          <Share2 className="size-4" />
-                          {t('publish.open')}
-                        </MenuItem>
-                        <MenuSeparator />
-                      </>
-                    ) : null}
+                    <MenuItem
+                      onClick={() => {
+                        close();
+                        onPublish();
+                      }}
+                    >
+                      <Share2 className="size-4" />
+                      {t('editor:publish.open')}
+                    </MenuItem>
+                    <MenuSeparator />
                     <MenuItem
                       destructive
                       onClick={() => {

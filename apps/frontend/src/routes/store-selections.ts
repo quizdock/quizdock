@@ -1,4 +1,7 @@
-import type { CommunityCatalogueDtoSelectionsItem } from '../api/generated/model';
+import type {
+  CommunityCatalogueDtoSelectionsItem,
+  LocalSelectionDto,
+} from '../api/generated/model';
 import { communityOrigin, type Origin } from './community-origin';
 import type { CatalogueItem } from './store-catalogue';
 
@@ -12,21 +15,23 @@ export interface StoreSelection {
   source: string;
   origins: Origin[];
   date: string | null;
-  entry: CommunityCatalogueDtoSelectionsItem;
+  /** `own`: of this server's store, whether the host published it. */
+  entry: CommunityCatalogueDtoSelectionsItem & Partial<Pick<LocalSelectionDto, 'own'>>;
   quizzes: { source: string; item: CatalogueItem | null }[];
 }
 
-/** The selections of the community store, each once: the project's own collection first, then the first store's. */
+/**
+ * The selections of this server's store, then those of the community store, each once: the
+ * project's own collection first, then the first store's.
+ */
 export function selectionsOf(
   selections: CommunityCatalogueDtoSelectionsItem[],
   items: CatalogueItem[],
+  local: LocalSelectionDto[] = [],
 ): StoreSelection[] {
   const bySource = new Map(items.map((item) => [item.source, item]));
   const found = new Map<string, StoreSelection>();
-  for (const entry of selections) {
-    const origin = communityOrigin(entry);
-    if (found.has(entry.id) && origin !== 'official') continue;
-    if (found.get(entry.id)?.origins[0] === 'official') continue;
+  const add = (entry: StoreSelection['entry'], origin: Origin) =>
     found.set(entry.id, {
       kind: 'selection',
       key: `selection:${entry.key}`,
@@ -36,6 +41,12 @@ export function selectionsOf(
       entry,
       quizzes: entry.quizzes.map(({ id }) => ({ source: id, item: bySource.get(id) ?? null })),
     });
+  for (const entry of local) add(entry, 'here');
+  for (const entry of selections) {
+    const origin = communityOrigin(entry);
+    if (found.has(entry.id) && origin !== 'official') continue;
+    if (found.get(entry.id)?.origins[0] === 'official') continue;
+    add(entry, origin);
   }
   return [...found.values()];
 }

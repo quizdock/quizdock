@@ -24,7 +24,15 @@ export function StoreSelectionPicture({
   if (selection.entry.picture)
     return (
       <span className={cn('block', className)}>
-        <CommunityPicture entryKey={selection.entry.key} />
+        {selection.origins[0] === 'here' ? (
+          <img
+            src={`/api/v1/store/selections/${selection.entry.key}/picture?v=${selection.entry.version.slice(0, 8)}`}
+            alt=""
+            className="aspect-video w-full object-cover"
+          />
+        ) : (
+          <CommunityPicture entryKey={selection.entry.key} />
+        )}
       </span>
     );
   return (
@@ -82,8 +90,8 @@ export function SelectionCard({
   progress: InstallProgress | null;
   disabled: boolean;
   error: string | null;
-  /** Installs it, or updates the one installed. */
-  onInstall: (standing: SelectionStanding) => void;
+  /** Installs it, or updates the one installed; none for who hosts nothing. */
+  onInstall?: (standing: SelectionStanding) => void;
 }) {
   const { t } = useTranslation('store');
   const wide = grid ? undefined : MAIN_ACTION_LINE;
@@ -101,7 +109,7 @@ export function SelectionCard({
       }
       title={
         <Link
-          to="/community/selections/$key"
+          to="/templates/selections/$key"
           params={{ key: selection.entry.key }}
           className={cardLink}
         >
@@ -115,44 +123,48 @@ export function SelectionCard({
         </span>
       }
       action={
-        <ListActions
-          grid={grid}
-          others={
-            error ? (
-              <span role="alert" className="text-destructive text-sm">
-                {error}
-              </span>
-            ) : installed ? (
-              <span role="status" className="text-muted-foreground text-sm">
-                {t(newer ? 'newVersion' : 'selection.installed')}
-              </span>
-            ) : null
-          }
-          main={
-            installed && (!newer || installed.changed) ? (
-              <OpenInstalled
-                selectionId={installed.selectionId}
-                variant="outline"
-                size="sm"
-                className={wide}
-              />
-            ) : (
-              <Button
-                type="button"
-                size="sm"
-                className={wide}
-                disabled={disabled}
-                onClick={() => onInstall(standing)}
-              >
-                <InstallLabel
-                  busy={progress !== null}
-                  newer={newer}
-                  label={progress ? progressLabel(t, progress) : undefined}
+        !onInstall ? null : (
+          <ListActions
+            grid={grid}
+            others={
+              error ? (
+                <span role="alert" className="text-destructive text-sm">
+                  {error}
+                </span>
+              ) : installed ? (
+                <span role="status" className="text-muted-foreground text-sm">
+                  {t(
+                    newer ? 'newVersion' : installed.own ? 'selection.own' : 'selection.installed',
+                  )}
+                </span>
+              ) : null
+            }
+            main={
+              installed && (!newer || installed.changed) ? (
+                <OpenInstalled
+                  selectionId={installed.selectionId}
+                  variant="outline"
+                  size="sm"
+                  className={wide}
                 />
-              </Button>
-            )
-          }
-        />
+              ) : (
+                <Button
+                  type="button"
+                  size="sm"
+                  className={wide}
+                  disabled={disabled}
+                  onClick={() => onInstall?.(standing)}
+                >
+                  <InstallLabel
+                    busy={progress !== null}
+                    newer={newer}
+                    label={progress ? progressLabel(t, progress) : undefined}
+                  />
+                </Button>
+              )
+            }
+          />
+        )
       }
     />
   );

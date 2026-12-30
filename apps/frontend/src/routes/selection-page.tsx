@@ -46,7 +46,7 @@ import { SortableRow } from '@/components/sortable-row';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { apiErrorText } from '../api/http';
-import { appConfig, hasCommunityStore } from '../config';
+import { appConfig } from '../config';
 import type { SelectionDetailDto, SelectionDetailDtoItemsItem } from '../api/generated/model';
 import { useQuizzesControllerList } from '../api/generated/quizzes/quizzes';
 import {
@@ -133,20 +133,16 @@ function MoreMenu({ onPublish, onDelete }: { onPublish: () => void; onDelete: ()
     >
       {(close) => (
         <div className="flex min-w-56 flex-col">
-          {hasCommunityStore() ? (
-            <>
-              <MenuItem
-                onClick={() => {
-                  close();
-                  onPublish();
-                }}
-              >
-                <Share2 className="size-4" />
-                {t('publish.open')}
-              </MenuItem>
-              <MenuSeparator />
-            </>
-          ) : null}
+          <MenuItem
+            onClick={() => {
+              close();
+              onPublish();
+            }}
+          >
+            <Share2 className="size-4" />
+            {t('editor:publish.open')}
+          </MenuItem>
+          <MenuSeparator />
           <MenuItem
             destructive
             onClick={() => {

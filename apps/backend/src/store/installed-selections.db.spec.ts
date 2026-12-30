@@ -2,8 +2,10 @@ import { MediaService } from '../media/media.service';
 import { PrismaService } from '../prisma/prisma.service';
 import type { RedisService } from '../redis/redis.service';
 import type { CommunityService } from './community/community.service';
-import { InstalledSelectionsService, selectionFingerprint } from './installed-selections.service';
+import { InstalledSelectionsService } from './installed-selections.service';
 import type { InstalledService } from './installed.service';
+import type { LocalSelectionsService } from './local-selections.service';
+import { selectionFingerprint } from './selection-fingerprint';
 
 /** A store's selection made one of the host's, on the test database. */
 describe('Installing a selection of the store (integration)', () => {
@@ -48,6 +50,10 @@ describe('Installing a selection of the store (integration)', () => {
         list: async () => Object.entries(copies).map(([source, quizId]) => ({ source, quizId })),
         changedAmong: async () => new Set(changed),
       } as unknown as InstalledService,
+      {
+        holds: (key: string) => key === 'here',
+        selection: async () => ({ ...tour, id: 'local:here', picture: false }),
+      } as unknown as LocalSelectionsService,
     );
     ownerId = (
       await prisma.user.create({
@@ -96,6 +102,7 @@ describe('Installing a selection of the store (integration)', () => {
         selectionId,
         version: 'v1',
         revision: 1,
+        own: false,
         changed: false,
         quizzes: [
           {
@@ -133,6 +140,27 @@ describe('Installing a selection of the store (integration)', () => {
     copies = {};
     await expect(service.install(ownerId, 'key', true)).rejects.toThrow('store.selection_empty');
     copies = all;
+  });
+
+  it('one they published here is their own: nothing to install nor to update', async () => {
+    const { id } = await prisma.selection.create({
+      data: {
+        ownerId,
+        name: 'Mine',
+        publicationId: 'here'.padEnd(26, '0'),
+        items: { create: [{ quizId: copies['f/a/ports'], orderIndex: 0 }] },
+      },
+    });
+    const mine = (await service.list(ownerId)).find((s) => s.selectionId === id);
+    expect(mine).toMatchObject({ source: 'local:here'.padEnd(32, '0'), own: true, changed: false });
+    await prisma.selection.delete({ where: { id } });
+  });
+
+  it('one of this server’s store is installed the same way, and is another', async () => {
+    const { selectionId } = await service.install(ownerId, 'here');
+    expect(await read(selectionId)).toMatchObject({ storeSource: 'local:here', name: 'Tour' });
+    expect((await service.install(ownerId, 'here')).selectionId).toBe(selectionId);
+    expect((await service.copies(ownerId, 'here')).map((c) => c.source)).toHaveLength(2);
   });
 
   describe('brought to the store’s new version', () => {

@@ -5,10 +5,14 @@
  * API REST du builder de quiz et des restitutions
  * OpenAPI spec version: 0.1.0
  */
+import type { SelectionPublicationDtoCommunity } from './selectionPublicationDtoCommunity';
+import type { SelectionPublicationDtoLocal } from './selectionPublicationDtoLocal';
 import type { SelectionPublicationDtoQuizzesItem } from './selectionPublicationDtoQuizzesItem';
 
 export interface SelectionPublicationDto {
   /** @nullable */
-  publishedAt: string | null;
+  local: SelectionPublicationDtoLocal;
+  /** @nullable */
+  community: SelectionPublicationDtoCommunity;
   quizzes: SelectionPublicationDtoQuizzesItem[];
 }

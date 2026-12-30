@@ -5,6 +5,5 @@
   "hint": "Escribe el PIN que aparece en la pantalla grande",
   "checking": "Buscando la sala…",
   "notFound": "No hay ninguna sala abierta con este PIN. Mira la pantalla grande.",
-  "locked": "Esta sala ya no acepta participantes nuevos; quien vuelve sigue pudiendo entrar.",
-  "checkedAt6": "Se comprueba al teclear la 6.ª cifra."
+  "locked": "Esta sala ya no acepta participantes nuevos; quien vuelve sigue pudiendo entrar."
 }
