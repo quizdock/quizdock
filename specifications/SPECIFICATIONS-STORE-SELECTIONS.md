@@ -5,8 +5,8 @@
 > [SPECIFICATIONS-SELECTION.md](./SPECIFICATIONS-SELECTION.md), the store in [SPECIFICATIONS-STORE.md](./SPECIFICATIONS-STORE.md).
 
 Status: **in progress** (local branches, not released). The format and the screens (mock) were agreed on 2026-12-29. Built: a
-collection's selections read by the publish action, listed and installed from the store (§1, §2, §4). To come: the local
-index (§3), updates (§5), publishing (§6).
+collection's `selections/` read by the action, a selection installed, updated and published for the community store, with
+its picture. Left: the local index (§3), and publishing a selection on this server.
 
 ---
 
@@ -134,9 +134,13 @@ in one's collection. Each quiz becomes a reference:
 Nothing is published while one of them has no reference: take it out, or publish it. QuizDock cannot see a collection:
 that the quizzes were deposited is checked by the action.
 
+- The file is `<slug>.quizdock-selection.zip`: `selection.json` and the picture, cut to 16:9, 1280 × 720 at most.
+- **Its number moves when it says something else** than the last file made. The short name stays when the selection is renamed.
+- Its language is the one its author uses QuizDock in.
+
 ## 7. Data (sketch)
 
-- `selection`: `cover_media_id`, its own picture; `slug`, `revision`, when it was last published; `store_source`, `store_version`,
+- `selection`: `cover_media_id`, its own picture; `slug`, `revision`, `community_at`, `community_sha256`: its last file; `store_source`, `store_version`,
   `store_revision`, `import_fingerprint`, as a quiz has them. New columns, with their `down.sql`.
 - Nothing on `selection_item`: a line's quiz knows where it came from.
 
