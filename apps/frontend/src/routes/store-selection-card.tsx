@@ -5,8 +5,8 @@ import { Fan } from '@/components/cover-fan';
 import { ListActions, MAIN_ACTION_LINE } from '@/components/list-actions';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import type { InstalledSelectionDto } from '../api/generated/model';
 import { CommunityPicture } from './community-picture';
+import { type SelectionStanding, useSelectionStanding } from './selection-standing';
 import { cardLink, SelectionLabel, StoreCard } from './store-card';
 import { InstallLabel, OpenInstalled } from './store-install';
 import { StorePicture } from './store-picture';
@@ -53,12 +53,16 @@ export function SelectionFacts({ selection }: { selection: StoreSelection }) {
   );
 }
 
-/** While a selection is installed: which of its quizzes. */
+/** While a selection is installed or updated: which of its quizzes. */
 export function progressLabel(
-  t: (key: 'selection.installing', values: { at: number; of: number }) => string,
-  { at, of }: InstallProgress,
+  t: (
+    key: 'selection.installing' | 'selection.updating',
+    values: { at: number; of: number },
+  ) => string,
+  { at, of, updating }: InstallProgress,
 ): string | undefined {
-  return of > 0 ? t('selection.installing', { at, of }) : undefined;
+  if (of === 0) return undefined;
+  return t(updating ? 'selection.updating' : 'selection.installing', { at, of });
 }
 
 /** A selection among the store's quizzes. */
@@ -66,7 +70,6 @@ export function SelectionCard({
   selection,
   grid,
   label,
-  installed,
   progress,
   disabled,
   error,
@@ -76,14 +79,16 @@ export function SelectionCard({
   grid: boolean;
   /** Where it comes from. */
   label: ReactNode;
-  installed: InstalledSelectionDto | undefined;
   progress: InstallProgress | null;
   disabled: boolean;
   error: string | null;
-  onInstall: () => void;
+  /** Installs it, or updates the one installed. */
+  onInstall: (standing: SelectionStanding) => void;
 }) {
   const { t } = useTranslation('store');
   const wide = grid ? undefined : MAIN_ACTION_LINE;
+  const standing = useSelectionStanding(selection);
+  const { installed, newer } = standing;
   return (
     <StoreCard
       grid={grid}
@@ -119,12 +124,12 @@ export function SelectionCard({
               </span>
             ) : installed ? (
               <span role="status" className="text-muted-foreground text-sm">
-                {t('selection.installed')}
+                {t(newer ? 'newVersion' : 'selection.installed')}
               </span>
             ) : null
           }
           main={
-            installed ? (
+            installed && (!newer || installed.changed) ? (
               <OpenInstalled
                 selectionId={installed.selectionId}
                 variant="outline"
@@ -137,10 +142,11 @@ export function SelectionCard({
                 size="sm"
                 className={wide}
                 disabled={disabled}
-                onClick={onInstall}
+                onClick={() => onInstall(standing)}
               >
                 <InstallLabel
                   busy={progress !== null}
+                  newer={newer}
                   label={progress ? progressLabel(t, progress) : undefined}
                 />
               </Button>

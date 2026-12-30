@@ -182,7 +182,7 @@ describe('StoreService', () => {
     expect(options).toEqual({
       seeding: false,
       ready: true,
-      store: { source: `local:${entry.id}`, version: '1' },
+      store: { source: `local:${entry.id}`, version: '1', revision: 1 },
       another: false,
     });
     await service.take(bob.id, entry.id, true);
@@ -482,6 +482,7 @@ describe('StoreService', () => {
       expect((portable.importBundle as jest.Mock).mock.calls[0][2].store).toEqual({
         source: 'github.com/quizdock/discover-japan',
         version: String(japan.revision),
+        revision: japan.revision,
       });
       // A host's own has none.
       const { id } = await service.share(alice, 'q1');

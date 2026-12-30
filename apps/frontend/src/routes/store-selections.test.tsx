@@ -43,14 +43,32 @@ const tour = {
   reportUrl: null,
   updatedAt: '2026-12-02T12:00:00Z',
   version: 's1',
+  revision: 2,
   picture: false,
   quizzes: [line(ports.id), line(rivers.id), line('github.com/bob/gone')],
 };
-const copyOf = (of: { id: string }) => ({
+const copyOf = (of: { id: string }, version = 'v1') => ({
   source: of.id,
   quizId: `q-${of.id}`,
   own: false,
-  version: 'v1',
+  version,
+  revision: null,
+});
+/** The host's selection, installed from `tour` with these copies. */
+const installedTour = (copies: ReturnType<typeof copyOf>[], over: object = {}) => ({
+  source: tour.id,
+  selectionId: 'mine',
+  version: 's1',
+  revision: 2,
+  changed: false,
+  quizzes: copies.map(({ quizId, source, version, revision }) => ({
+    quizId,
+    source,
+    version,
+    revision,
+    title: `My ${source.split('/').at(-1)}`,
+  })),
+  ...over,
 });
 
 describe('The selections of the store', () => {
@@ -73,6 +91,8 @@ describe('The selections of the store', () => {
       mine = [] as object[],
       take = 201,
       missing = ['github.com/bob/gone'],
+      standing = [] as object[],
+      update = 201,
     } = {},
   ) => {
     const api = mockApi([
@@ -96,12 +116,30 @@ describe('The selections of the store', () => {
         status: 201,
         body: { selectionId: 'mine', missing },
       },
+      { path: `/community-store/selections/${tour.key}/copies`, body: standing },
+      {
+        method: 'POST',
+        path: `/community-store/selections/${tour.key}/update`,
+        status: 201,
+        body: { selectionId: 'mine', missing: [] },
+      },
+      ...copies.map((copy) => ({
+        method: 'POST',
+        path: `/store/installed/${(copy as { quizId: string }).quizId}/update`,
+        status: update,
+        body: {},
+      })),
     ]);
     renderApp(path);
     return () =>
       api.mock.calls
         .filter(([, opts]) => opts?.method === 'POST')
-        .map(([url, opts]) => [url.split('/').at(-1), JSON.parse(String(opts!.body)).key]);
+        .map(([url, opts]) => [
+          url.split('/').at(-1),
+          opts!.body
+            ? JSON.parse(String(opts!.body)).key
+            : decodeURIComponent(url).split('/').at(-2),
+        ]);
   };
   const cards = () =>
     screen.getAllByRole('listitem').map((li) => within(li).getAllByRole('link')[0].textContent);
@@ -173,7 +211,7 @@ describe('The selections of the store', () => {
   it('are opened once installed, or installed again beside', async () => {
     const posted = open(`/community/selections/${tour.key}`, {
       copies: [copyOf(ports), copyOf(rivers)],
-      mine: [{ source: tour.id, selectionId: 'mine', version: 's1' }],
+      mine: [installedTour([copyOf(ports), copyOf(rivers)])],
     });
     expect(await screen.findByRole('link', { name: 'Open' })).toHaveAttribute(
       'href',
@@ -181,6 +219,110 @@ describe('The selections of the store', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Another copy' }));
     await waitFor(() => expect(posted()).toEqual([['install', undefined]]));
+  });
+
+  const states = () =>
+    within(screen.getByRole('list'))
+      .getAllByRole('listitem')
+      .map((li) => li.lastElementChild!.textContent);
+  const page = `/community/selections/${tour.key}`;
+
+  it('say what an update changes, then bring the quizzes and, last, the selection', async () => {
+    const old = copyOf(ports, 'v0');
+    const posted = open(page, {
+      copies: [old, copyOf(cheeses)],
+      mine: [installedTour([old, copyOf(cheeses)], { version: 's0' })],
+      standing: [{ source: ports.id, quizId: old.quizId, changed: false, alsoIn: ['Harbours'] }],
+    });
+    expect(
+      await screen.findByText(
+        '1 quiz added, 1 new version, 1 quiz removed. ' +
+          'Ports is also in your selection “Harbours”: it is updated there too.',
+      ),
+    ).toBeInTheDocument();
+    expect(states()).toEqual([
+      'New version',
+      'To install',
+      'Not found, left out',
+      'Removed, stays in your quizzes',
+    ]);
+    expect(screen.getByRole('link', { name: 'My cheeses' })).toHaveAttribute(
+      'href',
+      `/quizzes/${encodeURIComponent(copyOf(cheeses).quizId)}`,
+    );
+    expect(screen.queryByRole('button', { name: 'Another copy' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Update' }));
+    await waitFor(() =>
+      expect(posted()).toEqual([
+        ['update', old.quizId.split('/').at(-1)],
+        ['take', rivers.key],
+        ['update', tour.key],
+      ]),
+    );
+  });
+
+  it('leave a quiz its host changed, and are not to update for it alone', async () => {
+    const old = copyOf(ports, 'v0');
+    open(page, {
+      copies: [old, copyOf(rivers)],
+      mine: [installedTour([old, copyOf(rivers)])],
+      standing: [{ source: ports.id, quizId: old.quizId, changed: true, alsoIn: [] }],
+    });
+    await screen.findByText('Changed by you, kept');
+    expect(screen.queryByRole('button', { name: 'Update' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Another copy' })).toBeInTheDocument();
+  });
+
+  it('changed by their host, are installed beside and never updated', async () => {
+    const posted = open(page, {
+      copies: [copyOf(ports), copyOf(rivers)],
+      mine: [installedTour([copyOf(ports)], { version: 's0', changed: true })],
+    });
+    expect(await screen.findByText(/^You changed this selection/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Update' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Install beside' }));
+    await waitFor(() => expect(posted()).toEqual([['install', undefined]]));
+  });
+
+  it('go on past a quiz that would not update, and say so', async () => {
+    const old = copyOf(ports, 'v0');
+    const posted = open(page, {
+      update: 500,
+      copies: [old, copyOf(rivers)],
+      mine: [installedTour([old, copyOf(rivers)], { version: 's0' })],
+      standing: [{ source: ports.id, quizId: old.quizId, changed: false, alsoIn: [] }],
+    });
+    expect(await screen.findByText('1 new version.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Update' }));
+    expect(await screen.findByText(/^1 quiz could not be updated/)).toBeInTheDocument();
+    expect(posted().at(-1)).toEqual(['update', tour.key]);
+  });
+
+  it('only renamed or reordered, say that no quiz changes', async () => {
+    open(page, {
+      copies: [copyOf(ports), copyOf(rivers)],
+      mine: [installedTour([copyOf(ports), copyOf(rivers)], { version: 's0' })],
+    });
+    expect(await screen.findByText(/^Only the selection changed/)).toBeInTheDocument();
+  });
+
+  it('are never brought back to an older version', async () => {
+    open(page, {
+      copies: [copyOf(ports), copyOf(rivers)],
+      mine: [installedTour([copyOf(ports), copyOf(rivers)], { version: 's2', revision: 3 })],
+    });
+    expect(await screen.findByRole('button', { name: 'Another copy' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Update' })).toBeNull();
+  });
+
+  it('are updated from their card', async () => {
+    const posted = open('/templates', {
+      copies: [copyOf(ports), copyOf(rivers)],
+      mine: [installedTour([copyOf(ports), copyOf(rivers)], { version: 's0' })],
+    });
+    const card = (await screen.findByRole('link', { name: 'Tour' })).closest('li')!;
+    fireEvent.click(await within(card).findByRole('button', { name: 'Update' }));
+    await waitFor(() => expect(posted()).toEqual([['update', tour.key]]));
   });
 
   it('one gone from the store is said to be', async () => {

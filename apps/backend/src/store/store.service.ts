@@ -598,6 +598,7 @@ export class StoreService implements OnModuleInit {
         store: {
           source: canonicalId ?? `local:${id}`,
           version: entry ? String(entry.revision) : null,
+          revision: entry?.revision,
         },
         another,
       },

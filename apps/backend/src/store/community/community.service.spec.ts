@@ -446,6 +446,7 @@ describe('CommunityService', () => {
           reportUrl: expect.stringContaining('selections%2Ftour'),
           updatedAt: null,
           version: 'a'.repeat(64),
+          revision: 2,
           picture: true,
           quizzes: selection().quizzes,
         },
@@ -543,7 +544,7 @@ describe('CommunityService', () => {
       },
       {
         ready: true,
-        store: { source: entry.id, version: entry.version },
+        store: { source: entry.id, version: entry.version, revision: entry.revision },
         another: false,
       },
     );
@@ -653,7 +654,7 @@ describe('CommunityService', () => {
         },
         {
           ready: true,
-          store: { source: entry.id, version: entry.version },
+          store: { source: entry.id, version: entry.version, revision: entry.revision },
           another: false,
         },
       );

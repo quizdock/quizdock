@@ -31,6 +31,7 @@ import type {
   CommunityTakeDto,
   InstallSelectionDto,
   QuizDto,
+  SelectionCopyDto,
   SelectionInstallDto
 } from '../model';
 
@@ -739,6 +740,191 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getCommunityControllerInstallSelectionMutationOptions(options), queryClient);
+    }
+    export type communityControllerCopiesResponse200 = {
+  data: SelectionCopyDto[]
+  status: 200
+}
+
+export type communityControllerCopiesResponseSuccess = (communityControllerCopiesResponse200) & {
+  headers: Headers;
+};
+;
+
+export type communityControllerCopiesResponse = (communityControllerCopiesResponseSuccess)
+
+export const getCommunityControllerCopiesUrl = (key: string,) => {
+
+
+
+
+  return `/api/v1/community-store/selections/${key}/copies`
+}
+
+export const communityControllerCopies = async (key: string, options?: Parameters<typeof customFetch>[1]): Promise<communityControllerCopiesResponse> => {
+
+  return customFetch<communityControllerCopiesResponse>(getCommunityControllerCopiesUrl(key),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getCommunityControllerCopiesQueryKey = (key: string,) => {
+    return [
+    `/api/v1/community-store/selections/${key}/copies`
+    ] as const;
+    }
+
+
+export const getCommunityControllerCopiesQueryOptions = <TData = Awaited<ReturnType<typeof communityControllerCopies>>, TError = unknown>(key: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof communityControllerCopies>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCommunityControllerCopiesQueryKey(key);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof communityControllerCopies>>> = ({ signal }) => communityControllerCopies(key, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: key !== null && key !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof communityControllerCopies>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CommunityControllerCopiesQueryResult = NonNullable<Awaited<ReturnType<typeof communityControllerCopies>>>
+export type CommunityControllerCopiesQueryError = unknown
+
+
+export function useCommunityControllerCopies<TData = Awaited<ReturnType<typeof communityControllerCopies>>, TError = unknown>(
+ key: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof communityControllerCopies>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof communityControllerCopies>>,
+          TError,
+          Awaited<ReturnType<typeof communityControllerCopies>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCommunityControllerCopies<TData = Awaited<ReturnType<typeof communityControllerCopies>>, TError = unknown>(
+ key: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof communityControllerCopies>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof communityControllerCopies>>,
+          TError,
+          Awaited<ReturnType<typeof communityControllerCopies>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCommunityControllerCopies<TData = Awaited<ReturnType<typeof communityControllerCopies>>, TError = unknown>(
+ key: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof communityControllerCopies>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useCommunityControllerCopies<TData = Awaited<ReturnType<typeof communityControllerCopies>>, TError = unknown>(
+ key: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof communityControllerCopies>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCommunityControllerCopiesQueryOptions(key,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type communityControllerUpdateSelectionResponse201 = {
+  data: SelectionInstallDto
+  status: 201
+}
+
+export type communityControllerUpdateSelectionResponseSuccess = (communityControllerUpdateSelectionResponse201) & {
+  headers: Headers;
+};
+;
+
+export type communityControllerUpdateSelectionResponse = (communityControllerUpdateSelectionResponseSuccess)
+
+export const getCommunityControllerUpdateSelectionUrl = (key: string,) => {
+
+
+
+
+  return `/api/v1/community-store/selections/${key}/update`
+}
+
+export const communityControllerUpdateSelection = async (key: string, options?: Parameters<typeof customFetch>[1]): Promise<communityControllerUpdateSelectionResponse> => {
+
+  return customFetch<communityControllerUpdateSelectionResponse>(getCommunityControllerUpdateSelectionUrl(key),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCommunityControllerUpdateSelectionMutationKey = () => ['communityControllerUpdateSelection'] as const;
+
+export const getCommunityControllerUpdateSelectionMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof communityControllerUpdateSelection>>, TError,CommunityControllerUpdateSelectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof communityControllerUpdateSelection>>, TError,CommunityControllerUpdateSelectionMutationVariables, TContext> => {
+
+const mutationKey = getCommunityControllerUpdateSelectionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof communityControllerUpdateSelection>>, CommunityControllerUpdateSelectionMutationVariables> = (props) => {
+          const {key} = props ?? {};
+
+          return  communityControllerUpdateSelection(key,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CommunityControllerUpdateSelectionMutationResult = NonNullable<Awaited<ReturnType<typeof communityControllerUpdateSelection>>>
+
+    export type CommunityControllerUpdateSelectionMutationError = unknown
+    export type CommunityControllerUpdateSelectionMutationVariables = {key: string}
+
+    export const useCommunityControllerUpdateSelection = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof communityControllerUpdateSelection>>, TError,CommunityControllerUpdateSelectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof communityControllerUpdateSelection>>,
+        TError,
+        CommunityControllerUpdateSelectionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCommunityControllerUpdateSelectionMutationOptions(options), queryClient);
     }
     export type communityControllerTakeResponse201 = {
   data: QuizDto

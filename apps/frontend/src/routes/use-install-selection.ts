@@ -1,64 +1,71 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useCommunityControllerInstallSelection } from '../api/generated/community-store/community-store';
-import type { InstalledSelectionDto } from '../api/generated/model';
+import {
+  getCommunityControllerCopiesQueryKey,
+  useCommunityControllerInstallSelection,
+  useCommunityControllerUpdateSelection,
+} from '../api/generated/community-store/community-store';
 import { getSelectionsControllerListQueryKey } from '../api/generated/selections/selections';
 import {
   getStoreControllerInstalledSelectionsQueryKey,
-  useStoreControllerInstalledSelections,
+  useStoreControllerUpdate,
 } from '../api/generated/store/store';
-import { useRole } from '../auth/use-role';
-import type { StoreSelection } from './store-selections';
-import { useAfterInstall, useCopyQuiz, useInstalled } from './store-install';
+import type { SelectionStanding } from './selection-standing';
+import { useAfterInstall, useCopyQuiz } from './store-install';
 
-/** What the host has of the store's selections already. */
-export function useInstalledSelections(): (source: string) => InstalledSelectionDto | undefined {
-  const { isHost } = useRole();
-  const { data } = useStoreControllerInstalledSelections({ query: { enabled: isHost } });
-  const selections = isHost && data?.status === 200 ? data.data : [];
-  return (source) => selections.find((selection) => selection.source === source);
-}
-
-/** Which quiz of a selection is being installed, of how many. */
+/** Which quiz of a selection is being installed or updated, of how many. */
 export interface InstallProgress {
   key: string;
   at: number;
   of: number;
+  updating: boolean;
 }
 
 /**
- * Installs a selection of the store: the quizzes the host lacks, one after the other, then the
- * selection. A quiz that cannot be installed is left out, and named in what `run` gives back;
- * stopped halfway, those already there stay, and installing again goes on from them.
+ * Installs a selection of the store, or updates the one installed: its quizzes one after the
+ * other, then the selection. A quiz that cannot be installed is left out, one that cannot be
+ * updated stays as it was, and `run` says how many; stopped halfway, what is done stays, and
+ * asking again goes on from there. `another` makes one beside the one installed.
  */
 export function useInstallSelection() {
   const client = useQueryClient();
-  const installed = useInstalled();
   const copy = useCopyQuiz();
+  const renew = useStoreControllerUpdate();
   const afterInstall = useAfterInstall();
   const install = useCommunityControllerInstallSelection();
+  const update = useCommunityControllerUpdateSelection();
   const [progress, setProgress] = useState<InstallProgress | null>(null);
 
   const run = async (
-    selection: StoreSelection,
+    { selection, installed, lines, newer }: SelectionStanding,
     another = false,
-  ): Promise<{ missing: string[] }> => {
-    const lacking = selection.quizzes.flatMap(({ source, item }) =>
-      item && !installed(source) ? [item] : [],
+  ): Promise<{ missing: number; notUpdated: number }> => {
+    const { key } = selection.entry;
+    const updating = installed !== undefined && newer;
+    const steps = lines.filter(
+      ({ state }) => state === 'toInstall' || (updating && state === 'newVersion'),
     );
+    const at = (n: number) =>
+      setProgress({ key: selection.key, at: n, of: steps.length, updating });
+    let notUpdated = 0;
     try {
-      for (const [i, item] of lacking.entries()) {
-        setProgress({ key: selection.key, at: i + 1, of: lacking.length });
-        // One that fails does not hold the others back: the answer names it.
-        await copy(item, false).catch(() => undefined);
+      for (const [i, { item, state, quizId }] of steps.entries()) {
+        at(i + 1);
+        // One that fails does not hold the others back.
+        if (state === 'toInstall') await copy(item!, false).catch(() => undefined);
+        else await renew.mutateAsync({ quizId: quizId! }).catch(() => (notUpdated += 1));
       }
-      setProgress({ key: selection.key, at: lacking.length, of: lacking.length });
-      const { data } = await install.mutateAsync({ key: selection.entry.key, data: { another } });
-      return { missing: data.missing };
+      at(steps.length);
+      const { data } =
+        installed && !another
+          ? await update.mutateAsync({ key })
+          : await install.mutateAsync({ key, data: { another } });
+      return { missing: data.missing.length, notUpdated };
     } finally {
       await Promise.all([
         afterInstall(),
         client.invalidateQueries({ queryKey: getStoreControllerInstalledSelectionsQueryKey() }),
+        client.invalidateQueries({ queryKey: getCommunityControllerCopiesQueryKey(key) }),
         client.invalidateQueries({ queryKey: getSelectionsControllerListQueryKey() }),
       ]);
       setProgress(null);

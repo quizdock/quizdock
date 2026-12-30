@@ -99,7 +99,7 @@ reference never leaves its server.
 description, its lines and their settings, not when one of its quizzes gets a new version.
 
 ***Update*** is offered when the store holds a newer selection, a newer version of one of its quizzes, or a listed quiz that
-could not be installed before. One click, after saying what it does (*1 quiz added, 2 new versions*):
+could not be installed before. One click, after saying what it does (*1 quiz added, 2 new versions*). A quiz its host changed is no reason for one:
 
 | Case | What happens |
 |---|---|
@@ -113,8 +113,10 @@ could not be installed before. One click, after saying what it does (*1 quiz add
 - The rules are a quiz's (SPECIFICATIONS-STORE §3): nothing without a click, nothing its host changed is replaced, never an
   older version.
 - **A quiz is installed once**, whatever the number of selections it is in: updated from one, it is updated in all. The
-  announcement says so.
-- **The selection changes last**, once its quizzes are there: an update that fails leaves its list as it was.
+  announcement says so. Of several copies, the one the selection holds.
+- **The selection changes last**, once its quizzes are there: an update that fails leaves its list as it was. What its
+  host chose for it stays: shared, played alone from the home page.
+- An archived quiz stays in the selection as it is.
 
 ## 6. Publishing
 
@@ -134,8 +136,8 @@ that the quizzes were deposited is checked by the action.
 
 ## 7. Data (sketch)
 
-- `selection`: `cover_media_id`, its own picture; `slug`, `revision`, when it was last published; `store_source`, `store_version`, `import_fingerprint`, as a
-  quiz has them. New columns, with their `down.sql`.
+- `selection`: `cover_media_id`, its own picture; `slug`, `revision`, when it was last published; `store_source`, `store_version`,
+  `store_revision`, `import_fingerprint`, as a quiz has them. New columns, with their `down.sql`.
 - Nothing on `selection_item`: a line's quiz knows where it came from.
 
 ## 8. Order of work

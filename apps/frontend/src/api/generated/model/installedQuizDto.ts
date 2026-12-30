@@ -12,4 +12,10 @@ export interface InstalledQuizDto {
   own: boolean;
   /** @nullable */
   version: string | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     * @nullable
+     */
+  revision: number | null;
 }

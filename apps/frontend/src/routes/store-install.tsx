@@ -41,6 +41,10 @@ export interface HeldVersion {
   revision?: number | null;
 }
 
+/** Whether the store went back, both numbers known: a stale index, a former file put back. */
+export const isOlder = (store: number | null | undefined, held: number | null | undefined) =>
+  store != null && held != null && store < held;
+
 /**
  * Installed at a version, against the one the store holds now. One quiz may be installed as
  * shipped, by its number, and be shown from the community store, by its file: only what can be
@@ -51,7 +55,7 @@ export function standingOf(
   { version, revision }: HeldVersion,
 ): Standing {
   const at = installed?.version;
-  if (!at) return { installed, newer: false };
+  if (!at || isOlder(revision, installed.revision)) return { installed, newer: false };
   const newer = /^\d+$/.test(at)
     ? // A shipped quiz goes forward only: an older one is no update.
       revision != null &&

@@ -52,10 +52,18 @@ export interface StoreOrigin {
   /** Its id in the community store, or `local:<id>` for a quiz of the hosts here. */
   source: string;
   version: string | null;
+  /** That version's number, when the store says one. */
+  revision?: number | null;
 }
 
 const storeColumns = (store?: StoreOrigin) =>
-  store ? { storeSource: store.source, storeVersion: store.version } : {};
+  store
+    ? {
+        storeSource: store.source,
+        storeVersion: store.version,
+        storeRevision: store.revision ?? null,
+      }
+    : {};
 
 export interface BundleFile {
   buffer: Buffer;
@@ -410,7 +418,7 @@ export class QuizPortableService {
       [intoId, fromId].map((id) =>
         this.prisma.quiz.findFirstOrThrow({
           where: { id, ownerId },
-          omit: { storeSource: false, storeVersion: false },
+          omit: { storeSource: false, storeVersion: false, storeRevision: false },
         }),
       ),
     );
@@ -450,6 +458,7 @@ export class QuizPortableService {
           importFingerprint: from.importFingerprint,
           storeSource: from.storeSource,
           storeVersion: from.storeVersion,
+          storeRevision: from.storeRevision,
           // Ready only when the new version is too; a draft its owner wanted stays one.
           status: from.status === QuizStatus.ready ? into.status : QuizStatus.draft,
         },

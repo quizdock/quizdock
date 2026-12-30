@@ -50,7 +50,7 @@ import {
 import { StorePicture } from './store-picture';
 import { SelectionCard } from './store-selection-card';
 import { quizzesFound, type StoreSelection } from './store-selections';
-import { useInstalledSelections, useInstallSelection } from './use-install-selection';
+import { useInstallSelection } from './use-install-selection';
 import { useStoreCatalogue } from './use-store-catalogue';
 
 const PAGE_SIZE = 20;
@@ -98,7 +98,6 @@ const questionsOf = (item: StoreItem): number =>
 export function TemplatesPage() {
   const { t, i18n } = useTranslation(['store', 'dashboard', 'common']);
   const installed = useInstalled();
-  const installedSelection = useInstalledSelections();
   const afterInstall = useAfterInstall();
   const { isHost } = useRole();
   const { community, items, selections, loading, error, communityError, unavailable } =
@@ -430,14 +429,17 @@ export function TemplatesPage() {
                 selection={item}
                 grid={grid}
                 label={label}
-                installed={installedSelection(item.source)}
                 progress={
                   installSelection.progress?.key === item.key ? installSelection.progress : null
                 }
                 disabled={taking !== null}
                 error={failed[item.key] ?? null}
-                onInstall={() =>
-                  void onCard(item.key, t('selection.failed'), () => installSelection.run(item))
+                onInstall={(standing) =>
+                  void onCard(
+                    item.key,
+                    t(standing.newer ? 'selection.updateFailed' : 'selection.failed'),
+                    () => installSelection.run(standing),
+                  )
                 }
               />
             );

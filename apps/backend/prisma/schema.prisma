@@ -290,6 +290,8 @@ model Quiz {
   /// Which version of it: a community quiz's SHA-256, a local one's revision. The store offers another
   /// one once it holds it; null = not known.
   storeVersion       String?     @map("store_version")
+  /// The number of that version, when the store says one: an older one is never offered.
+  storeRevision      Int?        @map("store_revision")
   createdAt          DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt          DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
   archivedAt         DateTime?   @map("archived_at") @db.Timestamptz(6)
@@ -882,6 +884,8 @@ model Selection {
   storeSource       String?  @map("store_source")
   /// Which version of it: the SHA-256 its index gives.
   storeVersion      String?  @map("store_version")
+  /// The number of that version, as `Quiz.storeRevision`.
+  storeRevision     Int?     @map("store_revision")
   /// What it was right after that: while it still is, its host changed nothing.
   importFingerprint String?  @map("import_fingerprint") @db.Char(64)
   createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)

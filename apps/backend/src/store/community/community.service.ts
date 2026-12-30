@@ -373,6 +373,7 @@ export class CommunityService {
                     reportUrl,
                     updatedAt: selection.updatedAt ?? null,
                     version: selection.sha256,
+                    revision: selection.revision ?? null,
                     picture: preview !== null,
                     quizzes: selection.quizzes,
                     preview,
@@ -558,7 +559,11 @@ export class CommunityService {
     return this.portable.importBundle(
       ownerId,
       { buffer: bytes, mimetype: 'application/zip' },
-      { ready: true, store: { source: entry.id, version: entry.sha256 }, another },
+      {
+        ready: true,
+        store: { source: entry.id, version: entry.sha256, revision: entry.revision },
+        another,
+      },
     );
   }
   async preview(key: string): Promise<CommunityPreviewDto> {

@@ -55,6 +55,8 @@ export const communitySelectionSchema = z.object({
   updatedAt: z.string().nullable(),
   /** Which version of it this is: another one once it says something else. */
   version: z.string(),
+  /** That version's number, when its store says it. */
+  revision: z.number().int().nullable(),
   /** Whether its author published a picture of it, served by `…/picture`. */
   picture: z.boolean(),
   quizzes: z.array(
