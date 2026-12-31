@@ -30,6 +30,10 @@
     "upgrading": "Before upgrading",
     "github": "See on GitHub",
     "hide": "Hide until the next version",
+    "behind_one": "{{count}} version behind",
+    "behind_other": "{{count}} versions behind",
+    "fixes_one": "{{count}} fix",
+    "fixes_other": "{{count}} fixes",
     "security": "QuizDock {{version}} is available, with a security fix."
   },
   "settings": {

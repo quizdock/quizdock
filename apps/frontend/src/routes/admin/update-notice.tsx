@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { Copy } from 'lucide-react';
-import type { LatestRelease } from '@quiz-dock/contracts';
+import type { LatestRelease, ReleaseSince, VersionStatus } from '@quiz-dock/contracts';
+import type { TFunction } from 'i18next';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Markdown } from '@/components/markdown';
@@ -22,6 +23,19 @@ function hiddenVersion(): string | null {
   } catch {
     return null;
   }
+}
+
+/** The notice in a line: the release out, how far behind it the server is, the fixes that adds up to. */
+export function updateMessage(
+  { latest, since }: Pick<VersionStatus, 'latest' | 'since'>,
+  t: TFunction<'admin'>,
+): string {
+  const fixes = since.reduce((n, r) => n + r.security.length + r.fixes.length, 0);
+  return [
+    t('update.security', { version: latest?.version }),
+    t('update.behind', { count: since.length }),
+    ...(fixes ? [t('update.fixes', { count: fixes })] : []),
+  ].join(' · ');
 }
 
 /**
@@ -47,7 +61,7 @@ export function SecurityNotice() {
   return (
     <Notice role="status">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <p className="font-medium">{t('update.security', { version: latest.version })}</p>
+        <p className="font-medium">{updateMessage(status, t)}</p>
         <Link to="/admin/versions" className="underline underline-offset-4">
           {t('health.version.details')}
         </Link>
@@ -65,7 +79,7 @@ export function SecurityNotice() {
  * script's: the server cannot tell how it was installed, so the guide to the
  * other ways is always offered.
  */
-export function UpdateDetails({ latest }: { latest: LatestRelease }) {
+export function UpdateDetails({ latest, since }: { latest: LatestRelease; since: ReleaseSince[] }) {
   const { t } = useTranslation('admin');
   const [copied, setCopied] = useState(false);
   const otherWays = docsLink(appConfig.feedbackUrl, OTHER_WAYS);
@@ -110,16 +124,24 @@ export function UpdateDetails({ latest }: { latest: LatestRelease }) {
           </>
         ) : null}
       </p>
-      {latest.upgrading.length ? (
+      {since.some((r) => r.upgrading.length) ? (
         <>
           <h3 className="font-medium">{t('update.upgrading')}</h3>
-          <ul className="flex list-disc flex-col gap-0.5 pl-5">
-            {latest.upgrading.map((item) => (
-              <li key={item} className="break-words">
-                <Markdown profile="inline">{item}</Markdown>
-              </li>
+          {/* An upgrade takes every release skipped: what each says, under its number. */}
+          {since
+            .filter((release) => release.upgrading.length)
+            .map((release) => (
+              <div key={release.version}>
+                <h4 className="font-medium tabular-nums">{release.version}</h4>
+                <ul className="flex list-disc flex-col gap-0.5 pl-5">
+                  {release.upgrading.map((item) => (
+                    <li key={item} className="break-words">
+                      <Markdown profile="inline">{item}</Markdown>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
         </>
       ) : null}
     </div>

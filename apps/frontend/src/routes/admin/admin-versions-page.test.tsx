@@ -20,7 +20,6 @@ const LATEST = {
   publishedAt: '2026-10-02T18:09:17Z',
   url: 'https://github.com/quizdock/quizdock/releases/tag/v0.13.0',
   announcement: 'The **editor** is redesigned.',
-  upgrading: ['**Migrations**: two new tables.'],
 };
 const answer = (data: unknown) => ({
   kind: 'result',
@@ -46,6 +45,15 @@ function show(
       latest: LATEST,
       updateAvailable: true,
       securityUpdate: false,
+      since: [
+        { version: '0.12.1', security: [], fixes: [], upgrading: ['Set **a variable**.'] },
+        {
+          version: '0.13.0',
+          security: [],
+          fixes: [],
+          upgrading: ['**Migrations**: two new tables.'],
+        },
+      ],
       checkedAt: '2026-10-03T08:00:00Z',
       output: [],
       ...status,
@@ -71,6 +79,8 @@ describe('VersionsPage', () => {
   it('gives the update that waits: the command, and what to read before', async () => {
     show();
     expect(await screen.findByText('./quizdock upgrade 0.13.0')).toBeInTheDocument();
+    // An upgrade over two releases reads the notes of both.
+    expect(screen.getByText('a variable')).toBeInTheDocument();
     expect(screen.getByText('Migrations')).toBeInTheDocument();
     expect(screen.getByText('The **editor** is redesigned.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: shown('admin:update.otherWays') })).toHaveAttribute(
@@ -105,7 +115,8 @@ describe('VersionsPage', () => {
       'target',
       '_blank',
     );
-    expect(screen.getByText('New in 0.13.0.').closest('details')!.open).toBe(false);
+    // What the server has yet to take is open too.
+    expect(screen.getByText('New in 0.13.0.').closest('details')!.open).toBe(true);
   });
 
   it('shows the recent ones first, the installed one among them, then the others', async () => {

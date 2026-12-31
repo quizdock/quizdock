@@ -2,9 +2,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockApi } from '../../test/harness';
-import { shown } from '../../test/shown';
+import i18n from '../../i18n';
 import { useReadOperation } from './admin-api';
-import { SecurityNotice } from './update-notice';
+import { SecurityNotice, updateMessage } from './update-notice';
 
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@tanstack/react-router')>()),
@@ -23,13 +23,16 @@ const status = (over: Record<string, unknown> = {}) => ({
       check: 'on',
       updateAvailable: true,
       securityUpdate: false,
+      since: [
+        { version: '0.12.1', security: ['A leak.'], fixes: ['A crash.'], upgrading: [] },
+        { version: '0.13.0', security: [], fixes: ['A typo.'], upgrading: [] },
+      ],
       checkedAt: '2026-10-03T08:00:00Z',
       output: [],
       latest: {
         version: '0.13.0',
         publishedAt: '2026-10-02T18:09:17Z',
         url: 'https://github.com/quizdock/quizdock/releases/tag/v0.13.0',
-        upgrading: ['**Migrations**: two new tables.'],
       },
       ...over,
     },
@@ -59,12 +62,27 @@ describe('SecurityNotice', () => {
 
   it('warns of a security fix, and leads to the page that tells how', async () => {
     show(status({ securityUpdate: true }));
-    expect(
-      await screen.findByText(shown('admin:update.security', { version: '0.13.0' })),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/^QuizDock 0.13.0 is available/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'See the update' })).toHaveAttribute(
       'href',
       '/admin/versions',
+    );
+  });
+
+  it('says in a line how far behind the server is, and how many fixes that adds up to', async () => {
+    show(status({ securityUpdate: true }));
+    expect(
+      await screen.findByText(
+        'QuizDock 0.13.0 is available, with a security fix · 2 versions behind · 3 fixes',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('counts no fix when the notes list none', () => {
+    const since = [{ version: '0.13.0', security: [], fixes: [], upgrading: [] }];
+    const { latest } = status().result.data;
+    expect(updateMessage({ latest, since }, i18n.getFixedT('en', 'admin'))).toBe(
+      'QuizDock 0.13.0 is available, with a security fix · 1 version behind',
     );
   });
 

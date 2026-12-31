@@ -14,6 +14,8 @@ import { useReadOperation } from './admin-api';
 import { GoBack, RestorePointsCard } from './restore-points';
 import { UpdateDetails } from './update-notice';
 
+/** What the server has yet to take: the update, and the notes of every release on the way. */
+const WAITING = 'border-primary/30 bg-primary/5';
 /** How many releases are listed before the older ones are asked for. */
 const SHOWN = 5;
 
@@ -49,9 +51,12 @@ export function VersionsPage() {
             label={t('versions.available')}
             version={update.version}
             publishedAt={update.publishedAt}
-            className="border-primary/30 bg-primary/5 lg:col-span-3"
+            className={cn(WAITING, 'lg:col-span-3')}
           >
-            <UpdateDetails latest={update} />
+            <p className="text-muted-foreground text-sm">
+              {t('update.behind', { count: status.since.length })}
+            </p>
+            <UpdateDetails latest={update} since={status.since} />
           </VersionCard>
         ) : null}
         <div
@@ -181,7 +186,8 @@ function Notes({ release }: { release: ReleaseNotes }) {
   const { version, state, announcement } = release;
   return (
     <Disclosure
-      defaultOpen={state === 'installed'}
+      defaultOpen={state !== 'older'}
+      className={state === 'newer' ? WAITING : undefined}
       title={
         <>
           <span className="figures min-w-[3.5em] shrink-0 text-base">{version}</span>

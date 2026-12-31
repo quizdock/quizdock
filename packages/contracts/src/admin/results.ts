@@ -118,7 +118,16 @@ export interface LatestRelease {
    * absent from an answer kept since a release that did not read it.
    */
   announcement?: string;
-  /** What to know before upgrading (*Upgrading*), Markdown inline, one item each. */
+}
+
+/** What a release the instance has yet to take says of the way there, Markdown inline. */
+export interface ReleaseSince {
+  version: string;
+  /** Its *Security* section, one item each. */
+  security: string[];
+  /** Its *Fixed* section. */
+  fixes: string[];
+  /** Its *Upgrading* section: what to know before. */
   upgrading: string[];
 }
 
@@ -207,6 +216,8 @@ export interface VersionStatus {
   check: 'on' | 'off' | 'failed';
   latest: LatestRelease | null;
   updateAvailable: boolean;
+  /** Every release after the one that runs, oldest first: how far behind it is, and what adds up. */
+  since: ReleaseSince[];
   /** One of the releases since the one that runs has a *Security* section in its notes. */
   securityUpdate: boolean;
   /** When GitHub was last asked (ISO); `null` when it never was. */

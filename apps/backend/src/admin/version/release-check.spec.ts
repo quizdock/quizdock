@@ -11,7 +11,7 @@ import {
   releaseHighlights,
   releaseHistory,
   releaseNotes,
-  releaseUpgrading,
+  sectionItems,
   versionStatus,
   whatsNew,
 } from './release-check';
@@ -73,9 +73,9 @@ describe('isNewer', () => {
   });
 });
 
-describe('releaseUpgrading', () => {
-  it('keeps the items of that section only, as written', () => {
-    expect(releaseUpgrading(BODY)).toEqual([
+describe('sectionItems', () => {
+  it('keeps the items of the sections asked for only, as written', () => {
+    expect(sectionItems(BODY, /^upgrading/i)).toEqual([
       '**Migrations**: two new tables.',
       'Details: `docs/self-hosting/upgrading.md`.',
     ]);
@@ -258,6 +258,20 @@ describe('versionStatus', () => {
       updateAvailable: true,
       securityUpdate: false,
     });
+  });
+
+  it('adds up what every release since says, oldest first', async () => {
+    const list = [
+      { ...RELEASE, tag_name: 'v0.14.0', body: '## Fixed\n- Third.\n\n## Upgrading\n- Read this.' },
+      { ...RELEASE, body: '## Security\n- First.\n\n## Bug fixes\n- Second.' },
+      { ...RELEASE, tag_name: 'v0.13.0', body: '## Fixes\n- Already there.' },
+    ];
+    const check = new ReleaseCheck(memoryRedis(), answering(200, list), now);
+    const { since } = await versionStatus(true, check, '0.13.0');
+    expect(since).toEqual([
+      { version: '0.13.1', security: ['First.'], fixes: ['Second.'], upgrading: [] },
+      { version: '0.14.0', security: [], fixes: ['Third.'], upgrading: ['Read this.'] },
+    ]);
   });
 
   it('says it is up to date', async () => {

@@ -86,7 +86,7 @@ When a release adds migrations or changes what an operator does, edit the GitHub
 and add an **Upgrading** section: what changes in the schema, whether data is converted,
 anything manual. Operators are told to read it
 ([upgrade](https://quizdock.github.io/docs/operator/upgrade/)), and the administration's
-Versions page shows it beside the command.
+Versions page shows it beside the command, with that of every release skipped.
 
 The same page lists the whole notes of every release: headings, lists, links and code are
 laid out, tables and images are not.
@@ -96,7 +96,8 @@ laid out, tables and images are not.
 When a release fixes a vulnerability an instance is exposed to, give it a heading of its own,
 **Security**: a word in the Highlights is not enough. Every page of the administration then
 warns the instances that run an older release, until they upgrade or hide it, even if a later
-release without that section is out. Any other release only puts a dot on the *Versions* tab.
+release without that section is out. The warning counts the releases they are behind, and
+the items of their **Security** and **Fixed** sections. Any other release only puts a dot on the *Versions* tab.
 
 ## Thank the contributors
 

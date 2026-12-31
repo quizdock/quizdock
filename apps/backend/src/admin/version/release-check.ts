@@ -2,6 +2,7 @@ import type {
   LatestRelease,
   ReleaseHighlight,
   ReleaseHistory,
+  ReleaseSince,
   VersionStatus,
   WhatsNew,
 } from '@quiz-dock/contracts';
@@ -45,25 +46,29 @@ export function isNewer(latest: string, current: string): boolean {
   return !a.pre && b.pre;
 }
 
-/** The items of the notes' *Upgrading* section, as written. */
-export function releaseUpgrading(body: string): string[] {
-  const upgrading: string[] = [];
+/** The items of the sections of the notes whose heading answers `title`, as written. */
+export function sectionItems(body: string, title: RegExp): string[] {
+  const items: string[] = [];
   let inside = false;
   for (const raw of body.split(/\r?\n/)) {
     const heading = HEADING.exec(raw);
     if (heading) {
-      inside = heading[1].trim().toLowerCase().startsWith('upgrading');
+      inside = title.test(heading[1].trim());
       continue;
     }
     const item = inside ? /^\s*[*-]\s+(.+)$/.exec(raw)?.[1].trim() : undefined;
-    if (item && upgrading.length < MAX_ITEMS) upgrading.push(item);
+    if (item && items.length < MAX_ITEMS) items.push(item);
   }
-  return upgrading;
+  return items;
 }
+
+const SECURITY = /^security\b/i;
+const FIXES = /^(bug )?fix(es|ed)?\b/i;
+const UPGRADING = /^upgrading\b/i;
 
 /** Whether the notes have a *Security* section: the release fixes a vulnerability. */
 export const isSecurityRelease = (body: string): boolean =>
-  body.split(/\r?\n/).some((raw) => /^security\b/i.test(HEADING.exec(raw)?.[1].trim() ?? ''));
+  body.split(/\r?\n/).some((raw) => SECURITY.test(HEADING.exec(raw)?.[1].trim() ?? ''));
 
 /** The notes from their first heading on: what comes before it is the announcement. */
 export function releaseNotes(body: string): string {
@@ -129,11 +134,11 @@ export function releaseHighlights(body: string): ReleaseHighlight[] {
 }
 
 /** What is read once of a release's notes, for every page that shows some of them. */
-export interface Release extends LatestRelease {
+export interface Release extends LatestRelease, ReleaseSince {
   announcement: string;
   highlights: ReleaseHighlight[];
   notes: string;
-  security: boolean;
+  isSecurity: boolean;
 }
 
 /** One of GitHub's releases, or `null` when it is not a stable one. */
@@ -148,10 +153,12 @@ export function readRelease(json: unknown): Release | null {
     publishedAt: typeof r.published_at === 'string' ? r.published_at : '',
     url: typeof r.html_url === 'string' ? r.html_url : '',
     announcement: releaseAnnouncement(body),
-    upgrading: releaseUpgrading(body),
+    security: sectionItems(body, SECURITY),
+    fixes: sectionItems(body, FIXES),
+    upgrading: sectionItems(body, UPGRADING),
     highlights: releaseHighlights(body),
     notes: releaseNotes(body),
-    security: isSecurityRelease(body),
+    isSecurity: isSecurityRelease(body),
   };
 }
 
@@ -285,6 +292,7 @@ export async function versionStatus(
       check: 'off',
       latest: null,
       updateAvailable: false,
+      since: [],
       securityUpdate: false,
       checkedAt: null,
       output: out.entries,
@@ -294,7 +302,7 @@ export async function versionStatus(
   const release = releases.at(0);
   const since = releases.filter((r) => isNewer(r.version, current));
   const updateAvailable = since.length > 0;
-  const securityUpdate = since.some((r) => r.security);
+  const securityUpdate = since.some((r) => r.isSecurity);
   if (failed) out.warn('GitHub did not answer: the latest version is unknown.');
   else if (!release) out.line('Latest stable: none published.');
   else {
@@ -315,10 +323,12 @@ export async function versionStatus(
           publishedAt: release.publishedAt,
           url: release.url,
           announcement: release.announcement,
-          upgrading: release.upgrading,
         }
       : null,
     updateAvailable,
+    since: since
+      .map(({ version, security, fixes, upgrading }) => ({ version, security, fixes, upgrading }))
+      .reverse(),
     securityUpdate,
     checkedAt,
     output: out.entries,
