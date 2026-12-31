@@ -553,7 +553,9 @@
       "total": "Votre total : <b>{{score}} pts</b>",
       "backToSelections": "Retour à mes sélections"
     },
-    "partly": "En partie juste"
+    "partly": "En partie juste",
+    "speed": "Temps : −{{lost}} points",
+    "streak": "Série de {{length}} : +{{bonus}} points"
   },
   "reveal": {
     "explanation": "Explication",
