@@ -1,4 +1,4 @@
-import { UserRound } from 'lucide-react';
+import { SOLO_ICON } from '@/lib/solo-icon';
 import { useTranslation } from 'react-i18next';
 import { ActionButton, ActionLink } from '@/components/list-actions';
 import type { QuizDto, SelectionDto } from '../api/generated/model';
@@ -25,7 +25,7 @@ export function SoloButton({
   return (
     <ActionButton
       label={t('playAlone')}
-      icon={UserRound}
+      icon={SOLO_ICON}
       disabled={busy}
       onClick={() => onPlay(quiz.id)}
     />
@@ -44,7 +44,7 @@ export function SelectionSoloLink({
   return (
     <ActionLink
       label={t('playAlone')}
-      icon={UserRound}
+      icon={SOLO_ICON}
       to="/play/selection/$selectionId"
       params={{ selectionId: selection.id }}
     />
