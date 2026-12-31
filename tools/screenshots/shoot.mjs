@@ -137,11 +137,22 @@ async function shot(page, name, { locator, clip, settleMs, piece = false, within
   }
 }
 
+/** A podium told to its end: its steps one by one, the winner waited for, then the others. */
+const PODIUM_MS = 9000;
+
 /** Phones to put side by side (assemble.mjs): the pieces are kept under .work/. */
 const composites = [];
 function beside(name, ...paths) {
   if (paths.some((p) => !p)) return failed.push(name);
   composites.push({ name, parts: paths });
+  // The texts of the picture they make are those of its pieces.
+  const pieces = paths.map((path) =>
+    path
+      .split('/')
+      .at(-1)
+      .replace(/\.png$/, ''),
+  );
+  keys[name] = [...new Set(pieces.flatMap((piece) => keys[piece] ?? []))];
 }
 
 // ── The room ────────────────────────────────────────────────────────────────
@@ -647,7 +658,7 @@ async function live(browser, quizzes) {
     await host.until(reveal(i)).catch(() => undefined);
   }
   if (host.state()?.state !== 'PODIUM') await next((s) => s.state === 'PODIUM');
-  await sleep(4000);
+  await sleep(PODIUM_MS);
   await shot(screen, 'projection-podium');
   beside('player-end', ordering, await shot(lea, 'player-rate', { piece: true }));
   // The administration's home while the game is still on: what is played right now.
@@ -659,12 +670,66 @@ async function live(browser, quizzes) {
     clip: months ? { x: 0, y: 0, width: DESKTOP.width, height: months.y - 16 } : undefined,
   });
 
-  host.emit('host:end');
-  await sleep(500);
+  // Kept: the history and the results are photographed next.
+  host.emitWith('host:end', { archive: true });
+  await sleep(1500);
   host.close();
   stopBots();
   await desk.close();
   await screenContext.close();
+}
+
+/** The quiz themes, one of Mei's own with its font open, and the instance's look the same way. */
+async function looks(browser) {
+  const context = await browser.newContext({ viewport: DESKTOP, locale: 'en-US' });
+  await context.addInitScript((user) => localStorage.setItem('live.localUser', user), HOST);
+  await context.addInitScript(
+    (token) => sessionStorage.setItem('qd-admin-token', token),
+    ADMIN_TOKEN,
+  );
+  const page = await context.newPage();
+  const openFont = async () => {
+    const font = page.locator('details', { has: page.locator('summary', { hasText: /^Font/ }) });
+    await font.first().waitFor();
+    if (!(await font.first().evaluate((el) => el.open)))
+      await font.first().locator('summary').click();
+  };
+  await attempt('themes', async () => {
+    const theme = await api('POST', '/themes', { name: 'Harbour lights', parent: 'night' });
+    try {
+      await page.goto(`${URL}/themes`);
+      await shot(page, 'themes');
+      await page.goto(`${URL}/themes/${theme.id}`);
+      await openFont();
+      await shot(page, 'theme-editor');
+    } finally {
+      await api('DELETE', `/themes/${theme.id}`);
+    }
+  });
+  await attempt('admin-interface', async () => {
+    await page.goto(`${URL}/admin/interface`);
+    await openFont();
+    await shot(page, 'admin-interface');
+  });
+  await context.close();
+}
+
+/** What the game just played left: the lobbies' history, and the results of its quiz. */
+async function records(browser, quizzes) {
+  const context = await browser.newContext({ viewport: DESKTOP, locale: 'en-US' });
+  await context.addInitScript((user) => localStorage.setItem('live.localUser', user), HOST);
+  const page = await context.newPage();
+  await attempt('history', async () => {
+    await page.goto(`${URL}/history`);
+    await shot(page, 'history');
+  });
+  await attempt('session', async () => {
+    await page.goto(`${URL}/quizzes/${quizzes.france}/history`);
+    await page.locator('main a[href*="/history/"]').first().click();
+    await page.waitForURL(/\/history\/[^/]+$/);
+    await shot(page, 'session');
+  });
+  await context.close();
 }
 
 /** Present: the access dialog when it shows, open access, then the console. Gives the PIN. */
@@ -901,7 +966,7 @@ async function film(browser, quizzes) {
     .then(async () => {
       await sleep(400);
       cut.in();
-      await sleep(3000);
+      await sleep(3600);
       await cut.out();
     })
     .catch(() => undefined);
@@ -912,7 +977,7 @@ async function film(browser, quizzes) {
   }
   await sleep(200);
   cut.in();
-  await sleep(5000);
+  await sleep(PODIUM_MS);
   await cut.out();
 
   host.emit('host:end');
@@ -950,6 +1015,8 @@ if (mode === 'setup') {
       await home(browser);
       await authoring(browser, quizzes);
       await live(browser, quizzes);
+      await records(browser, quizzes);
+      await looks(browser);
     }
     if (mode !== 'film') await attempt('matching', () => matching(browser));
     const frames = mode === 'matching' ? [] : await film(browser, quizzes);
