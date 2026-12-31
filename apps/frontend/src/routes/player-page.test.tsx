@@ -1008,7 +1008,8 @@ describe('PlayerPage (client participant)', () => {
     renderApp('/join/771122');
 
     expect(await screen.findByText('Correct!')).toBeInTheDocument();
-    expect(screen.getByText('+850 points')).toBeInTheDocument();
+    // Counted up to: there at the end of the sum.
+    expect(await screen.findByText('+850 points', {}, { timeout: 5000 })).toBeInTheDocument();
     // Said too, in the region a screen reader follows.
     expect(screen.getByText('Correct! +850 points')).toHaveAttribute('aria-live', 'polite');
     expect(screen.getByText(/Rank: #3/)).toBeInTheDocument();

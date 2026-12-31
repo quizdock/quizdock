@@ -22,7 +22,7 @@ export function SoundUnlockOverlay({ allowSilent = true }: { allowSilent?: boole
         className="flex flex-col items-center gap-[0.5em] rounded-xl p-[1em] focus-visible:outline-2"
       >
         <Volume2 className="text-primary size-[3em]" />
-        <span className="text-[1.75em] font-semibold">{t('media.enableSound')}</span>
+        <span className="text-live-lg font-semibold">{t('media.enableSound')}</span>
       </button>
       <p className="text-muted-foreground max-w-[32em] text-[1em]">{t('media.unlockHint')}</p>
       {allowSilent ? (
@@ -42,7 +42,7 @@ export function SoundUnlockOverlay({ allowSilent = true }: { allowSilent?: boole
           </button>
         </>
       ) : null}
-      <div className="max-w-[40em] text-left text-[0.6em]">
+      <div className="max-w-[40em] text-left text-live-xs">
         <ChromiumNotice />
       </div>
     </div>

@@ -240,6 +240,7 @@
                         "builtin": {
                           "type": "string",
                           "enum": [
+                            "onest",
                             "system",
                             "atkinson",
                             "lexend",
@@ -349,6 +350,56 @@
           "additionalProperties": false
         }
       ]
+    },
+    "themeTypography": {
+      "type": "object",
+      "properties": {
+        "sizeAdjust": {
+          "type": "integer",
+          "minimum": 80,
+          "maximum": 130
+        },
+        "leading": {
+          "type": "integer",
+          "minimum": 80,
+          "maximum": 140
+        },
+        "tracking": {
+          "type": "integer",
+          "minimum": -5,
+          "maximum": 10
+        },
+        "textWeight": {
+          "type": "integer",
+          "minimum": 300,
+          "maximum": 600
+        },
+        "titleWeight": {
+          "type": "integer",
+          "minimum": 500,
+          "maximum": 900
+        },
+        "figureWeight": {
+          "type": "integer",
+          "minimum": 500,
+          "maximum": 900
+        },
+        "font": {
+          "type": "string",
+          "enum": [
+            "onest",
+            "system",
+            "atkinson",
+            "lexend",
+            "nunito",
+            "fredoka",
+            "inter",
+            "bitter",
+            "comic-neue"
+          ]
+        }
+      },
+      "additionalProperties": false
     },
     "media": {
       "type": "object",

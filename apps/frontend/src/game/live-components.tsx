@@ -1,6 +1,5 @@
 import type {
   ClosestRow,
-  LeaderboardRow,
   LiveChoice,
   QuestionRevealPayload,
   QuestionStartPayload,
@@ -16,14 +15,12 @@ import {
   Fragment,
   type CSSProperties,
   type ReactNode,
-  type RefObject,
   useContext,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
-import { usePodiumMotion, useRevealMotion, useStandingsMotion } from './motion/primitives';
+import { useRevealMotion } from './motion/primitives';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { mediaFrame, type Reveal, useRevealStyle } from './media/media-frame';
@@ -59,8 +56,9 @@ import { editable } from './editable';
  */
 export const TYPE_BASE = {
   stage: 'text-[20px]',
-  // On the smaller side of the screen: a 16:9 projection runs out of height first.
-  screen: 'text-[clamp(1rem,2.6vmin,2.5rem)]',
+  // On the smaller side of the screen: a 16:9 projection runs out of height first. Never capped:
+  // a UHD wall shows what a full HD one does, sharper.
+  screen: 'text-[max(1rem,2.6vmin)]',
   phone: 'text-[clamp(1em,0.45rem_+_1.4vmin,1.5rem)]',
 } as const;
 
@@ -159,7 +157,7 @@ export function OptionGrid({
               COLOR_FG[o.color ?? ''] ?? 'text-white',
               // Five answers and more: lower tiles, so four rows still leave room above.
               many ? 'min-h-[2.6em]' : 'min-h-[3.25em]',
-              long ? 'text-[0.95em]' : many ? 'text-[1em]' : 'text-[1.125em]',
+              long || many ? 'text-[1em]' : 'text-live-md',
               lastOdd(i, options.length),
               COLOR_BG[o.color ?? ''] ?? OPTION_BG_FALLBACK,
               onPick &&
@@ -183,7 +181,7 @@ export function OptionGrid({
             style={gauges ? { background: gaugeFill(o.color, pct, !!isCorrect) } : undefined}
           >
             {struck ? <StruckCross /> : null}
-            <span aria-hidden className="shrink-0 text-[1.35em] leading-none">
+            <span aria-hidden className="shrink-0 text-live-md leading-none">
               <ShapeIcon shape={o.shape} slot={o.color} index={i} />
             </span>
             {o.text ? (
@@ -198,7 +196,7 @@ export function OptionGrid({
             {gauges ? (
               <span className="ml-auto shrink-0 text-right leading-none tabular-nums">
                 {n}
-                <span className="ml-[0.4em] text-[0.65em] font-medium opacity-85">
+                <span className="ml-[0.4em] text-live-xs font-medium opacity-85">
                   {formatPercent(pct / 100)}
                 </span>
               </span>
@@ -257,7 +255,7 @@ export function OptionKey({
         >
           <span
             aria-hidden
-            className={cn('shrink-0 text-[1.25em] leading-none', COLOR_TEXT[o.color ?? ''])}
+            className={cn('shrink-0 text-live-md leading-none', COLOR_TEXT[o.color ?? ''])}
           >
             <ShapeIcon shape={o.shape} slot={o.color} index={i} />
           </span>
@@ -275,7 +273,7 @@ export function OptionKey({
           {/* At the reveal: the right answer(s) and what this participant picked. */}
           {correctIds?.includes(o.id) ? <CorrectMark /> : null}
           {showPick && picked(o.id) ? (
-            <span className="text-muted-foreground shrink-0 text-[0.8em]">
+            <span className="text-muted-foreground shrink-0 text-live-sm">
               {t('reveal.yourPick')}
             </span>
           ) : null}
@@ -331,7 +329,7 @@ export function OptionTiles({
             data-correct={correctIds ? String(!!isCorrect) : undefined}
             data-picked={isPicked || undefined}
             className={cn(
-              'qd-answer relative flex items-center justify-center rounded-[0.75em] text-[1.6em] leading-none shadow transition [text-shadow:none]',
+              'qd-answer relative flex items-center justify-center rounded-[0.75em] text-live-lg leading-none shadow transition [text-shadow:none]',
               COLOR_FG[o.color ?? ''] ?? 'text-white',
               // Low enough to leave the prompt its room; five answers and more, lower still.
               many ? 'min-h-[2em]' : 'min-h-[2.75em]',
@@ -352,12 +350,12 @@ export function OptionTiles({
             </span>
             {/* A state is a mark, never a ring colour alone. */}
             {isCorrect ? (
-              <CorrectMark className="absolute -top-[0.3em] -left-[0.3em] text-[0.5em]" />
+              <CorrectMark className="absolute -top-[0.3em] -left-[0.3em] text-live-xs" />
             ) : null}
             {isPicked ? (
               <span
                 aria-hidden
-                className="absolute -top-[0.3em] -right-[0.3em] inline-flex size-[1.3em] items-center justify-center rounded-full bg-white text-[0.5em] font-bold text-neutral-900 ring-2 ring-black"
+                className="absolute -top-[0.3em] -right-[0.3em] inline-flex size-[1.3em] items-center justify-center rounded-full bg-white text-live-xs font-bold text-neutral-900 ring-2 ring-black"
               >
                 ✓
               </span>
@@ -375,7 +373,7 @@ function CorrectMark({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        'bg-success text-success-foreground inline-flex size-[1.3em] shrink-0 items-center justify-center rounded-full text-[0.85em] font-bold ring-1 ring-black/70 ring-offset-1 ring-offset-white/70 [text-shadow:none]',
+        'bg-success text-success-foreground inline-flex size-[1.3em] shrink-0 items-center justify-center rounded-full text-live-sm font-bold ring-1 ring-black/70 ring-offset-1 ring-offset-white/70 [text-shadow:none]',
         className,
       )}
     >
@@ -437,7 +435,7 @@ export function Distribution({
             <span
               aria-hidden
               className={cn(
-                'w-[1.5em] text-center text-[1.25em] leading-none',
+                'w-[1.5em] text-center text-live-md leading-none',
                 COLOR_TEXT[o.color ?? ''],
               )}
             >
@@ -461,7 +459,7 @@ export function Distribution({
               {/* Intitulé de la réponse en surimpression de la barre. */}
               <span
                 className={cn(
-                  'text-foreground absolute inset-0 flex items-center px-[0.75em] text-[0.95em] font-medium',
+                  'text-foreground absolute inset-0 flex items-center px-[0.75em] text-[1em] font-medium',
                   isCorrect && 'font-bold',
                 )}
               >
@@ -469,12 +467,12 @@ export function Distribution({
               </span>
             </div>
             {/* Fixed slots (count, then the ✓ badge) so the column stays aligned across rows. */}
-            <span className="w-[2.5em] text-right text-[0.95em] tabular-nums">{n}</span>
+            <span className="w-[2.5em] text-right text-[1em] tabular-nums">{n}</span>
             <span
               aria-label={isCorrect ? '✓' : undefined}
               data-mark={isCorrect || undefined}
               className={cn(
-                'inline-flex size-[1.4em] shrink-0 items-center justify-center rounded-full text-[0.95em]',
+                'inline-flex size-[1.4em] shrink-0 items-center justify-center rounded-full text-[1em]',
                 isCorrect && 'bg-success text-success-foreground',
               )}
             >
@@ -493,7 +491,7 @@ export function ClosestList({ rows }: { rows: ClosestRow[] }) {
   if (rows.length === 0) return null;
   return (
     <div className={cn('qd-closest flex w-full max-w-[28em] flex-col gap-[0.4em]', BACKDROP_PANEL)}>
-      <h3 className="text-muted-foreground text-[0.9em] font-semibold">
+      <h3 className="text-muted-foreground text-live-sm font-semibold">
         {t('reveal.closestTitle')}
       </h3>
       <ol className="flex w-full flex-col gap-[0.3em]">
@@ -511,7 +509,7 @@ export function ClosestList({ rows }: { rows: ClosestRow[] }) {
               {r.nickname}
             </span>
             <span className="tabular-nums">{r.value}</span>
-            <span className="text-muted-foreground w-[4.5em] text-right text-[0.85em] tabular-nums">
+            <span className="text-muted-foreground w-[4.5em] text-right text-live-sm tabular-nums">
               {t('reveal.closestDistance', { distance: +r.distance.toFixed(2) })}
             </span>
             <span className="w-[3.5em] text-right tabular-nums">+{r.points}</span>
@@ -705,12 +703,7 @@ export function TimerBar({
           style={{ width: reading ? '100%' : `${share * 100}%` }}
         />
       </div>
-      <span
-        className={cn(
-          'shrink-0 font-bold whitespace-nowrap tabular-nums',
-          reading && 'text-destructive',
-        )}
-      >
+      <span className={cn('figures shrink-0 whitespace-nowrap', reading && 'text-destructive')}>
         <span aria-hidden>{icon}</span> {remaining}
       </span>
     </div>
@@ -778,7 +771,7 @@ export function AnswerRules({
   return (
     <p
       className={cn(
-        'qd-rules text-muted-foreground flex flex-wrap items-center justify-center gap-[0.5em] text-[0.9em]',
+        'qd-rules text-muted-foreground flex flex-wrap items-center justify-center gap-[0.5em] text-live-sm',
         className,
       )}
     >
@@ -786,7 +779,7 @@ export function AnswerRules({
       {badge ? (
         <span
           className={cn(
-            'bg-warning/20 text-warning-text rounded-full px-[0.6em] py-[0.1em] text-[0.85em] font-semibold',
+            'bg-warning/20 text-warning-text rounded-full px-[0.6em] py-[0.1em] text-live-sm font-semibold',
             // Opaque on a background: a tint would take the colour of whatever is behind.
             'on-backdrop:bg-warning on-backdrop:text-neutral-950 [text-shadow:none]',
             BACKDROP_EDGE,
@@ -823,7 +816,7 @@ export function AnswerExplanation({
         className,
       )}
     >
-      <h3 className="text-muted-foreground mb-[0.25em] text-[0.8em] font-semibold uppercase tracking-wide">
+      <h3 className="text-muted-foreground mb-[0.25em] text-live-sm font-semibold uppercase tracking-wide">
         {t('reveal.explanation')}
       </h3>
       <Markdown>{reveal.answerExplanation}</Markdown>
@@ -1111,300 +1104,6 @@ function SlideBlockView({ block }: { block: SlideLeafBlock }) {
       // Drawn by SlideView, where the slide's media is placed in its blocks.
       return null;
   }
-}
-
-/**
- * Classement en liste (une ligne par participant, top `max`) avec **barre de
- * progression** proportionnelle au score du leader. Surligne le joueur courant si
- * `highlightRank` est fourni. Utilisé à l'affichage de la réponse (entre questions).
- */
-export function LeaderboardList({
-  rows,
-  highlightRank,
-  max = 10,
-  track,
-}: {
-  rows: LeaderboardRow[];
-  highlightRank?: number;
-  max?: number;
-  /** Which standings these are, for the rows to slide from their previous place. */
-  track?: string;
-}) {
-  const shown = rows.slice(0, max);
-  const topScore = Math.max(0, ...shown.map((r) => r.score));
-  const ref = useRef<HTMLOListElement>(null);
-  useStandingsMotion(ref, shown, track);
-  return (
-    <ol
-      ref={ref}
-      data-motion="own"
-      className={cn('qd-leaderboard flex w-full flex-col gap-[0.4em]', BACKDROP_PANEL)}
-    >
-      {shown.map((r) => (
-        <StandingsRow key={r.nickname} row={r} topScore={topScore} me={r.rank === highlightRank} />
-      ))}
-    </ol>
-  );
-}
-
-/**
- * Standings under their title, as many whole rows as the height it is given holds, `max` at
- * most: beside a podium, or under it.
- */
-export function FittedStandings({
-  title,
-  rows,
-  max = 10,
-  track,
-  className,
-}: {
-  title: ReactNode;
-  rows: LeaderboardRow[];
-  max?: number;
-  track?: string;
-  className?: string;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const count = Math.min(rows.length, max);
-  const { fit } = useRowsThatFit(ref, count, 1);
-  return (
-    <div ref={ref} className={cn('flex min-h-0 flex-col gap-[0.6em]', className)}>
-      {/* Without the height for a single row, nothing: it keeps its place, to be measured. */}
-      <h3
-        className={cn('text-muted-foreground text-[1.1em] font-semibold', fit > 0 || 'invisible')}
-      >
-        {title}
-      </h3>
-      {fit > 0 ? <LeaderboardList rows={rows} max={fit} track={track} /> : null}
-    </div>
-  );
-}
-
-/** One player of a ranked list: rank, avatar, nickname, score, on a bar as long as the score. */
-function StandingsRow({
-  row,
-  topScore,
-  me,
-}: {
-  row: LeaderboardRow;
-  topScore: number;
-  me: boolean;
-}) {
-  const { t } = useTranslation('live');
-  const pct = topScore > 0 ? Math.round((row.score / topScore) * 100) : 0;
-  return (
-    <li
-      // A player keeps their row from one showing to the next: it slides to its new place.
-      data-row={row.nickname}
-      data-rank={row.rank}
-      data-you={me || undefined}
-      className={cn(
-        // Its own band under the score's bar: a row stays a row at 0 points, in either mode.
-        'qd-leaderboard-row bg-muted/50 relative flex items-center gap-[0.5em] overflow-hidden rounded-[0.3em] px-[0.75em] py-[0.4em]',
-        me ? 'ring-primary font-semibold ring-2' : '',
-      )}
-    >
-      {/* Barre de progression (fond) : largeur ∝ score / score du leader. */}
-      <div
-        className={cn('absolute inset-y-0 left-0', me ? 'bg-primary/25' : 'bg-primary/15')}
-        style={{ width: `${pct}%` }}
-        aria-hidden
-      />
-      <span className="text-muted-foreground relative tabular-nums">{row.rank}.</span>
-      <Avatar
-        name={row.avatar || row.nickname}
-        size="1.75em"
-        remote={row.remote ? t('control.remote') : undefined}
-      />
-      <span className="relative min-w-0 flex-1 truncate text-left" title={row.nickname}>
-        {row.nickname}
-      </span>
-      <span data-score className="relative tabular-nums">
-        {row.score}
-      </span>
-    </li>
-  );
-}
-
-/** Where each of the top three stands on its row: the leader in the middle, raised. */
-const LEADER_PLACE: Record<number, string> = {
-  1: 'col-start-2 pb-[1.2em] bg-podium-1',
-  2: 'col-start-1 bg-podium-2',
-  3: 'col-start-3 bg-podium-3',
-};
-
-/**
- * The projection's standings between two questions (SPECIFICATIONS-LIVE §11.2): the top
- * three apart, then the next ones as rows, down to the `max`th at most and as many as
- * the screen's height holds — a row is never cut. A wide screen that cannot hold them in
- * one column lays them in two, read down then across. It takes the height its parent gives.
- */
-export function StandingsBoard({
-  rows,
-  max = 10,
-  track,
-}: {
-  rows: LeaderboardRow[];
-  max?: number;
-  /** Which standings these are, for the players to move from their previous place. */
-  track?: string;
-}) {
-  const { t } = useTranslation('live');
-  const shown = rows.slice(0, max);
-  const leaders = shown.slice(0, 3);
-  const ref = useRef<HTMLDivElement>(null);
-  const { fit, columns } = useRowsThatFit(ref, shown.length - leaders.length);
-  const listed = shown.slice(3, 3 + fit);
-  const topScore = Math.max(0, ...shown.map((r) => r.score));
-  useStandingsMotion(ref, [...leaders, ...listed], track);
-  return (
-    <div
-      ref={ref}
-      data-motion="own"
-      className="qd-standings flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-[1em]"
-    >
-      <ol className="qd-standings-top grid w-full max-w-[36em] shrink-0 grid-cols-3 items-end gap-[0.75em]">
-        {leaders.map((r) => (
-          <li
-            key={r.nickname}
-            data-row={r.nickname}
-            data-rank={r.rank}
-            data-place="top"
-            className={cn(
-              'qd-standings-leader row-start-1 flex min-w-0 flex-col items-center gap-[0.2em] rounded-[0.6em] px-[0.6em] pt-[0.5em] pb-[0.5em] text-white shadow-lg [text-shadow:none]',
-              BACKDROP_EDGE,
-              LEADER_PLACE[r.rank],
-            )}
-          >
-            <span className="text-[1.2em] leading-none font-bold tabular-nums">{r.rank}</span>
-            <Avatar
-              name={r.avatar || r.nickname}
-              size={r.rank === 1 ? '3.25em' : '2.5em'}
-              remote={r.remote ? t('control.remote') : undefined}
-            />
-            <span className="max-w-full truncate font-semibold" title={r.nickname}>
-              {r.nickname}
-            </span>
-            <span data-score className="text-[1.1em] leading-tight font-bold tabular-nums">
-              {r.score}
-            </span>
-          </li>
-        ))}
-      </ol>
-      {listed.length ? (
-        <ol
-          data-columns={columns}
-          className={cn('qd-leaderboard grid w-full grid-flow-col gap-[0.4em]', BACKDROP_PANEL)}
-          style={{
-            gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-            gridTemplateRows: `repeat(${Math.ceil(listed.length / columns)}, auto)`,
-          }}
-        >
-          {listed.map((r) => (
-            <StandingsRow key={r.nickname} row={r} topScore={topScore} me={false} />
-          ))}
-        </ol>
-      ) : null}
-    </div>
-  );
-}
-
-/**
- * How many of `count` rows the box's list (`.qd-leaderboard`) has the height for, under
- * the box's other children, and in how many columns: all of them in one until the box is
- * laid out; then two (`maxColumns`) when one column does not hold them and the box is wider
- * than tall.
- */
-function useRowsThatFit(ref: RefObject<HTMLElement | null>, count: number, maxColumns = 2) {
-  const [layout, setLayout] = useState({ fit: count, columns: 1 });
-  // A row's size, kept for when none is shown to measure.
-  const size = useRef({ row: 0, gap: 0, chrome: 0 });
-  useLayoutEffect(() => {
-    const box = ref.current;
-    const all = { fit: count, columns: 1 };
-    if (!box || typeof ResizeObserver === 'undefined') return setLayout(all);
-    const measure = () => {
-      const list = box.querySelector<HTMLElement>(':scope > .qd-leaderboard');
-      const items = list ? list.querySelectorAll<HTMLElement>('[data-row]') : [];
-      if (list && items.length) {
-        const row = items[0].offsetHeight;
-        const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
-        const lines = Math.ceil(items.length / (Number(list.dataset.columns) || 1));
-        const chrome = list.offsetHeight - lines * row - (lines - 1) * gap;
-        size.current = { row, gap, chrome };
-      }
-      const { row, gap, chrome } = size.current;
-      if (!row) return setLayout(all);
-      const boxGap = parseFloat(getComputedStyle(box).rowGap) || 0;
-      const above = Array.from(box.children)
-        .filter((child) => child !== list)
-        .reduce((sum, child) => sum + (child as HTMLElement).offsetHeight + boxGap, 0);
-      const room = box.clientHeight - above - chrome;
-      const lines = Math.max(0, Math.floor((room + gap) / (row + gap)));
-      const columns = lines < count && box.clientWidth > box.clientHeight ? maxColumns : 1;
-      const fit = Math.min(count, lines * columns);
-      setLayout((was) => (was.fit === fit && was.columns === columns ? was : { fit, columns }));
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(box);
-    return () => observer.disconnect();
-  }, [ref, count, maxColumns]);
-  return { fit: Math.min(layout.fit, count), columns: layout.columns };
-}
-
-/** Podium top 3 (participant + projeté, §5.5). */
-export function Podium({ rows }: { rows: LeaderboardRow[] }) {
-  const { t } = useTranslation('live');
-  const order = [rows[1], rows[0], rows[2]]; // 2 · 1 · 3
-  const heights = ['h-[6em]', 'h-[8em]', 'h-[5em]'];
-  const ref = useRef<HTMLDivElement>(null);
-  usePodiumMotion(ref, rows.map((r) => r.nickname).join('|'));
-  return (
-    <div
-      ref={ref}
-      data-motion="own"
-      className="qd-podium flex items-end justify-center gap-[0.75em]"
-    >
-      {order.map((r, i) =>
-        r ? (
-          <div
-            key={r.rank}
-            data-rank={r.rank}
-            data-podium-step={r.rank}
-            className="qd-podium-step flex w-[6em] flex-col items-center gap-[0.25em]"
-          >
-            <span data-podium-who>
-              <Avatar
-                name={r.avatar || r.nickname}
-                size="3em"
-                remote={r.remote ? t('control.remote') : undefined}
-              />
-            </span>
-            <span data-podium-who className="max-w-full truncate font-semibold" title={r.nickname}>
-              {r.nickname}
-            </span>
-            <span data-podium-who className="text-muted-foreground text-[0.875em] tabular-nums">
-              {r.score}
-            </span>
-            <div
-              data-podium-block
-              className={cn(
-                'flex w-full items-start justify-center rounded-t-[0.5em] pt-[0.5em] text-[1.5em] font-bold text-white [text-shadow:none]',
-                BACKDROP_EDGE,
-                heights[i],
-                r.rank === 1 ? 'bg-podium-1' : r.rank === 2 ? 'bg-podium-2' : 'bg-podium-3',
-              )}
-            >
-              {r.rank}
-            </div>
-          </div>
-        ) : (
-          <div key={`empty-${i}`} className="w-[6em]" />
-        ),
-      )}
-    </div>
-  );
 }
 
 /**

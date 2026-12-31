@@ -10,6 +10,7 @@ import type { CSSProperties } from 'react';
 import { appConfig } from '../config';
 import { loadFont } from '../game/theme';
 import { mediaUrl } from './media-url';
+import { typographyVars } from './typography';
 
 /** The look as `/config.js` gives it: files by URL, the link colour on the dark page. */
 export interface ResolvedLook extends InterfaceLook {
@@ -43,6 +44,7 @@ export const instanceLook: ResolvedLook = appConfig.look ?? resolveLook(DEFAULT_
 export function lookVars(look: ResolvedLook, dark = false): CSSProperties {
   const font = loadFont(
     'file' in look.font && look.fontUrl ? { ...look.font, file: look.fontUrl } : look.font,
+    look.typography.sizeAdjust,
   );
   return {
     '--primary': look.primary,
@@ -54,6 +56,10 @@ export function lookVars(look: ResolvedLook, dark = false): CSSProperties {
     '--link-dark': look.linkDark,
     '--radius': `${LOOK_RADII[look.radius]}rem`,
     ...(font ? { '--font-sans': font } : {}),
+    ...typographyVars(look.typography),
+    // Around a sample (the document's body reads the tokens itself).
+    fontWeight: 'var(--font-weight-normal)',
+    lineHeight: 'var(--type-leading)',
   } as CSSProperties;
 }
 
@@ -74,8 +80,9 @@ const DOCUMENT_NAMES: Record<string, string> = {
  */
 export function applyLook(look: ResolvedLook = instanceLook): void {
   const root = document.documentElement.style;
+  const type = typographyVars(look.typography);
   for (const [name, value] of Object.entries(lookVars(look))) {
-    const target = DOCUMENT_NAMES[name];
+    const target = DOCUMENT_NAMES[name] ?? (name in type ? name : null);
     if (target) root.setProperty(target, String(value));
   }
 }

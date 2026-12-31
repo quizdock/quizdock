@@ -168,7 +168,7 @@ export function ThemeThumbnail({ theme, className }: { theme: ThemeValues; class
           className="h-full w-full"
         >
           <div className="flex h-full flex-col justify-between gap-[1em] p-[2em]">
-            <Markdown className="text-center text-[2.6em] leading-tight font-bold">
+            <Markdown className="text-center text-live-2xl leading-tight font-bold">
               {t('preview.prompt')}
             </Markdown>
             <OptionGrid options={sampleChoices()} disabled />

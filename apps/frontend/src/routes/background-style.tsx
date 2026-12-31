@@ -126,9 +126,11 @@ export function Range({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="min-w-0 flex-1"
+        className="accent-primary min-w-0 flex-1"
       />
-      <span className="w-12 text-right tabular-nums">{format(value)}</span>
+      <span className="min-w-12 shrink-0 text-right whitespace-nowrap tabular-nums">
+        {format(value)}
+      </span>
     </label>
   );
 }

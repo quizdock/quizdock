@@ -198,7 +198,7 @@ function PhoneTest({
           <p className="text-muted-foreground text-sm">{t('setup.phone.expired')}</p>
         ) : (
           <>
-            <QRCodeSVG value={test.url} size={160} marginSize={2} className="bg-white" />
+            <QRCodeSVG value={test.url} marginSize={2} className="size-40 bg-white" />
             <p className="text-muted-foreground text-xs">{t('setup.phone.scan')}</p>
           </>
         )

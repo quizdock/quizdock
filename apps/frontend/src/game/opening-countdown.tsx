@@ -40,13 +40,13 @@ export function OpeningCountdown({
             transition={{ duration: 0.9, ease: EASE_OUT }}
           />
         </svg>
-        <span className="text-[1.75em] leading-none font-bold tabular-nums">{remaining}</span>
+        <span className="figures text-live-lg leading-none">{remaining}</span>
       </div>
       <p
         role="timer"
         aria-live="off"
         aria-label={label}
-        className="text-center text-[1.1em] leading-snug font-semibold text-balance"
+        className="text-center text-[1em] leading-snug font-semibold text-balance"
       >
         {label}
         <span className="sr-only"> {remaining}</span>

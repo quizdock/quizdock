@@ -3,7 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import '../i18n';
 import { shown } from '../test/shown';
-import { PodiumBoard } from './room-components';
+import { PodiumBoard } from './standings';
 
 const rows = (count: number, from = 1000): LeaderboardRow[] =>
   Array.from({ length: count }, (_, i) => ({
@@ -13,18 +13,22 @@ const rows = (count: number, from = 1000): LeaderboardRow[] =>
   }));
 const room = (quizzesPlayed: number, count = 5) =>
   ({ quizzesPlayed, top: rows(count, 5000) }) as RoomStandingsPayload;
-const listed = () => within(screen.getByRole('list')).getAllByRole('listitem');
+const ranking = () => document.querySelector<HTMLElement>('.qd-leaderboard');
+const listed = () => within(ranking()!).getAllByRole('listitem');
 
 describe('the podium, and the standings beside it', () => {
-  it('after one quiz, its standings, once it has more than the podium’s three', () => {
+  it('after one quiz, its standings from the fourth on, their bars against the winner’s', () => {
     const { rerender } = render(<PodiumBoard podium={rows(3)} leaderboard={rows(5)} />);
     expect(
       screen.getByRole('heading', { name: shown('live:screen.overallRanking') }),
     ).toBeVisible();
-    expect(listed()).toHaveLength(5);
-    expect(listed()[0]).toHaveTextContent('1000');
+    expect(listed().map((li) => li.textContent)).toEqual([
+      expect.stringContaining('Player 4'),
+      expect.stringContaining('Player 5'),
+    ]);
+    expect(listed()[0].querySelector<HTMLElement>('[data-bar]')?.style.width).toBe('97%');
     rerender(<PodiumBoard podium={rows(3)} leaderboard={rows(3)} />);
-    expect(screen.queryByRole('list')).toBeNull();
+    expect(ranking()).toBeNull();
     expect(screen.getByText('Player 1')).toBeInTheDocument();
   });
 
@@ -39,6 +43,14 @@ describe('the podium, and the standings beside it', () => {
       expect.stringContaining('4980'),
     ]);
     rerender(<PodiumBoard podium={rows(3)} leaderboard={rows(5)} standings={room(1)} />);
-    expect(listed()[0]).toHaveTextContent('1000');
+    expect(listed()[0]).toHaveTextContent('Player 4');
+  });
+
+  it('the room’s own podium: its standings go on from the fourth', () => {
+    render(<PodiumBoard podium={rows(3, 5000)} standings={room(2)} />);
+    expect(listed().map((li) => li.textContent)).toEqual([
+      expect.stringContaining('Player 4'),
+      expect.stringContaining('Player 5'),
+    ]);
   });
 });

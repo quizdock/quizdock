@@ -30,7 +30,7 @@ export function ChoiceAnswers({ question, surface, struckIds, highlightIds }: An
   }
   if (surface === 'phone') return <OptionTiles options={choices} disabled />;
   return surface === 'screen' ? (
-    <div className="flex w-full shrink-0 flex-col items-center gap-[0.6em] text-[1.2em]">
+    <div className="flex w-full shrink-0 flex-col items-center gap-[0.6em] text-live-md">
       <OptionGrid {...marks} />
     </div>
   ) : (

@@ -11,6 +11,7 @@ import type { UpdateThemeDtoOverridesMarkers } from './updateThemeDtoOverridesMa
 import type { UpdateThemeDtoOverridesMotion } from './updateThemeDtoOverridesMotion';
 import type { UpdateThemeDtoOverridesSlots } from './updateThemeDtoOverridesSlots';
 import type { UpdateThemeDtoOverridesSounds } from './updateThemeDtoOverridesSounds';
+import type { UpdateThemeDtoOverridesTypography } from './updateThemeDtoOverridesTypography';
 
 export type UpdateThemeDtoOverrides = {
   background?: UpdateThemeDtoOverridesBackground;
@@ -18,6 +19,7 @@ export type UpdateThemeDtoOverrides = {
   /** @pattern ^#[0-9a-fA-F]{6}$ */
   accent?: string;
   font?: UpdateThemeDtoOverridesFont;
+  typography?: UpdateThemeDtoOverridesTypography;
   sounds?: UpdateThemeDtoOverridesSounds;
   motion?: UpdateThemeDtoOverridesMotion;
   markers?: UpdateThemeDtoOverridesMarkers;

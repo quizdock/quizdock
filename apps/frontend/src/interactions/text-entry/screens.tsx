@@ -60,7 +60,7 @@ function InputAnswers({ surface }: AnswersProps) {
     return <Input disabled placeholder={t('player.answerPlaceholder')} className="text-center" />;
   }
   return surface === 'screen' ? (
-    <p {...editable('answer')} className="text-[1.8em] font-semibold">
+    <p {...editable('answer')} className="text-live-lg font-semibold">
       {t('screen.answerOnPhone')}
     </p>
   ) : (
@@ -73,7 +73,7 @@ function ValueReveal({ reveal }: RevealProps) {
   const { t } = useTranslation('live');
   return (
     <div className="qd-reveal flex w-full flex-col items-center gap-[0.75em]">
-      <p className="text-[1.25em]">
+      <p className="text-live-md">
         {t('reveal.goodAnswer')} <strong>{formatOr(reveal.correct.map(String))}</strong>
       </p>
       {reveal.closest ? <ClosestList rows={reveal.closest} /> : null}

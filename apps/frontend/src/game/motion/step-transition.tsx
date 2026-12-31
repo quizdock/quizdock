@@ -89,7 +89,7 @@ export function StepEnter({
     if (parts.length === 0) return;
     void animate(
       parts,
-      level === 'fade' ? { opacity: [0, 1] } : { opacity: [0, 1], y: [motion.rise, 0] },
+      level === 'fade' ? { opacity: [0, 1] } : { opacity: [0, 1], y: [`${motion.rise}em`, '0em'] },
       {
         duration: motion.enter,
         delay: stagger(motion.stagger, { startDelay: motion.enterDelay }),

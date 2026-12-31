@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { backgroundStyleSchema } from './background';
-import { fontSchema, shippedPictureRef } from './theme';
+import { DEFAULT_FONT, fontSchema, shippedPictureRef } from './theme';
+import { DEFAULT_TYPOGRAPHY, typographySchema } from './typography';
 import {
   HEX_COLOR,
   type Rgb,
@@ -38,6 +39,7 @@ export const interfaceLookSchema = z
     /** Links and the mark of the current page. */
     accent: hex,
     font: fontSchema(mediaId),
+    typography: typographySchema.default(DEFAULT_TYPOGRAPHY),
     radius: z.enum(Object.keys(LOOK_RADII) as [LookRadius, ...LookRadius[]]),
     /** `auto`: each device follows its system, or what its person picked. */
     colorMode: z.enum(COLOR_MODES).default('auto'),
@@ -63,7 +65,8 @@ export type InterfaceLook = z.infer<typeof interfaceLookSchema>;
 export const DEFAULT_LOOK: InterfaceLook = {
   primary: '#2b62ef',
   accent: '#2b62ef',
-  font: { builtin: 'system' },
+  font: { builtin: DEFAULT_FONT },
+  typography: DEFAULT_TYPOGRAPHY,
   radius: 'standard',
   colorMode: 'auto',
   showcase: { mode: 'logo', size: 80, opacity: 0.06, picture: null },

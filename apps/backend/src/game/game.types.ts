@@ -527,6 +527,10 @@ export interface AnswerRecord {
   fiftied?: boolean;
   /** The points the 50:50 took from it (0 when it earned none). */
   fiftyLost?: number;
+  /** The right answers in a row it ended, and the bonus they earned; absent without one. */
+  streak?: { length: number; bonus: number };
+  /** The question's points, and what the time left of them, before the credit and the helps. */
+  sum?: { base: number; timed: number };
 }
 
 /** Résultat de notation d'une soumission (sortie de la fonction pure §5). */
@@ -538,6 +542,10 @@ export interface ScoreResult {
   /** The points the 50:50 took; absent without one. */
   fiftyLost?: number;
   newStreak: number;
+  /** The streak's part of the points; absent when it adds none. */
+  streakBonus?: number;
+  /** The question's points once the time is counted; absent when it earned none. */
+  timed?: number;
   /** Share of the credit earned, 0..1. */
   credit: number;
   /** Points settled later (numeric `closest`, at reveal). */

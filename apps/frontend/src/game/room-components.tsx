@@ -1,12 +1,8 @@
 import { LanguageLabel } from '@/components/language-label';
-import type {
-  LeaderboardRow,
-  RoomSelectionPayload,
-  RoomStandingsPayload,
-} from '@quiz-dock/contracts';
+import type { RoomSelectionPayload, RoomStandingsPayload } from '@quiz-dock/contracts';
 import { Link } from '@tanstack/react-router';
 import { BookmarkPlus, CircleCheck, Circle, ListChecks, ListPlus, Square } from 'lucide-react';
-import { type ReactNode, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TagFilter, tagsOf } from '@/components/tag-filter';
 import { Button } from '@/components/ui/button';
@@ -22,7 +18,7 @@ import { selectionsControllerFromRoom } from '../api/generated/selections/select
 import { apiErrorText } from '../api/http';
 import { type GameSocket, emitWithAckOrError } from './game-client';
 import { serverNow } from './clock';
-import { FittedStandings, LeaderboardList, Podium } from './live-components';
+import { LeaderboardList } from './standings';
 import { mediaUrl } from '@/lib/media-url';
 import { CheckboxField } from '@/components/ui/checkbox-field';
 
@@ -115,69 +111,6 @@ export function RoomStandingsPanel({
         max={max}
         track="room"
       />
-    </div>
-  );
-}
-
-/**
- * The end of a quiz, on the projection and the console: its podium, and beside it, or under it
- * where there is no room, the standings it closes: the room's (#89) once it has played more than
- * one quiz, else the quiz's when it has more than its three steps.
- */
-export function PodiumBoard({
-  podium,
-  leaderboard = [],
-  standings,
-  title,
-  className,
-}: {
-  podium: LeaderboardRow[];
-  /** The quiz's standings. */
-  leaderboard?: LeaderboardRow[];
-  standings?: RoomStandingsPayload | null;
-  /** Over the podium. */
-  title?: ReactNode;
-  className?: string;
-}) {
-  const { t } = useTranslation('live');
-  const list =
-    standings && standings.quizzesPlayed > 1
-      ? {
-          rows: standings.top,
-          track: 'room',
-          title: (
-            <>
-              {t('room.standingsTitle')}{' '}
-              <span className="font-normal">
-                · {t('room.afterQuizzes', { count: standings.quizzesPlayed })}
-              </span>
-            </>
-          ),
-        }
-      : leaderboard.length > 3
-        ? { rows: leaderboard, track: undefined, title: t('screen.overallRanking') }
-        : null;
-  return (
-    <div className={cn('@container flex min-h-0 w-full flex-1 flex-col', className)}>
-      <div
-        className={cn(
-          'flex min-h-0 flex-1 flex-col items-center gap-[1.5em]',
-          list
-            ? '@min-[38em]:flex-row @min-[38em]:items-stretch @min-[38em]:justify-center @min-[38em]:gap-[3em]'
-            : 'justify-center',
-        )}
-      >
-        <div className="flex shrink-0 flex-col items-center justify-center gap-[1.25em]">
-          {title}
-          <Podium rows={podium} />
-        </div>
-        {list ? (
-          <FittedStandings
-            {...list}
-            className="w-full max-w-[32em] flex-1 justify-center @min-[38em]:w-auto @min-[38em]:text-left"
-          />
-        ) : null}
-      </div>
     </div>
   );
 }

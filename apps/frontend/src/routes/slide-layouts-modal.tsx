@@ -223,7 +223,7 @@ function MediaBox({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        'bg-primary/20 text-primary flex items-center justify-center rounded-[2px]',
+        'bg-primary/20 text-primary flex items-center justify-center rounded-xs',
         className,
       )}
     >

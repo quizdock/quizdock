@@ -41,6 +41,7 @@ import {
   type StepBackgroundBundle,
   type ThemeBlock,
 } from './quiz-bundle.schema';
+import { splitTypography } from '../../themes/theme-typography';
 import { instanceLanguage } from '../../common/instance-language';
 import { mediaUrl } from '../../media/media.config';
 
@@ -468,7 +469,7 @@ export function toBundle(
     version: bundleVersionOf(items, options.theme),
     quiz: quizOut(quiz, pathFor),
     media: mediaOut(mediaMeta),
-    ...(options.theme ? { theme: options.theme } : {}),
+    ...splitTypography(options.theme),
     items,
   };
 }

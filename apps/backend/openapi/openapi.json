@@ -8387,6 +8387,7 @@
                             "builtin": {
                               "type": "string",
                               "enum": [
+                                "onest",
                                 "system",
                                 "atkinson",
                                 "lexend",
@@ -8428,6 +8429,42 @@
                           "additionalProperties": false
                         }
                       ]
+                    },
+                    "typography": {
+                      "type": "object",
+                      "properties": {
+                        "sizeAdjust": {
+                          "type": "integer",
+                          "minimum": 80,
+                          "maximum": 130
+                        },
+                        "leading": {
+                          "type": "integer",
+                          "minimum": 80,
+                          "maximum": 140
+                        },
+                        "tracking": {
+                          "type": "integer",
+                          "minimum": -5,
+                          "maximum": 10
+                        },
+                        "textWeight": {
+                          "type": "integer",
+                          "minimum": 300,
+                          "maximum": 600
+                        },
+                        "titleWeight": {
+                          "type": "integer",
+                          "minimum": 500,
+                          "maximum": 900
+                        },
+                        "figureWeight": {
+                          "type": "integer",
+                          "minimum": 500,
+                          "maximum": 900
+                        }
+                      },
+                      "additionalProperties": false
                     },
                     "sounds": {
                       "type": "object",
@@ -8876,6 +8913,7 @@
                           "builtin": {
                             "type": "string",
                             "enum": [
+                              "onest",
                               "system",
                               "atkinson",
                               "lexend",
@@ -8917,6 +8955,42 @@
                         "additionalProperties": false
                       }
                     ]
+                  },
+                  "typography": {
+                    "type": "object",
+                    "properties": {
+                      "sizeAdjust": {
+                        "type": "integer",
+                        "minimum": 80,
+                        "maximum": 130
+                      },
+                      "leading": {
+                        "type": "integer",
+                        "minimum": 80,
+                        "maximum": 140
+                      },
+                      "tracking": {
+                        "type": "integer",
+                        "minimum": -5,
+                        "maximum": 10
+                      },
+                      "textWeight": {
+                        "type": "integer",
+                        "minimum": 300,
+                        "maximum": 600
+                      },
+                      "titleWeight": {
+                        "type": "integer",
+                        "minimum": 500,
+                        "maximum": 900
+                      },
+                      "figureWeight": {
+                        "type": "integer",
+                        "minimum": 500,
+                        "maximum": 900
+                      }
+                    },
+                    "additionalProperties": false
                   },
                   "sounds": {
                     "type": "object",
@@ -9295,6 +9369,7 @@
                       "builtin": {
                         "type": "string",
                         "enum": [
+                          "onest",
                           "system",
                           "atkinson",
                           "lexend",
@@ -9336,6 +9411,42 @@
                     "additionalProperties": false
                   }
                 ]
+              },
+              "typography": {
+                "type": "object",
+                "properties": {
+                  "sizeAdjust": {
+                    "type": "integer",
+                    "minimum": 80,
+                    "maximum": 130
+                  },
+                  "leading": {
+                    "type": "integer",
+                    "minimum": 80,
+                    "maximum": 140
+                  },
+                  "tracking": {
+                    "type": "integer",
+                    "minimum": -5,
+                    "maximum": 10
+                  },
+                  "textWeight": {
+                    "type": "integer",
+                    "minimum": 300,
+                    "maximum": 600
+                  },
+                  "titleWeight": {
+                    "type": "integer",
+                    "minimum": 500,
+                    "maximum": 900
+                  },
+                  "figureWeight": {
+                    "type": "integer",
+                    "minimum": 500,
+                    "maximum": 900
+                  }
+                },
+                "additionalProperties": false
               },
               "sounds": {
                 "type": "object",
@@ -9702,6 +9813,7 @@
                       "builtin": {
                         "type": "string",
                         "enum": [
+                          "onest",
                           "system",
                           "atkinson",
                           "lexend",
@@ -9743,6 +9855,42 @@
                     "additionalProperties": false
                   }
                 ]
+              },
+              "typography": {
+                "type": "object",
+                "properties": {
+                  "sizeAdjust": {
+                    "type": "integer",
+                    "minimum": 80,
+                    "maximum": 130
+                  },
+                  "leading": {
+                    "type": "integer",
+                    "minimum": 80,
+                    "maximum": 140
+                  },
+                  "tracking": {
+                    "type": "integer",
+                    "minimum": -5,
+                    "maximum": 10
+                  },
+                  "textWeight": {
+                    "type": "integer",
+                    "minimum": 300,
+                    "maximum": 600
+                  },
+                  "titleWeight": {
+                    "type": "integer",
+                    "minimum": 500,
+                    "maximum": 900
+                  },
+                  "figureWeight": {
+                    "type": "integer",
+                    "minimum": 500,
+                    "maximum": 900
+                  }
+                },
+                "additionalProperties": false
               },
               "sounds": {
                 "type": "object",
@@ -9978,6 +10126,7 @@
                       "builtin": {
                         "type": "string",
                         "enum": [
+                          "onest",
                           "system",
                           "atkinson",
                           "lexend",
@@ -10019,6 +10168,42 @@
                     "additionalProperties": false
                   }
                 ]
+              },
+              "typography": {
+                "type": "object",
+                "properties": {
+                  "sizeAdjust": {
+                    "type": "integer",
+                    "minimum": 80,
+                    "maximum": 130
+                  },
+                  "leading": {
+                    "type": "integer",
+                    "minimum": 80,
+                    "maximum": 140
+                  },
+                  "tracking": {
+                    "type": "integer",
+                    "minimum": -5,
+                    "maximum": 10
+                  },
+                  "textWeight": {
+                    "type": "integer",
+                    "minimum": 300,
+                    "maximum": 600
+                  },
+                  "titleWeight": {
+                    "type": "integer",
+                    "minimum": 500,
+                    "maximum": 900
+                  },
+                  "figureWeight": {
+                    "type": "integer",
+                    "minimum": 500,
+                    "maximum": 900
+                  }
+                },
+                "additionalProperties": false
               },
               "sounds": {
                 "type": "object",

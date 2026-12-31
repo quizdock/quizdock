@@ -1,3 +1,4 @@
+import { typographyVars } from '@/lib/typography';
 import {
   type BackgroundStyle,
   type SlideBackground,
@@ -44,7 +45,7 @@ export function themeBackdrop(
 /** The font families of the shipped fonts (`public/fonts`, OFL). */
 const BUILTIN_FONTS: Record<
   Exclude<ThemeFont, 'system'>,
-  { family: string; faces: { file: string; weight: string; range?: 'ext' }[] }
+  { family: string; faces: { file: string; weight: string; range?: keyof typeof RANGES }[] }
 > = {
   atkinson: {
     family: 'Atkinson Hyperlegible',
@@ -53,6 +54,14 @@ const BUILTIN_FONTS: Record<
       { file: 'atkinson-400-ext', weight: '400', range: 'ext' },
       { file: 'atkinson-700', weight: '700' },
       { file: 'atkinson-700-ext', weight: '700', range: 'ext' },
+    ],
+  },
+  onest: {
+    family: 'Onest',
+    faces: [
+      { file: 'onest', weight: '100 900' },
+      { file: 'onest-ext', weight: '100 900', range: 'ext' },
+      { file: 'onest-cyrillic', weight: '100 900', range: 'cyrillic' },
     ],
   },
   lexend: variable('Lexend', 'lexend'),
@@ -83,6 +92,8 @@ const LATIN =
   'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD';
 const LATIN_EXT =
   'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF';
+const CYRILLIC = 'U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116';
+const RANGES = { latin: LATIN, ext: LATIN_EXT, cyrillic: CYRILLIC };
 const SYSTEM = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 
 const loaded = new Set<string>();
@@ -90,46 +101,62 @@ const loaded = new Set<string>();
 /**
  * Adds a font's faces to the document once — the browser fetches them when text uses
  * them — and gives its CSS family; undefined for the device's own. `file`: a URL.
+ * `sizeAdjust`: its glyphs' size in their line, in %; a family of its own for each, the
+ * look and a theme may set one font two ways on a page.
  */
-export function loadFont(font: ThemeValues['font'] | undefined): string | undefined {
-  const family = fontFamilyName(font);
+export function loadFont(
+  font: ThemeValues['font'] | undefined,
+  sizeAdjust = 100,
+): string | undefined {
+  const family = fontFamilyName(font, sizeAdjust);
   if (!font || !family) return undefined;
   if (!loaded.has(family) && typeof FontFace !== 'undefined') {
     loaded.add(family);
+    const common = {
+      display: 'swap' as const,
+      ...(sizeAdjust === 100 ? {} : { sizeAdjust: `${sizeAdjust}%` }),
+    };
     const faces =
       'builtin' in font
         ? BUILTIN_FONTS[font.builtin as Exclude<ThemeFont, 'system'>].faces.map(
             (f) =>
               new FontFace(family, `url(/fonts/${f.file}.woff2) format('woff2')`, {
+                ...common,
                 weight: f.weight,
-                unicodeRange: f.range === 'ext' ? LATIN_EXT : LATIN,
-                display: 'swap',
+                unicodeRange: RANGES[f.range ?? 'latin'],
               }),
           )
-        : [new FontFace(family, `url(${font.file}) format('woff2')`, { display: 'swap' })];
-    for (const face of faces) {
-      document.fonts.add(face);
-      void face.load().catch(() => undefined);
-    }
+        : [new FontFace(family, `url(${font.file}) format('woff2')`, common)];
+    // Fetched by the browser when a text needs one: never the Cyrillic for a page without.
+    for (const face of faces) document.fonts.add(face);
   }
-  return `'${family}', ${SYSTEM}`;
+  return cssFamily(family);
 }
 
-function fontFamilyName(font: ThemeValues['font'] | undefined): string | undefined {
-  return !font || ('builtin' in font && font.builtin === 'system')
-    ? undefined
-    : 'builtin' in font
+const cssFamily = (family: string) => `'${family}', ${SYSTEM}`;
+
+function fontFamilyName(
+  font: ThemeValues['font'] | undefined,
+  sizeAdjust: number,
+): string | undefined {
+  if (!font || ('builtin' in font && font.builtin === 'system')) return undefined;
+  const name =
+    'builtin' in font
       ? BUILTIN_FONTS[font.builtin as Exclude<ThemeFont, 'system'>].family
       : `qd-theme-${font.file.replace(/\W/g, '')}`;
+  return sizeAdjust === 100 ? name : `${name} ${sizeAdjust}`;
 }
 
 /** `loadFont` from a component: the faces added after render. */
-export function useFont(font: ThemeValues['font'] | undefined): string | undefined {
-  const family = fontFamilyName(font);
+export function useFont(
+  font: ThemeValues['font'] | undefined,
+  sizeAdjust = 100,
+): string | undefined {
+  const family = fontFamilyName(font, sizeAdjust);
   useEffect(() => {
-    loadFont(font);
-  }, [font, family]);
-  return family ? `'${family}', ${SYSTEM}` : undefined;
+    loadFont(font, sizeAdjust);
+  }, [font, sizeAdjust, family]);
+  return family && cssFamily(family);
 }
 
 /** The answers' colours in a theme, as tokens. */
@@ -148,8 +175,14 @@ function themeVars(theme: ThemeValues, fontFamily: string | undefined): CSSPrope
   vars['--primary'] = theme.accent;
   vars['--ring'] = theme.accent;
   vars['--primary-foreground'] = toHex(textOn(parseHex(theme.accent)));
-  if (fontFamily) vars.fontFamily = fontFamily;
-  return vars as CSSProperties;
+  Object.assign(vars, typographyVars(theme.typography));
+  return {
+    ...vars,
+    // The device's own is said too: the look around may have another.
+    fontFamily: fontFamily ?? SYSTEM,
+    fontWeight: 'var(--font-weight-normal)',
+    lineHeight: 'var(--type-leading)',
+  } as CSSProperties;
 }
 
 /**
@@ -163,7 +196,7 @@ export function LiveTheme({
   theme: ThemeValues | null | undefined;
   children: ReactNode;
 }) {
-  const fontFamily = useFont(theme?.font);
+  const fontFamily = useFont(theme?.font, theme?.typography?.sizeAdjust);
   if (!theme) return <>{children}</>;
   return (
     <LiveThemeContext.Provider value={theme}>

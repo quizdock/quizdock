@@ -19,7 +19,7 @@ export function PlayAlonePage() {
             coverMediaId={quiz.coverMediaId}
             className="aspect-video w-full rounded-md"
           />
-          <h1 className="text-[1.3em] font-bold">{quiz.title}</h1>
+          <h1 className="text-live-md font-bold">{quiz.title}</h1>
           <span className="text-muted-foreground text-sm">{soloFacts(t, quiz)}</span>
           {quiz.description ? <p className="text-sm">{quiz.description}</p> : null}
         </>

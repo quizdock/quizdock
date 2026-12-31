@@ -3,6 +3,7 @@ import { gradientSchema } from './background';
 import { MEDIA_FOCI } from './media-focus';
 import { OPTION_COLORS } from './question-content';
 import { HEX_COLOR } from './theme-color';
+import { DEFAULT_TYPOGRAPHY, type Typography, typographySchema } from './typography';
 import {
   bankIconUrl,
   isBankIcon,
@@ -44,6 +45,7 @@ export type SlotMarkers = (typeof SLOT_MARKERS)[number];
 
 /** Fonts shipped in the image (docs/themes.md); `system` is the device's own. */
 export const THEME_FONTS = [
+  'onest',
   'system',
   'atkinson',
   'lexend',
@@ -54,6 +56,8 @@ export const THEME_FONTS = [
   'comic-neue',
 ] as const;
 export type ThemeFont = (typeof THEME_FONTS)[number];
+/** QuizDock's own: the interface's, and the shipped themes' that name no other. */
+export const DEFAULT_FONT: ThemeFont = 'onest';
 
 /** Licences an imported font may carry (docs/themes.md). */
 export const FONT_LICENSES = ['OFL-1.1', 'CC0-1.0', 'CC-BY-4.0', 'CC-BY-SA-4.0'] as const;
@@ -142,6 +146,8 @@ export function themeOverridesSchema<R extends z.ZodType<string>>(ref: R) {
       slots: z.partialRecord(z.enum(OPTION_COLORS), slotSchema(ref)),
       accent: hex,
       font: fontSchema(ref),
+      /** Any of its settings: the others follow the parent. */
+      typography: typographySchema.partial(),
       sounds: z.partialRecord(z.enum(THEME_SOUNDS), ref),
       motion: motionSchema,
       markers: z.enum(SLOT_MARKERS),
@@ -165,6 +171,8 @@ export interface ThemeValues {
   slots: Record<ThemeSlotName, ThemeSlot>;
   accent: string;
   font: ThemeFontValue;
+  /** Absent from a game opened by an earlier release: the default. */
+  typography?: Typography;
   sounds: Partial<Record<ThemeSound, string>>;
   motion: ThemeMotion;
   /** What marks an answer besides its colour (never the colour alone). */
@@ -178,6 +186,7 @@ export function mergeTheme(parent: ThemeValues, overrides: ThemeOverrides): Them
     slots: { ...parent.slots, ...overrides.slots } as ThemeValues['slots'],
     accent: overrides.accent ?? parent.accent,
     font: overrides.font ?? parent.font,
+    typography: { ...DEFAULT_TYPOGRAPHY, ...parent.typography, ...overrides.typography },
     sounds: { ...parent.sounds, ...overrides.sounds },
     motion: overrides.motion ?? parent.motion,
     markers: overrides.markers ?? parent.markers,

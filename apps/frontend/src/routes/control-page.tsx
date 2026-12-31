@@ -9,10 +9,10 @@ import {
   RoomSelectionPanel,
   SaveAsSelectionButton,
   QuizPickButton,
-  PodiumBoard,
   RoomStandingsPanel,
   roomLabel,
 } from '../game/room-components';
+import { LeaderboardList, PodiumBoard } from '../game/standings';
 import {
   type GameMode,
   type GameStep,
@@ -94,13 +94,7 @@ import { useMediaQuery } from '@/lib/use-media-query';
 import { cn } from '@/lib/utils';
 import { getAuthMode } from '../auth/auth-context';
 import { Avatar } from '../game/avatar';
-import {
-  ConnectionLost,
-  AnswerExplanation,
-  LeaderboardList,
-  SlideView,
-  timeTone,
-} from '../game/live-components';
+import { ConnectionLost, AnswerExplanation, SlideView, timeTone } from '../game/live-components';
 import { type QuestionClock, useQuestionClock } from '../game/use-countdown';
 import { ChromiumNotice } from '@/components/chromium-notice';
 import { HintControls } from '../game/hint-controls';
@@ -306,7 +300,11 @@ function HostConsole({
           <span className="font-semibold">{t('control.screenElsewhere')}</span>
           <p className="text-muted-foreground text-sm">{t('control.screenElsewhereHint')}</p>
           <div className="self-center rounded-md border bg-white p-2">
-            <QRCodeSVG value={screenUrl} size={120} aria-label={t('control.screenElsewhere')} />
+            <QRCodeSVG
+              value={screenUrl}
+              className="size-30"
+              aria-label={t('control.screenElsewhere')}
+            />
           </div>
           <span className="font-mono text-xs break-all select-all">{screenUrl}</span>
           {/* Sent to the other computer as the invitation is: the link alone. */}
@@ -461,10 +459,7 @@ function HostConsole({
             {joinHostLabel(view)}
             <ExternalLink className="text-muted-foreground size-3.5" aria-hidden />
           </a>
-          <span
-            className="font-mono text-3xl font-bold tracking-[0.2em]"
-            aria-label={t('control.pinLabel')}
-          >
+          <span className="figures text-3xl tracking-[0.2em]" aria-label={t('control.pinLabel')}>
             {pin}
           </span>
           <Tooltip label={t('control.shareTooltip')}>
@@ -525,7 +520,7 @@ function HostConsole({
             aria-label={t('control.invite')}
             className="bg-muted hover:bg-accent flex items-center gap-2 rounded-full px-2.5 py-1 text-sm"
           >
-            <span className="font-mono font-semibold tracking-widest">{pin}</span>
+            <span className="figures tracking-widest">{pin}</span>
             {/* The PIN read, then what the click does: two parts, a rule between them. */}
             <span className="bg-muted-foreground/40 h-4 w-px" aria-hidden />
             <Share2 className="size-3.5" />
@@ -589,7 +584,7 @@ function HostConsole({
   const autoplay = (
     <Tooltip label={t('control.modeAutoTooltip')}>
       {/* The switch, its short name under it: clearer and narrower than a name beside it. */}
-      <label className="flex flex-col items-center gap-0.5 text-[0.7rem] leading-none font-medium">
+      <label className="flex flex-col items-center gap-0.5 text-xs leading-none font-medium">
         <Switch
           checked={view.mode === 'auto'}
           onCheckedChange={(auto) => setMode(auto ? 'auto' : 'manual')}
@@ -2130,7 +2125,7 @@ function ParticipantsList({
               <span className="flex min-w-0 items-center gap-1.5">
                 <Avatar
                   name={p.avatar || p.nickname}
-                  size={24}
+                  size="1.5rem"
                   ready={!!readiness?.lobby && !!waited.get(p.playerId)}
                   remote={p.presence === 'remote' ? t('control.remote') : undefined}
                 />
@@ -2330,7 +2325,7 @@ function PauseButton({
       {/* On a phone its icon alone, its name kept for screen readers. */}
       <span className="max-md:sr-only">{paused ? t('control.resume') : t('control.pause')}</span>
       {/* Its key, said while the bar has room (the bar is its container). */}
-      <kbd className="text-muted-foreground rounded border px-1 text-[0.65rem] font-normal max-md:hidden @max-[44rem]:hidden">
+      <kbd className="text-muted-foreground rounded border px-1 text-xs font-normal max-md:hidden @max-[44rem]:hidden">
         {t('control.spaceKey')}
       </kbd>
     </Button>

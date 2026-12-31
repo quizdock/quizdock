@@ -360,7 +360,7 @@ function SoundNotice({ onEnable, kind }: { onEnable: () => void; kind: 'video' |
   return (
     <div
       role="alert"
-      className="flex items-center gap-[0.5em] rounded-full bg-warning/15 px-[0.8em] py-[0.3em] text-[0.8em]"
+      className="flex items-center gap-[0.5em] rounded-full bg-warning/15 px-[0.8em] py-[0.3em] text-live-sm"
     >
       <VolumeX className="size-[1.1em] shrink-0" />
       <span>{kind === 'video' ? t('media.videoMuted') : t('media.soundBlocked')}</span>
@@ -375,7 +375,7 @@ function SoundNotice({ onEnable, kind }: { onEnable: () => void; kind: 'video' |
 function SlowNotice() {
   const { t } = useTranslation('live');
   return (
-    <p role="status" className="text-muted-foreground text-[0.8em]">
+    <p role="status" className="text-muted-foreground text-live-sm">
       {t('media.slow')}
     </p>
   );

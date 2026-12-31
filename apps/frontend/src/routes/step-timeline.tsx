@@ -213,7 +213,7 @@ export function StepTimeline({
         <div
           ref={channel.ref}
           className={cn(
-            'relative isolate grid grid-cols-[22px_1fr] gap-x-1 select-none',
+            'relative isolate grid grid-cols-[1.375rem_1fr] gap-x-1 select-none',
             fill && 'px-3',
           )}
         >
@@ -227,7 +227,7 @@ export function StepTimeline({
               <span
                 key={s}
                 className={cn(
-                  'text-muted-foreground absolute top-0 text-[10px] whitespace-nowrap',
+                  'text-muted-foreground absolute top-0 text-xs whitespace-nowrap',
                   i === 0 ? '' : i === ticks.length - 1 ? '-translate-x-full' : '-translate-x-1/2',
                 )}
                 style={{ left: pct(s) }}
@@ -283,14 +283,14 @@ export function StepTimeline({
           </Row>
           {/* The answers' opening and closing: plain lines across the rows, nothing written. */}
           <div
-            className="pointer-events-none absolute inset-y-0 right-0 left-[26px] z-20 mt-3.5"
+            className="pointer-events-none absolute inset-y-0 right-0 left-6.5 z-20 mt-3.5"
             aria-hidden
           >
             {model.milestones.map((s) => (
               <span
                 key={s}
                 data-milestone={s}
-                className="border-destructive/50 absolute inset-y-0 border-l-[1.5px] border-dashed"
+                className="border-destructive/50 absolute inset-y-0 border-l-2 border-dashed"
                 style={{ left: pct(s) }}
               />
             ))}
@@ -298,7 +298,7 @@ export function StepTimeline({
           {playhead ? (
             // The instant the preview shows: a line across the rows, its head on the ruler.
             <div
-              className="pointer-events-none absolute inset-y-0 right-0 left-[26px] z-30"
+              className="pointer-events-none absolute inset-y-0 right-0 left-6.5 z-30"
               aria-hidden
             >
               <span
@@ -306,7 +306,7 @@ export function StepTimeline({
                 className="bg-primary absolute inset-y-0 w-0.5 -translate-x-1/2 transition-[left]"
                 style={{ left: pct(playhead.atS) }}
               >
-                <span className="border-t-primary absolute -top-px left-1/2 -translate-x-1/2 border-x-[5px] border-t-[6px] border-x-transparent" />
+                <span className="border-t-primary absolute -top-px left-1/2 -translate-x-1/2 border-x-5 border-t-6 border-x-transparent" />
               </span>
             </div>
           ) : null}
@@ -560,7 +560,7 @@ function Row({
 }) {
   return (
     <div
-      className="col-span-2 grid grid-cols-[22px_1fr] items-center gap-x-1 rounded"
+      className="col-span-2 grid grid-cols-[1.375rem_1fr] items-center gap-x-1 rounded"
       style={{ background: mix(color, 9) }}
     >
       <Tooltip label={tip} className="justify-center">
@@ -568,7 +568,7 @@ function Row({
           tabIndex={0}
           role="img"
           aria-label={tip}
-          className="grid size-[22px] place-items-center [&_svg]:size-3.5"
+          className="grid size-5.5 place-items-center [&_svg]:size-3.5"
           style={{ color }}
         >
           {icon}
@@ -614,7 +614,7 @@ function Phase({ phase, pct }: { phase: TimelinePhase; pct: (s: number) => strin
       <span
         tabIndex={0}
         className={cn(
-          'flex size-full items-center overflow-hidden px-1 text-[11px] whitespace-nowrap',
+          'flex size-full items-center overflow-hidden px-1 text-xs whitespace-nowrap',
           phase.kind === 'stretch' && 'text-warning-text',
           (phase.kind === 'answer' || phase.kind === 'answerManual') && 'italic',
           phase.kind === 'tail' && 'border-l border-dashed',
@@ -691,7 +691,7 @@ function Element({
             : undefined
         }
         className={cn(
-          'relative flex size-full flex-col overflow-hidden rounded text-[11px]',
+          'relative flex size-full flex-col overflow-hidden rounded text-xs',
           soft ? 'text-foreground' : 'text-background',
           e.lowered && 'shadow-[0_-1px_3px_rgb(0_0_0/0.3)]',
           onSelect &&
@@ -882,7 +882,7 @@ function StepList({ model, edit }: { model: Model; edit: TimelineEditing }) {
                   {r.channels.map((c) => (
                     <span key={c} className="flex items-center gap-1 text-xs">
                       <span
-                        className="size-2 rounded-[2px]"
+                        className="size-2 rounded-xs"
                         style={{ background: CHANNEL[c] }}
                         aria-hidden
                       />

@@ -43,7 +43,7 @@ const inOrder = (ids: readonly unknown[], question: QuestionStartPayload): strin
 function OrderReveal({ question, reveal }: RevealProps) {
   const { t } = useTranslation('live');
   return (
-    <p className="text-[1.25em]">
+    <p className="text-live-md">
       {t('reveal.goodOrder')} <strong>{inOrder(reveal.correct, question)}</strong>
     </p>
   );

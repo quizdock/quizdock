@@ -20,8 +20,16 @@ export const MOTION = {
   count: 0.9,
   /** A count that changes, a mark that appears. */
   pop: 0.3,
-  /** How far below its place a step's element starts (px). */
-  rise: 16,
+  /** One operation of an answer's points counting (the time's share, a hint's, the streak's)… */
+  part: 0.36,
+  /** …and the rest before the next. */
+  rest: 0.14,
+  /** How long what a player has just earned is read before it is added to their score. */
+  beat: 0.6,
+  /** Between two steps of the final podium; the winner is waited for longer. */
+  podium: 1.4,
+  /** How far below its place a step's element starts, in the text's own size (em). */
+  rise: 0.75,
 };
 export type Motion = typeof MOTION;
 
@@ -39,6 +47,10 @@ export const MOTION_BY_STYLE: Record<MotionStyle, Motion> = {
     move: 0.5,
     count: 0.5,
     pop: 0.2,
+    part: 0.28,
+    rest: 0.1,
+    beat: 0.4,
+    podium: 0.9,
     rise: 0,
   },
   dynamic: {
@@ -49,7 +61,11 @@ export const MOTION_BY_STYLE: Record<MotionStyle, Motion> = {
     move: 0.55,
     count: 0.7,
     pop: 0.35,
-    rise: 24,
+    part: 0.3,
+    rest: 0.1,
+    beat: 0.5,
+    podium: 1.2,
+    rise: 1.1,
   },
   festive: {
     fade: 0.6,
@@ -59,7 +75,11 @@ export const MOTION_BY_STYLE: Record<MotionStyle, Motion> = {
     move: 0.8,
     count: 1.1,
     pop: 0.45,
-    rise: 32,
+    part: 0.42,
+    rest: 0.18,
+    beat: 0.7,
+    podium: 1.7,
+    rise: 1.5,
   },
 };
 
@@ -70,3 +90,32 @@ export function useMotion(): Motion {
 
 /** Fast out, soft landing: what comes in settles instead of stopping. */
 export const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+
+/**
+ * When each step of the final podium starts to rise, from the last to the first, and when
+ * it has all been seen: what would tell the winner (the standings beside it, a phone's own
+ * rank) waits for that.
+ */
+export function podiumTimes(motion: Motion, count: number): { steps: number[]; end: number } {
+  const steps: number[] = [];
+  let at = motion.enterDelay + 0.2;
+  for (let i = 0; i < count; i++) {
+    // The winner last, after a longer wait, unless there is nobody else to wait after.
+    if (i > 0) at += motion.podium * (i === count - 1 ? 1.5 : 1);
+    steps.push(at);
+  }
+  return { steps, end: count ? at + 0.9 : 0 };
+}
+
+/** When each row of a list comes in, one by one, faster and faster (s, from its start). */
+export function rowTimes(motion: Motion, count: number): number[] {
+  const times: number[] = [];
+  let at = 0;
+  let gap = motion.podium * 0.32;
+  for (let i = 0; i < count; i++) {
+    times.push(at);
+    at += gap;
+    gap = Math.max(0.06, gap * 0.75);
+  }
+  return times;
+}
