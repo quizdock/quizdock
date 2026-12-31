@@ -212,7 +212,13 @@ describe('scoreAnswer', () => {
     // 1000 instant points − 25 %, then the third right answer's +200 untouched.
     expect(
       scoreAnswer({ question: q, answer: good.id, tMs: 0, prevStreak: 2, hintPenaltyPct: 25 }),
-    ).toMatchObject({ correct: true, points: 750 + 200, newStreak: 3, streakBonus: 200 });
+    ).toMatchObject({
+      correct: true,
+      points: 750 + 200,
+      timed: 1000,
+      newStreak: 3,
+      streakBonus: 200,
+    });
     // A wrong answer after the hint stays at 0.
     expect(
       scoreAnswer({ question: q, answer: bad.id, tMs: 0, prevStreak: 2, hintPenaltyPct: 25 }),

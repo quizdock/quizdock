@@ -254,12 +254,12 @@ export function sumAt(
 
 /**
  * A number that goes through `stops`, one after the other: what an answer earned, less
- * what a hint took, plus its streak. `at`: when each starts (s). The last one at once
+ * what a hint took, plus its streak. `at`: when each starts, `lasts`: how long it
+ * counts (s). The last one at once
  * without motion.
  */
-export function useSum(stops: number[], at: number[]): number {
+export function useSum(stops: number[], at: number[], lasts: number): number {
   const level = useMotionLevel();
-  const motion = useMotion();
   const reduced = level !== 'full';
   const last = stops[stops.length - 1] ?? 0;
   const [shown, setShown] = useState(reduced ? last : (stops[0] ?? 0));
@@ -270,7 +270,7 @@ export function useSum(stops: number[], at: number[]): number {
     // One clock for the whole sum: each part counts within its own time.
     const times = stops.slice(1).map((_, i) => ({
       from: at[i] ?? 0,
-      lasts: motion.count * (i === 0 ? 1 : 0.6),
+      lasts,
     }));
     const end = Math.max(...times.map((time) => time.from + time.lasts));
     const run = animate(0, end, {

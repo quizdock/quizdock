@@ -1103,6 +1103,8 @@ export class GameEngine {
       const points = rec.hinted ? withHint(row.points, question.hint?.penaltyPct ?? 0) : row.points;
       rec.pointsAwarded = points;
       if (rec.hinted) rec.hintLost = row.points - points;
+      // Its rank alone counts, never the time.
+      if (row.points > 0) rec.sum = { base: question.basePoints, timed: question.basePoints };
       rec.isCorrect = row.exact;
       rec.credit = row.points / (question.basePoints || 1);
       rec.closestRank = row.rank;
@@ -2814,6 +2816,9 @@ export class GameEngine {
       receivedAt,
       ...(hinted ? { hinted: true, hintLost: score.hintLost ?? 0 } : {}),
       ...(fiftied ? { fiftied: true, fiftyLost: score.fiftyLost ?? 0 } : {}),
+      ...(score.timed !== undefined
+        ? { sum: { base: question.basePoints, timed: score.timed } }
+        : {}),
       ...(score.streakBonus
         ? { streak: { length: score.newStreak, bonus: score.streakBonus } }
         : {}),

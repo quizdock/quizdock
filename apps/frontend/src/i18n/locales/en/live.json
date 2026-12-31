@@ -462,6 +462,7 @@
     "partly": "Partly right",
     "points": "+{{points}} points",
     "streak": "Streak of {{length}}: +{{bonus}} points",
+    "speed": "Time: −{{lost}} points",
     "answersRevealed": "Answers revealed…",
     "rank": "Rank: #{{rank}}",
     "waitingQuestion": "Waiting for the question…",

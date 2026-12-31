@@ -4,7 +4,6 @@ import { cn } from '@/lib/utils';
 import {
   AnswerExplanation,
   AnswerRules,
-  Podium,
   QuestionClockBar,
   SlideClockBar,
   SlideView,
@@ -12,6 +11,7 @@ import {
 } from './live-components';
 import { LiveTheme, themeBackdrop } from './theme';
 import { RoomVariables } from './slide-variables';
+import { Podium } from './standings';
 import { Surface } from './surface';
 import { OpeningCountdown } from './opening-countdown';
 import { PhoneHint } from './phone-hint';

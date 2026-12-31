@@ -257,6 +257,7 @@ export function scoreAnswer(input: ScoreInput): ScoreResult {
     return {
       correct: false,
       points: Math.round(timed * credit),
+      timed: full,
       newStreak: prevStreak,
       credit,
       ...lost(credit),
@@ -267,6 +268,7 @@ export function scoreAnswer(input: ScoreInput): ScoreResult {
   return {
     correct: true,
     points: timed + bonus,
+    timed: full,
     newStreak,
     ...(bonus ? { streakBonus: bonus } : {}),
     credit,

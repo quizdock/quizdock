@@ -1,9 +1,4 @@
-import {
-  LobbyCountdown,
-  PodiumBoard,
-  RoomStandingsPanel,
-  roomLabel,
-} from '../game/room-components';
+import { LobbyCountdown, RoomStandingsPanel, roomLabel } from '../game/room-components';
 import { useAudienceLanguage } from '../i18n/interface-language';
 import { useWakeLock } from '@/lib/use-wake-lock';
 import { LiveMotion } from '../game/motion/level';
@@ -26,7 +21,6 @@ import {
   ConnectionLost,
   AnswerExplanation,
   AnswerRules,
-  StandingsBoard,
   QuestionClockBar,
   SlideClockBar,
   SlideView,
@@ -43,6 +37,7 @@ import { anchorOf, followed } from '../game/media/followed';
 import { SoundUnlockOverlay } from '../game/media/sound-unlock-overlay';
 import { useReportRoomAudio } from '../game/media/room-audio';
 import { BACKDROP_EDGE, Surface } from '../game/surface';
+import { StandingsBoard, PodiumBoard } from '../game/standings';
 import { answerPicture, revealOf } from '../game/media/media-frame';
 import { HintOverlay } from '../game/hint-overlay';
 import { HintMedia, useHintSounding } from '../game/hint-media';

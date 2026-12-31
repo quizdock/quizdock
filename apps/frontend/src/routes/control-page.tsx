@@ -9,10 +9,10 @@ import {
   RoomSelectionPanel,
   SaveAsSelectionButton,
   QuizPickButton,
-  PodiumBoard,
   RoomStandingsPanel,
   roomLabel,
 } from '../game/room-components';
+import { LeaderboardList, PodiumBoard } from '../game/standings';
 import {
   type GameMode,
   type GameStep,
@@ -94,13 +94,7 @@ import { useMediaQuery } from '@/lib/use-media-query';
 import { cn } from '@/lib/utils';
 import { getAuthMode } from '../auth/auth-context';
 import { Avatar } from '../game/avatar';
-import {
-  ConnectionLost,
-  AnswerExplanation,
-  LeaderboardList,
-  SlideView,
-  timeTone,
-} from '../game/live-components';
+import { ConnectionLost, AnswerExplanation, SlideView, timeTone } from '../game/live-components';
 import { type QuestionClock, useQuestionClock } from '../game/use-countdown';
 import { ChromiumNotice } from '@/components/chromium-notice';
 import { HintControls } from '../game/hint-controls';

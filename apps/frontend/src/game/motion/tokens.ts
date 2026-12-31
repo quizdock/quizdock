@@ -20,7 +20,11 @@ export const MOTION = {
   count: 0.9,
   /** A count that changes, a mark that appears. */
   pop: 0.3,
-  /** Between two parts of a sum: what an answer earned, what it lost, what its streak adds. */
+  /** One operation of an answer's points counting (the time's share, a hint's, the streak's)… */
+  part: 0.36,
+  /** …and the rest before the next. */
+  rest: 0.14,
+  /** How long what a player has just earned is read before it is added to their score. */
   beat: 0.6,
   /** Between two steps of the final podium; the winner is waited for longer. */
   podium: 1.4,
@@ -43,6 +47,8 @@ export const MOTION_BY_STYLE: Record<MotionStyle, Motion> = {
     move: 0.5,
     count: 0.5,
     pop: 0.2,
+    part: 0.28,
+    rest: 0.1,
     beat: 0.4,
     podium: 0.9,
     rise: 0,
@@ -55,6 +61,8 @@ export const MOTION_BY_STYLE: Record<MotionStyle, Motion> = {
     move: 0.55,
     count: 0.7,
     pop: 0.35,
+    part: 0.3,
+    rest: 0.1,
     beat: 0.5,
     podium: 1.2,
     rise: 24,
@@ -67,6 +75,8 @@ export const MOTION_BY_STYLE: Record<MotionStyle, Motion> = {
     move: 0.8,
     count: 1.1,
     pop: 0.45,
+    part: 0.42,
+    rest: 0.18,
     beat: 0.7,
     podium: 1.7,
     rise: 32,

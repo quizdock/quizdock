@@ -428,16 +428,11 @@ describe('ScreenPage: the branding hooks (lot 5)', () => {
   });
 
   it.each([
-    ['an upright', 'column', ['4', '5', '6', '7', '8']],
-    ['a landscape', 'row', ['4', '5', '6', '7', '8', '9', '10']],
+    [210, ['4', '5', '6', '7', '8']],
+    [400, ['4', '5', '6', '7', '8', '9', '10']],
   ])(
-    'the standings on %s screen keep the rows it has the height for, none cut',
-    async (_, direction, ranks) => {
-      // A board 400px high, its top three 200px, each row 40px: five rows under them,
-      // all seven beside them.
-      const style = document.createElement('style');
-      style.textContent = `.qd-standings { flex-direction: ${direction}; }`;
-      document.head.append(style);
+    'the standings, given %i px beside or under the top three, keep whole rows of 40',
+    async (room, ranks) => {
       vi.stubGlobal(
         'ResizeObserver',
         class {
@@ -446,13 +441,11 @@ describe('ScreenPage: the branding hooks (lot 5)', () => {
         },
       );
       const height = (el: HTMLElement) =>
-        el.classList.contains('qd-standings-top')
-          ? 200
-          : el.classList.contains('qd-leaderboard-row')
-            ? 40
-            : el.classList.contains('qd-leaderboard')
-              ? el.children.length * 40
-              : 0;
+        el.classList.contains('qd-leaderboard-row')
+          ? 40
+          : el.classList.contains('qd-leaderboard')
+            ? el.children.length * 40
+            : 0;
       const offset = vi
         .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
         .mockImplementation(function (this: HTMLElement) {
@@ -461,7 +454,7 @@ describe('ScreenPage: the branding hooks (lot 5)', () => {
       const client = vi
         .spyOn(HTMLElement.prototype, 'clientHeight', 'get')
         .mockImplementation(function (this: HTMLElement) {
-          return this.classList.contains('qd-standings') ? 400 : 0;
+          return this.classList.contains('qd-standings-list') ? room : 0;
         });
       hookState.value = view({
         state: GameState.Leaderboard,
@@ -484,7 +477,6 @@ describe('ScreenPage: the branding hooks (lot 5)', () => {
       ).toEqual(ranks);
       offset.mockRestore();
       client.mockRestore();
-      style.remove();
       vi.unstubAllGlobals();
     },
   );

@@ -1,12 +1,8 @@
 import { LanguageLabel } from '@/components/language-label';
-import type {
-  LeaderboardRow,
-  RoomSelectionPayload,
-  RoomStandingsPayload,
-} from '@quiz-dock/contracts';
+import type { RoomSelectionPayload, RoomStandingsPayload } from '@quiz-dock/contracts';
 import { Link } from '@tanstack/react-router';
 import { BookmarkPlus, CircleCheck, Circle, ListChecks, ListPlus, Square } from 'lucide-react';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TagFilter, tagsOf } from '@/components/tag-filter';
 import { Button } from '@/components/ui/button';
@@ -22,8 +18,7 @@ import { selectionsControllerFromRoom } from '../api/generated/selections/select
 import { apiErrorText } from '../api/http';
 import { type GameSocket, emitWithAckOrError } from './game-client';
 import { serverNow } from './clock';
-import { useAfterPodium } from './motion/primitives';
-import { FittedStandings, LeaderboardList, Podium } from './live-components';
+import { LeaderboardList } from './standings';
 import { mediaUrl } from '@/lib/media-url';
 import { CheckboxField } from '@/components/ui/checkbox-field';
 
@@ -116,87 +111,6 @@ export function RoomStandingsPanel({
         max={max}
         track="room"
       />
-    </div>
-  );
-}
-
-/**
- * The end of a quiz, on the projection and the console: its podium, and beside it, or under it
- * on an upright or a narrow one, the standings it closes: the room's (#89) once it has played more than
- * one quiz, else the quiz's from the fourth on.
- */
-export function PodiumBoard({
-  podium,
-  leaderboard = [],
-  standings,
-  title,
-  className,
-}: {
-  podium: LeaderboardRow[];
-  /** The quiz's standings. */
-  leaderboard?: LeaderboardRow[];
-  standings?: RoomStandingsPayload | null;
-  /** Over the podium. */
-  title?: ReactNode;
-  className?: string;
-}) {
-  const { t } = useTranslation('live');
-  // The standings name the winner: after the podium has.
-  const after = useRef<HTMLDivElement>(null);
-  useAfterPodium(after, Math.min(podium.length, 3), podium.map((r) => r.nickname).join('|'));
-  const ranking =
-    standings && standings.quizzesPlayed > 1
-      ? {
-          rows: standings.top,
-          track: 'room',
-          title: (
-            <>
-              {t('room.standingsTitle')}{' '}
-              <span className="font-normal">
-                · {t('room.afterQuizzes', { count: standings.quizzesPlayed })}
-              </span>
-            </>
-          ),
-        }
-      : leaderboard.length > 3
-        ? { rows: leaderboard, track: undefined, title: t('screen.overallRanking') }
-        : null;
-  // Those on the steps are not told twice, when the list is the ranking the steps are cut
-  // from: the room's, under a quiz's podium, is another one.
-  const onSteps = (row: LeaderboardRow) =>
-    podium.some((p) => p.nickname === row.nickname && p.rank === row.rank && p.score === row.score);
-  const same =
-    !!ranking &&
-    podium.every((p) => ranking.rows.some((row) => row.nickname === p.nickname && onSteps(row)));
-  const rows = ranking ? (same ? ranking.rows.filter((row) => !onSteps(row)) : ranking.rows) : [];
-  const list =
-    ranking && rows.length > 0 ? { ...ranking, rows, best: ranking.rows[0]?.score } : null;
-  return (
-    <div className={cn('@container flex min-h-0 w-full flex-1 flex-col', className)}>
-      <div
-        className={cn(
-          'flex min-h-0 flex-1 flex-col items-center gap-[1.5em]',
-          list
-            ? 'landscape:@min-[24em]:flex-row landscape:@min-[24em]:items-stretch landscape:@min-[24em]:justify-center landscape:@min-[24em]:gap-[3em]'
-            : 'justify-center',
-        )}
-      >
-        <div className="flex shrink-0 flex-col items-center justify-center gap-[1.25em]">
-          {title}
-          <Podium rows={podium} />
-        </div>
-        {list ? (
-          <div
-            ref={after}
-            className="w-full max-w-[32em] flex-1  landscape:@min-[24em]:w-auto  flex min-h-0 flex-col"
-          >
-            <FittedStandings
-              {...list}
-              className="flex-1 justify-center landscape:@min-[24em]:text-left"
-            />
-          </div>
-        ) : null}
-      </div>
     </div>
   );
 }

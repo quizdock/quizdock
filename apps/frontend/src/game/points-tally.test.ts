@@ -31,6 +31,22 @@ describe('tallyOf', () => {
     expect(tally.at).toEqual([...tally.at].sort((a, b) => a - b));
   });
 
+  it('every operation, in the order the server makes them', () => {
+    // 2000 points, 1600 with the time, three quarters of them right, a hint of 25 %.
+    const tally = tallyOf(
+      result({
+        correct: false,
+        points: 900,
+        credit: 0.75,
+        sum: { base: 2000, timed: 1600 },
+        hint: { penaltyPct: 25, lost: 300 },
+      }),
+      MOTION,
+    );
+    expect(tally.parts.map((part) => part.kind)).toEqual(['double', 'time', 'credit', 'hint']);
+    expect(tally.stops).toEqual([0, 1000, 2000, 1600, 1200, 900]);
+  });
+
   it('a help that took nothing is no part of the sum', () => {
     const tally = tallyOf(result({ points: 0, hint: { penaltyPct: 25, lost: 0 } }), MOTION);
     expect(tally.stops).toEqual([0, 0]);

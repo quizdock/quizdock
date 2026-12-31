@@ -532,6 +532,8 @@ export interface PersonalResult {
   fifty?: { penaltyPct: number; lost: number };
   /** Right answers in a row, this one included, and the points they add; absent without a bonus. */
   streak?: { length: number; bonus: number };
+  /** Where the points come from: the question's own, then what the time left of them. */
+  sum?: { base: number; timed: number };
 }
 
 /** One row of the proximity ranking of a `closest` numeric question. */
