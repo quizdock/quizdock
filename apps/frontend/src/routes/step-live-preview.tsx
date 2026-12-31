@@ -8,6 +8,7 @@ import { Segmented } from '@/components/ui/segmented';
 import { Tooltip } from '@/components/ui/tooltip';
 import { type MediaResolver, useMediaUrl } from '@/lib/media-url';
 import { useQuizTheme } from '@/lib/quiz-theme';
+import { useMediaQuery } from '@/lib/use-media-query';
 import { useSessionState } from '@/lib/use-session-state';
 import { cn } from '@/lib/utils';
 import { type EditTarget, editTargetAt } from '../game/editable';
@@ -84,10 +85,12 @@ export function StepLivePreview({
       if (el.getAttribute('data-edit') === writing) el.setAttribute('data-edit-selected', '');
     }
   });
-  // Open and pinned at first. Pinned, it stays at the top while the form scrolls, from one step to the next.
+  // Open and pinned at first, but on a phone: pinned there, it leaves the form no room. Pinned,
+  // it stays at the top while the form scrolls, from one step to the next.
+  const roomToPin = useMediaQuery('(min-width: 48rem)');
   const [pinned, setPinned] = useSessionState(
     'editor:preview-pinned',
-    true,
+    roomToPin,
     (v): v is boolean => typeof v === 'boolean',
   );
   // Open at first; opened or folded, it stays so from one step to the next (this tab).
