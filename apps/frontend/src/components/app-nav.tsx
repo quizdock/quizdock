@@ -102,7 +102,7 @@ function NavLinks({ stacked = false, onNavigate }: { stacked?: boolean; onNaviga
   // The current page, marked in the instance's accent (lib/look.ts).
   const current = stacked
     ? 'text-link font-medium'
-    : 'text-link font-medium underline decoration-2 underline-offset-[6px]';
+    : 'text-link font-medium underline decoration-2 underline-offset-6';
   // Quizzes holds the quizzes, the selections, the templates and the themes (its tabs).
   const inQuizzes = /^\/(quizzes|selections|templates|community|themes)(\/|$)/.test(pathname);
   return (

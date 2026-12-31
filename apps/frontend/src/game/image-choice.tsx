@@ -201,14 +201,14 @@ export function ImageChoiceGrid({
             )}
           >
             {counts ? (
-              <span className="rounded-full bg-black/75 px-[0.6em] py-[0.1em] text-[1.3em] font-bold text-white tabular-nums">
+              <span className="rounded-full bg-black/75 px-[0.6em] py-[0.1em] text-live-md font-bold text-white tabular-nums">
                 {counts[o.id] ?? 0}
               </span>
             ) : null}
             {state === 'correct' ? (
               <span
                 aria-hidden
-                className="bg-success inline-flex size-[1.6em] items-center justify-center rounded-full text-[1.1em] text-white"
+                className="bg-success inline-flex size-[1.6em] items-center justify-center rounded-full text-[1em] text-white"
               >
                 ✓
               </span>

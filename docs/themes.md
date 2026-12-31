@@ -17,7 +17,8 @@ remaining work: [`SPECIFICATIONS-THEMING.md`](../specifications/SPECIFICATIONS-T
 | `slots` | the eight answer slots, keyed by today's colour names (`green`, `red`… `teal`): a `color` and an `icon` — a media of the theme (an SVG), an icon of the bank (`bank:<group>/<name>`), or `null` for the shipped glyph. |
 | `markers` | what marks an answer besides its colour: `icons`, `letters` (A–H) or `numbers` (1–8), by the answer's place in its question. Never the colour alone. |
 | `accent` | the live screens' `--primary`: the standings' bars, the "ready" and "you" marks. |
-| `font` | a shipped font (`system`, `atkinson`, `lexend`, `nunito`, `fredoka`, `inter`, `bitter`, `comic-neue` — OFL, `public/fonts`) or an imported woff2 with its licence. |
+| `font` | a shipped font (`onest`, QuizDock's own; `system`, the device's; `atkinson`, `lexend`, `nunito`, `fredoka`, `inter`, `bitter`, `comic-neue` — OFL, `public/fonts`) or an imported woff2 with its licence. |
+| `typography` | how the font is set: its size in its line, its lines, its letters, its weights ([`look.md`](look.md#typography)). A theme stores the settings it changes, the others follow its parent. |
 | `sounds` | the lobby’s effects (`ding`, `tick`, `countdown`, `gong`). A sample the host picked for the lobby wins, then the theme's, then the synthesised effect. |
 | `motion` | a `style` (`standard`, `sober`, `dynamic`, `festive`) setting the live motion tokens, and a `revealEffect` (`confetti`). The lobby's *Animated transitions* switch and the device's reduced motion win. |
 

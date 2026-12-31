@@ -7,7 +7,7 @@
  */
 
 export type ThemeDtoOverridesFont = {
-  builtin: 'system' | 'atkinson' | 'lexend' | 'nunito' | 'fredoka' | 'inter' | 'bitter' | 'comic-neue';
+  builtin: 'onest' | 'system' | 'atkinson' | 'lexend' | 'nunito' | 'fredoka' | 'inter' | 'bitter' | 'comic-neue';
 } | {
   /**
      * @minLength 26

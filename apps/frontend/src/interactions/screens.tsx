@@ -173,7 +173,7 @@ function SaidReveal({
   return (
     <div className="flex w-full flex-col items-center gap-[0.5em]">
       {said !== null ? (
-        <p className="text-muted-foreground text-[0.95em]">
+        <p className="text-muted-foreground text-[1em]">
           {t('reveal.yourAnswer')} <strong>{said}</strong>
         </p>
       ) : null}

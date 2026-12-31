@@ -76,7 +76,7 @@ function Tile({
       )}
     >
       {as ? (
-        <span aria-hidden className="shrink-0 text-[1.25em] leading-none">
+        <span aria-hidden className="shrink-0 text-live-md leading-none">
           <ShapeIcon shape={as.shape} slot={as.color} index={index} />
         </span>
       ) : null}
@@ -103,7 +103,7 @@ function Rows({ className, children }: { className?: string; children: ReactNode
 /** Longer texts take a smaller size, so that a row keeps its height. */
 const LONG = 18;
 const sizeOf = (choices: readonly LiveChoice[]) =>
-  choices.some((c) => c.text.length > LONG) ? 'text-[0.95em]' : 'text-[1.05em]';
+  choices.some((c) => c.text.length > LONG) ? 'text-live-sm' : 'text-[1em]';
 
 /** The two lists while the question runs: nothing says which go together. */
 export function MatchLists({
@@ -118,7 +118,7 @@ export function MatchLists({
     <Rows
       className={cn(
         size === 'phone' ? 'gap-x-[0.6em]' : 'max-w-[60em] gap-x-[3em]',
-        size === 'phone' ? 'text-[0.95em]' : sizeOf(interaction.choices),
+        size === 'phone' ? 'text-[1em]' : sizeOf(interaction.choices),
       )}
     >
       {lefts.map((left, i) => (
@@ -194,10 +194,7 @@ export function MatchPicker({
 
   return (
     <Rows // The room a held tile's ring takes, which the answer zone would clip.
-      className={cn(
-        'gap-x-[0.6em] p-[0.3em]',
-        many ? 'gap-y-[0.35em] text-[0.85em]' : 'text-[0.95em]',
-      )}
+      className={cn('gap-x-[0.6em] p-[0.3em]', many ? 'gap-y-[0.35em] text-live-sm' : 'text-[1em]')}
     >
       {lefts.map((left, i) => {
         const right = rights[i];
@@ -325,7 +322,7 @@ export function MatchResult({
           >
             <span
               aria-hidden
-              className={cn('shrink-0 text-[1.25em] leading-none', COLOR_TEXT[left.color ?? ''])}
+              className={cn('shrink-0 text-live-md leading-none', COLOR_TEXT[left.color ?? ''])}
             >
               <ShapeIcon shape={left.shape} slot={left.color} index={i} />
             </span>
@@ -340,7 +337,7 @@ export function MatchResult({
                 </Markdown>
               </span>
               {yours && !found ? (
-                <p className="text-destructive text-[0.85em]">
+                <p className="text-destructive text-live-sm">
                   {given ? (
                     <>
                       {t('reveal.yourAnswer')}{' '}

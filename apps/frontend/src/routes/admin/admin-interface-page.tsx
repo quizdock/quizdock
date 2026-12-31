@@ -3,6 +3,7 @@ import {
   type ColorMode,
   DARK_PAGE,
   DEFAULT_LOOK,
+  DEFAULT_TYPOGRAPHY,
   type InterfaceLook,
   LOOK_RADII,
   type LookRadius,
@@ -175,6 +176,11 @@ function LookEditor({ saved }: { saved: InterfaceLook }) {
 
           <FontSection
             font={look.font}
+            typography={look.typography}
+            base={DEFAULT_TYPOGRAPHY}
+            onTypography={(change) =>
+              set('typography', change ? { ...look.typography, ...change } : DEFAULT_TYPOGRAPHY)
+            }
             rememberAs="look-font"
             onChange={(font) => set('font', font as InterfaceLook['font'])}
             onUpload={(file, license) =>

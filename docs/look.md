@@ -14,7 +14,8 @@ as an administrator sets it. A quiz on the live screens wears its own theme
 |---|---|
 | `primary` | `--primary` and `--ring`: buttons, the selected filters, the focus ring. Its text is always white, in light and dark mode alike. |
 | `accent` | `--link`: links and the mark of the current page in the header. On the dark page it is lightened, same hue, until it reaches 7:1 (`linkOnDark`). |
-| `font` | a shipped font or an imported woff2, as a theme's (`--font-sans`). |
+| `font` | a shipped font or an imported woff2, as a theme's (`--font-sans`): *Onest* by default. |
+| `typography` | how it is set, as a theme's ([Typography](#typography)). |
 | `radius` | `square`, `standard` or `rounded` (`LOOK_RADII`, the `--radius` token). |
 | `colorMode` | `auto` (each device chooses), `light` or `dark` (the instance forces it). |
 | `showcase` | the background of the showcase pages — home, join, sign-in, error, not found; working pages stay plain: `none`, `logo` (a watermark, with its `size` in % of the short side and its `opacity`) or `picture` (a media laid by a background style, as a step's). |
@@ -23,6 +24,25 @@ The logo watermark is the logo's shape in the text's colour: QuizDock's mark
 (`assets/default-mark.svg`, the logo without its square, drawn by luminance) while the
 instance shows QuizDock's logo — bundled, or the same file in `branding/` —; an instance's
 own logo by its outline, so a transparent one draws best.
+
+## Typography
+
+`Typography` (`packages/contracts/src/typography.ts`), one model and one panel
+(`FontSection`) for the look and for a quiz theme. Every setting is relative:
+
+| Setting | What it sets | Range |
+|---|---|---|
+| `sizeAdjust` | the glyphs' size in their line (`size-adjust` of the font's faces); nothing on the device's own font, which has no file | 80 to 130 % |
+| `leading` | the height of every line, a share of what each text has by itself | 80 to 140 % |
+| `tracking` | the space between letters, in hundredths of the text's size | −5 to 10 |
+| `textWeight`, `titleWeight` | the text's and the titles' weights; those between follow both | 300 to 600, 500 to 900 |
+| `figureWeight` | what is read from afar: a PIN, a score, a rank, the time left (`figures`, index.css) | 500 to 900 |
+
+`typographyVars` (`apps/frontend/src/lib/typography.ts`) turns them into the tokens Tailwind's
+own classes read (`--font-weight-*`, `--leading-*`, `--text-*--line-height`): a component
+keeps writing `font-semibold` or `text-sm`. A live screen's texts take the seven sizes
+`text-live-*` (index.css), each a share of the text around it. No size is written in pixels
+(`sizes.test.ts`).
 
 ## Where it lives
 

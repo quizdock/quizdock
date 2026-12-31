@@ -31,7 +31,7 @@ export function NavigationProgress() {
     <div
       role="progressbar"
       aria-label={t('loading')}
-      className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-[3px]"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-0.75"
     >
       <span
         className={cn(

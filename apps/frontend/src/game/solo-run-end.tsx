@@ -47,7 +47,7 @@ export function SoloRunEnd({
         </span>
         {t('player.solo.progress', { n: at + 1, total })}
       </p>
-      <h2 className="text-[1.3em] font-bold">
+      <h2 className="text-live-md font-bold">
         {next ? run.quizzes[at].title : t('player.solo.selectionDone')}
       </h2>
       {next ? null : <p className="text-muted-foreground text-sm">{run.name}</p>}

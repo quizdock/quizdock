@@ -26,7 +26,7 @@ export function CorrectToggle({
       onClick={() => onChange(single ? true : !checked)}
       className={cn(
         'inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors',
-        'focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px]',
+        'focus-visible:ring-ring/50 outline-none focus-visible:ring-3',
         checked
           ? 'border-success bg-success/15 text-foreground font-semibold'
           : 'border-input text-muted-foreground hover:text-foreground',

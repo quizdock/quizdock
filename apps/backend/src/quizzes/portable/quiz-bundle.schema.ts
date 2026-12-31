@@ -17,7 +17,9 @@ import {
   THEME_NAME_MAX,
   backgroundStyleSchema,
   capabilitiesOf,
+  THEME_FONTS,
   themeOverridesSchema,
+  typographySchema,
 } from '@quiz-dock/contracts';
 import { z } from 'zod';
 import { gradientSchema } from '../../common/background.schema';
@@ -217,12 +219,23 @@ export const themeBlockSchema = z.union([
         .nullable()
         .optional(),
       parent: z.string().min(1).max(40),
-      overrides: themeOverridesSchema(mediaPathSchema),
+      // Its typography travels beside the theme (`themeTypography`): a release that does
+      // not know it refuses an unknown key in here, and ignores it there.
+      overrides: themeOverridesSchema(mediaPathSchema).omit({ typography: true }),
       accessibility: z.unknown().optional(),
     })
     .strict(),
 ]);
 export type ThemeBlock = z.infer<typeof themeBlockSchema>;
+
+/**
+ * What a theme sets of its text, beside its block: the settings of its font, and the font
+ * itself when an earlier release would not know its name.
+ */
+export const themeTypographySchema = typographySchema
+  .partial()
+  .extend({ font: z.enum(THEME_FONTS).optional() });
+export type ThemeTypography = z.infer<typeof themeTypographySchema>;
 
 /** An interaction's own fields, by name; the question's type says which it takes. */
 export const fieldValuesBundleSchema = z.record(z.string(), z.union([z.string(), z.number()]));
@@ -353,6 +366,7 @@ export const quizBundleSchema = z.object({
   media: z.record(mediaPathSchema, bundleMediaMetaSchema).optional(),
   /** Version 8; absent: the importing instance's default theme. */
   theme: themeBlockSchema.optional(),
+  themeTypography: themeTypographySchema.optional(),
   items: z.array(z.discriminatedUnion('kind', [questionBundleSchema, slideBundleSchema])).max(500),
 });
 

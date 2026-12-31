@@ -1,5 +1,5 @@
 import { useAutosave } from '@/lib/use-autosave';
-import type { QuizLicense } from '@quiz-dock/contracts';
+import { DEFAULT_TYPOGRAPHY, type QuizLicense } from '@quiz-dock/contracts';
 import { CopyPlus } from 'lucide-react';
 import { ActionButton } from '@/components/list-actions';
 import { MoreMenu } from '@/components/more-menu';
@@ -498,6 +498,13 @@ function Editor({ theme }: { theme: ThemeDto }) {
 
           <FontSection
             font={merged.font}
+            typography={merged.typography ?? DEFAULT_TYPOGRAPHY}
+            base={parentValues.typography ?? DEFAULT_TYPOGRAPHY}
+            onTypography={(change) =>
+              change
+                ? set('typography', { ...overrides.typography, ...change })
+                : reset('typography')
+            }
             origin={origin('font')}
             onChange={(f) => set('font', f)}
             onUpload={(file, license) =>
@@ -598,7 +605,7 @@ function Editor({ theme }: { theme: ThemeDto }) {
                     aria-hidden
                     className={
                       c.passed
-                        ? 'bg-main-action mt-0.5 grid size-4 shrink-0 place-items-center rounded-full text-[0.6rem] text-white'
+                        ? 'bg-main-action mt-0.5 grid size-4 shrink-0 place-items-center rounded-full text-xs text-white'
                         : 'mt-0.5 size-4 shrink-0 rounded-full border'
                     }
                   >

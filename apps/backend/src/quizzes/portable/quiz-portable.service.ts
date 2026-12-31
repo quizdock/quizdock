@@ -1,3 +1,4 @@
+import { joinTypography } from '../../themes/theme-typography';
 import {
   BadRequestException,
   ConflictException,
@@ -282,7 +283,12 @@ export class QuizPortableService {
     }
 
     // Its theme (version 8): reused, copied, or given up for its parent, said.
-    const theme = (await this.themes?.importBlock(ownerId, bundle.theme, files, bundle.media)) ?? {
+    const theme = (await this.themes?.importBlock(
+      ownerId,
+      joinTypography(bundle.theme, bundle.themeTypography),
+      files,
+      bundle.media,
+    )) ?? {
       ref: null,
       warnings: [],
     };

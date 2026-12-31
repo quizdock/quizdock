@@ -57,6 +57,7 @@
     "teal": "Teal"
   },
   "font": {
+    "onest": "Onest",
     "system": "Device font",
     "atkinson": "Atkinson Hyperlegible",
     "lexend": "Lexend",
@@ -184,6 +185,15 @@
     "fontLicense": "Licence of the font",
     "fontUpload": "Import a font (.woff2)…",
     "fontHint": "An imported font says its licence: OFL 1.1, CC0, CC BY or CC BY-SA.",
+    "typography": {
+      "sizeAdjust": "Size (size-adjust)",
+      "leading": "Line height",
+      "tracking": "Letter spacing",
+      "textWeight": "Text weight",
+      "titleWeight": "Title weight",
+      "figureWeight": "Figure weight",
+      "reset": "Back to the usual settings"
+    },
     "sounds": "Effects",
     "builtinSounds": "Built-in",
     "ownSounds_one": "{{count}} of the theme",

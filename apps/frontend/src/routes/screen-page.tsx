@@ -55,7 +55,7 @@ import { Answers, RoomReveal } from '../interactions/screens';
  * for the next one, the podium or the end: those are drawn on the quiz theme's.
  */
 /** Every ranking on the projection, a podium or the standings, is drawn at one size. */
-const RANKING = 'max-w-[64em] text-[1.25em]';
+const RANKING = 'max-w-[64em] text-live-md';
 
 const QUESTION_STATES = new Set<string>(['QUESTION_SHOW', 'ANSWERING', 'REVEAL', 'LEADERBOARD']);
 
@@ -137,11 +137,9 @@ export function ScreenView({
             'bg-background/95 fixed bottom-[0.5em] left-[0.5em] z-50 flex max-w-[12em] flex-col gap-[0.2em] rounded-[0.3em] border p-[0.5em] shadow-md',
           )}
         >
-          <span className="text-muted-foreground text-[0.6em]">{t('screen.pairingCode')}</span>
-          <span className="font-mono text-[1.1em] font-bold tracking-[0.3em]">
-            {session.pairingCode}
-          </span>
-          <span className="text-muted-foreground text-[0.6em]">{t('screen.pairingHint')}</span>
+          <span className="text-muted-foreground text-live-xs">{t('screen.pairingCode')}</span>
+          <span className="figures text-[1em] tracking-[0.3em]">{session.pairingCode}</span>
+          <span className="text-muted-foreground text-live-xs">{t('screen.pairingHint')}</span>
         </div>
       ) : null}
     </>
@@ -272,7 +270,7 @@ export function ScreenSurface({
     <div className="flex min-w-0 flex-col text-left leading-tight">
       <span className="truncate font-semibold">{step}</span>
       {/* The room is the page's title: the heading a screen reader lands on. */}
-      <div className="text-muted-foreground truncate text-[0.7em]">
+      <div className="text-muted-foreground truncate text-live-xs">
         <h1 className="inline">{roomLabel(t, view.roomName, view.hostName)}</h1>
         {withQuiz && view.quizTitle ? ` · ${view.quizTitle}` : null}
       </div>
@@ -284,7 +282,7 @@ export function ScreenSurface({
    */
   const bandTitle = (title: React.ReactNode, label?: React.ReactNode, muted?: boolean) => (
     <div className="flex min-w-0 flex-col leading-tight">
-      {label ? <span className="text-muted-foreground truncate text-[0.7em]">{label}</span> : null}
+      {label ? <span className="text-muted-foreground truncate text-live-xs">{label}</span> : null}
       <span className={cn('truncate font-semibold', muted && 'text-muted-foreground font-normal')}>
         {title}
       </span>
@@ -294,12 +292,10 @@ export function ScreenSurface({
   const joinChip = view.joinLocked ? null : (
     <div className="qd-join flex min-w-0 items-center justify-end gap-[0.6em]">
       <div className="min-w-0 text-right leading-tight">
-        <span className="text-muted-foreground block truncate text-[0.7em]">
+        <span className="text-muted-foreground block truncate text-live-xs">
           {t('screen.joinAt')} {joinHost}
         </span>
-        <span className="qd-join-pin font-mono text-[1.3em] font-bold tracking-[0.15em]">
-          {pin}
-        </span>
+        <span className="qd-join-pin figures text-live-md tracking-[0.15em]">{pin}</span>
       </div>
       <div className="qd-join-qr rounded-[0.2em] bg-white p-[0.15em] shadow">
         <QRCodeSVG value={joinUrl} className="size-[2.4em]" aria-label={t('screen.qrLabel')} />
@@ -327,7 +323,7 @@ export function ScreenSurface({
               'grid-cols-[fit-content(35%)_minmax(0,1fr)_auto] gap-[1em] lg:grid-cols-[1fr_minmax(0,1.5fr)_1fr]',
         side === 'top' ? 'border-b' : 'border-t',
         // On a narrow screen the top band is secondary: smaller, the stage keeps the room.
-        side === 'top' && !boxed && 'max-lg:text-[0.8em]',
+        side === 'top' && !boxed && 'max-lg:text-live-sm',
         tone === 'warning'
           ? 'bg-warning/25'
           : 'bg-background/85 on-backdrop:bg-card backdrop-blur [text-shadow:none]',
@@ -355,9 +351,7 @@ export function ScreenSurface({
   );
   const bigStatus = (text: React.ReactNode, small?: React.ReactNode, warn?: boolean) => (
     <span>
-      <span className={cn('text-[1.4em] font-bold tabular-nums', warn && 'text-warning-text')}>
-        {text}
-      </span>
+      <span className={cn('figures text-live-lg', warn && 'text-warning-text')}>{text}</span>
       {small ? <span className="text-muted-foreground ml-[0.8em]">{small}</span> : null}
     </span>
   );
@@ -380,8 +374,8 @@ export function ScreenSurface({
     stage = (
       <div className="flex flex-col items-center gap-[0.8em] opacity-80">
         <Loader2 aria-hidden className="text-muted-foreground size-[2.5em] animate-spin" />
-        <p className="text-[2em] font-bold">{t('screen.waitingHost')}</p>
-        <p className="text-muted-foreground text-[1.2em]">{t('screen.waitingHostText')}</p>
+        <p className="text-live-xl font-bold">{t('screen.waitingHost')}</p>
+        <p className="text-muted-foreground text-live-md">{t('screen.waitingHostText')}</p>
       </div>
     );
     bottom = band('bottom', null, bigStatus(t('screen.waitingHost'), null, true), null);
@@ -390,11 +384,11 @@ export function ScreenSurface({
     top = band('top', where(t('screen.stepQuestion', { n: qNumber, total })), null, joinChip);
     stage = (
       <div className="flex w-full max-w-[40em] flex-col items-center gap-[1em]">
-        <p className="text-[2.2em] font-bold">{t('screen.mediaComing', { n: qNumber })}</p>
+        <p className="text-live-xl font-bold">{t('screen.mediaComing', { n: qNumber })}</p>
         <ReadinessMeter
           readiness={view.readiness}
           until={view.mediaWait?.until ?? null}
-          className="text-[1.25em]"
+          className="text-live-md"
         />
       </div>
     );
@@ -414,9 +408,9 @@ export function ScreenSurface({
     top = band('top', where(t('screen.phaseClosed')), null, null);
     stage = series ? (
       <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-[1em]">
-        <h2 className="text-[2em] font-bold">{t('screen.roomPodium')}</h2>
+        <h2 className="text-live-xl font-bold">{t('screen.roomPodium')}</h2>
         {series.top.length > 3 ? null : (
-          <p className="text-muted-foreground text-[1.25em]">
+          <p className="text-muted-foreground text-live-md">
             {t('room.afterQuizzes', { count: series.quizzesPlayed })}
           </p>
         )}
@@ -426,10 +420,10 @@ export function ScreenSurface({
           standings={series.top.length > 3 ? series : null}
           className={RANKING}
         />
-        <p className="text-[1.5em] font-semibold">{t('screen.thanks')}</p>
+        <p className="text-live-lg font-semibold">{t('screen.thanks')}</p>
       </div>
     ) : (
-      <p className="text-[2.4em] font-bold">{t('screen.thanks')}</p>
+      <p className="text-live-2xl font-bold">{t('screen.thanks')}</p>
     );
   } else if (view.state === 'SLIDE_SHOW' && view.slide) {
     const slide = view.slide;
@@ -441,13 +435,13 @@ export function ScreenSurface({
       view.joinLocked ? null : (
         <span
           className={cn(
-            'qd-join rounded-full bg-white px-[0.8em] py-[0.3em] text-[0.9em] text-neutral-900 [text-shadow:none]',
+            'qd-join rounded-full bg-white px-[0.8em] py-[0.3em] text-live-sm text-neutral-900 [text-shadow:none]',
             BACKDROP_EDGE,
             'ring-1 ring-black/70 ring-offset-1 ring-offset-white/70',
             className,
           )}
         >
-          {t('screen.joinChip')} · <b className="qd-join-pin font-mono tracking-[0.1em]">{pin}</b>
+          {t('screen.joinChip')} · <b className="qd-join-pin figures tracking-[0.1em]">{pin}</b>
         </span>
       );
     const copyHears =
@@ -473,7 +467,7 @@ export function ScreenSurface({
             head={
               slideClock ? (
                 <div className={cn('flex items-center gap-[2em] pr-[2em]', soundButton && 'pl-12')}>
-                  <SlideClockBar clock={slideClock} className="min-w-0 flex-1 text-[1.3em]" />
+                  <SlideClockBar clock={slideClock} className="min-w-0 flex-1 text-live-md" />
                   {slideChip('shrink-0')}
                 </div>
               ) : null
@@ -498,7 +492,7 @@ export function ScreenSurface({
       ? band(
           'bottom',
           null,
-          <span className="text-muted-foreground text-[0.8em]">
+          <span className="text-muted-foreground text-live-sm">
             {t('screen.credits')} {view.podium.credits.join(' · ')}
           </span>,
           null,
@@ -551,7 +545,7 @@ export function ScreenSurface({
         aria-level={1}
         {...editable('prompt')}
         className={cn(
-          'qd-prompt shrink-0 text-[2em] font-semibold',
+          'qd-prompt shrink-0 text-live-xl font-semibold',
           side ? 'text-left' : 'text-center',
         )}
       >
@@ -636,10 +630,10 @@ export function ScreenSurface({
     const count =
       visual && view.answerCount && view.state === 'ANSWERING' && !view.paused ? (
         <span className="qd-answered flex flex-col items-center leading-none">
-          <b className="text-[1.3em] tabular-nums">
+          <b className="figures text-live-md">
             {view.answerCount.answered} / {view.answerCount.total}
           </b>
-          <span className="text-muted-foreground text-[0.65em]">{t('screen.answeredShort')}</span>
+          <span className="text-muted-foreground text-live-xs">{t('screen.answeredShort')}</span>
         </span>
       ) : null;
     top = band(
@@ -648,7 +642,7 @@ export function ScreenSurface({
       clock || count ? (
         <div className="flex items-center justify-center gap-[3em]">
           {clock ? (
-            <QuestionClockBar clock={clock} className="min-w-0 flex-1 text-[1.3em]" />
+            <QuestionClockBar clock={clock} className="min-w-0 flex-1 text-live-md" />
           ) : null}
           {count}
         </div>
@@ -710,7 +704,7 @@ export function ScreenSurface({
           {...editable('prompt')}
           className={cn(
             'qd-prompt w-full leading-tight font-semibold',
-            side ? 'text-[2.1em]' : 'text-[2em]',
+            'text-live-xl',
             // Alone, the media says it: the host reads the question out, a screen reader still finds it.
             alone && 'sr-only',
           )}
@@ -861,21 +855,21 @@ export function ScreenSurface({
             />
           </div>
           <div className="flex min-w-0 flex-col items-start gap-[0.3em] text-left">
-            <span className="text-[1.4em]">{t('screen.joinAt')}</span>
+            <span className="text-live-lg">{t('screen.joinAt')}</span>
             {/* A long address gets smaller rather than spill: it stays on one or two lines. */}
             <span
               className={cn(
                 'max-w-full font-bold [overflow-wrap:anywhere]',
                 joinHost.length <= 24
-                  ? 'text-[2em]'
+                  ? 'text-live-xl'
                   : joinHost.length <= 36
-                    ? 'text-[1.5em]'
-                    : 'text-[1.1em]',
+                    ? 'text-live-lg'
+                    : 'text-[1em]',
               )}
             >
               {joinHost}
             </span>
-            <span className="qd-join-pin font-mono text-[4.5em] leading-none font-bold tracking-[0.12em]">
+            <span className="qd-join-pin figures text-live-3xl leading-none tracking-[0.12em]">
               {pin}
             </span>
           </div>
@@ -891,7 +885,7 @@ export function ScreenSurface({
             {view.players.slice(0, ROSTER_MAX).map((p) => (
               <li
                 key={p.playerId}
-                className="flex max-w-[14em] items-center gap-[0.5em] rounded-full border py-[0.25em] pr-[0.75em] pl-[0.25em] text-[1.1em]"
+                className="flex max-w-[14em] items-center gap-[0.5em] rounded-full border py-[0.25em] pr-[0.75em] pl-[0.25em] text-[1em]"
               >
                 {/* Ready, ringed green; from elsewhere, a badge. */}
                 <Avatar
@@ -906,7 +900,7 @@ export function ScreenSurface({
               </li>
             ))}
             {view.players.length > ROSTER_MAX ? (
-              <li className="text-muted-foreground flex items-center rounded-full border px-[0.75em] py-[0.25em] text-[1.1em]">
+              <li className="text-muted-foreground flex items-center rounded-full border px-[0.75em] py-[0.25em] text-[1em]">
                 +{view.players.length - ROSTER_MAX}
               </li>
             ) : null}
@@ -936,7 +930,7 @@ export function ScreenSurface({
           standings={nextInRoom}
           max={8}
           className={cn(
-            'text-[1.1em]',
+            'text-[1em]',
             boxed ? 'self-start' : 'lg:self-start max-lg:[&_li:nth-child(n+7)]:hidden',
           )}
         />
@@ -956,7 +950,7 @@ export function ScreenSurface({
         view.readiness?.lobby ? t('screen.readyOf', { ready: view.readiness.ready }) : null,
       ),
       view.lobbyStartAt ? (
-        <LobbyCountdown startAt={view.lobbyStartAt} className="text-[1.3em] font-semibold" />
+        <LobbyCountdown startAt={view.lobbyStartAt} className="text-live-md font-semibold" />
       ) : null,
     );
   }

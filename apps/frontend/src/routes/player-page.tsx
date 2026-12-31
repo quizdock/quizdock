@@ -652,7 +652,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
         {/* Who is being joined, before anything is asked (UI system §4). */}
         <div className="flex flex-col items-center gap-0.5 text-center">
           <span className="text-muted-foreground text-sm">{t('player.joining')}</span>
-          <h1 className="text-[1.3em] font-bold">
+          <h1 className="text-live-md font-bold">
             {roomLabel(t, peek?.roomName ?? view.roomName, peek?.hostName ?? view.hostName)}
           </h1>
           <span className="text-muted-foreground text-sm">
@@ -760,9 +760,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
           <SlideView
             key={slide.slideIndex}
             slide={slide}
-            head={
-              slideClock ? <SlideClockBar clock={slideClock} className="text-[1.25em]" /> : null
-            }
+            head={slideClock ? <SlideClockBar clock={slideClock} className="text-live-md" /> : null}
           />
         </SlidePlaybackContext.Provider>
       </div>
@@ -800,7 +798,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
       <>
         <Trophy className="text-podium-1 size-14" aria-hidden />
         <Avatar name={avatarName} size="4.5em" />
-        <h2 className="text-[1.5em] font-bold">{t('player.solo.done')}</h2>
+        <h2 className="text-live-lg font-bold">{t('player.solo.done')}</h2>
         {view.podium?.you ? (
           <p className="text-lg">
             <Trans
@@ -838,7 +836,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
           <>
             <Trophy className="text-podium-1 size-14" aria-hidden />
             <Avatar name={avatarName} size="4.5em" />
-            <h2 className="text-[1.5em] font-bold">{t('player.podium')}</h2>
+            <h2 className="text-live-lg font-bold">{t('player.podium')}</h2>
             {view.podium?.you ? (
               <AfterPodium steps={view.solo ? 0 : view.podium.podium.length}>
                 <p className="text-lg">
@@ -891,14 +889,14 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
       <div className="flex w-full flex-col items-center gap-[1.5em]">
         {question && !question.interaction.graded ? (
           // A poll has no right answer: no verdict, no points — just the picture.
-          <p className="text-[1.5em] font-semibold">{t('player.pollThanks')}</p>
+          <p className="text-live-lg font-semibold">{t('player.pollThanks')}</p>
         ) : r ? (
           <div className="flex flex-col items-center gap-[0.5em]">
             {/* A part of the answer right earned points: neither found nor missed. */}
             {r.correct || !r.credit ? <ResultMark correct={r.correct} /> : null}
             <p
               className={cn(
-                'text-[2em] font-bold',
+                'text-live-xl font-bold',
                 r.correct ? 'text-success-text' : !r.credit && 'text-destructive',
               )}
             >
@@ -956,7 +954,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
           <QuestionClockBar
             clock={clock}
             className={cn(
-              'bg-background sticky top-0 z-50 shrink-0 py-[0.5em] text-[1.25em]',
+              'bg-background sticky top-0 z-50 shrink-0 py-[0.5em] text-live-md',
               // On a background, the page's white would be a band across it: the panel instead.
               STICKY_ON_BACKDROP,
               'on-backdrop:rounded-b-[0.75em]',
@@ -969,7 +967,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
           <Markdown
             role="heading"
             aria-level={1}
-            className="qd-prompt text-[1.5em] font-semibold text-balance"
+            className="qd-prompt text-live-lg font-semibold text-balance"
           >
             {question.prompt}
           </Markdown>
@@ -1046,15 +1044,15 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
               paused={view.paused}
             />
           ) : lost ? (
-            <p role="alert" className="text-destructive text-[1.1em] font-semibold">
+            <p role="alert" className="text-destructive text-[1em] font-semibold">
               {t(`player.answerRefused.${refusal}`)}
             </p>
           ) : done && view.answerPending ? (
-            <p role="status" className="text-[1.1em] font-semibold">
+            <p role="status" className="text-[1em] font-semibold">
               {t('player.answerPending')}
             </p>
           ) : done ? (
-            <p className="text-[1.25em] font-semibold">{t('player.answerSaved')}</p>
+            <p className="text-live-md font-semibold">{t('player.answerSaved')}</p>
           ) : (
             <>
               {refusal === 'early' ? (
@@ -1082,7 +1080,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
     <>
       <div className="flex flex-col items-center gap-1.5">
         <Avatar name={avatarPreview} size="5em" />
-        {nickname ? <p className="text-[1.3em] font-bold">{nickname}</p> : null}
+        {nickname ? <p className="text-live-md font-bold">{nickname}</p> : null}
         <p className="text-muted-foreground text-sm">
           {t('player.inRoom', { room: roomLabel(t, view.roomName, view.hostName) })}
         </p>

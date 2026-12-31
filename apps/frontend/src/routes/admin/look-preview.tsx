@@ -112,7 +112,7 @@ function PreviewPage({
         <span
           key={k}
           className={cn(
-            k === current && 'text-link font-medium underline decoration-2 underline-offset-[6px]',
+            k === current && 'text-link font-medium underline decoration-2 underline-offset-6',
           )}
         >
           {t(`auth:nav.${k}`)}

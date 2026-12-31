@@ -157,7 +157,7 @@ export function OptionGrid({
               COLOR_FG[o.color ?? ''] ?? 'text-white',
               // Five answers and more: lower tiles, so four rows still leave room above.
               many ? 'min-h-[2.6em]' : 'min-h-[3.25em]',
-              long ? 'text-[0.95em]' : many ? 'text-[1em]' : 'text-[1.125em]',
+              long || many ? 'text-[1em]' : 'text-live-md',
               lastOdd(i, options.length),
               COLOR_BG[o.color ?? ''] ?? OPTION_BG_FALLBACK,
               onPick &&
@@ -181,7 +181,7 @@ export function OptionGrid({
             style={gauges ? { background: gaugeFill(o.color, pct, !!isCorrect) } : undefined}
           >
             {struck ? <StruckCross /> : null}
-            <span aria-hidden className="shrink-0 text-[1.35em] leading-none">
+            <span aria-hidden className="shrink-0 text-live-md leading-none">
               <ShapeIcon shape={o.shape} slot={o.color} index={i} />
             </span>
             {o.text ? (
@@ -196,7 +196,7 @@ export function OptionGrid({
             {gauges ? (
               <span className="ml-auto shrink-0 text-right leading-none tabular-nums">
                 {n}
-                <span className="ml-[0.4em] text-[0.65em] font-medium opacity-85">
+                <span className="ml-[0.4em] text-live-xs font-medium opacity-85">
                   {formatPercent(pct / 100)}
                 </span>
               </span>
@@ -255,7 +255,7 @@ export function OptionKey({
         >
           <span
             aria-hidden
-            className={cn('shrink-0 text-[1.25em] leading-none', COLOR_TEXT[o.color ?? ''])}
+            className={cn('shrink-0 text-live-md leading-none', COLOR_TEXT[o.color ?? ''])}
           >
             <ShapeIcon shape={o.shape} slot={o.color} index={i} />
           </span>
@@ -273,7 +273,7 @@ export function OptionKey({
           {/* At the reveal: the right answer(s) and what this participant picked. */}
           {correctIds?.includes(o.id) ? <CorrectMark /> : null}
           {showPick && picked(o.id) ? (
-            <span className="text-muted-foreground shrink-0 text-[0.8em]">
+            <span className="text-muted-foreground shrink-0 text-live-sm">
               {t('reveal.yourPick')}
             </span>
           ) : null}
@@ -329,7 +329,7 @@ export function OptionTiles({
             data-correct={correctIds ? String(!!isCorrect) : undefined}
             data-picked={isPicked || undefined}
             className={cn(
-              'qd-answer relative flex items-center justify-center rounded-[0.75em] text-[1.6em] leading-none shadow transition [text-shadow:none]',
+              'qd-answer relative flex items-center justify-center rounded-[0.75em] text-live-lg leading-none shadow transition [text-shadow:none]',
               COLOR_FG[o.color ?? ''] ?? 'text-white',
               // Low enough to leave the prompt its room; five answers and more, lower still.
               many ? 'min-h-[2em]' : 'min-h-[2.75em]',
@@ -350,12 +350,12 @@ export function OptionTiles({
             </span>
             {/* A state is a mark, never a ring colour alone. */}
             {isCorrect ? (
-              <CorrectMark className="absolute -top-[0.3em] -left-[0.3em] text-[0.5em]" />
+              <CorrectMark className="absolute -top-[0.3em] -left-[0.3em] text-live-xs" />
             ) : null}
             {isPicked ? (
               <span
                 aria-hidden
-                className="absolute -top-[0.3em] -right-[0.3em] inline-flex size-[1.3em] items-center justify-center rounded-full bg-white text-[0.5em] font-bold text-neutral-900 ring-2 ring-black"
+                className="absolute -top-[0.3em] -right-[0.3em] inline-flex size-[1.3em] items-center justify-center rounded-full bg-white text-live-xs font-bold text-neutral-900 ring-2 ring-black"
               >
                 ✓
               </span>
@@ -373,7 +373,7 @@ function CorrectMark({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        'bg-success text-success-foreground inline-flex size-[1.3em] shrink-0 items-center justify-center rounded-full text-[0.85em] font-bold ring-1 ring-black/70 ring-offset-1 ring-offset-white/70 [text-shadow:none]',
+        'bg-success text-success-foreground inline-flex size-[1.3em] shrink-0 items-center justify-center rounded-full text-live-sm font-bold ring-1 ring-black/70 ring-offset-1 ring-offset-white/70 [text-shadow:none]',
         className,
       )}
     >
@@ -435,7 +435,7 @@ export function Distribution({
             <span
               aria-hidden
               className={cn(
-                'w-[1.5em] text-center text-[1.25em] leading-none',
+                'w-[1.5em] text-center text-live-md leading-none',
                 COLOR_TEXT[o.color ?? ''],
               )}
             >
@@ -459,7 +459,7 @@ export function Distribution({
               {/* Intitulé de la réponse en surimpression de la barre. */}
               <span
                 className={cn(
-                  'text-foreground absolute inset-0 flex items-center px-[0.75em] text-[0.95em] font-medium',
+                  'text-foreground absolute inset-0 flex items-center px-[0.75em] text-[1em] font-medium',
                   isCorrect && 'font-bold',
                 )}
               >
@@ -467,12 +467,12 @@ export function Distribution({
               </span>
             </div>
             {/* Fixed slots (count, then the ✓ badge) so the column stays aligned across rows. */}
-            <span className="w-[2.5em] text-right text-[0.95em] tabular-nums">{n}</span>
+            <span className="w-[2.5em] text-right text-[1em] tabular-nums">{n}</span>
             <span
               aria-label={isCorrect ? '✓' : undefined}
               data-mark={isCorrect || undefined}
               className={cn(
-                'inline-flex size-[1.4em] shrink-0 items-center justify-center rounded-full text-[0.95em]',
+                'inline-flex size-[1.4em] shrink-0 items-center justify-center rounded-full text-[1em]',
                 isCorrect && 'bg-success text-success-foreground',
               )}
             >
@@ -491,7 +491,7 @@ export function ClosestList({ rows }: { rows: ClosestRow[] }) {
   if (rows.length === 0) return null;
   return (
     <div className={cn('qd-closest flex w-full max-w-[28em] flex-col gap-[0.4em]', BACKDROP_PANEL)}>
-      <h3 className="text-muted-foreground text-[0.9em] font-semibold">
+      <h3 className="text-muted-foreground text-live-sm font-semibold">
         {t('reveal.closestTitle')}
       </h3>
       <ol className="flex w-full flex-col gap-[0.3em]">
@@ -509,7 +509,7 @@ export function ClosestList({ rows }: { rows: ClosestRow[] }) {
               {r.nickname}
             </span>
             <span className="tabular-nums">{r.value}</span>
-            <span className="text-muted-foreground w-[4.5em] text-right text-[0.85em] tabular-nums">
+            <span className="text-muted-foreground w-[4.5em] text-right text-live-sm tabular-nums">
               {t('reveal.closestDistance', { distance: +r.distance.toFixed(2) })}
             </span>
             <span className="w-[3.5em] text-right tabular-nums">+{r.points}</span>
@@ -703,12 +703,7 @@ export function TimerBar({
           style={{ width: reading ? '100%' : `${share * 100}%` }}
         />
       </div>
-      <span
-        className={cn(
-          'shrink-0 font-bold whitespace-nowrap tabular-nums',
-          reading && 'text-destructive',
-        )}
-      >
+      <span className={cn('figures shrink-0 whitespace-nowrap', reading && 'text-destructive')}>
         <span aria-hidden>{icon}</span> {remaining}
       </span>
     </div>
@@ -776,7 +771,7 @@ export function AnswerRules({
   return (
     <p
       className={cn(
-        'qd-rules text-muted-foreground flex flex-wrap items-center justify-center gap-[0.5em] text-[0.9em]',
+        'qd-rules text-muted-foreground flex flex-wrap items-center justify-center gap-[0.5em] text-live-sm',
         className,
       )}
     >
@@ -784,7 +779,7 @@ export function AnswerRules({
       {badge ? (
         <span
           className={cn(
-            'bg-warning/20 text-warning-text rounded-full px-[0.6em] py-[0.1em] text-[0.85em] font-semibold',
+            'bg-warning/20 text-warning-text rounded-full px-[0.6em] py-[0.1em] text-live-sm font-semibold',
             // Opaque on a background: a tint would take the colour of whatever is behind.
             'on-backdrop:bg-warning on-backdrop:text-neutral-950 [text-shadow:none]',
             BACKDROP_EDGE,
@@ -821,7 +816,7 @@ export function AnswerExplanation({
         className,
       )}
     >
-      <h3 className="text-muted-foreground mb-[0.25em] text-[0.8em] font-semibold uppercase tracking-wide">
+      <h3 className="text-muted-foreground mb-[0.25em] text-live-sm font-semibold uppercase tracking-wide">
         {t('reveal.explanation')}
       </h3>
       <Markdown>{reveal.answerExplanation}</Markdown>

@@ -37,7 +37,7 @@ function MatchControl({ question, draft, submit }: AnswerControlProps) {
 
 function MatchAnswers({ question, surface }: AnswersProps) {
   return surface === 'screen' ? (
-    <div className="flex w-full shrink-0 flex-col items-center text-[1.2em]">
+    <div className="flex w-full shrink-0 flex-col items-center text-live-md">
       <MatchLists interaction={question.interaction} size={surface} />
     </div>
   ) : (
@@ -49,7 +49,7 @@ function MatchAnswers({ question, surface }: AnswersProps) {
 function MatchReveal({ question, reveal, surface }: RevealProps & { surface?: string }) {
   return (
     <div
-      className={cn('flex w-full flex-col items-center', surface === 'screen' && 'text-[1.2em]')}
+      className={cn('flex w-full flex-col items-center', surface === 'screen' && 'text-live-md')}
     >
       <MatchedRows
         interaction={question.interaction}

@@ -38,7 +38,7 @@ export function PhoneHint({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="text-warning-text flex w-full items-center gap-[0.4em] px-[0.8em] py-[0.4em] text-[0.9em] font-medium"
+        className="text-warning-text flex w-full items-center gap-[0.4em] px-[0.8em] py-[0.4em] text-live-sm font-medium"
       >
         <Lightbulb className="size-[1.1em]" aria-hidden />
         {t('hint.label')}

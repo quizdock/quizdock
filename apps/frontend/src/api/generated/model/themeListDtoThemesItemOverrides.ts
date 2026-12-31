@@ -11,6 +11,7 @@ import type { ThemeListDtoThemesItemOverridesMarkers } from './themeListDtoTheme
 import type { ThemeListDtoThemesItemOverridesMotion } from './themeListDtoThemesItemOverridesMotion';
 import type { ThemeListDtoThemesItemOverridesSlots } from './themeListDtoThemesItemOverridesSlots';
 import type { ThemeListDtoThemesItemOverridesSounds } from './themeListDtoThemesItemOverridesSounds';
+import type { ThemeListDtoThemesItemOverridesTypography } from './themeListDtoThemesItemOverridesTypography';
 
 export type ThemeListDtoThemesItemOverrides = {
   background?: ThemeListDtoThemesItemOverridesBackground;
@@ -18,6 +19,7 @@ export type ThemeListDtoThemesItemOverrides = {
   /** @pattern ^#[0-9a-fA-F]{6}$ */
   accent?: string;
   font?: ThemeListDtoThemesItemOverridesFont;
+  typography?: ThemeListDtoThemesItemOverridesTypography;
   sounds?: ThemeListDtoThemesItemOverridesSounds;
   motion?: ThemeListDtoThemesItemOverridesMotion;
   markers?: ThemeListDtoThemesItemOverridesMarkers;

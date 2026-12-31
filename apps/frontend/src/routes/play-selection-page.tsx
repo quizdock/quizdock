@@ -47,7 +47,7 @@ export function PlaySelectionPage() {
       }
       gone={t('landing.play.selectionGone')}
     >
-      <h1 className="text-[1.3em] font-bold">{selection?.name}</h1>
+      <h1 className="text-live-md font-bold">{selection?.name}</h1>
       <span className="text-muted-foreground text-sm">
         {t('landing.solo.quizzes', { count: quizzes.length })} ·{' '}
         {t('dashboard:questionCount', { count: quizzes.reduce((n, q) => n + q.questionCount, 0) })}

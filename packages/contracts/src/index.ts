@@ -30,6 +30,7 @@ export * from './admin/operations';
 export * from './admin/results';
 import type { ParticipantAccess, PlayerPresence } from './preferences';
 import type { ThemeValues } from './theme';
+export * from './typography';
 import type { BackgroundStyle } from './background';
 import type {
   MusicPeriod,

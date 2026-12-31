@@ -109,9 +109,7 @@ export function PointsTally({ result, playKey }: { result: PersonalResult; playK
   ];
   return (
     <>
-      <p className="text-[1.75em] font-bold tabular-nums">
-        {t('player.points', { points: shown })}
-      </p>
+      <p className="figures text-live-lg">{t('player.points', { points: shown })}</p>
       {said.map((part) => (
         <Line key={part.kind} at={part.at} className={TONE[part.kind]}>
           {words[part.kind]?.(part.by)}
@@ -176,7 +174,7 @@ export function ScoreLine({
     SCORE * motion.count,
   );
   return (
-    <p className="w-full border-t pt-[1em] text-[1.5em] tabular-nums">
+    <p className="w-full border-t pt-[1em] text-live-lg tabular-nums">
       {solo ? (
         // Alone: no rank, the score so far.
         <Trans

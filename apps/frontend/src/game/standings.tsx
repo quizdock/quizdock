@@ -14,7 +14,7 @@ import { BACKDROP_EDGE, BACKDROP_PANEL } from './surface';
  */
 
 /** Points just earned, beside the score they go to: written and shown by the motion alone. */
-const GAIN = 'text-success-text font-bold tabular-nums opacity-0';
+const GAIN = 'text-success-text figures opacity-0';
 
 /** One player of a ranked list: rank, avatar, nickname, score, on a bar as long as the score. */
 function StandingsRow({
@@ -61,7 +61,7 @@ function StandingsRow({
       </span>
       {/* What it has just earned, while it is being added. */}
       <span data-gain className={cn(GAIN, 'relative')} aria-hidden />
-      <span data-score className="relative tabular-nums">
+      <span data-score className="figures relative">
         {row.score}
       </span>
     </li>
@@ -136,7 +136,7 @@ function FittedStandings({
       {title ? (
         <h3
           className={cn(
-            'text-muted-foreground text-[1.1em] font-semibold landscape:text-left',
+            'text-muted-foreground text-[1em] font-semibold landscape:text-left',
             fit > 0 || 'invisible',
           )}
         >
@@ -212,17 +212,13 @@ function PodiumStep({ row }: { row: LeaderboardRow }) {
       <div
         data-podium-block
         className={cn(
-          'flex w-full flex-col items-center justify-between pb-[0.35em] rounded-t-[0.5em] pt-[0.35em] text-[1.75em] leading-none font-black text-white [-webkit-text-stroke:0.06em_currentColor] [text-shadow:none]',
+          'flex w-full flex-col items-center justify-between pb-[0.35em] rounded-t-[0.5em] pt-[0.35em] text-live-lg figures leading-none text-white [text-shadow:none]',
           BACKDROP_EDGE,
           STEP_BLOCK[row.rank] ?? STEP_BLOCK[3],
         )}
       >
         {row.rank}
-        <span
-          data-podium-who
-          data-score
-          className="text-[0.6em] leading-none font-bold tabular-nums [-webkit-text-stroke:0]"
-        >
+        <span data-podium-who data-score className="figures text-live-xs leading-none">
           {row.score}
         </span>
       </div>

@@ -46,8 +46,8 @@ export function HintOverlay({
             className="max-h-[8em] w-auto self-start rounded-[0.3em] object-contain"
           />
         ) : null}
-        {text ? <span className="text-[1.6em] leading-tight font-semibold">{text}</span> : null}
-        <span className="text-[0.85em] opacity-80">{t('hint.costs', { penalty: penaltyPct })}</span>
+        {text ? <span className="text-live-lg leading-tight font-semibold">{text}</span> : null}
+        <span className="text-live-sm opacity-80">{t('hint.costs', { penalty: penaltyPct })}</span>
       </span>
     </div>
   );
