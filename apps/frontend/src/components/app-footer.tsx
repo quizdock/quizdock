@@ -1,0 +1,149 @@
+import { Star } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { docsLink, feedbackLinks, starLink } from '@/lib/feedback';
+import { cn } from '@/lib/utils';
+import { APP_NAME, APP_VERSION, appConfig, getDemo, isStandalone } from '../config';
+import { SimpleDialog } from '../game/media/sound-button';
+
+const FOOTER_LINK = 'text-link underline underline-offset-2';
+
+/**
+ * The foot of the hosts' and administrators' pages, what is only to know, in one line: a demo's limits, the documentation, feedback, an invitation to
+ * star QuizDock on GitHub (gone when the operator points the feedback elsewhere), the version.
+ */
+export function AppFooter() {
+  const { t, i18n } = useTranslation('auth');
+  const [open, setOpen] = useState<'demo' | 'feedback' | null>(null);
+  const demo = getDemo();
+  const links = feedbackLinks(appConfig.feedbackUrl, {
+    version: APP_VERSION,
+    lang: i18n.language,
+    userAgent: typeof navigator === 'undefined' ? '' : navigator.userAgent,
+  });
+  const docs = docsLink(appConfig.feedbackUrl);
+  const star = starLink(appConfig.feedbackUrl);
+  // "Something wrong, or missing? Tell us:" — the window's title too, its colon left out.
+  const tellUs = t('landing.feedback.intro').replace(/\s*[:：]\s*$/, '');
+  const close = () => setOpen(null);
+  return (
+    <footer className="qd-footer text-muted-foreground border-t py-4 text-xs leading-4">
+      <div className="content-shell flex flex-wrap items-center justify-center gap-x-5 gap-y-2 px-6 lg:px-10">
+        {demo ? (
+          <button type="button" className={FOOTER_LINK} onClick={() => setOpen('demo')}>
+            {t('landing.demoTitle')}
+          </button>
+        ) : null}
+        {docs ? (
+          <a href={docs} target="_blank" rel="noopener noreferrer" className={FOOTER_LINK}>
+            {t('landing.feedback.docs')}
+          </a>
+        ) : null}
+        {/* One address of the operator's own: straight to it. */}
+        {links.length === 1 ? (
+          <a href={links[0].href} target="_blank" rel="noopener noreferrer" className={FOOTER_LINK}>
+            {tellUs}
+          </a>
+        ) : links.length > 1 ? (
+          <button type="button" className={FOOTER_LINK} onClick={() => setOpen('feedback')}>
+            {tellUs}
+          </button>
+        ) : null}
+        {star ? (
+          <span className="inline-flex flex-wrap items-center justify-center gap-x-1">
+            {t('landing.feedback.star')}
+            <a
+              href={star}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(FOOTER_LINK, 'inline-flex items-center gap-1')}
+            >
+              <Star aria-hidden className="text-muted-foreground size-3.5" />
+              {t('landing.feedback.starLink')}
+            </a>
+          </span>
+        ) : null}
+        <span>{t('landing.version', { name: APP_NAME, version: APP_VERSION })}</span>
+      </div>
+      {demo && open === 'demo' ? (
+        <SimpleDialog open title={t('landing.demoTitle')} onClose={close}>
+          <DemoLimits user={demo.user} />
+        </SimpleDialog>
+      ) : null}
+      {open === 'feedback' ? (
+        <SimpleDialog open title={tellUs} onClose={close}>
+          <Feedback links={links} />
+        </SimpleDialog>
+      ) : null}
+    </footer>
+  );
+}
+
+/**
+ * An invitation to report a bug, suggest a feature, fix a translation or ask
+ * a question — as GitHub forms filled in with the version, browser and
+ * language. The operator points it elsewhere,
+ * or hides it, with `APP_FEEDBACK_URL`.
+ */
+function Feedback({ links }: { links: ReturnType<typeof feedbackLinks> }) {
+  const { t } = useTranslation('auth');
+  return (
+    <div className="text-foreground flex flex-col gap-3 text-left text-sm">
+      <ul className="flex flex-col gap-2">
+        {links.map((link) => (
+          <li key={link.kind}>
+            <a href={link.href} target="_blank" rel="noopener noreferrer" className={FOOTER_LINK}>
+              {t(`landing.feedback.${link.kind}`)}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * The project's own site. Hard-coded on purpose and shown **only** on a demo
+ * instance: a white-labelled self-hosted instance (`APP_NAME`, `APP_LOGO_URL`)
+ * never displays this block, so it never displays this link either.
+ */
+const PROJECT_URL = 'https://quizdock.github.io';
+
+/**
+ * What a public demo instance (`DEMO_MODE`) does **not** do. Someone trying the
+ * product has to be able to tell a guard of this instance from a limit of the
+ * product — hence the closing line. The banner in the header says it in one
+ * sentence; this says it in full, from the footer.
+ */
+function DemoLimits({ user }: { user: string }) {
+  const { t } = useTranslation('auth');
+  const limits = [
+    t('landing.demoShared', { user }),
+    t('landing.demoMedia'),
+    t('landing.demoReset'),
+    t('landing.demoSamples'),
+    // Only when the app knows it is the all-in-one image (QUIZDOCK_FLAVOR).
+    ...(isStandalone() ? [t('landing.demoStandalone')] : []),
+  ];
+  return (
+    <div className="text-foreground flex flex-col gap-3 text-left text-sm">
+      <p className="text-muted-foreground">{t('landing.demoIntro')}</p>
+      <ul className="text-muted-foreground list-disc space-y-1.5 pl-5">
+        {limits.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+      <p className="border-t pt-3">
+        {t('landing.demoSelfHost')}{' '}
+        <a
+          href={PROJECT_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="font-medium underline underline-offset-2"
+        >
+          {t('landing.demoSelfHostLink')} →
+        </a>
+      </p>
+    </div>
+  );
+}
