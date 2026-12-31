@@ -57,6 +57,7 @@ import { ArchiveQuizDialog } from '@/components/archive-quiz-dialog';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { LanguagePicker } from '@/components/language-picker';
 import { StoreDetailsFields } from '@/components/store-details';
+import { useAfterPress } from '@/lib/use-after-press';
 import { PLACES } from '@/lib/places';
 import { QuizStatusBadge } from '@/components/quiz-status-badge';
 import { Tooltip } from '@/components/ui/tooltip';
@@ -222,6 +223,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
   });
   // The step whose fields are being written: another step opened, the list comes back.
   const [writingIn, setWritingIn] = useState<Editing>(null);
+  const { onPointerDownCapture, afterPress } = useAfterPress();
   const rail =
     wide &&
     (sidebar === 'rail' ||
@@ -960,8 +962,10 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
         {wide ? (
           <section
             className="min-h-[24rem] min-w-0"
+            onPointerDownCapture={onPointerDownCapture}
             onFocusCapture={(e) => {
-              if (e.target instanceof Element && e.target.closest('form')) setWritingIn(editing);
+              if (e.target instanceof Element && e.target.closest('form'))
+                afterPress(() => setWritingIn(editing));
             }}
           >
             {openForm ? (
