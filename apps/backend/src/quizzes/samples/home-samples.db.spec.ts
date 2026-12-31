@@ -9,7 +9,7 @@ import { QuizPortableService } from '../portable/quiz-portable.service';
 import { OF_A_HOST, SAMPLES_SUBJECT } from '../quiz-access';
 import { QuizzesService } from '../quizzes.service';
 import { HomeSamplesService } from './home-samples.service';
-import { samplesOwner } from './sample-quizzes.service';
+import { SampleQuizzesService, samplesOwner } from './sample-quizzes.service';
 
 /** The shipped samples of the home page, on the test database, with two small samples. */
 describe('The samples to play alone on the home page (integration)', () => {
@@ -178,5 +178,53 @@ describe('The samples to play alone on the home page (integration)', () => {
   it('one account for them, however many ask for it as a new installation starts', async () => {
     const owners = await Promise.all(Array.from({ length: 8 }, () => samplesOwner(prisma)));
     expect(new Set(owners.map(({ id }) => id)).size).toBe(1);
+  });
+
+  it('the shared media a first start left half done are completed by the next, none twice', async () => {
+    const media = new MediaService(prisma, redis);
+    const samples = new SampleQuizzesService(prisma, portable, media);
+    const folder = mkdtempSync(join(tmpdir(), 'samples-media-'));
+    dirs.push(folder);
+    const mediaDir = process.env.MEDIA_DIR;
+    process.env.MEDIA_DIR = folder;
+    try {
+      const png = (tag: string) =>
+        Buffer.concat([
+          Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]),
+          Buffer.from('IHDR'),
+          Buffer.from([0, 0, 0, 4, 0, 0, 0, 4, 8, 6, 0, 0, 0]),
+          Buffer.from(`${tag}-${Math.random()}`),
+        ]);
+      const [one, two] = [png('one'), png('two')];
+      ship({
+        key: 'a',
+        title: 'Ports',
+        revision: 1,
+        media: { 'media/one.png': one, 'media/two.png': two },
+      });
+      const owner = await samplesOwner(prisma);
+      await media.upload(
+        owner.id,
+        { buffer: one, mimetype: 'image/png', size: one.length, originalname: 'one.png' },
+        {},
+        { instance: true, seeding: true },
+      );
+      const shared = () =>
+        prisma.mediaAsset.findMany({
+          where: { instance: true, owner: { oidcSubject: SAMPLES_SUBJECT } },
+          orderBy: { name: 'asc' },
+          select: { name: true },
+        });
+      // The library an administrator keeps is told apart by its owner; other suites keep some here.
+      const kept = jest.spyOn(prisma.mediaAsset, 'count').mockResolvedValueOnce(0);
+      await samples.onApplicationBootstrap();
+      expect(kept).toHaveBeenCalledWith({
+        where: { instance: true, owner: { oidcSubject: { not: SAMPLES_SUBJECT } } },
+      });
+      expect((await shared()).map((m) => m.name)).toEqual(['one.png', 'two.png']);
+    } finally {
+      if (mediaDir === undefined) delete process.env.MEDIA_DIR;
+      else process.env.MEDIA_DIR = mediaDir;
+    }
   });
 });

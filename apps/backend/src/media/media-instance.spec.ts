@@ -82,6 +82,23 @@ describe('Instance media and dimensions (integration)', () => {
     await prisma.$disconnect();
   });
 
+  it('the same new file from several hands at once: every one has its media, on one file', async () => {
+    for (let round = 0; round < 5; round++) {
+      const buffer = png(40, 30, `race-${round}`);
+      const made = await Promise.all(
+        Array.from({ length: 8 }, (_, i) =>
+          upload(i % 2 ? hostId : adminId, `race-${i}.png`, buffer, i === 0),
+        ),
+      );
+      const rows = await prisma.mediaAsset.findMany({
+        where: { id: { in: made.map((m) => m.mediaId) } },
+        select: { blobSha256: true },
+      });
+      expect(rows).toHaveLength(8);
+      expect(new Set(rows.map((r) => r.blobSha256)).size).toBe(1);
+    }
+  });
+
   it('keeps the size read from the bytes, and carries it on reuse', async () => {
     const a = await upload(hostId, 'wide.png', png(1920, 1080, 'wide'));
     const row = await prisma.mediaAsset.findUniqueOrThrow({ where: { id: a.mediaId } });

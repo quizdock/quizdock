@@ -42,7 +42,7 @@ function makePrisma() {
       count: jest.fn(async () => 1),
     },
     mediaBlob: {
-      upsert: jest.fn(async () => ({})),
+      createMany: jest.fn(async () => ({ count: 1 })),
       findMany: jest.fn(async () => [] as { sha256: string }[]),
       findUnique: jest.fn(async () => null as { sha256: string } | null),
       deleteMany: jest.fn(async () => ({ count: 1 })),

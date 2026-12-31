@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -108,7 +109,11 @@ export class SampleQuizzesService implements OnApplicationBootstrap {
     if (isDemoMode()) return;
     const marker = join(settings.path(SETTINGS.MEDIA_DIR), MARKER);
     if (existsSync(marker)) return;
-    const curated = (await this.prisma.mediaAsset.count({ where: { instance: true } })) > 0;
+    // An administrator's choice, not what an earlier start left there half done.
+    const curated =
+      (await this.prisma.mediaAsset.count({
+        where: { instance: true, owner: { oidcSubject: { not: SAMPLES_SUBJECT } } },
+      })) > 0;
     let added = 0;
     const owner = curated ? null : await samplesOwner(this.prisma);
     for (const sample of loadSamples()) {
@@ -116,6 +121,11 @@ export class SampleQuizzesService implements OnApplicationBootstrap {
       for (const [path, buffer] of Object.entries(sample.files)) {
         const mimetype = MIME[path.slice(path.lastIndexOf('.') + 1)];
         if (!mimetype) continue;
+        const there = await this.prisma.mediaAsset.findFirst({
+          where: { instance: true, blobSha256: createHash('sha256').update(buffer).digest('hex') },
+          select: { id: true },
+        });
+        if (there) continue;
         const meta = sample.manifest.media?.[path] ?? {};
         const { mediaId } = await this.media.upload(
           owner.id,

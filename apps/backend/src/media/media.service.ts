@@ -134,6 +134,15 @@ const REJECTION_CODE: Record<MediaRejection, string> = {
 };
 
 /**
+ * A file's row, there once whoever writes it first: two uploads of the same new file at once
+ * both go through (an upsert reads, then writes: the second would be refused).
+ */
+const blobRow = (sha256: string, mime: string, sizeBytes: bigint) => ({
+  data: [{ sha256, mime, sizeBytes }],
+  skipDuplicates: true,
+});
+
+/**
  * Médias stockés sur un **volume local** (MEDIA_DIR) et servis par le backend
  * (cf. décision self-hosted). A file per content (`media_blob`, named after its
  * SHA-256), shared by every media that carries the same bytes; a media from
@@ -253,11 +262,7 @@ export class MediaService implements OnModuleInit {
     const sha256 = sha256Of(bytes);
     await this.writeBlobFile(sha256, bytes);
     const asset = await this.prisma.$transaction(async (tx) => {
-      await tx.mediaBlob.upsert({
-        where: { sha256 },
-        create: { sha256, mime: data.mime, sizeBytes: BigInt(bytes.length) },
-        update: {},
-      });
+      await tx.mediaBlob.createMany(blobRow(sha256, data.mime, BigInt(bytes.length)));
       const created = await tx.mediaAsset.create({
         data: {
           ...data,
@@ -714,11 +719,7 @@ export class MediaService implements OnModuleInit {
     const sha256 = await sha256OfFile(old);
     await this.linkOrCopy(old, join(this.dir, sha256));
     await this.prisma.$transaction([
-      this.prisma.mediaBlob.upsert({
-        where: { sha256 },
-        create: { sha256, mime: asset.mime, sizeBytes: asset.sizeBytes },
-        update: {},
-      }),
+      this.prisma.mediaBlob.createMany(blobRow(sha256, asset.mime, asset.sizeBytes)),
       this.prisma.mediaAsset.update({ where: { id: asset.id }, data: { blobSha256: sha256 } }),
     ]);
     await unlink(old).catch(() => undefined);
