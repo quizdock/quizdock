@@ -1,6 +1,7 @@
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { useAudienceLanguage } from '../i18n/interface-language';
 import { useWakeLock } from '@/lib/use-wake-lock';
+import { AfterPodium, PointsTally, ScoreLine } from '../game/points-tally';
 import { OpeningCountdown } from '../game/opening-countdown';
 import { LiveMotion } from '../game/motion/level';
 import { BackdropFade, StepEnter } from '../game/motion/step-transition';
@@ -839,14 +840,16 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
             <Avatar name={avatarName} size={72} />
             <h2 className="text-[1.5em] font-bold">{t('player.podium')}</h2>
             {view.podium?.you ? (
-              <p className="text-lg">
-                <Trans
-                  t={t}
-                  i18nKey="player.rankLine"
-                  values={{ rank: view.podium.you.rank, score: view.podium.you.score }}
-                  components={{ b: <span className="font-semibold" /> }}
-                />
-              </p>
+              <AfterPodium steps={view.solo ? 0 : view.podium.podium.length}>
+                <p className="text-lg">
+                  <Trans
+                    t={t}
+                    i18nKey="player.rankLine"
+                    values={{ rank: view.podium.you.rank, score: view.podium.you.score }}
+                    components={{ b: <span className="font-semibold" /> }}
+                  />
+                </p>
+              </AfterPodium>
             ) : null}
             {roomLine}
           </>
@@ -881,6 +884,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
     // Classement perso : `you` (du leaderboard) est toujours présent au reveal, même
     // si le joueur n'a pas répondu (pas de `result`). On l'affiche systématiquement.
     const you = view.leaderboard?.you;
+    const sumKey = `${pin}:${view.questionIndex}:${you?.score ?? 0}`;
     // One column, in reading order: verdict, explanation, then the ranking — with
     // even spacing, centred in the remaining height so nothing floats in a blank.
     return wrap(
@@ -900,18 +904,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
             >
               {t(r.correct ? 'player.correct' : r.credit ? 'player.partly' : 'player.wrong')}
             </p>
-            <p className="text-[1.25em]">{t('player.points', { points: r.points })}</p>
-            {r.hint ? (
-              // What the hint took: its share, and the points it cost.
-              <p className="text-warning-text text-[1em]">
-                {t('hint.penaltyApplied', { penalty: r.hint.penaltyPct, lost: r.hint.lost })}
-              </p>
-            ) : null}
-            {r.fifty ? (
-              <p className="text-warning-text text-[1em]">
-                {t('fifty.penaltyApplied', { penalty: r.fifty.penaltyPct, lost: r.fifty.lost })}
-              </p>
-            ) : null}
+            <PointsTally result={r} playKey={sumKey} />
             {r.closestRank ? (
               <p className="text-muted-foreground text-[1em]">
                 {t('player.yourClosest', {
@@ -942,28 +935,8 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
           <PhoneReveal question={question} reveal={view.reveal} yourAnswer={yourAnswer} />
         ) : null}
         {view.reveal?.answerExplanation ? <AnswerExplanation reveal={view.reveal} /> : null}
-        {you && view.solo ? (
-          // Alone: no rank, the score so far.
-          <p className="w-full border-t pt-[1em] text-[1.5em]">
-            <Trans
-              t={t}
-              i18nKey="player.solo.score"
-              values={{ score: you.score }}
-              components={{ b: <span className="font-bold" /> }}
-            />
-          </p>
-        ) : you ? (
-          <p className="w-full border-t pt-[1em] text-[1.5em]">
-            <Trans
-              t={t}
-              i18nKey="player.rankLineShort"
-              values={{ rank: you.rank, score: you.score }}
-              components={{
-                b: <span className="font-bold" />,
-                muted: <span className="text-muted-foreground" />,
-              }}
-            />
-          </p>
+        {you ? (
+          <ScoreLine you={you} result={r} solo={!!view.solo} playKey={sumKey} />
         ) : r && !view.solo ? (
           <p className="text-muted-foreground">{t('player.rank', { rank: r.rank })}</p>
         ) : null}

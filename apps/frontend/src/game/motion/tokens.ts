@@ -20,6 +20,10 @@ export const MOTION = {
   count: 0.9,
   /** A count that changes, a mark that appears. */
   pop: 0.3,
+  /** Between two parts of a sum: what an answer earned, what it lost, what its streak adds. */
+  beat: 0.6,
+  /** Between two steps of the final podium; the winner is waited for longer. */
+  podium: 1.4,
   /** How far below its place a step's element starts (px). */
   rise: 16,
 };
@@ -39,6 +43,8 @@ export const MOTION_BY_STYLE: Record<MotionStyle, Motion> = {
     move: 0.5,
     count: 0.5,
     pop: 0.2,
+    beat: 0.4,
+    podium: 0.9,
     rise: 0,
   },
   dynamic: {
@@ -49,6 +55,8 @@ export const MOTION_BY_STYLE: Record<MotionStyle, Motion> = {
     move: 0.55,
     count: 0.7,
     pop: 0.35,
+    beat: 0.5,
+    podium: 1.2,
     rise: 24,
   },
   festive: {
@@ -59,6 +67,8 @@ export const MOTION_BY_STYLE: Record<MotionStyle, Motion> = {
     move: 0.8,
     count: 1.1,
     pop: 0.45,
+    beat: 0.7,
+    podium: 1.7,
     rise: 32,
   },
 };
@@ -70,3 +80,19 @@ export function useMotion(): Motion {
 
 /** Fast out, soft landing: what comes in settles instead of stopping. */
 export const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+
+/**
+ * When each step of the final podium starts to rise, from the last to the first, and when
+ * it has all been seen: what would tell the winner (the standings beside it, a phone's own
+ * rank) waits for that.
+ */
+export function podiumTimes(motion: Motion, count: number): { steps: number[]; end: number } {
+  const steps: number[] = [];
+  let at = motion.enterDelay + 0.2;
+  for (let i = 0; i < count; i++) {
+    // The winner last, after a longer wait, unless there is nobody else to wait after.
+    if (i > 0) at += motion.podium * (i === count - 1 ? 1.5 : 1);
+    steps.push(at);
+  }
+  return { steps, end: count ? at + 0.9 : 0 };
+}

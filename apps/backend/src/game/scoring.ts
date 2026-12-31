@@ -263,10 +263,12 @@ export function scoreAnswer(input: ScoreInput): ScoreResult {
     };
   }
   const newStreak = prevStreak + 1;
+  const bonus = streakBonus(newStreak);
   return {
     correct: true,
-    points: timed + streakBonus(newStreak),
+    points: timed + bonus,
     newStreak,
+    ...(bonus ? { streakBonus: bonus } : {}),
     credit,
     ...lost(1),
   };

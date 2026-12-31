@@ -2814,6 +2814,9 @@ export class GameEngine {
       receivedAt,
       ...(hinted ? { hinted: true, hintLost: score.hintLost ?? 0 } : {}),
       ...(fiftied ? { fiftied: true, fiftyLost: score.fiftyLost ?? 0 } : {}),
+      ...(score.streakBonus
+        ? { streak: { length: score.newStreak, bonus: score.streakBonus } }
+        : {}),
     };
 
     // Unicité : 1re réponse gagne (RG-06), tant que le reveal n'a pas commencé : il

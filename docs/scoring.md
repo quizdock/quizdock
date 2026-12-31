@@ -13,7 +13,8 @@ below apply to that credit.
   instant, half at the time limit (`fixed` mode skips this).
 - **Streak**: `+100` per consecutive right answer beyond the first, capped at
   `+500`. A wrong answer resets it; an unscored question (poll, `none`) leaves
-  it untouched.
+  it untouched. A participant's own result says it apart (`yourResult.streak`), for their
+  phone to add the points up part by part.
 - A late answer (after the deadline + 300 ms grace) is refused before it is scored: it does
   not count, and the streak stays as it was — as with no answer at all.
 

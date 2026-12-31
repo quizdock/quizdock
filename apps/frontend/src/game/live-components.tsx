@@ -1180,6 +1180,9 @@ export function FittedStandings({
   );
 }
 
+/** Points just earned, beside the score they go to: written and shown by the motion alone. */
+const GAIN = 'text-success-text font-bold tabular-nums opacity-0';
+
 /** One player of a ranked list: rank, avatar, nickname, score, on a bar as long as the score. */
 function StandingsRow({
   row,
@@ -1206,6 +1209,7 @@ function StandingsRow({
     >
       {/* Barre de progression (fond) : largeur ∝ score / score du leader. */}
       <div
+        data-bar
         className={cn('absolute inset-y-0 left-0', me ? 'bg-primary/25' : 'bg-primary/15')}
         style={{ width: `${pct}%` }}
         aria-hidden
@@ -1219,6 +1223,8 @@ function StandingsRow({
       <span className="relative min-w-0 flex-1 truncate text-left" title={row.nickname}>
         {row.nickname}
       </span>
+      {/* What it has just earned, while it is being added. */}
+      <span data-gain className={cn(GAIN, 'relative')} aria-hidden />
       <span data-score className="relative tabular-nums">
         {row.score}
       </span>
@@ -1286,9 +1292,12 @@ export function StandingsBoard({
   rows,
   max = 10,
   track,
+  first,
 }: {
   rows: LeaderboardRow[];
   max?: number;
+  /** The quiz's first standings: everybody's points are added from 0. */
+  first?: boolean;
   /** Which standings these are, for the players to move from their previous place. */
   track?: string;
 }) {
@@ -1299,7 +1308,7 @@ export function StandingsBoard({
   const { fit } = useRowsThatFit(ref, rest);
   const listed = shown.slice(3, 3 + fit);
   const topScore = Math.max(0, ...shown.map((r) => r.score));
-  useStandingsMotion(ref, [...leaders, ...listed], track);
+  useStandingsMotion(ref, [...leaders, ...listed], track, first);
   return (
     <div className="[container-type:size] flex min-h-0 w-full flex-1 flex-col">
       <div
@@ -1323,6 +1332,7 @@ export function StandingsBoard({
                 LEADER_PLACE[r.rank],
               )}
             >
+              <span data-gain className={GAIN} aria-hidden />
               <PodiumStep row={r} />
             </li>
           ))}

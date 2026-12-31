@@ -6,7 +6,7 @@ import type {
 } from '@quiz-dock/contracts';
 import { Link } from '@tanstack/react-router';
 import { BookmarkPlus, CircleCheck, Circle, ListChecks, ListPlus, Square } from 'lucide-react';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TagFilter, tagsOf } from '@/components/tag-filter';
 import { Button } from '@/components/ui/button';
@@ -22,6 +22,7 @@ import { selectionsControllerFromRoom } from '../api/generated/selections/select
 import { apiErrorText } from '../api/http';
 import { type GameSocket, emitWithAckOrError } from './game-client';
 import { serverNow } from './clock';
+import { useAfterPodium } from './motion/primitives';
 import { FittedStandings, LeaderboardList, Podium } from './live-components';
 import { mediaUrl } from '@/lib/media-url';
 import { CheckboxField } from '@/components/ui/checkbox-field';
@@ -140,6 +141,9 @@ export function PodiumBoard({
   className?: string;
 }) {
   const { t } = useTranslation('live');
+  // The standings name the winner: after the podium has.
+  const after = useRef<HTMLDivElement>(null);
+  useAfterPodium(after, Math.min(podium.length, 3), podium.map((r) => r.nickname).join('|'));
   const list =
     standings && standings.quizzesPlayed > 1
       ? {
@@ -172,10 +176,15 @@ export function PodiumBoard({
           <Podium rows={podium} />
         </div>
         {list ? (
-          <FittedStandings
-            {...list}
-            className="w-full max-w-[32em] flex-1 justify-center landscape:@min-[24em]:w-auto landscape:@min-[24em]:text-left"
-          />
+          <div
+            ref={after}
+            className="w-full max-w-[32em] flex-1  landscape:@min-[24em]:w-auto  flex min-h-0 flex-col"
+          >
+            <FittedStandings
+              {...list}
+              className="flex-1 justify-center landscape:@min-[24em]:text-left"
+            />
+          </div>
         ) : null}
       </div>
     </div>
