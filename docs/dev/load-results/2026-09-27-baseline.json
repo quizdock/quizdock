@@ -10,7 +10,7 @@
     "answerWindowMs": 3000,
     "readDelayMs": 1000,
     "machine": {
-      "kind": "Claude Code cloud container (Firecracker micro-VM), shared host, no cgroup CPU or memory limit",
+      "kind": "Cloud container (Firecracker micro-VM), shared host, no cgroup CPU or memory limit",
       "cpu": "Intel Xeon @ 2.10GHz, 4 vCPU",
       "ramMb": 16095,
       "kernel": "not recorded",

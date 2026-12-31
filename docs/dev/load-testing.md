@@ -93,7 +93,7 @@ real games there.
 ### The four measures of 2026-09-27
 
 The work of that day (lots 2 to 6, see the [audit](audit-2026-09.md))
-was measured four times, all on the same kind of machine: a Claude Code cloud
+was measured four times, all on the same kind of machine: a cloud
 container (Firecracker micro-VM on a shared host), Intel Xeon @ 2.10 GHz, 4 vCPU,
 16 GB. Each raw file records its full setup, its code and its caveats.
 
@@ -204,7 +204,7 @@ baseline (Xeon @ 2.10 GHz, 4 vCPU). `scripts/bench.sh`, then `ab b6c792e`.
 
 | | |
 |---|---|
-| Machine | Claude Code cloud container: a Firecracker micro-VM on a shared host, Intel Xeon @ 2.10 GHz, 4 vCPU, 16 GB RAM, kernel 6.18, no CPU or memory limit set |
+| Machine | Cloud container: a Firecracker micro-VM on a shared host, Intel Xeon @ 2.10 GHz, 4 vCPU, 16 GB RAM, kernel 6.18, no CPU or memory limit set |
 | When | the container restarted at 22:16 UTC; the A/B from 22:20 to 22:29, the series from 22:29 to 22:38, the 1000/1500 step until 22:44 (run by hand, now part of `bench.sh`; two earlier attempts discarded, one sampling the wrong process, one unable to start its backend) |
 | Backend | `nest build`, `node dist/main.js`, Node 22.22.2 (default heap), `NODE_ENV=production`, `AUTH_MODE=none`, `GAME_READ_DELAY_MS=1000`; pinned with `taskset` to core 0 (one core) or 0-1 (two cores); restarted for each run, on an emptied Redis database |
 | Postgres | 16.13, Ubuntu defaults (`shared_buffers` 128 MB, 100 connections), on the same machine |

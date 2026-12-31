@@ -157,7 +157,7 @@ as the same questions, those with a sound or a video aside, which the import doe
 
 ## Importing a package
 
-The *Import* button, the operator's CLI and the administration take a QTI package (a zip with its
+*New quiz* → *Import a file…*, the operator's CLI and the administration take a QTI package (a zip with its
 `imsmanifest.xml`, at its root or one folder down) or a lone item (`.xml`), in QTI 3, 2.2 or 2.1. `quizzes/portable/qti-package.ts` opens it:
 the items in the order of its test, then the others in the manifest's. `qti/item-import.ts` reads each one, by its interaction, into an
 ordinary question; it is then edited, exported and played like any other, and nothing of the original item is kept.

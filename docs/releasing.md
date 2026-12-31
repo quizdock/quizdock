@@ -110,7 +110,10 @@ enforced by commitlint). The type/scope drive the changelog grouping:
 | `docs:` | Documentation |
 | `chore(deps…)` | Dependencies |
 | `build:` | Build |
-| `chore:` / `ci:` / `test:` / `style:` / `chore(release)` | omitted |
+| `chore(l10n): add/update … translation` | Translations |
+| `<type>(bench)` / `<type>(load)` / `docs(perf)` | Benchmarks |
+| `revert:` | Reverts |
+| other `chore:` / `ci:` / `test:` / `style:` / `chore(release)` | omitted |
 
 ## Before tagging
 

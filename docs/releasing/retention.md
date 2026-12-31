@@ -46,7 +46,7 @@ A whole line `X.Y`, floating tags included, is retired when **all three conditio
 
 Why: an old line that is still pulled serves someone (an instance not upgraded yet, a database migration with no way back as in 0.4). Age alone would break those users. Usage alone would never trigger on a recent, little-used line.
 
-As things stand, no line would be retired. Line 0.3 (published 3 months ago) will meet condition 2 around the end of December 2026.
+Line 0.3 (last version tagged 2026-06-25) meets conditions 1 and 2; condition 3 has to be read on Docker Hub.
 
 ### R4. Unknown tags: never touched
 
