@@ -394,6 +394,38 @@ describe('quiz bundle', () => {
     expect(fromBundle(bundle, idFor).questions[0]).toMatchObject({ mediaStyle: style });
   });
 
+  it('says a corner beside the styles, which an older reader takes as they were', () => {
+    const src = makeQuiz();
+    src.questions[0].mediaStyle = { fit: 'cover', focus: 'top right' };
+    src.questions[0].backgroundStyle = { mode: 'cover', blur: 4, focus: 'bottom left' };
+    // Its crop alone: no style for the older fields to give way to.
+    Object.assign(src.slides[0], {
+      mediaId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+      gradient: null,
+      backgroundStyle: { focus: 'left' },
+    });
+    const bundle = toBundle(src, pathFor);
+    expect(bundle.version).toBe(9);
+    const question = bundle.items.find((it) => it.kind === 'question');
+    expect(question).toMatchObject({
+      mediaStyle: { fit: 'cover', focus: 'top' },
+      mediaFocus: 'top right',
+      backgroundFocus: 'bottom left',
+    });
+    expect(question?.background).not.toHaveProperty('focus');
+    const slide = bundle.items.find((it) => it.kind === 'slide' && it.backgroundFocus);
+    expect(slide?.background).toBeUndefined();
+    expect(slide).toMatchObject({ backgroundFocus: 'left', backgroundImage: expect.any(String) });
+
+    const parsed = quizBundleSchema.parse(JSON.parse(JSON.stringify(bundle)));
+    const back = fromBundle(parsed, idFor);
+    expect(back.questions[0]).toMatchObject({
+      mediaStyle: { fit: 'cover', focus: 'top right' },
+      backgroundStyle: { mode: 'cover', blur: 4, focus: 'bottom left' },
+    });
+    expect(back.slides.map((s) => s.content.backgroundStyle)).toContainEqual({ focus: 'left' });
+  });
+
   it.each(['behind', 'alone'] as const)(
     'stamps version 9 once a picture sits %s, and brings the place back',
     (position) => {

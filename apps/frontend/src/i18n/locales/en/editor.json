@@ -516,7 +516,11 @@
         "top": "Top",
         "bottom": "Bottom",
         "left": "Left",
-        "right": "Right"
+        "right": "Right",
+        "top left": "Top left",
+        "top right": "Top right",
+        "bottom left": "Bottom left",
+        "bottom right": "Bottom right"
       },
       "reveal": "Progressive reveal",
       "revealHint": "Blurred while the question is read, the picture sharpens from the answers' opening — on the phones too.",

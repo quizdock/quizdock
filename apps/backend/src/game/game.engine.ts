@@ -2548,15 +2548,16 @@ export class GameEngine {
   private buildModePayload(meta: GameMeta): GameModePayload {
     // Countdown shown on a reveal in auto mode, or on a timed slide in any mode (#7).
     const onTimedStep = meta.mode === 'auto' && canAdvance(meta);
-    const autoNextActive = onTimedStep && !meta.paused && (meta.autoNextAt ?? 0) > 0;
+    const timed = onTimedStep && (meta.autoNextAt ?? 0) > 0;
     return {
       mode: meta.mode,
       paused: meta.paused,
       ...(meta.clockFrozen ? { remainingMs: meta.pausedRemainingMs ?? 0 } : {}),
-      ...(autoNextActive
+      // Paused, no deadline: the whole time, which starts again once resumed.
+      ...(timed ? { autoNextMs: meta.autoNextMs || defaultAutoAdvanceMs() } : {}),
+      ...(timed && !meta.paused
         ? {
             autoNextAt: meta.autoNextAt,
-            autoNextMs: meta.autoNextMs || defaultAutoAdvanceMs(),
             ...(meta.autoNextPeriod ? { autoNextPeriod: meta.autoNextPeriod } : {}),
           }
         : {}),

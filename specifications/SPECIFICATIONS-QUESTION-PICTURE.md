@@ -21,7 +21,9 @@ a picture that sharpens while the room answers.
 - **Ratio**: the file's own by default; presets 16:9, 4:3, 1:1, 3:4; or free, typed `W:H` (whole numbers, between 1:4
   and 4:1). The frame takes the largest size of that ratio the layout's room allows.
 - **Fill**: `contain` (the whole picture in the frame, the default) or `cover` (the frame filled, the picture cropped).
-- **Crop point**, for `cover`: centre (default), top, bottom, left, right.
+- **Crop point**, for `cover`: nine places, picked on a grid as they are in the picture — the centre (default), the
+  four edges, the four corners. A step's background laid as a cover has its own, and so has a theme's
+  ([themes.md](../docs/themes.md)).
 - **Behind the text** (`mediaPosition: behind`): the media fills the text's area, always cropped; only the crop point
   applies.
 - **No static effects** (black and white, blur): the progressive reveal does the one that matters.
@@ -30,7 +32,9 @@ a picture that sharpens while the room answers.
   not show the room the answer); a revealing picture cannot be zoomed on a phone. The host's console sees it sharp.
   On the timeline, the reveal is an element of the visual row over the picture.
 - **Video**: ratio, fill and crop point apply; the reveal does not.
-- **Bundles**: `mediaStyle` travels with the question, in bundle version 9 (with `behind`/`alone`).
+- **Bundles**: `mediaStyle` travels with the question, in bundle version 9 (with `behind`/`alone`). A corner, and a
+  background's crop point, are said beside the styles (`mediaFocus`, `backgroundFocus`), with no new version: a reader
+  that does not know them takes the quiz, cropped at the nearest edge or at the centre.
 
 ## 3. Open questions
 

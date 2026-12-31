@@ -5,6 +5,7 @@
  * API REST du builder de quiz et des restitutions
  * OpenAPI spec version: 0.1.0
  */
+import type { ThemeDtoOverridesBackgroundFocus } from './themeDtoOverridesBackgroundFocus';
 import type { ThemeDtoOverridesBackgroundGradient } from './themeDtoOverridesBackgroundGradient';
 import type { ThemeDtoOverridesBackgroundMode } from './themeDtoOverridesBackgroundMode';
 import type { ThemeDtoOverridesBackgroundTextTone } from './themeDtoOverridesBackgroundTextTone';
@@ -17,6 +18,7 @@ export type ThemeDtoOverridesBackground = {
   image?: string;
   mode?: ThemeDtoOverridesBackgroundMode;
   gradient?: ThemeDtoOverridesBackgroundGradient;
+  focus?: ThemeDtoOverridesBackgroundFocus;
   /**
      * @minimum 5
      * @maximum 100

@@ -5,6 +5,7 @@
  * API REST du builder de quiz et des restitutions
  * OpenAPI spec version: 0.1.0
  */
+import type { CommunityPreviewDtoQuestionsItemBackgroundStyleFocus } from './communityPreviewDtoQuestionsItemBackgroundStyleFocus';
 import type { CommunityPreviewDtoQuestionsItemBackgroundStyleMode } from './communityPreviewDtoQuestionsItemBackgroundStyleMode';
 import type { CommunityPreviewDtoQuestionsItemBackgroundStyleVeil } from './communityPreviewDtoQuestionsItemBackgroundStyleVeil';
 
@@ -15,6 +16,7 @@ export type CommunityPreviewDtoQuestionsItemBackgroundStyle = {
   mode?: CommunityPreviewDtoQuestionsItemBackgroundStyleMode;
   /** @pattern ^#[0-9a-fA-F]{6}$ */
   color?: string;
+  focus?: CommunityPreviewDtoQuestionsItemBackgroundStyleFocus;
   /**
      * @minimum 5
      * @maximum 100

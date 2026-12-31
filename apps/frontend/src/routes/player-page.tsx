@@ -56,6 +56,7 @@ import {
   AnswerRules,
   QuestionMedia,
   QuestionClockBar,
+  SlideClockBar,
   SlideView,
   TYPE_BASE,
 } from '../game/live-components';
@@ -79,7 +80,7 @@ import { RatingPanel } from '../game/rating-panel';
 import { setDeviceMuted, useDeviceSound } from '../game/media/audio-mixer';
 import { SoundButton } from '../game/media/sound-button';
 import { roomLabel } from '../game/room-components';
-import { useCountdown, useQuestionClock } from '../game/use-countdown';
+import { useCountdown, useQuestionClock, useSlideClock } from '../game/use-countdown';
 import { type GameView, useGameSession } from '../game/use-game-session';
 import { getAuthMode, isAuthenticated, rememberAfterLogin } from '../auth/auth-context';
 import { useRole } from '../auth/use-role';
@@ -232,6 +233,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
   }, [struckNow]);
   const isMulti = !!question && takesSeveral(question.interaction);
   const clock = useQuestionClock(view);
+  const slideClock = useSlideClock(view);
   // Délai de lecture (§6/§8) : la fenêtre de réponse n'ouvre qu'à `startedAt`. Avant,
   // une réponse serait rejetée par le serveur (« trop tôt ») sans être comptée — on
   // bloque donc la saisie pendant la lecture pour ne jamais perdre de réponse.
@@ -754,7 +756,13 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
             videos: remote,
           }}
         >
-          <SlideView key={slide.slideIndex} slide={slide} />
+          <SlideView
+            key={slide.slideIndex}
+            slide={slide}
+            head={
+              slideClock ? <SlideClockBar clock={slideClock} className="text-[1.25em]" /> : null
+            }
+          />
         </SlidePlaybackContext.Provider>
       </div>
     );

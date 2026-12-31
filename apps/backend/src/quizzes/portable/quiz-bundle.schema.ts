@@ -2,6 +2,8 @@ import {
   AUDIO_TARGETS,
   OPTION_ALT_MAX,
   MEDIA_POSITIONS,
+  EDGE_FOCI,
+  MEDIA_FOCI,
   mediaStyleSchema,
   HINT_TEXT_MAX,
   WAVEFORM_SIZES,
@@ -164,12 +166,26 @@ const storeBundleFields = {
  * `backgroundGradient` and `textTone`, still read; absent, those are a cover.
  */
 export const stepBackgroundBundleSchema = backgroundStyleSchema
+  .omit({ focus: true })
   .extend({
     image: mediaPathSchema.optional(),
     gradient: gradientSchema.optional(),
     textTone: z.enum(['light', 'dark']).optional(),
   })
   .strict();
+
+/**
+ * Where a picture is cropped around, among the nine places: said beside its style, which an
+ * older reader takes whole or not at all. It ignores these two, and crops the background at
+ * its centre, the picture at the nearest of the five places it knows (`mediaStyle.focus`).
+ */
+export const focusBundleFields = {
+  mediaFocus: z.enum(MEDIA_FOCI).optional(),
+  backgroundFocus: z.enum(MEDIA_FOCI).optional(),
+};
+
+/** A picture's style as every reader takes it: its crop among the five first places. */
+const mediaStyleBundleSchema = mediaStyleSchema.extend({ focus: z.enum(EDGE_FOCI).optional() });
 
 const backgroundBundleFields = {
   backgroundImage: mediaPathSchema.nullable().optional(),
@@ -178,6 +194,7 @@ const backgroundBundleFields = {
   textOutline: z.boolean().optional(),
   /** Version 8. */
   background: stepBackgroundBundleSchema.optional(),
+  ...focusBundleFields,
 };
 
 /**
@@ -244,7 +261,7 @@ export const questionBundleSchema = z.object({
   /** Where its picture or video sits against its text (version 7); absent = below it. */
   mediaPosition: z.enum(MEDIA_POSITIONS).optional(),
   /** How its picture or video is framed and revealed (version 9); absent = as its file is. */
-  mediaStyle: mediaStyleSchema.optional(),
+  mediaStyle: mediaStyleBundleSchema.optional(),
   /** Its hint (version 9): a text, a picture or a video, a sound; its start after the answers open, its penalty. */
   hint: z
     .object({
@@ -291,7 +308,7 @@ export const slideBundleSchema = z.object({
   /** Where its picture or video sits against its blocks (version 9); absent = behind. */
   mediaPosition: z.enum(MEDIA_POSITIONS).optional(),
   /** How its picture or video is framed (version 9). */
-  mediaStyle: mediaStyleSchema.optional(),
+  mediaStyle: mediaStyleBundleSchema.optional(),
   /** The video loops (version 5); absent = yes. */
   videoLoop: z.boolean().optional(),
   /** The video plays its own sound (version 5); absent = yes. Then no `audio`. */

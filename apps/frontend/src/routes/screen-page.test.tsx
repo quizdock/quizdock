@@ -109,6 +109,39 @@ const gradientOnScreen = () =>
 describe('ScreenPage (projection)', () => {
   afterEach(() => vi.clearAllMocks());
 
+  describe('on a slide', () => {
+    const slide = {
+      slideIndex: 0,
+      questionIndex: 0,
+      blocks: [{ type: 'heading', id: 'h', text: 'Welcome', level: 1, align: 'center' }],
+      background: null,
+      textTone: 'light',
+      textOutline: false,
+      displayDelayS: 20,
+    } as never;
+    const show = (partial: Parameters<typeof view>[0]) => {
+      hookState.value = view({ state: GameState.SlideShow, slide, ...partial });
+      return renderApp('/session/482913/projection');
+    };
+
+    it('counts down to the next step when the game leaves it by itself', async () => {
+      show({ mode: 'auto', autoNextAt: Date.now() + 9_500, autoNextMs: 20_000 });
+      expect(await screen.findByRole('timer')).toHaveTextContent('10');
+      expect(screen.getAllByText('482913')).toHaveLength(1);
+    });
+
+    it('stands at its whole time while the game is paused', async () => {
+      show({ mode: 'auto', paused: true, autoNextMs: 20_000 });
+      expect(await screen.findByRole('timer')).toHaveTextContent('⏸ 20');
+    });
+
+    it('has no clock when the host is the one to go on', async () => {
+      show({ mode: 'manual' });
+      expect(await screen.findByText('482913')).toBeInTheDocument();
+      expect(screen.queryByRole('timer')).toBeNull();
+    });
+  });
+
   it('draws a question on its background while it is played (audit F15)', async () => {
     hookState.value = view({
       state: GameState.Answering,

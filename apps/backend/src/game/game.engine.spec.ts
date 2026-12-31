@@ -1170,6 +1170,15 @@ describe('GameEngine (characterization)', () => {
       );
     });
 
+    it('paused on a slide, says the time that starts again, with no deadline', async () => {
+      await seed(snapshotOf([question()], [slide(0, 5)]), { mode: 'auto' });
+      await engine.start(pin, HOST);
+      await engine.setPaused(pin, HOST, true);
+      const paused = roomOf<{ autoNextAt?: number; autoNextMs?: number }>('game:mode').at(-1);
+      expect(paused).toMatchObject({ paused: true, autoNextMs: 5_000 });
+      expect(paused).not.toHaveProperty('autoNextAt');
+    });
+
     it('leaves a slide after its own display time, else at the default pace', async () => {
       await seed(snapshotOf([question()], [slide(0), slide(0, 0.2)]), { mode: 'auto' });
       await engine.start(pin, HOST);

@@ -1,5 +1,6 @@
 import { BACKGROUND_MODES, type BackgroundMode, type BackgroundStyle } from '@quiz-dock/contracts';
 import { useTranslation } from 'react-i18next';
+import { FocusPicker } from '@/components/focus-picker';
 import { Segmented } from '@/components/ui/segmented';
 import { Switch } from '@/components/ui/switch';
 
@@ -39,6 +40,7 @@ export function PictureLayout({
       />
       {mode === 'cover' ? (
         <>
+          <FocusPicker value={style.focus} onChange={(focus) => onChange({ ...style, focus })} />
           <ColorRow
             label={t('layout.veil')}
             value={veil.color}

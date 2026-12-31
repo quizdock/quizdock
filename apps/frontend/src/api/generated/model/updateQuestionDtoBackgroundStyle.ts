@@ -5,6 +5,7 @@
  * API REST du builder de quiz et des restitutions
  * OpenAPI spec version: 0.1.0
  */
+import type { UpdateQuestionDtoBackgroundStyleFocus } from './updateQuestionDtoBackgroundStyleFocus';
 import type { UpdateQuestionDtoBackgroundStyleMode } from './updateQuestionDtoBackgroundStyleMode';
 import type { UpdateQuestionDtoBackgroundStyleVeil } from './updateQuestionDtoBackgroundStyleVeil';
 
@@ -15,6 +16,7 @@ export type UpdateQuestionDtoBackgroundStyle = {
   mode?: UpdateQuestionDtoBackgroundStyleMode;
   /** @pattern ^#[0-9a-fA-F]{6}$ */
   color?: string;
+  focus?: UpdateQuestionDtoBackgroundStyleFocus;
   /**
      * @minimum 5
      * @maximum 100
