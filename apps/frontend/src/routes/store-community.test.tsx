@@ -258,8 +258,8 @@ describe('the store with the community store, and the community preview', () => 
     renderApp('/templates');
     expect(await screen.findByText('Discover China')).toBeInTheDocument();
     expect(screen.getByText('Ports du monde')).toBeInTheDocument();
-    // The project's own collection is official; another's is named by its forge and account.
-    expect(screen.getByText('Official', { selector: 'span' })).toBeInTheDocument();
+    // Named by its forge and account, the project's own collection as another's.
+    expect(screen.getByText('github.com/quizdock')).toBeInTheDocument();
     expect(screen.getByText('author.example')).toBeInTheDocument();
     expect(screen.getAllByText(shown('store:origin.here')).length).toBeGreaterThan(0);
     // One word for all, wherever they come from.
@@ -268,10 +268,9 @@ describe('the store with the community store, and the community preview', () => 
     expect([...origins.options].map((o) => o.textContent)).toEqual([
       'All origins',
       'Local · 1',
-      'Official · 1',
-      'Community · 1',
+      'Community · 2',
     ]);
-    fireEvent.change(origins, { target: { value: 'official' } });
+    fireEvent.change(origins, { target: { value: 'community' } });
     expect(screen.getByText('Discover China')).toBeInTheDocument();
     expect(screen.queryByText('Ports du monde')).not.toBeInTheDocument();
     fireEvent.change(origins, { target: { value: 'here' } });

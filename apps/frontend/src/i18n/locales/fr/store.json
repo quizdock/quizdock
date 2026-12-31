@@ -44,7 +44,6 @@
     "here": "Local",
     "any": "Toutes les origines",
     "builtin": "Intégré",
-    "official": "Officiel",
     "community": "Communauté"
   },
   "downloading": "Depuis {{origin}} : téléchargement de {{size}}…",

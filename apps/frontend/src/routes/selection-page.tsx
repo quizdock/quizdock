@@ -1,3 +1,4 @@
+import { SelectionSoloLink } from '@/components/solo-button';
 import { ActionButton } from '@/components/list-actions';
 import { MoreMenu } from '@/components/more-menu';
 import {
@@ -211,11 +212,14 @@ function SelectionEditor({ selection }: { selection: SelectionDetailDto }) {
           <SaveState state={update.isPending ? 'saving' : update.isSuccess ? 'saved' : 'idle'} />
         }
         icons={
-          <ActionButton
-            label={t('editor:publish.open')}
-            icon={Share2}
-            onClick={() => setPublishing(true)}
-          />
+          <>
+            <ActionButton
+              label={t('editor:publish.open')}
+              icon={Share2}
+              onClick={() => setPublishing(true)}
+            />
+            <SelectionSoloLink selection={selection} />
+          </>
         }
         main={present.main}
         menu={
@@ -715,28 +719,31 @@ function SelectionReadOnly({ selection }: { selection: SelectionDetailDto }) {
         title={selection.name}
         state={<ReadOnlyMark />}
         icons={
-          <ActionButton
-            label={t('createFrom').replace('\n', ' ')}
-            icon={CopyPlus}
-            disabled={duplicate.isPending}
-            onClick={() =>
-              duplicate.mutate(
-                { id: selection.id },
-                {
-                  onSuccess: (res) => {
-                    void queryClient.invalidateQueries({
-                      queryKey: getSelectionsControllerListQueryKey(),
-                    });
-                    void navigate({
-                      to: '/selections/$selectionId',
-                      params: { selectionId: res.data.id },
-                    });
+          <>
+            <ActionButton
+              label={t('createFrom').replace('\n', ' ')}
+              icon={CopyPlus}
+              disabled={duplicate.isPending}
+              onClick={() =>
+                duplicate.mutate(
+                  { id: selection.id },
+                  {
+                    onSuccess: (res) => {
+                      void queryClient.invalidateQueries({
+                        queryKey: getSelectionsControllerListQueryKey(),
+                      });
+                      void navigate({
+                        to: '/selections/$selectionId',
+                        params: { selectionId: res.data.id },
+                      });
+                    },
+                    onError: (err) => setError(apiErrorText(err)),
                   },
-                  onError: (err) => setError(apiErrorText(err)),
-                },
-              )
-            }
-          />
+                )
+              }
+            />
+            <SelectionSoloLink selection={selection} />
+          </>
         }
         main={present.main}
         facts={

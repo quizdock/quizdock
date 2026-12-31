@@ -1,5 +1,5 @@
 import type { CommunityCatalogueDtoEntriesItem, StoreEntryDto } from '../api/generated/model';
-import { communityOrigin, localOrigin, type Origin } from './community-origin';
+import { isProjects, localOrigin, type Origin } from './community-origin';
 
 /**
  * A quiz of the store, once: from this instance or from the community store, as the list shows
@@ -32,24 +32,22 @@ export function catalogueOf(
   community: CommunityCatalogueDtoEntriesItem[],
 ): CatalogueItem[] {
   const shipped = new Map(local.flatMap((e) => (e.canonicalId ? [[e.canonicalId, e]] : [])));
-  const published = new Set(
-    community.filter((e) => communityOrigin(e) === 'official').map((e) => e.id),
-  );
+  const published = new Set(community.filter(isProjects).map((e) => e.id));
   const items = new Map<string, CatalogueItem>();
   for (const entry of community) {
     if (items.has(entry.id)) continue;
-    const origin = communityOrigin(entry);
+    const own = isProjects(entry);
     // Another author's store cannot stand for the project's quizzes, whatever it calls its own.
-    const same = origin === 'official' ? shipped.get(entry.id) : undefined;
+    const same = own ? shipped.get(entry.id) : undefined;
     if (!same && shipped.has(entry.id)) continue;
     // Nor a mirror, listed first, for the project's own collection.
-    if (origin !== 'official' && published.has(entry.id)) continue;
+    if (!own && published.has(entry.id)) continue;
     if (same && entry.revision !== null && same.revision > entry.revision) continue;
     items.set(entry.id, {
       kind: 'community',
       key: `community:${entry.key}`,
       source: entry.id,
-      origins: same ? [origin, 'builtin'] : [origin],
+      origins: same ? ['community', 'builtin'] : ['community'],
       date: entry.updatedAt ?? same?.sharedAt ?? null,
       entry: same
         ? {
@@ -70,7 +68,7 @@ export function catalogueOf(
             kind: 'local',
             key: `local:${entry.id}`,
             source,
-            origins: [localOrigin(entry), ...(published.has(source) ? ['official' as const] : [])],
+            origins: [localOrigin(entry), ...(published.has(source) ? ['community' as const] : [])],
             date: entry.sharedAt,
             entry,
           },

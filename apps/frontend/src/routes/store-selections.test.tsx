@@ -452,7 +452,7 @@ describe('The selections of the store', () => {
       selectionsOf(all, []).map((s) => [s.entry.key, s.origins[0]]);
     expect(shown(of('1', 'alice'), of('2', 'bob'))).toEqual([['1', 'community']]);
     expect(shown(of('1', 'bob'), of('2', 'quizdock'), of('3', 'quizdock'))).toEqual([
-      ['2', 'official'],
+      ['2', 'community'],
     ]);
   });
 });

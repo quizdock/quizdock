@@ -7,7 +7,6 @@
     "any": "All origins",
     "builtin": "Built-in",
     "here": "Local",
-    "official": "Official",
     "community": "Community"
   },
   "install": "Install",

@@ -1,3 +1,4 @@
+import { SelectionSoloLink } from '@/components/solo-button';
 import { isInLanguage, UNSPECIFIED_LANGUAGE } from '@quiz-dock/contracts';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
@@ -11,7 +12,6 @@ import {
   SearchX,
   Share2,
   Trash2,
-  UserRound,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -248,7 +248,6 @@ function SelectionRow({
 }) {
   const { t, i18n } = useTranslation(['selections', 'dashboard', 'editor']);
   const grid = view === 'grid';
-  const navigate = useNavigate();
   const others = !s.editable;
   return (
     <ListCard
@@ -298,20 +297,23 @@ function SelectionRow({
         <ListActions
           grid={grid}
           others={
-            others ? (
-              <ActionButton
-                label={t('createFrom').replace('\n', ' ')}
-                icon={CopyPlus}
-                onClick={onCopy}
-              />
-            ) : (
-              <ActionLink
-                label={t('dashboard:edit')}
-                icon={Pencil}
-                to="/selections/$selectionId"
-                params={{ selectionId: s.id }}
-              />
-            )
+            <>
+              {others ? (
+                <ActionButton
+                  label={t('createFrom').replace('\n', ' ')}
+                  icon={CopyPlus}
+                  onClick={onCopy}
+                />
+              ) : (
+                <ActionLink
+                  label={t('dashboard:edit')}
+                  icon={Pencil}
+                  to="/selections/$selectionId"
+                  params={{ selectionId: s.id }}
+                />
+              )}
+              <SelectionSoloLink selection={s} />
+            </>
           }
           main={
             <Button
@@ -335,16 +337,6 @@ function SelectionRow({
                 others
                   ? []
                   : [
-                      s.playableCount > 0 && {
-                        label: t('dashboard:playAlone'),
-                        icon: UserRound,
-                        onClick: () =>
-                          void navigate({
-                            to: '/play/selection/$selectionId',
-                            params: { selectionId: s.id },
-                          }),
-                      },
-                      '-',
                       { label: t('editor:publish.open'), icon: Share2, onClick: onPublish },
                       { label: t('delete'), icon: Trash2, destructive: true, onClick: onDelete },
                     ]

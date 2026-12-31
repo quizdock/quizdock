@@ -17,7 +17,7 @@ import { LanguageLabel } from '@/components/language-label';
 import { communityPreviewRoute } from '../router';
 import type { CommunityPreviewDto } from '../api/generated/model';
 import { QuizStepsPreview } from './quiz-steps-preview';
-import { communityOrigin, DownloadBar, originOf } from './community-origin';
+import { DownloadBar, originOf } from './community-origin';
 import { OriginLabel } from './store-card';
 import { StoreLinks, useReportEntry } from './store-links';
 import { useStoreInstall, useAfterInstall, useUpdateInstalled } from './store-install';
@@ -124,7 +124,7 @@ function CommunityPreview({ entry }: { entry: CommunityPreviewDto }) {
     <PageHead
       back={<BackLink to="/templates" label={t('backToCatalogue')} />}
       title={entry.title}
-      state={<OriginLabel origin={communityOrigin(entry)} from={from.label} />}
+      state={<OriginLabel origin="community" from={from.label} />}
       icons={
         <>
           {entry.likes ? <LikeButton entryKey={entry.key} likes={entry.likes} /> : null}
