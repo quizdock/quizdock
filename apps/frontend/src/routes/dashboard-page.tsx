@@ -7,7 +7,6 @@ import {
   Archive,
   ArchiveRestore,
   CopyPlus,
-  EllipsisVertical,
   ExternalLink,
   History,
   ChartColumn,
@@ -30,15 +29,16 @@ import { useTranslation } from 'react-i18next';
 import { QuizPicture } from '@/components/quiz-picture';
 import { QuizStatusBadge } from '@/components/quiz-status-badge';
 import { cn } from '@/lib/utils';
-import { IconAction, iconAction, ListActions, MAIN_ACTION_LINE } from '@/components/list-actions';
+import { ActionButton, ActionLink, ListActions, MAIN_ACTION_LINE } from '@/components/list-actions';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ArchiveQuizDialog } from '@/components/archive-quiz-dialog';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { MenuItem, MenuSeparator } from '@/components/ui/menu-item';
+import { MenuItem } from '@/components/ui/menu-item';
 import { Popover } from '@/components/ui/popover';
 import { QuizzesHeader } from '@/components/quizzes-header';
 import { Combobox } from '@/components/ui/combobox';
 import { MultiSelect } from '@/components/ui/multi-select';
+import { MoreMenu } from '@/components/more-menu';
 import { ListBar } from '@/components/list-bar';
 import { cardLink, ListCard, ListItems } from '@/components/list-card';
 import { usePages } from '@/lib/use-pages';
@@ -514,42 +514,29 @@ export function DashboardPage() {
             <>
               {/* Its results, once played: part of a teacher's way, not hidden in the menu. */}
               {quiz.sessionCount ? (
-                <IconAction label={t('results')}>
-                  <Link
-                    aria-label={t('results')}
-                    to="/quizzes/$quizId/history"
-                    params={{ quizId: quiz.id }}
-                    className={iconAction}
-                  >
-                    <ChartColumn className="size-4" />
-                  </Link>
-                </IconAction>
+                <ActionLink
+                  label={t('results')}
+                  icon={ChartColumn}
+                  to="/quizzes/$quizId/history"
+                  params={{ quizId: quiz.id }}
+                />
               ) : null}
               {presentShared && !managerOnly ? (
-                <IconAction label={t('createFrom').replace('\n', ' ')}>
-                  <button
-                    type="button"
-                    aria-label={t('createFrom').replace('\n', ' ')}
-                    className={iconAction}
-                    disabled={copying}
-                    onClick={() => copy(quiz.id)}
-                  >
-                    <CopyPlus className="size-4" />
-                  </button>
-                </IconAction>
+                <ActionButton
+                  label={t('createFrom').replace('\n', ' ')}
+                  icon={CopyPlus}
+                  disabled={copying}
+                  onClick={() => copy(quiz.id)}
+                />
               ) : null}
               {/* Its editor, though the card opens it too: a card's click is not obvious. */}
               {!readOnly && !managerOnly && quiz.status !== 'draft' ? (
-                <IconAction label={t('edit')}>
-                  <Link
-                    aria-label={t('edit')}
-                    to="/quizzes/$quizId"
-                    params={{ quizId: quiz.id }}
-                    className={iconAction}
-                  >
-                    <Pencil className="size-4" />
-                  </Link>
-                </IconAction>
+                <ActionLink
+                  label={t('edit')}
+                  icon={Pencil}
+                  to="/quizzes/$quizId"
+                  params={{ quizId: quiz.id }}
+                />
               ) : null}
             </>
           );
@@ -750,93 +737,41 @@ function QuizMenu({
   const { t } = useTranslation(['dashboard', 'editor']);
   const navigate = useNavigate();
   return (
-    <Popover
-      align="end"
-      trigger={({ open, toggle }) => (
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="size-8"
-          aria-label={t('quizActions', { title: quiz.title })}
-          aria-expanded={open}
-          onClick={toggle}
-        >
-          <EllipsisVertical className="size-4" />
-        </Button>
-      )}
-    >
-      {(close) => (
-        <div className="flex min-w-48 flex-col">
-          {onPlayAlone ? (
-            <MenuItem
-              onClick={() => {
-                close();
-                onPlayAlone();
-              }}
-            >
-              <UserRound className="size-4" />
-              {t('playAlone')}
-            </MenuItem>
-          ) : null}
-          <MenuItem
-            onClick={() => {
-              close();
-              window.open(`/quizzes/${quiz.id}/preview`, '_blank', 'noopener');
-            }}
-          >
-            <ExternalLink className="size-4" />
-            {t('editor:header.preview')}
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              close();
-              void navigate({ to: '/quizzes/$quizId/history', params: { quizId: quiz.id } });
-            }}
-          >
-            <History className="size-4" />
-            {t('editor:header.history')}
-          </MenuItem>
-          {own ? (
-            <>
-              {quiz.status === 'archived' ? null : (
-                <MenuItem
-                  onClick={() => {
-                    close();
-                    onPublish();
-                  }}
-                >
-                  <Share2 className="size-4" />
-                  {t('editor:publish.open')}
-                </MenuItem>
-              )}
-              {/* An archived one is restored from its card. */}
-              {quiz.status === 'archived' ? null : (
-                <MenuItem
-                  onClick={() => {
-                    close();
-                    onArchive();
-                  }}
-                >
-                  <Archive className="size-4" />
-                  {t('editor:broadcast.archive')}
-                </MenuItem>
-              )}
-              <MenuSeparator />
-              <MenuItem
-                destructive
-                onClick={() => {
-                  close();
-                  onDelete();
-                }}
-              >
-                <Trash2 className="size-4" />
-                {t('editor:header.deleteQuiz')}
-              </MenuItem>
-            </>
-          ) : null}
-        </div>
-      )}
-    </Popover>
+    <MoreMenu
+      label={t('quizActions', { title: quiz.title })}
+      entries={[
+        onPlayAlone && { label: t('playAlone'), icon: UserRound, onClick: onPlayAlone },
+        {
+          label: t('editor:header.preview'),
+          icon: ExternalLink,
+          onClick: () => window.open(`/quizzes/${quiz.id}/preview`, '_blank', 'noopener'),
+        },
+        {
+          label: t('editor:header.history'),
+          icon: History,
+          onClick: () =>
+            void navigate({ to: '/quizzes/$quizId/history', params: { quizId: quiz.id } }),
+        },
+        // An archived one is restored from its card.
+        own &&
+          quiz.status !== 'archived' && {
+            label: t('editor:publish.open'),
+            icon: Share2,
+            onClick: onPublish,
+          },
+        own &&
+          quiz.status !== 'archived' && {
+            label: t('editor:broadcast.archive'),
+            icon: Archive,
+            onClick: onArchive,
+          },
+        own && {
+          label: t('editor:header.deleteQuiz'),
+          icon: Trash2,
+          destructive: true,
+          onClick: onDelete,
+        },
+      ]}
+    />
   );
 }

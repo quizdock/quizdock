@@ -71,6 +71,5 @@
   "participants_few": "{{count}} účastníci",
   "participants_many": "{{count}} účastníka",
   "participants_other": "{{count}} účastníků",
-  "successRate": "{{rate}} správně",
-  "readOnlyNotice": "Sada uživatele {{owner}}: můžete ji spustit nebo si podle ní vytvořit vlastní, ale ne ji měnit."
+  "successRate": "{{rate}} správně"
 }

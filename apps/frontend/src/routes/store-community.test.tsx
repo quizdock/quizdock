@@ -120,6 +120,11 @@ describe('the store with the community store, and the community preview', () => 
     fireEvent.click(screen.getByRole('link', { name: /Ports/ }));
     expect((await screen.findAllByText('Port?')).length).toBeGreaterThan(0);
     expect(screen.getByText(/Licence CC0-1\.0/)).toBeInTheDocument();
+    // A page of the Quizzes space, as the store it is opened from.
+    expect(screen.getAllByRole('link', { name: 'Quizzes' })[0]).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     // Where its files are read, said as it is; its file, by a button of its own.
     expect(
       screen.getByRole('link', {
@@ -127,10 +132,11 @@ describe('the store with the community store, and the community preview', () => 
       }),
     ).toHaveAttribute('href', entry.page);
     expect(screen.getByRole('link', { name: 'Download' })).toHaveAttribute('href', entry.download);
-    expect(screen.getByRole('link', { name: 'Report a problem' })).toHaveAttribute(
-      'href',
-      entry.reportUrl,
-    );
+    const opened = vi.spyOn(window, 'open').mockReturnValue(null);
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Report a problem' }));
+    expect(opened.mock.calls[0][0]).toBe(entry.reportUrl);
+    opened.mockRestore();
     expect(screen.getByRole('button', { name: 'Projection' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Phone/ })).toBeInTheDocument();
   });

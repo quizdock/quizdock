@@ -61,6 +61,5 @@
   "noLaunch": "Ingen körning sparad ännu. Varje gång du presenterar det och sparar resultaten visas den här.",
   "participants_one": "{{count}} deltagare",
   "participants_other": "{{count}} deltagare",
-  "successRate": "{{rate}} rätt",
-  "readOnlyNotice": "Urval av {{owner}}: du kan presentera det eller skapa ett eget från det, men inte ändra det."
+  "successRate": "{{rate}} rätt"
 }

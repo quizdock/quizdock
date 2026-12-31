@@ -714,7 +714,6 @@
     "liveEditsHint": "Änderungen an Layout und Darstellung (Hintergründe, Kontrast, Erklärungen, Folien) erreichen die Räume, die es spielen, beim nächsten Schritt; Fragen und Antworten bleiben wie beim Start."
   },
   "readOnly": {
-    "notice": "Quiz von {{owner}}: Sie können es lesen, aber nicht ändern.",
     "presentWithoutResults": "Präsentieren,\nohne Ergebnisse zu behalten",
     "createFrom": "Quiz\ndaraus erstellen",
     "props": {

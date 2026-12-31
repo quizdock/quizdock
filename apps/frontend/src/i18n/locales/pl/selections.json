@@ -71,6 +71,5 @@
   "participants_few": "{{count}} uczestników",
   "participants_many": "{{count}} uczestników",
   "participants_other": "{{count}} uczestnika",
-  "successRate": "{{rate}} poprawnych",
-  "readOnlyNotice": "Zestaw użytkownika {{owner}}: możesz go prezentować albo utworzyć własny na jego podstawie, ale nie zmieniać."
+  "successRate": "{{rate}} poprawnych"
 }

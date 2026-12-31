@@ -1,6 +1,5 @@
 {
   "title": "Themes",
-  "import": "Import",
   "new": "New theme",
   "search": "Search by name",
   "count_one": "{{count}} theme",
@@ -16,7 +15,6 @@
   "unused": "Unused",
   "customize": "Customize",
   "edit": "Edit",
-  "duplicate": "Duplicate",
   "export": "Export",
   "makeDefault": "Make it the default",
   "delete": "Delete",
@@ -142,9 +140,6 @@
   "editor": {
     "from_one": "From {{parent}} · used in {{count}} quiz — a change shows from its next game, never during one.",
     "from_other": "From {{parent}} · used in {{count}} quizzes — a change shows from their next game, never during one.",
-    "readOnly": "{{owner}}'s theme: only its owner or an administrator changes it. Duplicate it to make your own.",
-    "saving": "Saving…",
-    "saved": "Saved",
     "reset": "Changed · back to {{parent}}",
     "changed": "Changed",
     "inherited": "From {{parent}}",

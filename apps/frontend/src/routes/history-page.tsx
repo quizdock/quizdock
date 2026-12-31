@@ -1,8 +1,9 @@
+import { SaveAsSelectionButton } from '../game/room-components';
+import { BackLink, PageHead } from '@/components/page-head';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { ArrowLeft, History, Layers, SearchX } from 'lucide-react';
+import { History, Layers, SearchX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ListBar } from '@/components/list-bar';
-import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { DataTable, type DataColumn } from '@/components/ui/data-table';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -12,7 +13,6 @@ import { fold } from '@/lib/text';
 import { isString, useSessionState } from '@/lib/use-session-state';
 import { ListSkeleton, LoadFailed, PageLoading } from '@/components/ui/loading';
 import { PageTitle } from '@/components/ui/page-title';
-import { cn } from '@/lib/utils';
 import {
   useHistoryControllerList,
   useHistoryControllerRoom,
@@ -192,24 +192,13 @@ export function HistoryRoomPage() {
   const day = room.sessions[0]?.startedAt;
   return (
     <section className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-center gap-3">
-        <div className="flex flex-col gap-1">
-          <PageTitle>
-            {room.name || t('detail.room.defaultName', { host: room.hostName })}
-          </PageTitle>
-          {day ? (
-            <p className="text-muted-foreground text-sm">{fmtDate(day, i18n.language)}</p>
-          ) : null}
-        </div>
-        <Link
-          to="/history"
-          className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'ml-auto')}
-        >
-          <ArrowLeft className="size-4" />
-          {t('gatherings.back')}
-        </Link>
-      </header>
-      <RoomCard room={room} pin={day ? day.slice(0, 10) : roomId.slice(0, 8)} />
+      <PageHead
+        back={<BackLink to="/history" label={t('gatherings.back')} />}
+        title={room.name || t('detail.room.defaultName', { host: room.hostName })}
+        main={<SaveAsSelectionButton roomId={room.roomId} />}
+        facts={day ? <p>{fmtDate(day, i18n.language)}</p> : null}
+      />
+      <RoomCard headed={false} room={room} pin={day ? day.slice(0, 10) : roomId.slice(0, 8)} />
     </section>
   );
 }

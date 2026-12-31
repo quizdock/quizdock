@@ -722,7 +722,6 @@
     "liveEditsHint": "Los cambios de forma (fondos, contraste, explicaciones, diapositivas) llegan a las salas que lo juegan en su siguiente paso; preguntas y respuestas quedan como se lanzaron."
   },
   "readOnly": {
-    "notice": "Quiz de {{owner}}: puedes consultarlo, no modificarlo.",
     "presentWithoutResults": "Presentar\nsin guardar los resultados",
     "createFrom": "Crear un quiz\na partir de esto",
     "props": {

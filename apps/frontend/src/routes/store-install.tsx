@@ -1,3 +1,4 @@
+import { ActionButton, ActionLink } from '@/components/list-actions';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { ArrowRight, CopyPlus, Download, LoaderCircle, RefreshCw, Share2 } from 'lucide-react';
@@ -178,10 +179,10 @@ export function InstallLabel({
 }
 
 /**
- * The actions of a store quiz's own page: install it; or open the one already there and, beside
- * it, make another copy, or bring it to the store's new version. Under them, what they give.
+ * A store quiz's own page: what its head offers. Install it; or open the one already there and,
+ * beside it, make another copy, or bring it to the store's new version. `note` says what that gives.
  */
-export function StoreInstall({
+export function useStoreInstall({
   source,
   held,
   size,
@@ -195,68 +196,78 @@ export function StoreInstall({
   source: string;
   /** The version the store holds. */
   held: HeldVersion;
-  /** What there is to download, as shown; none for a quiz of this instance. */
+  /** What there is to download, as shown; none for a quiz of this server. */
   size?: string;
   busy: boolean;
   disabled?: boolean;
-  /** Shown in place of the buttons while it runs (a download). */
+  /** Shown in place of the main action while it runs (a download). */
   waiting?: ReactNode;
   onInstall: (another: boolean) => void;
   onUpdate: (installed: InstalledQuizDto) => void;
-}) {
+}): { icons: ReactNode; main: ReactNode; note: ReactNode } {
   const { t } = useTranslation(['store', 'editor']);
   const [publishing, setPublishing] = useState(false);
   const { installed, newer } = standingOf(useInstalled()(source), held);
-  if (busy && waiting) return <span className="w-72 max-w-full">{waiting}</span>;
   const off = busy || disabled;
-  const note = newer
+  const said = newer
     ? t('updateNote')
     : installed
       ? t(installed.own ? 'own' : 'installed')
       : size
         ? t('copyNoteSized', { size })
         : t('copyNote');
-  return (
-    <span className="flex flex-col gap-1.5 sm:items-end">
-      <span className="flex flex-wrap gap-2">
-        {!installed ? (
-          <Button type="button" disabled={off} onClick={() => onInstall(false)}>
-            <InstallLabel busy={busy} />
-          </Button>
-        ) : newer ? (
-          <>
-            <OpenInstalled quizId={installed.quizId} variant="outline" />
-            <Button type="button" disabled={off} onClick={() => onUpdate(installed)}>
-              <InstallLabel busy={busy} newer />
-            </Button>
-          </>
-        ) : (
-          <>
-            {installed.own ? null : (
-              <Button
-                type="button"
-                variant="outline"
-                disabled={off}
-                onClick={() => onInstall(true)}
-              >
-                <CopyPlus aria-hidden className="size-4" />
-                {t('anotherCopy')}
-              </Button>
-            )}
-            <Button type="button" variant="outline" onClick={() => setPublishing(true)}>
-              <Share2 aria-hidden className="size-4" />
-              {t('editor:publish.open')}
-            </Button>
-            <OpenInstalled quizId={installed.quizId} />
-          </>
+  const note = <p role="status">{said}</p>;
+  if (busy && waiting)
+    return { icons: null, main: <span className="w-72 max-w-full">{waiting}</span>, note };
+  if (!installed)
+    return {
+      icons: null,
+      main: (
+        <Button type="button" size="sm" disabled={off} onClick={() => onInstall(false)}>
+          <InstallLabel busy={busy} />
+        </Button>
+      ),
+      note,
+    };
+  if (newer)
+    return {
+      icons: (
+        <ActionLink
+          label={t('open')}
+          icon={ArrowRight}
+          to="/quizzes/$quizId"
+          params={{ quizId: installed.quizId }}
+        />
+      ),
+      main: (
+        <Button type="button" size="sm" disabled={off} onClick={() => onUpdate(installed)}>
+          <InstallLabel busy={busy} newer />
+        </Button>
+      ),
+      note,
+    };
+  return {
+    icons: (
+      <>
+        {installed.own ? null : (
+          <ActionButton
+            label={t('anotherCopy')}
+            icon={CopyPlus}
+            disabled={off}
+            onClick={() => onInstall(true)}
+          />
         )}
-      </span>
-      <span role="status" className="text-muted-foreground text-xs">
-        {note}
-      </span>
-      {publishing && installed ? (
-        <PublishFromList quizId={installed.quizId} onClose={() => setPublishing(false)} />
-      ) : null}
-    </span>
-  );
+        <ActionButton
+          label={t('editor:publish.open')}
+          icon={Share2}
+          onClick={() => setPublishing(true)}
+        />
+        {publishing ? (
+          <PublishFromList quizId={installed.quizId} onClose={() => setPublishing(false)} />
+        ) : null}
+      </>
+    ),
+    main: <OpenInstalled quizId={installed.quizId} size="sm" />,
+    note,
+  };
 }

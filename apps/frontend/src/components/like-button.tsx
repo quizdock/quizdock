@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Heart } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { iconAction } from '@/components/list-actions';
 import { cn } from '@/lib/utils';
 import {
   getCommunityControllerListQueryKey,
@@ -60,7 +61,9 @@ export function LikeButton({ entryKey, likes }: { entryKey: string; likes: Commu
         disabled={like.isPending || withdraw.isPending}
         onClick={() => void toggle()}
         className={cn(
-          'hover:bg-accent focus-visible:ring-ring inline-flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-md px-2 text-sm font-medium tabular-nums transition-colors focus-visible:ring-2 focus-visible:outline-none',
+          // Framed as the icons beside it, as wide as its number.
+          iconAction,
+          'w-auto min-w-8 gap-1.5 px-2 font-medium tabular-nums',
           !mine && 'text-muted-foreground',
         )}
       >

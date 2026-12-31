@@ -1,6 +1,5 @@
 {
   "title": "テーマ",
-  "import": "インポート",
   "new": "新しいテーマ",
   "search": "名前で検索",
   "accessibleOnly": "アクセシブルのみ",
@@ -13,7 +12,6 @@
   "usedIn_other": "{{count}} 件のクイズで使用中",
   "unused": "未使用",
   "edit": "編集",
-  "duplicate": "複製",
   "export": "エクスポート",
   "makeDefault": "インスタンスの既定にする",
   "delete": "削除",
@@ -138,9 +136,6 @@
   "editor": {
     "from_one": "{{parent}} ベース · {{count}} 件のクイズで使用中 — 変更は次のゲームから反映され、ゲーム中には反映されません。",
     "from_other": "{{parent}} ベース · {{count}} 件のクイズで使用中 — 変更は次のゲームから反映され、ゲーム中には反映されません。",
-    "readOnly": "{{owner}} のテーマです。変更できるのは所有者か管理者だけです。複製すると自分のテーマにできます。",
-    "saving": "保存中…",
-    "saved": "保存済み",
     "reset": "変更あり · {{parent}} に戻す",
     "changed": "変更あり",
     "inherited": "{{parent}} から",

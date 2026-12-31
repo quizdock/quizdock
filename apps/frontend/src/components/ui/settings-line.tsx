@@ -8,8 +8,8 @@ import { cn } from '@/lib/utils';
 export interface SettingsLineItem {
   key: string;
   title: string;
-  /** What the group is for, at the top of its modal. */
-  description: ReactNode;
+  /** What the group is for, at the top of its modal, when its fields do not say it. */
+  description?: ReactNode;
   /** The current setting, read at a glance on the line. Text only: nothing clickable. */
   value?: ReactNode;
   /** A group laid out as a grid (themes): the modal takes the width it needs. */
@@ -23,7 +23,7 @@ export interface SettingsLineItem {
  * same modal on its own tab: the page does not move. The
  * modal is as wide as its widest group and as tall as its tallest, capped, the rest
  * scrolling: the tabs never move. A setting applies as it is changed: the modal
- * only closes.
+ * only closes. A single one needs no tab.
  */
 export function SettingsLine({
   title,
@@ -38,15 +38,32 @@ export function SettingsLine({
   const { t } = useTranslation('common');
   const id = useId();
   const [open, setOpen] = useState<string | null>(null);
+  const panel = (key: string) => {
+    const item = items.find((i) => i.key === key);
+    return item ? (
+      <div className="flex flex-col gap-4">
+        {item.description ? (
+          <p className="text-muted-foreground text-sm">{item.description}</p>
+        ) : null}
+        {typeof item.content === 'function' ? item.content(() => setOpen(null)) : item.content}
+      </div>
+    ) : null;
+  };
   return (
-    <div className={cn('flex flex-wrap items-center gap-1.5', className)}>
+    <div
+      className={cn(
+        // On a phone, one line that slides.
+        'flex flex-wrap items-center gap-1.5 max-sm:w-full max-sm:flex-nowrap max-sm:[scrollbar-width:none] max-sm:overflow-x-auto',
+        className,
+      )}
+    >
       {items.map((item) => (
         <button
           key={item.key}
           type="button"
           aria-haspopup="dialog"
           onClick={() => setOpen(item.key)}
-          className="hover:bg-accent/60 flex h-8 max-w-60 min-w-0 items-center gap-1.5 rounded-full border px-3 text-left text-sm"
+          className="hover:bg-accent/60 flex h-8 max-w-60 min-w-0 items-center max-sm:shrink-0 gap-1.5 rounded-full border px-3 text-left text-sm"
         >
           <span className="shrink-0 font-medium">{item.title}</span>
           {item.value ? (
@@ -67,26 +84,20 @@ export function SettingsLine({
             <h2 id={`${id}-title`} className="text-lg font-semibold">
               {title}
             </h2>
-            <Tabs
-              label={title}
-              className="min-h-0 flex-1"
-              items={items.map((item) => ({ id: item.key, label: item.title }))}
-              value={open}
-              autoFocus
-              onChange={setOpen}
-              panelClassName="min-h-0 overflow-y-auto"
-              panel={(key) => {
-                const item = items.find((i) => i.key === key);
-                return item ? (
-                  <div className="flex flex-col gap-4">
-                    <p className="text-muted-foreground text-sm">{item.description}</p>
-                    {typeof item.content === 'function'
-                      ? item.content(() => setOpen(null))
-                      : item.content}
-                  </div>
-                ) : null;
-              }}
-            />
+            {items.length > 1 ? (
+              <Tabs
+                label={title}
+                className="min-h-0 flex-1"
+                items={items.map((item) => ({ id: item.key, label: item.title }))}
+                value={open}
+                autoFocus
+                onChange={setOpen}
+                panelClassName="min-h-0 overflow-y-auto"
+                panel={panel}
+              />
+            ) : (
+              <div className="min-h-0 overflow-y-auto">{panel(items[0].key)}</div>
+            )}
             <div className="flex justify-end">
               <Button type="button" variant="outline" onClick={() => setOpen(null)}>
                 {t('close')}

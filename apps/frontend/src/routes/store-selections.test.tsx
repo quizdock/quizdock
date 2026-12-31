@@ -400,7 +400,7 @@ describe('The selections of the store', () => {
       open(`/templates/selections/${KEY}`, { here: [local()] });
       expect(await screen.findByRole('heading', { name: 'Our week' })).toBeInTheDocument();
       expect(screen.getByText(/published by Ann/)).toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: 'Withdraw' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'More actions' })).toBeNull();
     });
 
     it('one’s own is opened, never installed', async () => {
@@ -417,7 +417,8 @@ describe('The selections of the store', () => {
 
     it('are withdrawn by their author, once confirmed', async () => {
       open(`/templates/selections/${KEY}`, { here: [local({ own: true })] });
-      fireEvent.click(await screen.findByRole('button', { name: 'Withdraw' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Withdraw' }));
       const dialog = within(screen.getByRole('dialog'));
       expect(dialog.getByText(/Its quizzes stay there/)).toBeInTheDocument();
       fireEvent.click(dialog.getByRole('button', { name: 'Withdraw' }));

@@ -1,5 +1,4 @@
 {
-  "import": "Importera",
   "edit": "Redigera",
   "importing": "Importerar…",
   "delete": "Radera",
@@ -15,7 +14,6 @@
   "usedIn_one": "Används i {{count}} quiz",
   "usedIn_other": "Används i {{count}} quiz",
   "unused": "Oanvända",
-  "duplicate": "Duplicera",
   "export": "Exportera",
   "makeDefault": "Gör till standard",
   "more": "Mer för {{name}}",
@@ -139,9 +137,6 @@
   "editor": {
     "from_one": "Från {{parent}} · används i {{count}} quiz. En ändring visas från nästa spel, aldrig under ett pågående spel.",
     "from_other": "Från {{parent}} · används i {{count}} quiz. En ändring visas från deras nästa spel, aldrig under ett pågående spel.",
-    "readOnly": "Tema av {{owner}}: bara ägaren eller en administratör kan ändra det. Duplicera det för att skapa ett eget.",
-    "saving": "Sparar…",
-    "saved": "Sparat",
     "reset": "Ändrat · tillbaka till {{parent}}",
     "changed": "Ändrat",
     "inherited": "Från {{parent}}",

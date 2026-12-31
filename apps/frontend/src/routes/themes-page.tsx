@@ -1,11 +1,11 @@
-import { BUILTIN_THEMES, type BuiltinTheme, THEME_NAME_MAX } from '@quiz-dock/contracts';
+import { BUILTIN_THEMES } from '@quiz-dock/contracts';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import {
   Accessibility,
   ChevronDown,
+  Download,
   CopyPlus,
-  EllipsisVertical,
   Pencil,
   Plus,
   SearchX,
@@ -13,17 +13,17 @@ import {
   Star,
   Upload,
 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { type ComponentProps, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
-import { IconAction, iconAction, ListActions, MAIN_ACTION_LINE } from '@/components/list-actions';
+import { ActionLink, ListActions, MAIN_ACTION_LINE } from '@/components/list-actions';
+import { MoreMenu } from '@/components/more-menu';
 import { ListBar } from '@/components/list-bar';
 import { cardLink, ListCard, ListItems } from '@/components/list-card';
 import { Chip } from '@/components/tag-filter';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Pagination } from '@/components/ui/pagination';
 import { Button } from '@/components/ui/button';
-import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { MenuItem } from '@/components/ui/menu-item';
 import { QuizzesHeader } from '@/components/quizzes-header';
 import { Popover } from '@/components/ui/popover';
@@ -34,21 +34,15 @@ import { usePages } from '@/lib/use-pages';
 import { isBoolean, isString, useSessionState } from '@/lib/use-session-state';
 import { builtinValues, isAccessible, themeValuesOf } from '@/lib/themes';
 import { cn } from '@/lib/utils';
-import { useRole } from '../auth/use-role';
-import { downloadFile } from '../api/download';
 import { apiErrorText } from '../api/http';
-import type { ThemeDto } from '../api/generated/model';
 import {
   getThemesControllerListQueryKey,
-  useThemesControllerDuplicate,
   useThemesControllerImportTheme,
   useThemesControllerList,
-  useThemesControllerRemove,
-  useThemesControllerSetDefault,
 } from '../api/generated/themes/themes';
 import { ThemeThumbnail } from '../game/theme-preview';
 import { type ListView, useStoredView } from '@/lib/use-stored-view';
-import { useNewTheme } from './use-new-theme';
+import { useThemeActions } from './use-theme-actions';
 
 type Sort = 'recent' | 'title';
 /** The origin filter's value for the themes shipped with QuizDock (never a host's id). */
@@ -63,7 +57,6 @@ export function ThemesPage() {
   const { t } = useTranslation(['themes', 'dashboard', 'store']);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { isManager } = useRole();
   const { data } = useThemesControllerList();
   const list = data?.data;
   const [q, setQ] = useSessionState('quizdock.themes.filter.search', '', isString);
@@ -76,20 +69,15 @@ export function ThemesPage() {
     isBoolean,
   );
   const [view, setView] = useStoredView('quizdock.themes.view', 'grid');
-  const [toDelete, setToDelete] = useState<ThemeDto | null>(null);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: getThemesControllerListQueryKey() });
   const fail = (err: unknown) => setError(apiErrorText(err));
-  const { start: newTheme, busy: creating } = useNewTheme(fail);
-  const duplicate = useThemesControllerDuplicate();
-  const remove = useThemesControllerRemove();
-  const setDefault = useThemesControllerSetDefault();
+  const actions = useThemeActions(fail);
   const importTheme = useThemesControllerImportTheme();
 
-  const defaultRef = list?.defaultTheme ?? { builtin: 'classic' };
   const matches = (name: string, accessible: boolean) =>
     fold(name).includes(fold(q)) && (!accessibleOnly || accessible);
   const shipped = BUILTIN_THEMES.map((key) => ({
@@ -138,14 +126,6 @@ export function ThemesPage() {
       },
     );
   };
-  const onDuplicate = (th: ThemeDto) =>
-    duplicate.mutate(
-      { id: th.id, data: { name: t('copyName', { name: th.name }).slice(0, THEME_NAME_MAX) } },
-      { onSuccess: (res) => (void refresh(), openEditor(res.data.id)), onError: fail },
-    );
-  const onDefault = (ref: { builtin?: BuiltinTheme; id?: string }) =>
-    setDefault.mutate({ data: ref }, { onSuccess: () => void refresh(), onError: fail });
-
   return (
     <section className="flex flex-col gap-6">
       <QuizzesHeader
@@ -169,7 +149,7 @@ export function ThemesPage() {
                   onClick={toggle}
                   aria-expanded={open}
                   aria-haspopup="menu"
-                  disabled={creating || importTheme.isPending}
+                  disabled={actions.customizing || importTheme.isPending}
                 >
                   <Plus className="size-4" />
                   {importTheme.isPending ? t('importing') : t('new')}
@@ -182,7 +162,7 @@ export function ThemesPage() {
                   <MenuItem
                     onClick={() => {
                       close();
-                      newTheme('classic');
+                      actions.customize('classic');
                     }}
                   >
                     <Plus className="size-4" />
@@ -265,37 +245,19 @@ export function ThemesPage() {
                 meta={t('shippedMeta')}
                 values={builtin.values}
                 accessible={isAccessible(builtin.values)}
-                isDefault={defaultRef.builtin === builtin.key}
+                isDefault={actions.isDefault(builtin.key)}
                 to={builtin.key}
                 view={view}
-                onCustomize={() => newTheme(builtin.key)}
-                busy={creating}
-                menu={
-                  isManager && defaultRef.builtin !== builtin.key
-                    ? [
-                        {
-                          label: t('makeDefault'),
-                          onClick: () => onDefault({ builtin: builtin.key }),
-                        },
-                      ]
-                    : []
-                }
+                onCustomize={() => actions.customize(builtin.key)}
+                busy={actions.customizing}
+                menu={[actions.makeDefault(builtin.key)]}
               />
             );
-          // Refused by the server too; greyed here with its reason (UI system §1.1).
-          const why = th.isDefault
-            ? t('cannotDelete.default')
-            : th.quizCount
-              ? t('cannotDelete.used', { count: th.quizCount })
-              : null;
           return (
             <ThemeCard
               key={th.id}
               name={th.name}
-              meta={t('libraryMeta', {
-                parent: t(`builtin.${th.parent}`),
-                owner: th.owner.name,
-              })}
+              meta={t('libraryMeta', { parent: t(`builtin.${th.parent}`), owner: th.owner.name })}
               values={themeValuesOf(th)}
               accessible={isAccessible(th)}
               isDefault={th.isDefault}
@@ -303,30 +265,12 @@ export function ThemesPage() {
               to={th.id}
               view={view}
               canEdit={th.canEdit}
-              onCustomize={() => onDuplicate(th)}
-              busy={duplicate.isPending}
+              onCustomize={() => actions.customize(th)}
+              busy={actions.customizing}
               menu={[
-                {
-                  label: t('export'),
-                  onClick: () =>
-                    void downloadFile(
-                      `/api/v1/themes/${th.id}/export`,
-                      'theme.quizdock-theme.zip',
-                    ).catch(fail),
-                },
-                ...(isManager && !th.isDefault
-                  ? [{ label: t('makeDefault'), onClick: () => onDefault({ id: th.id }) }]
-                  : []),
-                ...(th.canEdit
-                  ? [
-                      {
-                        label: t('delete'),
-                        destructive: true,
-                        disabledReason: why,
-                        onClick: () => setToDelete(th),
-                      },
-                    ]
-                  : []),
+                { label: t('export'), icon: Download, onClick: () => actions.exportFile(th) },
+                actions.makeDefault(th),
+                actions.end(th),
               ]}
             />
           );
@@ -334,34 +278,9 @@ export function ThemesPage() {
       </ListItems>
       <Pagination page={page} pages={pages} onChange={setPage} />
 
-      <ConfirmDialog
-        open={!!toDelete}
-        title={t('deleteTitle')}
-        description={t('deleteText', { name: toDelete?.name ?? '' })}
-        confirmLabel={t('delete')}
-        destructive
-        onCancel={() => setToDelete(null)}
-        onConfirm={() =>
-          toDelete &&
-          remove.mutate(
-            { id: toDelete.id },
-            {
-              onSuccess: () => (setToDelete(null), void refresh()),
-              onError: (e) => (setToDelete(null), fail(e)),
-            },
-          )
-        }
-      />
+      {actions.dialog}
     </section>
   );
-}
-
-interface MenuEntry {
-  label: string;
-  onClick: () => void;
-  destructive?: boolean;
-  /** Greyed, and why. */
-  disabledReason?: string | null;
 }
 
 function ThemeCard({
@@ -392,7 +311,7 @@ function ThemeCard({
   /** Starts a theme of one's own from it. */
   onCustomize: () => void;
   busy: boolean;
-  menu: MenuEntry[];
+  menu: ComponentProps<typeof MoreMenu>['entries'];
 }) {
   const { t } = useTranslation('themes');
   const grid = view === 'grid';
@@ -411,46 +330,6 @@ function ThemeCard({
         ) : null}
       </span>
     </>
-  );
-  const more = menu.length ? (
-    <Popover
-      align="end"
-      trigger={({ open, toggle }) => (
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-8"
-          aria-expanded={open}
-          onClick={toggle}
-          aria-label={t('more', { name })}
-        >
-          <EllipsisVertical className="size-4" />
-        </Button>
-      )}
-    >
-      {(close) =>
-        menu.map((m) => (
-          <div key={m.label}>
-            <MenuItem
-              disabled={!!m.disabledReason}
-              destructive={m.destructive}
-              onClick={() => {
-                close();
-                m.onClick();
-              }}
-            >
-              {m.label}
-            </MenuItem>
-            {m.disabledReason ? (
-              <p className="text-muted-foreground max-w-56 px-2 pb-2 text-xs">{m.disabledReason}</p>
-            ) : null}
-          </div>
-        ))
-      }
-    </Popover>
-  ) : (
-    // No ⋮: its place kept, so the main actions line up.
-    <span className="size-8 shrink-0" aria-hidden />
   );
   return (
     <ListCard
@@ -472,16 +351,12 @@ function ThemeCard({
           grid={grid}
           others={
             canEdit ? (
-              <IconAction label={t('edit')}>
-                <Link
-                  aria-label={t('edit')}
-                  to="/themes/$themeId"
-                  params={{ themeId: to }}
-                  className={iconAction}
-                >
-                  <Pencil className="size-4" />
-                </Link>
-              </IconAction>
+              <ActionLink
+                label={t('edit')}
+                icon={Pencil}
+                to="/themes/$themeId"
+                params={{ themeId: to }}
+              />
             ) : null
           }
           main={
@@ -496,7 +371,7 @@ function ThemeCard({
               {t('customize')}
             </Button>
           }
-          menu={more}
+          menu={<MoreMenu keepPlace label={t('more', { name })} entries={menu} />}
         />
       }
     />

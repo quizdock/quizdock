@@ -104,7 +104,7 @@ function NavLinks({ stacked = false, onNavigate }: { stacked?: boolean; onNaviga
     ? 'text-link font-medium'
     : 'text-link font-medium underline decoration-2 underline-offset-[6px]';
   // Quizzes holds the quizzes, the selections, the templates and the themes (its tabs).
-  const inQuizzes = /^\/(quizzes|selections|templates|themes)(\/|$)/.test(pathname);
+  const inQuizzes = /^\/(quizzes|selections|templates|community|themes)(\/|$)/.test(pathname);
   return (
     <>
       <Link

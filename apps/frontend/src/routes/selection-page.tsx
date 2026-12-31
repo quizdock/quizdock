@@ -1,3 +1,14 @@
+import { ActionButton } from '@/components/list-actions';
+import { MoreMenu } from '@/components/more-menu';
+import {
+  BackLink,
+  EditableDescription,
+  EditableTitle,
+  PageHead,
+  ReadOnlyMark,
+} from '@/components/page-head';
+import { SaveState } from '@/components/save-state';
+import { SettingsLine } from '@/components/ui/settings-line';
 import { languageName } from '@/i18n/languages';
 import { LanguagePicker } from '@/components/language-picker';
 import {
@@ -16,14 +27,11 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { useNavigate } from '@tanstack/react-router';
 import {
   ArrowDown,
-  ArrowLeft,
   ArrowUp,
-  Check,
   CopyPlus,
-  EllipsisVertical,
   ExternalLink,
   ListPlus,
   Pencil,
@@ -33,19 +41,14 @@ import {
 } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, twoLineButton } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { CheckboxField } from '@/components/ui/checkbox-field';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { Disclosure } from '@/components/ui/disclosure';
 import { EmptyState } from '@/components/ui/empty-state';
-import { Input } from '@/components/ui/input';
 import { LoadFailed, PageLoading } from '@/components/ui/loading';
-import { MenuItem, MenuSeparator } from '@/components/ui/menu-item';
-import { Popover } from '@/components/ui/popover';
-import { PageTitle, SectionTitle } from '@/components/ui/page-title';
+import { SectionTitle } from '@/components/ui/page-title';
 import { Select } from '@/components/ui/select';
 import { SortableRow } from '@/components/sortable-row';
-import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { apiErrorText } from '../api/http';
 import { appConfig } from '../config';
@@ -92,83 +95,15 @@ export function SelectionPage() {
   );
 }
 
-function BackLink() {
-  const { t } = useTranslation('selections');
-  return (
-    <Link to="/selections" className="text-muted-foreground inline-flex items-center gap-1 text-sm">
-      <ArrowLeft className="size-4" />
-      {t('back')}
-    </Link>
-  );
-}
-
-/** Saving, then saved: as the quiz editor says it beside its title. */
-function SaveState({ pending, saved }: { pending: boolean; saved: boolean }) {
-  const { t } = useTranslation('editor');
-  if (!pending && !saved) return null;
-  return (
-    <span className="text-muted-foreground flex shrink-0 items-center gap-1 text-xs" role="status">
-      {pending ? (
-        t('settings.saving')
-      ) : (
-        <>
-          <Check className="text-success-text size-3.5" aria-hidden />
-          {t('settings.saved')}
-        </>
-      )}
-    </span>
-  );
-}
-
-/** The rest of what can be done with the selection, as the quiz editor's ⋮ More. */
-function MoreMenu({ onPublish, onDelete }: { onPublish: () => void; onDelete: () => void }) {
-  const { t } = useTranslation(['selections', 'editor']);
-  return (
-    <Popover
-      align="end"
-      trigger={({ open, toggle }) => (
-        <Button type="button" variant="ghost" size="sm" aria-expanded={open} onClick={toggle}>
-          <EllipsisVertical className="size-4" />
-          {t('editor:header.more')}
-        </Button>
-      )}
-    >
-      {(close) => (
-        <div className="flex min-w-56 flex-col">
-          <MenuItem
-            onClick={() => {
-              close();
-              onPublish();
-            }}
-          >
-            <Share2 className="size-4" />
-            {t('editor:publish.open')}
-          </MenuItem>
-          <MenuSeparator />
-          <MenuItem
-            destructive
-            onClick={() => {
-              close();
-              onDelete();
-            }}
-          >
-            <Trash2 className="size-4" />
-            {t('deleteSelection')}
-          </MenuItem>
-        </div>
-      )}
-    </Popover>
-  );
-}
-
-function PresentButton({ selection, size }: { selection: SelectionDetailDto; size?: 'sm' }) {
+/** Presenting it: the button, and what went wrong with it. */
+function usePresent(selection: SelectionDetailDto): { main: ReactNode; said: ReactNode } {
   const { t } = useTranslation('selections');
   const { launch, isLaunching, error, dialog } = useLaunchSession();
-  return (
-    <>
+  return {
+    main: (
       <Button
         type="button"
-        size={size}
+        size="sm"
         variant="main-action"
         disabled={isLaunching || selection.playableCount === 0}
         onClick={() => void launch({ selectionId: selection.id })}
@@ -176,12 +111,29 @@ function PresentButton({ selection, size }: { selection: SelectionDetailDto; siz
         <Play className="size-4" />
         {t('present')}
       </Button>
-      {error ? (
-        <p className="text-destructive text-sm" role="alert">
-          {error}
-        </p>
-      ) : null}
-      {dialog}
+    ),
+    said: (
+      <>
+        {error ? (
+          <p className="text-destructive text-sm" role="alert">
+            {error}
+          </p>
+        ) : null}
+        {dialog}
+      </>
+    ),
+  };
+}
+
+/** How many quizzes it holds, and how many can be played when not all can. */
+function QuizCount({ selection }: { selection: SelectionDetailDto }) {
+  const { t } = useTranslation('selections');
+  return (
+    <>
+      {t('quizCount', { count: selection.quizCount })}
+      {selection.playableCount < selection.quizCount
+        ? ` · ${t('playableCount', { count: selection.playableCount })}`
+        : null}
     </>
   );
 }
@@ -195,9 +147,9 @@ function SelectionEditor({ selection }: { selection: SelectionDetailDto }) {
   const [items, setItems] = useState<Item[]>(selection.items);
   const [adding, setAdding] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
-  const [editingDescription, setEditingDescription] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  const present = usePresent(selection);
   const remove = useSelectionsControllerRemove();
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
@@ -240,134 +192,135 @@ function SelectionEditor({ selection }: { selection: SelectionDetailDto }) {
 
   return (
     <section className="flex flex-col gap-6">
-      <BackLink />
-      {/* As the quiz editor: the selection is the page title, its ⋮ More beside; its
-          description at the left and its settings in a card at the right; its state and
-          the main action in a bar under them. */}
-      <header className="flex w-full min-w-0 flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-64 flex-1 items-center gap-3">
-            <Input
-              aria-label={t('name')}
-              className="hover:bg-accent/60 focus-visible:bg-accent/60 -mx-2 h-auto min-w-0 flex-1 rounded-md border-0 bg-transparent px-2 text-3xl font-bold tracking-tight shadow-none focus-visible:ring-0"
-              value={name}
-              maxLength={60}
-              onChange={(e) => setName(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-              onBlur={() => {
-                const trimmed = name.trim();
-                if (!trimmed) return setName(selection.name); // a name emptied comes back
-                if (trimmed !== selection.name) save({ name: trimmed });
+      <PageHead
+        back={<BackLink to="/selections" label={t('back')} />}
+        title={
+          <EditableTitle
+            label={t('name')}
+            value={name}
+            maxLength={60}
+            onChange={setName}
+            onCommit={() => {
+              const trimmed = name.trim();
+              if (!trimmed) return setName(selection.name); // a name emptied comes back
+              if (trimmed !== selection.name) save({ name: trimmed });
+            }}
+          />
+        }
+        state={
+          <SaveState state={update.isPending ? 'saving' : update.isSuccess ? 'saved' : 'idle'} />
+        }
+        icons={
+          <ActionButton
+            label={t('editor:publish.open')}
+            icon={Share2}
+            onClick={() => setPublishing(true)}
+          />
+        }
+        main={present.main}
+        menu={
+          <MoreMenu
+            label={t('editor:header.more')}
+            entries={[
+              {
+                label: t('deleteSelection'),
+                icon: Trash2,
+                destructive: true,
+                onClick: () => setDeleting(true),
+              },
+            ]}
+          />
+        }
+        facts={
+          <>
+            <EditableDescription
+              label={t('description')}
+              placeholder={t('descriptionPlaceholder')}
+              value={description}
+              maxLength={2000}
+              onChange={setDescription}
+              onCommit={() => {
+                if (description.trim() !== (selection.description ?? ''))
+                  save({ description: description.trim() || null });
               }}
             />
-            <SaveState pending={update.isPending} saved={update.isSuccess} />
-          </div>
-          <MoreMenu onPublish={() => setPublishing(true)} onDelete={() => setDeleting(true)} />
-        </div>
-        <div className="grid items-start gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <div className="flex flex-col gap-1">
-            <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
-              {t('description')}
-            </span>
-            {editingDescription ? (
-              <Textarea
-                aria-label={t('description')}
-                rows={3}
-                autoFocus
-                className="max-w-(--container-content-sm)"
-                placeholder={t('descriptionPlaceholder')}
-                value={description}
-                maxLength={2000}
-                onChange={(e) => setDescription(e.target.value)}
-                onBlur={() => {
-                  setEditingDescription(false);
-                  if (description.trim() !== (selection.description ?? '')) {
-                    save({ description: description.trim() || null });
-                  }
-                }}
-              />
-            ) : (
-              <button
-                type="button"
-                className="text-muted-foreground hover:bg-accent/60 -mx-2 min-h-20 max-w-(--container-content-sm) rounded-md px-2 py-1 text-left text-sm whitespace-pre-line"
-                onClick={() => setEditingDescription(true)}
-              >
-                {description || <span className="italic">{t('descriptionPlaceholder')}</span>}
-              </button>
-            )}
-          </div>
-          <div className="bg-muted/30 min-w-0 rounded-lg border px-3 py-2">
-            <Disclosure
-              flush
-              title={t('sharingLegend')}
-              value={
-                [
-                  ...(selection.shared ? [t('editor:settings.sharedOn')] : []),
-                  ...(selection.soloListed ? [t('soloLabel')] : []),
-                ].join(' · ') || t('editor:settings.sharedOff')
-              }
-            >
-              <CheckboxField
-                className="mb-2"
-                checked={selection.shared}
-                disabled={update.isPending}
-                onChange={(shared) => save({ shared })}
-                label={t('sharedLabel')}
-                hint={
-                  selection.unsharedCount
-                    ? `${t('sharedHelp')} ${t('unsharedWarning', { count: selection.unsharedCount })}`
-                    : t('sharedHelp')
-                }
-              />
-              {appConfig.soloListing || selection.soloListed ? (
-                <CheckboxField
-                  className="mb-2"
-                  checked={selection.soloListed}
-                  disabled={update.isPending}
-                  onChange={(soloListed) => save({ soloListed })}
-                  label={t('soloLabel')}
-                  hint={[
-                    t('soloHelp'),
-                    // What it opens to all, said before as after.
-                    ...(selection.soloAddedCount
-                      ? [t('soloAdded', { count: selection.soloAddedCount })]
-                      : []),
-                    ...(selection.soloMissingCount
-                      ? [t('soloMissing', { count: selection.soloMissingCount })]
-                      : []),
-                  ].join(' ')}
-                />
-              ) : null}
-            </Disclosure>
-            <Disclosure
-              flush
-              title={t('editor:settings.languageLabel')}
-              value={languageName(selection.language, i18n.language)}
-            >
-              <LanguagePicker
-                value={selection.language}
-                interfaceFollows={false}
-                onChange={(language) => save({ language })}
-              />
-            </Disclosure>
-            <Disclosure
-              flush
-              title={t('picture.label')}
-              value={t(selection.coverMediaId ? 'picture.isOwn' : 'picture.isFan')}
-            >
-              <SelectionPictureField selection={selection} />
-            </Disclosure>
-          </div>
-        </div>
-        <div className="bg-muted/40 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl px-5 py-3">
-          <p className="text-muted-foreground min-w-0 flex-1 text-sm">
-            {selection.playableCount < selection.quizCount
-              ? `${t('quizCount', { count: selection.quizCount })} · ${t('playableCount', { count: selection.playableCount })}`
-              : t('quizCount', { count: selection.quizCount })}
-          </p>
-          <PresentButton selection={selection} size="sm" />
-        </div>
-      </header>
+            <p>
+              <QuizCount selection={selection} />
+            </p>
+          </>
+        }
+        settings={
+          <SettingsLine
+            title={selection.name}
+            items={[
+              {
+                key: 'sharing',
+                title: t('sharingLegend'),
+                value:
+                  [
+                    ...(selection.shared ? [t('editor:settings.sharedOn')] : []),
+                    ...(selection.soloListed ? [t('soloLabel')] : []),
+                  ].join(' · ') || t('editor:settings.sharedOff'),
+                content: (
+                  <>
+                    <CheckboxField
+                      className="mb-2"
+                      checked={selection.shared}
+                      disabled={update.isPending}
+                      onChange={(shared) => save({ shared })}
+                      label={t('sharedLabel')}
+                      hint={
+                        selection.unsharedCount
+                          ? `${t('sharedHelp')} ${t('unsharedWarning', { count: selection.unsharedCount })}`
+                          : t('sharedHelp')
+                      }
+                    />
+                    {appConfig.soloListing || selection.soloListed ? (
+                      <CheckboxField
+                        className="mb-2"
+                        checked={selection.soloListed}
+                        disabled={update.isPending}
+                        onChange={(soloListed) => save({ soloListed })}
+                        label={t('soloLabel')}
+                        hint={[
+                          t('soloHelp'),
+                          // What it opens to all, said before as after.
+                          ...(selection.soloAddedCount
+                            ? [t('soloAdded', { count: selection.soloAddedCount })]
+                            : []),
+                          ...(selection.soloMissingCount
+                            ? [t('soloMissing', { count: selection.soloMissingCount })]
+                            : []),
+                        ].join(' ')}
+                      />
+                    ) : null}
+                  </>
+                ),
+              },
+              {
+                key: 'language',
+                title: t('editor:settings.languageLabel'),
+                value: languageName(selection.language, i18n.language),
+                content: (
+                  <LanguagePicker
+                    value={selection.language}
+                    interfaceFollows={false}
+                    onChange={(language) => save({ language })}
+                  />
+                ),
+              },
+              {
+                key: 'picture',
+                title: t('picture.label'),
+                value: t(selection.coverMediaId ? 'picture.isOwn' : 'picture.isFan'),
+                content: <SelectionPictureField selection={selection} />,
+              },
+            ]}
+          />
+        }
+      >
+        {present.said}
+      </PageHead>
       {publishing ? (
         <PublishSelection selection={selection} onClose={() => setPublishing(false)} />
       ) : null}
@@ -608,84 +561,36 @@ function ItemMenu({
 }) {
   const { t } = useTranslation('selections');
   const navigate = useNavigate();
-  const entry = (
-    label: string,
-    icon: ReactNode,
-    run: () => void,
-    close: () => void,
-    disabled = false,
-  ) => (
-    <MenuItem
-      disabled={disabled}
-      onClick={() => {
-        close();
-        run();
-      }}
-    >
-      {icon}
-      {label}
-    </MenuItem>
-  );
   return (
-    <Popover
-      align="end"
-      trigger={({ open, toggle }) => (
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="size-7"
-          aria-label={t('itemActions', { title: item.title })}
-          aria-expanded={open}
-          onClick={toggle}
-        >
-          <EllipsisVertical className="size-4" />
-        </Button>
-      )}
-    >
-      {(close) => (
-        <div className="flex min-w-48 flex-col">
-          {entry(
-            t('openQuiz'),
-            <Pencil className="size-4" />,
-            () => void navigate({ to: '/quizzes/$quizId', params: { quizId: item.quizId } }),
-            close,
-          )}
-          {entry(
-            t('preview'),
-            <ExternalLink className="size-4" />,
-            () => window.open(`/quizzes/${item.quizId}/preview`, '_blank', 'noopener'),
-            close,
-          )}
-          <MenuSeparator />
-          {entry(
-            t('moveUp', { title: item.title }),
-            <ArrowUp className="size-4" />,
-            () => onMove(-1),
-            close,
-            !canMoveUp,
-          )}
-          {entry(
-            t('moveDown', { title: item.title }),
-            <ArrowDown className="size-4" />,
-            () => onMove(1),
-            close,
-            !canMoveDown,
-          )}
-          <MenuSeparator />
-          <MenuItem
-            destructive
-            onClick={() => {
-              close();
-              onRemove();
-            }}
-          >
-            <Trash2 className="size-4" />
-            {t('removeItem')}
-          </MenuItem>
-        </div>
-      )}
-    </Popover>
+    <MoreMenu
+      label={t('itemActions', { title: item.title })}
+      entries={[
+        {
+          label: t('openQuiz'),
+          icon: Pencil,
+          onClick: () => void navigate({ to: '/quizzes/$quizId', params: { quizId: item.quizId } }),
+        },
+        {
+          label: t('preview'),
+          icon: ExternalLink,
+          onClick: () => window.open(`/quizzes/${item.quizId}/preview`, '_blank', 'noopener'),
+        },
+        '-',
+        {
+          label: t('moveUp', { title: item.title }),
+          icon: ArrowUp,
+          disabled: !canMoveUp,
+          onClick: () => onMove(-1),
+        },
+        {
+          label: t('moveDown', { title: item.title }),
+          icon: ArrowDown,
+          disabled: !canMoveDown,
+          onClick: () => onMove(1),
+        },
+        { label: t('removeItem'), icon: Trash2, destructive: true, onClick: onRemove },
+      ]}
+    />
   );
 }
 
@@ -800,18 +705,19 @@ function SelectionReadOnly({ selection }: { selection: SelectionDetailDto }) {
   const { t } = useTranslation('selections');
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const present = usePresent(selection);
   const duplicate = useSelectionsControllerDuplicate();
   const [error, setError] = useState<string | null>(null);
   return (
     <section className="flex flex-col gap-6">
-      <BackLink />
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <PageTitle>{selection.name}</PageTitle>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            className={twoLineButton}
+      <PageHead
+        back={<BackLink to="/selections" label={t('back')} />}
+        title={selection.name}
+        state={<ReadOnlyMark />}
+        icons={
+          <ActionButton
+            label={t('createFrom').replace('\n', ' ')}
+            icon={CopyPlus}
             disabled={duplicate.isPending}
             onClick={() =>
               duplicate.mutate(
@@ -830,26 +736,30 @@ function SelectionReadOnly({ selection }: { selection: SelectionDetailDto }) {
                 },
               )
             }
-          >
-            <CopyPlus className="size-4 shrink-0" />
-            {t('createFrom')}
-          </Button>
-          <PresentButton selection={selection} />
-        </div>
-      </header>
-      <p role="status" className="bg-muted/40 rounded-lg border px-4 py-3 text-sm">
-        {t('readOnlyNotice', { owner: selection.ownerName ?? '' })}
-      </p>
-      {selection.description ? (
-        <p className="text-muted-foreground max-w-(--container-content-sm) text-sm whitespace-pre-line">
-          {selection.description}
-        </p>
-      ) : null}
-      {error ? (
-        <p className="text-destructive text-sm" role="alert">
-          {error}
-        </p>
-      ) : null}
+          />
+        }
+        main={present.main}
+        facts={
+          <>
+            <p>
+              {t('ownedBy', { name: selection.ownerName ?? '' })} ·{' '}
+              <QuizCount selection={selection} />
+            </p>
+            {selection.description ? (
+              <p className="max-w-(--container-content-sm) whitespace-pre-line">
+                {selection.description}
+              </p>
+            ) : null}
+          </>
+        }
+      >
+        {present.said}
+        {error ? (
+          <p className="text-destructive text-sm" role="alert">
+            {error}
+          </p>
+        ) : null}
+      </PageHead>
       <ol className="flex flex-col gap-2">
         {selection.items.map((item, i) => (
           <li

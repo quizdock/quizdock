@@ -67,7 +67,6 @@
   "participants_many": "{{count}} participants",
   "participants_other": "{{count}} participants",
   "successRate": "{{rate}} de bonnes réponses",
-  "readOnlyNotice": "Sélection de {{owner}} : vous pouvez la présenter ou en créer la vôtre, pas la modifier.",
   "soloLabel": "Mode solo (page d’accueil)",
   "soloHelp": "Tout le monde peut la jouer seul, un quiz après l’autre, sans animateur.",
   "soloAdded_one": "{{count}} de ses quiz n’était pas encore proposé seul : tout le monde pourra le jouer, à l’intérieur de cette sélection.",

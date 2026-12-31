@@ -729,7 +729,6 @@
     "liveEditsHint": "Úpravy rozvržení a prezentace (pozadí, kontrast, vysvětlení, snímky) se do místností, které kvíz hrají, dostanou při jejich dalším kroku; otázky a odpovědi zůstávají tak, jak byly spuštěny."
   },
   "readOnly": {
-    "notice": "Kvíz uživatele {{owner}}: můžete ho prohlížet, ale ne upravovat.",
     "presentWithoutResults": "Spustit\nbez ukládání výsledků",
     "createFrom": "Vytvořit kvíz\nna jeho základě",
     "props": {

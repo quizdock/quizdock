@@ -1,6 +1,5 @@
 {
   "title": "主題",
-  "import": "匯入",
   "new": "新增主題",
   "search": "依名稱搜尋",
   "accessibleOnly": "僅無障礙",
@@ -13,7 +12,6 @@
   "usedIn_other": "用於 {{count}} 個測驗",
   "unused": "未使用",
   "edit": "編輯",
-  "duplicate": "複製",
   "export": "匯出",
   "makeDefault": "設為執行個體預設",
   "delete": "刪除",
@@ -138,9 +136,6 @@
   "editor": {
     "from_one": "以{{parent}}為基礎 · 用於 {{count}} 個測驗 — 變更從下一場遊戲起生效，絕不在遊戲進行中生效。",
     "from_other": "以{{parent}}為基礎 · 用於 {{count}} 個測驗 — 變更從下一場遊戲起生效，絕不在遊戲進行中生效。",
-    "readOnly": "{{owner}} 的主題：只有其擁有者或管理員可以修改。複製它即可擁有自己的主題。",
-    "saving": "正在儲存…",
-    "saved": "已儲存",
     "reset": "已變更 · 恢復為{{parent}}",
     "changed": "已變更",
     "inherited": "來自{{parent}}",
