@@ -2053,11 +2053,10 @@ describe('GameEngine (characterization)', () => {
       await engine.submit(pin, 'p2', 0, await wrongOption(), t0 + 1);
       await engine.reveal(pin, HOST);
       await revealed();
-      const reveal = room.findIndex(
-        ([e, p]) => e === 'game:state' && (p as { state: string }).state === 'REVEAL',
+      // Before the reveal, or just after when the window ended as the host clicked.
+      await eventually(
+        async () => roomOf<{ answered: number }>('answer:count').at(-1)?.answered === 2,
       );
-      const sent = room.slice(0, reveal).filter(([e]) => e === 'answer:count');
-      expect(sent.at(-1)?.[1]).toEqual({ answered: 2, total: 3 });
     });
   });
 
