@@ -14,7 +14,7 @@ export function FocusPicker({
   value?: MediaFocus;
   onChange: (focus: MediaFocus | undefined) => void;
 }) {
-  const { t } = useTranslation('editor');
+  const { t } = useTranslation(['editor', 'common']);
   const label = t('timeline.picture.focus');
   return (
     <div className="flex flex-col gap-1.5">
@@ -25,7 +25,7 @@ export function FocusPicker({
         className="bg-muted grid w-fit grid-cols-3 gap-1 rounded-md p-1"
       >
         {MEDIA_FOCI.map((focus) => {
-          const name = t(`timeline.picture.focusValue.${focus}`);
+          const name = t(`common:place.${focus}`);
           const chosen = focus === value;
           return (
             <button

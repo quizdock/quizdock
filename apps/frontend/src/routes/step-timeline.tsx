@@ -450,14 +450,15 @@ type View = keyof typeof VIEWS;
 
 /** The section's name, a menu of what it is seen as: apart from the tools, which change the step. */
 function ViewMenu({ view }: { view: { value: View; onChange: (view: View) => void } }) {
-  const { t } = useTranslation('editor');
-  const name = t(`timeline.view.${view.value}`);
+  const { t } = useTranslation(['editor', 'common']);
+  const nameOf = (v: View) => (v === 'list' ? t('common:list') : t('timeline.view.timeline'));
+  const name = nameOf(view.value);
   return (
     <Popover
       trigger={({ open, toggle }) => (
         <button
           type="button"
-          aria-label={`${t('timeline.view.label')} – ${name}`}
+          aria-label={`${t('common:view')} – ${name}`}
           aria-expanded={open}
           onClick={toggle}
           className="hover:text-foreground focus-visible:ring-ring -ml-1 flex items-center gap-1 rounded px-1 py-1 [font:inherit] tracking-[inherit] [text-transform:inherit] focus-visible:ring-2 focus-visible:outline-none"
@@ -481,7 +482,7 @@ function ViewMenu({ view }: { view: { value: View; onChange: (view: View) => voi
                 }}
               >
                 <Icon className="size-4" aria-hidden />
-                {t(`timeline.view.${v}`)}
+                {nameOf(v)}
               </MenuItem>
             );
           })}

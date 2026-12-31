@@ -485,13 +485,6 @@
         "cover": "Çerçeveyi doldur"
       },
       "focus": "Kırpma noktası",
-      "focusValue": {
-        "center": "Orta",
-        "top": "Üst",
-        "bottom": "Alt",
-        "left": "Sol",
-        "right": "Sağ"
-      },
       "reveal": "Kademeli gösterim",
       "revealHint": "Soru okunurken bulanık olan resim, cevaplar açıldıkça netleşir; telefonlarda da.",
       "revealSeconds": "Net olduğu an (sn)",
@@ -502,9 +495,7 @@
       "ratioInvalid": "Oran G:Y biçiminde, tam sayılarla, 1:4 ile 4:1 arasında yazılır."
     },
     "view": {
-      "label": "Görünüm",
-      "timeline": "Zaman çizelgesi",
-      "list": "Liste"
+      "timeline": "Zaman çizelgesi"
     },
     "list": {
       "caption": "Öğe: {{n}} · toplam {{total}} sn",

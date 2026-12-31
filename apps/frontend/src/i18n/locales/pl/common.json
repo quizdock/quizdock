@@ -66,5 +66,14 @@
   },
   "stale": "Nie udało się odczytać ponownie: widać ostatni odczyt.",
   "retry": "Spróbuj ponownie",
-  "labelValue": "{{label}}: {{value}}"
+  "labelValue": "{{label}}: {{value}}",
+  "view": "Widok",
+  "list": "Lista",
+  "place": {
+    "center": "Środek",
+    "top": "Góra",
+    "bottom": "Dół",
+    "left": "Lewo",
+    "right": "Prawo"
+  }
 }

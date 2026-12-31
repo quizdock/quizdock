@@ -66,5 +66,14 @@
   },
   "stale": "Não foi possível ler de novo: o que está mostrado é a última leitura.",
   "retry": "Tentar novamente",
-  "labelValue": "{{label}}: {{value}}"
+  "labelValue": "{{label}}: {{value}}",
+  "view": "Vista",
+  "list": "Lista",
+  "place": {
+    "center": "Centro",
+    "top": "Topo",
+    "bottom": "Base",
+    "left": "Esquerda",
+    "right": "Direita"
+  }
 }

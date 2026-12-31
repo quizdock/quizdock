@@ -487,13 +487,6 @@
         "cover": "填滿畫框"
       },
       "focus": "裁切點",
-      "focusValue": {
-        "center": "置中",
-        "top": "上",
-        "bottom": "下",
-        "left": "左",
-        "right": "右"
-      },
       "reveal": "逐步顯現",
       "revealHint": "讀題時圖片是模糊的，從開放作答起逐漸清晰——手機上也一樣。",
       "revealSeconds": "清晰所需時間（秒）",
@@ -504,9 +497,7 @@
       "ratioInvalid": "比例寫作 寬:高，使用整數，範圍 1:4 到 4:1。"
     },
     "view": {
-      "label": "檢視",
-      "timeline": "時間軸",
-      "list": "清單"
+      "timeline": "時間軸"
     },
     "list": {
       "caption": "元素：{{n}} · 共 {{total}} 秒",

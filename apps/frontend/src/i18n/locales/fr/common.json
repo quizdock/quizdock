@@ -74,5 +74,14 @@
   "language": {
     "several": "Multilingue",
     "unspecified": "Non précisée"
+  },
+  "view": "Vue",
+  "list": "Liste",
+  "place": {
+    "center": "Centre",
+    "top": "Haut",
+    "bottom": "Bas",
+    "left": "Gauche",
+    "right": "Droite"
   }
 }

@@ -66,5 +66,14 @@
   },
   "stale": "Impossibile aggiornare: ciò che vedi è l’ultima lettura.",
   "retry": "Riprova",
-  "labelValue": "{{label}}: {{value}}"
+  "labelValue": "{{label}}: {{value}}",
+  "view": "Vista",
+  "list": "Elenco",
+  "place": {
+    "center": "Centro",
+    "top": "Alto",
+    "bottom": "Basso",
+    "left": "Sinistra",
+    "right": "Destra"
+  }
 }

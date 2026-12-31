@@ -495,13 +495,6 @@
         "cover": "Wypełnij ramkę"
       },
       "focus": "Punkt kadrowania",
-      "focusValue": {
-        "center": "Środek",
-        "top": "Góra",
-        "bottom": "Dół",
-        "left": "Lewo",
-        "right": "Prawo"
-      },
       "reveal": "Stopniowe odsłanianie",
       "revealHint": "Rozmyty podczas czytania pytania, obraz wyostrza się od otwarcia odpowiedzi – także na telefonach.",
       "revealSeconds": "Ostry po (s)",
@@ -512,9 +505,7 @@
       "ratioInvalid": "Proporcje zapisuje się S:W, liczbami całkowitymi, od 1:4 do 4:1."
     },
     "view": {
-      "label": "Widok",
-      "timeline": "Oś czasu",
-      "list": "Lista"
+      "timeline": "Oś czasu"
     },
     "list": {
       "caption": "Elementy: {{n}} · razem {{total}} s",

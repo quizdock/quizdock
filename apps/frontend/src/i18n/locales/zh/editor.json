@@ -487,13 +487,6 @@
         "cover": "填满画框"
       },
       "focus": "裁剪点",
-      "focusValue": {
-        "center": "居中",
-        "top": "上",
-        "bottom": "下",
-        "left": "左",
-        "right": "右"
-      },
       "reveal": "逐步显现",
       "revealHint": "读题时图片是模糊的，从开放作答起逐渐清晰——手机上也一样。",
       "revealSeconds": "清晰所需时间（秒）",
@@ -504,9 +497,7 @@
       "ratioInvalid": "比例写作 宽:高，使用整数，范围 1:4 到 4:1。"
     },
     "view": {
-      "label": "视图",
-      "timeline": "时间轴",
-      "list": "列表"
+      "timeline": "时间轴"
     },
     "list": {
       "caption": "元素：{{n}} · 共 {{total}} 秒",

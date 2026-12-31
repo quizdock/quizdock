@@ -75,5 +75,18 @@
     "title": "What’s new in {{version}}",
     "notes": "Release notes"
   },
-  "readOnly": "Read-only"
+  "readOnly": "Read-only",
+  "view": "View",
+  "list": "List",
+  "place": {
+    "center": "Centre",
+    "top": "Top",
+    "bottom": "Bottom",
+    "left": "Left",
+    "right": "Right",
+    "top left": "Top left",
+    "top right": "Top right",
+    "bottom left": "Bottom left",
+    "bottom right": "Bottom right"
+  }
 }
