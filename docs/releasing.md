@@ -38,8 +38,8 @@ SemVer, pre-1.0 (`0.MINOR.PATCH`). git-cliff groups the commits, it does not pic
 
 | Bump | When | Commits |
 |---|---|---|
-| **minor** `0.X.0` | something people could not do before (a screen, a game mode, a question type), or a change of the database's structure | at least one `feat:` |
-| **patch** `0.x.Y` | fixes and adjustments, however visible: a look, an animation, a layout, a finer setting of what was already set | `fix:`, or a `feat:` that is one |
+| **minor** `0.X.0` | a new feature of what QuizDock is for, creating, hosting and playing quizzes (a game mode, a question type, a way to share them), or a change of the database's structure | at least one `feat:` |
+| **patch** `0.x.Y` | fixes and adjustments, however visible: a look, an animation, a layout, a finer setting, and what improves the space around the quizzes, a page of the administration included | `fix:`, or a `feat:` that is one |
 | **no release** | CI, tooling or docs only: the published image does not change | `ci:` `chore:` `docs:` |
 
 A patch keeps the tables, columns and types as they are: the checks compare the two databases.
