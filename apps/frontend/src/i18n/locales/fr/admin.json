@@ -923,13 +923,9 @@
     "off": "Revenir à une version antérieure : aucun point de restauration n’est conservé. Mettez QUIZDOCK_RESTORE_POINTS=2 dans le .env pour que les prochaines mises à jour en gardent.",
     "noneYet": "Aucun point de restauration pour l’instant : la prochaine mise à jour qui change de version en gardera un.",
     "goBack": "Revenir en arrière",
-    "reach_one": "Un point de restauration permet de revenir à {{releases}}.",
-    "reach_other": "Des points de restauration permettent de revenir à {{releases}}.",
-    "reach_many": "Des points de restauration permettent de revenir à {{releases}}.",
     "release": "Version",
     "option": "{{release}} — avant la mise à jour du {{date}}",
     "how": "Comment revenir en arrière",
-    "backTo": "Revenir à {{release}}",
     "loses": "Le point de restauration date du {{date}}. Ce qui a été saisi depuis est",
     "lost": "perdu :",
     "since": {
@@ -949,7 +945,6 @@
     "approximate": "Nombres approximatifs : les suppressions et certaines modifications ne sont pas comptées.",
     "onServer": "Le retour en arrière se fait sur le serveur, dans le dossier où QuizDock est installé :",
     "what": "La commande fait d’abord une sauvegarde, arrête QuizDock, remet la base de données, les médias et le store du point, puis relance {{release}}. L’administration ne lance rien elle-même.",
-    "copy": "Copier",
     "col": {
       "release": "Revient à",
       "taken": "Créé le",

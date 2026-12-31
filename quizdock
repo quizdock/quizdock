@@ -606,6 +606,28 @@ restore_point_for() { # restore_point_for <tag>
   done
 }
 
+# Whether release $1 comes before release $2 (a release candidate before its release).
+older_than() {
+  printf '%s %s\n' "$1" "$2" | awk '{
+    split($1, a, "-"); split($2, b, "-"); split(a[1], x, "."); split(b[1], y, ".")
+    for (i = 1; i <= 3; i++) if (x[i] + 0 != y[i] + 0) exit !(x[i] + 0 < y[i] + 0)
+    exit !(a[2] != "" && b[2] == "")
+  }'
+}
+
+# The tag `rollback` goes back to by itself: the one the last upgrade left, or the
+# newest restore point of a release before the one that runs.
+previous_tag() {
+  left="$(env_get QUIZDOCK_PREVIOUS_TAG)"
+  if [ -n "$left" ] && [ -n "$(restore_point_for "$left")" ]; then printf '%s' "$left"; return; fi
+  running="$(running_version)"
+  names_release "$running" || return 0
+  list_restore_points | sort -r | while IFS= read -r p; do
+    candidate="$(restore_point_tag "$p")"
+    if names_release "$candidate" && older_than "$candidate" "$running"; then printf '%s' "$candidate"; break; fi
+  done
+}
+
 # Whether an upgrade to the tag given changes the release. Its image is pulled first:
 # a tag that moves says nothing by itself, and one that does not exist stops here,
 # with nothing changed.
@@ -818,8 +840,8 @@ cmd_upgrade() {
 cmd_rollback() {
   need_docker; need_init
   [ "$(mode)" != standalone ] || die "no rollback in standalone mode: \`$0 restore\` with the backup taken before the upgrade."
-  target="${1:-$(env_get QUIZDOCK_PREVIOUS_TAG)}"
-  [ -n "$target" ] || die "usage: $0 rollback [tag] — no previous release is known (QUIZDOCK_PREVIOUS_TAG)."
+  target="${1:-$(previous_tag)}"
+  [ -n "$target" ] || die "no restore point goes back to an earlier release (QUIZDOCK_RESTORE_POINTS=$(restore_points)): \`$0 restore\` with a backup taken before the upgrade."
   point="$(restore_point_for "$target")"
   if [ -z "$point" ]; then
     die "no restore point goes back to $target (QUIZDOCK_RESTORE_POINTS=$(restore_points)): \`$0 restore\` with the backup taken before the upgrade."
@@ -879,8 +901,8 @@ Maintenance
   backup [dir]          Database dump + media + env → $BACKUP_ROOT/quizdock-<date>/
   restore <dir>         Replace database + media from a backup (asks confirmation)
   upgrade [tag]         backup (or restore point) → pull → restart (migrations) → doctor
-  rollback [tag]        Back to the release an upgrade left, through its restore point
-                        (QUIZDOCK_RESTORE_POINTS; asks confirmation)
+  rollback [tag]        Back to the previous release, or the one given, through its restore point
+                        (QUIZDOCK_RESTORE_POINTS; asks confirmation); also \`qd rollback\`
   db:roles              Give QuizDock (and Keycloak) a database role of its own,
                         on an install made before 0.13.2 (backup first)
 
@@ -938,7 +960,9 @@ case "$cmd" in
     [ -f "$1" ] || die "no such file: $1"
     need_docker; need_init; admin quiz:validate - <"$1" ;;
   mcp) need_docker; need_init; admin mcp "$@" ;;
-  admin | qd) need_docker; need_init; admin "$@" ;;
+  admin | qd)
+    # The container cannot change its own image: going back is done from here.
+    if [ "${1:-}" = rollback ]; then shift; cmd_rollback "$@"; else need_docker; need_init; admin "$@"; fi ;;
   help | -h | --help) cmd_help ;;
   *) die "unknown command \`$cmd\` — see \`$0 help\`." ;;
 esac

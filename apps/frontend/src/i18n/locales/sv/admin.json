@@ -888,12 +888,9 @@
     "off": "För att gå tillbaka till en tidigare utgåva: inga återställningspunkter sparas. Ange QUIZDOCK_RESTORE_POINTS=2 i .env så sparas de vid kommande uppgraderingar.",
     "noneYet": "Ingen återställningspunkt ännu: nästa uppgradering som byter utgåva sparar en.",
     "goBack": "Gå tillbaka",
-    "reach_one": "En återställningspunkt tar QuizDock tillbaka till {{releases}}.",
-    "reach_other": "Återställningspunkter tar QuizDock tillbaka till {{releases}}.",
     "release": "Utgåva",
     "option": "{{release}} – före uppgraderingen {{date}}",
     "how": "Så går du tillbaka",
-    "backTo": "Gå tillbaka till {{release}}",
     "loses": "Återställningspunkten skapades {{date}}. Det som lagts in sedan dess går",
     "lost": "förlorat:",
     "since": {
@@ -909,7 +906,6 @@
     "approximate": "Ungefärliga antal: borttagningar och vissa ändringar räknas inte.",
     "onServer": "Återgången görs på servern i mappen där QuizDock installerades:",
     "what": "Först skapas en säkerhetskopia, sedan stoppas QuizDock. Databasen, medierna och quizbiblioteket från punkten återställs och {{release}} startas igen. Administrationen startar inget.",
-    "copy": "Kopiera",
     "col": {
       "release": "Går tillbaka till",
       "taken": "Skapad",

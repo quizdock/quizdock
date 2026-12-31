@@ -1,12 +1,18 @@
 import type { RestorePoint, RestorePointsStatus } from '@quiz-dock/contracts';
-import { Archive, Copy, Download, Trash2, TriangleAlert, Undo2, Upload } from 'lucide-react';
+import { Archive, Download, Trash2, TriangleAlert, Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { appConfig } from '@/config';
+import { docsLink } from '@/lib/feedback';
 import { Modal } from '@/components/ui/modal';
 import { Notice } from '@/components/ui/notice';
 import { cn } from '@/lib/utils';
+import { CommandLine } from './command-line';
 import { useOperationAction } from './use-operation-action';
+
+/** Going back, step by step, for every way to install. */
+const GUIDE = 'operator/upgrade/#go-back-to-an-earlier-release';
 
 /** Where a ticket of `restore-points.download` is followed: a plain link, streamed to the disk. */
 const downloadUrl = (ticket: string) => `/api/v1/admin/restore-points/download/${ticket}`;
@@ -41,118 +47,82 @@ export function GoBack({ status }: { status: RestorePointsStatus }) {
   const { t } = useTranslation('admin');
   const { day } = useFormat();
   const [picked, setPicked] = useState(0);
-  const [open, setOpen] = useState(false);
-  if (status.state === 'standalone') {
-    return <p className="text-muted-foreground text-xs">{t('restore.standalone')}</p>;
-  }
-  if (!status.points.length) {
-    return (
-      <p className="text-muted-foreground text-xs">
-        {status.state === 'off' ? t('restore.off') : t('restore.noneYet')}
-      </p>
-    );
-  }
-  const releases = [...new Set(status.points.map((p) => p.release))];
-  const point = status.points[Math.min(picked, status.points.length - 1)];
+  const guide = docsLink(appConfig.feedbackUrl, GUIDE);
+  const { points } = status;
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3 text-sm">
       <h2 className="font-medium">{t('restore.goBack')}</h2>
-      <p className="text-muted-foreground text-xs">
-        {t('restore.reach', { releases: releases.join(', '), count: releases.length })}
-      </p>
-      <div className="flex flex-wrap items-center gap-2 text-sm">
-        <label htmlFor="restore-target" className="text-muted-foreground">
-          {t('restore.release')}
-        </label>
-        <select
-          id="restore-target"
-          value={picked}
-          onChange={(e) => setPicked(Number(e.target.value))}
-          className="border-input bg-background h-8 max-w-full min-w-0 rounded-md border px-2 text-sm"
+      {points.length ? (
+        <>
+          <div className="flex flex-wrap items-center gap-2">
+            <label htmlFor="restore-target" className="text-muted-foreground">
+              {t('restore.release')}
+            </label>
+            <select
+              id="restore-target"
+              value={picked}
+              onChange={(e) => setPicked(Number(e.target.value))}
+              className="border-input bg-background h-8 max-w-full min-w-0 rounded-md border px-2 text-sm"
+            >
+              {points.map((p, i) => (
+                <option key={p.name} value={i}>
+                  {t('restore.option', { release: p.release, date: day(p.takenAt) })}
+                </option>
+              ))}
+            </select>
+          </div>
+          <HowBack point={points[Math.min(picked, points.length - 1)]} />
+        </>
+      ) : (
+        <p>
+          {t(
+            status.state === 'standalone'
+              ? 'restore.standalone'
+              : status.state === 'off'
+                ? 'restore.off'
+                : 'restore.noneYet',
+          )}
+        </p>
+      )}
+      {guide ? (
+        <a
+          href={guide}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="self-start underline underline-offset-4"
         >
-          {status.points.map((p, i) => (
-            <option key={p.name} value={i}>
-              {t('restore.option', { release: p.release, date: day(p.takenAt) })}
-            </option>
-          ))}
-        </select>
-        <Button type="button" size="sm" variant="outline" onClick={() => setOpen(true)}>
-          <Undo2 aria-hidden className="size-4" />
           {t('restore.how')}
-        </Button>
-      </div>
-      <HowBack point={point} open={open} onClose={() => setOpen(false)} />
+        </a>
+      ) : null}
     </div>
   );
 }
 
-function HowBack({
-  point,
-  open,
-  onClose,
-}: {
-  point: RestorePoint;
-  open: boolean;
-  onClose: () => void;
-}) {
+function HowBack({ point }: { point: RestorePoint }) {
   const { t } = useTranslation('admin');
   const { when } = useFormat();
-  const [copied, setCopied] = useState(false);
-  const command = `./quizdock rollback ${point.tag}`;
   const s = point.since;
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(command);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      // No clipboard (plain http): the command stays selectable.
-    }
-  };
   return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      className="w-full max-w-2xl"
-      aria-label={t('restore.backTo', { release: point.release })}
-    >
-      <div className="flex flex-col gap-3 p-4 text-sm">
-        <h2 className="text-base font-medium">{t('restore.backTo', { release: point.release })}</h2>
-        <Notice>
-          <div className="flex flex-col gap-1">
-            <p>
-              {t('restore.loses', { date: when(point.takenAt) })}{' '}
-              <span className="font-medium">{t('restore.lost')}</span>
-            </p>
-            <ul className="list-disc pl-5">
-              <li>
-                {t('restore.since.quizzes', { count: s.quizzesChanged, created: s.quizzesCreated })}
-              </li>
-              <li>{t('restore.since.sessions', { count: s.sessions })}</li>
-              <li>{t('restore.since.accounts', { count: s.accounts })}</li>
-              <li>{t('restore.since.media', { count: s.media })}</li>
-            </ul>
-            <p className="text-muted-foreground text-xs">{t('restore.approximate')}</p>
-          </div>
-        </Notice>
-        <p>{t('restore.onServer')}</p>
-        <code className="bg-muted max-w-full overflow-x-auto rounded-md border px-3 py-2 text-xs select-all">
-          {command}
-        </code>
-        <p className="text-muted-foreground text-xs">
-          {t('restore.what', { release: point.release })}
+    <>
+      <p>{t('restore.onServer')}</p>
+      <CommandLine command={`./quizdock rollback ${point.tag}`} />
+      <p className="text-muted-foreground">{t('restore.what', { release: point.release })}</p>
+      <Notice>
+        <p>
+          {t('restore.loses', { date: when(point.takenAt) })}{' '}
+          <span className="font-medium">{t('restore.lost')}</span>
         </p>
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button type="button" size="sm" variant="outline" onClick={() => void copy()}>
-            <Copy aria-hidden className="size-4" />
-            {copied ? t('update.copied') : t('restore.copy')}
-          </Button>
-          <Button type="button" size="sm" variant="ghost" onClick={onClose}>
-            {t('common:close')}
-          </Button>
-        </div>
-      </div>
-    </Modal>
+        <ul className="list-disc pl-5">
+          <li>
+            {t('restore.since.quizzes', { count: s.quizzesChanged, created: s.quizzesCreated })}
+          </li>
+          <li>{t('restore.since.sessions', { count: s.sessions })}</li>
+          <li>{t('restore.since.accounts', { count: s.accounts })}</li>
+          <li>{t('restore.since.media', { count: s.media })}</li>
+        </ul>
+        <p className="text-muted-foreground text-xs">{t('restore.approximate')}</p>
+      </Notice>
+    </>
   );
 }
 

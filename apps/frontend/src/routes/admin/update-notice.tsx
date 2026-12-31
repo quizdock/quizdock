@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router';
-import { Copy } from 'lucide-react';
 import type { LatestRelease, ReleaseSince, VersionStatus } from '@quiz-dock/contracts';
 import type { TFunction } from 'i18next';
 import { useState } from 'react';
@@ -9,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { appConfig } from '@/config';
 import { docsLink } from '@/lib/feedback';
+import { CommandLine } from './command-line';
 import { useReadOperation } from './admin-api';
 
 /** The upgrade without the `quizdock` script: docker run, Compose by hand, Portainer, Render. */
@@ -81,33 +81,14 @@ export function SecurityNotice() {
  */
 export function UpdateDetails({ latest, since }: { latest: LatestRelease; since: ReleaseSince[] }) {
   const { t } = useTranslation('admin');
-  const [copied, setCopied] = useState(false);
   const otherWays = docsLink(appConfig.feedbackUrl, OTHER_WAYS);
-  const command = `./quizdock upgrade ${latest.version}`;
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(command);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      // No clipboard (plain http): the command stays selectable.
-    }
-  };
 
   return (
     <div className="flex flex-col gap-2 text-sm">
       {/* The release's own words, as written in its notes: plain, in their language. */}
       {latest.announcement ? <p className="break-words">{latest.announcement}</p> : null}
       <p className="text-muted-foreground">{t('update.command')}</p>
-      <div className="flex flex-wrap items-center gap-2">
-        <code className="bg-background max-w-full overflow-x-auto rounded-sm border px-2 py-1 text-xs select-all">
-          {command}
-        </code>
-        <Button type="button" size="sm" variant="outline" onClick={() => void copy()}>
-          <Copy aria-hidden className="size-4" />
-          {copied ? t('update.copied') : t('update.copy')}
-        </Button>
-      </div>
+      <CommandLine command={`./quizdock upgrade ${latest.version}`} />
       <p className="text-muted-foreground">
         {t('update.does')}
         {otherWays ? (

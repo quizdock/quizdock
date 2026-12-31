@@ -19,6 +19,7 @@ import {
   receiveArchive,
   RestorePointError,
 } from '../restore-points/restore-points';
+import { RecordingOutput } from '../../cli/output';
 import { settings } from '../settings/settings.service';
 import { type AdminOperation, defineOperation, done, OperationError } from './operation';
 
@@ -50,6 +51,48 @@ function refusal(err: unknown): never {
     default:
       throw new UnprocessableEntityException(body);
   }
+}
+
+const counted = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/**
+ * What `qd rollback` prints. The container can neither stop the application nor
+ * change its image: going back is `./quizdock rollback`, run on the server.
+ */
+export function rollbackGuide(status: RestorePointsStatus, release?: string): RecordingOutput {
+  const out = new RecordingOutput();
+  const points = status.points.filter(
+    (p) => !release || p.release === release || p.tag === release,
+  );
+  if (release && !points.length)
+    throw new OperationError('not_found', `No restore point goes back to ${release}.`);
+  if (!points.length) {
+    out.warn(
+      status.state === 'standalone'
+        ? 'The one-container image keeps no restore points.'
+        : status.state === 'off'
+          ? 'No restore points are kept: set QUIZDOCK_RESTORE_POINTS=2 in .env for the next upgrades.'
+          : 'No restore point yet: the next upgrade that changes the release keeps one.',
+    );
+    out.line('A backup taken before the upgrade is put back with: ./quizdock restore <folder>');
+    return out;
+  }
+  for (const p of points) {
+    const s = p.since;
+    out.line(`${p.release}, as it was on ${p.takenAt.slice(0, 16).replace('T', ' ')} UTC`);
+    out.line(
+      `  Lost since: ${[
+        `${counted(s.quizzesChanged, 'quiz', 'quizzes')} changed`,
+        `${counted(s.sessions, 'session')} played`,
+        `${counted(s.accounts, 'account')} created`,
+        `${s.media} media uploaded`,
+      ].join(', ')}`,
+    );
+    out.line(`  ./quizdock rollback ${p.tag}`);
+  }
+  out.line('Run the command on the server, in the folder QuizDock was installed in.');
+  out.line('It takes a backup, then puts back the database, media and store, and that release.');
+  return out;
 }
 
 /**
@@ -119,6 +162,17 @@ export class RestorePointsOperations {
           'The restore points upgrades kept, with what going back through each loses, and the disk they are on.',
         params: z.object({}),
         run: async () => done(await this.status()),
+      }),
+      defineOperation({
+        id: 'restore-points.guide',
+        domain: 'instance',
+        category: 'health',
+        effect: 'read',
+        summary:
+          'How to go back to an earlier release: what is lost through each restore point, and the command to run on the server. Changes nothing.',
+        params: z.object({ release: z.string().optional() }),
+        run: async (_ctx, { release }) =>
+          done({ output: rollbackGuide(await this.status(), release).entries }),
       }),
       defineOperation({
         id: 'restore-points.delete',

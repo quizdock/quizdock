@@ -20,6 +20,9 @@ Usage: qd <command> [options]      (in the container; = node dist/cli.js)
 
   doctor            Check env, database, migrations, Redis, media dir, OIDC discovery
   version           This instance's version, and the latest stable release (UPDATE_CHECK)
+  rollback [release]
+                    Back to the previous release: from the server only, as
+                    ./quizdock qd rollback. In the container, says what is lost and how
   migrate:status    List applied / pending migrations
   seat:status       Show who holds the local-mode host seat
   seat:release      Free the host seat, whoever holds it
