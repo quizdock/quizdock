@@ -851,7 +851,9 @@ describe('GameEngine (characterization)', () => {
       await eventually(async () => roomOf('question:hint').length > 0);
       const hint = roomOf<{ text: string; revealedAt: number; shown: boolean }>('question:hint')[0];
       expect(hint).toMatchObject({ text: 'Choisie en 1923', shown: true });
-      await engine.submit(pin, 'p2', 0, right, hint.revealedAt + 1);
+      // A timer may fire a millisecond or two before its time: never answer before the question opens.
+      const afterHint = Math.max(t0, hint.revealedAt) + 1;
+      expect((await engine.submit(pin, 'p2', 0, right, afterHint)).accepted).toBe(true);
       const answers = await game.answers(gameId, 0);
       // The one after the hint gets 75 % of the same points.
       expect(answers.get('p1')!.hinted).toBeUndefined();
