@@ -187,6 +187,10 @@ function Editor({ theme }: { theme: ThemeDto }) {
               value={name}
               maxLength={THEME_NAME_MAX}
               onChange={setName}
+              // A name emptied comes back, as it was saved.
+              onCommit={() => {
+                if (!name.trim()) setName(theme.name);
+              }}
             />
           ) : (
             name

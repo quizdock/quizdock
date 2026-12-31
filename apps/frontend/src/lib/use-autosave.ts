@@ -61,7 +61,8 @@ export function useAutosave<T>({
     // While a request is on its way, it goes on with what is written by then.
     if (running.current) return;
     if (equal(kept.current, value)) return setState((s) => (s === 'saving' ? 'idle' : s));
-    if (!can(value)) return;
+    // Not to be saved as it is, whatever was about to go: nothing is on its way.
+    if (!can(value)) return setState('idle');
     setState('saving');
     const timer = setTimeout(() => void flush(), delayMs);
     return () => clearTimeout(timer);

@@ -111,4 +111,19 @@ describe('ThemesPage', () => {
     });
     expect(screen.queryByRole('button', { name: 'Make it the default' })).toBeNull();
   });
+
+  it('a name emptied comes back as it was saved', async () => {
+    localStorage.setItem('live.localUser', 'Marc');
+    const mine = { ...theme('t1', 'Forêt', { id: 'a', name: 'Alice' }), canEdit: true };
+    mockApi([
+      { method: 'GET', path: '/me', body: { id: 'a', displayName: 'A', roles: ['host'] } },
+      { method: 'GET', path: '/themes/t1', body: mine },
+      { method: 'GET', path: '/themes', body: { themes: [mine], defaultTheme: null } },
+    ]);
+    renderApp('/themes/t1');
+    const name = await screen.findByDisplayValue('Forêt', {}, { timeout: 5000 });
+    fireEvent.change(name, { target: { value: '' } });
+    fireEvent.blur(name);
+    expect(name).toHaveValue('Forêt');
+  });
 });
