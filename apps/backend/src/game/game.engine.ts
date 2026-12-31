@@ -62,6 +62,7 @@ import type {
   QuizSnapshot,
   RoomSounds,
   SnapshotQuestion,
+  SnapshotSlide,
 } from './game.types';
 import { noticeOf } from './game.types';
 import { isForeignKeyViolation } from './prisma-errors';
@@ -123,6 +124,18 @@ return redis.call('HSETNX', KEYS[1], ARGV[1], ARGV[2])
 
 /** Auto-mode delay on a REVEAL when the question sets none (#6): env override, else constant. */
 const defaultAutoAdvanceMs = () => settings.get(SETTINGS.GAME_AUTO_ADVANCE_MS);
+
+/**
+ * How long a slide the game leaves by itself still shows: its display time, else the default
+ * pace, stretched until its timed media has played and the quiz's pause after it (#125) —
+ * counted from now, or from where a pause holds them.
+ */
+function slideTimeMs(slide: SnapshotSlide | undefined, meta: GameMeta): number {
+  const shown = slide?.displayDelayS ? slide.displayDelayS * 1000 : defaultAutoAdvanceMs();
+  if (!slide?.mediaHoldMs || !meta.slideMediaStartAt) return shown;
+  const now = meta.slidePausedAt || Date.now();
+  return Math.max(shown, meta.slideMediaStartAt + slide.mediaHoldMs - now);
+}
 /** How long the next quiz's lobby waits before it starts on its own (#198). */
 const NEXT_QUIZ_COUNTDOWN_MS = 30_000;
 
@@ -773,6 +786,9 @@ export class GameEngine {
       }),
     );
     const meta = await this.currentMeta(ref);
+    // Its time before the slide: a screen would draw it with the clock of the step it leaves.
+    if (meta) await this.scheduleAutoNextIfNeeded(ref, meta);
+    this.server.to(pin).emit('game:mode', await this.readMode(pin));
     this.server.to(pin).emit('game:state', {
       state: GameState.SlideShow,
       questionIndex: slide.beforeQuestionIndex,
@@ -790,8 +806,6 @@ export class GameEngine {
           plays ? now + MEDIA_LEAD_MS : 0,
         ),
       );
-    if (meta) await this.scheduleAutoNextIfNeeded(ref, meta);
-    this.server.to(pin).emit('game:mode', await this.readMode(pin));
     // One step ahead: what comes after the slide loads while it shows.
     await this.emitPreload(ref, snapshot, stepAfter(snapshot, { slideIndex }));
     await this.sendReadiness(pin);
@@ -2430,6 +2444,14 @@ export class GameEngine {
     await this.reanchor(pin, meta, 'thaw', step);
   }
 
+  /** Paused, a slide's time is what a resume would count: its media have played in part. */
+  private async keepSlideTime(meta: GameMeta): Promise<void> {
+    if (meta.state !== GameState.SlideShow || !meta.autoNextAt || !meta.slidePausedAt) return;
+    const snapshot = await this.game.getSnapshot(meta.id);
+    meta.autoNextMs = slideTimeMs(snapshot?.slides[meta.slideIndex ?? -1], meta);
+    await this.redis.hset(gameKeys.game(meta.id), gameHash({ autoNextMs: meta.autoNextMs }));
+  }
+
   /** Runs `command` once the room's previous clock command is done (see `clockCommands`). */
   private oneClockCommandAtATime(pin: string, command: () => Promise<void>): Promise<void> {
     const previous = this.clockCommands.get(pin) ?? Promise.resolve();
@@ -2461,6 +2483,7 @@ export class GameEngine {
     if (paused) {
       this.timers.cancel('autoNext', pin);
       await this.freezeClock(pin, meta);
+      await this.keepSlideTime(meta);
     } else if (meta.state === GameState.SlideShow && meta.slidePausedAt) {
       // A slide's media go on from where they stood (#125); a screen looking back
       // at another step gets the slide again only when it comes back to it.
@@ -2659,13 +2682,8 @@ export class GameEngine {
     if (position.phase === 'shown') {
       // Slide (#7): null = engine default, N = N seconds, 0 = the host clicks (manual override).
       const slide = snapshot?.slides[m.slideIndex ?? -1];
-      const slideDelay = slide?.displayDelayS ?? null;
-      if (slideDelay === 0) return;
-      delay = slideDelay ? slideDelay * 1000 : defaultAutoAdvanceMs();
-      // Stretched until its timed media has played, and the quiz's pause after it (#125).
-      if (slide?.mediaHoldMs && m.slideMediaStartAt) {
-        delay = Math.max(delay, m.slideMediaStartAt + slide.mediaHoldMs - Date.now());
-      }
+      if (slide?.displayDelayS === 0) return;
+      delay = slideTimeMs(slide, m);
     } else if (position.phase === 'answerShown') {
       // Per-question override (#6), else the engine default.
       const perQuestion = snapshot?.questions[m.currentIndex]?.revealDelayS;

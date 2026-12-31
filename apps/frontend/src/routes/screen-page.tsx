@@ -461,7 +461,7 @@ export function ScreenSurface({
             slide={slide}
             head={
               slideClock ? (
-                <div className="flex items-center gap-[2em] pr-[2em]">
+                <div className={cn('flex items-center gap-[2em] pr-[2em]', soundButton && 'pl-12')}>
                   <SlideClockBar clock={slideClock} className="min-w-0 flex-1 text-[1.3em]" />
                   {slideChip('shrink-0')}
                 </div>

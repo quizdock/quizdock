@@ -1200,6 +1200,36 @@ describe('GameEngine (characterization)', () => {
       expect(autoNextMs).toBeGreaterThan(2_000);
     });
 
+    it('paused in the middle of its sound, says what is left of it', async () => {
+      const audio = { url: '/media/a.mp3', durationMs: 60_000, peaks: [], gainDb: 0 };
+      const playing: SnapshotSlide = { ...slide(0, 10), audio, mediaHoldMs: 60_000 };
+      await seed(snapshotOf([question()], [playing]), { mode: 'auto' });
+      await engine.start(pin, HOST);
+      // Forty seconds in.
+      const { id, slideMediaStartAt } = await meta();
+      await redis.hset(gameKeys.game(id), {
+        slideMediaStartAt: String((slideMediaStartAt ?? 0) - 40_000),
+      });
+      await engine.setPaused(pin, HOST, true);
+      const paused = roomOf<{ autoNextMs?: number }>('game:mode').at(-1)?.autoNextMs ?? 0;
+      expect(paused).toBeGreaterThan(18_000);
+      expect(paused).toBeLessThan(25_000);
+      await engine.setPaused(pin, HOST, false);
+      expect(Math.abs(((await meta()).autoNextMs ?? 0) - paused)).toBeLessThan(500);
+    });
+
+    it('tells a slide’s time before the slide, never drawn with the clock of the step left', async () => {
+      await seed(snapshotOf([question()], [slide(0, 5)]), { mode: 'auto' });
+      await engine.start(pin, HOST);
+      const names = room.map(([event]) => event);
+      const shown = names.indexOf('slide:show');
+      const said = room
+        .slice(0, shown)
+        .filter(([event]) => event === 'game:mode')
+        .at(-1)?.[1];
+      expect(said).toMatchObject({ autoNextMs: 5_000 });
+    });
+
     it('moves on alone from the standings too, at the default pace', async () => {
       process.env.GAME_AUTO_ADVANCE_MS = '50';
       await startedAt(snapshotOf([question(), question()]), { p1: player('Ann') });
@@ -1886,10 +1916,10 @@ describe('GameEngine (characterization)', () => {
         expect(socketNames(ann, atAnn)).toEqual(['question:reveal', 'leaderboard']);
       });
 
-      it('a slide: its state, the slide, then the pace', async () => {
+      it('a slide: the pace, its state, then the slide', async () => {
         await seed(snapshotOf([question()], [slide(0)]));
         await engine.start(pin, HOST);
-        expect(roomNames()).toEqual(['game:state', 'slide:show', 'game:mode']);
+        expect(roomNames()).toEqual(['game:mode', 'game:state', 'slide:show']);
       });
 
       it('the podium: its state, then each device its podium, leaderboard and standings', async () => {
