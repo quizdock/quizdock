@@ -97,7 +97,7 @@ export class InstalledService {
     storeRevision,
   }: Pick<Quiz, 'storeSource' | 'storeVersion' | 'storeRevision'>) {
     if (!storeSource) return null;
-    const source = await this.community.addressOf(storeSource, 'quiz');
+    const source = await this.community.addressOf(storeSource, 'quiz', true);
     const here = (id: string) => (ownerId: string) => this.store.take(ownerId, id, true);
     if (source.startsWith('local:')) return here(source.slice('local:'.length));
     const [online, shipped] = await Promise.all([

@@ -236,7 +236,7 @@ export class SelectionPublicationService {
         // Not one of this server's (`local:…`, `sample:…`).
         const store =
           source && STORE_ADDRESS_RE.test(source)
-            ? await this.community.addressOf(source, 'quiz')
+            ? await this.community.addressOf(source, 'quiz', true)
             : null;
         const own = quiz.ownerId === ownerId;
         const untouched = source !== null && (await this.portable.isUntouched(quiz));

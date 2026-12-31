@@ -27,6 +27,7 @@ import {
 import { parseBundle } from '../../quizzes/portable/step-bundle';
 import { readArchive, archiveLimits } from '../../quizzes/portable/bundle-archive';
 import { communityHosts, communityPrivateHosts, communityRegistries } from './community-config';
+import { repositoryAt } from './store-address';
 import {
   formerAddress,
   type Kind,
@@ -105,10 +106,17 @@ const takedownsSchema = z.object({
     .max(10_000),
 });
 type Takedowns = z.infer<typeof takedownsSchema>['quizzes'];
-const takenDown = (takedowns: Takedowns, id: string, former: string, sha256: string) =>
+/** `sure`: the address is the registry's word. Else its author wrote a part of it: the former one counts too. */
+const takenDown = (
+  takedowns: Takedowns,
+  { id, former, sure }: { id: string; former: string; sure: boolean },
+  sha256: string,
+) =>
   takedowns.some(
     (t) =>
-      (t.address ? t.address === id : t.id === id || t.id === former) &&
+      (t.address && sure
+        ? t.address === id
+        : [t.address, t.id].some((a) => a === id || a === former)) &&
       (!t.sha256 || t.sha256 === sha256),
   );
 const indexSchema = z.object({
@@ -207,6 +215,8 @@ export function pageOf(
   return new URL(home).host === 'github.com' ? `${home}/tree/HEAD/${folder}` : home;
 }
 const MAX_SELECTIONS = 200;
+/** How long a list of what a host has waits for stores never read yet. */
+const FIRST_READ_MS = 2_000;
 /** What an entry holds that the catalogue does not say: where its picture is read. */
 interface Pictured {
   preview: string | null;
@@ -282,6 +292,9 @@ export class CommunityService {
   private pictureSlots = PICTURE_DOWNLOADS;
   private readonly pictureWaiters: (() => void)[] = [];
   private pending: Promise<CommunityCatalogueDto> | null = null;
+  /** The wait for the reading under way, shared: once over, nobody waits for that one again. */
+  private waited: { on: Promise<CommunityCatalogueDto> | null; until: Promise<unknown> } | null =
+    null;
   constructor(private readonly portable: QuizPortableService) {}
 
   async list(): Promise<CommunityCatalogueDto> {
@@ -364,19 +377,29 @@ export class CommunityService {
                 if (index.source.host !== source.host || index.source.vendor !== source.vendor)
                   throw new Error('Source mismatch');
                 const rank = first + sources.indexOf(source);
+                // The registry's address first, which the source's author does not write; an index
+                // served as plain files has its own word alone.
+                const registered = repositoryAt(source, source.index);
+                const sure = registered !== null;
                 const repository =
-                  index.source.repository ?? repositoryFrom(source, index.source.homepage);
+                  registered ??
+                  index.source.repository ??
+                  repositoryFrom(source, index.source.homepage);
                 const collection = [source.host, source.vendor, repository]
                   .filter(Boolean)
                   .join('/');
+                const addressIn = (kind: Kind, slug: string) => {
+                  const said = `${collection}/${kind === 'selection' ? 'selections/' : ''}${slug}`;
+                  return officialAddress(said, kind) ?? said;
+                };
                 for (const quiz of index.quizzes) {
-                  const id = `${collection}/${quiz.slug}`;
+                  const id = addressIn('quiz', quiz.slug);
                   const former = formerAddress(source, 'quiz', quiz.slug);
                   if (
                     quiz.id !== former ||
                     quiz.size > publicationMaxBytes() ||
                     quiz.bundleVersion > BUNDLE_VERSION ||
-                    takenDown(takedowns, id, former, quiz.sha256)
+                    takenDown(takedowns, { id, former, sure }, quiz.sha256)
                   )
                     continue;
                   const base = sourceBase(source.index);
@@ -422,9 +445,12 @@ export class CommunityService {
                 for (const said of (index.selections ?? []).slice(0, MAX_SELECTIONS)) {
                   const { data: selection } = indexSelectionSchema.safeParse(said);
                   if (!selection) continue;
-                  const id = `${collection}/selections/${selection.slug}`;
+                  const id = addressIn('selection', selection.slug);
                   const former = formerAddress(source, 'selection', selection.slug);
-                  if (selection.id !== former || takenDown(takedowns, id, former, selection.sha256))
+                  if (
+                    selection.id !== former ||
+                    takenDown(takedowns, { id, former, sure }, selection.sha256)
+                  )
                     continue;
                   const { key, reportUrl } = listed(source.index, 'Selection', {
                     ...selection,
@@ -531,15 +557,30 @@ export class CommunityService {
   }
   /**
    * The address of a quiz or a selection, for one kept in its former form; any other as it is.
-   * The stores are read only for one that may be former and is not the project's.
+   * The stores are looked at only for one that may be former and is not the project's: as last read,
+   * and for a first reading no longer than `FIRST_READ_MS`, unless `sure` waits for their answer.
    */
-  async addressOf(address: string, kind: Kind): Promise<string> {
+  async addressOf(address: string, kind: Kind, sure = false): Promise<string> {
     const official = officialAddress(address, kind);
     if (official) return official;
     if (!STORE_ADDRESS_RE.test(address) || !maybeFormer(address, kind)) return address;
     if (!communityRegistries().length) return address;
-    await this.list();
+    if (sure) await this.list();
+    else await this.firstRead();
     return this.snapshot?.former[kind].get(address) ?? address;
+  }
+  /** Has the stores read, without holding up what only shows them; one wait for all who ask meanwhile. */
+  private firstRead(): Promise<unknown> {
+    const reading = this.list().catch(() => null);
+    if (this.snapshot) return Promise.resolve();
+    if (this.pending && this.waited?.on === this.pending) return this.waited.until;
+    let timer: NodeJS.Timeout;
+    const late = new Promise<void>((done) => {
+      timer = setTimeout(done, FIRST_READ_MS);
+    });
+    const until = Promise.race([reading, late]).finally(() => clearTimeout(timer));
+    this.waited = { on: this.pending, until };
+    return until;
   }
   /**
    * A quiz by its address: its entry's key and its number; null when no store has it, or none is read.

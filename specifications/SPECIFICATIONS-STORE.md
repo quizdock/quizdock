@@ -26,6 +26,9 @@ to it is in the [documentation](https://quizdock.github.io/docs/host/templates-a
 - **Identity**: its address, `<forge host>/<vendor>/<repository>/<slug>`
   (`github.com/alice/quizdock-store-collection/world-capitals`), put together from what `index.json` says of its source
   and the bundle `slug`. Two collections of one account may use the same slug.
+- **The repository is read from the registry**, in the address of the index on its forge: a takedown holds whatever an
+  author writes in theirs. An index served as plain files has its own word alone, and a takedown then counts for every
+  quiz of the account with that slug.
 - **The former address, without the repository** (`github.com/alice/world-capitals`), is still read wherever one was kept:
   an installed copy, a selection, a like, a takedown, an index's `id`. It is taken for the quiz of the first source that
   had it, those of `github.com/quizdock` for the samples' collection. QuizDock never writes it. **Temporary**: all of it is
