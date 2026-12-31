@@ -30,7 +30,13 @@
     "github": "Voir sur GitHub",
     "hide": "Masquer jusqu’à la prochaine version",
     "otherWays": "Installé autrement ?",
-    "security": "QuizDock {{version}} est disponible, avec un correctif de sécurité."
+    "security": "QuizDock {{version}} est disponible, avec un correctif de sécurité",
+    "behind_one": "{{count}} version de retard",
+    "behind_other": "{{count}} versions de retard",
+    "behind_many": "{{count}} versions de retard",
+    "fixes_one": "{{count}} correction",
+    "fixes_other": "{{count}} corrections",
+    "fixes_many": "{{count}} corrections"
   },
   "settings": {
     "search": "Chercher un réglage",
