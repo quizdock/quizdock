@@ -4,6 +4,46 @@ All notable changes to QuizDock are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com); versions follow
 [Semantic Versioning](https://semver.org). Generated from conventional commits.
 
+## [0.26.1] - 2026-12-31
+
+### Bug Fixes
+
+- The same new file uploaded twice at once, as a new installation does, goes through *(media)*
+- A setting's value stays on its line *(look)*
+- The projection fills a UHD screen as it does a full HD one *(live)*
+- The avatars of a ranking stand in a line, whatever the rank's width *(live)*
+- The first click in the form is no longer lost as the questions fold *(editor)*
+
+### Dependencies
+
+- Glob, minimatch and js-yaml past their advisories *(deps)*
+
+### Documentation
+
+- Every screen again, with the themes, the interface and the results *(screenshots)*
+- Themes, interface, history and an answer's points photographed too *(screenshots)*
+- The developer notes as the code is, examples on a documentation address
+- Images lead somewhere, only the features that matter *(readme)*
+
+### Features
+
+- A font of our own by default, and how it is set, for the interface and for a quiz theme *(look)*
+- The podium takes more room than the list beside it *(live)*
+- Every operation of an answer's points is played, rankings drawn from shared pieces *(live)*
+- The scores stand at the foot of the podium's steps *(live)*
+- After the podium, the others come one by one, faster and faster *(live)*
+- The podium takes its time, and points are added up in front of everyone *(live)*
+- The standings beside the podium on any landscape screen, avatars over the steps *(live)*
+- The footer stands on the hosts' and administrators' pages, no longer under the lists *(home)*
+
+### Refactor
+
+- Sizes in the text's own unit everywhere, never in pixels, and a test that says so *(live)*
+
+### Contributors
+
+- Francois Chaussin
+
 ## [0.26.0] - 2026-12-31
 
 ### Bug Fixes
