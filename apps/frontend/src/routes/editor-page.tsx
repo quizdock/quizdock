@@ -692,6 +692,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
         settings={
           <SettingsLine
             title={t('settings.dialogTitle')}
+            error={saveError}
             items={[
               {
                 key: 'feedback',

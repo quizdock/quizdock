@@ -578,7 +578,7 @@ describe('EditorPage', () => {
         ]);
         renderApp('/quizzes/q1');
         await act();
-        // The request did go out, and its refusal is on screen.
+        // The request did go out, and its refusal is on screen: in the window, when one hides the page.
         await waitFor(() =>
           expect(
             fetchMock.mock.calls.some(
@@ -587,7 +587,9 @@ describe('EditorPage', () => {
             ),
           ).toBe(true),
         );
-        expect(await screen.findByText(FAILED)).toBeInTheDocument();
+        await screen.findAllByText(FAILED);
+        const dialog = screen.queryByRole('dialog');
+        expect((dialog ? within(dialog) : screen).getByText(FAILED)).toBeInTheDocument();
       });
     }
 

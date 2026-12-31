@@ -1,9 +1,10 @@
+import { useAutosave } from '@/lib/use-autosave';
 import type { QuizLicense } from '@quiz-dock/contracts';
 import { CopyPlus } from 'lucide-react';
 import { ActionButton } from '@/components/list-actions';
 import { MoreMenu } from '@/components/more-menu';
 import { BackLink, EditableTitle, PageHead, ReadOnlyMark } from '@/components/page-head';
-import { SaveState, type SaveStatus } from '@/components/save-state';
+import { SaveState } from '@/components/save-state';
 import { SettingsLine } from '@/components/ui/settings-line';
 import { useThemeActions } from './use-theme-actions';
 import {
@@ -28,7 +29,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { useParams } from '@tanstack/react-router';
 import { Download, Shapes } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Disclosure } from '@/components/ui/disclosure';
@@ -57,8 +58,6 @@ import { MediaUpload } from './media-upload';
 import { FontSection } from './font-section';
 import { LICENSE_KEYS } from '@/lib/licenses';
 import { AccessibleBadge } from './themes-page';
-
-const SAVE_DELAY_MS = 600;
 
 /**
  * A theme of the library, changed with its live preview (docs/themes.md): each part
@@ -89,7 +88,6 @@ function Editor({ theme }: { theme: ThemeDto }) {
   const queryClient = useQueryClient();
   const [name, setName] = useState(theme.name);
   const [overrides, setOverrides] = useState<ThemeOverrides>(theme.overrides as ThemeOverrides);
-  const [state, setState] = useState<SaveStatus>('idle');
   const [error, setError] = useState<string | null>(null);
   const [iconFor, setIconFor] = useState<ThemeSlotName | 'all' | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -102,36 +100,26 @@ function Editor({ theme }: { theme: ThemeDto }) {
   const parentValues = BUILTIN_THEME_VALUES[parent];
 
   // Saved a moment after the last change, as the quiz editor does.
-  const kept = useRef({ name, overrides });
-  useEffect(() => {
-    if (kept.current.name === name && kept.current.overrides === overrides) {
-      // Typed, then undone before it was saved.
-      setState((s) => (s === 'saving' ? 'idle' : s));
-      return;
-    }
-    if (!editable || !name.trim()) return;
-    setState('saving');
-    const timer = setTimeout(() => {
-      update.mutate(
-        { id: theme.id, data: { name: name.trim(), overrides } },
-        {
-          onSuccess: (res) => {
-            kept.current = { name, overrides };
-            setState('saved');
-            setError(null);
-            queryClient.setQueryData(getThemesControllerGetQueryKey(theme.id), res);
-            void queryClient.invalidateQueries({ queryKey: getThemesControllerListQueryKey() });
-          },
-          onError: (err) => {
-            setState('idle');
-            setError(apiErrorText(err));
-          },
-        },
-      );
-    }, SAVE_DELAY_MS);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [name, overrides]);
+  const written = useMemo(() => ({ name, overrides }), [name, overrides]);
+  const { state, flush } = useAutosave({
+    value: written,
+    same: (a, b) => a.name === b.name && a.overrides === b.overrides,
+    ready: (next) => editable && next.name.trim() !== '',
+    save: async (next) => {
+      const res = await update.mutateAsync({
+        id: theme.id,
+        data: { name: next.name.trim(), overrides: next.overrides },
+      });
+      setError(null);
+      queryClient.setQueryData(getThemesControllerGetQueryKey(theme.id), res);
+      void queryClient.invalidateQueries({ queryKey: getThemesControllerListQueryKey() });
+    },
+    onError: (err) => setError(apiErrorText(err)),
+  });
+  /** With what was just changed: these read the theme on the server. */
+  const onceSaved = async (act: (theme: ThemeDto) => void) => {
+    if (!editable || (await flush())) act({ ...theme, name: name.trim() || theme.name });
+  };
 
   const values = useMemo(
     () => themeValuesOf({ parent: theme.parent, overrides, media: theme.media }),
@@ -214,7 +202,7 @@ function Editor({ theme }: { theme: ThemeDto }) {
           <ActionButton
             label={t('export')}
             icon={Download}
-            onClick={() => actions.exportFile(theme)}
+            onClick={() => void onceSaved(actions.exportFile)}
           />
         }
         main={
@@ -223,7 +211,7 @@ function Editor({ theme }: { theme: ThemeDto }) {
             size="sm"
             variant="outline"
             disabled={actions.customizing}
-            onClick={() => actions.customize(theme)}
+            onClick={() => void onceSaved(actions.customize)}
           >
             <CopyPlus className="size-4" />
             {t('customize')}
@@ -244,6 +232,7 @@ function Editor({ theme }: { theme: ThemeDto }) {
         settings={
           <SettingsLine
             title={t('editor.license')}
+            error={error}
             items={[
               {
                 key: 'license',
@@ -267,7 +256,10 @@ function Editor({ theme }: { theme: ThemeDto }) {
                         {
                           onSuccess: (res) =>
                             queryClient.setQueryData(getThemesControllerGetQueryKey(theme.id), res),
-                          onError: (err) => setError(apiErrorText(err)),
+                          onError: (err) => {
+                            setLicense(theme.license);
+                            setError(apiErrorText(err));
+                          },
                         },
                       );
                     }}

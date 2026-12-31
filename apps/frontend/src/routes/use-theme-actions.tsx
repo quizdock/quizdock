@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import type { MenuEntry } from '@/components/more-menu';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { downloadFile } from '../api/download';
-import type { ThemeDto } from '../api/generated/model';
+import type { ThemeDto, ThemeListDtoDefaultTheme } from '../api/generated/model';
 import {
   getThemesControllerListQueryKey,
   useThemesControllerDuplicate,
@@ -35,9 +35,14 @@ export function useThemeActions(onError: (err: unknown) => void) {
   const remove = useThemesControllerRemove();
   const [toDelete, setToDelete] = useState<ThemeDto | null>(null);
 
-  const defaultTheme = data?.data.defaultTheme ?? { builtin: 'classic' };
+  const defaultTheme: ThemeListDtoDefaultTheme = data?.data.defaultTheme ?? { builtin: 'classic' };
   const isDefault = (theme: ThemeDto | BuiltinTheme) =>
-    typeof theme === 'string' ? defaultTheme.builtin === theme : theme.isDefault;
+    // The list says it for all: a theme read by itself does not see another take its place.
+    typeof theme === 'string'
+      ? defaultTheme.builtin === theme
+      : data
+        ? defaultTheme.id === theme.id
+        : theme.isDefault;
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: getThemesControllerListQueryKey() });
 
@@ -78,7 +83,7 @@ export function useThemeActions(onError: (err: unknown) => void) {
       icon: Trash2,
       destructive: true,
       // Refused by the server too; greyed here with its reason (UI system §1.1).
-      reason: theme.isDefault
+      reason: isDefault(theme)
         ? t('cannotDelete.default')
         : theme.quizCount
           ? t('cannotDelete.used', { count: theme.quizCount })
