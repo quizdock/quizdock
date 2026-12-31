@@ -16,7 +16,8 @@ git push origin v0.4.0
 That's it. The tag (`v*.*.*`) triggers, in one run:
 
 0. **The release checks** (`apps/backend/scripts/release-check.mjs`), against the stable tags
-   before it: released migrations unchanged, new ones after them, none in a patch, the upgrade
+   before it: released migrations unchanged, new ones after them, a database of the same
+   structure in a patch, the upgrade
    and the rollback from each release of the window played for real, a drop only of what the
    window's oldest release marked `@deprecated` ([SPECIFICATIONS-ROLLBACK](../specifications/SPECIFICATIONS-ROLLBACK.md)).
    If they fail, nothing below is published.
@@ -37,9 +38,14 @@ SemVer, pre-1.0 (`0.MINOR.PATCH`). git-cliff groups the commits, it does not pic
 
 | Bump | When | Commits |
 |---|---|---|
-| **minor** `0.X.0` | a new user-facing capability ships (screen, game mode, gameplay feature) | at least one `feat:` |
-| **patch** `0.x.Y` | fixes or adjustments, no new capability, **no migration** (the checks refuse it) | `fix:` |
+| **minor** `0.X.0` | something people could not do before (a screen, a game mode, a question type), or a change of the database's structure | at least one `feat:` |
+| **patch** `0.x.Y` | fixes and adjustments, however visible: a look, an animation, a layout, a finer setting of what was already set | `fix:`, or a `feat:` that is one |
 | **no release** | CI, tooling or docs only: the published image does not change | `ci:` `chore:` `docs:` |
+
+A patch keeps the tables, columns and types as they are: the checks compare the two databases.
+It may carry a migration only for the data, with its `down.sql`: what the release before could
+not read is set aside on the way back. The notes then say that going back goes through
+`./quizdock rollback`, not by changing the image's tag by hand.
 
 ## Try a release candidate first
 
