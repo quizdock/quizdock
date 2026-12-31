@@ -10,7 +10,8 @@
     "quizzes": "Quizzes",
     "media": "Media",
     "branding": "Branding",
-    "interface": "Interface"
+    "interface": "Interface",
+    "versions": "Versions"
   },
   "token": {
     "unset": "Local mode: nothing can be changed from the web until ADMIN_TOKEN is set in .env (32 characters or more), then QuizDock restarted.",
@@ -21,16 +22,19 @@
   },
   "update": {
     "available": "QuizDock {{version}} is available.",
-    "running": "Installed: {{current}} · published on {{date}}.",
     "command": "With the quizdock script, on the server, in its folder:",
     "does": "It backs up, updates the image, applies the migrations, then checks that everything runs.",
     "otherWays": "Installed another way?",
     "copy": "Copy",
     "copied": "Copied",
-    "changes": "What's new",
     "upgrading": "Before upgrading",
     "github": "See on GitHub",
-    "hide": "Hide until the next version"
+    "hide": "Hide until the next version",
+    "behind_one": "{{count}} version behind",
+    "behind_other": "{{count}} versions behind",
+    "fixes_one": "{{count}} fix",
+    "fixes_other": "{{count}} fixes",
+    "security": "QuizDock {{version}} is available, with a security fix"
   },
   "settings": {
     "search": "Search a setting",
@@ -749,9 +753,6 @@
       "list": "Applied migrations, newest first"
     },
     "version": {
-      "title": "Version",
-      "current": "Installed: {{version}}",
-      "available": "{{version}} available since {{date}}",
       "upToDate": "The latest stable release",
       "dev": "A development build: not compared",
       "none": "No stable release published yet",
@@ -948,5 +949,12 @@
     "uploadLarge": "Too large for the browser: extract it into backups/restore-points/ on the server.",
     "choose": "Choose the archive",
     "uploading": "Uploading…"
+  },
+  "versions": {
+    "installed": "Installed",
+    "available": "Available",
+    "published": "Published on {{date}}",
+    "older_one": "Older version ({{count}})",
+    "older_other": "Older versions ({{count}})"
   }
 }

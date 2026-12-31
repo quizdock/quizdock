@@ -1,10 +1,17 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { appConfig } from '../../config';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockApi } from '../../test/harness';
+import i18n from '../../i18n';
 import { useReadOperation } from './admin-api';
-import { UpdateNotice } from './update-notice';
+import { SecurityNotice, updateMessage } from './update-notice';
+
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@tanstack/react-router')>()),
+  Link: ({ children, to }: { children: React.ReactNode; to: string }) => (
+    <a href={to}>{children}</a>
+  ),
+}));
 
 const status = (over: Record<string, unknown> = {}) => ({
   kind: 'result',
@@ -15,14 +22,17 @@ const status = (over: Record<string, unknown> = {}) => ({
       current: '0.12.0',
       check: 'on',
       updateAvailable: true,
+      securityUpdate: false,
+      since: [
+        { version: '0.12.1', security: ['A leak.'], fixes: ['A crash.'], upgrading: [] },
+        { version: '0.13.0', security: [], fixes: ['A typo.'], upgrading: [] },
+      ],
       checkedAt: '2026-10-03T08:00:00Z',
       output: [],
       latest: {
         version: '0.13.0',
         publishedAt: '2026-10-02T18:09:17Z',
         url: 'https://github.com/quizdock/quizdock/releases/tag/v0.13.0',
-        changes: ['feat(store): add optional community catalogue'],
-        upgrading: ['**Migrations**: two new tables.'],
       },
       ...over,
     },
@@ -41,68 +51,51 @@ function show(body: unknown) {
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <UpdateNotice />
+      <SecurityNotice />
       <Checked />
     </QueryClientProvider>,
   );
 }
 
-describe('UpdateNotice', () => {
+describe('SecurityNotice', () => {
   beforeEach(() => localStorage.clear());
-  afterEach(() => {
-    appConfig.feedbackUrl = undefined;
-  });
 
-  it('says which version is out, what to read first and the command that installs it', async () => {
-    show(status());
-    expect(await screen.findByText('QuizDock 0.13.0 is available.')).toBeInTheDocument();
-    expect(screen.getByText('./quizdock upgrade 0.13.0')).toBeInTheDocument();
-    expect(screen.getByText('Migrations')).toBeInTheDocument();
-    expect(screen.getByText('feat(store): add optional community catalogue')).toBeInTheDocument();
-  });
-
-  it('says whom the command is for, and links to the guide for the others', async () => {
-    show(status());
-    expect(await screen.findByText(/^With the quizdock script/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Installed another way?' })).toHaveAttribute(
+  it('warns of a security fix, and leads to the page that tells how', async () => {
+    show(status({ securityUpdate: true }));
+    expect(await screen.findByText(/^QuizDock 0.13.0 is available/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'See the update' })).toHaveAttribute(
       'href',
-      'https://quizdock.github.io/docs/operator/upgrade/#installed-another-way',
+      '/admin/versions',
     );
   });
 
-  it('sends no one to QuizDock’s guide when the operator hides its links', async () => {
-    appConfig.feedbackUrl = 'none';
-    show(status());
-    await screen.findByText('./quizdock upgrade 0.13.0');
-    expect(screen.queryByRole('link', { name: 'Installed another way?' })).not.toBeInTheDocument();
+  it('says in a line how far behind the server is, and how many fixes that adds up to', async () => {
+    show(status({ securityUpdate: true }));
+    expect(
+      await screen.findByText(
+        'QuizDock 0.13.0 is available, with a security fix · 2 versions behind · 3 fixes',
+      ),
+    ).toBeInTheDocument();
   });
 
-  it('leaves no empty line for a release without an announcement', async () => {
-    show(status());
-    await screen.findByText('QuizDock 0.13.0 is available.');
-    expect(document.querySelector('p:empty')).toBeNull();
+  it('counts no fix when the notes list none', () => {
+    const since = [{ version: '0.13.0', security: [], fixes: [], upgrading: [] }];
+    const { latest } = status().result.data;
+    expect(updateMessage({ latest, since }, i18n.getFixedT('en', 'admin'))).toBe(
+      'QuizDock 0.13.0 is available, with a security fix · 1 version behind',
+    );
   });
 
-  it('shows the announcement the release carries, as plain text', async () => {
-    const base = status().result.data;
-    show(status({ latest: { ...base.latest, announcement: 'The **editor** is redesigned.' } }));
-    expect(await screen.findByText('The **editor** is redesigned.')).toBeInTheDocument();
+  it('leaves any other update to the Versions page', async () => {
+    show(status());
+    await screen.findByText('checked on 0.12.0');
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
   it('hides a version until a newer one is out', async () => {
-    show(status());
-    fireEvent.click(
-      await screen.findByRole('button', {
-        name: 'Hide until the next version',
-      }),
-    );
-    expect(screen.queryByText('QuizDock 0.13.0 is available.')).not.toBeInTheDocument();
-    expect(localStorage.getItem('qd-admin-update-hidden')).toBe('0.13.0');
-  });
-
-  it('says nothing when the instance is up to date', async () => {
-    show(status({ updateAvailable: false, current: '0.13.0' }));
-    await screen.findByText('checked on 0.13.0');
+    show(status({ securityUpdate: true }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Hide until the next version' }));
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(localStorage.getItem('qd-admin-update-hidden')).toBe('0.13.0');
   });
 });

@@ -21,12 +21,10 @@
   },
   "update": {
     "available": "QuizDock {{version}} 已发布。",
-    "running": "此实例运行的是 {{current}} · 发布于 {{date}}。",
     "command": "在服务器上，实例所在的文件夹中：",
     "does": "它会先备份，再更新镜像、执行迁移，最后检查实例的健康状况。",
     "copy": "复制",
     "copied": "已复制",
-    "changes": "新内容",
     "upgrading": "升级之前",
     "github": "在 GitHub 上查看",
     "hide": "隐藏，直到下一个版本"
@@ -727,9 +725,6 @@
       "list": "已应用的迁移，最新的在前"
     },
     "version": {
-      "title": "版本",
-      "current": "此实例：{{version}}",
-      "available": "{{version}} 已于 {{date}} 发布",
       "upToDate": "最新的稳定版本",
       "dev": "开发版本：不作比较",
       "none": "尚未发布稳定版本",

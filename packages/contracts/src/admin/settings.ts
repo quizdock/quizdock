@@ -659,7 +659,7 @@ export const SETTINGS = {
   UPDATE_CHECK: define({
     key: 'UPDATE_CHECK',
     description:
-      "The administration and `quizdock status` say when a newer stable release of QuizDock is out: the server asks GitHub (`api.github.com`) once a day, an hour later after a failure. Nothing is installed: the update stays `./quizdock upgrade`. Once the instance runs a release, its notes are read once a week too, for the *What’s new* card its hosts and administrators see until they close it. GitHub sees the server's IP and, in the request's User-Agent, its version; nothing else is sent.",
+      "The administration and `quizdock status` say when a newer stable release of QuizDock is out: the server asks GitHub (`api.github.com`) once a day, an hour later after a failure. Nothing is installed: the update stays `./quizdock upgrade`. The notes of every release come with the answer, for the administration's *Versions* page and the *What’s new* card hosts see until they close it. GitHub sees the server's IP and, in the request's User-Agent, its version; nothing else is sent.",
     category: 'network',
     criticality: 'C4',
     schema: flag(),

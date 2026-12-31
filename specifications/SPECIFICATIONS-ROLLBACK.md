@@ -129,7 +129,7 @@ Status: **lots 0 to 3 delivered** — decisions of 2026-11-21 and 2026-11-22. Lo
 | CLI `db:rollback --to <version>` (in the image) | Undoes the applied migrations the target lacks, newest first; deletes their `_prisma_migrations` rows (Prisma's `migrate resolve --rolled-back` only takes a failed migration); `--check` only says what it would do and the losses. |
 | `./quizdock rollback [tag]` (server) | Backup → `db:rollback` with the current image → `QUIZDOCK_TAG` of the target, the infrastructure's Compose files kept → restart → doctor. Without a tag: the previous one, kept by `upgrade` (`QUIZDOCK_PREVIOUS_TAG`). |
 | Restore points (server) | `upgrade` keeps its backup under a restore-point name with the release it leaves, when `QUIZDOCK_RESTORE_POINTS` is set. |
-| Admin, Version card | A list of the releases of the window; for the one picked: possible or not, the losses counted, the terminal steps to copy. Read with `db:rollback --check`. Starts nothing. |
+| Admin, Versions page | A list of the releases of the window; for the one picked: possible or not, the losses counted, the terminal steps to copy. Read with `db:rollback --check`. Starts nothing. |
 | Admin, restore points | The list with sizes and the disk use; delete (with the warning), download, upload. Compose modes only. |
 
 ## 5. Tests
@@ -161,7 +161,7 @@ Status: **lots 0 to 3 delivered** — decisions of 2026-11-21 and 2026-11-22. Lo
 1. **Restore points (server)**: `QUIZDOCK_RESTORE_POINTS`, `upgrade` names and keeps them, the size said;
    `./quizdock rollback` back to the previous release through its restore point. From this lot on, every new migration ships its `down.sql` with ghosts and the CI checks it (§3, §5): what is not written
    when the migration is written cannot be caught up.
-2. **Admin, read only**: the Version card (reachable releases, what was entered since the upgrade, the terminal
+2. **Admin, read only**: the Versions page (reachable releases, what was entered since the upgrade, the terminal
    steps); the restore points with their sizes and the disk use.
 3. **Admin, management**: delete with the warning, download, upload.
 4. **Rollback through the `down.sql`**: the release manifest, `db:rollback` and `--check`, the losses counted per

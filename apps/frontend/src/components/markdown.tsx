@@ -13,16 +13,20 @@ import { VariablesContext } from '@/lib/variables';
  *   screen or a phone mid-answer).
  * - `inline` (option label): bold, italic, inline code only — no link (the
  *   label is clickable) and no block element.
+ * - `notes` (a release's notes, written by the project): as `block`, with headings
+ *   and links, which open in another tab.
  *
  * Security: react-markdown emits React elements (never innerHTML), raw HTML is
  * dropped (`skipHtml`) and `javascript:`/`data:` URLs are neutralised by the
  * default `urlTransform`. Any element outside the allowlist is unwrapped
  * (`unwrapDisallowed`): its text stays, its formatting goes.
  */
-export type MarkdownProfile = 'block' | 'inline';
+export type MarkdownProfile = 'block' | 'inline' | 'notes';
 
+const BLOCK = ['p', 'strong', 'em', 'ul', 'ol', 'li', 'code', 'pre', 'br'];
 const ALLOWED: Record<MarkdownProfile, string[]> = {
-  block: ['p', 'strong', 'em', 'ul', 'ol', 'li', 'code', 'pre', 'br', 'img'],
+  block: [...BLOCK, 'img'],
+  notes: [...BLOCK, 'a', 'h1', 'h2', 'h3', 'h4'],
   inline: ['strong', 'em', 'code'],
 };
 
@@ -52,6 +56,19 @@ const COMPONENTS: Components = {
     p.src.startsWith(MEDIA_PATH) ? (
       <MediaImage {...dom(p)} id={p.src.slice(MEDIA_PATH.length)} />
     ) : null,
+  a: (p) => (
+    <a
+      {...dom(p)}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="underline underline-offset-4"
+    />
+  ),
+  // The page's own headings come first: a release's stand under them.
+  h1: (p) => <h3 {...dom(p)} className="pt-2 font-medium" />,
+  h2: (p) => <h3 {...dom(p)} className="pt-2 font-medium" />,
+  h3: (p) => <h4 {...dom(p)} className="pt-2 font-medium" />,
+  h4: (p) => <h5 {...dom(p)} className="pt-2 font-medium" />,
   ul: (p) => <ul {...dom(p)} className="list-disc pl-6 text-left" />,
   ol: (p) => <ol {...dom(p)} className="list-decimal pl-6 text-left" />,
   code: (p) => (

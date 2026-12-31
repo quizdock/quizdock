@@ -1,13 +1,14 @@
-import { ChevronRight, CircleArrowUp, Copy, ExternalLink } from 'lucide-react';
-import type { LatestRelease } from '@quiz-dock/contracts';
-import { type ReactNode, useState } from 'react';
+import { Link } from '@tanstack/react-router';
+import { Copy } from 'lucide-react';
+import type { LatestRelease, ReleaseSince, VersionStatus } from '@quiz-dock/contracts';
+import type { TFunction } from 'i18next';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Markdown } from '@/components/markdown';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { appConfig } from '@/config';
 import { docsLink } from '@/lib/feedback';
-import { cn } from '@/lib/utils';
 import { useReadOperation } from './admin-api';
 
 /** The upgrade without the `quizdock` script: docker run, Compose by hand, Portainer, Render. */
@@ -24,16 +25,29 @@ function hiddenVersion(): string | null {
   }
 }
 
+/** The notice in a line: the release out, how far behind it the server is, the fixes that adds up to. */
+export function updateMessage(
+  { latest, since }: Pick<VersionStatus, 'latest' | 'since'>,
+  t: TFunction<'admin'>,
+): string {
+  const fixes = since.reduce((n, r) => n + r.security.length + r.fixes.length, 0);
+  return [
+    t('update.security', { version: latest?.version }),
+    t('update.behind', { count: since.length }),
+    ...(fixes ? [t('update.fixes', { count: fixes })] : []),
+  ].join(' · ');
+}
+
 /**
- * A newer stable release is out (`UPDATE_CHECK`), above every page of the
- * administration until this browser hides it.
+ * A security fix is out (`UPDATE_CHECK`): above every page of the administration
+ * until this browser hides it. Any other update waits on the Versions page.
  */
-export function UpdateNotice() {
+export function SecurityNotice() {
   const { t } = useTranslation('admin');
   const status = useReadOperation('version.check').data?.data;
   const [hidden, setHidden] = useState(hiddenVersion);
   const latest = status?.latest;
-  if (!status?.updateAvailable || !latest || hidden === latest.version) return null;
+  if (!status?.securityUpdate || !latest || hidden === latest.version) return null;
 
   const hide = () => {
     setHidden(latest.version);
@@ -45,50 +59,31 @@ export function UpdateNotice() {
   };
 
   return (
-    <Notice
-      tone="info"
-      role="status"
-      icon={<CircleArrowUp aria-hidden className="text-muted-foreground mt-0.5 size-4 shrink-0" />}
-    >
-      <UpdateDetails
-        current={status.current}
-        latest={latest}
-        action={
-          <Button type="button" size="sm" variant="ghost" className="ml-auto" onClick={hide}>
-            {t('update.hide')}
-          </Button>
-        }
-      />
+    <Notice role="status">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <p className="font-medium">{updateMessage(status, t)}</p>
+        <Link to="/admin/versions" className="underline underline-offset-4">
+          {t('health.version.details')}
+        </Link>
+        <Button type="button" size="sm" variant="ghost" className="ml-auto" onClick={hide}>
+          {t('update.hide')}
+        </Button>
+      </div>
     </Notice>
   );
 }
 
 /**
- * The newer release: which one, what it brings in a sentence, what to read before, what changes, and the
- * command that installs it on the server — the web installs nothing. The command
- * is the `quizdock` script's: the server cannot tell how it was installed, so the
- * guide to the other ways is always offered. The notice and the health page's
- * Version card show the same.
+ * How to install the newer release: the command to run on the server — the web
+ * installs nothing —, and what to read before. The command is the `quizdock`
+ * script's: the server cannot tell how it was installed, so the guide to the
+ * other ways is always offered.
  */
-export function UpdateDetails({
-  current,
-  latest,
-  action,
-}: {
-  current: string;
-  latest: LatestRelease;
-  /** Last on the row of links: hide the notice, close the dialog. */
-  action?: ReactNode;
-}) {
-  const { t, i18n } = useTranslation('admin');
+export function UpdateDetails({ latest, since }: { latest: LatestRelease; since: ReleaseSince[] }) {
+  const { t } = useTranslation('admin');
   const [copied, setCopied] = useState(false);
   const otherWays = docsLink(appConfig.feedbackUrl, OTHER_WAYS);
   const command = `./quizdock upgrade ${latest.version}`;
-  const date = latest.publishedAt
-    ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long' }).format(
-        new Date(latest.publishedAt),
-      )
-    : '';
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(command);
@@ -101,14 +96,10 @@ export function UpdateDetails({
 
   return (
     <div className="flex flex-col gap-2 text-sm">
-      <p>
-        <span className="font-medium">{t('update.available', { version: latest.version })}</span>{' '}
-        <span className="text-muted-foreground">{t('update.running', { current, date })}</span>
-      </p>
       {/* The release's own words, as written in its notes: plain, in their language. */}
       {latest.announcement ? <p className="break-words">{latest.announcement}</p> : null}
+      <p className="text-muted-foreground">{t('update.command')}</p>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-muted-foreground">{t('update.command')}</span>
         <code className="bg-background max-w-full overflow-x-auto rounded-sm border px-2 py-1 text-xs select-all">
           {command}
         </code>
@@ -133,58 +124,26 @@ export function UpdateDetails({
           </>
         ) : null}
       </p>
-      {latest.upgrading.length ? (
-        <ReleaseList title={t('update.upgrading')} items={latest.upgrading} markdown open />
+      {since.some((r) => r.upgrading.length) ? (
+        <>
+          <h3 className="font-medium">{t('update.upgrading')}</h3>
+          {/* An upgrade takes every release skipped: what each says, under its number. */}
+          {since
+            .filter((release) => release.upgrading.length)
+            .map((release) => (
+              <div key={release.version}>
+                <h4 className="font-medium tabular-nums">{release.version}</h4>
+                <ul className="flex list-disc flex-col gap-0.5 pl-5">
+                  {release.upgrading.map((item) => (
+                    <li key={item} className="break-words">
+                      <Markdown profile="inline">{item}</Markdown>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+        </>
       ) : null}
-      {latest.changes.length ? (
-        <ReleaseList title={t('update.changes')} items={latest.changes} />
-      ) : null}
-      <div className="flex flex-wrap items-center gap-1">
-        {latest.url ? (
-          <a
-            href={latest.url}
-            target="_blank"
-            rel="noreferrer"
-            className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}
-          >
-            {t('update.github')}
-            <ExternalLink aria-hidden className="size-4" />
-          </a>
-        ) : null}
-        {action}
-      </div>
     </div>
-  );
-}
-
-/** A section of the release's notes, folded unless it must be read first. */
-function ReleaseList({
-  title,
-  items,
-  markdown = false,
-  open = false,
-}: {
-  title: string;
-  items: string[];
-  markdown?: boolean;
-  open?: boolean;
-}) {
-  return (
-    <details open={open} className="group">
-      <summary className="flex cursor-pointer items-center gap-1 font-medium select-none">
-        <ChevronRight
-          aria-hidden
-          className="text-muted-foreground size-4 shrink-0 transition-transform group-open:rotate-90"
-        />
-        {title}
-      </summary>
-      <ul className="mt-1 flex list-disc flex-col gap-0.5 pl-9">
-        {items.map((item) => (
-          <li key={item} className="break-words">
-            {markdown ? <Markdown profile="inline">{item}</Markdown> : item}
-          </li>
-        ))}
-      </ul>
-    </details>
   );
 }

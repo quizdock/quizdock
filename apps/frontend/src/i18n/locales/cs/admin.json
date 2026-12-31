@@ -21,12 +21,10 @@
   },
   "update": {
     "available": "Je k dispozici QuizDock {{version}}.",
-    "running": "Tato instance používá {{current}} · vydáno {{date}}.",
     "command": "Na serveru, ve složce instance:",
     "does": "Vytvoří zálohu, aktualizuje image, použije migrace a pak zkontroluje stav instance.",
     "copy": "Kopírovat",
     "copied": "Zkopírováno",
-    "changes": "Co je nového",
     "upgrading": "Před aktualizací",
     "github": "Zobrazit na GitHubu",
     "hide": "Skrýt do další verze"
@@ -763,9 +761,6 @@
       "list": "Aplikované migrace, od nejnovější"
     },
     "version": {
-      "title": "Verze",
-      "current": "Tato instance: {{version}}",
-      "available": "{{version}} je k dispozici od {{date}}",
       "upToDate": "Nejnovější stabilní verze",
       "dev": "Vývojové sestavení: neporovnává se",
       "none": "Zatím nebyla vydána žádná stabilní verze",
