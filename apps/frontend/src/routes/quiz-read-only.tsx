@@ -1,3 +1,4 @@
+import { SoloButton } from '@/components/solo-button';
 import { ActionAnchor, ActionButton, ActionLink } from '@/components/list-actions';
 import { BackLink, PageHead, ReadOnlyMark } from '@/components/page-head';
 import { apiErrorText } from '../api/http';
@@ -32,7 +33,13 @@ export function QuizReadOnly({ quiz }: { quiz: QuizDetailDto }) {
   const { t } = useTranslation(['editor', 'common', 'auth', 'dashboard']);
   const { isManager, isHost } = useRole();
   const { copy, copying, copyError } = useCopyQuiz();
-  const { launch, isLaunching, error: launchError, dialog: launchDialog } = useLaunchSession();
+  const {
+    launch,
+    playAlone,
+    isLaunching,
+    error: launchError,
+    dialog: launchDialog,
+  } = useLaunchSession();
   // Another host's shared quiz: presented as it is, keeping nothing (SPECIFICATIONS-SHARED-PLAY).
   const presentable = quiz.shared && isHost && quiz.status === 'ready' && quiz.questionCount > 0;
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -75,6 +82,7 @@ export function QuizReadOnly({ quiz }: { quiz: QuizDetailDto }) {
                   onClick={() => copy(quiz.id)}
                 />
               ) : null}
+              <SoloButton quiz={quiz} busy={isLaunching} onPlay={(id) => void playAlone(id)} />
             </>
           }
           main={

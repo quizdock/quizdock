@@ -14,7 +14,7 @@ Status: **delivered** in 0.23.0; the home page lists the offered quizzes by defa
 - **Who**: a host, on a quiz they may present (their own, `ready`, at least one question; or another host's shared
   quiz, as for *Present without keeping results*). And anyone who may join a lobby, on a quiz offered on the home
   page (§1.1).
-- **Where from**: the quiz card's ⋮ on the dashboard, *Play alone*; or the home page's *Play alone* list. The game
+- **Where from**: the *Play alone* icon beside *Present*, on the quiz's card and on its page; or the home page's *Play alone* list. The game
   opens on the participant's page, `/join/<pin>`, with the whole question on the device (the `remote` presence): no
   lobby, no PIN to hand out.
 - **A room like any other**, with one participant: the same engine, the same snapshot, the same steps, scoring, hints

@@ -1,3 +1,4 @@
+import { SoloButton } from '@/components/solo-button';
 import { nativeName } from '../i18n/languages';
 import { UNSPECIFIED_LANGUAGE, isInLanguage } from '@quiz-dock/contracts';
 import { LanguageLabel } from '@/components/language-label';
@@ -21,7 +22,6 @@ import {
   Share2,
   Trash2,
   Upload,
-  UserRound,
 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { isString, isStrings, useSessionState } from '@/lib/use-session-state';
@@ -538,6 +538,7 @@ export function DashboardPage() {
                   params={{ quizId: quiz.id }}
                 />
               ) : null}
+              <SoloButton quiz={quiz} busy={isLaunching} onPlay={(id) => void playAlone(id)} />
             </>
           );
           const actions = (
@@ -552,16 +553,6 @@ export function DashboardPage() {
                   onArchive={() => setPendingArchive(quiz)}
                   onPublish={() => setPublishing(quiz.id)}
                   onDelete={() => setPendingDelete(quiz)}
-                  // Whatever the host may present, they may play alone (SPECIFICATIONS-SOLO).
-                  onPlayAlone={
-                    !managerOnly &&
-                    quiz.status === 'ready' &&
-                    quiz.questionCount > 0 &&
-                    (!readOnly || quiz.shared) &&
-                    !isLaunching
-                      ? () => void playAlone(quiz.id)
-                      : undefined
-                  }
                 />
               }
             />
@@ -716,14 +707,13 @@ function QuizFacts({
   );
 }
 
-/** A quiz card's ⋮: play alone, preview, history, archive or restore, then delete. */
+/** A quiz card's ⋮: preview, history, archive or restore, then delete. */
 function QuizMenu({
   quiz,
   own,
   onPublish,
   onArchive,
   onDelete,
-  onPlayAlone,
 }: {
   quiz: QuizDto;
   /** The caller's own quiz: they may archive and delete it. */
@@ -731,8 +721,6 @@ function QuizMenu({
   onPublish: () => void;
   onArchive: () => void;
   onDelete: () => void;
-  /** Absent when the caller may not play it (not ready, not theirs to present). */
-  onPlayAlone?: () => void;
 }) {
   const { t } = useTranslation(['dashboard', 'editor']);
   const navigate = useNavigate();
@@ -740,7 +728,6 @@ function QuizMenu({
     <MoreMenu
       label={t('quizActions', { title: quiz.title })}
       entries={[
-        onPlayAlone && { label: t('playAlone'), icon: UserRound, onClick: onPlayAlone },
         {
           label: t('editor:header.preview'),
           icon: ExternalLink,

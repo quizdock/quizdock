@@ -1,3 +1,4 @@
+import { SoloButton } from '@/components/solo-button';
 import { ActionButton } from '@/components/list-actions';
 import { MoreMenu } from '@/components/more-menu';
 import { BackLink, EditableDescription, EditableTitle, PageHead } from '@/components/page-head';
@@ -255,6 +256,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
   };
   // The session lives in its console; the editor stays about the content.
   const {
+    playAlone,
     launch,
     isLaunching: presenting,
     error: presentError,
@@ -625,6 +627,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
                 <ActionButton label={t('publish.open')} icon={Share2} onClick={publish.open} />
               </>
             ) : null}
+            <SoloButton quiz={quiz} busy={presenting} onPlay={(id) => void playAlone(id)} />
           </>
         }
         main={

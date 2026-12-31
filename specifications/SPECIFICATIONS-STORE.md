@@ -120,8 +120,9 @@ invalid quiz is annotated without blocking the others, and the zip from the rele
   language, category, difficulty and audience, each once a quiz has a value; a choice says how many quizzes the other
   filters leave it, a filter in use is outlined, *Show all* clears them; on a phone they are behind *Filters*.
 - **The origin is a filter as the others**: *Built-in* (shipped with the application), *Local* (published by a host here),
-  *Official* (the collections of `github.com/quizdock`), *Community* (any other source), each offered once some quiz
-  has it. The card's label says the same, but for a community quiz, which names its forge and account.
+  *Community* (any source of the store, the project's own included), each offered once some quiz
+  has it. The card's label says the same, but for a community quiz, which names its forge and account
+  (`github.com/quizdock`). *Official* is kept for what plugins will bring.
 - **One identity per quiz**: its address in the community store, `<forge host>/<vendor>/<repository>/<slug>`. A quiz shipped with the
   application is the one the project publishes under `github.com/quizdock/quizdock-store-samples/<its folder>`: the store shows it **once**, as
   published, what that one does not say filled in from the shipped copy — or as shipped, when its number (`revision`,

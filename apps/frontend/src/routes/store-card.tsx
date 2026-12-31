@@ -1,4 +1,4 @@
-import { BadgeCheck, Globe, House, ListOrdered, type LucideIcon, Package } from 'lucide-react';
+import { Globe, House, ListOrdered, type LucideIcon, Package } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { labelOnPicture } from '@/components/quiz-picture';
@@ -8,7 +8,6 @@ import type { Origin } from './community-origin';
 const ORIGIN_ICON: Record<Origin, LucideIcon> = {
   builtin: Package,
   here: House,
-  official: BadgeCheck,
   community: Globe,
 };
 
