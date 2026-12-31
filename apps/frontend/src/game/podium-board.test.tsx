@@ -16,13 +16,16 @@ const room = (quizzesPlayed: number, count = 5) =>
 const listed = () => within(screen.getByRole('list')).getAllByRole('listitem');
 
 describe('the podium, and the standings beside it', () => {
-  it('after one quiz, its standings, once it has more than the podium’s three', () => {
+  it('after one quiz, its standings from the fourth on, their bars against the winner’s', () => {
     const { rerender } = render(<PodiumBoard podium={rows(3)} leaderboard={rows(5)} />);
     expect(
       screen.getByRole('heading', { name: shown('live:screen.overallRanking') }),
     ).toBeVisible();
-    expect(listed()).toHaveLength(5);
-    expect(listed()[0]).toHaveTextContent('1000');
+    expect(listed().map((li) => li.textContent)).toEqual([
+      expect.stringContaining('Player 4'),
+      expect.stringContaining('Player 5'),
+    ]);
+    expect(listed()[0].querySelector<HTMLElement>('[data-bar]')?.style.width).toBe('97%');
     rerender(<PodiumBoard podium={rows(3)} leaderboard={rows(3)} />);
     expect(screen.queryByRole('list')).toBeNull();
     expect(screen.getByText('Player 1')).toBeInTheDocument();
@@ -39,6 +42,14 @@ describe('the podium, and the standings beside it', () => {
       expect.stringContaining('4980'),
     ]);
     rerender(<PodiumBoard podium={rows(3)} leaderboard={rows(5)} standings={room(1)} />);
-    expect(listed()[0]).toHaveTextContent('1000');
+    expect(listed()[0]).toHaveTextContent('Player 4');
+  });
+
+  it('the room’s own podium: its standings go on from the fourth', () => {
+    render(<PodiumBoard podium={rows(3, 5000)} standings={room(2)} />);
+    expect(listed().map((li) => li.textContent)).toEqual([
+      expect.stringContaining('Player 4'),
+      expect.stringContaining('Player 5'),
+    ]);
   });
 });

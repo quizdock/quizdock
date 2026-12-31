@@ -1,7 +1,7 @@
 import type { PersonalResult } from '@quiz-dock/contracts';
 import { describe, expect, it } from 'vitest';
 import { sumAt } from './motion/primitives';
-import { MOTION, podiumTimes } from './motion/tokens';
+import { MOTION, podiumTimes, rowTimes } from './motion/tokens';
 import { tallyOf } from './points-tally';
 
 const result = (over: Partial<PersonalResult>): PersonalResult => ({
@@ -58,5 +58,15 @@ describe('podiumTimes', () => {
     expect(steps[2] - steps[1]).toBeGreaterThan(steps[1] - steps[0]);
     expect(end).toBeGreaterThan(steps[2]);
     expect(podiumTimes(MOTION, 0).end).toBe(0);
+  });
+});
+
+describe('rowTimes', () => {
+  it('one row after the other, each sooner than the one before', () => {
+    const times = rowTimes(MOTION, 7);
+    const gaps = times.slice(1).map((at, i) => at - times[i]);
+    expect(times[0]).toBe(0);
+    for (let i = 1; i < gaps.length; i++) expect(gaps[i]).toBeLessThan(gaps[i - 1]);
+    expect(gaps.every((gap) => gap > 0)).toBe(true);
   });
 });

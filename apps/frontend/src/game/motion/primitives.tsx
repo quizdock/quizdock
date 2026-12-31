@@ -1,7 +1,7 @@
 import { animate, stagger } from 'motion/react';
 import { useMotionLevel } from './level';
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { EASE_OUT, podiumTimes, useMotion } from './tokens';
+import { EASE_OUT, podiumTimes, rowTimes, useMotion } from './tokens';
 
 /** A count that beats when it changes (answers coming in). */
 export function Pulse({ value, className }: { value: number | string; className?: string }) {
@@ -212,18 +212,27 @@ export function usePodiumMotion(ref: RefObject<HTMLElement | null>, key: string)
   }, [key, reduced, ref]);
 }
 
-/** What would tell a podium's winner: it comes in once its `count` steps have been seen. */
+/**
+ * What follows a podium: it comes in once its `count` steps have been seen, a list
+ * (`[data-row]`) row by row, faster and faster.
+ */
 export function useAfterPodium(ref: RefObject<HTMLElement | null>, count: number, key: string) {
   const level = useMotionLevel();
   const motion = useMotion();
   const reduced = level !== 'full';
   useLayoutEffect(() => {
     if (!ref.current || reduced || count === 0) return;
-    void animate(
-      ref.current,
-      { opacity: [0, 1] },
-      { delay: podiumTimes(motion, count).end, duration: motion.enter },
-    );
+    const { end } = podiumTimes(motion, count);
+    void animate(ref.current, { opacity: [0, 1] }, { delay: end, duration: motion.enter });
+    const rows = Array.from(ref.current.querySelectorAll<HTMLElement>('[data-row]'));
+    const times = rowTimes(motion, rows.length);
+    rows.forEach((row, i) => {
+      void animate(
+        row,
+        { opacity: [0, 1], x: [motion.rise * 2, 0] },
+        { delay: end + motion.enter + times[i], duration: motion.pop, ease: EASE_OUT },
+      );
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once a podium, as its steps
   }, [key, reduced, ref]);
 }

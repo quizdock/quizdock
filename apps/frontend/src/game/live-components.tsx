@@ -1123,15 +1123,18 @@ export function LeaderboardList({
   highlightRank,
   max = 10,
   track,
+  best = 0,
 }: {
   rows: LeaderboardRow[];
+  /** The leader's score, when they stand elsewhere: the bars are measured against it. */
+  best?: number;
   highlightRank?: number;
   max?: number;
   /** Which standings these are, for the rows to slide from their previous place. */
   track?: string;
 }) {
   const shown = rows.slice(0, max);
-  const topScore = Math.max(0, ...shown.map((r) => r.score));
+  const topScore = Math.max(best, ...shown.map((r) => r.score));
   const ref = useRef<HTMLOListElement>(null);
   useStandingsMotion(ref, shown, track);
   return (
@@ -1156,9 +1159,11 @@ export function FittedStandings({
   rows,
   max = 10,
   track,
+  best,
   className,
 }: {
   title: ReactNode;
+  best?: number;
   rows: LeaderboardRow[];
   max?: number;
   track?: string;
@@ -1175,7 +1180,7 @@ export function FittedStandings({
       >
         {title}
       </h3>
-      {fit > 0 ? <LeaderboardList rows={rows} max={fit} track={track} /> : null}
+      {fit > 0 ? <LeaderboardList rows={rows} max={fit} track={track} best={best} /> : null}
     </div>
   );
 }

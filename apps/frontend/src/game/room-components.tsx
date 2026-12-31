@@ -123,7 +123,7 @@ export function RoomStandingsPanel({
 /**
  * The end of a quiz, on the projection and the console: its podium, and beside it, or under it
  * on an upright or a narrow one, the standings it closes: the room's (#89) once it has played more than
- * one quiz, else the quiz's when it has more than its three steps.
+ * one quiz, else the quiz's from the fourth on.
  */
 export function PodiumBoard({
   podium,
@@ -144,7 +144,7 @@ export function PodiumBoard({
   // The standings name the winner: after the podium has.
   const after = useRef<HTMLDivElement>(null);
   useAfterPodium(after, Math.min(podium.length, 3), podium.map((r) => r.nickname).join('|'));
-  const list =
+  const ranking =
     standings && standings.quizzesPlayed > 1
       ? {
           rows: standings.top,
@@ -161,6 +161,16 @@ export function PodiumBoard({
       : leaderboard.length > 3
         ? { rows: leaderboard, track: undefined, title: t('screen.overallRanking') }
         : null;
+  // Those on the steps are not told twice, when the list is the ranking the steps are cut
+  // from: the room's, under a quiz's podium, is another one.
+  const onSteps = (row: LeaderboardRow) =>
+    podium.some((p) => p.nickname === row.nickname && p.rank === row.rank && p.score === row.score);
+  const same =
+    !!ranking &&
+    podium.every((p) => ranking.rows.some((row) => row.nickname === p.nickname && onSteps(row)));
+  const rows = ranking ? (same ? ranking.rows.filter((row) => !onSteps(row)) : ranking.rows) : [];
+  const list =
+    ranking && rows.length > 0 ? { ...ranking, rows, best: ranking.rows[0]?.score } : null;
   return (
     <div className={cn('@container flex min-h-0 w-full flex-1 flex-col', className)}>
       <div

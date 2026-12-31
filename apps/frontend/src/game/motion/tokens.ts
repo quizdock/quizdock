@@ -96,3 +96,16 @@ export function podiumTimes(motion: Motion, count: number): { steps: number[]; e
   }
   return { steps, end: count ? at + 0.9 : 0 };
 }
+
+/** When each row of a list comes in, one by one, faster and faster (s, from its start). */
+export function rowTimes(motion: Motion, count: number): number[] {
+  const times: number[] = [];
+  let at = 0;
+  let gap = motion.podium * 0.32;
+  for (let i = 0; i < count; i++) {
+    times.push(at);
+    at += gap;
+    gap = Math.max(0.06, gap * 0.75);
+  }
+  return times;
+}
