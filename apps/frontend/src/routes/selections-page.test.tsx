@@ -27,6 +27,13 @@ const selection = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
+/** A host: what may be played alone is theirs to play. */
+const ME = {
+  method: 'GET',
+  path: '/me',
+  body: { id: 'me', displayName: 'Marc', roles: ['host'] },
+};
+
 const item = (quizId: string, title: string, over: Record<string, unknown> = {}) => ({
   quizId,
   title,
@@ -50,6 +57,7 @@ describe('SelectionsPage', () => {
   it('lists the host’s selections and the shared ones, and presents one', async () => {
     localStorage.setItem('live.localUser', 'Marc');
     mockApi([
+      ME,
       {
         method: 'GET',
         path: '/selections',
@@ -74,6 +82,12 @@ describe('SelectionsPage', () => {
     const theirs = screen.getByText('D’Alice').closest('li')!;
     expect(within(theirs).getByText(/by Alice/)).toBeInTheDocument();
     expect(within(theirs).getByText(/1 playable/)).toBeInTheDocument();
+    // Played alone too, whoever's it is.
+    const alone = await screen.findAllByRole('link', { name: 'Play alone' });
+    expect(alone.map((link) => link.getAttribute('href'))).toEqual([
+      '/play/selection/s1',
+      '/play/selection/s2',
+    ]);
     // Theirs: copied, or presented — the main action last.
     const copy = within(theirs).getByRole('button', { name: /Create a selection\s+from/ });
     const present = within(theirs).getByRole('button', { name: 'Present' });
@@ -81,6 +95,27 @@ describe('SelectionsPage', () => {
     fireEvent.click(present);
     await waitFor(() => expect(createSession).toHaveBeenCalledWith({ selectionId: 's2' }, {}));
     await waitFor(() => expect(router.state.location.pathname).toBe('/session/482913/console'));
+  });
+
+  it('says when each changed, and narrows by language or by what it is about', async () => {
+    localStorage.setItem('live.localUser', 'Marc');
+    const body = [
+      selection({ description: 'For the science club' }),
+      selection({ id: 's2', name: 'Demain', language: 'fr' }),
+    ];
+    mockApi([{ method: 'GET', path: '/selections', body }]);
+    renderApp('/selections');
+    expect(await screen.findByText('2 selections', {}, LAZY)).toBeInTheDocument();
+    expect(screen.getAllByText(/modified/)).toHaveLength(2);
+    fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'fr' } });
+    expect(screen.getByText('1 selection')).toBeInTheDocument();
+    expect(screen.queryByText('Vendredi soir')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Show all' }));
+    fireEvent.change(screen.getByLabelText('Search the selections'), {
+      target: { value: 'science' },
+    });
+    expect(screen.getByText('Vendredi soir')).toBeInTheDocument();
+    expect(screen.queryByText('Demain')).toBeNull();
   });
 
   it('says when there is none yet, and creates one', async () => {
@@ -118,13 +153,18 @@ describe('SelectionPage', () => {
       ],
     };
     const fetchMock = mockApi([
+      ME,
       { method: 'GET', path: '/selections/s1', body: detail },
       { method: 'GET', path: '/selections/s1/launches', body: [] },
       { method: 'PUT', path: '/selections/s1', body: detail },
     ]);
     renderApp('/selections/s1');
     expect(await screen.findByText(/draft: cannot be played/, {}, LAZY)).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Play alone' })).toBeInTheDocument();
+    // Its settings open from the line, as a quiz's.
+    fireEvent.click(screen.getByRole('button', { name: /^Sharing/ }));
     expect(screen.getByText(/2 of its quizzes are not shared/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     // As the quiz editor's steps: the arrows show once the line is selected.
     expect(screen.queryByRole('button', { name: 'Move “Histoire” up' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /^Histoire/ }));
@@ -151,6 +191,20 @@ describe('SelectionPage', () => {
     ).toEqual(['q2']);
   });
 
+  it('a setting refused says why in its window, which hides the page', async () => {
+    localStorage.setItem('live.localUser', 'Marc');
+    mockApi([
+      { method: 'GET', path: '/selections/s1', body: { ...selection(), items: [] } },
+      { method: 'GET', path: '/selections/s1/launches', body: [] },
+      { method: 'PUT', path: '/selections/s1', status: 500, body: { code: 'internal' } },
+    ]);
+    renderApp('/selections/s1');
+    fireEvent.click(await screen.findByRole('button', { name: /^Sharing/ }, LAZY));
+    const dialog = within(screen.getByRole('dialog'));
+    fireEvent.click(dialog.getByRole('checkbox', { name: /Share with the other hosts/ }));
+    expect(await dialog.findByRole('alert')).toBeInTheDocument();
+  });
+
   it('another host reads it, and creates their own from it', async () => {
     localStorage.setItem('live.localUser', 'Marc');
     const theirs = {
@@ -169,7 +223,8 @@ describe('SelectionPage', () => {
       { method: 'GET', path: '/selections/copy/launches', body: [] },
     ]);
     const { router } = renderApp('/selections/s1');
-    expect(await screen.findByText(/Alice’s selection/, {}, LAZY)).toBeInTheDocument();
+    expect(await screen.findByText('Read-only', {}, LAZY)).toBeInTheDocument();
+    expect(screen.getByText(/by Alice/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Move .* up/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Create a selection\s+from/ }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/selections/copy'));

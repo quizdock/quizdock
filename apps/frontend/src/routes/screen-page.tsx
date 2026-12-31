@@ -28,6 +28,7 @@ import {
   AnswerRules,
   StandingsBoard,
   QuestionClockBar,
+  SlideClockBar,
   SlideView,
   TYPE_BASE,
 } from '../game/live-components';
@@ -46,7 +47,7 @@ import { answerPicture, revealOf } from '../game/media/media-frame';
 import { HintOverlay } from '../game/hint-overlay';
 import { HintMedia, useHintSounding } from '../game/hint-media';
 import { LiveTheme, themeBackdrop } from '../game/theme';
-import { useQuestionClock } from '../game/use-countdown';
+import { useQuestionClock, useSlideClock } from '../game/use-countdown';
 import { joinHostLabel, joinUrlFor } from '../game/join-url';
 import { type GameView, useGameSession } from '../game/use-game-session';
 import type { GameSocket } from '../game/game-client';
@@ -225,6 +226,7 @@ export function ScreenSurface({
   }, [role, deviceSound.muted]);
   const { ref, isFullscreen, toggle, supported } = useFullscreen<HTMLDivElement>();
   const clock = useQuestionClock(view);
+  const slideClock = useSlideClock(view);
 
   const joinUrl = joinUrlFor(view, pin);
   const joinHost = joinHostLabel(view);
@@ -422,6 +424,21 @@ export function ScreenSurface({
     const slide = view.slide;
     const step = { questionIndex: slide.questionIndex, slideIndex: slide.slideIndex };
     // A copy hears the slide only when asked to, and when its sound reaches remote devices.
+    // The one element of the frame a slide keeps: how to join (UI system §2.2), at the end of
+    // its clock's line when it has one.
+    const slideChip = (className?: string) =>
+      view.joinLocked ? null : (
+        <span
+          className={cn(
+            'qd-join rounded-full bg-white px-[0.8em] py-[0.3em] text-[0.9em] text-neutral-900 [text-shadow:none]',
+            BACKDROP_EDGE,
+            'ring-1 ring-black/70 ring-offset-1 ring-offset-white/70',
+            className,
+          )}
+        >
+          {t('screen.joinChip')} · <b className="qd-join-pin font-mono tracking-[0.1em]">{pin}</b>
+        </span>
+      );
     const copyHears =
       role === 'follow' && sound && !!slide.audioTarget && playsSound(slide.audioTarget, 'remote');
     stage = (
@@ -439,20 +456,20 @@ export function ScreenSurface({
             onPosition: playMedia ? sayPosition : undefined,
           }}
         >
-          <SlideView key={slide.slideIndex} slide={slide} />
+          <SlideView
+            key={slide.slideIndex}
+            slide={slide}
+            head={
+              slideClock ? (
+                <div className={cn('flex items-center gap-[2em] pr-[2em]', soundButton && 'pl-12')}>
+                  <SlideClockBar clock={slideClock} className="min-w-0 flex-1 text-[1.3em]" />
+                  {slideChip('shrink-0')}
+                </div>
+              ) : null
+            }
+          />
         </SlidePlaybackContext.Provider>
-        {/* The one element of the frame a slide keeps: how to join (UI system §2.2). */}
-        {view.joinLocked ? null : (
-          <span
-            className={cn(
-              'qd-join absolute top-[1em] right-[4em] z-20 rounded-full bg-white px-[0.8em] py-[0.3em] text-[0.9em] text-neutral-900',
-              BACKDROP_EDGE,
-              'ring-1 ring-black/70 ring-offset-1 ring-offset-white/70',
-            )}
-          >
-            {t('screen.joinChip')} · <b className="qd-join-pin font-mono tracking-[0.1em]">{pin}</b>
-          </span>
-        )}
+        {slideClock ? null : slideChip('absolute top-[1em] right-[4em] z-20')}
       </div>
     );
   } else if (view.state === 'PODIUM' && view.podium) {

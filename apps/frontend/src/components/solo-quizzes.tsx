@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { ChevronDown, ListChecks, UserRound } from 'lucide-react';
+import { ChevronDown, ListChecks, SearchX } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGameControllerSolo } from '../api/generated/games/games';
@@ -9,8 +9,12 @@ import type {
 } from '../api/generated/model';
 import { CoverFan } from './cover-fan';
 import { HomeSection } from './home-section';
+import { SOLO_ICON } from '@/lib/solo-icon';
 import { mediaUrl } from '@/lib/media-url';
 import { QuizPicture } from '@/components/quiz-picture';
+import { EmptyState } from '@/components/ui/empty-state';
+import { SearchField } from '@/components/ui/search-field';
+import { fold } from '@/lib/text';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -33,25 +37,37 @@ export function SoloQuizzes() {
   const quizzes = data?.status === 200 ? data.data.quizzes : [];
   // `selections` is absent from an older server's answer, for the time of an upgrade.
   const selections = (data?.status === 200 && data.data.selections) || [];
+  const [search, setSearch] = useState('');
   const total = selections.length + quizzes.length;
   const [shown, setShown] = useState(BATCH);
   if (total === 0) return null;
-  const left = total - shown;
+  const needle = fold(search);
+  const lists = selections.filter((s) =>
+    fold([s.name, ...s.quizzes.map((quiz) => quiz.title)].join(' ')).includes(needle),
+  );
+  const alone = quizzes.filter((quiz) => fold(quiz.title).includes(needle));
+  const found = lists.length + alone.length;
+  const left = found - shown;
   return (
     <HomeSection
       id="solo-quizzes"
-      icon={UserRound}
+      icon={SOLO_ICON}
       iconClass="text-primary"
       title={t('landing.solo.title')}
       intro={t('landing.solo.intro')}
     >
+      {/* Only when they do not all show at once. */}
+      {total > BATCH ? (
+        <SearchField label={t('dashboard:search')} value={search} onChange={setSearch} />
+      ) : null}
+      {found === 0 ? <EmptyState icon={SearchX}>{t('dashboard:noMatch')}</EmptyState> : null}
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {selections.slice(0, shown).map((selection) => (
+        {lists.slice(0, shown).map((selection) => (
           <li key={selection.id}>
             <SelectionCard selection={selection} />
           </li>
         ))}
-        {quizzes.slice(0, Math.max(0, shown - selections.length)).map((quiz) => (
+        {alone.slice(0, Math.max(0, shown - lists.length)).map((quiz) => (
           <li key={quiz.id}>
             <SoloCard quiz={quiz} />
           </li>

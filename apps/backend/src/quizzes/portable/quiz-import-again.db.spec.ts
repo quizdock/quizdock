@@ -226,10 +226,20 @@ describe('Importing the same file again (integration)', () => {
         { take, shipped: async () => null } as unknown as StoreService,
         {
           take,
+          // One kept in its former form.
+          addressOf: async (address: string) => address.replace('/old', '/ada/a'),
           find: async (id: string) => ({ key: `key of ${id}`, revision: null, official: false }),
         } as unknown as CommunityService,
       );
     const installed = (id = ownerId) => service().list(id);
+
+    it('a copy kept under its former address is said, and updated, by its address now', async () => {
+      const copy = await portable.importBundle(ownerId, file(), from('forge.example/old'));
+      expect((await installed()).map((q) => q.source)).toEqual(['forge.example/ada/a']);
+      const take = jest.fn().mockRejectedValue(new Error('taken'));
+      await expect(service(take).update(ownerId, copy.id)).rejects.toThrow('taken');
+      expect(take.mock.calls[0][1]).toBe('key of forge.example/ada/a');
+    });
 
     it('the copy, whatever its owner makes of it, until it is archived or deleted', async () => {
       const copy = await portable.importBundle(ownerId, file(), from('forge.example/ada/a'));
@@ -405,6 +415,7 @@ describe('Importing the same file again (integration)', () => {
         };
         const online = {
           take: takeNext(id),
+          addressOf: async (address: string) => address,
           find: async () =>
             published === undefined ? null : { key: 'key', revision: published, official },
         };

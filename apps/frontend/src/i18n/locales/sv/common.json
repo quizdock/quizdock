@@ -70,5 +70,14 @@
   "whatsNew": {
     "title": "Nyheter i {{version}}",
     "notes": "Versionsinformation"
+  },
+  "view": "Vy",
+  "list": "Lista",
+  "place": {
+    "center": "Mitten",
+    "top": "Överst",
+    "bottom": "Nederst",
+    "left": "Vänster",
+    "right": "Höger"
   }
 }

@@ -1,7 +1,10 @@
+import { ActionButton, ActionLink } from '@/components/list-actions';
+import { BackLink, PageHead } from '@/components/page-head';
+import { type MenuEntry, MoreMenu } from '@/components/more-menu';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import {
-  ArrowLeft,
+  ArrowRight,
   Ban,
   Check,
   CopyPlus,
@@ -12,14 +15,13 @@ import {
   RefreshCw,
   Trash2,
 } from 'lucide-react';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { QuizPicture } from '@/components/quiz-picture';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { LoadFailed, PageLoading } from '@/components/ui/loading';
 import { Notice } from '@/components/ui/notice';
-import { PageTitle } from '@/components/ui/page-title';
 import { formatBytes } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import {
@@ -40,7 +42,7 @@ import {
   useSelectionStanding,
 } from './selection-standing';
 import { InstallLabel, OpenInstalled } from './store-install';
-import { StoreLinks } from './store-links';
+import { StoreLinks, useReportEntry } from './store-links';
 import { StorePicture } from './store-picture';
 import { progressLabel, SelectionFacts, StoreSelectionPicture } from './store-selection-card';
 import { quizzesFound, type StoreSelection } from './store-selections';
@@ -59,14 +61,15 @@ export function StoreSelectionPage() {
   if (communityError) return <LoadFailed error={communityError} />;
   return (
     <section className="flex flex-col gap-6">
-      <Link to="/templates" className="text-muted-foreground flex w-fit items-center gap-1 text-sm">
-        <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
-        {t('backToCatalogue')}
-      </Link>
       {selection ? (
         <Selection selection={selection} />
       ) : (
-        <Notice tone="warning">{t('selection.gone')}</Notice>
+        <PageHead
+          back={<BackLink to="/templates" label={t('backToCatalogue')} />}
+          title={t('selection.label')}
+        >
+          <Notice tone="warning">{t('selection.gone')}</Notice>
+        </PageHead>
       )}
     </section>
   );
@@ -151,120 +154,120 @@ function Selection({ selection }: { selection: StoreSelection }) {
       label={progress ? progressLabel(t, progress) : undefined}
     />
   );
+  const report = useReportEntry();
+  const withdrawal = useWithdrawSelection(entry.key);
   return (
     <>
-      <header className="grid items-start gap-6 md:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
+      <PageHead
+        back={<BackLink to="/templates" label={t('backToCatalogue')} />}
+        title={entry.name}
+        state={
+          <OriginLabel origin={selection.origins[0]} from={here ? null : originOf(entry).label} />
+        }
+        icons={
+          <>
+            {here ? null : <StoreLinks entry={{ page: entry.page }} />}
+            {isHost && installed && updates ? (
+              <ActionLink
+                label={t('open')}
+                icon={ArrowRight}
+                to="/selections/$selectionId"
+                params={{ selectionId: installed.selectionId }}
+              />
+            ) : isHost && installed && !installed.own ? (
+              <ActionButton
+                label={t(newer ? 'changed.confirm' : 'anotherCopy')}
+                icon={CopyPlus}
+                disabled={!!progress}
+                onClick={() => void install(true)}
+              />
+            ) : null}
+          </>
+        }
+        main={
+          !isHost ? null : installed && !updates && !progress ? (
+            <OpenInstalled selectionId={installed.selectionId} size="sm" />
+          ) : (
+            <Button
+              type="button"
+              size="sm"
+              disabled={!!progress || (!installed && lines.every((l) => l.state === 'notFound'))}
+              onClick={() => void install(false)}
+            >
+              {label}
+            </Button>
+          )
+        }
+        menu={
+          <MoreMenu
+            label={t('more')}
+            entries={[
+              !here && report(entry.reportUrl),
+              here && !getDemo() && (entry.own || isManager) && withdrawal.entry,
+            ]}
+          />
+        }
+        facts={
+          <div className="flex flex-col gap-1">
+            {entry.description ? <p className="text-foreground">{entry.description}</p> : null}
+            <p className="flex flex-wrap items-center gap-2">
+              <span>
+                <SelectionFacts selection={selection} />
+                <LanguageLabel language={entry.language} before=" · " />
+              </span>
+              {here && selection.date ? (
+                <span>
+                  {t('sharedBy', {
+                    name: entry.author,
+                    date: new Date(selection.date).toLocaleDateString(i18n.language),
+                  })}
+                </span>
+              ) : null}
+            </p>
+            {note && isHost ? <p>{note}</p> : null}
+            {installed && !newer && !left.missing ? (
+              <p role="status">{t(installed.own ? 'selection.own' : 'selection.installed')}</p>
+            ) : null}
+          </div>
+        }
+      >
+        {left.missing > 0 ? (
+          <Notice tone="warning">{t('selection.missing', { count: left.missing })}</Notice>
+        ) : null}
+        {left.notUpdated > 0 ? (
+          <Notice tone="warning">{t('selection.notUpdated', { count: left.notUpdated })}</Notice>
+        ) : null}
+        {error ? (
+          <p role="alert" className="text-destructive text-sm">
+            {error}
+          </p>
+        ) : null}
+        {withdrawal.dialog}
+      </PageHead>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
         <span className="group overflow-hidden rounded-lg border">
           <StoreSelectionPicture selection={selection} />
         </span>
-        <div className="flex flex-col gap-3">
-          <PageTitle>{entry.name}</PageTitle>
-          {entry.description ? <p>{entry.description}</p> : null}
-          <p className="text-muted-foreground flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-foreground">
-              <OriginLabel
-                origin={selection.origins[0]}
-                from={here ? null : originOf(entry).label}
-              />
-            </span>
-            <span>
-              <SelectionFacts selection={selection} />
-              <LanguageLabel language={entry.language} before=" · " />
-            </span>
-            {here && selection.date ? (
-              <span>
-                {t('sharedBy', {
-                  name: entry.author,
-                  date: new Date(selection.date).toLocaleDateString(i18n.language),
-                })}
-              </span>
-            ) : null}
-          </p>
-          {here ? null : (
-            <div className="flex flex-wrap items-center gap-4 text-sm">
-              <StoreLinks entry={{ page: entry.page, reportUrl: entry.reportUrl }} />
-            </div>
-          )}
-          {note && isHost ? <p className="bg-muted rounded-md px-4 py-2 text-sm">{note}</p> : null}
-          <span className="flex flex-wrap gap-2">
-            {!isHost ? null : installed && updates ? (
-              <>
-                <OpenInstalled selectionId={installed.selectionId} variant="outline" />
-                <Button type="button" disabled={!!progress} onClick={() => void install(false)}>
-                  {label}
-                </Button>
-              </>
-            ) : installed ? (
-              <>
-                <OpenInstalled selectionId={installed.selectionId} />
-                {installed.own ? null : (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={!!progress}
-                    onClick={() => void install(true)}
-                  >
-                    {progress ? (
-                      label
-                    ) : (
-                      <>
-                        <CopyPlus aria-hidden className="size-4" />
-                        {t(newer ? 'changed.confirm' : 'anotherCopy')}
-                      </>
-                    )}
-                  </Button>
-                )}
-              </>
-            ) : (
-              <Button
-                type="button"
-                disabled={!!progress || lines.every((l) => l.state === 'notFound')}
-                onClick={() => void install(false)}
-              >
-                {label}
-              </Button>
-            )}
-            {here && !getDemo() && (entry.own || isManager) ? (
-              <WithdrawSelection entryKey={entry.key} />
-            ) : null}
-          </span>
-          {installed && !newer && !left.missing ? (
-            <span role="status" className="text-muted-foreground text-sm">
-              {t(installed.own ? 'selection.own' : 'selection.installed')}
-            </span>
-          ) : null}
-          {left.missing > 0 ? (
-            <Notice tone="warning">{t('selection.missing', { count: left.missing })}</Notice>
-          ) : null}
-          {left.notUpdated > 0 ? (
-            <Notice tone="warning">{t('selection.notUpdated', { count: left.notUpdated })}</Notice>
-          ) : null}
-          {error ? (
-            <p role="alert" className="text-destructive text-sm">
-              {error}
-            </p>
-          ) : null}
+        <div className="flex min-w-0 flex-col gap-3">
+          <h2 className="text-lg font-semibold">{t('selection.content')}</h2>
+          <ol className="flex flex-col gap-2">
+            {lines.map((line, i) => (
+              <Line key={line.source} place={i + 1} line={line} />
+            ))}
+            {newer
+              ? removed.map(({ quizId, title }) => (
+                  <li key={quizId} className={cn(LINE, 'border-dashed')}>
+                    <span className="col-start-2 col-end-4 min-w-0 truncate">
+                      <Link to="/quizzes/$quizId" params={{ quizId }} className={LINE_LINK}>
+                        {title}
+                      </Link>
+                    </span>
+                    <Said state="removed" />
+                  </li>
+                ))
+              : null}
+          </ol>
         </div>
-      </header>
-      <div className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">{t('selection.content')}</h2>
-        <ol className="flex flex-col gap-2">
-          {lines.map((line, i) => (
-            <Line key={line.source} place={i + 1} line={line} />
-          ))}
-          {newer
-            ? removed.map(({ quizId, title }) => (
-                <li key={quizId} className={cn(LINE, 'border-dashed')}>
-                  <span className="col-start-2 col-end-4 min-w-0 truncate">
-                    <Link to="/quizzes/$quizId" params={{ quizId }} className={LINE_LINK}>
-                      {title}
-                    </Link>
-                  </span>
-                  <Said state="removed" />
-                </li>
-              ))
-            : null}
-        </ol>
       </div>
     </>
   );
@@ -303,18 +306,20 @@ function Said({ state }: { state: LineState | 'removed' }) {
 }
 
 /** Takes one out of this server's store: its author, or an administrator. */
-function WithdrawSelection({ entryKey }: { entryKey: string }) {
+function useWithdrawSelection(entryKey: string): { entry: MenuEntry; dialog: ReactNode } {
   const { t } = useTranslation('store');
   const client = useQueryClient();
   const navigate = useNavigate();
   const withdraw = useStoreControllerWithdrawSelection();
   const [confirming, setConfirming] = useState(false);
-  return (
+  const entry: MenuEntry = {
+    label: t('withdraw'),
+    icon: Trash2,
+    destructive: true,
+    onClick: () => setConfirming(true),
+  };
+  const dialog = (
     <>
-      <Button type="button" variant="ghost" onClick={() => setConfirming(true)}>
-        <Trash2 aria-hidden className="size-4" />
-        {t('withdraw')}
-      </Button>
       {withdraw.error ? (
         <p role="alert" className="text-destructive text-sm">
           {apiErrorText(withdraw.error, t('selection.withdrawFailed'))}
@@ -344,6 +349,7 @@ function WithdrawSelection({ entryKey }: { entryKey: string }) {
       />
     </>
   );
+  return { entry, dialog };
 }
 
 /** One of its quizzes, and what becomes of it. */

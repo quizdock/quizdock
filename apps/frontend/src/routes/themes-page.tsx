@@ -1,53 +1,52 @@
-import { BUILTIN_THEMES, type BuiltinTheme, THEME_NAME_MAX } from '@quiz-dock/contracts';
+import { BUILTIN_THEMES } from '@quiz-dock/contracts';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import {
   Accessibility,
   ChevronDown,
+  Download,
   CopyPlus,
-  EllipsisVertical,
-  LayoutGrid,
-  List as ListIcon,
+  Pencil,
   Plus,
-  Search,
+  SearchX,
   Sparkles,
   Star,
   Upload,
 } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { type ComponentProps, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
-import { Button, twoLineButton } from '@/components/ui/button';
-import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { Input } from '@/components/ui/input';
+import { ActionLink, ListActions, MAIN_ACTION_LINE } from '@/components/list-actions';
+import { MoreMenu } from '@/components/more-menu';
+import { ListBar } from '@/components/list-bar';
+import { cardLink, ListCard, ListItems } from '@/components/list-card';
+import { Chip } from '@/components/tag-filter';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Pagination } from '@/components/ui/pagination';
+import { Button } from '@/components/ui/button';
 import { MenuItem } from '@/components/ui/menu-item';
-import { SectionTitle } from '@/components/ui/page-title';
 import { QuizzesHeader } from '@/components/quizzes-header';
 import { Popover } from '@/components/ui/popover';
 import { FilterField } from '@/components/ui/filter-field';
 import { Select } from '@/components/ui/select';
 import { fold } from '@/lib/text';
-import { isString, useSessionState } from '@/lib/use-session-state';
+import { usePages } from '@/lib/use-pages';
+import { isBoolean, isString, useSessionState } from '@/lib/use-session-state';
 import { builtinValues, isAccessible, themeValuesOf } from '@/lib/themes';
 import { cn } from '@/lib/utils';
-import { useRole } from '../auth/use-role';
-import { downloadFile } from '../api/download';
 import { apiErrorText } from '../api/http';
-import type { ThemeDto } from '../api/generated/model';
 import {
   getThemesControllerListQueryKey,
-  useThemesControllerDuplicate,
   useThemesControllerImportTheme,
   useThemesControllerList,
-  useThemesControllerRemove,
-  useThemesControllerSetDefault,
 } from '../api/generated/themes/themes';
 import { ThemeThumbnail } from '../game/theme-preview';
-import { Segmented } from '@/components/ui/segmented';
-import { useStoredView } from '@/lib/use-stored-view';
-import { useNewTheme } from './use-new-theme';
+import { type ListView, useStoredView } from '@/lib/use-stored-view';
+import { useThemeActions } from './use-theme-actions';
 
 type Sort = 'recent' | 'title';
+/** The origin filter's value for the themes shipped with QuizDock (never a host's id). */
+const SHIPPED = 'shipped';
 const isSort = (v: unknown): v is Sort => v === 'recent' || v === 'title';
 
 /**
@@ -55,56 +54,63 @@ const isSort = (v: unknown): v is Sort => v === 'recent' || v === 'title';
  * host uses every theme; its owner and the administrators change it.
  */
 export function ThemesPage() {
-  const { t } = useTranslation(['themes', 'dashboard']);
+  const { t } = useTranslation(['themes', 'dashboard', 'store']);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { isManager } = useRole();
   const { data } = useThemesControllerList();
   const list = data?.data;
   const [q, setQ] = useSessionState('quizdock.themes.filter.search', '', isString);
-  const [owner, setOwner] = useSessionState('quizdock.themes.filter.owner', '', isString);
+  // '' every theme, SHIPPED, or the id of the host who made them.
+  const [origin, setOrigin] = useSessionState('quizdock.themes.filter.origin', '', isString);
   const [sort, setSort] = useSessionState('quizdock.themes.filter.sort', 'recent', isSort);
-  const [accessibleOnly, setAccessibleOnly] = useState(false);
+  const [accessibleOnly, setAccessibleOnly] = useSessionState(
+    'quizdock.themes.filter.accessible',
+    false,
+    isBoolean,
+  );
   const [view, setView] = useStoredView('quizdock.themes.view', 'grid');
-  const [toDelete, setToDelete] = useState<ThemeDto | null>(null);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const shippedRef = useRef<HTMLHeadingElement>(null);
 
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: getThemesControllerListQueryKey() });
   const fail = (err: unknown) => setError(apiErrorText(err));
-  const { start: newTheme, busy: creating } = useNewTheme(fail);
-  const duplicate = useThemesControllerDuplicate();
-  const remove = useThemesControllerRemove();
-  const setDefault = useThemesControllerSetDefault();
+  const actions = useThemeActions(fail);
   const importTheme = useThemesControllerImportTheme();
 
-  const defaultRef = list?.defaultTheme ?? { builtin: 'classic' };
   const matches = (name: string, accessible: boolean) =>
     fold(name).includes(fold(q)) && (!accessibleOnly || accessible);
-  const shipped = useMemo(
-    () =>
-      BUILTIN_THEMES.map((key) => ({ key, values: builtinValues(key) })).filter((b) =>
-        matches(t(`builtin.${b.key}`), isAccessible(b.values)),
-      ),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [q, accessibleOnly, t],
-  );
-  // Every host uses every theme: everyone's by default, narrowed to one host's on demand.
+  const shipped = BUILTIN_THEMES.map((key) => ({
+    key,
+    name: t(`builtin.${key}`),
+    values: builtinValues(key),
+  }));
+  // Every host uses every theme: all of them at first, narrowed to one host's on demand.
   const owners = [
     ...new Map((list?.themes ?? []).map((th) => [th.owner.id, th.owner])).values(),
   ].sort((a, b) => a.name.localeCompare(b.name));
-  const mine = (list?.themes ?? [])
-    .filter((th) => matches(th.name, isAccessible(th)) && (!owner || th.owner.id === owner))
-    .sort((a, b) =>
-      sort === 'title' ? a.name.localeCompare(b.name) : b.updatedAt.localeCompare(a.updatedAt),
-    );
+  // The hosts' first, the last changed on top; the shipped ones, which have no date, after them.
+  const shown = [
+    ...(list?.themes ?? [])
+      .filter((th) => matches(th.name, isAccessible(th)) && (!origin || th.owner.id === origin))
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+      .map((theme) => ({ name: theme.name, theme, builtin: null })),
+    ...shipped
+      .filter((b) => matches(b.name, isAccessible(b.values)) && (!origin || origin === SHIPPED))
+      .map((builtin) => ({ name: builtin.name, theme: null, builtin })),
+  ];
+  if (sort === 'title') shown.sort((a, b) => a.name.localeCompare(b.name));
+  const { visible, page, pages, setPage } = usePages(
+    shown,
+    JSON.stringify([q, origin, accessibleOnly, sort]),
+  );
+  const inUse = [origin, accessibleOnly].filter(Boolean).length;
+  const showAll = () => {
+    setQ('');
+    setOrigin('');
+    setAccessibleOnly(false);
+  };
 
-  const listClass =
-    view === 'grid'
-      ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
-      : 'flex flex-col gap-2';
   const openEditor = (id: string) =>
     void navigate({ to: '/themes/$themeId', params: { themeId: id } });
   const onImport = (file: File | undefined) => {
@@ -120,14 +126,6 @@ export function ThemesPage() {
       },
     );
   };
-  const onDuplicate = (th: ThemeDto) =>
-    duplicate.mutate(
-      { id: th.id, data: { name: t('copyName', { name: th.name }).slice(0, THEME_NAME_MAX) } },
-      { onSuccess: (res) => (void refresh(), openEditor(res.data.id)), onError: fail },
-    );
-  const onDefault = (ref: { builtin?: BuiltinTheme; id?: string }) =>
-    setDefault.mutate({ data: ref }, { onSuccess: () => void refresh(), onError: fail });
-
   return (
     <section className="flex flex-col gap-6">
       <QuizzesHeader
@@ -151,7 +149,7 @@ export function ThemesPage() {
                   onClick={toggle}
                   aria-expanded={open}
                   aria-haspopup="menu"
-                  disabled={creating || importTheme.isPending}
+                  disabled={actions.customizing || importTheme.isPending}
                 >
                   <Plus className="size-4" />
                   {importTheme.isPending ? t('importing') : t('new')}
@@ -164,7 +162,7 @@ export function ThemesPage() {
                   <MenuItem
                     onClick={() => {
                       close();
-                      newTheme('classic');
+                      actions.customize('classic');
                     }}
                   >
                     <Plus className="size-4" />
@@ -173,7 +171,8 @@ export function ThemesPage() {
                   <MenuItem
                     onClick={() => {
                       close();
-                      shippedRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      showAll();
+                      setOrigin(SHIPPED);
                     }}
                   >
                     <Sparkles className="size-4" />
@@ -194,181 +193,94 @@ export function ThemesPage() {
           </div>
         }
       />
-      <p className="text-muted-foreground max-w-prose text-sm">{t('intro')}</p>
-
       {error ? (
         <p role="alert" className="text-destructive text-sm">
           {error}
         </p>
       ) : null}
 
-      <div className="flex flex-col gap-3">
-        {/* As My quizzes' bar: the search takes the room, the filters follow, the display last. */}
-        <div className="flex flex-wrap items-end gap-3">
-          <label className="relative min-w-[12rem] flex-1 basis-full sm:basis-auto">
-            <span className="sr-only">{t('search')}</span>
-            <Search className="text-muted-foreground absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
-            <Input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder={t('search')}
-              className="pl-8"
-            />
-          </label>
-          {owners.length > 1 ? (
-            <FilterField label={t('dashboard:filterOwner')}>
-              <Select value={owner} onChange={(e) => setOwner(e.target.value)}>
-                <option value="">{t('dashboard:ownerAll')}</option>
-                {owners.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.name}
-                  </option>
-                ))}
-              </Select>
-            </FilterField>
-          ) : null}
-          <FilterField label={t('dashboard:sortBy')}>
-            <Select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-              <option value="recent">{t('dashboard:sortRecent')}</option>
-              <option value="title">{t('dashboard:sortTitle')}</option>
-            </Select>
-          </FilterField>
-          <Segmented
-            label={t('dashboard:display')}
-            value={view}
-            onChange={setView}
-            options={[
-              { value: 'list', label: t('dashboard:viewList'), icon: ListIcon },
-              { value: 'grid', label: t('dashboard:viewGrid'), icon: LayoutGrid },
-            ]}
+      <ListBar
+        search={{ label: t('search'), value: q, onChange: setQ }}
+        inUse={inUse}
+        sort={{
+          value: sort,
+          onChange: setSort,
+          options: [
+            { value: 'recent', label: t('dashboard:sortRecent') },
+            { value: 'title', label: t('dashboard:sortTitle') },
+          ],
+        }}
+        view={{ value: view, onChange: setView }}
+        chips={
+          <Chip
+            label={t('accessibleOnly')}
+            on={accessibleOnly}
+            onClick={() => setAccessibleOnly(!accessibleOnly)}
           />
-        </div>
-        {/* As My quizzes' tags: the chips on their own line, under the bar. */}
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            aria-pressed={accessibleOnly}
-            onClick={() => setAccessibleOnly((v) => !v)}
-            className={cn(
-              'rounded-full border px-3 py-1 text-xs',
-              accessibleOnly && 'bg-primary text-primary-foreground border-transparent',
-            )}
-          >
-            {t('accessibleOnly')}
-          </button>
-        </div>
-      </div>
+        }
+        count={t('count', { count: shown.length })}
+        onShowAll={inUse > 0 || q ? showAll : undefined}
+      >
+        <FilterField label={t('store:origin.label')} on={origin !== ''}>
+          <Select value={origin} onChange={(e) => setOrigin(e.target.value)}>
+            <option value="">{t('store:origin.any')}</option>
+            <option value={SHIPPED}>{t('store:origin.builtin')}</option>
+            {owners.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.name}
+              </option>
+            ))}
+          </Select>
+        </FilterField>
+      </ListBar>
 
-      <SectionTitle ref={shippedRef} className="scroll-mt-4">
-        {t('shipped', { n: shipped.length })}
-      </SectionTitle>
-      <ul className={listClass}>
-        {shipped.map(({ key, values }) => (
-          <ThemeCard
-            key={key}
-            name={t(`builtin.${key}`)}
-            meta={t('shippedMeta')}
-            values={values}
-            accessible={isAccessible(values)}
-            isDefault={defaultRef.builtin === key}
-            to={key}
-            view={view}
-            primary={{ label: t('newFrom'), onClick: () => newTheme(key), busy: creating }}
-            menu={
-              isManager && defaultRef.builtin !== key
-                ? [{ label: t('makeDefault'), onClick: () => onDefault({ builtin: key }) }]
-                : []
-            }
-          />
-        ))}
-      </ul>
-
-      <SectionTitle>{t('library', { n: mine.length })}</SectionTitle>
-      {mine.length ? (
-        <ul className={listClass}>
-          {mine.map((th) => {
-            // Refused by the server too; greyed here with its reason (UI system §1.1).
-            const why = th.isDefault
-              ? t('cannotDelete.default')
-              : th.quizCount
-                ? t('cannotDelete.used', { count: th.quizCount })
-                : null;
+      {shown.length === 0 ? <EmptyState icon={SearchX}>{t('noThemeMatch')}</EmptyState> : null}
+      <ListItems view={view}>
+        {visible.map(({ name, builtin, theme: th }) => {
+          if (builtin)
             return (
               <ThemeCard
-                key={th.id}
-                name={th.name}
-                meta={t('libraryMeta', {
-                  parent: t(`builtin.${th.parent}`),
-                  owner: th.owner.name,
-                })}
-                values={themeValuesOf(th)}
-                accessible={isAccessible(th)}
-                isDefault={th.isDefault}
-                usedIn={th.quizCount}
-                to={th.id}
+                key={builtin.key}
+                name={name}
+                meta={t('shippedMeta')}
+                values={builtin.values}
+                accessible={isAccessible(builtin.values)}
+                isDefault={actions.isDefault(builtin.key)}
+                to={builtin.key}
                 view={view}
-                primary={{ label: t('newFrom'), onClick: () => onDuplicate(th) }}
-                menu={[
-                  {
-                    label: t('export'),
-                    onClick: () =>
-                      void downloadFile(
-                        `/api/v1/themes/${th.id}/export`,
-                        'theme.quizdock-theme.zip',
-                      ).catch(fail),
-                  },
-                  ...(isManager && !th.isDefault
-                    ? [{ label: t('makeDefault'), onClick: () => onDefault({ id: th.id }) }]
-                    : []),
-                  ...(th.canEdit
-                    ? [
-                        {
-                          label: t('delete'),
-                          destructive: true,
-                          disabledReason: why,
-                          onClick: () => setToDelete(th),
-                        },
-                      ]
-                    : []),
-                ]}
+                onCustomize={() => actions.customize(builtin.key)}
+                busy={actions.customizing}
+                menu={[actions.makeDefault(builtin.key)]}
               />
             );
-          })}
-        </ul>
-      ) : (
-        <p className="text-muted-foreground text-sm">
-          {q || accessibleOnly ? t('noMatch') : t('noneYet')}
-        </p>
-      )}
+          return (
+            <ThemeCard
+              key={th.id}
+              name={th.name}
+              meta={t('libraryMeta', { parent: t(`builtin.${th.parent}`), owner: th.owner.name })}
+              values={themeValuesOf(th)}
+              accessible={isAccessible(th)}
+              isDefault={th.isDefault}
+              usedIn={th.quizCount}
+              to={th.id}
+              view={view}
+              canEdit={th.canEdit}
+              onCustomize={() => actions.customize(th)}
+              busy={actions.customizing}
+              menu={[
+                { label: t('export'), icon: Download, onClick: () => actions.exportFile(th) },
+                actions.makeDefault(th),
+                actions.end(th),
+              ]}
+            />
+          );
+        })}
+      </ListItems>
+      <Pagination page={page} pages={pages} onChange={setPage} />
 
-      <ConfirmDialog
-        open={!!toDelete}
-        title={t('deleteTitle')}
-        description={t('deleteText', { name: toDelete?.name ?? '' })}
-        confirmLabel={t('delete')}
-        destructive
-        onCancel={() => setToDelete(null)}
-        onConfirm={() =>
-          toDelete &&
-          remove.mutate(
-            { id: toDelete.id },
-            {
-              onSuccess: () => (setToDelete(null), void refresh()),
-              onError: (e) => (setToDelete(null), fail(e)),
-            },
-          )
-        }
-      />
+      {actions.dialog}
     </section>
   );
-}
-
-interface MenuEntry {
-  label: string;
-  onClick: () => void;
-  destructive?: boolean;
-  /** Greyed, and why. */
-  disabledReason?: string | null;
 }
 
 function ThemeCard({
@@ -380,7 +292,9 @@ function ThemeCard({
   usedIn,
   to,
   view,
-  primary,
+  canEdit = false,
+  onCustomize,
+  busy,
   menu,
 }: {
   name: string;
@@ -391,23 +305,16 @@ function ThemeCard({
   usedIn?: number;
   /** The theme's page: a shipped one's key, a library one's id. */
   to: string;
-  view: 'grid' | 'list';
-  primary?: { label: string; onClick: () => void; busy?: boolean };
-  menu: MenuEntry[];
+  view: ListView;
+  /** The caller may change it: its editor, one click away. */
+  canEdit?: boolean;
+  /** Starts a theme of one's own from it. */
+  onCustomize: () => void;
+  busy: boolean;
+  menu: ComponentProps<typeof MoreMenu>['entries'];
 }) {
   const { t } = useTranslation('themes');
   const grid = view === 'grid';
-  // The name's link covers the whole card, as a quiz's in My quizzes: one target, the
-  // actions above it their own buttons.
-  const nameLink = (
-    <Link
-      to="/themes/$themeId"
-      params={{ themeId: to }}
-      className="min-w-0 truncate font-semibold after:absolute after:inset-0 after:content-['']"
-    >
-      {name}
-    </Link>
-  );
   const facts = (
     <>
       <span className="text-muted-foreground text-xs">{meta}</span>
@@ -424,92 +331,50 @@ function ThemeCard({
       </span>
     </>
   );
-  // The main action at the right, its ⋮ last (UI system §3).
-  const actions = (
-    <span className="relative z-10 flex items-center gap-2">
-      {primary ? (
-        <Button
-          size="sm"
-          variant="outline"
-          className={twoLineButton}
-          onClick={primary.onClick}
-          disabled={primary.busy}
-        >
-          <CopyPlus className="size-4 shrink-0" />
-          {primary.label}
-        </Button>
-      ) : null}
-      {menu.length ? (
-        <Popover
-          align="end"
-          trigger={({ open, toggle }) => (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-8"
-              aria-expanded={open}
-              onClick={toggle}
-              aria-label={t('more', { name })}
-            >
-              <EllipsisVertical className="size-4" />
-            </Button>
-          )}
-        >
-          {(close) =>
-            menu.map((m) => (
-              <div key={m.label}>
-                <MenuItem
-                  disabled={!!m.disabledReason}
-                  destructive={m.destructive}
-                  onClick={() => {
-                    close();
-                    m.onClick();
-                  }}
-                >
-                  {m.label}
-                </MenuItem>
-                {m.disabledReason ? (
-                  <p className="text-muted-foreground max-w-56 px-2 pb-2 text-xs">
-                    {m.disabledReason}
-                  </p>
-                ) : null}
-              </div>
-            ))
-          }
-        </Popover>
-      ) : (
-        // No ⋮: its place kept, so the main actions line up.
-        <span className="size-8 shrink-0" aria-hidden />
+  return (
+    <ListCard
+      view={view}
+      picture={(className) => (
+        <span className={cn('block', className)}>
+          <ThemeThumbnail theme={values} />
+        </span>
       )}
-    </span>
-  );
-  return grid ? (
-    <li className="hover:bg-accent/60 relative flex flex-col overflow-hidden rounded-lg border transition-colors">
-      <ThemeThumbnail theme={values} />
-      <span className="flex flex-1 flex-col gap-2 p-4">
-        <span className="flex items-start justify-between gap-2">
-          {nameLink}
-          {accessible ? <AccessibleBadge /> : null}
-        </span>
-        <span className="mt-auto flex flex-col gap-1 pt-1">{facts}</span>
-      </span>
-      <span className="flex justify-end border-t p-3">{actions}</span>
-    </li>
-  ) : (
-    <li className="hover:bg-accent/60 relative flex flex-col gap-3 rounded-lg border p-3 transition-colors sm:flex-row sm:items-center sm:gap-4">
-      {/* Its look, as the grid shows it, small. */}
-      <span className="hidden w-32 shrink-0 overflow-hidden rounded-md border sm:block">
-        <ThemeThumbnail theme={values} />
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="flex min-w-0 items-center gap-2">
-          {nameLink}
-          {accessible ? <AccessibleBadge /> : null}
-        </span>
-        {facts}
-      </span>
-      {actions}
-    </li>
+      title={
+        <Link to="/themes/$themeId" params={{ themeId: to }} className={cardLink}>
+          {name}
+        </Link>
+      }
+      badge={accessible ? <AccessibleBadge /> : null}
+      facts={<span className="flex flex-col gap-1">{facts}</span>}
+      actions={
+        <ListActions
+          grid={grid}
+          others={
+            canEdit ? (
+              <ActionLink
+                label={t('edit')}
+                icon={Pencil}
+                to="/themes/$themeId"
+                params={{ themeId: to }}
+              />
+            ) : null
+          }
+          main={
+            <Button
+              size="sm"
+              variant="outline"
+              className={grid ? undefined : MAIN_ACTION_LINE}
+              onClick={onCustomize}
+              disabled={busy}
+            >
+              <CopyPlus className="size-4" />
+              {t('customize')}
+            </Button>
+          }
+          menu={<MoreMenu keepPlace label={t('more', { name })} entries={menu} />}
+        />
+      }
+    />
   );
 }
 

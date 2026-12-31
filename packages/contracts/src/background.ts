@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MEDIA_FOCI } from './media-focus';
 
 /** A generated background: 2–4 CSS hex colours along an angle. */
 export const gradientSchema = z.object({
@@ -18,6 +19,8 @@ export const backgroundStyleSchema = z
   .object({
     mode: z.enum(['watermark', 'cover', 'contain', 'pattern']),
     color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+    /** `cover`: where it is cropped around; absent, its centre. */
+    focus: z.enum(MEDIA_FOCI),
     size: z.number().int().min(5).max(100),
     opacity: z.number().min(0).max(1),
     grayscale: z.boolean(),

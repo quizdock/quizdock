@@ -492,13 +492,6 @@
         "cover": "Riempi la cornice"
       },
       "focus": "Punto di inquadratura",
-      "focusValue": {
-        "center": "Centro",
-        "top": "Alto",
-        "bottom": "Basso",
-        "left": "Sinistra",
-        "right": "Destra"
-      },
       "reveal": "Rivelazione progressiva",
       "revealHint": "Sfocata mentre si legge la domanda, l’immagine diventa nitida dall’apertura delle risposte, anche sui telefoni.",
       "revealSeconds": "Nitida dopo (s)",
@@ -509,9 +502,7 @@
       "ratioInvalid": "Le proporzioni si scrivono L:A, numeri interi, tra 1:4 e 4:1."
     },
     "view": {
-      "label": "Vista",
-      "timeline": "Timeline",
-      "list": "Elenco"
+      "timeline": "Timeline"
     },
     "list": {
       "caption": "Elementi: {{n}} · totale {{total}} s",
@@ -723,7 +714,6 @@
     "liveEditsHint": "Le modifiche di impaginazione e presentazione (sfondi, contrasto, spiegazioni, slide) raggiungono le sale che lo stanno giocando al passaggio successivo; domande e risposte restano come al lancio."
   },
   "readOnly": {
-    "notice": "Quiz di {{owner}}: puoi leggerlo, non modificarlo.",
     "presentWithoutResults": "Presenta\nsenza conservare i risultati",
     "createFrom": "Crea un quiz\nda questo",
     "props": {

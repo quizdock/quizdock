@@ -5,6 +5,7 @@
  * API REST du builder de quiz et des restitutions
  * OpenAPI spec version: 0.1.0
  */
+import type { QuizDetailDtoQuestionsItemBackgroundStyleFocus } from './quizDetailDtoQuestionsItemBackgroundStyleFocus';
 import type { QuizDetailDtoQuestionsItemBackgroundStyleMode } from './quizDetailDtoQuestionsItemBackgroundStyleMode';
 import type { QuizDetailDtoQuestionsItemBackgroundStyleVeil } from './quizDetailDtoQuestionsItemBackgroundStyleVeil';
 
@@ -15,6 +16,7 @@ export type QuizDetailDtoQuestionsItemBackgroundStyle = {
   mode?: QuizDetailDtoQuestionsItemBackgroundStyleMode;
   /** @pattern ^#[0-9a-fA-F]{6}$ */
   color?: string;
+  focus?: QuizDetailDtoQuestionsItemBackgroundStyleFocus;
   /**
      * @minimum 5
      * @maximum 100

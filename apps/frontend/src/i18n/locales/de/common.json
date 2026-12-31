@@ -66,5 +66,14 @@
   },
   "stale": "Erneutes Lesen fehlgeschlagen: Angezeigt wird der zuletzt gelesene Stand.",
   "retry": "Erneut versuchen",
-  "labelValue": "{{label}}: {{value}}"
+  "labelValue": "{{label}}: {{value}}",
+  "view": "Ansicht",
+  "list": "Liste",
+  "place": {
+    "center": "Mitte",
+    "top": "Oben",
+    "bottom": "Unten",
+    "left": "Links",
+    "right": "Rechts"
+  }
 }

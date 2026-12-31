@@ -9,12 +9,15 @@ import { cn } from '@/lib/utils';
 export function FilterField({
   label,
   as: Tag = 'label',
+  on = false,
   className,
   children,
 }: {
   label: ReactNode;
   /** `div` when the control holds labelled boxes of its own (a multi-select). */
   as?: 'label' | 'div';
+  /** In use: its control outlined. */
+  on?: boolean;
   className?: string;
   children: ReactNode;
 }) {
@@ -22,6 +25,8 @@ export function FilterField({
     <Tag
       className={cn(
         'text-muted-foreground flex min-w-0 flex-1 basis-32 flex-col gap-1 sm:flex-none sm:basis-auto',
+        on &&
+          '[&_:is(select,input,button[aria-haspopup])]:border-primary [&_:is(select,input,button[aria-haspopup])]:ring-primary [&_:is(select,input,button[aria-haspopup])]:ring-1',
         className,
       )}
     >

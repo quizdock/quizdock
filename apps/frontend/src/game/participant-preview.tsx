@@ -6,6 +6,7 @@ import {
   AnswerRules,
   Podium,
   QuestionClockBar,
+  SlideClockBar,
   SlideView,
   TYPE_BASE,
 } from './live-components';
@@ -14,7 +15,7 @@ import { RoomVariables } from './slide-variables';
 import { Surface } from './surface';
 import { OpeningCountdown } from './opening-countdown';
 import { PhoneHint } from './phone-hint';
-import { useQuestionClock } from './use-countdown';
+import { useQuestionClock, useSlideClock } from './use-countdown';
 import type { GameView } from './use-game-session';
 import { Answers, RevealAnswer } from '../interactions/screens';
 import { editable } from './editable';
@@ -36,6 +37,7 @@ export function ParticipantPreview({
 }) {
   const { t } = useTranslation('live');
   const clock = useQuestionClock(view);
+  const slideClock = useSlideClock(view);
   // Without a background of its own, the step is drawn on the quiz theme's (docs/themes.md).
   const themed = themeBackdrop(view.theme);
   const q = view.question;
@@ -45,7 +47,10 @@ export function ParticipantPreview({
   if (view.state === 'SLIDE_SHOW' && view.slide) {
     body = (
       <div className="flex min-h-[32em] w-full">
-        <SlideView slide={view.slide} />
+        <SlideView
+          slide={view.slide}
+          head={slideClock ? <SlideClockBar clock={slideClock} className="text-[1.25em]" /> : null}
+        />
       </div>
     );
   } else if ((view.state === 'ANSWERING' || view.state === 'QUESTION_SHOW') && q) {

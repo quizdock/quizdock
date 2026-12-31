@@ -81,6 +81,7 @@ describe('The selections of the store', () => {
   });
   afterEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     configureCommunityStore(false);
     vi.unstubAllGlobals();
   });
@@ -158,10 +159,12 @@ describe('The selections of the store', () => {
     expect(within(card).getByText('github.com/alice')).toBeInTheDocument();
     expect(card).toHaveTextContent('3 quizzes · 20 questions');
     expect(screen.getByRole('status')).toHaveTextContent('3 quizzes · 1 selection');
-    fireEvent.click(screen.getByRole('button', { name: 'Selections' }));
+    const show = (value: string) =>
+      fireEvent.change(screen.getByLabelText('Show'), { target: { value } });
+    show('selections');
     expect(cards()).toEqual(['Tour']);
     expect(screen.getByRole('status')).toHaveTextContent(/^1 selection/);
-    fireEvent.click(screen.getByRole('button', { name: 'Quizzes' }));
+    show('quizzes');
     expect(cards()).toHaveLength(3);
     expect(cards()).not.toContain('Tour');
   });
@@ -397,7 +400,7 @@ describe('The selections of the store', () => {
       open(`/templates/selections/${KEY}`, { here: [local()] });
       expect(await screen.findByRole('heading', { name: 'Our week' })).toBeInTheDocument();
       expect(screen.getByText(/published by Ann/)).toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: 'Withdraw' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'More actions' })).toBeNull();
     });
 
     it('one’s own is opened, never installed', async () => {
@@ -414,7 +417,8 @@ describe('The selections of the store', () => {
 
     it('are withdrawn by their author, once confirmed', async () => {
       open(`/templates/selections/${KEY}`, { here: [local({ own: true })] });
-      fireEvent.click(await screen.findByRole('button', { name: 'Withdraw' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'More actions' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Withdraw' }));
       const dialog = within(screen.getByRole('dialog'));
       expect(dialog.getByText(/Its quizzes stay there/)).toBeInTheDocument();
       fireEvent.click(dialog.getByRole('button', { name: 'Withdraw' }));
@@ -448,7 +452,7 @@ describe('The selections of the store', () => {
       selectionsOf(all, []).map((s) => [s.entry.key, s.origins[0]]);
     expect(shown(of('1', 'alice'), of('2', 'bob'))).toEqual([['1', 'community']]);
     expect(shown(of('1', 'bob'), of('2', 'quizdock'), of('3', 'quizdock'))).toEqual([
-      ['2', 'official'],
+      ['2', 'community'],
     ]);
   });
 });

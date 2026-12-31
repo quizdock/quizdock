@@ -1,5 +1,10 @@
 import type { Quiz } from '@prisma/client';
-import { isSlideArrangement, mediaStyleSchema, type StepZones } from '@quiz-dock/contracts';
+import {
+  isSlideArrangement,
+  type MediaStyle,
+  mediaStyleSchema,
+  type StepZones,
+} from '@quiz-dock/contracts';
 import type { z } from 'zod';
 import { QUESTION_TYPES } from '../../questions/dto/question-content.schema';
 import { laidOut, SLIDE_TYPE, type StepRow } from '../../steps/step-rows';
@@ -8,8 +13,10 @@ import {
   BundleContentError,
   type ExportableQuiz,
   type ItemsBundle,
+  focusOut,
   mdOut,
   mediaOut,
+  mediaStyleOut,
   fieldsOut,
   optionsOut,
   type PathFor,
@@ -53,6 +60,14 @@ const objectOf = (value: unknown): Json =>
 // Export: stored steps → version 11 or 12
 // ---------------------------------------------------------------------------
 
+/** The kinds a picture's style is said on. */
+const SHOWN = ['image', 'video'];
+/** A background's style without its crop point, said beside it (`focusOut`). */
+const omitFocus = (style: Json) =>
+  Object.fromEntries(
+    Object.entries(style).filter(([key]) => key !== 'focus'),
+  ) as StepBackgroundBundle;
+
 function elementOut(element: StepRow['elements'][number], pathFor: PathFor): ElementBundleItem {
   // A copy: the row is not the bundle's to rewrite.
   const data = { ...objectOf(element.data) };
@@ -60,6 +75,7 @@ function elementOut(element: StepRow['elements'][number], pathFor: PathFor): Ele
   if (element.kind === 'explanation' && typeof data.text === 'string') {
     data.text = mdOut(data.text, pathFor);
   }
+  if (SHOWN.includes(element.kind)) Object.assign(data, mediaStyleOut(data as MediaStyle));
   const anchor = objectOf(element.anchor);
   return {
     kind: element.kind,
@@ -105,13 +121,18 @@ function stepOut(step: StepRow, pathFor: PathFor, styled: boolean): StepBundleIt
   if (Object.keys(config).length > 0) item.config = config;
   if (step.blocks !== null && !zones) item.blocks = blocksOut(step.blocks, pathFor) as unknown[];
   item.background = {
-    ...(styled ? (objectOf(step.backgroundStyle) as StepBackgroundBundle) : {}),
+    ...(styled ? omitFocus(objectOf(step.backgroundStyle)) : {}),
     ...(step.backgroundMediaId ? { image: pathFor(step.backgroundMediaId) } : {}),
     ...(step.backgroundGradient
       ? { gradient: step.backgroundGradient as StepBackgroundBundle['gradient'] }
       : {}),
     textTone: step.textTone,
   };
+  const shown = step.elements.find((e) => SHOWN.includes(e.kind));
+  Object.assign(
+    item,
+    focusOut(styled ? step.backgroundStyle : null, objectOf(shown?.data) as MediaStyle),
+  );
   item.textOutline = step.textOutline;
   if (step.elements.length > 0) item.elements = step.elements.map((e) => elementOut(e, pathFor));
   if (step.options.length > 0) item.options = optionsOut(step.type, step.options, pathFor);
@@ -277,6 +298,8 @@ function questionItemOf(step: StepBundleItem): Json {
     audio: audio?.audio,
     answerExplanation: explanation?.data?.text,
     background: step.background,
+    backgroundFocus: step.backgroundFocus,
+    mediaFocus: step.mediaFocus,
     textOutline: step.textOutline,
     timeLimitS: set(config.timeLimitS),
     revealDelayS: set(config.revealDelayS),
@@ -313,6 +336,8 @@ function slideItemOf(step: StepBundleItem): Json {
     kind: 'slide',
     blocks: step.blocks,
     background: step.background,
+    backgroundFocus: step.backgroundFocus,
+    mediaFocus: step.mediaFocus,
     textOutline: step.textOutline,
     image: image?.visual,
     video: video?.visual,

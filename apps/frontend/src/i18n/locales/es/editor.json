@@ -491,13 +491,6 @@
         "cover": "Llenar el marco"
       },
       "focus": "Punto de encuadre",
-      "focusValue": {
-        "center": "Centro",
-        "top": "Arriba",
-        "bottom": "Abajo",
-        "left": "Izquierda",
-        "right": "Derecha"
-      },
       "reveal": "Revelación progresiva",
       "revealHint": "Borrosa mientras se lee la pregunta, la imagen se vuelve nítida desde la apertura de las respuestas, también en los móviles.",
       "revealSeconds": "Nítida tras (s)",
@@ -508,9 +501,7 @@
       "ratioInvalid": "Una proporción se escribe An:Al, con números enteros, entre 1:4 y 4:1."
     },
     "view": {
-      "label": "Vista",
-      "timeline": "Línea de tiempo",
-      "list": "Lista"
+      "timeline": "Línea de tiempo"
     },
     "list": {
       "caption": "Elementos: {{n}} · total {{total}} s",
@@ -722,7 +713,6 @@
     "liveEditsHint": "Los cambios de forma (fondos, contraste, explicaciones, diapositivas) llegan a las salas que lo juegan en su siguiente paso; preguntas y respuestas quedan como se lanzaron."
   },
   "readOnly": {
-    "notice": "Quiz de {{owner}}: puedes consultarlo, no modificarlo.",
     "presentWithoutResults": "Presentar\nsin guardar los resultados",
     "createFrom": "Crear un quiz\na partir de esto",
     "props": {

@@ -1,5 +1,6 @@
 import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { GRID } from '@/components/list-card';
 import { cn } from '@/lib/utils';
 import { Button } from './button';
 import { ApiError, apiErrorText } from '@/api/http';
@@ -59,10 +60,7 @@ export function ListSkeleton({
     <div
       role="status"
       aria-label={t('loading')}
-      className={cn(
-        variant === 'grid' ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3' : 'flex flex-col gap-2',
-        className,
-      )}
+      className={cn(variant === 'grid' ? GRID : 'flex flex-col gap-2', className)}
     >
       {Array.from({ length: rows }, (_, i) =>
         variant === 'grid' ? (

@@ -1,7 +1,8 @@
+import { BackLink, PageHead } from '@/components/page-head';
+import { QuizName } from './quiz-name';
 import { SaveAsSelectionButton } from '../game/room-components';
 import { Link, useNavigate } from '@tanstack/react-router';
 import {
-  ArrowLeft,
   Check,
   Download,
   History,
@@ -17,7 +18,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Markdown } from '@/components/markdown';
 import { Badge } from '@/components/ui/badge';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { elementKindUi } from '@/steps/element-kind-ui';
 import { cn } from '@/lib/utils';
@@ -33,7 +34,6 @@ import { useLaunchSession } from '../game/use-launch-session';
 import type { SessionDetailDtoRoom, SessionListDtoSessionsItem } from '../api/generated/model';
 import { sessionDetailRoute, sessionPlayerRoute, sessionsRoute } from '../router';
 import { ListSkeleton, LoadFailed, PageLoading } from '@/components/ui/loading';
-import { PageTitle } from '@/components/ui/page-title';
 import { EmptyState } from '@/components/ui/empty-state';
 import { formatPercent, formatSeconds } from '@/lib/format';
 
@@ -154,17 +154,11 @@ export function SessionsPage() {
 
   return (
     <section className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-center gap-3">
-        <PageTitle>{t('list.title')}</PageTitle>
-        <Link
-          to="/quizzes/$quizId"
-          params={{ quizId }}
-          className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'ml-auto')}
-        >
-          <ArrowLeft className="size-4" />
-          {t('list.backToEditor')}
-        </Link>
-      </header>
+      <PageHead
+        back={<BackLink to="/quizzes/$quizId" params={{ quizId }} label={t('list.backToEditor')} />}
+        title={t('list.title')}
+        facts={<QuizName quizId={quizId} />}
+      />
 
       {isLoading ? <ListSkeleton rows={4} /> : null}
       {error ? <LoadFailed error={error} onRetry={() => void refetch()} /> : null}
@@ -383,35 +377,31 @@ export function SessionDetailPage() {
 
   return (
     <section className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-center gap-3">
-        <div className="min-w-0">
-          <PageTitle>{s.quizTitle || t('detail.fallbackTitle')}</PageTitle>
-          <p className="text-muted-foreground text-sm">
+      <PageHead
+        back={
+          <BackLink to="/quizzes/$quizId/history" params={{ quizId }} label={t('detail.history')} />
+        }
+        title={s.quizTitle || t('detail.fallbackTitle')}
+        state={<Badge variant={statusVariant(s.status)}>{statusLabel(t, s.status)}</Badge>}
+        main={
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={s.players.length === 0}
+            onClick={exportGlobal}
+          >
+            <Download className="size-4" />
+            {t('detail.exportCsv')}
+          </Button>
+        }
+        facts={
+          <p>
             {fmtDate(s.startedAt, i18n.language)} · {t('list.pin', { pin: s.pin })} ·{' '}
             {fmtDuration(t, s.startedAt, s.endedAt)}
           </p>
-        </div>
-        <Badge variant={statusVariant(s.status)}>{statusLabel(t, s.status)}</Badge>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="ml-auto"
-          disabled={s.players.length === 0}
-          onClick={exportGlobal}
-        >
-          <Download className="size-4" />
-          {t('detail.exportCsv')}
-        </Button>
-        <Link
-          to="/quizzes/$quizId/history"
-          params={{ quizId }}
-          className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
-        >
-          <ArrowLeft className="size-4" />
-          {t('detail.history')}
-        </Link>
-      </header>
+        }
+      />
 
       <div className="grid gap-3 sm:grid-cols-3">
         <Stat label={t('detail.statParticipants')} value={String(s.playerCount)} />
@@ -485,10 +475,13 @@ export function SessionDetailPage() {
 export function RoomCard({
   room,
   pin,
+  headed = true,
 }: {
   room: NonNullable<SessionDetailDtoRoom>;
   /** What tells its export apart: the PIN, or the gathering's date. */
   pin: string;
+  /** On a page about something else: which room it is, and saving it as a selection. */
+  headed?: boolean;
 }) {
   const { t, i18n } = useTranslation(['sessions', 'common']);
   const standings = room.standings;
@@ -521,26 +514,32 @@ export function RoomCard({
 
   return (
     <Card>
-      <CardHeader className="flex flex-row flex-wrap items-center gap-3">
-        <CardTitle className="flex items-center gap-2">
-          <Layers className="size-5" />
-          {room.name || t('detail.room.defaultName', { host: room.hostName })}
-        </CardTitle>
-        <SaveAsSelectionButton roomId={room.roomId} className="ml-auto" />
-        {standings ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={standings.length === 0}
-            onClick={exportStandings}
-          >
-            <Download className="size-4" />
-            {t('detail.room.exportCsv')}
-          </Button>
-        ) : null}
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
+      {headed || standings ? (
+        <CardHeader className="flex flex-row flex-wrap items-center gap-3">
+          {headed ? (
+            <>
+              <CardTitle className="flex items-center gap-2">
+                <Layers className="size-5" />
+                {room.name || t('detail.room.defaultName', { host: room.hostName })}
+              </CardTitle>
+              <SaveAsSelectionButton roomId={room.roomId} className="ml-auto" />
+            </>
+          ) : null}
+          {standings ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={standings.length === 0}
+              onClick={exportStandings}
+            >
+              <Download className="size-4" />
+              {t('detail.room.exportCsv')}
+            </Button>
+          ) : null}
+        </CardHeader>
+      ) : null}
+      <CardContent className={cn('flex flex-col gap-4', !headed && !standings && 'pt-6')}>
         <p className="text-muted-foreground text-sm">
           {t('detail.room.intro', { count: room.sessions.length })}
         </p>
@@ -655,10 +654,25 @@ export function SessionPlayerPage() {
 
   return (
     <section className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-center gap-3">
-        <div className="min-w-0">
-          <PageTitle>{p.nickname}</PageTitle>
-          <p className="text-muted-foreground text-sm">
+      <PageHead
+        back={
+          <BackLink
+            to="/quizzes/$quizId/history/$sessionId"
+            params={{ quizId, sessionId }}
+            label={t('player.session')}
+          />
+        }
+        title={p.nickname}
+        main={
+          hasAnswers ? (
+            <Button type="button" variant="outline" size="sm" onClick={exportPlayer}>
+              <Download className="size-4" />
+              {t('player.exportCsv')}
+            </Button>
+          ) : null
+        }
+        facts={
+          <p>
             {t('player.summary', {
               rank: p.finalRank,
               score: p.finalScore,
@@ -666,31 +680,8 @@ export function SessionPlayerPage() {
               answered: p.answeredCount,
             })}
           </p>
-        </div>
-        {hasAnswers ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="ml-auto"
-            onClick={exportPlayer}
-          >
-            <Download className="size-4" />
-            {t('player.exportCsv')}
-          </Button>
-        ) : null}
-        <Link
-          to="/quizzes/$quizId/history/$sessionId"
-          params={{ quizId, sessionId }}
-          className={cn(
-            buttonVariants({ variant: 'outline', size: 'sm' }),
-            hasAnswers ? '' : 'ml-auto',
-          )}
-        >
-          <ArrowLeft className="size-4" />
-          {t('player.session')}
-        </Link>
-      </header>
+        }
+      />
 
       {!p.fullCapture ? (
         <Card>

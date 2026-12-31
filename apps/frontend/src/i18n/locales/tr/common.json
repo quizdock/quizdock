@@ -66,5 +66,14 @@
   },
   "stale": "Yeniden okunamadı: gösterilen son okumadır.",
   "retry": "Yeniden dene",
-  "labelValue": "{{label}}: {{value}}"
+  "labelValue": "{{label}}: {{value}}",
+  "view": "Görünüm",
+  "list": "Liste",
+  "place": {
+    "center": "Orta",
+    "top": "Üst",
+    "bottom": "Alt",
+    "left": "Sol",
+    "right": "Sağ"
+  }
 }

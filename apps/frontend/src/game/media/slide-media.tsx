@@ -93,11 +93,14 @@ export function showsVideo(video: SlideVideo, play: SlidePlayback): boolean {
 /** The slide's video, behind its content (cover): looped or played once, with its sound or muted. */
 export function SlideVideoLayer({
   video,
+  focus,
   placed,
 }: {
   video: SlideVideo;
+  /** Where it is cropped when it fills its frame. */
+  focus?: string;
   /** Placed against the blocks rather than behind them: its box, frame and fill. */
-  placed?: { boxClassName: string; frame?: CSSProperties; focus?: string; cover: boolean };
+  placed?: { boxClassName: string; frame?: CSSProperties; cover: boolean };
 }) {
   const play = useContext(SlidePlaybackContext);
   const withSound = playsSoundHere(video.sound, play);
@@ -109,7 +112,7 @@ export function SlideVideoLayer({
       gainDb={video.gainDb}
       boxClassName={placed?.boxClassName ?? 'absolute inset-0 h-full w-full max-w-none aspect-auto'}
       frame={placed?.frame}
-      focus={placed?.focus}
+      focus={focus}
       resumeKey={play.resumeKey}
       anchor={video.sound ? play.anchor : null}
       silent={!withSound || !!play.muted}

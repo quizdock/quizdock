@@ -113,6 +113,10 @@
     "thRoom": "Lobby",
     "thQuizzes": "Quizzes",
     "alone": "A quiz alone",
-    "back": "Sessions"
+    "back": "Sessions",
+    "search": "Search a quiz or a lobby",
+    "count_one": "{{count}} session",
+    "count_other": "{{count}} sessions",
+    "noMatch": "No session matches."
   }
 }

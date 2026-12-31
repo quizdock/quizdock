@@ -125,6 +125,20 @@
                         "colors"
                       ]
                     },
+                    "focus": {
+                      "type": "string",
+                      "enum": [
+                        "top left",
+                        "top",
+                        "top right",
+                        "left",
+                        "center",
+                        "right",
+                        "bottom left",
+                        "bottom",
+                        "bottom right"
+                      ]
+                    },
                     "size": {
                       "type": "integer",
                       "minimum": 5,

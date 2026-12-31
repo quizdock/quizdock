@@ -93,6 +93,7 @@ describe('the store with the community store, and the community preview', () => 
   });
   afterEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     configureCommunityStore(false);
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
@@ -119,6 +120,11 @@ describe('the store with the community store, and the community preview', () => 
     fireEvent.click(screen.getByRole('link', { name: /Ports/ }));
     expect((await screen.findAllByText('Port?')).length).toBeGreaterThan(0);
     expect(screen.getByText(/Licence CC0-1\.0/)).toBeInTheDocument();
+    // A page of the Quizzes space, as the store it is opened from.
+    expect(screen.getAllByRole('link', { name: 'Quizzes' })[0]).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     // Where its files are read, said as it is; its file, by a button of its own.
     expect(
       screen.getByRole('link', {
@@ -126,10 +132,11 @@ describe('the store with the community store, and the community preview', () => 
       }),
     ).toHaveAttribute('href', entry.page);
     expect(screen.getByRole('link', { name: 'Download' })).toHaveAttribute('href', entry.download);
-    expect(screen.getByRole('link', { name: 'Report a problem' })).toHaveAttribute(
-      'href',
-      entry.reportUrl,
-    );
+    const opened = vi.spyOn(window, 'open').mockReturnValue(null);
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Report a problem' }));
+    expect(opened.mock.calls[0][0]).toBe(entry.reportUrl);
+    opened.mockRestore();
     expect(screen.getByRole('button', { name: 'Projection' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Phone/ })).toBeInTheDocument();
   });
@@ -251,8 +258,8 @@ describe('the store with the community store, and the community preview', () => 
     renderApp('/templates');
     expect(await screen.findByText('Discover China')).toBeInTheDocument();
     expect(screen.getByText('Ports du monde')).toBeInTheDocument();
-    // The project's own collection is official; another's is named by its forge and account.
-    expect(screen.getByText('Official', { selector: 'span' })).toBeInTheDocument();
+    // Named by its forge and account, the project's own collection as another's.
+    expect(screen.getByText('github.com/quizdock')).toBeInTheDocument();
     expect(screen.getByText('author.example')).toBeInTheDocument();
     expect(screen.getAllByText(shown('store:origin.here')).length).toBeGreaterThan(0);
     // One word for all, wherever they come from.
@@ -261,10 +268,9 @@ describe('the store with the community store, and the community preview', () => 
     expect([...origins.options].map((o) => o.textContent)).toEqual([
       'All origins',
       'Local · 1',
-      'Official · 1',
-      'Community · 1',
+      'Community · 2',
     ]);
-    fireEvent.change(origins, { target: { value: 'official' } });
+    fireEvent.change(origins, { target: { value: 'community' } });
     expect(screen.getByText('Discover China')).toBeInTheDocument();
     expect(screen.queryByText('Ports du monde')).not.toBeInTheDocument();
     fireEvent.change(origins, { target: { value: 'here' } });

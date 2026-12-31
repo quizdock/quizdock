@@ -61,6 +61,5 @@
   "noLaunch": "Noch kein Start gespeichert: Jedes Mal, wenn Sie sie präsentieren und die Ergebnisse behalten, erscheint er hier.",
   "participants_one": "{{count}} Teilnehmende",
   "participants_other": "{{count}} Teilnehmende",
-  "successRate": "{{rate}} richtig",
-  "readOnlyNotice": "Auswahl von {{owner}}: Sie können sie präsentieren oder daraus eine eigene erstellen, aber nicht ändern."
+  "successRate": "{{rate}} richtig"
 }

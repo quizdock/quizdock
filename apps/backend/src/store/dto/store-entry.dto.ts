@@ -38,8 +38,8 @@ export const storeEntrySchema = z.object({
   /** ULID of the template: names the entry and its folder, stable across a re-share. */
   id: z.string(),
   /**
-   * The quiz's id in the community store (`github.com/quizdock/discover-japan`), for one shipped with
-   * the application: the same quiz as the one published there. Null for a host's.
+   * The quiz's address in the community store (`github.com/quizdock/quizdock-store-samples/discover-japan`),
+   * for one shipped with the application: the same quiz as the one published there. Null for a host's.
    */
   canonicalId: z.string().nullable(),
   title: z.string(),
@@ -70,7 +70,7 @@ export const storeEntrySchema = z.object({
 export class StoreEntryDto extends createZodDto(storeEntrySchema) {}
 
 const installedQuizSchema = z.object({
-  /** The store's quiz: its id in the community store, shipped or not, or `local:<id>`. */
+  /** The store's quiz: its address in the community store, shipped or not, or `local:<id>`. */
   source: z.string(),
   /** The caller's quiz: the last copy they installed of it, or the one they published. */
   quizId: z.string(),

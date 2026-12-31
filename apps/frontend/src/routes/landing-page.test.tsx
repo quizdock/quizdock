@@ -117,6 +117,25 @@ describe('LandingPage — the open lobbies (LOBBY_LISTING)', () => {
     expect(screen.getByRole('link', { name: /Friday/ })).toHaveTextContent('Under way');
   });
 
+  it('a long list has a search; a short one does not', async () => {
+    const lobbies = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({
+        ...lobby,
+        pin: String(482900 + i),
+        hostName: `Host ${i}`,
+      }));
+    mockApi([{ path: '/games/listed', body: { listing: true, lobbies: lobbies(6) } }]);
+    const { unmount } = renderApp('/');
+    expect(await screen.findByRole('link', { name: /Host 5/ })).toBeInTheDocument();
+    expect(screen.queryByRole('searchbox')).toBeNull();
+    unmount();
+    mockApi([{ path: '/games/listed', body: { listing: true, lobbies: lobbies(7) } }]);
+    renderApp('/');
+    fireEvent.change(await screen.findByRole('searchbox'), { target: { value: 'host 6' } });
+    expect(screen.getByRole('link', { name: /Host 6/ })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Host 5/ })).toBeNull();
+  });
+
   it('reads the list again as soon as the server says it changed', async () => {
     mockApi([{ path: '/games/listed', body: { listing: true, lobbies: [lobby] } }]);
     renderApp('/');

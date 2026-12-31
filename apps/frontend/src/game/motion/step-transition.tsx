@@ -42,7 +42,7 @@ export function BackdropFade({ stepKey, backdrop }: { stepKey: string; backdrop:
                 ...backgroundFill(picture),
                 backgroundImage: `url("${picture.url}")`,
                 backgroundSize: 'cover',
-                backgroundPosition: 'center',
+                backgroundPosition: picture.style?.focus ?? 'center',
               }
             : backgroundFill(b.background)
           : undefined

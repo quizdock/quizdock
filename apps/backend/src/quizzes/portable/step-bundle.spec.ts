@@ -69,6 +69,7 @@ const ITEMS = {
       audio: 'media/tune.mp3',
       waveformSize: 'L',
       background: { image: 'media/sky.webp', mode: 'cover', blur: 4, textTone: 'dark' },
+      backgroundFocus: 'top left',
     },
     {
       kind: 'question',
@@ -76,7 +77,8 @@ const ITEMS = {
       prompt: 'Capital of France? ![x](media/inline.webp)',
       media: 'media/paris.webp',
       mediaPosition: 'left',
-      mediaStyle: { ratio: '16:9', fit: 'cover', revealS: 10 },
+      mediaStyle: { ratio: '16:9', fit: 'cover', focus: 'bottom', revealS: 10 },
+      mediaFocus: 'bottom right',
       answerExplanation: 'On the Seine. ![x](media/inline.webp)',
       hint: {
         text: 'A tower',
@@ -234,9 +236,14 @@ describe('the bundle written as steps (version 11)', () => {
         multiSelect: false,
       },
       background: { textTone: 'dark' },
+      mediaFocus: 'bottom right',
       textOutline: false,
       elements: [
-        { kind: 'image', data: { ratio: '16:9', fit: 'cover' }, visual: 'media/paris.webp' },
+        {
+          kind: 'image',
+          data: { ratio: '16:9', fit: 'cover', focus: 'bottom' },
+          visual: 'media/paris.webp',
+        },
         { kind: 'reveal', data: { revealS: 10 } },
         {
           kind: 'hint',

@@ -1,8 +1,11 @@
 import { Link } from '@tanstack/react-router';
-import { Radio, Users } from 'lucide-react';
-import { useEffect } from 'react';
+import { Radio, SearchX, Users } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HomeSection } from './home-section';
+import { EmptyState } from '@/components/ui/empty-state';
+import { SearchField } from '@/components/ui/search-field';
+import { fold } from '@/lib/text';
 import { cn } from '@/lib/utils';
 import { useGameControllerListed } from '../api/generated/games/games';
 import { type GameSocket, ensureGameSocket } from '../game/game-client';
@@ -14,13 +17,17 @@ import { roomLabel } from '../game/room-components';
  */
 const REFRESH_MS = 30_000;
 
+/** From this many lobbies, a search: fewer are read at a glance. */
+const SEARCH_FROM = 7;
+
 /**
  * The open lobbies, under the PIN field of the home page (`LOBBY_LISTING`): each
  * one leads to `/join/$pin`, as typing its PIN would. Nothing at all while the
  * instance lists none, or no lobby is open.
  */
 export function ListedLobbies() {
-  const { t } = useTranslation(['auth', 'live']);
+  const { t } = useTranslation(['auth', 'live', 'dashboard']);
+  const [search, setSearch] = useState('');
   const { data, refetch } = useGameControllerListed({
     query: { refetchInterval: REFRESH_MS, retry: false },
   });
@@ -54,6 +61,16 @@ export function ListedLobbies() {
   }, [listing, refetch]);
 
   if (lobbies.length === 0) return null;
+  const shown = lobbies.filter((lobby) =>
+    fold(
+      [
+        roomLabel(t, lobby.roomName, lobby.hostName),
+        lobby.quizTitle,
+        lobby.hostName,
+        lobby.pin,
+      ].join(' '),
+    ).includes(fold(search)),
+  );
   return (
     // Told apart from the quizzes to play alone below (SPECIFICATIONS-SOLO): a host leads these.
     <HomeSection
@@ -63,8 +80,14 @@ export function ListedLobbies() {
       title={t('landing.lobbies.title')}
       intro={t('landing.lobbies.intro')}
     >
+      {lobbies.length >= SEARCH_FROM || search ? (
+        <SearchField label={t('dashboard:searchSessions')} value={search} onChange={setSearch} />
+      ) : null}
+      {shown.length === 0 ? (
+        <EmptyState icon={SearchX}>{t('dashboard:noSessionMatch')}</EmptyState>
+      ) : null}
       <ul className="grid gap-3 sm:grid-cols-2">
-        {lobbies.map((lobby) => (
+        {shown.map((lobby) => (
           <li key={lobby.pin}>
             <Link
               to="/join/$pin"

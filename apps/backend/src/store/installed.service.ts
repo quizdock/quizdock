@@ -34,9 +34,11 @@ export class InstalledService {
       orderBy: { createdAt: 'asc' },
     });
     const bySource = new Map<string, InstalledQuiz>();
-    for (const { id, storeSource: source, storeVersion: version, storeRevision } of quizzes)
-      if (source)
-        bySource.set(source, { source, quizId: id, own: false, version, revision: storeRevision });
+    for (const { id, storeSource, storeVersion: version, storeRevision } of quizzes) {
+      if (!storeSource) continue;
+      const source = await this.community.addressOf(storeSource, 'quiz');
+      bySource.set(source, { source, quizId: id, own: false, version, revision: storeRevision });
+    }
     for (const { id, publicationId } of quizzes) {
       const source = `local:${publicationId}`;
       if (publicationId)
@@ -83,18 +85,19 @@ export class InstalledService {
   }
 
   /**
-   * Where a quiz is taken from now: a host's in the local store; any other by its id, from the
+   * Where a quiz is taken from now: a host's in the local store; any other by its address, from the
    * community store or from those shipped with the application, the newer one when both have it
    * and say it (as `catalogueOf` shows it), else the published one. The version
    * held is a shipped quiz's number or a published one's sha256, with its number when known. The shipped one takes its place only when
    * known to be newer: a store that does not answer now is no reason to go back.
    */
   private async sourceOf({
-    storeSource: source,
+    storeSource,
     storeVersion: installed,
     storeRevision,
   }: Pick<Quiz, 'storeSource' | 'storeVersion' | 'storeRevision'>) {
-    if (!source) return null;
+    if (!storeSource) return null;
+    const source = await this.community.addressOf(storeSource, 'quiz', true);
     const here = (id: string) => (ownerId: string) => this.store.take(ownerId, id, true);
     if (source.startsWith('local:')) return here(source.slice('local:'.length));
     const [online, shipped] = await Promise.all([

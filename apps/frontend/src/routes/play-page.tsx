@@ -1,5 +1,6 @@
+import { SOLO_ICON } from '@/lib/solo-icon';
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, Play, UserRound } from 'lucide-react';
+import { ArrowLeft, Play } from 'lucide-react';
 import { type FormEvent, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ShowcaseBackdrop } from '@/components/showcase-backdrop';
@@ -71,7 +72,7 @@ export function PlayPage({
             <form className="flex flex-col gap-4" onSubmit={onPlay}>
               <div className="flex flex-col items-center gap-2 text-center">
                 <span className="text-muted-foreground flex items-center gap-1.5 text-sm">
-                  <UserRound className="text-primary size-4" aria-hidden />
+                  <SOLO_ICON className="text-primary size-4" aria-hidden />
                   {t('landing.play.kicker')}
                 </span>
                 {children}

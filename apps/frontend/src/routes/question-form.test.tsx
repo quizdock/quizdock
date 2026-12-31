@@ -577,6 +577,7 @@ describe('QuestionForm — the timeline', () => {
     );
     mockApi([{ method: 'GET', path: '/me/preferences', body: {} }]);
     renderForm();
+    fireEvent.click(screen.getByRole('button', { name: 'View – Timeline' }));
     fireEvent.click(screen.getByRole('button', { name: 'List' }));
     const table = within(screen.getByRole('table'));
     expect(table.getByText(/Sound, 42 s · stretches the question by 19 s/)).toBeInTheDocument();
@@ -590,6 +591,7 @@ describe('QuestionForm — the timeline', () => {
       { method: 'PATCH', path: '/me/preferences', body: { stepView: 'list' } },
     ]);
     renderForm();
+    fireEvent.click(screen.getByRole('button', { name: 'View – Timeline' }));
     fireEvent.click(screen.getByRole('button', { name: 'List' }));
     const table = within(screen.getByRole('table'));
     expect(table.getByText('Elements: 1 · total 43 s')).toBeInTheDocument();

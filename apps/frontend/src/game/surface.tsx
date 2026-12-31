@@ -155,6 +155,7 @@ function Picture({
           style={{
             opacity,
             filter,
+            objectPosition: mode === 'cover' ? style?.focus : undefined,
             ...(mode === 'watermark'
               ? { width: `${style?.size ?? 40}cqmin`, height: `${style?.size ?? 40}cqmin` }
               : {}),

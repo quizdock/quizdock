@@ -27,17 +27,18 @@ const SHIPPED = 'system:samples';
 
 /**
  * Where a quiz of the store comes from: shipped with the application, published by a host
- * here, by the QuizDock project, or by anyone else in the community store.
+ * here, or in the community store, the QuizDock project's collections as anyone's.
  */
-export const ORIGINS = ['builtin', 'here', 'official', 'community'] as const;
+export const ORIGINS = ['builtin', 'here', 'community'] as const;
 export type Origin = (typeof ORIGINS)[number];
 
 export const localOrigin = (entry: Pick<StoreEntryDto, 'author'>): Origin =>
   entry.author.subject === SHIPPED ? 'builtin' : 'here';
 
-export const communityOrigin = (
+/** Whether it is in the QuizDock project's own account: its word on the project's quizzes. Never shown. */
+export const isProjects = (
   entry: Pick<CommunityCatalogueDtoEntriesItem, 'source' | 'author'>,
-): Origin => (originOf(entry).label === OFFICIAL_AUTHOR ? 'official' : 'community');
+): boolean => originOf(entry).label === OFFICIAL_AUTHOR;
 
 /**
  * A download the server makes, shown while it runs: the server says nothing of

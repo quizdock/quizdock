@@ -487,13 +487,6 @@
         "cover": "枠を埋める"
       },
       "focus": "トリミング位置",
-      "focusValue": {
-        "center": "中央",
-        "top": "上",
-        "bottom": "下",
-        "left": "左",
-        "right": "右"
-      },
       "reveal": "段階的に表示",
       "revealHint": "問題を読む間はぼやけ、回答開始から画像が鮮明になります（スマートフォンでも）。",
       "revealSeconds": "鮮明になるまで（秒）",
@@ -504,9 +497,7 @@
       "ratioInvalid": "縦横比は「幅:高さ」の整数で、1:4〜4:1の範囲で入力してください。"
     },
     "view": {
-      "label": "表示",
-      "timeline": "タイムライン",
-      "list": "リスト"
+      "timeline": "タイムライン"
     },
     "list": {
       "caption": "要素：{{n}}・合計 {{total}} 秒",
@@ -714,7 +705,6 @@
     "liveEditsHint": "レイアウトや表示の変更（背景、コントラスト、解説、スライド）は、実施中のルームの次のステップから反映されます。問題と選択肢は開始時のままです。"
   },
   "readOnly": {
-    "notice": "{{owner}}のクイズです。閲覧はできますが、変更はできません。",
     "presentWithoutResults": "結果を残さずに\n出題",
     "createFrom": "これを元に\nクイズを作成",
     "props": {

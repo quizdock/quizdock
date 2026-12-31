@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MEDIA_FOCI } from './media-focus';
 
 /**
  * The media of a question: two independent slots.
@@ -160,9 +161,6 @@ export const MEDIA_POSITION_DEFAULT: MediaPosition = 'bottom';
 /** How a picture or a video fills its frame: whole in it, or filling it, cropped. */
 export const MEDIA_FITS = ['contain', 'cover'] as const;
 export type MediaFit = (typeof MEDIA_FITS)[number];
-/** Where a filling picture is cropped around. */
-export const MEDIA_FOCI = ['center', 'top', 'bottom', 'left', 'right'] as const;
-export type MediaFocus = (typeof MEDIA_FOCI)[number];
 /** The ratio presets the builder offers; any `W:H` between 1:4 and 4:1 is fine. */
 export const MEDIA_RATIO_PRESETS = ['16:9', '4:3', '1:1', '3:4'] as const;
 

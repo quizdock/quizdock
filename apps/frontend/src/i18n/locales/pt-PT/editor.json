@@ -489,13 +489,6 @@
         "cover": "Preencher a moldura"
       },
       "focus": "Ponto de recorte",
-      "focusValue": {
-        "center": "Centro",
-        "top": "Topo",
-        "bottom": "Base",
-        "left": "Esquerda",
-        "right": "Direita"
-      },
       "reveal": "Revelação progressiva",
       "revealHint": "Desfocada enquanto a pergunta é lida, a imagem fica nítida a partir da abertura das respostas — também nos telemóveis.",
       "revealSeconds": "Nítida após (s)",
@@ -506,9 +499,7 @@
       "ratioInvalid": "Uma proporção escreve-se L:A, números inteiros, entre 1:4 e 4:1."
     },
     "view": {
-      "label": "Vista",
-      "timeline": "Cronologia",
-      "list": "Lista"
+      "timeline": "Cronologia"
     },
     "list": {
       "caption": "Elementos: {{n}} · total {{total}} s",
@@ -720,7 +711,6 @@
     "liveEditsHint": "As edições de aspeto e apresentação (fundos, contraste, explicações, slides) chegam aos lobbies que o estão a jogar no passo seguinte; perguntas e respostas mantêm-se como foram lançadas."
   },
   "readOnly": {
-    "notice": "Quiz de {{owner}}: podes lê-lo, mas não alterá-lo.",
     "presentWithoutResults": "Apresentar\nsem guardar resultados",
     "createFrom": "Criar um quiz\na partir disto",
     "props": {

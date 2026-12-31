@@ -487,13 +487,6 @@
         "cover": "Rahmen füllen"
       },
       "focus": "Bildausschnitt",
-      "focusValue": {
-        "center": "Mitte",
-        "top": "Oben",
-        "bottom": "Unten",
-        "left": "Links",
-        "right": "Rechts"
-      },
       "reveal": "Schrittweise Enthüllung",
       "revealHint": "Unscharf, während die Frage gelesen wird, wird das Bild ab dem Öffnen der Antworten scharf – auch auf den Handys.",
       "revealSeconds": "Scharf nach (s)",
@@ -504,9 +497,7 @@
       "ratioInvalid": "Ein Seitenverhältnis lautet B:H, ganze Zahlen, zwischen 1:4 und 4:1."
     },
     "view": {
-      "label": "Ansicht",
-      "timeline": "Zeitleiste",
-      "list": "Liste"
+      "timeline": "Zeitleiste"
     },
     "list": {
       "caption": "Elemente: {{n}} · insgesamt {{total}} s",
@@ -714,7 +705,6 @@
     "liveEditsHint": "Änderungen an Layout und Darstellung (Hintergründe, Kontrast, Erklärungen, Folien) erreichen die Räume, die es spielen, beim nächsten Schritt; Fragen und Antworten bleiben wie beim Start."
   },
   "readOnly": {
-    "notice": "Quiz von {{owner}}: Sie können es lesen, aber nicht ändern.",
     "presentWithoutResults": "Präsentieren,\nohne Ergebnisse zu behalten",
     "createFrom": "Quiz\ndaraus erstellen",
     "props": {

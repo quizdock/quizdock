@@ -1,14 +1,13 @@
+import { BackLink, PageHead } from '@/components/page-head';
+import { MoreMenu } from '@/components/more-menu';
 import { useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate } from '@tanstack/react-router';
-import { ArrowLeft, EllipsisVertical, Trash2 } from 'lucide-react';
+import { useNavigate } from '@tanstack/react-router';
+import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { LoadFailed, PageLoading } from '@/components/ui/loading';
 import { Notice } from '@/components/ui/notice';
-import { PageTitle } from '@/components/ui/page-title';
-import { Popover } from '@/components/ui/popover';
 import { MediaUrlContext, mediaUrl } from '@/lib/media-url';
 import type { StorePreviewDto } from '../api/generated/model';
 import { useMeControllerMe } from '../api/generated/me/me';
@@ -26,7 +25,7 @@ import { LanguageLabel } from '@/components/language-label';
 import { templateRoute } from '../router';
 import { QuizStepsPreview } from './quiz-steps-preview';
 import { sourceOfLocal } from './store-catalogue';
-import { StoreInstall, useAfterInstall, useUpdateInstalled } from './store-install';
+import { useStoreInstall, useAfterInstall, useUpdateInstalled } from './store-install';
 
 /**
  * A shared template, before taking a copy (#39): the quiz preview itself (UI
@@ -119,80 +118,62 @@ function TemplateHeader({ template }: { template: StorePreviewDto }) {
     }
   };
 
+  const install = useStoreInstall({
+    source: sourceOfLocal(template),
+    held: { revision: template.revision },
+    busy: take.isPending || updating,
+    onInstall: (another) => void onInstall(another),
+    onUpdate: ({ quizId }) => void onUpdate(quizId),
+  });
+
   return (
-    <header className="flex flex-col gap-3">
-      {update.dialog}
-      <Link to="/templates" className="text-muted-foreground flex w-fit items-center gap-1 text-sm">
-        <ArrowLeft className="size-4" />
-        {t('backToCatalogue')}
-      </Link>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <PageTitle>{template.title}</PageTitle>
-        <div className="flex items-start gap-2">
-          {isHost ? (
-            <StoreInstall
-              source={sourceOfLocal(template)}
-              held={{ revision: template.revision }}
-              busy={take.isPending || updating}
-              onInstall={(another) => void onInstall(another)}
-              onUpdate={({ quizId }) => void onUpdate(quizId)}
-            />
+    <PageHead
+      back={<BackLink to="/templates" label={t('backToCatalogue')} />}
+      title={template.title}
+      icons={isHost ? install.icons : null}
+      main={isHost ? install.main : null}
+      menu={
+        <MoreMenu
+          label={t('more')}
+          entries={[
+            canWithdraw && {
+              label: t('withdraw'),
+              icon: Trash2,
+              destructive: true,
+              onClick: () => setConfirming(true),
+            },
+          ]}
+        />
+      }
+      facts={
+        <div className="flex flex-col gap-1">
+          {template.description ? (
+            <p className="text-foreground max-w-prose">{template.description}</p>
           ) : null}
-          {canWithdraw ? (
-            <Popover
-              align="end"
-              trigger={({ open, toggle }) => (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={t('more')}
-                  aria-expanded={open}
-                  onClick={toggle}
-                >
-                  <EllipsisVertical className="size-4" />
-                </Button>
-              )}
-            >
-              {(close) => (
-                <Button
-                  type="button"
-                  variant="destructive-outline"
-                  size="sm"
-                  onClick={() => {
-                    close();
-                    setConfirming(true);
-                  }}
-                >
-                  <Trash2 className="size-4" />
-                  {t('withdraw')}
-                </Button>
-              )}
-            </Popover>
-          ) : null}
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <StoreTermsLine quiz={template} className="text-foreground" />
+            <span className="empty:hidden">
+              <LanguageLabel language={template.language} />
+            </span>
+            <span>{t('questionCount', { count: template.questionCount })}</span>
+            {template.slideCount > 0 ? (
+              <span>{t('slideCount', { count: template.slideCount })}</span>
+            ) : null}
+            <span>
+              {t('sharedBy', {
+                name: template.author.name,
+                date: new Date(template.sharedAt).toLocaleDateString(i18n.language),
+              })}
+            </span>
+            {template.license ? <span>{t('licence', { name: template.license })}</span> : null}
+            {template.tags.length > 0 ? <span>{tagWords(template.tags)}</span> : null}
+          </p>
+          {/* Creating a quiz is a host's action: the others read, and are told why. */}
+          {isHost ? install.note : <p>{t('takeNeedsHost')}</p>}
         </div>
-      </div>
-      {template.description ? <p className="max-w-prose">{template.description}</p> : null}
-      <p className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-        <StoreTermsLine quiz={template} className="text-foreground" />
-        <span className="empty:hidden">
-          <LanguageLabel language={template.language} />
-        </span>
-        <span>{t('questionCount', { count: template.questionCount })}</span>
-        {template.slideCount > 0 ? (
-          <span>{t('slideCount', { count: template.slideCount })}</span>
-        ) : null}
-        <span>
-          {t('sharedBy', {
-            name: template.author.name,
-            date: new Date(template.sharedAt).toLocaleDateString(i18n.language),
-          })}
-        </span>
-        {template.license ? <span>{t('licence', { name: template.license })}</span> : null}
-        {template.tags.length > 0 ? <span>{tagWords(template.tags)}</span> : null}
-      </p>
-      {/* Creating a quiz is a host's action: the others read, and are told why. */}
-      {isHost ? null : <p className="text-muted-foreground text-sm">{t('takeNeedsHost')}</p>}
+      }
+    >
+      {update.dialog}
       {template.invalid ? (
         <Notice tone="warning">
           {t('unreadable', {
@@ -217,6 +198,6 @@ function TemplateHeader({ template }: { template: StorePreviewDto }) {
         onCancel={() => setConfirming(false)}
         onConfirm={() => void onWithdraw()}
       />
-    </header>
+    </PageHead>
   );
 }

@@ -1,14 +1,13 @@
-import { Link } from '@tanstack/react-router';
-import { ArrowLeft, MessageSquareText, SearchX, Star } from 'lucide-react';
+import { BackLink, PageHead } from '@/components/page-head';
+import { QuizName } from './quiz-name';
+import { MessageSquareText, SearchX, Star } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { QuizFeedbackSummaryDto } from '../api/generated/model';
 import { useQuizzesControllerFeedback } from '../api/generated/quizzes/quizzes';
 import { feedbackRoute } from '../router';
 import { ListSkeleton } from '@/components/ui/loading';
-import { PageTitle } from '@/components/ui/page-title';
 import { Pagination } from '@/components/ui/pagination';
 import { EmptyState } from '@/components/ui/empty-state';
 import { formatDate } from '@/lib/format';
@@ -118,17 +117,13 @@ export function FeedbackPage() {
 
   return (
     <section className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-center gap-3">
-        <PageTitle>{t('feedback.title')}</PageTitle>
-        <Link
-          to="/quizzes/$quizId"
-          params={{ quizId }}
-          className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'ml-auto')}
-        >
-          <ArrowLeft className="size-4" />
-          {t('feedback.backToEditor')}
-        </Link>
-      </header>
+      <PageHead
+        back={
+          <BackLink to="/quizzes/$quizId" params={{ quizId }} label={t('feedback.backToEditor')} />
+        }
+        title={t('feedback.title')}
+        facts={<QuizName quizId={quizId} />}
+      />
 
       {isLoading ? <ListSkeleton rows={3} /> : null}
       {error ? <p className="text-destructive">{t('feedback.loadError')}</p> : null}

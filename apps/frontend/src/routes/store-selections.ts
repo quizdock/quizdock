@@ -2,7 +2,7 @@ import type {
   CommunityCatalogueDtoSelectionsItem,
   LocalSelectionDto,
 } from '../api/generated/model';
-import { communityOrigin, type Origin } from './community-origin';
+import { isProjects, type Origin } from './community-origin';
 import type { CatalogueItem } from './store-catalogue';
 
 /**
@@ -43,10 +43,9 @@ export function selectionsOf(
     });
   for (const entry of local) add(entry, 'here');
   for (const entry of selections) {
-    const origin = communityOrigin(entry);
-    if (found.has(entry.id) && origin !== 'official') continue;
-    if (found.get(entry.id)?.origins[0] === 'official') continue;
-    add(entry, origin);
+    const before = found.get(entry.id);
+    if (before && (!isProjects(entry) || isProjects(before.entry))) continue;
+    add(entry, 'community');
   }
   return [...found.values()];
 }

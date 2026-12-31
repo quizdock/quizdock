@@ -1,3 +1,4 @@
+import { SoloButton } from '@/components/solo-button';
 import { nativeName } from '../i18n/languages';
 import { UNSPECIFIED_LANGUAGE, isInLanguage } from '@quiz-dock/contracts';
 import { LanguageLabel } from '@/components/language-label';
@@ -7,11 +8,8 @@ import {
   Archive,
   ArchiveRestore,
   CopyPlus,
-  EllipsisVertical,
   ExternalLink,
   History,
-  LayoutGrid,
-  List as ListIcon,
   ChartColumn,
   ChevronDown,
   ListChecks,
@@ -19,13 +17,11 @@ import {
   Pencil,
   Play,
   Plus,
-  Search,
   SearchX,
   Sparkles,
   Share2,
   Trash2,
   Upload,
-  UserRound,
 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { isString, isStrings, useSessionState } from '@/lib/use-session-state';
@@ -33,18 +29,20 @@ import { useTranslation } from 'react-i18next';
 import { QuizPicture } from '@/components/quiz-picture';
 import { QuizStatusBadge } from '@/components/quiz-status-badge';
 import { cn } from '@/lib/utils';
-import { IconAction, iconAction, ListActions, MAIN_ACTION_LINE } from '@/components/list-actions';
+import { ActionButton, ActionLink, ListActions, MAIN_ACTION_LINE } from '@/components/list-actions';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ArchiveQuizDialog } from '@/components/archive-quiz-dialog';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { MenuItem, MenuSeparator } from '@/components/ui/menu-item';
+import { MenuItem } from '@/components/ui/menu-item';
 import { Popover } from '@/components/ui/popover';
 import { QuizzesHeader } from '@/components/quizzes-header';
 import { Combobox } from '@/components/ui/combobox';
 import { MultiSelect } from '@/components/ui/multi-select';
-import { Input } from '@/components/ui/input';
+import { MoreMenu } from '@/components/more-menu';
+import { ListBar } from '@/components/list-bar';
+import { cardLink, ListCard, ListItems } from '@/components/list-card';
+import { usePages } from '@/lib/use-pages';
 import { Pagination } from '@/components/ui/pagination';
-import { Segmented } from '@/components/ui/segmented';
 import { FilterField } from '@/components/ui/filter-field';
 import { Select } from '@/components/ui/select';
 import { TagFilter, tagsOf } from '@/components/tag-filter';
@@ -72,9 +70,6 @@ import { mediaUrl } from '@/lib/media-url';
 import { EmptyState } from '@/components/ui/empty-state';
 import { WhatsNewCard } from '@/components/whats-new-card';
 
-/** Rows per page: enough to scan, short enough to stay on one screen. */
-const PAGE_SIZE = 20;
-
 export function DashboardPage() {
   const { t, i18n } = useTranslation(['dashboard', 'common', 'editor']);
   const queryClient = useQueryClient();
@@ -101,18 +96,14 @@ export function DashboardPage() {
   // The filters last as long as the tab: back from a quiz, the list is as it was left.
   const [search, setSearch] = useSessionState(`${FILTERS}.search`, '', isString);
   // The statuses ticked (none = every status): the archived ones out of the way by default.
-  const [statuses, setStatuses] = useSessionState(
-    `${FILTERS}.statuses`,
-    ['draft', 'ready'],
-    isStrings,
-  );
+  const [statuses, setStatuses] = useSessionState(`${FILTERS}.statuses`, STATUSES, isStrings);
   const [sort, setSort] = useSessionState(`${FILTERS}.sort`, 'recent', isSort);
   const [language, setLanguage] = useSessionState(`${FILTERS}.language`, '', isString);
   // Whose quizzes: '' all, ME the caller's, else an owner's name (a shared quiz, a manager's view).
   // The caller's own by default; a manager who hosts nothing has none, and starts on everyone's.
-  const [owner, setOwner] = useSessionState(`${FILTERS}.owner`, managerOnly ? '' : ME, isString);
+  const firstOwner = managerOnly ? '' : ME;
+  const [owner, setOwner] = useSessionState(`${FILTERS}.owner`, firstOwner, isString);
   const [tags, setTags] = useSessionState<string[]>(`${FILTERS}.tags`, [], isStrings);
-  const [page, setPage] = useState(1);
   const [view, setView] = useStoredView('quizdock.quizzes.view');
   const languages = useMemo(
     () =>
@@ -158,18 +149,28 @@ export function DashboardPage() {
     if (sort === 'title') sorted.sort((a, b) => a.title.localeCompare(b.title));
     else if (sort === 'questions') sorted.sort((a, b) => b.questionCount - a.questionCount);
     else sorted.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-    return sorted;
+    // What is still to be written stays on top, whatever the order.
+    const isDraft = (q: QuizDto) => Number(q.status === 'draft');
+    return sorted.sort((a, b) => isDraft(b) - isDraft(a));
   }, [quizzes, search, statuses, language, owner, tags, sort]);
 
-  const pageCount = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
-  // Filtering can leave the current page behind the end of the list.
-  const current = Math.min(page, pageCount);
-  const visible = shown.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
-  const date = (iso: string) => new Date(iso).toLocaleDateString(i18n.language);
-  const narrow = (next: () => void) => {
-    next();
-    setPage(1);
+  const { visible, page, pages, setPage } = usePages(
+    shown,
+    JSON.stringify([search, statuses, language, owner, tags, sort]),
+  );
+
+  // In use: it hides something it did not at first.
+  const statusOn = statuses.length > 0 && [...statuses].sort().join() !== STATUSES.join();
+  const ownerOn = owner !== '' && owner !== firstOwner;
+  const inUse = [statusOn, ownerOn, language, tags.length > 0].filter(Boolean).length;
+  const showAll = () => {
+    setSearch('');
+    setStatuses([]);
+    setLanguage('');
+    setOwner('');
+    setTags([]);
   };
+  const date = (iso: string) => new Date(iso).toLocaleDateString(i18n.language);
 
   // Le backend refuse (403) quand l'identité n'a pas le rôle hôte : en mode local,
   // le siège d'hôte est tenu par quelqu'un d'autre (ou a expiré → repasser par /login).
@@ -379,101 +380,76 @@ export function DashboardPage() {
       )}
 
       {!isLoading && !error && quizzes.length > 0 ? (
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-end gap-3">
-            <label className="relative min-w-[12rem] flex-1 basis-full sm:basis-auto">
-              <span className="sr-only">{t('search')}</span>
-              <Search className="text-muted-foreground absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
-              <Input
-                value={search}
-                onChange={(e) => narrow(() => setSearch(e.target.value))}
-                placeholder={t('search')}
-                className="pl-8"
-              />
-            </label>
-            {/* Not a <label>: it holds a list of its own labelled boxes. */}
-            <FilterField label={t('filterStatus')} as="div">
-              <MultiSelect
-                aria-label={t('filterStatus')}
-                className="w-full sm:w-44"
-                options={(['draft', 'ready', 'archived'] as const).map((v) => ({
-                  value: v,
-                  label: t(`common:quizStatus.${v}`),
-                }))}
-                value={statuses}
-                onChange={(v) => narrow(() => setStatuses(v))}
-                allLabel={t('statusAll')}
-                countLabel={(count) => t('statusCount', { count })}
-              />
-            </FilterField>
-            {others.length > 0 ? (
-              <FilterField label={t('filterOwner')}>
-                {others.length > OWNER_SELECT_MAX ? (
-                  // Many hosts share: a list to type into rather than to scroll.
-                  <Combobox
-                    aria-label={t('filterOwner')}
-                    className="w-full sm:w-48"
-                    options={ownerOptions}
-                    value={owner}
-                    onChange={(v) => narrow(() => setOwner(v))}
-                    emptyText={t('ownerNone')}
-                  />
-                ) : (
-                  <Select value={owner} onChange={(e) => narrow(() => setOwner(e.target.value))}>
-                    {ownerOptions.map((o) => (
-                      <option key={o.value} value={o.value}>
-                        {o.label}
-                      </option>
-                    ))}
-                  </Select>
-                )}
-              </FilterField>
-            ) : null}
-            {languages.length > 1 ? (
-              <FilterField label={t('filterLanguage')}>
-                <Select
-                  value={language}
-                  onChange={(e) => narrow(() => setLanguage(e.target.value))}
-                >
-                  <option value="">{t('languageAll')}</option>
-                  {languages.map((l) => (
-                    <option key={l} value={l}>
-                      {nativeName(l)}
+        <ListBar
+          search={{ label: t('search'), value: search, onChange: setSearch }}
+          inUse={inUse}
+          sort={{
+            value: sort,
+            onChange: setSort,
+            options: [
+              { value: 'recent', label: t('sortRecent') },
+              { value: 'title', label: t('sortTitle') },
+              { value: 'questions', label: t('sortQuestions') },
+            ],
+          }}
+          view={{ value: view, onChange: setView }}
+          chips={
+            <TagFilter label={t('filterTags')} tags={allTags} selected={tags} onChange={setTags} />
+          }
+          count={t('matchCount', { count: shown.length })}
+          onShowAll={inUse > 0 || search ? showAll : undefined}
+        >
+          {/* Not a <label>: it holds a list of its own labelled boxes. */}
+          <FilterField label={t('filterStatus')} as="div" on={statusOn}>
+            <MultiSelect
+              aria-label={t('filterStatus')}
+              className="w-full sm:w-44"
+              options={(['draft', 'ready', 'archived'] as const).map((v) => ({
+                value: v,
+                label: t(`common:quizStatus.${v}`),
+              }))}
+              value={statuses}
+              onChange={(v) => setStatuses(v)}
+              allLabel={t('statusAll')}
+              countLabel={(count) => t('statusCount', { count })}
+            />
+          </FilterField>
+          {others.length > 0 ? (
+            <FilterField label={t('filterOwner')} on={ownerOn}>
+              {others.length > OWNER_SELECT_MAX ? (
+                // Many hosts share: a list to type into rather than to scroll.
+                <Combobox
+                  aria-label={t('filterOwner')}
+                  className="w-full sm:w-48"
+                  options={ownerOptions}
+                  value={owner}
+                  onChange={(v) => setOwner(v)}
+                  emptyText={t('ownerNone')}
+                />
+              ) : (
+                <Select value={owner} onChange={(e) => setOwner(e.target.value)}>
+                  {ownerOptions.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
                     </option>
                   ))}
                 </Select>
-              </FilterField>
-            ) : null}
-            <FilterField label={t('sortBy')}>
-              <Select
-                value={sort}
-                onChange={(e) => narrow(() => setSort(e.target.value as typeof sort))}
-              >
-                <option value="recent">{t('sortRecent')}</option>
-                <option value="title">{t('sortTitle')}</option>
-                <option value="questions">{t('sortQuestions')}</option>
+              )}
+            </FilterField>
+          ) : null}
+          {languages.length > 1 ? (
+            <FilterField label={t('filterLanguage')} on={language !== ''}>
+              <Select value={language} onChange={(e) => setLanguage(e.target.value)}>
+                <option value="">{t('languageAll')}</option>
+                {languages.map((l) => (
+                  <option key={l} value={l}>
+                    {nativeName(l)}
+                  </option>
+                ))}
               </Select>
             </FilterField>
-            <Segmented
-              label={t('display')}
-              value={view}
-              onChange={setView}
-              options={[
-                { value: 'list', label: t('viewList'), icon: ListIcon },
-                { value: 'grid', label: t('viewGrid'), icon: LayoutGrid },
-              ]}
-            />
-          </div>
-          <TagFilter
-            label={t('filterTags')}
-            tags={allTags}
-            selected={tags}
-            onChange={(next) => narrow(() => setTags(next))}
-          />
-          <p className="text-muted-foreground text-sm" role="status">
-            {t('matchCount', { count: shown.length })}
-          </p>
-        </div>
+          ) : null}
+        </ListBar>
       ) : null}
 
       {!isLoading && !error && quizzes.length > 0 && shown.length === 0 ? (
@@ -484,11 +460,7 @@ export function DashboardPage() {
         <PublishFromList key={publishing} quizId={publishing} onClose={() => setPublishing(null)} />
       ) : null}
 
-      <ul
-        className={
-          view === 'grid' ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3' : 'flex flex-col gap-2'
-        }
-      >
+      <ListItems view={view}>
         {visible.map((quiz) => {
           // Someone else's: shared with the instance (or a manager's overview) — read, copied.
           const readOnly = quiz.editable === false;
@@ -542,43 +514,31 @@ export function DashboardPage() {
             <>
               {/* Its results, once played: part of a teacher's way, not hidden in the menu. */}
               {quiz.sessionCount ? (
-                <IconAction label={t('results')}>
-                  <Link
-                    aria-label={t('results')}
-                    to="/quizzes/$quizId/history"
-                    params={{ quizId: quiz.id }}
-                    className={iconAction}
-                  >
-                    <ChartColumn className="size-4" />
-                  </Link>
-                </IconAction>
+                <ActionLink
+                  label={t('results')}
+                  icon={ChartColumn}
+                  to="/quizzes/$quizId/history"
+                  params={{ quizId: quiz.id }}
+                />
               ) : null}
               {presentShared && !managerOnly ? (
-                <IconAction label={t('createFrom').replace('\n', ' ')}>
-                  <button
-                    type="button"
-                    aria-label={t('createFrom').replace('\n', ' ')}
-                    className={iconAction}
-                    disabled={copying}
-                    onClick={() => copy(quiz.id)}
-                  >
-                    <CopyPlus className="size-4" />
-                  </button>
-                </IconAction>
+                <ActionButton
+                  label={t('createFrom').replace('\n', ' ')}
+                  icon={CopyPlus}
+                  disabled={copying}
+                  onClick={() => copy(quiz.id)}
+                />
               ) : null}
               {/* Its editor, though the card opens it too: a card's click is not obvious. */}
               {!readOnly && !managerOnly && quiz.status !== 'draft' ? (
-                <IconAction label={t('edit')}>
-                  <Link
-                    aria-label={t('edit')}
-                    to="/quizzes/$quizId"
-                    params={{ quizId: quiz.id }}
-                    className={iconAction}
-                  >
-                    <Pencil className="size-4" />
-                  </Link>
-                </IconAction>
+                <ActionLink
+                  label={t('edit')}
+                  icon={Pencil}
+                  to="/quizzes/$quizId"
+                  params={{ quizId: quiz.id }}
+                />
               ) : null}
+              <SoloButton quiz={quiz} busy={isLaunching} onPlay={(id) => void playAlone(id)} />
             </>
           );
           const actions = (
@@ -593,16 +553,6 @@ export function DashboardPage() {
                   onArchive={() => setPendingArchive(quiz)}
                   onPublish={() => setPublishing(quiz.id)}
                   onDelete={() => setPendingDelete(quiz)}
-                  // Whatever the host may present, they may play alone (SPECIFICATIONS-SOLO).
-                  onPlayAlone={
-                    !managerOnly &&
-                    quiz.status === 'ready' &&
-                    quiz.questionCount > 0 &&
-                    (!readOnly || quiz.shared) &&
-                    !isLaunching
-                      ? () => void playAlone(quiz.id)
-                      : undefined
-                  }
                 />
               }
             />
@@ -615,75 +565,38 @@ export function DashboardPage() {
               keptNothing={presentShared && !managerOnly}
             />
           );
-          // The title's link covers the whole card: one target, no link wrapping buttons.
-          const titleLink = (
-            <Link
-              to="/quizzes/$quizId"
-              params={{ quizId: quiz.id }}
-              className="min-w-0 truncate font-semibold after:absolute after:inset-0 after:content-['']"
-            >
-              {quiz.title}
-            </Link>
-          );
-          return view === 'grid' ? (
-            <li
+          return (
+            <ListCard
               key={quiz.id}
-              className="hover:bg-accent/60 @container relative flex flex-col overflow-hidden rounded-lg border transition-colors"
-            >
-              <QuizPicture language={quiz.language}>
-                <QuizFirstStep
-                  quizId={quiz.id}
-                  hasCover={!!quiz.coverMediaId}
-                  fallback={<QuizCover quiz={quiz} className="aspect-video w-full" />}
-                />
-              </QuizPicture>
-              <span className="flex flex-1 flex-col gap-2 p-4">
-                <span className="flex items-start justify-between gap-2">
-                  <span className="flex min-w-0 items-center gap-1.5">
-                    {lock}
-                    {titleLink}
-                  </span>
-                  <QuizStatusBadge status={quiz.status} />
-                </span>
-                {quiz.description ? (
-                  <span className="text-muted-foreground line-clamp-2 text-sm">
-                    {quiz.description}
-                  </span>
-                ) : null}
-                <span className="mt-auto pt-1">{facts}</span>
-              </span>
-              <span className="flex justify-end border-t p-3">{actions}</span>
-            </li>
-          ) : (
-            <li
-              key={quiz.id}
-              className="hover:bg-accent/60 @container relative flex flex-col gap-3 rounded-lg border p-3 transition-colors sm:flex-row sm:items-center sm:gap-4"
-            >
-              {/* Its first step, as the grid shows it, small. */}
-              <QuizPicture
-                language={quiz.language}
-                className="hidden w-32 shrink-0 overflow-hidden rounded-md border sm:block"
-              >
-                <QuizFirstStep
-                  quizId={quiz.id}
-                  hasCover={!!quiz.coverMediaId}
-                  fallback={<QuizCover quiz={quiz} className="h-full w-full" />}
-                />
-              </QuizPicture>
-              {/* Le titre peut être long : il tronque au lieu de pousser les actions hors écran. */}
-              <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="flex min-w-0 items-center gap-2">
-                  {lock}
-                  {titleLink}
-                  <QuizStatusBadge status={quiz.status} />
-                </span>
-                {facts}
-              </span>
-              {actions}
-            </li>
+              view={view}
+              picture={(className) => (
+                <QuizPicture language={quiz.language} className={className}>
+                  <QuizFirstStep
+                    quizId={quiz.id}
+                    hasCover={!!quiz.coverMediaId}
+                    fallback={
+                      <QuizCover
+                        quiz={quiz}
+                        className={grid ? 'aspect-video w-full' : 'h-full w-full'}
+                      />
+                    }
+                  />
+                </QuizPicture>
+              )}
+              mark={lock}
+              title={
+                <Link to="/quizzes/$quizId" params={{ quizId: quiz.id }} className={cardLink}>
+                  {quiz.title}
+                </Link>
+              }
+              badge={<QuizStatusBadge status={quiz.status} />}
+              description={quiz.description}
+              facts={facts}
+              actions={actions}
+            />
           );
         })}
-      </ul>
+      </ListItems>
 
       <ArchiveQuizDialog
         title={pendingArchive?.title ?? null}
@@ -708,13 +621,16 @@ export function DashboardPage() {
         }}
       />
 
-      <Pagination page={current} pages={pageCount} onChange={setPage} />
+      <Pagination page={page} pages={pages} onChange={setPage} />
     </section>
   );
 }
 
 /** Past this many other owners, the filter becomes a list to type into. */
 const OWNER_SELECT_MAX = 8;
+
+/** The statuses shown at first: the archived ones out of the way. */
+const STATUSES = ['draft', 'ready'];
 
 /** Where the list's filters are kept for the tab's visit. */
 const FILTERS = 'quizdock.quizzes.filter';
@@ -791,14 +707,13 @@ function QuizFacts({
   );
 }
 
-/** A quiz card's ⋮: play alone, preview, history, archive or restore, then delete. */
+/** A quiz card's ⋮: preview, history, archive or restore, then delete. */
 function QuizMenu({
   quiz,
   own,
   onPublish,
   onArchive,
   onDelete,
-  onPlayAlone,
 }: {
   quiz: QuizDto;
   /** The caller's own quiz: they may archive and delete it. */
@@ -806,99 +721,44 @@ function QuizMenu({
   onPublish: () => void;
   onArchive: () => void;
   onDelete: () => void;
-  /** Absent when the caller may not play it (not ready, not theirs to present). */
-  onPlayAlone?: () => void;
 }) {
   const { t } = useTranslation(['dashboard', 'editor']);
   const navigate = useNavigate();
   return (
-    <Popover
-      align="end"
-      trigger={({ open, toggle }) => (
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="size-8"
-          aria-label={t('quizActions', { title: quiz.title })}
-          aria-expanded={open}
-          onClick={toggle}
-        >
-          <EllipsisVertical className="size-4" />
-        </Button>
-      )}
-    >
-      {(close) => (
-        <div className="flex min-w-48 flex-col">
-          {onPlayAlone ? (
-            <MenuItem
-              onClick={() => {
-                close();
-                onPlayAlone();
-              }}
-            >
-              <UserRound className="size-4" />
-              {t('playAlone')}
-            </MenuItem>
-          ) : null}
-          <MenuItem
-            onClick={() => {
-              close();
-              window.open(`/quizzes/${quiz.id}/preview`, '_blank', 'noopener');
-            }}
-          >
-            <ExternalLink className="size-4" />
-            {t('editor:header.preview')}
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              close();
-              void navigate({ to: '/quizzes/$quizId/history', params: { quizId: quiz.id } });
-            }}
-          >
-            <History className="size-4" />
-            {t('editor:header.history')}
-          </MenuItem>
-          {own ? (
-            <>
-              {quiz.status === 'archived' ? null : (
-                <MenuItem
-                  onClick={() => {
-                    close();
-                    onPublish();
-                  }}
-                >
-                  <Share2 className="size-4" />
-                  {t('editor:publish.open')}
-                </MenuItem>
-              )}
-              {/* An archived one is restored from its card. */}
-              {quiz.status === 'archived' ? null : (
-                <MenuItem
-                  onClick={() => {
-                    close();
-                    onArchive();
-                  }}
-                >
-                  <Archive className="size-4" />
-                  {t('editor:broadcast.archive')}
-                </MenuItem>
-              )}
-              <MenuSeparator />
-              <MenuItem
-                destructive
-                onClick={() => {
-                  close();
-                  onDelete();
-                }}
-              >
-                <Trash2 className="size-4" />
-                {t('editor:header.deleteQuiz')}
-              </MenuItem>
-            </>
-          ) : null}
-        </div>
-      )}
-    </Popover>
+    <MoreMenu
+      label={t('quizActions', { title: quiz.title })}
+      entries={[
+        {
+          label: t('editor:header.preview'),
+          icon: ExternalLink,
+          onClick: () => window.open(`/quizzes/${quiz.id}/preview`, '_blank', 'noopener'),
+        },
+        {
+          label: t('editor:header.history'),
+          icon: History,
+          onClick: () =>
+            void navigate({ to: '/quizzes/$quizId/history', params: { quizId: quiz.id } }),
+        },
+        // An archived one is restored from its card.
+        own &&
+          quiz.status !== 'archived' && {
+            label: t('editor:publish.open'),
+            icon: Share2,
+            onClick: onPublish,
+          },
+        own &&
+          quiz.status !== 'archived' && {
+            label: t('editor:broadcast.archive'),
+            icon: Archive,
+            onClick: onArchive,
+          },
+        own && {
+          label: t('editor:header.deleteQuiz'),
+          icon: Trash2,
+          destructive: true,
+          onClick: onDelete,
+        },
+      ]}
+    />
   );
 }

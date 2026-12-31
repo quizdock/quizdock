@@ -66,6 +66,5 @@
   "participants_one": "{{count}} partecipante",
   "participants_many": "{{count}} partecipanti",
   "participants_other": "{{count}} partecipanti",
-  "successRate": "{{rate}} di risposte giuste",
-  "readOnlyNotice": "Selezione di {{owner}}: puoi presentarla o crearne una tua, non modificarla."
+  "successRate": "{{rate}} di risposte giuste"
 }

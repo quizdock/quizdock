@@ -1,3 +1,8 @@
+import { SoloButton } from '@/components/solo-button';
+import { ActionButton } from '@/components/list-actions';
+import { MoreMenu } from '@/components/more-menu';
+import { BackLink, EditableDescription, EditableTitle, PageHead } from '@/components/page-head';
+import { SaveState, type SaveStatus } from '@/components/save-state';
 import { ROOMY_QUERY, STEP_COLUMNS_QUERY } from './step-layout';
 import { PANE, PANE_BODY, PANE_HEAD, PANE_TITLE, PANE_TOP } from '@/components/ui/pane';
 import {
@@ -24,10 +29,8 @@ import {
   ArchiveRestore,
   ArrowDown,
   ArrowUp,
-  Check,
   CircleCheckBig,
   Download,
-  EllipsisVertical,
   FileOutput,
   History,
   LayoutTemplate,
@@ -48,7 +51,6 @@ import { MEDIA_TAIL_MAX_S } from '@quiz-dock/contracts';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Markdown } from '@/components/markdown';
-import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { ArchiveQuizDialog } from '@/components/archive-quiz-dialog';
@@ -57,8 +59,6 @@ import { LanguagePicker } from '@/components/language-picker';
 import { StoreDetailsFields } from '@/components/store-details';
 import { PLACES } from '@/lib/places';
 import { QuizStatusBadge } from '@/components/quiz-status-badge';
-import { MenuItem, MenuSeparator } from '@/components/ui/menu-item';
-import { Popover } from '@/components/ui/popover';
 import { Tooltip } from '@/components/ui/tooltip';
 import { Modal } from '@/components/ui/modal';
 import { savedQuestionIssues } from '@/lib/question-issues';
@@ -256,6 +256,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
   };
   // The session lives in its console; the editor stays about the content.
   const {
+    playAlone,
     launch,
     isLaunching: presenting,
     error: presentError,
@@ -285,7 +286,6 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
     }
   };
   // The description reads as text until clicked (the title is always an inline input).
-  const [editingDescription, setEditingDescription] = useState(false);
   // Capture intégrale (§2.10) : conserve le détail des réponses par participant.
   // Décidée avant le lancement de la partie (fige le snapshot côté serveur).
 
@@ -304,7 +304,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
   const [description, setDescription] = useState(quiz.description ?? '');
   useEffect(() => setTitle(quiz.title), [quiz.title]);
   useEffect(() => setDescription(quiz.description ?? ''), [quiz.description]);
-  const [frameSave, setFrameSave] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [frameSave, setFrameSave] = useState<SaveStatus>('idle');
   const saveFrame = async (data: UpdateQuizDto) => {
     setSaveError(null);
     setFrameSave('saving');
@@ -325,7 +325,6 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
     else if (next !== quiz.title) void saveFrame({ title: next });
   };
   const commitDescription = () => {
-    setEditingDescription(false);
     const next = description.trim();
     if (next !== (quiz.description ?? '')) void saveFrame({ description: next || null });
   };
@@ -594,171 +593,106 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
       <ChromiumNotice />
       {/* Two lines, nothing put away: the title, its status, the one main action always in
           its place; under it, the description and the quiz's settings. */}
-      <header className="flex w-full min-w-0 flex-col gap-2">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <div className="flex min-w-64 flex-1 flex-wrap items-center gap-2.5">
-            <Input
-              aria-label={t('settings.titleLabel')}
-              // As wide as the title: its status follows it.
-              className="hover:bg-accent/60 focus-visible:bg-accent/60 -mx-2 h-auto w-auto max-w-full min-w-0 rounded-md border-0 bg-transparent px-2 text-2xl font-bold tracking-tight shadow-none [field-sizing:content] focus-visible:ring-0"
-              value={title}
-              onChange={(e) => {
-                setTitle(e.target.value);
-                setFrameSave('idle');
-              }}
-              onBlur={commitTitle}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') e.currentTarget.blur();
-              }}
-            />
-            {/* Its status, and beside it the way back; the way on is the main action. */}
+      <PageHead
+        back={<BackLink to="/quizzes" label={t('auth:nav.quizzes')} />}
+        title={
+          <EditableTitle
+            label={t('settings.titleLabel')}
+            value={title}
+            onChange={(next) => {
+              setTitle(next);
+              setFrameSave('idle');
+            }}
+            onCommit={commitTitle}
+          />
+        }
+        state={
+          <>
             <QuizStatusBadge status={quiz.status} />
-            {quiz.status === 'ready' ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={transition.isPending}
-                onClick={() => void changeStatus('draft')}
-              >
-                <Undo2 className="size-4" />
-                {t('broadcast.backToDraft')}
-              </Button>
-            ) : null}
-            <FrameSaveState state={frameSave} />
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
+            <SaveState state={frameSave} />
+          </>
+        }
+        icons={
+          <>
             <RunningLobbies quizId={quiz.id} />
             {quiz.status === 'ready' ? (
-              <Button type="button" size="sm" variant="outline" onClick={publish.open}>
-                <Share2 className="size-4" />
-                {t('publish.open')}
-              </Button>
+              <>
+                {/* The way back; the way on is the main action. */}
+                <ActionButton
+                  label={t('broadcast.backToDraft')}
+                  icon={Undo2}
+                  disabled={transition.isPending}
+                  onClick={() => void changeStatus('draft')}
+                />
+                <ActionButton label={t('publish.open')} icon={Share2} onClick={publish.open} />
+              </>
             ) : null}
-            <MainAction
-              quiz={quiz}
-              busy={transition.isPending}
-              presenting={presenting}
-              onMarkReady={onMarkReady}
-              onPresent={() => void onPresent()}
-              onRestore={() => void changeStatus('draft')}
-            />
-            {/* The rest of what can be done with the quiz, the destructive last. */}
-            <Popover
-              align="end"
-              trigger={({ open, toggle }) => (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="w-8 px-0"
-                  aria-label={t('header.more')}
-                  aria-expanded={open}
-                  onClick={toggle}
-                >
-                  <EllipsisVertical className="size-4" />
-                </Button>
-              )}
-            >
-              {(close) => (
-                <div className="flex min-w-56 flex-col">
-                  <MenuItem
-                    onClick={() => {
-                      close();
-                      void navigate({
-                        to: '/quizzes/$quizId/history',
-                        params: { quizId: quiz.id },
-                      });
-                    }}
-                  >
-                    <History className="size-4" />
-                    {t('header.history')}
-                  </MenuItem>
-                  <MenuItem
-                    disabled={exporting}
-                    onClick={() => {
-                      close();
-                      void onExport();
-                    }}
-                  >
-                    <Download className="size-4" />
-                    {t('header.export')}
-                  </MenuItem>
-                  <MenuItem
-                    onClick={() => {
-                      close();
-                      setExportingQti(true);
-                    }}
-                  >
-                    <FileOutput className="size-4" />
-                    {t('qtiExport.open')}
-                  </MenuItem>
-                  {quiz.status !== 'archived' ? (
-                    <MenuItem
-                      disabled={transition.isPending}
-                      onClick={() => {
-                        close();
-                        setArchiving(true);
-                      }}
-                    >
-                      <Archive className="size-4" />
-                      {t('broadcast.archive')}
-                    </MenuItem>
-                  ) : null}
-                  <MenuSeparator />
-                  <MenuItem
-                    destructive
-                    onClick={() => {
-                      close();
-                      setConfirmDelete(true);
-                    }}
-                  >
-                    <Trash2 className="size-4" />
-                    {t('header.deleteQuiz')}
-                  </MenuItem>
-                </div>
-              )}
-            </Popover>
-          </div>
-        </div>
-        {publish.status}
-        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-          <div className="flex min-w-64 flex-1 flex-col">
-            {/* Du texte, rien d'autre : une description qui accepte du format
-                  accepte un média, donc un identifiant local dans l'export et dans
-                  le store. Elle se lit en paragraphe et s'ouvre au clic. */}
-            {editingDescription ? (
-              <Textarea
-                aria-label={t('settings.descriptionLabel')}
-                rows={3}
-                autoFocus
-                className="max-w-(--container-content-sm) text-sm"
-                placeholder={t('settings.descriptionPlaceholder')}
-                value={description}
-                onChange={(e) => {
-                  setDescription(e.target.value);
-                  setFrameSave('idle');
-                }}
-                onBlur={commitDescription}
-              />
-            ) : (
-              // One line; the whole of it opens with a click.
-              <button
-                type="button"
-                aria-label={t('settings.descriptionLabel')}
-                title={description || undefined}
-                className="text-muted-foreground hover:bg-accent/60 -mx-2 h-8 truncate rounded-md px-2 text-left text-sm"
-                onClick={() => setEditingDescription(true)}
-              >
-                {description || (
-                  <span className="italic">{t('settings.descriptionPlaceholder')}</span>
-                )}
-              </button>
-            )}
-          </div>
-          {/* The quiz's settings, each read at a glance, each opening the same modal on its tab. */}
+            <SoloButton quiz={quiz} busy={presenting} onPlay={(id) => void playAlone(id)} />
+          </>
+        }
+        main={
+          <MainAction
+            quiz={quiz}
+            busy={transition.isPending}
+            presenting={presenting}
+            onMarkReady={onMarkReady}
+            onPresent={() => void onPresent()}
+            onRestore={() => void changeStatus('draft')}
+          />
+        }
+        menu={
+          <MoreMenu
+            label={t('header.more')}
+            entries={[
+              {
+                label: t('header.history'),
+                icon: History,
+                onClick: () =>
+                  void navigate({ to: '/quizzes/$quizId/history', params: { quizId: quiz.id } }),
+              },
+              {
+                label: t('header.export'),
+                icon: Download,
+                disabled: exporting,
+                onClick: () => void onExport(),
+              },
+              {
+                label: t('qtiExport.open'),
+                icon: FileOutput,
+                onClick: () => setExportingQti(true),
+              },
+              quiz.status !== 'archived' && {
+                label: t('broadcast.archive'),
+                icon: Archive,
+                disabled: transition.isPending,
+                onClick: () => setArchiving(true),
+              },
+              {
+                label: t('header.deleteQuiz'),
+                icon: Trash2,
+                destructive: true,
+                onClick: () => setConfirmDelete(true),
+              },
+            ]}
+          />
+        }
+        facts={
+          // Plain text: a formatted description could hold a media, so a local id, in an export.
+          <EditableDescription
+            label={t('settings.descriptionLabel')}
+            placeholder={t('settings.descriptionPlaceholder')}
+            value={description}
+            onChange={(next) => {
+              setDescription(next);
+              setFrameSave('idle');
+            }}
+            onCommit={commitDescription}
+          />
+        }
+        settings={
           <SettingsLine
             title={t('settings.dialogTitle')}
+            error={saveError}
             items={[
               {
                 key: 'feedback',
@@ -886,7 +820,9 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
               },
             ]}
           />
-        </div>
+        }
+      >
+        {publish.status}
         {(presentError ?? exportError) ? (
           <p className="text-destructive text-sm" role="alert">
             {presentError ?? exportError}
@@ -898,7 +834,7 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
             {saveError}
           </p>
         ) : null}
-      </header>
+      </PageHead>
       <ImportReportNotice
         quizId={quiz.id}
         numberOf={(id) => {
@@ -1330,58 +1266,25 @@ function ItemMenu({
 }) {
   const { t } = useTranslation('editor');
   return (
-    <Popover
-      align="end"
-      trigger={({ open, toggle }) => (
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="text-muted-foreground size-7"
-          aria-label={label}
-          aria-expanded={open}
-          onClick={toggle}
-        >
-          <EllipsisVertical className="size-4" />
-        </Button>
-      )}
-    >
-      {(close) => (
-        <div className="flex min-w-44 flex-col">
-          <MenuItem
-            disabled={!canMoveUp}
-            onClick={() => {
-              close();
-              onMove(-1);
-            }}
-          >
-            <ArrowUp className="size-4" />
-            {t('questions.moveUp')}
-          </MenuItem>
-          <MenuItem
-            disabled={!canMoveDown}
-            onClick={() => {
-              close();
-              onMove(1);
-            }}
-          >
-            <ArrowDown className="size-4" />
-            {t('questions.moveDown')}
-          </MenuItem>
-          <MenuSeparator />
-          <MenuItem
-            destructive
-            onClick={() => {
-              close();
-              onDelete();
-            }}
-          >
-            <Trash2 className="size-4" />
-            {deleteLabel}
-          </MenuItem>
-        </div>
-      )}
-    </Popover>
+    <MoreMenu
+      label={label}
+      className="text-muted-foreground size-7"
+      entries={[
+        {
+          label: t('questions.moveUp'),
+          icon: ArrowUp,
+          disabled: !canMoveUp,
+          onClick: () => onMove(-1),
+        },
+        {
+          label: t('questions.moveDown'),
+          icon: ArrowDown,
+          disabled: !canMoveDown,
+          onClick: () => onMove(1),
+        },
+        { label: deleteLabel, icon: Trash2, destructive: true, onClick: onDelete },
+      ]}
+    />
   );
 }
 
@@ -1580,23 +1483,6 @@ function RunningLobbies({ quizId }: { quizId: string }) {
 }
 
 /** Where the quiz frame's own save is: saving, or saved (nothing shown before the first edit). */
-function FrameSaveState({ state }: { state: 'idle' | 'saving' | 'saved' }) {
-  const { t } = useTranslation('editor');
-  if (state === 'idle') return null;
-  return (
-    <span className="text-muted-foreground flex shrink-0 items-center gap-1 text-xs" role="status">
-      {state === 'saving' ? (
-        t('settings.saving')
-      ) : (
-        <>
-          <Check className="text-success-text size-3.5" aria-hidden />
-          {t('settings.saved')}
-        </>
-      )}
-    </span>
-  );
-}
-
 /**
  * The quiz-wide pause kept after a question's sound or video: a media longer
  * than its question stretches the question to its end plus this pause, so no

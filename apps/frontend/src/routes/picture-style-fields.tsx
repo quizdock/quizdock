@@ -1,12 +1,12 @@
 import {
   MEDIA_FITS,
-  MEDIA_FOCI,
   MEDIA_RATIO_PRESETS,
   type MediaStyle,
   parseMediaRatio,
 } from '@quiz-dock/contracts';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FocusPicker } from '@/components/focus-picker';
 import { CheckboxField } from '@/components/ui/checkbox-field';
 import { Input } from '@/components/ui/input';
 import { Segmented } from '@/components/ui/segmented';
@@ -97,17 +97,7 @@ export function PictureStyleEditor({
         </>
       )}
       {fill === 'cover' ? (
-        <Choice label={t('timeline.picture.focus')}>
-          <Segmented
-            label={t('timeline.picture.focus')}
-            value={style.focus ?? 'center'}
-            onChange={(focus) => set({ focus: focus === 'center' ? undefined : focus })}
-            options={MEDIA_FOCI.map((focus) => ({
-              value: focus,
-              label: t(`timeline.picture.focusValue.${focus}`),
-            }))}
-          />
-        </Choice>
+        <FocusPicker value={style.focus} onChange={(focus) => set({ focus })} />
       ) : null}
       {reveal ? (
         <div className="flex flex-col gap-1.5">

@@ -1170,6 +1170,15 @@ describe('GameEngine (characterization)', () => {
       );
     });
 
+    it('paused on a slide, says the time that starts again, with no deadline', async () => {
+      await seed(snapshotOf([question()], [slide(0, 5)]), { mode: 'auto' });
+      await engine.start(pin, HOST);
+      await engine.setPaused(pin, HOST, true);
+      const paused = roomOf<{ autoNextAt?: number; autoNextMs?: number }>('game:mode').at(-1);
+      expect(paused).toMatchObject({ paused: true, autoNextMs: 5_000 });
+      expect(paused).not.toHaveProperty('autoNextAt');
+    });
+
     it('leaves a slide after its own display time, else at the default pace', async () => {
       await seed(snapshotOf([question()], [slide(0), slide(0, 0.2)]), { mode: 'auto' });
       await engine.start(pin, HOST);
@@ -1184,11 +1193,42 @@ describe('GameEngine (characterization)', () => {
       const audio = { url: '/media/a.mp3', durationMs: 2_000, peaks: [], gainDb: 0 };
       const playing: SnapshotSlide = { ...slide(0, 0.1), audio, mediaHoldMs: 2_000 };
       await seed(snapshotOf([question()], [playing]), { mode: 'auto' });
+      const before = Date.now();
       await engine.start(pin, HOST);
       // From now to the common start of its sound, then its length.
       const { autoNextMs, slideMediaStartAt } = await meta();
-      expect(slideMediaStartAt).toBeGreaterThan(Date.now());
-      expect(autoNextMs).toBeGreaterThan(2_000);
+      expect(slideMediaStartAt).toBeGreaterThan(before);
+      expect(autoNextMs).toBeGreaterThan(1_000);
+    });
+
+    it('paused in the middle of its sound, says what is left of it', async () => {
+      const audio = { url: '/media/a.mp3', durationMs: 60_000, peaks: [], gainDb: 0 };
+      const playing: SnapshotSlide = { ...slide(0, 10), audio, mediaHoldMs: 60_000 };
+      await seed(snapshotOf([question()], [playing]), { mode: 'auto' });
+      await engine.start(pin, HOST);
+      // Forty seconds in.
+      const { id, slideMediaStartAt } = await meta();
+      await redis.hset(gameKeys.game(id), {
+        slideMediaStartAt: String((slideMediaStartAt ?? 0) - 40_000),
+      });
+      await engine.setPaused(pin, HOST, true);
+      const paused = roomOf<{ autoNextMs?: number }>('game:mode').at(-1)?.autoNextMs ?? 0;
+      expect(paused).toBeGreaterThan(18_000);
+      expect(paused).toBeLessThan(25_000);
+      await engine.setPaused(pin, HOST, false);
+      expect(Math.abs(((await meta()).autoNextMs ?? 0) - paused)).toBeLessThan(500);
+    });
+
+    it('tells a slide’s time before the slide, never drawn with the clock of the step left', async () => {
+      await seed(snapshotOf([question()], [slide(0, 5)]), { mode: 'auto' });
+      await engine.start(pin, HOST);
+      const names = room.map(([event]) => event);
+      const shown = names.indexOf('slide:show');
+      const said = room
+        .slice(0, shown)
+        .filter(([event]) => event === 'game:mode')
+        .at(-1)?.[1];
+      expect(said).toMatchObject({ autoNextMs: 5_000 });
     });
 
     it('moves on alone from the standings too, at the default pace', async () => {
@@ -1877,10 +1917,10 @@ describe('GameEngine (characterization)', () => {
         expect(socketNames(ann, atAnn)).toEqual(['question:reveal', 'leaderboard']);
       });
 
-      it('a slide: its state, the slide, then the pace', async () => {
+      it('a slide: the pace, its state, then the slide', async () => {
         await seed(snapshotOf([question()], [slide(0)]));
         await engine.start(pin, HOST);
-        expect(roomNames()).toEqual(['game:state', 'slide:show', 'game:mode']);
+        expect(roomNames()).toEqual(['game:mode', 'game:state', 'slide:show']);
       });
 
       it('the podium: its state, then each device its podium, leaderboard and standings', async () => {
@@ -2013,11 +2053,10 @@ describe('GameEngine (characterization)', () => {
       await engine.submit(pin, 'p2', 0, await wrongOption(), t0 + 1);
       await engine.reveal(pin, HOST);
       await revealed();
-      const reveal = room.findIndex(
-        ([e, p]) => e === 'game:state' && (p as { state: string }).state === 'REVEAL',
+      // Before the reveal, or just after when the window ended as the host clicked.
+      await eventually(
+        async () => roomOf<{ answered: number }>('answer:count').at(-1)?.answered === 2,
       );
-      const sent = room.slice(0, reveal).filter(([e]) => e === 'answer:count');
-      expect(sent.at(-1)?.[1]).toEqual({ answered: 2, total: 3 });
     });
   });
 

@@ -13,7 +13,7 @@ remaining work: [`SPECIFICATIONS-THEMING.md`](../specifications/SPECIFICATIONS-T
 
 | Part | What it sets |
 |---|---|
-| `background` | the background of every step without its own, of the lobby and the podium: a base `color` and its `textTone`, plus a picture or a gradient. A picture is laid by its `mode` — `cover` (under a `veil`), `contain`, `watermark`, `pattern` — with `size` (% of the screen's short side), `opacity`, `grayscale`, `blur`. |
+| `background` | the background of every step without its own, of the lobby and the podium: a base `color` and its `textTone`, plus a picture or a gradient. A picture is laid by its `mode` — `cover` (under a `veil`), `contain`, `watermark`, `pattern` — with `size` (% of the screen's short side), `opacity`, `grayscale`, `blur`. A `cover` is cropped around its `focus`, one of nine places (`center` by default, `top left`, `top`… `bottom right`). |
 | `slots` | the eight answer slots, keyed by today's colour names (`green`, `red`… `teal`): a `color` and an `icon` — a media of the theme (an SVG), an icon of the bank (`bank:<group>/<name>`), or `null` for the shipped glyph. |
 | `markers` | what marks an answer besides its colour: `icons`, `letters` (A–H) or `numbers` (1–8), by the answer's place in its question. Never the colour alone. |
 | `accent` | the live screens' `--primary`: the standings' bars, the "ready" and "you" marks. |
@@ -89,7 +89,7 @@ passes every check says so: an *Accessible* badge and filter; the others carry n
 
 ## Editing
 
-`/themes` (a tab of Quizzes) lists the shipped themes, then the hosts', as cards or a list. A card opens its theme, as a store quiz's does: a shipped one at `/themes/<key>`, read-only, with *New theme from it*, which creates "My <theme>" and opens its editor (no dialog); a library one at `/themes/:id`, which edits it — its licence
+`/themes` (a tab of Quizzes) lists every theme, as cards or a list: the hosts' first, then the shipped ones, with the origin as a filter. A card opens its theme, as a store quiz's does: a shipped one at `/themes/<key>`, read-only, with *Customize* (on its card too), which creates "My <theme>" and opens its editor (no dialog); a library one at `/themes/:id`, which edits it — its licence
 (CC0, CC BY, CC BY-SA: what a community store accepts) included —, saved as it changes, with a preview drawn by the real projection and phone (`ThemePreview`, sample
 game views in `theme-preview.tsx`) at four moments. The quiz settings pick a theme with
 thumbnails; every preview of the quiz's steps (the preview page, the question and slide

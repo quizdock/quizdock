@@ -1,12 +1,11 @@
+import { BackLink, PageHead } from '@/components/page-head';
+import { MoreMenu } from '@/components/more-menu';
 import { LikeButton } from '@/components/like-button';
 import { StoreTermsLine, tagWords } from '@/components/store-terms-line';
 import { useEffect, useState } from 'react';
-import { Link } from '@tanstack/react-router';
-import { ArrowLeft, Globe } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { LoadFailed, PageLoading } from '@/components/ui/loading';
 import { Notice } from '@/components/ui/notice';
-import { PageTitle } from '@/components/ui/page-title';
 import { MediaUrlContext } from '@/lib/media-url';
 import {
   useCommunityControllerPreview,
@@ -19,8 +18,9 @@ import { communityPreviewRoute } from '../router';
 import type { CommunityPreviewDto } from '../api/generated/model';
 import { QuizStepsPreview } from './quiz-steps-preview';
 import { DownloadBar, originOf } from './community-origin';
-import { StoreLinks } from './store-links';
-import { StoreInstall, useAfterInstall, useUpdateInstalled } from './store-install';
+import { OriginLabel } from './store-card';
+import { StoreLinks, useReportEntry } from './store-links';
+import { useStoreInstall, useAfterInstall, useUpdateInstalled } from './store-install';
 import { formatBytes } from '@/lib/format';
 
 export function CommunityPreviewPage() {
@@ -107,45 +107,49 @@ function CommunityPreview({ entry }: { entry: CommunityPreviewDto }) {
       setUpdating(false);
     }
   };
+  const report = useReportEntry();
   const from = originOf(entry);
   const size = formatBytes(entry.size, i18n.language);
+  const offered = useStoreInstall({
+    source: entry.id,
+    held: entry,
+    size,
+    busy: take.isPending || updating,
+    disabled: !!entry.invalid,
+    waiting: <DownloadBar label={t('downloading', { size, origin: from.label })} />,
+    onInstall: (another) => void install(another),
+    onUpdate: ({ quizId }) => void onUpdate(quizId),
+  });
   const header = (
-    <header className="flex flex-col gap-3">
-      <Link to="/templates" className="text-muted-foreground flex w-fit items-center gap-1 text-sm">
-        <ArrowLeft className="size-4" />
-        {t('backToCatalogue')}
-      </Link>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <PageTitle>{entry.title}</PageTitle>
-        <StoreInstall
-          source={entry.id}
-          held={entry}
-          size={size}
-          busy={take.isPending || updating}
-          disabled={!!entry.invalid}
-          waiting={<DownloadBar label={t('downloading', { size, origin: from.label })} />}
-          onInstall={(another) => void install(another)}
-          onUpdate={({ quizId }) => void onUpdate(quizId)}
-        />
-      </div>
-      <p className="text-muted-foreground flex flex-wrap items-center gap-x-2 text-sm">
-        <span className="bg-card text-foreground inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold">
-          <Globe aria-hidden className="size-3" />
-          {from.label}
-        </span>
-        <StoreTermsLine quiz={entry} className="text-foreground" />
-        <span className="empty:hidden">
-          <LanguageLabel language={entry.language} />
-        </span>
-        <span>
-          {from.repository ?? entry.author} · {t('licence', { name: entry.license })}
-        </span>
-        {entry.tags.length > 0 ? <span>{tagWords(entry.tags)}</span> : null}
-      </p>
-      <div className="flex flex-wrap items-center gap-4 text-sm">
-        {entry.likes ? <LikeButton entryKey={entry.key} likes={entry.likes} /> : null}
-        <StoreLinks entry={entry} />
-      </div>
+    <PageHead
+      back={<BackLink to="/templates" label={t('backToCatalogue')} />}
+      title={entry.title}
+      state={<OriginLabel origin="community" from={from.label} />}
+      icons={
+        <>
+          {entry.likes ? <LikeButton entryKey={entry.key} likes={entry.likes} /> : null}
+          <StoreLinks entry={entry} />
+          {offered.icons}
+        </>
+      }
+      main={offered.main}
+      menu={<MoreMenu label={t('more')} entries={[report(entry.reportUrl)]} />}
+      facts={
+        <div className="flex flex-col gap-1">
+          <p className="flex flex-wrap items-center gap-x-2">
+            <StoreTermsLine quiz={entry} className="text-foreground" />
+            <span className="empty:hidden">
+              <LanguageLabel language={entry.language} />
+            </span>
+            <span>
+              {from.repository ?? entry.author} · {t('licence', { name: entry.license })}
+            </span>
+            {entry.tags.length > 0 ? <span>{tagWords(entry.tags)}</span> : null}
+          </p>
+          {offered.note}
+        </div>
+      }
+    >
       {update.dialog}
       {updateError ? (
         <p role="alert" className="text-destructive text-sm">
@@ -157,7 +161,7 @@ function CommunityPreview({ entry }: { entry: CommunityPreviewDto }) {
           {apiErrorText(take.error, t('takeFailed'))}
         </p>
       ) : null}
-    </header>
+    </PageHead>
   );
   if (mediaError)
     return (

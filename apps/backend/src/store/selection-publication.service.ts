@@ -16,6 +16,7 @@ import { languageOf } from '../selections/selection-access';
 import { QuizPortableService } from '../quizzes/portable/quiz-portable.service';
 import { readableBy } from '../quizzes/quiz-access';
 import { collectionReadme, README } from './collection-readme';
+import { CommunityService, STORE_ADDRESS_RE } from './community/community.service';
 import type { LocalPublicationDto, SelectionPublicationDto } from './dto/selection-publication.dto';
 import { LocalSelectionsService } from './local-selections.service';
 import { selectionFingerprint } from './selection-fingerprint';
@@ -23,9 +24,6 @@ import { StoreService } from './store.service';
 
 /** The largest picture the store's action takes: over it, the selection would go without. */
 export const PREVIEW_MAX_BYTES = 500 * 1024;
-
-/** A quiz's id in a community store; not one of this server's (`local:…`, `sample:…`). */
-const STORE_ID_RE = /^[^/:\s]+(:\d+)?(\/[^/\s]+){2,}$/;
 
 /** What the author answers when it is published. */
 export interface SelectionExport {
@@ -47,6 +45,7 @@ export class SelectionPublicationService {
     private readonly portable: QuizPortableService,
     private readonly store: StoreService,
     private readonly local: LocalSelectionsService,
+    private readonly community: CommunityService,
   ) {}
 
   /** Where it is, and how each of its quizzes can be named, for its owner to settle those that cannot yet. */
@@ -234,7 +233,11 @@ export class SelectionPublicationService {
     const lines = await Promise.all(
       selection.items.map(async ({ quiz, mode, autoStart }) => {
         const source = quiz.storeSource;
-        const store = source && STORE_ID_RE.test(source) ? source : null;
+        // Not one of this server's (`local:…`, `sample:…`).
+        const store =
+          source && STORE_ADDRESS_RE.test(source)
+            ? await this.community.addressOf(source, 'quiz', true)
+            : null;
         const own = quiz.ownerId === ownerId;
         const untouched = source !== null && (await this.portable.isUntouched(quiz));
         // Published here by its owner; or a copy of one that is, left as it was.

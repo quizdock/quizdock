@@ -368,6 +368,20 @@
                             "colors"
                           ]
                         },
+                        "focus": {
+                          "type": "string",
+                          "enum": [
+                            "top left",
+                            "top",
+                            "top right",
+                            "left",
+                            "center",
+                            "right",
+                            "bottom left",
+                            "bottom",
+                            "bottom right"
+                          ]
+                        },
                         "size": {
                           "type": "integer",
                           "minimum": 5,
@@ -762,6 +776,34 @@
                     },
                     "additionalProperties": false
                   },
+                  "mediaFocus": {
+                    "type": "string",
+                    "enum": [
+                      "top left",
+                      "top",
+                      "top right",
+                      "left",
+                      "center",
+                      "right",
+                      "bottom left",
+                      "bottom",
+                      "bottom right"
+                    ]
+                  },
+                  "backgroundFocus": {
+                    "type": "string",
+                    "enum": [
+                      "top left",
+                      "top",
+                      "top right",
+                      "left",
+                      "center",
+                      "right",
+                      "bottom left",
+                      "bottom",
+                      "bottom right"
+                    ]
+                  },
                   "timeLimitS": {
                     "type": "integer",
                     "minimum": -9007199254740991,
@@ -1150,6 +1192,34 @@
                       }
                     },
                     "additionalProperties": false
+                  },
+                  "mediaFocus": {
+                    "type": "string",
+                    "enum": [
+                      "top left",
+                      "top",
+                      "top right",
+                      "left",
+                      "center",
+                      "right",
+                      "bottom left",
+                      "bottom",
+                      "bottom right"
+                    ]
+                  },
+                  "backgroundFocus": {
+                    "type": "string",
+                    "enum": [
+                      "top left",
+                      "top",
+                      "top right",
+                      "left",
+                      "center",
+                      "right",
+                      "bottom left",
+                      "bottom",
+                      "bottom right"
+                    ]
                   },
                   "image": {
                     "type": "string",
@@ -1594,6 +1664,20 @@
                             "colors"
                           ]
                         },
+                        "focus": {
+                          "type": "string",
+                          "enum": [
+                            "top left",
+                            "top",
+                            "top right",
+                            "left",
+                            "center",
+                            "right",
+                            "bottom left",
+                            "bottom",
+                            "bottom right"
+                          ]
+                        },
                         "size": {
                           "type": "integer",
                           "minimum": 5,
@@ -1974,6 +2058,34 @@
                   }
                 },
                 "additionalProperties": false
+              },
+              "mediaFocus": {
+                "type": "string",
+                "enum": [
+                  "top left",
+                  "top",
+                  "top right",
+                  "left",
+                  "center",
+                  "right",
+                  "bottom left",
+                  "bottom",
+                  "bottom right"
+                ]
+              },
+              "backgroundFocus": {
+                "type": "string",
+                "enum": [
+                  "top left",
+                  "top",
+                  "top right",
+                  "left",
+                  "center",
+                  "right",
+                  "bottom left",
+                  "bottom",
+                  "bottom right"
+                ]
               },
               "textOutline": {
                 "type": "boolean"

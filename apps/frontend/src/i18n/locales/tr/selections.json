@@ -61,6 +61,5 @@
   "noLaunch": "Henüz saklanan başlatma yok: sonuçları saklayarak her sunduğunuzda burada görünür.",
   "participants_one": "{{count}} katılımcı",
   "participants_other": "{{count}} katılımcı",
-  "successRate": "{{rate}} doğru",
-  "readOnlyNotice": "{{owner}} kullanıcısının seçkisi: sunabilir veya ondan kendinizinkini oluşturabilirsiniz, değiştiremezsiniz."
+  "successRate": "{{rate}} doğru"
 }

@@ -68,7 +68,6 @@
   "participants_one": "{{count}} participant",
   "participants_other": "{{count}} participants",
   "successRate": "{{rate}} right",
-  "readOnlyNotice": "{{owner}}’s selection: you can present it or create your own from it, not change it.",
   "picture": {
     "label": "Picture",
     "isOwn": "Yours",

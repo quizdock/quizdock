@@ -1,19 +1,13 @@
-import { Link } from '@tanstack/react-router';
+import { SoloButton } from '@/components/solo-button';
+import { ActionAnchor, ActionButton, ActionLink } from '@/components/list-actions';
+import { BackLink, PageHead, ReadOnlyMark } from '@/components/page-head';
 import { apiErrorText } from '../api/http';
-import {
-  CopyPlus,
-  ExternalLink,
-  Eye,
-  History,
-  LayoutTemplate,
-  ListOrdered,
-  Play,
-} from 'lucide-react';
+import { CopyPlus, ExternalLink, History, LayoutTemplate, ListOrdered, Play } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Markdown } from '@/components/markdown';
 import { QuizStatusBadge } from '@/components/quiz-status-badge';
-import { Button, buttonVariants, twoLineButton } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { type QuizItem, quizItems, slideLabel } from '@/lib/quiz-items';
 import { cn } from '@/lib/utils';
 import type { QuizDetailDto } from '../api/generated/model';
@@ -22,7 +16,6 @@ import { useCopyQuiz } from './use-copy-quiz';
 import { useLaunchSession } from '../game/use-launch-session';
 import { QuizVariables, StepStage, slideQuizFieldsOf } from './quiz-stage-preview';
 import { QuestionProperties, SlideProperties } from './step-properties';
-import { PageTitle } from '@/components/ui/page-title';
 import { EmptyState } from '@/components/ui/empty-state';
 import { formatSeconds } from '@/lib/format';
 
@@ -37,10 +30,16 @@ import { formatSeconds } from '@/lib/format';
 const DEFAULT_SLIDE_SECONDS = 5;
 
 export function QuizReadOnly({ quiz }: { quiz: QuizDetailDto }) {
-  const { t } = useTranslation(['editor', 'common']);
+  const { t } = useTranslation(['editor', 'common', 'auth', 'dashboard']);
   const { isManager, isHost } = useRole();
   const { copy, copying, copyError } = useCopyQuiz();
-  const { launch, isLaunching, error: launchError, dialog: launchDialog } = useLaunchSession();
+  const {
+    launch,
+    playAlone,
+    isLaunching,
+    error: launchError,
+    dialog: launchDialog,
+  } = useLaunchSession();
   // Another host's shared quiz: presented as it is, keeping nothing (SPECIFICATIONS-SHARED-PLAY).
   const presentable = quiz.shared && isHost && quiz.status === 'ready' && quiz.questionCount > 0;
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -51,77 +50,81 @@ export function QuizReadOnly({ quiz }: { quiz: QuizDetailDto }) {
   return (
     <QuizVariables quiz={quiz}>
       <div className="flex w-full flex-col gap-6">
-        <header className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <PageTitle>{quiz.title}</PageTitle>
-            <div className="flex flex-wrap items-center gap-1">
-              <QuizStatusBadge status={quiz.status} className="mr-2" />
-              <a
-                className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}
+        <PageHead
+          back={<BackLink to="/quizzes" label={t('auth:nav.quizzes')} />}
+          title={quiz.title}
+          state={
+            <>
+              <QuizStatusBadge status={quiz.status} />
+              <ReadOnlyMark />
+            </>
+          }
+          icons={
+            <>
+              <ActionAnchor
+                label={t('header.preview')}
+                icon={ExternalLink}
                 href={`/quizzes/${quiz.id}/preview`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <ExternalLink className="size-4" />
-                {t('header.preview')}
-              </a>
+              />
               {isManager ? (
-                <Link
+                <ActionLink
+                  label={t('header.history')}
+                  icon={History}
                   to="/quizzes/$quizId/history"
                   params={{ quizId: quiz.id }}
-                  className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}
-                >
-                  <History className="size-4" />
-                  {t('header.history')}
-                </Link>
+                />
               ) : null}
               {presentable ? (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  className={twoLineButton}
+                <ActionButton
+                  label={t('readOnly.createFrom').replace('\n', ' ')}
+                  icon={CopyPlus}
                   disabled={copying}
                   onClick={() => copy(quiz.id)}
-                >
-                  <CopyPlus className="size-4 shrink-0" />
-                  {t('readOnly.createFrom')}
-                </Button>
+                />
               ) : null}
-              {presentable ? (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="main-action"
-                  className={twoLineButton}
-                  disabled={isLaunching}
-                  onClick={() => void launch(quiz.id)}
-                >
-                  <Play className="size-4 shrink-0" />
-                  {t('readOnly.presentWithoutResults')}
-                </Button>
-              ) : null}
-              {copyError || launchError ? (
-                <p className="text-destructive text-sm" role="alert">
-                  {copyError ? apiErrorText(copyError) : launchError}
+              <SoloButton quiz={quiz} busy={isLaunching} onPlay={(id) => void playAlone(id)} />
+            </>
+          }
+          main={
+            presentable ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="main-action"
+                title={t('readOnly.presentWithoutResults').replace('\n', ' ')}
+                disabled={isLaunching}
+                onClick={() => void launch(quiz.id)}
+              >
+                <Play className="size-4" />
+                {t('broadcast.present')}
+              </Button>
+            ) : null
+          }
+          facts={
+            <>
+              <p>
+                {[
+                  t('dashboard:ownedBy', { name: quiz.ownerName ?? '?' }),
+                  presentable ? t('dashboard:resultsNotKept') : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </p>
+              {quiz.description ? (
+                <p className="max-w-(--container-content-sm) whitespace-pre-line">
+                  {quiz.description}
                 </p>
               ) : null}
-              {launchDialog}
-            </div>
-          </div>
-          <div
-            role="status"
-            className="bg-muted/40 flex items-center gap-2 rounded-lg border px-4 py-3 text-sm"
-          >
-            <Eye className="text-muted-foreground size-4 shrink-0" aria-hidden />
-            {t('readOnly.notice', { owner: quiz.ownerName ?? '?' })}
-          </div>
-          {quiz.description ? (
-            <p className="text-muted-foreground max-w-(--container-content-sm) text-sm whitespace-pre-line">
-              {quiz.description}
+            </>
+          }
+        >
+          {copyError || launchError ? (
+            <p className="text-destructive text-sm" role="alert">
+              {copyError ? apiErrorText(copyError) : launchError}
             </p>
           ) : null}
-        </header>
+          {launchDialog}
+        </PageHead>
 
         {/* The editor's layout: the sequence on the left, the selected step on the right. */}
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[24rem_minmax(0,1fr)]">

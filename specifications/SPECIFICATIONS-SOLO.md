@@ -14,7 +14,7 @@ Status: **delivered** in 0.23.0; the home page lists the offered quizzes by defa
 - **Who**: a host, on a quiz they may present (their own, `ready`, at least one question; or another host's shared
   quiz, as for *Present without keeping results*). And anyone who may join a lobby, on a quiz offered on the home
   page (§1.1).
-- **Where from**: the quiz card's ⋮ on the dashboard, *Play alone*; or the home page's *Play alone* list. The game
+- **Where from**: the *Play alone* icon beside *Present*, on the quiz's card and on its page; or the home page's *Play alone* list. The game
   opens on the participant's page, `/join/<pin>`, with the whole question on the device (the `remote` presence): no
   lobby, no PIN to hand out.
 - **A room like any other**, with one participant: the same engine, the same snapshot, the same steps, scoring, hints
@@ -54,7 +54,7 @@ Status: **delivered** in 0.23.0; the home page lists the offered quizzes by defa
 - **Its quizzes one after the other, in the selection's order**, each a solo game of its own: the engine knows nothing
   of it. The participant's device keeps the run for the tab's visit (`lib/solo-run.ts`): the scores, and where it is,
   which outlives a reload. Nothing is kept beyond it.
-- **Where from**: *Play alone* in a selection's `⋮`, for its host; or its card on the home page, among the quizzes to play
+- **Where from**: the *Play alone* icon beside *Present*, in the selections and on its page, for the hosts who may present it; or its card on the home page, among the quizzes to play
   alone and before them. Both lead to `/play/selection/<selectionId>`: its quizzes, the nickname once for all, *Play*.
 - **Between two quizzes**, the score and *Next quiz*, when the player is ready: no countdown. At the end, the total and
   each quiz's score, *Play again*, the way back.

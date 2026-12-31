@@ -20,7 +20,7 @@ import { loadSamples, questionCountOf, type SampleBundle } from '../quizzes/samp
 import { type TemplateSteps, templateSteps } from './store-preview';
 import { parseBundle } from '../quizzes/portable/step-bundle';
 import {
-  OFFICIAL_AUTHOR,
+  OFFICIAL_COLLECTION,
   audienceOf,
   difficultyOf,
   domainOf,
@@ -445,7 +445,7 @@ export class StoreService implements OnModuleInit {
   private async canonicalIds(entries: StoreEntry[]): Promise<Map<string, string>> {
     const ids = new Map<string, string>();
     for (const [key, { id }] of Object.entries(await this.readSeeded(entries)))
-      if (id) ids.set(id, `${OFFICIAL_AUTHOR}/${key}`);
+      if (id) ids.set(id, `${OFFICIAL_COLLECTION}/${key}`);
     return ids;
   }
 

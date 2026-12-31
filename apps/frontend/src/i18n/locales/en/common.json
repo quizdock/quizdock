@@ -74,5 +74,15 @@
   "whatsNew": {
     "title": "What’s new in {{version}}",
     "notes": "Release notes"
+  },
+  "readOnly": "Read-only",
+  "view": "View",
+  "list": "List",
+  "place": {
+    "center": "Centre",
+    "top": "Top",
+    "bottom": "Bottom",
+    "left": "Left",
+    "right": "Right"
   }
 }

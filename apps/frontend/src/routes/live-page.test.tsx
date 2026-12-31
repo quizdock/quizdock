@@ -53,6 +53,24 @@ describe('LivePage', () => {
     await waitFor(() => expect(screen.getByText('1 lobby')).toBeInTheDocument());
   });
 
+  it('a few lobbies need no bar; what is typed is forgotten from one visit to the next', async () => {
+    const rooms = (n: number) =>
+      Array.from({ length: n }, (_, i) => session({ pin: String(200000 + i), title: `Room ${i}` }));
+    mockApi([{ method: 'GET', path: '/games/mine', body: rooms(4) }]);
+    renderApp('/live');
+    expect(await screen.findByText('Room 0')).toBeInTheDocument();
+    expect(screen.queryByRole('searchbox')).toBeNull();
+    cleanup();
+    mockApi([{ method: 'GET', path: '/games/mine', body: rooms(5) }]);
+    renderApp('/live');
+    fireEvent.change(await screen.findByRole('searchbox'), { target: { value: 'room 3' } });
+    expect(screen.queryByText('Room 0')).toBeNull();
+    cleanup();
+    renderApp('/live');
+    expect(await screen.findByText('Room 0')).toBeInTheDocument();
+    expect(screen.getByRole('searchbox')).toHaveValue('');
+  });
+
   const closing = async (over: Record<string, unknown>, untick = false) => {
     const fetchMock = mockApi([
       { method: 'GET', path: '/games/mine', body: [session(over)] },

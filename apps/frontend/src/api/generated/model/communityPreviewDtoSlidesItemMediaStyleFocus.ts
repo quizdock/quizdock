@@ -10,9 +10,13 @@ export type CommunityPreviewDtoSlidesItemMediaStyleFocus = typeof CommunityPrevi
 
 
 export const CommunityPreviewDtoSlidesItemMediaStyleFocus = {
-  center: 'center',
+  top_left: 'top left',
   top: 'top',
-  bottom: 'bottom',
+  top_right: 'top right',
   left: 'left',
+  center: 'center',
   right: 'right',
+  bottom_left: 'bottom left',
+  bottom: 'bottom',
+  bottom_right: 'bottom right',
 } as const;

@@ -494,13 +494,6 @@
         "cover": "Vyplnit rámec"
       },
       "focus": "Bod ořezu",
-      "focusValue": {
-        "center": "Střed",
-        "top": "Nahoře",
-        "bottom": "Dole",
-        "left": "Vlevo",
-        "right": "Vpravo"
-      },
       "reveal": "Postupné zaostření",
       "revealHint": "Během čtení otázky je obrázek rozmazaný a od otevření odpovědí se postupně zaostřuje – i na telefonech.",
       "revealSeconds": "Ostrý po (s)",
@@ -511,9 +504,7 @@
       "ratioInvalid": "Poměr se zapisuje jako Š:V celými čísly, v rozmezí 1:4 až 4:1."
     },
     "view": {
-      "label": "Zobrazení",
-      "timeline": "Časová osa",
-      "list": "Seznam"
+      "timeline": "Časová osa"
     },
     "list": {
       "caption": "Prvky: {{n}} · celkem {{total}} s",
@@ -729,7 +720,6 @@
     "liveEditsHint": "Úpravy rozvržení a prezentace (pozadí, kontrast, vysvětlení, snímky) se do místností, které kvíz hrají, dostanou při jejich dalším kroku; otázky a odpovědi zůstávají tak, jak byly spuštěny."
   },
   "readOnly": {
-    "notice": "Kvíz uživatele {{owner}}: můžete ho prohlížet, ale ne upravovat.",
     "presentWithoutResults": "Spustit\nbez ukládání výsledků",
     "createFrom": "Vytvořit kvíz\nna jeho základě",
     "props": {

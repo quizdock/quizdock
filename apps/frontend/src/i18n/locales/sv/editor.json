@@ -509,13 +509,6 @@
         "cover": "Fyll ramen"
       },
       "focus": "Beskärningspunkt",
-      "focusValue": {
-        "center": "Mitten",
-        "top": "Överst",
-        "bottom": "Nederst",
-        "left": "Vänster",
-        "right": "Höger"
-      },
       "reveal": "Stegvis visning",
       "revealHint": "Bilden är suddig medan frågan läses och blir gradvis skarpare från det att svarstiden börjar, även på mobilerna.",
       "revealSeconds": "Skarp efter (s)",
@@ -526,9 +519,7 @@
       "ratioInvalid": "Proportioner anges som B:H i heltal mellan 1:4 och 4:1."
     },
     "view": {
-      "label": "Vy",
-      "timeline": "Tidslinje",
-      "list": "Lista"
+      "timeline": "Tidslinje"
     },
     "list": {
       "caption": "Element: {{n}} · totalt {{total}} s",
@@ -776,7 +767,6 @@
     }
   },
   "readOnly": {
-    "notice": "Quiz av {{owner}}: du kan läsa det men inte ändra det.",
     "presentWithoutResults": "Presentera\nutan att spara resultat",
     "createFrom": "Skapa ett quiz\nfrån det här",
     "props": {

@@ -514,13 +514,6 @@
         "cover": "Remplir le cadre"
       },
       "focus": "Point de cadrage",
-      "focusValue": {
-        "center": "Centre",
-        "top": "Haut",
-        "bottom": "Bas",
-        "left": "Gauche",
-        "right": "Droite"
-      },
       "reveal": "Révélation progressive",
       "revealHint": "Floue pendant la lecture de la question, l’image devient nette à partir de l’ouverture des réponses — sur les téléphones aussi.",
       "revealSeconds": "Nette après (s)",
@@ -531,9 +524,7 @@
       "ratioInvalid": "Un ratio s’écrit L:H, en nombres entiers, entre 1:4 et 4:1."
     },
     "view": {
-      "label": "Vue",
-      "timeline": "Timeline",
-      "list": "Liste"
+      "timeline": "Timeline"
     },
     "list": {
       "caption": "Éléments : {{n}} · total {{total}} s",
@@ -749,7 +740,6 @@
     "liveEditsHint": "Les modifications de forme (fonds, contraste, explications, slides) s’appliquent aux salons qui le jouent dès l’étape suivante ; questions et réponses restent telles que lancées."
   },
   "readOnly": {
-    "notice": "Quiz de {{owner}} : vous pouvez le consulter, pas le modifier.",
     "presentWithoutResults": "Présenter\nsans garder les résultats",
     "createFrom": "Créer un quiz\nà partir de ceci",
     "props": {

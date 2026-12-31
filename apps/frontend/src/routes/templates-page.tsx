@@ -1,3 +1,5 @@
+import { ListBar } from '@/components/list-bar';
+import { cardLink, ListCard, ListItems } from '@/components/list-card';
 import { LanguageLabel } from '@/components/language-label';
 import {
   audienceOf,
@@ -7,32 +9,24 @@ import {
   isInLanguage,
 } from '@quiz-dock/contracts';
 import { Link } from '@tanstack/react-router';
-import {
-  LayoutGrid,
-  LibraryBig,
-  List as ListIcon,
-  ListChecks,
-  SearchX,
-  Share2,
-} from 'lucide-react';
+import { LibraryBig, ListChecks, SearchX, Share2 } from 'lucide-react';
 import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LikeButton } from '@/components/like-button';
-import { IconAction, iconAction, ListActions, MAIN_ACTION_LINE } from '@/components/list-actions';
+import { ActionButton, ListActions, MAIN_ACTION_LINE } from '@/components/list-actions';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Notice } from '@/components/ui/notice';
 import { Pagination } from '@/components/ui/pagination';
-import { Segmented } from '@/components/ui/segmented';
 import { FilterField } from '@/components/ui/filter-field';
 import { Select } from '@/components/ui/select';
 import { StoreTermsLine, tagWords } from '@/components/store-terms-line';
 import { formatBytes } from '@/lib/format';
 import { useStoreTerms } from '@/lib/store-terms';
 import { fold } from '@/lib/text';
+import { usePages } from '@/lib/use-pages';
+import { isString, useSessionState } from '@/lib/use-session-state';
 import { useStoredChoice } from '@/lib/use-stored-choice';
 import { useStoredView } from '@/lib/use-stored-view';
-import { cn } from '@/lib/utils';
 import { apiErrorText } from '../api/http';
 import { useRole } from '../auth/use-role';
 import { languageName, nativeName } from '../i18n/languages';
@@ -42,7 +36,7 @@ import { QuizzesHeader } from '@/components/quizzes-header';
 import { EmptyState } from '@/components/ui/empty-state';
 import { DownloadBar, originOf, ORIGINS } from './community-origin';
 import { PublishFromList } from './publish-from-list';
-import { cardLink, OriginLabel, StoreCard } from './store-card';
+import { OriginLabel, StoreActions } from './store-card';
 import type { CatalogueItem } from './store-catalogue';
 import {
   InstallLabel,
@@ -60,7 +54,6 @@ import { quizzesFound, type StoreSelection } from './store-selections';
 import { useInstallSelection } from './use-install-selection';
 import { useStoreCatalogue } from './use-store-catalogue';
 
-const PAGE_SIZE = 20;
 /** The language filter's first choice: no language tag reads so. */
 const ALL_LANGUAGES = '*';
 
@@ -69,6 +62,19 @@ type Filter = (typeof FILTERS)[number];
 /** The value each filter is set to; '' for all. */
 type Wanted = Record<Filter, string>;
 const NO_TERMS = { category: '', difficulty: '', audience: '', origin: '' };
+type Terms = typeof NO_TERMS;
+const isTerms = (v: unknown): v is Terms =>
+  typeof v === 'object' &&
+  v !== null &&
+  Object.keys(NO_TERMS).every((term) => typeof (v as Terms)[term as keyof Terms] === 'string');
+
+type Kind = 'all' | 'quizzes' | 'selections';
+const isKind = (v: unknown): v is Kind => v === 'all' || v === 'quizzes' || v === 'selections';
+type Sort = 'recent' | 'title' | 'questions';
+const isSort = (v: unknown): v is Sort => v === 'recent' || v === 'title' || v === 'questions';
+
+/** Where the list's filters are kept for the tab's visit; the language stays with the browser. */
+const KEPT = 'quizdock.templates.filter';
 
 /** What each filter reads on a quiz; a category not in the list counts as the catch-all. */
 const READ_QUIZ: Record<Filter, (i: CatalogueItem) => (string | null)[]> = {
@@ -148,23 +154,20 @@ export function TemplatesPage() {
       },
     );
   const [publishing, setPublishing] = useState<string | null>(null);
-  const [search, setSearch] = useState('');
-  const [sort, setSort] = useState<'recent' | 'title' | 'questions'>('recent');
+  const [search, setSearch] = useSessionState(`${KEPT}.search`, '', isString);
+  const [sort, setSort] = useSessionState<Sort>(`${KEPT}.sort`, 'recent', isSort);
   // Any language, whether the interface speaks it or not. Not chosen yet: see `language`.
   const [chosen, setLanguage] = useStoredChoice<string>(
     'quizdock.templates.language',
     () => true,
     () => '',
   );
-  const [terms, setTerms] = useState(NO_TERMS);
-  // On a phone, the filters are behind one button.
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const [page, setPage] = useState(1);
+  const [terms, setTerms] = useSessionState(`${KEPT}.terms`, NO_TERMS, isTerms);
   // A gallery by default: a template is chosen on what it shows.
   const [view, setView] = useStoredView('quizdock.templates.view', 'grid');
 
   // Asked for only while the store has some: quizzes, selections, or both.
-  const [wantedKind, setKind] = useState<'all' | 'quizzes' | 'selections'>('all');
+  const [wantedKind, setKind] = useSessionState<Kind>(`${KEPT}.kind`, 'all', isKind);
   const kind = selections.length > 0 ? wantedKind : 'all';
   const all = useMemo<StoreItem[]>(
     () => [...(kind === 'quizzes' ? [] : selections), ...(kind === 'selections' ? [] : items)],
@@ -262,166 +265,100 @@ export function TemplatesPage() {
       // Every quiz has a language and an origin: a single one leaves nothing to choose.
     ].filter((f) => f.options.length > (f.id === 'language' || f.id === 'origin' ? 1 : 0));
   }, [items, languages, names, t]);
-  const inUse = filters.filter((f) => wanted[f.id]).length;
+  const inUse = filters.filter((f) => wanted[f.id]).length + (kind === 'all' ? 0 : 1);
 
-  const pageCount = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
-  const current = Math.min(page, pageCount);
-  const visible = shown.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  const { visible, page, pages, setPage } = usePages(
+    shown,
+    JSON.stringify([search, wanted, kind, sort]),
+  );
   const bytes = (n: number) => formatBytes(n, i18n.language);
-  const reset = () => setPage(1);
   const quizCount = shown.filter((i) => !isSelection(i)).length;
   const selectionCount = shown.length - quizCount;
+  const showAll = () => {
+    setSearch('');
+    setLanguage(ALL_LANGUAGES);
+    setTerms(NO_TERMS);
+    setKind('all');
+  };
 
   return (
     <section className="flex flex-col gap-6">
       <QuizzesHeader />
       {update.dialog}
-      <header className="flex flex-col gap-1">
-        <p className="text-muted-foreground max-w-prose text-sm">
-          {community ? t('introCommunity') : t('intro')}
-        </p>
-      </header>
-
       {loading && !items.length ? <ListSkeleton variant="grid" rows={6} /> : null}
 
       {error ? <LoadFailed error={error} /> : null}
       {communityError ? <LoadFailed error={communityError} /> : null}
       {unavailable ? <Notice tone="warning">{t('community.unavailable')}</Notice> : null}
-      {!loading && !error && items.length === 0 ? <EmptyCatalogue /> : null}
+      {!loading && !error && items.length === 0 ? <EmptyCatalogue community={community} /> : null}
 
       {items.length > 0 ? (
-        <>
-          <div className="flex flex-wrap items-end gap-3">
-            <FilterField
-              label={t('search')}
-              className="basis-0 sm:flex-1 sm:basis-full lg:flex-[1.6] lg:basis-0"
-            >
-              <Input
-                type="search"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  reset();
-                }}
-                placeholder={t('searchPlaceholder')}
-                className="text-foreground"
-              />
-            </FilterField>
-            {filters.length > 0 ? (
-              <Button
-                type="button"
-                variant="outline"
-                className="sm:hidden"
-                aria-expanded={filtersOpen}
-                onClick={() => setFiltersOpen(!filtersOpen)}
-              >
-                {inUse > 0 ? t('filtersOn', { count: inUse }) : t('filters')}
-              </Button>
-            ) : null}
-            {filters.map((f) => (
-              <FilterField
-                key={f.id}
-                label={f.label}
-                className={cn(
-                  'basis-full sm:flex-1 sm:basis-[40%] lg:basis-0',
-                  !filtersOpen && 'max-sm:hidden',
-                )}
-              >
-                <Select
-                  value={wanted[f.id]}
-                  className={cn(
-                    'text-foreground',
-                    wanted[f.id] && 'border-primary ring-primary ring-1',
-                  )}
-                  onChange={(e) => {
-                    if (f.id === 'language') setLanguage(e.target.value || ALL_LANGUAGES);
-                    else setTerms((all) => ({ ...all, [f.id]: e.target.value }));
-                    reset();
-                  }}
-                >
-                  <option value="">{f.all}</option>
-                  {f.options.map((o) => (
-                    <option key={o.code} value={o.code}>
-                      {`${o.name} · ${countOf(f.id, o.code)}`}
-                    </option>
-                  ))}
-                </Select>
-              </FilterField>
-            ))}
-          </div>
+        <ListBar
+          search={{
+            label: t('search'),
+            hint: t('searchPlaceholder'),
+            value: search,
+            onChange: setSearch,
+            alone: true,
+          }}
+          inUse={inUse}
+          sort={{
+            value: sort,
+            onChange: setSort,
+            options: [
+              { value: 'recent', label: t('sortRecent') },
+              { value: 'title', label: t('sortTitle') },
+              { value: 'questions', label: t('sortQuestions') },
+            ],
+          }}
+          view={{ value: view, onChange: setView }}
+          count={
+            <>
+              {kind === 'selections'
+                ? null
+                : wanted.language
+                  ? t('templateCountIn', {
+                      count: quizCount,
+                      language: languageName(wanted.language, i18n.language),
+                    })
+                  : t('templateCount', { count: quizCount })}
+              {selectionCount > 0 || kind === 'selections'
+                ? `${kind === 'selections' ? '' : ' · '}${t('selection.count', { count: selectionCount })}`
+                : null}
+            </>
+          }
+          // One language hides the others, a close one included (pt-BR, pt-PT): one click away.
+          onShowAll={inUse > 0 || search ? showAll : undefined}
+        >
           {selections.length > 0 ? (
-            <Segmented
-              label={t('selection.kind')}
-              className="w-fit"
-              value={kind}
-              onChange={(next) => {
-                setKind(next);
-                reset();
-              }}
-              options={[
-                { value: 'all', label: t('selection.all') },
-                { value: 'quizzes', label: t('selection.quizzes') },
-                { value: 'selections', label: t('selection.selections') },
-              ]}
-            />
-          ) : null}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <p role="status">
-                {kind === 'selections'
-                  ? null
-                  : wanted.language
-                    ? t('templateCountIn', {
-                        count: quizCount,
-                        language: languageName(wanted.language, i18n.language),
-                      })
-                    : t('templateCount', { count: quizCount })}
-                {selectionCount > 0 || kind === 'selections'
-                  ? `${kind === 'selections' ? '' : ' · '}${t('selection.count', { count: selectionCount })}`
-                  : null}
-              </p>
-              {/* One language hides the others, a close one included (pt-BR, pt-PT): one click away. */}
-              {inUse > 0 || search ? (
-                <button
-                  type="button"
-                  className="text-link py-1 underline-offset-4 hover:underline"
-                  onClick={() => {
-                    setLanguage(ALL_LANGUAGES);
-                    setTerms(NO_TERMS);
-                    setSearch('');
-                    reset();
-                  }}
-                >
-                  {t('showAll')}
-                </button>
-              ) : null}
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <Select
-                aria-label={t('sortBy')}
-                className="w-auto"
-                value={sort}
-                onChange={(e) => {
-                  setSort(e.target.value as typeof sort);
-                  reset();
-                }}
-              >
-                <option value="recent">{t('sortRecent')}</option>
-                <option value="title">{t('sortTitle')}</option>
-                <option value="questions">{t('sortQuestions')}</option>
+            <FilterField label={t('selection.kind')} on={kind !== 'all'}>
+              <Select value={kind} onChange={(e) => setKind(e.target.value as Kind)}>
+                <option value="all">{t('selection.all')}</option>
+                <option value="quizzes">{t('selection.quizzes')}</option>
+                <option value="selections">{t('selection.selections')}</option>
               </Select>
-              <Segmented
-                label={t('dashboard:display')}
-                value={view}
-                onChange={setView}
-                options={[
-                  { value: 'list', label: t('dashboard:viewList'), icon: ListIcon },
-                  { value: 'grid', label: t('dashboard:viewGrid'), icon: LayoutGrid },
-                ]}
-              />
-            </div>
-          </div>
-        </>
+            </FilterField>
+          ) : null}
+          {filters.map((f) => (
+            <FilterField key={f.id} label={f.label} on={wanted[f.id] !== ''}>
+              <Select
+                value={wanted[f.id]}
+                onChange={(e) =>
+                  f.id === 'language'
+                    ? setLanguage(e.target.value || ALL_LANGUAGES)
+                    : setTerms({ ...terms, [f.id]: e.target.value })
+                }
+              >
+                <option value="">{f.all}</option>
+                {f.options.map((o) => (
+                  <option key={o.code} value={o.code}>
+                    {`${o.name} · ${countOf(f.id, o.code)}`}
+                  </option>
+                ))}
+              </Select>
+            </FilterField>
+          ))}
+        </ListBar>
       ) : null}
 
       {items.length > 0 && shown.length === 0 ? (
@@ -432,11 +369,7 @@ export function TemplatesPage() {
         <PublishFromList key={publishing} quizId={publishing} onClose={() => setPublishing(null)} />
       ) : null}
 
-      <ul
-        className={
-          view === 'grid' ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3' : 'flex flex-col gap-2'
-        }
-      >
+      <ListItems view={view}>
         {visible.map((item) => {
           const grid = view === 'grid';
           const from =
@@ -447,7 +380,7 @@ export function TemplatesPage() {
               <SelectionCard
                 key={item.key}
                 selection={item}
-                grid={grid}
+                view={view}
                 label={label}
                 progress={
                   installSelection.progress?.key === item.key ? installSelection.progress : null
@@ -470,9 +403,9 @@ export function TemplatesPage() {
           const size = isLocal ? '' : bytes(item.entry.size);
           const standing = standingOf(installed(item.source), item.entry);
           return (
-            <StoreCard
+            <ListCard
               key={item.key}
-              grid={grid}
+              view={view}
               picture={(className) => (
                 <QuizPicture language={item.entry.language} className={className}>
                   <StorePicture item={item} />
@@ -510,31 +443,33 @@ export function TemplatesPage() {
                   </span>
                 </span>
               }
-              action={
+              actions={
                 isHost ? (
-                  <TakeAction
-                    standing={standing}
-                    grid={grid}
-                    busy={taking === item.key}
-                    disabled={taking !== null}
-                    error={failed[item.key] ?? null}
-                    downloading={isLocal ? null : t('downloading', { size, origin: from!.label })}
-                    onTake={() => void onTake(item, standing)}
-                    onPublish={setPublishing}
-                    heart={
-                      !isLocal && item.entry.likes ? (
-                        <LikeButton entryKey={item.entry.key} likes={item.entry.likes} />
-                      ) : null
-                    }
-                  />
+                  <StoreActions grid={grid}>
+                    <TakeAction
+                      standing={standing}
+                      grid={grid}
+                      busy={taking === item.key}
+                      disabled={taking !== null}
+                      error={failed[item.key] ?? null}
+                      downloading={isLocal ? null : t('downloading', { size, origin: from!.label })}
+                      onTake={() => void onTake(item, standing)}
+                      onPublish={setPublishing}
+                      heart={
+                        !isLocal && item.entry.likes ? (
+                          <LikeButton entryKey={item.entry.key} likes={item.entry.likes} />
+                        ) : null
+                      }
+                    />
+                  </StoreActions>
                 ) : null
               }
             />
           );
         })}
-      </ul>
+      </ListItems>
 
-      <Pagination page={current} pages={pageCount} onChange={setPage} />
+      <Pagination page={page} pages={pages} onChange={setPage} />
     </section>
   );
 }
@@ -580,16 +515,11 @@ function TakeAction({
             <span role="status" className="text-muted-foreground text-sm">
               {t(installed.own ? 'own' : 'installed')}
             </span>
-            <IconAction label={t('editor:publish.open')}>
-              <button
-                type="button"
-                aria-label={t('editor:publish.open')}
-                className={iconAction}
-                onClick={() => onPublish(installed.quizId)}
-              >
-                <Share2 className="size-4" />
-              </button>
-            </IconAction>
+            <ActionButton
+              label={t('editor:publish.open')}
+              icon={Share2}
+              onClick={() => onPublish(installed.quizId)}
+            />
           </>
         }
         main={
@@ -632,7 +562,7 @@ function TakeAction({
  * No template on the instance yet: the same empty state as the editor's — what
  * is missing, how to fill it, and the way to the quizzes a template is shared from.
  */
-function EmptyCatalogue() {
+function EmptyCatalogue({ community }: { community: boolean }) {
   const { t } = useTranslation(['store', 'auth']);
   return (
     <EmptyState
@@ -647,7 +577,8 @@ function EmptyCatalogue() {
         </Link>
       }
     >
-      {t('empty')}
+      <p>{community ? t('introCommunity') : t('intro')}</p>
+      <p className="mt-2">{t('empty')}</p>
     </EmptyState>
   );
 }

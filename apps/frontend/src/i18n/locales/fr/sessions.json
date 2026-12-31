@@ -119,6 +119,11 @@
     "thRoom": "Salon",
     "thQuizzes": "Quiz",
     "alone": "Un quiz seul",
-    "back": "Sessions"
+    "back": "Sessions",
+    "search": "Chercher un quiz ou un salon",
+    "count_one": "{{count}} session",
+    "count_other": "{{count}} sessions",
+    "count_many": "{{count}} sessions",
+    "noMatch": "Aucune session ne correspond."
   }
 }

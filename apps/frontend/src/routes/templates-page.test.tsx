@@ -72,7 +72,20 @@ describe('TemplatesPage (galerie)', () => {
       ['Ports du monde', 'Cheeses', 'Potions'].filter((title) => screen.queryByText(title));
     const choose = (filter: string, value: string) =>
       fireEvent.change(screen.getByLabelText(filter), { target: { value } });
-    afterEach(() => localStorage.clear());
+    afterEach(() => {
+      localStorage.clear();
+      sessionStorage.clear();
+    });
+
+    it('keeps the filters for the tab: back from a quiz, the list is as it was left', async () => {
+      await open();
+      choose('Difficulty', 'hard');
+      cleanup();
+      mockApi([{ method: 'GET', path: '/store', body: quizzes }]);
+      renderApp('/templates');
+      expect(await screen.findByText('Cheeses')).toBeInTheDocument();
+      expect(titles()).toEqual(['Cheeses']);
+    });
 
     it('filters by category, difficulty and audience, each beside the language', async () => {
       await open();
@@ -105,7 +118,7 @@ describe('TemplatesPage (galerie)', () => {
     it('offers no filter that no quiz answers to', async () => {
       await open([ENTRY]);
       expect(screen.queryByLabelText('Category')).toBeNull();
-      expect(screen.queryByRole('button', { name: 'Filters' })).toBeNull();
+      expect(screen.getAllByRole('combobox')).toHaveLength(1); // the order
     });
 
     it('says them on the card with its tags, which the search finds, the category by its name too', async () => {
