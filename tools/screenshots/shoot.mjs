@@ -357,6 +357,7 @@ async function authoring(browser, quizzes) {
   await shot(page, 'admin-media');
   // A file chosen in the list shows beside it.
   await attempt('admin-media-preview', async () => {
+    await page.getByRole('searchbox', { name: 'Search by file name' }).fill('marseillaise');
     await page
       .getByRole('button', { name: /marseillaise/i })
       .first()
@@ -417,7 +418,7 @@ async function selections(page, quizzes) {
       await api('DELETE', `/quizzes/${quizzes[name]}`);
     for (const name of ['Around the world', 'A tour of Europe']) {
       await page.goto(`${URL}/templates`);
-      await page.getByRole('button', { name: 'Selections', exact: true }).click();
+      await page.locator('select:has(option[value="selections"])').selectOption('selections');
       await page.getByRole('link', { name }).click();
       await page.getByRole('heading', { level: 1, name }).waitFor();
       if (name === 'A tour of Europe') await shot(page, 'store-selection');
