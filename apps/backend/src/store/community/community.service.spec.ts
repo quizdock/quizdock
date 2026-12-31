@@ -569,6 +569,22 @@ describe('CommunityService', () => {
       ]);
     });
 
+    it('a quiz a selection names by both its addresses is one line of it', async () => {
+      const twice = {
+        ...tour,
+        quizzes: [
+          { ...tour.quizzes[1], address: 'forge.example/alice/geography/ports' },
+          ...tour.quizzes,
+        ],
+      };
+      serve(collection('geography'), collection('history', { selections: [twice] }));
+      const { selections } = await service.list();
+      expect(selections[0].quizzes.map((q) => q.id)).toEqual([
+        'forge.example/alice/geography/ports',
+        'forge.example/alice/history/ports',
+      ]);
+    });
+
     it('a former address is the first collection’s; any other is left as it is', async () => {
       serve(...both());
       const quiz = (address: string) => service.addressOf(address, 'quiz');
