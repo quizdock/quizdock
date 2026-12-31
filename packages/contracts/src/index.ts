@@ -14,6 +14,7 @@ export * from './background';
 export * from './image-choice';
 export * from './media-sniff';
 export * from './preferences';
+export * from './media-focus';
 export * from './question-media';
 export * from './question-content';
 export * from './qti';
@@ -448,7 +449,8 @@ export interface GameStatePayload {
  * Mode/pause courants. `remainingMs` n'est présent que si le chrono est gelé.
  * `autoNextAt`/`autoNextMs` ne sont présents que pendant l'attente d'enchaînement
  * automatique (mode auto, sur un reveal) : deadline (ms epoch serveur) + durée
- * totale, pour afficher un compte à rebours + une barre de progression.
+ * totale, pour afficher un compte à rebours + une barre de progression. In pause the
+ * deadline goes and `autoNextMs` stays: the time that starts again once resumed.
  */
 export interface GameModePayload {
   mode: GameMode;

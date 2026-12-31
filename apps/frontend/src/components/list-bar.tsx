@@ -93,7 +93,7 @@ export function ListBar<S extends string>({
               value={view.value}
               onChange={view.onChange}
               options={[
-                { value: 'list', label: t('viewList'), icon: ListIcon },
+                { value: 'list', label: t('common:list'), icon: ListIcon },
                 { value: 'grid', label: t('viewGrid'), icon: LayoutGrid },
               ]}
             />

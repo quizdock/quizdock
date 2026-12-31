@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   BUNDLE_FORMAT,
   BUNDLE_VERSION,
+  focusBundleFields,
   STEPS_BUNDLE_VERSION,
   mediaPathSchema,
   fieldValuesBundleSchema,
@@ -52,6 +53,7 @@ export const stepBundleItemSchema = z.object({
   /** A slide's blocks, when it takes no layout. */
   blocks: z.array(z.unknown()).optional(),
   background: stepBackgroundBundleSchema.optional(),
+  ...focusBundleFields,
   textOutline: z.boolean().optional(),
   elements: z.array(elementBundleSchema).max(50).optional(),
   options: z.array(optionBundleSchema).optional(),

@@ -166,6 +166,12 @@ Contributors changing the bundle schema or a content schema run
   (`center`, `top`, `bottom`, `left`, `right`), and for a picture `revealS`: blurred
   until the answers open, it sharpens over that many seconds. Absent, the media
   shows as its file is.
+- `mediaFocus` and `backgroundFocus`, on an item or a step: where its picture or video, and
+  its background, are cropped when they fill their frame, among nine places — `top left`,
+  `top`, `top right`, `left`, `center`, `right`, `bottom left`, `bottom`, `bottom right`.
+  They came without a new version: a reader that does not know them ignores them, and crops
+  the background at its centre, the picture at its `mediaStyle.focus`, which an export sets
+  to the nearest edge. `mediaFocus` wins over that one, and is written for a corner alone.
 - A slide's `image`, `mediaPosition` and `mediaStyle` (version 9): its own picture
   (never with a `video`), where its picture or video sits against its blocks —
   the same places as a question's, `behind` when absent, as a slide's video

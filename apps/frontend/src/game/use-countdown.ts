@@ -27,8 +27,21 @@ export function useCountdown(endsAt: number | null): number | null {
   return Math.max(0, Math.ceil((endsAt - now) / 1000));
 }
 
-/** What a question's clock shows: the same on the screen, the phones and the console. */
-export interface QuestionClock {
+/** What a step's clock shows, a question's or a slide's. */
+export interface StepClock {
+  /** Stood still by the server (the game paused). */
+  paused: boolean;
+  /** Seconds left, rounded up. */
+  remaining: number;
+  /** The whole of what is counted, for the bar. */
+  totalS: number;
+}
+
+/**
+ * What a question's clock shows: the same on the screen, the phones and the console. Its
+ * whole is the answers' window, or the listening.
+ */
+export interface QuestionClock extends StepClock {
   /** Listen first, before the answers open: the count is to their opening. */
   listening: boolean;
   /**
@@ -36,12 +49,6 @@ export interface QuestionClock {
    * the answers' whole time, which only starts once they open.
    */
   reading: boolean;
-  /** Stood still by the server (the game paused). */
-  paused: boolean;
-  /** Seconds left, rounded up. */
-  remaining: number;
-  /** The whole of what is counted, for the bar: the answers' window, or the listening. */
-  totalS: number;
 }
 
 /**
@@ -110,4 +117,26 @@ export function useQuestionClock(view: {
     remaining: (listening ? toOpen : reading ? Math.ceil(windowS) : toEnd) ?? 0,
     totalS: listening ? listenS : windowS,
   };
+}
+
+/**
+ * The clock of a slide the game leaves by itself (auto mode, a display time): what is left
+ * of it, or, paused, its whole time, which starts again once resumed. Null when the host
+ * is the one to go on, and in a preview.
+ */
+export function useSlideClock(view: {
+  state: string | null;
+  mode: string;
+  paused: boolean;
+  still?: boolean;
+  autoNextAt: number | null;
+  autoNextMs: number | null;
+}): StepClock | null {
+  const timed =
+    view.state === 'SLIDE_SHOW' && view.mode === 'auto' && !view.still && !!view.autoNextMs;
+  const left = useCountdown(timed && !view.paused ? view.autoNextAt : null);
+  if (!timed) return null;
+  const totalS = Math.ceil((view.autoNextMs ?? 0) / 1000);
+  if (view.paused) return { paused: true, remaining: totalS, totalS };
+  return left === null ? null : { paused: false, remaining: left, totalS };
 }

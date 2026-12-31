@@ -247,6 +247,20 @@ describe('SlideForm — media and display time', () => {
     expect(screen.getByLabelText('Duration (s)')).toHaveValue(13);
   });
 
+  it('starts with its preview unpinned on a phone, which can still pin it', () => {
+    const wide = window.matchMedia;
+    window.matchMedia = ((query: string) => ({ ...wide(query), matches: false })) as typeof wide;
+    try {
+      mockApi([]);
+      renderSlide(slideWith({}));
+      fireEvent.click(screen.getByRole('button', { name: 'Pin' }));
+      expect(screen.getByRole('button', { name: 'Unpin' })).toBeInTheDocument();
+    } finally {
+      window.matchMedia = wide;
+      sessionStorage.clear();
+    }
+  });
+
   it('saves a loaded slide as it was, but for the one change', async () => {
     const fetchMock = mockApi([{ method: 'PUT', path: '/slides/s1', status: 200, body: {} }]);
     renderSlide(

@@ -45,7 +45,7 @@ import { ShapeIcon } from '@/components/shape-icon';
 import { choiceLabel, takesSeveral } from './interaction';
 import { StruckCross } from './struck-cross';
 import { mediaUrl } from '@/lib/media-url';
-import type { QuestionClock } from './use-countdown';
+import type { QuestionClock, StepClock } from './use-countdown';
 import { formatPercent } from '@/lib/format';
 import { useEscape } from '@/lib/shortcuts';
 import { severalRightIsSet } from '@/steps/step-caps';
@@ -739,6 +739,21 @@ export function QuestionClockBar({
   );
 }
 
+/** A slide's clock (see `useSlideClock`), as a question's. */
+export function SlideClockBar({ clock, className }: { clock: StepClock; className?: string }) {
+  const { t } = useTranslation('live');
+  return (
+    <TimerBar
+      remaining={clock.remaining}
+      totalS={clock.totalS}
+      icon={clock.paused ? '⏸' : '⏱'}
+      label={t('screen.timeRemaining')}
+      paused={clock.paused}
+      className={className}
+    />
+  );
+}
+
 export function AnswerRules({
   question,
   className,
@@ -840,7 +855,14 @@ const stacking = (columns: number) => (columns > 2 ? THREE_COLUMNS : TWO_COLUMNS
  * max-width, the projected screen is a slide, not a document. Optional
  * full-cover background with light/dark text and a subtitle-like outline.
  */
-export function SlideView({ slide }: { slide: SlideShowPayload }) {
+export function SlideView({
+  slide,
+  head,
+}: {
+  slide: SlideShowPayload;
+  /** A line over its content, on its background: its clock. */
+  head?: ReactNode;
+}) {
   const playback = useContext(SlidePlaybackContext);
   // The room's variables, filled here (the quiz's came filled from the server).
   const variables = useContext(VariablesContext);
@@ -879,7 +901,7 @@ export function SlideView({ slide }: { slide: SlideShowPayload }) {
     />
   ) : null;
   const behindLayer = !behind ? null : video ? (
-    <SlideVideoLayer video={video} />
+    <SlideVideoLayer video={video} focus={look.focus} />
   ) : picture ? (
     <div className="absolute inset-0" {...editable('media')}>
       {picture}
@@ -899,10 +921,10 @@ export function SlideView({ slide }: { slide: SlideShowPayload }) {
         {video ? (
           <SlideVideoLayer
             video={video}
+            focus={look.focus}
             placed={{
               boxClassName: 'absolute inset-0 h-full w-full max-w-none aspect-auto',
               frame: look.frame,
-              focus: look.focus,
               cover: look.fill === 'cover',
             }}
           />
@@ -971,6 +993,7 @@ export function SlideView({ slide }: { slide: SlideShowPayload }) {
       // No explicit height: a flex parent stretches it (`h-full` would opt out of stretching).
       className="qd-slide @container/slide w-full flex-1"
     >
+      {head ? <div className="px-[2em] pt-[1em]">{head}</div> : null}
       <article
         className={cn(
           'flex min-h-0 w-full flex-1 gap-[1.5em] p-[2em]',

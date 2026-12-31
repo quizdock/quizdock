@@ -511,13 +511,6 @@
         "cover": "Fill the frame"
       },
       "focus": "Crop point",
-      "focusValue": {
-        "center": "Centre",
-        "top": "Top",
-        "bottom": "Bottom",
-        "left": "Left",
-        "right": "Right"
-      },
       "reveal": "Progressive reveal",
       "revealHint": "Blurred while the question is read, the picture sharpens from the answers' opening — on the phones too.",
       "revealSeconds": "Sharp after (s)",
@@ -528,9 +521,7 @@
       "ratioInvalid": "A ratio reads W:H, whole numbers, between 1:4 and 4:1."
     },
     "view": {
-      "label": "View",
-      "timeline": "Timeline",
-      "list": "List"
+      "timeline": "Timeline"
     },
     "list": {
       "caption": "Elements: {{n}} · total {{total}} s",

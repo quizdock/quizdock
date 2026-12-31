@@ -5,6 +5,7 @@
  * API REST du builder de quiz et des restitutions
  * OpenAPI spec version: 0.1.0
  */
+import type { CreateSlideDtoBackgroundStyleFocus } from './createSlideDtoBackgroundStyleFocus';
 import type { CreateSlideDtoBackgroundStyleMode } from './createSlideDtoBackgroundStyleMode';
 import type { CreateSlideDtoBackgroundStyleVeil } from './createSlideDtoBackgroundStyleVeil';
 
@@ -15,6 +16,7 @@ export type CreateSlideDtoBackgroundStyle = {
   mode?: CreateSlideDtoBackgroundStyleMode;
   /** @pattern ^#[0-9a-fA-F]{6}$ */
   color?: string;
+  focus?: CreateSlideDtoBackgroundStyleFocus;
   /**
      * @minimum 5
      * @maximum 100

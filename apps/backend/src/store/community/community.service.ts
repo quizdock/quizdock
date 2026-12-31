@@ -494,11 +494,14 @@ export class CommunityService {
       }
     }
     const former = { quiz: byFormer(entries), selection: byFormer(selections) };
-    for (const selection of selections.values())
-      selection.quizzes = selection.quizzes.map((line) => ({
+    for (const selection of selections.values()) {
+      const lines = selection.quizzes.map((line) => ({
         ...line,
         id: officialAddress(line.id, 'quiz') ?? former.quiz.get(line.id) ?? line.id,
       }));
+      // Named by both its addresses, a quiz is one line: its first.
+      selection.quizzes = lines.filter((l, i) => lines.findIndex((o) => o.id === l.id) === i);
+    }
     const catalogue = {
       enabled: true,
       entries: [...entries.values()].map((entry) => communityEntrySchema.parse(entry)),

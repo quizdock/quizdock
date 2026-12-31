@@ -55,6 +55,16 @@ describe('useAutosave', () => {
     expect([server.held, result.current.state]).toEqual(['A', 'saved']);
   });
 
+  it('says nothing is on its way once the change cannot be saved', async () => {
+    const { result, server, write, wait } = setup();
+    write('B');
+    expect(result.current.state).toBe('saving');
+    write('');
+    expect(result.current.state).toBe('idle');
+    await wait();
+    expect(server.answers).toHaveLength(0);
+  });
+
   it('is sent at once when asked, and says whether it is there', async () => {
     const { result, server, write, onError } = setup();
     write('B');

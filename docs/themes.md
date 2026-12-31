@@ -13,7 +13,7 @@ remaining work: [`SPECIFICATIONS-THEMING.md`](../specifications/SPECIFICATIONS-T
 
 | Part | What it sets |
 |---|---|
-| `background` | the background of every step without its own, of the lobby and the podium: a base `color` and its `textTone`, plus a picture or a gradient. A picture is laid by its `mode` — `cover` (under a `veil`), `contain`, `watermark`, `pattern` — with `size` (% of the screen's short side), `opacity`, `grayscale`, `blur`. |
+| `background` | the background of every step without its own, of the lobby and the podium: a base `color` and its `textTone`, plus a picture or a gradient. A picture is laid by its `mode` — `cover` (under a `veil`), `contain`, `watermark`, `pattern` — with `size` (% of the screen's short side), `opacity`, `grayscale`, `blur`. A `cover` is cropped around its `focus`, one of nine places (`center` by default, `top left`, `top`… `bottom right`). |
 | `slots` | the eight answer slots, keyed by today's colour names (`green`, `red`… `teal`): a `color` and an `icon` — a media of the theme (an SVG), an icon of the bank (`bank:<group>/<name>`), or `null` for the shipped glyph. |
 | `markers` | what marks an answer besides its colour: `icons`, `letters` (A–H) or `numbers` (1–8), by the answer's place in its question. Never the colour alone. |
 | `accent` | the live screens' `--primary`: the standings' bars, the "ready" and "you" marks. |

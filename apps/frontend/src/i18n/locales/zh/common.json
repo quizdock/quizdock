@@ -66,5 +66,14 @@
   },
   "stale": "无法重新读取：显示的是上一次读取的内容。",
   "retry": "重试",
-  "labelValue": "{{label}}：{{value}}"
+  "labelValue": "{{label}}：{{value}}",
+  "view": "视图",
+  "list": "列表",
+  "place": {
+    "center": "居中",
+    "top": "上",
+    "bottom": "下",
+    "left": "左",
+    "right": "右"
+  }
 }

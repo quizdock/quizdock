@@ -1,5 +1,8 @@
 import type { Prisma, Quiz } from '@prisma/client';
 import {
+  type BackgroundStyle,
+  edgeOf,
+  type MediaFocus,
   mediaStyleSchema,
   type FieldValues,
   type OwnField,
@@ -212,13 +215,42 @@ function stepBackgroundOut(
   pathFor: PathFor,
 ): StepBackgroundBundle | null {
   if (!style) return null;
+  const { focus, ...laid } = style as BackgroundStyle;
+  // Its crop alone, or nothing left of its style: the older fields say the rest.
+  if (focus && Object.keys(laid).length === 0) return null;
   return {
-    ...(style as StepBackgroundBundle),
+    ...laid,
     ...(mediaId ? { image: pathFor(mediaId) } : {}),
     ...(gradient ? { gradient: gradient as StepBackgroundBundle['gradient'] } : {}),
     textTone,
   };
 }
+
+/**
+ * A step's two crop points beside their styles (`focusBundleFields`): the background's as it
+ * is, the picture's only when its style cannot say it to an older reader.
+ */
+export function focusOut(
+  backgroundStyle: unknown,
+  mediaStyle: { focus?: MediaFocus } | null | undefined,
+): { mediaFocus?: MediaFocus; backgroundFocus?: MediaFocus } {
+  const background = (backgroundStyle as BackgroundStyle | null)?.focus;
+  const media = mediaStyle?.focus;
+  return {
+    ...(media && edgeOf(media) !== media ? { mediaFocus: media } : {}),
+    ...(background ? { backgroundFocus: background } : {}),
+  };
+}
+
+/** A picture's style as every reader takes it, its crop at the nearest place it knows. */
+export const mediaStyleOut = <T extends { focus?: MediaFocus }>(style: T) => {
+  const { focus, ...rest } = style;
+  return focus ? { ...rest, focus: edgeOf(focus) } : rest;
+};
+
+/** A picture's style read back, its exact crop put in place. */
+const mediaStyleIn = (it: Pick<QuestionBundleItem, 'mediaStyle' | 'mediaFocus'>) =>
+  it.mediaFocus ? { ...it.mediaStyle, focus: it.mediaFocus } : (it.mediaStyle ?? null);
 
 /** A step's background read from either form: the object (version 8) or the older fields. */
 function stepBackgroundIn(it: {
@@ -226,13 +258,16 @@ function stepBackgroundIn(it: {
   backgroundImage?: string | null;
   backgroundGradient?: QuestionBundleItem['backgroundGradient'];
   textTone?: 'light' | 'dark';
+  backgroundFocus?: MediaFocus;
 }) {
+  const focus = it.backgroundFocus ? { focus: it.backgroundFocus } : {};
+  const styled = (style: BackgroundStyle) => (Object.keys(style).length > 0 ? style : null);
   if (!it.background) {
     return {
       image: it.backgroundImage,
       gradient: it.backgroundGradient,
       textTone: it.textTone,
-      style: null,
+      style: styled(focus),
     };
   }
   const { image, gradient, textTone, ...style } = it.background;
@@ -240,7 +275,7 @@ function stepBackgroundIn(it: {
     image,
     gradient,
     textTone: textTone ?? it.textTone,
-    style: Object.keys(style).length > 0 ? style : null,
+    style: styled({ ...style, ...focus }),
   };
 }
 
@@ -330,7 +365,9 @@ function questionOut(
   if (q.waveformSize && q.waveformSize !== 'M') item.waveformSize = q.waveformSize;
   if (q.mediaPosition && q.mediaPosition !== 'bottom') item.mediaPosition = q.mediaPosition;
   const style = mediaStyleSchema.safeParse(q.mediaStyle ?? {});
-  if (style.success && Object.keys(style.data).length > 0) item.mediaStyle = style.data;
+  if (style.success && Object.keys(style.data).length > 0)
+    item.mediaStyle = mediaStyleOut(style.data);
+  Object.assign(item, focusOut(styled ? q.backgroundStyle : null, style.data));
   const hint = questionHintSchema.safeParse(q.hint);
   if (hint.success) {
     // Its picture as a file of the bundle, as every other media.
@@ -383,8 +420,9 @@ function slideOut(
   }
   const slideStyle = mediaStyleSchema.safeParse(s.mediaStyle ?? {});
   if (slideStyle.success && Object.keys(slideStyle.data).length > 0) {
-    item.mediaStyle = slideStyle.data;
+    item.mediaStyle = mediaStyleOut(slideStyle.data);
   }
+  Object.assign(item, focusOut(styled ? s.backgroundStyle : null, slideStyle.data));
   // Media (#125): looped with its sound, a waveform hidden, unless said otherwise.
   if (s.videoMediaId) {
     item.video = pathFor(s.videoMediaId);
@@ -687,7 +725,7 @@ export function fromBundle(
             imageMediaId: it.image ? idFor(it.image) : null,
             videoMediaId: it.video ? idFor(it.video) : null,
             mediaPosition: it.mediaPosition,
-            mediaStyle: it.mediaStyle ?? null,
+            mediaStyle: mediaStyleIn(it),
             videoLoop: it.videoLoop,
             videoSound: it.videoSound,
             audioMediaId: it.audio ? idFor(it.audio) : null,
@@ -722,7 +760,7 @@ export function fromBundle(
           revealDelayS: it.revealDelayS,
           waveformSize: it.waveformSize,
           mediaPosition: it.mediaPosition,
-          mediaStyle: it.mediaStyle ?? null,
+          mediaStyle: mediaStyleIn(it),
           hint: it.hint
             ? {
                 text: it.hint.text,

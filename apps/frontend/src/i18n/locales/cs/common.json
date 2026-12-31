@@ -66,5 +66,14 @@
   },
   "stale": "Data se nepodařilo znovu načíst: zobrazuje se poslední načtený stav.",
   "retry": "Zkusit znovu",
-  "labelValue": "{{label}}: {{value}}"
+  "labelValue": "{{label}}: {{value}}",
+  "view": "Zobrazení",
+  "list": "Seznam",
+  "place": {
+    "center": "Střed",
+    "top": "Nahoře",
+    "bottom": "Dole",
+    "left": "Vlevo",
+    "right": "Vpravo"
+  }
 }

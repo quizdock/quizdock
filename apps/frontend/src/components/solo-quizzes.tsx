@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { ChevronDown, ListChecks, SearchX, UserRound } from 'lucide-react';
+import { ChevronDown, ListChecks, SearchX } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGameControllerSolo } from '../api/generated/games/games';
@@ -9,6 +9,7 @@ import type {
 } from '../api/generated/model';
 import { CoverFan } from './cover-fan';
 import { HomeSection } from './home-section';
+import { SOLO_ICON } from '@/lib/solo-icon';
 import { mediaUrl } from '@/lib/media-url';
 import { QuizPicture } from '@/components/quiz-picture';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -50,7 +51,7 @@ export function SoloQuizzes() {
   return (
     <HomeSection
       id="solo-quizzes"
-      icon={UserRound}
+      icon={SOLO_ICON}
       iconClass="text-primary"
       title={t('landing.solo.title')}
       intro={t('landing.solo.intro')}

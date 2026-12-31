@@ -487,13 +487,6 @@
         "cover": "Rahmen füllen"
       },
       "focus": "Bildausschnitt",
-      "focusValue": {
-        "center": "Mitte",
-        "top": "Oben",
-        "bottom": "Unten",
-        "left": "Links",
-        "right": "Rechts"
-      },
       "reveal": "Schrittweise Enthüllung",
       "revealHint": "Unscharf, während die Frage gelesen wird, wird das Bild ab dem Öffnen der Antworten scharf – auch auf den Handys.",
       "revealSeconds": "Scharf nach (s)",
@@ -504,9 +497,7 @@
       "ratioInvalid": "Ein Seitenverhältnis lautet B:H, ganze Zahlen, zwischen 1:4 und 4:1."
     },
     "view": {
-      "label": "Ansicht",
-      "timeline": "Zeitleiste",
-      "list": "Liste"
+      "timeline": "Zeitleiste"
     },
     "list": {
       "caption": "Elemente: {{n}} · insgesamt {{total}} s",

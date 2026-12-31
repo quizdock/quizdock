@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { gradientSchema } from './background';
+import { MEDIA_FOCI } from './media-focus';
 import { OPTION_COLORS } from './question-content';
 import { HEX_COLOR } from './theme-color';
 import {
@@ -94,6 +95,8 @@ export function backgroundSchema<R extends z.ZodType<string>>(ref: R) {
       image: ref.or(shippedPictureRef).optional(),
       mode: z.enum(BACKGROUND_MODES).optional(),
       gradient: gradientSchema.optional(),
+      /** `cover`: where the picture is cropped around; absent, its centre. */
+      focus: z.enum(MEDIA_FOCI).optional(),
       /** `watermark`: % of the screen's short side; `pattern`: tile, same unit. */
       size: z.number().int().min(5).max(100).optional(),
       opacity: z.number().min(0).max(1).optional(),

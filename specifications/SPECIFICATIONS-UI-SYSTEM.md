@@ -82,7 +82,8 @@ The live screens (projection, phones) move between steps; the rest of the app do
 - **Stage**: the prompt always at the top, same size at the question and the reveal; at the reveal **the tiles stay in place**, each filled in proportion to its answers with its count and percentage; wrong ones in low-contrast grey.
 - **Bottom band**: the room's status in large type ("12 / 14 answered", "9 / 14 found it", "11 ready", "Paused", "Waiting for the host").
 - A real **leaderboard** screen (the top three apart, then score bars down to the tenth, as many as the screen holds); looking back and pause are visible to the room; *Waiting for the host…* is distinct from *Paused*.
-- Only exception to the frame: a **slide** (the author's full-screen composition) keeps just a "Join · PIN" chip.
+- Only exception to the frame: a **slide** (the author's full-screen composition) keeps just a "Join · PIN" chip,
+  after its clock when the game leaves it by itself (auto mode): the same bar as a question's, on the phones too.
 - Corner buttons keep their two-tone edge.
 
 ### 2.3 Sound

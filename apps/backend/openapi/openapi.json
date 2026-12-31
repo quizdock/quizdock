@@ -5978,6 +5978,20 @@
                       "type": "string",
                       "pattern": "^#[0-9a-fA-F]{6}$"
                     },
+                    "focus": {
+                      "type": "string",
+                      "enum": [
+                        "top left",
+                        "top",
+                        "top right",
+                        "left",
+                        "center",
+                        "right",
+                        "bottom left",
+                        "bottom",
+                        "bottom right"
+                      ]
+                    },
                     "size": {
                       "type": "integer",
                       "minimum": 5,
@@ -6065,11 +6079,15 @@
                     "focus": {
                       "type": "string",
                       "enum": [
-                        "center",
+                        "top left",
                         "top",
-                        "bottom",
+                        "top right",
                         "left",
-                        "right"
+                        "center",
+                        "right",
+                        "bottom left",
+                        "bottom",
+                        "bottom right"
                       ]
                     },
                     "revealS": {
@@ -6814,6 +6832,20 @@
                       "type": "string",
                       "pattern": "^#[0-9a-fA-F]{6}$"
                     },
+                    "focus": {
+                      "type": "string",
+                      "enum": [
+                        "top left",
+                        "top",
+                        "top right",
+                        "left",
+                        "center",
+                        "right",
+                        "bottom left",
+                        "bottom",
+                        "bottom right"
+                      ]
+                    },
                     "size": {
                       "type": "integer",
                       "minimum": 5,
@@ -6889,11 +6921,15 @@
                     "focus": {
                       "type": "string",
                       "enum": [
-                        "center",
+                        "top left",
                         "top",
-                        "bottom",
+                        "top right",
                         "left",
-                        "right"
+                        "center",
+                        "right",
+                        "bottom left",
+                        "bottom",
+                        "bottom right"
                       ]
                     },
                     "revealS": {
@@ -8254,6 +8290,20 @@
                             "colors"
                           ]
                         },
+                        "focus": {
+                          "type": "string",
+                          "enum": [
+                            "top left",
+                            "top",
+                            "top right",
+                            "left",
+                            "center",
+                            "right",
+                            "bottom left",
+                            "bottom",
+                            "bottom right"
+                          ]
+                        },
                         "size": {
                           "type": "integer",
                           "minimum": 5,
@@ -8729,6 +8779,20 @@
                           "colors"
                         ]
                       },
+                      "focus": {
+                        "type": "string",
+                        "enum": [
+                          "top left",
+                          "top",
+                          "top right",
+                          "left",
+                          "center",
+                          "right",
+                          "bottom left",
+                          "bottom",
+                          "bottom right"
+                        ]
+                      },
                       "size": {
                         "type": "integer",
                         "minimum": 5,
@@ -9134,6 +9198,20 @@
                       "colors"
                     ]
                   },
+                  "focus": {
+                    "type": "string",
+                    "enum": [
+                      "top left",
+                      "top",
+                      "top right",
+                      "left",
+                      "center",
+                      "right",
+                      "bottom left",
+                      "bottom",
+                      "bottom right"
+                    ]
+                  },
                   "size": {
                     "type": "integer",
                     "minimum": 5,
@@ -9527,6 +9605,20 @@
                       "colors"
                     ]
                   },
+                  "focus": {
+                    "type": "string",
+                    "enum": [
+                      "top left",
+                      "top",
+                      "top right",
+                      "left",
+                      "center",
+                      "right",
+                      "bottom left",
+                      "bottom",
+                      "bottom right"
+                    ]
+                  },
                   "size": {
                     "type": "integer",
                     "minimum": 5,
@@ -9787,6 +9879,20 @@
                     "required": [
                       "angle",
                       "colors"
+                    ]
+                  },
+                  "focus": {
+                    "type": "string",
+                    "enum": [
+                      "top left",
+                      "top",
+                      "top right",
+                      "left",
+                      "center",
+                      "right",
+                      "bottom left",
+                      "bottom",
+                      "bottom right"
                     ]
                   },
                   "size": {
@@ -11299,6 +11405,20 @@
                       "type": "string",
                       "pattern": "^#[0-9a-fA-F]{6}$"
                     },
+                    "focus": {
+                      "type": "string",
+                      "enum": [
+                        "top left",
+                        "top",
+                        "top right",
+                        "left",
+                        "center",
+                        "right",
+                        "bottom left",
+                        "bottom",
+                        "bottom right"
+                      ]
+                    },
                     "size": {
                       "type": "integer",
                       "minimum": 5,
@@ -11386,11 +11506,15 @@
                     "focus": {
                       "type": "string",
                       "enum": [
-                        "center",
+                        "top left",
                         "top",
-                        "bottom",
+                        "top right",
                         "left",
-                        "right"
+                        "center",
+                        "right",
+                        "bottom left",
+                        "bottom",
+                        "bottom right"
                       ]
                     },
                     "revealS": {
@@ -12135,6 +12259,20 @@
                       "type": "string",
                       "pattern": "^#[0-9a-fA-F]{6}$"
                     },
+                    "focus": {
+                      "type": "string",
+                      "enum": [
+                        "top left",
+                        "top",
+                        "top right",
+                        "left",
+                        "center",
+                        "right",
+                        "bottom left",
+                        "bottom",
+                        "bottom right"
+                      ]
+                    },
                     "size": {
                       "type": "integer",
                       "minimum": 5,
@@ -12210,11 +12348,15 @@
                     "focus": {
                       "type": "string",
                       "enum": [
-                        "center",
+                        "top left",
                         "top",
-                        "bottom",
+                        "top right",
                         "left",
-                        "right"
+                        "center",
+                        "right",
+                        "bottom left",
+                        "bottom",
+                        "bottom right"
                       ]
                     },
                     "revealS": {
@@ -12996,6 +13138,20 @@
                       "type": "string",
                       "pattern": "^#[0-9a-fA-F]{6}$"
                     },
+                    "focus": {
+                      "type": "string",
+                      "enum": [
+                        "top left",
+                        "top",
+                        "top right",
+                        "left",
+                        "center",
+                        "right",
+                        "bottom left",
+                        "bottom",
+                        "bottom right"
+                      ]
+                    },
                     "size": {
                       "type": "integer",
                       "minimum": 5,
@@ -13083,11 +13239,15 @@
                     "focus": {
                       "type": "string",
                       "enum": [
-                        "center",
+                        "top left",
                         "top",
-                        "bottom",
+                        "top right",
                         "left",
-                        "right"
+                        "center",
+                        "right",
+                        "bottom left",
+                        "bottom",
+                        "bottom right"
                       ]
                     },
                     "revealS": {
@@ -13832,6 +13992,20 @@
                       "type": "string",
                       "pattern": "^#[0-9a-fA-F]{6}$"
                     },
+                    "focus": {
+                      "type": "string",
+                      "enum": [
+                        "top left",
+                        "top",
+                        "top right",
+                        "left",
+                        "center",
+                        "right",
+                        "bottom left",
+                        "bottom",
+                        "bottom right"
+                      ]
+                    },
                     "size": {
                       "type": "integer",
                       "minimum": 5,
@@ -13907,11 +14081,15 @@
                     "focus": {
                       "type": "string",
                       "enum": [
-                        "center",
+                        "top left",
                         "top",
-                        "bottom",
+                        "top right",
                         "left",
-                        "right"
+                        "center",
+                        "right",
+                        "bottom left",
+                        "bottom",
+                        "bottom right"
                       ]
                     },
                     "revealS": {
@@ -14297,6 +14475,20 @@
                 "type": "string",
                 "pattern": "^#[0-9a-fA-F]{6}$"
               },
+              "focus": {
+                "type": "string",
+                "enum": [
+                  "top left",
+                  "top",
+                  "top right",
+                  "left",
+                  "center",
+                  "right",
+                  "bottom left",
+                  "bottom",
+                  "bottom right"
+                ]
+              },
               "size": {
                 "type": "integer",
                 "minimum": 5,
@@ -14510,11 +14702,15 @@
               "focus": {
                 "type": "string",
                 "enum": [
-                  "center",
+                  "top left",
                   "top",
-                  "bottom",
+                  "top right",
                   "left",
-                  "right"
+                  "center",
+                  "right",
+                  "bottom left",
+                  "bottom",
+                  "bottom right"
                 ]
               },
               "revealS": {
@@ -14997,6 +15193,20 @@
                 "type": "string",
                 "pattern": "^#[0-9a-fA-F]{6}$"
               },
+              "focus": {
+                "type": "string",
+                "enum": [
+                  "top left",
+                  "top",
+                  "top right",
+                  "left",
+                  "center",
+                  "right",
+                  "bottom left",
+                  "bottom",
+                  "bottom right"
+                ]
+              },
               "size": {
                 "type": "integer",
                 "minimum": 5,
@@ -15084,11 +15294,15 @@
               "focus": {
                 "type": "string",
                 "enum": [
-                  "center",
+                  "top left",
                   "top",
-                  "bottom",
+                  "top right",
                   "left",
-                  "right"
+                  "center",
+                  "right",
+                  "bottom left",
+                  "bottom",
+                  "bottom right"
                 ]
               },
               "revealS": {
@@ -15469,6 +15683,20 @@
                 "type": "string",
                 "pattern": "^#[0-9a-fA-F]{6}$"
               },
+              "focus": {
+                "type": "string",
+                "enum": [
+                  "top left",
+                  "top",
+                  "top right",
+                  "left",
+                  "center",
+                  "right",
+                  "bottom left",
+                  "bottom",
+                  "bottom right"
+                ]
+              },
               "size": {
                 "type": "integer",
                 "minimum": 5,
@@ -15682,11 +15910,15 @@
               "focus": {
                 "type": "string",
                 "enum": [
-                  "center",
+                  "top left",
                   "top",
-                  "bottom",
+                  "top right",
                   "left",
-                  "right"
+                  "center",
+                  "right",
+                  "bottom left",
+                  "bottom",
+                  "bottom right"
                 ]
               },
               "revealS": {
@@ -16402,6 +16634,20 @@
                 "type": "string",
                 "pattern": "^#[0-9a-fA-F]{6}$"
               },
+              "focus": {
+                "type": "string",
+                "enum": [
+                  "top left",
+                  "top",
+                  "top right",
+                  "left",
+                  "center",
+                  "right",
+                  "bottom left",
+                  "bottom",
+                  "bottom right"
+                ]
+              },
               "size": {
                 "type": "integer",
                 "minimum": 5,
@@ -16482,11 +16728,15 @@
               "focus": {
                 "type": "string",
                 "enum": [
-                  "center",
+                  "top left",
                   "top",
-                  "bottom",
+                  "top right",
                   "left",
-                  "right"
+                  "center",
+                  "right",
+                  "bottom left",
+                  "bottom",
+                  "bottom right"
                 ]
               },
               "revealS": {
@@ -17018,6 +17268,20 @@
                 "type": "string",
                 "pattern": "^#[0-9a-fA-F]{6}$"
               },
+              "focus": {
+                "type": "string",
+                "enum": [
+                  "top left",
+                  "top",
+                  "top right",
+                  "left",
+                  "center",
+                  "right",
+                  "bottom left",
+                  "bottom",
+                  "bottom right"
+                ]
+              },
               "size": {
                 "type": "integer",
                 "minimum": 5,
@@ -17093,11 +17357,15 @@
               "focus": {
                 "type": "string",
                 "enum": [
-                  "center",
+                  "top left",
                   "top",
-                  "bottom",
+                  "top right",
                   "left",
-                  "right"
+                  "center",
+                  "right",
+                  "bottom left",
+                  "bottom",
+                  "bottom right"
                 ]
               },
               "revealS": {
@@ -17667,6 +17935,20 @@
                 "type": "string",
                 "pattern": "^#[0-9a-fA-F]{6}$"
               },
+              "focus": {
+                "type": "string",
+                "enum": [
+                  "top left",
+                  "top",
+                  "top right",
+                  "left",
+                  "center",
+                  "right",
+                  "bottom left",
+                  "bottom",
+                  "bottom right"
+                ]
+              },
               "size": {
                 "type": "integer",
                 "minimum": 5,
@@ -17747,11 +18029,15 @@
               "focus": {
                 "type": "string",
                 "enum": [
-                  "center",
+                  "top left",
                   "top",
-                  "bottom",
+                  "top right",
                   "left",
-                  "right"
+                  "center",
+                  "right",
+                  "bottom left",
+                  "bottom",
+                  "bottom right"
                 ]
               },
               "revealS": {
