@@ -21,12 +21,10 @@
   },
   "update": {
     "available": "QuizDock {{version}} är tillgänglig.",
-    "running": "Installerad: {{current}} · publicerad {{date}}.",
     "command": "Med skriptet quizdock, på servern, i dess mapp:",
     "does": "Den säkerhetskopierar, uppdaterar avbildningen, kör migreringarna och kontrollerar sedan att allt fungerar.",
     "copy": "Kopiera",
     "copied": "Kopierat",
-    "changes": "Nyheter",
     "upgrading": "Före uppgradering",
     "github": "Visa på GitHub",
     "hide": "Dölj till nästa version",
@@ -747,9 +745,6 @@
       "list": "Tillämpade migreringar, nyaste först"
     },
     "version": {
-      "title": "Version",
-      "current": "Installerad: {{version}}",
-      "available": "{{version}} tillgänglig sedan {{date}}",
       "upToDate": "Senaste stabila utgåvan",
       "dev": "Ett utvecklingsbygge, ingen jämförelse görs",
       "none": "Ingen stabil utgåva publicerad ännu",

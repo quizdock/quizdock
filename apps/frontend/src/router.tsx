@@ -429,6 +429,11 @@ export const adminHealthRoute = createRoute({
   path: 'health',
   component: lazyRouteComponent(() => import('./routes/admin/admin-health-page'), 'HealthPage'),
 });
+export const adminVersionsRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: 'versions',
+  component: lazyRouteComponent(() => import('./routes/admin/admin-versions-page'), 'VersionsPage'),
+});
 export const adminAccountsRoute = createRoute({
   getParentRoute: () => adminRoute,
   path: 'accounts',
@@ -480,6 +485,7 @@ export const routeTree = rootRoute.addChildren([
     adminBrandingRoute,
     adminInterfaceRoute,
     adminHealthRoute,
+    adminVersionsRoute,
     adminAccountsRoute,
     adminAuditRoute,
     adminQuizzesRoute,

@@ -66,15 +66,15 @@ pushes to `main` and `dev` and on pull requests.
 ## Write the announcement
 
 The release notes may open, before their first heading, with a sentence or two saying what
-the release brings. The administration's update notice and `quizdock status` show them to
+the release brings. The administration's Versions page and `quizdock status` show them to
 an instance that runs an older release, as plain text: no list, no link, no emphasis, and
 at most 280 characters, cut at a word beyond. Notes that open on a heading announce
 nothing.
 
 ## Write the Highlights section
 
-Once an instance runs the release, its hosts and administrators find a *What's new* card on
-their quizzes and above the administration, until they close it: the announcement, then
+Once an instance runs the release, its hosts find a *What's new* card above their quizzes,
+until they close it: the announcement, then
 the items of the notes' **Highlights** section, as plain text. An item that opens on a bold
 phrase (`- **Czech.** The interface…`) shows it as its lead. Only accounts created before
 the release was published see it, and only when the instance asks GitHub
@@ -86,7 +86,17 @@ When a release adds migrations or changes what an operator does, edit the GitHub
 and add an **Upgrading** section: what changes in the schema, whether data is converted,
 anything manual. Operators are told to read it
 ([upgrade](https://quizdock.github.io/docs/operator/upgrade/)), and the administration's
-update notice shows it.
+Versions page shows it beside the command.
+
+The same page lists the whole notes of every release: headings, lists, links and code are
+laid out, tables and images are not.
+
+## Write a Security section
+
+When a release fixes a vulnerability an instance is exposed to, give it a heading of its own,
+**Security**: a word in the Highlights is not enough. Every page of the administration then
+warns the instances that run an older release, until they upgrade or hide it, even if a later
+release without that section is out. Any other release only puts a dot on the *Versions* tab.
 
 ## Thank the contributors
 

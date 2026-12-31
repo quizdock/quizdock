@@ -33,7 +33,7 @@ function useFormat() {
 }
 
 /**
- * The Version card's way back (SPECIFICATIONS-ROLLBACK §7, lot 2): the releases a
+ * The Versions page's way back (SPECIFICATIONS-ROLLBACK §7, lot 2): the releases a
  * restore point reaches, and for the one picked what going back loses and the
  * command to run. The administration starts nothing.
  */
@@ -56,7 +56,7 @@ export function GoBack({ status }: { status: RestorePointsStatus }) {
   const point = status.points[Math.min(picked, status.points.length - 1)];
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="font-medium">{t('restore.goBack')}</h3>
+      <h2 className="font-medium">{t('restore.goBack')}</h2>
       <p className="text-muted-foreground text-xs">
         {t('restore.reach', { releases: releases.join(', '), count: releases.length })}
       </p>
@@ -68,7 +68,7 @@ export function GoBack({ status }: { status: RestorePointsStatus }) {
           id="restore-target"
           value={picked}
           onChange={(e) => setPicked(Number(e.target.value))}
-          className="border-input bg-background h-8 rounded-md border px-2 text-sm"
+          className="border-input bg-background h-8 max-w-full min-w-0 rounded-md border px-2 text-sm"
         >
           {status.points.map((p, i) => (
             <option key={p.name} value={i}>

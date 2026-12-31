@@ -21,12 +21,10 @@
   },
   "update": {
     "available": "QuizDock {{version}} 已發布。",
-    "running": "此執行個體執行的是 {{current}} · 發布於 {{date}}。",
     "command": "在伺服器上，執行個體所在的資料夾中：",
     "does": "它會先備份，再更新映像檔、執行遷移，最後檢查執行個體的健康狀況。",
     "copy": "複製",
     "copied": "已複製",
-    "changes": "新內容",
     "upgrading": "升級之前",
     "github": "在 GitHub 上查看",
     "hide": "隱藏，直到下一個版本"
@@ -727,9 +725,6 @@
       "list": "已套用的遷移，最新的在前"
     },
     "version": {
-      "title": "版本",
-      "current": "此執行個體：{{version}}",
-      "available": "{{version}} 已於 {{date}} 發布",
       "upToDate": "最新的穩定版本",
       "dev": "開發版本：不作比較",
       "none": "尚未發布穩定版本",

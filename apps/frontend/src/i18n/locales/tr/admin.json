@@ -21,12 +21,10 @@
   },
   "update": {
     "available": "QuizDock {{version}} yayımlandı.",
-    "running": "Bu kurulum {{current}} sürümünde · yayım tarihi {{date}}.",
     "command": "Sunucuda, kurulumun klasöründe:",
     "does": "Yedek alır, imajı günceller, geçişleri uygular, ardından kurulumun sağlığını denetler.",
     "copy": "Kopyala",
     "copied": "Kopyalandı",
-    "changes": "Yenilikler",
     "upgrading": "Güncellemeden önce",
     "github": "GitHub’da gör",
     "hide": "Sonraki sürüme kadar gizle"
@@ -727,9 +725,6 @@
       "list": "Uygulanan geçişler, en yenisi önce"
     },
     "version": {
-      "title": "Sürüm",
-      "current": "Bu kurulum: {{version}}",
-      "available": "{{version}}, {{date}} tarihinden beri yayımda",
       "upToDate": "En son kararlı sürüm",
       "dev": "Geliştirme sürümü: karşılaştırılmaz",
       "none": "Henüz kararlı sürüm yayımlanmadı",

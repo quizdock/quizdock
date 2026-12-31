@@ -21,12 +21,10 @@
   },
   "update": {
     "available": "Dostępny jest QuizDock {{version}}.",
-    "running": "Ta instancja działa w wersji {{current}} · opublikowanej {{date}}.",
     "command": "Na serwerze, w folderze instancji:",
     "does": "Tworzy kopię zapasową, aktualizuje obraz, stosuje migracje, a potem sprawdza stan instancji.",
     "copy": "Kopiuj",
     "copied": "Skopiowano",
-    "changes": "Co nowego",
     "upgrading": "Przed aktualizacją",
     "github": "Zobacz na GitHubie",
     "hide": "Ukryj do następnej wersji"
@@ -763,9 +761,6 @@
       "list": "Zastosowane migracje, od najnowszych"
     },
     "version": {
-      "title": "Wersja",
-      "current": "Ta instancja: {{version}}",
-      "available": "{{version}} dostępna od {{date}}",
       "upToDate": "Najnowsza stabilna wersja",
       "dev": "Wersja deweloperska: bez porównania",
       "none": "Nie opublikowano jeszcze żadnej stabilnej wersji",

@@ -1,16 +1,17 @@
 import {
   CHECK_EVERY_S,
-  NOTES_KEPT_S,
-  RELEASE_BY_TAG_URL,
   RELEASES_URL,
   RETRY_AFTER_S,
   ReleaseCheck,
   ANNOUNCEMENT_MAX,
   isNewer,
+  isSecurityRelease,
   readRelease,
   releaseAnnouncement,
   releaseHighlights,
-  releaseItems,
+  releaseHistory,
+  releaseNotes,
+  releaseUpgrading,
   versionStatus,
   whatsNew,
 } from './release-check';
@@ -55,7 +56,7 @@ function memoryRedis(start: Record<string, string> = {}) {
   };
 }
 
-const answering = (status: number, json: unknown = RELEASE) =>
+const answering = (status: number, json: unknown = [RELEASE]) =>
   jest.fn(() => Promise.resolve(new Response(JSON.stringify(json), { status })));
 
 describe('isNewer', () => {
@@ -72,15 +73,34 @@ describe('isNewer', () => {
   });
 });
 
-describe('releaseItems', () => {
-  it('keeps the changes without author nor link, the merges out, and the upgrading notes', () => {
-    expect(releaseItems(BODY)).toEqual({
-      changes: [
-        'feat(store): add optional community catalogue',
-        "fix(api): answer the application's own pages only",
-      ],
-      upgrading: ['**Migrations**: two new tables.', 'Details: `docs/self-hosting/upgrading.md`.'],
-    });
+describe('releaseUpgrading', () => {
+  it('keeps the items of that section only, as written', () => {
+    expect(releaseUpgrading(BODY)).toEqual([
+      '**Migrations**: two new tables.',
+      'Details: `docs/self-hosting/upgrading.md`.',
+    ]);
+  });
+});
+
+describe('releaseNotes', () => {
+  it('is what follows the announcement, from the first heading on', () => {
+    expect(releaseNotes('<!-- a comment -->\nSteps arrive.\n\n## Highlights\n- One.')).toBe(
+      '## Highlights\n- One.',
+    );
+  });
+
+  it('is everything when there is no heading, or when the announcement was cut', () => {
+    expect(releaseNotes('A small fix.')).toBe('A small fix.');
+    const long = `${'word '.repeat(100)}\n\n## Fixes`;
+    expect(releaseNotes(long)).toBe(long);
+  });
+});
+
+describe('isSecurityRelease', () => {
+  it('takes a Security section, not the word in a sentence', () => {
+    expect(isSecurityRelease('Text.\n\n## Security\n\n- A fix.')).toBe(true);
+    expect(isSecurityRelease('### Security fixes')).toBe(true);
+    expect(isSecurityRelease('## Highlights\n- **Security.** Better.')).toBe(false);
   });
 });
 
@@ -145,13 +165,13 @@ describe('ReleaseCheck', () => {
     const redis = memoryRedis();
     const fetchFn = answering(200);
     const check = new ReleaseCheck(redis, fetchFn, now);
-    await check.latest('0.13.0');
-    const second = await check.latest('0.13.0');
+    await check.releases('0.13.0');
+    const second = await check.releases('0.13.0');
     expect(fetchFn).toHaveBeenCalledTimes(1);
     expect(fetchFn).toHaveBeenCalledWith(RELEASES_URL, expect.anything());
     expect([...redis.ttl.values()]).toEqual([CHECK_EVERY_S]);
     expect(second).toMatchObject({
-      release: { version: '0.13.1' },
+      releases: [{ version: '0.13.1' }],
       checkedAt: now().toISOString(),
     });
   });
@@ -159,16 +179,42 @@ describe('ReleaseCheck', () => {
   it('keeps a failure an hour only, without throwing', async () => {
     const redis = memoryRedis();
     const check = new ReleaseCheck(redis, answering(503), now);
-    await expect(check.latest('0.13.0')).resolves.toMatchObject({ release: null, failed: true });
+    await expect(check.releases('0.13.0')).resolves.toMatchObject({ releases: [], failed: true });
     expect([...redis.ttl.values()]).toEqual([RETRY_AFTER_S]);
   });
 
-  it('takes a repository without a release as an answer', async () => {
-    const check = new ReleaseCheck(memoryRedis(), answering(404, {}), now);
-    await expect(check.latest('0.13.0')).resolves.toEqual({
-      release: null,
+  it('takes a repository without a stable release as an answer', async () => {
+    const check = new ReleaseCheck(
+      memoryRedis(),
+      answering(200, [{ ...RELEASE, prerelease: true }]),
+      now,
+    );
+    await expect(check.releases('0.13.0')).resolves.toEqual({
+      releases: [],
       checkedAt: now().toISOString(),
     });
+  });
+
+  it('orders them by number, whatever the order they came out in', async () => {
+    const list = ['v0.9.0', 'v0.13.1', 'v0.12.4'].map((tag_name) => ({ ...RELEASE, tag_name }));
+    const { releases } = await new ReleaseCheck(memoryRedis(), answering(200, list)).releases(
+      '0.9.0',
+    );
+    expect(releases.map((r) => r.version)).toEqual(['0.13.1', '0.12.4', '0.9.0']);
+  });
+
+  it('asks again after an upgrade the kept answer knows nothing of, once an hour', async () => {
+    let at = now();
+    const redis = memoryRedis();
+    const fetchFn = answering(200);
+    const check = new ReleaseCheck(redis, fetchFn, () => at);
+    await check.releases('0.13.1');
+    await check.releases('0.14.0');
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    at = new Date(at.getTime() + 2 * RETRY_AFTER_S * 1000);
+    await check.releases('0.14.0');
+    await check.releases('0.14.0');
+    expect(fetchFn).toHaveBeenCalledTimes(2);
   });
 
   it('still answers when Redis is down', async () => {
@@ -177,8 +223,8 @@ describe('ReleaseCheck', () => {
       set: () => Promise.reject(new Error('down')),
     };
     const check = new ReleaseCheck(redis, answering(200), now);
-    await expect(check.latest('0.13.0')).resolves.toMatchObject({
-      release: { version: '0.13.1' },
+    await expect(check.releases('0.13.0')).resolves.toMatchObject({
+      releases: [{ version: '0.13.1' }],
     });
   });
 });
@@ -195,6 +241,23 @@ describe('versionStatus', () => {
       'Latest stable: 0.13.1',
       'Update available: ./quizdock upgrade 0.13.1',
     ]);
+  });
+
+  it('says a security fix is waiting, even under a newer release without one', async () => {
+    const list = [
+      { ...RELEASE, tag_name: 'v0.13.2', body: 'Small things.' },
+      { ...RELEASE, body: '## Security\n- A fix.' },
+    ];
+    const status = (current: string) =>
+      versionStatus(true, new ReleaseCheck(memoryRedis(), answering(200, list), now), current);
+    await expect(status('0.13.0')).resolves.toMatchObject({
+      latest: { version: '0.13.2' },
+      securityUpdate: true,
+    });
+    await expect(status('0.13.1')).resolves.toMatchObject({
+      updateAvailable: true,
+      securityUpdate: false,
+    });
   });
 
   it('says it is up to date', async () => {
@@ -215,6 +278,37 @@ describe('versionStatus', () => {
     const check = new ReleaseCheck(memoryRedis(), answering(500), now);
     const status = await versionStatus(true, check, '0.13.0');
     expect(status).toMatchObject({ check: 'failed', updateAvailable: false });
+  });
+});
+
+describe('releaseHistory', () => {
+  const list = ['v0.14.0', 'v0.13.1', 'v0.13.0'].map((tag_name) => ({
+    ...RELEASE,
+    tag_name,
+    body: 'In short.\n\n## Fixes\n- One.',
+  }));
+
+  it('gives every release its notes, and its place beside the one that runs', async () => {
+    const check = new ReleaseCheck(memoryRedis(), answering(200, list));
+    const history = await releaseHistory(true, check, '0.13.1');
+    expect(history.check).toBe('on');
+    expect(history.releases.map((r) => [r.version, r.state])).toEqual([
+      ['0.14.0', 'newer'],
+      ['0.13.1', 'installed'],
+      ['0.13.0', 'older'],
+    ]);
+    expect(history.releases[0]).toMatchObject({
+      announcement: 'In short.',
+      notes: '## Fixes\n- One.',
+    });
+  });
+
+  it('asks nothing when the check is off', async () => {
+    const fetchFn = answering(200, list);
+    await expect(
+      releaseHistory(false, new ReleaseCheck(memoryRedis(), fetchFn), '0.13.1'),
+    ).resolves.toEqual({ check: 'off', releases: [] });
+    expect(fetchFn).not.toHaveBeenCalled();
   });
 });
 
@@ -249,15 +343,15 @@ describe('releaseHighlights', () => {
 describe('whatsNew', () => {
   const before = new Date('2026-10-01T00:00:00Z');
 
-  it('gives the running release its news, asked once a week', async () => {
+  it('gives the running release its news, asked once a day', async () => {
     const redis = memoryRedis();
-    const fetchFn = answering(200, NOTES_RELEASE);
+    const fetchFn = answering(200, [NOTES_RELEASE]);
     const check = new ReleaseCheck(redis, fetchFn);
     const news = await whatsNew(true, check, before, '0.21.0');
     await whatsNew(true, check, before, '0.21.0');
     expect(fetchFn).toHaveBeenCalledTimes(1);
-    expect(fetchFn).toHaveBeenCalledWith(RELEASE_BY_TAG_URL('0.21.0'), expect.anything());
-    expect([...redis.ttl.values()]).toEqual([NOTES_KEPT_S]);
+    expect(fetchFn).toHaveBeenCalledWith(RELEASES_URL, expect.anything());
+    expect([...redis.ttl.values()]).toEqual([CHECK_EVERY_S]);
     expect(news).toMatchObject({
       version: '0.21.0',
       announcement: 'Czech joins the languages, and a store can be connected.',
@@ -266,14 +360,14 @@ describe('whatsNew', () => {
   });
 
   it('has nothing for an account that arrived after the release', async () => {
-    const check = new ReleaseCheck(memoryRedis(), answering(200, NOTES_RELEASE));
+    const check = new ReleaseCheck(memoryRedis(), answering(200, [NOTES_RELEASE]));
     await expect(
       whatsNew(true, check, new Date('2026-10-05T00:00:00Z'), '0.21.0'),
     ).resolves.toBeNull();
   });
 
   it('asks nothing for a dev build, a release candidate, or with the check off', async () => {
-    const fetchFn = answering(200, NOTES_RELEASE);
+    const fetchFn = answering(200, [NOTES_RELEASE]);
     const check = new ReleaseCheck(memoryRedis(), fetchFn);
     await expect(whatsNew(true, check, before, 'dev')).resolves.toBeNull();
     await expect(whatsNew(true, check, before, '0.21.0-rc.1')).resolves.toBeNull();
