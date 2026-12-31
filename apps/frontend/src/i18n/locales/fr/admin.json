@@ -10,7 +10,8 @@
     "quizzes": "Quiz",
     "media": "Médias",
     "branding": "Identité",
-    "interface": "Interface"
+    "interface": "Interface",
+    "versions": "Versions"
   },
   "token": {
     "unset": "Mode local : rien ne peut être changé depuis le web tant qu’ADMIN_TOKEN n’est pas défini dans .env (32 caractères ou plus) et QuizDock redémarré.",
@@ -28,7 +29,8 @@
     "upgrading": "Avant de mettre à jour",
     "github": "Voir sur GitHub",
     "hide": "Masquer jusqu’à la prochaine version",
-    "otherWays": "Installé autrement ?"
+    "otherWays": "Installé autrement ?",
+    "security": "QuizDock {{version}} est disponible, avec un correctif de sécurité."
   },
   "settings": {
     "search": "Chercher un réglage",
@@ -973,5 +975,13 @@
     "uploadLarge": "Trop volumineuse pour le navigateur : extrayez-la dans backups/restore-points/ sur le serveur.",
     "choose": "Choisir l’archive",
     "uploading": "Envoi…"
+  },
+  "versions": {
+    "installed": "Installée",
+    "available": "Disponible",
+    "published": "Publiée le {{date}}",
+    "older_one": "Version plus ancienne ({{count}})",
+    "older_other": "Versions plus anciennes ({{count}})",
+    "older_many": "Versions plus anciennes ({{count}})"
   }
 }
