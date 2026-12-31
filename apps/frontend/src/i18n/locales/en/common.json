@@ -83,10 +83,6 @@
     "top": "Top",
     "bottom": "Bottom",
     "left": "Left",
-    "right": "Right",
-    "top left": "Top left",
-    "top right": "Top right",
-    "bottom left": "Bottom left",
-    "bottom right": "Bottom right"
+    "right": "Right"
   }
 }

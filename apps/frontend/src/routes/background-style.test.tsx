@@ -26,7 +26,7 @@ describe('a background picture filling the screen', () => {
     expect(places.getAllByRole('button')).toHaveLength(9);
     expect(places.getByRole('button', { name: 'Centre' })).toHaveAttribute('aria-pressed', 'true');
 
-    fireEvent.click(places.getByRole('button', { name: 'Bottom right' }));
+    fireEvent.click(places.getByRole('button', { name: 'Bottom · Right' }));
     expect(picture().style.objectPosition).toBe('bottom right');
     expect(saved()).toEqual({ blur: 2, focus: 'bottom right' });
 

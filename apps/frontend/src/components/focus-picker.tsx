@@ -1,4 +1,4 @@
-import { MEDIA_FOCI, type MediaFocus } from '@quiz-dock/contracts';
+import { type EdgeFocus, MEDIA_FOCI, type MediaFocus } from '@quiz-dock/contracts';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 
@@ -25,7 +25,10 @@ export function FocusPicker({
         className="bg-muted grid w-fit grid-cols-3 gap-1 rounded-md p-1"
       >
         {MEDIA_FOCI.map((focus) => {
-          const name = t(`common:place.${focus}`);
+          // A corner is its two edges, side by side: two labels, no text of its own.
+          const name = (focus.split(' ') as EdgeFocus[])
+            .map((place) => t(`common:place.${place}`))
+            .join(' · ');
           const chosen = focus === value;
           return (
             <button
