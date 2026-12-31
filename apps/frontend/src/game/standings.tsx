@@ -249,7 +249,7 @@ function Steps({
     <ol
       ref={ref}
       data-motion="own"
-      className={cn('grid w-[21em] max-w-full grid-cols-3 items-end gap-[0.75em]', className)}
+      className={cn('grid w-[27em] max-w-full grid-cols-3 items-end gap-[0.75em]', className)}
     >
       {rows.slice(0, 3).map((row, i) => (
         <li
@@ -299,22 +299,25 @@ function BesidePodium({
       ref={ref}
       className={cn(
         'flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-[1.5em]',
-        !!list && 'landscape:@min-[24em]:flex-row landscape:@min-[24em]:items-stretch',
+        !!list &&
+          'landscape:@min-[24em]:flex-row landscape:@min-[24em]:items-stretch landscape:@min-[24em]:gap-[2em]',
         className,
       )}
     >
       <div
         className={cn(
           'flex max-w-full shrink-0 flex-col items-center justify-center gap-[1.25em]',
-          // Half each, until the steps have all the width they need.
+          // The steps first: a name and a score need less.
           !!list &&
-            'landscape:@min-[24em]:max-w-[21em] landscape:@min-[24em]:min-w-0 landscape:@min-[24em]:flex-1',
+            'landscape:@min-[24em]:max-w-[27em] landscape:@min-[24em]:min-w-0 landscape:@min-[24em]:flex-3',
         )}
       >
         {podium}
       </div>
       {list ? (
-        <div className="flex min-h-0 w-full max-w-[36em] min-w-0 flex-1 flex-col">{list}</div>
+        <div className="flex min-h-0 w-full max-w-[36em] min-w-0 flex-1 flex-col landscape:@min-[24em]:max-w-[19em] landscape:@min-[24em]:flex-2">
+          {list}
+        </div>
       ) : null}
     </div>
   );
