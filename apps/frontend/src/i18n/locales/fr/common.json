@@ -74,5 +74,6 @@
   "language": {
     "several": "Multilingue",
     "unspecified": "Non précisée"
-  }
+  },
+  "readOnly": "Lecture seule"
 }
