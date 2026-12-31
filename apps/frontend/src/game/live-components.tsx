@@ -1251,7 +1251,7 @@ const STEP_BLOCK: Record<number, string> = {
   3: 'h-[4.3em] bg-podium-3',
 };
 
-/** A player on their step: who they are and their score over it, nothing but the rank on it. */
+/** A player on their step: who they are over it, its rank and their score on it. */
 function PodiumStep({ row }: { row: LeaderboardRow }) {
   const { t } = useTranslation('live');
   return (
@@ -1266,22 +1266,22 @@ function PodiumStep({ row }: { row: LeaderboardRow }) {
       <span data-podium-who className="max-w-full truncate font-semibold" title={row.nickname}>
         {row.nickname}
       </span>
-      <span
-        data-podium-who
-        data-score
-        className="text-muted-foreground text-[0.875em] tabular-nums"
-      >
-        {row.score}
-      </span>
       <div
         data-podium-block
         className={cn(
-          'flex w-full items-start justify-center rounded-t-[0.5em] pt-[0.35em] text-[1.75em] leading-none font-black text-white [-webkit-text-stroke:0.06em_currentColor] [text-shadow:none]',
+          'flex w-full flex-col items-center justify-between pb-[0.35em] rounded-t-[0.5em] pt-[0.35em] text-[1.75em] leading-none font-black text-white [-webkit-text-stroke:0.06em_currentColor] [text-shadow:none]',
           BACKDROP_EDGE,
           STEP_BLOCK[row.rank] ?? STEP_BLOCK[3],
         )}
       >
         {row.rank}
+        <span
+          data-podium-who
+          data-score
+          className="text-[0.6em] leading-none font-bold tabular-nums [-webkit-text-stroke:0]"
+        >
+          {row.score}
+        </span>
       </div>
     </>
   );
