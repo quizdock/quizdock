@@ -82,6 +82,11 @@ stands in it and what a step goes through by its type are read in one place
 hand or in automatic mode (per-slide display time, per-question reveal delay,
 engine defaults `GAME_AUTO_ADVANCE_MS` / `GAME_READ_DELAY_MS`), and can pause.
 
+In automatic mode, a slide the game leaves by itself shows its countdown on the
+projection and the phones, as a question does; paused, it stands at the slide's whole
+time, which starts again on resume. A slide whose display time is `0` waits for the
+host and shows none.
+
 ## Looking back
 
 From a reveal, a slide, the podium or a question they paused, the host can show

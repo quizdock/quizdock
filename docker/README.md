@@ -23,7 +23,7 @@ QuizDock is an open-source (MIT) live quiz platform for classrooms, teams and ev
 big screen on site, a phone for each player, every result in your own database.
 These images are the quickest reproducible way to run it on your own infrastructure.
 
-<img src="https://quizdock.github.io/demo.gif" width="800" alt="The host's console, the big screen and a player's phone: players join by PIN, Léa answers first and right, the reveal, the standings, her podium" />
+<a href="https://quizdock-standalone.onrender.com"><img src="https://quizdock.github.io/demo.gif" width="800" alt="The host's console, the big screen and a player's phone: players join by PIN, Léa answers first and right, the reveal, the standings, her podium" /></a>
 
 ## Quick start
 
@@ -111,8 +111,8 @@ On the server, in the instance's folder:
 ./quizdock status            # containers, health, the version running and the latest release
 ./quizdock doctor            # checks the configuration, database, migrations, Redis, folders, OIDC
 ./quizdock backup            # database dump + media + store + .env
-./quizdock upgrade 0.24.0    # backup, pull, restart with the migrations, then doctor
-./quizdock rollback 0.23.0   # back to the release an upgrade left, through its restore point
+./quizdock upgrade 0.26.0    # backup, pull, restart with the migrations, then doctor
+./quizdock rollback 0.25.0   # back to the release an upgrade left, through its restore point
 ```
 
 A newer release is also announced in the web administration, with its notes and the
@@ -129,7 +129,7 @@ One release, one version, the same QuizDock in every image.
 
 | Tag | What it is |
 |---|---|
-| `X.Y.Z` (e.g. `0.24.0`) | An exact release of the main image. |
+| `X.Y.Z` (e.g. `0.26.0`) | An exact release of the main image. |
 | `X.Y` | The latest patch of a minor version. |
 | `latest` | The current stable release. |
 | `standalone` | The all-in-one image of the current stable release. |
