@@ -195,7 +195,7 @@ export function MatchPicker({
   return (
     <Rows // The room a held tile's ring takes, which the answer zone would clip.
       className={cn(
-        'gap-x-[0.6em] p-[5px]',
+        'gap-x-[0.6em] p-[0.3em]',
         many ? 'gap-y-[0.35em] text-[0.85em]' : 'text-[0.95em]',
       )}
     >

@@ -87,9 +87,9 @@ export function MusicPeriodsControls({
           return (
             <div key={p} className="flex flex-col gap-1.5 border-b px-3 py-2.5 last:border-b-0">
               <div className="flex items-center gap-2">
-                <span className="w-32 shrink-0 text-[13px] font-semibold">{name(p)}</span>
+                <span className="w-32 shrink-0 text-sm font-semibold">{name(p)}</span>
                 <Select
-                  className="h-8 min-w-0 flex-1 text-[13px]"
+                  className="h-8 min-w-0 flex-1 text-sm"
                   aria-label={t('control.sounds.musicOf', { period: name(p) })}
                   value={value}
                   onChange={(e) => {
@@ -207,7 +207,7 @@ export function MusicPeriodsControls({
           );
         })}
         <div className="bg-muted/60 flex flex-col gap-1.5 px-3 py-2.5">
-          <span className="text-[13px] font-semibold">{t('control.sounds.musicUnderStep')}</span>
+          <span className="text-sm font-semibold">{t('control.sounds.musicUnderStep')}</span>
           <div className="flex items-center gap-2">
             {sounds.musicUnderStep > 0 ? (
               <Volume2 aria-hidden className="text-muted-foreground size-3.5 shrink-0" />

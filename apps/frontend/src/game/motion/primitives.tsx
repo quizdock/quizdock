@@ -77,7 +77,7 @@ export function useStandingsMotion(
         if (was?.rank !== row.rank) {
           void animate(
             el,
-            { opacity: [0, 1], y: [motion.rise * 2, 0] },
+            { opacity: [0, 1], y: [`${motion.rise * 2}em`, '0em'] },
             { duration: motion.move, ease: EASE_OUT },
           );
         }
@@ -198,7 +198,7 @@ export function usePodiumMotion(ref: RefObject<HTMLElement | null>, key: string)
       if (who.length) {
         void animate(
           who,
-          { opacity: [0, 1], y: [-24, 0] },
+          { opacity: [0, 1], y: ['-1em', '0em'] },
           {
             delay: stagger(0.05, { startDelay: at + 0.4 }),
             duration: 0.4,
@@ -229,7 +229,7 @@ export function useAfterPodium(ref: RefObject<HTMLElement | null>, count: number
     rows.forEach((row, i) => {
       void animate(
         row,
-        { opacity: [0, 1], x: [motion.rise * 2, 0] },
+        { opacity: [0, 1], x: [`${motion.rise * 2}em`, '0em'] },
         { delay: end + motion.enter + times[i], duration: motion.pop, ease: EASE_OUT },
       );
     });

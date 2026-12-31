@@ -480,7 +480,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
             >
               {nickname}
             </span>
-            <Avatar name={avatarName} size={32} />
+            <Avatar name={avatarName} size="2rem" />
             <ConfirmDialog
               open={confirmLeave}
               destructive
@@ -663,7 +663,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
           </span>
         </div>
         <div className="flex flex-col items-center gap-2">
-          <Avatar name={avatarPreview} size={88} />
+          <Avatar name={avatarPreview} size="5.5em" />
           <Button type="button" variant="outline" size="sm" onClick={randomizeAvatar}>
             <Shuffle className="size-4" />
             {t('player.randomAvatar')}
@@ -799,7 +799,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
     return wrap(
       <>
         <Trophy className="text-podium-1 size-14" aria-hidden />
-        <Avatar name={avatarName} size={72} />
+        <Avatar name={avatarName} size="4.5em" />
         <h2 className="text-[1.5em] font-bold">{t('player.solo.done')}</h2>
         {view.podium?.you ? (
           <p className="text-lg">
@@ -837,7 +837,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
         {view.state === 'PODIUM' ? (
           <>
             <Trophy className="text-podium-1 size-14" aria-hidden />
-            <Avatar name={avatarName} size={72} />
+            <Avatar name={avatarName} size="4.5em" />
             <h2 className="text-[1.5em] font-bold">{t('player.podium')}</h2>
             {view.podium?.you ? (
               <AfterPodium steps={view.solo ? 0 : view.podium.podium.length}>
@@ -1081,7 +1081,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
   return wrap(
     <>
       <div className="flex flex-col items-center gap-1.5">
-        <Avatar name={avatarPreview} size={80} />
+        <Avatar name={avatarPreview} size="5em" />
         {nickname ? <p className="text-[1.3em] font-bold">{nickname}</p> : null}
         <p className="text-muted-foreground text-sm">
           {t('player.inRoom', { room: roomLabel(t, view.roomName, view.hostName) })}
@@ -1189,7 +1189,11 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
       {sharedLink ? (
         <div className="flex flex-col items-center gap-1">
           <div className="rounded-md bg-white p-2">
-            <QRCodeSVG value={sharedLink} size={120} aria-label={t('player.shareProjection')} />
+            <QRCodeSVG
+              value={sharedLink}
+              className="size-[7.5em]"
+              aria-label={t('player.shareProjection')}
+            />
           </div>
           <p className="text-muted-foreground text-xs">{t('player.projectionLinkCopied')}</p>
         </div>

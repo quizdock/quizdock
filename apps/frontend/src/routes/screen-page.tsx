@@ -131,12 +131,17 @@ export function ScreenView({
       {/* A projection window on another computer, not paired yet: it follows until
           the host types this code in the console. */}
       {session.pairingCode ? (
-        <div className="bg-background/95 fixed bottom-3 left-3 z-50 flex max-w-xs flex-col gap-1 rounded-md border p-3 shadow-md">
-          <span className="text-muted-foreground text-xs">{t('screen.pairingCode')}</span>
-          <span className="font-mono text-2xl font-bold tracking-[0.3em]">
+        <div
+          className={cn(
+            TYPE_BASE.screen,
+            'bg-background/95 fixed bottom-[0.5em] left-[0.5em] z-50 flex max-w-[12em] flex-col gap-[0.2em] rounded-[0.3em] border p-[0.5em] shadow-md',
+          )}
+        >
+          <span className="text-muted-foreground text-[0.6em]">{t('screen.pairingCode')}</span>
+          <span className="font-mono text-[1.1em] font-bold tracking-[0.3em]">
             {session.pairingCode}
           </span>
-          <span className="text-muted-foreground text-xs">{t('screen.pairingHint')}</span>
+          <span className="text-muted-foreground text-[0.6em]">{t('screen.pairingHint')}</span>
         </div>
       ) : null}
     </>
@@ -239,7 +244,10 @@ export function ScreenSurface({
         type="button"
         variant="ghost"
         size="icon"
-        className={cn('bg-background absolute top-4 right-4 z-40', BACKDROP_EDGE)}
+        className={cn(
+          'bg-background absolute top-[0.4em] right-[0.4em] z-40 size-[1.6em] text-[1em]',
+          BACKDROP_EDGE,
+        )}
         aria-label={isFullscreen ? t('screen.exitFullscreen') : t('screen.fullscreen')}
         onClick={() => {
           // The click that fills the screen also lets this window play sound.
@@ -248,9 +256,9 @@ export function ScreenSurface({
         }}
       >
         {isFullscreen ? (
-          <Minimize className="size-[max(1.25rem,1.85vmin)]" />
+          <Minimize className="size-[0.8em]" />
         ) : (
-          <Maximize className="size-[max(1.25rem,1.85vmin)]" />
+          <Maximize className="size-[0.8em]" />
         )}
       </Button>
     ) : null;
@@ -293,12 +301,8 @@ export function ScreenSurface({
           {pin}
         </span>
       </div>
-      <div className="qd-join-qr rounded-md bg-white p-1 shadow">
-        <QRCodeSVG
-          value={joinUrl}
-          className="size-[max(56px,2em)]"
-          aria-label={t('screen.qrLabel')}
-        />
+      <div className="qd-join-qr rounded-[0.2em] bg-white p-[0.15em] shadow">
+        <QRCodeSVG value={joinUrl} className="size-[2.4em]" aria-label={t('screen.qrLabel')} />
       </div>
     </div>
   );
@@ -849,14 +853,10 @@ export function ScreenSurface({
             nextInRoom ? 'flex-nowrap gap-[2em]' : 'flex-wrap gap-[3em]',
           )}
         >
-          <div className="qd-join-qr shrink-0 rounded-xl bg-white p-4 shadow">
+          <div className="qd-join-qr shrink-0 rounded-[0.4em] bg-white p-[0.6em] shadow">
             <QRCodeSVG
               value={joinUrl}
-              className={
-                nextInRoom
-                  ? 'size-[max(6.4em,min(180px,24vmin))]'
-                  : 'size-[max(9.25em,min(260px,34vmin))]'
-              }
+              className={nextInRoom ? 'size-[6.4em]' : 'size-[10em]'}
               aria-label={t('screen.qrLabel')}
             />
           </div>
@@ -1033,7 +1033,7 @@ export function ScreenSurface({
               <SoundButton
                 size="lg"
                 align="start"
-                className={cn('absolute top-4 left-4 z-40', BACKDROP_EDGE)}
+                className={cn('absolute top-[0.4em] left-[0.4em] z-40', BACKDROP_EDGE)}
                 onUnmute={() => void unlockAudio()}
               />
             ) : null}

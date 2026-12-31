@@ -112,7 +112,7 @@ export function ParticipantPreview({
           is, in a dark page too. */}
       <div
         className={cn(
-          'light bg-background text-foreground w-full max-w-[24em] overflow-hidden rounded-[1.5rem] border-[6px] border-neutral-800 shadow-xl',
+          'light bg-background text-foreground w-full max-w-[24em] overflow-hidden rounded-[1.5rem] border-[0.35em] border-neutral-800 shadow-xl',
           TYPE_BASE.phone,
         )}
       >

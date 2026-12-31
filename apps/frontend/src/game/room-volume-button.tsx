@@ -35,7 +35,7 @@ function Bars({ level, className }: { level: number; className?: string }) {
         <span
           key={i}
           className={cn(
-            'w-[2px] rounded-[1px] transition-[height,background-color] duration-200',
+            'w-[0.125em] rounded-[0.0625em] transition-[height,background-color] duration-200',
             i < level ? barColor(i) : 'bg-muted',
           )}
           style={{ height: `${4 + i * 2}px` }}

@@ -28,8 +28,8 @@ export const MOTION = {
   beat: 0.6,
   /** Between two steps of the final podium; the winner is waited for longer. */
   podium: 1.4,
-  /** How far below its place a step's element starts (px). */
-  rise: 16,
+  /** How far below its place a step's element starts, in the text's own size (em). */
+  rise: 0.75,
 };
 export type Motion = typeof MOTION;
 
@@ -65,7 +65,7 @@ export const MOTION_BY_STYLE: Record<MotionStyle, Motion> = {
     rest: 0.1,
     beat: 0.5,
     podium: 1.2,
-    rise: 24,
+    rise: 1.1,
   },
   festive: {
     fade: 0.6,
@@ -79,7 +79,7 @@ export const MOTION_BY_STYLE: Record<MotionStyle, Motion> = {
     rest: 0.18,
     beat: 0.7,
     podium: 1.7,
-    rise: 32,
+    rise: 1.5,
   },
 };
 
