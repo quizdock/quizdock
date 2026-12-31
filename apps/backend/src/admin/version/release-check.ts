@@ -1,28 +1,25 @@
 import type {
   LatestRelease,
   ReleaseHighlight,
+  ReleaseHistory,
   VersionStatus,
   WhatsNew,
 } from '@quiz-dock/contracts';
 import { appVersion } from '../../common/app-version';
 import { RecordingOutput } from '../../cli/output';
 
-/** The latest stable release: GitHub leaves the drafts and pre-releases out. */
-export const RELEASES_URL = 'https://api.github.com/repos/quizdock/quizdock/releases/latest';
-/** The notes of one release, by its tag. */
-export const RELEASE_BY_TAG_URL = (version: string) =>
-  `https://api.github.com/repos/quizdock/quizdock/releases/tags/v${version}`;
+/** The releases and their notes, a hundred at most, the pre-releases among them. */
+export const RELEASES_URL = 'https://api.github.com/repos/quizdock/quizdock/releases?per_page=100';
 /** GitHub is asked at most once a day… */
 export const CHECK_EVERY_S = 24 * 60 * 60;
 /** …or an hour after it did not answer. */
 export const RETRY_AFTER_S = 60 * 60;
-const CACHE_KEY = 'version:latest';
+const CACHE_KEY = 'version:releases';
 const TIMEOUT_MS = 5_000;
 const MAX_ITEMS = 40;
+const HEADING = /^#{1,6}\s+(.*)$/;
 /** An announcement is a sentence or two: past this, it is cut at a word. */
 export const ANNOUNCEMENT_MAX = 280;
-/** Notes do not change once out: those of the running release are asked once a week. */
-export const NOTES_KEPT_S = 7 * 24 * 60 * 60;
 const MAX_HIGHLIGHTS = 12;
 
 /** Where the answer is kept: Redis. */
@@ -48,31 +45,34 @@ export function isNewer(latest: string, current: string): boolean {
   return !a.pre && b.pre;
 }
 
-/**
- * The items of a release's body, by section: *What's Changed* (GitHub's own
- * notes, each without its author and link, the merges of `dev` into `main` left
- * out) and *Upgrading*, as written.
- */
-export function releaseItems(body: string): Pick<LatestRelease, 'changes' | 'upgrading'> {
-  const changes: string[] = [];
+/** The items of the notes' *Upgrading* section, as written. */
+export function releaseUpgrading(body: string): string[] {
   const upgrading: string[] = [];
-  let section = '';
+  let inside = false;
   for (const raw of body.split(/\r?\n/)) {
-    const heading = /^#{1,6}\s+(.*)$/.exec(raw);
+    const heading = HEADING.exec(raw);
     if (heading) {
-      section = heading[1].trim().toLowerCase();
+      inside = heading[1].trim().toLowerCase().startsWith('upgrading');
       continue;
     }
-    const item = /^\s*[*-]\s+(.+)$/.exec(raw)?.[1].trim();
-    if (!item) continue;
-    if (section.startsWith("what's changed")) {
-      const text = item.replace(/\s+by @[\w-]+(\[bot\])? in https?:\/\/\S+$/, '').trim();
-      if (!/^merge\b/i.test(text) && changes.length < MAX_ITEMS) changes.push(text);
-    } else if (section.startsWith('upgrading') && upgrading.length < MAX_ITEMS) {
-      upgrading.push(item);
-    }
+    const item = inside ? /^\s*[*-]\s+(.+)$/.exec(raw)?.[1].trim() : undefined;
+    if (item && upgrading.length < MAX_ITEMS) upgrading.push(item);
   }
-  return { changes, upgrading };
+  return upgrading;
+}
+
+/** Whether the notes have a *Security* section: the release fixes a vulnerability. */
+export const isSecurityRelease = (body: string): boolean =>
+  body.split(/\r?\n/).some((raw) => /^security\b/i.test(HEADING.exec(raw)?.[1].trim() ?? ''));
+
+/** The notes from their first heading on: what comes before it is the announcement. */
+export function releaseNotes(body: string): string {
+  const lines = body.replace(/<!--[\s\S]*?-->/g, '').split(/\r?\n/);
+  const first = lines.findIndex((raw) => HEADING.test(raw));
+  // An announcement cut for its length is given whole here.
+  return (first < 0 || releaseAnnouncement(body).endsWith('…') ? lines : lines.slice(first))
+    .join('\n')
+    .trim();
 }
 
 /**
@@ -83,7 +83,7 @@ export function releaseItems(body: string): Pick<LatestRelease, 'changes' | 'upg
 export function releaseAnnouncement(body: string): string {
   const lines: string[] = [];
   for (const raw of body.replace(/<!--[\s\S]*?-->/g, '').split(/\r?\n/)) {
-    if (/^#{1,6}\s/.test(raw)) break;
+    if (HEADING.test(raw)) break;
     lines.push(raw.replace(/^\s*(?:>\s*)*(?:[*+-]\s+|\d+[.)]\s+)?/, ''));
   }
   const text = plain(lines.join(' '));
@@ -112,7 +112,7 @@ export function releaseHighlights(body: string): ReleaseHighlight[] {
   const out: ReleaseHighlight[] = [];
   let inside = false;
   for (const raw of body.replace(/<!--[\s\S]*?-->/g, '').split(/\r?\n/)) {
-    const heading = /^#{1,6}\s+(.*)$/.exec(raw);
+    const heading = HEADING.exec(raw);
     if (heading) {
       inside = heading[1].trim().toLowerCase().startsWith('highlights');
       continue;
@@ -128,30 +128,43 @@ export function releaseHighlights(body: string): ReleaseHighlight[] {
   return out;
 }
 
-/** GitHub's answer as a release, or `null` when it is not a stable one. */
-export function readRelease(json: unknown): LatestRelease | null {
+/** What is read once of a release's notes, for every page that shows some of them. */
+export interface Release extends LatestRelease {
+  announcement: string;
+  highlights: ReleaseHighlight[];
+  notes: string;
+  security: boolean;
+}
+
+/** One of GitHub's releases, or `null` when it is not a stable one. */
+export function readRelease(json: unknown): Release | null {
   const r = json as Record<string, unknown> | null;
   if (!r || r.draft === true || r.prerelease === true) return null;
   const tag = typeof r.tag_name === 'string' ? r.tag_name : '';
   if (!parse(tag) || parse(tag)!.pre) return null;
+  const body = typeof r.body === 'string' ? r.body : '';
   return {
     version: tag.replace(/^v/, ''),
     publishedAt: typeof r.published_at === 'string' ? r.published_at : '',
     url: typeof r.html_url === 'string' ? r.html_url : '',
-    announcement: releaseAnnouncement(typeof r.body === 'string' ? r.body : ''),
-    ...releaseItems(typeof r.body === 'string' ? r.body : ''),
+    announcement: releaseAnnouncement(body),
+    upgrading: releaseUpgrading(body),
+    highlights: releaseHighlights(body),
+    notes: releaseNotes(body),
+    security: isSecurityRelease(body),
   };
 }
 
 interface Cached {
-  release: LatestRelease | null;
+  /** The stable ones, newest first. */
+  releases: Release[];
   checkedAt: string;
   failed?: boolean;
 }
 
 /**
- * The latest release, read from GitHub at most once a day and kept in Redis,
- * so every page, every `qd` call and every replica share one answer.
+ * The releases and their notes, read from GitHub at most once a day and kept in
+ * Redis, so every page, every `qd` call and every replica share one answer.
  */
 export class ReleaseCheck {
   constructor(
@@ -160,15 +173,9 @@ export class ReleaseCheck {
     private readonly now: () => Date = () => new Date(),
   ) {}
 
-  async latest(current: string): Promise<Cached> {
-    const kept = await this.redis.get(CACHE_KEY).catch(() => null);
-    if (kept) {
-      try {
-        return JSON.parse(kept) as Cached;
-      } catch {
-        // Unreadable: asked again.
-      }
-    }
+  async releases(current: string): Promise<Cached> {
+    const kept = await this.kept();
+    if (kept && !this.isBehind(kept, current)) return kept;
     const checkedAt = this.now().toISOString();
     let answer: Cached;
     try {
@@ -176,12 +183,14 @@ export class ReleaseCheck {
         headers: { accept: 'application/vnd.github+json', 'user-agent': `QuizDock/${current}` },
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
-      // No release yet is an answer too; any other refusal is a failure.
-      if (res.status === 404) answer = { release: null, checkedAt };
-      else if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      else answer = { release: readRelease(await res.json()), checkedAt };
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const releases = ((await res.json()) as unknown[])
+        .map(readRelease)
+        .filter((r): r is Release => !!r)
+        .sort((a, b) => (isNewer(a.version, b.version) ? -1 : 1));
+      answer = { releases, checkedAt };
     } catch {
-      answer = { release: null, checkedAt, failed: true };
+      answer = { releases: [], checkedAt, failed: true };
     }
     await this.redis
       .set(CACHE_KEY, JSON.stringify(answer), 'EX', answer.failed ? RETRY_AFTER_S : CHECK_EVERY_S)
@@ -189,49 +198,32 @@ export class ReleaseCheck {
     return answer;
   }
 
-  /**
-   * The news of one stable release, read from its notes on GitHub and kept a
-   * week (an hour after a failure); `null` when it has none or is not found.
-   */
-  async notesOf(version: string): Promise<WhatsNew | null> {
-    const key = `version:notes:${version}`;
-    const kept = await this.redis.get(key).catch(() => null);
-    if (kept) {
-      try {
-        return (JSON.parse(kept) as { news: WhatsNew | null }).news;
-      } catch {
-        // Unreadable: asked again.
-      }
-    }
-    let news: WhatsNew | null = null;
-    let keep = NOTES_KEPT_S;
+  private async kept(): Promise<Cached | null> {
     try {
-      const res = await this.fetchFn(RELEASE_BY_TAG_URL(version), {
-        headers: { accept: 'application/vnd.github+json', 'user-agent': `QuizDock/${version}` },
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      });
-      if (res.ok) {
-        const r = (await res.json()) as Record<string, unknown>;
-        const body = typeof r.body === 'string' ? r.body : '';
-        const highlights = releaseHighlights(body);
-        const announcement = releaseAnnouncement(body);
-        if (r.draft !== true && (highlights.length || announcement)) {
-          news = {
-            version,
-            publishedAt: typeof r.published_at === 'string' ? r.published_at : '',
-            url: typeof r.html_url === 'string' ? r.html_url : '',
-            announcement,
-            highlights,
-          };
-        }
-      } else if (res.status !== 404) throw new Error(`HTTP ${res.status}`);
+      const kept = await this.redis.get(CACHE_KEY);
+      return kept ? (JSON.parse(kept) as Cached) : null;
     } catch {
-      keep = RETRY_AFTER_S;
+      return null; // Redis down or unreadable: asked again.
     }
-    await this.redis.set(key, JSON.stringify({ news }), 'EX', keep).catch(() => undefined);
-    return news;
+  }
+
+  /**
+   * An answer from before the release that runs came out, as after an upgrade:
+   * asked again without waiting for the day to end, once an hour at most.
+   */
+  private isBehind({ releases, checkedAt, failed }: Cached, current: string): boolean {
+    const running = parse(current);
+    return (
+      !failed &&
+      !!running &&
+      !running.pre &&
+      !releases.some((r) => r.version === bare(current)) &&
+      this.now().getTime() - Date.parse(checkedAt) > RETRY_AFTER_S * 1000
+    );
   }
 }
+
+const bare = (version: string) => version.trim().replace(/^v/, '');
 
 /**
  * The news of the release this instance runs, for an account that was there
@@ -247,10 +239,35 @@ export async function whatsNew(
 ): Promise<WhatsNew | null> {
   const version = parse(current);
   if (!enabled || !version || version.pre) return null;
-  const news = await check.notesOf(current.replace(/^v/, ''));
-  if (!news) return null;
-  const out = Date.parse(news.publishedAt);
-  return Number.isNaN(out) || accountSince.getTime() < out ? news : null;
+  const { releases } = await check.releases(current);
+  const running = releases.find((r) => r.version === bare(current));
+  if (!running || !(running.highlights.length || running.announcement)) return null;
+  const out = Date.parse(running.publishedAt);
+  if (!Number.isNaN(out) && accountSince.getTime() >= out) return null;
+  const { publishedAt, url, announcement, highlights } = running;
+  return { version: running.version, publishedAt, url, announcement, highlights };
+}
+
+/** The notes of every stable release, for the administration's Versions page. */
+export async function releaseHistory(
+  enabled: boolean,
+  check: ReleaseCheck,
+  current = appVersion(),
+): Promise<ReleaseHistory> {
+  if (!enabled) return { check: 'off', releases: [] };
+  const { releases, failed } = await check.releases(current);
+  return {
+    check: failed ? 'failed' : 'on',
+    releases: releases.map(({ version, publishedAt, url, announcement, notes }) => ({
+      version,
+      publishedAt,
+      url,
+      announcement,
+      notes,
+      state:
+        version === bare(current) ? 'installed' : isNewer(version, current) ? 'newer' : 'older',
+    })),
+  };
 }
 
 /** What `qd version` prints, and the administration reads. */
@@ -268,18 +285,23 @@ export async function versionStatus(
       check: 'off',
       latest: null,
       updateAvailable: false,
+      securityUpdate: false,
       checkedAt: null,
       output: out.entries,
     };
   }
-  const { release, checkedAt, failed } = await check.latest(current);
-  const updateAvailable = !!release && isNewer(release.version, current);
+  const { releases, checkedAt, failed } = await check.releases(current);
+  const release = releases.at(0);
+  const since = releases.filter((r) => isNewer(r.version, current));
+  const updateAvailable = since.length > 0;
+  const securityUpdate = since.some((r) => r.security);
   if (failed) out.warn('GitHub did not answer: the latest version is unknown.');
   else if (!release) out.line('Latest stable: none published.');
   else {
     out.line(`Latest stable: ${release.version}`);
     if (updateAvailable) {
       if (release.announcement) out.line(release.announcement);
+      if (securityUpdate) out.warn('It carries a security fix.');
       out.warn(`Update available: ./quizdock upgrade ${release.version}`);
     } else if (current === 'dev') out.line('A development build: not compared.');
     else out.ok('Up to date.');
@@ -287,8 +309,17 @@ export async function versionStatus(
   return {
     current,
     check: failed ? 'failed' : 'on',
-    latest: release,
+    latest: release
+      ? {
+          version: release.version,
+          publishedAt: release.publishedAt,
+          url: release.url,
+          announcement: release.announcement,
+          upgrading: release.upgrading,
+        }
+      : null,
     updateAvailable,
+    securityUpdate,
     checkedAt,
     output: out.entries,
   };

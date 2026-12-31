@@ -9,8 +9,7 @@ import { PageTitle } from '@/components/ui/page-title';
 import { useRole } from '../../auth/use-role';
 import { getDemo } from '../../config';
 import { setAdminToken, useAdminToken, useReadOperation } from './admin-api';
-import { UpdateNotice } from './update-notice';
-import { WhatsNewCard } from '@/components/whats-new-card';
+import { SecurityNotice } from './update-notice';
 
 /**
  * The administration's sections, by domain (§0.1): its statistics, its home,
@@ -29,6 +28,7 @@ const SECTIONS = [
       { to: '/admin/branding', key: 'branding' },
       { to: '/admin/interface', key: 'interface' },
       { to: '/admin/health', key: 'health' },
+      { to: '/admin/versions', key: 'versions' },
       { to: '/admin/audit', key: 'audit' },
     ],
   },
@@ -62,6 +62,7 @@ export function AdminLayout() {
                 }}
               >
                 {t(`sections.${link.key}`)}
+                {link.key === 'versions' ? <UpdateDot /> : null}
               </Link>
             ))}
           </div>
@@ -69,10 +70,23 @@ export function AdminLayout() {
       </nav>
       {/* A public demo shows its administration and changes nothing: no token to ask for. */}
       {getDemo() ? <Notice role="status">{t('demoReadOnly')}</Notice> : <TokenPrompt />}
-      <UpdateNotice />
-      <WhatsNewCard />
+      <SecurityNotice />
       <Outlet />
     </div>
+  );
+}
+
+/** A newer release is out: said on the tab that tells about it, whatever the page. */
+function UpdateDot() {
+  const { t } = useTranslation('admin');
+  const status = useReadOperation('version.check').data?.data;
+  if (!status?.updateAvailable || !status.latest) return null;
+  return (
+    <span
+      role="img"
+      aria-label={t('update.available', { version: status.latest.version })}
+      className="bg-primary ml-1.5 inline-block size-2 rounded-full align-middle"
+    />
   );
 }
 

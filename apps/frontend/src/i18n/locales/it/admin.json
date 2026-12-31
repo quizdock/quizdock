@@ -21,12 +21,10 @@
   },
   "update": {
     "available": "QuizDock {{version}} è disponibile.",
-    "running": "Questa istanza esegue {{current}} · pubblicata il {{date}}.",
     "command": "Sul server, nella cartella dell’istanza:",
     "does": "Esegue un backup, aggiorna l’immagine, applica le migrazioni, poi verifica lo stato di salute dell’istanza.",
     "copy": "Copia",
     "copied": "Copiato",
-    "changes": "Novità",
     "upgrading": "Prima di aggiornare",
     "github": "Vedi su GitHub",
     "hide": "Nascondi fino alla prossima versione"
@@ -745,9 +743,6 @@
       "list": "Migrazioni applicate, dalla più recente"
     },
     "version": {
-      "title": "Versione",
-      "current": "Questa istanza: {{version}}",
-      "available": "{{version}} disponibile dal {{date}}",
       "upToDate": "L’ultima versione stabile",
       "dev": "Una build di sviluppo: non confrontata",
       "none": "Ancora nessuna versione stabile pubblicata",

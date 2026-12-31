@@ -118,10 +118,28 @@ export interface LatestRelease {
    * absent from an answer kept since a release that did not read it.
    */
   announcement?: string;
-  /** Its changes (*What's Changed*), one line each, without their author and link. */
-  changes: string[];
   /** What to know before upgrading (*Upgrading*), Markdown inline, one item each. */
   upgrading: string[];
+}
+
+/** A stable release's notes, as the administration's Versions page lists them (`version.history`). */
+export interface ReleaseNotes {
+  version: string;
+  publishedAt: string;
+  url: string;
+  /** The notes' opening, as plain text (`LatestRelease.announcement`). */
+  announcement: string;
+  /** What follows it, Markdown as written, in the notes' language. */
+  notes: string;
+  /** Against the release this instance runs; a development build has none installed. */
+  state: 'newer' | 'installed' | 'older';
+}
+
+export interface ReleaseHistory {
+  /** As in `VersionStatus`. */
+  check: 'on' | 'off' | 'failed';
+  /** Newest first. */
+  releases: ReleaseNotes[];
 }
 
 /** One item of a release's *Highlights*: its bold lead, when it has one, and the rest. */
@@ -189,6 +207,8 @@ export interface VersionStatus {
   check: 'on' | 'off' | 'failed';
   latest: LatestRelease | null;
   updateAvailable: boolean;
+  /** One of the releases since the one that runs has a *Security* section in its notes. */
+  securityUpdate: boolean;
   /** When GitHub was last asked (ISO); `null` when it never was. */
   checkedAt: string | null;
   output: OutputEntry[];
@@ -321,6 +341,7 @@ export interface OperationResults {
   'health.doctor': { output: OutputEntry[] };
   'migrations.status': MigrationsStatus;
   'version.check': VersionStatus;
+  'version.history': ReleaseHistory;
   'restore-points.list': RestorePointsStatus;
   'restore-points.download': { ticket: string; expiresInS: number };
   'users.search': AccountsPage;

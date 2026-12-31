@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
 
 /**
  * What the release this instance runs brought, until the account closes it: on
- * the hosts' dashboard and above the administration. The server shows it only to
+ * the hosts' dashboard. The server shows it only to
  * an account that was there before the release (`GET /me/whats-new`); closing it
  * is remembered with the account (`whatsNewSeen`), so it stays closed everywhere.
  */
