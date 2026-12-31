@@ -504,7 +504,7 @@ export function ScreenSurface({
       joinChip,
     );
     stage = (
-      <div className="flex min-h-0 w-full max-w-[48em] flex-1 flex-col text-[1.25em]">
+      <div className="flex min-h-0 w-full max-w-[64em] flex-1 flex-col text-[1.25em]">
         <StandingsBoard rows={view.leaderboard.top} max={10} />
       </div>
     );

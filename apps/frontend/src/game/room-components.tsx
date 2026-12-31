@@ -121,7 +121,7 @@ export function RoomStandingsPanel({
 
 /**
  * The end of a quiz, on the projection and the console: its podium, and beside it, or under it
- * where there is no room, the standings it closes: the room's (#89) once it has played more than
+ * on an upright or a narrow one, the standings it closes: the room's (#89) once it has played more than
  * one quiz, else the quiz's when it has more than its three steps.
  */
 export function PodiumBoard({
@@ -163,7 +163,7 @@ export function PodiumBoard({
         className={cn(
           'flex min-h-0 flex-1 flex-col items-center gap-[1.5em]',
           list
-            ? '@min-[38em]:flex-row @min-[38em]:items-stretch @min-[38em]:justify-center @min-[38em]:gap-[3em]'
+            ? 'landscape:@min-[24em]:flex-row landscape:@min-[24em]:items-stretch landscape:@min-[24em]:justify-center landscape:@min-[24em]:gap-[3em]'
             : 'justify-center',
         )}
       >
@@ -174,7 +174,7 @@ export function PodiumBoard({
         {list ? (
           <FittedStandings
             {...list}
-            className="w-full max-w-[32em] flex-1 justify-center @min-[38em]:w-auto @min-[38em]:text-left"
+            className="w-full max-w-[32em] flex-1 justify-center landscape:@min-[24em]:w-auto landscape:@min-[24em]:text-left"
           />
         ) : null}
       </div>

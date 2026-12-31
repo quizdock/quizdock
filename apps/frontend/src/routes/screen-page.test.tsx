@@ -428,13 +428,16 @@ describe('ScreenPage: the branding hooks (lot 5)', () => {
   });
 
   it.each([
-    ['tall', 300, 1, ['4', '5', '6', '7', '8']],
-    ['wide', 1000, 2, ['4', '5', '6', '7', '8', '9', '10']],
+    ['an upright', 'column', ['4', '5', '6', '7', '8']],
+    ['a landscape', 'row', ['4', '5', '6', '7', '8', '9', '10']],
   ])(
-    'the standings on a %s screen keep the rows it has the height for, none cut',
-    async (_, width, columns, ranks) => {
-      // A board 400px high, its top three 200px, each row 40px: five rows under them, in
-      // one column; a wide board lays the seven in two.
+    'the standings on %s screen keep the rows it has the height for, none cut',
+    async (_, direction, ranks) => {
+      // A board 400px high, its top three 200px, each row 40px: five rows under them,
+      // all seven beside them.
+      const style = document.createElement('style');
+      style.textContent = `.qd-standings { flex-direction: ${direction}; }`;
+      document.head.append(style);
       vi.stubGlobal(
         'ResizeObserver',
         class {
@@ -448,7 +451,7 @@ describe('ScreenPage: the branding hooks (lot 5)', () => {
           : el.classList.contains('qd-leaderboard-row')
             ? 40
             : el.classList.contains('qd-leaderboard')
-              ? Math.ceil(el.children.length / Number(el.dataset.columns)) * 40
+              ? el.children.length * 40
               : 0;
       const offset = vi
         .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
@@ -459,11 +462,6 @@ describe('ScreenPage: the branding hooks (lot 5)', () => {
         .spyOn(HTMLElement.prototype, 'clientHeight', 'get')
         .mockImplementation(function (this: HTMLElement) {
           return this.classList.contains('qd-standings') ? 400 : 0;
-        });
-      const wide = vi
-        .spyOn(HTMLElement.prototype, 'clientWidth', 'get')
-        .mockImplementation(function (this: HTMLElement) {
-          return this.classList.contains('qd-standings') ? width : 0;
         });
       hookState.value = view({
         state: GameState.Leaderboard,
@@ -484,12 +482,9 @@ describe('ScreenPage: the branding hooks (lot 5)', () => {
           (el) => el.dataset.rank,
         ),
       ).toEqual(ranks);
-      expect(
-        container.querySelector<HTMLElement>('.qd-standings .qd-leaderboard')?.dataset.columns,
-      ).toBe(String(columns));
       offset.mockRestore();
       client.mockRestore();
-      wide.mockRestore();
+      style.remove();
       vi.unstubAllGlobals();
     },
   );

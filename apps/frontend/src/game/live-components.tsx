@@ -1166,7 +1166,7 @@ export function FittedStandings({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const count = Math.min(rows.length, max);
-  const { fit } = useRowsThatFit(ref, count, 1);
+  const { fit } = useRowsThatFit(ref, count);
   return (
     <div ref={ref} className={cn('flex min-h-0 flex-col gap-[0.6em]', className)}>
       {/* Without the height for a single row, nothing: it keeps its place, to be measured. */}
@@ -1226,18 +1226,61 @@ function StandingsRow({
   );
 }
 
-/** Where each of the top three stands on its row: the leader in the middle, raised. */
+/** Where each of the top three stands: the leader in the middle, on the highest step. */
 const LEADER_PLACE: Record<number, string> = {
-  1: 'col-start-2 pb-[1.2em] bg-podium-1',
-  2: 'col-start-1 bg-podium-2',
-  3: 'col-start-3 bg-podium-3',
+  1: 'col-start-2',
+  2: 'col-start-1',
+  3: 'col-start-3',
 };
+
+/** The step of each rank. */
+const STEP_BLOCK: Record<number, string> = {
+  1: 'h-[6.85em] bg-podium-1',
+  2: 'h-[5.15em] bg-podium-2',
+  3: 'h-[4.3em] bg-podium-3',
+};
+
+/** A player on their step: who they are and their score over it, nothing but the rank on it. */
+function PodiumStep({ row }: { row: LeaderboardRow }) {
+  const { t } = useTranslation('live');
+  return (
+    <>
+      <span data-podium-who>
+        <Avatar
+          name={row.avatar || row.nickname}
+          size="3em"
+          remote={row.remote ? t('control.remote') : undefined}
+        />
+      </span>
+      <span data-podium-who className="max-w-full truncate font-semibold" title={row.nickname}>
+        {row.nickname}
+      </span>
+      <span
+        data-podium-who
+        data-score
+        className="text-muted-foreground text-[0.875em] tabular-nums"
+      >
+        {row.score}
+      </span>
+      <div
+        data-podium-block
+        className={cn(
+          'flex w-full items-start justify-center rounded-t-[0.5em] pt-[0.35em] text-[1.75em] leading-none font-black text-white [-webkit-text-stroke:0.06em_currentColor] [text-shadow:none]',
+          BACKDROP_EDGE,
+          STEP_BLOCK[row.rank] ?? STEP_BLOCK[3],
+        )}
+      >
+        {row.rank}
+      </div>
+    </>
+  );
+}
 
 /**
  * The projection's standings between two questions (SPECIFICATIONS-LIVE §11.2): the top
- * three apart, then the next ones as rows, down to the `max`th at most and as many as
- * the screen's height holds — a row is never cut. A wide screen that cannot hold them in
- * one column lays them in two, read down then across. It takes the height its parent gives.
+ * three apart, and beside them, or under them on an upright screen, the next ones as rows,
+ * down to the `max`th at most and as many as the height holds — a row is never cut. It takes
+ * the height its parent gives.
  */
 export function StandingsBoard({
   rows,
@@ -1249,115 +1292,102 @@ export function StandingsBoard({
   /** Which standings these are, for the players to move from their previous place. */
   track?: string;
 }) {
-  const { t } = useTranslation('live');
   const shown = rows.slice(0, max);
   const leaders = shown.slice(0, 3);
   const ref = useRef<HTMLDivElement>(null);
-  const { fit, columns } = useRowsThatFit(ref, shown.length - leaders.length);
+  const rest = shown.length - leaders.length;
+  const { fit } = useRowsThatFit(ref, rest);
   const listed = shown.slice(3, 3 + fit);
   const topScore = Math.max(0, ...shown.map((r) => r.score));
   useStandingsMotion(ref, [...leaders, ...listed], track);
   return (
-    <div
-      ref={ref}
-      data-motion="own"
-      className="qd-standings flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-[1em]"
-    >
-      <ol className="qd-standings-top grid w-full max-w-[36em] shrink-0 grid-cols-3 items-end gap-[0.75em]">
-        {leaders.map((r) => (
-          <li
-            key={r.nickname}
-            data-row={r.nickname}
-            data-rank={r.rank}
-            data-place="top"
-            className={cn(
-              'qd-standings-leader row-start-1 flex min-w-0 flex-col items-center gap-[0.2em] rounded-[0.6em] px-[0.6em] pt-[0.5em] pb-[0.5em] text-white shadow-lg [text-shadow:none]',
-              BACKDROP_EDGE,
-              LEADER_PLACE[r.rank],
-            )}
-          >
-            <span className="text-[1.2em] leading-none font-bold tabular-nums">{r.rank}</span>
-            <Avatar
-              name={r.avatar || r.nickname}
-              size={r.rank === 1 ? '3.25em' : '2.5em'}
-              remote={r.remote ? t('control.remote') : undefined}
-            />
-            <span className="max-w-full truncate font-semibold" title={r.nickname}>
-              {r.nickname}
-            </span>
-            <span data-score className="text-[1.1em] leading-tight font-bold tabular-nums">
-              {r.score}
-            </span>
-          </li>
-        ))}
-      </ol>
-      {listed.length ? (
-        <ol
-          data-columns={columns}
-          className={cn('qd-leaderboard grid w-full grid-flow-col gap-[0.4em]', BACKDROP_PANEL)}
-          style={{
-            gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-            gridTemplateRows: `repeat(${Math.ceil(listed.length / columns)}, auto)`,
-          }}
-        >
-          {listed.map((r) => (
-            <StandingsRow key={r.nickname} row={r} topScore={topScore} me={false} />
+    <div className="[container-type:size] flex min-h-0 w-full flex-1 flex-col">
+      <div
+        ref={ref}
+        data-motion="own"
+        className={cn(
+          'qd-standings flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-[1em]',
+          rest > 0 &&
+            '[@container(orientation:landscape)]:flex-row [@container(orientation:landscape)]:gap-[1.5em]',
+        )}
+      >
+        <ol className="qd-standings-top grid w-full max-w-[24em] shrink-0 grid-cols-3 items-end [@container(orientation:landscape)]:shrink gap-[0.75em]">
+          {leaders.map((r) => (
+            <li
+              key={r.nickname}
+              data-row={r.nickname}
+              data-rank={r.rank}
+              data-place="top"
+              className={cn(
+                'qd-standings-leader row-start-1 flex min-w-0 flex-col items-center gap-[0.25em]',
+                LEADER_PLACE[r.rank],
+              )}
+            >
+              <PodiumStep row={r} />
+            </li>
           ))}
         </ol>
-      ) : null}
+        {listed.length ? (
+          <ol
+            className={cn(
+              'qd-leaderboard flex w-full max-w-[36em] flex-col gap-[0.4em]',
+              BACKDROP_PANEL,
+            )}
+          >
+            {listed.map((r) => (
+              <StandingsRow key={r.nickname} row={r} topScore={topScore} me={false} />
+            ))}
+          </ol>
+        ) : null}
+      </div>
     </div>
   );
 }
 
 /**
- * How many of `count` rows the box's list (`.qd-leaderboard`) has the height for, under
- * the box's other children, and in how many columns: all of them in one until the box is
- * laid out; then two (`maxColumns`) when one column does not hold them and the box is wider
- * than tall.
+ * How many of `count` rows the box's list (`.qd-leaderboard`) has the height for, under or
+ * beside the box's other children: all of them until the box is laid out.
  */
-function useRowsThatFit(ref: RefObject<HTMLElement | null>, count: number, maxColumns = 2) {
-  const [layout, setLayout] = useState({ fit: count, columns: 1 });
+function useRowsThatFit(ref: RefObject<HTMLElement | null>, count: number) {
+  const [fit, setFit] = useState(count);
   // A row's size, kept for when none is shown to measure.
   const size = useRef({ row: 0, gap: 0, chrome: 0 });
   useLayoutEffect(() => {
     const box = ref.current;
-    const all = { fit: count, columns: 1 };
-    if (!box || typeof ResizeObserver === 'undefined') return setLayout(all);
+    if (!box || typeof ResizeObserver === 'undefined') return setFit(count);
     const measure = () => {
       const list = box.querySelector<HTMLElement>(':scope > .qd-leaderboard');
       const items = list ? list.querySelectorAll<HTMLElement>('[data-row]') : [];
       if (list && items.length) {
         const row = items[0].offsetHeight;
         const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
-        const lines = Math.ceil(items.length / (Number(list.dataset.columns) || 1));
-        const chrome = list.offsetHeight - lines * row - (lines - 1) * gap;
+        const chrome = list.offsetHeight - items.length * row - (items.length - 1) * gap;
         size.current = { row, gap, chrome };
       }
       const { row, gap, chrome } = size.current;
-      if (!row) return setLayout(all);
-      const boxGap = parseFloat(getComputedStyle(box).rowGap) || 0;
-      const above = Array.from(box.children)
-        .filter((child) => child !== list)
-        .reduce((sum, child) => sum + (child as HTMLElement).offsetHeight + boxGap, 0);
+      if (!row) return setFit(count);
+      const style = getComputedStyle(box);
+      const boxGap = parseFloat(style.rowGap) || 0;
+      const above =
+        style.flexDirection === 'row'
+          ? 0
+          : Array.from(box.children)
+              .filter((child) => child !== list)
+              .reduce((sum, child) => sum + (child as HTMLElement).offsetHeight + boxGap, 0);
       const room = box.clientHeight - above - chrome;
-      const lines = Math.max(0, Math.floor((room + gap) / (row + gap)));
-      const columns = lines < count && box.clientWidth > box.clientHeight ? maxColumns : 1;
-      const fit = Math.min(count, lines * columns);
-      setLayout((was) => (was.fit === fit && was.columns === columns ? was : { fit, columns }));
+      setFit(Math.min(count, Math.max(0, Math.floor((room + gap) / (row + gap)))));
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(box);
     return () => observer.disconnect();
-  }, [ref, count, maxColumns]);
-  return { fit: Math.min(layout.fit, count), columns: layout.columns };
+  }, [ref, count]);
+  return { fit: Math.min(fit, count) };
 }
 
 /** Podium top 3 (participant + projeté, §5.5). */
 export function Podium({ rows }: { rows: LeaderboardRow[] }) {
-  const { t } = useTranslation('live');
   const order = [rows[1], rows[0], rows[2]]; // 2 · 1 · 3
-  const heights = ['h-[6em]', 'h-[8em]', 'h-[5em]'];
   const ref = useRef<HTMLDivElement>(null);
   usePodiumMotion(ref, rows.map((r) => r.nickname).join('|'));
   return (
@@ -1374,30 +1404,7 @@ export function Podium({ rows }: { rows: LeaderboardRow[] }) {
             data-podium-step={r.rank}
             className="qd-podium-step flex w-[6em] flex-col items-center gap-[0.25em]"
           >
-            <span data-podium-who>
-              <Avatar
-                name={r.avatar || r.nickname}
-                size="3em"
-                remote={r.remote ? t('control.remote') : undefined}
-              />
-            </span>
-            <span data-podium-who className="max-w-full truncate font-semibold" title={r.nickname}>
-              {r.nickname}
-            </span>
-            <span data-podium-who className="text-muted-foreground text-[0.875em] tabular-nums">
-              {r.score}
-            </span>
-            <div
-              data-podium-block
-              className={cn(
-                'flex w-full items-start justify-center rounded-t-[0.5em] pt-[0.5em] text-[1.5em] font-bold text-white [text-shadow:none]',
-                BACKDROP_EDGE,
-                heights[i],
-                r.rank === 1 ? 'bg-podium-1' : r.rank === 2 ? 'bg-podium-2' : 'bg-podium-3',
-              )}
-            >
-              {r.rank}
-            </div>
+            <PodiumStep row={r} />
           </div>
         ) : (
           <div key={`empty-${i}`} className="w-[6em]" />
