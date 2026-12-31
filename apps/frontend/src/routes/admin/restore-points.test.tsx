@@ -70,32 +70,24 @@ describe('GoBack', () => {
 
   it('gives, for the release picked, what is lost and the command', () => {
     show(<GoBack status={status()} />);
-    expect(
-      screen.getByText(shown('admin:restore.reach', { releases: '0.20.1, 0.19.0', count: 2 })),
-    ).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(shown('admin:restore.release')), {
       target: { value: '1' },
     });
-    fireEvent.click(screen.getByRole('button', { name: shownLike('admin:restore.how') }));
-    const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByText('./quizdock rollback 0.19.0')).toBeInTheDocument();
+    expect(screen.getByText('./quizdock rollback 0.19.0')).toBeInTheDocument();
     expect(
-      within(dialog).getByText(shown('admin:restore.since.quizzes', { count: 3, created: 1 })),
+      screen.getByText(shown('admin:restore.since.quizzes', { count: 3, created: 1 })),
     ).toBeInTheDocument();
     expect(
-      within(dialog).getByText(shown('admin:restore.since.sessions', { count: 4 })),
+      screen.getByText(shown('admin:restore.since.sessions', { count: 4 })),
     ).toBeInTheDocument();
     expect(
-      within(dialog).getByText(shown('admin:restore.since.accounts', { count: 2 })),
+      screen.getByText(shown('admin:restore.since.accounts', { count: 2 })),
     ).toBeInTheDocument();
-    expect(
-      within(dialog).getByText(shown('admin:restore.since.media', { count: 7 })),
-    ).toBeInTheDocument();
+    expect(screen.getByText(shown('admin:restore.since.media', { count: 7 }))).toBeInTheDocument();
   });
 
   it('goes back by the image tag, which may differ from the release', () => {
     show(<GoBack status={status({ points: [point({ tag: '0.20' })] })} />);
-    fireEvent.click(screen.getByRole('button', { name: shownLike('admin:restore.how') }));
     expect(screen.getByText('./quizdock rollback 0.20')).toBeInTheDocument();
   });
 });

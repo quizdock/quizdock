@@ -8,7 +8,12 @@ import type { Response } from 'express';
 import { RestorePointDownloadController } from '../http/restore-point-download.controller';
 import { writeArchive } from '../restore-points/restore-points';
 import type { AdminOperation } from './operation';
-import { RestorePointsOperations, TICKET_TTL_S, ticketKey } from './restore-points.operations';
+import {
+  RestorePointsOperations,
+  rollbackGuide,
+  TICKET_TTL_S,
+  ticketKey,
+} from './restore-points.operations';
 
 const OLD = '20261120-091503-0.19.0';
 const NEW = '20261215-104212-0.20.1';
@@ -177,6 +182,37 @@ describe('restore points operations', () => {
     expect(op('restore-points.download').effect).toBe('write');
     expect(op('restore-points.upload').effect).toBe('write');
     expect(op('restore-points.list').effect).toBe('read');
+  });
+
+  describe('rollbackGuide', () => {
+    const point = {
+      name: NEW,
+      release: '0.26.1',
+      tag: '0.26.1',
+      takenAt: '2026-12-31T13:08:30.000Z',
+      bytes: 1,
+      ownBytes: 1,
+      since: { quizzesChanged: 1, quizzesCreated: 0, sessions: 2, accounts: 0, media: 3 },
+    };
+    const said = (state: 'on' | 'off' | 'standalone', points = [point], release?: string) =>
+      rollbackGuide({ state, keep: 2, points, disk: null }, release)
+        .entries.map((e) => ('text' in e ? e.text : ''))
+        .join('\n');
+
+    it('says what is lost and the command, for each release', () => {
+      const text = said('on');
+      expect(text).toContain('1 quiz changed, 2 sessions played, 0 accounts created, 3 media');
+      expect(text).toContain('./quizdock rollback 0.26.1');
+    });
+
+    it('refuses a release no restore point reaches', () => {
+      expect(() => said('on', [point], '0.20.0')).toThrow('No restore point goes back to 0.20.0.');
+    });
+
+    it('says what to do without any', () => {
+      expect(said('off', [])).toContain('QUIZDOCK_RESTORE_POINTS=2');
+      expect(said('standalone', [])).toContain('./quizdock restore');
+    });
   });
 
   describe('download', () => {

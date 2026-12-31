@@ -896,12 +896,9 @@
     "off": "Going back to an earlier release: no restore points are kept. Set QUIZDOCK_RESTORE_POINTS=2 in .env for the next upgrades to keep some.",
     "noneYet": "No restore point yet: the next upgrade that changes the release keeps one.",
     "goBack": "Go back",
-    "reach_one": "A restore point takes QuizDock back to {{releases}}.",
-    "reach_other": "Restore points take QuizDock back to {{releases}}.",
     "release": "Release",
     "option": "{{release}} — before the upgrade of {{date}}",
     "how": "How to go back",
-    "backTo": "Go back to {{release}}",
     "loses": "The restore point was taken on {{date}}. What was entered since is",
     "lost": "lost:",
     "since": {
@@ -917,7 +914,6 @@
     "approximate": "Approximate counts: deletions and some changes are not counted.",
     "onServer": "Going back is done on the server, in the folder QuizDock was installed in:",
     "what": "It takes a backup first, stops QuizDock, puts back the database, media and store of the point, then starts {{release}} again. The administration starts nothing.",
-    "copy": "Copy",
     "col": {
       "release": "Goes back to",
       "taken": "Taken",
