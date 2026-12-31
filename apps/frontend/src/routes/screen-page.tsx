@@ -54,6 +54,9 @@ import { Answers, RoomReveal } from '../interactions/screens';
  * The states where the question is on screen, drawn on its background. Not the wait
  * for the next one, the podium or the end: those are drawn on the quiz theme's.
  */
+/** Every ranking on the projection, a podium or the standings, is drawn at one size. */
+const RANKING = 'max-w-[64em] text-[1.25em]';
+
 const QUESTION_STATES = new Set<string>(['QUESTION_SHOW', 'ANSWERING', 'REVEAL', 'LEADERBOARD']);
 
 /**
@@ -244,7 +247,11 @@ export function ScreenSurface({
           void toggle();
         }}
       >
-        {isFullscreen ? <Minimize className="size-5" /> : <Maximize className="size-5" />}
+        {isFullscreen ? (
+          <Minimize className="size-[max(1.25rem,1.85vmin)]" />
+        ) : (
+          <Maximize className="size-[max(1.25rem,1.85vmin)]" />
+        )}
       </Button>
     ) : null;
 
@@ -287,7 +294,11 @@ export function ScreenSurface({
         </span>
       </div>
       <div className="qd-join-qr rounded-md bg-white p-1 shadow">
-        <QRCodeSVG value={joinUrl} size={56} aria-label={t('screen.qrLabel')} />
+        <QRCodeSVG
+          value={joinUrl}
+          className="size-[max(56px,2em)]"
+          aria-label={t('screen.qrLabel')}
+        />
       </div>
     </div>
   );
@@ -409,6 +420,7 @@ export function ScreenSurface({
         <PodiumBoard
           podium={series.top.slice(0, 3)}
           standings={series.top.length > 3 ? series : null}
+          className={RANKING}
         />
         <p className="text-[1.5em] font-semibold">{t('screen.thanks')}</p>
       </div>
@@ -474,7 +486,7 @@ export function ScreenSurface({
         podium={view.podium.podium}
         leaderboard={view.leaderboard?.top}
         standings={view.standings}
-        className="text-[1.1em]"
+        className={RANKING}
       />
     );
     // Small, but seen by the room: the attribution a CC-BY licence asks for.
@@ -499,7 +511,7 @@ export function ScreenSurface({
       joinChip,
     );
     stage = (
-      <div className="flex min-h-0 w-full max-w-[64em] flex-1 flex-col text-[1.25em]">
+      <div className={cn('flex min-h-0 w-full flex-1 flex-col', RANKING)}>
         <StandingsBoard rows={view.leaderboard.top} max={10} first={view.questionIndex === 0} />
       </div>
     );
@@ -840,7 +852,11 @@ export function ScreenSurface({
           <div className="qd-join-qr shrink-0 rounded-xl bg-white p-4 shadow">
             <QRCodeSVG
               value={joinUrl}
-              size={nextInRoom ? 180 : 260}
+              className={
+                nextInRoom
+                  ? 'size-[max(6.4em,min(180px,24vmin))]'
+                  : 'size-[max(9.25em,min(260px,34vmin))]'
+              }
               aria-label={t('screen.qrLabel')}
             />
           </div>

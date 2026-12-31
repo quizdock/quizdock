@@ -56,8 +56,9 @@ import { editable } from './editable';
  */
 export const TYPE_BASE = {
   stage: 'text-[20px]',
-  // On the smaller side of the screen: a 16:9 projection runs out of height first.
-  screen: 'text-[clamp(1rem,2.6vmin,2.5rem)]',
+  // On the smaller side of the screen: a 16:9 projection runs out of height first. Never capped:
+  // a UHD wall shows what a full HD one does, sharper.
+  screen: 'text-[max(1rem,2.6vmin)]',
   phone: 'text-[clamp(1em,0.45rem_+_1.4vmin,1.5rem)]',
 } as const;
 
