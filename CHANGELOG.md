@@ -4,6 +4,45 @@ All notable changes to QuizDock are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com); versions follow
 [Semantic Versioning](https://semver.org). Generated from conventional commits.
 
+## [0.26.0] - 2026-12-31
+
+### Bug Fixes
+
+- A slide's clock is its own from the start, and tells what a pause leaves of its sound *(live)*
+- A theme's emptied name comes back, and nothing says it is saving *(ui)*
+- A quiz a selection names by both its addresses is one line of it *(store)*
+- A step's preview is not pinned at first on a phone *(editor)*
+- A theme's last change is never lost, a refused setting says so in its window *(ui)*
+- A takedown holds whatever an author calls their repository *(store)*
+- A community quiz's page says its origin as its card, under the Quizzes tab *(ui)*
+- Ws 8.23.4, two denial-of-service advisories *(deps)*
+
+### Documentation
+
+- The screenshots of the lists, the heads and the editor as they are
+
+### Features
+
+- The timeline's name is the menu of its view, apart from the tools *(editor)*
+- Crops at nine places, for a background too; a slide's countdown live *(editor)*
+- Playing alone has a gamepad for icon, everywhere it is offered *(ui)*
+- Play alone beside Present for a selection too, on its card and its page *(ui)*
+- Play alone beside Present, and the project's store quizzes named by their account *(ui)*
+- One head for every page about one thing, its parts shared with the lists *(ui)*
+- Lobbies, sessions, administration and home on the lists' common model *(ui)*
+- The store on the lists' common model *(ui)*
+- The selections and the themes on the lists' common model *(ui)*
+- One bar, one card and one page size for the lists, My quizzes first *(ui)*
+- An address says its repository, an account may have several collections *(store)*
+
+### Refactor
+
+- A corner is named by its two edges, no text of its own *(i18n)*
+
+### Contributors
+
+- Francois Chaussin
+
 ## [0.25.0] - 2026-12-30
 
 ### Bug Fixes
