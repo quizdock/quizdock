@@ -47,7 +47,10 @@ function StandingsRow({
         style={{ width: `${pct}%` }}
         aria-hidden
       />
-      <span className="text-muted-foreground relative tabular-nums">{row.rank}.</span>
+      {/* The same room for one figure or two: the avatars stand in a line. */}
+      <span className="text-muted-foreground relative w-[1.6em] shrink-0 text-right tabular-nums">
+        {row.rank}.
+      </span>
       <Avatar
         name={row.avatar || row.nickname}
         size="1.75em"
