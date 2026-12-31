@@ -220,5 +220,10 @@
   "newBlank": "Thème vierge",
   "newFromShipped": "À partir d’un thème livré…",
   "newImport": "Importer un fichier…",
-  "importing": "Import…"
+  "importing": "Import…",
+  "customize": "Personnaliser",
+  "noThemeMatch": "Aucun thème ne correspond.",
+  "count_one": "{{count}} thème",
+  "count_other": "{{count}} thèmes",
+  "count_many": "{{count}} thèmes"
 }
