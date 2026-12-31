@@ -348,7 +348,8 @@ describe('the answer revealed on the room’s screens', () => {
 
   /** Whether the answers sit in a text size of their own, which sizes them. */
   const larger = (container: HTMLElement) =>
-    container.querySelector('.qd-answers')!.parentElement!.closest('[class*="text-["]') !== null;
+    container.querySelector('.qd-answers')!.parentElement!.closest('[class*="text-live-"]') !==
+    null;
 
   it('a choice’s tiles stay where they were, the right one marked; larger on the projection', () => {
     const projected = render(

@@ -83,7 +83,7 @@ export function JoinPin({ autoFocus = false }: { autoFocus?: boolean }) {
                   : i < pin.length
                     ? 'border-primary'
                     : focused && i === pin.length
-                      ? 'border-primary ring-primary/35 ring-[3px]'
+                      ? 'border-primary ring-primary/35 ring-3'
                       : 'border-input',
               )}
             >

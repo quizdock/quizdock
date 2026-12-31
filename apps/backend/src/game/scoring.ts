@@ -257,16 +257,20 @@ export function scoreAnswer(input: ScoreInput): ScoreResult {
     return {
       correct: false,
       points: Math.round(timed * credit),
+      timed: full,
       newStreak: prevStreak,
       credit,
       ...lost(credit),
     };
   }
   const newStreak = prevStreak + 1;
+  const bonus = streakBonus(newStreak);
   return {
     correct: true,
-    points: timed + streakBonus(newStreak),
+    points: timed + bonus,
+    timed: full,
     newStreak,
+    ...(bonus ? { streakBonus: bonus } : {}),
     credit,
     ...lost(1),
   };

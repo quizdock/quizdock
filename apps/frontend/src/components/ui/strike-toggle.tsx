@@ -31,7 +31,7 @@ export function StrikeToggle({
       onClick={() => onChange(!checked)}
       className={cn(
         'inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors',
-        'focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px]',
+        'focus-visible:ring-ring/50 outline-none focus-visible:ring-3',
         'disabled:cursor-not-allowed disabled:opacity-50',
         checked
           ? 'border-warning bg-warning/15 text-foreground font-semibold'

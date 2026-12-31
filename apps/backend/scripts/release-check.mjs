@@ -5,7 +5,8 @@
  *
  * 1. a released migration is frozen: its `migration.sql` as the last release shipped it;
  * 2. the new migrations come after the last released one;
- * 3. a patch adds no migration;
+ * 3. a patch leaves the database's structure as it is, and any migration it adds can be
+ *    undone: what it stores anew is set aside by a `down.sql`;
  * 4. from each release of the window (the three minors before, their patches, and the
  *    patches before in the same minor), an upgrade gives the schema of a fresh one;
  * 5. back to each of them, the rollback through the `down.sql` (SPECIFICATIONS-ROLLBACK
@@ -83,10 +84,6 @@ if (previous) {
   for (const name of added.filter((name) => name < last)) {
     failures.push(`${name}: new, but older than ${last}, released in ${previous.tag}`);
   }
-  // 3. A patch fixes; a migration comes with a minor.
-  if (current.patch > 0 && added.length > 0) {
-    failures.push(`${current.tag} is a patch and adds migrations: ${added.join(', ')}`);
-  }
   // 6. Drops of what the window's oldest release still declared without @deprecated.
   const oldest = window[0] ?? previous;
   const declared = declarations(git('show', `${oldest.tag}:${SCHEMA}`));
@@ -102,8 +99,26 @@ if (previous) {
   }
 }
 
-// 4 and 5, played for real.
+// 3, 4 and 5, played for real.
 await withRehearsal(async (rehearsal) => {
+  // 3. A patch adjusts: tables, columns and types come with a minor.
+  if (previous && current.patch > 0) {
+    const count = shipped(previous.tag).length;
+    const changes = await rehearsal.structure(count);
+    if (changes.length > 0) {
+      failures.push(
+        `${current.tag} is a patch and changes the database's structure:\n    ${changes.join('\n    ')}`,
+      );
+    }
+    if (count < all.length && !reachable(count)) {
+      failures.push(`${current.tag} is a patch and adds a migration nothing undoes`);
+    }
+    if (count < all.length) {
+      notices.push(
+        `${current.tag}: back to ${previous.tag} through ./quizdock rollback, not by the image's tag alone`,
+      );
+    }
+  }
   const seen = new Map();
   for (const release of window) {
     const names = shipped(release.tag);

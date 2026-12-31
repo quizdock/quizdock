@@ -109,6 +109,8 @@ export function personalReveal(
       ...(rec?.fiftied && penalties.fifty !== undefined
         ? { fifty: { penaltyPct: penalties.fifty, lost: rec.fiftyLost ?? 0 } }
         : {}),
+      ...(rec?.streak ? { streak: rec.streak } : {}),
+      ...(rec?.sum ? { sum: rec.sum } : {}),
     },
   };
 }

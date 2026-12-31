@@ -258,7 +258,21 @@
     background-color: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
+    font-weight: var(--font-weight-normal);
+    line-height: var(--type-leading, 1.5);
   }
+  /* Between the letters: a share of each text's own size, which a page's would not give. */
+  *,
+  ::before,
+  ::after {
+    letter-spacing: var(--type-tracking, normal);
+  }
+}
+
+/* What is read from afar: a PIN, a score, a rank, the time left. */
+@utility figures {
+  font-weight: var(--font-weight-black);
+  font-variant-numeric: tabular-nums;
 }
 
 /*
@@ -275,6 +289,15 @@
 @theme {
   /* The app's typeface: a font of the brand's goes here (override.css). */
   --font-sans: var(--look-font, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+  /* The sizes of a live screen, each a share of the text around it: what is said small, plain
+     (1em), then larger and larger up to a PIN. No other is written by hand. */
+  --text-live-xs: 0.65em;
+  --text-live-sm: 0.85em;
+  --text-live-md: 1.25em;
+  --text-live-lg: 1.5em;
+  --text-live-xl: 2em;
+  --text-live-2xl: 2.6em;
+  --text-live-3xl: 4.5em;
   /* The app takes the width it is given, up to UHD screens where lines would run too long. */
   --container-shell: 150rem;
   --container-content-lg: 72rem;

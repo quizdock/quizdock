@@ -172,7 +172,7 @@ function QuestionBody({ question }: { question: QuizDetailDtoQuestionsItem }) {
       </div>
       {question.media?.visual?.kind === 'image' && (
         <img
-          className="max-h-[260px] self-center object-contain"
+          className="max-h-64 self-center object-contain"
           src={url(question.media.visual.assetId)}
           alt=""
         />
@@ -180,7 +180,7 @@ function QuestionBody({ question }: { question: QuizDetailDtoQuestionsItem }) {
       {question.media?.visual?.kind === 'video' && 'assetId' in question.media.visual ? (
         // Its first frame, still: the preview plays nothing.
         <video
-          className="max-h-[260px] self-center rounded-lg object-contain"
+          className="max-h-64 self-center rounded-lg object-contain"
           src={`${url(question.media.visual.assetId)}#t=0.1`}
           preload="metadata"
           muted

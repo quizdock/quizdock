@@ -12,7 +12,8 @@ INSERT INTO step_element (id, step_id, kind, order_index, data, visual_media_id)
   ('RBFE1000000000000000000000', 'RBFQ1000000000000000000000', 'image', 0, '{"fit": "cover", "focus": "bottom right"}', 'RBFI1000000000000000000000'),
   ('RBFE2000000000000000000000', 'RBFQ2000000000000000000000', 'image', 0, '{"fit": "cover", "focus": "left"}', 'RBFI1000000000000000000000');
 INSERT INTO instance_setting (key, value, updated_by)
-VALUES ('look.interface', '{"showcase": {"mode": "picture", "picture": {"image": "x", "style": {"mode": "cover", "focus": "bottom"}}}}', 'Ann');
+VALUES ('look.interface', '{"showcase": {"mode": "picture", "picture": {"image": "x", "style": {"mode": "cover", "focus": "bottom"}}}}', 'Ann')
+ON CONFLICT (key) DO UPDATE SET value = (instance_setting.value::jsonb || EXCLUDED.value::jsonb)::text;
 -- after down
 DO $$
 BEGIN

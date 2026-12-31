@@ -87,6 +87,11 @@ export function formatAgo(iso: string, locale: string, now = Date.now()): string
   return format.format(seconds, 'second');
 }
 
+/** A number, its decimals marked as the language does. */
+export function formatNumber(value: number, locale: string = i18next.language): string {
+  return new Intl.NumberFormat(locale).format(value);
+}
+
 /** A share (0..1) as a whole percentage, as the language writes it (`45 %`, `45%`, `%45`). */
 export function formatPercent(share: number, locale: string = i18next.language): string {
   return new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(

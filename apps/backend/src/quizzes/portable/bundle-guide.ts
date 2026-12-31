@@ -48,7 +48,10 @@ const OWN_FIELD_TYPES = GUIDE_TYPES.filter(holdsOwnFields);
  * one of the two before the build passes.
  */
 export const GUIDE_FIELDS = {
-  bundle: { described: ['format', 'version', 'quiz', 'items'], left: ['media', 'theme'] },
+  bundle: {
+    described: ['format', 'version', 'quiz', 'items'],
+    left: ['media', 'theme', 'themeTypography'],
+  },
   quiz: {
     described: ['title', 'description', 'language'],
     left: [

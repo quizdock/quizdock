@@ -1,5 +1,6 @@
 import { OPTION_ORDER } from './question-content';
 import type { BuiltinTheme, ThemeFont, ThemeSlot, ThemeSlotName, ThemeValues } from './theme';
+import { DEFAULT_FONT } from './theme';
 import { ICON_SETS } from './theme-icons';
 
 /**
@@ -163,7 +164,7 @@ export const BUILTIN_THEME_VALUES: Record<BuiltinTheme, ThemeValues> = {
     background: { color: '#ffffff', textTone: 'dark' },
     slots: withIcons(slots(CLASSIC_SLOTS), SHAPES),
     accent: '#2b62ef',
-    font: { builtin: 'system' },
+    font: { builtin: DEFAULT_FONT },
     sounds: {},
     motion: { style: 'standard', revealEffect: null },
     markers: 'icons',
@@ -207,7 +208,7 @@ export const BUILTIN_THEME_VALUES: Record<BuiltinTheme, ThemeValues> = {
     background: { color: '#0f172a', textTone: 'light' },
     slots: withIcons(slots(CLASSIC_SLOTS), NIGHT_SKY),
     accent: '#38bdf8',
-    font: { builtin: 'system' },
+    font: { builtin: DEFAULT_FONT },
     sounds: {},
     motion: { style: 'standard', revealEffect: null },
     markers: 'icons',

@@ -62,7 +62,8 @@
     "fredoka": "Fredoka",
     "inter": "Inter",
     "bitter": "Bitter",
-    "comic-neue": "Comic Neue"
+    "comic-neue": "Comic Neue",
+    "onest": "Onest"
   },
   "check": {
     "slot_text_contrast": "Le texte blanc des réponses atteint 4,5:1",
@@ -211,7 +212,16 @@
     "accessibilityHint": "Mesurée sur les couleurs du thème, jamais déclarée. Un thème accessible porte le badge dans la bibliothèque et les réglages du quiz ; les autres ne portent rien. Un vidéoprojecteur rend les couleurs à sa façon : ce sont des repères, rien n’est bloqué.",
     "license": "Licence",
     "noLicense": "Aucune licence",
-    "licenseHelp": "Les conditions auxquelles d’autres peuvent réutiliser le thème ; un store communautaire en exige une. Vous devez détenir les droits sur ses images, icônes, effets et police."
+    "licenseHelp": "Les conditions auxquelles d’autres peuvent réutiliser le thème ; un store communautaire en exige une. Vous devez détenir les droits sur ses images, icônes, effets et police.",
+    "typography": {
+      "sizeAdjust": "Taille (size-adjust)",
+      "leading": "Interligne",
+      "tracking": "Interlettrage",
+      "textWeight": "Graisse du texte",
+      "titleWeight": "Graisse des titres",
+      "figureWeight": "Graisse des chiffres",
+      "reset": "Revenir aux réglages habituels"
+    }
   },
   "picker": {
     "legend": "Thème",

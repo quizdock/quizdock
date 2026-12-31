@@ -27,8 +27,10 @@ import {
   mediaPathSchema,
   type ThemeBlock,
   themeBlockSchema,
+  themeTypographySchema,
 } from '../quizzes/portable/quiz-bundle.schema';
 import { checkFont, sanitiseIcon } from './theme-assets';
+import { joinTypography, splitTypography } from './theme-typography';
 import { type ThemeRef, ThemesService, isBuiltin, themeFingerprint } from './themes.service';
 
 /** What a quiz bundle says of its theme (docs/themes.md). */
@@ -65,6 +67,7 @@ export const themeBundleSchema = z.object({
   format: z.literal(THEME_BUNDLE_FORMAT),
   version: z.number().int().min(1).max(THEME_BUNDLE_VERSION),
   theme: themeBlockSchema,
+  themeTypography: themeTypographySchema.optional(),
   media: z.record(mediaPathSchema, bundleMediaMetaSchema).optional(),
 });
 export type ThemeBundle = z.infer<typeof themeBundleSchema>;
@@ -290,7 +293,7 @@ export class ThemePortableService {
     const manifest: ThemeBundle = {
       format: THEME_BUNDLE_FORMAT,
       version: THEME_BUNDLE_VERSION,
-      theme: block as ThemeBlock,
+      ...(splitTypography(block) as { theme: ThemeBlock }),
       ...(Object.keys(media).length ? { media } : {}),
     };
     files[THEME_MANIFEST] = strToU8(JSON.stringify(manifest, null, 2));
@@ -330,7 +333,7 @@ export class ThemePortableService {
     if ('builtin' in parsed.data.theme) throw new BadRequestException('import.invalid_bundle');
     const imported = await this.importBlock(
       ownerId,
-      parsed.data.theme,
+      joinTypography(parsed.data.theme, parsed.data.themeTypography),
       files,
       parsed.data.media ?? {},
     );

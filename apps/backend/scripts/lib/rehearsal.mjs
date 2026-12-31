@@ -179,6 +179,15 @@ export async function withRehearsal(body) {
       return problems;
     },
 
+    /** What the migrations after the first `count` change of the database's structure. */
+    async structure(count) {
+      await fresh('rehearsal_target');
+      deploy('rehearsal_target', count);
+      const was = await schemaOf('rehearsal_target');
+      const now = await upgraded();
+      return [...absent(was, now).map((i) => `- ${i}`), ...absent(now, was).map((i) => `+ ${i}`)];
+    },
+
     /** From the release of the first `count` migrations up to the last: as a fresh upgrade. */
     async upgrade(count) {
       const db = 'rehearsal_work';

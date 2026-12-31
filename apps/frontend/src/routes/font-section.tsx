@@ -1,22 +1,41 @@
-import { FONT_LICENSES, THEME_FONTS, type ThemeOverrides } from '@quiz-dock/contracts';
+import {
+  FONT_LICENSES,
+  THEME_FONTS,
+  type ThemeOverrides,
+  TYPOGRAPHY_RANGES,
+  TYPOGRAPHY_SETTINGS,
+  type Typography,
+  type TypographySetting,
+} from '@quiz-dock/contracts';
 import { type ReactNode, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Disclosure } from '@/components/ui/disclosure';
 import { Select } from '@/components/ui/select';
+import { formatNumber, formatPercent } from '@/lib/format';
+import { Range } from './background-style';
 
 /**
- * A font, for a quiz theme and for the instance's look: a shipped one (OFL), or an
- * imported woff2 with its licence.
+ * A font and how it is set, for a quiz theme and for the instance's look: a shipped one
+ * (OFL), or an imported woff2 with its licence; then its size in its line, its lines, its
+ * letters and its weights, back to `base` in one click.
  */
 export function FontSection({
   font,
+  typography,
+  base,
+  onTypography,
   origin,
   onChange,
   onUpload,
   rememberAs = 'theme-font',
 }: {
   font: ThemeOverrides['font'] & object;
+  typography: Typography;
+  /** What it is without a change: the default, or the parent theme's. */
+  base: Typography;
+  /** One setting changed; null: all of them back. */
+  onTypography: (change: Partial<Typography> | null) => void;
   origin?: ReactNode;
   rememberAs?: string;
   onChange: (f: NonNullable<ThemeOverrides['font']>) => void;
@@ -26,6 +45,7 @@ export function FontSection({
   const [license, setLicense] = useState<(typeof FONT_LICENSES)[number]>('OFL-1.1');
   const fileRef = useRef<HTMLInputElement>(null);
   const current = 'builtin' in font ? font.builtin : 'own';
+  const changed = TYPOGRAPHY_SETTINGS.some((s) => typography[s] !== base[s]);
   return (
     <Disclosure
       title={t('editor.font')}
@@ -80,6 +100,35 @@ export function FontSection({
         </Button>
       </div>
       <p className="text-muted-foreground text-xs">{t('editor.fontHint')}</p>
+      {TYPOGRAPHY_SETTINGS.map((setting) =>
+        // The device's own font has no file to set the size of.
+        setting === 'sizeAdjust' && current === 'system' ? null : (
+          <Range
+            key={setting}
+            label={t(`editor.typography.${setting}`)}
+            {...TYPOGRAPHY_RANGES[setting]}
+            value={typography[setting]}
+            format={(v) => written(setting, v)}
+            onChange={(v) => onTypography({ [setting]: v })}
+          />
+        ),
+      )}
+      {changed ? (
+        <button
+          type="button"
+          onClick={() => onTypography(null)}
+          className="text-link w-fit text-xs hover:underline"
+        >
+          {t('editor.typography.reset')}
+        </button>
+      ) : null}
     </Disclosure>
   );
+}
+
+/** A setting's value as it is read: a share, a space in the text's own size, a weight. */
+function written(setting: TypographySetting, value: number): string {
+  if (setting === 'sizeAdjust' || setting === 'leading') return formatPercent(value / 100);
+  if (setting === 'tracking') return `${formatNumber(value / 100)} em`;
+  return String(value);
 }

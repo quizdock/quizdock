@@ -88,10 +88,11 @@ Status: **lots 0 to 3 delivered** — decisions of 2026-11-21 and 2026-11-22. Lo
   and slide pictures use: a loss said before it runs.
   Back to 0.17.x, a slide holding a Media block (SPECIFICATIONS-SLIDE-LAYOUTS) plays, but its editor refuses to
   save it.
-- **The window counts minors** (three, with their patches), and **a patch adds no migration**: a migration comes
-  with a minor, so a window is a span of time, not three patches out in a week.
+- **The window counts minors** (three, with their patches), and **a patch keeps the database's
+  structure**: tables and columns come with a minor, so a window is a span of time, not three patches out in a
+  week. A patch may carry a migration of the data alone, which its `down.sql` undoes.
 - **Releases are checked before anything is published** (`scripts/release-check.mjs`, first job of the release
-  workflow): released migrations unchanged, new ones after them, none in a patch, upgrade and rollback from each
+  workflow): released migrations unchanged, new ones after them, the same structure in a patch, upgrade and rollback from each
   release of the window, a drop only of what the window's oldest release marked `@deprecated`. A release candidate
   (`vX.Y.Z-rc.N`) passes them and publishes its own image only, to try on a server first.
 - **Nothing of the rollback is shown or announced yet**: the next release ships what makes it work at its release

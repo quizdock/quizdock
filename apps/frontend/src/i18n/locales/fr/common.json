@@ -83,5 +83,6 @@
     "bottom": "Bas",
     "left": "Gauche",
     "right": "Droite"
-  }
+  },
+  "readOnly": "Lecture seule"
 }

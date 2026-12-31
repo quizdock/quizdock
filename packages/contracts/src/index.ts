@@ -30,6 +30,7 @@ export * from './admin/operations';
 export * from './admin/results';
 import type { ParticipantAccess, PlayerPresence } from './preferences';
 import type { ThemeValues } from './theme';
+export * from './typography';
 import type { BackgroundStyle } from './background';
 import type {
   MusicPeriod,
@@ -530,6 +531,10 @@ export interface PersonalResult {
   hint?: { penaltyPct: number; lost: number };
   /** Answered after the 50:50: its share (%) and the points it took. */
   fifty?: { penaltyPct: number; lost: number };
+  /** Right answers in a row, this one included, and the points they add; absent without a bonus. */
+  streak?: { length: number; bonus: number };
+  /** Where the points come from: the question's own, then what the time left of them. */
+  sum?: { base: number; timed: number };
 }
 
 /** One row of the proximity ranking of a `closest` numeric question. */

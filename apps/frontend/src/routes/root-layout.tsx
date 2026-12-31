@@ -3,6 +3,7 @@ import { useColorModeFor } from '@/lib/color-mode';
 import { LogIn } from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AppFooter } from '@/components/app-footer';
 import { AppNav } from '@/components/app-nav';
 import { BrandLogo } from '@/components/brand-logo';
 import { DemoBanner } from '@/components/demo-banner';
@@ -45,6 +46,22 @@ const TITLE_KEYS: Record<string, string> = {
   '/admin': 'admin',
   '/setup': 'setup',
 };
+
+/**
+ * Pages of the app shell without its footer: the visitors' (whose lists come by batches, a
+ * footer under them would keep moving away) and those that fill the window.
+ */
+const WITHOUT_FOOTER = new Set([
+  '/',
+  '/login',
+  '/auth/callback',
+  '/setup',
+  '/play/$quizId',
+  '/play/selection/$selectionId',
+  '/quizzes/$quizId',
+  '/themes/$themeId',
+  '/session/$pin/console',
+]);
 
 export function RootLayout() {
   const { t } = useTranslation(['auth', 'common']);
@@ -178,12 +195,13 @@ export function RootLayout() {
                 routeId === '/join' ? 'overflow-y-auto overscroll-y-contain' : 'overflow-hidden',
               )
             : 'content-shell flex-1 px-6 py-6 lg:px-10',
-          // The home page fills the window: its footer stays at the bottom.
+          // The home page fills the window.
           routeId === '/' && 'flex flex-col',
         )}
       >
         <Outlet />
       </main>
+      {shell === 'app' && user && !WITHOUT_FOOTER.has(routeId) ? <AppFooter /> : null}
     </div>
   );
 }

@@ -88,7 +88,7 @@ export function QuizTimeline({
         </span>
       </div>
       {scale === 'time' ? (
-        <div className="text-muted-foreground relative h-3.5 text-[10px]" aria-hidden>
+        <div className="text-muted-foreground relative h-3.5 text-xs" aria-hidden>
           {marks.map((s) => (
             <span
               key={s}
@@ -120,7 +120,7 @@ export function QuizTimeline({
                   aria-current={selected === step.id ? 'step' : undefined}
                   onClick={() => onOpen(step.id)}
                   className={cn(
-                    'focus-visible:ring-ring relative flex size-full flex-col overflow-hidden rounded-md border-[1.5px] border-transparent text-left hover:brightness-110 focus-visible:ring-2 focus-visible:outline-none',
+                    'focus-visible:ring-ring relative flex size-full flex-col overflow-hidden rounded-md border-2 border-transparent text-left hover:brightness-110 focus-visible:ring-2 focus-visible:outline-none',
                     selected === step.id && 'border-primary ring-primary/40 ring-2',
                   )}
                   style={{
@@ -130,10 +130,10 @@ export function QuizTimeline({
                         : mix(step.type ? questionTypeColor(step.type) : 'var(--primary)', 22),
                   }}
                 >
-                  <span className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden px-1 text-[11px] font-semibold whitespace-nowrap [&_svg]:size-3 [&_svg]:shrink-0">
+                  <span className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden px-1 text-xs font-semibold whitespace-nowrap [&_svg]:size-3 [&_svg]:shrink-0">
                     {step.kind === 'question' ? (
                       <>
-                        <span className="grid h-4 min-w-4 shrink-0 place-items-center rounded-full bg-black/75 px-1 text-[10px] leading-none text-white">
+                        <span className="grid h-4 min-w-4 shrink-0 place-items-center rounded-full bg-black/75 px-1 text-xs leading-none text-white">
                           {number}
                         </span>
                         {step.type ? (

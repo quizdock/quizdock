@@ -4,7 +4,6 @@ import { cn } from '@/lib/utils';
 import {
   AnswerExplanation,
   AnswerRules,
-  Podium,
   QuestionClockBar,
   SlideClockBar,
   SlideView,
@@ -12,6 +11,7 @@ import {
 } from './live-components';
 import { LiveTheme, themeBackdrop } from './theme';
 import { RoomVariables } from './slide-variables';
+import { Podium } from './standings';
 import { Surface } from './surface';
 import { OpeningCountdown } from './opening-countdown';
 import { PhoneHint } from './phone-hint';
@@ -49,18 +49,18 @@ export function ParticipantPreview({
       <div className="flex min-h-[32em] w-full">
         <SlideView
           slide={view.slide}
-          head={slideClock ? <SlideClockBar clock={slideClock} className="text-[1.25em]" /> : null}
+          head={slideClock ? <SlideClockBar clock={slideClock} className="text-live-md" /> : null}
         />
       </div>
     );
   } else if ((view.state === 'ANSWERING' || view.state === 'QUESTION_SHOW') && q) {
     body = (
       <div className="flex min-h-[32em] w-full flex-col gap-[0.75em] p-[1em] text-center">
-        {clock ? <QuestionClockBar clock={clock} className="text-[1.25em]" /> : null}
+        {clock ? <QuestionClockBar clock={clock} className="text-live-md" /> : null}
         <div className="flex flex-1 flex-col justify-center py-[1em]">
           <Markdown
             {...editable('prompt')}
-            className="qd-prompt text-[1.5em] font-semibold text-balance"
+            className="qd-prompt text-live-lg font-semibold text-balance"
           >
             {q.prompt}
           </Markdown>
@@ -85,15 +85,15 @@ export function ParticipantPreview({
       <div className="flex min-h-[32em] w-full flex-col items-center gap-[1em] p-[1em] text-center">
         <RevealAnswer question={q} reveal={view.reveal} />
         <AnswerExplanation reveal={view.reveal} />
-        <p className="text-muted-foreground text-[0.9em]">{t('preview.personalHidden')}</p>
+        <p className="text-muted-foreground text-live-sm">{t('preview.personalHidden')}</p>
       </div>
     );
   } else if (view.state === 'PODIUM' && view.podium) {
     body = (
       <div className="flex min-h-[32em] w-full flex-col items-center gap-[1em] p-[1em]">
-        <h2 className="text-[1.5em] font-bold">{t('player.podium')}</h2>
+        <h2 className="text-live-lg font-bold">{t('player.podium')}</h2>
         {/* The room's podium, at a phone's width. */}
-        <div className="w-full text-[0.55em]">
+        <div className="w-full text-live-xs">
           <Podium rows={view.podium.podium} />
         </div>
       </div>
@@ -112,7 +112,7 @@ export function ParticipantPreview({
           is, in a dark page too. */}
       <div
         className={cn(
-          'light bg-background text-foreground w-full max-w-[24em] overflow-hidden rounded-[1.5rem] border-[6px] border-neutral-800 shadow-xl',
+          'light bg-background text-foreground w-full max-w-[24em] overflow-hidden rounded-[1.5rem] border-[0.35em] border-neutral-800 shadow-xl',
           TYPE_BASE.phone,
         )}
       >

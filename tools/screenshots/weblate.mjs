@@ -19,6 +19,7 @@ const TOKEN = readFileSync(process.env.WEBLATE_KEY ?? '/key', 'utf8').replace(/\
 /** Component, name, file. */
 const SHOTS = [
   ['admin', 'Administration — quizzes', 'admin-quizzes'],
+  ['admin', 'Administration — interface', 'admin-interface'],
   ['admin', 'Administration — settings', 'admin-settings'],
   ['admin', 'Administration — statistics', 'admin-statistics'],
   ['auth', 'Home page', 'home'],
@@ -45,6 +46,7 @@ const SHOTS = [
   ['live', 'Console — slide', 'console-slide'],
   ['live', 'Phone — participant', 'player-play'],
   ['live', 'Phone — hint', 'player-hint'],
+  ['live', 'Phone — the points of an answer', 'player-image-choice'],
   ['live', 'Projection — hint', 'projection-hint'],
   ['live', 'Projection — lobby', 'projection-lobby'],
   ['live', 'Projection — media', 'projection-media'],
@@ -55,8 +57,12 @@ const SHOTS = [
   ['selections', 'My selections', 'my-selections'],
   ['selections', 'Publish a selection', 'publish-selection'],
   ['selections', 'Selection', 'selection'],
+  ['sessions', 'History', 'history'],
+  ['sessions', 'The results of a session', 'session'],
   ['store', 'A selection in the store', 'store-selection'],
   ['store', 'Templates', 'templates'],
+  ['themes', 'Themes', 'themes'],
+  ['themes', 'Theme editor', 'theme-editor'],
 ];
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));

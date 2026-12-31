@@ -50,7 +50,7 @@ export function QuestionProperties({ question: q }: { question: QuizDetailDtoQue
                 <li key={o.id} className="flex items-center gap-2">
                   <span
                     className={cn(
-                      'flex size-5 shrink-0 items-center justify-center rounded text-[0.7rem] text-white',
+                      'flex size-5 shrink-0 items-center justify-center rounded text-xs text-white',
                       COLOR_BG[o.color] ?? OPTION_BG_FALLBACK,
                       markWrong && !o.isCorrect && 'opacity-40 grayscale',
                     )}
