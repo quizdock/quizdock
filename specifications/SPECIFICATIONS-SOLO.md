@@ -54,7 +54,7 @@ Status: **delivered** in 0.23.0; the home page lists the offered quizzes by defa
 - **Its quizzes one after the other, in the selection's order**, each a solo game of its own: the engine knows nothing
   of it. The participant's device keeps the run for the tab's visit (`lib/solo-run.ts`): the scores, and where it is,
   which outlives a reload. Nothing is kept beyond it.
-- **Where from**: *Play alone* in a selection's `⋮`, for its host; or its card on the home page, among the quizzes to play
+- **Where from**: the *Play alone* icon beside *Present*, in the selections and on its page, for the hosts who may present it; or its card on the home page, among the quizzes to play
   alone and before them. Both lead to `/play/selection/<selectionId>`: its quizzes, the nickname once for all, *Play*.
 - **Between two quizzes**, the score and *Next quiz*, when the player is ready: no countdown. At the end, the total and
   each quiz's score, *Play again*, the way back.

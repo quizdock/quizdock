@@ -27,6 +27,13 @@ const selection = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
+/** A host: what may be played alone is theirs to play. */
+const ME = {
+  method: 'GET',
+  path: '/me',
+  body: { id: 'me', displayName: 'Marc', roles: ['host'] },
+};
+
 const item = (quizId: string, title: string, over: Record<string, unknown> = {}) => ({
   quizId,
   title,
@@ -50,6 +57,7 @@ describe('SelectionsPage', () => {
   it('lists the host’s selections and the shared ones, and presents one', async () => {
     localStorage.setItem('live.localUser', 'Marc');
     mockApi([
+      ME,
       {
         method: 'GET',
         path: '/selections',
@@ -74,6 +82,12 @@ describe('SelectionsPage', () => {
     const theirs = screen.getByText('D’Alice').closest('li')!;
     expect(within(theirs).getByText(/by Alice/)).toBeInTheDocument();
     expect(within(theirs).getByText(/1 playable/)).toBeInTheDocument();
+    // Played alone too, whoever's it is.
+    const alone = await screen.findAllByRole('link', { name: 'Play alone' });
+    expect(alone.map((link) => link.getAttribute('href'))).toEqual([
+      '/play/selection/s1',
+      '/play/selection/s2',
+    ]);
     // Theirs: copied, or presented — the main action last.
     const copy = within(theirs).getByRole('button', { name: /Create a selection\s+from/ });
     const present = within(theirs).getByRole('button', { name: 'Present' });
@@ -139,12 +153,14 @@ describe('SelectionPage', () => {
       ],
     };
     const fetchMock = mockApi([
+      ME,
       { method: 'GET', path: '/selections/s1', body: detail },
       { method: 'GET', path: '/selections/s1/launches', body: [] },
       { method: 'PUT', path: '/selections/s1', body: detail },
     ]);
     renderApp('/selections/s1');
     expect(await screen.findByText(/draft: cannot be played/, {}, LAZY)).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Play alone' })).toBeInTheDocument();
     // Its settings open from the line, as a quiz's.
     fireEvent.click(screen.getByRole('button', { name: /^Sharing/ }));
     expect(screen.getByText(/2 of its quizzes are not shared/)).toBeInTheDocument();

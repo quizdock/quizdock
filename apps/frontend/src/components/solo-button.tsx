@@ -1,7 +1,7 @@
 import { UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { ActionButton } from '@/components/list-actions';
-import type { QuizDto } from '../api/generated/model';
+import { ActionButton, ActionLink } from '@/components/list-actions';
+import type { QuizDto, SelectionDto } from '../api/generated/model';
 import { useRole } from '../auth/use-role';
 
 /**
@@ -28,6 +28,25 @@ export function SoloButton({
       icon={UserRound}
       disabled={busy}
       onClick={() => onPlay(quiz.id)}
+    />
+  );
+}
+
+/** The same for a selection: to its own page, its quizzes played one after the other. */
+export function SelectionSoloLink({
+  selection,
+}: {
+  selection: Pick<SelectionDto, 'id' | 'playableCount'>;
+}) {
+  const { t } = useTranslation('dashboard');
+  const { isHost } = useRole();
+  if (!isHost || selection.playableCount === 0) return null;
+  return (
+    <ActionLink
+      label={t('playAlone')}
+      icon={UserRound}
+      to="/play/selection/$selectionId"
+      params={{ selectionId: selection.id }}
     />
   );
 }
