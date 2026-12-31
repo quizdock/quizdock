@@ -3,6 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import type { Prisma } from '@prisma/client';
 import { type Socket, io } from 'socket.io-client';
 import { AppModule } from '../src/app.module';
+import { RedisService } from '../src/redis/redis.service';
 import { PrismaService } from '../src/prisma/prisma.service';
 import type { QuestionView } from '../src/steps/step-rows';
 import { type QuestionSeed, seedQuestions } from './step-seed';
@@ -165,7 +166,7 @@ export async function bootGameApp(): Promise<GameHarness> {
       for (const s of sockets) s.disconnect();
       // The server handles those departures asynchronously (roster, readiness): let it
       // finish while Redis is still open, or a late read fails the suite after the tests.
-      await settle(500);
+      await quiet(app.get(RedisService), 500);
       await prisma.quiz.deleteMany({ where: { id: { in: quizIds } } }).catch(() => undefined);
       if (previousSeat) {
         await prisma.hostSeat
@@ -178,6 +179,21 @@ export async function bootGameApp(): Promise<GameHarness> {
       await app.close();
     },
   };
+}
+
+/**
+ * Resolves once `redis` was sent nothing for `ms`: a busy machine takes its time, a fixed
+ * wait would not know. Five seconds at most.
+ */
+async function quiet(redis: RedisService, ms: number): Promise<void> {
+  let last = Date.now();
+  const giveUp = last + 5_000;
+  const send = redis.sendCommand.bind(redis);
+  redis.sendCommand = (...args) => {
+    last = Date.now();
+    return send(...args);
+  };
+  while (Date.now() - last < ms && Date.now() < giveUp) await settle(50);
 }
 
 /**
