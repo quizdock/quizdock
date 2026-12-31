@@ -3,7 +3,6 @@ import { MoreMenu } from '@/components/more-menu';
 import { LikeButton } from '@/components/like-button';
 import { StoreTermsLine, tagWords } from '@/components/store-terms-line';
 import { useEffect, useState } from 'react';
-import { Globe } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { LoadFailed, PageLoading } from '@/components/ui/loading';
 import { Notice } from '@/components/ui/notice';
@@ -18,7 +17,8 @@ import { LanguageLabel } from '@/components/language-label';
 import { communityPreviewRoute } from '../router';
 import type { CommunityPreviewDto } from '../api/generated/model';
 import { QuizStepsPreview } from './quiz-steps-preview';
-import { DownloadBar, originOf } from './community-origin';
+import { communityOrigin, DownloadBar, originOf } from './community-origin';
+import { OriginLabel } from './store-card';
 import { StoreLinks, useReportEntry } from './store-links';
 import { useStoreInstall, useAfterInstall, useUpdateInstalled } from './store-install';
 import { formatBytes } from '@/lib/format';
@@ -124,12 +124,7 @@ function CommunityPreview({ entry }: { entry: CommunityPreviewDto }) {
     <PageHead
       back={<BackLink to="/templates" label={t('backToCatalogue')} />}
       title={entry.title}
-      state={
-        <span className="bg-card inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold">
-          <Globe aria-hidden className="size-3" />
-          {from.label}
-        </span>
-      }
+      state={<OriginLabel origin={communityOrigin(entry)} from={from.label} />}
       icons={
         <>
           {entry.likes ? <LikeButton entryKey={entry.key} likes={entry.likes} /> : null}
