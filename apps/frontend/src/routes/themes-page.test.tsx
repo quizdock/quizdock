@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { mockApi, renderApp } from '../test/harness';
 
@@ -81,5 +81,34 @@ describe('ThemesPage', () => {
     expect(await screen.findByText('12 themes')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Show all' }));
     expect(screen.getByText('Forêt')).toBeInTheDocument();
+  });
+
+  it('one made the default from its page is so there, and can no longer be deleted', async () => {
+    localStorage.setItem('live.localUser', 'Marc');
+    const mine = { ...theme('t1', 'Forêt', { id: 'a', name: 'Alice' }), canEdit: true };
+    const themes = { themes: [mine], defaultTheme: { builtin: 'classic' } as object };
+    const me = { id: 'm', displayName: 'M', roles: ['admin', 'host'] };
+    const api = () =>
+      mockApi([
+        { method: 'GET', path: '/me', body: me },
+        { method: 'GET', path: '/themes/t1', body: mine },
+        { method: 'GET', path: '/themes', body: themes },
+        { method: 'PUT', path: '/themes/default', body: {} },
+      ]);
+    api();
+    renderApp('/themes/t1');
+    const more = async () =>
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'More for Forêt' }, { timeout: 5000 }),
+      );
+    await more();
+    themes.defaultTheme = { id: 't1' };
+    api();
+    fireEvent.click(await screen.findByRole('button', { name: 'Make it the default' }));
+    await waitFor(async () => {
+      if (!screen.queryByRole('button', { name: 'Delete' })) await more();
+      expect(screen.getByRole('button', { name: 'Delete' })).toBeDisabled();
+    });
+    expect(screen.queryByRole('button', { name: 'Make it the default' })).toBeNull();
   });
 });

@@ -377,7 +377,7 @@ describe('CommunityService', () => {
     expect((await service.list()).entries[0].reportUrl).toBeNull();
   });
   it('finds a quiz of the project in its own collection first, and says when it is another store’s', async () => {
-    const official = 'https://github.com/quizdock/samples/index.json';
+    const official = 'https://github.com/quizdock/quizdock-store-samples/index.json';
     const indexOf = (revision: number) =>
       json({
         ...index,
@@ -402,24 +402,24 @@ describe('CommunityService', () => {
               ...index.quizzes[0],
               id: 'github.com/quizdock/ports',
               revision: 12,
-              url: 'https://github.com/quizdock/samples/ports.zip',
+              url: 'https://github.com/quizdock/quizdock-store-samples/ports.zip',
             },
           ],
         });
       });
     };
     serve(source, official);
-    expect(await service.find('github.com/quizdock/ports')).toMatchObject({
+    expect(await service.find('github.com/quizdock/quizdock-store-samples/ports')).toMatchObject({
       revision: 12,
       official: true,
     });
     serve(source);
-    expect(await service.find('github.com/quizdock/ports')).toMatchObject({
+    expect(await service.find('github.com/quizdock/quizdock-store-samples/ports')).toMatchObject({
       revision: 99,
       official: false,
     });
     serve(source, 'https://github.com/quizdock/../mallory/index.json');
-    expect(await service.find('github.com/quizdock/ports')).toMatchObject({
+    expect(await service.find('github.com/quizdock/quizdock-store-samples/ports')).toMatchObject({
       revision: 99,
       official: false,
     });
@@ -614,15 +614,90 @@ describe('CommunityService', () => {
       ]);
     });
 
-    it('one is taken down alone by its address, both by the former one', async () => {
+    describe('taken down', () => {
       const named = { takedowns: takedownsUrl };
       const former = { id: 'forge.example/alice/ports' };
-      serve(...both(), named, [{ ...former, address: 'forge.example/alice/history/ports' }]);
+      const one = [{ ...former, address: 'forge.example/alice/history/ports' }];
+      /** The same two, read on their forge: their addresses in the registry name the repository. */
+      const onForge = (repository: string) => {
+        const at = (name: string) => `https://forge.example/alice/${name}`;
+        process.env.QUIZ_STORE_HOSTS = 'forge.example';
+        service = new CommunityService(portable as unknown as QuizPortableService);
+        download.mockImplementation(async (url) => {
+          const alice = { host: 'forge.example', vendor: 'alice' };
+          if (url === registry)
+            return json({
+              format: 'quizdock/registry',
+              version: 1,
+              sources: ['geography', 'history'].map((name) => ({
+                ...alice,
+                index: `${at(name)}/index.json`,
+              })),
+              ...named,
+            });
+          if (url === takedownsUrl)
+            return json({ format: 'quizdock/takedowns', version: 1, quizzes: one });
+          const name = url.includes('/geography/') ? 'geography' : 'history';
+          return json({
+            ...collection(name === 'history' ? repository : name),
+            quizzes: [{ ...index.quizzes[0], url: `${at(name)}/ports.zip` }],
+          });
+        });
+      };
+
+      it('one alone by its address, which its author cannot change', async () => {
+        for (const said of ['history', 'elsewhere', 'geography']) {
+          onForge(said);
+          expect((await service.list()).entries.map((e) => e.id)).toEqual([
+            'forge.example/alice/geography/ports',
+          ]);
+        }
+      });
+
+      it('by the former one too, when only the author names the repository', async () => {
+        // Read as plain files: renaming it in the index would bring the quiz back.
+        serve(collection('geography'), collection('renamed'), named, one);
+        expect((await service.list()).entries).toEqual([]);
+        serve(...both(), named, [former]);
+        expect((await service.list()).entries).toEqual([]);
+      });
+    });
+
+    it('the project’s collection keeps its address when its index does not say it', async () => {
+      const quizdock = { host: 'github.com', vendor: 'quizdock' };
+      service = new CommunityService(portable as unknown as QuizPortableService);
+      download.mockImplementation(async (url) =>
+        url === registry
+          ? json({
+              format: 'quizdock/registry',
+              version: 1,
+              sources: [{ ...quizdock, index: source }],
+            })
+          : json({
+              ...index,
+              source: quizdock,
+              quizzes: [{ ...index.quizzes[0], id: 'github.com/quizdock/ports' }],
+            }),
+      );
       expect((await service.list()).entries.map((e) => e.id)).toEqual([
-        'forge.example/alice/geography/ports',
+        'github.com/quizdock/quizdock-store-samples/ports',
       ]);
-      serve(...both(), named, [former]);
-      expect((await service.list()).entries).toEqual([]);
+    });
+
+    it('a slow store does not hold up what a host has: a short wait, once', async () => {
+      jest.useFakeTimers();
+      try {
+        service = new CommunityService(portable as unknown as QuizPortableService);
+        download.mockImplementation(() => new Promise(() => undefined));
+        const kept = ['forge.example/alice/ports', 'forge.example/alice/rivers'];
+        const both = Promise.all(kept.map((address) => service.addressOf(address, 'quiz')));
+        await jest.advanceTimersByTimeAsync(2_000);
+        expect(await both).toEqual(kept);
+        // The store still does not answer: no second wait.
+        expect(await service.addressOf(kept[0], 'quiz')).toBe(kept[0]);
+      } finally {
+        jest.useRealTimers();
+      }
     });
   });
   describe('takedowns', () => {

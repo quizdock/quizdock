@@ -1,4 +1,5 @@
 import { OFFICIAL_AUTHOR, OFFICIAL_COLLECTION } from '@quiz-dock/contracts';
+import { repositoryAt } from './store-address';
 
 /**
  * TEMPORARY. Before a collection's repository was part of an address, a quiz was
@@ -18,14 +19,14 @@ export const formerAddress = (
 
 /** The repository of an index made before it said one, read from its home page. */
 export function repositoryFrom(
-  { host, vendor }: { host: string; vendor: string },
+  source: { host: string; vendor: string },
   homepage: string | null | undefined,
 ): string | null {
   if (!homepage) return null;
-  const url = new URL(homepage);
-  const path = url.pathname.replace(/^\/|\/$/g, '');
-  const name = path.startsWith(`${vendor}/`) ? path.slice(vendor.length + 1) : '';
-  return url.host === host && /^[\w.-]+$/.test(name) ? name : null;
+  // The repository itself, not a page in it.
+  const home = `${homepage.replace(/\/+$/, '')}/`;
+  const name = repositoryAt(source, home);
+  return new URL(home).pathname === `/${source.vendor}/${name}/` ? name : null;
 }
 
 /** The project's own had one collection: told without reading any store. */

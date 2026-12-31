@@ -28,11 +28,14 @@ export interface SettingsLineItem {
 export function SettingsLine({
   title,
   items,
+  error,
   className,
 }: {
   /** The modal's title, over its tabs. */
   title: string;
   items: SettingsLineItem[];
+  /** Why the last change was refused: said in the modal, which hides the page. */
+  error?: string | null;
   className?: string;
 }) {
   const { t } = useTranslation('common');
@@ -98,6 +101,11 @@ export function SettingsLine({
             ) : (
               <div className="min-h-0 overflow-y-auto">{panel(items[0].key)}</div>
             )}
+            {error ? (
+              <p role="alert" className="text-destructive text-sm">
+                {error}
+              </p>
+            ) : null}
             <div className="flex justify-end">
               <Button type="button" variant="outline" onClick={() => setOpen(null)}>
                 {t('close')}

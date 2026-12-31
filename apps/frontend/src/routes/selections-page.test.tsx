@@ -191,6 +191,20 @@ describe('SelectionPage', () => {
     ).toEqual(['q2']);
   });
 
+  it('a setting refused says why in its window, which hides the page', async () => {
+    localStorage.setItem('live.localUser', 'Marc');
+    mockApi([
+      { method: 'GET', path: '/selections/s1', body: { ...selection(), items: [] } },
+      { method: 'GET', path: '/selections/s1/launches', body: [] },
+      { method: 'PUT', path: '/selections/s1', status: 500, body: { code: 'internal' } },
+    ]);
+    renderApp('/selections/s1');
+    fireEvent.click(await screen.findByRole('button', { name: /^Sharing/ }, LAZY));
+    const dialog = within(screen.getByRole('dialog'));
+    fireEvent.click(dialog.getByRole('checkbox', { name: /Share with the other hosts/ }));
+    expect(await dialog.findByRole('alert')).toBeInTheDocument();
+  });
+
   it('another host reads it, and creates their own from it', async () => {
     localStorage.setItem('live.localUser', 'Marc');
     const theirs = {

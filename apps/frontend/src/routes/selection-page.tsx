@@ -256,6 +256,7 @@ function SelectionEditor({ selection }: { selection: SelectionDetailDto }) {
         settings={
           <SettingsLine
             title={selection.name}
+            error={error}
             items={[
               {
                 key: 'sharing',
