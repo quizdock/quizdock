@@ -4,6 +4,26 @@ All notable changes to QuizDock are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com); versions follow
 [Semantic Versioning](https://semver.org). Generated from conventional commits.
 
+## [0.26.2] - 2026-12-31
+
+### Bug Fixes
+
+- The update's message is one line, without a full stop inside *(admin)*
+
+### Documentation
+
+- A minor is for the features of the quizzes themselves *(release)*
+
+### Features
+
+- How to go back is on the page, and qd rollback goes back to the previous release *(admin)*
+- How many versions behind, the fixes that adds up to, and their notes open *(admin)*
+- A Versions page, with the update, the way back and every release's notes *(admin)*
+
+### Contributors
+
+- Francois Chaussin
+
 ## [0.26.1] - 2026-12-31
 
 ### Bug Fixes
