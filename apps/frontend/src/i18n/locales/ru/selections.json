@@ -71,6 +71,5 @@
   "participants_few": "{{count}} участника",
   "participants_many": "{{count}} участников",
   "participants_other": "{{count}} участника",
-  "successRate": "{{rate}} верных",
-  "readOnlyNotice": "Подборка {{owner}}: вы можете показать её или создать свою на её основе, но не изменить."
+  "successRate": "{{rate}} верных"
 }

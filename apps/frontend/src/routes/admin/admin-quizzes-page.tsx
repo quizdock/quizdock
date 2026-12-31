@@ -1,11 +1,11 @@
+import { MoreMenu } from '@/components/more-menu';
 import type { QuizSearchItem } from '@quiz-dock/contracts';
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import {
   Archive,
   ArchiveRestore,
   Download,
   ExternalLink,
-  EllipsisVertical,
   Radio,
   Trash2,
   UserRoundCog,
@@ -24,10 +24,8 @@ import { Chip } from '@/components/tag-filter';
 import { FilterField } from '@/components/ui/filter-field';
 import { Input } from '@/components/ui/input';
 import { LoadFailed, Spinner } from '@/components/ui/loading';
-import { MenuItem, MenuSeparator } from '@/components/ui/menu-item';
 import { Modal } from '@/components/ui/modal';
 import { Pagination } from '@/components/ui/pagination';
-import { Popover } from '@/components/ui/popover';
 import { Select } from '@/components/ui/select';
 import { formatAgo } from '@/lib/format';
 import { PAGE_SIZE } from '@/lib/use-pages';
@@ -262,6 +260,7 @@ function QuizActions({ quiz }: { quiz: QuizItem }) {
   const { t } = useTranslation('admin');
   const action = useOperationAction();
   const [transfer, setTransfer] = useState(false);
+  const navigate = useNavigate();
   const playing = !!quiz.livePin;
   const named = { title: quiz.title };
 
@@ -273,81 +272,54 @@ function QuizActions({ quiz }: { quiz: QuizItem }) {
 
   return (
     <div className="flex flex-col items-end gap-1">
-      <Popover
-        align="end"
-        className="w-56 p-1"
-        trigger={({ open, toggle }) => (
-          <Button
-            type="button"
-            size="icon"
-            variant="ghost"
-            aria-label={t('quizzes.actionsFor', named)}
-            aria-expanded={open}
-            onClick={toggle}
-          >
-            <EllipsisVertical aria-hidden className="size-4" />
-          </Button>
-        )}
-      >
-        {(close) => (
-          <>
-            <Link
-              to="/quizzes/$quizId"
-              params={{ quizId: quiz.id }}
-              className="hover:bg-accent flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm"
-            >
-              <ExternalLink aria-hidden className="size-4" />
-              {t('quizzes.actions.open')}
-            </Link>
-            <MenuItem onClick={() => (close(), void exportIt())}>
-              <Download aria-hidden className="size-4" />
-              {t('quizzes.actions.export')}
-            </MenuItem>
-            <MenuItem
-              disabled={playing}
-              onClick={() => (close(), action.clearError(), setTransfer(true))}
-            >
-              <UserRoundCog aria-hidden className="size-4" />
-              {t('quizzes.actions.transfer')}
-            </MenuItem>
-            {quiz.status === 'archived' ? (
-              <MenuItem
-                onClick={() => (close(), void action.act('quizzes.restore', { quiz: quiz.id }))}
-              >
-                <ArchiveRestore aria-hidden className="size-4" />
-                {t('quizzes.actions.restore')}
-              </MenuItem>
-            ) : (
-              <MenuItem
-                onClick={() => (close(), void action.act('quizzes.archive', { quiz: quiz.id }))}
-              >
-                <Archive aria-hidden className="size-4" />
-                {t('quizzes.actions.archive')}
-              </MenuItem>
-            )}
-            <MenuSeparator />
-            <MenuItem
-              destructive
-              disabled={playing}
-              onClick={() => (
-                close(),
-                void action.act(
-                  'quizzes.delete',
-                  { quiz: quiz.id },
-                  {
-                    title: quiz.title,
-                    confirmLabel: t('quizzes.actions.delete'),
-                    destructive: true,
-                  },
-                )
-              )}
-            >
-              <Trash2 aria-hidden className="size-4" />
-              {t('quizzes.actions.delete')}
-            </MenuItem>
-          </>
-        )}
-      </Popover>
+      <MoreMenu
+        label={t('quizzes.actionsFor', named)}
+        entries={[
+          {
+            label: t('quizzes.actions.open'),
+            icon: ExternalLink,
+            onClick: () => void navigate({ to: '/quizzes/$quizId', params: { quizId: quiz.id } }),
+          },
+          {
+            label: t('quizzes.actions.export'),
+            icon: Download,
+            onClick: () => void exportIt(),
+          },
+          {
+            label: t('quizzes.actions.transfer'),
+            icon: UserRoundCog,
+            disabled: playing,
+            onClick: () => (action.clearError(), setTransfer(true)),
+          },
+          quiz.status === 'archived'
+            ? {
+                label: t('quizzes.actions.restore'),
+                icon: ArchiveRestore,
+                onClick: () => void action.act('quizzes.restore', { quiz: quiz.id }),
+              }
+            : {
+                label: t('quizzes.actions.archive'),
+                icon: Archive,
+                onClick: () => void action.act('quizzes.archive', { quiz: quiz.id }),
+              },
+          {
+            label: t('quizzes.actions.delete'),
+            icon: Trash2,
+            destructive: true,
+            disabled: playing,
+            onClick: () =>
+              void action.act(
+                'quizzes.delete',
+                { quiz: quiz.id },
+                {
+                  title: quiz.title,
+                  confirmLabel: t('quizzes.actions.delete'),
+                  destructive: true,
+                },
+              ),
+          },
+        ]}
+      />
       {action.error && !transfer ? (
         <p role="alert" className="text-destructive max-w-56 text-left text-xs">
           {action.error}

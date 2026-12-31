@@ -13,7 +13,7 @@ import { LibraryBig, ListChecks, SearchX, Share2 } from 'lucide-react';
 import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LikeButton } from '@/components/like-button';
-import { IconAction, iconAction, ListActions, MAIN_ACTION_LINE } from '@/components/list-actions';
+import { ActionButton, ListActions, MAIN_ACTION_LINE } from '@/components/list-actions';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { Pagination } from '@/components/ui/pagination';
@@ -515,16 +515,11 @@ function TakeAction({
             <span role="status" className="text-muted-foreground text-sm">
               {t(installed.own ? 'own' : 'installed')}
             </span>
-            <IconAction label={t('editor:publish.open')}>
-              <button
-                type="button"
-                aria-label={t('editor:publish.open')}
-                className={iconAction}
-                onClick={() => onPublish(installed.quizId)}
-              >
-                <Share2 className="size-4" />
-              </button>
-            </IconAction>
+            <ActionButton
+              label={t('editor:publish.open')}
+              icon={Share2}
+              onClick={() => onPublish(installed.quizId)}
+            />
           </>
         }
         main={

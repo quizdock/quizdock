@@ -712,7 +712,6 @@
     "liveEditsHint": "Düzen ve sunum düzenlemeleri (arka planlar, kontrast, açıklamalar, slaytlar) bunu oynatan odalara bir sonraki adımlarında ulaşır; sorular ve cevaplar başlatıldığı gibi kalır."
   },
   "readOnly": {
-    "notice": "{{owner}}'ın quizi: Okuyabilirsiniz, değiştiremezsiniz.",
     "presentWithoutResults": "Sonuçları saklamadan\nsun",
     "createFrom": "Bu quizden\nyeni bir quiz oluştur",
     "props": {

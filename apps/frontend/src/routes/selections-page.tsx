@@ -3,7 +3,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import {
   CopyPlus,
-  EllipsisVertical,
   ListOrdered,
   Lock,
   Pencil,
@@ -11,20 +10,20 @@ import {
   Plus,
   SearchX,
   Share2,
+  Trash2,
   UserRound,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconAction, iconAction, ListActions, MAIN_ACTION_LINE } from '@/components/list-actions';
+import { ActionButton, ActionLink, ListActions, MAIN_ACTION_LINE } from '@/components/list-actions';
+import { MoreMenu } from '@/components/more-menu';
 import { ListBar } from '@/components/list-bar';
 import { cardLink, ListCard, ListItems } from '@/components/list-card';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ListSkeleton } from '@/components/ui/loading';
-import { MenuItem, MenuSeparator } from '@/components/ui/menu-item';
 import { Pagination } from '@/components/ui/pagination';
-import { Popover } from '@/components/ui/popover';
 import { QuizzesHeader } from '@/components/quizzes-header';
 import { FilterField } from '@/components/ui/filter-field';
 import { Select } from '@/components/ui/select';
@@ -300,27 +299,18 @@ function SelectionRow({
           grid={grid}
           others={
             others ? (
-              <IconAction label={t('createFrom').replace('\n', ' ')}>
-                <button
-                  type="button"
-                  aria-label={t('createFrom').replace('\n', ' ')}
-                  className={iconAction}
-                  onClick={onCopy}
-                >
-                  <CopyPlus className="size-4" />
-                </button>
-              </IconAction>
+              <ActionButton
+                label={t('createFrom').replace('\n', ' ')}
+                icon={CopyPlus}
+                onClick={onCopy}
+              />
             ) : (
-              <IconAction label={t('dashboard:edit')}>
-                <Link
-                  aria-label={t('dashboard:edit')}
-                  to="/selections/$selectionId"
-                  params={{ selectionId: s.id }}
-                  className={iconAction}
-                >
-                  <Pencil className="size-4" />
-                </Link>
-              </IconAction>
+              <ActionLink
+                label={t('dashboard:edit')}
+                icon={Pencil}
+                to="/selections/$selectionId"
+                params={{ selectionId: s.id }}
+              />
             )
           }
           main={
@@ -337,66 +327,29 @@ function SelectionRow({
             </Button>
           }
           menu={
-            others ? (
-              // No ⋮ on another host's: its place kept, so the main actions line up.
-              <span className="size-8 shrink-0" aria-hidden />
-            ) : (
-              <Popover
-                align="end"
-                trigger={({ toggle }) => (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-8"
-                    onClick={toggle}
-                    aria-label={t('actions', { name: s.name })}
-                  >
-                    <EllipsisVertical className="size-4" />
-                  </Button>
-                )}
-              >
-                {(close) => (
-                  <div className="flex min-w-48 flex-col">
-                    {s.playableCount > 0 ? (
-                      <>
-                        <MenuItem
-                          onClick={() => {
-                            close();
-                            void navigate({
-                              to: '/play/selection/$selectionId',
-                              params: { selectionId: s.id },
-                            });
-                          }}
-                        >
-                          <UserRound className="size-4" />
-                          {t('dashboard:playAlone')}
-                        </MenuItem>
-                        <MenuSeparator />
-                      </>
-                    ) : null}
-                    <MenuItem
-                      onClick={() => {
-                        close();
-                        onPublish();
-                      }}
-                    >
-                      <Share2 className="size-4" />
-                      {t('editor:publish.open')}
-                    </MenuItem>
-                    <MenuSeparator />
-                    <MenuItem
-                      destructive
-                      onClick={() => {
-                        close();
-                        onDelete();
-                      }}
-                    >
-                      {t('delete')}
-                    </MenuItem>
-                  </div>
-                )}
-              </Popover>
-            )
+            // None on another host's.
+            <MoreMenu
+              keepPlace
+              label={t('actions', { name: s.name })}
+              entries={
+                others
+                  ? []
+                  : [
+                      s.playableCount > 0 && {
+                        label: t('dashboard:playAlone'),
+                        icon: UserRound,
+                        onClick: () =>
+                          void navigate({
+                            to: '/play/selection/$selectionId',
+                            params: { selectionId: s.id },
+                          }),
+                      },
+                      '-',
+                      { label: t('editor:publish.open'), icon: Share2, onClick: onPublish },
+                      { label: t('delete'), icon: Trash2, destructive: true, onClick: onDelete },
+                    ]
+              }
+            />
           }
         />
       }

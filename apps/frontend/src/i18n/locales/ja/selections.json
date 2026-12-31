@@ -61,6 +61,5 @@
   "noLaunch": "保存された開催はまだありません。結果を残して出題するたびに、ここに表示されます。",
   "participants_one": "{{count}} 人の参加者",
   "participants_other": "{{count}} 人の参加者",
-  "successRate": "正答 {{rate}}",
-  "readOnlyNotice": "{{owner}} のセレクション：出題したり、そこから自分用を作成したりできますが、変更はできません。"
+  "successRate": "正答 {{rate}}"
 }

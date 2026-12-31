@@ -1,9 +1,10 @@
+import { MoreMenu } from '@/components/more-menu';
 import { DndContext, closestCenter, type DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, arrayMove, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { type FieldValues, OPTIONS_MAX } from '@quiz-dock/contracts';
 import { type ComponentType, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowUp, EllipsisVertical, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { MarkdownEditor } from '@/components/markdown-editor';
 import { Select } from '@/components/ui/select';
@@ -14,8 +15,6 @@ import { FieldMessage } from '@/components/ui/field-message';
 import { issuesFor } from '@/lib/question-issues';
 import { ShapeIcon } from '@/components/shape-icon';
 import { CorrectToggle } from '@/components/ui/correct-toggle';
-import { MenuItem } from '@/components/ui/menu-item';
-import { Popover } from '@/components/ui/popover';
 import type { AnswerFieldsProps } from './editor';
 import { newOption, type OptionValue, swapPlace } from './option-values';
 
@@ -176,65 +175,36 @@ export function OptionRows({
               )}
 
               {/* Moving and removing, in reach without a mouse or a hover. */}
-              <Popover
-                align="end"
-                trigger={({ open, toggle }) => (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="text-muted-foreground size-8"
-                    aria-label={t('questionForm.optionActions', {
-                      index: i + 1,
-                    })}
-                    aria-expanded={open}
-                    onClick={toggle}
-                  >
-                    <EllipsisVertical className="size-4" />
-                  </Button>
-                )}
-              >
-                {(close) => (
-                  <div className="flex w-44 flex-col gap-0.5">
-                    <MenuItem
-                      disabled={i === 0}
-                      onClick={() => {
-                        close();
-                        setOptions(arrayMove(options, i, i - 1));
-                      }}
-                    >
-                      <ArrowUp className="size-4" />
-                      {t('questions.moveUp')}
-                    </MenuItem>
-                    <MenuItem
-                      disabled={i === options.length - 1}
-                      onClick={() => {
-                        close();
-                        setOptions(arrayMove(options, i, i + 1));
-                      }}
-                    >
-                      <ArrowDown className="size-4" />
-                      {t('questions.moveDown')}
-                    </MenuItem>
-                    {caps.fixedOptions === null ? (
-                      <MenuItem
-                        destructive
-                        disabled={options.length <= 2}
-                        onClick={() => {
-                          close();
-                          // An empty option goes without asking; a typed one is worth a confirmation.
-                          if ([opt.text, ...Object.values(opt.fields)].join('').trim())
-                            onRemoveAsked(i);
-                          else setOptions(options.filter((_, idx) => idx !== i));
-                        }}
-                      >
-                        <Trash2 className="size-4" />
-                        {t('questionForm.removeOptionShort')}
-                      </MenuItem>
-                    ) : null}
-                  </div>
-                )}
-              </Popover>
+              <MoreMenu
+                label={t('questionForm.optionActions', { index: i + 1 })}
+                className="text-muted-foreground"
+                entries={[
+                  {
+                    label: t('questions.moveUp'),
+                    icon: ArrowUp,
+                    disabled: i === 0,
+                    onClick: () => setOptions(arrayMove(options, i, i - 1)),
+                  },
+                  {
+                    label: t('questions.moveDown'),
+                    icon: ArrowDown,
+                    disabled: i === options.length - 1,
+                    onClick: () => setOptions(arrayMove(options, i, i + 1)),
+                  },
+                  caps.fixedOptions === null && {
+                    label: t('questionForm.removeOptionShort'),
+                    icon: Trash2,
+                    destructive: true,
+                    disabled: options.length <= 2,
+                    onClick: () => {
+                      // An empty option goes without asking; a typed one is worth a confirmation.
+                      if ([opt.text, ...Object.values(opt.fields)].join('').trim())
+                        onRemoveAsked(i);
+                      else setOptions(options.filter((_, idx) => idx !== i));
+                    },
+                  },
+                ]}
+              />
             </SortableOption>
           ))}
         </SortableContext>

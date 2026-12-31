@@ -749,7 +749,6 @@
     "liveEditsHint": "Les modifications de forme (fonds, contraste, explications, slides) s’appliquent aux salons qui le jouent dès l’étape suivante ; questions et réponses restent telles que lancées."
   },
   "readOnly": {
-    "notice": "Quiz de {{owner}} : vous pouvez le consulter, pas le modifier.",
     "presentWithoutResults": "Présenter\nsans garder les résultats",
     "createFrom": "Créer un quiz\nà partir de ceci",
     "props": {

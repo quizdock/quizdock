@@ -413,7 +413,8 @@ describe('EditorPage', () => {
         },
       ]);
       renderApp('/quizzes/q1');
-      expect(await screen.findByText(/Alice's quiz: you can read it/)).toBeInTheDocument();
+      expect(await screen.findByText('Read-only')).toBeInTheDocument();
+      expect(screen.getByText('by Alice')).toBeInTheDocument();
       // Each step as it shows: its label, and the question on its stage.
       expect(screen.getAllByText('Capitale de la France ?').length).toBeGreaterThan(0);
       expect(screen.queryByText(MARK_READY())).toBeNull();
@@ -437,7 +438,8 @@ describe('EditorPage', () => {
       expect(
         await screen.findByRole('button', { name: /Create a quiz\s+from this/ }),
       ).toBeInTheDocument();
-      fireEvent.click(screen.getByRole('button', { name: /Present\s+without keeping results/ }));
+      expect(screen.getByText(/results not kept/i)).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Present' }));
       await waitFor(() => expect(router.state.location.pathname).toBe('/session/482913/console'));
     });
 
@@ -451,9 +453,9 @@ describe('EditorPage', () => {
         { method: 'GET', path: '/me', body: { id: 'h', displayName: 'H', roles: ['host'] } },
       ]);
       renderApp('/quizzes/q1');
-      expect(await screen.findByText('Preview')).toBeInTheDocument();
+      expect(await screen.findByRole('link', { name: 'Preview' })).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /Create a quiz\s+from this/ })).toBeNull();
-      expect(screen.queryByRole('button', { name: /Present\s+without keeping/ })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Present' })).toBeNull();
     });
   });
 

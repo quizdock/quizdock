@@ -1,6 +1,5 @@
 {
   "title": "Temalar",
-  "import": "İçe aktar",
   "new": "Yeni tema",
   "search": "Ada göre ara",
   "accessibleOnly": "Yalnızca erişilebilir",
@@ -13,7 +12,6 @@
   "usedIn_other": "{{count}} quizde kullanılıyor",
   "unused": "Kullanılmıyor",
   "edit": "Düzenle",
-  "duplicate": "Çoğalt",
   "export": "Dışa aktar",
   "makeDefault": "Örneğin varsayılanı yap",
   "delete": "Sil",
@@ -138,9 +136,6 @@
   "editor": {
     "from_one": "{{parent}} temelli · {{count}} quizde kullanılıyor — bir değişiklik bir sonraki oyunundan itibaren görünür, asla oyun sırasında değil.",
     "from_other": "{{parent}} temelli · {{count}} quizde kullanılıyor — bir değişiklik sonraki oyunlarından itibaren görünür, asla oyun sırasında değil.",
-    "readOnly": "{{owner}} kullanıcısının teması: yalnızca sahibi veya bir yönetici değiştirir. Kendi temanız için çoğaltın.",
-    "saving": "Kaydediliyor…",
-    "saved": "Kaydedildi",
     "reset": "Değiştirildi · {{parent}} temasına dön",
     "changed": "Değiştirildi",
     "inherited": "{{parent}} temasından",

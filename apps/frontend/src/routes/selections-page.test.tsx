@@ -145,7 +145,10 @@ describe('SelectionPage', () => {
     ]);
     renderApp('/selections/s1');
     expect(await screen.findByText(/draft: cannot be played/, {}, LAZY)).toBeInTheDocument();
+    // Its settings open from the line, as a quiz's.
+    fireEvent.click(screen.getByRole('button', { name: /^Sharing/ }));
     expect(screen.getByText(/2 of its quizzes are not shared/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     // As the quiz editor's steps: the arrows show once the line is selected.
     expect(screen.queryByRole('button', { name: 'Move “Histoire” up' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /^Histoire/ }));
@@ -190,7 +193,8 @@ describe('SelectionPage', () => {
       { method: 'GET', path: '/selections/copy/launches', body: [] },
     ]);
     const { router } = renderApp('/selections/s1');
-    expect(await screen.findByText(/Alice’s selection/, {}, LAZY)).toBeInTheDocument();
+    expect(await screen.findByText('Read-only', {}, LAZY)).toBeInTheDocument();
+    expect(screen.getByText(/by Alice/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Move .* up/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Create a selection\s+from/ }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/selections/copy'));

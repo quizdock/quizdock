@@ -776,7 +776,6 @@
     }
   },
   "readOnly": {
-    "notice": "Quiz av {{owner}}: du kan läsa det men inte ändra det.",
     "presentWithoutResults": "Presentera\nutan att spara resultat",
     "createFrom": "Skapa ett quiz\nfrån det här",
     "props": {

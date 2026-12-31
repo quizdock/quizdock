@@ -61,6 +61,5 @@
   "noLaunch": "還沒有保留的啟動：每次你保留結果地示範它，都會顯示在這裡。",
   "participants_one": "{{count}} 名參與者",
   "participants_other": "{{count}} 名參與者",
-  "successRate": "正確率 {{rate}}",
-  "readOnlyNotice": "{{owner}} 的選集：你可以示範它或以它為基礎建立自己的，但不能修改。"
+  "successRate": "正確率 {{rate}}"
 }

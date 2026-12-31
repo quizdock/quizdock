@@ -723,7 +723,6 @@
     "liveEditsHint": "Le modifiche di impaginazione e presentazione (sfondi, contrasto, spiegazioni, slide) raggiungono le sale che lo stanno giocando al passaggio successivo; domande e risposte restano come al lancio."
   },
   "readOnly": {
-    "notice": "Quiz di {{owner}}: puoi leggerlo, non modificarlo.",
     "presentWithoutResults": "Presenta\nsenza conservare i risultati",
     "createFrom": "Crea un quiz\nda questo",
     "props": {

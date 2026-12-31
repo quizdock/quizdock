@@ -74,5 +74,6 @@
   "whatsNew": {
     "title": "What’s new in {{version}}",
     "notes": "Release notes"
-  }
+  },
+  "readOnly": "Read-only"
 }

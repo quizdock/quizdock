@@ -779,7 +779,6 @@
     }
   },
   "readOnly": {
-    "notice": "{{owner}}'s quiz: you can read it, not change it.",
     "presentWithoutResults": "Present\nwithout keeping results",
     "createFrom": "Create a quiz\nfrom this",
     "props": {

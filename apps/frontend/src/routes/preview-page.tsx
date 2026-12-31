@@ -1,7 +1,5 @@
-import { Link } from '@tanstack/react-router';
-import { ArrowLeft } from 'lucide-react';
+import { BackLink, PageHead } from '@/components/page-head';
 import { useTranslation } from 'react-i18next';
-import { PageTitle } from '@/components/ui/page-title';
 import { LoadFailed, PageLoading } from '@/components/ui/loading';
 import type { QuizDetailDto } from '../api/generated/model';
 import { useMediaControllerCredits } from '../api/generated/media/media';
@@ -25,23 +23,22 @@ function QuizPreview({ quiz }: { quiz: QuizDetailDto }) {
     <QuizStepsPreview
       quiz={quiz}
       header={
-        <header className="flex flex-col gap-2">
-          <Link
-            to="/quizzes/$quizId"
-            params={{ quizId: quiz.id }}
-            className="text-muted-foreground flex w-fit items-center gap-1 text-sm"
-          >
-            <ArrowLeft className="size-4" />
-            {t('preview.backToEditor')}
-          </Link>
-          <PageTitle>{quiz.title}</PageTitle>
-          {/* La description est du texte brut : on l'affiche tel qu'il a été tapé. */}
-          {quiz.description ? (
-            <p className="text-muted-foreground max-w-prose text-sm whitespace-pre-line">
-              {quiz.description}
-            </p>
-          ) : null}
-        </header>
+        <PageHead
+          back={
+            <BackLink
+              to="/quizzes/$quizId"
+              params={{ quizId: quiz.id }}
+              label={t('preview.backToEditor')}
+            />
+          }
+          title={quiz.title}
+          facts={
+            // Plain text, shown as it was typed.
+            quiz.description ? (
+              <p className="max-w-prose whitespace-pre-line">{quiz.description}</p>
+            ) : null
+          }
+        />
       }
       footer={<QuizCredits quizId={quiz.id} />}
     />

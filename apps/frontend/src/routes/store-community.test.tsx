@@ -127,10 +127,11 @@ describe('the store with the community store, and the community preview', () => 
       }),
     ).toHaveAttribute('href', entry.page);
     expect(screen.getByRole('link', { name: 'Download' })).toHaveAttribute('href', entry.download);
-    expect(screen.getByRole('link', { name: 'Report a problem' })).toHaveAttribute(
-      'href',
-      entry.reportUrl,
-    );
+    const opened = vi.spyOn(window, 'open').mockReturnValue(null);
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Report a problem' }));
+    expect(opened.mock.calls[0][0]).toBe(entry.reportUrl);
+    opened.mockRestore();
     expect(screen.getByRole('button', { name: 'Projection' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Phone/ })).toBeInTheDocument();
   });

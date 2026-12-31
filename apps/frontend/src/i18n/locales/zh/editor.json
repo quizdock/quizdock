@@ -714,7 +714,6 @@
     "liveEditsHint": "版式修改（背景、对比度、解析、幻灯片）会在正在进行它的房间的下一步生效；题目和答案保持启动时的版本。"
   },
   "readOnly": {
-    "notice": "{{owner}} 的测验：你可以查看，但不能修改。",
     "presentWithoutResults": "不保留结果地\n演示",
     "createFrom": "以此\n创建测验",
     "props": {

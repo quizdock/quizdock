@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 import { apiErrorText } from '../api/http';
 import { CheckboxField } from '@/components/ui/checkbox-field';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { IconAction, iconAction, ListActions, MAIN_ACTION_LINE } from '@/components/list-actions';
+import { ActionButton, ActionLink, ListActions, MAIN_ACTION_LINE } from '@/components/list-actions';
 import { ListBar } from '@/components/list-bar';
 import { cardLink, ListCard, ListItems } from '@/components/list-card';
 import { usePages } from '@/lib/use-pages';
@@ -178,30 +178,22 @@ export function LivePage() {
                 grid={false}
                 others={
                   <>
-                    <IconAction label={t('stop')}>
-                      <button
-                        type="button"
-                        aria-label={t('stop')}
-                        className={cn(iconAction, 'text-destructive')}
-                        disabled={endGame.isPending}
-                        onClick={() => {
-                          setArchive(true);
-                          setEnding(session);
-                        }}
-                      >
-                        <Square className="size-4" />
-                      </button>
-                    </IconAction>
-                    <IconAction label={t('projection')}>
-                      <Link
-                        aria-label={t('projection')}
-                        to="/session/$pin/projection"
-                        params={{ pin: session.pin }}
-                        className={iconAction}
-                      >
-                        <MonitorPlay className="size-4" />
-                      </Link>
-                    </IconAction>
+                    <ActionButton
+                      label={t('stop')}
+                      icon={Square}
+                      className="text-destructive"
+                      disabled={endGame.isPending}
+                      onClick={() => {
+                        setArchive(true);
+                        setEnding(session);
+                      }}
+                    />
+                    <ActionLink
+                      label={t('projection')}
+                      icon={MonitorPlay}
+                      to="/session/$pin/projection"
+                      params={{ pin: session.pin }}
+                    />
                   </>
                 }
                 main={

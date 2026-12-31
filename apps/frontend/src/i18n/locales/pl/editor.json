@@ -730,7 +730,6 @@
     "liveEditsHint": "Zmiany układu i prezentacji (tła, kontrast, wyjaśnienia, slajdy) docierają do pokojów, które go rozgrywają, przy ich następnym kroku; pytania i odpowiedzi pozostają takie, jak przy uruchomieniu."
   },
   "readOnly": {
-    "notice": "Quiz użytkownika {{owner}}: możesz go czytać, ale nie zmieniać.",
     "presentWithoutResults": "Prezentuj\nbez zachowywania wyników",
     "createFrom": "Utwórz\nz tego quiz",
     "props": {

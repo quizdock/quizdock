@@ -720,7 +720,6 @@
     "liveEditsHint": "As edições de aspeto e apresentação (fundos, contraste, explicações, slides) chegam aos lobbies que o estão a jogar no passo seguinte; perguntas e respostas mantêm-se como foram lançadas."
   },
   "readOnly": {
-    "notice": "Quiz de {{owner}}: podes lê-lo, mas não alterá-lo.",
     "presentWithoutResults": "Apresentar\nsem guardar resultados",
     "createFrom": "Criar um quiz\na partir disto",
     "props": {

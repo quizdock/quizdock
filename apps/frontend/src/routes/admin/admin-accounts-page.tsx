@@ -1,5 +1,6 @@
+import { MoreMenu } from '@/components/more-menu';
 import type { AccountItem, AccountsPage } from '@quiz-dock/contracts';
-import { Armchair, EllipsisVertical, ShieldCheck, Users } from 'lucide-react';
+import { Armchair, ShieldCheck, Users } from 'lucide-react';
 import { type FormEvent, useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StaleNotice } from '@/components/ui/stale-notice';
@@ -11,10 +12,8 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { ListBar } from '@/components/list-bar';
 import { FilterField } from '@/components/ui/filter-field';
 import { LoadFailed, Spinner } from '@/components/ui/loading';
-import { MenuItem } from '@/components/ui/menu-item';
 import { Modal } from '@/components/ui/modal';
 import { Pagination } from '@/components/ui/pagination';
-import { Popover } from '@/components/ui/popover';
 import { Select } from '@/components/ui/select';
 import { formatAgo } from '@/lib/format';
 import { PAGE_SIZE } from '@/lib/use-pages';
@@ -190,37 +189,18 @@ function AccountActions({ account }: { account: Account }) {
   const action = useOperationAction();
   return (
     <>
-      <Popover
-        align="end"
-        className="w-64 p-1"
-        trigger={({ open, toggle }) => (
-          <Button
-            type="button"
-            size="icon"
-            variant="ghost"
-            aria-label={t('accounts.actionsFor', { name: account.name })}
-            aria-expanded={open}
-            onClick={toggle}
-          >
-            <EllipsisVertical aria-hidden className="size-4" />
-          </Button>
-        )}
-      >
-        {(close) => (
-          <>
-            <MenuItem
-              disabled={!setRole.reachable}
-              onClick={() => (close(), action.clearError(), setEditing(true))}
-            >
-              <ShieldCheck aria-hidden className="size-4" />
-              {t('accounts.editRoles')}
-            </MenuItem>
-            {setRole.why ? (
-              <p className="text-muted-foreground px-2 pb-1.5 text-xs">{setRole.why}</p>
-            ) : null}
-          </>
-        )}
-      </Popover>
+      <MoreMenu
+        label={t('accounts.actionsFor', { name: account.name })}
+        entries={[
+          {
+            label: t('accounts.editRoles'),
+            icon: ShieldCheck,
+            disabled: !setRole.reachable,
+            reason: setRole.why,
+            onClick: () => (action.clearError(), setEditing(true)),
+          },
+        ]}
+      />
       {editing ? (
         <RolesDialog
           account={account}

@@ -714,7 +714,6 @@
     "liveEditsHint": "版面修改（背景、對比度、解析、簡報）會在正在進行它的房間的下一步生效；題目和答案保持啟動時的版本。"
   },
   "readOnly": {
-    "notice": "{{owner}} 的測驗：你可以檢視，但不能修改。",
     "presentWithoutResults": "不保留結果地\n示範",
     "createFrom": "以此\n建立測驗",
     "props": {

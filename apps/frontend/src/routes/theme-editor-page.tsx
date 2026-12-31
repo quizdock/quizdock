@@ -1,3 +1,11 @@
+import type { QuizLicense } from '@quiz-dock/contracts';
+import { CopyPlus } from 'lucide-react';
+import { ActionButton } from '@/components/list-actions';
+import { MoreMenu } from '@/components/more-menu';
+import { BackLink, EditableTitle, PageHead, ReadOnlyMark } from '@/components/page-head';
+import { SaveState, type SaveStatus } from '@/components/save-state';
+import { SettingsLine } from '@/components/ui/settings-line';
+import { useThemeActions } from './use-theme-actions';
 import {
   QUIZ_LICENSES,
   isQuizLicense,
@@ -18,26 +26,23 @@ import {
   themeAccessibility,
 } from '@quiz-dock/contracts';
 import { useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate, useParams } from '@tanstack/react-router';
-import { Check, ChevronLeft, Download, Shapes } from 'lucide-react';
+import { useParams } from '@tanstack/react-router';
+import { Download, Shapes } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Disclosure } from '@/components/ui/disclosure';
-import { Input } from '@/components/ui/input';
 import { Notice } from '@/components/ui/notice';
 import { Segmented } from '@/components/ui/segmented';
 import { Select } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { isBuiltinKey, themeValuesOf } from '@/lib/themes';
 import { BuiltinThemePage } from './builtin-theme-page';
-import { downloadFile } from '../api/download';
 import { apiErrorText } from '../api/http';
 import type { ThemeDto } from '../api/generated/model';
 import {
   getThemesControllerGetQueryKey,
   getThemesControllerListQueryKey,
-  useThemesControllerDuplicate,
   useThemesControllerGet,
   useThemesControllerUpdate,
   useThemesControllerUploadAsset,
@@ -80,28 +85,28 @@ function LibraryTheme({ themeId }: { themeId: string }) {
 }
 
 function Editor({ theme }: { theme: ThemeDto }) {
-  const { t } = useTranslation('themes');
+  const { t } = useTranslation(['themes', 'dashboard']);
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
   const [name, setName] = useState(theme.name);
   const [overrides, setOverrides] = useState<ThemeOverrides>(theme.overrides as ThemeOverrides);
-  const [state, setState] = useState<'saved' | 'saving' | 'error'>('saved');
+  const [state, setState] = useState<SaveStatus>('idle');
   const [error, setError] = useState<string | null>(null);
   const [iconFor, setIconFor] = useState<ThemeSlotName | 'all' | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [license, setLicense] = useState<string | null>(theme.license);
   const update = useThemesControllerUpdate();
-  const duplicate = useThemesControllerDuplicate();
+  const actions = useThemeActions((err) => setError(apiErrorText(err)));
   const upload = useThemesControllerUploadAsset();
   const editable = theme.canEdit;
   const parent = theme.parent as BuiltinTheme;
   const parentValues = BUILTIN_THEME_VALUES[parent];
 
   // Saved a moment after the last change, as the quiz editor does.
-  const first = useRef(true);
+  const kept = useRef({ name, overrides });
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
+    if (kept.current.name === name && kept.current.overrides === overrides) {
+      // Typed, then undone before it was saved.
+      setState((s) => (s === 'saving' ? 'idle' : s));
       return;
     }
     if (!editable || !name.trim()) return;
@@ -111,13 +116,14 @@ function Editor({ theme }: { theme: ThemeDto }) {
         { id: theme.id, data: { name: name.trim(), overrides } },
         {
           onSuccess: (res) => {
+            kept.current = { name, overrides };
             setState('saved');
             setError(null);
             queryClient.setQueryData(getThemesControllerGetQueryKey(theme.id), res);
             void queryClient.invalidateQueries({ queryKey: getThemesControllerListQueryKey() });
           },
           onError: (err) => {
-            setState('error');
+            setState('idle');
             setError(apiErrorText(err));
           },
         },
@@ -184,118 +190,113 @@ function Editor({ theme }: { theme: ThemeDto }) {
 
   return (
     <section className="flex flex-col gap-4">
-      <Link
-        to="/themes"
-        className="text-muted-foreground inline-flex w-fit items-center gap-1 text-sm hover:underline"
-      >
-        <ChevronLeft className="size-4" />
-        {t('title')}
-      </Link>
-      <div className="flex flex-wrap items-center gap-3">
-        <Input
-          value={name}
-          maxLength={THEME_NAME_MAX}
-          disabled={!editable}
-          onChange={(e) => setName(e.target.value)}
-          aria-label={t('name')}
-          className="hover:bg-accent/60 -mx-2 h-auto min-w-0 flex-1 border-0 bg-transparent px-2 text-3xl font-bold tracking-tight shadow-none"
-        />
-        {accessibility.status === 'compliant' ? <AccessibleBadge /> : null}
-        {editable ? (
-          <span className="text-muted-foreground inline-flex items-center gap-1 text-sm">
-            {state === 'saving' ? (
-              t('editor.saving')
-            ) : state === 'saved' ? (
-              <>
-                <Check className="text-success-text size-4" />
-                {t('editor.saved')}
-              </>
-            ) : null}
-          </span>
-        ) : null}
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() =>
-            void downloadFile(
-              `/api/v1/themes/${theme.id}/export`,
-              'theme.quizdock-theme.zip',
-            ).catch((e) => setError(apiErrorText(e)))
-          }
-        >
-          <Download className="size-4" />
-          {t('export')}
-        </Button>
-      </div>
-      <div className="-mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-        <p className="text-muted-foreground">
-          {t('editor.from', { parent: t(`builtin.${parent}`), count: theme.quizCount })}
-        </p>
-        {/* For an export a store accepts: the terms others may reuse the theme under. */}
-        <label className="flex items-center gap-2" title={t('editor.licenseHelp')}>
-          <span className="font-medium">{t('editor.license')}</span>
-          <Select
-            className="h-8 w-auto"
-            value={license ?? ''}
-            disabled={!editable || update.isPending}
-            onChange={(e) => {
-              const value = e.target.value;
-              if (value !== '' && !isQuizLicense(value)) return;
-              setLicense(value || null);
-              update.mutate(
-                { id: theme.id, data: { license: value || null } },
-                {
-                  onSuccess: (res) =>
-                    queryClient.setQueryData(getThemesControllerGetQueryKey(theme.id), res),
-                  onError: (err) => setError(apiErrorText(err)),
-                },
-              );
-            }}
+      <PageHead
+        back={<BackLink to="/themes" label={t('title')} />}
+        title={
+          editable ? (
+            <EditableTitle
+              label={t('name')}
+              value={name}
+              maxLength={THEME_NAME_MAX}
+              onChange={setName}
+            />
+          ) : (
+            name
+          )
+        }
+        state={
+          <>
+            {accessibility.status === 'compliant' ? <AccessibleBadge /> : null}
+            {editable ? <SaveState state={state} /> : <ReadOnlyMark />}
+          </>
+        }
+        icons={
+          <ActionButton
+            label={t('export')}
+            icon={Download}
+            onClick={() => actions.exportFile(theme)}
+          />
+        }
+        main={
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={actions.customizing}
+            onClick={() => actions.customize(theme)}
           >
-            <option value="">{t('editor.noLicense')}</option>
-            {QUIZ_LICENSES.map((l) => (
-              <option key={l} value={l}>
-                {t(`editor:settings.license.${LICENSE_KEYS[l]}`)}
-              </option>
-            ))}
-            {license && !isQuizLicense(license) ? (
-              <option value={license} disabled>
-                {license}
-              </option>
-            ) : null}
-          </Select>
-        </label>
-      </div>
-      {!editable ? (
-        <Notice>
-          <span className="flex flex-wrap items-center gap-3">
-            {t('editor.readOnly', { owner: theme.owner.name })}
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() =>
-                duplicate.mutate(
-                  {
-                    id: theme.id,
-                    data: { name: t('copyName', { name: theme.name }).slice(0, THEME_NAME_MAX) },
-                  },
-                  {
-                    onSuccess: (res) =>
-                      void navigate({ to: '/themes/$themeId', params: { themeId: res.data.id } }),
-                  },
-                )
-              }
-            >
-              {t('duplicate')}
-            </Button>
-          </span>
-        </Notice>
-      ) : null}
-      {error ? (
-        <p role="alert" className="text-destructive text-sm">
-          {error}
-        </p>
-      ) : null}
+            <CopyPlus className="size-4" />
+            {t('customize')}
+          </Button>
+        }
+        menu={
+          <MoreMenu
+            label={t('more', { name })}
+            entries={[actions.makeDefault(theme), actions.end(theme)]}
+          />
+        }
+        facts={
+          <p>
+            {editable ? null : `${t('dashboard:ownedBy', { name: theme.owner.name })} · `}
+            {t('editor.from', { parent: t(`builtin.${parent}`), count: theme.quizCount })}
+          </p>
+        }
+        settings={
+          <SettingsLine
+            title={t('editor.license')}
+            items={[
+              {
+                key: 'license',
+                title: t('editor.license'),
+                // For an export a store accepts: the terms others may reuse the theme under.
+                description: t('editor.licenseHelp'),
+                value: isQuizLicense(license ?? '')
+                  ? t(`editor:settings.license.${LICENSE_KEYS[license as QuizLicense]}`)
+                  : (license ?? t('editor.noLicense')),
+                content: (
+                  <Select
+                    aria-label={t('editor.license')}
+                    value={license ?? ''}
+                    disabled={!editable || update.isPending}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      if (value !== '' && !isQuizLicense(value)) return;
+                      setLicense(value || null);
+                      update.mutate(
+                        { id: theme.id, data: { license: value || null } },
+                        {
+                          onSuccess: (res) =>
+                            queryClient.setQueryData(getThemesControllerGetQueryKey(theme.id), res),
+                          onError: (err) => setError(apiErrorText(err)),
+                        },
+                      );
+                    }}
+                  >
+                    <option value="">{t('editor.noLicense')}</option>
+                    {QUIZ_LICENSES.map((l) => (
+                      <option key={l} value={l}>
+                        {t(`editor:settings.license.${LICENSE_KEYS[l]}`)}
+                      </option>
+                    ))}
+                    {license && !isQuizLicense(license) ? (
+                      <option value={license} disabled>
+                        {license}
+                      </option>
+                    ) : null}
+                  </Select>
+                ),
+              },
+            ]}
+          />
+        }
+      >
+        {error ? (
+          <p role="alert" className="text-destructive text-sm">
+            {error}
+          </p>
+        ) : null}
+        {actions.dialog}
+      </PageHead>
       {notice ? <Notice>{notice}</Notice> : null}
 
       <div className="grid items-start gap-x-8 gap-y-4 lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[24rem_minmax(0,1fr)]">

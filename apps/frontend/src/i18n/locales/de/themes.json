@@ -1,6 +1,5 @@
 {
   "title": "Themes",
-  "import": "Importieren",
   "new": "Neues Theme",
   "search": "Nach Namen suchen",
   "accessibleOnly": "Nur barrierefreie",
@@ -13,7 +12,6 @@
   "usedIn_other": "In {{count}} Quizzen verwendet",
   "unused": "Unbenutzt",
   "edit": "Bearbeiten",
-  "duplicate": "Duplizieren",
   "export": "Exportieren",
   "makeDefault": "Zum Standard der Instanz machen",
   "delete": "Löschen",
@@ -138,9 +136,6 @@
   "editor": {
     "from_one": "Nach {{parent}} · in {{count}} Quiz verwendet — eine Änderung zeigt sich ab seinem nächsten Spiel, nie währenddessen.",
     "from_other": "Nach {{parent}} · in {{count}} Quizzen verwendet — eine Änderung zeigt sich ab ihrem nächsten Spiel, nie währenddessen.",
-    "readOnly": "Theme von {{owner}}: Nur der Eigentümer oder ein Administrator ändert es. Dupliziere es für dein eigenes.",
-    "saving": "Wird gespeichert…",
-    "saved": "Gespeichert",
     "reset": "Geändert · zurück zu {{parent}}",
     "changed": "Geändert",
     "inherited": "Nach {{parent}}",
