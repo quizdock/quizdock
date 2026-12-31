@@ -1,4 +1,5 @@
 import {
+  ChevronDown,
   Clock,
   Eraser,
   Eye,
@@ -16,6 +17,8 @@ import { type CSSProperties, type MouseEvent, type ReactNode, useEffect, useStat
 import { type TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { MenuItem } from '@/components/ui/menu-item';
+import { Popover } from '@/components/ui/popover';
 import { Tooltip } from '@/components/ui/tooltip';
 import { drawerOf, elementKindUi } from '@/steps/element-kind-ui';
 import { cn } from '@/lib/utils';
@@ -120,14 +123,16 @@ export function StepTimeline({
         )}
       >
         <span
-          className={
+          className={cn(
+            'mr-1',
             fill
-              ? cn(PANE_TITLE, 'mr-1')
-              : // The smallest phones have no room for it: the section keeps its name.
-                'text-muted-foreground mr-1 font-semibold tracking-wider uppercase max-[23rem]:sr-only'
-          }
+              ? PANE_TITLE
+              : 'text-muted-foreground font-semibold tracking-wider uppercase max-[23rem]:sr-only',
+            // The smallest phones have no room for the name alone; they keep it where it is a menu.
+            edit?.view && 'max-[23rem]:not-sr-only',
+          )}
         >
-          {t('timeline.legend')}
+          {edit?.view ? <ViewMenu view={edit.view} /> : t('timeline.legend')}
         </span>
         <Chip
           onClick={edit ? () => edit.onSelect('time') : undefined}
@@ -164,33 +169,6 @@ export function StepTimeline({
         )}
         {edit ? (
           <span className="ml-auto flex min-w-0 items-center gap-0.5">
-            {edit.view ? (
-              <span
-                role="group"
-                aria-label={t('timeline.view.label')}
-                className="mr-1 inline-flex shrink-0 gap-0.5 rounded-md border p-0.5"
-              >
-                {(['timeline', 'list'] as const).map((v) => {
-                  const ViewIcon = v === 'timeline' ? GanttChart : List;
-                  return (
-                    <button
-                      key={v}
-                      type="button"
-                      aria-pressed={edit.view!.value === v}
-                      onClick={() => edit.view!.onChange(v)}
-                      className={cn(
-                        'text-muted-foreground hover:text-foreground focus-visible:ring-ring flex items-center gap-1 rounded px-1.5 py-0.5 focus-visible:ring-2 focus-visible:outline-none [&_svg]:size-3.5',
-                        edit.view!.value === v && 'bg-accent text-foreground',
-                      )}
-                    >
-                      <ViewIcon aria-hidden />
-                      {/* On a phone, its icon says it: the row's room goes to the actions. */}
-                      <span className="max-sm:sr-only">{t(`timeline.view.${v}`)}</span>
-                    </button>
-                  );
-                })}
-              </span>
-            ) : null}
             {edit.layout ? (
               <Tool
                 icon={<LayoutTemplate />}
@@ -464,6 +442,52 @@ function Chip({
         </span>
       )}
     </Tooltip>
+  );
+}
+
+const VIEWS = { timeline: GanttChart, list: List } as const;
+type View = keyof typeof VIEWS;
+
+/** The section's name, a menu of what it is seen as: apart from the tools, which change the step. */
+function ViewMenu({ view }: { view: { value: View; onChange: (view: View) => void } }) {
+  const { t } = useTranslation('editor');
+  const name = t(`timeline.view.${view.value}`);
+  return (
+    <Popover
+      trigger={({ open, toggle }) => (
+        <button
+          type="button"
+          aria-label={`${t('timeline.view.label')} – ${name}`}
+          aria-expanded={open}
+          onClick={toggle}
+          className="hover:text-foreground focus-visible:ring-ring -ml-1 flex items-center gap-1 rounded px-1 py-1 [font:inherit] tracking-[inherit] [text-transform:inherit] focus-visible:ring-2 focus-visible:outline-none"
+        >
+          {name}
+          <ChevronDown className="text-muted-foreground size-3.5" aria-hidden />
+        </button>
+      )}
+    >
+      {(close) => (
+        <div className="flex min-w-36 flex-col">
+          {(Object.keys(VIEWS) as View[]).map((v) => {
+            const Icon = VIEWS[v];
+            return (
+              <MenuItem
+                key={v}
+                pressed={v === view.value}
+                onClick={() => {
+                  close();
+                  view.onChange(v);
+                }}
+              >
+                <Icon className="size-4" aria-hidden />
+                {t(`timeline.view.${v}`)}
+              </MenuItem>
+            );
+          })}
+        </div>
+      )}
+    </Popover>
   );
 }
 
