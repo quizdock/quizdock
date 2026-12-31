@@ -10,8 +10,9 @@ one file per manifest version, in [`schema/`](../schema/) — currently
 version up to its own. It is generated from the
 importer's own schema and a test keeps the two in step, so a tool outside
 QuizDock (a community store, a CI check) validates exactly what an import
-accepts. A published version is never rewritten: a change to the format comes
-with a new manifest version and a new file. The schema is structural, like the
+accepts. A published version changes only by gaining optional fields an older
+reader may ignore (`audience`, `difficulty`, `mediaFocus`, `backgroundFocus`); any
+other change to the format comes with a new manifest version and a new file. The schema is structural, like the
 first step of an import; the per-type rules of each question and slide are
 checked afterwards.
 
@@ -47,7 +48,13 @@ Contributors changing the bundle schema or a content schema run
   `GET /api/v1/quizzes/:id/publication` returns the checks and whether the quiz
   changed since its last file, `POST /api/v1/quizzes/:id/publication/export`
   (`{"slug"}`) the zip, with a `README.md` for the collection that no import reads, `DELETE /api/v1/quizzes/:id/publication` forgets it.
-- **Import** — dashboard → *Import* (zip, or a bare `quiz.json` when there is
+- **A selection's file** — `POST /api/v1/selections/:id/publication/export` gives
+  `<slug>.quizdock-selection.zip`: a `selection.json` (`format: "quizdock/selection"`,
+  `version: 1`), a `README.md` and, when there is one, its picture `preview.webp`. It carries
+  no quiz, only references: `./<slug>` for a quiz of the same collection, the full store
+  address for any other. See
+  [SPECIFICATIONS-STORE-SELECTIONS](../specifications/SPECIFICATIONS-STORE-SELECTIONS.md).
+- **Import** — *My quizzes* → *New quiz* → *Import a file…* (zip, or a bare `quiz.json` when there is
   no media), `POST /api/v1/quizzes/import` (multipart field `file`), or
   `qd quiz:import <file> <sub|email>`. The result is a **new draft** owned by
   the importer, with its own copies of the media. Nothing is merged or
@@ -56,7 +63,7 @@ Contributors changing the bundle schema or a content schema run
   first time, as long as its owner has not changed it; once changed, or
   archived, the file makes a fresh draft.
 - **From another tool** — a QTI package or item (3, 2.2, 2.1) imports as is ([qti.md](./qti.md#importing-a-package)); so does a Kahoot spreadsheet (`.xlsx`), through the
-  same *Import*. Anything else: a chatbot prompt writes the `quiz.json` from a PDF,
+  same menu. Anything else: a chatbot prompt writes the `quiz.json` from a PDF,
   screenshots or a spreadsheet
   ([import a quiz](https://quizdock.github.io/docs/host/import-a-quiz/)); an assistant
   connected through the MCP server checks and imports it itself (`validate_quiz`,
@@ -350,9 +357,9 @@ exported today stay valid there. The licence, the category
 | Field | Type | Meaning |
 |---|---|---|
 | `version` (top level) | integer | Manifest schema version, up to `12`. An export stamps the **lowest version it needs** — `3`, `4` once a waveform is `hidden`, `5` once a slide carries a video or an audio, `6` once a question is an image choice, `7` once a question's picture or video sits above or beside its text (`mediaPosition`), `8` once the quiz carries a theme or a step a laid-out `background`, `9` once a question's picture or video sits behind its text or alone (`mediaPosition` `behind`, `alone`) or is framed (`mediaStyle`), a question has a `hint`, or a slide has its own `image`, `mediaPosition` or `mediaStyle`, `10` once a question has a `fifty`, `11` (the quiz as its `steps`, above) once a step holds what no item can say, `12` once a question is a `matching` one — so an instance whose importer stops at an older version still takes a quiz that uses nothing newer. Absent in the earliest bundles: read as `0`, same layout. A bundle from a newer schema is refused. |
-| `media` (top level) | object | What each media file carries beyond its bytes, keyed by the same path the items reference: an `alt`, the description read aloud by screen readers (version 2); for an audio or a video, what the editor measured (version 3) — `durationMs`, `peaks` (200 values in 0–1, the waveform the screens draw), `origin` (`upload` or `recording`), `loudnessLufs` and `peakDbfs` (the playback gain). An audio needs `durationMs` and `peaks`. Absent in a version 1 bundle, and an image with no alternative text simply has no entry. |
+| `media` (top level) | object | What each media file carries beyond its bytes, keyed by the same path the items reference: an `alt`, the description read aloud by screen readers (version 2); a `credit` (author, licence, source; 300 characters at most) and a `name` (the file's name in the author's library, 200 at most); for an audio or a video, what the editor measured (version 3) — `durationMs`, `peaks` (200 values in 0–1, the waveform the screens draw), `origin` (`upload` or `recording`), `loudnessLufs` and `peakDbfs` (the playback gain). An audio needs `durationMs` and `peaks`. Absent in a version 1 bundle, and an image with no alternative text simply has no entry. |
 | `slug` | `^[a-z0-9]+(-[a-z0-9]+)*$`, ≤ 60 | The identity that travels — never an internal id. Fixed by the owner's first export (derived from the title); the zip is named after it. Ignored on import: a copy carries nothing of its origin and gets its own slug at its first export. |
-| `namespace` | string or `null` | Reserved for a Store submission (`<username>/<slug>`); `null` on a local export. Ignored on import. |
+| `namespace` | string or `null` | Reserved; `null` on a quiz created here. Ignored on import. A community store does not use it: it names a quiz `<forge host>/<vendor>/<repository>/<slug>`, from where its collection is. |
 | `revision` | integer ≥ 0 | Publication counter of the quiz the bundle came from: **+1 every time it is published** on a local store. An import starts the copy back at 0 — it has never been shared itself. An integer, not semver. |
 | `updatedAt` | ISO 8601 UTC | When the quiz was last saved (the export moment, since the export itself stamps it). Informative: ignored on import. |
 | `language` | BCP 47 | A dedicated field, never a tag. Any language, `mul` for several, `und` when it is not said (a code that is none reads so). Set in the quiz settings; a new quiz takes its host's; a bundle without one imports in the instance's language (`APP_LANG`). |
@@ -362,9 +369,9 @@ exported today stay valid there. The licence, the category
 | `tags` | kebab-case strings, 5 at most | Optional, for the search alone; the editor gives three at most. Lowercase, `^[a-z0-9]+(-[a-z0-9]+)*$`, ≤ 30 chars each. |
 | `license` | SPDX identifier or `null` | The quiz settings offer `CC0-1.0`, `CC-BY-4.0` and `CC-BY-SA-4.0`, the three a community store accepts. An imported bundle may carry another identifier: it is kept. Required to publish the quiz on a store. |
 
-**A reader ignores a quiz field it does not know**: that is how `audience` and `difficulty`
-were added without a new version, which would have closed new quizzes to older readers for
-two words. A new version is for what an older reader would get wrong.
+**A reader ignores an optional field it does not know**: that is how `audience` and `difficulty`,
+then `mediaFocus` and `backgroundFocus`, were added without a new version, which would have
+closed new quizzes to older readers. A new version is for what an older reader would get wrong.
 
 Every field is optional in the manifest: a bundle exported before they existed
 imports with the defaults above. Nothing about the emitting instance travels —

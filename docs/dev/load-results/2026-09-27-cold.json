@@ -5,7 +5,7 @@
   "reference": "b6c792e (before the lots)",
   "setup": {
     "machine": {
-      "kind": "Claude Code cloud container (Firecracker micro-VM, kernel 6.18.44), shared host, no cgroup CPU or memory limit",
+      "kind": "Cloud container (Firecracker micro-VM, kernel 6.18.44), shared host, no cgroup CPU or memory limit",
       "cpu": "Intel Xeon @ 2.10GHz, 4 vCPU",
       "ramMb": 16095,
       "started": "2026-09-27 22:16 UTC (plus or minus 1 min; the container restarted for this measure)",
