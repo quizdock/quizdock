@@ -125,6 +125,15 @@ describe('EditorPage', () => {
     vi.unstubAllGlobals();
   });
 
+  it('the ⋯ menu opens the preview in a tab of its own, as the list does (#343)', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    mockApi([{ method: 'GET', path: '/quizzes/q1', body: detail() }]);
+    renderApp('/quizzes/q1');
+    await more('Preview');
+    expect(open).toHaveBeenCalledWith('/quizzes/q1/preview', '_blank', 'noopener');
+    open.mockRestore();
+  });
+
   it('shows the quiz, its settings at a glance, and its questions', async () => {
     mockApi([
       {
