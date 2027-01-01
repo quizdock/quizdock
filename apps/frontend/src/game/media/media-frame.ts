@@ -44,7 +44,9 @@ export interface Reveal {
 
 /**
  * The reveal as a style: blurred until the answers open, sharp `durationS` seconds later.
- * Its delay is read once, as the picture appears: computed again, it would jump.
+ * Its delay is read once, as the picture appears: computed again, it would jump. So each
+ * question's picture is an element of its own (a `key`): kept from the one before, its
+ * animation is over and it shows sharp.
  * Still (a preview): the blurred start.
  */
 export function useRevealStyle(reveal: Reveal | null | undefined, still: boolean) {
@@ -60,6 +62,35 @@ export function useRevealStyle(reveal: Reveal | null | undefined, still: boolean
     animation: `qd-reveal ${reveal.durationS}s linear ${delayS}s both`,
     animationPlayState: reveal.paused ? 'paused' : 'running',
   } satisfies CSSProperties;
+}
+
+/** How much a revealing picture starts blurred: this share of its drawn short side. */
+const REVEAL_BLUR_SHARE = 0.06;
+
+/**
+ * The `ref` of a revealing `<img>`: its blur follows the size the picture is drawn at, so a
+ * phone's small one and the projection's large one are as hard to recognise at any moment.
+ */
+export function fitRevealBlur(img: HTMLImageElement | null) {
+  if (!img) return;
+  const measure = () => {
+    const { clientWidth: w, clientHeight: h, naturalWidth: nw, naturalHeight: nh } = img;
+    // Not loaded or not laid out yet: the stylesheet's blur, nothing to recognise.
+    if (!w || !h || !nw || !nh) return;
+    // Fitted whole, the picture leaves bands in its box: they are not part of it.
+    const scale = Math.min(w / nw, h / nh);
+    const cover = getComputedStyle(img).objectFit === 'cover';
+    const side = cover ? Math.min(w, h) : Math.min(nw, nh) * scale;
+    img.style.setProperty('--qd-reveal-blur', `${(side * REVEAL_BLUR_SHARE).toFixed(1)}px`);
+  };
+  measure();
+  img.addEventListener('load', measure);
+  const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+  observer?.observe(img);
+  return () => {
+    img.removeEventListener('load', measure);
+    observer?.disconnect();
+  };
 }
 
 /** A question's reveal while it is open, if its picture asks for one. */

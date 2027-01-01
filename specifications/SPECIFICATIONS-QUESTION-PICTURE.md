@@ -29,7 +29,8 @@ a picture that sharpens while the room answers.
 - **No static effects** (black and white, blur): the progressive reveal does the one that matters.
 - **Progressive reveal** (`revealS`, a picture only): blurred while the question is read, it sharpens from the answers'
   opening over `revealS` seconds (at most the answer time), then stays sharp. Projection and phones alike (a phone must
-  not show the room the answer); a revealing picture cannot be zoomed on a phone. The host's console sees it sharp.
+  not show the room the answer), and as hard to recognise on both at any moment: the blur is a share of the size the
+  picture is drawn at. A revealing picture cannot be zoomed on a phone. The host's console sees it sharp.
   On the timeline, the reveal is an element of the visual row over the picture.
 - **Video**: ratio, fill and crop point apply; the reveal does not.
 - **Bundles**: `mediaStyle` travels with the question, in bundle version 9 (with `behind`/`alone`). A corner, and a

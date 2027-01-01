@@ -243,6 +243,46 @@ describe('PlayerPage (client participant)', () => {
     );
   });
 
+  it('a picture revealed progressively starts blurred again, even straight from one question to the next (#341)', async () => {
+    loadPlayerSession.mockReturnValue({
+      pin: '771122',
+      nickname: 'Bob',
+      sessionToken: 't',
+      playerId: 'p1',
+    });
+    const asked = (questionIndex: number, startedAt: number) =>
+      view({
+        state: GameState.Answering,
+        questionIndex,
+        question: {
+          questionIndex,
+          type: 'single_choice',
+          prompt: `Question ${questionIndex}`,
+          interaction: interactionOf('single_choice', [PARIS]),
+          timeLimitS: 30,
+          basePoints: 1000,
+          startedAt,
+          endsAt: startedAt + 30_000,
+          media: {
+            visual: { kind: 'image', url: `/m/${questionIndex}.webp`, alt: 'Riddle' },
+            audio: null,
+            style: { revealS: 30 },
+          },
+        } as never,
+      });
+    // The first one is nearly sharp; the phone sleeps through its answer.
+    hookState.value = asked(0, Date.now() - 29_000);
+    renderApp('/join/771122');
+    const first = await screen.findByRole('img', { name: 'Riddle' });
+    act(() => {
+      hookState.value = asked(1, Date.now() + 3000);
+    });
+    const second = screen.getByRole('img', { name: 'Riddle' });
+    // Another element: an animation already over does not play again on the same one.
+    expect(second).not.toBe(first);
+    expect(second.style.animation).toMatch(/qd-reveal 30s linear (2\.9|3)\d*s/);
+  });
+
   it('listen first: the phone says to listen, and counts down to the answers', async () => {
     loadPlayerSession.mockReturnValue({
       pin: '771122',
