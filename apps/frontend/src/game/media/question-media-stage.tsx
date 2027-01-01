@@ -15,7 +15,13 @@ import {
 import { unlockAudio, useAudioUnlocked } from './audio-unlock';
 import { releaseMedia, takeMedia } from './media-pool';
 import { clearPosition, readPosition, resumeAt, writePosition } from './media-position';
-import { mediaFrame, type Reveal, SIZE_CONTAINER, useRevealStyle } from './media-frame';
+import {
+  fitRevealBlur,
+  mediaFrame,
+  type Reveal,
+  SIZE_CONTAINER,
+  useRevealStyle,
+} from './media-frame';
 import { Waveform } from './waveform';
 import { serverNow } from '../clock';
 import { editable } from '../editable';
@@ -675,6 +681,7 @@ export function QuestionMediaStage({
   if (!visual && !audio) return null;
   const picture = visual?.kind === 'image' && (
     <img
+      ref={revealed ? fitRevealBlur : undefined}
       src={visual.url}
       alt={visual.alt?.trim() || t('question.mediaAlt')}
       className={cn(

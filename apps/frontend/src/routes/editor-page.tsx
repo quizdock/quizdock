@@ -31,6 +31,7 @@ import {
   ArrowUp,
   CircleCheckBig,
   Download,
+  ExternalLink,
   FileOutput,
   History,
   LayoutTemplate,
@@ -646,6 +647,11 @@ function QuizEditor({ quiz }: { quiz: QuizDetailDto }) {
           <MoreMenu
             label={t('header.more')}
             entries={[
+              {
+                label: t('header.preview'),
+                icon: ExternalLink,
+                onClick: () => window.open(`/quizzes/${quiz.id}/preview`, '_blank', 'noopener'),
+              },
               {
                 label: t('header.history'),
                 icon: History,
