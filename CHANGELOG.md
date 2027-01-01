@@ -4,6 +4,21 @@ All notable changes to QuizDock are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com); versions follow
 [Semantic Versioning](https://semver.org). Generated from conventional commits.
 
+## [0.26.3] - 2027-01-01
+
+### Bug Fixes
+
+- The preview is in the quiz's menu, as in the list *(editor)*
+- A picture revealed progressively is never sharp ahead of time on a phone *(live)*
+
+### Documentation
+
+- Going back without a loss and a diagnostic archive in the backlog *(specs)*
+
+### Contributors
+
+- Francois Chaussin
+
 ## [0.26.2] - 2026-12-31
 
 ### Bug Fixes
