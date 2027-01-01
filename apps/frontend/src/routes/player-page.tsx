@@ -990,6 +990,7 @@ function PlayerView({ pin, session }: { pin: string; session: ReturnType<typeof 
           ) : (
             <>
               <QuestionMedia
+                key={question.questionIndex}
                 media={question.media}
                 zoomable
                 reveal={revealOf(question, !!view.paused)}

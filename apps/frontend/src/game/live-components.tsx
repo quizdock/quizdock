@@ -23,7 +23,7 @@ import {
 import { useRevealMotion } from './motion/primitives';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { mediaFrame, type Reveal, useRevealStyle } from './media/media-frame';
+import { fitRevealBlur, mediaFrame, type Reveal, useRevealStyle } from './media/media-frame';
 import { Markdown } from '@/components/markdown';
 import {
   COLOR_BG,
@@ -561,6 +561,7 @@ export function QuestionMedia({
   const alt = visual.alt?.trim() || t('question.mediaAlt');
   const img = (
     <img
+      ref={revealed ? fitRevealBlur : undefined}
       src={visual.url}
       alt={alt}
       className={cn(
